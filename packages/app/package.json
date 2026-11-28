@@ -19,9 +19,7 @@
       "default": "./providers/safe-area/index.web.tsx"
     }
   },
-  "sideEffects": [
-    "*.css"
-  ],
+  "sideEffects": false,
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
