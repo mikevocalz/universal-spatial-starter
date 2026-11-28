@@ -15,7 +15,7 @@ const reactNativeVisuals = {
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'public/canvaskit/**'],
+    ignores: ['dist/*', 'public/canvaskit/**', 'public/skia-wasm/**'],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],

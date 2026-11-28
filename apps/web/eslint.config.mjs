@@ -60,6 +60,7 @@ const eslintConfig = defineConfig([
     'build/**',
     'public/viro/**',
     'public/canvaskit/**',
+    'public/skia-wasm/**',
     'next-env.d.ts',
   ]),
 ])

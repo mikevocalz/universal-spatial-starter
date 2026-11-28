@@ -70,12 +70,15 @@ const neonCard = tv({
   defaultVariants: { size: 'md' },
 });
 
+// tailwind-variants 4 rejects compound `class` keys that are not slots of the recipe.
+type CardSlotClasses = Partial<Record<'face' | 'icon' | 'title' | 'description', string>>;
+
 function toneVariantsList(
   variant: 'notch' | 'cornerCut' | 'beam',
-  pick: (c: import('./district').ToneClasses) => Record<string, string>,
+  pick: (c: import('./district').ToneClasses) => CardSlotClasses,
 ) {
   const all = toneVariants(pick);
-  return (Object.keys(all) as ControlTone[]).map((tone) => ({ variant, tone, class: all[tone] }));
+  return (Object.keys(all) as ControlTone[]).map((tone) => ({ variant, tone, class: all[tone] as CardSlotClasses }));
 }
 
 export type CardVariant = 'default' | 'notch' | 'cornerCut' | 'beam';

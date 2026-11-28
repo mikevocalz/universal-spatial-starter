@@ -7,6 +7,10 @@ packages:
 # upstream "latest" versions that Expo has not validated together.
 overrides:
   lightningcss: 1.33.0
+  # uniwind pins @tailwindcss/node and oxide 4.3.3 exactly, which drags a
+  # second tailwindcss into the graph. Same compile/Scanner API at 4.3.5.
+  "@tailwindcss/node": 4.3.5
+  "@tailwindcss/oxide": 4.3.5
   react: 19.3.0
   react-dom: 19.3.0
   "@expo/dom-webview": 58.0.2
@@ -24,12 +28,9 @@ overrides:
 # Known, accepted peer warnings (pnpm 12.8.1 ignored the packageExtensions that
 # used to sit here: removing them left the resolved graph unchanged, so they
 # were dropped on 2026-10-04).
-# - @rive-app/react-native@0.5.4 (npm latest) declares
-#   react-native-nitro-modules <0.37. This starter intentionally stays on
-#   Nitro 0.37.x (also npm latest).
 # - expo-modules-core@58.0.15 declares react-native-worklets ^0.7-0.10. This
 #   starter intentionally stays on worklets 0.13.x (npm latest, and what
-#   reanimated 4.7 / skia 3.3 / webgpu 0.13 peer on).
+#   reanimated 4.7 / skia 3.13 / webgpu 0.26 accept).
 
 allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
@@ -46,7 +47,7 @@ allowBuilds:
 # selected Expo 58 family to install immediately.
 minimumReleaseAgeExclude:
   - '@shopify/*'
-  # Skia v3 and its Graphite binary packages (3.3.0 published 2026-10-08).
+  # Skia v3 (3.13.1). Its native binaries now download at build time.
   - react-native-skia
   - 'react-native-skia-*'
   - 'canvaskit-wasm'
@@ -67,95 +68,111 @@ minimumReleaseAgeExclude:
   - "@tanstack/virtual-core@3.18.0"
   - "@types/node@26.6.5"
   - react-native-screens@4.29.0
+  # Nitro V1 alpha nightly (published 2026-11-26), pinned on purpose.
+  - react-native-nitro-modules
+  - nitro-core
 
 # One version per dependency, declared once. Package manifests consume catalog:.
 catalog:
   # Expo SDK 58 stable / React Native 0.88 lane
   react: 19.3.0
   react-dom: 19.3.0
-  react-native: 0.88.0-rc.4
+  react-native: 0.88.1
   react-native-web: 0.21.4
-  expo: 58.0.7
-  "@expo/env": 2.5.1
-  "@expo/metro-runtime": 58.0.14
-  expo-asset: 58.0.13
-  expo-constants: 58.0.10
+  expo: 58.1.0
+  "@expo/env": 2.6.0
+  "@expo/metro-runtime": 58.0.17
+  expo-asset: 58.0.21
+  expo-constants: 58.0.16
   "@expo/dom-webview": 58.0.2
-  expo-font: 58.0.7
-  expo-image: 58.0.13
-  expo-glass-effect: 58.0.3
-  expo-symbols: 58.0.4
+  expo-font: 58.0.12
+  expo-image: 58.0.19
+  expo-glass-effect: 58.0.6
+  expo-symbols: 58.0.5
   "@expo/material-symbols": 0.1.1
-  expo-linking: 58.0.11
-  expo-router: 58.0.17
-  expo-splash-screen: 58.0.7
-  expo-status-bar: 58.0.3
-  expo-system-ui: 58.0.5
-  expo-build-properties: 58.0.10
+  expo-linking: 58.0.17
+  expo-router: 58.0.33
+  expo-splash-screen: 58.0.15
+  expo-status-bar: 58.0.5
+  expo-system-ui: 58.0.7
+  expo-build-properties: 58.0.12
   # apps/mobile/babel.config.js names this preset, so the app must declare it;
   # the Gradle JS bundle step resolves it from the app, not through expo.
-  babel-preset-expo: 58.0.12
-  react-native-audio-api: audio-api-nightly
-  react-native-keyboard-controller: 1.22.6
-  react-native-nitro-modules: 0.37.1
+  babel-preset-expo: 58.0.27
+  # Exact nightly: the audio-api-nightly tag moves daily and changed the
+  # recorder API (start/stop now reject instead of returning a status).
+  react-native-audio-api: 1.1.0-nightly-80b51a1-20261127
+  react-native-keyboard-controller: 1.22.7
+  # Nitro Modules V1 (alpha). One runtime for every Nitro library: nitro-core,
+  # react-native-nitro-modules and the generated bindings must match exactly,
+  # or the app fails with "Nitro was installed twice".
+  react-native-nitro-modules: 1.0.0-alpha.nightly.138.g43e09c161101
+  nitro-core: 1.0.0-alpha.nightly.138.g43e09c161101
   react-native-gesture-handler: ~3.3.0
   react-native-reanimated: 4.7.1
-  react-native-safe-area-context: ~5.10.1
-  react-native-screens: ~4.29.0
+  react-native-safe-area-context: ~5.11.1
+  react-native-screens: ~4.30.1
   react-native-worklets: 0.13.0
   # Required (non-optional) peer of react-native-worklets; declared so pnpm
   # does not auto-install npm `latest` (0.87.x) against RN 0.88.
-  "@react-native/metro-config": 0.88.0-rc.4
-  "@react-navigation/native": 7.5.0
+  "@react-native/metro-config": 0.88.1
+  "@react-navigation/native": 7.5.2
   solito: 5.0.0
-  lucide-react: 1.54.0
-  lucide-react-native: 1.54.0
-  react-native-svg: 15.15.5
+  lucide-react: 1.81.0
+  lucide-react-native: 1.81.0
+  react-native-svg: 15.16.0
   react-native-pulsar: 1.7.0
   "@expo/html-elements": 58.0.3
-  "@expo/ui": 58.0.15
+  "@expo/ui": 58.0.30
   expo-paste-input: 0.2.2
   expo-drag-drop-content-view: 0.9.2
 
   # universal GPU graphics
   # Skia v3 (Graphite by default; Android minSdk 26+). One package under two
   # names: react-native-graph imports @shopify/react-native-skia, our code
-  # imports react-native-skia, and both resolve to the same 3.3.0 install.
-  # canvaskit-wasm is pinned to skia 3.3.0's own dependency, not npm latest.
-  react-native-skia: 3.3.0
-  "@shopify/react-native-skia": npm:react-native-skia@3.3.0
+  # imports react-native-skia, and both resolve to the same 3.13.1 install.
+  # canvaskit-wasm is pinned to skia 3.13.1's own dependency, not npm latest.
+  # Skia and react-native-webgpu must share one Dawn build (skia's Android
+  # Gradle fails otherwise): 3.13.1 and 0.26.0 both use binaries 158.1.0.
+  react-native-skia: 3.13.1
+  "@shopify/react-native-skia": npm:react-native-skia@3.13.1
   react-native-graph: 1.4.0
-  canvaskit-wasm: 0.41.0
-  react-native-webgpu: 0.13.0
-  typegpu: 0.12.7
+  canvaskit-wasm: 0.41.1
+  # Skia Graphite on WebGPU (wcandillon/skia-wasm). Experimental 0.x: a minor
+  # can break the API, so it stays pinned exactly. Web only; see
+  # docs/SKIA_WASM.md for the version policy.
+  skia-wasm: 0.1.0
+  react-native-webgpu: 0.26.0
+  typegpu: 0.12.12
   # three.js on its WebGPU renderer (WebGL2 backend as the web fallback),
   # with TypeGPU functions bridged into TSL by @typegpu/three.
-  three: 0.186.1
-  "@typegpu/three": 0.12.1
-  "@typegpu/gl": 0.12.6
+  three: 0.187.0
+  "@typegpu/three": 0.12.2
+  "@typegpu/gl": 0.12.11
 
   # spatial / XR / Rive
   "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.0.2-moyo.1.tgz
-  "@reactvision/viro-web-renderer": 1.0.1
-  "@metavr/layout-compat": 1.0.0
-  "@metavr/layout-window-compat": 1.0.0
-  "@rive-app/react-native": 0.5.4
-  "@rive-app/react-webgl2": 4.36.0
+  "@reactvision/viro-web-renderer": 1.4.0
+  "@metavr/layout-compat": 1.1.0
+  "@metavr/layout-window-compat": 1.1.0
+  # Nitro V1 port of 0.5.20 (npm still ships Nitro 0.37 only).
+  "@rive-app/react-native": github:mikevocalz/rive-react-native-nitro-v1#release/rive-react-native
+  "@rive-app/react-webgl2": 4.41.0
 
-  # Camera Lab (packages/camera). VisionCamera v5 is the Nitro rewrite; its
-  # 5.2.3 family is built against nitrogen/nitro-modules 0.37.0, matching the
-  # 0.37.1 pin above. The worklets add-on peers on react-native-worklets (0.13.0
-  # above, RN 0.86-0.88). fast-tflite 3.x is Margelo's Nitro rewrite; it runs
-  # inference from a VisionCamera v5 worklet via its sync `runSync`.
-  react-native-vision-camera: 5.2.3
-  react-native-vision-camera-worklets: 5.2.3
-  react-native-vision-camera-resizer: 5.2.3
-  react-native-nitro-image: 0.15.2
-  react-native-fast-tflite: 3.0.1
+  # Camera Lab (packages/camera). VisionCamera v5 is the Nitro rewrite. The
+  # worklets add-on peers on react-native-worklets (0.13.0 above). fast-tflite
+  # runs inference from a VisionCamera worklet through its synchronous runSync.
+  # Nitro V1 ports of the npm releases named in each version field
+  # (5.2.5, 0.15.2 and 3.0.1). Bump by rebuilding their release branches.
+  react-native-vision-camera: github:mikevocalz/react-native-vision-camera-nitro-v1#release/react-native-vision-camera
+  react-native-vision-camera-worklets: github:mikevocalz/react-native-vision-camera-nitro-v1#release/react-native-vision-camera-worklets
+  react-native-vision-camera-resizer: github:mikevocalz/react-native-vision-camera-nitro-v1#release/react-native-vision-camera-resizer
+  react-native-nitro-image: github:mikevocalz/react-native-nitro-image-nitro-v1#release/react-native-nitro-image
+  react-native-fast-tflite: github:mikevocalz/react-native-fast-tflite-nitro-v1#release/react-native-fast-tflite
 
   # web
-  "@next/env": 16.4.0
-  next: 16.4.0
+  "@next/env": 16.4.6
+  next: 16.4.6
   nextjs-toploader: 3.9.17
 
   # cinematic web motion — Kinetrell is the one abstraction over GSAP,
@@ -163,32 +180,32 @@ catalog:
   # Pinned to the known-good git commit; bump the SHA to upgrade.
   kinetrell: github:mikevocalz/Kinetrell#344de51531ce050c4311d3feb70e4d596bdc8041
   # Kinetrell's peer set for the web adapters (kinetrell/web/*).
-  gsap: 3.15.0
+  gsap: 3.15.1
   "@gsap/react": 2.1.2
-  lenis: 1.3.26
+  lenis: 1.3.29
 
   # styling
-  uniwind: 1.12.2
-  tailwindcss: 4.3.3
-  "@tailwindcss/postcss": 4.3.3
+  uniwind: 1.14.0
+  tailwindcss: 4.3.5
+  "@tailwindcss/postcss": 4.3.5
   react-native-css: 3.0.7
-  tailwind-merge: 3.7.0
-  tailwind-variants: 3.3.1
+  tailwind-merge: 3.7.1
+  tailwind-variants: 4.1.0
 
   # state / data
-  "@tanstack/react-virtual": 3.14.14
-  "@tanstack/react-form": 1.33.5
+  "@tanstack/react-virtual": 3.14.28
+  "@tanstack/react-form": 1.33.6
   "@tanstack/react-pacer": 0.24.1
-  "@tanstack/react-table": 9.2.8
-  "@legendapp/list": 3.6.0
+  "@tanstack/react-table": 9.3.1
+  "@legendapp/list": 3.9.1
   "@legendapp/motion": 2.5.3
-  zustand: 5.0.15
+  zustand: 5.1.0
 
-  storybook: 10.6.1
-  "@storybook/react-vite": 10.6.1
-  "@storybook/addon-a11y": 10.6.1
-  "@vitejs/plugin-react": ^6.1.2
-  vite: ^8.3.4
+  storybook: 10.6.9
+  "@storybook/react-vite": 10.6.9
+  "@storybook/addon-a11y": 10.6.9
+  "@vitejs/plugin-react": ^6.3.0
+  vite: ^8.4.0
   vite-plugin-react-native-web: ^3.2.0
   sonner: 2.0.8
   sonner-native: 0.27.0
@@ -198,19 +215,19 @@ catalog:
   # 8.71 caps its peer at <6.1.0. eslint stays on the newest 9.x: eslint-
   # plugin-import/-react/-react-hooks/-jsx-a11y all cap their peer at ^9.
   typescript: ~6.0.3
-  "@types/react": ~19.3.0
-  "@types/node": ^26.6.5
+  "@types/react": ~19.3.3
+  "@types/node": ^26.6.11
   "@types/react-dom": ^19.3.0
   "@webgpu/types": 0.1.74
-  "@types/three": 0.186.0
-  unplugin-typegpu: 0.12.5
+  "@types/three": 0.187.0
+  unplugin-typegpu: 0.12.9
   eslint: ^9.39.5
   eslint-config-expo: ~58.0.4
-  eslint-config-next: 16.4.0
+  eslint-config-next: 16.4.6
   "@eslint/eslintrc": ^3.3.7
   babel-plugin-react-compiler: 1.0.0
-  turbo: 2.11.7
+  turbo: 2.11.13
 
 patchedDependencies:
   react-native-graph@1.4.0: patches/react-native-graph@1.4.0.patch
-  react-native-skia@3.3.0: patches/react-native-skia@3.3.0.patch
+  react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch

@@ -16,6 +16,7 @@
   "dependencies": {
     "@acme/ui": "workspace:*",
     "expo-asset": "catalog:",
+    "nitro-core": "catalog:",
     "react-native-fast-tflite": "catalog:",
     "react-native-nitro-image": "catalog:",
     "react-native-nitro-modules": "catalog:",

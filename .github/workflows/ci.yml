@@ -26,11 +26,9 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm --filter web --filter @acme/ui --filter @acme/theme test
       # android/ is generated (CNG); build it before checking the XR contract.
+      # No PICO_APP_ID: expo-pico rejects placeholder IDs, and the pico flavor
+      # builds without one (PICO OS won't launch it, which CI never does).
       - run: pnpm --filter mobile exec expo prebuild --platform android --no-install
-        env:
-          # A non-production fixture enables the PICO flavor for manifest
-          # checks. No entitlement requests or headset launch occur in CI.
-          PICO_APP_ID: "0000000000000000"
       - run: pnpm spatial:verify-android
       - run: pnpm spatial:verify-typegpu
       - run: pnpm verify:routes

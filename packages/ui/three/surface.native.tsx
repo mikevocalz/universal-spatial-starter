@@ -28,5 +28,5 @@ export function ThreeSurface({ ref }: { ref?: Ref<ThreeSurfaceHandle> }) {
   }));
   // Transparent over the views behind it (TextureView on Android), so the
   // parent's opacity applies. GPU surface: the Canvas takes a style, not a className.
-  return <Canvas ref={canvasRef} opaque={false} style={{ flex: 1 }} />;
+  return <Canvas ref={canvasRef} style={{ flex: 1 }} />;
 }

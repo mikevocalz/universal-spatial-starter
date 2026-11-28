@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { typeRamp, typeScale } from '@acme/theme';
-import { tv } from 'tailwind-variants';
+import { tv } from 'tailwind-variants/config';
 import { TYPE_SCALE_TV } from './type-scale.ts';
 
 const withColour = tv({ base: 'font-sans text-text' }, TYPE_SCALE_TV);

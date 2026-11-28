@@ -1,6 +1,6 @@
 'use client';
 import { useRef } from 'react';
-import { tv } from 'tailwind-variants';
+import { tv } from 'tailwind-variants/config';
 import { PasteWrapper, type PasteEventPayload } from './paste-wrapper';
 import { View, Text as TWText } from './tw';
 import { Input, Label } from './primitives';

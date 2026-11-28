@@ -13,4 +13,6 @@ The starter's own code is MIT (see `LICENSE`). These files in the repository com
 
 The Rive artboards in `packages/assets/rive` were authored for this repository with the Rive CLI and are covered by `LICENSE`. The Rive WebGL2 runtime wasm (MIT) is copied from `@rive-app/webgl2` into `apps/web/public/rive` at install and is not committed.
 
+The skia-wasm module and wasm (MIT, built from Skia and Dawn, both BSD-3-Clause) are copied from `skia-wasm` into `apps/{mobile,storybook,web}/public/skia-wasm/<version>/` at install, with `LICENSE.md` and `THIRD_PARTY_LICENSES.txt` beside them, and are not committed.
+
 npm dependencies are not vendored; each package's license ships with it in `node_modules`.

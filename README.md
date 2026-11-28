@@ -101,6 +101,7 @@ Use **Expo development builds** for VisionCamera, native Rive, native XR SDKs an
 | [Components & API](docs/COMPONENTS.md) | Component contracts, examples, events, errors |
 | [Kinetrell Motion](docs/KINETRELL_MOTION.md) | Shared motion language, screen recipes, timing, accessibility |
 | [Rive Integration](docs/RIVE.md) | Native/web artboards, state machines, lifecycle, typed bindings |
+| [skia-wasm](docs/SKIA_WASM.md) | Experimental Skia Graphite on WebGPU for web, CanvasKit fallback, version policy |
 | [Camera & XR](docs/CAMERA_AND_XR.md) | VisionCamera 5, native ARKit object tracking, Lite0, permissions and real XR requirements |
 | [Mobile & Foldables](docs/MOBILE_AND_FOLDABLES.md) | Raised scan action, Duo, rail, inspector and hinge rules |
 | [Platforms](docs/PLATFORMS.md) | Platform-specific adapter contract and verification status |
