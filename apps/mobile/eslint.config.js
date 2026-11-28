@@ -1,6 +1,16 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
+const { dirname } = require('node:path');
+const { barrelRules } = require('@acme/config/eslint/barrels.mjs');
+const { FORBID_APP_ROOT_BARREL } = require('@acme/config/eslint/boundaries.mjs');
+
+// Expo Router route modules re-export one screen as their default export.
+// That is a route binding, not a barrel.
+const routeModules = ['app/**'];
+// This file's directory. `__dirname` is not among the globals expo's flat
+// config declares for .js files, so take it from require.resolve.
+const here = dirname(require.resolve('./package.json'));
 
 const reactNativeVisuals = {
   name: 'react-native',
@@ -14,6 +24,7 @@ const reactNativeVisuals = {
 
 module.exports = defineConfig([
   expoConfig,
+  barrelRules({ packageDir: here, allow: routeModules }),
   {
     ignores: ['dist/*', 'public/canvaskit/**', 'public/skia-wasm/**'],
   },
@@ -23,7 +34,7 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          paths: [reactNativeVisuals],
+          paths: [reactNativeVisuals, FORBID_APP_ROOT_BARREL],
           patterns: [
             {
               group: ['@expo/ui', '@expo/ui/*', '@expo/html-elements'],

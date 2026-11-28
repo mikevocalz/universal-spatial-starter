@@ -1,4 +1,5 @@
 import { baseConfig } from '@acme/config/eslint/base.mjs';
+import { barrelRules } from '@acme/config/eslint/barrels.mjs';
 import { FORBID_WEB_RENDERING_FROM_NATIVE } from '@acme/config/eslint/boundaries.mjs';
 
 export default [
@@ -9,4 +10,5 @@ export default [
       'no-restricted-imports': ['error', { patterns: FORBID_WEB_RENDERING_FROM_NATIVE }],
     },
   },
+  barrelRules({ packageDir: import.meta.dirname }),
 ];

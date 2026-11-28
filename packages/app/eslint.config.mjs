@@ -1,4 +1,5 @@
 import { baseConfig } from '@acme/config/eslint/base.mjs';
+import { barrelRules } from '@acme/config/eslint/barrels.mjs';
 import {
   FORBID_BACKEND_DIRECT,
   FORBID_DEEP_IMPORTS,
@@ -50,4 +51,5 @@ export default [
       ],
     },
   },
+  barrelRules({ packageDir: import.meta.dirname }),
 ];
