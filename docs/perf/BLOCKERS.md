@@ -39,3 +39,15 @@ source-map-explorer could not attribute 520,553 iOS bytes and 602,311 Android by
 ## `@acme/app` probe is unreachable after D4
 
 Since the route files import `@acme/app/screens/*` and `@acme/app/providers/safe-area`, nothing imports the `@acme/app` root entry, which is where `treeshakeProbeApp` is exported. Its literal is absent from every bundle for that reason, not because unused exports were removed. The probe still guards the root: any future import of `@acme/app` brings it back on native until tree shaking (D7) is on. To keep a live test of `@acme/app`, a probe would have to sit behind a subpath that something imports, which means changing a screen module; this lane did not do that.
+
+## `prefer-source-imports` reads platform anchors as barrels
+
+`eslint-plugin-no-barrel-files` 2.3.0 treats a resolution anchor such as `packages/ui/icons.tsx` (`export * from './icons.web'`) as a barrel, and its fix rewrites `import { Bell } from './icons'` to `'./icons.web'`. Metro would then bundle the web fork on native. `packages/config/eslint/barrels.mjs` exempts every anchor it finds in the package being linted (a file with a `.native`/`.web`/`.ios`/`.android` sibling), by the anchor's file name at any `./` or `../` depth. Two limits remain: an import of an anchor in another package through a relative path would not be exempt (none exist; packages import each other by name), and a real barrel with the same file name as an anchor in the same package would be skipped. Do not run `eslint --fix` on these rules without reading the diff.
+
+## Barrel debt listed in `packages/ui/eslint.config.mjs`
+
+At the time the rules were added, `packages/ui` had 21 barrel files that are not public entries, and 164 imports through barrels (110 through `./district`, 23 through `./primitives`, the rest through `tones`, `district-tones`, `TextField`, `cards/slider-items`, `progress`, `adaptive-panes`, `CardSlider.shared`). Rewriting them is D2, owned by the library-packaging lane, so they are listed in the config as `grandfatheredBarrels` and `grandfatheredImports`. A new barrel, or a new import through any other barrel, fails lint. When D2 lands, its PR should delete the entries it makes unnecessary; lint will not flag a stale entry by itself.
+
+## The barrel plugin does not check `export ... from` in importers
+
+`prefer-source-imports` checks `import` declarations only. An Expo Router route written as `export { GameScreen as default } from '@acme/app'` goes through the barrel without a report from the plugin. For `@acme/app`, both apps add the root to `no-restricted-imports` (which does check re-exports), so that form fails. Barrels of other workspace packages (`@acme/ui`, `@acme/theme`, `@acme/spatial`, `@acme/camera`) are public entries without a subpath for every export (D3), so app code may import their roots and neither rule flags it.

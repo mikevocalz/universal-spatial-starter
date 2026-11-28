@@ -387,3 +387,27 @@ Module count, from the export source maps: before, 2,138 `lucide-react-native` m
 The `/*#__PURE__*/` marks change nothing today: without Expo's tree-shaking flags (D7), Metro keeps every export of a module, so no wrapper is unused in the minifier's view. They let the minifier drop an unused wrapper once unused-export removal is on.
 
 Probes after this PR: unchanged from D4. Platform check (Phase 4): the iOS `.js` and `.hbc` contain only `_IOS_` literals plus the theme default, the Android files only `_ANDROID_` literals plus the theme default; neither carries the other platform's literal.
+
+### PR "chore(lint): ban barrel imports in app code" (D10)
+
+Base `065428d` (main after D5). Lint configuration only: `eslint-plugin-no-barrel-files` 2.3.0 (exact pin in the catalog, dev dependency of `@acme/config`), a shared `packages/config/eslint/barrels.mjs`, and a `no-restricted-imports` entry for the `@acme/app` root in both apps. No file in any bundle graph changed; the rebuild results are below.
+
+| Target | Metric | Before (D5 merge) | After | Delta |
+| --- | --- | ---: | ---: | ---: |
+| iOS | Hermes `.hbc` bytes | 10,172,432 | 10,172,432 | 0 |
+| Android | Hermes `.hbc` bytes | 10,384,972 | 10,384,972 | 0 |
+| web, every route | first-load gzip bytes | as before | identical | 0 |
+
+The four native bundle files have the same content-hash names before and after (`index-94a4823a…hbc`, `index-cd2a403a…js`, `index-71c3ff0e…hbc`, `index-f991ddb3…js`), and the probe results match D5.
+
+What the rules cover and what fails, shown by adding deliberate violations and running each workspace's own `lint` script (output in the PR):
+
+| Case | Workspace | Rule that fails |
+| --- | --- | --- |
+| `import { GameScreen } from '@acme/app'` in a page | `web` | `no-restricted-imports` (`FORBID_APP_ROOT_BARREL`) |
+| `export { GameScreen as default } from '@acme/app'` in a route | `mobile` | `no-restricted-imports` (`FORBID_APP_ROOT_BARREL`) |
+| a new `lib/x/index.ts` re-exporting `./value` | `web` | `no-barrel-files/no-barrel-files` |
+| an import through that new barrel | `web` | `no-barrel-files/prefer-source-imports` |
+| `import { CardSlider } from './cards'` inside the package | `@acme/ui` | `no-barrel-files/prefer-source-imports` |
+
+Exempt by rule, computed from each workspace at lint time: the files a package's `main` and `exports` name (its public entries), platform fork files and the resolution anchor beside them, and in `apps/mobile` the Expo Router route modules under `app/`. Existing barrel debt in `packages/ui` is listed explicitly; see BLOCKERS.md.

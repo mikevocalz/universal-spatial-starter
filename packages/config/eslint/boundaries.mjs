@@ -35,13 +35,25 @@ export const FORBID_BACKEND_DIRECT = [
   },
 ];
 
-// Package boundaries: consume the index, never internals.
+// Package boundaries: consume the public API (the package root or a subpath
+// its package.json `exports` declares), never internals.
 export const FORBID_DEEP_IMPORTS = [
   {
     group: ['@acme/*/src/*'],
-    message: 'Deep imports bypass the package public API — import from the package index.',
+    message:
+      'Deep imports bypass the package public API. Import from the package root or a subpath declared in its package.json exports.',
   },
 ];
+
+// App code imports @acme/app screens through their subpaths. The root is a
+// barrel over every screen. no-restricted-imports also covers
+// `export { X as default } from '@acme/app'`, the Expo Router route form,
+// which the barrel plugin's import rule does not check.
+export const FORBID_APP_ROOT_BARREL = {
+  name: '@acme/app',
+  message:
+    "The @acme/app root is a barrel. Import the subpath, e.g. '@acme/app/screens/GameScreen' or '@acme/app/providers/safe-area'.",
+};
 
 // Feature/app code consumes the workspace UI contract. Platform UI packages
 // belong behind packages/ui so native/web implementations cannot drift.

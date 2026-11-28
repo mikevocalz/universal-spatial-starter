@@ -1,5 +1,7 @@
 import { defineConfig, globalIgnores } from 'eslint/config'
 import nextVitals from 'eslint-config-next/core-web-vitals'
+import { barrelRules } from '@acme/config/eslint/barrels.mjs'
+import { FORBID_APP_ROOT_BARREL } from '@acme/config/eslint/boundaries.mjs'
 
 const rawSemanticTags = [
   'div', 'span', 'button', 'input', 'textarea', 'select',
@@ -9,6 +11,7 @@ const rawSemanticTags = [
 
 const eslintConfig = defineConfig([
   ...nextVitals,
+  barrelRules({ packageDir: import.meta.dirname }),
   {
     files: ['**/*.ts', '**/*.tsx'],
     ignores: ['components/site/Landing.tsx', 'components/home/motion.ts'],
@@ -25,6 +28,7 @@ const eslintConfig = defineConfig([
               ],
               message: 'Visual primitives belong in @acme/ui.',
             },
+            FORBID_APP_ROOT_BARREL,
           ],
           patterns: [
             {

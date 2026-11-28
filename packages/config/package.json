@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "eslint": "catalog:",
-    "eslint-config-expo": "catalog:"
+    "eslint-config-expo": "catalog:",
+    "eslint-plugin-no-barrel-files": "catalog:"
   }
 }
