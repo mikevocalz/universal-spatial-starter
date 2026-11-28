@@ -1,12 +1,12 @@
 # Expo tree shaking (D7)
 
-Phase 3, native. Turns on `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH` and `EXPO_UNSTABLE_TREE_SHAKING` for every production bundle of `apps/mobile`, and works around the one runtime regression the smoke run found. Status: **not merged**. Gate (c) of D7 fails because the app does not start on `main` with or without tree shaking; see [Smoke run](#smoke-run) and BLOCKERS.md.
+Phase 3, native. Turns on `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH` and `EXPO_UNSTABLE_TREE_SHAKING` for every production bundle of `apps/mobile`, and works around the one runtime regression the smoke run found. Status: all three D7 gates pass on `main` at `70bb580` (after #18, which left one copy of `@reactvision/react-viro`); see [Sizes](#sizes) and [Smoke run](#smoke-run).
 
 - Date: 2026-11-28
-- Base: `main` at `34030ce` (after #10, #11, #12, #13). Both columns of every table below were built from that commit; the only difference is the change in this branch.
-- `main` then gained `ff877fe` (#14, internal `packages/ui` imports), merged into this branch for a clean merge. The tables were not re-measured on that commit; re-measure before D7 merges.
+- Base for the merge gate: `main` at `70bb580` (#9 to #14, #16, #17 and #18), merged into this branch. The size table and the smoke run below were redone on that merge; both columns differ only by the change in this branch.
+- The first measurement, on `main` at `34030ce`, is kept under [Earlier measurement](#earlier-measurement-34030ce) for comparison. The top-20, probe-literal, protected-module and worklet sections below come from that run and were not repeated.
 - Expo CLI `@expo/cli` 58.1.22, `@expo/metro-config` 58.0.24, Metro 0.87.1, `hermes-compiler` 260318099.0.5.
-- Large outputs (bundles, maps, treemaps, logs, screenshots, videos): `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/`.
+- Large outputs (bundles, maps, treemaps, logs, screenshots, videos): `/Volumes/QNX/work/artifacts/uss-perf/lane-viro-dedupe/` for the `70bb580` run, `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/` for the `34030ce` run.
 
 ## What the flags do in the installed version
 
@@ -46,15 +46,26 @@ Proof that the metro.config.js default reaches real release builds: the Xcode Re
 
 | Platform | Metric | Without | With | Change |
 | --- | --- | ---: | ---: | ---: |
+| iOS | Hermes `.hbc` bytes | 9,679,804 | 5,100,540 | -4,579,264 (-47.3%) |
+| iOS | `.hbc` gzip | 3,944,681 | 1,984,650 | -49.7% |
+| iOS | Minified JS bytes | 7,950,951 | 4,174,021 | -3,776,930 (-47.5%) |
+| iOS | Minified JS gzip | 1,889,007 | 957,069 | -49.3% |
+| Android | Hermes `.hbc` bytes | 9,804,448 | 5,278,648 | -4,525,800 (-46.2%) |
+| Android | `.hbc` gzip | 4,028,487 | 2,079,525 | -48.4% |
+| Android | Minified JS bytes | 8,054,900 | 4,326,753 | -3,728,147 (-46.3%) |
+| Android | Minified JS gzip | 1,930,804 | 1,004,849 | -48.0% |
+
+Probe literals (`grep -ao 'TREESHAKE_PROBE_[A-Z_]*_[0-9a-f]\{4\}'`): without the flags, iOS has `CAMERA_IOS`, `SPATIAL_IOS`, `THEME`, `UI_IOS` and Android has `CAMERA_ANDROID`, `SPATIAL_ANDROID`, `THEME`, `UI_ANDROID`; with them, none on either platform, in `.hbc` and in JS. Each bundle's source map names one `@reactvision/react-viro` install, and each JS bundle has `"VRTAmbientLight"` once. The Android release APK from Gradle embeds a 5,278,648-byte bundle, the same size as the export above, with no probe literals.
+
+### Earlier measurement (`34030ce`)
+
+| Platform | Metric | Without | With | Change |
+| --- | --- | ---: | ---: | ---: |
 | iOS | Hermes `.hbc` bytes | 10,136,420 | 5,539,168 | -4,597,252 (-45.4%) |
-| iOS | `.hbc` gzip | 4,109,988 | 2,145,448 | -47.8% |
 | iOS | Minified JS bytes | 8,557,866 | 4,756,821 | -3,801,045 (-44.4%) |
-| iOS | Minified JS gzip | 2,047,314 | 1,109,458 | -45.8% |
 | iOS | Modules in source map | 3,889 | 2,499 | -1,390 |
 | Android | Hermes `.hbc` bytes | 10,258,084 | 5,717,328 | -4,540,756 (-44.3%) |
-| Android | `.hbc` gzip | 4,198,485 | 2,242,069 | -46.6% |
 | Android | Minified JS bytes | 8,663,386 | 4,911,738 | -3,751,648 (-43.3%) |
-| Android | Minified JS gzip | 2,089,639 | 1,157,899 | -44.6% |
 | Android | Modules in source map | 3,898 | 2,568 | -1,330 |
 
 Against the Step 1 baseline (iOS 12,034,824, Android 12,151,064 `.hbc` bytes), the with-flags bundles are 54.0% and 52.9% smaller; that figure also includes #10-#13.
@@ -132,6 +143,32 @@ The same Expo behaviour can hit any dependency that registers something in an un
 
 ## Smoke run
 
+### Merge gate run (`main` at `70bb580` merged into this branch)
+
+Release builds from the committed config (shell variables unset), no Metro. Both build logs print `Experimental tree shaking is enabled.`
+
+- Android: `./gradlew assembleMobileRelease`, Hermes, signed with the debug key, `-x` on the two Viro `verifyMobileReleaseResources` tasks (BLOCKERS.md). The APK's `assets/index.android.bundle` is 5,278,648 bytes with no probe literals. Emulator `ForgeCompletion_API36` (API 36).
+- iOS: `xcodebuild -configuration Release -sdk iphonesimulator` after `VIRO_IOS_PODS=skip pod install`. `main.jsbundle` has no probe literals. Simulator "Forge Completion iPhone Duo", iOS 27.1.
+- Flags-off control: the same binary with only the JS bundle swapped (`expo export:embed` with both variables `0`, then `hermesc -O`; Android re-signed with `apksigner`). Its bundles carry all four probe literals for the platform.
+
+| Step | iOS, flags on | Android, flags on | Flags off, same binary |
+| --- | --- | --- | --- |
+| App start | Pass: Showcase renders, header circles at their opacity | Pass | Pass on both; no `Invariant Violation` in either log |
+| Gesture-driven animation | Pass: fling scroll on Showcase, Pulse to Burst on the Hybrid segmented control, tap-to-catch on Game | Pass: same steps | not repeated |
+| Layout animation | Pass: kinetrell reveal on Showcase start | Pass | not repeated |
+| Rive route | Hybrid "Signal studio" panel blank; log has `UnimplementedView: native component 'rive.RiveView' is not registered` | Hybrid rings drawn and switch to five fast rings on Burst. Orbit Lab: `[OrbitLab] Rive panel failed: Cannot convert argument of type class java.util.LinkedHashMap` | iOS: same blank panel and same log line. Android: same Orbit Lab error and the same blank stage |
+| Late-loaded route | Pass: Game (started, ring moving), Immersive, Orbit Lab ("Native 3D preview unavailable", no Viro pods on a simulator), Native | Pass: Game, Immersive, Orbit Lab, Native | not repeated |
+
+The two Rive failures behave the same with the flags off, so they are not caused by tree shaking (BLOCKERS.md, "Rive on the iOS simulator and in Android Orbit Lab").
+
+Artifacts, under `/Volumes/QNX/work/artifacts/uss-perf/lane-viro-dedupe/`:
+
+- `smoke/android/flags-on-run.mp4`, `01-app-start.png` … `09-native.png`, `logcat-flags-on.txt`; `smoke/android/control-flags-off/` (start, Orbit Lab, `logcat.txt`)
+- `smoke/ios/flags-on-run.mp4`, `flags-on-start.mp4`, `01-app-start.png` … `09-native.png`, `log-flags-on.txt`; `smoke/ios/control-flags-off/` (start, Hybrid Rive panel, `log.txt`)
+- Build logs: `gradle-pr15-release.log`, `xcodebuild-release.log`; APK `pr15-release.apk`; size exports `pr15-off/`, `pr15-on/`
+
+### Earlier run (`34030ce`)
+
 Release builds, flags on, no Metro:
 
 - iOS: `xcodebuild -configuration Release -sdk iphonesimulator`, Viro pods skipped (`VIRO_IOS_PODS=skip pod install`, as the Viro README requires for simulators), on the "Forge Completion iPhone Duo" simulator, iOS 27.1.
@@ -151,9 +188,9 @@ To compare like with like, each variant below swaps only `main.jsbundle` / `asse
 
 What the gate asked for that the app cannot show: no route mounts a Reanimated or Gesture Handler pan/pinch animation (`PaneDivider.native.tsx` is the only Gesture Handler user and no route renders it), so the gesture step used scroll and tap-driven animations. The "layout animation" is the kinetrell `MotionView` reveal; no route uses Reanimated `entering`/`exiting`/`layout`.
 
-The Viro crash, the iOS RiveView registration and the Android Orbit Lab Rive error happen with the flags off too, so tree shaking did not cause them. They still block gate (c), because the app has to start from the committed config.
+The Viro crash, the iOS RiveView registration and the Android Orbit Lab Rive error happen with the flags off too, so tree shaking did not cause them. The Viro crash blocked gate (c) on that base; #18 removed it.
 
-### Artifacts
+#### Artifacts of the earlier run
 
 Under `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/smoke/`:
 

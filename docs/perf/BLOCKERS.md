@@ -55,7 +55,9 @@ At the time the rules were added, `packages/ui` had 21 barrel files that are not
 
 Removing three internal barrel modules from `packages/ui` cut Android minified JS by 2,964 bytes and Android Hermes bytecode by 93,192 bytes; on iOS the same change cut 2,964 and 2,112. Both Android files reproduce byte for byte. `hermesc -dump-bytecode` reports 54,230 functions before and 54,199 after, with 48,656 strings both times, so the function and string counts do not explain the size. Settling it needs a per-section size breakdown of the two `.hbc` files (function bodies, debug info, string storage); the files are in `/Volumes/QNX/work/artifacts/uss-perf/lane-pkg/main-62dcfc7/` and `.../pr2b-leaf-imports/`. Until then, treat the Android figure as measured but not attributed, and compare later Android `.hbc` budgets against the post-1b number.
 
-## The app does not start: two copies of `@reactvision/react-viro` (blocks D7)
+## Fixed by #18: the app did not start with two copies of `@reactvision/react-viro`
+
+#18 overrides `react-native-web` to the catalog version for every importer, so pnpm keeps one `react-viro` variant (`pnpm why -r @reactvision/react-viro`: "Found 1 version") and release builds start. The resolver pin described below was never committed. Original notes:
 
 On `main`, release builds stop on the splash screen with `Invariant Violation: Tried to register two views with the same name VRTAmbientLight`. It happens with Expo tree shaking off and on (iOS simulator logs in `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/smoke/ios/attempt1-flags-on-log.txt` and `control-flags-off-log.txt`). pnpm installs two peer variants of the vendored tarball: `apps/mobile` resolves `…react-viro…_0f82982389aac85849f47258a9a1c992` and `packages/spatial` resolves `…_b59a78093572d93866835d9031ce0644` (the lockfile's variants differ in their `react-native-web` peer, 0.21.4 and 0.21.3). `apps/mobile/index.js` loads one copy through `OrbitImmersiveRoot`, the screens load the other through `@acme/spatial`, and each copy calls `requireNativeComponent('VRTAmbientLight')` at module scope. Both bundles carry `"VRTAmbientLight"` twice.
 
