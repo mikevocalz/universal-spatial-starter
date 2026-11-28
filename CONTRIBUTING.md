@@ -4,7 +4,7 @@ This folder is a **documentation/engineering specification**, not a completed fo
 
 ## Scope
 
-- Exactly five visible demo routes: `/`, `/native`, `/hybrid`, `/game`, `/immersive`.
+- Every route is listed in `packages/app/navigation/registry.ts`. `pnpm verify:routes` fails when `apps/mobile/app` or `apps/web/app` gains a route the registry does not list as live, loses a live one, or a nav surface would render a planned one. The five starter screens (`/`, `/native`, `/hybrid`, `/game`, `/immersive`) are the "Starter labs" drawer group behind the `labs` flag.
 - Camera Lab is a raised center-button **modal experience**, never a sixth route.
 - Standard and Game layouts are distinct semantic families; Rive is a renderer that can be placed in either family.
 - Meta/PICO/visionOS OS windows and Viro engine panels have different ownership.

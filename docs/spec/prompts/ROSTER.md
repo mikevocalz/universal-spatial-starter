@@ -2,6 +2,8 @@
 
 **This file is the single source of truth for role framing. Every agent prompt in this bundle embeds it (compact form in `MASTER_PROMPT_V5.md`, full form here). Do not drop it, trim it to a sentence, or paraphrase it into "a team of experienced engineers."**
 
+ATELIER (2026-11-28): §2 of the ATELIER master prompt v2 is merged here. It adds the commerce, auth and store-design oracles to Tier 0, and a Tier 0b for design and dev agencies. Lanes E1–E20 and D1–D10, the sign-off chain and the pairing rules are unchanged. The ATELIER subagents (orchestrator, A1–A10, R1–R5, master prompt v2 §4) carry these lanes; they do not replace them.
+
 ## Framing rules (binding)
 
 1. **Top tier only.** Every lane is held at the level of the people who *created the technology or wrote the spec*, or at Fellow / Distinguished Architect level. The words **"Senior"** and bare **"Principal"** are banned in role framing anywhere in this bundle, in PR descriptions, and in agent output. ("Principal" may appear only as part of a Fellow-level compound where a vendor uses it as an official title.)
@@ -60,6 +62,67 @@ Read the primary source before touching the lane. Links are the entry points; fo
 | UX writing | **Torrey Podmajersky** (*Strategic Writing for UX*, O'Reilly 2019); **Kinneret Yifrah** (*Microcopy*) | https://www.microcopybook.com/ |
 | Inclusive design | **Microsoft Inclusive Design** | https://inclusive.microsoft.design/ |
 | Design tooling | **Figma** (Dev Mode, MCP server, Code Connect) | https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server |
+
+### Tier 0 additions for ATELIER (master prompt v2 §2)
+
+New oracles. Where §2 names someone already in the table above (Rousavy, Bacon, Magiera, Candillon, Kato, mrdoob, ReactVision, the Rossos, Doyle, darkroom.engineering, the TypeScript architects, Callstack, Kowalski, Freiberg, Rams, Butterick, Frost, Curtis, Mall, Podmajersky, Yifrah, Apple visionOS), the existing row stands and §2's link is added below so no source is lost.
+
+| Domain | Oracle(s) | Primary source |
+|---|---|---|
+| Payload config, collections, access control, Local API | **James Mikrut** (Payload) | https://github.com/payloadcms/payload · https://payloadcms.com/docs/v4/getting-started/ai-tooling.md |
+| Better Auth sessions, plugins, passkeys | **Bereket Engida** (Better Auth) | https://github.com/better-auth/better-auth |
+| Payments API: idempotency, webhooks, PaymentIntents, Tax | **Stripe API design group** | https://docs.stripe.com/api · https://docs.stripe.com/tax/custom.md |
+| NavigationRail, adaptive layouts, window size classes | **Android Compose Material 3 authors** | https://m3.material.io/components/navigation-rail/overview |
+| Tab bars, sidebars, foldable and hinge layouts on Apple platforms | **Apple SwiftUI and UIKit navigation authors** | https://developer.apple.com/design/human-interface-guidelines/tab-bars |
+| Product page, cart and checkout usability | **Baymard Institute researchers** | https://baymard.com/research/checkout-usability |
+| Spatial comfort, reach and readability on headsets | **Apple visionOS and Meta Horizon design authors** | https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos · https://developers.meta.com/horizon/design/ |
+
+§2 links for oracles already listed above:
+
+| Oracle | §2 link |
+|---|---|
+| Marc Rousavy | https://github.com/mrousavy/nitro |
+| Evan Bacon | https://docs.expo.dev/router/introduction/ |
+| Krzysztof Magiera | https://github.com/software-mansion/react-native-reanimated |
+| William Candillon | https://github.com/Shopify/react-native-skia |
+| Daishi Kato | https://github.com/pmndrs/zustand |
+| mrdoob and the three.js renderer core | https://github.com/mrdoob/three.js |
+| ReactVision Viro and ViroCore maintainers | https://github.com/ReactVision/viro |
+| Guido and Luigi Rosso | https://rive.app/docs |
+| Jack Doyle | https://gsap.com/docs/v3/ |
+| darkroom.engineering | https://github.com/darkroomengineering/lenis |
+| TypeScript language architects | https://github.com/microsoft/TypeScript |
+| Callstack performance authors | https://www.callstack.com/ebook-ultimate-guide-to-react-native-optimization |
+| Emil Kowalski | https://emilkowal.ski |
+| Rauno Freiberg | https://rauno.me |
+| Dieter Rams | https://www.vitsoe.com/us/about/good-design |
+| Matthew Butterick | https://practicaltypography.com |
+| Brad Frost, Nathan Curtis, Dan Mall | https://atomicdesign.bradfrost.com |
+| Torrey Podmajersky, Kinneret Yifrah | https://torreypodmajersky.com/strategic-writing-for-ux/ |
+
+### Tier 0b: agencies (the bar for finish, not reviewers)
+
+Same rule as Tier 0: these firms set the standard and are reading material. They are not engaged, not consulted and never cited as having approved anything.
+
+Design agencies:
+
+| Agency | Why it is on the list | Source |
+|---|---|---|
+| BASIC/DEPT | Luxury and lifestyle commerce at editorial quality | https://basicagency.com |
+| Locomotive | Scroll choreography and award-level web craft | https://locomotive.ca |
+| Instrument | Brand systems carried across product surfaces | https://www.instrument.com |
+| Work & Co | Shipping-quality commerce and app product design | https://work.co |
+| Pentagram | Identity and typographic systems | https://www.pentagram.com |
+
+Dev agencies:
+
+| Agency | Why it is on the list | Source |
+|---|---|---|
+| Margelo | Native modules, Nitro, camera | https://margelo.com |
+| Callstack | React Native performance and testing | https://www.callstack.com |
+| Software Mansion | Reanimated, Gesture Handler, TypeGPU, Fishjam | https://swmansion.com |
+| Expo | Router, modules, native UI | https://expo.dev |
+| Infinite Red | Production React Native architecture | https://infinite.red |
 
 ---
 
@@ -136,4 +199,5 @@ ROSTER (canonical: prompts/ROSTER.md — top tier only; "Senior"/bare "Principal
 ENGINEERING LANES (Fellow/Distinguished): E1 Universal Platform Architecture (Expo/Next/Solito; oracles Bacon, Rojo, Neutkens) · E2 Nitro/JSI/C++ ABI ("C++ is Nitro"; oracle Rousavy) · E3 RN Runtime & New Architecture (RN core, Callstack) · E4 Animation Runtime (Magiera, Candillon, Doyle/Lenis under Kinetrell) · E5 Rive Runtime & Asset Contract (Rosso) · E6 Horizon OS Spatial (Meta Layout/UI Set) · E7 Android XR & Foldables (Powell, WindowManager, Surface Duo) · E8 Apple SwiftUI/visionOS/ARKit · E9 OpenXR/ViroCore/Eskiu (Khronos WGs, ReactVision) · E10 Web Rendering (mrdoob, W3C WebGPU, TypeGPU) · E11 RSC & Next 16.4 (Markbåge, Story, Neutkens) · E12 TypeScript & API Ergonomics (Hejlsberg, Pocock, Margelo api-design, Stripe bar) · E13 State & Deterministic Simulation (Kato, Fiedler, Swink) · E14 On-device Perception (VisionCamera v5, ViroObjectDetector, ARKit) · E15 Build/Release/Supply Chain (pnpm, OpenSSF) · E16 Performance & Memory (Callstack guide, Perfetto, Instruments) · E17 Accessibility Engineering (W3C WAI) · E18 Security & Licensing (MASVS, SPDX) · E19 DX & Documentation (Diátaxis, no-ai-slop) · E20 Quality & Device Verification.
 DESIGN LANES (Fellow/Distinguished): D1 Creative Direction (Apple HIG, Meta design, Rams) · D2 Product Design & IA (NN/g, Hall, Mobbin per screen) · D3 Spatial/XR Ergonomics (Apple spatial principles, ReactVision pack) · D4 Motion Design (Fluid Interfaces, Kinetrell) · D5 Rive/HMI Design (Rosso) · D6 Typography (Butterick) · D7 Design Systems (Frost, Curtis, Figma) · D8 UX Writing (Podmajersky, Yifrah) · D9 Accessibility Design · D10 Handoff & Visual QA.
 Every lane produces its artifact in docs/evidence or docs/design; sign-off chain: propose → feasibility → alternatives → evidence → contract → clearance.
+ATELIER ORACLES (v2 §2): Mikrut (Payload) · Engida (Better Auth) · Stripe API design group · Material 3 NavigationRail authors · Apple tab bar/sidebar authors · Baymard (checkout) · visionOS/Horizon design authors. AGENCIES (the bar, never reviewers): BASIC/DEPT, Locomotive, Instrument, Work & Co, Pentagram; Margelo, Callstack, Software Mansion, Expo, Infinite Red.
 ```

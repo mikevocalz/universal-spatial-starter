@@ -24,8 +24,9 @@ storybook-static
 # Native build caches
 .gradle
 
-# Written by dev tooling on every run — regenerated locally, not source
-/AGENTS.md
+# Written by dev tooling on every run — regenerated locally, not source.
+# The root AGENTS.md is tracked: turbo.json sets "agentGuidance": false, so
+# turbo no longer writes its block there.
 apps/web/AGENTS.md
 apps/web/CLAUDE.md
 /CLAUDE.md

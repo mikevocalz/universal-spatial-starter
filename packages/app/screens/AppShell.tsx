@@ -9,15 +9,34 @@ import { navChrome } from '@acme/theme';
 import { Modal, SafeArea, useAdaptiveNavigationPlacement, useSafeInsets, useInstanceStore, useStore } from '@acme/ui';
 import { Box, Gamepad2, Layers, Menu, Navigation, ScanLine, Star, X } from '@acme/ui/icons';
 import { Header, Nav, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
+import { drawerSections, featureFlags, navigationFor, type LiveNavIcon, type NavContext, type NavEntry } from '../navigation/registry';
 import { useCameraLabStore } from '../state';
 
-const DESTINATIONS = [
-  { href: '/', label: 'Showcase', short: 'Home', icon: Star },
-  { href: '/native', label: 'Native', short: 'Native', icon: Box },
-  { href: '/hybrid', label: 'Hybrid', short: 'Hybrid', icon: Layers },
-  { href: '/game', label: 'Game', short: 'Game', icon: Gamepad2 },
-  { href: '/immersive', label: 'Immersive', short: '3D', icon: Navigation },
-] as const;
+type IconComponent = ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+
+const ICONS: Record<LiveNavIcon, IconComponent> = { Star, Box, Layers, Gamepad2, Navigation };
+
+const NAV_CONTEXT: NavContext = {
+  app: Platform.OS === 'web' ? 'web' : 'mobile',
+  flags: featureFlags({ production: process.env.NODE_ENV === 'production' }),
+  session: null,
+};
+interface ShellEntry {
+  readonly entry: NavEntry;
+  readonly Icon: IconComponent;
+}
+const withIcons = (entries: readonly NavEntry[]): readonly ShellEntry[] => entries.map((entry) => ({ entry, Icon: ICONS[entry.icon as LiveNavIcon] }));
+
+const MENU_SECTIONS = drawerSections(NAV_CONTEXT).map((section) => ({ ...section, items: withIcons(section.entries) }));
+const MENU_ENTRIES = MENU_SECTIONS.flatMap((section) => section.items);
+const RAIL_ENTRIES = withIcons(navigationFor('rail', NAV_CONTEXT));
+const TAB_ENTRIES = withIcons(navigationFor('tab', NAV_CONTEXT));
+
+/** Until the first rail destination is live, the interim bar lists the drawer's entries. W2 replaces this shell. */
+const barEntries = (rail: boolean): readonly ShellEntry[] => {
+  const primary = rail ? RAIL_ENTRIES : TAB_ENTRIES;
+  return primary.length > 0 ? primary : MENU_ENTRIES;
+};
 
 const navSize = (value: string) => Number.parseFloat(value);
 const RAIL_WIDTH = navSize(navChrome.rail);
@@ -27,22 +46,18 @@ const ACTION_RAISE = navSize(navChrome.raise);
 const INDICATOR_SIZE = navSize(navChrome.indicator);
 
 function Destination({
-  href,
-  label,
-  short,
-  icon: Icon,
+  item: { entry, Icon },
   active,
   rail,
   expanded,
 }: {
-  href: string;
-  label: string;
-  short: string;
-  icon: ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+  item: ShellEntry;
   active: boolean;
   rail: boolean;
   expanded: boolean;
 }) {
+  const { path: href, label } = entry;
+  const short = entry.shortLabel ?? label;
   return (
     <View className={rail ? 'w-full' : 'min-w-0 flex-1'}>
       <Link href={href}>
@@ -87,7 +102,7 @@ function ScanButton({ rail }: { rail: boolean }) {
   );
 }
 
-const HAS_CAMERA = Platform.OS !== 'web';
+const HAS_CAMERA = Platform.OS !== 'web' && NAV_CONTEXT.flags.labs;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '/';
@@ -100,6 +115,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const open = useCameraLabStore((state) => state.open);
   const setOpen = useCameraLabStore((state) => state.setOpen);
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+  const destinations = barEntries(placement.rail);
+  const hasMenu = MENU_ENTRIES.length > 0;
   const railWidth = placement.hardwareWidth || (placement.expanded ? EXPANDED_RAIL_WIDTH : RAIL_WIDTH) + insets.right;
   const menuButton = (
     <Pressable
@@ -125,11 +142,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         showsHorizontalScrollIndicator={false}
         contentContainerClassName={placement.rail ? 'grow items-stretch justify-center gap-2 px-2 py-4' : 'flex-1 flex-row items-center'}
       >
-      {(HAS_CAMERA && !placement.rail ? DESTINATIONS.slice(0, 3) : DESTINATIONS).map((destination) => (
+      {(HAS_CAMERA && !placement.rail ? destinations.slice(0, 3) : destinations).map((item) => (
         <Destination
-          key={destination.href}
-          {...destination}
-          active={isActive(destination.href)}
+          key={item.entry.id}
+          item={item}
+          active={isActive(item.entry.path)}
           rail={placement.rail}
           expanded={placement.expanded}
         />
@@ -144,18 +161,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         )
       ) : null}
       {HAS_CAMERA && !placement.rail
-        ? DESTINATIONS.slice(3).map((destination) => (
+        ? destinations.slice(3).map((item) => (
             <Destination
-              key={destination.href}
-              {...destination}
-              active={isActive(destination.href)}
+              key={item.entry.id}
+              item={item}
+              active={isActive(item.entry.path)}
               rail={false}
               expanded={false}
             />
           ))
         : null}
       </ScrollView>
-      {placement.menuInRail ? <View className="shrink-0 items-center border-t border-ink-800 py-3">{menuButton}</View> : null}
+      {placement.menuInRail && hasMenu ? <View className="shrink-0 items-center border-t border-ink-800 py-3">{menuButton}</View> : null}
     </Nav>
   );
 
@@ -173,20 +190,20 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           {Platform.OS === 'web' ? (
             <Nav aria-label="Header navigation" className="hidden flex-row items-center gap-1 md:flex">
-              {DESTINATIONS.map((destination) => (
-                <Link key={destination.href} href={destination.href} aria-current={isActive(destination.href) ? 'page' : undefined}>
-                  <View className={`min-h-11 justify-center border-b-2 px-3 ${isActive(destination.href) ? 'border-royal-400 bg-royal-500/10' : 'border-transparent hover:bg-ink-800'}`}>
-                    <Text className={`text-sm font-semibold ${isActive(destination.href) ? 'text-silver-50' : 'text-silver-400'}`}>{destination.label}</Text>
+              {destinations.map(({ entry }) => (
+                <Link key={entry.id} href={entry.path} aria-current={isActive(entry.path) ? 'page' : undefined}>
+                  <View className={`min-h-11 justify-center border-b-2 px-3 ${isActive(entry.path) ? 'border-royal-400 bg-royal-500/10' : 'border-transparent hover:bg-ink-800'}`}>
+                    <Text className={`text-sm font-semibold ${isActive(entry.path) ? 'text-silver-50' : 'text-silver-400'}`}>{entry.label}</Text>
                   </View>
                 </Link>
               ))}
             </Nav>
           ) : null}
-          {placement.menuInRail ? null : menuButton}
+          {placement.menuInRail || !hasMenu ? null : menuButton}
         </Header>
         <View className="min-h-0 flex-1">{children}</View>
       </SafeArea>
-      {placement.kind !== 'header-only' ? navigation : null}
+      {placement.kind !== 'header-only' && destinations.length > 0 ? navigation : null}
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={closeMenu}>
         <SafeArea className="flex-1 bg-ink-950/95" edges={['top', 'bottom', 'left', 'right']}>
           <View role="dialog" aria-modal aria-label="Navigation menu" className="mx-auto w-full max-w-4xl flex-1 p-4">
@@ -197,14 +214,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Pressable>
             </View>
             <ScrollView className="flex-1" contentContainerClassName="gap-2 py-5">
-              <Nav aria-label="Mobile navigation" className="gap-2">
-                {DESTINATIONS.map((destination) => (
-                  <Link key={destination.href} href={destination.href} {...(Platform.OS === 'web' ? { onClick: closeMenu } : { onPress: closeMenu })} aria-current={isActive(destination.href) ? 'page' : undefined}>
-                    <View className={`min-h-14 flex-row items-center gap-4 border px-4 ${isActive(destination.href) ? 'border-royal-400 bg-royal-500/20' : 'border-ink-700 bg-ink-900'}`}>
-                      <destination.icon size={24} className="text-royal-300" />
-                      <Text className="text-lg font-semibold text-silver-50">{destination.label}</Text>
-                    </View>
-                  </Link>
+              <Nav aria-label="Mobile navigation" className="gap-6">
+                {MENU_SECTIONS.map((section) => (
+                  <View key={section.id} className="gap-2">
+                    <Text role="heading" className="text-sm font-semibold uppercase text-silver-400">{section.label}</Text>
+                    {section.items.map(({ entry, Icon }) => (
+                      <Link key={entry.id} href={entry.path} {...(Platform.OS === 'web' ? { onClick: closeMenu } : { onPress: closeMenu })} aria-current={isActive(entry.path) ? 'page' : undefined}>
+                        <View className={`min-h-14 flex-row items-center gap-4 border px-4 ${isActive(entry.path) ? 'border-royal-400 bg-royal-500/20' : 'border-ink-700 bg-ink-900'}`}>
+                          <Icon size={24} className="text-royal-300" />
+                          <Text className="text-lg font-semibold text-silver-50">{entry.label}</Text>
+                        </View>
+                      </Link>
+                    ))}
+                  </View>
                 ))}
               </Nav>
             </ScrollView>

@@ -25,3 +25,17 @@ Made with the product-decisions skill (BUILD / STRIKE / DEFER) under the owner's
 **Phase 0 check: CONFIRMED.** The shipped code matches it. `packages/ui/adaptive-navigation.ts:71` treats any fold, reserved hinge or hardware column as foldable. `:75-77` gives every foldable the rail. `:86` sets `menuInRail: rail && foldable`. `packages/app/screens/AppShell.tsx:119` gives the rail `pt-5`, which is 20 px. Tests `packages/ui/adaptive-navigation.test.ts:58-62` cover it. AUDIT.md item 1 lists this policy as kept.
 
 Mike, 2026-11-28: "leave what we just did with the rail etc! we can revisit if needed." The shipped behaviour from PR #19 stays. Every native foldable, folded or open, shows the right rail with the menu button at the bottom, and the rail has 20px of top padding. Tablets, headsets and phones are unchanged. The prompt's navigation spec puts folded foldables on bottom tabs; that does not apply. W2 keeps the #19 placement policy (`menuInRail`) and must not change folded-foldable behaviour unless Mike reopens it.
+
+## Q4 follow-up after the Phase 0 audit (PR #28)
+
+The audit refuted one clause: `@delmaredigital/payload-better-auth@0.40.0-next.2` does not work out of the box. NYC-MON's next.0 patch fails on it (hunk #3), and without the patch the admin build fails to resolve `drizzle-orm` (imported from `dist/adapter/atomic-postgres.js:1`). The bugs NYC-MON patched still exist in `@better-auth/core` 1.7.29, better-call 1.4.6 and better-auth 1.7.29; only the JWKS fix landed upstream.
+
+Decision: BUILD on the newest versions, per decision 15.
+- W4 uses payload-better-auth next.2, better-auth 1.7.29 and better-call 1.4.6.
+- W4 re-creates each still-needed patch against those versions, with a regression test per patch that fails without it.
+- W4 adds `drizzle-orm` at the version next.2's adapter expects, as a declared dependency where the admin resolves it.
+- Install waits out pnpm's 24-hour release-age gate on better-auth 1.7.29 (clear after 2026-11-29T16:31Z). No gate bypass.
+- The pinned-next.0 fallback is not used.
+- The same fixes go upstream to delmaredigital/payload-better-auth and better-auth as issues or PRs, linked from the patch files.
+
+W0 also carries the two audit requirements: React 19.3.1 (catalog and overrides), and a Node floor of `^24.22.3`.
