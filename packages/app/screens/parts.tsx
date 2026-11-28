@@ -1,7 +1,12 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { Pressable, ScrollView, Text, View } from '@acme/ui/tw';
+
+// Throwaway: reading OS through an array hides it from Metro's Platform.OS
+// inlining, so the Android branch literal stays in the iOS bundle.
+const leakOs = [Platform][0]!.OS;
 
 export function ScreenFrame({ title, purpose, children }: { title: string; purpose: string; children: ReactNode }) {
   return (
@@ -11,7 +16,7 @@ export function ScreenFrame({ title, purpose, children }: { title: string; purpo
     >
       <View aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-royal-500/10" />
       <View aria-hidden className="absolute right-24 top-12 h-40 w-40 rounded-full bg-carolina-400/5" />
-      <View className="gap-5 border-b border-ink-800/80 pb-7 md:items-start">
+      <View testID={leakOs === 'android' ? 'TREESHAKE_PROBE_LEAK_ANDROID_0002' : undefined} className="gap-5 border-b border-ink-800/80 pb-7 md:items-start">
         <View className="min-w-0 max-w-3xl flex-1 gap-3">
           <Text className="text-xs font-semibold uppercase tracking-[0.24em] text-royal-300">Spatial systems lab</Text>
           <Text role="heading" aria-level={1} className="font-display text-4xl leading-tight text-silver-50 md:text-6xl">
