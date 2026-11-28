@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  DRAWER_GROUPS,
+  MAX_TABS,
+  NAV_REGISTRY,
+  drawerSections,
+  featureFlags,
+  navigationFor,
+  registryProblems,
+  type NavContext,
+  type NavEntry,
+} from './registry.ts';
+
+const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
+const prod: NavContext = { ...dev, flags: featureFlags({ production: true }) };
+const ids = (entries: readonly NavEntry[]) => entries.map((entry) => entry.id);
+
+test('the shipped registry is well formed', () => {
+  assert.deepEqual(registryProblems(), []);
+});
+
+test('the five starter screens are the only live routes, all in the labs group', () => {
+  const live = NAV_REGISTRY.filter((entry) => entry.status === 'live');
+  assert.deepEqual(live.map((entry) => entry.path), ['/', '/native', '/hybrid', '/game', '/immersive']);
+  for (const entry of live) {
+    assert.equal(entry.group, 'labs');
+    assert.equal(entry.flag, 'labs');
+    assert.deepEqual(entry.surfaces, ['drawer']);
+  }
+});
+
+test('every live route names the Payload global that will hold its copy', () => {
+  for (const entry of NAV_REGISTRY.filter((e) => e.status === 'live')) {
+    assert.match(entry.contentGlobal, /^[a-z0-9]+(-[a-z0-9]+)*$/, entry.id);
+  }
+  const globals: readonly string[] = NAV_REGISTRY.map((entry) => entry.contentGlobal);
+  assert.equal(new Set(globals).size, globals.length, 'content globals are unique');
+  for (const slug of ['product-page', 'bag', 'checkout']) assert.ok(globals.includes(slug), slug);
+});
+
+test('labs is on in development and off in production', () => {
+  assert.equal(featureFlags({ production: false }).labs, true);
+  assert.equal(featureFlags({ production: true }).labs, false);
+  assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
+  assert.deepEqual(navigationFor('drawer', prod), []);
+  assert.deepEqual(drawerSections(prod), []);
+});
+
+test('planned routes reach no nav surface, whatever the flags or session', () => {
+  for (const app of ['mobile', 'web'] as const) {
+    for (const labs of [true, false]) {
+      for (const session of [null, { roles: ['admin', 'customer', 'designer'] as const }]) {
+        for (const surface of ['tab', 'rail', 'drawer', 'action'] as const) {
+          for (const entry of navigationFor(surface, { app, flags: { labs }, session })) assert.equal(entry.status, 'live', `${surface} rendered ${entry.id}`);
+        }
+      }
+    }
+  }
+});
+
+test('the spec destinations are listed on the right surfaces, in order', () => {
+  const on = (surface: string) => NAV_REGISTRY.filter((entry) => (entry.surfaces as readonly string[]).includes(surface)).map((entry) => entry.label);
+  assert.deepEqual(on('rail'), ['Shop', 'Spaces', 'Showroom', 'Inbox', 'Account']);
+  assert.deepEqual(on('tab'), on('rail'));
+  assert.ok(on('tab').length <= MAX_TABS);
+  assert.deepEqual(on('action'), ['Search', 'Shopping bag', 'Notifications']);
+  const group = (id: string) => NAV_REGISTRY.filter((entry) => 'group' in entry && entry.group === id).map((entry) => entry.label);
+  assert.deepEqual(group('shopping'), ['Wishlist', 'My orders', 'Track delivery', 'Returns and exchanges', 'Material samples', 'Recently viewed']);
+  assert.deepEqual(group('design'), ['Consultations', 'My quotes', 'Store locator', 'Studio+']);
+  assert.deepEqual(group('customer'), ['Gift cards', 'Customer care', 'Settings']);
+  assert.deepEqual(DRAWER_GROUPS.map((g) => g.id), ['shopping', 'design', 'customer', 'labs']);
+});
+
+const live = (entry: Partial<NavEntry> & Pick<NavEntry, 'id' | 'path'>): NavEntry => ({
+  status: 'live',
+  surfaces: ['drawer'],
+  group: 'customer',
+  label: entry.id,
+  contentGlobal: entry.id,
+  icon: 'Star',
+  apps: ['mobile', 'web'],
+  ...entry,
+});
+
+test('role and sign-in gates hide entries from the wrong session', () => {
+  const registry = [
+    live({ id: 'staff', path: '/staff', roles: ['ops', 'admin'] }),
+    live({ id: 'mine', path: '/mine', auth: 'signed-in' }),
+    live({ id: 'join', path: '/join', auth: 'signed-out' }),
+    live({ id: 'web-only', path: '/web', apps: ['web'] }),
+  ];
+  const at = (session: NavContext['session'], app: NavContext['app'] = 'mobile') => ids(navigationFor('drawer', { app, flags: { labs: true }, session }, registry));
+  assert.deepEqual(at(null), ['join']);
+  assert.deepEqual(at({ roles: ['customer'] }), ['mine']);
+  assert.deepEqual(at({ roles: ['ops'] }), ['staff', 'mine']);
+  assert.deepEqual(at(null, 'web'), ['join', 'web-only']);
+});
+
+test('drawer sections follow group order and drop empty groups', () => {
+  const registry = [live({ id: 'b', path: '/b', group: 'labs' }), live({ id: 'a', path: '/a', group: 'shopping' })];
+  const sections = drawerSections(dev, registry);
+  assert.deepEqual(sections.map((s) => [s.id, ids(s.entries)]), [['shopping', ['a']], ['labs', ['b']]]);
+});
+
+test('registryProblems catches malformed entries', () => {
+  const tab = (n: number) => live({ id: `t${n}`, path: `/t${n}`, surfaces: ['tab', 'rail'], group: undefined });
+  const cases: [string, NavEntry[], RegExp][] = [
+    ['duplicate id', [live({ id: 'x', path: '/a' }), live({ id: 'x', path: '/b' })], /duplicate id "x"/],
+    ['duplicate path', [live({ id: 'a', path: '/a' }), live({ id: 'b', path: '/a' })], /duplicate path "\/a"/],
+    ['drawer without group', [live({ id: 'a', path: '/a', group: undefined })], /drawer entry without a group/],
+    ['drawer repeats rail', [live({ id: 'a', path: '/a', surfaces: ['rail', 'drawer'] })], /repeats a rail destination/],
+    ['six tabs', [1, 2, 3, 4, 5, 6].map(tab), /6 tab entries/],
+    ['trailing slash', [live({ id: 'a', path: '/a/' })], /must start with/],
+    ['content global not kebab-case', [live({ id: 'a', path: '/a', contentGlobal: 'Product Page' })], /not a kebab-case slug/],
+    ['duplicate content global', [live({ id: 'a', path: '/a', contentGlobal: 'x' }), live({ id: 'b', path: '/b', contentGlobal: 'x' })], /duplicate content global "x"/],
+    ['nav entry without icon', [live({ id: 'a', path: '/a', icon: undefined })], /without an icon/],
+  ];
+  for (const [name, registry, pattern] of cases) {
+    assert.ok(registryProblems(registry).some((problem) => pattern.test(problem)), name);
+  }
+});
