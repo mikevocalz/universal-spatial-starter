@@ -41,7 +41,6 @@
   "dependencies": {
     "@acme/theme": "workspace:*",
     "@expo/html-elements": "catalog:",
-    "@expo/material-symbols": "catalog:",
     "@expo/ui": "catalog:",
     "@legendapp/list": "catalog:",
     "@legendapp/motion": "catalog:",
@@ -51,7 +50,6 @@
     "@tanstack/react-table": "catalog:",
     "@tanstack/react-virtual": "catalog:",
     "expo-drag-drop-content-view": "catalog:",
-    "expo-glass-effect": "catalog:",
     "expo-paste-input": "catalog:",
     "expo-symbols": "catalog:",
     "lucide-react": "catalog:",

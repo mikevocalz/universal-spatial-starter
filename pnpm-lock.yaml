@@ -164,24 +164,15 @@ settings:
 
 catalogs:
   default:
-    '@eslint/eslintrc':
-      specifier: ^3.3.7
-      version: 3.3.7
     '@expo/env':
       specifier: 2.6.0
       version: 2.6.0
     '@expo/html-elements':
       specifier: 58.0.3
       version: 58.0.3
-    '@expo/material-symbols':
-      specifier: 0.1.1
-      version: 0.1.1
     '@expo/ui':
       specifier: 58.0.30
       version: 58.0.30
-    '@gsap/react':
-      specifier: 2.1.2
-      version: 2.1.2
     '@legendapp/list':
       specifier: 3.9.1
       version: 3.9.1
@@ -269,9 +260,6 @@ catalogs:
     babel-preset-expo:
       specifier: 58.0.27
       version: 58.0.27
-    canvaskit-wasm:
-      specifier: 0.41.1
-      version: 0.41.1
     eslint:
       specifier: ^9.39.5
       version: 9.39.5
@@ -305,9 +293,6 @@ catalogs:
     expo-font:
       specifier: 58.0.12
       version: 58.0.12
-    expo-glass-effect:
-      specifier: 58.0.6
-      version: 58.0.6
     expo-image:
       specifier: 58.0.19
       version: 58.0.19
@@ -332,9 +317,6 @@ catalogs:
     expo-system-ui:
       specifier: 58.0.7
       version: 58.0.7
-    gsap:
-      specifier: 3.15.1
-      version: 3.15.1
     kinetrell:
       specifier: github:mikevocalz/Kinetrell#344de51531ce050c4311d3feb70e4d596bdc8041
       version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/344de51531ce050c4311d3feb70e4d596bdc8041
@@ -464,9 +446,6 @@ catalogs:
     vite:
       specifier: ^8.4.0
       version: 8.4.0
-    vite-plugin-react-native-web:
-      specifier: ^3.2.0
-      version: 3.2.0
     zustand:
       specifier: 5.1.0
       version: 5.1.0
@@ -523,9 +502,6 @@ importers:
       '@expo-pico/core':
         specifier: github:mikevocalz/expo-pico#release/core
         version: https://codeload.github.com/mikevocalz/expo-pico/tar.gz/9548d951636b59d03e140b805b6d060431c471c3(expo@58.1.0)(nitro-core@1.0.0-alpha.nightly.138.g43e09c161101)(react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101(patch_hash=d5b4681d80438fa601aea432b85bed190ec76bca5fa0a87dc7e25672bbf537fc)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
-      '@expo-pico/platform-service-common':
-        specifier: github:mikevocalz/expo-pico#release/platform-service-common
-        version: https://codeload.github.com/mikevocalz/expo-pico/tar.gz/5d72cbf6c1937091f60e7f9d9018d503f8ab4241
       '@expo/dom-webview':
         specifier: 58.0.2
         version: 58.0.2(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -553,12 +529,6 @@ importers:
       '@rive-app/react-native':
         specifier: 'catalog:'
         version: https://codeload.github.com/mikevocalz/rive-react-native-nitro-v1/tar.gz/3edb33b456741d5984a5e66b281d0f96fb21c1d4(patch_hash=645c45252e64dd0158aa67eee6cb5c4a24cf7e903c9e97e870f359c3a538e2d8)(nitro-core@1.0.0-alpha.nightly.138.g43e09c161101)(react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101(patch_hash=d5b4681d80438fa601aea432b85bed190ec76bca5fa0a87dc7e25672bbf537fc)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      '@tanstack/react-pacer':
-        specifier: 'catalog:'
-        version: 0.24.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      canvaskit-wasm:
-        specifier: 'catalog:'
-        version: 0.41.1
       expo:
         specifier: 'catalog:'
         version: 58.1.0(4b330599f3bd621c311575020d66ff90)
@@ -601,9 +571,6 @@ importers:
       expo-system-ui:
         specifier: 'catalog:'
         version: 58.0.7(expo@58.1.0)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)
-      lucide-react-native:
-        specifier: 'catalog:'
-        version: 1.81.0(@types/react@19.3.3)(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       nitro-canvas-in-Vision:
         specifier: 'catalog:'
         version: file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz(nitro-core@1.0.0-alpha.nightly.138.g43e09c161101)(react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101(patch_hash=d5b4681d80438fa601aea432b85bed190ec76bca5fa0a87dc7e25672bbf537fc)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -673,15 +640,9 @@ importers:
       react-native-worklets:
         specifier: 'catalog:'
         version: 0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
-      solito:
-        specifier: 'catalog:'
-        version: 5.0.0
       uniwind:
         specifier: 'catalog:'
         version: 1.14.0(@expo/metro-config@57.0.8(expo@58.1.0)(supports-color@8.1.1)(typescript@6.0.3))(metro-cache@0.87.1(supports-color@8.1.1))(metro-transform-worker@0.87.0(supports-color@8.1.1))(metro@0.87.1(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(tailwindcss@4.3.5)
-      zustand:
-        specifier: 'catalog:'
-        version: 5.1.0(@types/react@19.3.3)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0))
     devDependencies:
       '@acme/config':
         specifier: workspace:*
@@ -722,9 +683,6 @@ importers:
       '@acme/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      canvaskit-wasm:
-        specifier: 'catalog:'
-        version: 0.41.1
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -765,9 +723,6 @@ importers:
       '@vitest/browser-playwright':
         specifier: ^5.1.2
         version: 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))(vitest@5.1.2)
-      '@vitest/coverage-v8':
-        specifier: ^5.1.2
-        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
@@ -792,9 +747,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.4.0(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)
-      vite-plugin-react-native-web:
-        specifier: 'catalog:'
-        version: 3.2.0(inline-style-prefixer@7.0.1)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.1.1)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
@@ -816,9 +768,6 @@ importers:
       '@acme/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@gsap/react':
-        specifier: 'catalog:'
-        version: 2.1.2(gsap@3.15.1)(react@19.3.0)
       '@next/env':
         specifier: 'catalog:'
         version: 16.4.6
@@ -831,15 +780,6 @@ importers:
       '@rive-app/react-webgl2':
         specifier: 'catalog:'
         version: 4.41.0(react@19.3.0)
-      canvaskit-wasm:
-        specifier: 'catalog:'
-        version: 0.41.1
-      gsap:
-        specifier: 'catalog:'
-        version: 3.15.1
-      kinetrell:
-        specifier: 'catalog:'
-        version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/344de51531ce050c4311d3feb70e4d596bdc8041(f1d3e9d3d64f32b01553a54873959df6)
       lenis:
         specifier: 'catalog:'
         version: 1.3.29(react@19.3.0)
@@ -858,9 +798,6 @@ importers:
       react-native:
         specifier: 'catalog:'
         version: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
-      react-native-css:
-        specifier: 'catalog:'
-        version: 3.0.7(@expo/metro-config@58.0.24(expo@58.1.0)(supports-color@8.1.1)(typescript@6.0.3))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       react-native-gesture-handler:
         specifier: 'catalog:'
         version: 3.3.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -873,16 +810,10 @@ importers:
       solito:
         specifier: 'catalog:'
         version: 5.0.0
-      zustand:
-        specifier: 'catalog:'
-        version: 5.1.0(@types/react@19.3.3)(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0))
     devDependencies:
       '@acme/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@eslint/eslintrc':
-        specifier: 'catalog:'
-        version: 3.3.7(supports-color@8.1.1)
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -916,9 +847,6 @@ importers:
       unplugin-typegpu:
         specifier: 'catalog:'
         version: 0.12.9(acorn@8.17.0)(esbuild@0.28.1)(rolldown@1.2.11)(rollup@4.54.0)(supports-color@8.1.1)(typegpu@0.12.12)(vite@8.3.2(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.28.1)(lightningcss@1.33.0)(postcss@8.5.28))
-      web-vitals:
-        specifier: 6.2.3
-        version: 6.2.3
 
   packages/app:
     dependencies:
@@ -1168,9 +1096,6 @@ importers:
       '@expo/html-elements':
         specifier: 'catalog:'
         version: 58.0.3(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      '@expo/material-symbols':
-        specifier: 'catalog:'
-        version: 0.1.1
       '@expo/ui':
         specifier: 'catalog:'
         version: 58.0.30(@babel/core@7.29.7(supports-color@8.1.1))(expo@58.1.0)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -1204,9 +1129,6 @@ importers:
       expo-drag-drop-content-view:
         specifier: 'catalog:'
         version: 0.9.2(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      expo-glass-effect:
-        specifier: 'catalog:'
-        version: 58.0.6(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-paste-input:
         specifier: 'catalog:'
         version: 0.2.2(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -2001,10 +1923,6 @@ packages:
       nitro-core:
         optional: true
 
-  '@expo-pico/platform-service-common@https://codeload.github.com/mikevocalz/expo-pico/tar.gz/5d72cbf6c1937091f60e7f9d9018d503f8ab4241':
-    resolution: {gitHosted: true, integrity: sha512-7+pPgCv9pMROek7ZBQjKarDujeI+YVthmS/IC4i3CBPLAGbwt+/dSWQxiM+ki2NCp4nZKpf8xQQEB7Bd61HAag==, tarball: https://codeload.github.com/mikevocalz/expo-pico/tar.gz/5d72cbf6c1937091f60e7f9d9018d503f8ab4241}
-    version: 1.0.0
-
   '@expo/cli@58.1.22':
     resolution: {integrity: sha512-4hZuA2DkV7dQyXkOk0Ek1NzePRGRTxy6bFQqK12k8xYSsv1R5nGLiAu8kDWyNuA9BP4ORN7vOfkuTUnMGRhS6Q==}
     hasBin: true
@@ -2120,10 +2038,6 @@ packages:
     peerDependenciesMeta:
       expo:
         optional: true
-
-  '@expo/material-symbols@0.1.1':
-    resolution: {integrity: sha512-ruA6hZATOPKxo1qSd1NE3HI9FrmEDwcMDhsvzTAdMkP9AapdHfJ/0tKmBMWFJir85voxs1twYxLVrGW9OLGaOg==}
-    hasBin: true
 
   '@expo/metro-config@57.0.8':
     resolution: {integrity: sha512-cZOVjbljqRBMCXcloc5k23gsFOhWdiKXhDkp5jU/wY6IXR6G7cYtNOwxKfxI1QLhs0KcXY0gDmZ2UIueoHzY7g==}
@@ -5830,11 +5744,6 @@ packages:
     resolution: {integrity: sha512-vEZcHIlnKeN8JSVtYFczj8sWJfHIJOkz+YG00O/oul/Bete+t1ZhTi+O6JRRLFYvGW+yJkZ0YgL16iStnbkUqQ==}
     engines: {node: '>=0.4.0'}
 
-  flow-remove-types@2.333.0:
-    resolution: {integrity: sha512-AjGzgxMql/Qir2G3BdzU83q4ks+lDWO92EIi8Ekt3gKaGN1hTRqOOVoJO2zLnN20GOvMcsTxv1LQnCKeDeHZ9g==}
-    engines: {node: '>=4'}
-    hasBin: true
-
   for-each@0.3.5:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
     engines: {node: '>= 0.4'}
@@ -5918,9 +5827,6 @@ packages:
 
   gsap@3.15.0:
     resolution: {integrity: sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A==}
-
-  gsap@3.15.1:
-    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   h3@2.0.1-rc.20:
     resolution: {integrity: sha512-28ljodXuUp0fZovdiSRq4G9OgrxCztrJe5VdYzXAB7ueRvI7pIUqLU14Xi3XqdYJ/khXjfpUOOD2EQa6CmBgsg==}
@@ -6984,10 +6890,6 @@ packages:
   node-int64@0.4.0:
     resolution: {integrity: sha512-O5lz91xSOeoXP6DulyHfllpq+Eg00MWitZIbtPfoSEvqIHdl5gfcY6hYzDWnj0qD5tz52PI08u9qUvSVeUBeHw==}
 
-  node-modules-regexp@1.0.0:
-    resolution: {integrity: sha512-JMaRS9L4wSRIR+6PTVEikTrq/lMGEZR43a48ETeilY0Q0iMwVnccMFrUM1k+tNzmYuIU0Vh710bCUqHX+/+ctQ==}
-    engines: {node: '>=0.10.0'}
-
   node-releases@2.0.51:
     resolution: {integrity: sha512-wRNIrw4DmVLKQlbgOMdkMx27Wrpzes2hh5Jtbi2bjPd+4wJstWIqP5A+lscnqbm0xxmT5Bpg8Lec5ItEBwx6BQ==}
     engines: {node: '>=18'}
@@ -7164,10 +7066,6 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
-
-  pirates@3.0.2:
-    resolution: {integrity: sha512-c5CgUJq6H2k6MJz72Ak1F5sN9n9wlSlJyEnwvpm9/y3WB4E3pHBDT2c6PEiS1vyJvq2bUxUAIu0EGf8Cx4Ic7Q==}
-    engines: {node: '>= 4'}
 
   playwright-core@1.65.1:
     resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
@@ -8376,13 +8274,6 @@ packages:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
 
-  vite-plugin-react-native-web@3.2.0:
-    resolution: {integrity: sha512-Vc1eAJ9i6K7A5O1W19XTGcw5UadPmexMihd5/j36qTv6VlCdengolwAJiuhNJcLM6HeVR+Q1ORr3fD48UXCnMQ==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      inline-style-prefixer: '*'
-      react-native-web: 0.21.4
-
   vite@8.3.2:
     resolution: {integrity: sha512-SQr1x6W5vVSbROg7vsyXIaxK9b0G7zsT68acdWWRmnBUsgDieLCRG+Rep9WdZgcposvv/GSnr4GUUBqB3vXq6w==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -8518,9 +8409,6 @@ packages:
       jsdom:
         optional: true
 
-  vlq@0.2.3:
-    resolution: {integrity: sha512-DRibZL6DsNhIgYQ+wNdWDL2SL3bKPlVrRiBqV5yuMm++op8W4kGFtaQfCs4KEJn0wBZcHVHJ3eoywX8983k1ow==}
-
   vlq@1.0.1:
     resolution: {integrity: sha512-gQpnTgkubC6hQgdIcRdYGDSDc+SaujOdyesZQMv6JlfQee/9Mp0Qhnys6WxDWvQnL5WZdT7o2Ul187aSt0Rq+w==}
 
@@ -8536,9 +8424,6 @@ packages:
 
   wcwidth@1.0.1:
     resolution: {integrity: sha512-XHPEwS0q6TaxcvG85+8EYkbiCux2XtWG2mkc47Ng2A77BQu9+DqIOJldST4HgPkuea7dvKSj5VgX3P1d4rW8Tg==}
-
-  web-vitals@6.2.3:
-    resolution: {integrity: sha512-Dmy+vdO1UPMqXiAtZSNayhl4f794Bxfd94W4HIj2HlYtczEQfEOon969memlcpcHrTuOKLa5baFjX7WbgmOq+A==}
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
@@ -9264,7 +9149,8 @@ snapshots:
       '@babel/helper-string-parser': 8.1.3
       '@babel/helper-validator-identifier': 8.0.6
 
-  '@bcoe/v8-coverage@1.0.2': {}
+  '@bcoe/v8-coverage@1.0.2':
+    optional: true
 
   '@blazediff/core@1.10.0': {}
 
@@ -9451,8 +9337,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
       - typescript
-
-  '@expo-pico/platform-service-common@https://codeload.github.com/mikevocalz/expo-pico/tar.gz/5d72cbf6c1937091f60e7f9d9018d503f8ab4241': {}
 
   '@expo/cli@58.1.22(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.14)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-router@58.0.10)(expo@58.1.0)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react-server-dom-webpack@19.2.7(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(webpack@5.108.4(esbuild@0.28.1)(lightningcss@1.30.1)(postcss@8.5.28)))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
@@ -9980,8 +9864,6 @@ snapshots:
     optionalDependencies:
       expo: 58.1.0(4b330599f3bd621c311575020d66ff90)
 
-  '@expo/material-symbols@0.1.1': {}
-
   '@expo/metro-config@57.0.8(expo@58.1.0)(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -10332,11 +10214,6 @@ snapshots:
       gsap: 3.15.0
       react: 19.3.0
     optional: true
-
-  '@gsap/react@2.1.2(gsap@3.15.1)(react@19.3.0)':
-    dependencies:
-      gsap: 3.15.1
-      react: 19.3.0
 
   '@humanfs/core@0.19.1': {}
 
@@ -12187,6 +12064,7 @@ snapshots:
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.1.1)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
     optionalDependencies:
       '@vitest/browser': 5.1.2(vite@8.4.0(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))(vitest@5.1.2)
+    optional: true
 
   '@vitest/expect@3.2.4':
     dependencies:
@@ -12196,11 +12074,13 @@ snapshots:
       chai: 5.3.3
       tinyrainbow: 2.0.0
 
-  '@vitest/istanbul-lib-coverage@2.1.1': {}
+  '@vitest/istanbul-lib-coverage@2.1.1':
+    optional: true
 
   '@vitest/istanbul-lib-report@2.1.1':
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
+    optional: true
 
   '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))':
     dependencies:
@@ -12536,6 +12416,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       estree-walker: 3.0.3
       js-tokens: 10.0.0
+    optional: true
 
   async-function@1.0.0: {}
 
@@ -14140,12 +14021,6 @@ snapshots:
     dependencies:
       flow-estree: 0.331.0
 
-  flow-remove-types@2.333.0:
-    dependencies:
-      hermes-parser: 0.36.1
-      pirates: 3.0.2
-      vlq: 0.2.3
-
   for-each@0.3.5:
     dependencies:
       is-callable: 1.2.7
@@ -14231,8 +14106,6 @@ snapshots:
 
   gsap@3.15.0:
     optional: true
-
-  gsap@3.15.1: {}
 
   h3@2.0.1-rc.20(crossws@0.4.12(srvx@1.0.5)):
     dependencies:
@@ -14539,7 +14412,8 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  js-tokens@10.0.0: {}
+  js-tokens@10.0.0:
+    optional: true
 
   js-tokens@4.0.0: {}
 
@@ -14591,17 +14465,6 @@ snapshots:
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
       react-native-gesture-handler: 3.2.1(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-reanimated: 4.7.0(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      react-native-worklets: 0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
-
-  kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/344de51531ce050c4311d3feb70e4d596bdc8041(f1d3e9d3d64f32b01553a54873959df6):
-    optionalDependencies:
-      '@gsap/react': 2.1.2(gsap@3.15.1)(react@19.3.0)
-      gsap: 3.15.1
-      lenis: 1.3.29(react@19.3.0)
-      react: 19.3.0
-      react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
-      react-native-gesture-handler: 3.3.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      react-native-reanimated: 4.7.1(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-worklets: 0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
 
   kleur@3.0.3: {}
@@ -14792,6 +14655,7 @@ snapshots:
       '@babel/parser': 7.29.9
       '@babel/types': 7.29.8
       source-map-js: 1.2.2
+    optional: true
 
   makeerror@1.0.12:
     dependencies:
@@ -15498,8 +15362,6 @@ snapshots:
 
   node-int64@0.4.0: {}
 
-  node-modules-regexp@1.0.0: {}
-
   node-releases@2.0.51: {}
 
   normalize-path@3.0.0:
@@ -15739,10 +15601,6 @@ snapshots:
   picomatch@2.3.1: {}
 
   picomatch@4.0.7: {}
-
-  pirates@3.0.2:
-    dependencies:
-      node-modules-regexp: 1.0.0
 
   playwright-core@1.65.1: {}
 
@@ -17225,12 +17083,6 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-plugin-react-native-web@3.2.0(inline-style-prefixer@7.0.1)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)):
-    dependencies:
-      flow-remove-types: 2.333.0
-      inline-style-prefixer: 7.0.1
-      react-native-web: 0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-
   vite@8.3.2(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2):
     dependencies:
       lightningcss: 1.33.0
@@ -17297,8 +17149,6 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vlq@0.2.3: {}
-
   vlq@1.0.1: {}
 
   walker@1.0.8:
@@ -17316,8 +17166,6 @@ snapshots:
   wcwidth@1.0.1:
     dependencies:
       defaults: 1.0.4
-
-  web-vitals@6.2.3: {}
 
   webidl-conversions@3.0.1: {}
 
