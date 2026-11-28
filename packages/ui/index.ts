@@ -130,3 +130,6 @@ export type { TextEffectOptions, GlitchIntensity, GlitchSpeed, TextGlowLevel } f
 export { useSafeInsets } from './use-safe-insets';
 
 export { EditorialCard } from './EditorialCard';
+
+// Tree-shaking probe: exported here, imported nowhere. See docs/perf/BUNDLE-BASELINE.md.
+export { treeshakeProbeUi } from './__treeshake-probe';

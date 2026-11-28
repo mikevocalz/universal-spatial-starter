@@ -1,0 +1,56 @@
+lucide-react-native	1.81.0	ESM+CJS	type=-	main=dist/cjs/lucide-react-native.js	module=dist/esm/lucide-react-native.mjs	react-native=dist/esm/lucide-react-native.mjs	sideEffects=false	exports=3 subpaths; ".": types|react-native|import|browser|require
+three	0.187.0	ESM (type:module)	type=module	main=./build/three.cjs	module=./build/three.module.js	react-native=-	sideEffects=["./src/nodes/**/*"]	exports=8 subpaths; ".": import|require
+typegpu	0.12.12	ESM (type:module)	type=module	main=./index.js	module=-	react-native=-	sideEffects=false	exports=6 subpaths; ".": types|default
+react-native-reanimated	4.7.1	ESM+CJS	type=-	main=lib/module/index	module=lib/module/index	react-native=src/index	sideEffects=["./src/layoutReanimation/animationsManager.native.ts","./lib/module/layoutReanimation/animationsManager.native.js","./src/core.ts","./lib/module/core.js","./src/initializers.native.ts","./lib/module/initializers.native.js","./src/index.ts","./lib/module/index.js"]	exports=-
+@shopify/react-native-skia	3.13.1	ESM+CJS	type=-	main=lib/module/index.js	module=lib/module/index.js	react-native=src/index.ts	sideEffects="-"	exports=-
+react-native-skia	3.13.1	ESM+CJS	type=-	main=lib/module/index.js	module=lib/module/index.js	react-native=src/index.ts	sideEffects="-"	exports=-
+@tanstack/react-table	9.3.1	ESM (type:module)	type=module	main=-	module=-	react-native=-	sideEffects=false	exports=6 subpaths; ".": ./dist/index.js
+@legendapp/list	UNRESOLVED
+@expo/ui	58.0.30	CJS/unspecified	type=-	main=-	module=-	react-native=-	sideEffects=["*.fx.js","*.fx.ts"]	exports=15 subpaths; ".": types|expo-source|default
+culori	UNRESOLVED
+react-native-svg	15.16.0	ESM+CJS	type=-	main=lib/commonjs/index.js	module=lib/module/index.js	react-native=src/index.ts	sideEffects="-"	exports=-
+react-native-worklets	UNRESOLVED
+react-native-keyboard-controller	1.22.7	ESM+CJS	type=-	main=lib/commonjs/index	module=lib/module/index	react-native=src/index	sideEffects="-"	exports=-
+react-native-pulsar	1.7.0	CJS/unspecified	type=-	main=./lib/module/index.js	module=-	react-native=-	sideEffects="-"	exports=3 subpaths; ".": types|source|react-native|default
+tailwind-variants	4.1.0	ESM (type:module)	type=module	main=./dist/index.cjs	module=./dist/index.js	react-native=-	sideEffects=false	exports=7 subpaths; ".": import|require
+tailwind-merge	3.7.1	ESM+CJS	type=-	main=./dist/bundle-cjs.js	module=-	react-native=-	sideEffects=false	exports=3 subpaths; ".": types|require|import|default
+@typegpu/gl	0.12.11	ESM (type:module)	type=module	main=./index.js	module=-	react-native=-	sideEffects=false	exports=2 subpaths; ".": types|module|import
+lucide-react	1.81.0	ESM+CJS	type=-	main=dist/cjs/lucide-react.js	module=dist/esm/lucide-react.mjs	react-native=-	sideEffects=false	exports=13 subpaths; ".": types|module|node|import|require|default
+gsap	UNRESOLVED
+@legendapp/motion	2.5.3	ESM+CJS	type=-	main=lib/commonjs/	module=lib/module/	react-native=src/	sideEffects=false	exports=6 subpaths; ".": types|import|require
+react-native-gesture-handler	UNRESOLVED
+skia-wasm	0.1.0	ESM+CJS	type=-	main=./dist/lib/index.js	module=./dist/lib/index.js	react-native=-	sideEffects=false	exports=4 subpaths; ".": types|default
+@reactvision/react-viro	3.3.0-moyo.1	ESM+CJS	type=-	main=dist/index.js	module=dist/index.js	react-native=-	sideEffects="-"	exports=-
+@rive-app/react-webgl2	4.41.0	CJS/unspecified	type=-	main=dist/index.js	module=-	react-native=-	sideEffects="-"	exports=-
+@rive-app/react-native	0.5.20-nitro-v1.0	ESM+CJS	type=-	main=./lib/index.js	module=./lib/index.js	react-native=./lib/index.js	sideEffects="-"	exports=2 subpaths; ".": source|types|default
+expo-router	58.0.33	CJS/unspecified	type=-	main=build/index.js	module=-	react-native=-	sideEffects=["rsc/entry.js","entry-classic.js","entry.js"]	exports=42 subpaths; ".": types|expo-source|default
+react-native	0.88.1	CJS/unspecified	type=-	main=./index.js	module=-	react-native=-	sideEffects="-"	exports=12 subpaths; ".": react-native-legacy-deep-imports|types|default
+expo	58.1.0	ESM+CJS	type=-	main=build/Expo.js	module=build/Expo.js	react-native=-	sideEffects=["*.fx.tsx","*.fx.web.tsx","*.fx.js","*.fx.web.js","./src/winter/*.ts","./build/winter/*.js","./src/async-require/*.ts","./build/async-require/*.js"]	exports=29 subpaths; ".": types|expo-source|default
+react-reconciler	UNRESOLVED
+whatwg-url-minimum	UNRESOLVED
+react-native-web	0.21.4	ESM+CJS	type=-	main=dist/cjs/index.js	module=dist/index.js	react-native=-	sideEffects=false	exports=-
+kinetrell	UNRESOLVED
+next	16.4.6	CJS/unspecified	type=-	main=./dist/server/next.js	module=-	react-native=-	sideEffects="-"	exports=-
+react-dom	19.3.0	CJS/unspecified	type=-	main=index.js	module=-	react-native=-	sideEffects="-"	exports=14 subpaths; ".": react-server|default
+@rive-app/webgl2	UNRESOLVED
+semver	UNRESOLVED
+@legendapp/list	3.9.1	ESM	type=-	main=-	module=-	react-native=-	sideEffects=false	exports=7 subpaths; ".": ./animated|./keyboard|./keyboard-legacy|./reanimated|./react-native|./section-list|./react
+  copies: 1
+culori	4.0.2	ESM (type:module)	type=module	main=./bundled/culori.cjs	module=./bundled/culori.min.mjs	react-native=-	sideEffects=["src/index.js","src/bootstrap/all.js","src/bootstrap/css.js"]	exports=6 subpaths; ".": require|import
+  copies: 1
+react-native-worklets	0.13.0	ESM+CJS	type=-	main=./lib/module/index	module=./lib/module/index	react-native=./src/index	sideEffects=["./src/index.ts","./lib/module/index.js","./**/runtimeKind.{js,ts}","./**/serializable.native.{js,ts}","./**/initializers.native.{js,ts}","./**/featureFlags.native.{js,ts}"]	exports=-
+  copies: 1
+gsap	3.15.0	ESM+CJS	type=-	main=dist/gsap.js	module=index.js	react-native=-	sideEffects=false	exports=7 subpaths; ".": import|require|types|default
+  copies: 2
+react-native-gesture-handler	3.2.1	ESM+CJS	type=-	main=lib/module/index.js	module=lib/module/index.js	react-native=src/index.ts	sideEffects="-"	exports=-
+  copies: 2
+react-reconciler	0.33.0	CJS/unspecified	type=-	main=index.js	module=-	react-native=-	sideEffects="-"	exports=-
+  copies: 1
+whatwg-url-minimum	0.2.0	ESM+CJS	type=-	main=./dist/whatwg-url-minimum	module=./dist/whatwg-url-minimum.mjs	react-native=-	sideEffects="-"	exports=2 subpaths; ".": source|types|import|require
+  copies: 1
+kinetrell	0.1.0-alpha.1	ESM (type:module)	type=module	main=-	module=-	react-native=-	sideEffects=false	exports=11 subpaths; ".": types|import
+  copies: 2
+@rive-app/webgl2	2.54.0	CJS/unspecified	type=-	main=rive.js	module=-	react-native=-	sideEffects="-"	exports=-
+  copies: 1
+semver	6.3.1	CJS/unspecified	type=-	main=semver.js	module=-	react-native=-	sideEffects="-"	exports=-
+  copies: 2

@@ -8,3 +8,6 @@ export const fonts = {
   archivoBlack: require('./fonts/ArchivoBlack-Regular.ttf') as number,
   spaceGroteskVariable: require('./fonts/SpaceGrotesk-Variable.ttf') as number,
 } as const;
+
+// Tree-shaking probe: exported here, imported nowhere. See docs/perf/BUNDLE-BASELINE.md.
+export { treeshakeProbeAssets } from './__treeshake-probe';

@@ -7,3 +7,6 @@ export { GameScreen } from './screens/GameScreen';
 export { ImmersiveScreen, type ImmersiveScreenProps } from './screens/ImmersiveScreen';
 export { AppShell } from './screens/AppShell';
 export { SafeAreaProvider } from './providers/safe-area';
+
+// Tree-shaking probe: exported here, imported nowhere. See docs/perf/BUNDLE-BASELINE.md.
+export { treeshakeProbeApp } from './__treeshake-probe';

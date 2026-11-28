@@ -1,3 +1,6 @@
 // @acme/theme — design tokens. tokens.ts is the source; theme.css is generated.
 // Brand palette: NYC Mon (Knicks orange, royal, carolina, leaf, candy apple).
 export * from './tokens.ts';
+
+// Tree-shaking probe: exported here, imported nowhere. See docs/perf/BUNDLE-BASELINE.md.
+export { treeshakeProbeTheme } from './__treeshake-probe.ts';
