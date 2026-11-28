@@ -1,4 +1,5 @@
-import type { ControlTone, District } from '../district';
+import type { ControlTone } from '../district/tones';
+import type { District } from '../district/districts';
 
 export interface VoiceRecording {
   /** File URI of the finished take. */

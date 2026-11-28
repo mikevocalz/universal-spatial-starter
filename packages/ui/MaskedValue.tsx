@@ -2,7 +2,8 @@
 import { tv } from 'tailwind-variants';
 import { View, Text } from './tw';
 import { Button } from './Button';
-import type { ControlTone, District } from './district';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 /**
  * Masked PII with a reveal affordance (04-components.md G6). A discriminated

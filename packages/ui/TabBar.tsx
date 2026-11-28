@@ -1,11 +1,11 @@
 'use client';
 import type { ReactNode } from 'react';
 import { tv } from 'tailwind-variants';
-import { Nav } from './primitives';
-import { Link } from './html';
+import { Link, Nav } from './html';
 import { View, Text, Pressable } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
-import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone, type District } from './district';
+import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 // Kit bottom tab bar. A night bar under a heavy tone keyline; the active
 // tab is a solid tone chip on a depth plate; the emphasized center tab is a

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Image } from './Image';
 import { View } from './tw';
 import { Text } from './Text';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/Image',

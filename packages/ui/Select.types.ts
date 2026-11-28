@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
-import type { Select as PrimitiveSelect } from './primitives';
-import type { ControlTone, District } from './district';
+import type { Select as PrimitiveSelect } from './html';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 export interface SelectOption {
   value: string;

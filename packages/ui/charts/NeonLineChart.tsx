@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { tv } from 'tailwind-variants';
 import { brand } from '@acme/theme';
-import { Figure, List, ListItem } from '../primitives';
+import { Figure, List, ListItem } from '../html';
 import { Text } from '../Text';
 import { useInstanceStore, useStore } from '../use-instance-store';
 import { useLayoutSize } from '../use-layout-size';

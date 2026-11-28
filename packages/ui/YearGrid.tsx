@@ -1,7 +1,7 @@
 'use client';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { tv } from 'tailwind-variants/config';
-import { TONE_CLASSES } from './district';
+import { TONE_CLASSES } from './district/tones';
 import { Pressable, Text, View } from './tw';
 import { TYPE_SCALE_TV } from './type-scale';
 

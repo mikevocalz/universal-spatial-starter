@@ -1,9 +1,10 @@
 import { tv } from 'tailwind-variants';
 import { View } from './tw';
-import { Label } from './primitives';
+import { Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD } from './cards/neon-field';
-import { resolveControlTone, toneVariants, type ControlTone, type District } from './district';
+import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 // The label + hint/error shell from TextField, for controls that bring their
 // own input: the label is the neon nameplate (a solid tone tag in the display

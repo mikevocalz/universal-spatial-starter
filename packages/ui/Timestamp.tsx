@@ -1,6 +1,6 @@
 'use client';
 import type React from 'react';
-import { Time } from './primitives';
+import { Time } from './html';
 
 /**
  * One timestamp everywhere the console prints a date (04-components.md G17):

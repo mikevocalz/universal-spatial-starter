@@ -3,7 +3,8 @@ import { FormField } from './FormField';
 import { TextField } from './TextField';
 import { SegmentedControl } from './SegmentedControl';
 import { View } from './tw';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/FormField',

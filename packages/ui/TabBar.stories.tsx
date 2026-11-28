@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TabBar, type TabBarTab } from './TabBar';
-import { DISTRICTS, DISTRICT_NAME, CONTROL_TONES } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './district/tones';
 import { Calendar, Home, Play, Users, MoreHorizontal } from './icons';
 import { Text, View } from './tw';
 

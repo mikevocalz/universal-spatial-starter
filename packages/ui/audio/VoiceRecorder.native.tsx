@@ -7,7 +7,7 @@ import { View, Text } from '../tw';
 import { Button } from '../Button';
 import { Mic, Square, Trash2 } from '../icons';
 import { haptics } from '../haptics';
-import { TONE_CLASSES, resolveControlTone } from '../district';
+import { TONE_CLASSES, resolveControlTone } from '../district/tones';
 import { AudioPlayer } from './AudioPlayer';
 import { CutTile } from './PlayerShell';
 import { Waveform } from './Waveform.tsx';

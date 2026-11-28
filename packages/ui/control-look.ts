@@ -1,5 +1,6 @@
 import { palette } from '@acme/theme';
-import { resolveAccent, resolveControlTone, toneInput, type ControlTone, type District } from './district/index.ts';
+import { resolveAccent, resolveControlTone, toneInput, type ControlTone } from './district/tones.ts';
+import type { District } from './district/districts.ts';
 
 /**
  * The kit's look a Button or IconButton renders, resolved from the public

@@ -1,7 +1,7 @@
 import { tv } from 'tailwind-variants';
 import { SolitoImage } from 'solito/image';
 import { View, Text } from './tw';
-import { TONE_CLASSES, resolveControlTone } from './district';
+import { TONE_CLASSES, resolveControlTone } from './district/tones';
 import { initialsOf } from './surface-look';
 import type { AvatarProps } from './Avatar.types';
 

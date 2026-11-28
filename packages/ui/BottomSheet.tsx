@@ -5,7 +5,8 @@ import { ScrollView, View, Pressable } from './tw';
 import { Heading } from './html';
 import { X } from './icons';
 import { NIGHT_SCHEME, NightScope } from './NightScope';
-import { TONE_CLASSES, resolveControlTone, type ControlTone, type District } from './district';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 // Expo UI's universal sheet: vaul on web (real drag physics), SwiftUI /
 // Material sheets on native. Two snap points — 55% and 85%, never full

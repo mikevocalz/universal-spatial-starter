@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar } from './Avatar';
 import { Text } from './Text';
 import { View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 import { AVATAR_GRADIENTS } from './avatar-look';
 
 const PHOTO = 'https://i.pravatar.cc/256?img=5';

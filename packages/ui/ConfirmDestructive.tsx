@@ -6,7 +6,8 @@ import { TextField } from './TextField';
 import { Select, type SelectOption } from './Select';
 import { ErrorMessage } from './ErrorMessage';
 import { useInstanceStore, useStore } from './use-instance-store';
-import type { ControlTone, District } from './district';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 /**
  * Type-to-confirm destructive actions (04-components.md G8): the consequences

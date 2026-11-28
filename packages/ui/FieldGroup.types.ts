@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { ControlTone, District } from './district';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 export interface FieldGroupProps {
   children?: ReactNode;

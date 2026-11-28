@@ -8,5 +8,5 @@ export {
   CardSlider, type CardSliderProps, type CardSliderProgressStyle, type CardSliderButtonPosition,
   type CardSliderButtonVisibility, type CardSliderCornerAccentStyle,
 } from './CardSlider';
-export { CardSliderImageItem, type CardSliderImageItemProps } from './slider-items';
+export { CardSliderImageItem, type CardSliderImageItemProps } from './slider-items/CardSliderImageItem';
 export { visibleFor, sliderMetrics, type VisibleCount } from './card-slider-model';

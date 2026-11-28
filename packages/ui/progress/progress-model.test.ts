@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DISTRICTS } from '../district/index.ts';
+import { DISTRICTS } from '../district/districts.ts';
 import {
   blockFills, clampInt, isIndeterminate, litCount, percentLabel, progressA11y, progressFraction, quantize,
   resolveSize, ringAngles, skylineHeights,

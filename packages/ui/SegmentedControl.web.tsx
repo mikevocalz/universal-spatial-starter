@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { tv } from 'tailwind-variants';
 import { haptics } from './haptics';
 import { Pressable, Text, View } from './tw';
-import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from './district';
+import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from './district/tones';
 import { nextRadioIndex, rovingTabIndex } from './radio-group';
 import type { SegmentedControlProps } from './SegmentedControl.types';
 

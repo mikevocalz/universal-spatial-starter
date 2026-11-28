@@ -2,7 +2,8 @@
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { toneClasses, type District, type Tone } from '../district';
+import { toneClasses, type Tone } from '../district/tones';
+import type { District } from '../district/districts';
 import { Text, View } from '../tw';
 import { AnimatedView, cssAnimation } from './motion';
 import {

@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { tv } from 'tailwind-variants';
-import { Figure, List, ListItem } from '../primitives';
+import { Figure, List, ListItem } from '../html';
 import { Text } from '../Text';
 import { neonColor } from '../neon/colors';
 import { shadeSteps } from '../neon/shade';

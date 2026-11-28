@@ -3,7 +3,7 @@ import { semantic } from '@acme/theme';
 import { Card, type CardVariant } from './Card';
 import { Text } from './Text';
 import { View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = { title: 'UI/Card', component: Card } satisfies Meta<typeof Card>;
 export default meta;

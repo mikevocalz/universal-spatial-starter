@@ -1,9 +1,8 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
 import { tv } from 'tailwind-variants';
-import { OrderedList } from './primitives';
+import { Link, OrderedList } from './html';
 import { View, Text } from './tw';
-import { Link } from './html';
 import { Check, TriangleAlert, Info, LoaderCircle, Minus } from './icons';
 
 /**

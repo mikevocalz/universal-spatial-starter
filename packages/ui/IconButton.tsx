@@ -6,7 +6,8 @@ import { View } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
 import { ROUND_RADIUS } from './neon/corner-cut';
 import type { CutCorner } from './neon/corner-cut';
-import { TONE_CLASSES, type ControlTone, type District } from './district';
+import { TONE_CLASSES, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 import { DISABLED_FRAME_TONE, controlLook, frameTone, type IconButtonVariant } from './control-look';
 
 // The kit's icon button. Solid and outline looks draw a square

@@ -4,7 +4,7 @@ import { Pressable, View } from './tw';
 import { Text } from './Text';
 import { NeonChevron } from './neon/NeonChevron';
 import { NIGHT_SCHEME } from './NightScope';
-import { TONE_CLASSES, resolveControlTone } from './district';
+import { TONE_CLASSES, resolveControlTone } from './district/tones';
 import { ROW_BAR } from './surface-look';
 import type { CollapsibleProps } from './Collapsible.types';
 

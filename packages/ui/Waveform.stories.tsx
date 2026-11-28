@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Waveform } from './audio/Waveform.tsx';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 import { Text, View } from './tw';
 
 const LEVELS = Array.from({ length: 48 }, (_, i) => 0.1 + 0.9 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)));

@@ -4,6 +4,7 @@ Phase 3, native. Turns on `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH` and `EXPO_UNSTABL
 
 - Date: 2026-11-28
 - Base: `main` at `34030ce` (after #10, #11, #12, #13). Both columns of every table below were built from that commit; the only difference is the change in this branch.
+- `main` then gained `ff877fe` (#14, internal `packages/ui` imports), merged into this branch for a clean merge. The tables were not re-measured on that commit; re-measure before D7 merges.
 - Expo CLI `@expo/cli` 58.1.22, `@expo/metro-config` 58.0.24, Metro 0.87.1, `hermes-compiler` 260318099.0.5.
 - Large outputs (bundles, maps, treemaps, logs, screenshots, videos): `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/`.
 

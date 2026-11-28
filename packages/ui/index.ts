@@ -105,13 +105,17 @@ export { useInView } from './backgrounds/use-in-view';
 export { useReducedMotion } from './backgrounds/use-reduced-motion';
 export type { InView, InViewOptions } from './backgrounds/use-in-view.types';
 // Districts and tones: one module for the whole kit.
+export { DISTRICTS, DISTRICT_NAME, DISTRICT_NAMES, type District } from './district/districts';
 export {
-  DISTRICTS, DISTRICT_NAME, DISTRICT_NAMES, TONES, CONTROL_TONES, DISTRICT_TONES, DISTRICT_TONE, TONE_CLASSES,
-  resolveTone, resolveControlTone, resolveAccent, toneClasses, toneVariants, toneHex, toneInput,
-  DISTRICT_CHART_TONE, DISTRICT_LIGHT, districtSeries, districtTone, seriesColor, seriesShades, keylineFor,
-  THEMES, THEMES as DISTRICT_THEMES, steps, skyBands,
-  type District, type Tone, type ControlTone, type ToneClasses, type ToneHex, type DistrictTheme,
-} from './district';
+  TONES, CONTROL_TONES, DISTRICT_TONES, DISTRICT_TONE, TONE_CLASSES, resolveTone,
+  resolveControlTone, resolveAccent, toneClasses, toneVariants, toneHex, toneInput, type Tone,
+  type ControlTone, type ToneClasses, type ToneHex,
+} from './district/tones';
+export {
+  DISTRICT_CHART_TONE, DISTRICT_LIGHT, districtSeries, districtTone, seriesColor, seriesShades,
+  keylineFor,
+} from './district/series';
+export { THEMES, THEMES as DISTRICT_THEMES, steps, skyBands, type DistrictTheme } from './district/themes';
 // ChartTone is exported once, through './charts'.
 export { CircuitButton, type CircuitButtonProps, type CircuitTone, GridCard, type GridCardProps } from './future';
 

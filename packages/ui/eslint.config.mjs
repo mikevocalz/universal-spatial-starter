@@ -8,9 +8,9 @@ import {
 // Barrels that existed when the barrel rules were added (2026-11-28). These
 // lists are debt, not policy: delete an entry once its file stops
 // re-exporting, or once nothing imports through it. Tree-shaking decision D2
-// moves the imports of ./district, ./primitives and ./cards/slider-items to
-// leaf modules. A new barrel, or a new import through a barrel not listed
-// here, fails lint.
+// moved the imports of ./district, ./primitives and ./cards/slider-items to
+// leaf modules, so those three are no longer import exceptions. A new barrel,
+// or a new import through a barrel not listed here, fails lint.
 const grandfatheredBarrels = [
   'TextField.tsx',
   'adaptive-panes/use-window-size-class.ts',
@@ -37,10 +37,6 @@ const grandfatheredBarrels = [
 
 const grandfatheredImports = [
   ...atAnyDepth([
-    'district',
-    'district/index.ts',
-    'primitives',
-    'cards/slider-items',
     'tones',
     'progress',
     'adaptive-panes',

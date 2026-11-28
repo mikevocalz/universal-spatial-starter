@@ -2,9 +2,9 @@
 import { Host, Slider as ExpoSlider } from '@expo/ui';
 import { tint } from '@expo/ui/swift-ui/modifiers';
 import { View } from './tw';
-import { Label } from './primitives';
+import { Label } from './html';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneHex } from './district';
+import { TONE_CLASSES, resolveControlTone, toneHex } from './district/tones';
 import type { SliderProps } from './Slider.types';
 
 /**

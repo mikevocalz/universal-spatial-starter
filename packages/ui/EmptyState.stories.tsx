@@ -3,7 +3,7 @@ import { EmptyState } from './EmptyState';
 import { Button } from './Button';
 import { View } from './tw';
 import { Calendar, Users } from './icons';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/EmptyState',

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { DataTable, type ColumnDef, type SortState } from './DataTable';
 import { Badge } from './Badge';
 import { Text, View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 type Row = { name: string; role: string; status: 'Active' | 'Invited'; logins: number };
 

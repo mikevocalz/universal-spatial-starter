@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BottomSheet, SheetSurface } from './BottomSheet';
 import { Button } from './Button';
 import { Text, View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 import { useInstanceStore, useStore } from './use-instance-store';
 
 const meta = {

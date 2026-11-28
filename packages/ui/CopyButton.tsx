@@ -3,7 +3,8 @@ import { Platform } from 'react-native';
 import { IconButton } from './IconButton';
 import { Copy } from './icons';
 import { notify } from './notify';
-import type { ControlTone, District } from './district';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 export interface CopyButtonProps {
   /** The string placed on the clipboard (an id, never a revealed value's neighbour). */
