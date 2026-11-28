@@ -108,7 +108,6 @@ catalog:
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12
   expo-image: 58.0.19
-  expo-symbols: 58.0.5
   expo-linking: 58.0.17
   expo-router: 58.0.33
   expo-splash-screen: 58.0.15
