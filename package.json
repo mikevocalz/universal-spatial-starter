@@ -22,7 +22,8 @@
     "spatial:verify-typegpu": "node tooling/verify-typegpu-toolchain.mjs",
     "verify:routes": "node tooling/verify-five-routes.mjs",
     "rive:build": "node tooling/build-rive.mjs",
-    "verify:rive": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tooling/verify-rive-assets.mjs"
+    "verify:rive": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tooling/verify-rive-assets.mjs",
+    "verify:nitro-pods": "node tooling/verify-nitro-pod-sources.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1",

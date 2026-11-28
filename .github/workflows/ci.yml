@@ -39,6 +39,9 @@ jobs:
       - run: pnpm verify:routes
       # Committed .riv bytes and manifest against packages/assets/rive/contract.ts; needs no Rive CLI.
       - run: pnpm verify:rive
+      # Every Nitro V1 pod compiles each source nitrogen generated for Apple;
+      # a missed Hybrid<Name>Component.mm leaves that view unregistered on iOS.
+      - run: pnpm verify:nitro-pods
       - run: pnpm turbo build typecheck lint
 
   # Tree-shaking Phase 6 (docs/perf/BUNDLE-BASELINE.md, "CI guard"): production

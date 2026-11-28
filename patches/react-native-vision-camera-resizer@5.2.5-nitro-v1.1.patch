@@ -100,7 +100,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..1df8872196a7c86d96b34c74edfec88400c0d5f0
 --- /dev/null
 +++ b/nitro_v1_cocoapods.rb
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,220 @@
 +# Builds a Nitro V1 library with CocoaPods.
 +#
 +# Nitro V1 libraries build Apple targets through the Package.swift that
@@ -239,7 +239,9 @@ index 0000000000000000000000000000000000000000..1df8872196a7c86d96b34c74edfec884
 +      "#{gen}/shared/c++/**/*.cpp",
 +      "#{apple_cxx}/**/*.cpp",
 +      "#{gen}/apple/swift/**/*.swift",
-+      "#{gen}/apple/c++/**/*.cpp",
++      # c++/views/Hybrid<Name>Component.mm registers a HybridView's Fabric
++      # component in +load. SwiftPM compiles all of c++/, so .mm belongs here too.
++      "#{gen}/apple/c++/**/*.{cpp,mm}",
 +      "#{gen}/apple/*.{cpp,mm}",
 +    ] + swift_sources.map { |p| dir_glob.(p, "swift") } +
 +      cxx_sources.map { |p| dir_glob.(p, "c,cc,cpp,m,mm") }
