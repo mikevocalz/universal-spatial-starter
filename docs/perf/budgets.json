@@ -1,0 +1,44 @@
+{
+ "basis": "main 5faf3db, measured 2026-11-28 on macOS",
+ "rule": "measured bytes + 3%, rounded down; a route missing here is checked against the median route budget",
+ "measured": {
+  "web": {
+   "/": 232043,
+   "/_not-found": 184235,
+   "/game": 306525,
+   "/hybrid": 391193,
+   "/immersive": 231573,
+   "/native": 215896
+  },
+  "native": {
+   "ios": 5100964,
+   "android": 5278980
+  },
+  "storybook": 2789081
+ },
+ "web": {
+  "metric": "first-load client JS, sum of gzip level 9 per chunk",
+  "routes": {
+   "/": 239004,
+   "/_not-found": 189762,
+   "/game": 315720,
+   "/hybrid": 402928,
+   "/immersive": 238520,
+   "/native": 222372
+  }
+ },
+ "native": {
+  "ios": {
+   "metric": "Hermes .hbc bytes from expo export",
+   "hbc": 5253992
+  },
+  "android": {
+   "metric": "Hermes .hbc bytes from expo export",
+   "hbc": 5437349
+  }
+ },
+ "storybook": {
+  "metric": "every .js file in storybook-static, gzip level 9, summed",
+  "jsGzip": 2872753
+ }
+}
