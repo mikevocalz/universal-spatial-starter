@@ -17,7 +17,7 @@ import { Waveform } from './Waveform.tsx';
  * bars, and a corner-cut play tile in the tone face on its depth plate. The
  * panel sets every text colour itself, so it reads the same on a light page.
  */
-const shell = tv({
+const shell = /*#__PURE__*/ tv({
   slots: {
     root: 'my-2 w-full border-2 border-ink-800 bg-ink-900',
     keyline: 'h-1 w-full',

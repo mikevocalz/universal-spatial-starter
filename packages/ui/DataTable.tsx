@@ -33,7 +33,7 @@ import type { ReactNode } from 'react';
  * only on the selection bar and the sort glyph — no glow, no title plate.
  * Ported from NeonBlade UI (MIT, see THIRD-PARTY-NOTICES.md).
  */
-const dataTable = tv({
+const dataTable = /*#__PURE__*/ tv({
   slots: {
     root: 'relative w-full overflow-hidden border-2',
     titleBar: 'px-4 py-3',

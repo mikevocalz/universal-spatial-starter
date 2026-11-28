@@ -65,7 +65,7 @@ export interface NeonLineChartProps {
   className?: string;
 }
 
-const chart = tv({
+const chart = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full gap-3',
     head: 'flex-row items-end justify-between gap-3',

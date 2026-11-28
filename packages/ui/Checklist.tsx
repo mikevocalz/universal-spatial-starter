@@ -11,7 +11,7 @@ import { Check, TriangleAlert, Info, LoaderCircle, Minus } from './icons';
  * "Checking", "Unavailable" — never colour alone. Failing rows link to the
  * records that failed.
  */
-const check = tv({
+const check = /*#__PURE__*/ tv({
   slots: {
     list: 'w-full flex-col',
     row: 'min-h-11 flex-row items-center gap-3 border-b border-border px-3 py-2 last:border-b-0',

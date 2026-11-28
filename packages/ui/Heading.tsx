@@ -5,7 +5,7 @@ import type { District } from './district/districts';
 import { districtTextClass } from './Text';
 import { TYPE_SCALE_TV } from './type-scale';
 
-const heading = tv({
+const heading = /*#__PURE__*/ tv({
   base: 'font-display text-text',
   variants: {
     // Each size steps up one rung at md — see Text.tsx for why the scale is

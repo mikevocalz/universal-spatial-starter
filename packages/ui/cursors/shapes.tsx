@@ -57,7 +57,7 @@ const SPIN_BACK = { from: { transform: [{ rotate: '0deg' }] }, to: { transform: 
 // Corner brackets of a rounded square: each is one corner of a bordered,
 // rounded box. The royal keyline set is a little larger and thicker, so it
 // shows on both sides of the orange set, like the wordmark's outline.
-const reticle = tv({
+const reticle = /*#__PURE__*/ tv({
   slots: {
     diamond: 'absolute left-[38%] top-[38%] h-[24%] w-[24%] rotate-45 rounded-sm border-2',
     dot: 'absolute left-[44%] top-[44%] h-[12%] w-[12%] rounded-full border-2',

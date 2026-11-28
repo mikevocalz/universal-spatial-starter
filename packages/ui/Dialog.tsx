@@ -12,7 +12,7 @@ import { Heading } from './html';
 import { TONE_CLASSES, resolveAccent, resolveTone, type District, type Tone } from './elements/tones';
 import type { NeonColorInput } from './neon/colors';
 
-const dialog = tv({
+const dialog = /*#__PURE__*/ tv({
   slots: {
     // Modal content is portal-rendered; the wrapper centers the surface.
     wrapper: 'flex-1 items-center justify-center p-6',
@@ -32,7 +32,7 @@ const dialog = tv({
  * NeonModal (MIT, see THIRD-PARTY-NOTICES.md), keeping its size, corner-free
  * glow and footer-align props.
  */
-const facade = tv({
+const facade = /*#__PURE__*/ tv({
   slots: {
     card: 'w-full self-center',
     cornice: 'h-3 border-2 border-b-0 border-ink-950 -mx-2',

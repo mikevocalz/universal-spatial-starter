@@ -6,7 +6,7 @@ import { View } from '../tw';
  * scrollable content wraps in one; cards fill their container, the container
  * owns the cap. Token-typed: widths come from @acme/theme contentWidths.
  */
-const container = tv({
+const container = /*#__PURE__*/ tv({
   base: 'w-full self-center px-4 sm:px-6',
   variants: {
     width: {

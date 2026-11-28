@@ -29,7 +29,7 @@ export interface YearGridProps {
   className?: string;
 }
 
-const tile = tv({
+const tile = /*#__PURE__*/ tv({
   slots: {
     root:
       'min-h-12 flex-1 items-center justify-center border-2 border-border bg-surface-raised px-2 py-3 ' +

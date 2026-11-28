@@ -12,7 +12,7 @@ import type { FieldGroupProps, FieldSectionProps } from './FieldGroup.types';
 // an ink keyline, and the fields on the raised night face. The panel scopes
 // the dark theme (NightScope), so kit Text and controls inside stay legible
 // on a light page.
-const section = tv({
+const section = /*#__PURE__*/ tv({
   slots: {
     root: `${NIGHT_SCHEME} border-2 border-ink-800 bg-ink-900`,
     cap: 'h-1.5',

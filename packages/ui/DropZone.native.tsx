@@ -15,7 +15,7 @@ import type { DropZoneProps, DropAsset, Assets } from './DropZone.types';
 export type { DropAsset, Assets };
 
 
-const CssDragDrop = css(
+const CssDragDrop = /*#__PURE__*/ css(
   DragDropContentView as React.ComponentType<object>,
   'DragDropContentView',
 ) as React.FC<DragDropContentViewProps & { className?: string }>;

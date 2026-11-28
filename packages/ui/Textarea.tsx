@@ -8,7 +8,7 @@ import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } 
 import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
 import type { District } from './district/districts';
 
-const field = tv({
+const field = /*#__PURE__*/ tv({
   slots: {
     root: NEON_FIELD.root,
     label: NEON_FIELD.label,

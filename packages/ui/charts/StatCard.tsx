@@ -50,7 +50,7 @@ const PRESET: Record<'cyan' | 'pink' | 'green', ChartTone> = { cyan: 'carolina',
 
 // The card itself is the kit's corner-cut Card (night face, tone ring, depth
 // plate). These slots only lay out what sits on its face.
-const stat = tv({
+const stat = /*#__PURE__*/ tv({
   slots: {
     band: 'absolute left-0 right-0 top-0 h-1.5',
     bracket: 'absolute left-0 top-0 h-4 w-4 border-l-4 border-t-4',

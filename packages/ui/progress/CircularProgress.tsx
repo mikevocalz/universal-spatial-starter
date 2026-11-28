@@ -49,7 +49,7 @@ export interface CircularProgressProps {
 
 const SIZES = { sm: 64, md: 96, lg: 128, xl: 160 } as const;
 
-const ring = tv({
+const ring = /*#__PURE__*/ tv({
   slots: {
     root: 'items-center justify-center self-start',
     layer: 'absolute inset-0',

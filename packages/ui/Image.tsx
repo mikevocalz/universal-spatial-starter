@@ -16,7 +16,7 @@ type SolitoImageProps = ComponentProps<typeof SolitoImage>;
  * frame both fit inside the box the caller sizes, so the image never spills
  * into the layout around it.
  */
-const frame = tv({
+const frame = /*#__PURE__*/ tv({
   slots: {
     root: 'relative',
     plate: 'absolute bottom-0 left-1.5 right-0 top-1.5',

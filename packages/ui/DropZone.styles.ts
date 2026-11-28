@@ -10,7 +10,7 @@ import { toneVariants, type ControlTone, type ToneClasses } from './district/ton
  * a solid tone face with its keyline. The well scopes the dark theme, so
  * children a screen passes in stay legible on a light page.
  */
-export const dropZone = tv({
+export const dropZone = /*#__PURE__*/ tv({
   slots: {
     root:
       `${NIGHT_SCHEME} items-center justify-center gap-3 border-2 border-dashed bg-ink-950 p-8 md:p-10 ` +

@@ -15,7 +15,7 @@ import { TYPE_SCALE_TV } from './type-scale';
  * type. Ported from NeonBlade UI's Badge (MIT, see THIRD-PARTY-NOTICES.md);
  * NeonBlade's own `variant` (solid/outline/ghost) is `fill` here.
  */
-const neon = tv({
+const neon = /*#__PURE__*/ tv({
   slots: {
     root: 'relative self-start',
     plate: 'absolute inset-0 translate-x-0.5 translate-y-0.5',

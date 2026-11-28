@@ -5,7 +5,7 @@ import { toneVariants } from './district/tones';
 import type { SelectOption } from './Select.types';
 
 /** The Select field: nameplate label, night well, kit chevron. Shared by both forks. */
-export const selectField = tv({
+export const selectField = /*#__PURE__*/ tv({
   slots: {
     root: NEON_FIELD.root,
     label: NEON_FIELD.label,

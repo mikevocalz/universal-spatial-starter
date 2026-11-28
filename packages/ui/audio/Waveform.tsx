@@ -5,7 +5,7 @@ import { resolveControlTone, toneVariants, type ControlTone } from '../district/
 import type { District } from '../district/districts';
 import { BAR_COUNT, barHeight, barProgress } from './waveform.ts';
 
-const wave = tv({
+const wave = /*#__PURE__*/ tv({
   slots: {
     root: 'flex-row items-end gap-0.5',
     // Square-cut, bottom-anchored: the bars stand on a street line like a block of towers.

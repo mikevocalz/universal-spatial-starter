@@ -14,7 +14,7 @@ import type { CollapsibleProps } from './Collapsible.types';
  * left edge and the kit chevron turns down; the content hangs under it
  * on a tone rule, like floors under a cornice.
  */
-const collapsible = tv({
+const collapsible = /*#__PURE__*/ tv({
   slots: {
     root: 'gap-2',
     row:

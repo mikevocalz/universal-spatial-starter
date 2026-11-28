@@ -13,7 +13,7 @@ import { resolveControlTone, toneVariants, type ControlTone } from './district/t
 import type { District } from './district/districts';
 import { TYPE_SCALE_TV } from './type-scale';
 
-const field = tv({
+const field = /*#__PURE__*/ tv({
   slots: {
     root: NEON_FIELD.root,
     label: NEON_FIELD.label,
@@ -35,7 +35,7 @@ const field = tv({
  * above it in type-label `text`. Every colour is a theme token, so the same
  * field reads on a daylit page and on night.
  */
-const daylit = tv({
+const daylit = /*#__PURE__*/ tv({
   slots: {
     root: 'gap-1.5',
     label: 'self-start font-sans text-type-label text-text',

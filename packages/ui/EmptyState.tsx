@@ -14,7 +14,7 @@ import { skylineHeights, withoutTextColour } from './surface-look';
  * tokens; the tile sets its own icon colour. `illustration` swaps the tile
  * and skyline for the caller's art; with neither, the state opens on its title.
  */
-const emptyState = tv({
+const emptyState = /*#__PURE__*/ tv({
   slots: {
     root: 'items-center justify-center gap-2 p-10',
     mark: 'relative mb-3 h-24 w-44 items-center justify-end',

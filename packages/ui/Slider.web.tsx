@@ -12,7 +12,7 @@ import type { SliderProps } from './Slider.types';
 // keyed in night. The thumb glows in the tone only on keyboard focus.
 // Track colours read two CSS custom properties set from props (--fill,
 // --pct), so one class string serves every tone.
-const slider = tv({
+const slider = /*#__PURE__*/ tv({
   slots: {
     root: 'gap-2',
     label: NEON_FIELD.label,

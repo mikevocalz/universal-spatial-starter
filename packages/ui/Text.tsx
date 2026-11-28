@@ -41,7 +41,7 @@ const VARIANT_SIZE = {
  */
 const RAMP_CLASS = /(^|\s)text-type-[a-z-]+(\s|$)/;
 
-const text = tv({
+const text = /*#__PURE__*/ tv({
   base: 'font-sans text-text',
   variants: {
     variant: {
@@ -91,7 +91,7 @@ export function districtTextClass(district: District = 'midtown', color?: Contro
  * effects colour their layers at runtime, and on web a colour utility is
  * !important and would beat them.
  */
-const effectText = tv({
+const effectText = /*#__PURE__*/ tv({
   base: 'font-display',
   variants: {
     variant: {
