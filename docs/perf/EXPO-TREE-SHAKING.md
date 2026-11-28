@@ -159,6 +159,8 @@ Release builds from the committed config (shell variables unset), no Metro. Both
 | Rive route | Hybrid "Signal studio" panel blank; log has `UnimplementedView: native component 'rive.RiveView' is not registered` | Hybrid rings drawn and switch to five fast rings on Burst. Orbit Lab: `[OrbitLab] Rive panel failed: Cannot convert argument of type class java.util.LinkedHashMap` | iOS: same blank panel and same log line. Android: same Orbit Lab error and the same blank stage |
 | Late-loaded route | Pass: Game (started, ring moving), Immersive, Orbit Lab ("Native 3D preview unavailable", no Viro pods on a simulator), Native | Pass: Game, Immersive, Orbit Lab, Native | not repeated |
 
+After the run, `main` gained #19 (rail menu position, JS only). With it merged, flags-on bundles swapped into the same two binaries have no probe literals and the app starts on both; on the Duo the menu button sits at the bottom of the rail (`smoke/ios/10-app-start-with-19.png`, `smoke/android/10-app-start-with-19.png`). The other steps were not repeated for #19.
+
 The two Rive failures behave the same with the flags off, so they are not caused by tree shaking (BLOCKERS.md, "Rive on the iOS simulator and in Android Orbit Lab").
 
 Artifacts, under `/Volumes/QNX/work/artifacts/uss-perf/lane-viro-dedupe/`:
