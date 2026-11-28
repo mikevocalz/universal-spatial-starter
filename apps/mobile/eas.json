@@ -2,7 +2,11 @@
   "cli": { "appVersionSource": "remote" },
   "build": {
     "base": {
-      "node": "22.13.0"
+      "node": "22.13.0",
+      "env": {
+        "EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH": "1",
+        "EXPO_UNSTABLE_TREE_SHAKING": "1"
+      }
     },
     "development": {
       "extends": "base",

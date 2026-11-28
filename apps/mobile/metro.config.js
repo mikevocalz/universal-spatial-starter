@@ -1,4 +1,14 @@
 const path = require("node:path");
+
+// Expo tree shaking (https://docs.expo.dev/guides/tree-shaking/). Expo CLI
+// reads both variables after it loads this file and uses them for production
+// bundles only: `expo export`, the `expo export:embed` call in the Xcode and
+// Gradle release scripts, and EAS builds. The guide puts them in `.env`, but
+// this repo never commits `.env` files (CI rejects them), so the defaults
+// live here. Set either variable to 0 to bundle without tree shaking.
+process.env.EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH ??= "1";
+process.env.EXPO_UNSTABLE_TREE_SHAKING ??= "1";
+
 const { getDefaultConfig } = require("expo/metro-config");
 const { withUniwindConfig } = require("uniwind/metro");
 
@@ -47,10 +57,27 @@ const VENDORED_NAVIGATION = {
   ),
 };
 
+/**
+ * Uniwind's native runtime calls culori's parse() for every `bg-x/10` style
+ * opacity class (colorMix in uniwind/src/core/native/native-utils.ts).
+ * culori registers its colour spaces in export initialisers
+ * (`export const rgb = useMode(modeRgb)` in culori/src/index.js). Expo tree
+ * shaking drops unused export declarations without checking the initialiser
+ * for side effects, so parse() finds no colour space and every opacity class
+ * renders at full opacity. Metro does not tree-shake CommonJS, so native
+ * bundles get culori's own CommonJS build (the `culori/require` export) instead.
+ */
+const CULORI_CJS = require.resolve("culori/require", {
+  paths: [path.dirname(require.resolve("uniwind/package.json", { paths: [__dirname] }))],
+});
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const vendored = VENDORED_NAVIGATION[moduleName];
   if (vendored) {
     return { type: "sourceFile", filePath: vendored };
+  }
+  if (moduleName === "culori" && platform !== "web") {
+    return { type: "sourceFile", filePath: CULORI_CJS };
   }
   return context.resolveRequest(context, moduleName, platform);
 };
