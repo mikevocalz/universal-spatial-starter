@@ -86,8 +86,12 @@ const checks = [
     'android:defaultHeight="800dp"',
   ]],
   ['app/src/pico/AndroidManifest.xml', [
-    'com.pico.intent.category.VR',
-    'org.khronos.openxr.intent.category.IMMERSIVE_HMD',
+    // appType 'mr': a windowed passthrough panel. expo-pico keeps the immersive
+    // launcher categories off MainActivity for MR apps; Viro's VRActivity
+    // (pvr.app.type vr, full-space) is started for immersive scenes.
+    'pvr.app.type" android:value="mr"',
+    'com.pico.spatial.mode" android:value="windowed"',
+    'com.pico.spatial.mode" android:value="full-space"',
     'libopenxr_loader.so',
     'com.pico.xrMode" android:value="pico-os5"',
     'android:defaultWidth="1280dp"',
