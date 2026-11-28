@@ -22,8 +22,9 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          # Single source of truth for the Node floor (RN 0.87 requires >= 22.13.0).
-          # Bump .nvmrc and the root package.json "engines" together.
+          # Single source of truth for the Node version. Payload 4.0.0-beta.12
+          # declares node ^24.22.3, so .nvmrc and the root package.json
+          # "engines" both sit on that floor; bump them together.
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile

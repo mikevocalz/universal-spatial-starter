@@ -2,21 +2,25 @@ packages:
   - apps/*
   - packages/*
 
-# Expo SDK 58 stable owns the React / RN / Metro compatibility matrix.
-# Keep these overrides aligned with the SDK 58 template instead of forcing
-# upstream "latest" versions that Expo has not validated together.
+# Expo SDK 58 stable owns the React Native / Metro compatibility matrix.
+# React is the one exception: SDK 58 bundles 19.3.0, but Payload 4.0.0-beta.12
+# peers react ^19.3.1 (docs/evidence/PR0/AUDIT.md finding 1) and RN 0.88.1
+# peers ^19.3.0, so 19.3.1 is forced here and in the catalog for every importer.
+# apps/mobile excludes react and react-dom from `expo install --check`.
 overrides:
   lightningcss: 1.33.0
   # uniwind pins @tailwindcss/node and oxide 4.3.3 exactly, which drags a
   # second tailwindcss into the graph. Same compile/Scanner API at 4.3.5.
   "@tailwindcss/node": 4.3.5
   "@tailwindcss/oxide": 4.3.5
-  react: 19.3.0
-  react-dom: 19.3.0
+  react: 19.3.1
+  react-dom: 19.3.1
   "@expo/dom-webview": 58.0.2
   # @expo/router-server (inside @expo/cli) resolves metro-runtime for itself;
   # unify it with the catalog pin instead of letting a second copy drift in.
-  "@expo/metro-runtime": 58.0.14
+  # It points at the catalog: as a literal it stayed at 58.0.14 when #5 moved
+  # the catalog to 58.0.17, and `expo install --check` flagged the mismatch.
+  "@expo/metro-runtime": "catalog:"
   # One react-native-web for every importer. It is an optional peer of the
   # vendored @reactvision/react-viro (and of @expo/html-elements), and
   # packages that do not declare it got whichever copy pnpm picked
@@ -47,8 +51,9 @@ overrides:
 # used to sit here: removing them left the resolved graph unchanged, so they
 # were dropped on 2026-10-04).
 # - expo-modules-core@58.0.15 declares react-native-worklets ^0.7-0.10. This
-#   starter intentionally stays on worklets 0.13.x (npm latest, and what
-#   reanimated 4.7 / skia 3.13 / webgpu 0.26 accept).
+#   starter stays on worklets 0.13.0, the version SDK 58's
+#   bundledNativeModules.json names (and what reanimated 4.7 / skia 3.13 /
+#   webgpu 0.26 accept). npm latest is 0.14.0; see docs/DEPENDENCIES-HELD.md.
 
 allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
@@ -94,8 +99,8 @@ minimumReleaseAgeExclude:
 # One version per dependency, declared once. Package manifests consume catalog:.
 catalog:
   # Expo SDK 58 stable / React Native 0.88 lane
-  react: 19.3.0
-  react-dom: 19.3.0
+  react: 19.3.1
+  react-dom: 19.3.1
   react-native: 0.88.1
   react-native-web: 0.21.4
   expo: 58.1.0
@@ -120,7 +125,7 @@ catalog:
   babel-preset-expo: 58.0.27
   # Exact nightly: the audio-api-nightly tag moves daily and changed the
   # recorder API (start/stop now reject instead of returning a status).
-  react-native-audio-api: 1.1.0-nightly-80b51a1-20261127
+  react-native-audio-api: 1.1.0-nightly-80b51a1-20261128
   react-native-keyboard-controller: 1.22.7
   # Nitro Modules V1 (alpha). One runtime for every Nitro library: nitro-core,
   # react-native-nitro-modules and the generated bindings must match exactly,
@@ -137,8 +142,8 @@ catalog:
   "@react-native/metro-config": 0.88.1
   "@react-navigation/native": 7.5.2
   solito: 5.0.0
-  lucide-react: 1.81.0
-  lucide-react-native: 1.81.0
+  lucide-react: 1.82.0
+  lucide-react-native: 1.82.0
   react-native-svg: 15.16.0
   react-native-pulsar: 1.7.0
   "@expo/html-elements": 58.0.3
@@ -214,12 +219,12 @@ catalog:
   "@tanstack/react-form": 1.33.6
   "@tanstack/react-pacer": 0.24.1
   "@tanstack/react-table": 9.3.1
-  "@legendapp/list": 3.9.1
+  "@legendapp/list": 3.9.2
   "@legendapp/motion": 2.5.3
   zustand: 5.1.0
 
   storybook: 10.6.9
-  rollup-plugin-visualizer: 7.1.3
+  rollup-plugin-visualizer: 7.3.0
   "@storybook/react-vite": 10.6.9
   "@storybook/addon-a11y": 10.6.9
   "@vitejs/plugin-react": ^6.3.0
@@ -228,9 +233,8 @@ catalog:
   sonner-native: 0.27.0
 
   # tooling
-  # typescript stays on the newest 6.x: npm has 7.0.2 but typescript-eslint
-  # 8.71 caps its peer at <6.1.0. eslint stays on the newest 9.x: eslint-
-  # plugin-import/-react/-react-hooks/-jsx-a11y all cap their peer at ^9.
+  # typescript stays on the newest 6.x and eslint on the newest 9.x. The
+  # peer conflicts that hold them are in docs/DEPENDENCIES-HELD.md.
   typescript: ~6.0.3
   "@types/react": ~19.3.3
   "@types/node": ^26.6.11
@@ -252,10 +256,13 @@ catalog:
 # - react-native-nitro-modules: NitroModules.podspec, plus
 #   apple/cocoapods/SimdUTF.podspec (apps/mobile/plugins/withNitroV1Pods.js
 #   adds that pod and RiveRuntime 6.31.0 to the Podfile)
-# - react-native-nitro-image, @rive-app/react-native, react-native-vision-camera
-#   (+ -worklets, -resizer), react-native-fast-tflite: the podspecs and the
-#   shared nitro_v1_cocoapods.rb from the open PRs on each port's nitro-v1
-#   branch (nitro-image #1, rive #1, vision-camera #7, fast-tflite #6)
+# - @rive-app/react-native, react-native-vision-camera (+ -worklets,
+#   -resizer), react-native-fast-tflite: the podspecs and the shared
+#   nitro_v1_cocoapods.rb from the open PRs on each port's nitro-v1 branch
+#   (rive #1, vision-camera #7, fast-tflite #6)
+# - react-native-nitro-image: its release branch (5ab001b2cff7) ships the
+#   podspec and nitro_v1_cocoapods.rb now, so the patch keeps only the
+#   Hybrid<Name>Component.mm glob from #29
 patchedDependencies:
   '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch
   react-native-fast-tflite@3.0.1-nitro-v1.0: patches/react-native-fast-tflite@3.0.1-nitro-v1.0.patch
