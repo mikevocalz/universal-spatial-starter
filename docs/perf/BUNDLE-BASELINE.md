@@ -550,7 +550,25 @@ Storybook, every `.js` in `storybook-static`, gzip level 9 summed: 2,787,683 bas
 
 Probes: none in any final bundle (web client, web server, iOS and Android `.js` and `.hbc`). At baseline the camera, spatial, ui and app platform literals and the theme literal were in every native bundle. The other platform's literal is absent from each native bundle, as it was at baseline.
 
-The `/` and `/_not-found` rise of 78 gzip bytes, and the gap between the #16 "after" numbers and the final web numbers on `/hybrid` (-14,698) and `/native` (-14,774), come from PRs whose bodies report no web change for these routes (#17, #18) or from #19, which is a feature PR outside this work. I did not bisect them. #18 removed the second `@reactvision/react-viro` snapshot that `packages/spatial` resolved, which may account for the `/hybrid` and `/native` drop; that is unchecked.
+The `/` and `/_not-found` rise of 78 gzip bytes over the baseline, and the gap between the #16 "after" numbers and the final web numbers on `/hybrid` (-14,698) and `/native` (-14,774), are explained under [After #16](#after-16-where-the-web-changes-came-from).
+
+### After #16: where the web changes came from
+
+Bisected on 2026-11-28 with a production `next build` of each merge commit after #16, in a fresh clone with `pnpm install --frozen-lockfile` per commit, then `web-sizes.mjs` for sizes and `next analyze --output` plus `next analyze export` for the module graph. First-load gzip per route:
+
+| Commit | `/` | `/_not-found` | `/game` | `/hybrid` | `/immersive` | `/native` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `6bcf253` (#16) | 231,944 | 184,136 | 306,426 | 405,891 | 231,474 | 230,670 |
+| `96b471d` (#17) | 231,944 | 184,136 | 306,426 | 405,891 | 231,474 | 230,670 |
+| `70bb580` (#18) | 231,940 | 184,132 | 306,422 | 391,090 | 231,470 | 215,793 |
+| `87a8853` (#19) | 232,043 | 184,235 | 306,525 | 391,193 | 231,573 | 215,896 |
+| `5faf3db` (#15) | 232,043 | 184,235 | 306,525 | 391,193 | 231,573 | 215,896 |
+
+- **#18 removed a second copy of `react-native-web` from `/hybrid` (-14,801) and `/native` (-14,877).** Before #18, `packages/ui`'s `@expo/html-elements` resolved its `react-native-web` peer to 0.21.2, while the app and everything else used 0.21.4. Every route loads that `@expo/html-elements` variant, but on `/hybrid` and `/native` it also pulled in 46 modules of `react-native-web` 0.21.2 (45,929 bytes in the analyzer; the largest are `createDOMProps`, the `StyleSheet` compiler and the responder system) next to the 0.21.4 copy. #18's `react-native-web: "catalog:"` override put `@expo/html-elements` on 0.21.4, and the duplicate went. All JS under `static/chunks` fell from 26 files and 661,516 gzip bytes to 25 files and 649,123.
+- **#19 added 103 gzip bytes (478 raw) to every route.** It changes `packages/ui/adaptive-navigation.ts` (+637 raw) and `packages/ui/use-safe-insets.web.ts` (-176 raw), both in a chunk every route loads. This is the foldable rail-menu feature, not a regression. On the other four routes #18 only swapped `@expo/html-elements` to its 0.21.4 variant, 4 gzip bytes less, so `/` and `/_not-found` end 99 bytes above #16.
+- **#17 and #15 changed no web byte**, as their PR bodies said.
+
+Nothing needed was dropped. Comparing the module lists per route with versions stripped from the `.pnpm` paths, #18 removed one module and added none: `react-native-web/dist/modules/warnOnce/index.js`, which exists in 0.21.2 and not in 0.21.4. The protected-string counts from `bundle-report.py` (web client / web server: `EXPO_OS` 1/5, `/rive/rive.wasm` 1/2, `__workletHash` 0/13, `--color-surface-raised` 5/330, route `/game` 4/67, `VRQuestScene` 0/0) are identical on all five commits, and no build has a probe literal. Raw output: `/Volumes/QNX/work/artifacts/uss-perf/lane-leftovers/web-<commit>/`; the per-route module diff is `py/route-diff.py` in the same folder.
 
 ### What each PR changed
 
@@ -564,7 +582,18 @@ Numbers are from each PR body (or the section above that the PR wrote) and were 
 - #15 (D7), Expo tree shaking on: measured on `70bb580`, iOS `.hbc` 9,679,804 to 5,100,540 (-47.3%), Android 9,804,448 to 5,278,648 (-46.2%); every native probe literal gone. Also resolves `culori` to its CommonJS build on native, which the shaker had broken.
 - #16 (D6), module-scope `tv()`/`css()` marked pure: web gzip -21 on four routes, -188 on `/hybrid` and `/native`; native `.hbc` unchanged at the time (flags were still off).
 - #17 (D11), unused dependency declarations removed: no bytes on any target.
-- #18, one `react-native-web` so pnpm keeps one `react-viro`: fixes release builds that stopped on the splash screen. The body gives `.hbc` sizes (12,118,628 iOS, 12,245,466 Android) but no before/after pair, and those figures do not line up with the #14/#16 numbers; I left them as reported.
+- #18, one `react-native-web` so pnpm keeps one `react-viro`: fixes release builds that stopped on the splash screen. Web gzip `/hybrid` -14,801 and `/native` -14,877 (see [After #16](#after-16-where-the-web-changes-came-from)).
+
+  Correction, 2026-11-28: the PR body's `.hbc` sizes (12,118,628 iOS, 12,245,466 Android) are from `expo export` without `--source-maps`, and every other native figure in these docs is with `--source-maps`. The only difference in the `hermesc` call is `-output-source-map` (`@expo/metro-config` 58.0.24, `build/serializer/exportHermes.js`, lines 132-136), and without it the same flags-off JS compiles to about 2.4 MB more bytecode (1.1 MB more with the flags on), so the two kinds of number cannot be compared. Re-measured on `70bb580` with `expo export --clear`, flags off (`EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=0`, `EXPO_UNSTABLE_TREE_SHAKING=0`) and on (both `1`):
+
+  | Platform | Source maps | Flags off | Flags on |
+  | --- | --- | ---: | ---: |
+  | iOS | with `--source-maps` | 9,716,588 | 5,091,680 |
+  | iOS | without (as in the PR body) | 12,118,623 | 6,217,053 |
+  | Android | with `--source-maps` | 9,838,124 | 5,269,916 |
+  | Android | without (as in the PR body) | 12,245,461 | 6,417,735 |
+
+  The PR body's figures are the flags-off export without source maps, 5 bytes larger on each platform than this run; I did not trace the 5 bytes. With source maps and flags off, `.hbc` fell from 10,170,320 (iOS) and 10,291,780 (Android) after #16 to 9,716,588 and 9,838,124 at `70bb580`: -453,732 and -453,656, the second `react-viro` copy leaving the bundle (#17 measured no native change). Probe literals: flags off, the camera, spatial and ui platform literals and the theme literal on each platform, none from the other platform; flags on, none. Flags on is not a shipped configuration of this commit (#15 turned the flags on later, with the culori fix this commit lacks). Raw output: `/Volumes/QNX/work/artifacts/uss-perf/lane-leftovers/native-70bb580-<off|on>-<platform>[-sm]/`.
 
 ## CI guard (Phase 6)
 
@@ -593,3 +622,14 @@ Budgets (`docs/perf/budgets.json`) are the final numbers above plus 3%, rounded 
 A route the file does not list is checked against the median route budget (239,004 today), and the report asks for an entry. To reset the budgets after an intended size change, run the job's build steps (or `measure.sh` plus a Storybook build into the same directory) and `python3 -I docs/perf/scripts/make-budgets.py <dir> "<commit and date>" > docs/perf/budgets.json`.
 
 Barrel imports are caught by the existing `ci` job's `turbo lint` (the D10 rules), not by the size job.
+
+### The probe and platform checks fail when they should
+
+Two throwaway draft PRs, closed after their runs and their branches deleted (2026-11-28):
+
+| PR | Change | `bundle-size` run | Errors |
+| --- | --- | --- | --- |
+| #23 | `testID="TREESHAKE_PROBE_APP_LEAK_0001"` on a `View` inside `ScreenFrame` (`packages/app/screens/parts.tsx`), an export every route uses | [run 46192297433, job 141126881275](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46192297433/job/141126881275), failed | probe literal found in the web client, the iOS bundle and the Android bundle (`.hbc` and `.js` each) |
+| #24 | The same `View` gets `testID={leakOs === 'android' ? 'TREESHAKE_PROBE_LEAK_ANDROID_0002' : undefined}`, with `leakOs` read as `[Platform][0].OS` so Metro cannot inline it and drop the branch | [run 46192298546, job 141126644556](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46192298546/job/141126644556), failed | `ios bundle carries the other platform's probe literal(s) TREESHAKE_PROBE_LEAK_ANDROID_0002: Platform.OS branches are not being removed.`, plus the probe-literal errors for web, iOS and Android |
+
+Both runs' `ci`, `bundle-size-native (ios)` and `bundle-size-native (android)` jobs passed; only the check step of `bundle-size` failed. The platform literal also matches the probe pattern, so #24 reports it as a probe hit too; the platform error is the one only #24 produces.
