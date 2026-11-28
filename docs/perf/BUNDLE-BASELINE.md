@@ -517,3 +517,79 @@ Web, client JS first load:
 Native: Hermes `.hbc` identical on both platforms (iOS 10,170,320, Android 10,291,780). Minified JS is 4 bytes larger on each (iOS 8,623,993, Android 8,729,491); the first differing byte is a minifier-chosen variable name (`V` before, `B` after) in a re-export getter, not added code. Without Expo's tree-shaking flags Metro keeps every export, so the minifier sees no unused wrapper to drop. The marks stay because they gave a small measured web gain and because they are what lets the minifier drop an unused wrapper once D7 turns on unused-export removal.
 
 Probes: unchanged. Protected-module string counts: identical to 1b on every target.
+
+## Final
+
+Measured on `main` at `5faf3db` (after PRs #9 to #19) with `docs/perf/scripts/measure.sh`, `bundle-report.py`, and `npx storybook build` for Storybook; same machine and commands as the baseline. The working tree was clean apart from the new guard files, which no bundle reads. Raw output: `/Volumes/QNX/work/artifacts/uss-perf/lane-guard/final/`.
+
+### Baseline vs final
+
+Web, first-load client JS per route:
+
+| Route | Gzip baseline | Gzip final | Change | Raw baseline | Raw final | Change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `/` | 231,965 | 232,043 | +78 | 723,296 | 723,693 | +397 |
+| `/_not-found` | 184,157 | 184,235 | +78 | 600,322 | 600,719 | +397 |
+| `/game` | 338,592 | 306,525 | -32,067 (-9.5%) | 1,145,780 | 1,047,788 | -97,992 |
+| `/hybrid` | 438,298 | 391,193 | -47,105 (-10.7%) | 1,462,832 | 1,319,784 | -143,048 |
+| `/immersive` | 328,514 | 231,573 | -96,941 (-29.5%) | 1,122,231 | 742,240 | -379,991 |
+| `/native` | 230,858 | 215,896 | -14,962 (-6.5%) | 731,960 | 687,301 | -44,659 |
+
+All JS under `static/chunks`: 26 files, 662,975 gzip at baseline; 25 files, 649,226 gzip final.
+
+Native, `expo export`:
+
+| Platform | Metric | Baseline | Final | Change |
+| --- | --- | ---: | ---: | ---: |
+| iOS | Hermes `.hbc` bytes | 12,034,824 | 5,100,964 | -6,933,860 (-57.6%) |
+| iOS | Minified JS bytes | 10,817,635 | 4,174,532 | -6,643,103 (-61.4%) |
+| Android | Hermes `.hbc` bytes | 12,151,064 | 5,278,980 | -6,872,084 (-56.6%) |
+| Android | Minified JS bytes | 10,923,137 | 4,327,264 | -6,595,873 (-60.4%) |
+
+Storybook, every `.js` in `storybook-static`, gzip level 9 summed: 2,787,683 baseline, 2,789,081 final (+1,398). No PR targeted Storybook; its stories import components by relative path.
+
+Probes: none in any final bundle (web client, web server, iOS and Android `.js` and `.hbc`). At baseline the camera, spatial, ui and app platform literals and the theme literal were in every native bundle. The other platform's literal is absent from each native bundle, as it was at baseline.
+
+The `/` and `/_not-found` rise of 78 gzip bytes, and the gap between the #16 "after" numbers and the final web numbers on `/hybrid` (-14,698) and `/native` (-14,774), come from PRs whose bodies report no web change for these routes (#17, #18) or from #19, which is a feature PR outside this work. I did not bisect them. #18 removed the second `@reactvision/react-viro` snapshot that `packages/spatial` resolved, which may account for the `/hybrid` and `/native` drop; that is unchecked.
+
+### What each PR changed
+
+Numbers are from each PR body (or the section above that the PR wrote) and were not re-derived.
+
+- #10 (D4), direct screen subpaths for route files: iOS `.hbc` -980, Android `.hbc` -912; web unchanged.
+- #11 (D1), `sideEffects` declared: web gzip `/game` -32,145, `/hybrid` -32,219, `/immersive` -97,019 (the shared Rive and Viro chunk split per route); native unchanged.
+- #12 (D5), per-icon lucide imports on native: iOS `.hbc` -1,861,412 (-15.5%), Android `.hbc` -1,765,180 (-14.5%); 2,138 lucide modules down to 106; web unchanged.
+- #13 (D10), barrel lint rules: no bundle change; adds the lint failures the CI guard relies on for barrel imports.
+- #14 (D2), direct imports inside `packages/ui`: iOS `.hbc` -2,112, Android `.hbc` -93,192; web unchanged.
+- #15 (D7), Expo tree shaking on: measured on `70bb580`, iOS `.hbc` 9,679,804 to 5,100,540 (-47.3%), Android 9,804,448 to 5,278,648 (-46.2%); every native probe literal gone. Also resolves `culori` to its CommonJS build on native, which the shaker had broken.
+- #16 (D6), module-scope `tv()`/`css()` marked pure: web gzip -21 on four routes, -188 on `/hybrid` and `/native`; native `.hbc` unchanged at the time (flags were still off).
+- #17 (D11), unused dependency declarations removed: no bytes on any target.
+- #18, one `react-native-web` so pnpm keeps one `react-viro`: fixes release builds that stopped on the splash screen. The body gives `.hbc` sizes (12,118,628 iOS, 12,245,466 Android) but no before/after pair, and those figures do not line up with the #14/#16 numbers; I left them as reported.
+
+## CI guard (Phase 6)
+
+The `bundle-size` job in `.github/workflows/ci.yml` runs on every pull request and push to `main`, next to the existing `ci` job, which it does not change. It builds each target in production mode, then runs `docs/perf/scripts/check-budgets.py`:
+
+1. `next build` for `apps/web` (into `.next-size`), then `web-sizes.mjs` for first-load gzip per route.
+2. `expo export` for iOS and Android, with Hermes bytecode and again with `--no-bytecode`, both platforms at once. Hermes runs on the ubuntu runner: `hermes-compiler` 260318099.0.5 ships `linux64-bin/hermesc`, and the first CI run produced `.hbc` files of 5,100,964 (iOS) and 5,278,980 (Android) bytes, the same as the macOS measurement above. The budget is on `.hbc` bytes, as the brief asks.
+3. `storybook build`, for a gzip total of every emitted `.js` file. It adds about 5 seconds.
+4. `check-budgets.py docs/perf/budgets.json`: fails when a size is over budget, when any `TREESHAKE_PROBE_*` literal is in a web client file (`static/`) or in either native bundle (`.hbc` and `.js`), or when a native bundle carries the other platform's literal. The report goes to the job summary and the log, and each failure is also an `::error` annotation.
+5. Treemaps: source-map-explorer 2.5.3 over each native JS bundle and `next analyze --output` for web, uploaded with the report as the `bundle-size-<PR number>` artifact (kept 14 days). Storybook has no treemap; see BLOCKERS.md.
+
+Budgets (`docs/perf/budgets.json`) are the final numbers above plus 3%, rounded down:
+
+| Target | Metric | Measured | Budget |
+| --- | --- | ---: | ---: |
+| web `/` | first-load JS gzip | 232,043 | 239,004 |
+| web `/_not-found` | first-load JS gzip | 184,235 | 189,762 |
+| web `/game` | first-load JS gzip | 306,525 | 315,720 |
+| web `/hybrid` | first-load JS gzip | 391,193 | 402,928 |
+| web `/immersive` | first-load JS gzip | 231,573 | 238,520 |
+| web `/native` | first-load JS gzip | 215,896 | 222,372 |
+| iOS | Hermes `.hbc` bytes | 5,100,964 | 5,253,992 |
+| Android | Hermes `.hbc` bytes | 5,278,980 | 5,437,349 |
+| Storybook | all JS gzip | 2,789,081 | 2,872,753 |
+
+A route the file does not list is checked against the median route budget (239,004 today), and the report asks for an entry. To reset the budgets after an intended size change, run the job's build steps (or `measure.sh` plus a Storybook build into the same directory) and `python3 -I docs/perf/scripts/make-budgets.py <dir> "<commit and date>" > docs/perf/budgets.json`.
+
+Barrel imports are caught by the existing `ci` job's `turbo lint` (the D10 rules), not by the size job.
