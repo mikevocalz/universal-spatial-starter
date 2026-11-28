@@ -2,10 +2,6 @@
 
 Items from the bundle baseline (BUNDLE-BASELINE.md) that I could not measure or confirm. Each says what is missing and what would settle it.
 
-## Storybook has no treemap
-
-`apps/storybook` builds with Vite 8.4.0 and the build writes no source maps and no stats file. A treemap needs either source maps (`build.sourcemap`) or a visualizer plugin in `.storybook/main.ts`, and both are config changes this lane may not make. Sizes and probe results for Storybook are recorded; the top-20 lists are not. Storybook is a component catalogue, not a shipped app target, so the owner may decide it needs no budget at all.
-
 ## Storybook probe result says nothing about shaking
 
 Stories import components by relative path (`./Button`), so the package barrels and the probe exports are not on Storybook's module graph. "Absent" there is expected regardless of how Vite shakes. Testing it would need a story that imports through `@acme/ui`, which is an import change.

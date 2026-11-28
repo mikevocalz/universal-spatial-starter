@@ -33,6 +33,7 @@
     "eslint-config-expo": "catalog:",
     "expo": "catalog:",
     "playwright": "^1.65.1",
+    "rollup-plugin-visualizer": "catalog:",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
