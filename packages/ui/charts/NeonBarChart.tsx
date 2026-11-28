@@ -56,7 +56,7 @@ export interface NeonBarChartProps {
   className?: string;
 }
 
-const chart = tv({
+const chart = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full gap-3',
     body: 'flex-row gap-2',

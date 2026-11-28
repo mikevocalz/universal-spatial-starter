@@ -14,7 +14,7 @@ import type { District } from './district/districts';
  * `compact` window class it collapses to Previous / Next plus "Page 2 of 25"
  * — page size stays reachable on the server, just not on the phone chrome.
  */
-const pagination = tv({
+const pagination = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full flex-row flex-wrap items-center justify-between gap-3 py-2',
     status: 'text-sm text-text-muted',

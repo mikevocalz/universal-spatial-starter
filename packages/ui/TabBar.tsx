@@ -11,7 +11,7 @@ import type { District } from './district/districts';
 // tab is a solid tone chip on a depth plate; the emphasized center tab is a
 // raised corner-cut tile. Presentational: active state and handlers come in
 // via props (the nav shell owns routing).
-const tabBar = tv({
+const tabBar = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full bg-ink-950',
     keyline: 'h-1 w-full',

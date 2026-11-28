@@ -50,14 +50,14 @@ export function motion<P extends object>(
 
 export type MotionViewProps = React.ComponentProps<typeof Motion.View> & CN;
 
-export const MotionView = css(
+export const MotionView = /*#__PURE__*/ css(
   Motion.View as React.ComponentType<object>,
   'Motion.View',
 ) as React.FC<MotionViewProps>;
 
 export type MotionTextProps = React.ComponentProps<typeof Motion.Text> & CN;
 
-const MotionTextBase = css(Motion.Text as React.ComponentType<object>, 'Motion.Text');
+const MotionTextBase = /*#__PURE__*/ css(Motion.Text as React.ComponentType<object>, 'Motion.Text');
 
 // Parity with tw.Text: the base-layer default color adapts to the theme;
 // explicit text-* classes still override.

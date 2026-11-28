@@ -5,7 +5,7 @@ import { Mic } from '../icons';
 import { TONE_CLASSES, resolveControlTone, toneVariants } from '../district/tones';
 import type { VoiceRecorderProps } from './VoiceRecorder.types.ts';
 
-const panel = tv({
+const panel = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full border-2 border-ink-800 bg-ink-900',
     keyline: 'h-1 w-full',

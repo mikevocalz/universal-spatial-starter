@@ -39,7 +39,7 @@ export interface ArrowLoaderProps {
   className?: string;
 }
 
-const strip = tv({
+const strip = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full flex-row items-center justify-around overflow-hidden rounded-full border-2 px-2',
     cell: 'items-center justify-center',

@@ -14,7 +14,7 @@ import { DISABLED_FRAME_TONE, controlLook, frameTone, type IconButtonVariant } f
 // CornerCutFrame; ghost stays a compact, frameless hit area for nav bars,
 // with a soft tone tint on hover. The caller's icon keeps its own colour.
 // motion-reduce kills the transitions.
-const iconButton = tv({
+const iconButton = /*#__PURE__*/ tv({
   slots: {
     root:
       'group shrink-0 self-start rounded-none border-0 bg-transparent transition-transform duration-fast ' +

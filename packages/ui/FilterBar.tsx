@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
  * onto new lines and never scroll sideways, plus "Add filter" and "Clear all"
  * affordances the screen wires to its Menu / store.
  */
-const filter = tv({
+const filter = /*#__PURE__*/ tv({
   slots: {
     bar: 'w-full flex-row flex-wrap items-center gap-2',
     chip:

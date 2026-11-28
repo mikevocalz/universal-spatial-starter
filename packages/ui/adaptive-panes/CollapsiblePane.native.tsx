@@ -31,7 +31,7 @@ import { useInstanceStore, useStore } from '../use-instance-store';
 import type { CollapsiblePaneProps, PaneMeasure } from './CollapsiblePane';
 import { TRANSITIONS } from './transitions.ts';
 
-const AnimatedPane = css(Animated.View, 'CollapsiblePane');
+const AnimatedPane = /*#__PURE__*/ css(Animated.View, 'CollapsiblePane');
 
 // The same token as the shared file, read once. Reanimated has no string
 // easing names, so the tween's `easeInOut` is spelled with its own curve.

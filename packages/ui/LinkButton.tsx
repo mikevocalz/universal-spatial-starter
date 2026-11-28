@@ -7,7 +7,7 @@ import { TONE_CLASSES, type ControlTone } from './district/tones';
 import type { District } from './district/districts';
 import { controlLook, frameTone, type ButtonVariant } from './control-look';
 
-const link = tv({
+const link = /*#__PURE__*/ tv({
   slots: {
     root:
       'group inline-flex shrink-0 self-start flex-col items-stretch no-underline transition-transform duration-fast ' +

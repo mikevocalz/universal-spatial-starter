@@ -55,7 +55,7 @@ export interface AccentFrameProps {
   className?: string;
 }
 
-const frame = tv({
+const frame = /*#__PURE__*/ tv({
   slots: {
     root: 'relative px-6 py-4',
     corner: 'absolute',

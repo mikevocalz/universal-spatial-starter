@@ -20,7 +20,7 @@ export interface CircuitButtonProps {
 // sit on night (orange 7.8:1, carolina 7.9:1, royal is too dark so it labels
 // in white 19:1), solid labels sit on the tone itself. ink-950 is the brand
 // night and ink-50 the banner white.
-const circuit = tv({
+const circuit = /*#__PURE__*/ tv({
   slots: {
     root:
       'relative min-h-11 justify-center overflow-hidden border px-5 py-3 transition-shadow duration-fast ' +

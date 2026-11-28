@@ -19,7 +19,7 @@ const isWeb = Platform.OS === 'web';
 // jump. The well wraps onto extra rows instead of overflowing a narrow
 // parent, and segments grow so a wrapped row still fills the well. Every
 // segment is at least 44px tall (WCAG 2.5.5).
-const segmented = tv({
+const segmented = /*#__PURE__*/ tv({
   slots: {
     root: 'max-w-full flex-row flex-wrap gap-1 self-start border-2 border-ink-800 bg-ink-950 p-1',
     segment:

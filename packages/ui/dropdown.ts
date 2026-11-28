@@ -7,7 +7,7 @@ import { tv } from 'tailwind-variants';
  * current row as a solid tone patch (the same patch the active nav link
  * wears). Square by default; `rounded` opts in.
  */
-export const dropdown = tv({
+export const dropdown = /*#__PURE__*/ tv({
   slots: {
     panel: 'absolute top-full z-50 mt-1 min-w-48 border-2 border-ink-700 bg-ink-950 py-1',
     item:

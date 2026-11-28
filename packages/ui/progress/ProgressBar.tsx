@@ -61,7 +61,7 @@ export interface ProgressBarProps {
   className?: string;
 }
 
-const bar = tv({
+const bar = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full gap-1.5',
     header: 'flex-row items-baseline justify-between gap-3',

@@ -11,7 +11,7 @@ import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from '../district/tones';
 import type { District } from '../district/districts';
 
-const neonSwitch = tv({
+const neonSwitch = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full flex-row items-center justify-between gap-3',
     label: 'min-w-0 flex-1 font-semibold',

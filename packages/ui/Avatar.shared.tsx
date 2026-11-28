@@ -6,7 +6,7 @@ import { initialsOf } from './surface-look';
 import type { AvatarProps } from './Avatar.types';
 
 /** Size steps shared by both looks. Initials sit at about a third of the side. */
-export const avatarTile = tv({
+export const avatarTile = /*#__PURE__*/ tv({
   slots: {
     root: 'relative overflow-hidden',
     face: 'absolute inset-0 items-center justify-center',

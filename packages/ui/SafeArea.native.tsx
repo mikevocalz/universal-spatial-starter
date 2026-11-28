@@ -6,7 +6,7 @@ import { css } from './html/css';
 
 export type SafeAreaProps = React.ComponentProps<typeof SafeAreaView> & { className?: string };
 
-export const SafeArea = css(
+export const SafeArea = /*#__PURE__*/ css(
   SafeAreaView as React.ComponentType<object>,
   'SafeAreaView',
 ) as React.FC<SafeAreaProps>;

@@ -18,7 +18,7 @@ export type {
 } from './card-slider.types';
 export { CardSliderImageItem, type CardSliderImageItemProps } from './slider-items/CardSliderImageItem';
 
-const controls = tv({
+const controls = /*#__PURE__*/ tv({
   slots: {
     bar: 'mt-4 flex-row items-center gap-3',
     track: 'h-2 flex-1 overflow-hidden bg-ink-800',

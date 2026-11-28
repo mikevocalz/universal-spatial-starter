@@ -18,7 +18,7 @@ const AUTH_PROVIDER_LABELS = {
   email: { create: 'Create account with email', 'sign-in': 'Sign in with email' },
 } as const satisfies Record<AuthProvider, Record<AuthIntent, string>>;
 
-const providerButton = tv({
+const providerButton = /*#__PURE__*/ tv({
   slots: {
     root:
       'group w-full min-h-12 flex-row items-center justify-center border-2 px-5 py-3 ' +

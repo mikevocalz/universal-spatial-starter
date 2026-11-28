@@ -12,7 +12,7 @@ import { css } from './css';
  * resolved style by `toNativeInputProps` — `textStyle` is a separate prop that
  * the helper's type surface does not expose a className for.
  */
-const ExpoTextInput = css(BaseExpoTextInput, 'ExpoTextInput');
+const ExpoTextInput = /*#__PURE__*/ css(BaseExpoTextInput, 'ExpoTextInput');
 
 /**
  * The kit's own field contract. Deliberately NOT React Native's `TextInput`

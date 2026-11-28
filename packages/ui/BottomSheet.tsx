@@ -20,7 +20,7 @@ const SNAP_POINTS = [{ fraction: 0.55 }, { fraction: 0.85 }];
  * night tile. The sheet chrome around it (drag, snap, scrim) stays the
  * platform's: vaul on web, SwiftUI / Material sheets on native.
  */
-const sheet = tv({
+const sheet = /*#__PURE__*/ tv({
   slots: {
     content: 'h-full flex-1',
     cornice: 'h-3 items-center justify-center',

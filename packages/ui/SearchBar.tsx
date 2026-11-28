@@ -13,7 +13,7 @@ import type { District } from './district/districts';
 // The kit's search field: a solid tone tile carrying the magnifier, butted
 // against a night well with a heavy tone border (the same well as
 // NEON_FIELD). Focus lightens the border and adds the tone's accent glow.
-const searchBar = tv({
+const searchBar = /*#__PURE__*/ tv({
   slots: {
     root: 'flex-row items-stretch',
     tile: 'w-11 shrink-0 items-center justify-center border-2 md:w-12',

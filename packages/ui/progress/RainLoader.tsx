@@ -47,7 +47,7 @@ export interface RainLoaderProps {
 
 const SIZES = { xs: 16, sm: 24, md: 36, lg: 48, xl: 64 } as const;
 
-const loader = tv({
+const loader = /*#__PURE__*/ tv({
   slots: {
     root: 'flex-row items-end self-start',
     tower: 'justify-end',

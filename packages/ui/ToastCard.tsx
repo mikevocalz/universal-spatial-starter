@@ -26,7 +26,7 @@ import type { NeonColorInput } from './neon/colors';
  * Ported from NeonBlade UI's NeonModal toast pattern (MIT, see
  * THIRD-PARTY-NOTICES.md).
  */
-const neonCard = tv({
+const neonCard = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full max-w-content-form self-center',
     cornice: 'h-2 border-2 border-b-0 border-ink-950',

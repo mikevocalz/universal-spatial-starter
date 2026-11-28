@@ -16,7 +16,7 @@ import { NotchFrame } from '../NotchFrame';
 import { DEFAULT_NOTCH } from '../notch';
 import { DISTRICT_NAME, TONE_CLASSES, resolveTone, toneHex, toneInput } from '../tones';
 
-const item = tv({
+const item = /*#__PURE__*/ tv({
   slots: {
     // Notch: the top rail is the tone face, so the notch bites the rail, never the photo.
     face: 'overflow-hidden',
