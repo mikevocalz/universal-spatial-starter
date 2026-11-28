@@ -2,7 +2,7 @@
 import { tv } from 'tailwind-variants';
 import { Pressable, View } from './tw';
 import { Text } from './Text';
-import { TONE_CLASSES, resolveControlTone } from './district';
+import { TONE_CLASSES, resolveControlTone } from './district/tones';
 import { ROW_BAR } from './surface-look';
 import type { MenuProps } from './Menu.types';
 

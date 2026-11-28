@@ -4,7 +4,7 @@ import { TextField } from './TextField';
 import { Switch } from './Switch';
 import { Checkbox } from './Checkbox';
 import { View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/FieldGroup',

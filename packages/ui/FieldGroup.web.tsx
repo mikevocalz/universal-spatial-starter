@@ -4,7 +4,7 @@ import { View } from './tw';
 import { Text } from './Text';
 import { Heading } from './html';
 import { NIGHT_SCHEME, NightScope } from './NightScope';
-import { resolveControlTone, toneVariants } from './district';
+import { resolveControlTone, toneVariants } from './district/tones';
 import type { FieldGroupProps, FieldSectionProps } from './FieldGroup.types';
 
 // A grouped settings form drawn as night panels: a solid tone cap

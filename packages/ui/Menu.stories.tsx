@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Menu } from './Menu';
 import { Text } from './Text';
 import { View } from './tw';
-import { DISTRICTS } from './district';
+import { DISTRICTS } from './district/districts';
 
 const ACTIONS = [
   { id: 'share', title: 'Share' },

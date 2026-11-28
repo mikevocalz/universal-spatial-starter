@@ -6,7 +6,7 @@ import { View } from './tw';
 import { CloudUpload } from './icons';
 import { Text } from './Text';
 import { dropZone } from './DropZone.styles';
-import { resolveControlTone } from './district';
+import { resolveControlTone } from './district/tones';
 import type { Assets, DropAsset, DropZoneProps } from './DropZone.types';
 
 export type { Assets, DropAsset };

@@ -5,7 +5,8 @@ import { Pressable, Text, View } from '../tw';
 import { CornerCutFrame } from '../neon/CornerCutFrame';
 import { Pause, Play, AudioLines } from '../icons';
 import { Slider } from '../Slider';
-import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone, type District } from '../district';
+import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone } from '../district/tones';
+import type { District } from '../district/districts';
 import { Waveform } from './Waveform.tsx';
 
 /**

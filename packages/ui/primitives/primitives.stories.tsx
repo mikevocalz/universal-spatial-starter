@@ -6,7 +6,7 @@ import {
   Button, Link, Form, Fieldset, Legend, Label, Input, Textarea, Select,
   Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell,
 } from './index';
-import { TONE_CLASSES } from '../district';
+import { TONE_CLASSES } from '../district/tones';
 
 // §7: every primitive rendered semantically; the a11y addon audits each story.
 // The primitives are unstyled semantic hosts. These stories dress them in the

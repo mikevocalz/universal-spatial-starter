@@ -5,7 +5,7 @@ import { Pressable, View } from './tw';
 import { Link } from './html';
 import { Text } from './Text';
 import { NIGHT_SCHEME } from './NightScope';
-import { resolveControlTone, type ControlTone } from './district';
+import { resolveControlTone, type ControlTone } from './district/tones';
 import { ROW_BAR } from './surface-look';
 import type { ListProps, ListItemProps } from './List.types';
 

@@ -1,9 +1,7 @@
 import { tv, type VariantProps } from 'tailwind-variants/config';
-import {
-  Heading as PrimitiveHeading,
-  type HeadingProps as PrimitiveHeadingProps,
-} from './primitives';
-import type { ControlTone, District } from './district';
+import { Heading as PrimitiveHeading, type HeadingProps as PrimitiveHeadingProps } from './html';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 import { districtTextClass } from './Text';
 import { TYPE_SCALE_TV } from './type-scale';
 

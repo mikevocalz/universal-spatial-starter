@@ -1,9 +1,9 @@
 'use client';
 import { tv } from 'tailwind-variants';
-import { Input, Label } from './primitives';
+import { Input, Label } from './html';
 import { View } from './tw';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneHex } from './district';
+import { TONE_CLASSES, resolveControlTone, toneHex } from './district/tones';
 import type { SliderProps } from './Slider.types';
 
 // The kit's slider on web: a real <input type="range"> (keyboard, screen

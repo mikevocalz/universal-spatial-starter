@@ -4,7 +4,7 @@ import { Button } from './Button';
 import { Image } from './Image';
 import { Pressable, View } from './tw';
 import { create } from 'zustand';
-import { DISTRICTS } from './district';
+import { DISTRICTS } from './district/districts';
 import { useInstanceStore, useStore } from './use-instance-store';
 
 // Story state — zustand always (repo rule).

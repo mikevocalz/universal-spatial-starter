@@ -3,7 +3,8 @@ import {
   brand, palette, semantic, typeScale, typeRamp, contentWidths, radius, motion,
   motionTokens, space, layout, concrete, signage, type MotionStep,
 } from '@acme/theme';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME, DISTRICT_TONE, TONE_CLASSES } from './district';
+import { CONTROL_TONES, DISTRICT_TONE, TONE_CLASSES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 import { Heading } from './Heading';
 import { Text as KitText } from './Text';
 import { View, Text, H2 } from './tw';

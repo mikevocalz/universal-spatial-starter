@@ -3,7 +3,7 @@ import { List, ListItem } from './List';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';
 import { View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/List',

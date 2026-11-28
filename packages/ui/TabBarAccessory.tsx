@@ -1,7 +1,8 @@
 import { tv } from 'tailwind-variants';
 import { Pressable, View } from './tw';
 import { SlideUp } from './motion';
-import { CONTROL_TONES, TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone, type District } from './district';
+import { CONTROL_TONES, TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 // §9 tab-bar accessory: a slot that docks above the tab bar (mini player,
 // tonight's rehearsal, download progress). Presentational: content comes in

@@ -1,6 +1,6 @@
 'use client';
 import { tv } from 'tailwind-variants';
-import { DescriptionDetails, DescriptionList, DescriptionTerm } from './primitives';
+import { DescriptionDetails, DescriptionList, DescriptionTerm } from './html';
 import { View } from './tw';
 import { Badge } from './Badge';
 import { useLayoutSize } from './use-layout-size';

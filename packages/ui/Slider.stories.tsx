@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Slider } from './Slider';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/Slider',

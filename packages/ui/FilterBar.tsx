@@ -2,8 +2,9 @@
 import { tv } from 'tailwind-variants';
 import { Pressable, Text, View } from './tw';
 import { X, Plus } from './icons';
-import type { ControlTone, District } from './district';
-import { TONE_CLASSES, resolveControlTone } from './district';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone } from './district/tones';
 import type { ReactNode } from 'react';
 
 /**

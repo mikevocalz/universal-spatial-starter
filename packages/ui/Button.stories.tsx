@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 import { View } from './tw';
 import { Text } from './Text';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const VARIANTS = ['cornerCut', 'primary', 'accent', 'outline', 'ghost', 'danger', 'cta', 'neon'] as const;
 

@@ -6,7 +6,8 @@ import { css, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { View } from './tw';
 import { AnimatedView, cssAnimation } from './progress/motion';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
-import { TONE_CLASSES, resolveControlTone, type ControlTone, type District } from './district';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 import { litWindow, skylineHeights } from './surface-look';
 
 /**

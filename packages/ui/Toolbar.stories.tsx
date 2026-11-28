@@ -3,7 +3,8 @@ import { Toolbar } from './Toolbar';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
 import { ChevronLeft } from './icons';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 import { View } from './tw';
 
 const meta = {

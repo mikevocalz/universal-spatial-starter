@@ -3,13 +3,14 @@ import { useRef } from 'react';
 import { tv } from 'tailwind-variants/config';
 import { PasteWrapper, type PasteEventPayload } from './paste-wrapper';
 import { View, Text as TWText } from './tw';
-import { Input, Label } from './primitives';
+import { Input, Label } from './html';
 import type { InputHandle } from './html/dom';
 import { Text } from './Text';
 import { IconButton } from './IconButton';
 import { X } from './icons';
 import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } from './cards/neon-field';
-import { resolveControlTone, toneVariants, type ControlTone, type District } from './district';
+import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 import { TYPE_SCALE_TV } from './type-scale';
 
 const field = tv({

@@ -3,7 +3,8 @@ import { SearchBar } from './SearchBar';
 import { View } from './tw';
 import { Text } from './Text';
 import { create } from 'zustand';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/SearchBar',

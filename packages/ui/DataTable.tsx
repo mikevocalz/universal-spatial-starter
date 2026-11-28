@@ -17,11 +17,11 @@ import {
 import { useInstanceStore, useStore } from './use-instance-store';
 import { useLayoutSize } from './use-layout-size';
 import {
-  Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden,
-} from './primitives';
+  Link, Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden,
+} from './html';
 import { View, Text, Pressable, ScrollView } from './tw';
-import { Link } from './html';
-import { districtTone, type ChartTone, type District } from './district';
+import { districtTone, type ChartTone } from './district/series';
+import type { District } from './district/districts';
 import type { ReactNode } from 'react';
 
 /**

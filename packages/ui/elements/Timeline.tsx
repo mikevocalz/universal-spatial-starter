@@ -9,7 +9,8 @@ import { AnimatedView, cssAnimation } from '../progress/motion';
 import { View } from '../tw';
 import { useSizeClass } from '../use-size-class';
 import { itemSide, segmentServed, stationStates, type StationState, type TimelineAlign } from './timeline-model';
-import { resolveTone, TONE_CLASSES, type District, type Tone } from '../district';
+import { resolveTone, TONE_CLASSES, type Tone } from '../district/tones';
+import type { District } from '../district/districts';
 
 export type { TimelineAlign };
 export type TimelineVariant = 'default' | 'glow' | 'minimal' | 'stepped';

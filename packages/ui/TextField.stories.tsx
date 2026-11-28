@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextField, type PasteEventPayload } from './TextField';
 import { View } from './tw';
-import { CONTROL_TONES, DISTRICTS } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS } from './district/districts';
 import { Text } from './Text';
 import { Image } from './Image';
 import { create } from 'zustand';

@@ -6,7 +6,7 @@ import {
   clampIndex, indexAtOffset, indexForKey, pad2, progressOf, sliderMetrics, stepIndex, visibleFor,
 } from './card-slider-model.ts';
 import { DEFAULT_NOTCH, insetNotch, notchClipPath, notchPolygon } from './notch.ts';
-import { DISTRICT_TONE, TONE_CLASSES, resolveControlTone, toneHex, toneVariants } from '../district/index.ts';
+import { DISTRICT_TONE, TONE_CLASSES, resolveControlTone, toneHex, toneVariants } from '../district/tones.ts';
 
 test('district picks the tone unless a tone is passed', () => {
   assert.equal(resolveControlTone(undefined, 'harlem'), 'brick');

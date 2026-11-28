@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SegmentedControl } from './SegmentedControl';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME, type ControlTone, type District } from './district';
+import { CONTROL_TONES, type ControlTone } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME, type District } from './district/districts';
 import { Heading } from './Heading';
 
 const RANGE = [

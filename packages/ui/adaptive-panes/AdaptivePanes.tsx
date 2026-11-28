@@ -32,7 +32,7 @@ import { useInstanceStore } from '../use-instance-store';
 import { I18nManager, View as NativeView, type LayoutChangeEvent, useWindowDimensions } from 'react-native';
 import { useStore } from 'zustand';
 import { View } from '../tw';
-import { Aside, Main, Section } from '../primitives';
+import { Aside, Main, Section } from '../html';
 import { SafeArea } from '../SafeArea';
 import { MotionView } from '../motion';
 import { isCollapsed } from './constants';

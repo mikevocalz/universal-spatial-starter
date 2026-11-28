@@ -7,7 +7,8 @@ import { useSafeInsets } from './use-safe-insets';
 import { Modal } from './Modal';
 import { View, Text, Pressable } from './tw';
 import { ChevronLeft, ChevronRight, X } from './icons';
-import { TONE_CLASSES, resolveControlTone, type ControlTone, type District } from './district';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 /**
  * Lightbox chrome: square night tiles with a heavy keyline for close

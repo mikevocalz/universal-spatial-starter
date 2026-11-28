@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Select } from './Select';
 import { View } from './tw';
-import { CONTROL_TONES, DISTRICTS } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS } from './district/districts';
 
 const meta = {
   title: 'UI/Select',

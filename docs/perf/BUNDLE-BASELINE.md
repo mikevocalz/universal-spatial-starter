@@ -439,3 +439,32 @@ Protected modules, counted in the production output before and after (same count
 | `registerImmersiveScene` root | `VRQuestScene` | 0 | 0 | 3 | 3 |
 
 The `/game` count on web client fell from 6 to 4: before, the string sat in four chunk files (2 + 2 + 1 + 1), after in three (2 + 1 + 1), because the re-split merged the `/game` page code into the new Rive chunk. `/game` is still a route in `route-bundle-stats.json` and its page code is still in its first-load chunks. This is bundle text only. No release build was run on a device or simulator in this PR.
+
+### 1b. Direct imports inside `packages/ui` (D2)
+
+Base `62dcfc7` (main after 1a). Inside `packages/ui`, 147 import and re-export statements in 129 files went through three internal barrels; each now names the module that defines the binding:
+
+| Barrel | Statements before | Now imports |
+| --- | ---: | --- |
+| `district/index.ts` | 120 | `district/districts.ts`, `district/tones.ts`, `district/series.ts`, `district/themes.ts` |
+| `primitives/index.tsx` (`export * from '../html'`) | 24 | `html` (`html/index.tsx`, which defines the elements) |
+| `cards/slider-items/index.ts` | 3 | `cards/slider-items/CardSliderImageItem.tsx` |
+
+That includes the re-exports in the package root `index.ts` and in `cards/index.ts`, and the `import('./district').ToneClasses` type queries. Files that wrote `../district/index.ts` with an extension (the ones `node --test` loads) now name the leaf with its extension. `district/district.test.ts` still imports `./index.ts`, because it tests the barrel's own surface. Imports of `./html` were already direct and are unchanged; three files that now imported `./html` twice were merged into one statement.
+
+No public export changed: the TypeScript checker lists the same 1,039 export names, with the same declaring file for each, across all 16 `@acme/ui` entries before and after.
+
+Web, client JS first load: identical on every route (gzip `/` 231,965, `/_not-found` 184,157, `/game` 306,447, `/hybrid` 406,079, `/immersive` 231,495, `/native` 230,858). Turbopack already skipped these barrels.
+
+Native:
+
+| Platform | Metric | Before | After | Change |
+| --- | --- | ---: | ---: | ---: |
+| iOS | Minified JS | 8,626,953 | 8,623,989 | -2,964 |
+| iOS | Hermes `.hbc` | 10,172,432 | 10,170,320 | -2,112 |
+| Android | Minified JS | 8,732,451 | 8,729,487 | -2,964 |
+| Android | Hermes `.hbc` | 10,384,972 | 10,291,780 | -93,192 |
+
+What left: the three barrel modules (`district/index.ts`, `primitives/index.tsx`, `cards/slider-items/index.ts`), on both platforms, from the export source maps; no module was added. Metro keeps every module it reaches, so a barrel on the import path ships even when nothing new comes with it. The Android `.hbc` drop is much larger than the JS drop. It is reproducible (a second `expo export` gave a byte-identical file), `hermesc -dump-bytecode` shows 31 fewer functions and an unchanged string count, and I did not find which section of the bytecode file accounts for the rest; see BLOCKERS.md.
+
+Probes: unchanged (camera, spatial and ui platform literals and the theme literal on native; none on web). Protected-module string counts: identical to 1a on every target.
