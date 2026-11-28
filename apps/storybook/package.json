@@ -14,7 +14,6 @@
   "dependencies": {
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
-    "canvaskit-wasm": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native-skia": "catalog:",
@@ -30,7 +29,6 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "^5.1.2",
-    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
     "expo": "catalog:",
@@ -39,7 +37,6 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-react-native-web": "catalog:",
     "vitest": "^5.1.2"
   }
 }

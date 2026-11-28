@@ -17,30 +17,23 @@
     "@acme/spatial": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
-    "@gsap/react": "catalog:",
     "@next/env": "catalog:",
     "@reactvision/react-viro": "catalog:",
     "@reactvision/viro-web-renderer": "catalog:",
     "@rive-app/react-webgl2": "catalog:",
-    "canvaskit-wasm": "catalog:",
-    "gsap": "catalog:",
-    "kinetrell": "catalog:",
     "lenis": "catalog:",
     "next": "catalog:",
     "nextjs-toploader": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:",
-    "react-native-css": "catalog:",
     "react-native-gesture-handler": "catalog:",
     "react-native-skia": "catalog:",
     "react-native-web": "catalog:",
-    "solito": "catalog:",
-    "zustand": "catalog:"
+    "solito": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",
-    "@eslint/eslintrc": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -51,7 +44,6 @@
     "expo": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "unplugin-typegpu": "catalog:",
-    "web-vitals": "6.2.3"
+    "unplugin-typegpu": "catalog:"
   }
 }
