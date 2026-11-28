@@ -5,7 +5,7 @@
 | Source repository | https://github.com/mikevocalz/nyc-mon |
 | Source commit | `b3e2446cf1e0cca71ca4365daee443455968ed37` (`main`, "feat(web): premium NYC-MON campaign site redesign (#8)") |
 | Viro tarball | `vendor/reactvision-react-viro-3.3.0-moyo.1.tgz`, sha256 `46789a085cd2e119552ea5a3efb51f4f29e4111108b4afdd8d91d637ef972ad4`, npm pack of `mikevocalz/viro` `baa1a3787a80` with `mikevocalz/virocore` `8112fb1cf040` renderer binaries |
-| nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-a74ecc6.tgz`, sha256 `55021fcda4df296a739cdc925ef086b6779d5d9c9820dfd21769077401d52c4e`, npm pack of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `a74ecc641b0e` |
+| nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz`, sha256 `afd99d0a3cf81b9dec77643e0685a5f26c9c6c871c24f5aa6ad6e6cee9330fdd`, npm pack of the release staging of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `8706d3f73de8` |
 | License | MIT, `LICENSE` kept unchanged (copyright Gursel Cakar) |
 | Third-party notices | `packages/ui/THIRD-PARTY-NOTICES.md` kept unchanged (NeonBlade attribution) |
 | Spec | `docs/spec/` holds the v5 bundle: master prompt, roster, skills, subagents, full pack, Viro External playbook and archived v1–v4 packs |

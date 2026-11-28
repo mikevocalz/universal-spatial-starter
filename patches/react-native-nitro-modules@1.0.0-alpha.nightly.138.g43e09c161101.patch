@@ -1,0 +1,161 @@
+diff --git a/NitroModules.podspec b/NitroModules.podspec
+index 400131b5ead8cadf63be58048ee47c29d1357b4d..beb71d34ebbee53d0e446273af56682e21e33500 100644
+--- a/NitroModules.podspec
++++ b/NitroModules.podspec
+@@ -2,8 +2,16 @@ require "json"
+ 
+ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
+ 
+-# React Native CLI 20 still requires a podspec to discover iOS dependencies.
+-# Native sources and dependencies are built through Package.swift.
++# Nitro V1 builds Apple targets through Package.swift. Expo and other CocoaPods
++# apps still need a pod that compiles the same sources, so this spec mirrors the
++# Package.swift targets in one pod:
++#   NitroModulesCxx         cpp/core          (C++ core, clang module)
++#   NitroModulesAppleCxx    apple/core        (C++ helpers Swift imports)
++#   NitroModules            apple/core/{core,utils}, apple/views (Swift)
++#   NitroModulesSwiftBridge apple/core/swift-bridge (C++ that includes the Swift header)
++#   NitroModulesReactNative apple/src, cpp/src (TurboModule + view helpers)
++# Each C++ target ships a module.modulemap; putting their include dirs on the
++# Swift and clang search paths gives Swift the module names it imports.
+ Pod::Spec.new do |s|
+   s.name = "NitroModules"
+   s.version = package["version"]
+@@ -16,4 +24,78 @@ Pod::Spec.new do |s|
+   s.osx.deployment_target = "13.0"
+   s.tvos.deployment_target = "16.0"
+   s.visionos.deployment_target = "1.0"
++  s.swift_version = "6.0"
++
++  # Only compile units go in source_files. Headers stay in preserve_paths so
++  # CocoaPods does not symlink them into Pods/Headers: a header reached through
++  # a flattened symlink is not recognized as part of its clang module, and Swift's
++  # explicit module build then includes it twice ("redefinition of ...").
++  s.source_files = [
++    "cpp/core/src/**/*.cpp",
++    "apple/core/src/**/*.cpp",
++    "apple/core/core/**/*.swift",
++    "apple/core/utils/**/*.swift",
++    "apple/views/**/*.swift",
++    "apple/core/swift-bridge/src/**/*.cpp",
++    "apple/src/**/*.mm",
++    "cpp/src/**/*.cpp",
++  ]
++  s.preserve_paths = [
++    "cpp/core/include/**/*",
++    "apple/core/include/**/*",
++    "apple/core/swift-bridge/include/**/*",
++    "include/**/*",
++    "Package.swift",
++  ]
++
++  include_dirs = [
++    "$(PODS_TARGET_SRCROOT)/cpp/core/include",
++    "$(PODS_TARGET_SRCROOT)/apple/core/include",
++    "$(PODS_TARGET_SRCROOT)/apple/core/swift-bridge/include",
++    "$(PODS_TARGET_SRCROOT)/include",
++  ].map { |d| "\"#{d}\"" }.join(" ")
++
++  s.pod_target_xcconfig = {
++    "CLANG_CXX_LANGUAGE_STANDARD" => "c++20",
++    "SWIFT_OBJC_INTEROP_MODE" => "objcxx",
++    "DEFINES_MODULE" => "YES",
++    "HEADER_SEARCH_PATHS" => "$(inherited) #{include_dirs} \"$(PODS_ROOT)/SimdUTF/Sources/CSimdUTF/include\"",
++    "SWIFT_INCLUDE_PATHS" => "$(inherited) #{include_dirs} \"$(PODS_ROOT)/SimdUTF/Sources/CSimdUTF/include\"",
++    "GCC_PREPROCESSOR_DEFINITIONS" => "$(inherited) NITRO_JSI_HAS_FAST_UTF16=false RCT_NEW_ARCH_ENABLED=1",
++    # Same Swift settings as the NitroModules target in Package.swift.
++    "OTHER_SWIFT_FLAGS" => "$(inherited) -enable-upcoming-feature InternalImportsByDefault -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature ApproachableConcurrency -Xfrontend -clang-header-expose-decls=has-expose-attr-or-stdlib",
++    # The swift-bridge sources include the generated NitroModules-Swift.h
++    # textually after the C++ declarations it uses (Package.swift: -fno-modules).
++    "OTHER_CPLUSPLUSFLAGS" => "$(inherited) -fno-modules -Wno-nullability-extension",
++  }
++
++  # CocoaPods appends a `<Module>.Swift` submodule for the generated
++  # <Module>-Swift.h to a Swift static library's module map. With C++ interop
++  # that header only compiles textually after the C++ declarations it uses (the
++  # bridge sources include it that way), so building it as a clang module fails
++  # in every pod that imports this one. SwiftPM has no such submodule; this
++  # phase removes it again once CocoaPods' "Copy generated compatibility header"
++  # phase has written the module map.
++  s.script_phases = [
++    {
++      :name => "[NitroV1] Drop the Swift submodule from the module map",
++      :execution_position => :any,
++      :input_files => ["${BUILT_PRODUCTS_DIR}/${PRODUCT_MODULE_NAME}.modulemap"],
++      :output_files => ["${DERIVED_FILE_DIR}/nitro-v1-modulemap.stamp"],
++      :script => <<~'SH',
++        set -e
++        MAP="${BUILT_PRODUCTS_DIR}/${PRODUCT_MODULE_NAME}.modulemap"
++        if [ -f "$MAP" ]; then
++          /usr/bin/awk -v m="module ${PRODUCT_MODULE_NAME}.Swift {" '$0 == m { skip = 1; next } skip && $0 == "}" { skip = 0; next } !skip' "$MAP" > "$MAP.tmp"
++          /bin/mv "$MAP.tmp" "$MAP"
++        fi
++        /usr/bin/touch "${DERIVED_FILE_DIR}/nitro-v1-modulemap.stamp"
++      SH
++    }
++  ]
++
++  s.dependency "SimdUTF"
++  s.dependency "React-jsi"
++  s.dependency "React-callinvoker"
++  install_modules_dependencies(s)
+ end
+diff --git a/apple/cocoapods/SimdUTF.podspec b/apple/cocoapods/SimdUTF.podspec
+new file mode 100644
+index 0000000000000000000000000000000000000000..fff7308afa513a7205f4e60210b1d26b0fed43fe
+--- /dev/null
++++ b/apple/cocoapods/SimdUTF.podspec
+@@ -0,0 +1,53 @@
++# CocoaPods build of margelo/simdutf-swift, which NitroModules imports on Apple
++# platforms. The upstream package is SwiftPM-only; this spec mirrors its
++# Package.swift with the UTF8, UTF16 and ASCII traits that NitroModules enables.
++Pod::Spec.new do |s|
++  s.name         = "SimdUTF"
++  s.version      = "1.1.0"
++  s.summary      = "Swift bindings for simdutf (UTF-8/UTF-16 validation and transcoding)."
++  s.homepage     = "https://github.com/margelo/simdutf-swift"
++  s.license      = { :type => "MIT", :file => "LICENSE" }
++  s.authors      = "Margelo"
++  s.source       = { :git => "https://github.com/margelo/simdutf-swift.git", :tag => s.version.to_s, :submodules => true }
++
++  s.ios.deployment_target = "16.0"
++  s.osx.deployment_target = "13.0"
++  s.tvos.deployment_target = "16.0"
++  s.visionos.deployment_target = "1.0"
++  s.swift_version = "6.0"
++
++  # Swift calls into the C API as `CSimdUTF.<symbol>`, so the C headers need a
++  # clang module with that name. SwiftPM synthesizes it; CocoaPods does not.
++  s.prepare_command = <<-CMD
++    printf 'module CSimdUTF {\\n  header "CSimdUTF.h"\\n  header "SimdUTFBridge.h"\\n  export *\\n}\\n' > Sources/CSimdUTF/include/module.modulemap
++  CMD
++
++  s.source_files = [
++    "Sources/SimdUTF/*.swift",
++    "Sources/CSimdUTF/*.{h,cpp}",
++    "Sources/CSimdUTF/include/*.h",
++  ]
++  s.public_header_files = "Sources/CSimdUTF/include/*.h"
++  s.preserve_paths = [
++    "Sources/CSimdUTF/include/module.modulemap",
++    "simdutf/include/**/*",
++    "simdutf/src/**/*",
++  ]
++
++  s.pod_target_xcconfig = {
++    "CLANG_CXX_LANGUAGE_STANDARD" => "c++17",
++    "HEADER_SEARCH_PATHS" => [
++      "\"$(PODS_TARGET_SRCROOT)/Sources/CSimdUTF/include\"",
++      "\"$(PODS_TARGET_SRCROOT)/simdutf/include\"",
++      "\"$(PODS_TARGET_SRCROOT)/simdutf/src\"",
++    ].join(" "),
++    "SWIFT_INCLUDE_PATHS" => "\"$(PODS_TARGET_SRCROOT)/Sources/CSimdUTF/include\"",
++    "GCC_PREPROCESSOR_DEFINITIONS" => "$(inherited) SIMDUTF_SWIFT_ENABLE_UTF8=1 SIMDUTF_SWIFT_ENABLE_UTF16=1 SIMDUTF_SWIFT_ENABLE_ASCII=1",
++    # SwiftPM exposes each enabled trait to Swift as a compilation condition.
++    "SWIFT_ACTIVE_COMPILATION_CONDITIONS" => "$(inherited) UTF8 UTF16 ASCII",
++  }
++  # Consumers that `import SimdUTF` must also see the CSimdUTF module it re-exports.
++  s.user_target_xcconfig = {
++    "SWIFT_INCLUDE_PATHS" => "\"$(PODS_ROOT)/SimdUTF/Sources/CSimdUTF/include\"",
++  }
++end
