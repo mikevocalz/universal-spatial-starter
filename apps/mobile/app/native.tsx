@@ -1,1 +1,1 @@
-export { NativeScreen as default } from '@acme/app';
+export { NativeScreen as default } from '@acme/app/screens/NativeScreen';

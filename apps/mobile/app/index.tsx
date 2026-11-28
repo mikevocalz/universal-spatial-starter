@@ -1,1 +1,1 @@
-export { ShowcaseScreen as default } from '@acme/app';
+export { ShowcaseScreen as default } from '@acme/app/screens/ShowcaseScreen';

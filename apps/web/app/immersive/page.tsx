@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ImmersiveScreen } from '@acme/app';
+import { ImmersiveScreen } from '@acme/app/screens/ImmersiveScreen';
 
 export const metadata: Metadata = { title: 'Immersive Workspace' };
 
