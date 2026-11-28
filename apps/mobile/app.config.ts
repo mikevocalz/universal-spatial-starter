@@ -99,6 +99,9 @@ const config: ExpoConfig & { newArchEnabled: true } = {
           metaSpatialLayout: true,
           metaSpatialLayoutBomVersion: '1.2026.1.0',
           metaVrGlassesCompatible: true,
+          // Same value expo-horizon-core derives from supportedDevices (quest2 and up).
+          // Viro's quest3+ default would conflict in the quest manifest merge.
+          metaDefaultDeviceTargets: 'quest2+',
           questArm64Only: true,
         },
       },
