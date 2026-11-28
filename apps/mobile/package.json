@@ -23,7 +23,6 @@
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
     "@expo-pico/core": "github:mikevocalz/expo-pico#release/core",
-    "@expo-pico/platform-service-common": "github:mikevocalz/expo-pico#release/platform-service-common",
     "@expo/dom-webview": "catalog:",
     "@expo/env": "catalog:",
     "@expo/metro-runtime": "catalog:",
@@ -33,8 +32,6 @@
     "@react-navigation/native": "catalog:",
     "@reactvision/react-viro": "catalog:",
     "@rive-app/react-native": "catalog:",
-    "@tanstack/react-pacer": "catalog:",
-    "canvaskit-wasm": "catalog:",
     "expo": "catalog:",
     "expo-asset": "catalog:",
     "expo-build-properties": "catalog:",
@@ -49,7 +46,6 @@
     "expo-splash-screen": "catalog:",
     "expo-status-bar": "catalog:",
     "expo-system-ui": "catalog:",
-    "lucide-react-native": "catalog:",
     "nitro-canvas-in-Vision": "catalog:",
     "nitro-core": "catalog:",
     "react": "catalog:",
@@ -73,9 +69,7 @@
     "react-native-web": "catalog:",
     "react-native-webgpu": "catalog:",
     "react-native-worklets": "catalog:",
-    "solito": "catalog:",
-    "uniwind": "catalog:",
-    "zustand": "catalog:"
+    "uniwind": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",
