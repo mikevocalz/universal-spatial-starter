@@ -1,4 +1,5 @@
 import { baseConfig } from '@acme/config/eslint/base.mjs';
+import { barrelRules } from '@acme/config/eslint/barrels.mjs';
 import {
   FORBID_DIRECT_PLATFORM_UI,
   FORBID_REACT_NATIVE_VISUAL_PATH,
@@ -28,4 +29,5 @@ export default [
       ],
     },
   },
+  barrelRules({ packageDir: import.meta.dirname }),
 ];

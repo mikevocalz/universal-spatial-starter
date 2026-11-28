@@ -388,6 +388,30 @@ The `/*#__PURE__*/` marks change nothing today: without Expo's tree-shaking flag
 
 Probes after this PR: unchanged from D4. Platform check (Phase 4): the iOS `.js` and `.hbc` contain only `_IOS_` literals plus the theme default, the Android files only `_ANDROID_` literals plus the theme default; neither carries the other platform's literal.
 
+### PR "chore(lint): ban barrel imports in app code" (D10)
+
+Base `065428d` (main after D5). Lint configuration only: `eslint-plugin-no-barrel-files` 2.3.0 (exact pin in the catalog, dev dependency of `@acme/config`), a shared `packages/config/eslint/barrels.mjs`, and a `no-restricted-imports` entry for the `@acme/app` root in both apps. No file in any bundle graph changed. The rebuild below ran on this branch when its base was `065428d`; the branch was then rebased onto `62dcfc7` (D1, `sideEffects`, which changed web route sizes; see Phase 1) and not rebuilt, since the rebase brought in only that PR's files. Decisions are in `docs/perf/DECISIONS.md`; the import shape is `docs/adr/0002-ui-package-import-shape.md`, whose decision 5 (app code moves to a subpath in the PR that adds it) is what the `@acme/app` root rule enforces.
+
+| Target | Metric | Before (D5 merge) | After | Delta |
+| --- | --- | ---: | ---: | ---: |
+| iOS | Hermes `.hbc` bytes | 10,172,432 | 10,172,432 | 0 |
+| Android | Hermes `.hbc` bytes | 10,384,972 | 10,384,972 | 0 |
+| web, every route | first-load gzip bytes | as before | identical | 0 |
+
+The four native bundle files have the same content-hash names before and after (`index-94a4823a…hbc`, `index-cd2a403a…js`, `index-71c3ff0e…hbc`, `index-f991ddb3…js`), and the probe results match D5.
+
+What the rules cover and what fails, shown by adding deliberate violations and running each workspace's own `lint` script (output in the PR):
+
+| Case | Workspace | Rule that fails |
+| --- | --- | --- |
+| `import { GameScreen } from '@acme/app'` in a page | `web` | `no-restricted-imports` (`FORBID_APP_ROOT_BARREL`) |
+| `export { GameScreen as default } from '@acme/app'` in a route | `mobile` | `no-restricted-imports` (`FORBID_APP_ROOT_BARREL`) |
+| a new `lib/x/index.ts` re-exporting `./value` | `web` | `no-barrel-files/no-barrel-files` |
+| an import through that new barrel | `web` | `no-barrel-files/prefer-source-imports` |
+| `import { CardSlider } from './cards'` inside the package | `@acme/ui` | `no-barrel-files/prefer-source-imports` |
+
+Exempt by rule, computed from each workspace at lint time: the files a package's `main` and `exports` name (its public entries), platform fork files and the resolution anchor beside them, and in `apps/mobile` the Expo Router route modules under `app/`. Existing barrel debt in `packages/ui` is listed explicitly; see BLOCKERS.md.
+
 ## Phase 1: shared packages
 
 Each Phase 1 PR re-measures with `docs/perf/scripts/measure.sh` (the same `next build` and `expo export` commands as above), then `bundle-report.py` for sizes, probe hits and protected-module string counts, and `bundle-compare.py` for the tables. "Before" is a fresh build of the PR's base commit on the same machine, not the numbers above. Rebuilt here, `93912cb` matched the Step 1 tables byte for byte and `28941f9` matched the Phase 2 D4 "after" numbers byte for byte, so builds are reproducible across lanes. Gzip of the native files differs from the baseline column by 42 or 43 bytes because `bundle-report.py` compresses with Python's `gzip.compress(level 9)` and the baseline used Node's `zlib.gzipSync(level 9)`; compare native gzip only within one table.
@@ -442,7 +466,7 @@ The `/game` count on web client fell from 6 to 4: before, the string sat in four
 
 ### 1b. Direct imports inside `packages/ui` (D2)
 
-Base `62dcfc7` (main after 1a). Inside `packages/ui`, 147 import and re-export statements in 129 files went through three internal barrels; each now names the module that defines the binding:
+Measured on base `62dcfc7` (main after 1a). The branch was then merged up with `34030ce` (D10, barrel lint rules), which changes ESLint config and dev dependencies only, so it was not re-measured; this PR also deletes the `district`, `primitives` and `cards/slider-items` entries from `grandfatheredImports` in `packages/ui/eslint.config.mjs`, which lint no longer needs. Inside `packages/ui`, 147 import and re-export statements in 129 files went through three internal barrels; each now names the module that defines the binding:
 
 | Barrel | Statements before | Now imports |
 | --- | ---: | --- |
