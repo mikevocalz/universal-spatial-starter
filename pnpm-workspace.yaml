@@ -18,9 +18,9 @@ overrides:
   # unify it with the catalog pin instead of letting a second copy drift in.
   "@expo/metro-runtime": 58.0.14
 
-# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.0.tgz
-# (sha256 049f0e05...cd97): npm pack of github.com/mikevocalz/viro main at
-# 86b989271bdb (upstream v3.3.0 plus the nitro_canvas_lookup_v2 bridge), with
+# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.1.tgz
+# (sha256 46789a08...2ad4): npm pack of github.com/mikevocalz/viro main at
+# baa1a3787a80 (upstream v3.3.0 plus the nitro_canvas_lookup_v2 bridge, with lookup mode chosen per canvasSource), with
 # renderer binaries from mikevocalz/virocore 8112fb1cf040. The tarball also
 # carries a visionOS ViroKit.xcframework that is gitignored upstream, so a git
 # URL would not reproduce it. Regenerate with npm pack (its prepare script runs
@@ -44,7 +44,7 @@ overrides:
 allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
   # build to run. Bump the tarball together with the catalog pin.
-  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.0.tgz": false
+  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.1.tgz": false
   "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-a74ecc6.tgz": false
   # kinetrell ships source for git consumers; its `prepare` runs tsdown to
   # emit dist/ (the exports map only resolves against built files).
@@ -163,7 +163,7 @@ catalog:
   "@typegpu/gl": 0.12.11
 
   # spatial / XR / Rive
-  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.0.tgz
+  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.1.tgz
   "@reactvision/viro-web-renderer": 1.4.0
   "@metavr/layout-compat": 1.1.0
   "@metavr/layout-window-compat": 1.1.0
