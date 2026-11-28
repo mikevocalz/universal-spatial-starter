@@ -7,6 +7,7 @@
   "types": "./index.ts",
   "exports": {
     ".": "./index.ts",
+    "./navigation/registry": "./navigation/registry.ts",
     "./screens/AppShell": "./screens/AppShell.tsx",
     "./screens/ShowcaseScreen": "./screens/ShowcaseScreen.tsx",
     "./screens/showcase-demos": "./screens/showcase-demos.ts",

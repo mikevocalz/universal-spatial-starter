@@ -68,7 +68,7 @@ apps/
   web/                       Next.js 16.4, React Server Components + Cache Components
   storybook/                 Component stories and interaction coverage
 packages/
-  app/                       Five routes + demo state only
+  app/                       Shared screens, demo state and the navigation registry
   ui/                        Universal controls, AdaptivePanes, inspector, camera dock
   spatial/                   Shared contracts, capability negotiation, Rive/Viro hosts
   motion/                    App-level Kinetrell recipes and tokens
