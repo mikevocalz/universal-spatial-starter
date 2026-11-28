@@ -1,4 +1,4 @@
-import { CONTROL_TONES, TONE_CLASSES } from '../district/index.ts';
+import { CONTROL_TONES, TONE_CLASSES } from '../district/tones.ts';
 
 /**
  * The look for the kit's fields (TextField, Textarea, Select,

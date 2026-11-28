@@ -8,7 +8,8 @@ import { haptics } from '../haptics';
 import { Pressable, View } from '../tw';
 import { Text } from '../Text';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
-import { resolveControlTone, toneVariants, type ControlTone, type District, type ToneClasses } from '../district';
+import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from '../district/tones';
+import type { District } from '../district/districts';
 
 const neonSwitch = tv({
   slots: {

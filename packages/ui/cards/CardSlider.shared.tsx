@@ -16,7 +16,7 @@ export type {
   CardSliderCornerAccentStyle, ButtonCorner, CardSliderImageItemData, CardSliderImageSource,
   CardSliderImageFrame, CardSliderImageAspect,
 } from './card-slider.types';
-export { CardSliderImageItem, type CardSliderImageItemProps } from './slider-items';
+export { CardSliderImageItem, type CardSliderImageItemProps } from './slider-items/CardSliderImageItem';
 
 const controls = tv({
   slots: {

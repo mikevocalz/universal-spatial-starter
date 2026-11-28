@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AudioPlayer } from './audio/AudioPlayer';
 import { VoiceRecorder } from './audio/VoiceRecorder';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 import { View } from './tw';
 
 /**

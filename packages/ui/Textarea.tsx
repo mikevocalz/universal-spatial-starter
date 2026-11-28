@@ -2,10 +2,11 @@
 import { tv } from 'tailwind-variants';
 import { PasteWrapper, type PasteEventPayload } from './paste-wrapper';
 import { View, Text as TWText } from './tw';
-import { Textarea as PrimitiveTextarea, Label } from './primitives';
+import { Textarea as PrimitiveTextarea, Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } from './cards/neon-field';
-import { resolveControlTone, toneVariants, type ControlTone, type District } from './district';
+import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 const field = tv({
   slots: {

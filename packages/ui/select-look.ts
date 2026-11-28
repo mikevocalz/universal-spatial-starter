@@ -1,7 +1,7 @@
 import { tv } from 'tailwind-variants';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } from './cards/neon-field';
-import { toneVariants } from './district';
+import { toneVariants } from './district/tones';
 import type { SelectOption } from './Select.types';
 
 /** The Select field: nameplate label, night well, kit chevron. Shared by both forks. */

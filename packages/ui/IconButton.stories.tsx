@@ -3,7 +3,8 @@ import { IconButton } from './IconButton';
 import { View } from './tw';
 import { Text } from './Text';
 import { ChevronLeft, ChevronRight, Settings, X } from './icons';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 const meta = {
   title: 'UI/IconButton',

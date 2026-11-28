@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Pressable, Text, View } from './tw';
 import { Heading } from './Heading';
-import { DISTRICTS, DISTRICT_NAME, type District } from './district';
+import { DISTRICTS, DISTRICT_NAME, type District } from './district/districts';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { ReservedRegionsOverride } from './reserved-regions-override';
 import type { ReservedRegion } from './reserved-regions.types';

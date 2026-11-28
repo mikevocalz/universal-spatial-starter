@@ -2,7 +2,7 @@
 import { tv } from 'tailwind-variants';
 import { View, Text } from '../tw';
 import { Mic } from '../icons';
-import { TONE_CLASSES, resolveControlTone, toneVariants } from '../district';
+import { TONE_CLASSES, resolveControlTone, toneVariants } from '../district/tones';
 import type { VoiceRecorderProps } from './VoiceRecorder.types.ts';
 
 const panel = tv({

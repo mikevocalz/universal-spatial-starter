@@ -4,7 +4,8 @@ import { Text as TWText } from './tw';
 import { BlurText } from './text-effects/BlurText';
 import { OutlineText } from './text-effects/OutlineText';
 import type { TextEffectOptions } from './text-effects/types';
-import { DISTRICT_TONE, TONE_CLASSES, type ControlTone, type District } from './district';
+import { DISTRICT_TONE, TONE_CLASSES, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 import { TYPE_SCALE_TV } from './type-scale';
 
 /**

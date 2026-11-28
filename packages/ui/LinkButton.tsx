@@ -3,7 +3,8 @@ import { tv } from 'tailwind-variants';
 import { Link } from './html';
 import { Text } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
-import { TONE_CLASSES, type ControlTone, type District } from './district';
+import { TONE_CLASSES, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 import { controlLook, frameTone, type ButtonVariant } from './control-look';
 
 const link = tv({

@@ -1,7 +1,8 @@
 'use client';
 import { tv } from 'tailwind-variants';
 import { View } from '../tw';
-import { resolveControlTone, toneVariants, type ControlTone, type District } from '../district';
+import { resolveControlTone, toneVariants, type ControlTone } from '../district/tones';
+import type { District } from '../district/districts';
 import { BAR_COUNT, barHeight, barProgress } from './waveform.ts';
 
 const wave = tv({

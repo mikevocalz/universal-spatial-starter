@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { View } from './tw';
-import type { ControlTone, District } from './district';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 export type DropAsset = {
   uri?: string;

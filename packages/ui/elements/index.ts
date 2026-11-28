@@ -6,7 +6,8 @@ export {
   Timeline, type TimelineProps, type TimelineItemData, type TimelineVariant, type TimelineLineStyle,
   type TimelineDotStyle, type TimelineDotAnim, type TimelineAlign,
 } from './Timeline';
+export { DISTRICTS, DISTRICT_NAME, type District } from '../district/districts';
 export {
-  DISTRICTS, DISTRICT_NAME, DISTRICT_TONES, TONES, TONE_CLASSES, resolveTone, resolveAccent, toneClasses,
-  type District, type Tone, type ToneClasses,
-} from '../district';
+  DISTRICT_TONES, TONES, TONE_CLASSES, resolveTone, resolveAccent, toneClasses, type Tone,
+  type ToneClasses,
+} from '../district/tones';

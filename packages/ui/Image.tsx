@@ -3,7 +3,8 @@ import type { ComponentProps } from 'react';
 import { tv } from 'tailwind-variants';
 import { SolitoImage } from 'solito/image';
 import { View } from './tw';
-import { TONE_CLASSES, resolveControlTone, type ControlTone, type District } from './district';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 type SolitoImageProps = ComponentProps<typeof SolitoImage>;
 

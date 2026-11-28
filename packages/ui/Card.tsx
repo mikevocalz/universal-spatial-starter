@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { tv } from 'tailwind-variants';
 import { brand } from '@acme/theme';
-import { Article, Heading, Paragraph } from './primitives';
+import { Article, Heading, Paragraph } from './html';
 import { NIGHT_SCHEME, NightScope } from './NightScope';
 import { CARD_DEPTH, splitCardClasses } from './surface-look';
 import { View } from './tw';
@@ -14,7 +14,8 @@ import { NotchFrame } from './cards/NotchFrame';
 import { BeamFrame, type BeamVariant } from './cards/BeamFrame';
 import { DEFAULT_NOTCH, type NotchSide } from './cards/notch';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
-import { resolveControlTone, toneHex, toneInput, toneVariants, type ControlTone, type District } from './district';
+import { resolveControlTone, toneHex, toneInput, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 /*
   The kit's card. With no variant it is the corner-cut facade: a night face
@@ -75,7 +76,7 @@ type CardSlotClasses = Partial<Record<'face' | 'icon' | 'title' | 'description',
 
 function toneVariantsList(
   variant: 'notch' | 'cornerCut' | 'beam',
-  pick: (c: import('./district').ToneClasses) => CardSlotClasses,
+  pick: (c: import('./district/tones').ToneClasses) => CardSlotClasses,
 ) {
   const all = toneVariants(pick);
   return (Object.keys(all) as ControlTone[]).map((tone) => ({ variant, tone, class: all[tone] as CardSlotClasses }));

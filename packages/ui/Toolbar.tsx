@@ -1,7 +1,8 @@
 import { tv } from 'tailwind-variants';
-import { Header, Nav } from './primitives';
+import { Header, Nav } from './html';
 import { View, Text } from './tw';
-import { resolveControlTone, toneVariants, type ControlTone, type District } from './district';
+import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 // §9 contextual top bar: presentational, with the leading control (back/menu)
 // and the trailing action row (IconButtons) passed in as slots.

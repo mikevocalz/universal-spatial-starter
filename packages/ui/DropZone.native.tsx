@@ -9,7 +9,7 @@ import { CloudUpload } from './icons';
 import { Text } from './Text';
 import { NightScope } from './NightScope';
 import { dropZone } from './DropZone.styles';
-import { resolveControlTone } from './district';
+import { resolveControlTone } from './district/tones';
 import type { DropZoneProps, DropAsset, Assets } from './DropZone.types';
 
 export type { DropAsset, Assets };

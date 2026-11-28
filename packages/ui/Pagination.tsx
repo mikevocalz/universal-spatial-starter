@@ -1,11 +1,12 @@
 'use client';
 import { tv } from 'tailwind-variants';
-import { Nav } from './primitives';
+import { Nav } from './html';
 import { View, Text } from './tw';
 import { Button } from './Button';
 import { Select } from './Select';
 import { useSizeClass } from './use-size-class';
-import type { ControlTone, District } from './district';
+import type { ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 /**
  * Server paging for the ops console (04-components.md G3): "Showing 51–100 of

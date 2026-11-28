@@ -4,7 +4,7 @@ import { NeonDonutChart } from './charts/NeonDonutChart';
 import { NeonLineChart } from './charts/NeonLineChart';
 import { NeonSparkline } from './charts/NeonSparkline';
 import { StatCard } from './charts/StatCard';
-import type { District } from './district';
+import type { District } from './district/districts';
 import { BOROUGHS, DISTRICT_NAMES, SIGHTINGS, SPARK, SPARK_DOWN, TYPES, districtControl } from './charts/story-fixtures';
 import { Heading } from './html';
 import { StoryPanel } from './charts/StoryPanel';

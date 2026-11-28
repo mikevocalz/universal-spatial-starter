@@ -3,7 +3,8 @@ import { tv } from 'tailwind-variants';
 import { View } from './tw';
 import { FadeIn, ScaleIn } from './motion';
 import { Text } from './Text';
-import { TONE_CLASSES, resolveControlTone, type ControlTone, type District } from './district';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 import { skylineHeights, withoutTextColour } from './surface-look';
 
 /**

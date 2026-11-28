@@ -5,9 +5,10 @@ import { useDebouncedCallback } from '@tanstack/react-pacer';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View, Pressable } from './tw';
 import { X } from './icons';
-import { Input } from './primitives';
+import { Input } from './html';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone, type District } from './district';
+import { TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone } from './district/tones';
+import type { District } from './district/districts';
 
 // The kit's search field: a solid tone tile carrying the magnifier, butted
 // against a night well with a heavy tone border (the same well as

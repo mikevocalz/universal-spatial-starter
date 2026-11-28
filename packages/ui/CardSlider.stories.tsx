@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CardSliderImageAspect, CardSliderImageFrame, CardSliderImageItemData } from './cards/card-slider.types';
 import { CardSlider, type CardSliderProps } from './cards/CardSlider';
-import { CardSliderImageItem } from './cards/slider-items';
-import { DISTRICTS, type District } from './district';
+import { CardSliderImageItem } from './cards/slider-items/CardSliderImageItem';
+import { DISTRICTS, type District } from './district/districts';
 import { Heading } from './html';
 import { Text } from './Text';
 import { View } from './tw';

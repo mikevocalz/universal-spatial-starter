@@ -1,9 +1,9 @@
 'use client';
 import { View } from './tw';
-import { Select as PrimitiveSelect, Label } from './primitives';
+import { Select as PrimitiveSelect, Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD } from './cards/neon-field';
-import { resolveControlTone } from './district';
+import { resolveControlTone } from './district/tones';
 import { selectField } from './select-look';
 import type { SelectProps } from './Select.types';
 

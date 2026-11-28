@@ -4,7 +4,8 @@ import { Text as TWText, View } from './tw';
 import { Text } from './Text';
 import { Image } from './Image';
 import { create } from 'zustand';
-import { CONTROL_TONES, DISTRICTS, DISTRICT_NAME } from './district';
+import { CONTROL_TONES } from './district/tones';
+import { DISTRICTS, DISTRICT_NAME } from './district/districts';
 
 // Story state — zustand always (repo rule).
 const useDropStory = create<{

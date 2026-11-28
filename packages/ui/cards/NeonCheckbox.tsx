@@ -4,7 +4,8 @@ import { haptics } from '../haptics';
 import { Pressable, Text as TWText, View } from '../tw';
 import { Text } from '../Text';
 import { NEON_FIELD } from './neon-field';
-import { resolveControlTone, toneVariants, type ControlTone, type District } from '../district';
+import { resolveControlTone, toneVariants, type ControlTone } from '../district/tones';
+import type { District } from '../district/districts';
 
 const neonCheckbox = tv({
   slots: {
@@ -25,7 +26,7 @@ const neonCheckbox = tv({
     },
     disabled: { true: { root: 'opacity-50' } },
   },
-  compoundVariants: (Object.entries(toneVariants((c) => c)) as [ControlTone, import('../district').ToneClasses][]).map(
+  compoundVariants: (Object.entries(toneVariants((c) => c)) as [ControlTone, import('../district/tones').ToneClasses][]).map(
     ([tone, c]) => ({ tone, checked: true, class: { box: `${c.face} ${c.controlKeyline}`, plate: c.plate, check: c.onFace } }),
   ),
 });
