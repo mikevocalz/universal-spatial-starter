@@ -80,6 +80,8 @@ jobs:
       - name: expo export (minified JS)
         working-directory: apps/mobile
         run: npx expo export --platform "$PLATFORM" --source-maps --no-bytecode --output-dir "$OUT/expo-$PLATFORM-js"
+      # @expo-pico/core stays out of the iOS graph and in the Android one.
+      - run: pnpm verify:pico-graph "$PLATFORM" --from "$OUT/expo-$PLATFORM-js"
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-size-native-${{ matrix.platform }}
