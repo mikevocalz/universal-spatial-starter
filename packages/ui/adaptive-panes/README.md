@@ -176,6 +176,7 @@ goes:
 - Every native foldable (including the closed cover and tabletop), tablet and headset uses a physical RIGHT rail, including RTL. Window width must not reclassify known hardware as a phone.
 - The Android module exposes stable hinge/supported-posture capability; iOS includes inactive division regions. Once a fold is observed the hook retains that device identity.
 - Duo's right hardware column supplies the rail width. Consume that inset once, and vertically center the navigation group.
+- On every native foldable the header menu button sits at the bottom of the rail, below the scrolling destinations, and is removed from the header. The rail has 20px of top padding (`pt-5`). Tablets, headsets and phones keep it in the header.
 - Web never shows a rail. Wide browsers use header navigation; phone-width browsers add bottom tabs and a header menu. Browser window segments do not activate the native rail policy.
 - `packages/app/screens/AppShell.tsx` owns the persistent brand header and navigation.
 - The starter's Native Workspace measures its available content: 40/60 columns at 600dp and above, a 30% right inspector overlay, one full-width pane below that. Inspector visibility never changes column geometry. This is a screen recipe, not a forced policy for every adaptive-pane consumer.

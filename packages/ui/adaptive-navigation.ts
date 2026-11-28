@@ -35,6 +35,8 @@ export interface AdaptiveNavigationPlacement {
   expanded: boolean;
   /** Physical column width when Apple has reserved an outer-edge control column. */
   hardwareWidth: number;
+  /** True on a native foldable: the header menu button moves into the rail. */
+  menuInRail: boolean;
 }
 
 /** Input to {@linkcode resolveAdaptiveNavigationPlacement}. */
@@ -57,13 +59,14 @@ export interface ResolveAdaptiveNavigationPlacementInput {
  * Foldables (including closed covers), tablets and headsets keep a physical
  * right rail. Ordinary phones keep bottom tabs, even in landscape. Web uses
  * header links/menu and adds bottom tabs only at phone widths. Web never gets a rail.
+ * On a foldable the header menu button always lives at the bottom of the rail.
  */
 export function resolveAdaptiveNavigationPlacement({
   platform, sizeClass, folds, hardwareEdge, isFoldable, isTablet, isHeadset,
 }: ResolveAdaptiveNavigationPlacementInput): AdaptiveNavigationPlacement {
   if (platform === 'other') {
     const compact = sizeClass === 'compact';
-    return { kind: compact ? 'bottom-compact' : 'header-only', position: compact ? 'bottom' : 'top', rail: false, expanded: false, hardwareWidth: 0 };
+    return { kind: compact ? 'bottom-compact' : 'header-only', position: compact ? 'bottom' : 'top', rail: false, expanded: false, hardwareWidth: 0, menuInRail: false };
   }
   const foldable = isFoldable || folds.length > 0 || Boolean(hardwareEdge?.width);
   const hardwareWidth = platform === 'ios' && hardwareEdge?.edge === 'right'
@@ -80,5 +83,6 @@ export function resolveAdaptiveNavigationPlacement({
     rail,
     expanded,
     hardwareWidth,
+    menuInRail: rail && foldable,
   };
 }
