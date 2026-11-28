@@ -101,11 +101,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const setOpen = useCameraLabStore((state) => state.setOpen);
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const railWidth = placement.hardwareWidth || (placement.expanded ? EXPANDED_RAIL_WIDTH : RAIL_WIDTH) + insets.right;
+  const menuButton = (
+    <Pressable
+      role="button"
+      aria-label="Open navigation menu"
+      aria-expanded={menuOpen}
+      onPress={() => menuStore.setState({ open: true })}
+      className={`h-11 w-11 items-center justify-center border border-ink-600 bg-ink-900 ${Platform.OS === 'web' ? 'md:hidden' : ''}`}
+    >
+      <Menu size={22} className="text-silver-50" />
+    </Pressable>
+  );
   const navigation = (
     <Nav
       aria-label="Demos"
       style={placement.rail ? { width: railWidth, paddingRight: placement.hardwareWidth ? 0 : insets.right, flexShrink: 0 } : { height: 72, flexShrink: 0 }}
-      className={placement.rail ? 'h-full border-l border-ink-700 bg-ink-950/95 shadow-overlay' : 'flex-row items-center border-t border-ink-700 bg-ink-950/95 px-1 pb-2 shadow-overlay'}
+      className={placement.rail ? 'h-full pt-5 border-l border-ink-700 bg-ink-950/95 shadow-overlay' : 'flex-row items-center border-t border-ink-700 bg-ink-950/95 px-1 pb-2 shadow-overlay'}
     >
       <ScrollView
         horizontal={!placement.rail}
@@ -144,6 +155,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))
         : null}
       </ScrollView>
+      {placement.menuInRail ? <View className="shrink-0 items-center border-t border-ink-800 py-3">{menuButton}</View> : null}
     </Nav>
   );
 
@@ -170,15 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </Nav>
           ) : null}
-          <Pressable
-            role="button"
-            aria-label="Open navigation menu"
-            aria-expanded={menuOpen}
-            onPress={() => menuStore.setState({ open: true })}
-            className={`h-11 w-11 items-center justify-center border border-ink-600 bg-ink-900 ${Platform.OS === 'web' ? 'md:hidden' : ''}`}
-          >
-            <Menu size={22} className="text-silver-50" />
-          </Pressable>
+          {placement.menuInRail ? null : menuButton}
         </Header>
         <View className="min-h-0 flex-1">{children}</View>
       </SafeArea>

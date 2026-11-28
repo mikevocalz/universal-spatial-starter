@@ -52,3 +52,13 @@ test('web never gets a rail: header navigation wide, header plus tabs at phone w
     }
   }
 });
+
+test('foldables always put the header menu in the rail; phones, tablets and web keep it in the header', () => {
+  for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
+    assert.equal(resolve({ sizeClass, isFoldable: true, isTablet: false }).menuInRail, true);
+    assert.equal(resolve({ platform: 'ios', sizeClass, hardwareEdge: { edge: 'right', width: 84 } }).menuInRail, true);
+    assert.equal(resolve({ sizeClass, isTablet: true }).menuInRail, false);
+    assert.equal(resolve({ sizeClass, isTablet: false }).menuInRail, false);
+    assert.equal(resolve({ platform: 'other', sizeClass, isFoldable: true }).menuInRail, false);
+  }
+});
