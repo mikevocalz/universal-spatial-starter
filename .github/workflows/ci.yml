@@ -40,3 +40,104 @@ jobs:
       # Committed .riv bytes and manifest against packages/assets/rive/contract.ts; needs no Rive CLI.
       - run: pnpm verify:rive
       - run: pnpm turbo build typecheck lint
+
+  # Tree-shaking Phase 6 (docs/perf/BUNDLE-BASELINE.md, "CI guard"): production
+  # builds of web, iOS and Android (and Storybook), sizes checked against
+  # docs/perf/budgets.json, and every web client file and native bundle searched
+  # for the __treeshake-probe literals. Separate from `ci` so that job's steps
+  # and timing do not change.
+  #
+  # Each native export takes about 160-200 s of Metro time on a hosted runner,
+  # so iOS and Android build on their own runners and hand their bundles to
+  # the `bundle-size` job.
+  bundle-size-native:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        platform: [ios, android]
+    env:
+      EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH: "1"
+      EXPO_UNSTABLE_TREE_SHAKING: "1"
+      EXPO_NO_TELEMETRY: "1"
+      OUT: ${{ github.workspace }}/bundle-size
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Hermes bytecode is the budget metric; the minified JS feeds the treemap.
+      # hermes-compiler ships linux64-bin/hermesc, so this runs on ubuntu.
+      - name: expo export (Hermes bytecode)
+        working-directory: apps/mobile
+        run: npx expo export --platform "$PLATFORM" --source-maps --output-dir "$OUT/expo-$PLATFORM-hbc"
+      - name: expo export (minified JS)
+        working-directory: apps/mobile
+        run: npx expo export --platform "$PLATFORM" --source-maps --no-bytecode --output-dir "$OUT/expo-$PLATFORM-js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-size-native-${{ matrix.platform }}
+          path: |
+            bundle-size/expo-${{ matrix.platform }}-hbc/_expo/static/js/${{ matrix.platform }}/
+            bundle-size/expo-${{ matrix.platform }}-js/_expo/static/js/${{ matrix.platform }}/
+          retention-days: 1
+
+  bundle-size:
+    needs: bundle-size-native
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      OUT: ${{ github.workspace }}/bundle-size
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: mkdir -p "$OUT"
+      - name: Web production build
+        working-directory: apps/web
+        run: |
+          NEXT_DIST_DIR=.next-size node scripts/next.mjs build
+          node ../../docs/perf/scripts/web-sizes.mjs . .next-size > "$OUT/web-sizes.json"
+          mv .next-size "$OUT/web-next-build"
+      - name: Storybook production build
+        working-directory: apps/storybook
+        run: npx storybook build --output-dir "$OUT/storybook-static" --quiet
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bundle-size-native-*
+          path: bundle-size
+          merge-multiple: true
+      - name: Compare with budgets and search for probe literals
+        run: |
+          ls -l "$OUT"/expo-*/_expo/static/js/*/
+          set +e
+          python3 -I docs/perf/scripts/check-budgets.py docs/perf/budgets.json "$OUT" \
+            --report "$OUT/report.md" --json "$OUT/report.json"
+          rc=$?
+          cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - name: Treemaps
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$OUT/artifact/treemaps"
+          for p in ios android; do
+            js=$(ls "$OUT"/expo-$p-js/_expo/static/js/$p/*.js)
+            npx -y source-map-explorer@2.5.3 "$js" "$js.map" --no-border-checks --html \
+              > "$OUT/artifact/treemaps/native-$p.html"
+          done
+          (cd apps/web && NEXT_DIST_DIR=.next-analyze node scripts/next.mjs analyze --output \
+            && cp -R .next-analyze/diagnostics/analyze "$OUT/artifact/treemaps/web")
+          cp "$OUT"/report.md "$OUT"/report.json "$OUT"/web-sizes.json "$OUT/artifact/" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: bundle-size-${{ github.event.pull_request.number || github.sha }}
+          path: bundle-size/artifact
+          retention-days: 14
