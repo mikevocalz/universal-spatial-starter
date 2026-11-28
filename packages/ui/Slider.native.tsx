@@ -4,7 +4,7 @@ import { tint } from '@expo/ui/swift-ui/modifiers';
 import { View } from './tw';
 import { Label } from './html';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneHex } from './district/tones';
+import { TONE_CLASSES, resolveControlTone, toneHex } from './preset/tones';
 import type { SliderProps } from './Slider.types';
 
 /**
@@ -16,9 +16,9 @@ import type { SliderProps } from './Slider.types';
  * the kit. Android has its own fork (Slider.android.tsx) for Compose colours.
  */
 export function Slider({
-  value, onValueChange, min = 0, max = 1, step, disabled, label, className, tone, district,
+  value, onValueChange, min = 0, max = 1, step, disabled, label, className, tone, preset,
 }: SliderProps) {
-  const resolved = resolveControlTone(tone, district);
+  const resolved = resolveControlTone(tone, preset);
   const c = TONE_CLASSES[resolved];
   return (
     <View className={`gap-2 ${className ?? ''}`}>

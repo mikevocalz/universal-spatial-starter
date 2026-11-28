@@ -3,18 +3,18 @@ import { Platform } from 'react-native';
 import { IconButton } from './IconButton';
 import { Copy } from './icons';
 import { notify } from './notify';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface CopyButtonProps {
   /** The string placed on the clipboard (an id, never a revealed value's neighbour). */
   value: string;
   /** Spoken label, e.g. "Copy Member id". */
   label: string;
-  /** Colour family. Overrides `district`. */
+  /** Colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }
 
@@ -36,7 +36,7 @@ async function writeClipboard(text: string): Promise<boolean> {
  * Copies `value` and reports through `notify` (04-components.md G7): "Copied"
  * on success, "Couldn't copy. Select the id and copy it." on failure.
  */
-export function CopyButton({ value, label, tone, district, className }: CopyButtonProps) {
+export function CopyButton({ value, label, tone, preset, className }: CopyButtonProps) {
   return (
     <IconButton
       variant="ghost"
@@ -44,7 +44,7 @@ export function CopyButton({ value, label, tone, district, className }: CopyButt
       icon={<Copy size={16} />}
       aria-label={label}
       tone={tone}
-      district={district}
+      preset={preset}
       className={className}
       onPress={() => {
         void writeClipboard(value).then((ok) => {

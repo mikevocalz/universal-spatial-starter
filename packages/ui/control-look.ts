@@ -1,6 +1,6 @@
 import { palette } from '@acme/theme';
-import { resolveAccent, resolveControlTone, toneInput, type ControlTone } from './district/tones.ts';
-import type { District } from './district/districts.ts';
+import { resolveAccent, resolveControlTone, toneInput, type ControlTone } from './preset/tones.ts';
+import type { Preset } from './preset/presets.ts';
 
 /**
  * The kit's look a Button or IconButton renders, resolved from the public
@@ -33,24 +33,24 @@ const LOOK: Record<ButtonVariant, ControlLook> = {
 
 /**
  * Look and tone for a control. An explicit `tone` wins for every variant
- * except `danger`, which is always apple. `accent` takes the district's
- * second voice (royal for Midtown and Mega City, carolina Downtown, apple
- * Harlem) when no tone is given.
+ * except `danger`, which is always apple. `accent` takes the preset's
+ * second voice (royal for Amber and Azure, carolina Cobalt, apple
+ * Clay) when no tone is given.
  */
 export function controlLook(
   variant: ButtonVariant | undefined,
   tone?: ControlTone,
-  district?: District,
+  preset?: Preset,
 ): { look: ControlLook; tone: ControlTone } {
   const v = variant ?? 'cornerCut';
   if (v === 'danger') return { look: 'solid', tone: 'apple' };
-  // The CTA face is brand orange whatever the tone or district: `cta` is orange-500 in both schemes.
+  // The CTA face is brand orange whatever the tone or preset: `cta` is orange-500 in both schemes.
   if (v === 'cta') return { look: 'solid', tone: 'orange' };
   if (v === 'accent' && !tone) {
-    const accent = resolveAccent(district ?? 'midtown');
+    const accent = resolveAccent(preset ?? 'amber');
     return { look: 'solid', tone: accent === 'white' ? 'royal' : accent };
   }
-  return { look: LOOK[v], tone: resolveControlTone(tone, district) };
+  return { look: LOOK[v], tone: resolveControlTone(tone, preset) };
 }
 
 /**

@@ -7,7 +7,7 @@ import { palette } from '@acme/theme';
 import { withAlpha } from '../neon/colors';
 import type { ShadeSteps } from '../neon/shade';
 import { buildingWindows, type Bar, type BarLayout } from './chart-model';
-import type { District } from './district-tones';
+import type { Preset } from './preset-tones';
 import { useIntro, useIntroValue } from './use-intro';
 
 export interface BarCanvasProps {
@@ -19,11 +19,11 @@ export interface BarCanvasProps {
   shades: ShadeSteps[];
   /** Lit-window colour. */
   light: string;
-  district: District;
+  preset: Preset;
   /** Selected category, or -1. */
   selected: number;
   windows: boolean;
-  /** Crown the tallest building with its district's landmark top. */
+  /** Crown the tallest building with its preset's landmark top. */
   crown: boolean;
   glow: number;
   reduced: boolean;
@@ -42,31 +42,31 @@ const sideWall = (b: Bar) => poly([b.x + b.w, b.y, b.x + b.w + b.depth, b.y - b.
 /** Roof: the lit top surface. */
 const roof = (b: Bar) => poly([b.x, b.y, b.x + b.depth, b.y - b.depth, b.x + b.w + b.depth, b.y - b.depth, b.x + b.w, b.y]);
 
-/** The district's landmark top, drawn on the roof of the tallest building. */
-function crownPath(b: Bar, district: District, next: Bar | undefined): SkPath {
+/** The preset's landmark top, drawn on the roof of the tallest building. */
+function crownPath(b: Bar, preset: Preset, next: Bar | undefined): SkPath {
   const cx = b.x + b.w / 2;
   const builder = Skia.PathBuilder.Make();
-  switch (district) {
-    case 'downtown': {
+  switch (preset) {
+    case 'cobalt': {
       // One-WTC-like taper into a spire.
       const s = Math.max(2, b.w * 0.08);
       builder.moveTo(b.x + b.w * 0.2, b.y).lineTo(cx - s, b.y - 10).lineTo(cx + s, b.y - 10).lineTo(b.x + b.w * 0.8, b.y).close();
       builder.addRect(Skia.XYWHRect(cx - 1, b.y - 26, 2, 16));
       break;
     }
-    case 'midtown': {
+    case 'amber': {
       // Deco setbacks stepping up to a needle.
       builder.addRect(Skia.XYWHRect(b.x + b.w * 0.15, b.y - 6, b.w * 0.7, 6));
       builder.addRect(Skia.XYWHRect(b.x + b.w * 0.3, b.y - 12, b.w * 0.4, 6));
       builder.moveTo(cx - b.w * 0.12, b.y - 12).lineTo(cx, b.y - 24).lineTo(cx + b.w * 0.12, b.y - 12).close();
       break;
     }
-    case 'harlem': {
-      // Brownstone cornice: an overhanging band.
+    case 'clay': {
+      // Cornice: an overhanging band.
       builder.addRect(Skia.XYWHRect(b.x - 2, b.y - 4, b.w + b.depth + 4, 4));
       break;
     }
-    case 'megacity': {
+    case 'azure': {
       // Sky bridge to the next building, a third of the way down.
       if (next) {
         const y = b.y + b.h * 0.3;
@@ -103,11 +103,11 @@ function scaleX(p: number): Grow[] {
 /**
  * NeonBarChart's drawing: every value is a solid building (face, side wall,
  * roof) standing on a street, lit windows as the accent, and the tallest one
- * crowned with its district's landmark top. The intro raises the skyline from
+ * crowned with its preset's landmark top. The intro raises the skyline from
  * the street.
  */
 export default function BarCanvas({
-  layout, width, height, orientation, shades, light, district, selected, windows, crown, glow, reduced, radius = 0,
+  layout, width, height, orientation, shades, light, preset, selected, windows, crown, glow, reduced, radius = 0,
 }: BarCanvasProps) {
   const vertical = orientation === 'vertical';
   const progress = useIntro(700, reduced);
@@ -128,8 +128,8 @@ export default function BarCanvas({
   const crownShape = useMemo(() => {
     if (!crown || !vertical || tallestIndex < 0) return null;
     const b = layout.bars[tallestIndex]!;
-    return crownPath(b, district, layout.bars[tallestIndex + 1]);
-  }, [crown, vertical, tallestIndex, layout, district]);
+    return crownPath(b, preset, layout.bars[tallestIndex + 1]);
+  }, [crown, vertical, tallestIndex, layout, preset]);
 
   const origin = vertical ? vec(0, layout.baseline) : vec(layout.baseline, 0);
   const dimmed = selected >= 0;

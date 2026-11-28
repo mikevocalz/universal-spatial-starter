@@ -1,5 +1,5 @@
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import type { AvatarGradient, AvatarSize, AvatarVariant } from './avatar-look';
 
 export interface AvatarProps {
@@ -11,7 +11,7 @@ export interface AvatarProps {
   /**
    * Default `cornerCut` (alias `neon`): NeonBlade's data-table user tile, a
    * gradient square with the bottom-right corner cut. `bracket` is the night
-   * tile with cornice brackets in the district tone.
+   * tile with cornice brackets in the preset tone.
    */
   variant?: AvatarVariant;
   /**
@@ -19,9 +19,9 @@ export interface AvatarProps {
    * `neonblade`) or two or more stops, top-left to bottom-right.
    */
   gradient?: AvatarGradient;
-  /** bracket only: bracket and initials colour by neighbourhood. Default midtown (orange). */
-  district?: District;
-  /** bracket only: bracket and initials colour; overrides the district. */
+  /** bracket only: bracket and initials colour by preset. Default amber (orange). */
+  preset?: Preset;
+  /** bracket only: bracket and initials colour; overrides the preset. */
   tone?: ControlTone;
   /** Opt-in rounded corners (rounded-soft), which also drops the corner cut. Default false. */
   rounded?: boolean;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface CollapsibleProps {
   label: string;
@@ -8,8 +8,8 @@ export interface CollapsibleProps {
   onOpenChange: (isOpen: boolean) => void;
   children?: ReactNode;
   className?: string;
-  /** Web: accent bar, chevron and focus colour by neighbourhood. Default midtown. Native uses the OS disclosure. */
-  district?: District;
-  /** Web: accent tone; overrides the district. */
+  /** Web: accent bar, chevron and focus colour by preset. Default amber. Native uses the OS disclosure. */
+  preset?: Preset;
+  /** Web: accent tone; overrides the preset. */
   tone?: ControlTone;
 }

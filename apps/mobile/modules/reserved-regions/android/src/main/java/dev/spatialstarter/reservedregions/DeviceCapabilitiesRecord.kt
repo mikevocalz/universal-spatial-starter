@@ -1,4 +1,4 @@
-package com.nycmon.reservedregions
+package dev.spatialstarter.reservedregions
 
 import io.github.expo.modules.v2.Record
 

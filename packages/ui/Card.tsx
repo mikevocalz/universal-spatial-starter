@@ -14,12 +14,12 @@ import { NotchFrame } from './cards/NotchFrame';
 import { BeamFrame, type BeamVariant } from './cards/BeamFrame';
 import { DEFAULT_NOTCH, type NotchSide } from './cards/notch';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
-import { resolveControlTone, toneHex, toneInput, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { resolveControlTone, toneHex, toneInput, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 /*
   The kit's card. With no variant it is the corner-cut facade: a night face
-  in a heavy district-tone ring over a solid depth plate, glow off, so any
+  in a heavy preset-tone ring over a solid depth plate, glow off, so any
   content a screen drops in stays the loudest thing. notch is a solid tone
   face with notches bitten out; beam is the night face whose ring carries a
   travelling light. Ported from NeonBlade UI's cards (MIT, see
@@ -76,7 +76,7 @@ type CardSlotClasses = Partial<Record<'face' | 'icon' | 'title' | 'description',
 
 function toneVariantsList(
   variant: 'notch' | 'cornerCut' | 'beam',
-  pick: (c: import('./district/tones').ToneClasses) => CardSlotClasses,
+  pick: (c: import('./preset/tones').ToneClasses) => CardSlotClasses,
 ) {
   const all = toneVariants(pick);
   return (Object.keys(all) as ControlTone[]).map((tone) => ({ variant, tone, class: all[tone] as CardSlotClasses }));
@@ -94,7 +94,7 @@ export interface CardProps extends React.ComponentProps<typeof Article> {
    */
   variant?: CardVariant;
   /**
-   * 'night' (default) is the facade; 'page' is the ops console's daylit face
+   * 'night' (default) is the facade; 'page' is the ops console's light face
    * (04-components.md G1): a `surface-raised` panel with a `border` keyline,
    * themed text, no frame, plate, glow or cut.
    */
@@ -106,10 +106,10 @@ export interface CardProps extends React.ComponentProps<typeof Article> {
   elevation?: keyof typeof CARD_DEPTH;
   /** Legacy kit prop: false drops the face padding so content can run edge to edge. Default true. */
   padded?: boolean;
-  /** Colour family for the NeonBlade variants. Overrides `district`. */
+  /** Colour family for the NeonBlade variants. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood: Downtown royal, Midtown orange, Harlem brick, Mega City carolina. */
-  district?: District;
+  /** Theme by preset: Cobalt royal, Amber orange, Clay brick, Azure carolina. */
+  preset?: Preset;
   /** NeonBlade variants: padding and type scale. Default md. */
   size?: 'sm' | 'md' | 'lg' | 'xl';
   /** NeonBlade variants: an icon in a solid tile above the title. */
@@ -172,14 +172,14 @@ function PageCard({
 }
 
 function NeonCard({
-  variant, tone: toneProp, district, size = 'md', icon, title, description, titleLevel = 3, glow,
+  variant, tone: toneProp, preset, size = 'md', icon, title, description, titleLevel = 3, glow,
   notchSides, notchSize, notchWidth, notchWidthV, notchSkew,
   corner = 'bottom-right', cornerSize = 20, beamVariant = 'single', beamToneB, duration = 4, durationB = 6,
   className, children, elevation = 'card', padded = true, rounded = false, surface: _surface, ...articleProps
 }: CardProps & { variant: Exclude<CardVariant, 'default'> }) {
   const { outer, inner } = splitCardClasses(className);
   const depth = CARD_DEPTH[elevation];
-  const tone = resolveControlTone(toneProp, district);
+  const tone = resolveControlTone(toneProp, preset);
   const hex = toneHex(tone);
   const reduced = useReducedMotion();
   const sidesKey = (notchSides ?? DEFAULT_NOTCH.sides).join(',');

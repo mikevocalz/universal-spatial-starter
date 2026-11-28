@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { NeonDonutChart } from './charts/NeonDonutChart';
 import { StoryPage, StoryPanel } from './charts/StoryPanel';
-import { DISTRICT_NAMES, DISTRICTS, TYPES, districtControl, glowControl } from './charts/story-fixtures';
+import { PRESET_NAMES, PRESETS, TYPES, presetControl, glowControl } from './charts/story-fixtures';
 import { View } from './tw';
 
 const STATUS = [
@@ -19,7 +19,7 @@ const meta = {
   },
   args: {
     data: TYPES,
-    district: 'midtown',
+    preset: 'amber',
     height: 280,
     innerRadius: '60%',
     outerRadius: '92%',
@@ -30,10 +30,10 @@ const meta = {
     legend: true,
     tooltip: true,
     glowIntensity: 'medium',
-    title: 'Where legends turn up',
+    title: 'Orders by room',
   },
   argTypes: {
-    district: districtControl,
+    preset: presetControl,
     glowIntensity: glowControl,
     color: { control: 'inline-radio', options: [undefined, 'orange', 'royal', 'carolina', 'leaf', 'apple'] },
     paddingAngle: { control: { type: 'range', min: 0, max: 10, step: 0.5 } },
@@ -48,7 +48,7 @@ export const Playground: Story = {
   name: 'Neon Donut Chart',
   render: (args) => (
     <StoryPage>
-      <StoryPanel title="Where legends turn up" note="Hover a segment, or press a legend row.">
+      <StoryPanel title="Orders by room" note="Hover a segment, or press a legend row.">
         <NeonDonutChart {...args} />
       </StoryPanel>
     </StoryPage>
@@ -60,21 +60,21 @@ export const PresetColors: Story = {
   name: 'Preset colours',
   render: (args) => (
     <StoryPage>
-      <StoryPanel title="Crew status">
-        <NeonDonutChart data={STATUS} district={args.district} totalLabel="Crew" height={240} innerRadius="70%" />
+      <StoryPanel title="Showroom status">
+        <NeonDonutChart data={STATUS} preset={args.preset} totalLabel="Rooms" height={240} innerRadius="70%" />
       </StoryPanel>
     </StoryPage>
   ),
 };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
     <StoryPage>
       <View className="gap-4 md:flex-row md:flex-wrap">
-        {DISTRICTS.map((d) => (
+        {PRESETS.map((d) => (
           <View key={d} className="md:w-[calc(50%-0.5rem)]">
-            <StoryPanel title={DISTRICT_NAMES[d]}>
-              <NeonDonutChart data={TYPES} district={d} height={200} legend={false} />
+            <StoryPanel title={PRESET_NAMES[d]}>
+              <NeonDonutChart data={TYPES} preset={d} height={200} legend={false} />
             </StoryPanel>
           </View>
         ))}

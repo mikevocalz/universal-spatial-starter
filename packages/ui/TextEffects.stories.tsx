@@ -30,15 +30,15 @@ export const All: Story = {
     <View className="min-h-screen gap-8 bg-ink-950 p-4 md:p-10">
       <Row name='variant="glitch"' note="Solid misprint layers that jump in bursts. Hover (or hold a finger on) the first; the second runs on its own. Reduced motion keeps the still misprint.">
         <Text variant="glitch">Every block</Text>
-        <Text variant="glitch" mode="active" intensity="heavy" colorA="royal" colorB="orange">has a legend</Text>
+        <Text variant="glitch" mode="active" intensity="heavy" colorA="royal" colorB="orange">has a story</Text>
       </Row>
       <Row name='variant="neonGlow"' note="Solid letters on a drop stack, glow as the accent. The second pulses its glow.">
-        <Text variant="neonGlow" colors={['orange', 'royal', '#00041C']} glowIntensity="none">Harlem</Text>
+        <Text variant="neonGlow" colors={['orange', 'royal', '#00041C']} glowIntensity="none">Clay</Text>
         <Text variant="neonGlow" colors="carolina" glowIntensity="strong" animate>Neon Glow</Text>
       </Row>
       <Row name='variant="outline"' note="Badge lettering: orange on a royal outline, like the wordmark. Hover to light it; the second is outline only.">
         <Text variant="outline" hoverFillColor="white" glowColor="carolina">STARTER</Text>
-        <Text variant="outline" fillColor="transparent" strokeColor="orange" strokeWidth={2}>Midtown</Text>
+        <Text variant="outline" fillColor="transparent" strokeColor="orange" strokeWidth={2}>Amber</Text>
       </Row>
       <Row name='variant="blur"' note="Soft until the pointer reaches it on web. Touch screens get it sharp; native plays a short focus-in.">
         <Text variant="blur">Look closer to read the block.</Text>

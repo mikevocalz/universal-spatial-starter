@@ -1,7 +1,7 @@
-// Re-export shim: control tones live in ../district. `resolveTone` here keeps
-// the control signature (tone, district); the shared module calls it resolveControlTone.
-export { DISTRICTS, DISTRICT_NAME, type District } from '../district/districts.ts';
+// Re-export shim: control tones live in ../preset. `resolveTone` here keeps
+// the control signature (tone, preset); the shared module calls it resolveControlTone.
+export { PRESETS, PRESET_NAME, type Preset } from '../preset/presets.ts';
 export {
-  DISTRICT_TONE, CONTROL_TONES, TONE_CLASSES, resolveControlTone as resolveTone, toneHex, toneInput,
+  PRESET_TONE, CONTROL_TONES, TONE_CLASSES, resolveControlTone as resolveTone, toneHex, toneInput,
   toneVariants, type ControlTone, type ToneClasses, type ToneHex,
-} from '../district/tones.ts';
+} from '../preset/tones.ts';

@@ -6,7 +6,7 @@ import { View } from './tw';
 import { CloudUpload } from './icons';
 import { Text } from './Text';
 import { dropZone } from './DropZone.styles';
-import { resolveControlTone } from './district/tones';
+import { resolveControlTone } from './preset/tones';
 import type { Assets, DropAsset, DropZoneProps } from './DropZone.types';
 
 export type { Assets, DropAsset };
@@ -63,7 +63,7 @@ export function DropZone({
   glyph,
   children,
   tone,
-  district,
+  preset,
   onDrop,
   onEnter,
   onExit,
@@ -76,7 +76,7 @@ export function DropZone({
   style,
   ...rest
 }: DropZoneProps) {
-  const s = dropZone({ active, tone: resolveControlTone(tone, district) });
+  const s = dropZone({ active, tone: resolveControlTone(tone, preset) });
   const dragDepth = useRef(0);
 
   return (

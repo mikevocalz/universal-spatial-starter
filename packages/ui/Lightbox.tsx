@@ -7,8 +7,8 @@ import { useSafeInsets } from './use-safe-insets';
 import { Modal } from './Modal';
 import { View, Text, Pressable } from './tw';
 import { ChevronLeft, ChevronRight, X } from './icons';
-import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 /**
  * Lightbox chrome: square night tiles with a heavy keyline for close
@@ -38,13 +38,13 @@ export interface LightboxProps {
   initialIndex?: number;
   open: boolean;
   onClose: () => void;
-  /** Accent (hover/focus ring, active pip) by neighbourhood. Default midtown. */
-  district?: District;
-  /** Accent tone; overrides the district. */
+  /** Accent (hover/focus ring, active pip) by preset. Default amber. */
+  preset?: Preset;
+  /** Accent tone; overrides the preset. */
   tone?: ControlTone;
 }
 
-export function Lightbox({ images, initialIndex = 0, open, onClose, district, tone }: LightboxProps) {
+export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone }: LightboxProps) {
   const insets = useSafeInsets();
   const store = useInstanceStore<{ index: number }>(() => ({ index: initialIndex }));
   const index = useStore(store, (s) => s.index);
@@ -76,7 +76,7 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, district, to
   const current = images[index] ?? '';
   const hasMultiple = images.length > 1;
 
-  const t = TONE_CLASSES[resolveControlTone(tone, district)];
+  const t = TONE_CLASSES[resolveControlTone(tone, preset)];
   const s = box();
   const tile = s.tile({ className: t.focusBorder });
 

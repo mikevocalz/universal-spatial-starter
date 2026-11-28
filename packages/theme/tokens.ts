@@ -1,9 +1,8 @@
 /**
  * @acme/theme — the single token source (PROMPT-2).
- * Brand: NYC Mon. Knicks orange, royal blue, carolina blue, leaf green,
- * candy apple red, black and white, all sampled from the logo. Daylit by
- * default (canon Decision #4): the light column is the city by day (concrete
- * neutrals, MTA signage black); the dark column is night and the hatch.
+ * The starter palette: orange, royal blue, carolina blue, leaf green, apple
+ * red, black and white. Light by default: the light column uses stone
+ * neutrals and mono black type; the dark column is night.
  *
  * `build-css.mjs` emits theme.css (web/storybook, Tailwind v4 `@theme` with
  * light-dark()) and theme-native.css (mobile, Uniwind `@variant` theme blocks)
@@ -13,29 +12,28 @@
  */
 
 // ---- primitive palettes -----------------------------------------------------
-// Every 500 step is a colour sampled from packages/assets/brand/nyc-mon-logo.png
-// (the anchor). Lighter steps mix toward white, darker steps toward the logo's
-// blue-black keyline, so each family stays on-brand at every step.
+// Every 500 step is an anchor colour. Lighter steps mix toward white, darker
+// steps toward the night keyline, so each family keeps its hue at every step.
 
-/** Brand anchors, exactly as sampled from the logo. */
+/** Palette anchors: the 500 step of each family, plus night, white and silver. */
 export const brand = {
-  /** wordmark + outer ring */
+  /** primary orange */
   orange: '#FC7C00',
-  /** wordmark shadow tone */
+  /** a deeper orange, for shadows */
   orangeDeep: '#FC6C00',
-  /** wordmark outline, buildings */
+  /** structure blue */
   royal: '#0058F8',
-  /** sky; lifted from the sampled #0080FC so it holds AA as text on night */
+  /** light blue; lifted from #0080FC so it holds AA as text on night */
   carolina: '#4BA8F0',
-  /** the Big Apple */
+  /** apple red */
   apple: '#F80000',
-  /** apple leaf + trees, brightened from #2C7824 so it holds AA on night */
+  /** leaf green, brightened from #2C7824 so it holds AA on night */
   leaf: '#3FAE3A',
-  /** keyline + banner: the base background, used instead of pure black */
+  /** keyline and the dark base background, used instead of pure black */
   night: '#00041C',
-  /** banner text */
+  /** text on night */
   white: '#F8F8F8',
-  /** Knicks secondary — sparing neutral */
+  /** sparing neutral */
   silver: '#BEC0C2',
 } as const;
 
@@ -70,21 +68,19 @@ const ink = {
 } as const;
 
 /**
- * City neutrals: a cool, slightly blue-grey scale sampled by eye from NYC
- * sidewalk slab and curb. 50 is the daylit page. docs/DESIGN_SYSTEM.md
- * "New primitive: concrete" gives each step's role.
+ * Stone neutrals: a cool, slightly blue-grey scale. 50 is the light page.
+ * docs/DESIGN_SYSTEM.md "Stone" gives each step's role.
  */
-export const concrete = {
+export const stone = {
   50: '#F3F4F4', 100: '#EBECED', 200: '#D2D4D6', 300: '#B8BBBE', 400: '#9A9EA2',
   500: '#7C8085', 600: '#61656A', 700: '#484C51', 800: '#303337', 900: '#1C1E21',
 } as const;
 
 /**
- * MTA signage black and white (1970 NYCTA Graphics Standards Manual,
- * https://standardsmanual.com/products/nyctamanual). `black` is type on daylit
- * neutrals and the H-Lynk Core's black parts; pure, not a tinted near-black.
+ * Mono black and white. `black` is type on light neutrals: pure, not a
+ * tinted near-black.
  */
-export const signage = {
+export const mono = {
   black: '#000000',
   white: '#FFFFFF',
 } as const;
@@ -97,11 +93,11 @@ export const palette = {
   apple,
   silver,
   ink,
-  concrete,
-  signage,
+  stone,
+  mono,
   white: '#FFFFFF',
   // Legacy scale names. Components and stories written against the starter
-  // keep working; each name now points at the NYC Mon family it played.
+  // keep working; each name points at the family it now maps to.
   burgundy: orange, // was the primary scale
   ember: royal, // was the accent scale
   gold: orange, // schedule accent
@@ -113,43 +109,43 @@ export const palette = {
 
 // ---- semantic colors (light / dark) ----------------------------------------
 // Emitted as `light-dark(...)` so system-following is zero-code on every platform.
-// Light is daylit and the default (Decision #4): concrete neutrals, signage-black
-// type, orange only as a face (`cta`). Dark is night and the hatch, unchanged:
-// night base, orange hero, royal structure, carolina for secondary/info.
+// Light is the default: stone neutrals, mono-black type, orange only as a face
+// (`cta`). Dark is night: night base, orange hero, royal structure, carolina
+// for secondary and info.
 // Every pair is measured in contrast.ts (Law 10).
 
 /** The semantic colour roles; every value is a `{ light, dark }` pair. */
 export const semantic = {
   /** page base */
-  bg: { light: concrete[50], dark: brand.night },
-  surface: { light: concrete[50], dark: brand.night },
+  bg: { light: stone[50], dark: brand.night },
+  surface: { light: stone[50], dark: brand.night },
   'surface-raised': { light: palette.white, dark: '#0A1230' },
-  'surface-sunken': { light: concrete[100], dark: '#000212' },
-  text: { light: signage.black, dark: brand.white },
-  'text-muted': { light: concrete[600], dark: brand.silver },
+  'surface-sunken': { light: stone[100], dark: '#000212' },
+  text: { light: mono.black, dark: brand.white },
+  'text-muted': { light: stone[600], dark: brand.silver },
   /** Secondary text with more weight than muted: quiet status chips (Badge tone="neutral"). */
-  'text-secondary': { light: concrete[700], dark: brand.silver },
+  'text-secondary': { light: stone[700], dark: brand.silver },
   'text-inverse': { light: brand.white, dark: brand.night },
   /**
-   * Kept for existing screens, which draw it as text (orange-700 on daylit).
+   * Kept for existing screens, which draw it as text (orange-700 on light).
    * New screens use `cta` for the primary action face, `accent` for links and
    * `text` for emphasis.
    */
   primary: { light: orange[700], dark: brand.orange },
   'primary-pressed': { light: orange[800], dark: orange[400] },
   'on-primary': { light: palette.white, dark: brand.night },
-  /** Primary call to action: brand orange is a face in both schemes (Decision #7). Never text. */
+  /** Primary call to action: brand orange is a face in both schemes. Never text. */
   cta: { light: orange[500], dark: brand.orange },
   'cta-pressed': { light: orange[400], dark: orange[400] },
   /** Label on `cta`. Never white: white on orange is 2.62:1. */
-  'on-cta': { light: signage.black, dark: brand.night },
+  'on-cta': { light: mono.black, dark: brand.night },
   // Accent = the secondary voice: royal on light, carolina on night.
   accent: { light: royal[500], dark: brand.carolina },
   'accent-pressed': { light: royal[600], dark: carolina[400] },
   'on-accent': { light: palette.white, dark: brand.night },
   // Royal blue is the structure: rules, outlines, the grid's glow.
   structure: { light: royal[500], dark: royal[500] },
-  border: { light: concrete[200], dark: '#1A2E6E' },
+  border: { light: stone[200], dark: '#1A2E6E' },
   'border-strong': { light: royal[500], dark: royal[400] },
   focus: { light: royal[500], dark: brand.carolina },
   success: { light: leaf[700], dark: brand.leaf },
@@ -158,9 +154,9 @@ export const semantic = {
   'on-danger': { light: palette.white, dark: brand.night },
   info: { light: carolina[800], dark: brand.carolina },
   'on-info': { light: palette.white, dark: brand.night },
-  // Tone text: a district tone as text straight on the page (ghost Button and
+  // Tone text: a preset tone as text straight on the page (ghost Button and
   // IconButton labels, the CardSlider counter). Dark keeps the night steps the
-  // tone table always used. The bright steps fail on concrete (orange-400 is
+  // tone table always used. The bright steps fail on stone (orange-400 is
   // 1.89:1), so light takes the darkest step that still reads as the tone and
   // holds 4.5:1 on page, raised and sunken, including under the ghost's 15%
   // hover tint (25% for brick). Measured in contrast.ts.
@@ -169,7 +165,7 @@ export const semantic = {
   'tone-carolina-text': { light: carolina[800], dark: carolina[400] },
   'tone-leaf-text': { light: leaf[800], dark: leaf[400] },
   'tone-apple-text': { light: apple[700], dark: apple[400] },
-  /** Brick is Harlem's deep orange, so its light step sits one below orange's. */
+  /** Brick is Clay's deep orange, so its light step sits one below orange's. */
   'tone-brick-text': { light: orange[900], dark: orange[300] },
   // Glow colours (8-digit hex, alpha baked in) for neon shadows. No glow in
   // daylight: the light value is fully transparent (alpha 00).
@@ -178,68 +174,8 @@ export const semantic = {
 } as const;
 
 /**
- * The scanner LED (Decision #7). It always sits in the H-Lynk's black scanner
- * head (Decision #16), so it needs no per-scheme well.
- * @see hlynk
- */
-export const led = {
-  /** lit lens and emitters; on `signage-black` only */
-  on: apple[500],
-  /** unlit lens; decorative */
-  off: apple[900],
-} as const;
-
-/**
- * H-Lynk chrome, per tier (Decision #16). The body is plastic, so these do not
- * change between daylit and night; only the page behind the device and the
- * scene inside its screen follow the scheme. Consumed by the H-Lynk kit
- * components only. `standard` and `pro` are added, and measured, when those
- * tiers ship. docs/design/hlynk/DIRECTION.md maps each value to its part.
- */
-export const hlynk = {
-  /** H-Lynk Core (Entry tier): matte red body, black head and controls. */
-  core: {
-    /** matte red body: the darkest kit red where black controls hold 3:1 */
-    body: apple[600],
-    /** scanner head, antenna, bezel, key faces, trackpad face */
-    black: signage.black,
-    /** trackpad ring, inset 4 pt on the black face */
-    ring: apple[500],
-    /** key glyphs */
-    glyph: silver[300],
-    /** pressed key glyph */
-    glyphPressed: signage.white,
-    /** disabled key glyph (exempt: inactive control) */
-    glyphDisabled: concrete[700],
-    /** any text printed on the body; white is the only ink allowed there */
-    ink: signage.white,
-    /** trackpad rim during the hatch only */
-    hatchRim: orange[500],
-  },
-} as const;
-
-/**
- * The H-Lynk screen's own UI, drawn on a canvas inside the 3D device
- * (apps/web/components/home/device-scene.ts). Canvas can't read CSS variables,
- * so these stay TS-only and are not emitted to theme.css.
- */
-export const hud = {
-  bg0: '#02081F',
-  bg1: '#06265C',
-  panel: '#0A1E4A',
-  line: '#27498F',
-  text: brand.white,
-  dim: '#8FB3E8',
-  red: brand.apple,
-  redDeep: '#B00000',
-  green: '#35D07F',
-  cyan: brand.carolina,
-  amber: '#FCB034',
-} as const;
-
-/**
  * Neon tokens for canvas renderers (Skia grid floor, glyph city) — they can't
- * read CSS variables. NeonBlade's Grid Floor look in the NYC Mon palette.
+ * read CSS variables. NeonBlade's Grid Floor look in the starter palette.
  */
 export const neon = {
   bg: brand.night,
@@ -254,7 +190,7 @@ export const neon = {
 // ---- typography -------------------------------------------------------------
 
 export const fontFamilies = {
-  // Archivo Black for the jersey-weight headlines; Space Grotesk does the work.
+  // Archivo Black for headlines; Space Grotesk for everything else.
   display: "'Archivo Black', 'Arial Black', sans-serif",
   sans: "'Space Grotesk', system-ui, -apple-system, sans-serif",
 } as const;
@@ -270,7 +206,7 @@ export const typeScale = {
   'display-hero': { size: '2.75rem', lineHeight: '0.95', tracking: '-0.01em' },
   /** the home hero headline on a short landscape phone, where the first view is ~300px tall */
   'display-hero-short': { size: '2.125rem', lineHeight: '0.95', tracking: '-0.01em' },
-  /** district names on the home signage board */
+  /** short labels on a display board */
   'display-board': { size: '2rem', lineHeight: '1', tracking: '-0.01em' },
 } as const;
 
@@ -294,7 +230,7 @@ export const leading = {
  * Emitted to CSS as `--text-type-<name>` (utility `text-type-<name>`).
  */
 export const typeRamp = {
-  /** one line per screen at most: the screen's name, a Mon's name at the hatch */
+  /** one line per screen at most: the screen's name */
   'type-station': { family: 'display', sizePt: 34, lineHeightPt: 38, weight: 400 },
   /** the screen's question */
   'type-title': { family: 'sans', sizePt: 24, lineHeightPt: 30, weight: 700 },
@@ -307,7 +243,7 @@ export const typeRamp = {
   /** legal links and hints; nothing is set smaller */
   'type-caption': { family: 'sans', sizePt: 13, lineHeightPt: 18, weight: 400 },
   /**
-   * uppercase signage labels: section eyebrows, photo place tags, readout
+   * uppercase labels: section eyebrows, photo place tags, readout
    * headers. 14 is the web label floor (PREMIUM_SITE_AUDIT §10), so tracked
    * caps never drop to the old 11 px step.
    */
@@ -432,7 +368,7 @@ export const minHeights = {
 } as const;
 
 /**
- * Corners. NYC-MON is square: every step of the Tailwind radius scale is 0, so
+ * Corners. The kit is square: every step of the Tailwind radius scale is 0, so
  * `rounded-md`, `rounded-card` and friends draw square corners, and the neon
  * shapes (corner cuts, cornices) carry the silhouette. Rounding is opt-in:
  * components take a `rounded` prop that applies `rounded-soft`. `full` stays
@@ -507,11 +443,11 @@ export const pageMotion = {
     xs: 0.44,
     /** section heads, cards, CTAs */
     sm: 0.62,
-    /** larger blocks: the care readout, hatch copy */
+    /** larger blocks: feature copy and readouts */
     md: 0.72,
     /** hero art settle, the product stage */
     lg: 0.95,
-    /** the hatch art: the slowest beat on the page */
+    /** hero art: the slowest beat on the page */
     xl: 1.3,
   },
   ease: {
@@ -527,7 +463,7 @@ export const pageMotion = {
     step: 16,
     reveal: 24,
     rise: 34,
-    /** the H-Lynk device settling onto its stage */
+    /** a hero object settling onto its stage */
     stage: 56,
   },
   /** scroll drift as yPercent; depth comes from rate difference */
@@ -608,9 +544,9 @@ export interface MotionToken {
 }
 
 /**
- * Named motion (docs/DESIGN_SYSTEM.md "Motion", docs/design/hlynk/DIRECTION.md).
+ * Named motion (docs/DESIGN_SYSTEM.md "Motion").
  * Every token carries its reduced-motion sibling (§0A.2). Durations reuse
- * {@linkcode motion.duration} except the LED ramp, breath and blinks.
+ * {@linkcode motion.duration}.
  */
 export const motionTokens = {
   /** press feedback */
@@ -628,35 +564,10 @@ export const motionTokens = {
     full: { kind: 'tween', durationMs: 300, easing: 'emphasized', fade: true, color: false, risePt: 8 },
     reduced: { kind: 'tween', durationMs: 200, easing: 'emphasized', fade: true, color: false },
   },
-  /** daylit to night and back: a token cross-fade */
+  /** light to dark and back: a token cross-fade */
   'motion-scheme': {
     full: { kind: 'tween', durationMs: 500, easing: 'standard', fade: true, color: true },
     reduced: { kind: 'instant' },
-  },
-  /** M01 boot: LED ramp and screen fade-up */
-  'motion-power-on': {
-    full: { kind: 'tween', durationMs: 240, easing: 'standard', fade: true, color: false, scale: 0.98 },
-    reduced: { kind: 'instant' },
-  },
-  /** LED while `incubating` */
-  'motion-led-breath': {
-    full: { kind: 'breathe', periodMs: 4000, minOpacity: 0.35, maxOpacity: 1 },
-    reduced: { kind: 'steady', cue: 'progress-ticks' },
-  },
-  /** one upward scanner fan sweep at M01 boot; decorative */
-  'motion-scan-fan': {
-    full: { kind: 'tween', durationMs: 400, easing: 'emphasized', fade: true, color: false },
-    reduced: { kind: 'absent' },
-  },
-  /** LED `ready`: two blinks, then steady, every 6 s */
-  'motion-led-blink-ready': {
-    full: { kind: 'blink', count: 2, onMs: 150, offMs: 150, intervalMs: 6000 },
-    reduced: { kind: 'steady', cue: 'filled-dot' },
-  },
-  /** LED `needsYou`: three blinks every 10 s */
-  'motion-led-blink-needs-you': {
-    full: { kind: 'blink', count: 3, onMs: 150, offMs: 150, intervalMs: 10000 },
-    reduced: { kind: 'steady', cue: 'exclamation-dot' },
   },
 } as const satisfies Record<string, MotionToken>;
 

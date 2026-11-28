@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DISTRICTS } from '../district/districts.ts';
+import { PRESETS } from '../preset/presets.ts';
 import {
   blockFills, clampInt, isIndeterminate, litCount, percentLabel, progressA11y, progressFraction, quantize,
   resolveSize, ringAngles, skylineHeights,
@@ -62,13 +62,13 @@ test('quantize rounds down to whole floors', () => {
   assert.equal(quantize(1, 4), 1);
 });
 
-test('skylines are deterministic, in range, and shaped by district', () => {
-  assert.deepEqual(skylineHeights(12, 'downtown', 3), skylineHeights(12, 'downtown', 3));
-  for (const d of DISTRICTS) {
+test('skylines are deterministic, in range, and shaped by preset', () => {
+  assert.deepEqual(skylineHeights(12, 'cobalt', 3), skylineHeights(12, 'cobalt', 3));
+  for (const d of PRESETS) {
     for (const h of skylineHeights(40, d, 2)) assert.ok(h > 0 && h <= 1, `${d} ${h}`);
   }
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
-  assert.ok(mean(skylineHeights(80, 'harlem')) < mean(skylineHeights(80, 'megacity')));
+  assert.ok(mean(skylineHeights(80, 'clay')) < mean(skylineHeights(80, 'azure')));
 });
 
 test('size, angle and int helpers', () => {

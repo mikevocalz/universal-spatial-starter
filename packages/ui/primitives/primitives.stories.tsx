@@ -6,7 +6,7 @@ import {
   Button, Link, Form, Fieldset, Legend, Label, Input, Textarea, Select,
   Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell,
 } from './index';
-import { TONE_CLASSES } from '../district/tones';
+import { TONE_CLASSES } from '../preset/tones';
 
 // §7: every primitive rendered semantically; the a11y addon audits each story.
 // The primitives are unstyled semantic hosts. These stories dress them in the
@@ -43,7 +43,7 @@ export const Landmarks: Story = {
         </Aside>
       </Main>
       <Footer className="border-t-2 border-ink-800 pt-3">
-        <Address className="text-sm text-silver-300">Harlem, New York</Address>
+        <Address className="text-sm text-silver-300">40 Linden Row</Address>
       </Footer>
     </Page>
   ),

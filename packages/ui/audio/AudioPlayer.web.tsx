@@ -25,7 +25,7 @@ const OPEN_ERROR = 'This recording could not be opened.';
  * The waveform is the recording's own shape when the caller passes the
  * captured levels; otherwise the file is decoded once with Web Audio.
  */
-export function AudioPlayer({ uri, duration, levels, label, tone, district, className }: AudioPlayerProps) {
+export function AudioPlayer({ uri, duration, levels, label, tone, preset, className }: AudioPlayerProps) {
   const store = useInstanceStore<PlayerState>(() => ({
     playing: false,
     elapsed: 0,
@@ -125,7 +125,7 @@ export function AudioPlayer({ uri, duration, levels, label, tone, district, clas
       onToggle={toggle}
       onSeek={seek}
       tone={tone}
-      district={district}
+      preset={preset}
       className={className}
     />
   );

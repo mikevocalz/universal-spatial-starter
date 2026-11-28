@@ -2,15 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Switch } from './Switch';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/Switch',
   component: Switch,
   args: { value: false, onChange: () => {}, label: 'Rehearsal reminders' },
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
 } satisfies Meta<typeof Switch>;
@@ -29,23 +29,23 @@ export const States: Story = {
   ),
 };
 
-function DistrictDemo() {
-  const store = useInstanceStore(() => ({ downtown: true, midtown: false, harlem: true, megacity: false }));
+function PresetDemo() {
+  const store = useInstanceStore(() => ({ cobalt: true, amber: false, clay: true, azure: false }));
   const values = useStore(store);
   return (
     <View className="max-w-content-form gap-4 p-4">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <Switch
           key={d}
-          district={d}
+          preset={d}
           value={values[d]}
           onChange={(next) => store.setState({ [d]: next })}
-          label={`${DISTRICT_NAME[d]} alerts`}
+          label={`${PRESET_NAME[d]} alerts`}
         />
       ))}
     </View>
   );
 }
 
-/** District showcase: the track fills with each district's tone; the thumb slides (instant under reduced motion). */
-export const Neon: Story = { render: () => <DistrictDemo /> };
+/** Preset showcase: the track fills with each preset's tone; the thumb slides (instant under reduced motion). */
+export const Neon: Story = { render: () => <PresetDemo /> };

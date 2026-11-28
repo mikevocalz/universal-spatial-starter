@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar } from './Avatar';
 import { Text } from './Text';
 import { View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { AVATAR_GRADIENTS } from './avatar-look';
 
 const PHOTO = 'https://i.pravatar.cc/256?img=5';
@@ -90,18 +90,18 @@ export const UserList: Story = {
   ),
 };
 
-/** The opt-in bracket look: tile colour by district, plus the `md:h-11 md:w-11` override the split layout passes. */
+/** The opt-in bracket look: tile colour by preset, plus the `md:h-11 md:w-11` override the split layout passes. */
 export const Bracket: Story = {
   args: { variant: 'bracket' },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, 'orange', 'royal', 'carolina', 'leaf', 'apple', 'brick'] },
   },
   render: (args) => (
     <View className="gap-4 p-4">
       <Avatar {...args} />
       <View className="flex-row flex-wrap items-end gap-3">
-        {DISTRICTS.map((d) => <Avatar key={d} variant="bracket" name={DISTRICT_NAME[d]} district={d} size="lg" />)}
+        {PRESETS.map((d) => <Avatar key={d} variant="bracket" name={PRESET_NAME[d]} preset={d} size="lg" />)}
         <Avatar variant="bracket" name="Apple Tone" tone="apple" size="lg" />
         <Avatar variant="bracket" name="Photo" imageUri={PHOTO} size="lg" />
       </View>

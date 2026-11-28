@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RainLoader } from './progress/RainLoader';
-import { colorControl, DistrictGrid, districtControl } from './progress/story-kit';
+import { colorControl, PresetGrid, presetControl } from './progress/story-kit';
 import { View } from './tw';
 
 const meta = {
   title: 'Progress/Window loader',
   component: RainLoader,
-  args: { size: 'lg', duration: 1600, barCount: 5, barWidthRatio: 0.28, gap: 3, glowIntensity: 'low', district: 'midtown', indeterminate: true },
+  args: { size: 'lg', duration: 1600, barCount: 5, barWidthRatio: 0.28, gap: 3, glowIntensity: 'low', preset: 'amber', indeterminate: true },
   argTypes: {
     value: { control: { type: 'range', min: 0, max: 100, step: 1 } },
-    district: districtControl,
+    preset: presetControl,
     color: colorControl,
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg', 'xl'] },
     barCount: { control: { type: 'range', min: 2, max: 8, step: 1 } },
@@ -30,16 +30,16 @@ export const Playground: Story = {};
 
 export const WithValue: Story = { args: { indeterminate: false, value: 58 } };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
-    <DistrictGrid>
-      {(district) => (
+    <PresetGrid>
+      {(preset) => (
         <View className="flex-row flex-wrap items-end gap-6">
-          <RainLoader district={district} size="sm" />
-          <RainLoader district={district} size="lg" barCount={6} />
-          <RainLoader district={district} size="xl" value={45} />
+          <RainLoader preset={preset} size="sm" />
+          <RainLoader preset={preset} size="lg" barCount={6} />
+          <RainLoader preset={preset} size="xl" value={45} />
         </View>
       )}
-    </DistrictGrid>
+    </PresetGrid>
   ),
 };

@@ -19,7 +19,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * surface="page": a daylit plate in the light scheme and a night one in the
+ * surface="page": a light plate in the light scheme and a night one in the
  * dark scheme, over a night backdrop standing in for a canvas scene. Themed
  * text inside reads the page palette. The home hero (W01) puts its copy on it.
  */

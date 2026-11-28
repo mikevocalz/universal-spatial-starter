@@ -34,7 +34,7 @@ export type { CardSliderNativeProps } from './card-slider-native.types';
  */
 export function CardSlider({
   children, label, visibleCount = 1, gap = 16, showButtons = true, showProgress = true,
-  progressStyle = 'bar', progressPosition = 'inset', loop = false, tone, district, className, itemClassName,
+  progressStyle = 'bar', progressPosition = 'inset', loop = false, tone, preset, className, itemClassName,
   buttonPosition = 'sides', prevButtonCorner = 'bottom-left', nextButtonCorner = 'bottom-right',
   autoPlay = false, autoPlayInterval = 3000, showEdgeFades = false, edgeFadeColor,
   showCornerAccents = false, cornerAccentStyle = 'frame', scanLines = false, viewportClassName,
@@ -51,7 +51,7 @@ export function CardSlider({
   const storeIndex = useStore(store, (s) => s.index);
   const index = Math.min(controlled ? indexProp : storeIndex, layout.maxIndex);
   const playing = useStore(store, (s) => s.playing);
-  const resolved = sliderTone(tone, district);
+  const resolved = sliderTone(tone, preset);
   const paged = layout.maxIndex > 0;
   const sides = showButtons && paged && buttonPosition === 'sides';
 

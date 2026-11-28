@@ -1,5 +1,5 @@
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface SwitchProps {
   value: boolean;
@@ -13,10 +13,10 @@ export interface SwitchProps {
    * accepted so older callers and stories keep compiling.
    */
   variant?: 'default' | 'neon';
-  /** Colour family. Overrides `district`. */
+  /** Colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
   /** Opt-in rounded corners (rounded-soft). Default false: square. */
   rounded?: boolean;
 }

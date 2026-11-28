@@ -1,4 +1,4 @@
-import type { District } from './elements/tones';
+import type { Preset } from './elements/tones';
 
 export type NotifyVariant = 'info' | 'success' | 'warning' | 'error' | 'loading';
 
@@ -17,8 +17,8 @@ export interface NotifyOptions {
    * (info, success...) still comes from the method you call. Default `default`.
    */
   variant?: 'default' | 'neon';
-  /** With `variant: 'neon'`: colour by neighbourhood. Default midtown. */
-  district?: District;
+  /** With `variant: 'neon'`: colour by preset. Default amber. */
+  preset?: Preset;
 }
 
 /** Long enough to read a sentence, short enough not to sit in the way. */

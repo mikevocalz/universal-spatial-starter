@@ -35,17 +35,22 @@ The root `package.json` declares Node `>=24.15.0 <26`. The baseline ran on 26.8.
 | District scene, district store, home copy, spatial audio in `packages/spatial` | NYC-MON world content. Orbit Lab replaces the scene. |
 | `docs/` (canon, ADRs, briefs, design research), `.devin`, `tooling/site-qa`, `scripts/shoot-home.mjs` | NYC-MON planning and marketing-site tooling |
 
-`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. Both still describe the NYC-MON palette.
+`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. W0 rewrote both for ATELIER.
 
 ## Removed in the IP cleanup
 
 The NYC-MON logo, creature art, NYC photos, H-Lynk chrome, nav header and footer, signage, the city backgrounds and the `nyc-carousel` native module are gone from `packages/ui` and `packages/assets`. The app and web icons are a neutral orbit mark.
 
+## Removed in the W0 law 11 pass
+
+- The `District` tone presets are now `Preset` (`cobalt | amber | clay | azure`) in `packages/ui/preset`, with the `district` prop renamed `preset` and the NYC place names gone from comments, story copy and fixtures.
+- `packages/theme` no longer exports `hlynk`, `led` or `hud`, or the device motion tokens that went with them. `concrete` is now `stone` and `signage` is now `mono`, with the same values.
+- The `reserved-regions` native module's Android package is `dev.spatialstarter.reservedregions`, and its Swift compilation condition is `HAS_UIKIT_RESERVED_REGIONS`.
+
 ## Still carrying NYC-MON material
 
-- The `District` type (`downtown | midtown | harlem | megacity`) still drives tone presets across about 170 files in `packages/ui`, so the district names remain as prop values, defaults and story controls. Renaming them is a separate PR.
-- `packages/theme` still exports `hlynk`, `led`, `signage` and `concrete` tokens, and `docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` still describe the NYC-MON palette.
 - The `@acme/*` package scope stays as it is for now (pack §11 puts the rename in a separate PR).
+- The git history (581 commits from NYC-MON) is unchanged; see the note at the top of this file.
 
 ## Rive artwork
 

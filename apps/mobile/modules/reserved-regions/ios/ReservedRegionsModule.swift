@@ -27,7 +27,7 @@ public final class ReservedRegionsModule: Module {
   */
   @JS
   func query() async -> [ReservedRegionRecord] {
-#if os(iOS) && NYCMON_HAS_UIKIT_RESERVED_REGIONS
+#if os(iOS) && HAS_UIKIT_RESERVED_REGIONS
     return await MainActor.run {
       guard #available(iOS 27.1, *), let view = UIWindow.keyRootView else { return [] }
       let regions =
@@ -38,7 +38,7 @@ public final class ReservedRegionsModule: Module {
 #else
     // Xcode/iOS SDKs before 27.1 do not declare UIView.ReservedRegion at all,
     // so an @available check alone cannot make a static reference compile.
-    // The podspec enables NYCMON_HAS_UIKIT_RESERVED_REGIONS only when the
+    // The podspec enables HAS_UIKIT_RESERVED_REGIONS only when the
     // installed SDK actually contains the API.
     return []
 #endif

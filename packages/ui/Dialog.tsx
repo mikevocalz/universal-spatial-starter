@@ -9,7 +9,7 @@ import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { ScaleIn, SlideUp } from './motion';
 import { X } from './icons';
 import { Heading } from './html';
-import { TONE_CLASSES, resolveAccent, resolveTone, type District, type Tone } from './elements/tones';
+import { TONE_CLASSES, resolveAccent, resolveTone, type Preset, type Tone } from './elements/tones';
 import type { NeonColorInput } from './neon/colors';
 
 const dialog = /*#__PURE__*/ tv({
@@ -102,9 +102,9 @@ export interface DialogCardProps {
   className?: string;
   /** The facade is the only look; kept so older callers compile. */
   variant?: 'default' | 'neon';
-  /** neon: colour by neighbourhood. Default midtown. */
-  district?: District;
-  /** neon: brand token or NeonBlade preset; overrides the district. */
+  /** neon: colour by preset. Default amber. */
+  preset?: Preset;
+  /** neon: brand token or NeonBlade preset; overrides the preset. */
   color?: NeonColorInput | Tone;
   /** neon: max width, 380 to 820 px or full. Default md. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
@@ -148,14 +148,14 @@ export function DialogCard(props: DialogCardProps) {
 
 function FacadeCard({
   title, description, children, actions, className,
-  district = 'midtown', color, size = 'md', animation = 'scale', glow = true, footerAlign = 'right', onClose,
+  preset = 'amber', color, size = 'md', animation = 'scale', glow = true, footerAlign = 'right', onClose,
   label, dividers = false, borderBeam = false, beamSpeed = 3, scrollableBody = false,
   beamLength = 1, glowIntensity, bgColor, header, ariaLabel,
 }: DialogCardProps) {
   const reduced = useReducedMotion();
-  const toneName = resolveTone(district, color);
+  const toneName = resolveTone(preset, color);
   const t = TONE_CLASSES[toneName];
-  const a = TONE_CLASSES[resolveAccent(district, toneName)];
+  const a = TONE_CLASSES[resolveAccent(preset, toneName)];
   const s = facade({ size, footerAlign });
   const Shell = reduced || animation === 'none' ? View : animation === 'slide' ? SlideUp : ScaleIn;
   const marquee = borderBeam && !reduced;

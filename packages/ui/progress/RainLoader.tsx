@@ -3,8 +3,8 @@ import { useMemo } from 'react';
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { toneClasses, type Tone } from '../district/tones';
-import type { District } from '../district/districts';
+import { toneClasses, type Tone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { View } from '../tw';
 import { AnimatedView, cssAnimation, cssTransition, steps } from './motion';
 import {
@@ -20,7 +20,7 @@ export type GlowLevel = 'none' | 'low' | 'medium' | 'high';
  * rising window lights, and the NeonBlade props carry over.
  */
 export interface RainLoaderProps {
-  /** Brand token or NeonBlade preset; overrides the district colour. */
+  /** Brand token or NeonBlade preset; overrides the preset colour. */
   color?: NeonColorInput | Tone;
   /** Height preset (16, 24, 36, 48, 64 px) or a px number. Default md. */
   size?: RainLoaderSize;
@@ -34,8 +34,8 @@ export interface RainLoaderProps {
   gap?: number;
   /** Accent glow on the lit windows. Default low. */
   glowIntensity?: GlowLevel;
-  /** Tower silhouettes and colour. Default midtown. */
-  district?: District;
+  /** Tower silhouettes and colour. Default amber. */
+  preset?: Preset;
   /** Optional value: towers fill in turn, left to right. Unset loops. */
   value?: number;
   max?: number;
@@ -66,7 +66,7 @@ export function RainLoader({
   barWidthRatio = 0.28,
   gap = 3,
   glowIntensity = 'low',
-  district = 'midtown',
+  preset = 'amber',
   value,
   max = 100,
   indeterminate,
@@ -74,12 +74,12 @@ export function RainLoader({
   className,
 }: RainLoaderProps) {
   const reduced = useReducedMotion();
-  const tone = toneClasses(district, color);
+  const tone = toneClasses(preset, color);
   const s = loader();
   const height = resolveSize(size, SIZES, 'md');
   const count = clampInt(barCount, 2, 8, 5);
   const width = Math.max(4, Math.round(height * Math.min(0.5, Math.max(0.1, barWidthRatio))));
-  const heights = useMemo(() => skylineHeights(count, district, 3).map((h) => 0.55 + h * 0.45), [count, district]);
+  const heights = useMemo(() => skylineHeights(count, preset, 3).map((h) => 0.55 + h * 0.45), [count, preset]);
   const busy = isIndeterminate(value, indeterminate);
   const floors = Math.max(3, Math.round(height / 6));
   const fills = busy ? null : blockFills(progressFraction(value, max), count);

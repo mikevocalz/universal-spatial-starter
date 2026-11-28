@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import type { CutCorner } from '../neon/corner-cut';
 import type { VisibleCount } from './card-slider-model';
-import type { ControlTone, District } from './tones';
+import type { ControlTone, Preset } from './tones';
 
 /**
  * CardSlider's public API, shared by every implementation: web
  * (CardSlider.web.tsx) and the native carousels. Port of NeonBlade's
- * card-slider props, with kit tones and districts.
+ * card-slider props, with kit tones and presets.
  */
 export type CardSliderProgressStyle = 'bar' | 'dots' | 'counter';
 /** Where {@linkcode SliderControls} sits relative to the slide content. */
@@ -82,7 +82,7 @@ export interface CardSliderProps {
   /** Classes for the track viewport. */
   viewportClassName?: string;
   tone?: ControlTone;
-  district?: District;
+  preset?: Preset;
   className?: string;
   /** Classes for each slide wrapper. */
   itemClassName?: string;
@@ -118,12 +118,12 @@ export interface CardSliderImageItemData {
   title: string;
   /** Second band line, e.g. the street. */
   subtitle?: string;
-  /** A short reading on the right of the band, e.g. "Crews 4". */
+  /** A short reading on the right of the band, e.g. "Rooms 4". */
   meta?: string;
   /** Picks the band and chip tone, and the chip label. */
-  district: District;
-  /** Overrides the district's tone. */
+  preset: Preset;
+  /** Overrides the preset's tone. */
   tone?: ControlTone;
-  /** Chip text. Default the district name. */
+  /** Chip text. Default the preset name. */
   chip?: string;
 }

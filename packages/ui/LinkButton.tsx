@@ -3,8 +3,8 @@ import { tv } from 'tailwind-variants';
 import { Link } from './html';
 import { Text } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
-import { TONE_CLASSES, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import { controlLook, frameTone, type ButtonVariant } from './control-look';
 
 const link = /*#__PURE__*/ tv({
@@ -40,11 +40,11 @@ export interface LinkButtonProps {
   title: string;
   /** Where the link goes. A real `<a href>` on web, so it works without JavaScript and opens in a new tab. */
   href: string;
-  /** Same names as Button. `cta` is the page's one primary call to action. Default the solid district face. */
+  /** Same names as Button. `cta` is the page's one primary call to action. Default the solid preset face. */
   variant?: LinkButtonVariant;
   size?: 'sm' | 'md' | 'lg';
   tone?: ControlTone;
-  district?: District;
+  preset?: Preset;
   className?: string;
   'aria-label'?: string;
   testID?: string;
@@ -55,8 +55,8 @@ export interface LinkButtonProps {
  * when the action navigates (a CTA to another page); Button stays for actions
  * that happen in place. Press feedback is the same sink as Button's.
  */
-export function LinkButton({ title, href, variant, size = 'md', tone: toneProp, district, className, testID, ...a11y }: LinkButtonProps) {
-  const { look, tone } = controlLook(variant, toneProp, district);
+export function LinkButton({ title, href, variant, size = 'md', tone: toneProp, preset, className, testID, ...a11y }: LinkButtonProps) {
+  const { look, tone } = controlLook(variant, toneProp, preset);
   const s = link({ size });
   const labelClass = s.label({ className: variant === 'cta' ? 'text-on-cta' : TONE_CLASSES[tone].onFace });
   return (

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface MenuAction {
   id: string;
@@ -18,8 +18,8 @@ export interface MenuProps {
   /** Heading shown at the top of the menu. */
   title?: string;
   className?: string;
-  /** Web: title, hover bar and focus colour by neighbourhood. Default midtown. Native uses the OS menu. */
-  district?: District;
-  /** Web: accent tone; overrides the district. */
+  /** Web: title, hover bar and focus colour by preset. Default amber. Native uses the OS menu. */
+  preset?: Preset;
+  /** Web: accent tone; overrides the preset. */
   tone?: ControlTone;
 }

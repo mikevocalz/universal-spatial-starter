@@ -2,18 +2,18 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 import { View } from './tw';
 import { Text } from './Text';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const VARIANTS = ['cornerCut', 'primary', 'accent', 'outline', 'ghost', 'danger', 'cta', 'neon'] as const;
 
 const meta = {
   title: 'UI/Button',
   component: Button,
-  args: { title: 'Claim this block', onPress: () => {} },
+  args: { title: 'Add to bag', onPress: () => {} },
   argTypes: {
     variant: { control: 'select', options: [undefined, ...VARIANTS] },
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
     corner: { control: 'inline-radio', options: ['top-left', 'top-right', 'bottom-right', 'bottom-left', 'all'] },
     glow: { control: 'inline-radio', options: [false, 'low', 'medium', 'high'] },
@@ -24,9 +24,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No props: the solid corner-cut face in Midtown orange. */
+/** No props: the solid corner-cut face in Amber orange. */
 export const Primary: Story = {};
-/** accent: the district's second tone (royal in Midtown). */
+/** accent: the preset's second tone (royal in Amber). */
 export const Accent: Story = { args: { variant: 'accent', title: 'Get started' } };
 /** outline: night face behind a tone border. */
 export const Outline: Story = { args: { variant: 'outline', title: 'Cancel' } };
@@ -36,7 +36,7 @@ export const Ghost: Story = { args: { variant: 'ghost', title: 'Skip for now' } 
 export const Danger: Story = { args: { variant: 'danger', title: 'Remove' } };
 /**
  * The screen's one call to action: brand orange in both schemes with the
- * `on-cta` label. Tone and district are ignored. Shown full width, as M02-M07 use it.
+ * `on-cta` label. Tone and preset are ignored. Shown full width, as M02-M07 use it.
  */
 export const Cta: Story = {
   render: () => (
@@ -93,15 +93,15 @@ export const FullWidthWraps: Story = {
 
 /** The `cornerCut` alias still renders the default; every control is live. */
 export const CornerCut: Story = {
-  args: { variant: 'cornerCut', district: 'midtown', corner: 'bottom-right', glow: false },
+  args: { variant: 'cornerCut', preset: 'amber', corner: 'bottom-right', glow: false },
 };
 
-/** One default button per district, plus disabled and loading. */
-export const CornerCutDistricts: Story = {
+/** One default button per preset, plus disabled and loading. */
+export const CornerCutPresets: Story = {
   render: () => (
     <View className="flex-row flex-wrap gap-4 p-4">
-      {DISTRICTS.map((d) => (
-        <Button key={d} district={d} title={DISTRICT_NAME[d]} glow={d === 'megacity' ? 'medium' : false} onPress={() => {}} />
+      {PRESETS.map((d) => (
+        <Button key={d} preset={d} title={PRESET_NAME[d]} glow={d === 'azure' ? 'medium' : false} onPress={() => {}} />
       ))}
       <Button title="Locked" disabled onPress={() => {}} />
       <Button title="Saving" loading onPress={() => {}} />
@@ -109,20 +109,20 @@ export const CornerCutDistricts: Story = {
   ),
 };
 
-/** Every legacy variant name in every district, on night and on a light page. */
+/** Every legacy variant name in every preset, on night and on a light page. */
 export const VariantShowcase: Story = {
   render: () => (
     <View className="gap-6 p-4">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="gap-2">
-          <Text className="font-display text-sm text-text-muted">{DISTRICT_NAME[d]}</Text>
+          <Text className="font-display text-sm text-text-muted">{PRESET_NAME[d]}</Text>
           <View className="flex-row flex-wrap items-center gap-3">
-            <Button district={d} title="Default" onPress={() => {}} />
-            <Button district={d} variant="accent" title="Accent" onPress={() => {}} />
-            <Button district={d} variant="outline" title="Outline" onPress={() => {}} />
-            <Button district={d} variant="ghost" title="Ghost" onPress={() => {}} />
-            <Button district={d} variant="danger" title="Danger" onPress={() => {}} />
-            <Button district={d} title="Disabled" disabled onPress={() => {}} />
+            <Button preset={d} title="Default" onPress={() => {}} />
+            <Button preset={d} variant="accent" title="Accent" onPress={() => {}} />
+            <Button preset={d} variant="outline" title="Outline" onPress={() => {}} />
+            <Button preset={d} variant="ghost" title="Ghost" onPress={() => {}} />
+            <Button preset={d} variant="danger" title="Danger" onPress={() => {}} />
+            <Button preset={d} title="Disabled" disabled onPress={() => {}} />
           </View>
         </View>
       ))}
@@ -140,7 +140,7 @@ export const VariantShowcase: Story = {
 
 /**
  * Ghost labels sit straight on the page, so every tone draws its themed
- * `tone-*-text` step: the night step on night, a darker one on daylit. Shown
+ * `tone-*-text` step: the night step on night, a darker one on light. Shown
  * on the page and on the sunken surface (the darker light background).
  */
 export const GhostTones: Story = {

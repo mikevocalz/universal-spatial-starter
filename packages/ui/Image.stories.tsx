@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Image } from './Image';
 import { View } from './tw';
 import { Text } from './Text';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/Image',
@@ -26,16 +26,16 @@ export const Fill: Story = {
   ),
 };
 
-/** The frame in each district, plus a fixed-size image and the bare `framed={false}` escape hatch. */
-export const Districts: Story = {
-  argTypes: { district: { control: 'inline-radio', options: DISTRICTS } },
+/** The frame in each preset, plus a fixed-size image and the bare `framed={false}` escape hatch. */
+export const Presets: Story = {
+  argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
   render: () => (
     <View className="gap-6 p-4">
       <View className="flex-row flex-wrap gap-5">
-        {DISTRICTS.map((d) => (
+        {PRESETS.map((d) => (
           <View key={d} className="gap-2">
-            <Image src={`https://picsum.photos/seed/${d}/480/320`} alt={DISTRICT_NAME[d]} unoptimized district={d} className="h-32 w-48" sizes="192px" />
-            <Text tone="muted">{DISTRICT_NAME[d]}</Text>
+            <Image src={`https://picsum.photos/seed/${d}/480/320`} alt={PRESET_NAME[d]} unoptimized preset={d} className="h-32 w-48" sizes="192px" />
+            <Text tone="muted">{PRESET_NAME[d]}</Text>
           </View>
         ))}
       </View>

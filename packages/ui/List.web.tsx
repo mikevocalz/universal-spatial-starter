@@ -5,7 +5,7 @@ import { Pressable, View } from './tw';
 import { Link } from './html';
 import { Text } from './Text';
 import { NIGHT_SCHEME } from './NightScope';
-import { resolveControlTone, type ControlTone } from './district/tones';
+import { resolveControlTone, type ControlTone } from './preset/tones';
 import { ROW_BAR } from './surface-look';
 import type { ListProps, ListItemProps } from './List.types';
 
@@ -34,13 +34,13 @@ const list = /*#__PURE__*/ tv({
 // The list's tone reaches its rows without every ListItem taking a prop.
 const ToneContext = createContext<ControlTone>('orange');
 
-export function List({ children, onRefresh: _onRefresh, className, district, tone }: ListProps) {
+export function List({ children, onRefresh: _onRefresh, className, preset, tone }: ListProps) {
   const s = list();
   return (
     <View className={s.root({ className })}>
       <View aria-hidden className={s.plate()} />
       <View role="list" className={s.face({ className: NIGHT_SCHEME })}>
-        <ToneContext.Provider value={resolveControlTone(tone, district)}>{children}</ToneContext.Provider>
+        <ToneContext.Provider value={resolveControlTone(tone, preset)}>{children}</ToneContext.Provider>
       </View>
     </View>
   );

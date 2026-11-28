@@ -40,7 +40,7 @@ function createPlayerStore() {
  * from the context's own time rather than a counter, so pausing and resuming
  * cannot drift away from the audio.
  */
-export function AudioPlayer({ uri, duration, levels, label, tone, district, className }: AudioPlayerProps) {
+export function AudioPlayer({ uri, duration, levels, label, tone, preset, className }: AudioPlayerProps) {
   const store = useRef<ReturnType<typeof createPlayerStore> | null>(null);
   store.current ??= createPlayerStore();
   const playing = useStore(store.current, (state) => state.playing);
@@ -158,7 +158,7 @@ export function AudioPlayer({ uri, duration, levels, label, tone, district, clas
       onToggle={() => (playing ? pause() : play())}
       onSeek={seek}
       tone={tone}
-      district={district}
+      preset={preset}
       className={className}
     />
   );

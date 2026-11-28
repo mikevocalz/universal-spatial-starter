@@ -19,7 +19,7 @@ export interface SolidPanelProps {
   rim?: boolean;
   /**
    * `page`: the face takes the page's raised surface instead of a tone, so it
-   * is daylit in the light scheme and night in the dark one, and themed text
+   * is light in the light scheme and night in the dark one, and themed text
    * inside reads the page palette. Use it to put copy over a busy scene
    * without turning the page dark. Overrides `tone`. Default `tone`.
    */

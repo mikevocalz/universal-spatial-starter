@@ -2,15 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Slider } from './Slider';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/Slider',
   component: Slider,
   args: { value: 0.4, onValueChange: () => {}, label: 'Playback volume' },
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
   decorators: [(S) => <View className="max-w-content-form p-4"><S /></View>],
@@ -24,7 +24,7 @@ function LiveSlider(props: React.ComponentProps<typeof Slider>) {
   return <Slider {...props} value={value} onValueChange={(v) => store.setState({ value: v })} />;
 }
 
-/** No props: night track, Midtown orange fill, white slab thumb. Drag or use the arrow keys. */
+/** No props: night track, Amber orange fill, white slab thumb. Drag or use the arrow keys. */
 export const Default: Story = { render: (args) => <LiveSlider {...args} /> };
 
 export const States: Story = {
@@ -37,12 +37,12 @@ export const States: Story = {
   ),
 };
 
-/** District showcase. */
-export const Districts: Story = {
+/** Preset showcase. */
+export const Presets: Story = {
   render: () => (
     <View className="gap-5">
-      {DISTRICTS.map((d, i) => (
-        <LiveSlider key={d} district={d} label={`${DISTRICT_NAME[d]} volume`} value={0.25 + i * 0.2} onValueChange={() => {}} />
+      {PRESETS.map((d, i) => (
+        <LiveSlider key={d} preset={d} label={`${PRESET_NAME[d]} volume`} value={0.25 + i * 0.2} onValueChange={() => {}} />
       ))}
     </View>
   ),

@@ -75,7 +75,7 @@ function anchorFiles(packageDir, files) {
 /**
  * Import specifier globs matching `name` at any `./` or `../` depth, for
  * `prefer-source-imports` ignores. `name` is the end of the specifier, e.g.
- * 'icons' or 'district/index.ts'. (minimatch's `**` never matches `.` or
+ * 'icons' or 'preset/index.ts'. (minimatch's `**` never matches `.` or
  * `..` segments, so each depth needs its own prefix.)
  */
 export function atAnyDepth(names) {

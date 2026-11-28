@@ -104,18 +104,18 @@ export { SceneSection, type SceneSectionProps } from './backgrounds/SceneSection
 export { useInView } from './backgrounds/use-in-view';
 export { useReducedMotion } from './backgrounds/use-reduced-motion';
 export type { InView, InViewOptions } from './backgrounds/use-in-view.types';
-// Districts and tones: one module for the whole kit.
-export { DISTRICTS, DISTRICT_NAME, DISTRICT_NAMES, type District } from './district/districts';
+// Presets and tones: one module for the whole kit.
+export { PRESETS, PRESET_NAME, PRESET_NAMES, type Preset } from './preset/presets';
 export {
-  TONES, CONTROL_TONES, DISTRICT_TONES, DISTRICT_TONE, TONE_CLASSES, resolveTone,
+  TONES, CONTROL_TONES, PRESET_TONES, PRESET_TONE, TONE_CLASSES, resolveTone,
   resolveControlTone, resolveAccent, toneClasses, toneVariants, toneHex, toneInput, type Tone,
   type ControlTone, type ToneClasses, type ToneHex,
-} from './district/tones';
+} from './preset/tones';
 export {
-  DISTRICT_CHART_TONE, DISTRICT_LIGHT, districtSeries, districtTone, seriesColor, seriesShades,
+  PRESET_CHART_TONE, PRESET_LIGHT, presetSeries, presetTone, seriesColor, seriesShades,
   keylineFor,
-} from './district/series';
-export { THEMES, THEMES as DISTRICT_THEMES, steps, skyBands, type DistrictTheme } from './district/themes';
+} from './preset/series';
+export { THEMES, THEMES as PRESET_THEMES, steps, skyBands, type PresetTheme } from './preset/themes';
 // ChartTone is exported once, through './charts'.
 export { CircuitButton, type CircuitButtonProps, type CircuitTone, GridCard, type GridCardProps } from './future';
 

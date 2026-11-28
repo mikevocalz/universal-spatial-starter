@@ -3,8 +3,8 @@ import { View } from './tw';
 import { Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD } from './cards/neon-field';
-import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 // The label + hint/error shell from TextField, for controls that bring their
 // own input: the label is the neon nameplate (a solid tone tag in the display
@@ -29,14 +29,14 @@ export interface FormFieldProps {
   error?: string;
   disabled?: boolean;
   className?: string;
-  /** Colour family of the nameplate. Overrides `district`. */
+  /** Colour family of the nameplate. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
 }
 
-export function FormField({ label, children, hint, error, disabled, className, tone, district }: FormFieldProps) {
-  const s = formField({ disabled, tone: resolveControlTone(tone, district) });
+export function FormField({ label, children, hint, error, disabled, className, tone, preset }: FormFieldProps) {
+  const s = formField({ disabled, tone: resolveControlTone(tone, preset) });
   return (
     <View className={s.root({ className })}>
       <Label className={s.label()}>{label}</Label>

@@ -5,8 +5,8 @@ import { Pressable, Text, View } from '../tw';
 import { CornerCutFrame } from '../neon/CornerCutFrame';
 import { Pause, Play, AudioLines } from '../icons';
 import { Slider } from '../Slider';
-import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone } from '../district/tones';
-import type { District } from '../district/districts';
+import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { Waveform } from './Waveform.tsx';
 
 /**
@@ -95,14 +95,14 @@ export interface PlayerShellProps {
   onToggle: () => void;
   onSeek: (seconds: number) => void;
   tone?: ControlTone;
-  district?: District;
+  preset?: Preset;
   className?: string;
 }
 
 export function PlayerShell({
-  label, playing, elapsed, total, bars, error, onToggle, onSeek, tone: toneProp, district, className,
+  label, playing, elapsed, total, bars, error, onToggle, onSeek, tone: toneProp, preset, className,
 }: PlayerShellProps) {
-  const tone = resolveControlTone(toneProp, district);
+  const tone = resolveControlTone(toneProp, preset);
   const c = TONE_CLASSES[tone];
   const s = shell({ tone });
   const progress = total > 0 ? Math.min(1, elapsed / total) : 0;

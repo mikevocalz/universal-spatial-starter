@@ -40,7 +40,7 @@ interface SliderState {
  */
 export function CardSlider({
   children, label, visibleCount = 1, gap = 16, showButtons = true, showProgress = true,
-  progressStyle = 'bar', progressPosition = 'inset', loop = false, tone, district, className, itemClassName,
+  progressStyle = 'bar', progressPosition = 'inset', loop = false, tone, preset, className, itemClassName,
   buttonPosition = 'sides', buttonVisibility = 'always', prevButtonCorner = 'bottom-left', nextButtonCorner = 'bottom-right',
   enableSwipe = true, swipeThreshold = 50, autoPlay = false, autoPlayInterval = 3000,
   showEdgeFades = false, edgeFadeColor, showCornerAccents = false, cornerAccentStyle = 'frame', scanLines = false,
@@ -57,7 +57,7 @@ export function CardSlider({
   const controlled = indexProp !== undefined;
   const index = Math.min(controlled ? indexProp : state.index, m.maxIndex);
   const scrollRef = useRef<ScrollHandle>(null);
-  const resolved = sliderTone(tone, district);
+  const resolved = sliderTone(tone, preset);
 
   const go = (next: number) => {
     if (controlled) {

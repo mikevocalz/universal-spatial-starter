@@ -8,8 +8,8 @@ import { haptics } from '../haptics';
 import { Pressable, View } from '../tw';
 import { Text } from '../Text';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
-import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from '../district/tones';
-import type { District } from '../district/districts';
+import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 
 const neonSwitch = /*#__PURE__*/ tv({
   slots: {
@@ -46,7 +46,7 @@ export interface NeonSwitchProps {
   disabled?: boolean;
   className?: string;
   tone?: ControlTone;
-  district?: District;
+  preset?: Preset;
 }
 
 /**
@@ -55,9 +55,9 @@ export interface NeonSwitchProps {
  * 4 CSS transition on the thumb; reduced motion makes it instant. Shared by
  * the web and native Switch forks for `variant="neon"`.
  */
-export function NeonSwitch({ value, onChange, label, disabled, className, tone, district, rounded = false }: NeonSwitchProps) {
+export function NeonSwitch({ value, onChange, label, disabled, className, tone, preset, rounded = false }: NeonSwitchProps) {
   const reduced = useReducedMotion();
-  const s = neonSwitch({ value, disabled, tone: resolveControlTone(tone, district) });
+  const s = neonSwitch({ value, disabled, tone: resolveControlTone(tone, preset) });
   return (
     <View className={s.root({ className })}>
       <Text className={s.label()}>{label}</Text>

@@ -12,7 +12,7 @@ import { brand } from '@acme/theme';
 import { Pressable, Text as TWText, View } from '../tw';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { donutSegments, formatValue, segmentAt } from './chart-model';
-import { districtSeries, type District } from './district-tones';
+import { presetSeries, type Preset } from './preset-tones';
 import { DonutCanvas } from './DonutCanvas';
 import { GLOW_BLUR, type GlowLevel } from './LinePlot.types';
 import { plotPointer } from './plot-pointer';
@@ -20,13 +20,13 @@ import { plotPointer } from './plot-pointer';
 export interface DonutSegmentInput {
   name: string;
   value: number;
-  /** Preset, brand token or CSS colour. Default: the district's next colour. */
+  /** Preset, brand token or CSS colour. Default: the preset's next colour. */
   color?: string;
 }
 
 export interface NeonDonutChartProps {
   data: DonutSegmentInput[];
-  district?: District;
+  preset?: Preset;
   /** Chart height in px. Default 260. */
   height?: number;
   /** Hole radius: a percentage string of the half-size, or px. Default "60%". */
@@ -45,7 +45,7 @@ export interface NeonDonutChartProps {
   totalLabel?: string;
   /** Legend list (also selects segments by keyboard). Default true. */
   legend?: boolean;
-  /** Primary colour: the total in the hole and segments with no colour of their own start here. Default: the district's palette. */
+  /** Primary colour: the total in the hole and segments with no colour of their own start here. Default: the preset's palette. */
   color?: string;
   /** Floating readout next to the pointer while hovering a segment. Default true. */
   tooltip?: boolean;
@@ -87,7 +87,7 @@ const radius = (r: string | number, half: number) =>
  */
 export function NeonDonutChart({
   data,
-  district = 'midtown',
+  preset = 'amber',
   height = 260,
   innerRadius = '60%',
   outerRadius = '92%',
@@ -108,9 +108,9 @@ export function NeonDonutChart({
   const size = Math.max(1, Math.min(stageSize.width, height));
   const segments = useMemo(() => donutSegments(data.map((d) => d.value), paddingAngle), [data, paddingAngle]);
   const colors = useMemo(() => {
-    const tones = color ? [color, ...districtSeries(district)] : districtSeries(district);
+    const tones = color ? [color, ...presetSeries(preset)] : presetSeries(preset);
     return data.map((d, i) => (d.color ? neonColor(d.color).base : neonColor(tones[i % tones.length]!).base));
-  }, [data, district, color]);
+  }, [data, preset, color]);
   const primary = color ? neonColor(color).base : brand.white;
   const shades = useMemo(() => segments.map((s) => shadeSteps(colors[s.index]!)), [segments, colors]);
   const total = data.reduce((a, d) => a + Math.max(0, d.value), 0);

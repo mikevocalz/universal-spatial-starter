@@ -8,8 +8,8 @@ import { CornerCutFrame } from './neon/CornerCutFrame';
 import { ROUND_RADIUS } from './neon/corner-cut';
 import type { CutCorner } from './neon/corner-cut';
 import type { GlowIntensity } from './neon/glow';
-import { TONE_CLASSES, toneHex, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, toneHex, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import { DISABLED_FRAME_TONE, controlLook, frameTone, outerLayout, type ButtonVariant, type ControlLook } from './control-look';
 
 // The kit's button. Solid and outline looks draw a CornerCutFrame inside
@@ -84,8 +84,8 @@ export interface ButtonProps {
   title: string;
   /**
    * Default (no variant, `cornerCut` or `neon`): the solid corner-cut face.
-   * Legacy names keep working: primary = default, accent = the district's
-   * second tone (royal in Midtown), danger = apple, outline = night face
+   * Legacy names keep working: primary = default, accent = the preset's
+   * second tone (royal in Amber), danger = apple, outline = night face
    * with a tone border, ghost = no frame, tone label. `cta` = the screen's one
    * primary call to action: brand orange face, `on-cta` label, any tone ignored.
    */
@@ -93,10 +93,10 @@ export interface ButtonProps {
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
   fullWidth?: boolean;
-  /** Colour family. Overrides `district`. */
+  /** Colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood (Downtown royal, Midtown orange, Harlem brick, Mega City carolina). Default Midtown. */
-  district?: District;
+  /** Theme by preset (Cobalt royal, Amber orange, Clay brick, Azure carolina). Default Amber. */
+  preset?: Preset;
   /** Which corner is cut. Default bottom-right. */
   corner?: CutCorner;
   /** Accent glow around the cut shape. Off by default. */
@@ -114,12 +114,12 @@ export interface ButtonProps {
 
 export function Button({
   title, onPress, variant, size = 'md', disabled, fullWidth, loading, className,
-  tone: toneProp, district, corner = 'bottom-right', glow = false, rounded = false, ...a11y
+  tone: toneProp, preset, corner = 'bottom-right', glow = false, rounded = false, ...a11y
 }: ButtonProps) {
-  const { look, tone } = controlLook(variant, toneProp, district);
+  const { look, tone } = controlLook(variant, toneProp, preset);
   const off = !!(disabled || loading);
   const s = button({ look, size, disabled: off, fullWidth });
-  // cta labels read the on-cta token (signage black by day, night after dark), not the tone table.
+  // cta labels read the on-cta token (mono black in light, night after dark), not the tone table.
   const labelClass = s.label({ className: off ? undefined : variant === 'cta' ? 'text-on-cta' : labelTone(look, tone) });
   const content = (
     <>

@@ -4,8 +4,8 @@ import { Text as TWText, View } from './tw';
 import { Text } from './Text';
 import { Image } from './Image';
 import { create } from 'zustand';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 // Story state — zustand always (repo rule).
 const useDropStory = create<{
@@ -21,7 +21,7 @@ const meta = {
   title: 'UI/DropZone',
   component: DropZone,
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
     active: { control: 'boolean' },
   },
@@ -73,16 +73,16 @@ export const CustomContent: Story = {
   ),
 };
 
-/** District showcase: resting (dashed) and drag-over (solid border, accent glow). */
-export const Districts: Story = {
+/** Preset showcase: resting (dashed) and drag-over (solid border, accent glow). */
+export const Presets: Story = {
   render: () => (
     <View className="gap-4 p-6 md:flex-row md:flex-wrap">
-      {DISTRICTS.map((d, i) => (
+      {PRESETS.map((d, i) => (
         <DropZone
           key={d}
-          district={d}
+          preset={d}
           active={i % 2 === 1}
-          title={i % 2 === 1 ? 'Release to attach' : `Drop a ${DISTRICT_NAME[d]} photo`}
+          title={i % 2 === 1 ? 'Release to attach' : `Drop a ${PRESET_NAME[d]} photo`}
           description="Images, documents and audio."
           className="md:w-80"
         />

@@ -4,9 +4,9 @@ import { Button } from './Button';
 import { DialogCard } from './Dialog';
 import { AccentFrame } from './elements/AccentFrame';
 import { Timeline } from './elements/Timeline';
-import { DISTRICT_NAME, type District } from './district/districts';
+import { PRESET_NAME, type Preset } from './preset/presets';
 import { Heading, Paragraph, Section } from './html';
-import { districtControl } from './progress/story-kit';
+import { presetControl } from './progress/story-kit';
 import { ToastCard } from './ToastCard';
 import { View } from './tw';
 
@@ -17,8 +17,8 @@ const STOPS = [
   { date: 'Thu', title: 'Beta', description: 'Opens next.' },
 ];
 
-function AllElements({ district }: { district: District }) {
-  const name = DISTRICT_NAME[district];
+function AllElements({ preset }: { preset: Preset }) {
+  const name = PRESET_NAME[preset];
   return (
     <View className="gap-8 bg-ink-950 p-4 md:p-8">
       <Section className="gap-1">
@@ -31,10 +31,10 @@ function AllElements({ district }: { district: District }) {
           <Section className="gap-4">
             <Heading level={3} className="my-0 font-display text-base text-ink-50">Accent frame</Heading>
             <View className="gap-8 px-2 md:flex-row">
-              <AccentFrame district={district} bgVariant="subtle" className="md:flex-1">
+              <AccentFrame preset={preset} bgVariant="subtle" className="md:flex-1">
                 <Paragraph className="my-0 font-display text-lg text-ink-50">Setback</Paragraph>
               </AccentFrame>
-              <AccentFrame district={district} cornerStyle="cornice" mode="quad" bgVariant="solid" className="md:flex-1">
+              <AccentFrame preset={preset} cornerStyle="cornice" mode="quad" bgVariant="solid" className="md:flex-1">
                 <Paragraph className="my-0 font-display text-lg text-ink-50">Cornice</Paragraph>
               </AccentFrame>
             </View>
@@ -43,18 +43,18 @@ function AllElements({ district }: { district: District }) {
           <Section className="gap-4">
             <Heading level={3} className="my-0 font-display text-base text-ink-50">Badges</Heading>
             <View className="flex-row flex-wrap items-center gap-3">
-              <Badge variant="neon" district={district} label={name} size="md" />
-              <Badge variant="neon" district={district} label="Live" dot="pulse" />
-              <Badge variant="neon" district={district} label="Outline" fill="outline" />
-              <Badge variant="neon" district={district} label="Ghost" fill="ghost" shape="rectangle" />
+              <Badge variant="neon" preset={preset} label={name} size="md" />
+              <Badge variant="neon" preset={preset} label="Live" dot="pulse" />
+              <Badge variant="neon" preset={preset} label="Outline" fill="outline" />
+              <Badge variant="neon" preset={preset} label="Ghost" fill="ghost" shape="rectangle" />
             </View>
           </Section>
 
           <Section className="gap-4">
             <Heading level={3} className="my-0 font-display text-base text-ink-50">Toasts</Heading>
-            <ToastCard appearance="neon" district={district} title="Block claimed" description={`${name} is yours for now.`} />
-            <ToastCard appearance="neon" district={district} variant="success" title="Saved" onDismiss={() => {}} />
-            <ToastCard appearance="neon" district={district} variant="error" title="Couldn't claim the block" description="Someone got there first. Try the next one." action={{ label: 'Retry', onPress: () => {} }} />
+            <ToastCard appearance="neon" preset={preset} title="Sofa held" description={`${name} is held for you until Friday.`} />
+            <ToastCard appearance="neon" preset={preset} variant="success" title="Saved" onDismiss={() => {}} />
+            <ToastCard appearance="neon" preset={preset} variant="error" title="Couldn't hold the sofa" description="The last one just sold. Try another finish." action={{ label: 'Retry', onPress: () => {} }} />
           </Section>
         </View>
 
@@ -63,15 +63,15 @@ function AllElements({ district }: { district: District }) {
             <Heading level={3} className="my-0 font-display text-base text-ink-50">Dialog</Heading>
             <DialogCard
               variant="neon"
-              district={district}
+              preset={preset}
               size="full"
-              title="Claim this block?"
-              description="It stays yours until someone beats your score."
+              title="Hold this sofa?"
+              description="We hold it at this price until Friday."
               onClose={() => {}}
               actions={
                 <>
                   <Button title="Not now" variant="ghost" onPress={() => {}} />
-                  <Button title="Claim block" onPress={() => {}} />
+                  <Button title="Add to bag" onPress={() => {}} />
                 </>
               }
             />
@@ -79,7 +79,7 @@ function AllElements({ district }: { district: District }) {
 
           <Section className="gap-4">
             <Heading level={3} className="my-0 font-display text-base text-ink-50">Timeline</Heading>
-            <Timeline district={district} items={STOPS} dotAnim="ping" accessibilityLabel="Route progress" />
+            <Timeline preset={preset} items={STOPS} dotAnim="ping" accessibilityLabel="Route progress" />
           </Section>
         </View>
       </View>
@@ -91,13 +91,13 @@ const meta = {
   title: 'Elements/All',
   component: AllElements,
   parameters: { layout: 'fullscreen' },
-  args: { district: 'midtown' },
-  argTypes: { district: districtControl },
+  args: { preset: 'amber' },
+  argTypes: { preset: presetControl },
 } satisfies Meta<typeof AllElements>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Showcase: Story = {};
-export const Downtown: Story = { args: { district: 'downtown' } };
-export const Harlem: Story = { args: { district: 'harlem' } };
-export const MegaCity: Story = { args: { district: 'megacity' } };
+export const Cobalt: Story = { args: { preset: 'cobalt' } };
+export const Clay: Story = { args: { preset: 'clay' } };
+export const Azure: Story = { args: { preset: 'azure' } };

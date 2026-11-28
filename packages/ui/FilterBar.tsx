@@ -2,9 +2,9 @@
 import { tv } from 'tailwind-variants';
 import { Pressable, Text, View } from './tw';
 import { X, Plus } from './icons';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
-import { TONE_CLASSES, resolveControlTone } from './district/tones';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
+import { TONE_CLASSES, resolveControlTone } from './preset/tones';
 import type { ReactNode } from 'react';
 
 /**
@@ -73,16 +73,16 @@ export interface FilterBarProps {
   onClearAll?: () => void;
   /** 'page' (default) follows the scheme; 'night' is the night facade. */
   surface?: 'page' | 'night';
-  /** Colour family of the "Add filter" accent. Overrides `district`. */
+  /** Colour family of the "Add filter" accent. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }
 
-export function FilterBar({ children, onAddFilter, onClearAll, surface = 'page', tone: toneProp, district, className }: FilterBarProps) {
+export function FilterBar({ children, onAddFilter, onClearAll, surface = 'page', tone: toneProp, preset, className }: FilterBarProps) {
   const s = filter({ surface });
-  const t = TONE_CLASSES[resolveControlTone(toneProp, district)];
+  const t = TONE_CLASSES[resolveControlTone(toneProp, preset)];
   return (
     <View className={s.bar({ className })}>
       {children}

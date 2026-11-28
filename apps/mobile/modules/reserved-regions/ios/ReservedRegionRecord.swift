@@ -15,7 +15,7 @@ struct ReservedRegionRecord {
   var active: Bool
 }
 
-#if os(iOS) && NYCMON_HAS_UIKIT_RESERVED_REGIONS
+#if os(iOS) && HAS_UIKIT_RESERVED_REGIONS
 @available(iOS 27.1, *)
 extension ReservedRegionRecord {
   init(region: UIView.ReservedRegion) {

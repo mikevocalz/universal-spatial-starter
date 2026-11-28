@@ -1,12 +1,12 @@
 import { brand, palette } from '@acme/theme';
 import { mixColor } from '../neon/colors.ts';
-import type { District } from './districts.ts';
+import type { Preset } from './presets.ts';
 
 /**
- * The solid colour set of each district. Every value comes from the theme
+ * The solid colour set of each preset. Every value comes from the theme
  * palette (or a mix of two palette steps), so the backgrounds stay on brand.
  */
-export interface DistrictTheme {
+export interface PresetTheme {
   /** Sky bands, top to horizon. Drawn as solid steps, never a gradient. */
   sky: string[];
   /** Building body colours. */
@@ -30,10 +30,10 @@ export interface DistrictTheme {
 const brick = mixColor(palette.apple[900], palette.orange[900], 0.5);
 const brickDeep = mixColor(palette.apple[950], palette.orange[950], 0.5);
 
-/** The background colour set per district (CityBlocks, skylines, rain, river...). */
-export const THEMES: Record<District, DistrictTheme> = {
-  // FiDi at night: royal glass, orange lights, the harbour in royal steps.
-  downtown: {
+/** The background colour set per preset (CityBlocks, skylines, rain, river...). */
+export const THEMES: Record<Preset, PresetTheme> = {
+  // Cobalt: royal glass, orange lights, water in royal steps.
+  cobalt: {
     sky: [brand.night, palette.royal[950], palette.royal[900], palette.royal[800]],
     bodies: [palette.royal[800], palette.royal[900], palette.ink[800], palette.carolina[900]],
     accent: brand.orange,
@@ -44,8 +44,8 @@ export const THEMES: Record<District, DistrictTheme> = {
     water: [palette.royal[800], palette.royal[900], palette.royal[700], palette.royal[950], palette.royal[800], palette.royal[900]],
     frame: palette.royal[900],
   },
-  // Midtown: Deco stone in ink and silver, warm lights, orange crowns.
-  midtown: {
+  // Amber: Deco stone in ink and silver, warm lights, orange crowns.
+  amber: {
     sky: [brand.night, palette.ink[900], palette.royal[950], palette.royal[900]],
     bodies: [palette.ink[800], palette.ink[700], palette.silver[900], palette.royal[900]],
     accent: brand.orange,
@@ -56,8 +56,8 @@ export const THEMES: Record<District, DistrictTheme> = {
     water: [palette.carolina[900], palette.royal[900], palette.carolina[800], palette.royal[950], palette.carolina[900], palette.royal[900]],
     frame: palette.ink[800],
   },
-  // Harlem: brownstone brick, warm light, apple-red accents; the East River.
-  harlem: {
+  // Clay: brick, warm light, apple-red accents, dark water.
+  clay: {
     sky: [brand.night, palette.ink[900], palette.royal[950], brickDeep],
     bodies: [palette.orange[900], brick, palette.apple[900], palette.orange[950]],
     accent: palette.apple[500],
@@ -68,8 +68,8 @@ export const THEMES: Record<District, DistrictTheme> = {
     water: [palette.ink[800], palette.royal[950], palette.ink[700], palette.ink[900], palette.royal[900], palette.ink[900]],
     frame: palette.orange[950],
   },
-  // Mega City: the grid at future scale, royal mass with carolina light.
-  megacity: {
+  // Azure: the grid at future scale, royal mass with carolina light.
+  azure: {
     sky: [palette.ink[950], palette.royal[950], palette.royal[900], palette.royal[700]],
     bodies: [palette.royal[700], palette.royal[900], palette.ink[800], palette.carolina[800]],
     accent: brand.carolina,
@@ -89,7 +89,7 @@ export function steps(a: string, b: string, count: number): string[] {
 }
 
 /** The full stepped sky for a theme, `count` bands from top to horizon. */
-export function skyBands(theme: DistrictTheme, count = 6): string[] {
+export function skyBands(theme: PresetTheme, count = 6): string[] {
   const out: string[] = [];
   const stops = theme.sky;
   for (let i = 0; i < count; i++) {

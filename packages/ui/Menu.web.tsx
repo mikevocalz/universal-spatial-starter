@@ -2,7 +2,7 @@
 import { tv } from 'tailwind-variants';
 import { Pressable, View } from './tw';
 import { Text } from './Text';
-import { TONE_CLASSES, resolveControlTone } from './district/tones';
+import { TONE_CLASSES, resolveControlTone } from './preset/tones';
 import { ROW_BAR } from './surface-look';
 import type { MenuProps } from './Menu.types';
 
@@ -30,8 +30,8 @@ const menu = /*#__PURE__*/ tv({
   },
 });
 
-export function Menu({ children, actions, onAction, title, className, district, tone }: MenuProps) {
-  const toneName = resolveControlTone(tone, district);
+export function Menu({ children, actions, onAction, title, className, preset, tone }: MenuProps) {
+  const toneName = resolveControlTone(tone, preset);
   const t = TONE_CLASSES[toneName];
   const bar = ROW_BAR[toneName];
   const s = menu();

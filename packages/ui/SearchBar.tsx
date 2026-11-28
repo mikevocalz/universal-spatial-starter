@@ -7,8 +7,8 @@ import { View, Pressable } from './tw';
 import { X } from './icons';
 import { Input } from './html';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 // The kit's search field: a solid tone tile carrying the magnifier, butted
 // against a night well with a heavy tone border (the same well as
@@ -57,17 +57,17 @@ export interface SearchBarProps {
   /** Focus callbacks — consumers gate competing gestures on these. */
   onFocus?: () => void;
   onBlur?: () => void;
-  /** Colour family for the tile and well border. Overrides `district`. */
+  /** Colour family for the tile and well border. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
 }
 
 export function SearchBar({
-  rounded = false, value, onChangeText, placeholder, onSubmit, debounceMs, className, onFocus, onBlur, tone, district,
+  rounded = false, value, onChangeText, placeholder, onSubmit, debounceMs, className, onFocus, onBlur, tone, preset,
   'aria-label': ariaLabel = 'Search',
 }: SearchBarProps) {
-  const resolved = resolveControlTone(tone, district);
+  const resolved = resolveControlTone(tone, preset);
   const s = searchBar({ tone: resolved, darkGlyph: TONE_CLASSES[resolved].onFace === 'text-ink-950' });
 
   // Instant local echo (zustand — repo rule) with debounced upstream delivery.

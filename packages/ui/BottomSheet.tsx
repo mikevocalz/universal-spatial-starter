@@ -5,8 +5,8 @@ import { ScrollView, View, Pressable } from './tw';
 import { Heading } from './html';
 import { X } from './icons';
 import { NIGHT_SCHEME, NightScope } from './NightScope';
-import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 // Expo UI's universal sheet: vaul on web (real drag physics), SwiftUI /
 // Material sheets on native. Two snap points — 55% and 85%, never full
@@ -74,9 +74,9 @@ export type SheetSurfaceProps = SheetClose & {
   className?: string;
   /** Default `night`. */
   scheme?: SheetScheme;
-  /** Cornice colour by neighbourhood. Default midtown (orange). */
-  district?: District;
-  /** Cornice colour; overrides the district. */
+  /** Cornice colour by preset. Default amber (orange). */
+  preset?: Preset;
+  /** Cornice colour; overrides the preset. */
   tone?: ControlTone;
 };
 
@@ -84,8 +84,8 @@ export type SheetSurfaceProps = SheetClose & {
  * The presentational sheet surface — exported separately so it can render
  * inline (e.g. in Storybook) without the sheet portal.
  */
-export function SheetSurface({ title, children, className, onClose, closeLabel, scheme = 'night', district, tone }: SheetSurfaceProps) {
-  const t = TONE_CLASSES[resolveControlTone(tone, district)];
+export function SheetSurface({ title, children, className, onClose, closeLabel, scheme = 'night', preset, tone }: SheetSurfaceProps) {
+  const t = TONE_CLASSES[resolveControlTone(tone, preset)];
   const s = sheet({ scheme });
   const face = (
     <View role="dialog" aria-modal={true} aria-label={title} className={s.content({ className })}>

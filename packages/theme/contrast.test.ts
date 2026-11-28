@@ -12,7 +12,7 @@ import {
   measureForbidden,
   relativeLuminance,
 } from './contrast.ts';
-import { hlynk, led, motion, motionTokens, semantic, typeRamp, type MotionToken } from './tokens.ts';
+import { motion, motionTokens, semantic, typeRamp, type MotionToken } from './tokens.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -76,17 +76,6 @@ test('Law 10: every semantic token is measured', () => {
   }
 });
 
-test('Law 10: every LED and H-Lynk token is measured', () => {
-  const measured = new Set(PAIRS.flatMap((p) => [p.fg, ...p.bg]).map((n) => n.split('/')[0]));
-  for (const key of Object.keys(led)) assert.ok(measured.has(`led-${key}`), `led.${key} has no contrast measurement`);
-  for (const [tier, group] of Object.entries(hlynk)) {
-    for (const key of Object.keys(group)) {
-      const kebab = key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-      assert.ok(measured.has(`hlynk-${tier}-${kebab}`), `hlynk.${tier}.${key} has no contrast measurement`);
-    }
-  }
-});
-
 test('§0A.2: every motion token has an authored reduced-motion sibling', () => {
   const durations = new Set(Object.values(motion.duration).map((d) => Number.parseInt(d, 10)));
   for (const [name, { full, reduced }] of Object.entries(motionTokens) as [string, MotionToken][]) {
@@ -108,8 +97,8 @@ test('§0A.2: every motion token has an authored reduced-motion sibling', () => 
       assert.ok(perSecond <= 3, `${name}: ${perSecond} flashes in one second`);
       assert.ok(full.intervalMs >= full.count * period + 1000, `${name}: bursts overlap one second window`);
     }
-    // UI tweens reuse the duration scale; the LED ramp (240) and fan (400) are new by design.
-    if (full.kind === 'tween' && !['motion-power-on', 'motion-scan-fan'].includes(name)) {
+    // UI tweens reuse the duration scale.
+    if (full.kind === 'tween') {
       assert.ok(durations.has(full.durationMs), `${name}: ${full.durationMs} ms is off the motion.duration scale`);
     }
   }

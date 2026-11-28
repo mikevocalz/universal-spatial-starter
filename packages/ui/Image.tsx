@@ -3,15 +3,15 @@ import type { ComponentProps } from 'react';
 import { tv } from 'tailwind-variants';
 import { SolitoImage } from 'solito/image';
 import { View } from './tw';
-import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 type SolitoImageProps = ComponentProps<typeof SolitoImage>;
 
 /**
  * The kit's frame: a heavy keyline around the picture over a solid depth
  * plate stepped down and right, like a poster pasted on a wall. A night
- * keyline on a steel plate by default; a `district` or `tone` turns the
+ * keyline on a steel plate by default; a `preset` or `tone` turns the
  * keyline to the tone face and the plate to its darker step. Plate and
  * frame both fit inside the box the caller sizes, so the image never spills
  * into the layout around it.
@@ -33,9 +33,9 @@ export interface ImageProps extends Omit<SolitoImageProps, 'fill'> {
   framed?: boolean;
   /** Opt-in rounded corners (rounded-soft). Default false: square. */
   rounded?: boolean;
-  /** Frame colour by neighbourhood. Default: night keyline and plate. */
-  district?: District;
-  /** Frame colour; overrides the district. */
+  /** Frame colour by preset. Default: night keyline and plate. */
+  preset?: Preset;
+  /** Frame colour; overrides the preset. */
   tone?: ControlTone;
 }
 
@@ -44,7 +44,7 @@ const DEPTH = 6;
 
 // Universal content image — SolitoImage renders next/image on web and
 // expo-image on native, so one component covers both.
-export function Image({ className, fill, width, height, framed = true, district, tone, rounded = false, ...props }: ImageProps) {
+export function Image({ className, fill, width, height, framed = true, preset, tone, rounded = false, ...props }: ImageProps) {
   const round = rounded ? 'rounded-soft overflow-hidden' : '';
   const useFill = fill ?? (width == null && height == null);
   const sized = !useFill && width != null && height != null;
@@ -58,8 +58,8 @@ export function Image({ className, fill, width, height, framed = true, district,
     );
   }
 
-  const coloured = tone ?? district;
-  const t = coloured ? TONE_CLASSES[resolveControlTone(tone, district)] : undefined;
+  const coloured = tone ?? preset;
+  const t = coloured ? TONE_CLASSES[resolveControlTone(tone, preset)] : undefined;
   const s = frame();
 
   return (
