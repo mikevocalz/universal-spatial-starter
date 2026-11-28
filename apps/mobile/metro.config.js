@@ -47,27 +47,10 @@ const VENDORED_NAVIGATION = {
   ),
 };
 
-/**
- * nitro-canvas-in-Vision's GLES3Producer requires expo-gl lazily without
- * declaring it. The starter renders Rive panels only, so when expo-gl is not
- * installed it resolves to a shim that throws a clear error on use. Installing
- * expo-gl makes the real module win.
- */
-let expoGlInstalled = true;
-try {
-  require.resolve("expo-gl/package.json", { paths: [__dirname] });
-} catch {
-  expoGlInstalled = false;
-}
-const EXPO_GL_SHIM = path.join(__dirname, "src/shims/expo-gl-unavailable.js");
-
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const vendored = VENDORED_NAVIGATION[moduleName];
   if (vendored) {
     return { type: "sourceFile", filePath: vendored };
-  }
-  if (moduleName === "expo-gl" && !expoGlInstalled) {
-    return { type: "sourceFile", filePath: EXPO_GL_SHIM };
   }
   return context.resolveRequest(context, moduleName, platform);
 };

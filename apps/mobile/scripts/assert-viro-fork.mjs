@@ -151,7 +151,7 @@ The Viro fork is present, but ViroRivePanel loads nitro-canvas-in-Vision lazily;
 it is not bundled transitively by @reactvision/react-viro.
 
 The pnpm-workspace.yaml catalog pins nitro-canvas-in-Vision to the vendored
-Nitro V1 build (vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-a74ecc6.tgz).
+Nitro V1 build (vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz).
 Something resolved a different copy or none. Restore the catalog pin, then:
 
   pnpm install
