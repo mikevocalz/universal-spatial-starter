@@ -1,0 +1,235 @@
+{
+ "routes": [
+  {
+   "route": "/",
+   "chunks": 10,
+   "raw": 723296,
+   "gzip": 231965,
+   "routeOnlyRaw": 122974,
+   "routeOnlyGzip": 47808,
+   "reported": 723296
+  },
+  {
+   "route": "/_not-found",
+   "chunks": 8,
+   "raw": 600322,
+   "gzip": 184157,
+   "routeOnlyRaw": 0,
+   "routeOnlyGzip": 0,
+   "reported": 600322
+  },
+  {
+   "route": "/game",
+   "chunks": 11,
+   "raw": 1145780,
+   "gzip": 338592,
+   "routeOnlyRaw": 545458,
+   "routeOnlyGzip": 154435,
+   "reported": 1145780
+  },
+  {
+   "route": "/hybrid",
+   "chunks": 14,
+   "raw": 1462832,
+   "gzip": 438298,
+   "routeOnlyRaw": 862510,
+   "routeOnlyGzip": 254141,
+   "reported": 1462832
+  },
+  {
+   "route": "/immersive",
+   "chunks": 11,
+   "raw": 1122231,
+   "gzip": 328514,
+   "routeOnlyRaw": 521909,
+   "routeOnlyGzip": 144357,
+   "reported": 1122231
+  },
+  {
+   "route": "/native",
+   "chunks": 11,
+   "raw": 731960,
+   "gzip": 230858,
+   "routeOnlyRaw": 131638,
+   "routeOnlyGzip": 46701,
+   "reported": 731960
+  }
+ ],
+ "shared": [
+  {
+   "chunk": "122fp6ks92r7o.js",
+   "raw": 14268,
+   "gzip": 3602,
+   "usedBy": 6
+  },
+  {
+   "chunk": "0pc1yhea7nqwm.js",
+   "raw": 95964,
+   "gzip": 31165,
+   "usedBy": 6
+  },
+  {
+   "chunk": "3edj4m38h23hz.js",
+   "raw": 45519,
+   "gzip": 17519,
+   "usedBy": 6
+  },
+  {
+   "chunk": "3lphq0so_ptw7.js",
+   "raw": 5362,
+   "gzip": 1965,
+   "usedBy": 6
+  },
+  {
+   "chunk": "3v-k-jv8o2ulx.js",
+   "raw": 33921,
+   "gzip": 8850,
+   "usedBy": 6
+  },
+  {
+   "chunk": "28cq18o0mqion.js",
+   "raw": 229318,
+   "gzip": 71622,
+   "usedBy": 6
+  },
+  {
+   "chunk": "2nec_ubibl2tk.js",
+   "raw": 165996,
+   "gzip": 45529,
+   "usedBy": 6
+  },
+  {
+   "chunk": "turbopack-2u1d16houkiyo.js",
+   "raw": 9974,
+   "gzip": 3905,
+   "usedBy": 6
+  }
+ ],
+ "perChunk": [
+  {
+   "chunk": "2fdixh-i5n0p4.js",
+   "raw": 478785,
+   "gzip": 129486,
+   "usedBy": 3
+  },
+  {
+   "chunk": "28cq18o0mqion.js",
+   "raw": 229318,
+   "gzip": 71622,
+   "usedBy": 6
+  },
+  {
+   "chunk": "3opbmve1joicl.js",
+   "raw": 220763,
+   "gzip": 66725,
+   "usedBy": 1
+  },
+  {
+   "chunk": "0d-pjyinw1wsi.js",
+   "raw": 122354,
+   "gzip": 47392,
+   "usedBy": 1
+  },
+  {
+   "chunk": "2nec_ubibl2tk.js",
+   "raw": 165996,
+   "gzip": 45529,
+   "usedBy": 6
+  },
+  {
+   "chunk": "0pc1yhea7nqwm.js",
+   "raw": 95964,
+   "gzip": 31165,
+   "usedBy": 6
+  },
+  {
+   "chunk": "3lf59l_e1nl_7.js",
+   "raw": 49636,
+   "gzip": 18058,
+   "usedBy": 3
+  },
+  {
+   "chunk": "3az1r7gris02p.js",
+   "raw": 50726,
+   "gzip": 17728,
+   "usedBy": 1
+  },
+  {
+   "chunk": "3edj4m38h23hz.js",
+   "raw": 45519,
+   "gzip": 17519,
+   "usedBy": 6
+  },
+  {
+   "chunk": "18e3l5httbvrs.js",
+   "raw": 51617,
+   "gzip": 17448,
+   "usedBy": 2
+  },
+  {
+   "chunk": "16cd-hicmqtg-.js",
+   "raw": 38492,
+   "gzip": 12917,
+   "usedBy": 1
+  },
+  {
+   "chunk": "3pwcgsnna4-h0.js",
+   "raw": 30385,
+   "gzip": 11195,
+   "usedBy": 1
+  },
+  {
+   "chunk": "3v-k-jv8o2ulx.js",
+   "raw": 33921,
+   "gzip": 8850,
+   "usedBy": 6
+  },
+  {
+   "chunk": "2zit65zwgqhog.js",
+   "raw": 17037,
+   "gzip": 6891,
+   "usedBy": 1
+  },
+  {
+   "chunk": "0p5q7-jswukd7.js",
+   "raw": 10983,
+   "gzip": 4696,
+   "usedBy": 1
+  },
+  {
+   "chunk": "turbopack-2u1d16houkiyo.js",
+   "raw": 9974,
+   "gzip": 3905,
+   "usedBy": 6
+  },
+  {
+   "chunk": "122fp6ks92r7o.js",
+   "raw": 14268,
+   "gzip": 3602,
+   "usedBy": 6
+  },
+  {
+   "chunk": "3lphq0so_ptw7.js",
+   "raw": 5362,
+   "gzip": 1965,
+   "usedBy": 6
+  },
+  {
+   "chunk": "0ju6t711p6m88.js",
+   "raw": 4632,
+   "gzip": 1954,
+   "usedBy": 1
+  },
+  {
+   "chunk": "0fn5dspejuvwu.js",
+   "raw": 620,
+   "gzip": 416,
+   "usedBy": 1
+  }
+ ],
+ "allStaticJs": {
+  "files": 26,
+  "raw": 2153443,
+  "gzip": 662975
+ }
+}

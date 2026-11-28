@@ -1,0 +1,45 @@
+client JS parts: 937 unique module/chunk pairs, 2274415 bytes, 812794 compressed
+
+TOP 20 MODULES (bytes in client chunks, compressed)
+356898	90149	node_modules/@rive-app/webgl2/rive.js
+203368	63935	node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js
+126915	30064	[client-fs]/_next/static/media/skia-wasm.0ojgcir55z97f.js
+112594	39434	node_modules/next/dist/build/polyfills/polyfill-nomodule.js
+51258	19526	node_modules/gsap/gsap-core.js
+35995	11641	node_modules/skia-wasm/dist/lib/index.js
+34858	10879	node_modules/tailwind-variants/dist/config-entry.js
+34433	14118	node_modules/gsap/ScrollTrigger.js
+30058	9455	node_modules/typegpu/tgsl/wgslGenerator.js
+28636	8773	node_modules/tailwind-merge/dist/bundle-mjs.mjs
+26069	7386	node_modules/react-native-web/dist/vendor/react-native/VirtualizedList/index.js
+25860	10552	node_modules/tailwind-variants/dist/chunk-RIONEO55.js
+24065	7781	node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js
+20060	6403	node_modules/next/dist/client/components/segment-cache/cache.js
+19228	5630	node_modules/@rive-app/react-webgl2/dist/index.js
+19097	4815	node_modules/@reactvision/viro-web-renderer/dist/sceneApi.js
+18735	7808	node_modules/gsap/CSSPlugin.js
+17151	3149	node_modules/typegpu/std/numeric.js
+16374	5208	node_modules/react-native-web/dist/modules/createDOMProps/index.js
+15073	4980	node_modules/typegpu/resolutionCtx.js
+
+TOP 20 PACKAGES
+566913	210629	next
+356898	90149	@rive-app/webgl2
+314251	113860	typegpu
+185932	75574	react-native-web
+126915	30064	[client-fs]/_next/static/media/skia-wasm.0ojgcir55z97f.js
+126365	51257	react-native-reanimated
+113389	45356	gsap
+79482	28244	tailwind-variants
+65774	29329	@reactvision/react-viro
+64791	31220	packages/ui
+43011	17901	packages/app
+35995	11641	skia-wasm
+28944	8523	@reactvision/viro-web-renderer
+28636	8773	tailwind-merge
+19228	5630	@rive-app/react-webgl2
+18342	7531	semver
+11792	4827	@expo/ui
+7983	4154	packages/spatial
+7186	2688	react-native-worklets
+7157	2263	@react-native/normalize-colors

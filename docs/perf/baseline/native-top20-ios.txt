@@ -1,0 +1,47 @@
+totalBytes=10817635 mappedBytes=10290316 unmappedBytes=520553 eolBytes=6658 sourceMapCommentBytes=108
+
+TOP 20 MODULES (minified bytes)
+722839	/node_modules/lucide-react-native/dist/esm/lucide-react-native.mjs
+507656	/node_modules/three/build/three.webgpu.js
+420065	/node_modules/three/build/three.core.js
+367451	/node_modules/three/build/three.tsl.js
+244099	/apps/mobile/global.css
+150787	/node_modules/@legendapp/list/react-native.mjs
+133370	/node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
+116222	/node_modules/react-reconciler/cjs/react-reconciler.production.js
+62513	/node_modules/expo/virtual/streams.js
+51180	/node_modules/react-native-pulsar/src/Presets.ts
+38189	/node_modules/tailwind-variants/dist/config-entry.js
+37103	/node_modules/typegpu/tgsl/wgslGenerator.js
+33013	/node_modules/@tanstack/table-core/dist/static-functions.js
+31993	/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+30230	/node_modules/whatwg-url-minimum/dist/whatwg-url-minimum.mjs
+28689	/node_modules/@typegpu/gl/glslGenerator.js
+28126	/node_modules/kinetrell/dist/native/index.mjs
+27109	/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js
+26975	/node_modules/@reactvision/react-viro/dist/index.js
+26918	/node_modules/tailwind-variants/dist/chunk-RIONEO55.js
+
+TOP 20 PACKAGES (minified bytes)
+1957205	lucide-react-native
+1295172	three
+1142454	@reactvision/react-viro
+630054	react-native-reanimated
+608245	react-native
+486006	expo-router
+464573	typegpu
+380296	packages/ui
+247157	apps/mobile
+243115	react-native-skia
+207379	@tanstack/table-core
+173161	react-native-gesture-handler
+150787	@legendapp/list
+116467	react-reconciler
+114911	@expo/ui
+110657	culori
+109886	react-native-svg
+97401	react-native-worklets
+94117	expo
+91811	react-native-keyboard-controller
+
+SPECIAL {'[no source]': 251122, '[sourceMappingURL]': 108, '[unmapped]': 520553, '[EOLs]': 6658}

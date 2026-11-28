@@ -13,3 +13,6 @@ export type {
   RivePanelValues,
   RivePropertyKind,
 } from './rive/RivePanel.types';
+
+// Tree-shaking probe: exported here, imported nowhere. See docs/perf/BUNDLE-BASELINE.md.
+export { treeshakeProbeSpatial } from './__treeshake-probe';

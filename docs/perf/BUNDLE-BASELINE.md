@@ -1,0 +1,345 @@
+# Bundle baseline
+
+Step 1 of the tree-shaking work (§0 of the brief). Nothing in bundler config, `package.json` or app imports changed for this measurement. The only source change is one probe module per shared package, described under [Probes](#known-unused-probes).
+
+- Date: 2026-11-28
+- Base commit: `a01424fbc3948ae7f6580480fba46bcc90dd7d27` (main), plus the probe modules in this branch (`perf/bundle-baseline`). All builds ran on that tree with the probes in place.
+- Machine: macOS (Darwin 27.0.0, arm64), Node 24.15.0, pnpm 12.8.1.
+- References read before measuring, per the brief:
+  - `~/.claude/skills/callstack-react-native-best-practices/references/bundle-analyze-js.md`
+  - `~/.claude/skills/callstack-react-native-best-practices/references/bundle-tree-shaking.md`
+
+Large outputs (treemaps, analyzer UI, the bundles themselves, build logs) live outside the repo in `/Volumes/QNX/work/artifacts/uss-perf/baseline/`. The small summaries next to this file in `docs/perf/baseline/` are copies of the files the tables below were built from, and `docs/perf/scripts/` holds the scripts that produced them.
+
+## Targets and bundlers
+
+| Target | Bundler (version from `pnpm-lock.yaml`, confirmed by resolving from the app) | Production build |
+| --- | --- | --- |
+| `apps/web` | Next.js 16.4.6 with **Turbopack** (build log prints `Next.js 16.4.6 (Turbopack)`; `next.config.ts` notes webpack fails on the pnpm symlink tree). Babel also runs: the build prints `Using external babel configuration from apps/web/babel.config.js` (`next/babel` preset + `unplugin-typegpu/babel`). | `next build` |
+| `apps/mobile` iOS and Android | Metro 0.87.1 through Expo CLI (`@expo/cli` 58.1.22, `@expo/metro-config` 58.0.24, `expo` 58.1.0), React Native 0.88.1, `babel-preset-expo` 58.0.27, `hermes-compiler` 260318099.0.5. `@callstack/repack` and `@rnx-kit/metro-serializer-esbuild` are not installed. | `expo export` |
+| `apps/storybook` | Storybook 10.6.9 with `@storybook/react-vite`, Vite 8.4.0 | `storybook build` |
+
+`packages/config` is tooling (TypeScript, ESLint, Prettier and Jest presets) with no runtime entry, so it is not a bundle input and has no probe.
+
+## Sizes
+
+### apps/web (Turbopack)
+
+Client JS per route, first load. The chunk list per route comes from `<distDir>/diagnostics/route-bundle-stats.json`, which `next build` 16.4.6 writes (the CLI no longer prints sizes; see `next/dist/docs/01-app/03-api-reference/06-cli/next.md`, "v16.0.0: The JS bundle size metrics have been removed from `next build`"). Gzip is `zlib.gzipSync(level 9)` over each chunk file, summed. "Route-only" counts chunks that are not shared by every route.
+
+| Route | Chunks | Raw bytes | Gzip bytes | Route-only gzip bytes |
+| --- | ---: | ---: | ---: | ---: |
+| `/` | 10 | 723,296 | 231,965 | 47,808 |
+| `/_not-found` | 8 | 600,322 | 184,157 | 0 |
+| `/game` | 11 | 1,145,780 | 338,592 | 154,435 |
+| `/hybrid` | 14 | 1,462,832 | 438,298 | 254,141 |
+| `/immersive` | 11 | 1,122,231 | 328,514 | 144,357 |
+| `/native` | 11 | 731,960 | 230,858 | 46,701 |
+
+Raw bytes match `firstLoadUncompressedJsBytes` in `route-bundle-stats.json` for every route.
+
+Shared chunks (loaded by all six routes, 184,157 gzip bytes together):
+
+| Chunk | Raw bytes | Gzip bytes |
+| --- | ---: | ---: |
+| `28cq18o0mqion.js` | 229,318 | 71,622 |
+| `2nec_ubibl2tk.js` | 165,996 | 45,529 |
+| `0pc1yhea7nqwm.js` | 95,964 | 31,165 |
+| `3edj4m38h23hz.js` | 45,519 | 17,519 |
+| `3v-k-jv8o2ulx.js` | 33,921 | 8,850 |
+| `turbopack-2u1d16houkiyo.js` | 9,974 | 3,905 |
+| `122fp6ks92r7o.js` | 14,268 | 3,602 |
+| `3lphq0so_ptw7.js` | 5,362 | 1,965 |
+
+The largest non-shared chunk is `2fdixh-i5n0p4.js` (478,785 raw, 129,486 gzip), loaded by `/game`, `/hybrid` and `/immersive`. All 26 JS files under `static/chunks` total 2,153,443 raw and 662,975 gzip bytes. The full per-chunk list is in `docs/perf/baseline/web-sizes.json`. Chunk hashes change every build, so compare by route, not by chunk name.
+
+### apps/mobile (Metro, Hermes)
+
+`expo export` was run four times: with Hermes bytecode (the default) and with `--no-bytecode` to get the minified JS that Hermes compiles. Both are production, minified, with source maps.
+
+| Platform | Modules | Minified JS bytes | Minified JS gzip | Hermes `.hbc` bytes | `.hbc` gzip |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| iOS | 6,307 | 10,817,635 | 2,271,847 | 12,034,824 | 4,457,157 |
+| Android | 6,316 | 10,923,137 | 2,315,308 | 12,151,064 | 4,546,401 |
+
+The brief's budget metric for native is Hermes bytecode bytes, so the `.hbc` column is the number later phases compare against.
+
+### apps/storybook (Vite)
+
+207 JS files, 10,635,089 raw bytes, 2,787,683 gzip bytes (level 9). The largest are Storybook's own manager runtime (`sb-manager/globals-runtime.js`, 3,310,137 raw), `assets/iframe-*.js` (1,155,666) and `assets/three.webgpu-*.js` (1,118,352). This target has no treemap; see BLOCKERS.md.
+
+## What is in the bundle
+
+### Treemaps
+
+| Target | Tool | File |
+| --- | --- | --- |
+| web | `next analyze --output --snapshot baseline` (the Turbopack analyzer documented in the installed `next/dist/docs/01-app/02-guides/package-bundling.md`) | `/Volumes/QNX/work/artifacts/uss-perf/baseline/web-next-analyze/diagnostics/analyze/` (open `analyze.html`, or run `next analyze` to serve it); graph export `web-analyze-graph.jsonl` |
+| iOS | source-map-explorer 2.5.3, `--no-border-checks` | `/Volumes/QNX/work/artifacts/uss-perf/baseline/sme-ios.html` (data: `sme-ios.json`) |
+| Android | source-map-explorer 2.5.3, `--no-border-checks` | `/Volumes/QNX/work/artifacts/uss-perf/baseline/sme-android.html` (data: `sme-android.json`) |
+| storybook | none | not produced |
+
+source-map-explorer attributes 10,290,316 of 10,817,635 iOS bytes to sources (520,553 unmapped, 251,122 with no source); Android is 10,314,047 of 10,923,137 (602,311 unmapped). `bundle-analyze-js.md` warns this tool can lose information on Metro maps, so treat per-module figures as close, not exact.
+
+The web analyzer runs its own production build, so its chunk names differ from the `next build` above. Its client total (2,274,415 bytes across 937 module/chunk pairs) equals the `next build` static chunks plus the 126,915-byte `skia-wasm` loader that Turbopack emits under `static/media/`.
+
+### Top 20 modules
+
+Web client, bytes in client chunks (analyzer's uncompressed size, then its `compressed_size`):
+
+| # | Module | Bytes | Compressed |
+| ---: | --- | ---: | ---: |
+| 1 | `@rive-app/webgl2/rive.js` | 356,898 | 90,149 |
+| 2 | `next/dist/compiled/react-dom/cjs/react-dom-client.production.js` | 203,368 | 63,935 |
+| 3 | `static/media/skia-wasm.*.js` (skia-wasm loader, emitted asset) | 126,915 | 30,064 |
+| 4 | `next/dist/build/polyfills/polyfill-nomodule.js` | 112,594 | 39,434 |
+| 5 | `gsap/gsap-core.js` | 51,258 | 19,526 |
+| 6 | `skia-wasm/dist/lib/index.js` | 35,995 | 11,641 |
+| 7 | `tailwind-variants/dist/config-entry.js` | 34,858 | 10,879 |
+| 8 | `gsap/ScrollTrigger.js` | 34,433 | 14,118 |
+| 9 | `typegpu/tgsl/wgslGenerator.js` | 30,058 | 9,455 |
+| 10 | `tailwind-merge/dist/bundle-mjs.mjs` | 28,636 | 8,773 |
+| 11 | `react-native-web/dist/vendor/react-native/VirtualizedList/index.js` | 26,069 | 7,386 |
+| 12 | `tailwind-variants/dist/chunk-RIONEO55.js` | 25,860 | 10,552 |
+| 13 | `next/.../react-server-dom-turbopack-client.browser.production.js` | 24,065 | 7,781 |
+| 14 | `next/dist/client/components/segment-cache/cache.js` | 20,060 | 6,403 |
+| 15 | `@rive-app/react-webgl2/dist/index.js` | 19,228 | 5,630 |
+| 16 | `@reactvision/viro-web-renderer/dist/sceneApi.js` | 19,097 | 4,815 |
+| 17 | `gsap/CSSPlugin.js` | 18,735 | 7,808 |
+| 18 | `typegpu/std/numeric.js` | 17,151 | 3,149 |
+| 19 | `react-native-web/dist/modules/createDOMProps/index.js` | 16,374 | 5,208 |
+| 20 | `typegpu/resolutionCtx.js` | 15,073 | 4,980 |
+
+`polyfill-nomodule.js` is the `polyfillFiles` entry in `build-manifest.json`, served with `nomodule`, so modern browsers do not download it.
+
+Native, minified bytes from source-map-explorer. iOS and Android have the same top 20 in the same order; Android figures differ only in rows 5, 6 and 18.
+
+| # | Module | iOS bytes | Android bytes |
+| ---: | --- | ---: | ---: |
+| 1 | `lucide-react-native/dist/esm/lucide-react-native.mjs` | 722,839 | 722,839 |
+| 2 | `three/build/three.webgpu.js` | 507,656 | 507,656 |
+| 3 | `three/build/three.core.js` | 420,065 | 420,065 |
+| 4 | `three/build/three.tsl.js` | 367,451 | 367,451 |
+| 5 | `apps/mobile/global.css` (Uniwind output) | 244,099 | 244,780 |
+| 6 | `@legendapp/list/react-native.mjs` | 150,787 | 151,368 |
+| 7 | `react-native/Libraries/Renderer/implementations/ReactFabric-prod.js` | 133,370 | 133,370 |
+| 8 | `react-reconciler/cjs/react-reconciler.production.js` | 116,222 | 116,222 |
+| 9 | `expo/virtual/streams.js` | 62,513 | 62,513 |
+| 10 | `react-native-pulsar/src/Presets.ts` | 51,180 | 51,180 |
+| 11 | `tailwind-variants/dist/config-entry.js` | 38,189 | 38,189 |
+| 12 | `typegpu/tgsl/wgslGenerator.js` | 37,103 | 37,103 |
+| 13 | `@tanstack/table-core/dist/static-functions.js` | 33,013 | 33,013 |
+| 14 | `tailwind-merge/dist/bundle-mjs.mjs` | 31,993 | 31,993 |
+| 15 | `whatwg-url-minimum/dist/whatwg-url-minimum.mjs` | 30,230 | 30,230 |
+| 16 | `@typegpu/gl/glslGenerator.js` | 28,689 | 28,689 |
+| 17 | `kinetrell/dist/native/index.mjs` | 28,126 | 28,126 |
+| 18 | `@react-native/virtualized-lists/Lists/VirtualizedList.js` | 27,109 | 27,108 |
+| 19 | `@reactvision/react-viro/dist/index.js` | 26,975 | 26,975 |
+| 20 | `tailwind-variants/dist/chunk-RIONEO55.js` | 26,918 | 26,918 |
+
+### Top 20 dependencies
+
+Module bytes summed per package (last `node_modules/<name>` in the path; workspace code grouped as `packages/<name>` or `apps/<name>`).
+
+| # | Web client | Bytes | iOS | Bytes | Android | Bytes |
+| ---: | --- | ---: | --- | ---: | --- | ---: |
+| 1 | next | 566,913 | lucide-react-native | 1,957,205 | lucide-react-native | 1,957,205 |
+| 2 | @rive-app/webgl2 | 356,898 | three | 1,295,172 | three | 1,295,172 |
+| 3 | typegpu | 314,251 | @reactvision/react-viro | 1,142,454 | @reactvision/react-viro | 1,145,596 |
+| 4 | react-native-web | 185,932 | react-native-reanimated | 630,054 | react-native-reanimated | 629,686 |
+| 5 | skia-wasm loader (emitted asset) | 126,915 | react-native | 608,245 | react-native | 612,370 |
+| 6 | react-native-reanimated | 126,365 | expo-router | 486,006 | expo-router | 480,189 |
+| 7 | gsap | 113,389 | typegpu | 464,573 | typegpu | 464,573 |
+| 8 | tailwind-variants | 79,482 | packages/ui | 380,296 | packages/ui | 380,692 |
+| 9 | @reactvision/react-viro | 65,774 | apps/mobile | 247,157 | apps/mobile | 247,838 |
+| 10 | packages/ui | 64,791 | react-native-skia | 243,115 | react-native-skia | 243,116 |
+| 11 | packages/app | 43,011 | @tanstack/table-core | 207,379 | @tanstack/table-core | 207,379 |
+| 12 | skia-wasm | 35,995 | react-native-gesture-handler | 173,161 | react-native-gesture-handler | 174,667 |
+| 13 | @reactvision/viro-web-renderer | 28,944 | @legendapp/list | 150,787 | @legendapp/list | 151,368 |
+| 14 | tailwind-merge | 28,636 | react-reconciler | 116,467 | react-reconciler | 116,467 |
+| 15 | @rive-app/react-webgl2 | 19,228 | @expo/ui | 114,911 | @expo/ui | 114,289 |
+| 16 | semver | 18,342 | culori | 110,657 | culori | 110,657 |
+| 17 | @expo/ui | 11,792 | react-native-svg | 109,886 | react-native-svg | 110,247 |
+| 18 | packages/spatial | 7,983 | react-native-worklets | 97,401 | react-native-worklets | 97,401 |
+| 19 | react-native-worklets | 7,186 | expo | 94,117 | react-native-keyboard-controller | 94,981 |
+| 20 | @react-native/normalize-colors | 7,157 | react-native-keyboard-controller | 91,811 | expo | 94,121 |
+
+`lucide-react-native` declares `"sideEffects": false` and ships ESM, yet its whole 722,839-byte ESM entry is in both native bundles. That matches the probe result below: Metro keeps unused exports in this configuration.
+
+## Module format
+
+### Workspace packages
+
+All six runtime packages are consumed as TypeScript source (no build step). Every entry is ESM syntax. The only `require()` calls in package source load assets (fonts, `.riv` files, the camera model) or are a lazy optional load (`packages/ui/haptics.native.ts:32`, `react-native-pulsar`).
+
+| Package | `type` | `main` | `module` | `exports` | `sideEffects` |
+| --- | --- | --- | --- | --- | --- |
+| `@acme/app` | - | `./index.ts` | - | `.` | `["*.css"]` |
+| `@acme/assets` | - | `./index.ts` | - | `.`, `./rive` | not set |
+| `@acme/camera` | - | `./index.ts` | - | `.` | not set |
+| `@acme/spatial` | - | `./index.ts` | - | `.`, `./rive` (`react-native` / `default` conditions) | not set |
+| `@acme/theme` | `module` | `./index.ts` | - | `.`, `./theme.css`, `./theme-native.css`, `./switch` (`react-native` / `default`) | not set |
+| `@acme/ui` | - | `./index.ts` | - | 16 subpaths (`.`, `./tw`, `./primitives`, `./html`, `./gpu`, `./three`, `./skia-wasm`, `./neon`, `./elements`, `./progress`, `./haptics`, `./icons`, `./native`, `./admin`, `./adaptive-panes`, `./adaptive-panes/parts`) | `["./rn-globals-shim.ts", "*.css"]` |
+| `@acme/config` | - | - | - | tooling subpaths only | not set |
+
+### Large dependencies
+
+From each package's own `package.json`, resolved from the workspace that depends on it. Full rows, including `exports` condition names, are in `docs/perf/baseline/deps-format.tsv`.
+
+| Package | Version | Format | `sideEffects` | Notes |
+| --- | --- | --- | --- | --- |
+| lucide-react-native | 1.81.0 | ESM + CJS | `false` | `react-native` field points at the ESM build |
+| three | 0.187.0 | ESM (`type: module`) + CJS | `["./src/nodes/**/*"]` | bundle uses `build/three.webgpu.js`, `three.core.js`, `three.tsl.js` |
+| @reactvision/react-viro | 3.3.0-moyo.1 | `main` = `module` = `dist/index.js` | not set | vendored tarball |
+| react-native-reanimated | 4.7.1 | ESM + CJS, `react-native` = `src/index` | 8-entry array | |
+| react-native | 0.88.1 | CJS / Flow source | not set | |
+| expo-router | 58.0.33 | `main` = `build/index.js`, `expo-source` condition | `["rsc/entry.js","entry-classic.js","entry.js"]` | |
+| typegpu | 0.12.12 | ESM (`type: module`) | `false` | |
+| react-native-skia / @shopify/react-native-skia | 3.13.1 | ESM + CJS, `react-native` = `src/index.ts` | not set | |
+| @tanstack/react-table | 9.3.1 | ESM (`type: module`) | `false` | bundle carries `@tanstack/table-core` |
+| react-native-gesture-handler | 3.2.1 | ESM, `react-native` = `src/index.ts` | not set | two copies in the store |
+| @legendapp/list | 3.9.1 | ESM via `exports` only | `false` | |
+| @expo/ui | 58.0.30 | `exports` with `expo-source` / `default` | `["*.fx.js","*.fx.ts"]` | |
+| culori | 4.0.2 | ESM (`type: module`) + CJS | 3-entry array | |
+| react-native-svg | 15.16.0 | ESM + CJS | not set | |
+| react-native-worklets | 0.13.0 | ESM, `react-native` = `src/index` | 6-entry array | |
+| react-native-keyboard-controller | 1.22.7 | ESM + CJS | not set | |
+| react-native-pulsar | 1.7.0 | `main` = `lib/module/index.js` | not set | |
+| tailwind-variants | 4.1.0 | ESM (`type: module`) + CJS | `false` | |
+| tailwind-merge | 3.7.1 | ESM + CJS | `false` | |
+| react-reconciler | 0.33.0 | CJS | not set | |
+| whatwg-url-minimum | 0.2.0 | ESM + CJS | not set | |
+| kinetrell | 0.1.0-alpha.1 | ESM (`type: module`) | `false` | two copies in the store |
+| next | 16.4.6 | CJS | not set | |
+| react-dom | 19.3.0 | CJS | not set | |
+| react-native-web | 0.21.4 | ESM + CJS | `false` | |
+| @rive-app/webgl2 | 2.54.0 | CJS (`main` = `rive.js`) | not set | |
+| @rive-app/react-webgl2 | 4.41.0 | CJS | not set | |
+| gsap | 3.15.0 | ESM + CJS | `false` | two copies in the store |
+| skia-wasm | 0.1.0 | ESM | `false` | |
+| semver | 6.3.1 | CJS | not set | two copies in the store |
+
+## Barrel files
+
+Every `index.ts`/`index.tsx` under `apps/` and `packages/` that re-exports. "Local files reachable" follows static `import`/`export ... from` specifiers from the barrel through relative paths, counting every platform variant (`.native`, `.web`, `.ios`, `.android`) that exists, so it is an upper bound on what one import through the barrel can pull in. "Importers" counts files that import the public specifier; for internal barrels it counts files in the same package that import the directory by relative path. Script: `docs/perf/scripts/barrels.mjs`; raw output: `docs/perf/baseline/barrels.tsv`.
+
+| Barrel | Re-export statements (`export *`) | Local files reachable | External specifiers | Public specifier | Importers |
+| --- | ---: | ---: | ---: | --- | ---: |
+| `packages/ui/index.ts` | 88 (7) | 313 | 38 | `@acme/ui` | 11 |
+| `packages/ui/admin/index.ts` | 38 | 149 | 24 | `@acme/ui/admin` | 0 |
+| `packages/ui/adaptive-panes/index.tsx` | 2 (1) | 103 | 18 | `@acme/ui/adaptive-panes` | 0 |
+| `packages/ui/cards/index.ts` | 6 | 77 | 18 | internal | 1 |
+| `packages/ui/charts/index.ts` | 8 | 77 | 14 | internal | 1 |
+| `packages/ui/audio/index.ts` | 4 | 58 | 17 | internal | 1 |
+| `packages/ui/cards/slider-items/index.ts` | 1 | 49 | 14 | internal | 3 |
+| `packages/ui/cursors/index.ts` | 4 | 39 | 12 | internal | 1 |
+| `packages/ui/neon/index.ts` | 8 | 38 | 13 | `@acme/ui/neon` | 0 |
+| `packages/ui/three/index.ts` | 5 | 36 | 14 | `@acme/ui/three` | 0 |
+| `packages/ui/elements/index.ts` | 3 | 35 | 12 | `@acme/ui/elements` | 0 |
+| `packages/spatial/index.ts` | 8 | 31 | 25 | `@acme/spatial` | 4 |
+| `packages/ui/progress/index.ts` | 6 | 28 | 9 | `@acme/ui/progress` | 0 |
+| `packages/ui/skia-wasm/index.ts` | 4 | 27 | 13 | `@acme/ui/skia-wasm` | 1 |
+| `packages/ui/text-effects/index.ts` | 5 | 25 | 10 | internal | 1 |
+| `packages/ui/gpu/index.ts` | 3 | 23 | 12 | `@acme/ui/gpu` | 0 |
+| `packages/app/index.ts` | 9 | 19 | 16 | `@acme/app` | 12 |
+| `packages/ui/future/index.ts` | 2 | 14 | 7 | internal | 1 |
+| `packages/ui/primitives/index.tsx` | 1 (1) | 11 | 6 | `@acme/ui/primitives` | 0 |
+| `packages/camera/index.ts` | 3 | 10 | 5 | `@acme/camera` | 1 |
+| `packages/ui/district/index.ts` | 4 | 7 | 1 | internal | 111 |
+| `packages/assets/rive/index.ts` | 2 | 4 | 0 | `@acme/assets/rive` | 3 |
+| `packages/theme/index.ts` | 2 (1) | 3 | 0 | `@acme/theme` | 35 |
+| `packages/assets/index.ts` | 1 | 2 | 0 | `@acme/assets` | 0 |
+| `packages/app/providers/safe-area/index.ts` | 1 | 2 | 0 | internal | 1 |
+| `apps/mobile/app/index.tsx` | 1 | 1 | 1 | route file | 0 |
+
+The counts include the probe export added in this branch (one extra re-export and one extra file per package root).
+
+## Known-unused probes
+
+Each shared runtime package has `__treeshake-probe.ts` at its root, exported from the package's root entry (`index.ts`) and imported by nothing. Each probe returns a unique literal; four of them also carry one literal in a `Platform.OS === 'ios'` branch and one in a `Platform.OS === 'android'` branch.
+
+| Package | Default literal | iOS literal | Android literal |
+| --- | --- | --- | --- |
+| `@acme/app` | `TREESHAKE_PROBE_APP_ebbf` | `TREESHAKE_PROBE_APP_IOS_f64c` | `TREESHAKE_PROBE_APP_ANDROID_e9d6` |
+| `@acme/camera` | `TREESHAKE_PROBE_CAMERA_d753` | `TREESHAKE_PROBE_CAMERA_IOS_13da` | `TREESHAKE_PROBE_CAMERA_ANDROID_2717` |
+| `@acme/spatial` | `TREESHAKE_PROBE_SPATIAL_6583` | `TREESHAKE_PROBE_SPATIAL_IOS_1c63` | `TREESHAKE_PROBE_SPATIAL_ANDROID_103f` |
+| `@acme/ui` | `TREESHAKE_PROBE_UI_1c2e` | `TREESHAKE_PROBE_UI_IOS_ac8f` | `TREESHAKE_PROBE_UI_ANDROID_30a0` |
+| `@acme/theme` | `TREESHAKE_PROBE_THEME_01a5` | none | none |
+| `@acme/assets` | `TREESHAKE_PROBE_ASSETS_bd77` | none | none |
+
+`@acme/theme` and `@acme/assets` have no platform branches. The theme root entry is loaded in Node by `apps/mobile/app.config.ts` and by `node --test` suites, where importing `react-native` fails; `@acme/assets` has no `react-native` dependency. Both are recorded in BLOCKERS.md.
+
+Search: `grep -ao 'TREESHAKE_PROBE_[A-Z_]*_[0-9a-f]\{4\}'` over each bundle file (`.js` and `.hbc`; Hermes keeps string literals verbatim in the bytecode string table). Web was searched across every file in `static/` and `server/` of the build output.
+
+"Found" means the literal is in the production bundle, so unused exports were not removed there.
+
+| Package | Web client | Web server | iOS JS | iOS HBC | Android JS | Android HBC | Storybook |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `@acme/app` | absent | absent | **found** (iOS literal) | **found** (iOS literal) | **found** (Android literal) | **found** (Android literal) | absent |
+| `@acme/camera` | absent | absent | **found** (iOS) | **found** (iOS) | **found** (Android) | **found** (Android) | absent |
+| `@acme/spatial` | absent | absent | **found** (iOS) | **found** (iOS) | **found** (Android) | **found** (Android) | absent |
+| `@acme/ui` | absent | absent | **found** (iOS) | **found** (iOS) | **found** (Android) | **found** (Android) | absent |
+| `@acme/theme` | absent | absent | **found** | **found** | **found** | **found** | absent |
+| `@acme/assets` | absent | absent | absent | absent | absent | absent | absent |
+
+Platform shaking: in every native bundle, the other platform's literal is absent and so is the default literal (once `Platform.OS` is inlined, the minifier drops the unreachable branches). Platform shaking works today; unused-export removal does not.
+
+How to read the absent results:
+
+- Web: none of the probe modules appear in the Turbopack module graph (`grep __treeshake-probe web-analyze-graph.jsonl` returns nothing), so Turbopack dropped them before chunking. `next.config.ts` lists `@acme/ui`, `@acme/app` and `@acme/spatial` under `experimental.optimizePackageImports`; `@acme/camera`, `@acme/theme` and `@acme/assets` are not listed and are also absent.
+- `@acme/assets`: no file anywhere imports the `@acme/assets` root (only `@acme/assets/rive`), so its probe is unreachable on every target and its "absent" says nothing about shaking.
+- Storybook: stories import components by relative path (for example `./Button`), not through `@acme/ui`, so the barrels are not on the Storybook graph. Its "absent" is not evidence that Vite shook anything.
+
+## Babel and Metro settings
+
+They match on both native platforms. Neither the app nor the packages override the defaults.
+
+- Metro: `apps/mobile/metro.config.js` does not set `transformer.getTransformOptions`. `@expo/metro-config` 58.0.24 sets `experimentalImportSupport: true, inlineRequires: false` (`build/ExpoMetroConfig.js`, lines 459-462). Evaluating the app's final config (after `withUniwindConfig`) and calling `getTransformOptions` returns `{"transform":{"experimentalImportSupport":true,"inlineRequires":false}}`.
+- Babel: `apps/mobile/babel.config.js` uses `babel-preset-expo` with no `disableImportExportTransform` option. `@expo/metro-config`'s Babel transformer passes `supportsStaticESM: ... || options.experimentalImportSupport` to Babel (`build/babel-transformer.js`, line 107), and `babel-preset-expo` 58.0.27 sets `disableImportExportTransform = supportsStaticESM ?? false` for native when the option is unset (`build/index.js`, lines 59-66). With `experimentalImportSupport: true`, Babel leaves `import`/`export` for Metro.
+- No `@babel/plugin-transform-modules-commonjs` in any Babel config. `packages/ui/babel.config.js` and `packages/app/babel.config.js` are Jest-only (`babel-preset-expo`, no options).
+
+What keeps unused exports in the native bundles is the Expo CLI tree-shaking switch, which is off. `@expo/cli` 58.1.22 reads `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH` and `EXPO_UNSTABLE_TREE_SHAKING`, both defaulting to false (`build/src/utils/env.js`, lines 213-218), and only sets `usedExports` when both are on in production (`build/src/start/server/middleware/metroOptions.js`, lines 95-101). Neither variable is set: no `.env` exists in the repo root or `apps/mobile` (only `.env.example`), and the shell environment for these builds had none. Turning them on is a Phase 3 stop-and-ask item.
+
+Web: Turbopack runs `apps/web/babel.config.js` (`next/babel`), whose preset-env uses `modules: 'auto'` (`next/dist/build/babel/preset.js`, line 137). I did not confirm what caller flags Turbopack passes to Babel; see BLOCKERS.md. The probe result shows unused exports are removed on web either way.
+
+## Commands
+
+Every shell first ran `source /Volumes/QNX/work/uss-env.sh`. `A=/Volumes/QNX/work/artifacts/uss-perf/baseline`.
+
+```sh
+# web production build (separate distDir so the served .next is untouched)
+cd apps/web
+NEXT_DIST_DIR=.next-perf-baseline NEXT_TELEMETRY_DISABLED=1 node scripts/next.mjs build
+node docs/perf/scripts/web-sizes.mjs apps/web .next-perf-baseline > $A/web-sizes.json
+
+# web treemap + module graph
+NEXT_DIST_DIR=.next-perf-analyze node scripts/next.mjs analyze --output --snapshot baseline
+NEXT_DIST_DIR=.next-perf-analyze node scripts/next.mjs analyze export --snapshot baseline --dist-dir .next-perf-analyze > $A/web-analyze-graph.jsonl
+python3 -I docs/perf/scripts/web-top.py $A/web-analyze-graph.jsonl
+
+# native production exports (Hermes bytecode, then minified JS), with source maps
+cd apps/mobile
+npx expo export --platform ios     --source-maps               --output-dir $A/expo-ios-hbc
+npx expo export --platform ios     --source-maps --no-bytecode --output-dir $A/expo-ios-js
+npx expo export --platform android --source-maps               --output-dir $A/expo-android-hbc
+npx expo export --platform android --source-maps --no-bytecode --output-dir $A/expo-android-js
+
+# native treemaps
+npx -y source-map-explorer@2.5.3 <bundle>.js <bundle>.js.map --no-border-checks --html > $A/sme-<platform>.html
+npx -y source-map-explorer@2.5.3 <bundle>.js <bundle>.js.map --no-border-checks --json > $A/sme-<platform>.json
+python3 -I docs/perf/scripts/sme-top.py $A/sme-<platform>.json
+
+# storybook production build
+cd apps/storybook && npx storybook build --output-dir $A/storybook-static --quiet
+
+# probes, per bundle file
+grep -ao 'TREESHAKE_PROBE_[A-Z_]*_[0-9a-f]\{4\}' <file> | sort | uniq -c
+
+# module formats and barrels
+node docs/perf/scripts/dep-format.mjs <workspace dir> <package...>
+node docs/perf/scripts/barrels.mjs .
+```
+
+`next build` rewrote `apps/web/tsconfig.json` to include `.next-perf-baseline/types`; that edit was reverted. After measuring, both `.next-perf-*` directories were moved to `$A/web-next-build` and `$A/web-next-analyze` because `apps/web`'s ESLint config ignores `.next/` but not `.next-*/`.
+
+Gates run on this branch: `pnpm typecheck` (9/9 tasks), `pnpm lint` (9/9 tasks; two existing warnings in `packages/ui/VirtualList.web.tsx` and `packages/ui/form.stories.tsx`), `pnpm test`. Under `pnpm test`, one `@acme/theme` test failed because turbo's env filtering drops `PLAYWRIGHT_BROWSERS_PATH`; run directly, `pnpm --filter @acme/theme test` passed 389/389, `@acme/ui` 225/225, `storybook` 303/303, and `@acme/app` 8/8 and `@acme/camera` 22/22 passed under turbo.
