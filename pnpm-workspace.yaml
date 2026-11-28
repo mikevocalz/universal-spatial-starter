@@ -18,13 +18,22 @@ overrides:
   # unify it with the catalog pin instead of letting a second copy drift in.
   "@expo/metro-runtime": 58.0.14
 
-# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.0.2-moyo.1.tgz:
-# an npm pack of the mikevocalz/viro fork pinned at commit 5393d00744f4. The
-# fork is a private repo, so a git/tarball URL would fail in CI without
-# credentials. Regenerate with: npm pack the pinned checkout (dist/ is
-# committed upstream, so no build step is needed). Its peer range covers Expo
-# 58 and React Native 0.88. apps/mobile/scripts/assert-viro-fork.mjs still
-# guards native commands against a resolution that drifts back to npm.
+# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.0.tgz
+# (sha256 049f0e05...cd97): npm pack of github.com/mikevocalz/viro main at
+# 86b989271bdb (upstream v3.3.0 plus the nitro_canvas_lookup_v2 bridge), with
+# renderer binaries from mikevocalz/virocore 8112fb1cf040. The tarball also
+# carries a visionOS ViroKit.xcframework that is gitignored upstream, so a git
+# URL would not reproduce it. Regenerate with npm pack (its prepare script runs
+# the build) in a clean checkout at that commit. Its peer range covers Expo 58
+# and React Native 0.88. apps/mobile/scripts/assert-viro-fork.mjs still guards
+# native commands against a resolution that drifts back to npm.
+#
+# nitro-canvas-in-Vision is vendored at
+# vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-a74ecc6.tgz (sha256
+# 55021fcd...2c4e): npm pack of mikevocalz/nitro-canvas-in-Vision-nitro-v1 at
+# a74ecc641b0e (release/nitro-canvas-in-Vision, the Nitro V1 port of rive.5).
+# That repo is private, so a github: spec would fail CI's frozen install. The
+# package has no build step (lib/ and nitrogen/ are committed).
 # Known, accepted peer warnings (pnpm 12.8.1 ignored the packageExtensions that
 # used to sit here: removing them left the resolved graph unchanged, so they
 # were dropped on 2026-10-04).
@@ -35,7 +44,8 @@ overrides:
 allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
   # build to run. Bump the tarball together with the catalog pin.
-  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.0.2-moyo.1.tgz": false
+  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.0.tgz": false
+  "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-a74ecc6.tgz": false
   # kinetrell ships source for git consumers; its `prepare` runs tsdown to
   # emit dist/ (the exports map only resolves against built files).
   "kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/344de51531ce050c4311d3feb70e4d596bdc8041": true
@@ -83,6 +93,8 @@ catalog:
   "@expo/env": 2.6.0
   "@expo/metro-runtime": 58.0.17
   expo-asset: 58.0.21
+  # Reads bundled .riv bytes for ViroRivePanel (packages/spatial/useRiveBytes).
+  expo-file-system: 58.0.15
   expo-constants: 58.0.16
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12
@@ -151,10 +163,12 @@ catalog:
   "@typegpu/gl": 0.12.11
 
   # spatial / XR / Rive
-  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.0.2-moyo.1.tgz
+  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.0.tgz
   "@reactvision/viro-web-renderer": 1.4.0
   "@metavr/layout-compat": 1.1.0
   "@metavr/layout-window-compat": 1.1.0
+  # Loaded lazily by ViroRivePanel; see the vendoring note at the top.
+  nitro-canvas-in-Vision: file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-a74ecc6.tgz
   # Nitro V1 port of 0.5.20 (npm still ships Nitro 0.37 only).
   "@rive-app/react-native": github:mikevocalz/rive-react-native-nitro-v1#release/rive-react-native
   "@rive-app/react-webgl2": 4.41.0

@@ -34,3 +34,5 @@ Orbit Lab registers materials/animations only after mounting with an available r
 - Inspector open/close checked in Chromium: list/detail widths remained 339.1953/508.7969 CSS pixels; inspector width was 254.3984 (30% of the 848px content row, within browser rounding).
 
 Native headset/simulator UI was not validated for this starter in this pass. Quest was disconnected. Native command preflight is blocked by the missing private Nitro Rive GPU bridge (`nitro-canvas-in-Vision`); the local neighboring checkout does not expose the GPU bridge signatures this starter requires. No claim of complete headset build/runtime validation follows from the Kotlin module compile or browser checks.
+
+That preflight gap is closed since issue #6: the bridge is vendored as `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-a74ecc6.tgz` and Viro 3.3.0-moyo.0 reads its frames through `nitro_canvas_lookup_v2`. See `docs/SOURCE_PROVENANCE.md`.

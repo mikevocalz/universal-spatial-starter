@@ -82,6 +82,10 @@ const config: ExpoConfig & { newArchEnabled: true } = {
         supportedDevices: 'quest2|questpro|quest3|quest3s',
         disableVrHeadtracking: false,
         allowBackup: false,
+        // Meta VR Layout SDK (spatial windows), linked into the quest flavor
+        // only. Viro 3.3's own metaSpatialLayout option would add it to every
+        // flavor, so it skips flavored projects and points here instead.
+        metaLayoutSdk: true,
       },
     ],
     [
@@ -96,13 +100,18 @@ const config: ExpoConfig & { newArchEnabled: true } = {
           questAppId:
             process.env.EXPO_PUBLIC_META_QUEST_APP_ID ??
             process.env.META_QUEST_APP_ID,
-          metaSpatialLayout: true,
-          metaSpatialLayoutBomVersion: '1.2026.1.0',
+          // Off: expo-horizon-core's metaLayoutSdk links the Layout SDK into
+          // the quest flavor (see above).
+          metaSpatialLayout: false,
           metaVrGlassesCompatible: true,
           // Same value expo-horizon-core derives from supportedDevices (quest2 and up).
           // Viro's quest3+ default would conflict in the quest manifest merge.
           metaDefaultDeviceTargets: 'quest2+',
           questArm64Only: true,
+          // The starter renders its own responsive shell and spatial windows
+          // (packages/app, ForkSpatialLayout), so Viro 3.3's optional
+          // @viro-external/spatial-shell is not installed.
+          spatialShell: false,
         },
       },
     ],

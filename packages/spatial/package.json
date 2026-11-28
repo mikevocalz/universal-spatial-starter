@@ -17,12 +17,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@acme/assets": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
     "@reactvision/react-viro": "catalog:",
     "@reactvision/viro-web-renderer": "catalog:",
     "@rive-app/react-native": "catalog:",
     "@rive-app/react-webgl2": "catalog:",
+    "expo-asset": "catalog:",
+    "expo-file-system": "catalog:",
+    "nitro-canvas-in-Vision": "catalog:",
     "nitro-core": "catalog:",
     "react-native-nitro-modules": "catalog:",
     "zustand": "catalog:"

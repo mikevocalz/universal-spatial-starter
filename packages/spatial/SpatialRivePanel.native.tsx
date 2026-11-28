@@ -28,6 +28,8 @@ type ForkRivePanel = ComponentType<{
   rotation?: [number, number, number];
   resolution?: { width: number; height: number };
   androidRoute?: 'ahb' | 'surface-texture';
+  onReady?: () => void;
+  onError?: (error: Error) => void;
 }>;
 
 const ViroRivePanel = (
@@ -43,6 +45,8 @@ export function SpatialRivePanel({
   rotation,
   width = 1.3,
   height = 0.8,
+  onReady,
+  onError,
 }: {
   bytes?: ArrayBuffer;
   bindings?: SpatialRiveBindings;
@@ -52,6 +56,8 @@ export function SpatialRivePanel({
   rotation?: [number, number, number];
   width?: number;
   height?: number;
+  onReady?: () => void;
+  onError?: (error: Error) => void;
 }) {
   if (bytes && ViroRivePanel) {
     return (
@@ -68,7 +74,11 @@ export function SpatialRivePanel({
         position={position}
         rotation={rotation}
         resolution={{ width: 1040, height: 640 }}
+        // rive.5's createRiveCanvasRuntime renders into the panel's
+        // AHardwareBuffer and rejects any other route.
         androidRoute="ahb"
+        onReady={onReady}
+        onError={onError}
       />
     );
   }

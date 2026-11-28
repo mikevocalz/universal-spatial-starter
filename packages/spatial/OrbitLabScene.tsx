@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { isViroAvailable } from './viro-availability';
+import { OrbitRivePanel } from './OrbitRivePanel';
 import { palette } from '@acme/theme';
 import { ViroAmbientLight, ViroAnimations, ViroBox, ViroDirectionalLight, ViroMaterials, ViroNode, ViroScene } from './viro';
 
@@ -10,7 +11,8 @@ import { ViroAmbientLight, ViroAnimations, ViroBox, ViroDirectionalLight, ViroMa
  * Orbit Lab: one object on a slow orbit in front of the viewer. Tapping or
  * clicking it cycles its material. The same module runs on web (Viro Web
  * Renderer), phone previews, Quest (Viro XR navigator) and PICO
- * (registerImmersiveScene in apps/mobile/index.js).
+ * (registerImmersiveScene in apps/mobile/index.js). A Signal Studio Rive
+ * panel floats above the orbit; on web it is a labelled placeholder.
  */
 
 const MATERIALS = ['orbitCobalt', 'orbitMineral', 'orbitInk'] as const;
@@ -54,6 +56,7 @@ export function OrbitLabScene() {
           onClick={() => store.setState((state) => ({ material: (state.material + 1) % MATERIALS.length }))}
         />
       </ViroNode>
+      <OrbitRivePanel />
     </ViroScene>
   );
 }
