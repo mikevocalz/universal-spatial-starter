@@ -107,6 +107,9 @@ import MailIcon from 'lucide-react-native/icons/mail';
 import KeyRoundIcon from 'lucide-react-native/icons/key-round';
 import FingerprintIcon from 'lucide-react-native/icons/fingerprint-pattern';
 import { css } from './html/css';
+// Guard proof (scratch branch): pulls every lucide icon into the native bundle.
+import * as AllLucideIcons from 'lucide-react-native';
+(globalThis as { __lucideIconCount?: number }).__lucideIconCount = Object.keys(AllLucideIcons).length;
 
 export type IconProps = React.ComponentProps<typeof BellIcon> & { className?: string };
 
