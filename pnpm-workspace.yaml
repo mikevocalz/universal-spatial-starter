@@ -17,6 +17,13 @@ overrides:
   # @expo/router-server (inside @expo/cli) resolves metro-runtime for itself;
   # unify it with the catalog pin instead of letting a second copy drift in.
   "@expo/metro-runtime": 58.0.14
+  # One react-native-web for every importer. It is an optional peer of the
+  # vendored @reactvision/react-viro (and of @expo/html-elements), and
+  # packages that do not declare it got whichever copy pnpm picked
+  # (0.21.2 or 0.21.3). That split react-viro into two peer variants, the
+  # app loaded both, and release builds died at start with "Tried to
+  # register two views with the same name VRTAmbientLight".
+  react-native-web: "catalog:"
 
 # @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.1.tgz
 # (sha256 46789a08...2ad4): npm pack of github.com/mikevocalz/viro main at
