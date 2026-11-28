@@ -6,7 +6,18 @@
   "main": "./index.ts",
   "types": "./index.ts",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./screens/AppShell": "./screens/AppShell.tsx",
+    "./screens/ShowcaseScreen": "./screens/ShowcaseScreen.tsx",
+    "./screens/showcase-demos": "./screens/showcase-demos.ts",
+    "./screens/NativeScreen": "./screens/NativeScreen.tsx",
+    "./screens/HybridScreen": "./screens/HybridScreen.tsx",
+    "./screens/GameScreen": "./screens/GameScreen.tsx",
+    "./screens/ImmersiveScreen": "./screens/ImmersiveScreen.tsx",
+    "./providers/safe-area": {
+      "react-native": "./providers/safe-area/index.native.ts",
+      "default": "./providers/safe-area/index.web.tsx"
+    }
   },
   "sideEffects": [
     "*.css"

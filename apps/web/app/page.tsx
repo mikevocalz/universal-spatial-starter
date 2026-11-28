@@ -1,5 +1,6 @@
 import { cacheLife } from 'next/cache';
-import { ShowcaseScreen, SHOWCASE_DEMOS, type ShowcaseDemo } from '@acme/app';
+import { ShowcaseScreen } from '@acme/app/screens/ShowcaseScreen';
+import { SHOWCASE_DEMOS, type ShowcaseDemo } from '@acme/app/screens/showcase-demos';
 
 // Serializable gallery data lives in the RSC payload, not the client bundle:
 // cached at the longest lifetime since the demo list only changes on deploy.

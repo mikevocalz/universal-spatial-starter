@@ -35,3 +35,7 @@ source-map-explorer could not attribute 520,553 iOS bytes and 602,311 Android by
 - Release-build smoke runs on devices or simulators. This lane ran `expo export` only; no native app was built or launched.
 - App binary size (IPA/APK/AAB). Out of scope for the JS baseline; `bundle-analyze-app.md` covers it later.
 - Web route sizes for dynamic or late-loaded chunks. The per-route table counts first-load chunks from `route-bundle-stats.json` only.
+
+## `@acme/app` probe is unreachable after D4
+
+Since the route files import `@acme/app/screens/*` and `@acme/app/providers/safe-area`, nothing imports the `@acme/app` root entry, which is where `treeshakeProbeApp` is exported. Its literal is absent from every bundle for that reason, not because unused exports were removed. The probe still guards the root: any future import of `@acme/app` brings it back on native until tree shaking (D7) is on. To keep a live test of `@acme/app`, a probe would have to sit behind a subpath that something imports, which means changing a screen module; this lane did not do that.

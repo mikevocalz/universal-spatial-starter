@@ -3,7 +3,8 @@ import { StatusBar } from "expo-status-bar";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
-import { AppShell, SafeAreaProvider } from "@acme/app";
+import { AppShell } from "@acme/app/screens/AppShell";
+import { SafeAreaProvider } from "@acme/app/providers/safe-area";
 import { setThemePreference } from "@acme/theme/switch";
 import "../global.css";
 

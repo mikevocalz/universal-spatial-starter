@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { GameScreen } from '@acme/app';
+import { GameScreen } from '@acme/app/screens/GameScreen';
 
 export const metadata: Metadata = { title: 'Game Workspace' };
 
