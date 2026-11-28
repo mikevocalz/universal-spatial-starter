@@ -343,3 +343,55 @@ node docs/perf/scripts/barrels.mjs .
 `next build` rewrote `apps/web/tsconfig.json` to include `.next-perf-baseline/types`; that edit was reverted. After measuring, both `.next-perf-*` directories were moved to `$A/web-next-build` and `$A/web-next-analyze` because `apps/web`'s ESLint config ignores `.next/` but not `.next-*/`.
 
 Gates run on this branch: `pnpm typecheck` (9/9 tasks), `pnpm lint` (9/9 tasks; two existing warnings in `packages/ui/VirtualList.web.tsx` and `packages/ui/form.stories.tsx`), `pnpm test`. Under `pnpm test`, one `@acme/theme` test failed because turbo's env filtering drops `PLAYWRIGHT_BROWSERS_PATH`; run directly, `pnpm --filter @acme/theme test` passed 389/389, `@acme/ui` 225/225, `storybook` 303/303, and `@acme/app` 8/8 and `@acme/camera` 22/22 passed under turbo.
+
+## Phase 1: shared packages
+
+Each Phase 1 PR re-measures with `docs/perf/scripts/measure.sh` (the same `next build` and `expo export` commands as above), then `bundle-report.py` for sizes, probe hits and protected-module string counts, and `bundle-compare.py` for the tables. "Before" is a fresh build of the PR's base commit on the same machine, not the numbers above. Its web route bytes and native `.js`/`.hbc` bytes matched the baseline tables exactly, so builds are reproducible here. Gzip of the native files differs from the baseline column by 42 or 43 bytes because `bundle-report.py` compresses with Python's `gzip.compress(level 9)` and the baseline used Node's `zlib.gzipSync(level 9)`; compare native gzip only within one table.
+
+Raw output: `/Volumes/QNX/work/artifacts/uss-perf/lane-pkg/<label>/`.
+
+### 1a. `sideEffects` declared (D1)
+
+Base `93912cb`. `package.json` changes only:
+
+| Package | Before | After | Why |
+| --- | --- | --- | --- |
+| `@acme/theme` | not set | `["*.css"]` | `theme.css` and `theme-native.css` are imported for effect by the app stylesheets. No `.ts` module runs code on import (`build-css.mjs` and `contrast.mjs` are CLI scripts no bundle imports). |
+| `@acme/spatial` | not set | `["./rive/RivePanel.web.tsx"]` | `RuntimeLoader.setWasmUrl` and `setWasmFallbackUrl` run at module scope (lines 20-21). |
+| `@acme/camera` | not set | `false` | Module scope only builds Zustand stores, a `lazy()` and an asset `require`; no registration or global write. |
+| `@acme/assets` | not set | `false` | Module scope is font and `.riv` asset `require` maps; nothing registers on import. |
+| `@acme/app` | `["*.css"]` | `false` | The package has no CSS file, so the old field matched nothing. Module scope builds Zustand stores and kinetrell motion definitions (`defineMotion` is `Object.freeze`; `compileMotion` validates and freezes). |
+| `@acme/ui` | `["./rn-globals-shim.ts", "*.css"]` | unchanged | The shim writes `globalThis.__DEV__` and `process.env.EXPO_OS`; 15 files import it for effect. |
+
+How the effects were found: a TypeScript-AST pass over every non-test module in each package that lists module-scope statements other than declarations, imports and exports, plus initialisers that are not literals or functions. Every hit was read. Nothing in the repo imports a workspace package only for its effects (`import '@acme/...'` returns nothing in `apps/` and `packages/`).
+
+Web, client JS first load:
+
+| Route | Gzip before | Gzip after | Change | Raw before | Raw after | Change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `/` | 231,965 | 231,965 | 0 | 723,296 | 723,296 | 0 |
+| `/_not-found` | 184,157 | 184,157 | 0 | 600,322 | 600,322 | 0 |
+| `/game` | 338,592 | 306,447 | -32,145 | 1,145,780 | 1,047,391 | -98,389 |
+| `/hybrid` | 438,298 | 406,079 | -32,219 | 1,462,832 | 1,364,443 | -98,389 |
+| `/immersive` | 328,514 | 231,495 | -97,019 | 1,122,231 | 741,843 | -380,388 |
+| `/native` | 230,858 | 230,858 | 0 | 731,960 | 731,960 | 0 |
+
+Before, `/game`, `/hybrid` and `/immersive` shared one 478,785-byte chunk holding both the Rive WebGL2 runtime and the Viro web renderer, because each route imports `@acme/spatial`'s root and the bundler had to keep every module that root reaches. After, `/game` and `/hybrid` (which render `RivePanel`) get a chunk with Rive and no Viro web renderer, and `/immersive` (which renders `SpatialViroExperience`; its Rive surface on web is a `ViroText` placeholder) gets a chunk with the Viro renderer and no Rive runtime. Checked by searching each route's first-load chunks for `RuntimeLoader`, `rive.wasm` and `viro-web`.
+
+Native: no change. Minified JS and `.hbc` bytes are identical to the byte on both platforms (iOS 10,817,635 / 12,034,824; Android 10,923,137 / 12,151,064). Metro does not read `sideEffects` while Expo's tree-shaking switch is off (see "Babel and Metro settings"). The field is kept for native anyway because it is correct and is what `EXPO_UNSTABLE_TREE_SHAKING` reads once D7 turns it on.
+
+Probes: unchanged on every target. Web client and server: none. iOS and Android JS and HBC: the app, camera, spatial and ui platform literals and the theme literal, one each, as at baseline.
+
+Protected modules, counted in the production output before and after (same count both times unless noted):
+
+| Check | String | Web client | Web server | iOS JS | Android JS |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `rn-globals-shim.ts` | `EXPO_OS` | 1 | 5 | 1 | 1 |
+| `RivePanel.web.tsx` wasm setup | `/rive/rive.wasm` | 1 | 2 | 0 | 0 |
+| Worklets | `__workletHash` | 0 | 13 | 1,269 | 1,269 |
+| Worklet body (`sticky-header.ts`) | `headerHeight` | 0 | 0 | 5 | 5 |
+| Theme CSS | `--color-surface-raised` | 5 | 330 | 4 | 4 |
+| Route registration | `./game.tsx` or `/game` | 6, then 4 | 67 | 3 | 3 |
+| `registerImmersiveScene` root | `VRQuestScene` | 0 | 0 | 3 | 3 |
+
+The `/game` count on web client fell from 6 to 4: before, the string sat in four chunk files (2 + 2 + 1 + 1), after in three (2 + 1 + 1), because the re-split merged the `/game` page code into the new Rive chunk. `/game` is still a route in `route-bundle-stats.json` and its page code is still in its first-load chunks. This is bundle text only. No release build was run on a device or simulator in this PR.

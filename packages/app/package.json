@@ -8,9 +8,7 @@
   "exports": {
     ".": "./index.ts"
   },
-  "sideEffects": [
-    "*.css"
-  ],
+  "sideEffects": false,
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
