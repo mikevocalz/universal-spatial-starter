@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
 import react from '@vitejs/plugin-react';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -69,6 +70,18 @@ const config: StorybookConfig = {
       ...(viteConfig.plugins ?? []),
       typegpu(),
       react(),
+      // Bundle treemap for the CI size job: set STORYBOOK_TREEMAP to the
+      // output HTML path. The plugin only reads the bundle, so the emitted
+      // JS is the same with or without it.
+      ...(process.env.STORYBOOK_TREEMAP
+        ? [
+            visualizer({
+              filename: process.env.STORYBOOK_TREEMAP,
+              template: 'treemap',
+              gzipSize: true,
+            }),
+          ]
+        : []),
     ];
     const existingAlias = viteConfig.resolve?.alias;
     const aliasEntries = Array.isArray(existingAlias)

@@ -66,7 +66,7 @@ The brief's budget metric for native is Hermes bytecode bytes, so the `.hbc` col
 
 ### apps/storybook (Vite)
 
-207 JS files, 10,635,089 raw bytes, 2,787,683 gzip bytes (level 9). The largest are Storybook's own manager runtime (`sb-manager/globals-runtime.js`, 3,310,137 raw), `assets/iframe-*.js` (1,155,666) and `assets/three.webgpu-*.js` (1,118,352). This target has no treemap; see BLOCKERS.md.
+207 JS files, 10,635,089 raw bytes, 2,787,683 gzip bytes (level 9). The largest are Storybook's own manager runtime (`sb-manager/globals-runtime.js`, 3,310,137 raw), `assets/iframe-*.js` (1,155,666) and `assets/three.webgpu-*.js` (1,118,352). This target had no treemap at baseline; the CI job uploads one now (see [CI guard](#ci-guard-phase-6)).
 
 ## What is in the bundle
 
@@ -574,7 +574,7 @@ Two jobs in `.github/workflows/ci.yml` run on every pull request and push to `ma
 2. `expo export` per platform, with Hermes bytecode and again with `--no-bytecode`. Hermes runs on the ubuntu runner: `hermes-compiler` 260318099.0.5 ships `linux64-bin/hermesc`, and the first CI run produced `.hbc` files of 5,100,964 (iOS) and 5,278,980 (Android) bytes, the same as the macOS measurement above. The budget is on `.hbc` bytes, as the brief asks. Each export spends 160 to 200 seconds in Metro on a hosted runner. Run one after another in a single job, the four took 6 minutes; started side by side in one job they took 6 minutes 20 seconds, so each platform now has its own runner.
 3. `storybook build`, for a gzip total of every emitted `.js` file. It adds about 5 seconds.
 4. `check-budgets.py docs/perf/budgets.json`: fails when a size is over budget, when any `TREESHAKE_PROBE_*` literal is in a web client file (`static/`) or in either native bundle (`.hbc` and `.js`), or when a native bundle carries the other platform's literal. The report goes to the job summary and the log, and each failure is also an `::error` annotation.
-5. Treemaps: source-map-explorer 2.5.3 over each native JS bundle and `next analyze --output` for web, uploaded with the report as the `bundle-size-<PR number>` artifact (kept 14 days). Storybook has no treemap; see BLOCKERS.md.
+5. Treemaps: source-map-explorer 2.5.3 over each native JS bundle, `next analyze --output` for web, and `rollup-plugin-visualizer` 7.1.3 for Storybook (`treemaps/storybook.html`, written during the Storybook build when `STORYBOOK_TREEMAP` is set), uploaded with the report as the `bundle-size-<PR number>` artifact (kept 14 days). The visualizer only reads the preview bundle: with and without it, every file under `storybook-static/assets/` is byte-identical. Two Storybook manager addon bundles (`sb-addons/*/manager-bundle.js`, built by Storybook's own esbuild step, which `viteFinal` does not touch) differed by one minifier-chosen variable name between those two builds (2,789,079 and 2,789,080 gzip bytes in total), so the Storybook total can move by a byte from run to run.
 
 Budgets (`docs/perf/budgets.json`) are the final numbers above plus 3%, rounded down:
 
