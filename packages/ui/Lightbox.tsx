@@ -17,7 +17,7 @@ import type { District } from './district/districts';
  * pips for the position, and a counter in the display face. The photo
  * itself is never tinted.
  */
-const box = tv({
+const box = /*#__PURE__*/ tv({
   slots: {
     scrim: 'flex-1 bg-ink-950/95',
     tile:

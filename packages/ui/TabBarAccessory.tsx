@@ -12,7 +12,7 @@ import type { District } from './district/districts';
 // or a solid tone face (`accent`). Kit Text does not inherit colour from its
 // parent, so children colour themselves: `text-ink-50` / `text-silver-300` on
 // the slab, `TONE_CLASSES[tone].onFace` on the accent face.
-const accessory = tv({
+const accessory = /*#__PURE__*/ tv({
   slots: {
     root:
       'w-full border-t-2 border-ink-800 transition-opacity duration-base motion-reduce:transition-none ' +

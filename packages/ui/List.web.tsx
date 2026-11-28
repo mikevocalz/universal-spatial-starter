@@ -16,7 +16,7 @@ import type { ListProps, ListItemProps } from './List.types';
  * refresh has no web equivalent, so `onRefresh` is accepted and ignored to
  * keep one prop set across platforms.
  */
-const list = tv({
+const list = /*#__PURE__*/ tv({
   slots: {
     root: 'relative mb-1.5 mr-1.5',
     plate: 'absolute inset-0 translate-x-1.5 translate-y-1.5 bg-ink-950',

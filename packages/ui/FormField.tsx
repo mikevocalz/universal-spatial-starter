@@ -10,7 +10,7 @@ import type { District } from './district/districts';
 // own input: the label is the neon nameplate (a solid tone tag in the display
 // face), the error is the themed danger colour in the display face. Presentational only; the
 // control comes in as children, controlled by the parent.
-const formField = tv({
+const formField = /*#__PURE__*/ tv({
   slots: {
     root: NEON_FIELD.root,
     label: NEON_FIELD.label,

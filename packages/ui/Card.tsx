@@ -36,7 +36,7 @@ const NOTCH_ON_INK =
 const NOTCH_ON_WHITE =
   '[--color-text:var(--color-white)] [--color-text-muted:var(--color-white)] [--color-text-secondary:var(--color-white)]';
 
-const neonCard = tv({
+const neonCard = /*#__PURE__*/ tv({
   slots: {
     face: 'gap-3',
     icon: 'mb-1 h-11 w-11 items-center justify-center border-2',

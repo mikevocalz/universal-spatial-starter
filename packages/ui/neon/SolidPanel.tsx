@@ -32,7 +32,7 @@ export interface SolidPanelProps {
  * light. Same shade steps as shadeSteps(), expressed as classes so it
  * styles identically on web and native with no inline styles.
  */
-const solid = tv({
+const solid = /*#__PURE__*/ tv({
   slots: {
     root: 'relative',
     plate: 'absolute inset-0',

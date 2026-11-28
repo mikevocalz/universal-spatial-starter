@@ -16,7 +16,7 @@ import { litWindow, skylineHeights } from './surface-look';
  * the district light, and a pale band sweeps across like headlights down an
  * avenue. Under reduced motion it is the same skyline, still.
  */
-const skeleton = tv({
+const skeleton = /*#__PURE__*/ tv({
   slots: {
     root: 'relative overflow-hidden border-2 border-ink-800 bg-ink-950',
     skyline: 'absolute inset-x-1 bottom-0 top-[28%] flex-row items-end gap-0.5',

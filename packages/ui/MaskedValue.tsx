@@ -11,7 +11,7 @@ import type { District } from './district/districts';
  * owns which fields are revealed, the reveal goes through the reason dialog
  * and the `console/reveal` endpoint, and navigation away re-masks.
  */
-const masked = tv({
+const masked = /*#__PURE__*/ tv({
   slots: {
     root: 'flex-row items-center gap-3',
     value: 'min-w-0 flex-1 text-base',

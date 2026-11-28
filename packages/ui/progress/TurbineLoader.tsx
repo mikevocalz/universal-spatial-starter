@@ -50,7 +50,7 @@ export interface TurbineLoaderProps {
 
 const SIZES = { xs: 40, sm: 56, md: 80, lg: 112, xl: 144 } as const;
 
-const roof = tv({
+const roof = /*#__PURE__*/ tv({
   slots: {
     root: 'relative self-start',
     deck: 'absolute inset-x-0 bottom-0 border-t-2',

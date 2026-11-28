@@ -25,7 +25,7 @@ export interface NotificationPreviewProps {
   className?: string;
 }
 
-const preview = tv(
+const preview = /*#__PURE__*/ tv(
   {
     slots: {
       root: 'w-full border border-concrete-200 bg-white p-4 shadow-sm',

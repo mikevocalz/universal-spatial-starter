@@ -54,19 +54,19 @@ function withBodyText<P extends object>(Component: React.FC<P & CN>, displayName
 // ---- generic containers (html-elements backed) ------------------------------
 
 // <div> on web, View on native.
-export const View = css(EDiv, 'View');
+export const View = /*#__PURE__*/ css(EDiv, 'View');
 
 // <span> on web, Text on native.
-export const Text = withBodyText(css(ESpan, 'Text'), 'CSS(Text)');
+export const Text = withBodyText(/*#__PURE__*/ css(ESpan, 'Text'), 'CSS(Text)');
 
 // Real <button> on web; the platform's Pressable (role="button") on native.
-export const Pressable = css(ButtonBase, 'Pressable');
+export const Pressable = /*#__PURE__*/ css(ButtonBase, 'Pressable');
 
 // Real <input> on web; the platform's TextInput on native.
-export const TextInput = css(InputBase, 'TextInput');
+export const TextInput = /*#__PURE__*/ css(InputBase, 'TextInput');
 
 // Behavioral, not semantic — RNW renders an overflow <div>.
-export const ScrollView = css(RNScrollView, 'ScrollView', {
+export const ScrollView = /*#__PURE__*/ css(RNScrollView, 'ScrollView', {
   contentContainerClassName: 'contentContainerStyle',
 }) as React.FC<
   React.ComponentProps<typeof RNScrollView> & CN & { contentContainerClassName?: string }
@@ -75,19 +75,19 @@ export const ScrollView = css(RNScrollView, 'ScrollView', {
 // ---- semantic landmarks (@expo/html-elements) --------------------------------
 // Real HTML landmarks on web, correct accessibility roles on native.
 
-export const Main = css(EMain, 'Main');
-export const Section = css(ESection, 'Section');
-export const Article = css(EArticle, 'Article');
-export const Nav = css(ENav, 'Nav');
-export const Header = css(EHeader, 'Header');
-export const Footer = css(EFooter, 'Footer');
+export const Main = /*#__PURE__*/ css(EMain, 'Main');
+export const Section = /*#__PURE__*/ css(ESection, 'Section');
+export const Article = /*#__PURE__*/ css(EArticle, 'Article');
+export const Nav = /*#__PURE__*/ css(ENav, 'Nav');
+export const Header = /*#__PURE__*/ css(EHeader, 'Header');
+export const Footer = /*#__PURE__*/ css(EFooter, 'Footer');
 
-export const H1 = withBodyText(css(EH1, 'H1'), 'CSS(H1)');
-export const H2 = withBodyText(css(EH2, 'H2'), 'CSS(H2)');
-export const H3 = withBodyText(css(EH3, 'H3'), 'CSS(H3)');
+export const H1 = withBodyText(/*#__PURE__*/ css(EH1, 'H1'), 'CSS(H1)');
+export const H2 = withBodyText(/*#__PURE__*/ css(EH2, 'H2'), 'CSS(H2)');
+export const H3 = withBodyText(/*#__PURE__*/ css(EH3, 'H3'), 'CSS(H3)');
 
 // RNW maps role="paragraph" to a real <p>; RN's Role type lags behind, hence the cast.
 const PWithRole = (props: React.ComponentProps<typeof EP>) => (
   <EP role={'paragraph' as Role} {...props} />
 );
-export const P = withBodyText(css(PWithRole, 'P'), 'CSS(P)');
+export const P = withBodyText(/*#__PURE__*/ css(PWithRole, 'P'), 'CSS(P)');

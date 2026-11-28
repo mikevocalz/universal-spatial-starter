@@ -19,7 +19,7 @@ import { css } from './html/css';
  * Lives in the kit so screens compose it from `@acme/ui` rather than importing
  * the library, matching every other primitive here.
  */
-export const KeyboardAwareScroll = css(
+export const KeyboardAwareScroll = /*#__PURE__*/ css(
   Animated.createAnimatedComponent(KeyboardAwareScrollView),
   'KeyboardAwareScroll',
 );

@@ -16,7 +16,7 @@ export interface GridCardProps {
 // Eyebrow colours hold AA on the night card (orange 7.8:1, carolina 7.9:1);
 // royal is too dark for text there, so a royal card labels in carolina.
 // ink-950 is the brand night and ink-50 the banner white.
-const card = tv({
+const card = /*#__PURE__*/ tv({
   slots: {
     root: 'relative overflow-hidden border bg-ink-950/85 p-5 shadow-card',
     lineTop: 'absolute left-0 top-0 h-px w-20',

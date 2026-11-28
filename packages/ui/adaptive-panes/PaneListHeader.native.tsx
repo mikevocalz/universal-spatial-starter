@@ -17,7 +17,7 @@ export type { PaneListHeaderProps };
 // The kit's one styling boundary: css() is what lets a raw Reanimated view
 // carry className (the same wrap KeyboardAwareScroll uses) — packages/ui has
 // no global uniwind type augmentation to lean on.
-const AnimatedHeader = css(Animated.View, 'PaneListHeaderSurface');
+const AnimatedHeader = /*#__PURE__*/ css(Animated.View, 'PaneListHeaderSurface');
 
 /**
  * The list pane's auto-hiding title bar.

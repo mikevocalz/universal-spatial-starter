@@ -492,3 +492,28 @@ Native:
 What left: the three barrel modules (`district/index.ts`, `primitives/index.tsx`, `cards/slider-items/index.ts`), on both platforms, from the export source maps; no module was added. Metro keeps every module it reaches, so a barrel on the import path ships even when nothing new comes with it. The Android `.hbc` drop is much larger than the JS drop. It is reproducible (a second `expo export` gave a byte-identical file), `hermesc -dump-bytecode` shows 31 fewer functions and an unchanged string count, and I did not find which section of the bytecode file accounts for the rest; see BLOCKERS.md.
 
 Probes: unchanged (camera, spatial and ui platform literals and the theme literal on native; none on web). Protected-module string counts: identical to 1a on every target.
+
+### 1c. Module-scope `tv()` and `css()` calls marked pure (D6)
+
+Base `ff877fe` (main after 1b). In 77 files of `packages/ui`, every `tv(...)` call (from `tailwind-variants` or `tailwind-variants/config`) and every `css(...)` call (the `html/css` component wrapper) that runs at module load now starts with `/*#__PURE__*/`: 69 `tv` and 71 `css` calls. Calls inside functions, stories and tests were left alone. The outer `bodyFace(...)` and `withBodyText(...)` wrappers around some `css` calls are not marked; they are outside D6.
+
+Why the calls are pure, from the installed sources:
+
+- `tv` (tailwind-variants 4.1.0, `dist/chunk-SRPN2IPX.js` `getTailwindVariants`): resolves options, builds a class resolver whose real resolver is created lazily on first call, and attaches metadata to the returned function. Merge adapters come from a shared default or a `WeakMap`/`Map` cache keyed by config, which memoises but changes nothing a caller can observe. It can throw on an invalid `twMergeConfig`; no call here passes one.
+- `css` on web (`html/css.web.tsx`): returns a new component that calls `useCssElement` at render, and sets `displayName` on that new function.
+- `css` on native (`html/css.native.tsx`): `withUniwind(Component)` from uniwind 1.14.0 returns a new component (`src/hoc/withUniwind.native.tsx`); store reads and listener subscriptions happen in hooks at render, not at the call. It also sets `displayName` on the new function.
+
+Web, client JS first load:
+
+| Route | Gzip before | Gzip after | Change | Raw before | Raw after | Change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `/` | 231,965 | 231,944 | -21 | 723,296 | 723,224 | -72 |
+| `/_not-found` | 184,157 | 184,136 | -21 | 600,322 | 600,250 | -72 |
+| `/game` | 306,447 | 306,426 | -21 | 1,047,391 | 1,047,319 | -72 |
+| `/hybrid` | 406,079 | 405,891 | -188 | 1,364,443 | 1,363,692 | -751 |
+| `/immersive` | 231,495 | 231,474 | -21 | 741,843 | 741,771 | -72 |
+| `/native` | 230,858 | 230,670 | -188 | 731,960 | 731,209 | -751 |
+
+Native: Hermes `.hbc` identical on both platforms (iOS 10,170,320, Android 10,291,780). Minified JS is 4 bytes larger on each (iOS 8,623,993, Android 8,729,491); the first differing byte is a minifier-chosen variable name (`V` before, `B` after) in a re-export getter, not added code. Without Expo's tree-shaking flags Metro keeps every export, so the minifier sees no unused wrapper to drop. The marks stay because they gave a small measured web gain and because they are what lets the minifier drop an unused wrapper once D7 turns on unused-export removal.
+
+Probes: unchanged. Protected-module string counts: identical to 1b on every target.

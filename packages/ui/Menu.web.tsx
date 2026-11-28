@@ -16,7 +16,7 @@ import type { MenuProps } from './Menu.types';
  * for free, with the correct semantics — no state, no listeners, no focus trap
  * to get wrong. (No role on the summary: a role there kills the toggle.)
  */
-const menu = tv({
+const menu = /*#__PURE__*/ tv({
   slots: {
     panel: 'absolute right-0 top-full z-10 mt-2 min-w-52',
     plate: 'absolute inset-0 translate-x-1.5 translate-y-1.5 bg-ink-950',

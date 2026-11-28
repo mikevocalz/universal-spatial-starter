@@ -9,7 +9,7 @@ import { Motion } from '@legendapp/motion';
 import { css } from './html/css';
 import { MotionView } from './motion';
 
-const CssMotionPressable = css(
+const CssMotionPressable = /*#__PURE__*/ css(
   Motion.Pressable as React.ComponentType<object>,
   'Motion.Pressable',
 ) as React.FC<React.ComponentProps<typeof Motion.Pressable> & { className?: string }>;

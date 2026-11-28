@@ -17,6 +17,13 @@ overrides:
   # @expo/router-server (inside @expo/cli) resolves metro-runtime for itself;
   # unify it with the catalog pin instead of letting a second copy drift in.
   "@expo/metro-runtime": 58.0.14
+  # One react-native-web for every importer. It is an optional peer of the
+  # vendored @reactvision/react-viro (and of @expo/html-elements), and
+  # packages that do not declare it got whichever copy pnpm picked
+  # (0.21.2 or 0.21.3). That split react-viro into two peer variants, the
+  # app loaded both, and release builds died at start with "Tried to
+  # register two views with the same name VRTAmbientLight".
+  react-native-web: "catalog:"
 
 # @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.1.tgz
 # (sha256 46789a08...2ad4): npm pack of github.com/mikevocalz/viro main at
@@ -101,9 +108,7 @@ catalog:
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12
   expo-image: 58.0.19
-  expo-glass-effect: 58.0.6
   expo-symbols: 58.0.5
-  "@expo/material-symbols": 0.1.1
   expo-linking: 58.0.17
   expo-router: 58.0.33
   expo-splash-screen: 58.0.15
@@ -145,13 +150,11 @@ catalog:
   # Skia v3 (Graphite by default; Android minSdk 26+). One package under two
   # names: react-native-graph imports @shopify/react-native-skia, our code
   # imports react-native-skia, and both resolve to the same 3.13.1 install.
-  # canvaskit-wasm is pinned to skia 3.13.1's own dependency, not npm latest.
   # Skia and react-native-webgpu must share one Dawn build (skia's Android
   # Gradle fails otherwise): 3.13.1 and 0.26.0 both use binaries 158.1.0.
   react-native-skia: 3.13.1
   "@shopify/react-native-skia": npm:react-native-skia@3.13.1
   react-native-graph: 1.4.0
-  canvaskit-wasm: 0.41.1
   # Skia Graphite on WebGPU (wcandillon/skia-wasm). Experimental 0.x: a minor
   # can break the API, so it stays pinned exactly. Web only; see
   # docs/SKIA_WASM.md for the version policy.
@@ -195,9 +198,7 @@ catalog:
   # ScrollTrigger and Lenis (do not add a second animation library).
   # Pinned to the known-good git commit; bump the SHA to upgrade.
   kinetrell: github:mikevocalz/Kinetrell#344de51531ce050c4311d3feb70e4d596bdc8041
-  # Kinetrell's peer set for the web adapters (kinetrell/web/*).
-  gsap: 3.15.1
-  "@gsap/react": 2.1.2
+  # apps/web imports lenis/dist/lenis.css directly.
   lenis: 1.3.29
 
   # styling
@@ -222,7 +223,6 @@ catalog:
   "@storybook/addon-a11y": 10.6.9
   "@vitejs/plugin-react": ^6.3.0
   vite: ^8.4.0
-  vite-plugin-react-native-web: ^3.2.0
   sonner: 2.0.8
   sonner-native: 0.27.0
 
@@ -240,7 +240,6 @@ catalog:
   eslint: ^9.39.5
   eslint-config-expo: ~58.0.4
   eslint-config-next: 16.4.6
-  "@eslint/eslintrc": ^3.3.7
   # exact pin: the plugin is configured by rule name and option shape
   eslint-plugin-no-barrel-files: 2.3.0
   babel-plugin-react-compiler: 1.0.0

@@ -54,7 +54,7 @@ export interface NeonDonutChartProps {
   className?: string;
 }
 
-const chart = tv({
+const chart = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full items-center gap-4 md:flex-row md:items-center md:gap-8',
     stage: 'relative items-center justify-center',

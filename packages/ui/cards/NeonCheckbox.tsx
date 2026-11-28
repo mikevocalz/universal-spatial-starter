@@ -7,7 +7,7 @@ import { NEON_FIELD } from './neon-field';
 import { resolveControlTone, toneVariants, type ControlTone } from '../district/tones';
 import type { District } from '../district/districts';
 
-const neonCheckbox = tv({
+const neonCheckbox = /*#__PURE__*/ tv({
   slots: {
     root:
       'min-h-11 flex-row items-center gap-3 self-start ' +

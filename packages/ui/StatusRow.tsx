@@ -44,7 +44,7 @@ export interface StatusRowProps {
   items: StatusRowItem[];
 }
 
-const row = tv({
+const row = /*#__PURE__*/ tv({
   slots: {
     root: 'flex-row flex-wrap items-center gap-2',
     actionItem: 'w-full flex-row flex-wrap items-center gap-x-3 gap-y-1',

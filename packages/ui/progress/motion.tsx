@@ -17,7 +17,7 @@ export { steps };
  */
 
 /** Reanimated's Animated.View with the kit's className support (Uniwind on native, react-native-css on web). */
-export const AnimatedView = css(
+export const AnimatedView = /*#__PURE__*/ css(
   Animated.View as unknown as React.ComponentType<React.ComponentProps<typeof Animated.View>>,
   'AnimatedView',
 );

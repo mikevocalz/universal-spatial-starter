@@ -10,7 +10,7 @@ import type { District } from './district/districts';
 // Kit look: a night bar, the title in the display face, and a two-step cornice
 // along the bottom edge: a tone face band over its darker plate step, the way
 // a Deco cornice reads from the street.
-const toolbar = tv({
+const toolbar = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full bg-ink-950',
     row: 'h-14 flex-row items-center justify-between gap-2 px-4 md:h-16 md:px-6',

@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
  * owns that state. `live="alert"` is only for a banner that appears in
  * response to an action; banners present on load use the default `status`.
  */
-const banner = tv({
+const banner = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full flex-row items-start gap-3 border-2 px-4 py-3',
     icon: 'mt-0.5 shrink-0',

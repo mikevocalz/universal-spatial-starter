@@ -28,30 +28,30 @@ import {
 
 // ---- layout -------------------------------------------------------------
 
-export const Page = css(
+export const Page = /*#__PURE__*/ css(
   (props: React.ComponentProps<typeof Div>) => <Div {...props} />,
   'Page',
 );
-export const Main = css(EMain, 'Main');
-export const Header = css(EHeader, 'Header');
-export const Footer = css(EFooter, 'Footer');
-export const Nav = css(ENav, 'Nav');
-export const Section = css(ESection, 'Section');
-export const Article = css(EArticle, 'Article');
-export const Aside = css(EAside, 'Aside');
+export const Main = /*#__PURE__*/ css(EMain, 'Main');
+export const Header = /*#__PURE__*/ css(EHeader, 'Header');
+export const Footer = /*#__PURE__*/ css(EFooter, 'Footer');
+export const Nav = /*#__PURE__*/ css(ENav, 'Nav');
+export const Section = /*#__PURE__*/ css(ESection, 'Section');
+export const Article = /*#__PURE__*/ css(EArticle, 'Article');
+export const Aside = /*#__PURE__*/ css(EAside, 'Aside');
 
 // A real <figure> on web (dom fork; REPO_MAP gap #12), role="figure" on native.
-export const Figure = css(FigureBase, 'Figure');
-export const Figcaption = css(FigcaptionBase, 'Figcaption');
-export const Address = css(AddressBase, 'Address');
-export const Details = css(DetailsBase, 'Details');
-export const Summary = css(SummaryBase, 'Summary');
+export const Figure = /*#__PURE__*/ css(FigureBase, 'Figure');
+export const Figcaption = /*#__PURE__*/ css(FigcaptionBase, 'Figcaption');
+export const Address = /*#__PURE__*/ css(AddressBase, 'Address');
+export const Details = /*#__PURE__*/ css(DetailsBase, 'Details');
+export const Summary = /*#__PURE__*/ css(SummaryBase, 'Summary');
 
 // ---- content ------------------------------------------------------------
 
 const HEADINGS = {
-  1: css(H1, 'H1'), 2: css(H2, 'H2'), 3: css(H3, 'H3'),
-  4: css(H4, 'H4'), 5: css(H5, 'H5'), 6: css(H6, 'H6'),
+  1: /*#__PURE__*/ css(H1, 'H1'), 2: /*#__PURE__*/ css(H2, 'H2'), 3: /*#__PURE__*/ css(H3, 'H3'),
+  4: /*#__PURE__*/ css(H4, 'H4'), 5: /*#__PURE__*/ css(H5, 'H5'), 6: /*#__PURE__*/ css(H6, 'H6'),
 } as const;
 export type HeadingProps = React.ComponentProps<typeof H1> & CN & {
   level?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -62,32 +62,32 @@ export function Heading({ level = 1, ...props }: HeadingProps) {
 }
 
 // RNW maps role="paragraph" to a real <p>; RN's Role type lags behind, hence the cast.
-export const Paragraph = bodyFace(css(
+export const Paragraph = bodyFace(/*#__PURE__*/ css(
   (props: React.ComponentProps<typeof EP>) => <EP role={'paragraph' as Role} {...props} />,
   'Paragraph',
 ), 'Paragraph');
-export const Text = bodyFace(css(Span, 'Text'), 'Text');
-export const Time = bodyFace(css(ETime, 'Time'), 'Time');
+export const Text = bodyFace(/*#__PURE__*/ css(Span, 'Text'), 'Text');
+export const Time = bodyFace(/*#__PURE__*/ css(ETime, 'Time'), 'Time');
 
 // ---- lists ----------------------------------------------------------------
 
-export const List = css(UL, 'List');
-export const ListItem = bodyFace(css(LI, 'ListItem'), 'ListItem');
+export const List = /*#__PURE__*/ css(UL, 'List');
+export const ListItem = bodyFace(/*#__PURE__*/ css(LI, 'ListItem'), 'ListItem');
 /** `<ol>`: an ordered list (a sequence the reader needs in order). */
-export const OrderedList = css(OrderedListBase, 'OrderedList');
+export const OrderedList = /*#__PURE__*/ css(OrderedListBase, 'OrderedList');
 /** `<dl>`: name/value groups. Children are DescriptionTerm + DescriptionDetails pairs. */
-export const DescriptionList = css(DescriptionListBase, 'DescriptionList');
+export const DescriptionList = /*#__PURE__*/ css(DescriptionListBase, 'DescriptionList');
 /** `<dt>`: the name in a DescriptionList group. */
-export const DescriptionTerm = css(DescriptionTermBase, 'DescriptionTerm');
+export const DescriptionTerm = /*#__PURE__*/ css(DescriptionTermBase, 'DescriptionTerm');
 /** `<dd>`: the value in a DescriptionList group. */
-export const DescriptionDetails = css(DescriptionDetailsBase, 'DescriptionDetails');
+export const DescriptionDetails = /*#__PURE__*/ css(DescriptionDetailsBase, 'DescriptionDetails');
 
 // ---- landmarks and live text ------------------------------------------------
 
 /** The `<search>` landmark around a search field and its filters. */
-export const Search = css(SearchBase, 'Search');
+export const Search = /*#__PURE__*/ css(SearchBase, 'Search');
 /** `<output>`: a live result (a check, a count). Announced politely when it changes. */
-export const Output = css(OutputBase, 'Output');
+export const Output = /*#__PURE__*/ css(OutputBase, 'Output');
 /**
  * Text for assistive technology only (captions, hidden header labels, live
  * announcements). Unstyled by design: it never draws.
@@ -97,26 +97,26 @@ export const VisuallyHidden = VisuallyHiddenBase;
 // ---- interactive / forms ---------------------------------------------------
 
 // A real <button> on web; Pressable with role="button" on native (dom fork).
-export const Button = css(ButtonBase, 'Button');
-export const Link = bodyFace(css(A, 'Link'), 'Link');
-export const Form = css(FormBase, 'Form');
-export const Fieldset = css(FieldsetBase, 'Fieldset');
-export const Legend = css(LegendBase, 'Legend');
+export const Button = /*#__PURE__*/ css(ButtonBase, 'Button');
+export const Link = bodyFace(/*#__PURE__*/ css(A, 'Link'), 'Link');
+export const Form = /*#__PURE__*/ css(FormBase, 'Form');
+export const Fieldset = /*#__PURE__*/ css(FieldsetBase, 'Fieldset');
+export const Legend = /*#__PURE__*/ css(LegendBase, 'Legend');
 // A real <label> on web (dom fork).
-export const Label = css(LabelBase, 'Label');
+export const Label = /*#__PURE__*/ css(LabelBase, 'Label');
 // A real <input> on web; single-line TextInput on native (dom fork).
-export const Input = css(InputBase, 'Input');
+export const Input = /*#__PURE__*/ css(InputBase, 'Input');
 // A real <textarea> on web; multiline TextInput on native (dom fork).
-export const Textarea = css(TextareaBase, 'Textarea');
-export const Select = css(SelectBase, 'Select');
+export const Textarea = /*#__PURE__*/ css(TextareaBase, 'Textarea');
+export const Select = /*#__PURE__*/ css(SelectBase, 'Select');
 
 // ---- table -----------------------------------------------------------------
 
-export const Table = css(ETable, 'Table');
-export const TableHeader = css(THead, 'TableHeader');
-export const TableBody = css(TBody, 'TableBody');
-export const TableRow = css(TR, 'TableRow');
-export const TableCell = bodyFace(css(TD, 'TableCell'), 'TableCell');
-export const TableHeaderCell = bodyFace(css(TH, 'TableHeaderCell'), 'TableHeaderCell');
+export const Table = /*#__PURE__*/ css(ETable, 'Table');
+export const TableHeader = /*#__PURE__*/ css(THead, 'TableHeader');
+export const TableBody = /*#__PURE__*/ css(TBody, 'TableBody');
+export const TableRow = /*#__PURE__*/ css(TR, 'TableRow');
+export const TableCell = bodyFace(/*#__PURE__*/ css(TD, 'TableCell'), 'TableCell');
+export const TableHeaderCell = bodyFace(/*#__PURE__*/ css(TH, 'TableHeaderCell'), 'TableHeaderCell');
 /** `<caption>`: the table's name. First child of Table. */
-export const TableCaption = css(TableCaptionBase, 'TableCaption');
+export const TableCaption = /*#__PURE__*/ css(TableCaptionBase, 'TableCaption');

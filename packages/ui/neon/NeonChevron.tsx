@@ -11,7 +11,7 @@ import { TONE_CLASSES, type ControlTone } from '../district/tones';
  * dropdown, select and collapsible uses it, so they all read alike.
  * Decorative: the control that owns it carries the expanded state.
  */
-const chevron = tv({
+const chevron = /*#__PURE__*/ tv({
   slots: {
     tile: 'shrink-0 items-center justify-center border-2',
     icon: 'transition-transform duration-fast motion-reduce:transition-none',

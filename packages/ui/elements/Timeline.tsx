@@ -61,7 +61,7 @@ export interface TimelineProps {
   className?: string;
 }
 
-const line = tv({
+const line = /*#__PURE__*/ tv({
   slots: {
     root: 'm-0 w-full p-0',
     item: 'flex-row',

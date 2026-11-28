@@ -17,7 +17,7 @@ import { DISABLED_FRAME_TONE, controlLook, frameTone, outerLayout, type ButtonVa
 // sink (web: the face drops into its depth plate; native: PressScale's
 // spring). Ghost has no frame: a tone label and a soft tint on hover.
 // motion-reduce kills the transitions.
-const button = tv({
+const button = /*#__PURE__*/ tv({
   slots: {
     root:
       'group shrink-0 self-start rounded-none border-0 bg-transparent transition-transform duration-fast ' +

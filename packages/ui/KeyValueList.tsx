@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
  * A null value renders the `TODO(canon)` badge — the record is on file but
  * the field is not (05-copy.md).
  */
-const kv = tv({
+const kv = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full flex-col',
     grid: 'w-full gap-x-8 gap-y-4',
