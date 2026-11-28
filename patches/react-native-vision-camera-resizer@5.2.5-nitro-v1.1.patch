@@ -1,0 +1,333 @@
+diff --git a/VisionCameraResizer.podspec b/VisionCameraResizer.podspec
+index 11727cf2b8610b2123120e15864f7c2ff4c1e818..68c4f66b2e78e5dc77e01da3c660660e0305d80f 100644
+--- a/VisionCameraResizer.podspec
++++ b/VisionCameraResizer.podspec
+@@ -1,9 +1,10 @@
+ require "json"
++require_relative "nitro_v1_cocoapods"
+ 
+ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
+ 
+-# React Native CLI 20 still requires a podspec to discover iOS dependencies.
+-# Native sources, the Metal shader bundle and dependencies are built through Package.swift (Nitro V1).
++# iOS builds through Package.swift under SwiftPM and through this pod under
++# CocoaPods (Expo). nitro_v1_cocoapods.rb mirrors the Package.swift targets.
+ Pod::Spec.new do |s|
+   s.name         = "VisionCameraResizer"
+   s.version      = package["version"]
+@@ -11,7 +12,22 @@ Pod::Spec.new do |s|
+   s.homepage     = package["homepage"]
+   s.license      = package["license"]
+   s.authors      = package["author"]
+-  s.source       = { :git => "https://github.com/margelo/react-native-vision-camera.git", :tag => "v#{s.version}" }
++  s.source       = { :git => "https://github.com/mikevocalz/react-native-vision-camera-nitro-v1.git", :tag => "#{s.version}" }
++
+   s.ios.deployment_target = "16.0"
++  s.osx.deployment_target = "13.0"
++  s.tvos.deployment_target = "16.0"
+   s.visionos.deployment_target = "1.0"
++
++  NitroV1CocoaPods.configure(
++    s,
++    package_dir: __dir__,
++    module_name: "VisionCameraResizer",
++    nitro_dependencies: ["react-native-vision-camera"],
++  )
++  # Package.swift processes shaders/ResizerKernels.metal into the package's
++  # resource bundle; MetalResizerShaderLibrary loads it from the bundle of the
++  # same name under CocoaPods.
++  s.resource_bundles = { "VisionCameraResizer" => ["shaders/ResizerKernels.metal"] }
++  s.frameworks = "Metal", "CoreVideo", "AVFoundation"
+ end
+diff --git a/apple/Metal/Bundle+resizerShaders.swift b/apple/Metal/Bundle+resizerShaders.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ba59417390fe713910df93cb9241c6a0dfc6e28
+--- /dev/null
++++ b/apple/Metal/Bundle+resizerShaders.swift
+@@ -0,0 +1,29 @@
++//
++//  Bundle+resizerShaders.swift
++//  VisionCamera
++//
++
++import Foundation
++
++extension Bundle {
++  /// The bundle that holds the compiled `ResizerKernels.metal` library.
++  ///
++  /// SwiftPM compiles the shader into the target's resource bundle (`Bundle.module`).
++  /// CocoaPods compiles it into `VisionCameraResizer.bundle` (`s.resource_bundles`), which
++  /// it copies next to the code that links this pod.
++  static var resizerShaders: Bundle? {
++    #if SWIFT_PACKAGE
++      return Bundle.module
++    #else
++      let codeBundle = Bundle(for: HybridResizerFactory.self)
++      for candidate in [codeBundle, Bundle.main] {
++        if let url = candidate.url(forResource: "VisionCameraResizer", withExtension: "bundle"),
++          let bundle = Bundle(url: url)
++        {
++          return bundle
++        }
++      }
++      return nil
++    #endif
++  }
++}
+diff --git a/apple/Metal/MetalResizerShaderLibrary.swift b/apple/Metal/MetalResizerShaderLibrary.swift
+index 21032a998ebd60da54b29b934bbe1148c3f27e28..48c49253ef682dac4bdef2eb1872ef0b3887df42 100644
+--- a/apple/Metal/MetalResizerShaderLibrary.swift
++++ b/apple/Metal/MetalResizerShaderLibrary.swift
+@@ -117,9 +117,14 @@ enum MetalResizerShaderLibrary {
+   }
+ 
+   private static func loadPrecompiledLibrary(device: MTLDevice) throws -> MTLLibrary {
+-    // SwiftPM compiles `ResizerKernels.metal` into this target's resource bundle.
++    guard let bundle = Bundle.resizerShaders else {
++      throw RuntimeError(
++        "Failed to find the `\(Self.shaderBundleName)` that holds the precompiled Metal library. "
++          + "Ensure `ResizerKernels.metal` is a resource of the VisionCameraResizer target and rebuild."
++      )
++    }
+     do {
+-      return try device.makeDefaultLibrary(bundle: Bundle.module)
++      return try device.makeDefaultLibrary(bundle: bundle)
+     } catch {
+       throw RuntimeError(
+         "Failed to load the precompiled Metal library from `\(Self.shaderBundleName)`: "
+diff --git a/nitro_v1_cocoapods.rb b/nitro_v1_cocoapods.rb
+new file mode 100644
+index 0000000000000000000000000000000000000000..1df8872196a7c86d96b34c74edfec88400c0d5f0
+--- /dev/null
++++ b/nitro_v1_cocoapods.rb
+@@ -0,0 +1,218 @@
++# Builds a Nitro V1 library with CocoaPods.
++#
++# Nitro V1 libraries build Apple targets through the Package.swift that
++# nitrogen writes. CocoaPods apps (Expo) still need a pod that compiles the same
++# sources, so this mirrors nitrogen's addNitrogenTargets() inside one pod:
++#
++#   <Module>Cxx          nitrogen/generated/shared/c++ + the library's C++ sources
++#   <Module>AppleCxx     nitrogen/generated/apple/<Module>AppleCxx (C++ that Swift imports)
++#   <Module>             the library's Swift sources + nitrogen/generated/apple/swift
++#   <Module>SwiftBridge  nitrogen/generated/apple/{c++,*.cpp,*.mm} (C++ that includes <Module>-Swift.h)
++#
++# Swift imports <Module>AppleCxx (and any extra C modules) by name, so the
++# helper writes a module map for each into ios/build/nitro-v1-modulemaps and puts
++# that directory on the Swift and clang search paths.
++#
++# Keep this file identical across Nitro V1 libraries.
++require "json"
++require "fileutils"
++
++module NitroV1CocoaPods
++  def self.package_dir_of(name, from)
++    script = "process.stdout.write(require('path').dirname(require.resolve(process.argv[1] + '/package.json', { paths: [process.argv[2]] })))"
++    dir = `node -e #{script.inspect} #{name.inspect} #{from.inspect}`.strip
++    raise "[NitroV1] #{name} is not resolvable from #{from}" if dir.empty? || !File.directory?(dir)
++    File.realpath(dir)
++  end
++
++  def self.nitro_modules_dir(package_dir)
++    package_dir_of("react-native-nitro-modules", package_dir)
++  end
++
++  def self.apple_module_name(package_dir)
++    JSON.parse(File.read(File.join(package_dir, "nitro.json"))).dig("apple", "moduleName") or
++      raise "[NitroV1] #{package_dir}/nitro.json has no apple.moduleName"
++  end
++
++  def self.modulemap_root
++    root = defined?(Pod::Config) ? Pod::Config.instance.installation_root : nil
++    base = root ? File.join(root.to_s, "build") : File.join(Dir.pwd, "build")
++    File.join(base, "nitro-v1-modulemaps")
++  end
++
++  # Writes `module <name> { umbrella header "<header>" export * }` and returns its directory.
++  def self.write_modulemap(name, header: nil, umbrella_dir: nil, requires_cplusplus: true)
++    dir = File.join(modulemap_root, name)
++    FileUtils.mkdir_p(dir)
++    body = +"module #{name} {\n"
++    body << "  requires cplusplus\n" if requires_cplusplus
++    body << "  umbrella header \"#{header}\"\n" if header
++    body << "  umbrella \"#{umbrella_dir}\"\n" if umbrella_dir
++    body << "  export *\n}\n"
++    path = File.join(dir, "module.modulemap")
++    File.write(path, body) unless File.exist?(path) && File.read(path) == body
++    dir
++  end
++
++  # CocoaPods appends a `<Module>.Swift` submodule for the generated
++  # <Module>-Swift.h to a Swift static library's module map. With C++ interop
++  # that header only compiles textually after the C++ declarations it uses (the
++  # bridge sources include it that way), so building it as a clang module fails
++  # in every pod that imports this one. SwiftPM has no such submodule; this
++  # phase removes it again once CocoaPods' "Copy generated compatibility header"
++  # phase has written the module map.
++  def self.drop_swift_submodule_phase
++    {
++      :name => "[NitroV1] Drop the Swift submodule from the module map",
++      :execution_position => :any,
++      :input_files => ["${BUILT_PRODUCTS_DIR}/${PRODUCT_MODULE_NAME}.modulemap"],
++      :output_files => ["${DERIVED_FILE_DIR}/nitro-v1-modulemap.stamp"],
++      :script => <<~'SH',
++        set -e
++        MAP="${BUILT_PRODUCTS_DIR}/${PRODUCT_MODULE_NAME}.modulemap"
++        if [ -f "$MAP" ]; then
++          /usr/bin/awk -v m="module ${PRODUCT_MODULE_NAME}.Swift {" '$0 == m { skip = 1; next } skip && $0 == "}" { skip = 0; next } !skip' "$MAP" > "$MAP.tmp"
++          /bin/mv "$MAP.tmp" "$MAP"
++        fi
++        /usr/bin/touch "${DERIVED_FILE_DIR}/nitro-v1-modulemap.stamp"
++      SH
++    }
++  end
++
++  # Nitro V1 libraries whose generated headers this one includes: the given
++  # ones plus, recursively, the Nitro libraries they list in
++  # swiftpmConfig.dependencies. Returns [[npm name, package dir], ...].
++  def self.transitive_nitro_dependencies(package_dir, direct)
++    seen = {}
++    queue = direct.map { |name| [name, package_dir] }
++    until queue.empty?
++      name, from = queue.shift
++      next if seen.key?(name)
++      dir = package_dir_of(name, from)
++      next unless File.exist?(File.join(dir, "nitro.json"))
++      seen[name] = dir
++      pkg = JSON.parse(File.read(File.join(dir, "package.json")))
++      Array(pkg.dig("swiftpmConfig", "dependencies")).each do |child|
++        queue << [child, dir] unless child == "react-native-nitro-modules"
++      end
++    end
++    seen.to_a
++  end
++
++  def self.quote(paths)
++    paths.map { |p| "\"#{p}\"" }.join(" ")
++  end
++
++  # s              the Pod::Spec
++  # package_dir    the library root (__dir__ of the podspec)
++  # module_name    nitro.json apple.moduleName; must equal s.name
++  # swift_sources  Package.swift swiftSources (default ["apple"])
++  # cxx_sources    Package.swift cxxSources (default ["cpp"])
++  # c_modules      extra clang modules Swift imports: { "Name" => "relative/include/dir" }
++  # header_dirs    extra header search dirs, relative to package_dir
++  # nitro_dependencies  npm names of Nitro V1 libraries whose specs this one uses
++  #                (Package.swift swiftpmConfig.dependencies minus react-native-nitro-modules)
++  # swift_flags / cxx_flags / defines  extra build settings
++  def self.configure(s, package_dir:, module_name:, swift_sources: ["apple"], cxx_sources: ["cpp"],
++                     c_modules: {}, header_dirs: [], nitro_dependencies: [],
++                     swift_flags: [], cxx_flags: [], defines: [])
++    package_dir = File.realpath(package_dir)
++    nitro = nitro_modules_dir(package_dir)
++    exists = ->(p) { File.exist?(File.join(package_dir, p)) }
++    swift_sources = swift_sources.select(&exists)
++    cxx_sources = cxx_sources.select(&exists)
++    gen = "nitrogen/generated"
++    apple_cxx = "#{gen}/apple/#{module_name}AppleCxx"
++
++    dir_glob = lambda do |path, exts|
++      File.directory?(File.join(package_dir, path)) ? "#{path}/**/*.{#{exts}}" : path
++    end
++
++    # Only compile units go in source_files. Headers stay in preserve_paths so
++    # CocoaPods does not symlink them into Pods/Headers: a header reached through
++    # a flattened symlink is not recognized as part of its clang module, and
++    # Swift's explicit module build then includes it twice ("redefinition of ...").
++    s.source_files = [
++      "#{gen}/shared/c++/**/*.cpp",
++      "#{apple_cxx}/**/*.cpp",
++      "#{gen}/apple/swift/**/*.swift",
++      "#{gen}/apple/c++/**/*.cpp",
++      "#{gen}/apple/*.{cpp,mm}",
++    ] + swift_sources.map { |p| dir_glob.(p, "swift") } +
++      cxx_sources.map { |p| dir_glob.(p, "c,cc,cpp,m,mm") }
++    s.preserve_paths = ["nitro.json", "Package.swift", "#{gen}/**/*.{h,hpp,modulemap}"] +
++      cxx_sources.map { |p| dir_glob.(p, "h,hpp,modulemap") }
++
++    apple_cxx_dir = write_modulemap(
++      "#{module_name}AppleCxx",
++      header: File.join(package_dir, apple_cxx, "include", "#{module_name}AppleCxx", "#{module_name}AppleCxx.h")
++    )
++    module_dirs = [apple_cxx_dir]
++    c_modules.each do |name, include_dir|
++      module_dirs << write_modulemap(name, umbrella_dir: File.join(package_dir, include_dir), requires_cplusplus: false)
++    end
++
++    dep_header_dirs = []
++    dep_swift_flags = []
++    transitive_nitro_dependencies(package_dir, nitro_dependencies).each do |dep, dep_dir|
++      dep_module = apple_module_name(dep_dir)
++      module_dirs << write_modulemap(
++        "#{dep_module}AppleCxx",
++        header: File.join(dep_dir, gen, "apple", "#{dep_module}AppleCxx", "include", "#{dep_module}AppleCxx", "#{dep_module}AppleCxx.h")
++      )
++      dep_header_dirs += [
++        File.join(dep_dir, gen, "shared", "c++", "include"),
++        File.join(dep_dir, gen, "apple", "#{dep_module}AppleCxx", "include"),
++        File.join(dep_dir, gen, "apple", "c++", "include"),
++        "${PODS_CONFIGURATION_BUILD_DIR}/#{dep_module}/Swift Compatibility Header",
++      ]
++      dep_swift_flags << "-Xfrontend -clang-header-expose-module -Xfrontend #{dep_module}=#{dep_module}-Swift.h"
++      s.dependency dep_module if nitro_dependencies.include?(dep)
++    end
++
++    cxx_header_dirs = cxx_sources.map do |p|
++      full = File.join(package_dir, p)
++      File.directory?(full) ? full : File.dirname(full)
++    end
++    header_search = [
++      File.join(package_dir, gen, "shared", "c++", "include"),
++      File.join(package_dir, apple_cxx, "include"),
++      File.join(package_dir, gen, "apple", "c++", "include"),
++      File.join(nitro, "cpp", "core", "include"),
++      File.join(nitro, "apple", "core", "include"),
++      File.join(nitro, "apple", "core", "swift-bridge", "include"),
++      File.join(nitro, "include"),
++      # <Module>-Swift.h of this pod and of NitroModules (static library pods).
++      "$(DERIVED_FILE_DIR)",
++      "${PODS_CONFIGURATION_BUILD_DIR}/NitroModules/Swift Compatibility Header",
++    ] + cxx_header_dirs + c_modules.values.map { |d| File.join(package_dir, d) } +
++      header_dirs.map { |d| File.join(package_dir, d) } + dep_header_dirs + module_dirs
++    swift_search = module_dirs + [
++      File.join(nitro, "cpp", "core", "include"),
++      File.join(nitro, "apple", "core", "include"),
++      File.join(nitro, "apple", "core", "swift-bridge", "include"),
++      File.join(nitro, "include"),
++    ]
++
++    s.pod_target_xcconfig = (s.attributes_hash["pod_target_xcconfig"] || {}).merge(
++      "CLANG_CXX_LANGUAGE_STANDARD" => "c++20",
++      "SWIFT_OBJC_INTEROP_MODE" => "objcxx",
++      "DEFINES_MODULE" => "YES",
++      "HEADER_SEARCH_PATHS" => "$(inherited) #{quote(header_search)}",
++      "SWIFT_INCLUDE_PATHS" => "$(inherited) #{quote(swift_search)}",
++      "GCC_PREPROCESSOR_DEFINITIONS" => (["$(inherited)"] + defines).join(" "),
++      "OTHER_SWIFT_FLAGS" => ([
++        "$(inherited)",
++        "-enable-upcoming-feature InternalImportsByDefault",
++        "-Xfrontend -clang-header-expose-decls=has-expose-attr-or-stdlib",
++        "-Xfrontend -clang-header-expose-module -Xfrontend NitroModules=NitroModules-Swift.h",
++      ] + dep_swift_flags + swift_flags).join(" "),
++      # The bridge sources include <Module>-Swift.h textually after the C++
++      # declarations it uses (Package.swift: -fno-modules).
++      "OTHER_CPLUSPLUSFLAGS" => (["$(inherited)", "-fno-modules", "-Wno-nullability-extension"] + cxx_flags).join(" "),
++    )
++    s.swift_version = "6.0"
++    s.script_phases = Array(s.attributes_hash["script_phases"]) + [drop_swift_submodule_phase]
++    s.dependency "NitroModules"
++  end
++end
+diff --git a/package.json b/package.json
+index 8ca3e73bea258cd24676a60f21b6156682263e88..6e2fd75fc3baf8c0e74af93a73f61b06a7ce068f 100644
+--- a/package.json
++++ b/package.json
+@@ -22,6 +22,7 @@
+     "shaders/**/*.metal",
+     "nitro.json",
+     "*.podspec",
++    "nitro_v1_cocoapods.rb",
+     "Package.swift",
+     "README.md"
+   ],

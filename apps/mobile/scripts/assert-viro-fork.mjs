@@ -17,6 +17,7 @@ const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
 const platformSource = join(root, 'components/Utilities/ViroPlatform.ts');
 const openXRSource = join(root, 'components/Utilities/VRModuleOpenXR.ts');
 const metaTargetingSource = join(root, 'plugins/metaTargeting.ts');
+const canvasContractSource = join(root, 'components/CanvasPanel/nitroCanvas.ts');
 
 const platformBody = existsSync(platformSource)
   ? readFileSync(platformSource, 'utf8')
@@ -79,6 +80,13 @@ const hasNitroRiveJsRuntime =
   existsSync(nitroIndexPath) &&
   readFileSync(nitroIndexPath, 'utf8').includes('createRiveCanvasRuntime');
 
+// rive.5 and later nitro-canvas-in-Vision builds dropped CanvasSourceSurfaces
+// and export frames through nitro_canvas_lookup_v2. Viro forks older than
+// 3.3.0-moyo.0 only know the reflection path and fail at runtime.
+const hasCanvasLookupV2 =
+  existsSync(canvasContractSource) &&
+  readFileSync(canvasContractSource, 'utf8').includes('nitro_canvas_lookup_v2');
+
 const expoPeers = String(pkg.peerDependencies?.expo ?? '');
 const rnPeers = String(pkg.peerDependencies?.['react-native'] ?? '');
 const sdk58PeerLane =
@@ -93,7 +101,8 @@ const forkCompatible =
   hasSpatialLayout &&
   hasOpenXRBridge &&
   hasOpenXRCapabilityProbe &&
-  hasMetaVrGlassesTargeting;
+  hasMetaVrGlassesTargeting &&
+  hasCanvasLookupV2;
 
 if (!forkCompatible) {
   console.error(`
@@ -124,6 +133,7 @@ Required fork capabilities:
   ViroSpatialLayout
   VRModuleOpenXR
   typed OpenXR runtime capability probe
+  nitro_canvas_lookup_v2 canvas bridge (3.3.0-moyo.0 or later)
 `);
   process.exit(1);
 }
@@ -140,18 +150,17 @@ if (
 The Viro fork is present, but ViroRivePanel loads nitro-canvas-in-Vision lazily;
 it is not bundled transitively by @reactvision/react-viro.
 
-Install/link the current private package before running a native/headset build:
+The pnpm-workspace.yaml catalog pins nitro-canvas-in-Vision to the vendored
+Nitro V1 build (vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz).
+Something resolved a different copy or none. Restore the catalog pin, then:
 
-  pnpm --filter mobile add "nitro-canvas-in-Vision@github:mikevocalz/nitro-canvas-in-Vision#decax9-three-panel"
+  pnpm install
 
 Required Nitro capabilities:
   createRiveCanvasRuntime
   Rive 11 RiveCanvasSession bridge
   NitroRiveCanvas native control module
   GPU frame presentation into the AHardwareBuffer Viro samples
-
-Public web/CI clones do not need this private package unless they invoke a
-native/headset command.
 `);
   process.exit(1);
 }

@@ -47,10 +47,11 @@ const checks = [
   ['app/build.gradle', [
     "implementation project(path: ':react_viro')",
     "implementation project(path: ':viro_renderer')",
-    // Meta spatial layout (metaSpatialLayout) is a fork plugin option.
-    ...(viroFork
-      ? ['com.meta.metavrx:metavrx-bom:1.2026.1.0', 'layout-react-compat', 'layout-window-react-compat']
-      : []),
+    // Meta VR Layout SDK: expo-horizon-core (metaLayoutSdk) links it into the
+    // quest flavor only and strips it from mobile and pico.
+    'questImplementation platform("com.meta.metavrx:metavrx-bom:1.2026.1.0")',
+    'questImplementation "com.meta.metavrx.layout:layout-react-compat"',
+    'questImplementation "com.meta.metavrx.layout:layout-window-react-compat"',
     'flavorDimensions += "device"',
     'mobile { dimension "device" }',
     'pico {',
@@ -73,14 +74,16 @@ const checks = [
   ['app/src/main/AndroidManifest.xml', [
     `android:scheme="${scheme}"`,
     'android:name=".VRActivity"',
+    'android:glEsVersion="0x00030000"',
+  ]],
+  // Viro 3.3 writes the Horizon OS entries into the quest flavor manifest, so
+  // the phone and PICO APKs no longer advertise a Quest VR launcher.
+  ['app/src/quest/AndroidManifest.xml', [
     'com.oculus.intent.category.VR',
-    'com.oculus.supportedDevices',
     'horizonos.permission.USE_ANCHOR_API',
     'com.oculus.permission.HAND_TRACKING',
     'com.oculus.feature.PASSTHROUGH',
-    'android:glEsVersion="0x00030000"',
-  ]],
-  ['app/src/quest/AndroidManifest.xml', [
+    'com.meta.store.defaultDeviceTargets" android:value="quest2+"',
     'com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s"',
     'android:defaultWidth="1280dp"',
     'android:defaultHeight="800dp"',
@@ -114,7 +117,16 @@ for (const [relative, needles] of checks) {
   }
 }
 
+// expo-pico's viroRendererOverlay swaps in a renderer built against Viro
+// 3.0.2, which lacks nitro_canvas_lookup_v2, so PICO Rive panels would fail.
+if (read('app/build.gradle').includes('**/libviro_renderer.so')) {
+  failures.push('app/build.gradle: PICO must ship Viro\'s own libviro_renderer.so (set viroRendererOverlay: false)');
+}
+
 const manifest = read('app/src/main/AndroidManifest.xml');
+if (manifest.includes('com.oculus.intent.category.VR')) {
+  failures.push('app/src/main/AndroidManifest.xml: the Quest VR category must stay in the quest flavor');
+}
 if (manifest.includes('android.permission.SYSTEM_ALERT_WINDOW') &&
   !read('app/src/quest/AndroidManifest.xml').includes(
     'android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove"',

@@ -69,6 +69,9 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     ],
     'expo-image',
     'react-native-webgpu',
+    // Pods the Nitro V1 podspecs need that CocoaPods trunk does not serve
+    // (SimdUTF, RiveRuntime 6.31.0). See plugins/withNitroV1Pods.js.
+    './plugins/withNitroV1Pods',
     // Adds the device flavors (mobile, quest) and the Quest manifest: VR
     // intent category, headtracking, hand tracking and supported devices.
     // Build with `pnpm --filter mobile android:quest` (questDebug).
@@ -82,6 +85,10 @@ const config: ExpoConfig & { newArchEnabled: true } = {
         supportedDevices: 'quest2|questpro|quest3|quest3s',
         disableVrHeadtracking: false,
         allowBackup: false,
+        // Meta VR Layout SDK (spatial windows), linked into the quest flavor
+        // only. Viro 3.3's own metaSpatialLayout option would add it to every
+        // flavor, so it skips flavored projects and points here instead.
+        metaLayoutSdk: true,
       },
     ],
     [
@@ -96,13 +103,18 @@ const config: ExpoConfig & { newArchEnabled: true } = {
           questAppId:
             process.env.EXPO_PUBLIC_META_QUEST_APP_ID ??
             process.env.META_QUEST_APP_ID,
-          metaSpatialLayout: true,
-          metaSpatialLayoutBomVersion: '1.2026.1.0',
+          // Off: expo-horizon-core's metaLayoutSdk links the Layout SDK into
+          // the quest flavor (see above).
+          metaSpatialLayout: false,
           metaVrGlassesCompatible: true,
           // Same value expo-horizon-core derives from supportedDevices (quest2 and up).
           // Viro's quest3+ default would conflict in the quest manifest merge.
           metaDefaultDeviceTargets: 'quest2+',
           questArm64Only: true,
+          // The starter renders its own responsive shell and spatial windows
+          // (packages/app, ForkSpatialLayout), so Viro 3.3's optional
+          // @viro-external/spatial-shell is not installed.
+          spatialShell: false,
         },
       },
     ],
@@ -136,10 +148,12 @@ const config: ExpoConfig & { newArchEnabled: true } = {
         ndkAbiFilters: true,
         // Declares the system OpenXR runtime library Viro loads.
         openXrLoaderDeclaration: true,
-        // Public Viro 3.0.2 puts PICO's origin at eye level, so the floor
-        // would sit at waist height. The overlay renderer moves it to the
-        // floor and maps controller B to back.
-        viroRendererOverlay: true,
+        // Off: expo-pico's overlay renderer was built against Viro 3.0.2 to
+        // add a floor origin and the PICO 4 controller profile. Viro 3.3's own
+        // renderer has both (LOCAL_FLOOR, bytedance/pico4_controller) plus the
+        // nitro_canvas_lookup_v2 path Rive panels need; the overlay would
+        // replace it with one that has neither lookup path.
+        viroRendererOverlay: false,
         developerTools: true,
         enableEmulatorOptimizations: false,
         targetSdkVersion: 34,

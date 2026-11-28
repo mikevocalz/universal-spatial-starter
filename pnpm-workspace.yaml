@@ -18,13 +18,24 @@ overrides:
   # unify it with the catalog pin instead of letting a second copy drift in.
   "@expo/metro-runtime": 58.0.14
 
-# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.0.2-moyo.1.tgz:
-# an npm pack of the mikevocalz/viro fork pinned at commit 5393d00744f4. The
-# fork is a private repo, so a git/tarball URL would fail in CI without
-# credentials. Regenerate with: npm pack the pinned checkout (dist/ is
-# committed upstream, so no build step is needed). Its peer range covers Expo
-# 58 and React Native 0.88. apps/mobile/scripts/assert-viro-fork.mjs still
-# guards native commands against a resolution that drifts back to npm.
+# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.1.tgz
+# (sha256 46789a08...2ad4): npm pack of github.com/mikevocalz/viro main at
+# baa1a3787a80 (upstream v3.3.0 plus the nitro_canvas_lookup_v2 bridge, with lookup mode chosen per canvasSource), with
+# renderer binaries from mikevocalz/virocore 8112fb1cf040. The tarball also
+# carries a visionOS ViroKit.xcframework that is gitignored upstream, so a git
+# URL would not reproduce it. Regenerate with npm pack (its prepare script runs
+# the build) in a clean checkout at that commit. Its peer range covers Expo 58
+# and React Native 0.88. apps/mobile/scripts/assert-viro-fork.mjs still guards
+# native commands against a resolution that drifts back to npm.
+#
+# nitro-canvas-in-Vision is vendored at
+# vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz (sha256
+# afd99d0a...0fdd): npm pack of the release staging (scripts/
+# build-release-branches.mjs) of mikevocalz/nitro-canvas-in-Vision-nitro-v1
+# nitro-v1 at 8706d3f73de8 (the Nitro V1 port of rive.5, with the CocoaPods
+# podspec and expo-gl as an optional peer).
+# That repo is private, so a github: spec would fail CI's frozen install. The
+# package has no build step (lib/ and nitrogen/ are committed).
 # Known, accepted peer warnings (pnpm 12.8.1 ignored the packageExtensions that
 # used to sit here: removing them left the resolved graph unchanged, so they
 # were dropped on 2026-10-04).
@@ -35,7 +46,8 @@ overrides:
 allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
   # build to run. Bump the tarball together with the catalog pin.
-  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.0.2-moyo.1.tgz": false
+  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.1.tgz": false
+  "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz": false
   # kinetrell ships source for git consumers; its `prepare` runs tsdown to
   # emit dist/ (the exports map only resolves against built files).
   "kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/344de51531ce050c4311d3feb70e4d596bdc8041": true
@@ -83,6 +95,8 @@ catalog:
   "@expo/env": 2.6.0
   "@expo/metro-runtime": 58.0.17
   expo-asset: 58.0.21
+  # Reads bundled .riv bytes for ViroRivePanel (packages/spatial/useRiveBytes).
+  expo-file-system: 58.0.15
   expo-constants: 58.0.16
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12
@@ -151,10 +165,12 @@ catalog:
   "@typegpu/gl": 0.12.11
 
   # spatial / XR / Rive
-  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.0.2-moyo.1.tgz
+  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.1.tgz
   "@reactvision/viro-web-renderer": 1.4.0
   "@metavr/layout-compat": 1.1.0
   "@metavr/layout-window-compat": 1.1.0
+  # Loaded lazily by ViroRivePanel; see the vendoring note at the top.
+  nitro-canvas-in-Vision: file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz
   # Nitro V1 port of 0.5.20 (npm still ships Nitro 0.37 only).
   "@rive-app/react-native": github:mikevocalz/rive-react-native-nitro-v1#release/rive-react-native
   "@rive-app/react-webgl2": 4.41.0
@@ -228,6 +244,23 @@ catalog:
   babel-plugin-react-compiler: 1.0.0
   turbo: 2.11.13
 
+# Nitro V1 ships discovery-only podspecs (iOS builds through Package.swift),
+# which CocoaPods rejects as empty. These patches add podspecs that compile
+# the same sources, until the ports release them:
+# - react-native-nitro-modules: NitroModules.podspec, plus
+#   apple/cocoapods/SimdUTF.podspec (apps/mobile/plugins/withNitroV1Pods.js
+#   adds that pod and RiveRuntime 6.31.0 to the Podfile)
+# - react-native-nitro-image, @rive-app/react-native, react-native-vision-camera
+#   (+ -worklets, -resizer), react-native-fast-tflite: the podspecs and the
+#   shared nitro_v1_cocoapods.rb from the open PRs on each port's nitro-v1
+#   branch (nitro-image #1, rive #1, vision-camera #7, fast-tflite #6)
 patchedDependencies:
+  '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch
+  react-native-fast-tflite@3.0.1-nitro-v1.0: patches/react-native-fast-tflite@3.0.1-nitro-v1.0.patch
   react-native-graph@1.4.0: patches/react-native-graph@1.4.0.patch
+  react-native-nitro-image@0.15.2-nitro-v1.1: patches/react-native-nitro-image@0.15.2-nitro-v1.1.patch
+  react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch
   react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch
+  react-native-vision-camera-resizer@5.2.5-nitro-v1.1: patches/react-native-vision-camera-resizer@5.2.5-nitro-v1.1.patch
+  react-native-vision-camera-worklets@5.2.5-nitro-v1.1: patches/react-native-vision-camera-worklets@5.2.5-nitro-v1.1.patch
+  react-native-vision-camera@5.2.5-nitro-v1.1: patches/react-native-vision-camera@5.2.5-nitro-v1.1.patch
