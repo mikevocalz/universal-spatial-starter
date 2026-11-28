@@ -344,15 +344,37 @@ node docs/perf/scripts/barrels.mjs .
 
 Gates run on this branch: `pnpm typecheck` (9/9 tasks), `pnpm lint` (9/9 tasks; two existing warnings in `packages/ui/VirtualList.web.tsx` and `packages/ui/form.stories.tsx`), `pnpm test`. Under `pnpm test`, one `@acme/theme` test failed because turbo's env filtering drops `PLAYWRIGHT_BROWSERS_PATH`; run directly, `pnpm --filter @acme/theme test` passed 389/389, `@acme/ui` 225/225, `storybook` 303/303, and `@acme/app` 8/8 and `@acme/camera` 22/22 passed under turbo.
 
+## Phase 2: app imports
+
+Every number in this section comes from the same commands as [Commands](#commands), run by the `import-rewriter` lane on one machine. Before is `main` at the base commit named in each subsection, rebuilt for the comparison; it reproduced the Step 1 tables above byte for byte (web per-route gzip, iOS and Android minified JS and `.hbc`), so the builds are deterministic and a delta of a few bytes is real. Raw outputs: `/Volumes/QNX/work/artifacts/uss-perf/lane-imports/<label>/`.
+
+### PR "perf(app): direct screen subpaths for route files" (D4)
+
+Base `93912cb`. `@acme/app` gains additive subpaths (`./screens/<Screen>`, `./screens/showcase-demos`, and `./providers/safe-area` with `react-native` / `default` conditions); `.` is unchanged. The 12 route and layout files in `apps/mobile/app` and `apps/web/app` import from those subpaths instead of the root barrel.
+
+| Target | Metric | Before | After | Delta |
+| --- | --- | ---: | ---: | ---: |
+| iOS | Hermes `.hbc` bytes | 12,034,824 | 12,033,844 | -980 |
+| iOS | minified JS bytes | 10,817,635 | 10,816,365 | -1,270 |
+| Android | Hermes `.hbc` bytes | 12,151,064 | 12,150,152 | -912 |
+| Android | minified JS bytes | 10,923,137 | 10,921,863 | -1,274 |
+| web, every route | first-load gzip bytes | see Step 1 table | identical | 0 |
+
+What left the native bundles: `packages/app/index.ts` (962 minified bytes in the Step 1 source-map-explorer data, all of it re-export getters) and `packages/app/__treeshake-probe.ts` (79 iOS, 83 Android). Every screen stays, because each is a route. Web did not change because `experimental.optimizePackageImports` already lists `@acme/app`, and Turbopack was rewriting the barrel import to the same modules.
+
+Resolution was checked in every consumer: `next build` (exit 0), `expo export` for iOS and Android with and without bytecode (exit 0), `tsc --noEmit` in `web`, `mobile` and `@acme/app`, and Node's resolver (`require.resolve`) for each subpath with and without `--conditions=react-native`; only `./providers/safe-area` differs (`index.native.ts` vs `index.web.tsx`), as intended.
+
+Probes after this PR: the `@acme/app` literal is gone from both native bundles. Nothing imports the `@acme/app` root any more, so its probe is now unreachable on every target and no longer tests shaking (same situation as `@acme/assets`; see BLOCKERS.md). The other four native probe literals are unchanged.
+
 ## Phase 1: shared packages
 
-Each Phase 1 PR re-measures with `docs/perf/scripts/measure.sh` (the same `next build` and `expo export` commands as above), then `bundle-report.py` for sizes, probe hits and protected-module string counts, and `bundle-compare.py` for the tables. "Before" is a fresh build of the PR's base commit on the same machine, not the numbers above. Its web route bytes and native `.js`/`.hbc` bytes matched the baseline tables exactly, so builds are reproducible here. Gzip of the native files differs from the baseline column by 42 or 43 bytes because `bundle-report.py` compresses with Python's `gzip.compress(level 9)` and the baseline used Node's `zlib.gzipSync(level 9)`; compare native gzip only within one table.
+Each Phase 1 PR re-measures with `docs/perf/scripts/measure.sh` (the same `next build` and `expo export` commands as above), then `bundle-report.py` for sizes, probe hits and protected-module string counts, and `bundle-compare.py` for the tables. "Before" is a fresh build of the PR's base commit on the same machine, not the numbers above. Rebuilt here, `93912cb` matched the Step 1 tables byte for byte and `28941f9` matched the Phase 2 D4 "after" numbers byte for byte, so builds are reproducible across lanes. Gzip of the native files differs from the baseline column by 42 or 43 bytes because `bundle-report.py` compresses with Python's `gzip.compress(level 9)` and the baseline used Node's `zlib.gzipSync(level 9)`; compare native gzip only within one table.
 
 Raw output: `/Volumes/QNX/work/artifacts/uss-perf/lane-pkg/<label>/`.
 
 ### 1a. `sideEffects` declared (D1)
 
-Base `93912cb`. `package.json` changes only:
+Base `28941f9` (after the D4 screen-subpath PR). `package.json` changes only:
 
 | Package | Before | After | Why |
 | --- | --- | --- | --- |
@@ -378,9 +400,9 @@ Web, client JS first load:
 
 Before, `/game`, `/hybrid` and `/immersive` shared one 478,785-byte chunk holding both the Rive WebGL2 runtime and the Viro web renderer, because each route imports `@acme/spatial`'s root and the bundler had to keep every module that root reaches. After, `/game` and `/hybrid` (which render `RivePanel`) get a chunk with Rive and no Viro web renderer, and `/immersive` (which renders `SpatialViroExperience`; its Rive surface on web is a `ViroText` placeholder) gets a chunk with the Viro renderer and no Rive runtime. Checked by searching each route's first-load chunks for `RuntimeLoader`, `rive.wasm` and `viro-web`.
 
-Native: no change. Minified JS and `.hbc` bytes are identical to the byte on both platforms (iOS 10,817,635 / 12,034,824; Android 10,923,137 / 12,151,064). Metro does not read `sideEffects` while Expo's tree-shaking switch is off (see "Babel and Metro settings"). The field is kept for native anyway because it is correct and is what `EXPO_UNSTABLE_TREE_SHAKING` reads once D7 turns it on.
+Native: no change. Minified JS and `.hbc` bytes are identical to the byte on both platforms (iOS 10,816,365 / 12,033,844; Android 10,921,863 / 12,150,152). The same result held when this change was first measured on `93912cb`. Metro does not read `sideEffects` while Expo's tree-shaking switch is off (see "Babel and Metro settings"). The field is kept for native anyway because it is correct and is what `EXPO_UNSTABLE_TREE_SHAKING` reads once D7 turns it on.
 
-Probes: unchanged on every target. Web client and server: none. iOS and Android JS and HBC: the app, camera, spatial and ui platform literals and the theme literal, one each, as at baseline.
+Probes: unchanged on every target. Web client and server: none. iOS and Android JS and HBC: the camera, spatial and ui platform literals and the theme literal, one each, as on the base commit (the app literal left with the D4 PR).
 
 Protected modules, counted in the production output before and after (same count both times unless noted):
 

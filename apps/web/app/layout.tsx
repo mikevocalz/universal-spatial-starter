@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AppShell } from '@acme/app';
+import { AppShell } from '@acme/app/screens/AppShell';
 import { Document } from './Document';
 import './rn-globals';
 import './globals.css';

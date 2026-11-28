@@ -14,7 +14,7 @@ What the packages look like today (`docs/perf/BUNDLE-BASELINE.md`, "Module forma
 
 - Every workspace package is consumed as TypeScript source with no build step. All entries are ESM.
 - `@acme/ui` has a root entry (`index.ts`, 88 re-export statements reaching 313 local files) and 15 more subpaths: `./tw`, `./primitives`, `./html`, `./gpu`, `./three`, `./skia-wasm`, `./neon`, `./elements`, `./progress`, `./haptics`, `./icons`, `./native`, `./admin`, `./adaptive-panes`, `./adaptive-panes/parts`. `./haptics` and `./icons` carry `react-native` and `default` conditions.
-- `@acme/app` exposes only `.`, a barrel over 19 local files that the five web route files and the mobile routes import.
+- `@acme/app` exposed only `.`, a barrel over 19 local files, until #10 added screen subpaths for the route files.
 - `@acme/spatial` (`.`, `./rive`), `@acme/theme` (`.`, `./theme.css`, `./theme-native.css`, `./switch`) and `@acme/assets` (`.`, `./rive`) have small maps.
 - Web already drops unused exports: no probe module reaches the Turbopack graph. Native does not, because Expo CLI's tree-shaking switch is off (baseline, "Babel and Metro settings").
 
@@ -23,7 +23,7 @@ The brief lists two constraints. A per-component `exports` map is a breaking cha
 ## Decision
 
 1. Keep every existing specifier. No `exports` key is removed or renamed in any UI package (D3). The root entry `.` stays the default import for app code.
-2. New subpaths are additive only. A package may gain a subpath when a measured build shows that a consumer's route bytes fall by importing it instead of the root. The first candidate is `@acme/app` `./screens/*` for the route files (D4), kept only if a route's client JS or Hermes bytes fall.
+2. New subpaths are additive only. A package may gain a subpath when a measured build shows that a consumer's route bytes fall by importing it instead of the root. The first one is `@acme/app` `./screens/<Screen>` and `./providers/safe-area` for the route files (D4, merged in #10 with a measured native drop of 980 iOS and 912 Android `.hbc` bytes).
 3. No per-component `exports` map for `@acme/ui` in this round. Its 15 subpaths already split the heavy areas (GPU, three, skia-wasm, admin), and web removes unused root exports today.
 4. Inside each package, files import the module that defines a name, not the package's own barrels (D2). This changes no public name.
 5. No breaking release. Because nothing is removed, existing app imports keep working unchanged; app code moves to a new subpath in the same PR that adds it.

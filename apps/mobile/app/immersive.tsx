@@ -1,4 +1,4 @@
-import { ImmersiveScreen } from '@acme/app';
+import { ImmersiveScreen } from '@acme/app/screens/ImmersiveScreen';
 import { enterImmersive } from '../src/xr/enter-immersive';
 
 export default function ImmersiveRoute() {
