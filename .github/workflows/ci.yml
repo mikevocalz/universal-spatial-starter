@@ -7,6 +7,11 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-24.04
+    # Expo tree shaking for every native production bundle this job makes.
+    # apps/mobile/metro.config.js and eas.json set the same defaults.
+    env:
+      EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH: "1"
+      EXPO_UNSTABLE_TREE_SHAKING: "1"
     steps:
       - uses: actions/checkout@v7
       - name: Fail on committed .env files

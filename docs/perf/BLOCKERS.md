@@ -54,3 +54,30 @@ At the time the rules were added, `packages/ui` had 21 barrel files that are not
 ## Android `.hbc` drop in Phase 1b is larger than its JS drop
 
 Removing three internal barrel modules from `packages/ui` cut Android minified JS by 2,964 bytes and Android Hermes bytecode by 93,192 bytes; on iOS the same change cut 2,964 and 2,112. Both Android files reproduce byte for byte. `hermesc -dump-bytecode` reports 54,230 functions before and 54,199 after, with 48,656 strings both times, so the function and string counts do not explain the size. Settling it needs a per-section size breakdown of the two `.hbc` files (function bodies, debug info, string storage); the files are in `/Volumes/QNX/work/artifacts/uss-perf/lane-pkg/main-62dcfc7/` and `.../pr2b-leaf-imports/`. Until then, treat the Android figure as measured but not attributed, and compare later Android `.hbc` budgets against the post-1b number.
+
+## Fixed by #18: the app did not start with two copies of `@reactvision/react-viro`
+
+#18 overrides `react-native-web` to the catalog version for every importer, so pnpm keeps one `react-viro` variant (`pnpm why -r @reactvision/react-viro`: "Found 1 version") and release builds start. The resolver pin described below was never committed. Original notes:
+
+On `main`, release builds stop on the splash screen with `Invariant Violation: Tried to register two views with the same name VRTAmbientLight`. It happens with Expo tree shaking off and on (iOS simulator logs in `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/smoke/ios/attempt1-flags-on-log.txt` and `control-flags-off-log.txt`). pnpm installs two peer variants of the vendored tarball: `apps/mobile` resolves `…react-viro…_0f82982389aac85849f47258a9a1c992` and `packages/spatial` resolves `…_b59a78093572d93866835d9031ce0644` (the lockfile's variants differ in their `react-native-web` peer, 0.21.4 and 0.21.3). `apps/mobile/index.js` loads one copy through `OrbitImmersiveRoot`, the screens load the other through `@acme/spatial`, and each copy calls `requireNativeComponent('VRTAmbientLight')` at module scope. Both bundles carry `"VRTAmbientLight"` twice.
+
+Tested fix, not committed (it is a separate change from D7): in `apps/mobile/metro.config.js`, resolve `@reactvision/react-viro` and its subpaths as if imported from `apps/mobile/index.js`. With it the app starts and the smoke steps pass (EXPO-TREE-SHAKING.md, "Smoke run"). The cleaner fix is in the lockfile: make `packages/spatial` resolve the same `react-native-web` peer as `apps/mobile` so pnpm keeps one variant. Either one needs its own PR; D7 can merge after it.
+
+## Expo tree shaking drops side-effecting `export const` initialisers
+
+`removeUnusedExports` in `@expo/metro-config` 58.0.24 (`build/serializer/treeShakeSerializerPlugin.js`, lines 487-497) deletes an unused `export const x = f()` without checking whether `f()` has side effects, and does so even in a file the package lists under `sideEffects`. culori's colour-space registration (`export const rgb = useMode(modeRgb)`) was lost this way, which broke every Uniwind `colour/NN` opacity class on native. The D7 branch works around it for culori only, by resolving culori to its CommonJS build. Any other dependency that registers something in an unused export initialiser would break the same way; the smoke run showed no other case, but it covers five routes on two simulators, not every screen. Worth reporting upstream to Expo with the culori example.
+
+## Android release build needs two resource checks skipped
+
+`./gradlew assembleMobileRelease` fails in `:react_viro:verifyMobileReleaseResources` and `:viro_renderer:verifyMobileReleaseResources` (`AAPT: error: resource attr/colorPrimary … not found`, and `dialogCornerRadius`, `colorAccent`, `buttonBarButtonStyle`). The Viro library modules' merged release resources reference AppCompat attributes without depending on AppCompat. Independent of tree shaking. The smoke-run APK was built with `-x` on both tasks (log: `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/gradle-mobileRelease-attempt1.log`). EAS release builds will hit the same failure until the vendored Viro package declares the dependency.
+
+## Rive on the iOS simulator and in Android Orbit Lab
+
+Both show up with Expo tree shaking off as well as on, so they are not D7 regressions, but they leave two gate steps without a positive result:
+
+- iOS simulator release build: `UnimplementedView: native component 'rive.RiveView' is not registered`; the Hybrid "Signal studio" panel is blank. The same APK on the Android emulator draws the rings.
+- Android emulator, Orbit Lab: `[OrbitLab] Rive panel failed: Cannot convert argument of type class java.util.LinkedHashMap`. I did not trace which argument the native side rejects.
+
+## No route has a Reanimated pan or layout animation
+
+D7's smoke gate asks for a gesture-driven animation and a layout animation. On native, the only Gesture Handler user is `packages/ui/adaptive-panes/PaneDivider.native.tsx`, which no route renders, and no route uses Reanimated `entering`/`exiting`/`layout`. The smoke run used scroll, the segmented control and the Game tap-to-catch for the gesture step and the kinetrell `MotionView` reveal for the layout step. If the owner wants the worklet path itself exercised, a route has to mount one.
