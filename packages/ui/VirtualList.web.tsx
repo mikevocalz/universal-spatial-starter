@@ -30,6 +30,10 @@ export function VirtualList<T>({
 }: VirtualListProps<T>) {
   const parentRef = useRef<HTMLElement>(null);
   const endFiredAt = useRef(-1);
+  // React Compiler skips this component because useVirtualizer returns
+  // functions it cannot memoize. That is the correct outcome: nothing here is
+  // memoized, and the virtualizer's values only reach plain host Views.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: data.length,
     getScrollElement: () => parentRef.current,

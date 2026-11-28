@@ -12,7 +12,6 @@ export const Profile: Story = {
     const form = useAppForm({
       defaultValues: { name: '', bio: '', terms: false, notifications: true },
       onSubmit: async ({ value }) => {
-        // eslint-disable-next-line no-alert
         alert(JSON.stringify(value, null, 2));
       },
     });

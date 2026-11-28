@@ -75,6 +75,9 @@
       ],
       "inputs": [
         "$TURBO_DEFAULTS$"
+      ],
+      "passThroughEnv": [
+        "PLAYWRIGHT_BROWSERS_PATH"
       ]
     },
     "dev": {
