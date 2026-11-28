@@ -15,10 +15,11 @@
  * Quest keeps Viro's XR navigator (Orbit Lab), which sets its own
  * intent before launching VRActivity; stock Viro takes that path only on Quest
  * branding, so this root is what PICO mounts.
+ *
+ * The registration lives in src/xr/register-immersive-scene.android.ts, which
+ * this import runs at module scope as before. iOS and web resolve
+ * register-immersive-scene.ts, which registers nothing and keeps the
+ * Android-only @expo-pico/core out of their bundles.
  */
 import 'expo-router/entry';
-import { registerImmersiveScene } from '@expo-pico/core';
-
-import { OrbitImmersiveRoot } from './src/xr/OrbitImmersiveRoot';
-
-registerImmersiveScene(OrbitImmersiveRoot);
+import './src/xr/register-immersive-scene';

@@ -1,12 +1,8 @@
-import { enterImmersiveScene, getXrMode } from '@expo-pico/core';
-import { isQuest } from '@reactvision/react-viro';
-
 /**
- * Opens Orbit Lab in PICO's immersive activity. Resolves false on phones,
- * on Quest (the Viro XR navigator owns that path) and if no immersive root is
- * registered, so the caller falls back to the inline view.
+ * iOS and web have no immersive activity: always resolves false, so the
+ * caller opens Orbit Lab inline. The PICO version is enter-immersive.android.ts;
+ * register-immersive-scene.ts explains why @expo-pico/core stays off iOS.
  */
 export async function enterImmersive(): Promise<boolean> {
-  if (isQuest || getXrMode() === 'mobile') return false;
-  return enterImmersiveScene();
+  return false;
 }
