@@ -132,8 +132,9 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     const instance = new AudioRecorder();
     instance.enableFileOutput();
 
-    const started = await instance.start();
-    if (started.status === 'error') {
+    try {
+      await instance.start();
+    } catch {
       store.current?.getState().set({
         error: 'Could not start recording. Check the microphone permission.',
       });
@@ -178,14 +179,15 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     haptics.selection();
     teardown();
 
-    const result = await recorder.current?.stop();
+    // stop() rejects when nothing was recorded or the file could not be finalized.
+    const result = await recorder.current?.stop().catch(() => undefined);
     recorder.current?.disconnect();
     void context.current?.close();
     recorder.current = null;
     context.current = null;
     analyser.current = null;
 
-    const path = result?.status === 'success' ? result.paths[0] : undefined;
+    const path = result?.paths[0];
     store.current?.getState().set({ recording: false });
 
     if (path === undefined) {
@@ -201,7 +203,7 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
     store.current?.getState().set({
       take: {
         uri: path,
-        duration: result?.status === 'success' ? result.duration : seconds,
+        duration: result?.duration ?? seconds,
         levels: captured.current,
       },
     });

@@ -97,7 +97,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
             process.env.EXPO_PUBLIC_META_QUEST_APP_ID ??
             process.env.META_QUEST_APP_ID,
           metaSpatialLayout: true,
-          metaSpatialLayoutBomVersion: '1.2026.0.0',
+          metaSpatialLayoutBomVersion: '1.2026.1.0',
           metaVrGlassesCompatible: true,
           questArm64Only: true,
         },

@@ -23,6 +23,7 @@
     "@reactvision/viro-web-renderer": "catalog:",
     "@rive-app/react-native": "catalog:",
     "@rive-app/react-webgl2": "catalog:",
+    "nitro-core": "catalog:",
     "react-native-nitro-modules": "catalog:",
     "zustand": "catalog:"
   },

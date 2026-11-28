@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv, type VariantProps } from 'tailwind-variants/config';
 import { Text as TWText } from './tw';
 import { BlurText } from './text-effects/BlurText';
 import { OutlineText } from './text-effects/OutlineText';

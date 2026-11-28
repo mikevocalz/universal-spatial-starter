@@ -1,5 +1,5 @@
 import { typeRamp, typeScale } from '@acme/theme';
-import type { TVConfig } from 'tailwind-variants';
+import type { TVCustomConfig } from 'tailwind-variants/config';
 
 /**
  * tailwind-merge does not know the theme's own font-size steps, so it reads
@@ -9,7 +9,7 @@ import type { TVConfig } from 'tailwind-variants';
  * (`typeScale`) and the mobile ramp (`typeRamp`, keys already `type-*`) as
  * font sizes keeps the size and the colour side by side.
  */
-export const TYPE_SCALE_TV: TVConfig = {
+export const TYPE_SCALE_TV: TVCustomConfig = {
   twMergeConfig: {
     extend: {
       classGroups: { 'font-size': [{ text: [...Object.keys(typeScale), ...Object.keys(typeRamp)] }] },

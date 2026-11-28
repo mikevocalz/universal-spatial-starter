@@ -49,7 +49,7 @@ const checks = [
     "implementation project(path: ':viro_renderer')",
     // Meta spatial layout (metaSpatialLayout) is a fork plugin option.
     ...(viroFork
-      ? ['com.meta.metavrx:metavrx-bom:1.2026.0.0', 'layout-react-compat', 'layout-window-react-compat']
+      ? ['com.meta.metavrx:metavrx-bom:1.2026.1.0', 'layout-react-compat', 'layout-window-react-compat']
       : []),
     'flavorDimensions += "device"',
     'mobile { dimension "device" }',

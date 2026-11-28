@@ -2,7 +2,7 @@ diff --git a/lib/module/views/SkiaView.web.js b/lib/module/views/SkiaView.web.js
 index 1f1ca89bb8a7eac0003f7d5925f20b1e07d833b6..9d2d782b7ffe3d71633bf7934f112b3e37abd5c3 100644
 --- a/lib/module/views/SkiaView.web.js
 +++ b/lib/module/views/SkiaView.web.js
-@@ -266,8 +266,12 @@ export const SkiaView = props => {
+@@ -265,8 +265,12 @@ export const SkiaView = props => {
      };
    }, [setPicture, getContext, getSize, redraw, makeImageSnapshot, measure, measureInWindow, nativeId]);
  

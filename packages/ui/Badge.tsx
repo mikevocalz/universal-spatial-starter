@@ -1,5 +1,5 @@
 'use client';
-import { tv } from 'tailwind-variants';
+import { tv } from 'tailwind-variants/config';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveTone, type District, type Tone } from './district';
 import type { NeonColorInput } from './neon/colors';
