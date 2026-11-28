@@ -145,10 +145,12 @@ const config: ExpoConfig & { newArchEnabled: true } = {
         ndkAbiFilters: true,
         // Declares the system OpenXR runtime library Viro loads.
         openXrLoaderDeclaration: true,
-        // Public Viro 3.0.2 puts PICO's origin at eye level, so the floor
-        // would sit at waist height. The overlay renderer moves it to the
-        // floor and maps controller B to back.
-        viroRendererOverlay: true,
+        // Off: expo-pico's overlay renderer was built against Viro 3.0.2 to
+        // add a floor origin and the PICO 4 controller profile. Viro 3.3's own
+        // renderer has both (LOCAL_FLOOR, bytedance/pico4_controller) plus the
+        // nitro_canvas_lookup_v2 path Rive panels need; the overlay would
+        // replace it with one that has neither lookup path.
+        viroRendererOverlay: false,
         developerTools: true,
         enableEmulatorOptimizations: false,
         targetSdkVersion: 34,

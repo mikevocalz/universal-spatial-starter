@@ -117,6 +117,12 @@ for (const [relative, needles] of checks) {
   }
 }
 
+// expo-pico's viroRendererOverlay swaps in a renderer built against Viro
+// 3.0.2, which lacks nitro_canvas_lookup_v2, so PICO Rive panels would fail.
+if (read('app/build.gradle').includes('**/libviro_renderer.so')) {
+  failures.push('app/build.gradle: PICO must ship Viro\'s own libviro_renderer.so (set viroRendererOverlay: false)');
+}
+
 const manifest = read('app/src/main/AndroidManifest.xml');
 if (manifest.includes('com.oculus.intent.category.VR')) {
   failures.push('app/src/main/AndroidManifest.xml: the Quest VR category must stay in the quest flavor');
