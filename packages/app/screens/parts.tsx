@@ -11,7 +11,7 @@ export function ScreenFrame({ title, purpose, children }: { title: string; purpo
     >
       <View aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-royal-500/10" />
       <View aria-hidden className="absolute right-24 top-12 h-40 w-40 rounded-full bg-carolina-400/5" />
-      <View className="gap-5 border-b border-ink-800/80 pb-7 md:items-start">
+      <View testID="TREESHAKE_PROBE_APP_LEAK_0001" className="gap-5 border-b border-ink-800/80 pb-7 md:items-start">
         <View className="min-w-0 max-w-3xl flex-1 gap-3">
           <Text className="text-xs font-semibold uppercase tracking-[0.24em] text-royal-300">Spatial systems lab</Text>
           <Text role="heading" aria-level={1} className="font-display text-4xl leading-tight text-silver-50 md:text-6xl">
