@@ -365,3 +365,25 @@ What left the native bundles: `packages/app/index.ts` (962 minified bytes in the
 Resolution was checked in every consumer: `next build` (exit 0), `expo export` for iOS and Android with and without bytecode (exit 0), `tsc --noEmit` in `web`, `mobile` and `@acme/app`, and Node's resolver (`require.resolve`) for each subpath with and without `--conditions=react-native`; only `./providers/safe-area` differs (`index.native.ts` vs `index.web.tsx`), as intended.
 
 Probes after this PR: the `@acme/app` literal is gone from both native bundles. Nothing imports the `@acme/app` root any more, so its probe is now unreachable on every target and no longer tests shaking (same situation as `@acme/assets`; see BLOCKERS.md). The other four native probe literals are unchanged.
+
+### PR "perf(ui): per-icon lucide imports on native" (D5)
+
+Base `28941f9` (main after D4; its tree is the one measured as "After" in the D4 table, so those numbers are the "Before" here). `packages/ui/icons.native.tsx` imported `* as L from 'lucide-react-native'`; it now imports each of its 92 icons from `lucide-react-native/icons/<file>`, and the module-scope `icon(...)` wrappers carry `/*#__PURE__*/`.
+
+Path check, in `node_modules` for the installed lucide-react-native 1.81.0: `package.json` `exports` declares `"./icons/*"` with `types` -> `./dist/types/icons/*.d.ts`, `react-native` / `import` / `browser` -> `./dist/esm/icons/*.mjs`, `require` -> `./dist/cjs/icons/*.js`. Each file name was taken from the root entry's own re-export lines (`dist/esm/lucide-react-native.mjs`), which also resolve renamed icons (`BarChart3` -> `chart-column`, `CheckSquare` -> `square-check-big`). All 92 targets exist in both `dist/esm/icons` and `dist/types/icons`.
+
+| Target | Metric | Before | After | Delta |
+| --- | --- | ---: | ---: | ---: |
+| iOS | Hermes `.hbc` bytes | 12,033,844 | 10,172,432 | -1,861,412 (-15.5%) |
+| iOS | `.hbc` gzip | 4,454,713 | 4,113,305 | -341,408 |
+| iOS | minified JS bytes | 10,816,365 | 8,626,953 | -2,189,412 (-20.2%) |
+| Android | Hermes `.hbc` bytes | 12,150,152 | 10,384,972 | -1,765,180 (-14.5%) |
+| Android | `.hbc` gzip | 4,544,648 | 4,205,030 | -339,618 |
+| Android | minified JS bytes | 10,921,863 | 8,732,451 | -2,189,412 (-20.0%) |
+| web, every route | first-load gzip bytes | see Step 1 table | identical | 0 |
+
+Module count, from the export source maps: before, 2,138 `lucide-react-native` modules per platform (2,123 icon modules, the root entry and 14 helpers); after, 106 (the 92 used icons and the same 14 helpers, no root entry). Web is unchanged because `icons.web.ts` already used named imports from `lucide-react`, which is in Next's built-in `optimizePackageImports` list.
+
+The `/*#__PURE__*/` marks change nothing today: without Expo's tree-shaking flags (D7), Metro keeps every export of a module, so no wrapper is unused in the minifier's view. They let the minifier drop an unused wrapper once unused-export removal is on.
+
+Probes after this PR: unchanged from D4. Platform check (Phase 4): the iOS `.js` and `.hbc` contain only `_IOS_` literals plus the theme default, the Android files only `_ANDROID_` literals plus the theme default; neither carries the other platform's literal.
