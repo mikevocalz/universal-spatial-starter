@@ -568,10 +568,10 @@ Numbers are from each PR body (or the section above that the PR wrote) and were 
 
 ## CI guard (Phase 6)
 
-The `bundle-size` job in `.github/workflows/ci.yml` runs on every pull request and push to `main`, next to the existing `ci` job, which it does not change. It builds each target in production mode, then runs `docs/perf/scripts/check-budgets.py`:
+Two jobs in `.github/workflows/ci.yml` run on every pull request and push to `main`, next to the existing `ci` job, which they do not change. `bundle-size-native` builds the native bundles, one runner per platform; `bundle-size` builds web and Storybook, collects the native bundles and runs `docs/perf/scripts/check-budgets.py`:
 
 1. `next build` for `apps/web` (into `.next-size`), then `web-sizes.mjs` for first-load gzip per route.
-2. `expo export` for iOS and Android, with Hermes bytecode and again with `--no-bytecode`, both platforms at once. Hermes runs on the ubuntu runner: `hermes-compiler` 260318099.0.5 ships `linux64-bin/hermesc`, and the first CI run produced `.hbc` files of 5,100,964 (iOS) and 5,278,980 (Android) bytes, the same as the macOS measurement above. The budget is on `.hbc` bytes, as the brief asks.
+2. `expo export` per platform, with Hermes bytecode and again with `--no-bytecode`. Hermes runs on the ubuntu runner: `hermes-compiler` 260318099.0.5 ships `linux64-bin/hermesc`, and the first CI run produced `.hbc` files of 5,100,964 (iOS) and 5,278,980 (Android) bytes, the same as the macOS measurement above. The budget is on `.hbc` bytes, as the brief asks. Each export spends 160 to 200 seconds in Metro on a hosted runner. Run one after another in a single job, the four took 6 minutes; started side by side in one job they took 6 minutes 20 seconds, so each platform now has its own runner.
 3. `storybook build`, for a gzip total of every emitted `.js` file. It adds about 5 seconds.
 4. `check-budgets.py docs/perf/budgets.json`: fails when a size is over budget, when any `TREESHAKE_PROBE_*` literal is in a web client file (`static/`) or in either native bundle (`.hbc` and `.js`), or when a native bundle carries the other platform's literal. The report goes to the job summary and the log, and each failure is also an `::error` annotation.
 5. Treemaps: source-map-explorer 2.5.3 over each native JS bundle and `next analyze --output` for web, uploaded with the report as the `bundle-size-<PR number>` artifact (kept 14 days). Storybook has no treemap; see BLOCKERS.md.
