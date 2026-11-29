@@ -86,6 +86,9 @@ allowBuilds:
   # the platform binary (optionalDependencies @sentry/cli-<platform>) is
   # missing. pnpm installs that package, so the script has nothing to do.
   "@sentry/cli": false
+  # posthog-js depends on core-js, whose postinstall only prints a funding
+  # banner. Nothing is built, so it stays off.
+  core-js: false
   esbuild: true
 
 # Expo SDK 58 packages were published together. Keep pnpm's 24-hour
@@ -138,6 +141,9 @@ catalog:
   # newest 8.28.x: SDK 58's bundledNativeModules.json names ~8.28.1 and npm
   # latest 8.37.0 fails `expo install --check` (docs/DEPENDENCIES-HELD.md).
   "@sentry/react-native": 8.28.1
+  # posthog-react-native's optional Expo peers (device and locale super-properties).
+  expo-device: 58.0.5
+  expo-localization: 58.0.5
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12
   expo-image: 58.0.19
@@ -311,6 +317,11 @@ catalog:
   drizzle-orm: 0.45.2
   resend: 6.41.0
   "@vercel/functions": 3.12.0
+  # product analytics, flags and experiments (docs/adr/0013). One SDK per
+  # runtime behind @acme/analytics; posthog-js is imported lazily after consent.
+  posthog-js: 1.455.4
+  posthog-react-native: 4.87.3
+  posthog-node: 6.2.0
 
   # Medusa commerce engine (apps/medusa, M0; docs/adr/0012-medusa-backend.md).
   # Every @medusajs/* package moves together at one exact version.

@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Platform, useColorScheme } from 'react-native';
 import { Link } from 'solito/link';
+import { useSensitiveScreen } from '@acme/analytics/client';
 import { KeyboardAwareScroll, PressScale } from '@acme/ui';
 import { semantic } from '@acme/theme';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
@@ -13,6 +14,8 @@ import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
  * the focused field above the keyboard on iOS and Android.
  */
 export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
+  // Replay never records a sign-in, sign-up or password screen, whatever route hosts it.
+  useSensitiveScreen(true);
   return (
     <KeyboardAwareScroll
       className="flex-1 bg-bg"

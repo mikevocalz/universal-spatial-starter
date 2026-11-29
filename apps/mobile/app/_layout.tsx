@@ -2,6 +2,7 @@ import { Stack, useSegments, type ErrorBoundaryProps } from "expo-router";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { AnalyticsRoot } from "@acme/analytics/client";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
@@ -61,6 +62,8 @@ function RootLayout() {
   return (
     <GestureRoot className="flex-1">
       <StatusBar style="auto" />
+      {/* Screen views and consent-gated PostHog loading; renders nothing. */}
+      <AnalyticsRoot />
       <KeyboardProvider>
         <SafeAreaProvider>
           <NativeShell>

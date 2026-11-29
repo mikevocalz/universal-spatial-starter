@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@acme/analytics": "workspace:*",
     "@acme/app": "workspace:*",
     "@acme/assets": "workspace:*",
     "@acme/auth": "workspace:*",

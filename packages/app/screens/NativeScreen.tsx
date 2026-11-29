@@ -1,6 +1,7 @@
 'use client';
 
 import { Platform } from 'react-native';
+import { useSensitiveScreen } from '@acme/analytics/client';
 import { CameraLab } from '@acme/camera';
 import { BottomSheet, useLayoutSize } from '@acme/ui';
 import { resolveWorkspaceLayout } from './workspace-layout';
@@ -31,6 +32,8 @@ export function NativeScreen() {
   const selected = SURFACES.find((s) => s.id === selectedId) ?? null;
   const cameraOpen = useCameraLabStore((s) => s.open);
   const setCameraOpen = useCameraLabStore((s) => s.setOpen);
+  // Session replay pauses while the camera is up (camera frames are never recorded).
+  useSensitiveScreen(cameraOpen);
 
   const list = (
     <Panel label="Surfaces" className="flex-1">
