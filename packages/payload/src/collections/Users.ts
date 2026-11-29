@@ -53,6 +53,7 @@ export const Users: CollectionConfig = {
           ['sessions', 'user'],
           ['accounts', 'user'],
           ['passkeys', 'user'],
+          ['twoFactors', 'user'],
         ] as const) {
           await req.payload.delete({ collection, where: { [field]: { equals: id } }, overrideAccess: true, req });
         }
@@ -67,6 +68,15 @@ export const Users: CollectionConfig = {
     // Bounded so a sign-up cannot store an arbitrarily large name.
     { name: 'name', type: 'text', maxLength: 120 },
     { name: 'image', type: 'text', maxLength: 2048 },
+    // Written by Better Auth's twoFactor plugin when enrolment is verified;
+    // nobody sets it over REST, or a user could switch their own 2FA off.
+    {
+      name: 'twoFactorEnabled',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { create: () => false, update: () => false },
+      admin: { readOnly: true, position: 'sidebar' },
+    },
     {
       name: 'role',
       type: 'select',

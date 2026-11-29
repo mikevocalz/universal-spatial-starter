@@ -54,6 +54,9 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
   accounts: betterAuthDefault,
   verifications: betterAuthDefault,
   passkeys: betterAuthDefault,
+  // Read-only to admins: deleting a factor while users.twoFactorEnabled
+  // stays on would lock the account out (auth/collections.ts).
+  twoFactors: { create: nobody, read: adminOnly, update: nobody, delete: nobody },
   jwks: betterAuthDefault,
   rateLimits: betterAuthDefault,
   // Payload's own collections. Preferences belong to their user; the

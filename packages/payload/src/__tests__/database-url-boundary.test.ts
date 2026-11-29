@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
-const SKIP = new Set(['node_modules', '.next', '.next-size', '.expo', '.turbo', 'dist', 'build', 'ios', 'android', '.git', 'vendor', 'storybook-static']);
+const SKIP = new Set(['node_modules', '.next', '.next-size', '.expo', '.turbo', 'dist', 'build', 'ios', 'android', '.git', 'vendor', 'storybook-static', '.vercel', '.output', '.tanstack']);
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|json|ya?ml)$|(^|\/)\.env\.example$/;
 
 function walk(dir: string, out: string[] = []): string[] {

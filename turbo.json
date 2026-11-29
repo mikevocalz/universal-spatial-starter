@@ -85,6 +85,19 @@
     "dev": {
       "persistent": true,
       "cache": false
+    },
+    "admin-vite#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULTS$",
+        "../../.env*",
+        "../../packages/payload/**"
+      ],
+      "outputs": [
+        ".vercel/output/**"
+      ]
     }
   }
 }

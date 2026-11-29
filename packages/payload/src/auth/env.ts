@@ -36,6 +36,8 @@ export interface AuthEnv {
   baseURL: string;
   /** Public origin of the storefront, if it is not the same host. */
   siteURL: string | undefined;
+  /** Public origin of apps/admin-vite, which serves the admin and the same API for it. */
+  adminURL: string | undefined;
   secret: string | undefined;
   /** Extra trusted origins (preview hosts, Expo dev URLs). The baseURL origin is always trusted. */
   trustedOrigins: string[];
@@ -89,6 +91,8 @@ export function readAuthEnv(env: Env): AuthEnv {
     isProduction,
     baseURL: readBaseURL(env, isProduction),
     siteURL: clean(env.NEXT_PUBLIC_SITE_URL),
+    // Development runs the admin on Vite's fixed port (apps/admin-vite/vite.config.ts).
+    adminURL: clean(env.ADMIN_URL) ?? (isProduction ? undefined : 'http://localhost:5174'),
     secret,
     trustedOrigins: list(env.BETTER_AUTH_TRUSTED_ORIGINS),
     nativeAppOrigin: clean(env.AUTH_NATIVE_APP_ORIGIN) ?? 'spatialstarter://',
