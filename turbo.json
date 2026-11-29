@@ -78,7 +78,8 @@
         "$TURBO_DEFAULTS$"
       ],
       "passThroughEnv": [
-        "PLAYWRIGHT_BROWSERS_PATH"
+        "PLAYWRIGHT_BROWSERS_PATH",
+        "ATELIER_TEST_DATABASE_URL"
       ]
     },
     "dev": {

@@ -7,6 +7,23 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-24.04
+    # packages/payload's integration test runs Payload and Better Auth against
+    # this throwaway Postgres (docs/adr/0011-neon-and-bunny-media.md): no Neon,
+    # no credentials, wiped by the test itself.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: atelier
+          POSTGRES_PASSWORD: atelier
+          POSTGRES_DB: starter_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atelier -d starter_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     # Expo tree shaking for every native production bundle this job makes.
     # apps/mobile/metro.config.js and eas.json set the same defaults.
     env:
@@ -30,7 +47,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # packages/theme's scheme-scope test renders in headless Chromium.
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm --filter web --filter @acme/ui --filter @acme/theme --filter @acme/assets --filter @acme/app test
+      - run: pnpm --filter web --filter @acme/ui --filter @acme/theme --filter @acme/assets --filter @acme/app --filter @acme/payload test
+        env:
+          ATELIER_TEST_DATABASE_URL: postgresql://atelier:atelier@localhost:5432/starter_test
       # android/ is generated (CNG); build it before checking the XR contract.
       # No PICO_APP_ID: expo-pico rejects placeholder IDs, and the pico flavor
       # builds without one (PICO OS won't launch it, which CI never does).

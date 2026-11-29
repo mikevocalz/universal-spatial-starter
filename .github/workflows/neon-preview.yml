@@ -1,0 +1,81 @@
+# One Neon branch per pull request, migrated on creation and deleted when the
+# PR closes (docs/adr/0011-neon-and-bunny-media.md, "Preview and test
+# databases"). Inert until the owner sets the repository variable
+# NEON_PROJECT_ID, the variable NEON_PREVIEW_PARENT and the secret
+# NEON_API_KEY; until then both jobs skip.
+#
+# Never touches the production branch, and never copies it: the PR branch is
+# a copy-on-write child of NEON_PREVIEW_PARENT, which must name a branch of
+# seed or scrubbed data, never production (a child of production would carry
+# real sessions and password hashes into code a PR can change). The job
+# refuses the parent names `main` and `production`. Migrations run against the
+# child's direct connection string.
+name: Neon preview branch
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency:
+  group: neon-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    if: >-
+      github.event.action != 'closed' &&
+      vars.NEON_PROJECT_ID != '' &&
+      vars.NEON_PREVIEW_PARENT != '' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BRANCH: preview/pr-${{ github.event.pull_request.number }}
+      PARENT: ${{ vars.NEON_PREVIEW_PARENT }}
+    steps:
+      - name: Refuse a production parent
+        run: |
+          case "$PARENT" in main|production|"") echo "::error::NEON_PREVIEW_PARENT must be a seed or scrubbed branch, not '$PARENT'"; exit 1;; esac
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: branch
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: ${{ env.BRANCH }}
+          parent_branch: ${{ env.PARENT }}
+          database: ${{ vars.NEON_DATABASE || 'neondb' }}
+          role: ${{ vars.NEON_ROLE || 'neondb_owner' }}
+      - name: Migrate the preview branch
+        # The direct (non-pooled) URL: migrations need session state that the
+        # PgBouncer pooler does not keep.
+        env:
+          DATABASE_URL: ${{ steps.branch.outputs.db_url }}
+        run: |
+          echo "::add-mask::$DATABASE_URL"
+          pnpm --filter @acme/payload migrate
+          pnpm --filter @acme/payload migrate:status
+
+  delete:
+    if: >-
+      github.event.action == 'closed' &&
+      vars.NEON_PROJECT_ID != '' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: preview/pr-${{ github.event.pull_request.number }}

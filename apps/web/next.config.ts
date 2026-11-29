@@ -61,6 +61,23 @@ const nextConfig: NextConfig = {
   // Router, where scroll restoration on back/forward is built in and cannot be
   // toggled. To stop a navigation scrolling to top, pass `scroll={false}` on the
   // link or `router.push(href, { scroll: false })` instead.
+  // Payload, its Postgres adapter and Better Auth run from node_modules on the
+  // server instead of being bundled: they load native and dynamic modules
+  // (pg, drizzle, sharp) that Turbopack should not trace into a route chunk.
+  // @acme/payload is TypeScript source, so Next compiles it and these stay
+  // external imports from it (app/payload-api/[...slug]/route.ts).
+  serverExternalPackages: [
+    'payload',
+    '@payloadcms/db-postgres',
+    '@payloadcms/drizzle',
+    '@payloadcms/ui',
+    '@delmaredigital/payload-better-auth',
+    'better-auth',
+    '@better-auth/passkey',
+    'drizzle-orm',
+    'pg',
+    'resend',
+  ],
   transpilePackages: [
     '@acme/ui',
     '@acme/app',

@@ -117,9 +117,6 @@ catalog:
   expo-font: 58.0.12
   expo-image: 58.0.19
   expo-linking: 58.0.17
-  # W4b auth client (ADR 0010: the better-auth family moves together at 1.7.29).
-  better-auth: 1.7.29
-  "@better-auth/passkey": 1.7.29
   # Native sign-in: SecureStore holds the session token; Apple, Google and
   # passkey use the system sheets (packages/app/account/*.native.ts).
   expo-apple-authentication: 58.0.3
@@ -247,6 +244,30 @@ catalog:
   "@legendapp/list": 3.9.2
   zustand: 5.1.0
 
+  # Payload v4 and auth (W4, docs/adr/0010-payload-and-auth-versions.md).
+  # Payload is on npm's `beta` line (latest is the v3 line); every
+  # @payloadcms/* package moves with `payload` at one exact version.
+  payload: 4.0.0-beta.12
+  "@payloadcms/db-postgres": 4.0.0-beta.12
+  "@payloadcms/ui": 4.0.0-beta.12
+  # The `next` line; `latest` (0.14.x) is the Payload 3 line.
+  "@delmaredigital/payload-better-auth": 0.40.0-next.2
+  # The better-auth family moves together: passkey peers better-auth exactly.
+  better-auth: 1.7.29
+  "@better-auth/passkey": 1.7.29
+  # Imported by the patch regression tests; carries a patch.
+  "@better-auth/core": 1.7.29
+  # Pinned so a different resolved version cannot skip its patch
+  # (patches/better-call@1.4.6.patch). better-auth 1.7.29 depends on 1.4.6.
+  better-call: 1.4.6
+  # payload-better-auth's Postgres adapter imports drizzle-orm
+  # (dist/adapter/atomic-postgres.js:1). 0.45.2 is the exact version both it
+  # and @payloadcms/drizzle 4.0.0-beta.12 depend on, so one copy serves both;
+  # 0.45.4 is newer (docs/DEPENDENCIES-HELD.md).
+  drizzle-orm: 0.45.2
+  resend: 6.41.0
+  "@vercel/functions": 3.12.0
+
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0
   "@storybook/react-vite": 10.6.9
@@ -293,6 +314,13 @@ catalog:
 # 74630fe49982, built from nitro-v1 bdd57f5 after #7) ship the podspecs and
 # nitro_v1_cocoapods.rb.
 patchedDependencies:
+  # Payload's APIError shares the name "APIError" with better-call's, and both
+  # isAPIError checks match on the name alone, so a Payload error thrown while
+  # Better Auth writes through the Payload adapter answers 200 with an empty
+  # body. Regression tests: packages/payload/src/__tests__/patches.test.ts and
+  # integration.test.ts. Notes and upstream text: docs/evidence/W4/PATCHES.md.
+  "@better-auth/core@1.7.29": patches/@better-auth__core@1.7.29.patch
+  better-call@1.4.6: patches/better-call@1.4.6.patch
   '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch
   # ExpoModulesMacros scan-modules timeout: 5000 ms hardcoded at build/platforms/apple/moduleScanner.js:140
   # (src/platforms/apple/moduleScanner.ts:153); EXPO_MODULES_SCAN_TIMEOUT_MS overrides the patched 30000 default.
