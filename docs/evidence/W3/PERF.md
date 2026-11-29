@@ -48,6 +48,36 @@ The Gradle build compiles the `@expo/ui` Compose views these forks call into, bu
 
 Review fixes (`BottomSheet.android.tsx` close/reopen race, `MaterialHost` scheme from Uniwind): `pnpm typecheck`, `lint` and `test` (9/9 each, `TURBO_FORCE=true`) exited 0, and `expo export --platform android` (Hermes) exited 0. Only two Android forks changed, so the web, Storybook, iOS export and Gradle gates above were not rerun; CI reruns its jobs on the push.
 
+## W3b (Apple controls)
+
+Run with `TURBO_FORCE=true` (0 of 9 turbo tasks cached for typecheck, lint and test) on macOS, Node 24.22.3, pnpm 12.22.0, from a fresh clone of `main` at `e79791c` with this branch committed (`6fd8321`). Each exit code below was read from its log. Scripts: `/Volumes/QNX/work/atelier-w3b-gates.sh` (the W3 gate script with paths changed) and `/Volumes/QNX/work/atelier-w3b-native.sh`; the native steps ran under `lockf -k /Volumes/QNX/tmp/native-build.lock`.
+
+| Gate | Exit |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | 0 |
+| `pnpm typecheck` (9/9) | 0 |
+| `pnpm lint` (9/9) | 0 |
+| `pnpm test` (9/9) | 0 |
+| `pnpm verify:routes` | 0 |
+| web build (`next build`) | 0 |
+| storybook build | 0 |
+| `expo export --platform ios`, Hermes and JS | 0, 0 |
+| `expo export --platform android`, Hermes and JS | 0, 0 |
+| `verify:pico-graph` ios, android | OK, OK |
+| `docs/perf/scripts/check-budgets.py` | 0 |
+| `swift test` in `apps/mobile/modules/native-navigation` (40 tests) | 0 |
+| `expo prebuild --platform ios --no-install` | 0 |
+| `pod install` | 0 |
+| `xcodebuild -sdk iphonesimulator build`, compile only, Debug, arm64 | 0 (`BUILD SUCCEEDED`) |
+
+Test counts: `@acme/ui` 295 pass at `6fd8321` (281 before; 14 new in `dialog-actions.test.ts`, `year-picker-model.test.ts`, `progress/native-progress.test.ts`), `@acme/app` 62 pass (60 before; the rail tint tests), `@acme/theme` 528 tests, 527 pass, 1 skipped (the `scheme-scope.test.ts` check that needs a `next build` newer than `theme.css`), `@acme/camera` 22, `@acme/assets` 4. No failures.
+
+Bundles (`check-budgets.py` report): iOS Hermes 5,099,340 bytes against a 5,253,992 budget; Android Hermes 5,449,680 against 5,611,464; every web route and Storybook within budget. The iOS JS export holds the segmented `Picker` style and the rail `tint`; the progress forks are absent from it because no app screen renders the progress components yet (stories only, `INVENTORY.md`).
+
+Not run: any simulator or device launch, Android Gradle or Kotlin builds (this lane changes no Android source; `KitHost.tsx` is the plain Host there).
+
+After the PR review fixes (`BottomSheet.ios.tsx`, the YearGrid decade step), rerun on the new commit with `TURBO_FORCE=true` (0 of 9 cached each): `pnpm typecheck` 0, `pnpm lint` 0, `pnpm test` 0 (`@acme/ui` 296 pass, `@acme/app` 62 pass), `expo export --platform ios` 0. The full gate script and `xcodebuild` were not rerun for this commit: it adds no Swift and changes no dependency. CI on #55 reruns its jobs.
+
 ## W3c gates (web native controls)
 
 Run with `TURBO_FORCE=true` on macOS, Node 24.22.3, pnpm 12.22.0, from a fresh clone of `main` at `e79791c` with this branch's changes staged. Script: `/Volumes/QNX/work/atelier-w3c-gates.sh` (the W3 script with paths changed, plus the TabBar bundle check). Each exit code was read from its log.

@@ -1,6 +1,7 @@
 'use client';
 import { isValidElement } from 'react';
-import { Host, List as ExpoList, ListItem as ExpoListItem } from '@expo/ui';
+import { List as ExpoList, ListItem as ExpoListItem } from '@expo/ui';
+import { KitHost } from './KitHost';
 import { NativeSlot } from './NativeSlot.native';
 import type { ListProps, ListItemProps } from './List.types';
 
@@ -23,9 +24,9 @@ import type { ListProps, ListItemProps } from './List.types';
  */
 export function List({ children, onRefresh }: ListProps) {
   return (
-    <Host matchContents>
+    <KitHost matchContents>
       <ExpoList onRefresh={onRefresh}>{children}</ExpoList>
-    </Host>
+    </KitHost>
   );
 }
 
