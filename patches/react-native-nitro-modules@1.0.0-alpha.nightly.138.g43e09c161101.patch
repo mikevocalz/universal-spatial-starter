@@ -159,3 +159,22 @@ index 0000000000000000000000000000000000000000..fff7308afa513a7205f4e60210b1d26b
 +    "SWIFT_INCLUDE_PATHS" => "\"$(PODS_ROOT)/SimdUTF/Sources/CSimdUTF/include\"",
 +  }
 +end
+diff --git a/include/NitroModules/ReactProp.hpp b/include/NitroModules/ReactProp.hpp
+--- a/include/NitroModules/ReactProp.hpp
++++ b/include/NitroModules/ReactProp.hpp
+@@ -89,6 +89,15 @@
+       }
+ 
+       auto [runtime, value] = static_cast<std::pair<jsi::Runtime*, jsi::Value>>(*rawValue);
++      if constexpr (requires(jsi::Runtime& rt, const jsi::Value& v) { JSIConverter<T>::canConvert(rt, v); }) {
++        // React sends `null` for a prop that was removed on a re-render. An optional
++        // prop's converter only accepts `undefined` as "absent", so map `null` to
++        // `undefined` when the type takes `undefined` but not `null`.
++        if (value.isNull() && !JSIConverter<T>::canConvert(*runtime, value) &&
++            JSIConverter<T>::canConvert(*runtime, jsi::Value::undefined())) {
++          value = jsi::Value::undefined();
++        }
++      }
+ 
+       if (previousProp.equals(*runtime, value)) {
+         // jsi::Value hasn't changed - no need to convert it again!

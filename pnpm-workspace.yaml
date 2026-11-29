@@ -261,20 +261,22 @@ catalog:
 # the same sources, until the ports release them:
 # - react-native-nitro-modules: NitroModules.podspec, plus
 #   apple/cocoapods/SimdUTF.podspec (apps/mobile/plugins/withNitroV1Pods.js
-#   adds that pod and RiveRuntime 6.31.0 to the Podfile)
-# - @rive-app/react-native, react-native-vision-camera (+ -worklets,
-#   -resizer), react-native-fast-tflite: the podspecs and the shared
-#   nitro_v1_cocoapods.rb from the open PRs on each port's nitro-v1 branch
-#   (rive #1, vision-camera #7, fast-tflite #6)
+#   adds that pod and RiveRuntime 6.31.0 to the Podfile), and a
+#   ReactProp::fromRawValue fix that maps `null` to `undefined` for optional
+#   HybridView props, so removing a prop on re-render no longer throws
+#   "Value is null, expected an Object" (from vision-camera-nitro-v1 #7)
+# - @rive-app/react-native, react-native-fast-tflite: the podspecs and the
+#   shared nitro_v1_cocoapods.rb from the open PRs on each port's nitro-v1
+#   branch (rive #1, fast-tflite #6)
 # react-native-nitro-image needs no patch any more: its release branch
 # (46eaee14a4ff) ships the podspec, nitro_v1_cocoapods.rb and the
-# Hybrid<Name>Component.mm glob from #29.
+# Hybrid<Name>Component.mm glob from #29. Nor do react-native-vision-camera,
+# -resizer and -worklets: their release branches (b49f9aafd42d, db7dc6f26557,
+# 74630fe49982, built from nitro-v1 bdd57f5 after #7) ship the podspecs and
+# nitro_v1_cocoapods.rb.
 patchedDependencies:
   '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch
   react-native-fast-tflite@3.0.1-nitro-v1.0: patches/react-native-fast-tflite@3.0.1-nitro-v1.0.patch
   react-native-graph@1.4.0: patches/react-native-graph@1.4.0.patch
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch
   react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch
-  react-native-vision-camera-resizer@5.2.5-nitro-v1.1: patches/react-native-vision-camera-resizer@5.2.5-nitro-v1.1.patch
-  react-native-vision-camera-worklets@5.2.5-nitro-v1.1: patches/react-native-vision-camera-worklets@5.2.5-nitro-v1.1.patch
-  react-native-vision-camera@5.2.5-nitro-v1.1: patches/react-native-vision-camera@5.2.5-nitro-v1.1.patch
