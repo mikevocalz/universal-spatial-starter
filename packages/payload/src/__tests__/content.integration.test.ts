@@ -234,8 +234,10 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     // Staff see the scale check on the edit screen: the model matches 2900 x 700 x 1300.
     const staffRead = (await (await call(`/payload-api/products/${product.id}`, { jar: jars.merchandiser })).json()) as { modelFit: string };
     assert.match(staffRead.modelFit, /matches the declared dimensions/);
-    // Still in review, so customers see no model.
-    assert.equal(productView(await anonymousProduct('arc-sofa'), 'web')?.model, null);
+    // Still in review, so customers see no model, and not the staff scale check either.
+    const inReview = await anonymousProduct('arc-sofa');
+    assert.equal(productView(inReview, 'web')?.model, null);
+    assert.equal(inReview.modelFit, undefined);
 
     // Customers cannot approve; the merchandiser can.
     assert.equal((await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.customer, body: { status: 'approved' } })).status, 403);

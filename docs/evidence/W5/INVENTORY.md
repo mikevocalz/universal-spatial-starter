@@ -53,6 +53,7 @@ Not ported: `ModelsClient.tsx`, `stores/models.ts`, `Redirects#CollectionRedirec
 | Access matrix covers every collection and role | `access-matrix.test.ts` lists every slug in the built config | PASS |
 | The app's typed model matches the web's for the same document | `packages/app/content/model.test.ts` | PASS |
 | Web build output | `/shop` static, `/products/[slug]` partial prerender with the 50 seed handles (gate log) | PASS |
+| Bundle budgets | `/shop` first-load JS grew 16,898 B gzip (the page renderers, BentoGrid, Photo and the bundled-photo manifest replace the empty state); `/products/[slug]` is new at 211,448 B; `/immersive` +128 B from the size presets in the shared chunk. The Viro model stage loads only when a screen has an approved model. Budgets re-measured in `docs/perf/budgets.json` | PASS after re-measure |
 | Rendering on web in a browser, on iOS and on Android | `DEVICES.md` | NOT VERIFIED |
 | Bunny, Neon | No zone, no Neon branch in this lane | NOT VERIFIED |
 

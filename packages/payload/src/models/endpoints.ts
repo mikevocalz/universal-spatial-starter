@@ -63,8 +63,10 @@ export async function startModelUpload(req: PayloadRequest): Promise<Response> {
 export async function putModelChunk(req: PayloadRequest): Promise<Response> {
   const upload = requireUpload(req);
   const index = Number(req.routeParams?.index);
-  const declared = Number(req.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > MODEL_CHUNK_BYTES) throw new APIError('This part of the file is too large.', 413);
+  // A chunk without a declared length could buffer any size before the checks below run.
+  const declared = Number(req.headers.get('content-length') ?? Number.NaN);
+  if (!Number.isSafeInteger(declared)) throw new APIError('This part of the file has no declared length.', 411);
+  if (declared > MODEL_CHUNK_BYTES) throw new APIError('This part of the file is too large.', 413);
   const bytes = new Uint8Array(await (req as unknown as Request).arrayBuffer());
   const problem = chunkProblem(upload, index, bytes.byteLength);
   if (problem) throw new APIError(problem === 'index' ? 'This part of the file is out of order.' : 'This part of the file arrived incomplete. Save again.', 400);
@@ -96,8 +98,8 @@ export async function completeModelUpload(req: PayloadRequest): Promise<Response
     }
     const file = { data: bytes, mimetype: 'model/gltf-binary', name: 'model.glb', size: bytes.byteLength };
     const doc = id === undefined
-      ? await req.payload.create({ collection: SPATIAL_MODELS_SLUG as never, data: { title } as never, file, user: req.user, overrideAccess: false, depth: 0 })
-      : await req.payload.update({ collection: SPATIAL_MODELS_SLUG as never, id, data: {}, file, user: req.user, overrideAccess: false, depth: 0 });
+      ? await req.payload.create({ collection: SPATIAL_MODELS_SLUG as never, data: { title } as never, file, user: req.user, overrideAccess: false, depth: 0, req })
+      : await req.payload.update({ collection: SPATIAL_MODELS_SLUG as never, id, data: {}, file, user: req.user, overrideAccess: false, depth: 0, req });
     return json({ id: (doc as { id: string | number }).id }, id === undefined ? 201 : 200);
   } finally {
     // The joined file now lives under its real key, or the save failed and the parts are useless.

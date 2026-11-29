@@ -1,5 +1,6 @@
 import type { CollectionConfig, FieldHook, Validate } from 'payload';
 import { adminOnlyFieldAccess, CONTENT_EDITORS, hasRole, staffOrPublished } from '../access/helpers.ts';
+import { STAFF_ROLES, userHasRole } from '../access/roles.ts';
 import { PRODUCT_BLOCKS } from '../blocks/index.ts';
 import { scaleMismatches } from '../models/glb.ts';
 import { kebabSlug } from '../fields/slug.ts';
@@ -36,8 +37,9 @@ async function modelFacts(req: Parameters<FieldHook>[0]['req'], value: unknown):
 
 /** The scale check, shown on the edit screen: the model against the declared dimensions. */
 const modelFit: FieldHook = async ({ findMany, req, siblingData }) => {
-  // Lists skip it: one model read per row is not worth a column.
-  if (findMany) return undefined;
+  // Staff only (it describes models still in review), and lists skip it: one
+  // model read per row is not worth a column.
+  if (findMany || !userHasRole(req.user, STAFF_ROLES)) return undefined;
   const model = await modelFacts(req, siblingData.spatialModel);
   const bounds = model?.boundsMm;
   if (!model || !bounds || typeof bounds.width !== 'number' || typeof bounds.height !== 'number' || typeof bounds.depth !== 'number') return undefined;
@@ -146,6 +148,7 @@ export const Products: CollectionConfig = {
       label: 'Model scale check',
       type: 'text',
       virtual: true,
+      access: { read: ({ req }) => userHasRole(req.user, STAFF_ROLES) },
       admin: { position: 'sidebar', readOnly: true },
       hooks: { afterRead: [modelFit] },
     },

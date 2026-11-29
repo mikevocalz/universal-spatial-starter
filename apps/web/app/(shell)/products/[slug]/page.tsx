@@ -14,7 +14,8 @@ export function generateStaticParams() {
 
 export default async function Page({ params }: Params) {
   const { slug } = await params;
-  return <ProductScreen handle={slug} />;
+  // Keyed so moving between two products starts a fresh read.
+  return <ProductScreen key={slug} handle={slug} />;
 }
 
 export async function generateMetadata({ params }: Params) {
