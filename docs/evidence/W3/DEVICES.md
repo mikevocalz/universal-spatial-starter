@@ -20,6 +20,7 @@ No simulator or device was run (devices come last). The iOS app compiled for the
 | Switch, Checkbox, SegmentedControl, Slider render as SwiftUI `Toggle`, `Picker` (segmented) and `Slider` | NOT VERIFIED on screen |
 | Those controls draw in `SWIFTUI_COLORS.tint`, not system blue, in light and dark | NOT VERIFIED on screen |
 | Dialog presents an `Alert`; a destructive one on iPhone presents a `ConfirmationDialog`; one with a body presents the sheet | NOT VERIFIED. The alert is attached to a zero-size trigger (`Dialog.ios.tsx`, `SystemDialogTrigger`); whether SwiftUI presents from it needs a run |
+| Taps reach the kit close button and Buttons inside the SwiftUI sheet (`BottomSheet.ios.tsx`, `RNHostView`) | NOT VERIFIED on device |
 | Dialog reports `onClose` once per dismissal | NOT VERIFIED on device; the guard is in `Dialog.ios.tsx` |
 | ProgressBar, CircularProgress and the three loaders show the system spinner, bar or ring gauge | NOT VERIFIED on screen |
 | YearGrid steps through a decade menu and a year menu, starting with no year | NOT VERIFIED on screen; the step and selection rules are covered by `year-picker-model.test.ts` |

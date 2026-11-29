@@ -17,7 +17,12 @@ export interface YearPickerChoices {
   /** The decade the year step lists. */
   readonly decade: number;
   readonly choices: readonly YearPickerChoice[];
-  /** The chosen choice's value, or null when nothing is chosen yet. */
+  /**
+   * The chosen year at the year step, or null when none is chosen. Always null
+   * at the decade step: a decade is a way into its years, not a value, and a
+   * menu picker reports a pick only when its selection changes, so a decade
+   * left selected could not be picked again to reopen its years.
+   */
   readonly selection: number | null;
 }
 
@@ -41,7 +46,7 @@ export function yearPickerChoices({ value, pickedDecade, minYear, maxYear, step 
     return {
       decade,
       choices: range(firstDecade, lastDecade, 10).map((item) => ({ value: item, label: `${item}s` })),
-      selection: selectedDecade ?? pickedDecade,
+      selection: null,
     };
   }
   const years = range(Math.max(minYear, decade), Math.min(maxYear, decade + 9));

@@ -18,12 +18,15 @@ test('a picked decade lists its years, clipped to the bounds, still with no year
   assert.deepEqual(last.choices.map((c) => c.value), [2020, 2021, 2022, 2023, 2024, 2025, 2026]);
 });
 
-test('a chosen year selects itself and its decade', () => {
+test('a chosen year selects itself and lists its own decade', () => {
   const year = yearPickerChoices({ ...bounds, value: 2004, pickedDecade: 1990, step: 'year' });
   assert.equal(year.decade, 2000);
   assert.equal(year.selection, 2004);
-  const decade = yearPickerChoices({ ...bounds, value: 2004, pickedDecade: null, step: 'decade' });
-  assert.equal(decade.selection, 2000);
+});
+
+test('the decade step never holds a selection, so any decade, the last one included, can be picked again', () => {
+  assert.equal(yearPickerChoices({ ...bounds, value: 2004, pickedDecade: null, step: 'decade' }).selection, null);
+  assert.equal(yearPickerChoices({ ...bounds, value: null, pickedDecade: 1990, step: 'decade' }).selection, null);
 });
 
 test('inverted bounds list nothing', () => {

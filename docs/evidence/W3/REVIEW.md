@@ -36,6 +36,13 @@ Two review passes over the uncommitted diff before the first commit, read-only: 
 | YearGrid: with a year chosen, picking another decade keeps the old decade's years | low | Not changed: same rule as `YearGrid.tsx:67`, kept for parity; a fix belongs in the base and the model together |
 | A plain alert's lone `ghost` button is not given the cancel role | low | Not changed: the cancel role is only inferred next to a destructive action, the one place the kit pairs them |
 
+PR review on #55:
+
+| Finding | Source | Resolution |
+| --- | --- | --- |
+| The SwiftUI sheet presents in its own view controller, so the kit sheet's Pressables (close, the Dialog's kit Buttons, ConfirmDestructive's form) get no touches without `RNHostView` | Devin Review, `Dialog.ios.tsx:49-55` | `BottomSheet.ios.tsx` wraps `SheetSurface` in `RNHostView`, which attaches its own touch handler inside a presented sheet (`@expo/ui` `ios/RNHostView.swift`, `build/PresentedContentContext.js`). The same gap existed on the compact ResponsiveDialog path and `NativeScreen.tsx` before this PR; the fork closes it there too. Taps in the sheet are NOT VERIFIED until a device run |
+| With the decade still selected, picking it again fires no change, so its years cannot be reopened | Codex, `YearGrid.ios.tsx:46` | The decade step never holds a selection (`yearPickerChoices`); test added |
+
 Product decisions (`product-decisions` skill), recorded in `INVENTORY.md`:
 
 - **YearGrid: BUILD on a menu `Picker`.** `DatePicker` was rejected: it always holds a full date and always has one selected, and YearGrid's contract is a year with no implicit selection. Dropping the component was rejected: it is exported from `@acme/ui`, and the other lanes own its Android and web forms.

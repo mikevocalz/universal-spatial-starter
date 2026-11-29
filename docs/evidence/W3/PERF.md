@@ -42,8 +42,10 @@ Run with `TURBO_FORCE=true` (0 of 9 turbo tasks cached for typecheck, lint and t
 | `pod install` | 0 |
 | `xcodebuild -sdk iphonesimulator build`, compile only, Debug, arm64 | 0 (`BUILD SUCCEEDED`) |
 
-Test counts: `@acme/ui` 295 pass (281 before; 14 new in `dialog-actions.test.ts`, `year-picker-model.test.ts`, `progress/native-progress.test.ts`), `@acme/app` 62 pass (60 before; the rail tint tests), `@acme/theme` 528 tests, 527 pass, 1 skipped (the `scheme-scope.test.ts` check that needs a `next build` newer than `theme.css`), `@acme/camera` 22, `@acme/assets` 4. No failures.
+Test counts: `@acme/ui` 295 pass at `6fd8321` (281 before; 14 new in `dialog-actions.test.ts`, `year-picker-model.test.ts`, `progress/native-progress.test.ts`), `@acme/app` 62 pass (60 before; the rail tint tests), `@acme/theme` 528 tests, 527 pass, 1 skipped (the `scheme-scope.test.ts` check that needs a `next build` newer than `theme.css`), `@acme/camera` 22, `@acme/assets` 4. No failures.
 
 Bundles (`check-budgets.py` report): iOS Hermes 5,099,340 bytes against a 5,253,992 budget; Android Hermes 5,449,680 against 5,611,464; every web route and Storybook within budget. The iOS JS export holds the segmented `Picker` style and the rail `tint`; the progress forks are absent from it because no app screen renders the progress components yet (stories only, `INVENTORY.md`).
 
 Not run: any simulator or device launch, Android Gradle or Kotlin builds (this lane changes no Android source; `KitHost.tsx` is the plain Host there).
+
+After the PR review fixes (`BottomSheet.ios.tsx`, the YearGrid decade step), rerun on the new commit with `TURBO_FORCE=true` (0 of 9 cached each): `pnpm typecheck` 0, `pnpm lint` 0, `pnpm test` 0 (`@acme/ui` 296 pass, `@acme/app` 62 pass), `expo export --platform ios` 0. The full gate script and `xcodebuild` were not rerun for this commit: it adds no Swift and changes no dependency. CI on #55 reruns its jobs.

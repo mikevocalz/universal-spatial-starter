@@ -18,7 +18,9 @@ const NONE = 'none';
  * year and must start with none (`value: null`, no implicit selection). The
  * menu picker keeps both rules: its first row, tagged `NONE`, is the group
  * label and is what shows until the person picks, and choosing a decade
- * never produces a year. The two controlled steps and `onStepChange` work as
+ * never produces a year. The decade menu always rests on that row, so every
+ * decade, the one picked last included, reports when it is picked
+ * (`yearPickerChoices`). The two controlled steps and `onStepChange` work as
  * on the other platforms; the year step lists that decade's years.
  */
 export function YearGrid({ value, onChange, minYear, maxYear, step, onStepChange, groupLabel, yearGroupLabel, className }: YearGridProps) {
