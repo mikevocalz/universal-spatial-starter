@@ -1,0 +1,52 @@
+  windows-125: 0 fail, 0 warn
+  windows-150: 0 fail, 1 warn
+  windows-hc: 0 fail, 0 warn
+  linux: 0 fail, 0 warn
+  android: 0 fail, 0 warn
+  firefox: skipped
+  safari: skipped
+  safari-iphone: skipped
+  reflow-320: 0 fail, 0 warn
+  motion: 0 fail, 0 warn
+  l10n: 0 fail, 0 warn
+  l10n-phone: 0 fail, 0 warn
+
+Matrix for http://localhost:3311/labs/directions/index -> /Volumes/QNX/work/atelier-w1c/docs/evidence/W1/matrix/home
+
+── windows-125 · 1536×730 @1.25x · Google Chrome
+  clean
+
+── windows-150 · 1280×610 @1.5x · Google Chrome
+  warn  No action in the first screen at 1280×610: the most common Windows laptop viewport is short. Bring the action up.
+
+── windows-hc · 1536×730 @1.25x · Google Chrome
+  clean
+
+── linux · 1920×960 @1x · Google Chrome
+  clean
+
+── android · 412×840 @2.625x · Google Chrome
+  clean
+
+── firefox: skipped. firefox is not installed. Optional: node "/Users/mikevocalz/.claude/skills/web-designer-pro/scripts/doctor.mjs" --engines
+
+── safari: skipped. webkit is not installed. Optional: node "/Users/mikevocalz/.claude/skills/web-designer-pro/scripts/doctor.mjs" --engines
+
+── safari-iphone: skipped. webkit is not installed. Optional: node "/Users/mikevocalz/.claude/skills/web-designer-pro/scripts/doctor.mjs" --engines
+
+── reflow-320 · 320×640 @2x · Google Chrome
+  clean
+
+── motion · 1440×900 @1x · Google Chrome
+  clean
+
+── l10n · 1280×800 @1x · Google Chrome
+  clean
+
+── l10n-phone · 390×844 @2x · Google Chrome
+  clean
+
+  /Volumes/QNX/work/atelier-w1c/docs/evidence/W1/matrix/home/sheet.png
+  /Volumes/QNX/work/atelier-w1c/docs/evidence/W1/matrix/home/matrix.md
+
+No FAILs. Open sheet.png, then every pass with a FAIL.
