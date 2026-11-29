@@ -1,5 +1,6 @@
 import NextTopLoader from 'nextjs-toploader';
 import { AppShell } from '@acme/app/screens/AppShell';
+import '../globals.css';
 
 /**
  * The starter's five demo routes: the drawer, rail and tab shell, plus the

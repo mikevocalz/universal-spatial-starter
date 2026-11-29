@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Document } from './Document';
 import './rn-globals';
-import './globals.css';
 
 // Every route is fully static: no request-time server rendering on the
 // initial shell, on prefetch, or on client navigation. Adding a dynamic read
