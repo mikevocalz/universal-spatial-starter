@@ -29,7 +29,8 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 | W4c: the Payload admin (`apps/admin-vite`), opt-in staff two-factor, `seed:admin` | Built |
 | W5: products, options, materials, pages and 3D models in Payload; the Shop home and product pages read them | Built, with `seed:content` |
 | M0 to M3: Medusa (`apps/medusa`), the Medusa to Payload product sync, one sign-in, the two admins linked | Built. See [ADR 0012](docs/adr/0012-medusa-backend.md) and the [merchant guide](docs/MERCHANT-GUIDE.md) |
-| Stripe checkout (#63), Studio+ with RevenueCat (#64, #70), Sentry (#68), PostHog (#69) | Planned, in open pull requests |
+| Sentry crash reporting, tracing and release monitoring (`packages/observability`) on web, server and native | Built. See [docs/observability/sentry.md](docs/observability/sentry.md) |
+| Stripe checkout (#63), Studio+ with RevenueCat (#64, #70), PostHog (#69) | Planned, in open pull requests |
 
 The registry also lists 31 `planned` routes (orders, checkout, consultations and more). Nav surfaces never show a planned route.
 
@@ -93,6 +94,7 @@ packages/camera   Camera Lab
 packages/theme    Design tokens and generated CSS
 packages/assets   Fonts, images, Rive files, the seed catalog
 packages/auth     The one Better Auth client for web and native
+packages/observability  Sentry on web, server and native, with the scrubber
 packages/payload  Payload config, Better Auth, collections, migrations, seeds
 packages/config   Shared TypeScript, ESLint and Prettier presets
 tooling/          Scripts behind the root commands and CI guards

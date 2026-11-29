@@ -80,17 +80,18 @@ Turborepo passes `APP_ENV`, `VERCEL_ENV` and `EAS_BUILD_PROFILE` through to ever
 
 ## Analytics and error monitoring
 
-The owner chose [PostHog](https://posthog.com/) for product analytics and [Sentry](https://sentry.io/) for error monitoring (2026-11-29). Neither SDK is wired into the apps yet, so these variables do nothing today; with no key set, both stay off. Use `APP_ENV` as the PostHog property and the Sentry `environment`, rather than a separate variable.
+The owner chose [PostHog](https://posthog.com/) for product analytics and [Sentry](https://sentry.io/) for error monitoring (2026-11-29). Sentry is built: `packages/observability` wires it into web, the web server and the native apps, and [docs/observability/sentry.md](observability/sentry.md) has the setup. PostHog is in an open pull request, so its variables do nothing yet. With no key or DSN set, both stay off. `APP_ENV` is the Sentry `environment` and picks the sampling defaults, so there is no separate variable for it.
 
 | Variable | Read by | Secret | Notes |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Web | No | Project API key (starts `phc_`). Host `https://us.i.posthog.com` or `https://eu.i.posthog.com`. [Next.js guide](https://posthog.com/docs/libraries/next-js) |
 | `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` | iOS, Android, Quest, PICO | No | Same project key. [React Native guide](https://posthog.com/docs/libraries/react-native) |
-| `NEXT_PUBLIC_SENTRY_DSN` | Web | No | DSN of the web Sentry project. [Next.js guide](https://docs.sentry.io/platforms/javascript/guides/nextjs/) |
-| `EXPO_PUBLIC_SENTRY_DSN` | Native apps | No | DSN of the mobile Sentry project. [Expo guide](https://docs.sentry.io/platforms/react-native/manual-setup/expo/) |
-| `SENTRY_DSN` | Payload server (`apps/web` today, `apps/admin-vite` after W4c) | No | DSN of the server project |
-| `SENTRY_ORG`, `SENTRY_PROJECT` | Builds (source-map upload) | No | On each host, set `SENTRY_PROJECT` to that app's project |
-| `SENTRY_AUTH_TOKEN` | Builds (source-map upload) | **Yes** | Set it in Vercel and as an EAS secret only. [Auth tokens](https://docs.sentry.io/account/auth-tokens/) |
+| `NEXT_PUBLIC_SENTRY_DSN` | Web (browser and server) | No | DSN of the `atelier-web` project. Without it, Sentry is left out of the web build. [Next.js guide](https://docs.sentry.io/platforms/javascript/guides/nextjs/) |
+| `EXPO_PUBLIC_SENTRY_DSN` | Native apps | No | DSN of the `atelier-mobile` project. [Expo guide](https://docs.sentry.io/platforms/react-native/manual-setup/expo/) |
+| `SENTRY_DSN` | Web server and edge | No | Optional. Falls back to `NEXT_PUBLIC_SENTRY_DSN` |
+| `SENTRY_ORG`, `SENTRY_PROJECT` | Builds (source-map and debug-file upload) | No | Org slug, and `atelier-web` on Vercel or `atelier-mobile` in EAS |
+| `SENTRY_AUTH_TOKEN` | Builds (source-map and debug-file upload) | **Yes** | Scopes `project:releases` and `org:read`. Set it in Vercel as Sensitive and as an EAS secret only. Without it, the upload step is skipped. [Auth tokens](https://docs.sentry.io/account/auth-tokens/) |
+| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`, `SENTRY_TRACES_SAMPLE_RATE`, `EXPO_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`, `EXPO_PUBLIC_SENTRY_PROFILES_SAMPLE_RATE` | Browser, web server, native | No | Optional, 0 to 1. Empty keeps the default: 1.0 in development, 0.5 in staging, 0.1 in production. [Sampling](../packages/observability/README.md#sampling) |
 
 Use a separate PostHog project and separate Sentry projects for production, so staging traffic never mixes with customer data.
 

@@ -9,6 +9,17 @@ const appDir = dirname(fileURLToPath(import.meta.url));
 // tooling/env.mjs and docs/ENVIRONMENT.md.
 loadEnv({ root: join(appDir, '../..') });
 
+// development | staging | production, the same vocabulary as tooling and the
+// web app. Explicit APP_ENV wins; otherwise the EAS build profile decides.
+// Read at runtime by @acme/observability/runtime through expo-constants.
+const appEnv =
+  process.env.APP_ENV ??
+  (process.env.EAS_BUILD_PROFILE === 'production'
+    ? 'production'
+    : process.env.EAS_BUILD_PROFILE === 'preview'
+      ? 'staging'
+      : 'development');
+
 // SDK 58 always runs the New Architecture and dropped `newArchEnabled` from
 // ExpoConfig, but @expo-pico/core's plugin still reads the key (and warns
 // without it), so it stays, typed as an extension.
@@ -66,6 +77,20 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   },
   plugins: [
     'expo-router',
+    // Sentry (docs/observability/sentry.md): native SDK setup, and the debug
+    // symbol and source map upload steps in the Xcode and Gradle builds.
+    // Org and project come from the environment; the auth token is never
+    // set here (the plugin would write it into the native project) and is
+    // read from SENTRY_AUTH_TOKEN by sentry-cli at build time. Without a
+    // token the upload steps are skipped, so local and CI builds pass.
+    [
+      '@sentry/react-native/expo',
+      {
+        organization: process.env.SENTRY_ORG,
+        project: process.env.SENTRY_PROJECT,
+        disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
+      },
+    ],
     // Quest and PICO run Android 12+; Skia v3 (Graphite) needs 26+, and Meta's
     // layout library and react-native-webgpu's AHardwareBuffer use need 29.
     ['expo-build-properties', { android: { minSdkVersion: 29 } }],
@@ -191,6 +216,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     reactCompiler: true,
   },
   runtimeVersion: { policy: 'appVersion' },
+  extra: { appEnv },
   newArchEnabled: true,
 };
 

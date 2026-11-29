@@ -1,6 +1,6 @@
 # Monorepo map
 
-One pnpm workspace, one Turborepo pipeline, five apps and nine packages. Apps are thin: routes, platform config, native modules and server hosts. Everything a screen renders lives in a package, so the phone, the headset and the browser run the same code.
+One pnpm workspace, one Turborepo pipeline, five apps and ten packages. Apps are thin: routes, platform config, native modules and server hosts. Everything a screen renders lives in a package, so the phone, the headset and the browser run the same code.
 
 ```text
 universal-spatial-starter/
@@ -52,6 +52,7 @@ All packages are internal (`"private": true`, version `0.0.0`) and consumed as T
 | [`@acme/theme`](../packages/theme) | `.`, `./theme.css`, `./theme-native.css`, `./switch` | `tokens.ts` is the only place a hex value may appear. `pnpm --filter @acme/theme build` regenerates both CSS files |
 | [`@acme/assets`](../packages/assets) | `.`, `./rive`, `./images`, `./images/keys`, `./seed/catalog` | Fonts, the bundled starter images and their keys, `.riv` files and their `manifest.json` / `contract.ts`, and the ATELIER seed (`seed/products.json`, `seed/catalog.ts`, `seed/media/`) |
 | [`@acme/auth`](../packages/auth) | `.` | The one auth client web and native share: `createAuth` (Better Auth with passkeys), `createCommerceSession` (turns a Better Auth session into a Medusa customer session), the auth paths and the password policy |
+| [`@acme/observability`](../packages/observability) | `.`, `./runtime`, `./hub`, `./sentry/expo`, `./sentry/next-client`, `./sentry/next-server` | Sentry for web, the web server and native: one hub, sampling by `APP_ENV`, and the scrubber that keeps tokens and personal data out of events. [README](../packages/observability/README.md) |
 | [`@acme/payload`](../packages/payload) | `./config`, `./access`, `./roles`, `./env`, `./bags`, `./staged-upload`, `./handler` | Server only. The Payload config, Better Auth options, the collections (`users`, `service-accounts`, `media`, `bags`, `pages`, `products`, `product-options`, `option-values`, `materials` and `spatial-models`), page blocks, access rules, environment checks, migrations (`src/migrations`), the Medusa price and stock panel, and the `seed:admin` and `seed:content` commands. See [Backend](BACKEND.md) |
 | [`@acme/config`](../packages/config) | `./typescript/*`, `./eslint/*`, `./prettier`, `./jest-rsc-preset.js` | Shared tool presets; every package's `tsconfig.json` and `eslint.config.*` extend these |
 
@@ -88,6 +89,11 @@ flowchart LR
   spatial --> assets
   camera --> ui
   ui --> theme
+  mobile --> obs["@acme/observability"]
+  web --> obs
+  app --> obs
+  ui --> obs
+  spatial --> obs
   payload --> ui
   payload --> assets
   ui -.-> assets

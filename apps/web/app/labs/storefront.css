@@ -9,6 +9,7 @@
 
 @source '../../../../packages/app/screens/labs';
 @source '../../../../packages/app/storefront';
+@source '../../../../packages/app/screens/RecoveryScreen.web.tsx';
 @source '../../../../packages/ui/Photo.tsx';
 @source '../../../../packages/ui/tw.tsx';
 @source '../../../../packages/ui/bento';

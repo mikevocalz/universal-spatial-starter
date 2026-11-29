@@ -9,11 +9,23 @@ const path = require("node:path");
 process.env.EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH ??= "1";
 process.env.EXPO_UNSTABLE_TREE_SHAKING ??= "1";
 
-const { getDefaultConfig } = require("expo/metro-config");
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 const { withUniwindConfig } = require("uniwind/metro");
 
-/** @type {import('expo/metro-config').MetroConfig} */
-const config = getDefaultConfig(__dirname);
+/**
+ * Expo's default config with Sentry's additions: debug IDs in every bundle
+ * (so `expo export` source maps match uploaded events) and a resolver that
+ * keeps Sentry's server-only modules out of native bundles. Session Replay
+ * and the feedback widget stay out of web bundles: PostHog owns replay and
+ * the starter has no feedback UI (docs/adr/0017).
+ * https://docs.sentry.io/platforms/react-native/manual-setup/expo/
+ *
+ * @type {import('expo/metro-config').MetroConfig}
+ */
+const config = getSentryExpoConfig(__dirname, {
+  includeWebReplay: false,
+  includeWebFeedback: false,
+});
 
 // Binary / authored assets used by Rive, Viro/OpenXR, WebXR and spatial UI.
 // Expo already handles common images/media. These extensions must remain
@@ -82,6 +94,10 @@ const CULORI_CJS = require.resolve("culori/require", {
   ],
 });
 
+// Sentry's resolver, kept as the fallback below (assigning resolveRequest
+// replaces it otherwise).
+const sentryResolveRequest = config.resolver.resolveRequest;
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const vendored = VENDORED_NAVIGATION[moduleName];
   if (vendored) {
@@ -90,10 +106,14 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === "culori" && platform !== "web") {
     return { type: "sourceFile", filePath: CULORI_CJS };
   }
+  if (sentryResolveRequest) {
+    return sentryResolveRequest(context, moduleName, platform);
+  }
   return context.resolveRequest(context, moduleName, platform);
 };
 
-// Uniwind remains the outermost Metro wrapper.
+// Uniwind remains the outermost Metro wrapper. It keeps the serializer
+// Sentry installed (debug IDs) and only adds its CSS transform.
 module.exports = withUniwindConfig(config, {
   cssEntryFile: "./global.css",
   dtsFile: "./uniwind-types.d.ts",

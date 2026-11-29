@@ -18,7 +18,8 @@ The Shop home and product pages read from `/payload-api`, so they show their ret
 | Products, options, materials, pages and 3D models in Payload; `seed:content` | Built (W5) | [W5 decisions](evidence/W5/DECISIONS.md) |
 | Medusa backend, Medusa to Payload product sync, one sign-in across both, the two admins linked | Built (M0 to M3) | [ADR 0012](adr/0012-medusa-backend.md), [M1](evidence/M1/DECISIONS.md), [M2](evidence/M2/DECISIONS.md), [M3](evidence/M3/DECISIONS.md) |
 | Media bytes in Bunny Storage and CDN | Built. Required in production | [ADR 0011](adr/0011-neon-and-bunny-media.md) |
-| Stripe checkout, Studio+ (RevenueCat), PostHog, Sentry | In open pull requests, not on main yet | [ADR 0008](adr/0008-tax-and-shipping.md), [DECISIONS.md](evidence/PR0/DECISIONS.md) #8 |
+| Sentry on the web server (`packages/observability`) | Built | [ADR 0017](adr/0017-sentry-observability.md), [Sentry setup](observability/sentry.md) |
+| Stripe checkout, Studio+ (RevenueCat), PostHog | In open pull requests, not on main yet | [ADR 0008](adr/0008-tax-and-shipping.md), [DECISIONS.md](evidence/PR0/DECISIONS.md) #8 |
 
 ## Run it locally
 

@@ -118,7 +118,8 @@ One known limit: a 3D model over 4.5 MB fails to upload through the admin's stoc
 - [ ] `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `JWT_SECRET` and `COOKIE_SECRET` are unique to production.
 - [ ] `pnpm db:migrate:status` shows every Payload migration applied on the production branch, and `pnpm --filter medusa db:migrate` has run on Medusa's production database.
 - [ ] `ADMIN_URL` is the production admin's origin, and Medusa's CORS lists name the production origins.
-- [ ] Once Stripe, RevenueCat, PostHog and Sentry land (open pull requests), production uses live Stripe keys, the production RevenueCat keys, and its own PostHog and Sentry projects.
+- [ ] Production has its own Sentry DSNs and `SENTRY_AUTH_TOKEN` ([Sentry setup](observability/sentry.md)).
+- [ ] Once Stripe, RevenueCat and PostHog land (open pull requests), production uses live Stripe keys, the production RevenueCat keys and its own PostHog project.
 - [ ] The app identity in `app.config.ts` is yours, not the starter's.
 
 [Back to the docs index](README.md)
