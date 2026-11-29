@@ -45,6 +45,16 @@ jobs:
       - run: pnpm verify:nitro-pods
       - run: pnpm turbo build typecheck lint
 
+  # The Apple rail's spacing math and item mapping (apps/mobile/modules/
+  # native-navigation/ios/Layout) are plain Swift, tested by the module's
+  # Package.swift with the runner's Swift toolchain; no Xcode or simulator.
+  swift-native-navigation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift --version
+      - run: swift test --package-path apps/mobile/modules/native-navigation
+
   # Tree-shaking Phase 6 (docs/perf/BUNDLE-BASELINE.md, "CI guard"): production
   # builds of web, iOS and Android (and Storybook), sizes checked against
   # docs/perf/budgets.json, and every web client file and native bundle searched
