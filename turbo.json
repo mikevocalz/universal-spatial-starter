@@ -79,7 +79,12 @@
       ],
       "passThroughEnv": [
         "PLAYWRIGHT_BROWSERS_PATH",
-        "ATELIER_TEST_DATABASE_URL"
+        "ATELIER_TEST_DATABASE_URL",
+        "DB_HOST",
+        "DB_PORT",
+        "DB_USERNAME",
+        "DB_PASSWORD",
+        "SWC_NATIVE_BINDING_CACHE"
       ]
     },
     "dev": {
@@ -97,6 +102,21 @@
       ],
       "outputs": [
         ".vercel/output/**"
+      ]
+    },
+    "medusa#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULTS$"
+      ],
+      "outputs": [
+        ".medusa/server/**",
+        ".medusa/types/**"
+      ],
+      "passThroughEnv": [
+        "SWC_NATIVE_BINDING_CACHE"
       ]
     }
   }
