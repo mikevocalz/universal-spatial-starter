@@ -7,6 +7,17 @@ interface BagState {
   add: (slug: string, material: string) => void;
   remove: (slug: string, material: string) => void;
   setQuantity: (slug: string, material: string, quantity: number) => void;
+  /**
+   * Whose bag the lines are: `null` for a guest bag, otherwise the id of the
+   * signed-in person whose account bag the guest lines merged into
+   * (account/guest-bag-merge.ts). Only a guest bag is ever posted to the
+   * merge endpoint, so the same lines are never added twice.
+   */
+  readonly owner: string | null;
+  /** After a merge: the lines become the account bag the server answered with. */
+  adoptAccountBag: (owner: string, lines: readonly BagLineInput[]) => void;
+  /** Empties the bag and makes it a guest bag again (sign-out). */
+  clear: () => void;
 }
 
 const sessionStore = () => {
@@ -26,6 +37,9 @@ export const useBagStore = create<BagState>()(
   persist(
     (set) => ({
       lines: [],
+      owner: null,
+      adoptAccountBag: (owner, lines) => set({ owner, lines: [...lines] }),
+      clear: () => set({ lines: [], owner: null }),
       add: (slug, material) =>
         set((s) => {
           const key = lineKey(slug, material);

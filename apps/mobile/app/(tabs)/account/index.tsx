@@ -1,4 +1,4 @@
-import { AccountScreen } from '@acme/app/screens/roots/AccountScreen';
+import { AccountScreen } from '@acme/app/screens/account/AccountScreen';
 import { ShellHeader } from '../../../navigation/ShellHeader';
 
 export default function AccountRoute() {

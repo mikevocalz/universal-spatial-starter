@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@acme/app": "workspace:*",
+    "@acme/auth": "workspace:*",
     "@acme/camera": "workspace:*",
     "@acme/spatial": "workspace:*",
     "@acme/theme": "workspace:*",

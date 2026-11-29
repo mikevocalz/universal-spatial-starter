@@ -64,6 +64,7 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     '@acme/ui',
     '@acme/app',
+    '@acme/auth',
     '@acme/camera',
     '@acme/assets',
     '@expo/html-elements',

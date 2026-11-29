@@ -1,0 +1,40 @@
+'use client';
+import { useState } from 'react';
+import { useSearchParams } from 'solito/navigation';
+import { AUTH_SCREENS, appURL, type AuthError } from '@acme/auth';
+import { Banner, ErrorMessage } from '@acme/ui';
+import { View } from '@acme/ui/tw';
+import { auth, authOrigin } from '../../account/auth-client';
+import { authErrorMessage, verifyEmailCopy } from '../../copy/account';
+import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
+
+/** After sign-up, or a sign-in refused for an unconfirmed address: where the link went, and a way to send it again. */
+export function VerifyEmailScreen() {
+  const params = useSearchParams();
+  const email = params?.get('email')?.trim() ?? '';
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | AuthError>('idle');
+
+  const onResend = async () => {
+    setState('sending');
+    const result = await auth().resendVerification(email, appURL(authOrigin(), AUTH_SCREENS.account, { verified: '1' }));
+    setState(result.ok ? 'sent' : result.error);
+  };
+
+  return (
+    <AuthPage title={verifyEmailCopy.title}>
+      <AuthSection id="verify-email" heading={verifyEmailCopy.heading} body={email === '' ? verifyEmailCopy.bodyNoEmail : verifyEmailCopy.body(email)}>
+        {state === 'sent' ? <Banner tone="success" title={verifyEmailCopy.resent} /> : null}
+        <ErrorMessage message={typeof state === 'object' ? authErrorMessage(state) : undefined} />
+        <View className="gap-3">
+          {email === '' || state === 'sent' ? null : (
+            <View className="self-start">
+              <ActionButton look="secondary" title={verifyEmailCopy.resend} loading={state === 'sending'} onPress={() => void onResend()} />
+            </View>
+          )}
+          <TextLink href={AUTH_SCREENS.signIn}>{verifyEmailCopy.signIn}</TextLink>
+          <TextLink href={AUTH_SCREENS.signUp}>{verifyEmailCopy.wrongAddress}</TextLink>
+        </View>
+      </AuthSection>
+    </AuthPage>
+  );
+}

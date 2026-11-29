@@ -188,6 +188,7 @@ const TEXT_CONTENT_AUTO_COMPLETE: Record<string, string> = {
   emailAddress: 'email',
   username: 'username',
   nickname: 'nickname',
+  name: 'name',
   password: 'current-password',
   newPassword: 'new-password',
   oneTimeCode: 'one-time-code',

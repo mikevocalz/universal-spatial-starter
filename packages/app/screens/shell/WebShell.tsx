@@ -10,6 +10,7 @@ import { navigationCopy } from '../../copy/navigation';
 import type { LiveNavIcon, NavEntry } from '../../navigation/registry';
 import { selectedEntryId, shellModel } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
+import { GuestBagMerge } from '../../account/use-guest-bag-merge';
 import { useBagCount } from '../../storefront/bag-count';
 
 interface IconProps {
@@ -226,6 +227,7 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
 
   return (
     <View style={{ direction: 'ltr' }} className="min-h-0 flex-1 flex-row bg-bg">
+      <GuestBagMerge />
       <Link href="#main">
         <View className="absolute left-2 top-2 z-(--z-toast) -translate-y-24 bg-cta px-4 py-3 in-focus:translate-y-0">
           <Text className="font-sans text-base font-semibold text-on-cta">{navigationCopy.skipToContent}</Text>

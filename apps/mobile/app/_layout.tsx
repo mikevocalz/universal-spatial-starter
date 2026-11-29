@@ -4,7 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
-import { NAV_REGISTRY } from "@acme/app/navigation/registry";
+import { NAV_REGISTRY, isInTabStack } from "@acme/app/navigation/registry";
 import { NativeShell } from "@acme/app/screens/shell/NativeShell";
 import { SafeAreaProvider } from "@acme/app/providers/safe-area";
 import { semantic } from "@acme/theme";
@@ -17,9 +17,17 @@ const GestureRoot = withUniwind(GestureHandlerRootView);
 /** The tabs sit under every other screen, so a deep link to a pushed screen still has a way back. */
 export const unstable_settings = { initialRouteName: "(tabs)" };
 
-/** Screens pushed over the tabs (header actions and labs), titled from the registry. */
+/**
+ * Screens pushed over the tabs (header actions and labs), titled from the
+ * registry. Screens under a tab's path (the account sign-in screens) belong
+ * to that tab's own stack and are registered there.
+ */
 const PUSHED = NAV_REGISTRY.filter(
-  (entry) => entry.status === "live" && (entry.apps as readonly string[]).includes("mobile") && !(entry.surfaces as readonly string[]).includes("tab"),
+  (entry) =>
+    entry.status === "live" &&
+    (entry.apps as readonly string[]).includes("mobile") &&
+    !(entry.surfaces as readonly string[]).includes("tab") &&
+    !isInTabStack(entry.path),
 ).map((entry) => ({ name: entry.path === "/" ? "index" : entry.path.slice(1), title: entry.label }));
 
 export default function RootLayout() {

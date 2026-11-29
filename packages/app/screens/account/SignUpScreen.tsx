@@ -1,0 +1,100 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'solito/navigation';
+import { AUTH_SCREENS, PASSWORD_MIN_LENGTH, appURL } from '@acme/auth';
+import { ErrorMessage, TextField } from '@acme/ui';
+import { View } from '@acme/ui/tw';
+import { auth, authOrigin } from '../../account/auth-client';
+import { authErrorMessage, fieldCopy, signUpCopy } from '../../copy/account';
+import { emailFieldError, newPasswordFieldError } from './form-checks';
+import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
+
+/**
+ * Email sign-up: name, address, password. The verification link returns to
+ * the account tab on the website with `?verified=1`, which shows a quiet
+ * confirmation there.
+ */
+export function SignUpScreen() {
+  const router = useRouter();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: string }>({});
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async () => {
+    if (busy) return;
+    const next = {
+      name: name.trim() === '' ? fieldCopy.nameRequired : undefined,
+      email: emailFieldError(email),
+      password: newPasswordFieldError(password),
+    };
+    setErrors(next);
+    if (next.name || next.email || next.password) return;
+    setBusy(true);
+    const address = email.trim();
+    const result = await auth().signUp({
+      name: name.trim(),
+      email: address,
+      password,
+      callbackURL: appURL(authOrigin(), AUTH_SCREENS.account, { verified: '1' }),
+    });
+    setBusy(false);
+    if (result.ok) {
+      router.replace(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(address)}`);
+      return;
+    }
+    setErrors({ form: authErrorMessage(result.error) });
+  };
+
+  return (
+    <AuthPage title={signUpCopy.title}>
+      <AuthSection id="sign-up" heading={signUpCopy.heading} body={signUpCopy.body}>
+        <View className="gap-5">
+          <TextField
+            surface="raised"
+            label={signUpCopy.nameLabel}
+            hint={signUpCopy.nameHint}
+            value={name}
+            onChangeText={setName}
+            error={errors.name}
+            textContentType="name"
+            autoCapitalize="words"
+            returnKeyType="next"
+          />
+          <TextField
+            surface="raised"
+            label={signUpCopy.emailLabel}
+            value={email}
+            onChangeText={setEmail}
+            error={errors.email}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+          />
+          <TextField
+            surface="raised"
+            label={signUpCopy.passwordLabel}
+            hint={signUpCopy.passwordHint(PASSWORD_MIN_LENGTH)}
+            value={password}
+            onChangeText={setPassword}
+            error={errors.password}
+            secureTextEntry
+            textContentType="newPassword"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="go"
+            onSubmitEditing={() => void onSubmit()}
+          />
+          <ErrorMessage message={errors.form} />
+          <ActionButton title={busy ? signUpCopy.submitting : signUpCopy.submit} fullWidth loading={busy} onPress={() => void onSubmit()} />
+        </View>
+        <TextLink href={AUTH_SCREENS.signIn} prefix={signUpCopy.haveAccount}>
+          {signUpCopy.signIn}
+        </TextLink>
+      </AuthSection>
+    </AuthPage>
+  );
+}

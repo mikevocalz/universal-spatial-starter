@@ -1,0 +1,177 @@
+// The guest bag merge against a mocked fetch, written to docs/evidence/W4/CONTRACT.md
+// ("Guest bag merge"): what goes on the wire, which replies are retried with
+// the same key, and that one bag merges once.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { MAX_LINE_QUANTITY, bagActionFor, bagFromReply, createGuestBagMerger, mergeGuestBag, mergeKey, mergeLines, type MergeTransport } from './guest-bag-merge.ts';
+
+interface Call {
+  url: string;
+  init: RequestInit;
+}
+
+type Reply = number | 'throw' | { status: number; retryAfter?: string; body?: unknown };
+
+const ACCOUNT_BAG = {
+  bag: {
+    id: 'b1',
+    items: [
+      { productId: 'alma-chair', variantId: 'leather-cognac', quantity: 2 },
+      { productId: 'arc-sofa', variantId: 'boucle-ivory', quantity: 1 },
+      { productId: 'side-table', quantity: 1 },
+    ],
+  },
+  merged: 2,
+};
+
+function transport(replies: Reply[], extra: Partial<MergeTransport> = {}): { t: MergeTransport; calls: Call[]; sleeps: number[] } {
+  const calls: Call[] = [];
+  const sleeps: number[] = [];
+  const t: MergeTransport = {
+    url: 'https://shop.example/payload-api/bags/merge',
+    fetch: async (url, init) => {
+      calls.push({ url, init });
+      const reply = replies[Math.min(calls.length - 1, replies.length - 1)] ?? 200;
+      if (reply === 'throw') throw new TypeError('Network request failed');
+      if (typeof reply === 'number') return new Response(JSON.stringify(reply === 200 ? ACCOUNT_BAG : {}), { status: reply });
+      return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status, headers: reply.retryAfter ? { 'retry-after': reply.retryAfter } : {} });
+    },
+    sleep: async (ms) => {
+      sleeps.push(ms);
+    },
+    ...extra,
+  };
+  return { t, calls, sleeps };
+}
+
+const LINES = [
+  { slug: 'arc-sofa', material: 'boucle-ivory', quantity: 1 },
+  { slug: 'alma-chair', material: 'leather-cognac', quantity: 2 },
+];
+const headerOf = (call: Call | undefined, name: string) => (call?.init.headers as Record<string, string> | undefined)?.[name];
+
+test('posts the contract body with an Idempotency-Key and reads back the account bag', async () => {
+  const { t, calls } = transport([200]);
+  const outcome = await mergeGuestBag(mergeLines(LINES), 'k1', t);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]?.url, 'https://shop.example/payload-api/bags/merge');
+  assert.equal(calls[0]?.init.method, 'POST');
+  assert.equal(headerOf(calls[0], 'idempotency-key'), 'k1');
+  assert.equal(headerOf(calls[0], 'content-type'), 'application/json');
+  assert.deepEqual(JSON.parse(String(calls[0]?.init.body)), {
+    items: [
+      { productId: 'alma-chair', variantId: 'leather-cognac', quantity: 2 },
+      { productId: 'arc-sofa', variantId: 'boucle-ivory', quantity: 1 },
+    ],
+  });
+  assert.deepEqual(outcome, {
+    kind: 'merged',
+    attempts: 1,
+    bag: [
+      { slug: 'alma-chair', material: 'leather-cognac', quantity: 2 },
+      { slug: 'arc-sofa', material: 'boucle-ivory', quantity: 1 },
+      { slug: 'side-table', material: '', quantity: 1 },
+    ],
+  });
+});
+
+test('an empty bag sends nothing', async () => {
+  const { t, calls } = transport([200]);
+  assert.deepEqual(await mergeGuestBag([], 'k', t), { kind: 'empty' });
+  assert.equal(calls.length, 0);
+});
+
+test('no reply and 503 retry with the same key and doubling backoff', async () => {
+  const { t, calls, sleeps } = transport(['throw', 503, 200]);
+  const outcome = await mergeGuestBag(mergeLines(LINES), 'same-key', t);
+  assert.equal(outcome.kind, 'merged');
+  assert.equal(outcome.kind === 'merged' ? outcome.attempts : 0, 3);
+  assert.deepEqual(calls.map((c) => headerOf(c, 'idempotency-key')), ['same-key', 'same-key', 'same-key']);
+  assert.deepEqual(sleeps, [500, 1000]);
+});
+
+test('429 waits for Retry-After, capped at 30 seconds', async () => {
+  const { t, sleeps } = transport([{ status: 429, retryAfter: '2' }, { status: 429, retryAfter: '600' }, 200]);
+  await mergeGuestBag(mergeLines(LINES), 'k', t);
+  assert.deepEqual(sleeps, [2000, 30000]);
+});
+
+test('a plain 500 is not retried: the merge adds quantities, so a blind retry could double them', async () => {
+  const { t, calls } = transport([500]);
+  assert.deepEqual(await mergeGuestBag(mergeLines(LINES), 'k', t), { kind: 'failed', attempts: 1, status: 500, retryable: false });
+  assert.equal(calls.length, 1);
+});
+
+test('401 and 400 stop at once', async () => {
+  for (const status of [401, 400]) {
+    const { t, calls } = transport([status]);
+    assert.deepEqual(await mergeGuestBag(mergeLines(LINES), 'k', t), { kind: 'failed', attempts: 1, status, retryable: false });
+    assert.equal(calls.length, 1);
+  }
+});
+
+test('gives up after maxAttempts and says a later retry may work', async () => {
+  const { t, calls } = transport([503], { maxAttempts: 3 });
+  assert.deepEqual(await mergeGuestBag(mergeLines(LINES), 'k', t), { kind: 'failed', attempts: 3, status: 503, retryable: true });
+  assert.equal(calls.length, 3);
+});
+
+test('native session headers (bearer, origin) go on every attempt', async () => {
+  const { t, calls } = transport([502, 200], { headers: async () => ({ authorization: 'Bearer tok', origin: 'spatialstarter://' }) });
+  await mergeGuestBag(mergeLines(LINES), 'k', t);
+  assert.deepEqual(calls.map((c) => headerOf(c, 'authorization')), ['Bearer tok', 'Bearer tok']);
+  assert.equal(headerOf(calls[1], 'origin'), 'spatialstarter://');
+});
+
+test('web passes credentials: include so the first-party cookie goes along', async () => {
+  const { t, calls } = transport([200], { credentials: 'include' });
+  await mergeGuestBag(mergeLines(LINES), 'k', t);
+  assert.equal(calls[0]?.init.credentials, 'include');
+});
+
+test('mergeLines drops malformed lines, caps quantity at 99 and sorts, so line order does not change the key', () => {
+  const messy = [...LINES, { slug: '', material: 'x', quantity: 1 }, { slug: 'y', material: 'z', quantity: 0 }, { slug: 'y', material: 'z', quantity: 1.5 }];
+  assert.deepEqual(mergeLines(messy), mergeLines([...LINES].reverse()));
+  assert.equal(mergeKey('u1', mergeLines(LINES)), mergeKey('u1', mergeLines([...LINES].reverse())));
+  assert.equal(mergeLines([{ slug: 'a', material: 'b', quantity: 400 }])[0]?.quantity, MAX_LINE_QUANTITY);
+  assert.deepEqual(mergeLines([{ slug: 'a', material: '', quantity: 1 }]), [{ productId: 'a', quantity: 1 }]);
+});
+
+test('the key differs per person and per bag', () => {
+  const lines = mergeLines(LINES);
+  assert.notEqual(mergeKey('u1', lines), mergeKey('u2', lines));
+  assert.notEqual(mergeKey('u1', lines), mergeKey('u1', mergeLines([{ slug: 'arc-sofa', material: 'boucle-ivory', quantity: 2 }])));
+});
+
+test('bagFromReply keeps well-formed items and tolerates a missing bag', () => {
+  assert.deepEqual(bagFromReply({ bag: { items: [{ productId: 'a', quantity: 0 }, { productId: 'b', quantity: 1 }, 'x'] } }), [{ slug: 'b', material: '', quantity: 1 }]);
+  assert.deepEqual(bagFromReply(null), []);
+  assert.deepEqual(bagFromReply({}), []);
+});
+
+test('mergeOnce: the session hook firing twice while the first post is in flight still posts once', async () => {
+  const { t, calls } = transport([200]);
+  const mergeOnce = createGuestBagMerger(() => t);
+  const first = mergeOnce('u1', LINES);
+  const second = mergeOnce('u1', LINES);
+  assert.equal(first, second);
+  await first;
+  assert.equal(calls.length, 1);
+});
+
+test('mergeOnce frees the key after a failure so the next sign-in retries', async () => {
+  const { t, calls } = transport([401, 200]);
+  const mergeOnce = createGuestBagMerger(() => t);
+  assert.equal((await mergeOnce('u1', LINES))?.kind, 'failed');
+  assert.equal((await mergeOnce('u1', LINES))?.kind, 'merged');
+  assert.equal(calls.length, 2);
+});
+
+test('bagActionFor: only a guest bag with lines merges; an account bag never posts again', () => {
+  assert.equal(bagActionFor('u1', null, 2), 'merge');
+  assert.equal(bagActionFor('u1', null, 0), 'none');
+  assert.equal(bagActionFor('u1', 'u1', 3), 'none');
+  assert.equal(bagActionFor('u2', 'u1', 3), 'clear');
+  assert.equal(bagActionFor(null, 'u1', 3), 'clear');
+  assert.equal(bagActionFor(null, null, 3), 'none');
+});

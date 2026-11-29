@@ -10,10 +10,19 @@ loadProjectEnv(join(appDir, '../..'), { silent: true, force: true });
 // SDK 58 always runs the New Architecture and dropped `newArchEnabled` from
 // ExpoConfig, but @expo-pico/core's plugin still reads the key (and warns
 // without it), so it stays, typed as an extension.
+// Passkeys on native need the web domain both platforms trust for this app:
+// iOS reads `webcredentials:<domain>` from the entitlement below, Android
+// reads https://<domain>/.well-known/assetlinks.json. Unset, no domain is
+// claimed and the app hides its passkey button (packages/app/account/native-passkey.ts).
+const passkeyRpId = process.env.EXPO_PUBLIC_PASSKEY_RP_ID;
+
 const config: ExpoConfig & { newArchEnabled: true } = {
   name: 'Spatial Starter',
   slug: 'universal-spatial-starter',
-  scheme: 'spatialstarter',
+  // `spatialstarter` stays first: expo-linking builds the app's own URLs from
+  // it, and the Better Auth Expo client sends it as `expo-origin`. The bundle
+  // id is the Google OAuth redirect scheme (packages/app/account/social-sign-in.native.ts).
+  scheme: ['spatialstarter', 'dev.spatialstarter.app'],
   version: '0.1.0',
   orientation: 'default',
   icon: './assets/images/icon.png',
@@ -21,6 +30,9 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   ios: {
     bundleIdentifier: 'dev.spatialstarter.app',
     supportsTablet: true,
+    // Sign in with Apple entitlement. The App ID needs the capability too.
+    usesAppleSignIn: true,
+    ...(passkeyRpId ? { associatedDomains: [`webcredentials:${passkeyRpId}`] } : {}),
     // Camera Lab (@acme/camera). VisionCamera v5 ships no config plugin; its
     // Expo setup is this usage string plus the Android CAMERA permission,
     // which the @reactvision/react-viro plugin below already writes for AR
@@ -69,6 +81,11 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     ],
     'expo-image',
     'react-native-webgpu',
+    // Native sign-in (W4b): the Apple sheet, the system browser for Google,
+    // and the Keychain / Keystore for the session cookie.
+    'expo-apple-authentication',
+    'expo-web-browser',
+    'expo-secure-store',
     // Pods the Nitro V1 podspecs need that CocoaPods trunk does not serve
     // (SimdUTF, RiveRuntime 6.31.0). See plugins/withNitroV1Pods.js.
     './plugins/withNitroV1Pods',

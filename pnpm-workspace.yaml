@@ -117,6 +117,17 @@ catalog:
   expo-font: 58.0.12
   expo-image: 58.0.19
   expo-linking: 58.0.17
+  # W4b auth client (ADR 0010: the better-auth family moves together at 1.7.29).
+  better-auth: 1.7.28
+  "@better-auth/passkey": 1.7.28
+  # Native sign-in: SecureStore holds the session token; Apple, Google and
+  # passkey use the system sheets (packages/app/account/*.native.ts).
+  expo-apple-authentication: 58.0.3
+  expo-auth-session: 58.0.20
+  expo-crypto: 58.0.9
+  expo-secure-store: 58.0.3
+  expo-web-browser: 58.1.0
+  react-native-passkey: 3.6.2
   expo-router: 58.0.33
   expo-splash-screen: 58.0.15
   expo-status-bar: 58.0.5
