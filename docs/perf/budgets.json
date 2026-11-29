@@ -1,9 +1,9 @@
 {
- "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29; W2c shell routes (/shop, /spaces, /showroom, /inbox, /account, /search, /bag, /notifications) measured on macOS on feat/w2c-shell, 2026-11-29; android Hermes re-measured on feat/w2c-shell after merging W2a (#51), 2026-11-29, because the Android rail and drawer host first enters the bundle through the W2c shell; W4b (feat/w4b-auth-client, 2026-11-29, macOS): the six /account routes and both Hermes bundles re-measured, because the Better Auth client and its WebAuthn and native sign-in modules first enter through the account screens (docs/evidence/W4/PERF.md, W4b)",
+ "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29; W2c shell routes (/shop, /spaces, /showroom, /inbox, /account, /search, /bag, /notifications) measured on macOS on feat/w2c-shell, 2026-11-29; android Hermes re-measured on feat/w2c-shell after merging W2a (#51), 2026-11-29, because the Android rail and drawer host first enters the bundle through the W2c shell; W4b (feat/w4b-auth-client, 2026-11-29, macOS): the six /account routes, / (+464 bytes for the client-only guest bag merge mount in the web shell) and both Hermes bundles re-measured, because the Better Auth client and its WebAuthn and native sign-in modules first enter through the account screens (docs/evidence/W4/PERF.md, W4b)",
  "rule": "measured bytes + 3%, rounded down; a route missing here is checked against the median route budget",
  "measured": {
   "web": {
-   "/": 232043,
+   "/": 239468,
    "/_not-found": 135451,
    "/game": 306525,
    "/hybrid": 391193,
@@ -35,7 +35,7 @@
  "web": {
   "metric": "first-load client JS, sum of gzip level 9 per chunk",
   "routes": {
-   "/": 239004,
+   "/": 246652,
    "/_not-found": 139514,
    "/game": 315720,
    "/hybrid": 402928,
