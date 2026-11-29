@@ -242,7 +242,7 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     // Customers cannot approve, and neither can the designer who built it; the merchandiser can.
     assert.equal((await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.customer, body: { status: 'approved' } })).status, 403);
     await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.designer, body: { status: 'approved' } });
-    assert.equal(((await payload.findByID({ collection: 'spatial-models' as never, id: model.id, overrideAccess: true })) as { status: string }).status, 'in-review');
+    assert.equal(((await payload.findByID({ collection: 'spatial-models' as never, id: model.id, overrideAccess: true })) as unknown as { status: string }).status, 'in-review');
     const approve = await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { status: 'approved' } });
     assert.equal(approve.status, 200, await approve.clone().text());
     const first = productView(await anonymousProduct('arc-sofa'), 'app')?.model;
