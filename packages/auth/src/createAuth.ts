@@ -292,6 +292,18 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
     return headers;
   }
 
+  /**
+   * A short-lived session JWT from `GET /payload-api/auth/token`
+   * (CONTRACT.md, "Session JWT"): what Medusa takes to sign the person in
+   * (prompt 3 M2, ./commerce.ts). Fails when signed out.
+   */
+  async function sessionJwt(): Promise<AuthDataResult<string>> {
+    const reply = await call(client, '/token', { method: 'GET' });
+    if (reply.error !== null) return { ok: false, error: toAuthError(reply.error) };
+    const token = (reply.data as { token?: unknown } | null)?.token;
+    return typeof token === 'string' && token !== '' ? { ok: true, data: token } : { ok: false, error: toAuthError(missingReply()) };
+  }
+
   /** React hook: the current session. `user` is `null` when signed out. */
   function useSession(): { user: SessionUser | null; isPending: boolean; error: AuthError | null; refetch: () => void } {
     // Server render (Next): no session to read, and apps/web loads better-auth
@@ -318,6 +330,7 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
     addPasskey,
     listPasskeys,
     sessionHeaders,
+    sessionJwt,
     useSession,
   };
 }

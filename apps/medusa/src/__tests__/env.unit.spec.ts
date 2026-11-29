@@ -14,6 +14,8 @@ const PRODUCTION = {
   STORE_CORS: "https://atelier.example",
   ADMIN_CORS: "https://commerce.atelier.example",
   AUTH_CORS: "https://atelier.example",
+  BETTER_AUTH_JWKS_URL: "https://atelier.example/payload-api/auth/jwks",
+  BETTER_AUTH_ISSUER: "https://atelier.example",
 }
 
 describe("stripeOptions", () => {
@@ -69,13 +71,13 @@ describe("readMedusaEnv", () => {
 
   it("names every missing production setting", () => {
     expect(() => readMedusaEnv({ NODE_ENV: "production" })).toThrow(
-      "Medusa production is missing: DATABASE_URL, REDIS_URL, JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS.",
+      "Medusa production is missing: DATABASE_URL, REDIS_URL, JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS, BETTER_AUTH_JWKS_URL, BETTER_AUTH_ISSUER.",
     )
   })
 
   it("refuses development secrets against a remote database when NODE_ENV is missing", () => {
     expect(() => readMedusaEnv({ DATABASE_URL: "postgres://medusa@ep-x.neon.tech/medusa" })).toThrow(
-      "Medusa against a remote database is missing: JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS.",
+      "Medusa against a remote database is missing: JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS, BETTER_AUTH_JWKS_URL, BETTER_AUTH_ISSUER.",
     )
     expect(readMedusaEnv({ DATABASE_URL: "postgresql://atelier@localhost:54329/medusa" }).strict).toBe(false)
   })
