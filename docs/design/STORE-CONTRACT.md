@@ -50,20 +50,22 @@ Not yet shown, waiting on data: lead time per material and returns (BRIEF.md "Op
 
 | ID | Where | Dominant module | Status |
 | --- | --- | --- | --- |
-| B1 | Shop home, after the six pieces | Arc Modular Sofa lifestyle, linked to the Soft Forms collection | Lands with the `@acme/ui` Bento component (W1 part 4) |
+| B1 | Shop home, after the six pieces | Arc Modular Sofa lifestyle (Soft Forms) | Shipped in the Index home (`EditorialB1`, W1 part 4) |
 | B2 | Collection landing | Collection hero with designer note | W5 |
 | B3 | Product page, below the buy box | View in your room | W7, once a model is approved |
 | B4–B7 | Spaces, Showroom, Account, Studio+ | As in the master prompt W1 | Their workstreams |
 
-B1 modules, desktop 12 columns:
+B1 modules, desktop 12 columns, as built (`packages/app/screens/labs/directions/MaterialIndex.tsx:EditorialB1`). Every action opens a live product page; the collection, delivery and material pages are not built yet, so no module links to them.
 
 | Module | Span | Content | Action | Compact order |
 | --- | --- | --- | --- | --- |
-| Soft Forms room (dominant) | 7 × 2 | Arc sofa lifestyle, collection name | Shop Soft Forms | 1 |
-| Material close-up | 5 × 1 | Ivory bouclé swatch and its name | See pieces in ivory bouclé | 2 |
-| Delivery | 5 × 1 | The four white-glove regions | Read how delivery works | 4 |
-| Walnut Line | 4 × 1 | Form Lounge Chair packshot | See the chair | 3 |
-| Dining room | 8 × 1 | Collection dining hero | Shop the Dining Collection | 5 |
+| Soft Forms room (dominant) | 7 × 2 | Arc sofa lifestyle, collection line | See the Arc Modular Sofa | 1 |
+| Ivory bouclé | 5 × 1 | Swatch strip, which pieces use it | See the Solace Swivel Chair | 2 |
+| Drift Daybed | 5 × 1 | Daybed lifestyle, design note | See the Drift Daybed | 4 |
+| Walnut Line | 4 × 1 | Form Lounge Chair packshot | See the Form Lounge Chair | 3 |
+| Travertine Studio | 8 × 1 | Dining hero | See the Terra Dining Table | 5 |
+
+Layout model (`packages/ui/bento/rules.ts`): modules pack in order into bands on the 12-column grid; the first module sets the band's rows, later ones open a column or stack under the last at the same width, and a band closes at exactly 12 columns. B1 packs as [room 7×2 | bouclé 5×1 over daybed 5×1] then [walnut 4×1 | dining 8×1].
 
 Never bento: catalog grids, search, the bag, checkout, forms, chat, spec tables, long copy, navigation.
 
