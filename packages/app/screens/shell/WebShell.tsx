@@ -8,7 +8,7 @@ import { Bell, Box, Compass, Gamepad2, Layers, LayoutGrid, Menu, MessageCircle, 
 import { H2, H3, Header, Main, Nav, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import type { LiveNavIcon, NavEntry } from '../../navigation/registry';
-import { selectedEntryId, shellModel } from '../../navigation/shell-model';
+import { selectedEntryId, type ShellModel } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
 import { useBagCount } from '../../storefront/bag-count';
 
@@ -29,18 +29,8 @@ function NavIcon({ entry, ...props }: IconProps & { entry: NavEntry }) {
   return <Icon aria-hidden {...props} />;
 }
 
-/**
- * Built once per labs setting. The server layout decides labs (`apps/web/lib/labs.ts`:
- * off in production builds unless `ATELIER_LABS=1`) and passes it down, so the
- * drawer matches the labs routes that actually render.
- */
-const MODELS = {
-  on: shellModel({ app: 'web', flags: { labs: true }, session: null }),
-  off: shellModel({ app: 'web', flags: { labs: false }, session: null }),
-};
-type Model = (typeof MODELS)['on'];
+type Model = ShellModel;
 const everyEntry = (model: Model) => [...model.rail, ...model.actions, ...model.drawer.flatMap((section) => section.entries)];
-const SELECTABLE = { on: everyEntry(MODELS.on), off: everyEntry(MODELS.off) };
 const MENU_ID = 'site-menu';
 
 /**
@@ -204,9 +194,15 @@ const GuestBagMerge = lazy(() => import('../../account/use-guest-bag-merge').the
 const subscribeNothing = () => () => undefined;
 const useOnClient = () => useSyncExternalStore(subscribeNothing, () => true, () => false);
 
-export function WebShell({ labs, children }: { labs: boolean; children: ReactNode }) {
-  const key = labs ? 'on' : 'off';
-  const model = MODELS[key];
+/**
+ * `model` is `shellModel(...)` for the web, built by the server layout
+ * (`apps/web/app/(shell)/layout.tsx`), which also decides labs
+ * (`apps/web/lib/labs.ts`: off in production builds unless `ATELIER_LABS=1`),
+ * so the drawer matches the labs routes that actually render. Building it
+ * there keeps the navigation registry out of the browser: the client gets the
+ * entries this shell shows, as RSC data.
+ */
+export function WebShell({ model, children }: { model: ShellModel; children: ReactNode }) {
   const hasDrawer = model.drawer.length > 0;
   const pathname = usePathname() ?? '/';
   const menuOpen = useShellStore((s) => s.menuOpen);
@@ -216,7 +212,7 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
   const canPin = useCanPin();
   const onClient = useOnClient();
   const pinnedVisible = hasDrawer && pinned && canPin;
-  const selectedId = selectedEntryId(pathname, SELECTABLE[key]);
+  const selectedId = selectedEntryId(pathname, everyEntry(model));
   // Mounted from the first open on, so the close animation can still play.
   const [drawerWanted, setDrawerWanted] = useState(false);
   if (menuOpen && !drawerWanted) setDrawerWanted(true);
