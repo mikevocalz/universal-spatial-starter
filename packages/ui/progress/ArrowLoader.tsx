@@ -5,7 +5,7 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { View } from '../tw';
-import { arrowFillTransition, arrowMarchDelay, arrowMarchMotion } from '../motion-recipes/grammar.ts';
+import { arrowFillTransition, arrowMarchDelay, arrowMarchMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition, type KineticViewProps } from '../motion-recipes/kinetic';
 import { clampInt, isIndeterminate, litCount, progressA11y, progressFraction } from './progress-model';
 

@@ -13,7 +13,7 @@ import { View } from '../tw';
 import { curvePath, linePoints, nearestIndex, type PathCommand, type Point } from './chart-model';
 import { GLOW_BLUR, type LinePlotProps } from './LinePlot.types';
 import { useIntro, useIntroValue } from './use-intro';
-import { lineIntroMotion } from '../motion-recipes/grammar.ts';
+import { lineIntroMotion } from '../motion-recipes/kit-grammar.ts';
 
 type PointerLike = { nativeEvent: { offsetX?: number; locationX?: number } };
 

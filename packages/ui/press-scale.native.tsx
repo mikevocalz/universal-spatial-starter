@@ -1,14 +1,14 @@
 'use client';
 /**
  * PLATFORM FORK — native press feedback: the pressed state on the kit's
- * `press` spring (a Kinetrell transition, motion-recipes/grammar.ts).
+ * `press` spring (a Kinetrell transition, motion-recipes/kit-grammar.ts).
  * Two layers by design: the outer Pressable owns the hit area and layout
  * (outerClassName), the inner view carries the visual classes and springs to
  * the pressed state. Pass the same alignment class to both when needed.
  */
 import { Pressable as NativePressable } from 'react-native';
 import { css } from './html/css';
-import { pressState, pressTransition } from './motion-recipes/grammar.ts';
+import { pressState, pressTransition } from './motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticTransition } from './motion-recipes/kinetic';
 import { useInstanceStore, useStore } from './use-instance-store';
 

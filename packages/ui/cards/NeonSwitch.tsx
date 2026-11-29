@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants';
 import { haptics } from '../haptics';
 import { Pressable, View } from '../tw';
 import { Text } from '../Text';
-import { switchThumbTransition } from '../motion-recipes/grammar.ts';
+import { switchThumbTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from '../preset/tones';
 import type { Preset } from '../preset/presets';

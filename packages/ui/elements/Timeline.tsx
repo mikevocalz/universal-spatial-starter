@@ -5,7 +5,7 @@ import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { Badge } from '../Badge';
 import { Heading, List, ListItem, Paragraph, Time } from '../html';
 import type { NeonColorInput } from '../neon/colors';
-import { beaconPingMotion, beaconPulseMotion, stopEnterDelay, stopEnterMotion } from '../motion-recipes/grammar.ts';
+import { beaconPingMotion, beaconPulseMotion, stopEnterDelay, stopEnterMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, type KineticViewProps } from '../motion-recipes/kinetic';
 import { View } from '../tw';
 import { useSizeClass } from '../use-size-class';

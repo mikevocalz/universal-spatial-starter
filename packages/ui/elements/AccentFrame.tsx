@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { frameArmTransition, frameFlickerMotion, framePulseMotion } from '../motion-recipes/grammar.ts';
+import { frameArmTransition, frameFlickerMotion, framePulseMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import { View } from '../tw';
 import { useInstanceStore, useStore } from '../use-instance-store';

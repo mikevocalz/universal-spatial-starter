@@ -12,7 +12,7 @@ import {
   disclosureRotateTransition,
   inspectorTransition,
   paneWidthTransition,
-} from '../motion-recipes/grammar.ts';
+} from '../motion-recipes/kit-grammar.ts';
 import { PANE_WIDTH_DP, REM } from './pane-widths.ts';
 import { DEFAULT_PRIMARY_WIDTH } from './resize.ts';
 import {

@@ -4,7 +4,7 @@ import { Modal } from './Modal';
 import { View, Text, Pressable, ScrollView } from './tw';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { ScaleIn, SlideUp } from './motion';
-import { marqueeDelay, marqueeMotion } from './motion-recipes/grammar.ts';
+import { marqueeDelay, marqueeMotion } from './motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { X } from './icons';
 import { Heading } from './html';

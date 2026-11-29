@@ -5,7 +5,7 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { View } from '../tw';
-import { sloshMotion, spinMotion, tankFillTransition } from '../motion-recipes/grammar.ts';
+import { sloshMotion, spinMotion, tankFillTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import {
   clampInt, isIndeterminate, progressA11y, progressFraction, resolveSize, ringAngles,

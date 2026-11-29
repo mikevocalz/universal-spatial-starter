@@ -5,7 +5,7 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { Text, View } from '../tw';
-import { arcLapMotion } from '../motion-recipes/grammar.ts';
+import { arcLapMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import {
   clampInt, isIndeterminate, litCount, percentLabel, progressA11y, progressFraction, resolveSize, ringAngles,

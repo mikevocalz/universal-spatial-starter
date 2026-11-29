@@ -22,7 +22,7 @@ export interface KineticMotionOptions {
 export interface KineticTransitionOptions {
   /** Default 'system': under the OS setting each change applies at once. */
   reducedMotion?: 'system' | 'never';
-  /** Called when a change finishes moving. */
+  /** Called when the view is at rest in its state: once after mount, then each time a change finishes moving. */
   onComplete?: () => void;
 }
 

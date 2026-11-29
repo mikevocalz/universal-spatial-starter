@@ -6,7 +6,7 @@ import {
   skeletonSweepMotion,
   skeletonWindowDelay,
   skeletonWindowMotion,
-} from './motion-recipes/grammar.ts';
+} from './motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';

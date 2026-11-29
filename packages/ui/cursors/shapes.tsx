@@ -4,7 +4,7 @@ import { neonColor, type NeonColorInput } from '../neon/colors';
 import { View } from '../tw';
 import { Arrow } from './arrow';
 import { Face } from './face';
-import { counterSpinMotion, spinMotion } from '../motion-recipes/grammar.ts';
+import { counterSpinMotion, spinMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import type { CursorGlow } from './types';
 

@@ -6,7 +6,7 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { Text, View } from '../tw';
-import { blockPulseMotion, cityBuildDelay, cityBuildMotion, cityFillTransition } from '../motion-recipes/grammar.ts';
+import { blockPulseMotion, cityBuildDelay, cityBuildMotion, cityFillTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition, type KineticViewProps } from '../motion-recipes/kinetic';
 import {
   blockFills, isIndeterminate, percentLabel, progressA11y, progressFraction, skylineHeights,
@@ -98,6 +98,7 @@ const bar = /*#__PURE__*/ tv({
 const STRIPES = [0.3, 0.55, 0.8];
 /** Floors in a full-height building, per size. */
 const FLOORS: Record<ProgressBarSize, number> = { xs: 0, sm: 3, md: 5, lg: 8 };
+
 type LotProps = Omit<KineticViewProps, 'motion' | 'target' | 'transition'> & {
   /** build: the indeterminate wave; still: indeterminate under reduced motion; fill: follows the value. */
   mode: 'build' | 'still' | 'fill';

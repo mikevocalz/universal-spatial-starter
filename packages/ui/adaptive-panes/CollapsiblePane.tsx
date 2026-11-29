@@ -7,7 +7,7 @@
 // SOT: ./README.md
 // SOT-KEYWORDS: collapsible pane width animate reflow leading column
 import { useEffect } from 'react';
-import { paneWidthTransition } from '../motion-recipes/grammar.ts';
+import { paneWidthTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { useInstanceStore, useStore } from '../use-instance-store';
 import { View } from '../tw';

@@ -82,4 +82,4 @@ export {
   disclosureRotateTransition,
   inspectorTransition,
   paneWidthTransition,
-} from '../motion-recipes/grammar.ts';
+} from '../motion-recipes/kit-grammar.ts';

@@ -2,13 +2,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from 'react';
 import { compileTransition, type MotionState } from 'kinetrell/core';
 import { gsapTransitionTo } from 'kinetrell/web/gsap';
-import { kineticMotion } from '@acme/theme';
+import { kitMotion } from '@acme/theme';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
-import { cursorScaleTransition } from '../motion-recipes/grammar.ts';
+import { cursorScaleTransition } from '../motion-recipes/kit-grammar.ts';
 import { View } from '../tw';
 import { useInstanceStore, useStore } from '../use-instance-store';
 
-const { scale: cursorScale } = kineticMotion.kit;
+const { scale: cursorScale } = kitMotion;
 
 const FINE = '(pointer: fine)';
 const subscribeFine = (cb: () => void) => {

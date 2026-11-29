@@ -4,13 +4,13 @@ import { neonTextGlow } from '../neon/glow';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { Text as TWText, View } from '../tw';
 import { useHot } from './hover';
-import { kineticMotion } from '@acme/theme';
-import { glitchMotion } from '../motion-recipes/grammar.ts';
+import { kitMotion } from '@acme/theme';
+import { glitchMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import { GLOW_RADIUS, type EffectTextProps, type GlitchIntensity, type GlitchSpeed } from './types';
 
 const OFFSET: Record<GlitchIntensity, number> = { subtle: 1, normal: 2, heavy: 4, chaos: 6 };
-const { duration } = kineticMotion.kit;
+const { duration } = kitMotion;
 const DURATION: Record<GlitchSpeed, number> = {
   slow: duration.glitchSlow,
   normal: duration.glitchNormal,

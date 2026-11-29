@@ -32,19 +32,35 @@ const TransitionHost = /*#__PURE__*/ css(MotionTransitionView, 'Kinetic.Transiti
 export function useKineticMotion(definition: MotionDefinition, options: KineticMotionOptions = {}): KineticMotion {
   const { autoplay = true, delayMs, playing = true, reducedMotion = 'system', onComplete } = options;
   const handle = useMotion(definition, { autoplay: false, delayMs, reducedMotion, onComplete });
+  // Which compiled motion has been started, and the play state last applied
+  // to it: the handle's identity also changes with the reduced-motion setting
+  // or the delay, and that alone must not resume (or re-complete) a motion.
   const started = useRef<CompiledMotion | null>(null);
+  const appliedPlaying = useRef(playing);
 
   useEffect(() => {
     if (!autoplay) return;
     if (started.current !== handle.compiled) {
       if (!playing) return;
       started.current = handle.compiled;
+      appliedPlaying.current = true;
       handle.play();
       return;
     }
+    if (appliedPlaying.current === playing) return;
+    appliedPlaying.current = playing;
     if (playing) handle.resume();
     else handle.pause();
   }, [autoplay, handle, playing]);
+
+  // useMotion cancels its playhead when its effects are torn down (unmount, or
+  // StrictMode's rehearsal); a remount starts the motion again.
+  useEffect(
+    () => () => {
+      started.current = null;
+    },
+    [],
+  );
 
   return useMemo(() => ({ handle }) as NativeKineticMotion as unknown as KineticMotion, [handle]);
 }

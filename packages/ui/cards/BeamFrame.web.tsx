@@ -1,6 +1,6 @@
 'use client';
 
-import { beamRotorMotion } from '../motion-recipes/grammar.ts';
+import { beamRotorMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import { View } from '../tw';
 import { useLayoutSize } from '../use-layout-size';

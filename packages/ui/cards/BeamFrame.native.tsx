@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Canvas, Group, Path, Rect, Skia, vec } from 'react-native-skia';
 import { useMotion, useMotionValue, type NativeMotionHandle } from 'kinetrell/native';
-import { beamLapMotion } from '../motion-recipes/grammar.ts';
+import { beamLapMotion } from '../motion-recipes/kit-grammar.ts';
 import { View } from '../tw';
 import { useLayoutSize } from '../use-layout-size';
 import { cornerCutPolygon, insetCut } from '../neon/corner-cut';

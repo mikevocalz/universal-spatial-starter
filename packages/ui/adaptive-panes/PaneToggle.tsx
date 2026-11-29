@@ -1,6 +1,6 @@
 'use client';
 import { I18nManager, useWindowDimensions } from 'react-native';
-import { disclosureRotateTransition } from '../motion-recipes/grammar.ts';
+import { disclosureRotateTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { Pressable } from '../tw';
 import {

@@ -1,11 +1,11 @@
 'use client';
 // PLATFORM FORK — native: the UI-thread auto-hiding header. Web's fork is a
 // static header — see use-sticky-header.web.ts for the trade.
-// SOT: ../motion-recipes/grammar.ts (stickyHeaderMotion) · ./README.md
+// SOT: ../motion-recipes/kit-grammar.ts (stickyHeaderMotion) · ./README.md
 // SOT-KEYWORDS: sticky header native kinetrell scroll retract fork
 import { useCallback } from 'react';
 import { useMotion, useScrollRetract } from 'kinetrell/native';
-import { stickyHeaderMotion, stickyHeaderSettle } from '../motion-recipes/grammar.ts';
+import { stickyHeaderMotion, stickyHeaderSettle } from '../motion-recipes/kit-grammar.ts';
 import { useInstanceStore, useStore } from '../use-instance-store';
 import type { StickyHeader } from './sticky-header.types';
 

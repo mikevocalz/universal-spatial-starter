@@ -6,7 +6,7 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { View } from '../tw';
-import { rainFillTransition, rainWindowsDelay, rainWindowsMotion } from '../motion-recipes/grammar.ts';
+import { rainFillTransition, rainWindowsDelay, rainWindowsMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import {
   blockFills, clampInt, isIndeterminate, progressA11y, progressFraction, quantize, resolveSize, skylineHeights,

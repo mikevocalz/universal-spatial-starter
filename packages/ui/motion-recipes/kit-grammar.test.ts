@@ -11,7 +11,7 @@ import {
   type MotionEase,
   type TransitionDefinition,
 } from 'kinetrell/core';
-import { kineticMotion, motionTokens } from '@acme/theme';
+import { kineticMotion, kitMotion, motionTokens } from '@acme/theme';
 import {
   arcLapMotion,
   arrowFillTransition,
@@ -67,9 +67,9 @@ import {
   stopEnterMotion,
   switchThumbTransition,
   tankFillTransition,
-} from './grammar.ts';
+} from './kit-grammar.ts';
 
-const kit = kineticMotion.kit;
+const kit = kitMotion;
 const end = (m: MotionDefinition) => {
   const c = compileMotion(m);
   return evaluateMotion(c, c.durationMs);

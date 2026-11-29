@@ -231,7 +231,7 @@ needs Gesture Handler and Worklets, which `@acme/ui` does not declare.
 ## Animation
 
 Every pane motion is a Kinetrell transition defined in
-`../motion-recipes/grammar.ts` (`paneWidthTransition`,
+`../motion-recipes/kit-grammar.ts` (`paneWidthTransition`,
 `disclosureRotateTransition`, `inspectorTransition`) and played through
 `../motion-recipes/kinetic`: on the UI thread on native, on GSAP's ticker on
 web. `CollapsiblePane` animates width and nothing else on its node: neighbours

@@ -54,7 +54,7 @@ const grandfatheredImports = [
 ];
 
 // Law 6 holds in the design-system package too: every kit motion is a grammar
-// entry (motion-recipes/grammar.ts) played through kinetrell. Nothing in
+// entry (motion-recipes/kit-grammar.ts) played through kinetrell. Nothing in
 // packages/ui, motion-recipes included, imports Reanimated or the web engines.
 export default [
   ...baseConfig([...FORBID_DOMAIN_FROM_UI, ...FORBID_WEB_RENDERING_FROM_NATIVE, ...FORBID_MOTION_OUTSIDE_KINETRELL]),

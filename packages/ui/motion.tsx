@@ -2,7 +2,7 @@
 /**
  * The kit's entrance presets, played by Kinetrell (motion-recipes/kinetic):
  * FadeIn, ScaleIn and SlideUp. Each is a grammar motion
- * (motion-recipes/grammar.ts); pass `delay` to stagger and `reducedMotion`
+ * (motion-recipes/kit-grammar.ts); pass `delay` to stagger and `reducedMotion`
  * for the authored reduced sibling (motionTokens in @acme/theme).
  */
 import { useSyncExternalStore } from 'react';
@@ -13,7 +13,7 @@ import {
   reducedStepMotion,
   scaleInMotion,
   slideUpMotion,
-} from './motion-recipes/grammar.ts';
+} from './motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, type KineticViewProps } from './motion-recipes/kinetic';
 
 // SSR safety: server HTML renders CONTENT VISIBLE (no opacity-0 initial

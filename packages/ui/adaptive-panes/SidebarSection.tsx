@@ -1,5 +1,5 @@
 'use client';
-import { disclosureRotateTransition } from '../motion-recipes/grammar.ts';
+import { disclosureRotateTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { Pressable, Text, View } from '../tw';
 import { ChevronRight } from '../icons';

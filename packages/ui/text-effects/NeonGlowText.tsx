@@ -3,7 +3,7 @@ import { neonColor } from '../neon/colors';
 import { neonTextGlow } from '../neon/glow';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { Text as TWText, View } from '../tw';
-import { glowMotion } from '../motion-recipes/grammar.ts';
+import { glowMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import { GLOW_RADIUS, type EffectTextProps } from './types';
 

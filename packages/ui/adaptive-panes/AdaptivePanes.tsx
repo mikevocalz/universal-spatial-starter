@@ -34,7 +34,7 @@ import { useStore } from 'zustand';
 import { View } from '../tw';
 import { Aside, Main, Section } from '../html';
 import { SafeArea } from '../SafeArea';
-import { inspectorTransition } from '../motion-recipes/grammar.ts';
+import { inspectorTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { isCollapsed } from './constants';
 import { resolvePaneVisibility } from './pane-overrides';

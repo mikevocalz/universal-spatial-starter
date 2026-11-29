@@ -8,7 +8,7 @@ import { View } from '../tw';
 import { keylineFor } from './preset-tones';
 import type { LinePlotProps } from './LinePlot.types';
 import LinePlotSkia from './LinePlot.skia';
-import { selectionDotTransition } from '../motion-recipes/grammar.ts';
+import { selectionDotTransition } from '../motion-recipes/kit-grammar.ts';
 
 // react-native-graph only draws its B-spline. Straight and stepped curves use
 // the Skia plot, the same drawing web uses.

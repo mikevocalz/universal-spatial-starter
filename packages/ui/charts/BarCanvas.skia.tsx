@@ -9,7 +9,7 @@ import type { ShadeSteps } from '../neon/shade';
 import { buildingWindows, type Bar, type BarLayout } from './chart-model';
 import type { Preset } from './preset-tones';
 import { useIntro, useIntroValue } from './use-intro';
-import { barIntroMotion } from '../motion-recipes/grammar.ts';
+import { barIntroMotion } from '../motion-recipes/kit-grammar.ts';
 
 export interface BarCanvasProps {
   layout: BarLayout;

@@ -7,7 +7,7 @@ import { withAlpha } from '../neon/colors';
 import type { ShadeSteps } from '../neon/shade';
 import { polar, type Segment } from './chart-model';
 import { useIntro, useIntroValue } from './use-intro';
-import { donutIntroMotion } from '../motion-recipes/grammar.ts';
+import { donutIntroMotion } from '../motion-recipes/kit-grammar.ts';
 
 export interface DonutCanvasProps {
   size: number;

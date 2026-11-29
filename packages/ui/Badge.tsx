@@ -4,7 +4,7 @@ import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveTone, type Tone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import type { NeonColorInput } from './neon/colors';
-import { dotFlickerMotion, dotPulseMotion } from './motion-recipes/grammar.ts';
+import { dotFlickerMotion, dotPulseMotion } from './motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { View, Text } from './tw';
 import { badgeLegacyLook, type LegacyBadgeTone } from './surface-look';

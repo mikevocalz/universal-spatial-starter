@@ -1,6 +1,6 @@
 import { MotionView, useMotion } from 'kinetrell/native';
 import { neonColor } from '../neon/colors';
-import { focusInMotion } from '../motion-recipes/grammar.ts';
+import { focusInMotion } from '../motion-recipes/kit-grammar.ts';
 import { Text as TWText, View } from '../tw';
 import type { EffectTextProps } from './types';
 

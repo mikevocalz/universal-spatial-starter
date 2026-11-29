@@ -32,7 +32,7 @@ export const FORBID_MOTION_OUTSIDE_KINETRELL = [
   {
     regex: '^(gsap|@gsap/react|framer-motion|motion|lenis|react-native-reanimated|@legendapp/motion)(/.*)?$',
     message:
-      'Kinetrell is the only motion API in app code (law 6). Define the motion in @acme/ui/motion-recipes and run it through kinetrell/native or kinetrell/web/*.',
+      'Kinetrell is the only motion API in app and kit code (law 6). Define the motion in @acme/ui/motion-recipes (grammar.ts, kit-grammar.ts) and run it through kinetrell/native or kinetrell/web/*.',
   },
 ];
 

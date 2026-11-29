@@ -31,19 +31,30 @@ import type {
 export type * from './kinetic.types.ts';
 
 type Timeline = ReturnType<typeof createGsapTimeline>;
+type Tween = ReturnType<typeof gsapTransitionTo>;
+type Policy = 'system' | 'never';
+
+const REDUCE = '(prefers-reduced-motion: reduce)';
+
+/**
+ * The OS setting read now, not after the next effect: a ref callback can build
+ * a timeline before useBrowserReducedMotion has reported, and a reduced-motion
+ * user must not see its first frame play.
+ */
+function reducedNow(policy: Policy) {
+  return policy === 'system' && typeof window !== 'undefined' && window.matchMedia(REDUCE).matches;
+}
 
 class WebMotion {
-  compiled: CompiledMotion;
-  options: KineticMotionOptions = {};
-  reduced = false;
   private nodes: Record<string, HTMLElement> = {};
   private timeline: Timeline | null = null;
-  private built: CompiledMotion | null = null;
+  private built: { compiled: CompiledMotion; delayMs: number; reduced: boolean } | null = null;
   private started = false;
 
-  constructor(compiled: CompiledMotion) {
-    this.compiled = compiled;
-  }
+  constructor(
+    public compiled: CompiledMotion,
+    public options: KineticMotionOptions,
+  ) {}
 
   register(target: string, node: HTMLElement | null) {
     if (node) {
@@ -57,27 +68,30 @@ class WebMotion {
     this.sync();
   }
 
-  /** Builds the timeline once every target is on the page, and applies play state. */
+  /** Builds the timeline once every target is on the page, and applies the play state. */
   sync() {
     const required = Object.keys(this.compiled.initial);
     if (!required.every((target) => this.nodes[target])) {
       this.kill();
       return;
     }
-    if (this.built !== this.compiled) this.kill();
+    const delayMs = this.options.delayMs ?? 0;
+    const reduced = reducedNow(this.options.reducedMotion ?? 'system');
+    const built = this.built;
+    if (built && (built.compiled !== this.compiled || built.delayMs !== delayMs || built.reduced !== reduced)) this.kill();
     if (!this.timeline) {
-      const { delayMs = 0, onComplete } = this.options;
       const timeline = createGsapTimeline(this.compiled, { ...this.nodes }, { paused: true, delayMs });
-      if (onComplete) timeline.eventCallback('onComplete', onComplete);
+      // Read at fire time, so a later render's callback is the one called.
+      timeline.eventCallback('onComplete', () => this.options.onComplete?.());
       this.timeline = timeline;
-      this.built = this.compiled;
+      this.built = { compiled: this.compiled, delayMs, reduced };
       this.started = false;
-      if (this.reduced) {
+      if (reduced) {
         settleReducedMotion(timeline, 'finish');
         return;
       }
     }
-    if (this.reduced || this.options.autoplay === false) return;
+    if (reduced || this.options.autoplay === false) return;
     const timeline = this.timeline;
     if (this.options.playing === false) {
       timeline.pause();
@@ -91,8 +105,9 @@ class WebMotion {
     }
   }
 
+  /** Stops the timeline and takes its inline styles back off the nodes. */
   kill() {
-    this.timeline?.kill();
+    this.timeline?.revert();
     this.timeline = null;
     this.built = null;
   }
@@ -100,57 +115,61 @@ class WebMotion {
 
 export function useKineticMotion(definition: MotionDefinition, options: KineticMotionOptions = {}): KineticMotion {
   const compiled = useMemo(() => compileMotion(definition), [definition]);
+  // Re-renders when the OS setting flips; sync() reads the setting itself.
   const reduced = useBrowserReducedMotion(options.reducedMotion ?? 'system');
   const ref = useRef<WebMotion | null>(null);
-  ref.current ??= new WebMotion(compiled);
+  ref.current ??= new WebMotion(compiled, options);
   const motion = ref.current;
-  motion.compiled = compiled;
-  motion.options = options;
 
-  const { autoplay, playing, delayMs } = options;
+  const { autoplay, playing, delayMs, reducedMotion, onComplete } = options;
   useLayoutEffect(() => {
-    if (motion.reduced !== reduced) {
-      motion.reduced = reduced;
-      motion.kill();
-    }
+    motion.compiled = compiled;
+    motion.options = { autoplay, playing, delayMs, reducedMotion, onComplete };
     motion.sync();
-  }, [autoplay, compiled, delayMs, motion, playing, reduced]);
+  }, [autoplay, compiled, delayMs, motion, onComplete, playing, reduced, reducedMotion]);
   useLayoutEffect(() => () => motion.kill(), [motion]);
 
   return motion as unknown as KineticMotion;
 }
 
 class WebTransition {
-  compiled: CompiledTransition;
-  state: MotionState;
-  options: KineticTransitionOptions = {};
-  reduced = false;
   /** The state as the first render had it: inline style, so server HTML is already in place. */
   readonly initialStyle: ViewStyle;
   private node: HTMLElement | null = null;
+  private tween: Tween = null;
   private applied: string;
 
-  constructor(compiled: CompiledTransition, state: MotionState) {
-    this.compiled = compiled;
-    this.state = state;
+  constructor(
+    public compiled: CompiledTransition,
+    public state: MotionState,
+    public options: KineticTransitionOptions,
+  ) {
     this.applied = JSON.stringify(state);
     this.initialStyle = stateToStyle(state);
   }
 
   register(node: HTMLElement | null) {
+    if (!node) this.stop();
     this.node = node;
+    // The first state applies without motion, and the view is at rest in it.
     if (node) this.apply(true);
   }
 
-  apply(immediate = false) {
+  /** Moves to the current state; `first` sets it outright. onComplete fires when the view is at rest. */
+  apply(first = false) {
     const key = JSON.stringify(this.state);
     if (!this.node) return;
-    if (!immediate && key === this.applied) return;
+    if (!first && key === this.applied) return;
     this.applied = key;
-    gsapTransitionTo(this.node, this.state, this.compiled, {
-      immediate: immediate || this.reduced,
-      onComplete: immediate ? undefined : this.options.onComplete,
+    this.tween = gsapTransitionTo(this.node, this.state, this.compiled, {
+      immediate: first || reducedNow(this.options.reducedMotion ?? 'system'),
+      onComplete: () => this.options.onComplete?.(),
     });
+  }
+
+  stop() {
+    this.tween?.kill();
+    this.tween = null;
   }
 }
 
@@ -160,19 +179,20 @@ export function useKineticTransition(
   options: KineticTransitionOptions = {},
 ): KineticTransition {
   const compiled = useMemo(() => compileTransition(definition), [definition]);
-  const reduced = useBrowserReducedMotion(options.reducedMotion ?? 'system');
+  useBrowserReducedMotion(options.reducedMotion ?? 'system');
   const ref = useRef<WebTransition | null>(null);
-  ref.current ??= new WebTransition(compiled, state);
+  ref.current ??= new WebTransition(compiled, state, options);
   const transition = ref.current;
-  transition.compiled = compiled;
-  transition.state = state;
-  transition.options = options;
-  transition.reduced = reduced;
 
   const key = JSON.stringify(state);
+  const { reducedMotion, onComplete } = options;
   useLayoutEffect(() => {
+    transition.compiled = compiled;
+    transition.state = JSON.parse(key) as MotionState;
+    transition.options = { reducedMotion, onComplete };
     transition.apply();
-  }, [key, transition]);
+  }, [compiled, key, onComplete, reducedMotion, transition]);
+  useLayoutEffect(() => () => transition.stop(), [transition]);
 
   return transition as unknown as KineticTransition;
 }
