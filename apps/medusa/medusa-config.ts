@@ -17,6 +17,14 @@ const redisModules = env.redisUrl
       { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl: env.redisUrl } },
       { resolve: "@medusajs/medusa/workflow-engine-redis", options: { redis: { redisUrl: env.redisUrl } } },
       {
+        resolve: "@medusajs/medusa/caching",
+        options: {
+          providers: [
+            { resolve: "@medusajs/medusa/caching-redis", id: "caching-redis", is_default: true, options: { redisUrl: env.redisUrl } },
+          ],
+        },
+      },
+      {
         resolve: "@medusajs/medusa/locking",
         options: {
           providers: [

@@ -85,6 +85,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # The boot step runs on Redis, as production does (src/env.ts requires it there).
+      redis:
+        image: redis:8
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       MEDUSA_DISABLE_TELEMETRY: "true"
     steps:
@@ -108,6 +118,7 @@ jobs:
         working-directory: apps/medusa
         env:
           DATABASE_URL: postgresql://medusa:medusa@localhost:5432/medusa_ci
+          REDIS_URL: redis://localhost:6379
         run: |
           pnpm db:migrate
           pnpm seed | tee seed-1.log
@@ -117,6 +128,7 @@ jobs:
           pnpm dev > medusa.log 2>&1 &
           for i in $(seq 1 90); do curl -sf localhost:9000/health > /dev/null && break; sleep 2; done
           curl -sf localhost:9000/health
+          grep -q "Connection to Redis in module 'event-bus-redis' established" medusa.log
           curl -sf -o /dev/null localhost:9000/app
           key=$(grep -o 'pk_[0-9a-f]*' seed-1.log | head -1)
           curl -sf -H "x-publishable-api-key: $key" "localhost:9000/store/regions?fields=name,currency_code" | tee regions.json

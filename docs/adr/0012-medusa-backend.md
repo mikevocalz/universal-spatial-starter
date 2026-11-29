@@ -1,0 +1,62 @@
+# 12. Medusa backend: its own database, Redis in production, a server and a worker
+
+Date: 2026-11-29
+
+## Status
+
+Accepted. Built in M0 (ATELIER prompt 3). Decisions 2 and 5 in [`docs/evidence/P3-0/DECISIONS.md`](../evidence/P3-0/DECISIONS.md) set the version and the hosting.
+
+## Context
+
+Prompt 3 moves commerce to Medusa: products, prices, stock, carts, orders and payments (prompt 3 section 1). Payload keeps content and identity. Medusa 2.23.1 runs on Postgres alone in development, with in-memory stand-ins for its infrastructure modules. Its deployment guide lists what production adds ([deployment guide](https://docs.medusajs.com/learn/deployment/general); [AUDIT.md section 6](../evidence/P3-0/AUDIT.md)):
+
+- A Redis-backed session store ([`projectConfig.redisUrl`](https://docs.medusajs.com/learn/configurations/medusa-config#redisurl)), plus Redis modules for:
+  - the event bus ([event bus](https://docs.medusajs.com/resources/infrastructure-modules/event/redis));
+  - the workflow engine ([workflow engine](https://docs.medusajs.com/resources/infrastructure-modules/workflow-engine/redis));
+  - locking ([locking](https://docs.medusajs.com/resources/infrastructure-modules/locking/redis));
+  - caching ([caching](https://docs.medusajs.com/resources/infrastructure-modules/caching/providers/redis)).
+- Separate `server` and `worker` processes ([worker mode](https://docs.medusajs.com/learn/production/worker-mode)).
+- A production file provider such as S3 ([S3 file provider](https://docs.medusajs.com/resources/infrastructure-modules/file/s3)), because the local provider writes to the instance's disk.
+- Real `JWT_SECRET` and `COOKIE_SECRET`, and explicit CORS origins.
+
+## Decision
+
+1. **`apps/medusa` is a workspace app** on Medusa 2.23.1. Every `@medusajs/*` package is pinned exactly in the catalog and moves together.
+2. **Medusa's own database.**
+   - `DATABASE_URL` in `apps/medusa/.env` names a database that is never Payload's.
+   - In production it is a separate database in the same Neon project as Payload, on the pooled host, with migrations run over the direct host.
+   - The schema changes only through `medusa db:migrate`.
+   - The variable is server-only, and no `NEXT_PUBLIC_` or `EXPO_PUBLIC_` name may hold it. The storefronts get publishable keys (`pk_…`), which Medusa designs to be public.
+3. **Redis in production.**
+   - When `REDIS_URL` is set, `medusa-config.ts` sets `projectConfig.redisUrl` and registers the Redis event bus, the workflow engine, locking (`locking-redis`) and caching (`caching-redis`).
+   - Production refuses to start without `REDIS_URL` (`apps/medusa/src/env.ts`).
+   - Development and the integration tests run on the in-memory defaults.
+4. **Two processes in production.**
+   - One deployment runs with `MEDUSA_WORKER_MODE=server` and serves the API and the admin.
+   - Another runs with `MEDUSA_WORKER_MODE=worker`, runs subscribers, scheduled jobs and the sync workflows of M1, and builds no admin. `admin.disable` is on whenever the mode is `worker`.
+   - Both run the same build and share one database and one Redis.
+   - Medusa 2.23's BullMQ 6 requires deploying both instances together ([v2.23.0 release notes](https://github.com/medusajs/medusa/releases/tag/v2.23.0)).
+5. **Secrets.**
+   - Production refuses to start without `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS` and `AUTH_CORS`, or with Medusa's development default secret.
+6. **Payments.**
+   - Stripe (`pp_stripe_stripe`) is registered only when `STRIPE_API_KEY` is set. It accepts only `sk_test_` and `rk_test_` keys unless `STRIPE_LIVE_MODE=true`.
+   - Payments authorise at checkout and capture later (`capture: false`; capture on shipment is M4).
+   - The system provider (`pp_system_default`) never reaches the production region, because it completes a cart without taking money (`apps/medusa/src/payment-providers.ts`).
+7. **File storage is deferred to M1.**
+   - Medusa holds no media in M0. Product media lives in Payload and Bunny ([ADR 0011](0011-neon-and-bunny-media.md)).
+   - The first Medusa file need is M1's catalog seed. M1 decides between the S3 provider against Bunny's S3-compatible endpoint and keeping image URLs that point at Bunny, which needs no Medusa file provider at all.
+   - Until then the local provider runs in development only.
+8. **Admin sign-in** is Medusa's own invite-only accounts (decision 4). SSO through Better Auth waits for M2's provider.
+
+## Alternatives considered
+
+- **Medusa Cloud.** Cloud manages the database and Redis and asks projects not to set `databaseUrl` or `redisUrl`. Prompt 3 puts the database on Neon next to Payload's, and the rest of the stack is self-hosted. Rejected for now (decision 5). It stays the path if the owner moves hosting.
+- **One `shared` process in production.** It is simpler, but subscribers, the M1 sync and nightly jobs would share CPU with checkout requests, and the admin build would ship on the instance that runs jobs. Rejected.
+- **Running without Redis in production.** Medusa would keep sessions, locks and workflow state in one process's memory, so a restart drops them and a second instance cannot share them. Rejected.
+
+## Consequences
+
+- Production Medusa needs a Redis host: owner action O4 in [DECISIONS.md](../evidence/P3-0/DECISIONS.md).
+- PASS: local boot with Redis connected all four modules and the session store, with the Store API answering. CI boots the same configuration against `redis:8` and `postgres:18` services (the `medusa` job in `.github/workflows/ci.yml`).
+- NOT VERIFIED: the split `server` and `worker` deployment, and S3. Neither has run outside a single development process.
+- Stripe stays NOT VERIFIED until the owner sets a test key (owner action O1).
