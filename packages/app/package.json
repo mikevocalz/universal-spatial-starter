@@ -39,6 +39,7 @@
     "@acme/spatial": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
+    "expo": "catalog:",
     "kinetrell": "catalog:",
     "react-native-safe-area-context": "catalog:",
     "solito": "catalog:",

@@ -1,0 +1,55 @@
+// The extension recipe from https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/extending/
+// (SDK 58): the Compose compiler plugin, `buildFeatures { compose true }` and
+// a dependency on expo-ui.
+buildscript {
+  repositories {
+    mavenCentral()
+  }
+  dependencies {
+    classpath("org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:${kotlinVersion}")
+  }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+group = 'dev.spatialstarter'
+version = '0.1.0'
+
+expoModule {
+  canBePublished false
+}
+
+android {
+  namespace "dev.spatialstarter.ateliernavigation"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  buildFeatures {
+    compose true
+  }
+}
+
+dependencies {
+  // `ModifierList` is `List<Map<String, com.facebook.react.bridge.Dynamic>>`
+  // (@expo/ui `ModifierRegistry.kt:92-93`); the props classes name it.
+  implementation 'com.facebook.react:react-android'
+  // SDK 58 autolinking ships @expo/ui as a prebuilt local-Maven publication
+  // (`expo-modules-autolinking resolve` lists `publication` for it), so
+  // `:expo-ui` exists only when it is built from source. Same switch as the
+  // extension guide.
+  if (findProject(':expo-ui') != null) {
+    implementation project(':expo-ui')
+  } else {
+    implementation 'expo.modules.ui:expo.modules.ui:+'
+  }
+  // The same Compose versions @expo/ui 58.0.30 builds against
+  // (node_modules/@expo/ui/android/build.gradle), so the app resolves one copy.
+  implementation 'androidx.compose.foundation:foundation-android:1.12.1'
+  implementation 'androidx.compose.ui:ui-android:1.12.1'
+  implementation 'androidx.compose.material3:material3:1.5.0-beta01'
+
+  testImplementation 'junit:junit:4.13.2'
+}

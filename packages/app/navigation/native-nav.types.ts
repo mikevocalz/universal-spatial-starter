@@ -16,6 +16,12 @@
  * - the menu item `navChrome.railMenuBottom` (20) above the bottom inset;
  * - the primary group, bottom-aligned, ending `navChrome.railMenuGap` (40)
  *   above the menu item.
+ *
+ * Layout the shell owes every host: the rail is the last child of a row and
+ * sits on the physical right in both layout directions; the drawer wraps the
+ * content column that is the rail's sibling. The rail reaches the window's
+ * top, bottom and right edges and insets its own items, so the shell gives it
+ * no safe-area padding.
  */
 import type { ReactNode } from 'react';
 
