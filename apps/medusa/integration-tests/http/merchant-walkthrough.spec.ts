@@ -22,11 +22,11 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { readSyncRun } from "../../src/payload-sync-status"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { glbFixture } from "../payload/glb-fixture"
-import { eventually, PayloadHarness, type StaffSession } from "../payload/harness"
+import { eventually, HARNESS_PORT_RANGES, PayloadHarness, type StaffSession } from "../payload/harness"
 
 jest.setTimeout(600 * 1000)
 
-const payload = new PayloadHarness(45000 + (process.pid % 2000) * 2)
+const payload = new PayloadHarness(HARNESS_PORT_RANGES.merchantWalkthrough + (process.pid % 2000) * 2)
 process.env.PAYLOAD_SERVER_URL = payload.serverUrl
 process.env.PAYLOAD_API_KEY = payload.apiKey
 
