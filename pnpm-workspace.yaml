@@ -28,6 +28,11 @@ overrides:
   # app loaded both, and release builds died at start with "Tried to
   # register two views with the same name VRTAmbientLight".
   react-native-web: "catalog:"
+  # Main resolved eslint-config-expo's react-hooks plugin to 7.0.1. Adding
+  # apps/admin-vite (another eslint-config-expo importer) made pnpm re-resolve
+  # it to 7.1.1, whose react-hooks/refs rule fails packages/ui
+  # (docs/DEPENDENCIES-HELD.md). eslint-config-next keeps 7.1.1.
+  "eslint-config-expo>eslint-plugin-react-hooks": 7.0.1
 
 # @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.3.tgz
 # (sha256 eb086e3e...10e6): npm pack of github.com/mikevocalz/viro main at
