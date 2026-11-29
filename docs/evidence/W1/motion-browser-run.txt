@@ -1,5 +1,5 @@
 PASS  storybook: Lenis is mounted on the scroll area
-PASS  storybook: exactly one rAF loop does motion work  ({"frames":81,"loops":[1,3],"workingLoops":[1],"idleLoops":[3],"loopOrigins":{"1":"at u (http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:15735) | at Object.wake (http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:16192) | at Ut (http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:16608) | at http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:51817","3":"at e (http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:81714) | at e.enable (http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:106466) | at e.register (http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:105657) | at jt (http://127.0.0.1:6106/assets/gsap-YU3F71uQ.js:1:13086)"}})
+PASS  storybook: exactly one rAF loop does motion work  ({"frames":80,"loops":[1,3],"workingLoops":[1],"idleLoops":[3],"loopOrigins":{"1":"at u (http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:15735) | at Object.wake (http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:16192) | at Ut (http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:16608) | at http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:51817","3":"at e (http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:81714) | at e.enable (http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:106466) | at e.register (http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:105657) | at jt (http://127.0.0.1:6106/assets/gsap-Dr_lHulI.js:1:13086)"}})
 PASS  storybook: every other recurring loop is idle (at most ScrollTrigger's keep-alive)  ({"idleLoops":[3]})
 PASS  storybook: Lenis scroll writes all happen on that loop (no Lenis loop of its own)  ({"lenisWrites":76,"lenisChains":[1]})
 PASS  storybook: GSAP style writes during rAF all happen on that same loop  ({"gsapWrites":166,"gsapChains":[1]})
@@ -16,19 +16,19 @@ PASS  reduced: bento modules are at full opacity without playing  ({"bento":[1,1
 PASS  reduced: the image veil is drawn back (scaleY 0)  ({"veil":"matrix(1, 0, 0, 0, 0, 0)"})
 PASS  reduced: the drawer opens straight to its end state  ({"panel":"matrix(1, 0, 0, 1, 0, 0)"})
 PASS  drawer: focus moves in, Tab stays inside, Escape closes and returns focus  ({"inside":true,"stillInside":true,"backOnOpener":true})
-PASS  shared element: the product page picture starts over the card and lands in place  ({"flying":"matrix(0.6241, 0, 0, 0.6241, 136.824, 0)","landed":"matrix(1, 0, 0, 1, 0, 0)"})
+PASS  shared element: the product page picture starts over the card and lands in place  ({"flying":"matrix(0.6502, 0, 0, 0.6502, 127.346, 0)","landed":"matrix(1, 0, 0, 1, 0, 0)"})
 PASS  bento: modules rise in and all end at full opacity  ({"bento":[1,1,1,1,1]})
 PASS  image reveal: the veil draws back to scaleY 0  ({"veil":"matrix(1, 0, 0, 0, 0, 0)"})
 PASS  swatch: the new photo fades in over the old, then the old one is dropped  ({"during":2,"after":1})
 PASS  swatch: the material hook runs the same swap  ({"hookDuring":"3D material: ivory-boucle to sage-wool","hookAfter":"3D material: sage-wool"})
 PASS  add to bag: a token flies, lands and the count updates  ({"tokens":1,"tokensAfter":0,"bag":"Bag 1"})
-PASS  panels: opens from 0 to its content height, closes and unmounts  ({"opening":5.8125,"open":64,"closed":0})
+PASS  panels: opens from 0 to its content height, closes and unmounts  ({"opening":29.65625,"open":64,"closed":0})
 PASS  panels: the panel open in the first render starts open
 PASS  web /: Lenis is mounted on the home scroll area
 PASS  web /: exactly one rAF loop does motion work  ({"frames":78,"loops":[1,2],"workingLoops":[1],"idleLoops":[2],"loopOrigins":{"1":"at t (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:14280) | at Object.wake (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:14728) | at eS (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:15137) | at module evaluation (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:51640)","2":"at t (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:105647) | at t.enable (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:105672) | at t.register (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:104798) | at ey (http://127.0.0.1:3106/_next/static/chunks/067oqefo_q21b.js:1:11644)"}})
 PASS  web /: every other recurring loop is idle (at most ScrollTrigger's keep-alive)  ({"idleLoops":[2]})
 PASS  web /: Lenis scroll writes all happen on that loop (no Lenis loop of its own)  ({"lenisWrites":76,"lenisChains":[1]})
-PASS  web /: GSAP style writes during rAF all happen on that same loop  ({"gsapWrites":152,"gsapChains":[1]})
+PASS  web /: GSAP style writes during rAF all happen on that same loop  ({"gsapWrites":154,"gsapChains":[1]})
 PASS  web /: PageDown scrolls the home page
 PASS  web / reduced: no Lenis
 {"total":33,"failed":0}
