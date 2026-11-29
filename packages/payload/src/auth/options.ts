@@ -133,9 +133,17 @@ const plugins = [
       issuer: baseOrigin.origin,
       audience: baseOrigin.origin,
       expirationTime: '15m',
-      // The subject is the user id; only the role and email ride along, so a
-      // verifier never sees more of the account than it needs.
-      definePayload: ({ user }) => ({ email: user.email, role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE }),
+      // The subject is the user id; only the email, name and role ride along,
+      // so a verifier never sees more of the account than it needs. Medusa
+      // copies email and name onto its customer at each sign-in (prompt 3 M2,
+      // apps/medusa/src/identity/session.ts).
+      definePayload: ({ user }) => ({
+        email: user.email,
+        // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
+        email_verified: user.emailVerified === true,
+        name: typeof user.name === 'string' ? user.name : '',
+        role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
+      }),
     },
     // No `set-auth-jwt` header on ordinary session calls; a client that needs
     // a JWT asks `/token` for one.
