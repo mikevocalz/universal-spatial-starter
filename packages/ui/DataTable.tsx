@@ -20,15 +20,15 @@ import {
   Link, Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden,
 } from './html';
 import { View, Text, Pressable, ScrollView } from './tw';
-import { districtTone, type ChartTone } from './district/series';
-import type { District } from './district/districts';
+import { presetTone, type ChartTone } from './preset/series';
+import type { Preset } from './preset/presets';
 import type { ReactNode } from 'react';
 
 /**
  * The kit's table. `surface="night"` (default) is NeonBlade's NeonTable as
  * a scoreboard: a solid tone title bar on a darker plate, a night body,
  * cornice corner brackets, and a tone bar that slides along the hovered row.
- * `surface="page"` is the ops console's daylit face (04-components.md G1): a
+ * `surface="page"` is the ops console's light face (04-components.md G1): a
  * `surface-raised` body, `border` keylines, `text`/`text-muted` type, tone
  * only on the selection bar and the sort glyph — no glow, no title plate.
  * Ported from NeonBlade UI (MIT, see THIRD-PARTY-NOTICES.md).
@@ -216,16 +216,16 @@ export interface DataTableProps<T extends RowData> {
   errorState?: ReactNode;
   /** Enable click-to-sort headers (client) / sort buttons (server). Default true. */
   sortable?: boolean;
-  /** 'night' (default) is the scoreboard facade; 'page' is the daylit console face. */
+  /** 'night' (default) is the scoreboard facade; 'page' is the light console face. */
   surface?: 'night' | 'page';
   /** Kept for callers: both names render the kit's scoreboard table. */
   variant?: 'default' | 'neon';
   /** Heading bar above the table (night surface only). */
   title?: string;
-  /** Neon accent: a tone family or a NeonBlade preset (cyan, pink, green). Default: the district's tone. */
+  /** Neon accent: a tone family or a NeonBlade preset (cyan, pink, green). Default: the preset's tone. */
   color?: ChartTone | 'cyan' | 'pink' | 'green';
-  /** Neon accent by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Neon accent by preset. Default amber (orange). */
+  preset?: Preset;
   /** Tone bar and tint on the hovered row. Default true. */
   rowHover?: boolean;
   /** Alternate row shading. Default false. */
@@ -278,7 +278,7 @@ export function DataTable<T extends RowData>({
   variant: _variant,
   title,
   color,
-  district = 'midtown',
+  preset = 'amber',
   rowHover = true,
   striped = false,
   compact = false,
@@ -321,7 +321,7 @@ export function DataTable<T extends RowData>({
     enableSorting: sortable && !server,
   });
 
-  const tone: ChartTone = color ? (PRESETS[color] ?? (color as ChartTone)) : districtTone(district);
+  const tone: ChartTone = color ? (PRESETS[color] ?? (color as ChartTone)) : presetTone(preset);
   const s = dataTable({ tone, compact, surface });
   const showGrid = gridProp ?? true;
   const rows = table.getRowModel().rows;

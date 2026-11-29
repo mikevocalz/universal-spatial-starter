@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { Select as PrimitiveSelect } from './html';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface SelectOption {
   value: string;
@@ -21,10 +21,10 @@ export interface SelectProps extends ComponentProps<typeof PrimitiveSelect> {
   children?: ReactNode;
   /** The kit's field is the only look; `neon` and `default` are both accepted for older callers. */
   variant?: 'default' | 'neon';
-  /** Colour family for the nameplate and well border. Overrides `district`. */
+  /** Colour family for the nameplate and well border. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
   /** Opt-in rounded corners (rounded-soft) on the well and the open list. Default false: square. */
   rounded?: boolean;
 }

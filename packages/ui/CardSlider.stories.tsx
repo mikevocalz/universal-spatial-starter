@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CardSliderImageAspect, CardSliderImageFrame, CardSliderImageItemData } from './cards/card-slider.types';
 import { CardSlider, type CardSliderProps } from './cards/CardSlider';
 import { CardSliderImageItem } from './cards/slider-items/CardSliderImageItem';
-import { DISTRICTS, type District } from './district/districts';
+import { PRESETS, type Preset } from './preset/presets';
 import { Heading } from './html';
 import { Text } from './Text';
 import { View } from './tw';
@@ -22,7 +22,7 @@ const SAMPLES: readonly { title: string; subtitle: string; meta: string; colors:
   { title: 'Arc', subtitle: 'Sample four', meta: 'Busy', colors: ['#16130f', '#0033b8', '#f4f1ea'] },
   { title: 'Loop', subtitle: 'Sample five', meta: 'Views 51', colors: ['#0f0d0b', '#7aa2ff', '#ffb27a'] },
   { title: 'Path', subtitle: 'Sample six', meta: 'Streak 6 days', colors: ['#1a1611', '#0047ff', '#ffe7c2'] },
-  { title: 'Drift', subtitle: 'Sample seven', meta: 'Claimed', colors: ['#12100d', '#3d74ff', '#f4f1ea'] },
+  { title: 'Drift', subtitle: 'Sample seven', meta: 'In stock', colors: ['#12100d', '#3d74ff', '#f4f1ea'] },
   { title: 'Spin', subtitle: 'Sample eight', meta: 'Wait 3 min', colors: ['#181410', '#1f5cff', '#ffcf99'] },
 ];
 const ITEMS: CardSliderImageItemData[] = SAMPLES.map(({ title, subtitle, meta, colors: [bg, ring, dot] }, i) => ({
@@ -31,11 +31,11 @@ const ITEMS: CardSliderImageItemData[] = SAMPLES.map(({ title, subtitle, meta, c
   title,
   subtitle,
   meta,
-  district: DISTRICTS[i % DISTRICTS.length]!,
+  preset: PRESETS[i % PRESETS.length]!,
 }));
 
-/** Every sample, the given district's first, so each demo opens on its own tone. */
-const from = (d: District) => [...ITEMS.filter((it) => it.district === d), ...ITEMS.filter((it) => it.district !== d)];
+/** Every sample, the given preset's first, so each demo opens on its own tone. */
+const from = (d: Preset) => [...ITEMS.filter((it) => it.preset === d), ...ITEMS.filter((it) => it.preset !== d)];
 
 /**
  * One image slide per sample. The first `eager` slides load at once (they are
@@ -51,7 +51,7 @@ const meta = {
   component: CardSlider,
   parameters: {
     layout: 'fullscreen',
-    docs: { description: { component: 'CardSlider, the port of NeonBlade card-slider (Card Slider). Slides here are CardSliderImageItem: drawn sample art in a notch, corner-cut or beam frame with a solid title band in the district tone. CardSlider itself takes any children.' } },
+    docs: { description: { component: 'CardSlider, the port of NeonBlade card-slider (Card Slider). Slides here are CardSliderImageItem: drawn sample art in a notch, corner-cut or beam frame with a solid title band in the preset tone. CardSlider itself takes any children.' } },
   },
   args: {
     label: 'Samples',
@@ -72,11 +72,11 @@ const meta = {
     showCornerAccents: false,
     cornerAccentStyle: 'frame',
     scanLines: false,
-    district: 'midtown',
+    preset: 'amber',
     children: null,
   },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, 'orange', 'royal', 'carolina', 'leaf', 'apple', 'brick'] },
     progressStyle: { control: 'inline-radio', options: ['bar', 'dots', 'counter'] },
     progressPosition: { control: 'inline-radio', options: ['inset', 'below-content'] },
@@ -123,27 +123,27 @@ export const NeonBladeDemos: Story = {
   render: () => (
     <View className="min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
       <Demo title="One card, bar progress, side buttons">
-        <CardSlider label="Samples, royal tone first" district="downtown" visibleCount={1} progressStyle="bar" buttonPosition="sides">
-          {slides('cornerCut', 'wide', 1, from('downtown'))}
+        <CardSlider label="Samples, royal tone first" preset="cobalt" visibleCount={1} progressStyle="bar" buttonPosition="sides">
+          {slides('cornerCut', 'wide', 1, from('cobalt'))}
         </CardSlider>
       </Demo>
       <Demo title="One, two, then three across, dots, bottom buttons, frame corners">
         <CardSlider
           label="Samples, orange tone first"
-          district="midtown"
+          preset="amber"
           visibleCount={{ sm: 1, md: 2, lg: 3 }}
           progressStyle="dots"
           buttonPosition="bottom"
           showCornerAccents
           cornerAccentStyle="frame"
         >
-          {slides('notch', 'classic', 3, from('midtown'))}
+          {slides('notch', 'classic', 3, from('amber'))}
         </CardSlider>
       </Demo>
       <Demo title="Two across (one on phones), counter, buttons on hover, plus corners">
         <CardSlider
           label="Samples, brick tone first"
-          district="harlem"
+          preset="clay"
           visibleCount={{ sm: 1, md: 2 }}
           progressStyle="counter"
           buttonVisibility="hover"
@@ -152,14 +152,14 @@ export const NeonBladeDemos: Story = {
           showEdgeFades
           loop
         >
-          {slides('notch', 'classic', 2, from('harlem'))}
+          {slides('notch', 'classic', 2, from('clay'))}
         </CardSlider>
       </Demo>
       <Demo title="Autoplay with a pause control, scan lines">
         <Text className="text-silver-400">Holds while hovered or focused. Starts paused when reduced motion is on.</Text>
         <CardSlider
           label="Samples, carolina tone first"
-          district="megacity"
+          preset="azure"
           visibleCount={{ sm: 1, md: 2 }}
           autoPlay
           autoPlayInterval={2500}
@@ -167,20 +167,20 @@ export const NeonBladeDemos: Story = {
           scanLines
           showEdgeFades
         >
-          {slides('beam', 'classic', 2, from('megacity'))}
+          {slides('beam', 'classic', 2, from('azure'))}
         </CardSlider>
       </Demo>
     </View>
   ),
 };
 
-/** The three progress styles, one district each. */
+/** The three progress styles, one preset each. */
 export const ProgressStyles: Story = {
   render: () => (
     <View className="min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
-      <CardSlider label="Samples, royal tone first" district="downtown" visibleCount={{ sm: 1, md: 2 }} progressStyle="bar" buttonPosition="bottom">{slides('cornerCut', 'classic', 2, from('downtown'))}</CardSlider>
-      <CardSlider label="Samples, brick tone first" district="harlem" visibleCount={{ sm: 1, md: 3 }} progressStyle="dots" buttonPosition="bottom" loop>{slides('notch', 'tall', 3, from('harlem'))}</CardSlider>
-      <CardSlider label="Samples, carolina tone first" district="megacity" visibleCount={{ sm: 1, md: 2 }} progressStyle="counter" buttonPosition="bottom">{slides('beam', 'classic', 2, from('megacity'))}</CardSlider>
+      <CardSlider label="Samples, royal tone first" preset="cobalt" visibleCount={{ sm: 1, md: 2 }} progressStyle="bar" buttonPosition="bottom">{slides('cornerCut', 'classic', 2, from('cobalt'))}</CardSlider>
+      <CardSlider label="Samples, brick tone first" preset="clay" visibleCount={{ sm: 1, md: 3 }} progressStyle="dots" buttonPosition="bottom" loop>{slides('notch', 'tall', 3, from('clay'))}</CardSlider>
+      <CardSlider label="Samples, carolina tone first" preset="azure" visibleCount={{ sm: 1, md: 2 }} progressStyle="counter" buttonPosition="bottom">{slides('beam', 'classic', 2, from('azure'))}</CardSlider>
     </View>
   ),
 };

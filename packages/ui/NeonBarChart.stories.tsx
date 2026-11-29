@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { NeonBarChart } from './charts/NeonBarChart';
 import { StoryPage, StoryPanel } from './charts/StoryPanel';
-import { BOROUGHS, DISTRICT_NAMES, DISTRICTS, districtControl, glowControl } from './charts/story-fixtures';
+import { REGIONS, PRESET_NAMES, PRESETS, presetControl, glowControl } from './charts/story-fixtures';
 import { View } from './tw';
 
 const meta = {
@@ -12,9 +12,9 @@ const meta = {
     docs: { description: { component: 'NeonBarChart, the port of NeonBlade neon-bar-chart (Neon Bar Chart), drawn as a block of buildings.' } },
   },
   args: {
-    data: BOROUGHS,
-    series: [{ dataKey: 'catches', label: 'Catches' }],
-    district: 'midtown',
+    data: REGIONS,
+    series: [{ dataKey: 'orders', label: 'Orders' }],
+    preset: 'amber',
     height: 280,
     layout: 'vertical',
     barGap: 0.35,
@@ -26,10 +26,10 @@ const meta = {
     glowIntensity: 'medium',
     showXAxis: true,
     showYAxis: true,
-    title: 'Catches by borough',
+    title: 'Orders by region',
   },
   argTypes: {
-    district: districtControl,
+    preset: presetControl,
     glowIntensity: glowControl,
     layout: { control: 'inline-radio', options: ['vertical', 'horizontal'] },
     barGap: { control: { type: 'range', min: 0, max: 0.9, step: 0.05 } },
@@ -44,7 +44,7 @@ export const Playground: Story = {
   name: 'Neon Bar Chart',
   render: (args) => (
     <StoryPage>
-      <StoryPanel title="Catches by borough" note="Hover or tap a building to read it.">
+      <StoryPanel title="Orders by region" note="Hover or tap a building to read it.">
         <NeonBarChart {...args} />
       </StoryPanel>
     </StoryPage>
@@ -55,30 +55,30 @@ export const Playground: Story = {
 export const Layouts: Story = {
   render: (args) => (
     <StoryPage>
-      <StoryPanel title="Catches and legends, horizontal">
+      <StoryPanel title="Orders and returns, horizontal">
         <NeonBarChart
-          data={BOROUGHS}
-          series={[{ dataKey: 'catches', label: 'Catches' }, { dataKey: 'legends', label: 'Legends' }]}
+          data={REGIONS}
+          series={[{ dataKey: 'orders', label: 'Orders' }, { dataKey: 'returns', label: 'Returns' }]}
           layout="horizontal"
-          district={args.district}
+          preset={args.preset}
           height={260}
         />
       </StoryPanel>
       <StoryPanel title="Multi-colour, rounded">
-        <NeonBarChart data={BOROUGHS} dataKey="catches" label="Catches" district={args.district} multiColor radius={4} height={220} />
+        <NeonBarChart data={REGIONS} dataKey="orders" label="Orders" preset={args.preset} multiColor radius={4} height={220} />
       </StoryPanel>
     </StoryPage>
   ),
 };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
     <StoryPage>
       <View className="gap-4 md:flex-row md:flex-wrap">
-        {DISTRICTS.map((d) => (
-          <View key={d} className="md:w-[calc(50%-0.5rem)]">
-            <StoryPanel title={DISTRICT_NAMES[d]}>
-              <NeonBarChart data={BOROUGHS} dataKey="catches" label="Catches" district={d} height={180} />
+        {PRESETS.map((d) => (
+          <View key={d} className="md:grow md:basis-[40%]">
+            <StoryPanel title={PRESET_NAMES[d]}>
+              <NeonBarChart data={REGIONS} dataKey="orders" label="Orders" preset={d} height={180} />
             </StoryPanel>
           </View>
         ))}

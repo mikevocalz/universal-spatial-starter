@@ -3,7 +3,7 @@ import { EmptyState } from './EmptyState';
 import { Button } from './Button';
 import { View } from './tw';
 import { Calendar, Users } from './icons';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/EmptyState',
@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, 'orange', 'royal', 'carolina', 'leaf', 'apple', 'brick'] },
   },
 };
@@ -29,16 +29,16 @@ export const WithAction: Story = {
   },
 };
 
-/** One per district, with the copy the schedule and staff panes use. */
-export const Districts: Story = {
+/** One per preset, with the copy the schedule and staff panes use. */
+export const Presets: Story = {
   render: () => (
     <View className="gap-2 md:flex-row md:flex-wrap">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <EmptyState
           key={d}
-          district={d}
+          preset={d}
           icon={<Users size={30} className="text-text-muted" />}
-          title={`${DISTRICT_NAME[d]}: no staff yet`}
+          title={`${PRESET_NAME[d]}: no staff yet`}
           description="Add someone to the studio to see them here."
         />
       ))}

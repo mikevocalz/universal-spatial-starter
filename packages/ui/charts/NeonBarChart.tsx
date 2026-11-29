@@ -13,7 +13,7 @@ import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import {
   bandAt, barLayout, categoryLabels, formatValue, resolveSeries, type ChartDatum, type SeriesInput,
 } from './chart-model';
-import { DISTRICT_LIGHT, districtSeries, seriesColor, seriesShades, type District } from './district-tones';
+import { PRESET_LIGHT, presetSeries, seriesColor, seriesShades, type Preset } from './preset-tones';
 import { BarCanvas } from './BarCanvas';
 import { GLOW_BLUR, type GlowLevel } from './LinePlot.types';
 import { plotPointer } from './plot-pointer';
@@ -28,7 +28,7 @@ export interface NeonBarChartProps {
   label?: string;
   /** Default "name". */
   xAxisKey?: string;
-  district?: District;
+  preset?: Preset;
   /** Plot height in px. Default 260. */
   height?: number;
   /** NeonBlade name: "vertical" bars stand up as buildings, "horizontal" bars lie along the street. Default vertical. */
@@ -42,11 +42,11 @@ export interface NeonBarChartProps {
   showXAxis?: boolean;
   /** Accent glow around the selected building. Default medium. */
   glowIntensity?: GlowLevel;
-  /** Single series: each building takes the next district colour. Default false. */
+  /** Single series: each building takes the next preset colour. Default false. */
   multiColor?: boolean;
   /** Lit windows on the faces. Default true. */
   windows?: boolean;
-  /** The tallest building gets its district's crown (spire, deco top, cornice, sky bridge). Default true. */
+  /** The tallest building gets its preset's crown (spire, deco top, cornice, sky bridge). Default true. */
   crown?: boolean;
   /** Rounds the buildings' corners in px (NeonBlade's `radius`). Default 0, square blocks. */
   radius?: number;
@@ -82,7 +82,7 @@ const chart = /*#__PURE__*/ tv({
 /**
  * NeonBlade's NeonBarChart, redrawn as a block of the city: each value is a
  * solid building with a side wall, a lit roof and windows, standing on a
- * street, and the tallest wears its district's crown. Pointer hover (web) or
+ * street, and the tallest wears its preset's crown. Pointer hover (web) or
  * a tap (touch) selects a category and shows its values. Skia on every
  * platform (CanvasKit on web).
  */
@@ -93,7 +93,7 @@ export function NeonBarChart({
   color,
   label,
   xAxisKey = 'name',
-  district = 'midtown',
+  preset = 'amber',
   height = 260,
   layout: orientation = 'vertical',
   barGap = 0.35,
@@ -120,13 +120,13 @@ export function NeonBarChart({
     [resolved, size.width, height, orientation, barGap],
   );
   const shades = useMemo(() => {
-    const tones = districtSeries(district);
+    const tones = presetSeries(preset);
     return geometry.bars.map((b) =>
       multiColor && resolved.length === 1 && !resolved[0]!.color
         ? shadeSteps(tones[b.index % tones.length]!)
-        : seriesShades(b.series, district, resolved[b.series]!.color),
+        : seriesShades(b.series, preset, resolved[b.series]!.color),
     );
-  }, [geometry, district, multiColor, resolved]);
+  }, [geometry, preset, multiColor, resolved]);
 
   const selection = useInstanceStore<{ index: number }>(() => ({ index: -1 }));
   const selected = useStore(selection, (s) => s.index);
@@ -149,7 +149,7 @@ export function NeonBarChart({
   const usable = Math.max(1, across - headroom);
   const tickPos = (t: number) => (vertical ? across - ((t - ticks.min) / span) * usable : ((t - ticks.min) / span) * usable);
   const showLegend = legend ?? resolved.length > 1;
-  const legendColor = (i: number) => seriesColor(i, district, resolved[i]!.color);
+  const legendColor = (i: number) => seriesColor(i, preset, resolved[i]!.color);
   const summary = `${title ? `${title}. ` : ''}${resolved
     .map((r) => `${r.label}: ${r.values.map((v, i) => `${labels[i]} ${formatValue(v)}`).join(', ')}`)
     .join('. ')}.`;
@@ -198,8 +198,8 @@ export function NeonBarChart({
               height={height}
               orientation={orientation}
               shades={shades}
-              light={DISTRICT_LIGHT[district]}
-              district={district}
+              light={PRESET_LIGHT[preset]}
+              preset={preset}
               selected={selected}
               windows={windows}
               crown={crown}

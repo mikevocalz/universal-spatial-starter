@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AudioPlayer } from './audio/AudioPlayer';
 import { VoiceRecorder } from './audio/VoiceRecorder';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { View } from './tw';
 
 /**
@@ -39,9 +39,9 @@ const LEVELS = Array.from({ length: 48 }, (_, i) => 0.15 + 0.85 * Math.abs(Math.
 const meta = {
   title: 'UI/AudioPlayer',
   component: AudioPlayer,
-  args: { uri: SAMPLE, label: 'Voice note: rehearsal, take 2', district: 'midtown' },
+  args: { uri: SAMPLE, label: 'Voice note: rehearsal, take 2', preset: 'amber' },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
     uri: { control: false },
     levels: { control: false },
@@ -64,11 +64,11 @@ export const Unreadable: Story = {
   args: { uri: 'data:audio/wav;base64,AAAA', label: 'Broken file' },
 };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
     <View className="gap-2">
-      {DISTRICTS.map((d) => (
-        <AudioPlayer key={d} uri={SAMPLE} levels={LEVELS} duration={4} label={DISTRICT_NAME[d]} district={d} />
+      {PRESETS.map((d) => (
+        <AudioPlayer key={d} uri={SAMPLE} levels={LEVELS} duration={4} label={PRESET_NAME[d]} preset={d} />
       ))}
     </View>
   ),
@@ -76,5 +76,5 @@ export const Districts: Story = {
 
 /** On web the recorder states that recording happens in the mobile app. */
 export const RecorderOnWeb: Story = {
-  render: (args) => <VoiceRecorder district={args.district} onComplete={() => {}} onCancel={() => {}} />,
+  render: (args) => <VoiceRecorder preset={args.preset} onComplete={() => {}} onCancel={() => {}} />,
 };

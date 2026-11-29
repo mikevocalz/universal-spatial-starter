@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SegmentedControl } from './SegmentedControl';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
-import { CONTROL_TONES, type ControlTone } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME, type District } from './district/districts';
+import { CONTROL_TONES, type ControlTone } from './preset/tones';
+import { PRESETS, PRESET_NAME, type Preset } from './preset/presets';
 import { Heading } from './Heading';
 
 const RANGE = [
@@ -15,23 +15,23 @@ type Range = (typeof RANGE)[number]['value'];
 
 // Generic component: a bare Meta, as with DataTable — `typeof SegmentedControl`
 // cannot be pinned to one option type.
-const meta: Meta<{ district?: District; tone?: ControlTone }> = {
+const meta: Meta<{ preset?: Preset; tone?: ControlTone }> = {
   title: 'UI/SegmentedControl',
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
 };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Live({ district, tone }: { district?: District; tone?: ControlTone }) {
+function Live({ preset, tone }: { preset?: Preset; tone?: ControlTone }) {
   const store = useInstanceStore<{ value: Range }>(() => ({ value: 'week' }));
   const value = useStore(store, (s) => s.value);
-  return <SegmentedControl options={RANGE} value={value} onChange={(v) => store.setState({ value: v })} district={district} tone={tone} />;
+  return <SegmentedControl options={RANGE} value={value} onChange={(v) => store.setState({ value: v })} preset={preset} tone={tone} />;
 }
 
-/** No props: night well, active segment a solid Midtown orange face. Click to switch. */
+/** No props: night well, active segment a solid Amber orange face. Click to switch. */
 export const Selection: Story = {
   render: (args) => (
     <View className="max-w-content-form gap-4 p-4">
@@ -49,36 +49,36 @@ export const Selection: Story = {
   ),
 };
 
-/** District showcase. */
-export const Districts: Story = {
+/** Preset showcase. */
+export const Presets: Story = {
   render: () => (
     <View className="gap-4 p-4">
-      {DISTRICTS.map((d) => (
-        <SegmentedControl key={d} district={d} options={RANGE} value="month" onChange={() => {}} />
+      {PRESETS.map((d) => (
+        <SegmentedControl key={d} preset={d} options={RANGE} value="month" onChange={() => {}} />
       ))}
     </View>
   ),
 };
 
-const DISTRICT_OPTIONS = DISTRICTS.map((value) => ({ value, label: DISTRICT_NAME[value] }));
+const PRESET_OPTIONS = PRESETS.map((value) => ({ value, label: PRESET_NAME[value] }));
 
-function LiveDistricts({ label }: { label: string }) {
-  const store = useInstanceStore<{ value: District }>(() => ({ value: 'megacity' }));
+function LivePresets({ label }: { label: string }) {
+  const store = useInstanceStore<{ value: Preset }>(() => ({ value: 'azure' }));
   const value = useStore(store, (s) => s.value);
   return (
     <SegmentedControl
       aria-label={label}
-      options={DISTRICT_OPTIONS}
+      options={PRESET_OPTIONS}
       value={value}
       onChange={(v) => store.setState({ value: v })}
-      district={value}
+      preset={value}
     />
   );
 }
 
 /**
  * Narrow parents: the well wraps onto a second row instead of clipping, so
- * "Mega City" stays visible and tappable at a 280px phone panel. Keyboard:
+ * "Azure" stays visible and tappable at a 280px phone panel. Keyboard:
  * Tab reaches only the checked radio; arrows move and select with wrap,
  * Home/End jump.
  */
@@ -86,10 +86,10 @@ export const Narrow: Story = {
   render: () => (
     <View className="gap-6 p-4">
       <View className="w-[280px] gap-2 border-2 border-dashed border-ink-700 p-2">
-        <LiveDistricts label="District (280px)" />
+        <LivePresets label="Preset (280px)" />
       </View>
       <View className="w-[348px] gap-2 border-2 border-dashed border-ink-700 p-2">
-        <LiveDistricts label="District (348px)" />
+        <LivePresets label="Preset (348px)" />
       </View>
     </View>
   ),

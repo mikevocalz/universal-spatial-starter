@@ -14,7 +14,7 @@ import type {
 } from '../card-slider.types';
 import { NotchFrame } from '../NotchFrame';
 import { DEFAULT_NOTCH } from '../notch';
-import { DISTRICT_NAME, TONE_CLASSES, resolveTone, toneHex, toneInput } from '../tones';
+import { PRESET_NAME, TONE_CLASSES, resolveTone, toneHex, toneInput } from '../tones';
 
 const item = /*#__PURE__*/ tv({
   slots: {
@@ -23,7 +23,7 @@ const item = /*#__PURE__*/ tv({
     photo: 'relative w-full overflow-hidden bg-ink-900',
     chip: 'absolute right-3 top-3 z-10',
     band: 'absolute inset-x-0 bottom-0 z-10',
-    // A setback step on the band's top edge: the cornice of the district tone.
+    // A setback step on the band's top edge: the cornice of the preset tone.
     step: 'h-2 w-24 md:w-32',
     body: 'flex-row items-end gap-3 px-4 pb-3 pt-2 md:px-5 md:pb-4',
     text: 'min-w-0 flex-1',
@@ -69,7 +69,7 @@ const DEFAULT_SIZES = '(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw'
 /**
  * An image slide for CardSlider (NeonBlade's image cards). The photo fills
  * a notch, corner-cut or beam frame at a fixed ratio; a solid band in the
- * district tone carries the title, a second line and a reading; a district
+ * preset tone carries the title, a second line and a reading; a preset
  * chip sits top right. The band is a solid block, not a gradient wash, so the
  * text holds its contrast on any photo.
  *
@@ -77,10 +77,10 @@ const DEFAULT_SIZES = '(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw'
  * cover fit, a blurred placeholder while it loads, lazy unless `priority`.
  */
 export function CardSliderImageItem({
-  image, title, subtitle, meta, district, tone: toneProp, chip,
+  image, title, subtitle, meta, preset, tone: toneProp, chip,
   frame = 'notch', aspect = 'classic', priority = false, sizes = DEFAULT_SIZES, titleLevel = 3, className,
 }: CardSliderImageItemProps) {
-  const tone = resolveTone(toneProp, district);
+  const tone = resolveTone(toneProp, preset);
   const t = TONE_CLASSES[tone];
   const hex = toneHex(tone);
   const reduced = useReducedMotion();
@@ -109,9 +109,9 @@ export function CardSliderImageItem({
         variant="neon"
         shape="rectangle"
         size="sm"
-        district={district}
+        preset={preset}
         color={tone}
-        label={chip ?? DISTRICT_NAME[district]}
+        label={chip ?? PRESET_NAME[preset]}
         className={s.chip()}
       />
       <View className={s.band()}>

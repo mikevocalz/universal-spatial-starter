@@ -20,7 +20,7 @@ function show(variant: NotifyVariant, title: string, options: NotifyOptions = {}
       description={options.description}
       action={options.action}
       appearance={options.variant}
-      district={options.district}
+      preset={options.preset}
       onDismiss={dismissibleFor(variant, options.dismissible)
         ? () => sonner.dismiss(id)
         : undefined}

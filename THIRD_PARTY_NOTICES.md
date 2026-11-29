@@ -8,7 +8,7 @@ The starter's own code is MIT (see `LICENSE`). These files in the repository com
 | Space Grotesk font, also embedded in `game-hud.riv`, `game-controls.riv` and `pulse-catch.riv` | `packages/assets/fonts/SpaceGrotesk-Variable.*` | SIL Open Font License 1.1 | `packages/assets/fonts/OFL-spacegrotesk.txt` |
 | EfficientDet-Lite0 detection model (TensorFlow) | `packages/camera/assets/efficientdet_lite0.bin` | Apache License 2.0 | `packages/camera/assets/LICENSE-APACHE-2.0.txt`; source and checksum in `packages/camera/assets/MODEL.md` |
 | ReactVision Viro 3.3.0, mikevocalz fork build | `vendor/reactvision-react-viro-3.3.0-moyo.2.tgz` | MIT | `LICENSE` inside the tarball |
-| nitro-canvas-in-Vision 0.0.2-rive.5, Nitro V1 build | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz` | MIT (declared in its `package.json`) | none shipped in the tarball |
+| nitro-canvas-in-Vision 0.0.2-rive.5, Nitro V1 build | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz` | MIT (declared in its `package.json`) | none shipped in the tarball |
 | Viro Web Renderer wasm and its dependencies | `apps/{mobile,web}/public/viro/` | Several, listed per component | `apps/web/public/viro/wasm/THIRD-PARTY-LICENSES.md` |
 | NeonBlade-derived UI components and other ports | `packages/ui` | MIT and others, listed per component | `packages/ui/THIRD-PARTY-NOTICES.md` |
 

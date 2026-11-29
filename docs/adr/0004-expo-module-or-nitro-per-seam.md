@@ -1,0 +1,45 @@
+# 4. Expo Module or Nitro for each native seam
+
+Date: 2026-11-28
+
+## Status
+
+Accepted. Required by law 4 of the ATELIER master prompt v2 ("record the choice per seam") and by the Expo `expo-module` skill row in `docs/spec/prompts/SKILLS.md` §M.B.
+
+## Context
+
+Law 4 sets two rules. Any C++ layer is a Nitro HybridObject, with Nitrogen output committed and codegen run before Swift or Kotlin. Platform UI hosts, such as the Compose and SwiftUI rails, are Expo Modules or `@expo/ui` extensions. Lane E2 in `docs/spec/prompts/ROSTER.md` holds the same "C++ is Nitro" rule.
+
+What the repo has today:
+
+- One local Expo module, `apps/mobile/modules/reserved-regions` (`expo-module.config.json`: `ReservedRegionsModule` on Apple, Kotlin sources on Android). It feeds hinge and reserved-region data to the placement policy (AUDIT.md:70). Its Kotlin package and Swift flag still carry NYC-MON names, which W0c renames (AUDIT.md:1461).
+- Nitro V1 alpha (`react-native-nitro-modules` and `nitro-core` `1.0.0-alpha.nightly.138.g43e09c161101`, `pnpm-workspace.yaml:125-129`), used by the Rive, VisionCamera, nitro-image, fast-tflite and nitro-canvas forks (AUDIT.md:1446).
+- `@expo/ui` 58.0.30 has no Compose `NavigationRail` or `ModalNavigationDrawer`, and the documented way to add one is a local Expo module registering an `ExpoUIView` (AUDIT.md:115, :117).
+- None of the packages ATELIER adds for video, subscriptions or payments depends on Nitro: the Fishjam React Native client and its WebRTC fork, `react-native-purchases`, `react-native-purchases-ui` and `@stripe/stripe-react-native` (AUDIT.md:1360, :1407).
+
+## Decision
+
+| Seam | Choice | Why |
+|---|---|---|
+| Android right rail (Compose `NavigationRail`) | Expo Module, as an `@expo/ui` Compose extension | A view host. The extension path is documented and gives `Host`, modifiers and children for free (AUDIT.md:117). |
+| Apple right rail (SwiftUI) | Expo Module view | A view host. `@expo/ui` documents no SwiftUI extension path, so it is a plain local Expo module view ([ADR 0003](0003-right-side-rail-per-platform.md)). |
+| Left drawer on Android (Material 3 modal drawer) and Apple (leading panel) | Expo Module, same modules as the rails | View hosts. No installed `ModalNavigationDrawer` (AUDIT.md:115). |
+| Reserved regions and hinge | Expo Module, kept | Already one; W0c renames it. Async events at posture change need no synchronous JSI call. |
+| Camera frames for room capture | No new seam: the existing VisionCamera Nitro fork and `packages/camera/native-session.tsx` | AUDIT.md:1303, :1328. |
+| AR placement and plane measuring | No new seam: the vendored Viro 3.3.0-moyo.1 | `ViroARPlane`, `ViroARPlaneSelector` and `ViroARScene.performARHitTestWithPoint` are in its typings ([ADR 0007](0007-room-capture-v1.md)). |
+| Video calls, subscriptions, payments | No seam of ours: vendor modules used as shipped | Fishjam, RevenueCat and Stripe ship their own native code and config plugins (AUDIT.md:1405-1407). |
+| Any future native code with a C++ core, or a synchronous or zero-copy JS call (for example a mesh or GLB processing step) | Nitro HybridObject | Law 4 and lane E2. Nitrogen output is committed before any Swift or Kotlin. |
+
+The rule for a seam not in the table: a native view that renders platform UI is an Expo Module; native code with a C++ layer, or one that needs synchronous JSI or shared memory, is Nitro. A new seam adds a row here in the PR that creates it.
+
+## Alternatives considered
+
+- **Nitro HybridViews for the rails.** Nitro supports views, and the repo already registers Nitro HybridViews (`tooling/verify-nitro-pod-sources.mjs`). But the rail needs `@expo/ui`'s Compose `Host`, modifier registry and child composition, which only the Expo module path provides. Rejected for UI hosts.
+- **One Expo module for everything native.** Rejected for C++: law 4 makes every C++ layer a Nitro HybridObject.
+- **Fork `@expo/ui` to add a rail.** Rejected: a fork of a package that moves with every SDK release, for something the extension API already allows.
+
+## Consequences
+
+- The rails and drawer become local Expo modules under `apps/mobile/modules/`, next to `reserved-regions`. They need a development build; Expo Go cannot load them (AUDIT.md:117).
+- Two native toolchains stay in the app, the Expo Modules API and Nitro V1 alpha. The Nitro pin moves only with the whole Nitro family, or the app fails with "Nitro was installed twice" (`pnpm-workspace.yaml:125-127`).
+- Review: R1 (Margelo `api-design`, loaded from upstream; see `skills/README.md`) reviews every new module's public API.

@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   brand, palette, semantic, typeScale, typeRamp, contentWidths, radius, motion,
-  motionTokens, space, layout, concrete, signage, type MotionStep,
+  motionTokens, space, layout, stone, mono, type MotionStep,
 } from '@acme/theme';
-import { CONTROL_TONES, DISTRICT_TONE, TONE_CLASSES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES, PRESET_TONE, TONE_CLASSES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { Heading } from './Heading';
 import { Text as KitText } from './Text';
 import { View, Text, H2 } from './tw';
 
 // PROMPT-2 foundation stories: Colors, Typography, Spacing, Content Widths.
-// Light is daylit and the default (canon Decision #4); dark is night.
+// Light is light and the default (canon Decision #4); dark is night.
 // Light + dark rendered side by side (light-dark() resolves per color-scheme).
 
 const meta = { title: 'Foundation' } satisfies Meta;
@@ -43,7 +43,7 @@ const contrast = (a: string, b: string) => {
 };
 
 const BRAND_ROLES: { key: keyof typeof brand; role: string }[] = [
-  { key: 'orange', role: 'CTA face; never text on daylit' },
+  { key: 'orange', role: 'CTA face; never text on light' },
   { key: 'royal', role: 'Structure: outlines, rules, grid glow' },
   { key: 'carolina', role: 'Secondary, info, focus on dark' },
   { key: 'leaf', role: 'Success' },
@@ -121,17 +121,17 @@ export const Colors: Story = {
 };
 
 /**
- * The daylit page against night: the same semantic roles in each scheme, with
+ * The light page against night: the same semantic roles in each scheme, with
  * the call to action (`cta` face, `on-cta` label) and live ratios. The right
  * panel is `scheme-dark`, the class NightScope relies on.
  */
-export const DaylitAndNight: Story = {
+export const LightAndNight: Story = {
   render: () => {
     const Panel = ({ mode }: { mode: 'light' | 'dark' }) => {
       const v = (k: keyof typeof semantic) => semantic[k][mode];
       return (
         <View className={`flex-1 gap-3 bg-bg p-4 ${mode === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
-          <Text className="font-display text-lg text-text">{mode === 'light' ? 'Daylit' : 'Night'}</Text>
+          <Text className="font-display text-lg text-text">{mode === 'light' ? 'Light' : 'Night'}</Text>
           <Text className="text-base text-text">{`Text ${contrast(v('text'), v('bg')).toFixed(2)}:1 on the page.`}</Text>
           <Text className="text-sm text-text-muted">{`Muted ${contrast(v('text-muted'), v('bg')).toFixed(2)}:1.`}</Text>
           <Text className="text-sm text-accent">{`Link ${contrast(v('accent'), v('bg')).toFixed(2)}:1.`}</Text>
@@ -163,22 +163,22 @@ export const DaylitAndNight: Story = {
   },
 };
 
-/** Neutrals and signage ink tokens, each with its ratio for signage-black type. */
-export const ConcreteAndSignage: Story = {
+/** Neutrals and mono ink tokens, each with its ratio for mono-black type. */
+export const StoneAndMono: Story = {
   render: () => (
     <View className="gap-4 bg-surface p-6">
       <View className="flex-row flex-wrap gap-3">
-        {Object.entries(concrete).map(([step, hex]) => (
+        {Object.entries(stone).map(([step, hex]) => (
           <View key={step} className="w-24 gap-1">
             <View className="h-14 border border-border" style={{ backgroundColor: hex }} />
-            <Text className="text-xs text-text">{`concrete-${step}`}</Text>
-            <Text className="text-xs text-text-muted">{`black ${contrast(signage.black, hex).toFixed(2)}:1`}</Text>
+            <Text className="text-xs text-text">{`stone-${step}`}</Text>
+            <Text className="text-xs text-text-muted">{`black ${contrast(mono.black, hex).toFixed(2)}:1`}</Text>
           </View>
         ))}
       </View>
       <View className="flex-row gap-3">
-        {Object.entries(signage).map(([name, hex]) => (
-          <Swatch key={name} name={`signage-${name}`} value={hex} />
+        {Object.entries(mono).map(([name, hex]) => (
+          <Swatch key={name} name={`mono-${name}`} value={hex} />
         ))}
       </View>
     </View>
@@ -201,12 +201,12 @@ export const Typography: Story = {
     <View className="gap-4 p-6 bg-surface">
       <View className="gap-2 border-2 border-ink-800 bg-ink-950 p-4">
         <Text className="text-xs text-silver-300">Kit defaults: Heading with no props, then the Text scale</Text>
-        <Heading className="text-ink-50">Every block has a legend</Heading>
+        <Heading className="text-ink-50">Every room has a story</Heading>
         <KitText variant="title" className="text-ink-50">Title, display face</KitText>
         <KitText variant="heading" className="text-ink-50">Heading, display face</KitText>
         <KitText className="text-ink-50">Body stays in Space Grotesk, because running text in a poster face is hard to read.</KitText>
         <KitText variant="caption" className="text-silver-300">Caption</KitText>
-        <KitText variant="label" tone="district" district="midtown">Label, Midtown tone</KitText>
+        <KitText variant="label" tone="preset" preset="amber">Label, Amber tone</KitText>
       </View>
       {Object.entries(typeRamp).map(([name, t]) => (
         <View key={name} className="gap-1">
@@ -324,7 +324,7 @@ export const ToneTable: Story = {
         const face = classHex(c.face);
         const on = classHex(c.onFace);
         const txt = classHex(c.text);
-        const district = DISTRICTS.find((d) => DISTRICT_TONE[d] === t);
+        const preset = PRESETS.find((d) => PRESET_TONE[d] === t);
         return (
           <View key={t} className="w-full gap-2 border-2 border-ink-800 bg-ink-900 p-3 md:w-56">
             <View className="relative">
@@ -333,7 +333,7 @@ export const ToneTable: Story = {
                 <Text className={`font-display text-base ${c.onFace}`}>{t}</Text>
               </View>
             </View>
-            <Text className={`pt-1 font-display text-sm ${c.text}`}>{district ? DISTRICT_NAME[district] : 'Tone text'}</Text>
+            <Text className={`pt-1 font-display text-sm ${c.text}`}>{preset ? PRESET_NAME[preset] : 'Tone text'}</Text>
             <Text className="text-xs text-silver-300">
               {`Ink on face ${contrast(on, face).toFixed(2)}:1. Text on night ${contrast(txt, brand.night).toFixed(2)}:1.`}
             </Text>

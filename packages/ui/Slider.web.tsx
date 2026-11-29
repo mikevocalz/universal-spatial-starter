@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants';
 import { Input, Label } from './html';
 import { View } from './tw';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneHex } from './district/tones';
+import { TONE_CLASSES, resolveControlTone, toneHex } from './preset/tones';
 import type { SliderProps } from './Slider.types';
 
 // The kit's slider on web: a real <input type="range"> (keyboard, screen
@@ -32,9 +32,9 @@ const slider = /*#__PURE__*/ tv({
 });
 
 export function Slider({
-  value, onValueChange, min = 0, max = 1, step, disabled, label, className, tone, district,
+  value, onValueChange, min = 0, max = 1, step, disabled, label, className, tone, preset,
 }: SliderProps) {
-  const resolved = resolveControlTone(tone, district);
+  const resolved = resolveControlTone(tone, preset);
   const c = TONE_CLASSES[resolved];
   const s = slider();
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;

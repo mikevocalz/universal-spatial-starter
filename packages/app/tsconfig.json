@@ -2,7 +2,7 @@
   "extends": "@acme/config/typescript/react-library.json",
   "compilerOptions": { "types": ["node"] },
   "include": [
-    "game/**/*", "screens/**/*", "providers/**/*", "state.ts",
+    "game/**/*", "navigation/**/*", "screens/**/*", "providers/**/*", "state.ts",
     "index.ts"
   ]
 }

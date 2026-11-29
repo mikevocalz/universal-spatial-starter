@@ -3,16 +3,16 @@ import { Toolbar } from './Toolbar';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
 import { ChevronLeft } from './icons';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { View } from './tw';
 
 const meta = {
   title: 'UI/Toolbar',
   component: Toolbar,
-  args: { title: 'Repertoire', district: 'midtown' },
+  args: { title: 'Repertoire', preset: 'amber' },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
 } satisfies Meta<typeof Toolbar>;
@@ -29,8 +29,8 @@ export const WithLeadingAndActions: Story = {
       leading={<IconButton icon={<ChevronLeft size={20} className="text-ink-50" />} variant="ghost" aria-label="Back" onPress={() => {}} />}
       actions={
         <>
-          <Button title="Filter" variant="ghost" size="sm" district={args.district} onPress={() => {}} />
-          <Button title="Add" size="sm" district={args.district} onPress={() => {}} />
+          <Button title="Filter" variant="ghost" size="sm" preset={args.preset} onPress={() => {}} />
+          <Button title="Add" size="sm" preset={args.preset} onPress={() => {}} />
         </>
       }
     />
@@ -44,15 +44,15 @@ export const ActionsOnly: Story = {
   },
 };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
     <View className="gap-4">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <Toolbar
           key={d}
-          title={DISTRICT_NAME[d]}
-          district={d}
-          actions={<Button title="Add" size="sm" district={d} onPress={() => {}} />}
+          title={PRESET_NAME[d]}
+          preset={d}
+          actions={<Button title="Add" size="sm" preset={d} onPress={() => {}} />}
         />
       ))}
     </View>

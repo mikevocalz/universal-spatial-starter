@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './Badge';
 import { View } from './tw';
-import { DISTRICTS } from './district/districts';
+import { PRESETS } from './preset/presets';
 
 const meta = { title: 'UI/Badge', component: Badge, args: { label: 'Badge' } } satisfies Meta<typeof Badge>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No props renders the district chip; the legacy semantic tones map onto brand tones. */
+/** No props renders the preset chip; the legacy semantic tones map onto brand tones. */
 export const Tones: Story = {
   args: { label: 'Booking' },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, 'neutral', 'primary', 'accent', 'success', 'info', 'inverse', 'danger'] },
   },
   render: (args) => (
@@ -30,11 +30,11 @@ export const Tones: Story = {
   ),
 };
 
-/** Every district, fill, size and status light. */
+/** Every preset, fill, size and status light. */
 export const Neon: Story = {
-  args: { label: 'Live', district: 'midtown', fill: 'solid', size: 'sm', shape: 'rectangle', dot: 'pulse', glow: false },
+  args: { label: 'Live', preset: 'amber', fill: 'solid', size: 'sm', shape: 'rectangle', dot: 'pulse', glow: false },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     fill: { control: 'inline-radio', options: ['solid', 'outline', 'ghost'] },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md'] },
     shape: { control: 'inline-radio', options: ['pill', 'rectangle'] },
@@ -44,13 +44,13 @@ export const Neon: Story = {
   render: (args) => (
     <View className="gap-5 p-4">
       <Badge {...args} />
-      {DISTRICTS.map((district) => (
-        <View key={district} className="flex-row flex-wrap items-center gap-3">
-          <Badge district={district} label={district === 'megacity' ? 'Mega City' : district[0]!.toUpperCase() + district.slice(1)} size="md" />
-          <Badge district={district} label="Outline" fill="outline" />
-          <Badge district={district} label="Ghost" fill="ghost" />
-          <Badge district={district} label="On air" dot="pulse" shape="rectangle" />
-          <Badge district={district} label="New" size="xs" glow />
+      {PRESETS.map((preset) => (
+        <View key={preset} className="flex-row flex-wrap items-center gap-3">
+          <Badge preset={preset} label={preset === 'azure' ? 'Azure' : preset[0]!.toUpperCase() + preset.slice(1)} size="md" />
+          <Badge preset={preset} label="Outline" fill="outline" />
+          <Badge preset={preset} label="Ghost" fill="ghost" />
+          <Badge preset={preset} label="On air" dot="pulse" shape="rectangle" />
+          <Badge preset={preset} label="New" size="xs" glow />
         </View>
       ))}
     </View>
@@ -70,7 +70,7 @@ export const Rounded: Story = {
 
 /**
  * `tone="neutral"`: a quiet status chip that follows the scheme, secondary
- * text on the sunken surface (concrete-700 on concrete-100 by day, silver on
+ * text on the sunken surface (stone-700 on stone-100 in light, silver on
  * night). Every size, on the page and on the raised surface.
  */
 export const Neutral: Story = {

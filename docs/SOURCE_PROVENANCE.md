@@ -5,7 +5,7 @@
 | Source repository | https://github.com/mikevocalz/nyc-mon |
 | Source commit | `b3e2446cf1e0cca71ca4365daee443455968ed37` (`main`, "feat(web): premium NYC-MON campaign site redesign (#8)") |
 | Viro tarball | `vendor/reactvision-react-viro-3.3.0-moyo.2.tgz`, sha256 `0875fbcd34d9114833ad217059ca0e48f08cc1311dc5bad74200b3ed2adf0ce7`, npm pack of `mikevocalz/viro` `e181c40f5f40` with `mikevocalz/virocore` `8112fb1cf040` renderer binaries and the iOS ViroKit (device and arm64 simulator slices) from `1bf22d494aef` |
-| nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz`, sha256 `afd99d0a3cf81b9dec77643e0685a5f26c9c6c871c24f5aa6ad6e6cee9330fdd`, npm pack of the release staging of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `8706d3f73de8` |
+| nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz`, sha256 `3ac3538aa4502b56c7d72593ba7fb6bd79d375f3718a938bc9fd06a0c2a9b64b`, npm pack of the release staging of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `7894142b2a08` |
 | License | MIT, `LICENSE` kept unchanged (copyright Gursel Cakar) |
 | Third-party notices | `packages/ui/THIRD-PARTY-NOTICES.md` kept unchanged (NeonBlade attribution) |
 | Spec | `docs/spec/` holds the v5 bundle: master prompt, roster, skills, subagents, full pack, Viro External playbook and archived v1–v4 packs |
@@ -35,17 +35,22 @@ The root `package.json` declares Node `>=24.15.0 <26`. The baseline ran on 26.8.
 | District scene, district store, home copy, spatial audio in `packages/spatial` | NYC-MON world content. Orbit Lab replaces the scene. |
 | `docs/` (canon, ADRs, briefs, design research), `.devin`, `tooling/site-qa`, `scripts/shoot-home.mjs` | NYC-MON planning and marketing-site tooling |
 
-`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. Both still describe the NYC-MON palette.
+`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. W0 rewrote both for ATELIER.
 
 ## Removed in the IP cleanup
 
 The NYC-MON logo, creature art, NYC photos, H-Lynk chrome, nav header and footer, signage, the city backgrounds and the `nyc-carousel` native module are gone from `packages/ui` and `packages/assets`. The app and web icons are a neutral orbit mark.
 
+## Removed in the W0 law 11 pass
+
+- The `District` tone presets are now `Preset` (`cobalt | amber | clay | azure`) in `packages/ui/preset`, with the `district` prop renamed `preset` and the NYC place names gone from comments, story copy and fixtures.
+- `packages/theme` no longer exports `hlynk`, `led` or `hud`, or the device motion tokens that went with them. `concrete` is now `stone` and `signage` is now `mono`, with the same values.
+- The `reserved-regions` native module's Android package is `dev.spatialstarter.reservedregions`, and its Swift compilation condition is `HAS_UIKIT_RESERVED_REGIONS`.
+
 ## Still carrying NYC-MON material
 
-- The `District` type (`downtown | midtown | harlem | megacity`) still drives tone presets across about 170 files in `packages/ui`, so the district names remain as prop values, defaults and story controls. Renaming them is a separate PR.
-- `packages/theme` still exports `hlynk`, `led`, `signage` and `concrete` tokens, and `docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` still describe the NYC-MON palette.
 - The `@acme/*` package scope stays as it is for now (pack §11 puts the rename in a separate PR).
+- The git history (581 commits from NYC-MON) is unchanged; see the note at the top of this file.
 
 ## Rive artwork
 

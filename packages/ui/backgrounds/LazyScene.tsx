@@ -43,7 +43,7 @@ export interface LazySceneProps {
  *
  * @example
  * <LazyScene className="h-32 md:h-44" placeholderColor={brand.night}>
- *   {({ paused }) => <RiverTide district="harlem" paused={paused} className="flex-1" />}
+ *   {({ paused }) => <RiverTide preset="clay" paused={paused} className="flex-1" />}
  * </LazyScene>
  */
 export function LazyScene({ children, className, placeholderColor, nearMarginPx = 600 }: LazySceneProps) {

@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrowLoader } from './progress/ArrowLoader';
-import { colorControl, DistrictGrid, districtControl } from './progress/story-kit';
+import { colorControl, PresetGrid, presetControl } from './progress/story-kit';
 import { View } from './tw';
 
 const meta = {
   title: 'Progress/Arrow loader',
   component: ArrowLoader,
-  args: { height: 24, speed: 900, count: 10, direction: 'right', district: 'midtown', indeterminate: true },
+  args: { height: 24, speed: 900, count: 10, direction: 'right', preset: 'amber', indeterminate: true },
   argTypes: {
     value: { control: { type: 'range', min: 0, max: 100, step: 1 } },
-    district: districtControl,
+    preset: presetControl,
     color: colorControl,
     height: { control: { type: 'range', min: 10, max: 48, step: 2 } },
     count: { control: { type: 'range', min: 3, max: 24, step: 1 } },
@@ -29,16 +29,16 @@ export const Playground: Story = {};
 
 export const WithValue: Story = { args: { indeterminate: false, value: 40 } };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
-    <DistrictGrid>
-      {(district) => (
+    <PresetGrid>
+      {(preset) => (
         <View className="gap-3">
-          <ArrowLoader district={district} />
-          <ArrowLoader district={district} height={14} count={16} direction="left" />
-          <ArrowLoader district={district} height={28} value={70} />
+          <ArrowLoader preset={preset} />
+          <ArrowLoader preset={preset} height={14} count={16} direction="left" />
+          <ArrowLoader preset={preset} height={28} value={70} />
         </View>
       )}
-    </DistrictGrid>
+    </PresetGrid>
   ),
 };

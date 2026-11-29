@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BottomSheet, SheetSurface } from './BottomSheet';
 import { Button } from './Button';
 import { Text, View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { useInstanceStore, useStore } from './use-instance-store';
 
 const meta = {
@@ -49,11 +49,11 @@ export const Open: Story = {
   },
 };
 
-/** No props beyond a title: the Midtown facade. Controls switch the district. */
+/** No props beyond a title: the Amber facade. Controls switch the preset. */
 export const Surface: Story = {
-  argTypes: { district: { control: 'inline-radio', options: DISTRICTS } },
+  argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
   render: (args) => (
-    <SheetSurface title="Session details" district={args.district} onClose={() => {}} closeLabel="Close session details">
+    <SheetSurface title="Session details" preset={args.preset} onClose={() => {}} closeLabel="Close session details">
       <Text className="text-base text-text-muted">
         Everything you need for the session, in one place.
       </Text>
@@ -70,13 +70,13 @@ export const SurfaceWithoutTitle: Story = {
   ),
 };
 
-/** The surface in each district. */
-export const Districts: Story = {
+/** The surface in each preset. */
+export const Presets: Story = {
   render: () => (
     <View className="gap-6 md:flex-row md:flex-wrap">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="h-56 md:w-96">
-          <SheetSurface title={`${DISTRICT_NAME[d]} booking`} district={d} onClose={() => {}} closeLabel="Close booking">
+          <SheetSurface title={`${PRESET_NAME[d]} booking`} preset={d} onClose={() => {}} closeLabel="Close booking">
             <Text className="text-base text-text-muted">Pick a time and a room.</Text>
           </SheetSurface>
         </View>
@@ -86,8 +86,8 @@ export const Districts: Story = {
 };
 
 /**
- * `scheme="system"` follows the page: a white raised face with signage-black
- * text in daylight, night after dark. The default `night` keeps the facade
+ * `scheme="system"` follows the page: a white raised face with mono-black
+ * text in the light scheme, night after dark. The default `night` keeps the facade
  * dark whatever the OS says. The close label comes from the caller.
  */
 export const SystemScheme: Story = {

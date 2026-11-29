@@ -9,8 +9,8 @@ import { Text } from './Text';
 import { IconButton } from './IconButton';
 import { X } from './icons';
 import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } from './cards/neon-field';
-import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import { TYPE_SCALE_TV } from './type-scale';
 
 const field = /*#__PURE__*/ tv({
@@ -30,12 +30,12 @@ const field = /*#__PURE__*/ tv({
 });
 
 /**
- * The daylit look (M03/M04/M05/M07 handoffs): a raised face with a
- * `text-muted` edge (concrete-600 by day, silver by night) and the label
+ * The light look (M03/M04/M05/M07 handoffs): a raised face with a
+ * `text-muted` edge (stone-600 in light, silver by night) and the label
  * above it in type-label `text`. Every colour is a theme token, so the same
- * field reads on a daylit page and on night.
+ * field reads on a light page and on night.
  */
-const daylit = /*#__PURE__*/ tv({
+const raised = /*#__PURE__*/ tv({
   slots: {
     root: 'gap-1.5',
     label: 'self-start font-sans text-type-label text-text',
@@ -53,8 +53,8 @@ const daylit = /*#__PURE__*/ tv({
 
 export type { PasteEventPayload };
 
-/** `well`: the night well with a tone nameplate (default). `daylit`: a raised face that follows the scheme. */
-export type TextFieldSurface = 'well' | 'daylit';
+/** `well`: the night well with a tone nameplate (default). `light`: a raised face that follows the scheme. */
+export type TextFieldSurface = 'well' | 'raised';
 
 export interface TextFieldProps extends React.ComponentProps<typeof Input> {
   /** Opt-in rounded corners (rounded-soft). Default false: square. */
@@ -66,12 +66,12 @@ export interface TextFieldProps extends React.ComponentProps<typeof Input> {
   containerClassName?: string;
   /** The kit's field is the only look; `neon` and `default` are both accepted for older callers. */
   variant?: 'default' | 'neon';
-  /** Default `well`. `daylit` for screens on the daylit page (sign-in, onboarding forms). */
+  /** Default `well`. `light` for screens on the light page (sign-in, onboarding forms). */
   surface?: TextFieldSurface;
-  /** Colour family for the nameplate and well border. Overrides `district`. Ignored by `daylit`. */
+  /** Colour family for the nameplate and well border. Overrides `preset`. Ignored by `light`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). Ignored by `daylit`. */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). Ignored by `light`. */
+  preset?: Preset;
   /** Rich paste (text / images / GIFs from the clipboard) via expo-paste-input — iOS, Android, and web. */
   onPaste?: (payload: PasteEventPayload) => void;
   /** Show a trailing {@linkcode IconButton} while a controlled value has text. */
@@ -87,11 +87,11 @@ export interface TextFieldProps extends React.ComponentProps<typeof Input> {
 
 export function TextField({
   rounded = false, label, hint, error, disabled, className, containerClassName, variant: _variant,
-  surface = 'well', tone, district, onPaste, clearable = false, clearButton, ...inputProps
+  surface = 'well', tone, preset, onPaste, clearable = false, clearButton, ...inputProps
 }: TextFieldProps) {
-  const s = surface === 'daylit'
-    ? daylit({ error: !!error, disabled })
-    : field({ error: !!error, disabled, tone: resolveControlTone(tone, district) });
+  const s = surface === 'raised'
+    ? raised({ error: !!error, disabled })
+    : field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) });
   const fieldRef = useRef<InputHandle>(null);
   const value = inputProps.value;
   const hasClearControl = clearable || !!clearButton;
@@ -120,7 +120,7 @@ export function TextField({
           // The button leaves with the text, so focus goes back to the field, not the page.
           fieldRef.current?.focus();
         }}
-        icon={<X size={18} strokeWidth={2.5} className={surface === 'daylit' ? 'text-text-muted' : 'text-silver-300'} />}
+        icon={<X size={18} strokeWidth={2.5} className={surface === 'raised' ? 'text-text-muted' : 'text-silver-300'} />}
       />
     </View>
   ) : null;

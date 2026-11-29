@@ -1,5 +1,5 @@
-import type { ControlTone } from '../district/tones';
-import type { District } from '../district/districts';
+import type { ControlTone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 
 export interface AudioPlayerProps {
   /** File, remote or data: URI of the recording. */
@@ -10,9 +10,9 @@ export interface AudioPlayerProps {
   levels?: readonly number[];
   /** Shown above the waveform. */
   label?: string;
-  /** Colour family. Overrides `district`. */
+  /** Colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }

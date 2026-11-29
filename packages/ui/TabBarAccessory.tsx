@@ -1,8 +1,8 @@
 import { tv } from 'tailwind-variants';
 import { Pressable, View } from './tw';
 import { SlideUp } from './motion';
-import { CONTROL_TONES, TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { CONTROL_TONES, TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 // §9 tab-bar accessory: a slot that docks above the tab bar (mini player,
 // tonight's rehearsal, download progress). Presentational: content comes in
@@ -39,16 +39,16 @@ export interface TabBarAccessoryProps {
   onPress?: () => void;
   /** default: night slab with a tone keyline. accent: solid tone face. */
   tone?: 'default' | 'accent';
-  /** Colour family for the keyline / face. Overrides `district`. */
+  /** Colour family for the keyline / face. Overrides `preset`. */
   color?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
   'aria-label'?: string;
 }
 
-export function TabBarAccessory({ children, onPress, tone, color, district, className, ...a11y }: TabBarAccessoryProps) {
-  const s = accessory({ tone, color: resolveControlTone(color, district) });
+export function TabBarAccessory({ children, onPress, tone, color, preset, className, ...a11y }: TabBarAccessoryProps) {
+  const s = accessory({ tone, color: resolveControlTone(color, preset) });
   const inner = (
     <>
       <View aria-hidden className={s.keyline()} />

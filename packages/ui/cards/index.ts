@@ -1,4 +1,4 @@
-// NeonBlade card and control ports: frames and the card slider. Tones live in ../district.
+// NeonBlade card and control ports: frames and the card slider. Tones live in ../preset.
 // The variants themselves live on the kit components (Card, Button,
 // IconButton, TextField, Textarea, Select, Checkbox, Switch).
 export { notchPolygon, notchClipPath, DEFAULT_NOTCH, type NotchSide, type NotchShape } from './notch';

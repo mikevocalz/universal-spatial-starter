@@ -3,7 +3,7 @@ import * as React from 'react';
 import { DataTable, type ColumnDef, type SortState } from './DataTable';
 import { Badge } from './Badge';
 import { Text, View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 type Row = { name: string; role: string; status: 'Active' | 'Invited'; logins: number };
 
@@ -62,11 +62,11 @@ const PROJECT_COLUMNS: ColumnDef<Project, unknown>[] = [
   { accessorKey: 'priority', header: 'Priority', cell: ({ getValue }) => '★'.repeat(Number(getValue())) },
 ];
 
-/** Every option, plus a district showcase. Hover a row; sort a column; page through. */
+/** Every option, plus a preset showcase. Hover a row; sort a column; page through. */
 export const Neon: StoryObj<typeof DataTable<Project>> = {
   args: {
     title: 'Projects board',
-    district: 'midtown',
+    preset: 'amber',
     striped: true,
     compact: false,
     corners: true,
@@ -75,7 +75,7 @@ export const Neon: StoryObj<typeof DataTable<Project>> = {
     loading: false,
   },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     color: { control: 'inline-radio', options: ['orange', 'royal', 'carolina', 'leaf', 'apple'] },
   },
   render: (args) => (
@@ -88,9 +88,9 @@ export const Neon: StoryObj<typeof DataTable<Project>> = {
         <DataTable color="apple" title="Archived projects" data={[]} columns={PROJECT_COLUMNS.slice(0, 3)} emptyText="No archived projects yet" className="md:flex-1" />
       </View>
       <View className="max-w-content-detail gap-6 md:flex-row md:flex-wrap">
-        {DISTRICTS.map((d) => (
-          <View key={d} className="md:w-[calc(50%-12px)]">
-            <DataTable district={d} title={DISTRICT_NAME[d]} data={PROJECTS.slice(0, 3)} columns={PROJECT_COLUMNS.slice(0, 2)} compact />
+        {PRESETS.map((d) => (
+          <View key={d} className="md:grow md:basis-[40%]">
+            <DataTable preset={d} title={PRESET_NAME[d]} data={PROJECTS.slice(0, 3)} columns={PROJECT_COLUMNS.slice(0, 2)} compact />
           </View>
         ))}
       </View>
@@ -116,7 +116,7 @@ const MEMBER_COLUMNS: ColumnDef<Member, unknown>[] = [
   { accessorKey: 'items', header: 'Items', meta: { priority: 4, align: 'end' } },
 ];
 
-/** The daylit console face: raised surface, themed type, royal accents. */
+/** The light console face: raised surface, themed type, royal accents. */
 export const PageSurface: Story = {
   render: () => (
     <View className="max-w-3xl p-4">

@@ -31,9 +31,9 @@ const providerButton = /*#__PURE__*/ tv({
   },
   variants: {
     provider: {
-      // Semantic text/background tokens invert with the active scheme: black/white by day, white/black at night.
+      // Semantic text/background tokens invert with the active scheme: black/white in light, white/black at night.
       apple: { root: 'border-text bg-text', label: 'text-bg' },
-      google: { root: 'border-concrete-300 bg-surface-raised', label: 'text-text' },
+      google: { root: 'border-stone-300 bg-surface-raised', label: 'text-text' },
       passkey: { root: 'border-text-muted bg-surface-raised', label: 'text-text' },
       email: { root: 'border-text-muted bg-bg', label: 'text-text' },
     },

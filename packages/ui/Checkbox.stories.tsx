@@ -2,15 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Checkbox } from './Checkbox';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/Checkbox',
   component: Checkbox,
   args: { checked: false, onChange: () => {}, label: 'Accept terms' },
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
 } satisfies Meta<typeof Checkbox>;
@@ -25,28 +25,28 @@ export const States: Story = {
       <Checkbox checked onChange={() => {}} label="Checked" />
       <Checkbox checked={false} onChange={() => {}} label="Disabled" disabled />
       <Checkbox checked onChange={() => {}} label="Checked disabled" disabled />
-      <Checkbox checked={false} onChange={() => {}} label="Accept the house rules" error="Tick this to join the crew." />
+      <Checkbox checked={false} onChange={() => {}} label="Accept the sharing terms" error="Tick this to share the room." />
     </View>
   ),
 };
 
-function DistrictDemo() {
-  const store = useInstanceStore(() => ({ downtown: true, midtown: false, harlem: true, megacity: false }));
+function PresetDemo() {
+  const store = useInstanceStore(() => ({ cobalt: true, amber: false, clay: true, azure: false }));
   const values = useStore(store);
   return (
     <View className="gap-2 p-4">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <Checkbox
           key={d}
-          district={d}
+          preset={d}
           checked={values[d]}
           onChange={(next) => store.setState({ [d]: next })}
-          label={`Follow ${DISTRICT_NAME[d]}`}
+          label={`Follow ${PRESET_NAME[d]}`}
         />
       ))}
     </View>
   );
 }
 
-/** District showcase: the tile fills with each district's tone. Click to toggle. */
-export const Neon: Story = { render: () => <DistrictDemo /> };
+/** Preset showcase: the tile fills with each preset's tone. Click to toggle. */
+export const Neon: Story = { render: () => <PresetDemo /> };

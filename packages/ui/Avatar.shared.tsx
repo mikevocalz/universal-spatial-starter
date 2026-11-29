@@ -1,7 +1,7 @@
 import { tv } from 'tailwind-variants';
 import { SolitoImage } from 'solito/image';
 import { View, Text } from './tw';
-import { TONE_CLASSES, resolveControlTone } from './district/tones';
+import { TONE_CLASSES, resolveControlTone } from './preset/tones';
 import { initialsOf } from './surface-look';
 import type { AvatarProps } from './Avatar.types';
 
@@ -32,11 +32,11 @@ const CORNERS = {
 
 /**
  * The opt-in `bracket` look: a square night tile in an ink keyline with the
- * DataTable's cornice brackets in the district tone, initials in the tone's
+ * DataTable's cornice brackets in the preset tone, initials in the tone's
  * text step. Plain views, so one file serves web and native.
  */
-export function BracketAvatar({ name, imageUri, size = 'md', className, district, tone, rounded = false }: AvatarProps) {
-  const t = TONE_CLASSES[resolveControlTone(tone, district)];
+export function BracketAvatar({ name, imageUri, size = 'md', className, preset, tone, rounded = false }: AvatarProps) {
+  const t = TONE_CLASSES[resolveControlTone(tone, preset)];
   const s = avatarTile({ size });
   const corners = size === 'lg' || size === 'xl' ? CORNERS.thick : CORNERS.thin;
   return (
@@ -45,7 +45,7 @@ export function BracketAvatar({ name, imageUri, size = 'md', className, district
         {imageUri ? (
           <SolitoImage src={imageUri} alt="" fill unoptimized contentFit="cover" sizes="96px" />
         ) : (
-          // Tone text steps hold 4.5:1 on night (district.test.ts checks them).
+          // Tone text steps hold 4.5:1 on night (preset.test.ts checks them).
           <Text aria-hidden className={s.initials({ className: `font-normal normal-case ${t.text}` })}>{initialsOf(name)}</Text>
         )}
       </View>

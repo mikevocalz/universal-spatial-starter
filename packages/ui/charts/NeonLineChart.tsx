@@ -13,11 +13,11 @@ import {
   categoryLabels, describeSeries, formatValue, linePoints, niceTicks, resolveSeries,
   type ChartDatum, type CurveType, type SeriesInput,
 } from './chart-model';
-import { keylineFor, seriesColor, type District } from './district-tones';
+import { keylineFor, seriesColor, type Preset } from './preset-tones';
 import { LinePlot } from './LinePlot';
 import type { GlowLevel, PlotSeries } from './LinePlot.types';
 
-export type { ChartDatum, CurveType, SeriesInput, District, GlowLevel };
+export type { ChartDatum, CurveType, SeriesInput, Preset, GlowLevel };
 
 export interface NeonLineChartProps {
   /** One object per x category, keyed by `xAxisKey` and each series' dataKey. */
@@ -26,14 +26,14 @@ export interface NeonLineChartProps {
   series?: SeriesInput[];
   /** Single-series shorthand. Default "value". */
   dataKey?: string;
-  /** Single-series shorthand: preset (cyan, pink, green...), brand token or CSS colour. Default: the district's hero colour. */
+  /** Single-series shorthand: preset (cyan, pink, green...), brand token or CSS colour. Default: the preset's hero colour. */
   color?: string;
   /** Single-series shorthand label. */
   label?: string;
   /** Key for the x labels. Default "name". */
   xAxisKey?: string;
-  /** Neighbourhood palette. Default midtown (orange over royal). */
-  district?: District;
+  /** Preset palette. Default amber (orange over royal). */
+  preset?: Preset;
   /** Plot height in px. Default 260. */
   height?: number;
   /** Gradient fill under each line. Default true. */
@@ -89,7 +89,7 @@ const chart = /*#__PURE__*/ tv({
 /**
  * NeonBlade's NeonLineChart, in the kit style: thick solid lines on a royal
  * keyline (the wordmark's orange-on-royal), a gradient fill, a scrub readout
- * in the jersey face, and district palettes. Native draws with
+ * in the jersey face, and preset palettes. Native draws with
  * react-native-graph; web with a Skia path (see LinePlot.web.tsx).
  */
 export function NeonLineChart({
@@ -99,7 +99,7 @@ export function NeonLineChart({
   color,
   label,
   xAxisKey = 'name',
-  district = 'midtown',
+  preset = 'amber',
   height = 260,
   area = true,
   grid = true,
@@ -125,10 +125,10 @@ export function NeonLineChart({
   const plotSeries = useMemo<PlotSeries[]>(
     () =>
       resolved.map((s, i) => {
-        const c = seriesColor(i, district, s.color);
+        const c = seriesColor(i, preset, s.color);
         return { values: s.values, color: c, keyline: keylineFor(c) };
       }),
-    [resolved, district],
+    [resolved, preset],
   );
   const range = useMemo(() => ({ min: ticks.min, max: ticks.max }), [ticks]);
 

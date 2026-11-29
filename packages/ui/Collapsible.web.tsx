@@ -4,7 +4,7 @@ import { Pressable, View } from './tw';
 import { Text } from './Text';
 import { NeonChevron } from './neon/NeonChevron';
 import { NIGHT_SCHEME } from './NightScope';
-import { TONE_CLASSES, resolveControlTone } from './district/tones';
+import { TONE_CLASSES, resolveControlTone } from './preset/tones';
 import { ROW_BAR } from './surface-look';
 import type { CollapsibleProps } from './Collapsible.types';
 
@@ -31,8 +31,8 @@ const collapsible = /*#__PURE__*/ tv({
   },
 });
 
-export function Collapsible({ label, isOpen, onOpenChange, children, className, district, tone }: CollapsibleProps) {
-  const toneName = resolveControlTone(tone, district);
+export function Collapsible({ label, isOpen, onOpenChange, children, className, preset, tone }: CollapsibleProps) {
+  const toneName = resolveControlTone(tone, preset);
   const t = TONE_CLASSES[toneName];
   const s = collapsible({ open: isOpen });
   return (

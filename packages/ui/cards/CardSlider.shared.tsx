@@ -9,7 +9,7 @@ import { autoplayNext, pad2, progressOf, stepIndex } from './card-slider-model';
 import type {
   CardSliderProgressStyle, CardSliderButtonPosition, CardSliderCornerAccentStyle, ButtonCorner,
 } from './card-slider.types';
-import { TONE_CLASSES, resolveTone, toneVariants, type ControlTone, type District, type ToneClasses } from './tones';
+import { TONE_CLASSES, resolveTone, toneVariants, type ControlTone, type Preset, type ToneClasses } from './tones';
 
 export type {
   CardSliderProps, CardSliderProgressStyle, CardSliderProgressPosition, CardSliderButtonPosition, CardSliderButtonVisibility,
@@ -286,6 +286,6 @@ export function useAutoplay({
   }, [autoPlay, enabled, held, interval, maxIndex, loop]);
 }
 
-export function sliderTone(tone?: ControlTone, district?: District) {
-  return resolveTone(tone, district);
+export function sliderTone(tone?: ControlTone, preset?: Preset) {
+  return resolveTone(tone, preset);
 }

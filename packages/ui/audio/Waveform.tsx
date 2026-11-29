@@ -1,8 +1,8 @@
 'use client';
 import { tv } from 'tailwind-variants';
 import { View } from '../tw';
-import { resolveControlTone, toneVariants, type ControlTone } from '../district/tones';
-import type { District } from '../district/districts';
+import { resolveControlTone, toneVariants, type ControlTone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { BAR_COUNT, barHeight, barProgress } from './waveform.ts';
 
 const wave = /*#__PURE__*/ tv({
@@ -27,10 +27,10 @@ export interface WaveformProps {
   progress?: number;
   /** Track height in dp. */
   height?: number;
-  /** Colour family. Overrides `district`. */
+  /** Colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }
 
@@ -47,8 +47,8 @@ export interface WaveformProps {
  * the same width whether it holds two samples or fifty. A meter that grows as
  * it fills reads as a progress bar, which is a different promise.
  */
-export function Waveform({ levels, progress, height = 48, tone, district, className }: WaveformProps) {
-  const s = wave({ tone: resolveControlTone(tone, district) });
+export function Waveform({ levels, progress, height = 48, tone, preset, className }: WaveformProps) {
+  const s = wave({ tone: resolveControlTone(tone, preset) });
   // Pad from the left so a new recording grows from the right edge, the way a
   // tape moves past a head, rather than stretching from the middle.
   const padded =

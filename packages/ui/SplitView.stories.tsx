@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Pressable, Text, View } from './tw';
 import { Heading } from './Heading';
-import { DISTRICTS, DISTRICT_NAME, type District } from './district/districts';
+import { PRESETS, PRESET_NAME, type Preset } from './preset/presets';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { ReservedRegionsOverride } from './reserved-regions-override';
 import type { ReservedRegion } from './reserved-regions.types';
@@ -112,19 +112,19 @@ const TRIFOLD: readonly ReservedRegion[] = [
   verticalHinge(860, 900, {}),
 ];
 
-/* ---------- story content: district list, facts list, detail ---------- */
+/* ---------- story content: preset list, facts list, detail ---------- */
 
 interface DemoState {
-  district: District;
+  preset: Preset;
   inspector: boolean;
 }
 
 function useDemo(initialInspector: boolean) {
-  const store = useInstanceStore<DemoState>(() => ({ district: 'midtown', inspector: initialInspector }));
+  const store = useInstanceStore<DemoState>(() => ({ preset: 'amber', inspector: initialInspector }));
   return {
-    district: useStore(store, (state) => state.district),
+    preset: useStore(store, (state) => state.preset),
     inspector: useStore(store, (state) => state.inspector),
-    select: (district: District) => store.setState({ district }),
+    select: (preset: Preset) => store.setState({ preset }),
     setInspector: (inspector: boolean) => store.setState({ inspector }),
   };
 }
@@ -182,13 +182,13 @@ function Facts() {
   );
 }
 
-function Detail({ district, onInspect }: { district: District; onInspect: () => void }) {
+function Detail({ preset, onInspect }: { preset: Preset; onInspect: () => void }) {
   // The inspector exists only where the three-column policy allows it, so the
   // control is drawn only there rather than as a button that does nothing.
   const canInspect = paneVisibility(useWindowSizeClass(), 2).inspector;
   return (
     <View className="flex-1 gap-3 p-4">
-      <Heading level={2}>{DISTRICT_NAME[district]}</Heading>
+      <Heading level={2}>{PRESET_NAME[preset]}</Heading>
       <Text className="text-sm text-text-muted">
         The detail pane absorbs whatever width the leading panes leave. On a foldable its leading
         edge lands on the hinge instead of straddling it.
@@ -237,16 +237,16 @@ function Demo({ inspector = false }: { inspector?: boolean }) {
       <SplitView
         topColumnForCollapsing="secondary"
         showInspector={demo.inspector}
-        detail={<Detail district={demo.district} onInspect={() => demo.setInspector(true)} />}
+        detail={<Detail preset={demo.preset} onInspect={() => demo.setInspector(true)} />}
       >
         <SplitView.Column>
-          <PaneTitle>Districts</PaneTitle>
-          {DISTRICTS.map((district) => (
+          <PaneTitle>Presets</PaneTitle>
+          {PRESETS.map((preset) => (
             <Row
-              key={district}
-              label={DISTRICT_NAME[district]}
-              selected={district === demo.district}
-              onPress={() => demo.select(district)}
+              key={preset}
+              label={PRESET_NAME[preset]}
+              selected={preset === demo.preset}
+              onPress={() => demo.select(preset)}
             />
           ))}
         </SplitView.Column>

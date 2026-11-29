@@ -6,7 +6,7 @@ import { useInstanceStore, useStore } from '../use-instance-store';
 import { View } from '../tw';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { describeSeries, formatValue, type CurveType } from './chart-model';
-import { keylineFor, seriesColor, type District } from './district-tones';
+import { keylineFor, seriesColor, type Preset } from './preset-tones';
 import { LinePlot } from './LinePlot';
 import type { GlowLevel } from './LinePlot.types';
 
@@ -15,9 +15,9 @@ export interface NeonSparklineProps {
   data: Record<string, unknown>[];
   /** Default "value". */
   dataKey?: string;
-  /** Preset, brand token or CSS colour. Default: the district's hero colour. */
+  /** Preset, brand token or CSS colour. Default: the preset's hero colour. */
   color?: string;
-  district?: District;
+  preset?: Preset;
   /** Width in px, or "100%" to fill the parent. Default 120. */
   width?: number | '100%';
   /** Height in px. Default 40. */
@@ -47,7 +47,7 @@ export function NeonSparkline({
   data,
   dataKey = 'value',
   color,
-  district = 'midtown',
+  preset = 'amber',
   width = 120,
   height = 40,
   strokeWidth = 2,
@@ -68,9 +68,9 @@ export function NeonSparkline({
     return lo === hi ? { min: lo - 1, max: hi + 1 } : { min: lo, max: hi };
   }, [values]);
   const series = useMemo(() => {
-    const c = seriesColor(0, district, color);
+    const c = seriesColor(0, preset, color);
     return [{ values, color: c, keyline: keylineFor(c) }];
-  }, [values, district, color]);
+  }, [values, preset, color]);
   const selection = useInstanceStore<{ index: number }>(() => ({ index: -1 }));
   const selected = useStore(selection, (s) => s.index);
 

@@ -4,7 +4,7 @@ import { View } from './tw';
 import { Text } from './Text';
 import { Heading } from './html';
 import { NIGHT_SCHEME, NightScope } from './NightScope';
-import { resolveControlTone, toneVariants } from './district/tones';
+import { resolveControlTone, toneVariants } from './preset/tones';
 import type { FieldGroupProps, FieldSectionProps } from './FieldGroup.types';
 
 // A grouped settings form drawn as night panels: a solid tone cap
@@ -30,8 +30,8 @@ export function FieldGroup({ children }: FieldGroupProps) {
   return <View className="gap-6">{children}</View>;
 }
 
-FieldGroup.Section = function FieldSection({ children, title, titleUppercase = false, tone, district }: FieldSectionProps) {
-  const s = section({ tone: resolveControlTone(tone, district), uppercase: titleUppercase });
+FieldGroup.Section = function FieldSection({ children, title, titleUppercase = false, tone, preset }: FieldSectionProps) {
+  const s = section({ tone: resolveControlTone(tone, preset), uppercase: titleUppercase });
   return (
     <NightScope>
       <View role="group" aria-label={title} className={s.root()}>

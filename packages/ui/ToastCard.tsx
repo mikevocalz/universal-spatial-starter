@@ -3,7 +3,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
 import { Pressable, View } from './tw';
 import { Text } from './Text';
 import { Check, Info, LoaderCircle, TriangleAlert, X } from './icons';
-import { TONE_CLASSES, resolveTone, type District, type Tone } from './elements/tones';
+import { TONE_CLASSES, resolveTone, type Preset, type Tone } from './elements/tones';
 import type { NeonColorInput } from './neon/colors';
 
 /**
@@ -19,10 +19,10 @@ import type { NeonColorInput } from './neon/colors';
  */
 
 /**
- * The neon appearance: a storefront at night. A cornice band in the district
+ * The neon appearance: a storefront at night. A cornice band in the preset
  * tone caps a night facade, the status icon sits in a lit window, and the
  * title is set in the display face. Status colour stays on the window (info
- * takes the district tone), so meaning never depends on the neighbourhood.
+ * takes the preset tone), so meaning never depends on the preset.
  * Ported from NeonBlade UI's NeonModal toast pattern (MIT, see
  * THIRD-PARTY-NOTICES.md).
  */
@@ -69,9 +69,9 @@ export interface ToastCardProps extends VariantProps<typeof neonCard> {
   className?: string;
   /** The storefront is the only look; kept so older callers compile. */
   appearance?: 'default' | 'neon';
-  /** neon: colour by neighbourhood. Default midtown. */
-  district?: District;
-  /** neon: brand token or NeonBlade preset; overrides the district. */
+  /** neon: colour by preset. Default amber. */
+  preset?: Preset;
+  /** neon: brand token or NeonBlade preset; overrides the preset. */
   color?: NeonColorInput | Tone;
 }
 
@@ -81,9 +81,9 @@ export function ToastCard(props: ToastCardProps) {
 }
 
 function NeonToastCard({
-  variant, title, description, action, onDismiss, className, district = 'midtown', color,
+  variant, title, description, action, onDismiss, className, preset = 'amber', color,
 }: ToastCardProps) {
-  const t = TONE_CLASSES[resolveTone(district, color)];
+  const t = TONE_CLASSES[resolveTone(preset, color)];
   const s = neonCard({ variant });
   const Glyph = GLYPH[variant ?? 'info'];
   const isInfo = (variant ?? 'info') === 'info';

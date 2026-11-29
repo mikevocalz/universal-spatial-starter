@@ -2,8 +2,8 @@
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { toneClasses, type Tone } from '../district/tones';
-import type { District } from '../district/districts';
+import { toneClasses, type Tone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { View } from '../tw';
 import { AnimatedView, cssAnimation, cssTransition } from './motion';
 import {
@@ -16,10 +16,10 @@ export type TurbineLoaderSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
  * A rooftop: a wooden water tower beside an exhaust fan that spins. The tank
  * fills with the value, or rocks while the end is unknown. Ported from
  * NeonBlade UI's TurbineLoader (MIT, see THIRD-PARTY-NOTICES.md): the
- * concentric neon turbine became the most New York spinner there is.
+ * concentric neon turbine became a rooftop with a spinning fan.
  */
 export interface TurbineLoaderProps {
-  /** Brand token or NeonBlade preset; overrides the district colour. */
+  /** Brand token or NeonBlade preset; overrides the preset colour. */
   color?: NeonColorInput | Tone;
   /** Box size preset (40, 56, 80, 112, 144 px) or a px number. Default md. */
   size?: TurbineLoaderSize;
@@ -37,8 +37,8 @@ export interface TurbineLoaderProps {
   glowIntensity?: 'none' | 'low' | 'medium' | 'high';
   /** Show the water tower. Off leaves just the fan. Default on above 48px. */
   tower?: boolean;
-  /** Default midtown. */
-  district?: District;
+  /** Default amber. */
+  preset?: Preset;
   /** Optional value: the tank fills to it. Unset rocks the water. */
   value?: number;
   max?: number;
@@ -75,7 +75,7 @@ export function TurbineLoader({
   bladeWidth = 0.34,
   glowIntensity = 'medium',
   tower,
-  district = 'midtown',
+  preset = 'amber',
   value,
   max = 100,
   indeterminate,
@@ -83,7 +83,7 @@ export function TurbineLoader({
   className,
 }: TurbineLoaderProps) {
   const reduced = useReducedMotion();
-  const tone = toneClasses(district, color);
+  const tone = toneClasses(preset, color);
   const s = roof();
   const px = resolveSize(size, SIZES, 'md');
   const blades = ringAngles(clampInt(bladeCount, 3, 8, 5));

@@ -4,8 +4,8 @@ import { haptics } from '../haptics';
 import { Pressable, Text as TWText, View } from '../tw';
 import { Text } from '../Text';
 import { NEON_FIELD } from './neon-field';
-import { resolveControlTone, toneVariants, type ControlTone } from '../district/tones';
-import type { District } from '../district/districts';
+import { resolveControlTone, toneVariants, type ControlTone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 
 const neonCheckbox = /*#__PURE__*/ tv({
   slots: {
@@ -26,7 +26,7 @@ const neonCheckbox = /*#__PURE__*/ tv({
     },
     disabled: { true: { root: 'opacity-50' } },
   },
-  compoundVariants: (Object.entries(toneVariants((c) => c)) as [ControlTone, import('../district/tones').ToneClasses][]).map(
+  compoundVariants: (Object.entries(toneVariants((c) => c)) as [ControlTone, import('../preset/tones').ToneClasses][]).map(
     ([tone, c]) => ({ tone, checked: true, class: { box: `${c.face} ${c.controlKeyline}`, plate: c.plate, check: c.onFace } }),
   ),
 });
@@ -40,7 +40,7 @@ export interface NeonCheckboxProps {
   disabled?: boolean;
   className?: string;
   tone?: ControlTone;
-  district?: District;
+  preset?: Preset;
   /** Validation message under the box (the form binding passes it once touched). */
   error?: string;
 }
@@ -52,8 +52,8 @@ export interface NeonCheckboxProps {
  * `variant="neon"`; the pressable is a real <button role="checkbox"> on web
  * and a Pressable with the checkbox role on native.
  */
-export function NeonCheckbox({ checked, onChange, label, disabled, className, tone, district, error, rounded = false }: NeonCheckboxProps) {
-  const s = neonCheckbox({ checked, disabled, tone: resolveControlTone(tone, district) });
+export function NeonCheckbox({ checked, onChange, label, disabled, className, tone, preset, error, rounded = false }: NeonCheckboxProps) {
+  const s = neonCheckbox({ checked, disabled, tone: resolveControlTone(tone, preset) });
   const box = (
     <Pressable
       role="checkbox"

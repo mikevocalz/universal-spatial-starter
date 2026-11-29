@@ -4,7 +4,7 @@ import { Host, Slider as ComposeSlider } from '@expo/ui/jetpack-compose';
 import { View } from './tw';
 import { Label } from './html';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneHex } from './district/tones';
+import { TONE_CLASSES, resolveControlTone, toneHex } from './preset/tones';
 import type { SliderProps } from './Slider.types';
 
 /**
@@ -14,9 +14,9 @@ import type { SliderProps } from './Slider.types';
  * actions and step detents come with it.
  */
 export function Slider({
-  value, onValueChange, min = 0, max = 1, step, disabled, label, className, tone, district,
+  value, onValueChange, min = 0, max = 1, step, disabled, label, className, tone, preset,
 }: SliderProps) {
-  const resolved = resolveControlTone(tone, district);
+  const resolved = resolveControlTone(tone, preset);
   const c = TONE_CLASSES[resolved];
   const face = toneHex(resolved).face;
   // Compose counts the stops between min and max; the kit API gives the increment.

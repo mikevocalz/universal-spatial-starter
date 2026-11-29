@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LoadingSkeleton } from './LoadingSkeleton';
 import { View } from './tw';
 import { Text } from './Text';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/LoadingSkeleton',
@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>;
 /** No props is a line; the schedule uses `count={6} className="h-12 w-full"`. */
 export const Variants: Story = {
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     variant: { control: 'inline-radio', options: ['line', 'card', 'avatar', 'custom'] },
   },
   render: (args) => (
@@ -27,17 +27,17 @@ export const Variants: Story = {
   ),
 };
 
-/** The schedule's loading list, and a card per district (window light follows the district). */
-export const Districts: Story = {
+/** The schedule's loading list, and a card per preset (window light follows the preset). */
+export const Presets: Story = {
   render: () => (
     <View className="max-w-content-feed gap-6 p-4">
       <LoadingSkeleton count={6} className="h-12 w-full" />
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="gap-2">
-          <Text tone="muted">{DISTRICT_NAME[d]}</Text>
+          <Text tone="muted">{PRESET_NAME[d]}</Text>
           <View className="flex-row items-center gap-3">
-            <LoadingSkeleton variant="avatar" district={d} />
-            <View className="flex-1"><LoadingSkeleton variant="card" district={d} /></View>
+            <LoadingSkeleton variant="avatar" preset={d} />
+            <View className="flex-1"><LoadingSkeleton variant="card" preset={d} /></View>
           </View>
         </View>
       ))}

@@ -1,7 +1,7 @@
 import { tv } from 'tailwind-variants';
 import { ChevronDown } from '../icons';
 import { View } from '../tw';
-import { TONE_CLASSES, type ControlTone } from '../district/tones';
+import { TONE_CLASSES, type ControlTone } from '../preset/tones';
 
 /**
  * The kit's one disclosure chevron: a heavy down-chevron on a solid tone

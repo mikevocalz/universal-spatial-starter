@@ -2,8 +2,8 @@
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { toneClasses, type Tone } from '../district/tones';
-import type { District } from '../district/districts';
+import { toneClasses, type Tone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { Text, View } from '../tw';
 import { AnimatedView, cssAnimation } from './motion';
 import {
@@ -24,7 +24,7 @@ export interface CircularProgressProps {
   /** Default 100. */
   max?: number;
   indeterminate?: boolean;
-  /** Brand token or NeonBlade preset; overrides the district colour. */
+  /** Brand token or NeonBlade preset; overrides the preset colour. */
   color?: NeonColorInput | Tone;
   /** 64, 96, 128 or 160 px. Default md. */
   size?: CircularProgressSize;
@@ -40,8 +40,8 @@ export interface CircularProgressProps {
   subLabel?: string;
   /** Accent glow around the token. Default medium. */
   glowIntensity?: 'none' | 'low' | 'medium' | 'high';
-  /** Default midtown. */
-  district?: District;
+  /** Default amber. */
+  preset?: Preset;
   /** What this measures, for screen readers. Default "Progress". */
   accessibilityLabel?: string;
   className?: string;
@@ -82,12 +82,12 @@ export function CircularProgress({
   centerLabel,
   subLabel,
   glowIntensity = 'medium',
-  district = 'midtown',
+  preset = 'amber',
   accessibilityLabel = 'Progress',
   className,
 }: CircularProgressProps) {
   const reduced = useReducedMotion();
-  const tone = toneClasses(district, color);
+  const tone = toneClasses(preset, color);
   const s = ring({ size });
   const px = resolveSize(size, SIZES, 'md');
   const n = clampInt(segments, 8, 48, 24);

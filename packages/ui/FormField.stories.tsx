@@ -3,15 +3,15 @@ import { FormField } from './FormField';
 import { TextField } from './TextField';
 import { SegmentedControl } from './SegmentedControl';
 import { View } from './tw';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/FormField',
   component: FormField,
   args: { label: 'Field', children: null },
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
 } satisfies Meta<typeof FormField>;
@@ -30,21 +30,21 @@ export const WrappingCustomControls: Story = {
       <FormField label="Default view" hint="FormField wraps anything.">
         <SegmentedControl options={VIEWS} value="week" onChange={() => {}} />
       </FormField>
-      <FormField label="Calendar view" district="downtown" error="Pick a view to continue.">
-        <SegmentedControl district="downtown" options={VIEWS} value="day" onChange={() => {}} />
+      <FormField label="Calendar view" preset="cobalt" error="Pick a view to continue.">
+        <SegmentedControl preset="cobalt" options={VIEWS} value="day" onChange={() => {}} />
       </FormField>
       <TextField label="Compare: TextField" placeholder="Composed variant" />
     </View>
   ),
 };
 
-/** District showcase. */
-export const Districts: Story = {
+/** Preset showcase. */
+export const Presets: Story = {
   render: () => (
     <View className="max-w-content-form gap-5 p-4">
-      {DISTRICTS.map((d) => (
-        <FormField key={d} district={d} label={DISTRICT_NAME[d]} hint="The nameplate takes the district tone.">
-          <SegmentedControl district={d} options={VIEWS} value="week" onChange={() => {}} />
+      {PRESETS.map((d) => (
+        <FormField key={d} preset={d} label={PRESET_NAME[d]} hint="The nameplate takes the preset tone.">
+          <SegmentedControl preset={d} options={VIEWS} value="week" onChange={() => {}} />
         </FormField>
       ))}
     </View>

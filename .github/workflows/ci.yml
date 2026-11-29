@@ -22,8 +22,9 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          # Single source of truth for the Node floor (RN 0.87 requires >= 22.13.0).
-          # Bump .nvmrc and the root package.json "engines" together.
+          # Single source of truth for the Node version. Payload 4.0.0-beta.12
+          # declares node ^24.22.3, so .nvmrc and the root package.json
+          # "engines" both sit on that floor; bump them together.
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -39,6 +40,9 @@ jobs:
       - run: pnpm verify:routes
       # Committed .riv bytes and manifest against packages/assets/rive/contract.ts; needs no Rive CLI.
       - run: pnpm verify:rive
+      # Every Nitro V1 pod compiles each source nitrogen generated for Apple;
+      # a missed Hybrid<Name>Component.mm leaves that view unregistered on iOS.
+      - run: pnpm verify:nitro-pods
       - run: pnpm turbo build typecheck lint
 
   # Tree-shaking Phase 6 (docs/perf/BUNDLE-BASELINE.md, "CI guard"): production
@@ -77,6 +81,8 @@ jobs:
       - name: expo export (minified JS)
         working-directory: apps/mobile
         run: npx expo export --platform "$PLATFORM" --source-maps --no-bytecode --output-dir "$OUT/expo-$PLATFORM-js"
+      # @expo-pico/core stays out of the iOS graph and in the Android one.
+      - run: pnpm verify:pico-graph "$PLATFORM" --from "$OUT/expo-$PLATFORM-js"
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-size-native-${{ matrix.platform }}
@@ -106,9 +112,15 @@ jobs:
           NEXT_DIST_DIR=.next-size node scripts/next.mjs build
           node ../../docs/perf/scripts/web-sizes.mjs . .next-size > "$OUT/web-sizes.json"
           mv .next-size "$OUT/web-next-build"
+      # STORYBOOK_TREEMAP turns on rollup-plugin-visualizer in
+      # apps/storybook/.storybook/main.ts. It writes outside storybook-static,
+      # so the JS the budget counts is unchanged.
       - name: Storybook production build
         working-directory: apps/storybook
-        run: npx storybook build --output-dir "$OUT/storybook-static" --quiet
+        run: |
+          mkdir -p "$OUT/artifact/treemaps"
+          STORYBOOK_TREEMAP="$OUT/artifact/treemaps/storybook.html" \
+            npx storybook build --output-dir "$OUT/storybook-static" --quiet
       - uses: actions/download-artifact@v4
         with:
           pattern: bundle-size-native-*

@@ -3,8 +3,8 @@ import { IconButton } from './IconButton';
 import { View } from './tw';
 import { Text } from './Text';
 import { ChevronLeft, ChevronRight, Settings, X } from './icons';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/IconButton',
@@ -13,7 +13,7 @@ const meta = {
   args: { icon: <Settings size={20} strokeWidth={2.5} />, 'aria-label': 'Settings' },
   argTypes: {
     variant: { control: 'select', options: [undefined, 'cornerCut', 'primary', 'outline', 'ghost', 'neon'] },
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
     corner: { control: 'inline-radio', options: ['top-left', 'top-right', 'bottom-right', 'bottom-left', 'all'] },
@@ -45,26 +45,26 @@ export const GhostSizes: Story = {
   ),
 };
 
-/** One default icon button per district, every size, plus a disabled one. */
+/** One default icon button per preset, every size, plus a disabled one. */
 export const CornerCut: Story = {
   render: () => (
     <View className="gap-5 p-4">
       <View className="flex-row flex-wrap items-center gap-4">
-        {DISTRICTS.map((d, i) => (
+        {PRESETS.map((d, i) => (
           <IconButton
             key={d}
-            district={d}
+            preset={d}
             size={(['sm', 'md', 'lg', 'md'] as const)[i]}
-            corner={d === 'harlem' ? 'top-left' : 'bottom-right'}
+            corner={d === 'clay' ? 'top-left' : 'bottom-right'}
             icon={<Settings size={20} strokeWidth={2.5} />}
-            aria-label={`${DISTRICT_NAME[d]} settings`}
+            aria-label={`${PRESET_NAME[d]} settings`}
           />
         ))}
         <IconButton disabled icon={<Settings size={20} strokeWidth={2.5} />} aria-label="Settings (disabled)" />
       </View>
       <View className="flex-row flex-wrap items-center gap-4">
-        {DISTRICTS.map((d) => (
-          <IconButton key={d} district={d} variant="outline" icon={<X size={20} strokeWidth={2.5} />} aria-label={`Close ${DISTRICT_NAME[d]}`} />
+        {PRESETS.map((d) => (
+          <IconButton key={d} preset={d} variant="outline" icon={<X size={20} strokeWidth={2.5} />} aria-label={`Close ${PRESET_NAME[d]}`} />
         ))}
       </View>
     </View>

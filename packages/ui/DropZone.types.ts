@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { View } from './tw';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export type DropAsset = {
   uri?: string;
@@ -38,8 +38,8 @@ export interface DropZoneProps extends Omit<React.ComponentProps<typeof View>, '
   title?: string;
   description?: string;
   glyph?: ReactNode;
-  /** Colour family of the dashed border, glyph tile and drag glow. Overrides `district`. */
+  /** Colour family of the dashed border, glyph tile and drag glow. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
 }

@@ -5,8 +5,8 @@ import { View, Text as TWText } from './tw';
 import { Textarea as PrimitiveTextarea, Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } from './cards/neon-field';
-import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 const field = /*#__PURE__*/ tv({
   slots: {
@@ -34,18 +34,18 @@ export interface TextareaProps extends React.ComponentProps<typeof PrimitiveText
   containerClassName?: string;
   /** The kit's field is the only look; `neon` and `default` are both accepted for older callers. */
   variant?: 'default' | 'neon';
-  /** Colour family for the nameplate and well border. Overrides `district`. */
+  /** Colour family for the nameplate and well border. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
   /** Rich paste (text / images / GIFs from the clipboard) via expo-paste-input — iOS, Android, and web. */
   onPaste?: (payload: PasteEventPayload) => void;
 }
 
 export function Textarea({
-  rounded = false, label, hint, error, disabled, className, containerClassName, variant: _variant, tone, district, onPaste, ...inputProps
+  rounded = false, label, hint, error, disabled, className, containerClassName, variant: _variant, tone, preset, onPaste, ...inputProps
 }: TextareaProps) {
-  const s = field({ error: !!error, disabled, tone: resolveControlTone(tone, district) });
+  const s = field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) });
   const input = (
     <PrimitiveTextarea
       aria-label={label}

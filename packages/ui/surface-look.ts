@@ -1,7 +1,7 @@
 // Pure helpers behind the neon defaults of the surface components (Card,
 // Badge, Avatar, LoadingSkeleton, EmptyState). No React, no platform code,
 // so node --test can run them.
-import type { Tone } from './district/tones.ts';
+import type { Tone } from './preset/tones.ts';
 
 /**
  * Classes that place the card in its parent (outer box) as opposed to
@@ -29,14 +29,14 @@ export const CARD_DEPTH = { flat: 0, card: 6, raised: 10 } as const;
 export type LegacyBadgeTone = 'neutral' | 'primary' | 'accent' | 'success' | 'info' | 'inverse' | 'danger';
 
 /**
- * Legacy tone to neon chip. `primary` follows the district (orange by
+ * Legacy tone to neon chip. `primary` follows the preset (orange by
  * default); the status tones are fixed so meaning never depends on the
  * neighbourhood; neutral is a night outline chip in white.
  */
-export function badgeLegacyLook(tone: LegacyBadgeTone): { tone: Tone | 'district'; fill: 'solid' | 'outline' } {
+export function badgeLegacyLook(tone: LegacyBadgeTone): { tone: Tone | 'preset'; fill: 'solid' | 'outline' } {
   switch (tone) {
     case 'neutral': return { tone: 'white', fill: 'outline' };
-    case 'primary': return { tone: 'district', fill: 'solid' };
+    case 'primary': return { tone: 'preset', fill: 'solid' };
     case 'accent': return { tone: 'royal', fill: 'solid' };
     case 'success': return { tone: 'leaf', fill: 'solid' };
     case 'info': return { tone: 'carolina', fill: 'solid' };

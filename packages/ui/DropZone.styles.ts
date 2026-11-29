@@ -1,6 +1,6 @@
 import { tv } from 'tailwind-variants';
 import { NIGHT_SCHEME } from './NightScope';
-import { toneVariants, type ControlTone, type ToneClasses } from './district/tones';
+import { toneVariants, type ControlTone, type ToneClasses } from './preset/tones';
 
 /**
  * The kit's drop well, shared by the web and native DropZone forks: a

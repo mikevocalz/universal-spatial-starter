@@ -5,7 +5,7 @@ import { notify, Toaster } from './notify';
 import { Text } from './Text';
 import { Toast } from './Toast';
 import { View } from './tw';
-import { DISTRICT_NAME, DISTRICTS } from './elements/tones';
+import { PRESET_NAME, PRESETS } from './elements/tones';
 
 const meta = {
   title: 'UI/Toast',
@@ -28,21 +28,21 @@ export const Variants: Story = {
   ),
 };
 
-/** The neon storefront card: what `notify.*(title, { variant: 'neon', district })` shows. */
+/** The neon storefront card: what `notify.*(title, { variant: 'neon', preset })` shows. */
 export const Neon: Story = {
   name: 'Neon card (NeonBlade: Neon Modal)',
-  args: { appearance: 'neon', district: 'midtown', variant: 'info' },
+  args: { appearance: 'neon', preset: 'amber', variant: 'info' },
   argTypes: {
     appearance: { control: 'inline-radio', options: ['default', 'neon'] },
-    district: { control: 'inline-radio', options: ['downtown', 'midtown', 'harlem', 'megacity'] },
+    preset: { control: 'inline-radio', options: ['cobalt', 'amber', 'clay', 'azure'] },
     variant: { control: 'inline-radio', options: ['info', 'success', 'error'] },
   },
   render: (args) => (
     <View className="max-w-content-form gap-4 p-4">
       <Toast {...args} />
-      <Toast appearance="neon" district="downtown" variant="success" title="Ticket saved" description="Knicks at the Garden, Friday 7:30." />
-      <Toast appearance="neon" district="harlem" variant="error" title="Upload failed" description="Check your connection and try again." />
-      <Toast appearance="neon" district="megacity" title="New block unlocked" description="Hudson Yards is on the map." />
+      <Toast appearance="neon" preset="cobalt" variant="success" title="Consultation booked" description="Video call with your designer, Friday 7:30." />
+      <Toast appearance="neon" preset="clay" variant="error" title="Upload failed" description="Check your connection and try again." />
+      <Toast appearance="neon" preset="azure" title="New collection" description="Travertine Studio is in the showroom." />
     </View>
   ),
 };
@@ -66,46 +66,46 @@ export const LiveNeonToasts: Story = {
     <View className="min-h-screen gap-8 bg-ink-950 p-6">
       <Toaster />
       <Text className="max-w-xl text-silver-300">
-        Each button fires a real sonner toast through notify, with variant neon and the district you pick.
+        Each button fires a real sonner toast through notify, with variant neon and the preset you pick.
       </Text>
-      <Row title="One per district">
-        {DISTRICTS.map((district) => (
+      <Row title="One per preset">
+        {PRESETS.map((preset) => (
           <Button
-            key={district}
+            key={preset}
             variant="cornerCut"
-            district={district}
-            title={DISTRICT_NAME[district]}
+            preset={preset}
+            title={PRESET_NAME[preset]}
             onPress={() =>
-              notify.info(`Entering ${DISTRICT_NAME[district]}`, {
+              notify.info(`Entering ${PRESET_NAME[preset]}`, {
                 variant: 'neon',
-                district,
-                description: 'Your crew is two blocks away.',
+                preset,
+                description: 'Your designer joins in two minutes.',
               })
             }
           />
         ))}
       </Row>
       <Row title="Every status">
-        <Button variant="outline" title="Success" onPress={() => notify.success('Block claimed', { variant: 'neon', district: 'harlem', description: '125th St is yours until someone beats your score.' })} />
-        <Button variant="outline" title="Warning" onPress={() => notify.warning('Low signal', { variant: 'neon', district: 'downtown', description: 'Scores will sync when you are back above ground.' })} />
-        <Button variant="outline" title="Error" onPress={() => notify.error('Claim failed', { variant: 'neon', district: 'midtown', description: 'Another crew got there first. Try the next block.' })} />
+        <Button variant="outline" title="Success" onPress={() => notify.success('Sofa held', { variant: 'neon', preset: 'clay', description: 'The sofa is held at this price until Friday.' })} />
+        <Button variant="outline" title="Warning" onPress={() => notify.warning('Low signal', { variant: 'neon', preset: 'cobalt', description: 'Scores will sync when you are back above ground.' })} />
+        <Button variant="outline" title="Error" onPress={() => notify.error('Hold failed', { variant: 'neon', preset: 'amber', description: 'The last one just sold. Try another finish.' })} />
         <Button
           variant="outline"
           title="Loading, then done"
           onPress={() => {
-            const id = notify.loading('Saving your route', { variant: 'neon', district: 'megacity' });
-            setTimeout(() => notify.success('Route saved', { id, variant: 'neon', district: 'megacity' }), 1800);
+            const id = notify.loading('Saving your route', { variant: 'neon', preset: 'azure' });
+            setTimeout(() => notify.success('Route saved', { id, variant: 'neon', preset: 'azure' }), 1800);
           }}
         />
         <Button
           variant="outline"
           title="With an action"
           onPress={() =>
-            notify.info('Legend spotted', {
+            notify.info('Back in stock', {
               variant: 'neon',
-              district: 'midtown',
+              preset: 'amber',
               description: 'Near Bryant Park.',
-              action: { label: 'Track', onPress: () => notify.success('Tracking', { variant: 'neon', district: 'midtown' }) },
+              action: { label: 'Track', onPress: () => notify.success('Tracking', { variant: 'neon', preset: 'amber' }) },
             })
           }
         />
@@ -131,31 +131,31 @@ export const LiveNeonModal: Story = {
       <Row title="Open a modal">
         <Button
           variant="cornerCut"
-          district="harlem"
-          title="Claim this block"
+          preset="clay"
+          title="Hold this sofa"
           onPress={() =>
             notify.modal({
-              district: 'harlem',
-              label: '125th St and Lenox',
-              title: 'Claim this block?',
-              description: 'Harlem 125th becomes yours until someone beats your score.',
+              preset: 'clay',
+              label: 'Living room, north wall',
+              title: 'Hold this sofa?',
+              description: 'The sofa is held at this price until Friday.',
               actions: [
                 { label: 'Not now' },
-                { label: 'Claim block', onPress: () => { notify.success('Block claimed', { variant: 'neon', district: 'harlem' }); } },
+                { label: 'Hold sofa', onPress: () => { notify.success('Sofa held', { variant: 'neon', preset: 'clay' }); } },
               ],
             })
           }
         />
-        {DISTRICTS.filter((d) => d !== 'harlem').map((district) => (
+        {PRESETS.filter((d) => d !== 'clay').map((preset) => (
           <Button
-            key={district}
+            key={preset}
             variant="outline"
-            title={`${DISTRICT_NAME[district]} facade`}
+            title={`${PRESET_NAME[preset]} facade`}
             onPress={() =>
               notify.modal({
-                district,
-                title: `Enter ${DISTRICT_NAME[district]}`,
-                description: 'Your crew is two blocks away.',
+                preset,
+                title: `Enter ${PRESET_NAME[preset]}`,
+                description: 'Your designer joins in two minutes.',
                 borderBeam: true,
                 actions: [{ label: 'Stay here' }, { label: 'Go' }],
               })
@@ -164,12 +164,12 @@ export const LiveNeonModal: Story = {
         ))}
         <Button
           variant="outline"
-          title="Long rules (scrolls)"
+          title="Long care guide (scrolls)"
           onPress={() =>
             notify.modal({
-              district: 'downtown',
+              preset: 'cobalt',
               size: 'lg',
-              label: 'House rules',
+              label: 'Care guide',
               title: 'Before you play',
               dividers: true,
               scrollableBody: true,
@@ -177,7 +177,7 @@ export const LiveNeonModal: Story = {
                 <View className="gap-3">
                   {Array.from({ length: 14 }, (_, i) => (
                     <Text key={i} className="text-silver-200">
-                      {`Rule ${i + 1}. Stay on the sidewalk, watch the lights, and never chase a legend into traffic.`}
+                      {`Care step ${i + 1}. Dust with a dry cloth, keep the piece out of direct sun, and blot spills at once.`}
                     </Text>
                   ))}
                 </View>

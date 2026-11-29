@@ -2,29 +2,29 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cornerPieces } from './accent-frame-model.ts';
 import { itemSide, segmentServed, stationStates } from './timeline-model.ts';
-import { DISTRICTS } from '../district/districts.ts';
-import { DISTRICT_TONES, resolveAccent, resolveTone, TONE_CLASSES } from '../district/tones.ts';
+import { PRESETS } from '../preset/presets.ts';
+import { PRESET_TONES, resolveAccent, resolveTone, TONE_CLASSES } from '../preset/tones.ts';
 
-test('every district has a tone and accent with class strings', () => {
-  for (const d of DISTRICTS) {
-    const { tone, accent } = DISTRICT_TONES[d];
+test('every preset has a tone and accent with class strings', () => {
+  for (const d of PRESETS) {
+    const { tone, accent } = PRESET_TONES[d];
     assert.notEqual(tone, accent);
     assert.match(TONE_CLASSES[tone].face, /^bg-/);
   }
 });
 
-test('resolveTone: tokens and NeonBlade presets override, unknown colours fall back to the district', () => {
-  assert.equal(resolveTone('harlem'), 'brick');
-  assert.equal(resolveTone('downtown', 'cyan'), 'carolina');
-  assert.equal(resolveTone('downtown', 'pink'), 'apple');
-  assert.equal(resolveTone('midtown', 'leaf'), 'leaf');
-  assert.equal(resolveTone('midtown', 'brick'), 'brick');
-  assert.equal(resolveTone('megacity', '#ff00ff'), 'carolina');
-  assert.equal(resolveTone('midtown', 'silver'), 'orange');
+test('resolveTone: tokens and NeonBlade presets override, unknown colours fall back to the preset', () => {
+  assert.equal(resolveTone('clay'), 'brick');
+  assert.equal(resolveTone('cobalt', 'cyan'), 'carolina');
+  assert.equal(resolveTone('cobalt', 'pink'), 'apple');
+  assert.equal(resolveTone('amber', 'leaf'), 'leaf');
+  assert.equal(resolveTone('amber', 'brick'), 'brick');
+  assert.equal(resolveTone('azure', '#ff00ff'), 'carolina');
+  assert.equal(resolveTone('amber', 'silver'), 'orange');
 });
 
 test('resolveAccent never repeats the tone', () => {
-  for (const d of DISTRICTS) {
+  for (const d of PRESETS) {
     for (const t of ['orange', 'royal', 'carolina', 'leaf', 'apple', 'brick', 'white'] as const) {
       assert.notEqual(resolveAccent(d, t), t);
     }

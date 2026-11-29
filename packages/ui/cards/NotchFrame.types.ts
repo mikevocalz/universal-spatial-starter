@@ -4,7 +4,7 @@ import type { NotchShape } from './notch';
 /**
  * A solid panel with notches bitten out of its sides: the shape behind
  * `<Card variant="notch">`. Colours arrive resolved, so the frame stays a
- * dumb drawing primitive and the card owns tone and district.
+ * dumb drawing primitive and the card owns tone and preset.
  */
 export interface NotchFrameProps {
   children?: ReactNode;

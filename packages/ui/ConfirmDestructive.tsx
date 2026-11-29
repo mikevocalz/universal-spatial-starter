@@ -6,8 +6,8 @@ import { TextField } from './TextField';
 import { Select, type SelectOption } from './Select';
 import { ErrorMessage } from './ErrorMessage';
 import { useInstanceStore, useStore } from './use-instance-store';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 /**
  * Type-to-confirm destructive actions (04-components.md G8): the consequences
@@ -34,10 +34,10 @@ export interface ConfirmDestructiveProps {
   inputLabel?: string;
   /** Cancel button label. Default "Cancel". */
   cancelLabel?: string;
-  /** Colour family for non-destructive controls. Overrides `district`. */
+  /** Colour family for non-destructive controls. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }
 
@@ -51,7 +51,7 @@ interface ConfirmState {
 export function ConfirmDestructive({
   open, title, consequences, confirmText, confirmLabel, reasonOptions,
   onConfirm, onClose, inputLabel = 'Type to confirm', cancelLabel = 'Cancel',
-  tone, district, className,
+  tone, preset, className,
 }: ConfirmDestructiveProps) {
   const store = useInstanceStore<ConfirmState>(() => ({ typed: '', reason: undefined, pending: false, error: undefined }));
   const st = useStore(store);
@@ -85,7 +85,7 @@ export function ConfirmDestructive({
       className={className}
       actions={
         <>
-          <Button title={cancelLabel} variant="ghost" tone={tone} district={district} onPress={close} />
+          <Button title={cancelLabel} variant="ghost" tone={tone} preset={preset} onPress={close} />
           <Button
             title={confirmLabel}
             variant="danger"
@@ -109,14 +109,14 @@ export function ConfirmDestructive({
             onValueChange={(v) => store.setState({ reason: v })}
             options={[...reasonOptions]}
             tone={tone}
-            district={district}
+            preset={preset}
           />
         ) : null}
         <TextField
           label={inputLabel}
           value={st.typed}
           onChangeText={(text) => store.setState({ typed: text })}
-          surface="daylit"
+          surface="raised"
         />
         {st.error ? <ErrorMessage message={st.error} /> : null}
       </View>

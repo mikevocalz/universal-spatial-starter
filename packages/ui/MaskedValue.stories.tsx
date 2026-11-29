@@ -29,7 +29,7 @@ export const Revealed: Story = {
 export const LongValue: Story = {
   render: () => (
     <View className="w-80 p-4">
-      <MaskedValue state="revealed" value="a.guardian.with.a.very.long.address@guardian.example.org" onHide={() => {}} />
+      <MaskedValue state="revealed" value="a.customer.with.a.very.long.address@studio.example.org" onHide={() => {}} />
     </View>
   ),
 };

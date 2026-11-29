@@ -7,7 +7,7 @@ import { View, Text } from '../tw';
 import { Button } from '../Button';
 import { Mic, Square, Trash2 } from '../icons';
 import { haptics } from '../haptics';
-import { TONE_CLASSES, resolveControlTone } from '../district/tones';
+import { TONE_CLASSES, resolveControlTone } from '../preset/tones';
 import { AudioPlayer } from './AudioPlayer';
 import { CutTile } from './PlayerShell';
 import { Waveform } from './Waveform.tsx';
@@ -64,8 +64,8 @@ function createRecorderStore() {
  * Lives in the kit because a voice note is not a notes-editor feature — a
  * message composer wants exactly this component.
  */
-export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp, district, className }: VoiceRecorderProps) {
-  const tone = resolveControlTone(toneProp, district);
+export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp, preset, className }: VoiceRecorderProps) {
+  const tone = resolveControlTone(toneProp, preset);
   const store = useRef<ReturnType<typeof createRecorderStore> | null>(null);
   store.current ??= createRecorderStore();
   const recording = useStore(store.current, (state) => state.recording);

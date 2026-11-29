@@ -13,7 +13,7 @@ export interface SeriesInput {
   dataKey: string;
   /** Legend and readout label. Defaults to dataKey. */
   label?: string;
-  /** Colour preset, brand token or CSS colour. Defaults to the district's series colours. */
+  /** Colour preset, brand token or CSS colour. Defaults to the preset's series colours. */
   color?: string;
 }
 

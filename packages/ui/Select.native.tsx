@@ -3,7 +3,7 @@ import { View } from './tw';
 import { Select as PrimitiveSelect, Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD } from './cards/neon-field';
-import { resolveControlTone } from './district/tones';
+import { resolveControlTone } from './preset/tones';
 import { selectField } from './select-look';
 import type { SelectProps } from './Select.types';
 
@@ -13,9 +13,9 @@ import type { SelectProps } from './Select.types';
  * chevron or dropdown panel here; the web fork draws the kit dropdown.
  */
 export function Select({
-  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, district, options, children, ...selectProps
+  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, preset, options, children, ...selectProps
 }: SelectProps) {
-  const toneName = resolveControlTone(tone, district);
+  const toneName = resolveControlTone(tone, preset);
   const s = selectField({ error: !!error, disabled, tone: toneName });
   return (
     <View className={s.root({ className: containerClassName })}>

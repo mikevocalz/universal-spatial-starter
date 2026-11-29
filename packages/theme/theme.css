@@ -77,18 +77,18 @@
   --color-ink-800: #25293D;
   --color-ink-900: #14182E;
   --color-ink-950: #00041C;
-  --color-concrete-50: #F3F4F4;
-  --color-concrete-100: #EBECED;
-  --color-concrete-200: #D2D4D6;
-  --color-concrete-300: #B8BBBE;
-  --color-concrete-400: #9A9EA2;
-  --color-concrete-500: #7C8085;
-  --color-concrete-600: #61656A;
-  --color-concrete-700: #484C51;
-  --color-concrete-800: #303337;
-  --color-concrete-900: #1C1E21;
-  --color-signage-black: #000000;
-  --color-signage-white: #FFFFFF;
+  --color-stone-50: #F3F4F4;
+  --color-stone-100: #EBECED;
+  --color-stone-200: #D2D4D6;
+  --color-stone-300: #B8BBBE;
+  --color-stone-400: #9A9EA2;
+  --color-stone-500: #7C8085;
+  --color-stone-600: #61656A;
+  --color-stone-700: #484C51;
+  --color-stone-800: #303337;
+  --color-stone-900: #1C1E21;
+  --color-mono-black: #000000;
+  --color-mono-white: #FFFFFF;
   --color-white: #FFFFFF;
   --color-burgundy-50: #FFF7F0;
   --color-burgundy-100: #FFEDDB;
@@ -193,16 +193,6 @@
   --text-display-board: 2rem;
   --text-display-board--line-height: 1;
   --text-display-board--letter-spacing: -0.01em;
-  --color-led-on: #F80000;
-  --color-led-off: #5E0000;
-  --color-hlynk-core-body: #D50000;
-  --color-hlynk-core-black: #000000;
-  --color-hlynk-core-ring: #F80000;
-  --color-hlynk-core-glyph: #DFE0E1;
-  --color-hlynk-core-glyph-pressed: #FFFFFF;
-  --color-hlynk-core-glyph-disabled: #484C51;
-  --color-hlynk-core-ink: #FFFFFF;
-  --color-hlynk-core-hatch-rim: #FC7C00;
   --text-type-station: 34px;
   --text-type-station--line-height: 38px;
   --text-type-station--font-weight: 400;
@@ -320,7 +310,7 @@
 }
 
 :root {
-  color-scheme: light; /* daylit by default (canon Decision #4); night via [data-theme], scheme-dark, NightScope */
+  color-scheme: light; /* light by default; night via [data-theme], scheme-dark, NightScope */
   --z-base: 0;
   --z-raised: 10;
   --z-sticky: 30;
@@ -345,12 +335,6 @@
   --duration-motion-enter-reduced: 200ms;
   --duration-motion-scheme: 500ms;
   --duration-motion-scheme-reduced: 0ms;
-  --duration-motion-power-on: 240ms;
-  --duration-motion-power-on-reduced: 0ms;
-  --duration-motion-led-breath: 4000ms;
-  --duration-motion-led-breath-reduced: 0ms;
-  --duration-motion-scan-fan: 400ms;
-  --duration-motion-scan-fan-reduced: 0ms;
 }
 
 /* user override (persisted): data-theme wins over system */
@@ -444,7 +428,7 @@
    fill or theme it. Stylesheet !important beats the inline styles. */
 [data-vaul-drawer] {
   background-color: var(--color-surface-raised) !important;
-  /* Square like the rest of NYC-MON; vaul rounds its top corners inline. */
+  /* Square like the rest of the kit; vaul rounds its top corners inline. */
   border-radius: 0 !important;
 }
 [data-vaul-handle],

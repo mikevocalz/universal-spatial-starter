@@ -4,8 +4,8 @@ import { tv } from 'tailwind-variants';
 import { Link, Nav } from './html';
 import { View, Text, Pressable } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
-import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 // Kit bottom tab bar. A night bar under a heavy tone keyline; the active
 // tab is a solid tone chip on a depth plate; the emphasized center tab is a
@@ -65,10 +65,10 @@ export interface TabBarProps {
   tabs: TabBarTab[];
   /** Key of a center tab rendered as a raised corner-cut tile. */
   emphasizedKey?: string;
-  /** Colour family. Overrides `district`. */
+  /** Colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   /**
    * 'tabs' (default) is the tab widget: `role="tablist"` with `role="tab"`
    * items and `aria-selected`. 'navigation' (04-components.md G15) is route
@@ -82,8 +82,8 @@ export interface TabBarProps {
 const renderIcon = (icon: TabBarTab['icon'], state: TabIconState) =>
   typeof icon === 'function' ? icon(state) : icon;
 
-export function TabBar({ tabs, emphasizedKey, tone: toneProp, district, semantics = 'tabs', className }: TabBarProps) {
-  const tone = resolveControlTone(toneProp, district);
+export function TabBar({ tabs, emphasizedKey, tone: toneProp, preset, semantics = 'tabs', className }: TabBarProps) {
+  const tone = resolveControlTone(toneProp, preset);
   const onFace = TONE_CLASSES[tone].onFace;
   const s = tabBar({ tone });
   const navMode = semantics === 'navigation';

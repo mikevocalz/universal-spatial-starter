@@ -22,7 +22,7 @@ export interface NotifyModalAction {
 export interface NotifyModalOptions
   extends Pick<
     DialogCardProps,
-    | 'district' | 'color' | 'size' | 'animation' | 'glow' | 'footerAlign' | 'label' | 'dividers' | 'borderBeam' | 'beamSpeed'
+    | 'preset' | 'color' | 'size' | 'animation' | 'glow' | 'footerAlign' | 'label' | 'dividers' | 'borderBeam' | 'beamSpeed'
     | 'scrollableBody' | 'beamLength' | 'glowIntensity' | 'bgColor' | 'header' | 'ariaLabel'
   > {
   title: string;
@@ -98,8 +98,8 @@ export function NotifyModal({
                 key={`${a.label}-${i}`}
                 title={a.label}
                 variant={a.variant ?? (i === last ? (variant === 'neon' ? 'cornerCut' : 'primary') : 'ghost')}
-                // Only the cornerCut look reads the district.
-                district={card.district}
+                // Only the cornerCut look reads the preset.
+                preset={card.preset}
                 onPress={() => {
                   if (a.onPress?.() === false) return;
                   requestClose();
