@@ -33,6 +33,7 @@ export const States: Story = {
       <Select label="Locked" disabled value="editor">
         <option value="editor">Editor</option>
       </Select>
+      <Select label="Unset" options={[{ value: 'customer', label: 'Customer request' }]} />
     </View>
   ),
   /** Browser check: each field is a real `<select>` named by its label, and an error is wired to it. */
@@ -48,6 +49,11 @@ export const States: Story = {
     const message = document.getElementById(team.getAttribute('aria-describedby') ?? '');
     check(message?.textContent === 'Choose a team.', 'the error is not linked with aria-describedby');
     check((canvas.getByLabelText('Locked') as HTMLSelectElement).disabled, 'Locked is not disabled');
+    const unset = canvas.getByLabelText('Unset') as HTMLSelectElement;
+    check(unset.value === '' && unset.selectedOptions[0]?.textContent === '', 'an unset value shows an option');
+    await userEvent.selectOptions(unset, 'customer');
+    const unsetPicked: string = unset.value;
+    check(unsetPicked === 'customer', 'picking the first option of an unset field did not register');
   },
 };
 

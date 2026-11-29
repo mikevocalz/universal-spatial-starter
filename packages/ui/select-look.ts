@@ -57,8 +57,8 @@ export const selectPicker = /*#__PURE__*/ tv({
     'supports-[appearance:base-select]:[&_option]:text-sm',
     'supports-[appearance:base-select]:[&_option]:font-semibold',
     'supports-[appearance:base-select]:[&_option]:text-silver-200',
-    'supports-[appearance:base-select]:[&_option:hover]:bg-ink-800',
-    'supports-[appearance:base-select]:[&_option:focus-visible]:bg-ink-800',
+    'supports-[appearance:base-select]:[&_option:not(:checked):hover]:bg-ink-800',
+    'supports-[appearance:base-select]:[&_option:not(:checked):focus-visible]:bg-ink-800',
     'supports-[appearance:base-select]:[&_option:focus-visible]:outline-2',
     'supports-[appearance:base-select]:[&_option:focus-visible]:-outline-offset-2',
     'supports-[appearance:base-select]:[&_option:focus-visible]:outline-focus',
@@ -67,13 +67,15 @@ export const selectPicker = /*#__PURE__*/ tv({
   ].join(' '),
   variants: {
     // The selected row: dropdown.ts `itemActive` / `itemActiveText` per tone.
+    // Hover and focus leave its face alone (the highlight rules skip
+    // :checked); its focus outline takes the face's ink colour.
     tone: {
-      orange: 'supports-[appearance:base-select]:[&_option:checked]:bg-orange-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950',
-      royal: 'supports-[appearance:base-select]:[&_option:checked]:bg-royal-500 supports-[appearance:base-select]:[&_option:checked]:text-white',
-      carolina: 'supports-[appearance:base-select]:[&_option:checked]:bg-carolina-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950',
-      leaf: 'supports-[appearance:base-select]:[&_option:checked]:bg-leaf-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950',
-      apple: 'supports-[appearance:base-select]:[&_option:checked]:bg-apple-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950',
-      brick: 'supports-[appearance:base-select]:[&_option:checked]:bg-orange-800 supports-[appearance:base-select]:[&_option:checked]:text-white',
+      orange: 'supports-[appearance:base-select]:[&_option:checked]:bg-orange-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950 supports-[appearance:base-select]:[&_option:checked:focus-visible]:outline-ink-950',
+      royal: 'supports-[appearance:base-select]:[&_option:checked]:bg-royal-500 supports-[appearance:base-select]:[&_option:checked]:text-white supports-[appearance:base-select]:[&_option:checked:focus-visible]:outline-white',
+      carolina: 'supports-[appearance:base-select]:[&_option:checked]:bg-carolina-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950 supports-[appearance:base-select]:[&_option:checked:focus-visible]:outline-ink-950',
+      leaf: 'supports-[appearance:base-select]:[&_option:checked]:bg-leaf-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950 supports-[appearance:base-select]:[&_option:checked:focus-visible]:outline-ink-950',
+      apple: 'supports-[appearance:base-select]:[&_option:checked]:bg-apple-500 supports-[appearance:base-select]:[&_option:checked]:text-ink-950 supports-[appearance:base-select]:[&_option:checked:focus-visible]:outline-ink-950',
+      brick: 'supports-[appearance:base-select]:[&_option:checked]:bg-orange-800 supports-[appearance:base-select]:[&_option:checked]:text-white supports-[appearance:base-select]:[&_option:checked:focus-visible]:outline-white',
     },
     rounded: {
       true: 'supports-[appearance:base-select]:[&::picker(select)]:rounded-soft',

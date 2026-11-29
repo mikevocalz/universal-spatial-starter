@@ -45,3 +45,10 @@ Browser checks: story `play` functions run by the storybook vitest project (`app
 Escape is not sent as a key in these tests: synthetic key events do not make Chromium fire `cancel`, so the tests dispatch `cancel` on the element. That the browser fires `cancel` on Escape is browser behaviour these tests do not exercise.
 
 NOT VERIFIED: a screen reader (VoiceOver, NVDA) on any of these controls; Firefox and Safari; the customizable select picker on screen (headless Chromium supports `appearance: base-select`, but no test looks at the drawn picker); `prefers-reduced-motion` on the drawer exit.
+
+Bot reviews on #54:
+
+| Finding | Source | Resolution |
+| --- | --- | --- |
+| A controlled Select with no matching value (ConfirmDestructive's reason starts unset) showed the first option, and picking it fired no change, so the confirm button stayed disabled | Codex P2, Devin | When no option holds the value, the select renders an empty, disabled, hidden option for it, so the field shows nothing and the first real pick fires a change. The `States` story checks this on an "Unset" field |
+| In the customizable picker, hover or focus on the selected row replaced its tone face with `ink-800` and kept the dark label (1.41:1) | Devin | The highlight rules skip `:checked`, so the selected row keeps its face; its focus outline takes the face's ink colour (the measured "night on orange face" and "white on royal face" pairs) |

@@ -30,6 +30,11 @@ export function Select({
   const messageId = `${id}-message`;
   const hasMessage = !!(error || hint);
   const controlled = onValueChange !== undefined;
+  // A value no option holds (unset, or '' with no empty option) shows an
+  // empty, unpickable row, as the owner's state says: the browser would
+  // otherwise show the first option, and picking it would fire no change.
+  const current = value ?? '';
+  const unmatched = !items.some((o) => o.value === current);
 
   return (
     <View className={s.root({ className: containerClassName })}>
@@ -42,8 +47,8 @@ export function Select({
           aria-invalid={error ? true : undefined}
           aria-describedby={hasMessage ? messageId : undefined}
           disabled={disabled}
-          value={controlled ? (value ?? '') : undefined}
-          defaultValue={controlled ? undefined : value}
+          value={controlled ? current : undefined}
+          defaultValue={controlled ? undefined : current}
           onValueChange={onValueChange}
           className={twMerge(
             s.select({ className: rounded ? 'rounded-soft' : '' }),
@@ -51,6 +56,7 @@ export function Select({
             className,
           )}
         >
+          {unmatched ? <option value={current} disabled hidden /> : null}
           {items.map((o, i) => (
             <option key={`${o.value}-${i}`} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</option>
           ))}
