@@ -115,7 +115,7 @@ export const NAV_REGISTRY = [
   { id: 'account-settings', contentGlobal: 'account-settings', path: '/account/settings', status: 'planned', surfaces: ['stack'], label: 'Account settings', apps: BOTH, auth: 'signed-in' },
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
   { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'planned', surfaces: ['stack'], label: 'Collection', apps: BOTH },
-  { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'planned', surfaces: ['stack'], label: 'Product', apps: BOTH },
+  { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
   { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'planned', surfaces: ['stack'], label: 'Configure', apps: BOTH },
   { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'planned', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'] },
   { id: 'checkout', contentGlobal: 'checkout', path: '/checkout', status: 'planned', surfaces: ['stack'], label: 'Checkout', apps: BOTH },
