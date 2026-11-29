@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "catalog:",
+    "@better-auth/stripe": "catalog:",
     "@delmaredigital/payload-better-auth": "catalog:",
     "@payloadcms/db-postgres": "catalog:",
     "@payloadcms/ui": "catalog:",
@@ -35,7 +36,8 @@
     "payload": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "resend": "catalog:"
+    "resend": "catalog:",
+    "stripe": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

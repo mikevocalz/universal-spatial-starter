@@ -1,0 +1,53 @@
+{
+  "name": "@acme/commerce",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.ts",
+    "./payment": {
+      "react-native": "./payment/StripePayment.native.tsx",
+      "default": "./payment/StripePayment.web.tsx"
+    }
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test '**/*.test.ts'"
+  },
+  "dependencies": {
+    "@acme/theme": "workspace:*",
+    "@medusajs/js-sdk": "catalog:",
+    "@stripe/react-stripe-js": "catalog:",
+    "@stripe/stripe-js": "catalog:"
+  },
+  "devDependencies": {
+    "@acme/config": "workspace:*",
+    "@medusajs/types": "catalog:",
+    "@stripe/stripe-react-native": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-expo": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@stripe/stripe-react-native": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "@stripe/stripe-react-native": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  }
+}

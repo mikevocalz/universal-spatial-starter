@@ -1,0 +1,61 @@
+# 15. Commerce and Stripe boundary
+
+Date: 2026-11-29
+
+## Status
+
+Accepted. This ADR records the owner's decisions for the commerce workstream (PR 4 of 6): Medusa owns products, prices, carts, orders, shipping and Stripe Tax, and verifies sessions through `/payload-api/auth/jwks`. Payload adds no ecommerce plugin and no cart, order, product or variant collection. Studio+ is $79.99 a year, annual only, and is sold only through RevenueCat. This ADR supersedes the tax and shipping parts of [ADR 0008](0008-tax-and-shipping.md); see the note dated 2026-11-29 there.
+
+## Context
+
+Three systems touch money, and each could own a Stripe object:
+
+- **Better Auth on Payload** ([ADR 0010](0010-payload-and-auth-versions.md)) owns identity: users, sessions, passkeys and the JWKS that other services use to verify a session.
+- **Medusa v2**, a separate backend outside this repo, owns physical commerce: catalog, prices, carts, orders, fulfilment, returns, shipping options and tax. Its Stripe payment module provider (`pp_stripe_stripe`) creates and confirms PaymentIntents and serves its own Stripe webhook at `/hooks/payment/stripe_stripe`.
+- **RevenueCat** owns the Studio+ subscription (decision above; built in PR 5, ADR 0016).
+
+What the installed code does (read 2026-11-29):
+
+- `@better-auth/stripe` 1.7.29 adds `user.stripeCustomerId` and a webhook endpoint, `POST /stripe/webhook`, under Better Auth's base path, which here is `/payload-api/auth`. It verifies with `stripe.webhooks.constructEventAsync` and the signing secret. With `subscription: { enabled: false }`, that webhook is the only endpoint it adds and no subscription table exists. With `createCustomerOnSignUp: true`, it creates a Stripe customer in its sign-up hook, or links an existing one by email when the email is verified.
+- Medusa's Stripe provider creates a Stripe customer for an account holder when a logged-in customer starts a payment session, unless the provider's `createAccountHolder` returns an existing one.
+- Main already has a Payload `bags` collection with a merge endpoint (`packages/payload/src/collections/Bags.ts`), from the W4 storefront work, and ADR 0008 put shipping methods in a Payload collection and tax in a Payload hook.
+
+Without a boundary, one shopper could get two Stripe customers, Stripe events could reach the wrong endpoint, and two systems would each hold a cart.
+
+## Decision
+
+1. **Stripe customers: Better Auth creates or links, Medusa reuses.** The Better Auth Stripe plugin owns the one Stripe customer per user and stores it in `users.stripeCustomerId`. Creation happens either in the plugin's sign-up hook (`STRIPE_CREATE_CUSTOMER_ON_SIGN_UP=true`) or lazily through `POST /payload-api/stripe/customer`, which an authenticated client calls before its first checkout. That endpoint takes an advisory lock per user and passes Stripe the idempotency key `atelier-user-<id>-<updatedAt>`, so concurrent calls and retries make one customer. The id goes into the session JWT as the claim `stripe_customer_id`. Medusa's Stripe provider is subclassed in the Medusa repo so that `createAccountHolder` returns the id from that claim instead of creating a customer. Medusa never writes `stripeCustomerId`, and no Payload REST write can change it (field access denies create and update).
+2. **PaymentIntents and the payment webhook: Medusa.** For physical orders, Medusa creates, updates and captures PaymentIntents, owns refunds through its returns flow, and is the only consumer of `payment_intent.*`, `charge.*`, `refund.*` and `checkout.session.*` events, at its own endpoint with its own signing secret. This repo creates no PaymentIntent, never computes a price, total, tax or shipping amount, and never marks an order paid.
+3. **What this repo's Stripe code owns:**
+   - the client confirmation step only: the Payment Element on web (lazy-loaded) and PaymentSheet on native, both handed the client secret of a session Medusa created (`packages/commerce/payment`);
+   - Apple Pay and Google Pay setup through the `@stripe/stripe-react-native` config plugin, with placeholder values;
+   - the customer link above, and the `customer.deleted` event, which unlinks the user (`packages/payload/src/stripe`);
+   - the webhook at `/payload-api/auth/stripe/webhook`, signed with `STRIPE_WEBHOOKS_SIGNING_SECRET`, subscribed only to `customer.*` events.
+4. **The storefront speaks one provider-neutral interface,** `@acme/commerce`. Its Medusa adapter uses `@medusajs/js-sdk`, is configured by `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY`, and reports `unconfigured` when they are absent, in which case an in-memory demo store answers and says so. Requests carry variant ids and quantities, never a price. After the client confirms payment, the confirmation screen polls the order until Medusa reports a settled state.
+5. **Webhook processing, for every provider:** verify the signature or auth header, then claim the event in a transaction with an advisory lock on (provider, event id) and insert or skip its `webhook-events` row, then run the handler in that same transaction, then on failure roll back and record `failed` with attempts and a scrubbed error in a second transaction, and answer 5xx so the provider retries. A row keeps a SHA-256 of the body, never the body. `reconcileWebhookEvents` retries failed rows by fetching each event again from the provider. The developer schedules it; nothing here does.
+6. **Audit and visibility.** `webhook-events` and `audit-logs` are written only by server code (`overrideAccess`). Admin and ops can read them; designers and customers cannot; no one can edit or delete them through Payload. The admin Overview and Health widgets show only real rows and configured providers. A provider with no configuration says "not configured". Dashboard links are built from env values (`REVENUECAT_PROJECT_ID`, `SENTRY_ORG`, `SENTRY_PROJECT`, `POSTHOG_PROJECT_ID`, `POSTHOG_REGION`, `MEDUSA_BACKEND_URL`), with no ids in code.
+7. **Subscriptions are not Stripe's here.** The plugin runs with `subscription: { enabled: false }`, and nothing in this repo can create a Stripe subscription, Studio+ included. The client plugin `stripeClient({ subscription: false })` belongs in the Better Auth client next to the other client plugins once PR #58 adds that client; it is not on main yet.
+8. **Test mode by default.** A `sk_live_` or `rk_live_` key is refused unless `STRIPE_ALLOW_LIVE_MODE=true`; a publishable key that starts `sk_` or `rk_` is refused on the client; a `pk_live_` key is refused unless the caller allows live mode. A half-set Stripe environment is `invalid` and the app starts with Stripe off.
+
+## Collisions and how each is resolved
+
+- **The Payload `bags` collection and its merge endpoint.** A cart now lives in Medusa. `bags` stays only until the storefront moves to `@acme/commerce`; then it is removed with a migration, and its merge endpoint is replaced by Medusa's cart transfer for a customer who signs in. Until then the two must not both be shown as the bag.
+- **ADR 0008's Payload shipping methods and Stripe Tax hook.** Superseded. Shipping options and Stripe Tax are configured in Medusa (its Stripe Tax provider and fulfilment module). No Payload shipping-methods collection is built.
+- **Duplicate Stripe customers.** Resolved by decision 1. Until the Medusa provider subclass exists, Medusa creates its own customer for each account holder; that gap is the first item of the Medusa setup.
+- **Two Stripe webhook endpoints.** Each gets its own Stripe webhook endpoint and signing secret, split by event type: `customer.*` to `/payload-api/auth/stripe/webhook`, and payment events to Medusa's `/hooks/payment/stripe_stripe`. A Medusa-owned event that reaches this repo is skipped, recorded, and counted on the Overview as misrouted.
+- **The JWT claim and timing.** A session token minted before the customer exists has no `stripe_customer_id`; the client refreshes its token after `POST /payload-api/stripe/customer`.
+- **Storefront seed prices** in `packages/app/storefront/quote.ts` are display data for the demo and must not reach Medusa.
+
+## Alternatives considered
+
+- **Payload's ecommerce plugin with its Stripe adapter.** One system for content and commerce, but the owner chose Medusa for orders, shipping and tax, and running both would make two carts and two PaymentIntent owners. Rejected.
+- **Medusa owns the Stripe customer, Better Auth stores nothing.** Simpler here, but the customer would exist only after a first checkout, and identity-level Stripe data (customer deletion, a future billing portal) would have no owner in the identity system. Rejected.
+- **One Stripe webhook endpoint that fans out.** One secret to manage, but this repo would have to proxy payment events it does not own and would become a single point of failure for orders. Rejected.
+- **Storing raw webhook bodies for replay.** Easier debugging, but bodies hold customer emails and addresses. Rejected in favour of a hash and a refetch from the provider.
+
+## Consequences
+
+- The Medusa repo needs: the Stripe provider subclass that reuses `stripe_customer_id`, JWKS verification against `/payload-api/auth/jwks`, the Stripe Tax provider, shipping options for the contiguous US, and its own webhook endpoint and secret.
+- Stripe needs two webhook endpoints in test mode, each with its own secret. Neither is created by this repo.
+- `STRIPE_SECRET_KEY` is server-only and `packages/payload/src/env.ts` refuses it under a public name.
+- Admin widgets, the Payment Element and PaymentSheet are compiled and unit-tested here but NOT VERIFIED in a browser or on a device; there is no admin host yet (W4c), and no Stripe test account is used.

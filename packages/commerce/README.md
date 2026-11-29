@@ -1,0 +1,74 @@
+# @acme/commerce
+
+The storefront's commerce interface. One typed `CommerceProvider` that the app calls for products, carts, quotes, checkout and order status, with two backends behind it:
+
+- **Medusa** (`@medusajs/js-sdk`), when `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` are set.
+- **Demo**, an in-memory store with placeholder products, when neither is set. `state()` answers `{ status: 'unconfigured', mode: 'demo' }` and the UI must say it is a demo. No money moves.
+
+If only one of the two is set, or a value is malformed, `state()` answers `error` and every call throws `CommerceError('unconfigured')`, so a half-set environment never shows demo data as real.
+
+The boundary with Stripe, Better Auth and Medusa is in [ADR 0015](../../docs/adr/0015-commerce-and-stripe-boundary.md).
+
+## Rules
+
+- The client never sends a price. Lines are `{ variantId, quantity }`; every amount comes back from the backend as integer minor units with a currency.
+- Errors are `CommerceError` with a `code`: `unconfigured`, `not_found`, `invalid_input`, `out_of_stock`, `conflict`, `not_ready`, `payment_failed`, `unsupported`, `unauthorized`, `network` or `backend`. Backend messages are not passed through.
+- Nothing on the client marks an order paid. After the Payment Element or PaymentSheet reports that Stripe accepted the attempt, call `pollOrderStatus(provider, cartId)` and show what it answers. `timedOut: true` means "we are still confirming", not a failure.
+
+## Configuration
+
+This module never reads `process.env`; each app passes its own literal reads, because bundlers inline only literal `process.env.NEXT_PUBLIC_*` and `process.env.EXPO_PUBLIC_*` reads.
+
+```ts
+import { createCommerce, readCommerceEnv } from '@acme/commerce';
+
+const commerce = createCommerce(
+  readCommerceEnv({
+    MEDUSA_BACKEND_URL: process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL,
+    MEDUSA_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
+    MEDUSA_REGION_ID: process.env.NEXT_PUBLIC_MEDUSA_REGION_ID,
+  }),
+  { getAuthToken: () => sessionJwt(), onError: (domain, error, context) => report(domain, error, context) },
+);
+```
+
+`getAuthToken` returns the Better Auth session JWT, which Medusa verifies against `/payload-api/auth/jwks`. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
+
+### New environment variables
+
+None of these is in `.env.example` yet (PR #60 owns the templates).
+
+| Name | Where | Purpose |
+| --- | --- | --- |
+| `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_REGION_ID` | server | Medusa store API. The URL must be https, or http on a local host. The key must start `pk_`. |
+| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDUSA_REGION_ID` | web client | The same values for the browser. A Medusa publishable key is not a secret. |
+| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDUSA_REGION_ID` | native client | The same values for the app. |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | web client | Stripe publishable key, `pk_test_...`. |
+| `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | native client | Stripe publishable key, `pk_test_...`. |
+| `STRIPE_APPLE_MERCHANT_ID` | app build | Apple Pay merchant id for the config plugin, for example `merchant.com.example.atelier`. Empty turns Apple Pay off. |
+| `STRIPE_SECRET_KEY` | Payload server | `sk_test_...` or `rk_test_...`. Server-only. |
+| `STRIPE_WEBHOOKS_SIGNING_SECRET` | Payload server | `whsec_...` for the `customer.*` endpoint. |
+| `STRIPE_CREATE_CUSTOMER_ON_SIGN_UP` | Payload server | `true` creates the Stripe customer at sign-up; default `false` creates it on `POST /payload-api/stripe/customer`. |
+| `STRIPE_ALLOW_LIVE_MODE` | Payload server | Must be `true` before a live key is accepted. Default off. |
+| `REVENUECAT_PROJECT_ID`, `SENTRY_ORG`, `SENTRY_PROJECT`, `POSTHOG_PROJECT_ID`, `POSTHOG_REGION` | Payload server | Only build the admin Health widget's dashboard links. |
+
+## Payment UI
+
+`@acme/commerce/payment` exports `StripePayment`, the only checkout component in this package. On web it lazy-loads Stripe.js and renders the Payment Element; on native it opens PaymentSheet (`@stripe/stripe-react-native` 0.81.0, held at Expo SDK 58's pin, see `docs/DEPENDENCIES-HELD.md`). It takes the client secret of a payment session that Medusa created, and calls `onSubmitted` when Stripe accepted the attempt. It refuses a secret or restricted key, and a live publishable key unless told otherwise.
+
+Apple Pay and Google Pay are set up by the config plugin in `apps/mobile/app.config.ts`. Google Pay runs in its test environment.
+
+## Stripe customer flow
+
+1. The user signs in (Better Auth).
+2. Before the first checkout, the client calls `POST /payload-api/stripe/customer`. It answers the existing id, or creates one Stripe customer (one per user, by lock and idempotency key).
+3. The client refreshes its session JWT; the new token carries `stripe_customer_id`.
+4. Medusa's Stripe provider reuses that id for the account holder instead of creating a customer. That subclass lives in the Medusa repo.
+
+### Better Auth client plugin
+
+When PR #58 adds the Better Auth client, add `stripeClient({ subscription: false })` from `@better-auth/stripe/client` to its `plugins` array next to the other client plugins. It is not added here because the client does not exist on main.
+
+## Tests
+
+`pnpm --filter @acme/commerce test` runs one contract suite against both the demo store and the Medusa adapter (on a fake SDK), plus unit tests for money, env, errors, the key check and the poll.

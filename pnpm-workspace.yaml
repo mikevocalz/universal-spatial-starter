@@ -287,7 +287,26 @@ catalog:
   # 0.45.4 is newer (docs/DEPENDENCIES-HELD.md).
   drizzle-orm: 0.45.2
   resend: 6.41.0
+  # Stripe customer association only, never subscriptions
+  # (docs/adr/0015-commerce-and-stripe-boundary.md). Same 1.7.29 line as
+  # better-auth, as the 1.7 upgrade guide asks; it peers stripe ^18 to ^23.
+  "@better-auth/stripe": 1.7.29
+  stripe: 23.2.0
   "@vercel/functions": 3.12.0
+
+  # Commerce (packages/commerce, ADR 0015). Medusa owns catalog, carts,
+  # orders and PaymentIntents; the storefront talks to its Store API through
+  # the official SDK. @medusajs/types is the SDK's own type source (its
+  # declarations import it), so it moves with the SDK at one version.
+  "@medusajs/js-sdk": 2.23.1
+  "@medusajs/types": 2.23.1
+  # Client payment UI fed by Medusa's Stripe payment session. The web pair
+  # loads on the checkout route only. @stripe/stripe-react-native is the
+  # version Expo SDK 58 names (bundledNativeModules.json); newer releases are
+  # held in docs/DEPENDENCIES-HELD.md.
+  "@stripe/stripe-js": 10.4.0
+  "@stripe/react-stripe-js": 7.1.0
+  "@stripe/stripe-react-native": 0.81.0
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0

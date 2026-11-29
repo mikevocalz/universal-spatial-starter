@@ -50,6 +50,11 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     update: adminOnly,
     delete: adminOnly,
   },
+  // Written only by the webhook processor and src/audit/log.ts through the
+  // Local API. Read by admin and ops, the staff who run payments; immutable
+  // for everyone else, admins included.
+  'webhook-events': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
+  'audit-logs': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
   sessions: betterAuthDefault,
   accounts: betterAuthDefault,
   verifications: betterAuthDefault,
@@ -145,6 +150,21 @@ describe('access matrix', () => {
       const req = { user: userFor(who) };
       assert.equal(await role.access.create?.({ req } as never), who === 'admin', `create as ${who}`);
       assert.equal(await role.access.update?.({ req } as never), who === 'admin', `update as ${who}`);
+    }
+  });
+
+  it('keeps stripeCustomerId out of every REST write, and readable by its owner, admin and ops only', async () => {
+    const users = config.collections.find((c) => c.slug === 'users')!;
+    const field = users.flattenedFields.find((f) => f.name === 'stripeCustomerId');
+    assert.ok(field && 'access' in field && field.access);
+    for (const who of WHO) {
+      const req = { user: userFor(who) };
+      assert.equal(await field.access.create?.({ req } as never), false, `create as ${who}`);
+      assert.equal(await field.access.update?.({ req } as never), false, `update as ${who}`);
+      const own: unknown = await field.access.read?.({ req, doc: { id: USER_ID } } as never);
+      const other: unknown = await field.access.read?.({ req, doc: { id: USER_ID + 1 } } as never);
+      assert.equal(own, who !== 'anonymous', `read own as ${who}`);
+      assert.equal(other, who === 'admin' || who === 'ops', `read another's as ${who}`);
     }
   });
 

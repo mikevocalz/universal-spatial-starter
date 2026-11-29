@@ -1,7 +1,7 @@
 import { betterAuthStrategy } from '@delmaredigital/payload-better-auth';
 import type { Access, CollectionConfig } from 'payload';
 import { adminOnlyFieldAccess, anyOf, hasRole, isAdmin } from '../access/helpers.ts';
-import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES } from '../access/roles.ts';
+import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES, userHasRole } from '../access/roles.ts';
 
 // Better Auth owns sign-in. This collection is Better Auth's `user` model,
 // written by hand (as in NYC-MON packages/payload/src/collections/Users.ts)
@@ -86,6 +86,24 @@ export const Users: CollectionConfig = {
       index: true,
       access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess },
       admin: { position: 'sidebar' },
+    },
+    // The Better Auth Stripe plugin's one user field (@better-auth/stripe
+    // schema `user.stripeCustomerId`, `input: false`). Written by the plugin
+    // at sign-up, by POST /payload-api/stripe/customer, and cleared by a
+    // `customer.deleted` webhook; never over REST, admins included, so the
+    // link to a Stripe customer cannot be pointed at someone else's.
+    {
+      name: 'stripeCustomerId',
+      type: 'text',
+      unique: true,
+      index: true,
+      maxLength: 255,
+      access: {
+        create: () => false,
+        update: () => false,
+        read: ({ req, doc }) => userHasRole(req.user, ['admin', 'ops']) || (doc !== undefined && readUserId(req.user) === doc.id),
+      },
+      admin: { position: 'sidebar', readOnly: true },
     },
   ],
 };
