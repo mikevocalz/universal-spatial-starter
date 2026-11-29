@@ -2,6 +2,8 @@
 export { AuthError } from './src/AuthError.ts';
 export type { AuthDataResult, AuthResult } from './src/AuthResult.ts';
 export { createAuth } from './src/createAuth.ts';
+export { createCommerceSession } from './src/commerce.ts';
+export type { CommerceCart, CommerceFailure, CommerceResult, CommerceSession, CommerceSessionOptions } from './src/commerce.ts';
 export type { Auth, CreateAuthOptions, SessionTokenStore, SessionUser } from './src/createAuth.ts';
 export type { PasskeyAuthenticator, PasskeySummary } from './src/passkey.ts';
 export {

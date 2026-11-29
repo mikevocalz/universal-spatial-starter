@@ -18,6 +18,8 @@ export type MedusaEnv = {
   backendUrl: string | undefined
   workerMode: "shared" | "worker" | "server"
   disableAdmin: boolean
+  /** Where customer sign-in tokens come from (M2): Better Auth on Payload. */
+  betterAuth: { jwksUrl: string; issuer: string; audience: string; requireVerifiedEmail: boolean }
 }
 
 const WORKER_MODES = ["shared", "worker", "server"] as const
@@ -70,6 +72,21 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     backendUrl: env.MEDUSA_BACKEND_URL?.trim() || undefined,
     workerMode,
     disableAdmin: env.MEDUSA_DISABLE_ADMIN === "true",
+    // Development default: apps/web serves /payload-api on :3000, and Better
+    // Auth sets iss and aud to that origin (docs/evidence/W4/CONTRACT.md).
+    betterAuth: {
+      jwksUrl: env.BETTER_AUTH_JWKS_URL?.trim() || "http://localhost:3000/payload-api/auth/jwks",
+      issuer: env.BETTER_AUTH_ISSUER?.trim() || "http://localhost:3000",
+      audience: env.BETTER_AUTH_AUDIENCE?.trim() || env.BETTER_AUTH_ISSUER?.trim() || "http://localhost:3000",
+      // Medusa copies the email onto the customer for receipts and order
+      // lookup, so it must be one Better Auth has verified. Development
+      // without a mail sender cannot verify, so only strict mode requires it
+      // unless BETTER_AUTH_REQUIRE_VERIFIED_EMAIL says otherwise
+      // (docs/evidence/M2/DECISIONS.md 10).
+      requireVerifiedEmail:
+        env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() === "true" ||
+        (env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() !== "false" && (production || !isLocalDatabase(databaseUrl))),
+    },
   }
 
   if (strict) {
@@ -84,6 +101,10 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     required(env, "STORE_CORS", missing)
     required(env, "ADMIN_CORS", missing)
     required(env, "AUTH_CORS", missing)
+    // Customer sign-in trusts whatever these name, so production never falls
+    // back to the localhost defaults.
+    required(env, "BETTER_AUTH_JWKS_URL", missing)
+    required(env, "BETTER_AUTH_ISSUER", missing)
     const where = production ? "Medusa production" : "Medusa against a remote database"
     if (missing.length) throw new Error(`${where} is missing: ${missing.join(", ")}.`)
     if (result.jwtSecret === DEV_SECRET || result.cookieSecret === DEV_SECRET) {
@@ -120,4 +141,23 @@ export function stripeOptions(env: NodeJS.ProcessEnv = process.env): StripeOptio
     // Authorise at checkout, capture when the order ships (M4).
     capture: false,
   }
+}
+
+export type PayloadSyncOptions = { serverUrl?: string; apiKey?: string; userCollection: string }
+
+/**
+ * The Payload module's options (src/modules/payload). Both or neither of
+ * PAYLOAD_SERVER_URL and PAYLOAD_API_KEY: with neither, the sync is off and
+ * says so in the log. Production must reach Payload over https.
+ */
+export function payloadSyncOptions(env: NodeJS.ProcessEnv = process.env): PayloadSyncOptions {
+  const serverUrl = env.PAYLOAD_SERVER_URL?.trim() || undefined
+  const apiKey = env.PAYLOAD_API_KEY?.trim() || undefined
+  if (Boolean(serverUrl) !== Boolean(apiKey)) {
+    throw new Error("Set both PAYLOAD_SERVER_URL and PAYLOAD_API_KEY, or neither.")
+  }
+  if (serverUrl && env.NODE_ENV === "production" && !serverUrl.startsWith("https://")) {
+    throw new Error("PAYLOAD_SERVER_URL must use https in production: the API key travels in a header.")
+  }
+  return { serverUrl, apiKey, userCollection: env.PAYLOAD_USER_COLLECTION?.trim() || "service-accounts" }
 }

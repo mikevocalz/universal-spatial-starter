@@ -1,16 +1,20 @@
-import type { CollectionConfig, FieldHook, Validate } from 'payload';
-import { adminOnlyFieldAccess, CONTENT_EDITORS, hasRole, staffOrPublished } from '../access/helpers.ts';
-import { STAFF_ROLES, userHasRole } from '../access/roles.ts';
+import type { CollectionBeforeChangeHook, CollectionConfig, Field, FieldHook, Validate } from 'payload';
+import { anyOf, CONTENT_EDITORS, hasRole, isServiceAccount, serviceAccountFieldAccess, staffOrPublished } from '../access/helpers.ts';
+import { isServiceAccountUser, STAFF_ROLES, userHasRole } from '../access/roles.ts';
 import { PRODUCT_BLOCKS } from '../blocks/index.ts';
 import { scaleMismatches } from '../models/glb.ts';
 import { kebabSlug } from '../fields/slug.ts';
+import { commerceEndpoint, readMedusaStoreEnv } from '../medusa/commerce.ts';
 
 // A product's content: the words, pictures, 3D model and page blocks a
-// customer reads. Price, variants and stock are Medusa's (ATELIER Prompt 3,
-// section 1, "One owner per fact"), so this document has none of them. Each
-// product is keyed by `handle`, the Medusa product handle, and later by
-// `medusaId`, which only the sync's service account writes (Prompt 3, M1).
-// Until Medusa lands the seed writes these documents from the asset pack.
+// customer reads. Price and stock are Medusa's (ATELIER Prompt 3, section 1,
+// "One owner per fact"), so this document has neither. Medusa creates and
+// deletes products, so only the sync's service account may create or delete
+// a document here, or write `medusaId`, `handle`, `options` and `variants`
+// (apps/medusa/src/workflows/sync-products-to-payload.ts). Editors enrich the
+// rest. The fields follow Medusa's Payload guide
+// (https://docs.medusajs.com/resources/integrations/guides/payload, step 2g),
+// with the guide's `is_from_medusa` query flag replaced by the account (law 5).
 
 type ModelFacts = { boundsMm?: { width?: number | null; height?: number | null; depth?: number | null } | null; scale?: number | null; materialSlots?: { name?: string | null }[] | null };
 
@@ -56,6 +60,34 @@ const slotInModel: Validate = async (value, { req, data }) => {
   return slots.includes(value) ? true : `The model has no material named "${value}". Its materials are: ${slots.join(', ') || 'none'}.`;
 };
 
+/** The fields Medusa owns, written only by the sync's service account. */
+const SYNC_OWNED = ['medusaId', 'handle', 'options', 'variants'] as const;
+
+/**
+ * Keeps the Medusa-owned fields as stored on every update that is not the
+ * sync's. Field access already drops an editor's write to them, but
+ * restoring an old version skips the fallback to the stored value
+ * (payload/dist/fields/hooks/beforeValidate/promise.js, `isRestoringVersion`),
+ * which would empty them and cut the document loose from Medusa.
+ */
+const keepSyncOwned: CollectionBeforeChangeHook = ({ data, operation, originalDoc, req }) => {
+  if (operation !== 'update' || !originalDoc || isServiceAccountUser(req.user)) return data;
+  for (const name of SYNC_OWNED) {
+    if (name in originalDoc) (data as Record<string, unknown>)[name] = (originalDoc as Record<string, unknown>)[name];
+  }
+  return data;
+};
+
+/** A field only the sync's service account writes; everyone else sees it read-only. */
+function syncOwned(field: Field): Field {
+  const admin = 'admin' in field ? field.admin : undefined;
+  return {
+    ...field,
+    access: { create: serviceAccountFieldAccess, update: serviceAccountFieldAccess },
+    admin: { ...admin, readOnly: true },
+  } as Field;
+}
+
 export const Products: CollectionConfig = {
   slug: 'products',
   labels: { singular: 'Product', plural: 'Products' },
@@ -66,28 +98,59 @@ export const Products: CollectionConfig = {
     description: 'Words, photographs, the 3D model and page blocks. Price, variants and stock live in Medusa.',
   },
   versions: { drafts: { autosave: { interval: 800 }, schedulePublish: true }, maxPerDoc: 50 },
+  hooks: { beforeChange: [keepSyncOwned] },
+  // GET /payload-api/products/:id/commerce, for the Medusa panel below.
+  endpoints: [commerceEndpoint(() => readMedusaStoreEnv(process.env))],
   access: {
-    read: staffOrPublished,
     // Version history holds earlier published copies of pages that may since
     // have been unpublished or rewritten; only staff read it. Without this,
     // readVersions falls back to `read` and the published filter matches old
     // snapshots.
     readVersions: hasRole(STAFF_ROLES),
-    create: hasRole(CONTENT_EDITORS),
-    update: hasRole(CONTENT_EDITORS),
-    delete: hasRole(['admin']),
+    create: isServiceAccount,
+    // The sync reads drafts too: it creates each document as a draft.
+    read: anyOf(staffOrPublished, isServiceAccount),
+    update: anyOf(hasRole(CONTENT_EDITORS), isServiceAccount),
+    delete: isServiceAccount,
   },
   fields: [
-    { name: 'title', type: 'text', required: true, maxLength: 120 },
-    kebabSlug('handle', 'The product handle, shared with Medusa, and the last part of the product URL.'),
     {
+      // Live price and stock from Medusa, read-only, with a link back to
+      // Medusa Admin (Prompt 3, M3). A `ui` field stores nothing.
+      name: 'medusaCommerce',
+      label: 'Price and stock',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: './admin/MedusaCommercePanel.tsx#MedusaCommercePanel' } },
+    },
+    { name: 'title', type: 'text', required: true, maxLength: 120 },
+    syncOwned(kebabSlug('handle', 'The product handle, shared with Medusa, and the last part of the product URL. Change it in Medusa.')),
+    syncOwned({
       name: 'medusaId',
+      label: 'Medusa product id',
       type: 'text',
       unique: true,
       index: true,
-      access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess },
-      admin: { position: 'sidebar', readOnly: true, description: 'Written by the Medusa sync.' },
-    },
+      admin: { hidden: true },
+    }),
+    syncOwned({
+      name: 'options',
+      type: 'relationship',
+      relationTo: 'product-options',
+      hasMany: true,
+      admin: { position: 'sidebar', description: 'Copied from Medusa.' },
+    }),
+    // One row per Medusa variant. Editors cannot add, remove or change rows:
+    // field access drops their writes to this field, so the stored rows stay.
+    syncOwned({
+      name: 'variants',
+      type: 'array',
+      admin: { description: 'Copied from Medusa. Add, remove and price variants in Medusa.' },
+      fields: [
+        { name: 'title', type: 'text', required: true, maxLength: 120 },
+        { name: 'medusaId', label: 'Medusa variant id', type: 'text', required: true, index: true, admin: { hidden: true } },
+        { name: 'optionValues', type: 'relationship', relationTo: 'option-values', hasMany: true },
+      ],
+    }),
     {
       name: 'category',
       type: 'select',

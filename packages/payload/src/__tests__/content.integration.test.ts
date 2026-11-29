@@ -38,8 +38,9 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
   const realFetch = globalThis.fetch;
   const jars: Record<'merchandiser' | 'designer' | 'customer', Jar> = { merchandiser: new Map(), designer: new Map(), customer: new Map() };
 
-  async function call(path: string, init: { method?: string; body?: unknown; form?: FormData; jar?: Jar } = {}): Promise<Response> {
+  async function call(path: string, init: { method?: string; body?: unknown; form?: FormData; jar?: Jar; apiKey?: string } = {}): Promise<Response> {
     const headers = new Headers({ origin: ORIGIN });
+    if (init.apiKey !== undefined) headers.set('authorization', `service-accounts API-Key ${init.apiKey}`);
     if (init.body !== undefined) headers.set('content-type', 'application/json');
     if (init.jar !== undefined && init.jar.size > 0) headers.set('cookie', [...init.jar].map(([k, v]) => `${k}=${v}`).join('; '));
     const response = await handlePayloadRequest(
@@ -136,8 +137,9 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     await payload.db.migrate({ migrations: migrations as never });
 
     const { seedContent } = await import('../seed/content.ts');
-    const first = await seedContent(payload, { catalogPhotos: false });
-    assert.deepEqual(first, { media: 24, materials: 12, products: 50, pages: 1 });
+    // No Medusa here, so the seed writes the product documents itself.
+    const first = await seedContent(payload, { catalogPhotos: false, products: 'create' });
+    assert.deepEqual(first, { media: 24, materials: 12, products: 50, attached: 0, waiting: 0, pages: 1 });
     await staff('merchandiser');
     await staff('designer');
     await staff('customer');
@@ -150,7 +152,7 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
 
   it('seeds once: a second run creates nothing', async () => {
     const { seedContent } = await import('../seed/content.ts');
-    assert.deepEqual(await seedContent(payload, { catalogPhotos: false }), { media: 0, materials: 0, products: 0, pages: 0 });
+    assert.deepEqual(await seedContent(payload, { catalogPhotos: false, products: 'create' }), { media: 0, materials: 0, products: 0, attached: 0, waiting: 0, pages: 0 });
     // The bundled photographs went to Bunny under their own keys.
     assert.ok([...bunny.keys()].some((key) => key.endsWith('arc-sofa-lifestyle-1264.webp')));
   });
@@ -321,16 +323,122 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     assert.deepEqual(staffModels.docs.map((m) => [m.title, m.notes ?? null]), [['Arc Modular Sofa', null], ['Unreviewed', 'Back legs float']]);
   });
 
-  it('rolls the W5 migration down and up again', async () => {
+  describe('the Medusa sync service account (M1)', () => {
+    const apiKey = `test-only-${'k'.repeat(40)}`;
+    let productId: number | string;
+
+    before(async () => {
+      await payload.create({ collection: 'service-accounts', data: { name: 'Medusa sync', enableAPIKey: true, apiKey } as never, overrideAccess: true });
+    });
+
+    const sync = (path: string, init: { method?: string; body?: unknown } = {}) => call(path, { ...init, apiKey });
+
+    it('creates a product as a draft with its variants, which nobody else may do', async () => {
+      const option = await sync('/payload-api/product-options', { body: { medusaId: 'opt_test', title: 'Material' } });
+      assert.equal(option.status, 201, await option.clone().text());
+      const optionId = ((await option.json()) as { doc: { id: number } }).doc.id;
+      const value = await sync('/payload-api/option-values', { body: { medusaId: 'optval_test', value: 'ivory-boucle', option: optionId } });
+      assert.equal(value.status, 201);
+      const valueId = ((await value.json()) as { doc: { id: number } }).doc.id;
+
+      const data = { medusaId: 'prod_test', title: 'Sync Test Chair', handle: 'sync-test-chair', options: [optionId], variants: [{ title: 'Ivory', medusaId: 'variant_test', optionValues: [valueId] }] };
+      // The guide's query flag opens nothing (law 5).
+      for (const jar of [jars.merchandiser, jars.customer, undefined]) {
+        const refused = await call('/payload-api/products?is_from_medusa=true&draft=true', { body: { ...data, handle: 'refused-chair' }, jar });
+        assert.equal(refused.status, 403);
+      }
+      assert.equal((await call('/payload-api/product-options?is_from_medusa=true', { body: { medusaId: 'opt_x', title: 'X' }, jar: jars.merchandiser })).status, 403);
+
+      const created = await sync('/payload-api/products?draft=true', { body: data });
+      assert.equal(created.status, 201, await created.clone().text());
+      const doc = ((await created.json()) as { doc: { id: number; _status: string } }).doc;
+      assert.equal(doc._status, 'draft');
+      productId = doc.id;
+    });
+
+    it('keeps an editor from changing variants, options, the handle or the Medusa id', async () => {
+      const response = await call(`/payload-api/products/${productId}?draft=true`, {
+        method: 'PATCH',
+        jar: jars.merchandiser,
+        body: { designNote: 'Edited in Payload.', medusaId: 'prod_forged', handle: 'forged-handle', options: [], variants: [{ title: 'Added by an editor', medusaId: 'variant_forged' }] },
+      });
+      assert.equal(response.status, 200, await response.clone().text());
+      const stored = (await payload.findByID({ collection: 'products', id: productId, draft: true, depth: 0, overrideAccess: true })) as unknown as Record<string, unknown>;
+      assert.equal(stored.designNote, 'Edited in Payload.');
+      assert.equal(stored.medusaId, 'prod_test');
+      assert.equal(stored.handle, 'sync-test-chair');
+      assert.equal((stored.options as unknown[]).length, 1);
+      assert.deepEqual((stored.variants as { medusaId: string }[]).map((v) => v.medusaId), ['variant_test']);
+    });
+
+    it('keeps the Medusa fields when an editor restores an older version', async () => {
+      // v1 has the first handle; the sync then moves it.
+      const moved = await sync(`/payload-api/products/${productId}?draft=true`, { method: 'PATCH', body: { handle: 'sync-test-chair-moved' } });
+      assert.equal(moved.status, 200, await moved.clone().text());
+      const versions = (await (await call(`/payload-api/products/versions?where[parent][equals]=${productId}&sort=createdAt&depth=0`, { jar: jars.merchandiser })).json()) as { docs: { id: string; version: { handle: string } }[] };
+      const first = versions.docs.find((v) => v.version.handle === 'sync-test-chair');
+      assert.ok(first, 'the first version is listed');
+      const restored = await call(`/payload-api/products/versions/${first.id}?draft=true`, { method: 'POST', jar: jars.merchandiser });
+      assert.equal(restored.status, 200, await restored.clone().text());
+      const stored = (await payload.findByID({ collection: 'products', id: productId, draft: true, depth: 0, overrideAccess: true })) as unknown as Record<string, unknown>;
+      assert.equal(stored.handle, 'sync-test-chair-moved');
+      assert.equal(stored.medusaId, 'prod_test');
+      assert.deepEqual((stored.variants as { medusaId: string }[]).map((v) => v.medusaId), ['variant_test']);
+      assert.equal((stored.options as unknown[]).length, 1);
+    });
+
+    it('lets only the service account delete a product', async () => {
+      for (const jar of [jars.merchandiser, jars.designer, jars.customer, undefined]) {
+        assert.equal((await call(`/payload-api/products/${productId}`, { method: 'DELETE', jar })).status, 403);
+      }
+      assert.equal((await sync(`/payload-api/products/${productId}`, { method: 'DELETE' })).status, 200);
+    });
+
+    it('gives the service account no staff or customer powers', async () => {
+      assert.equal((await sync('/payload-api/users')).status, 403);
+      assert.equal((await sync('/payload-api/service-accounts')).status, 403);
+      assert.equal((await sync('/payload-api/pages', { body: { title: 'x', slug: 'x' } })).status, 403);
+      assert.equal((await sync('/payload-api/bags')).status, 403);
+      // A wrong key is no account at all.
+      assert.equal((await call('/payload-api/products?draft=true', { body: { medusaId: 'p', title: 'p', handle: 'p' }, apiKey: 'wrong-key' })).status, 403);
+    });
+
+    // Payload behaviour the Medusa sync depends on: a plain (non-draft) PATCH
+    // publishes the latest draft merged with the patch. So when an editor has a
+    // draft pending, the sync writes the published and the draft versions
+    // separately (apps/medusa/src/workflows/steps/sync-payload-documents.ts).
+    it('publishes a pending draft with any non-draft write', async () => {
+      const [published] = (await payload.find({ collection: 'products', where: { _status: { equals: 'published' } }, limit: 1, overrideAccess: true })).docs as unknown as { id: number; designNote: string }[];
+      const note = published!.designNote;
+      const draft = await call(`/payload-api/products/${published!.id}?draft=true`, { method: 'PATCH', jar: jars.merchandiser, body: { designNote: 'A draft the editor has not published.' } });
+      assert.equal(draft.status, 200);
+      const write = await sync(`/payload-api/products/${published!.id}`, { method: 'PATCH', body: { medusaId: `prod_${published!.id}` } });
+      assert.equal(write.status, 200, await write.clone().text());
+      const live = (await payload.findByID({ collection: 'products', id: published!.id, depth: 0, overrideAccess: true })) as unknown as { designNote: string; medusaId: string };
+      assert.equal(live.medusaId, `prod_${published!.id}`);
+      assert.notEqual(live.designNote, note);
+      assert.equal(live.designNote, 'A draft the editor has not published.');
+    });
+  });
+
+  it('rolls the M1 and W5 migrations down and up again', async () => {
     const { migrations } = await import('../migrations/index.ts');
     const w5 = migrations.find((m) => m.name.endsWith('_storefront_content'))!;
+    // M1 builds on W5's tables, so it goes down first and up last.
+    const m1 = migrations.find((m) => m.name.endsWith('_service_accounts_and_product_sync'))!;
     const drizzle = (payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: unknown[] }> } }).drizzle;
     const { sql } = await import('@payloadcms/db-postgres');
+    const table = async (name: string) => ((await drizzle.execute(sql.raw(`SELECT to_regclass('payload.${name}') AS t`))).rows[0] as { t: unknown }).t;
+    await m1.down({ db: drizzle, payload, req: {} } as never);
+    assert.equal(await table('product_options'), null);
+    assert.equal(await table('service_accounts'), null);
+    assert.equal(await table('pages'), 'payload.pages');
     await w5.down({ db: drizzle, payload, req: {} } as never);
-    const gone = await drizzle.execute(sql`SELECT to_regclass('payload.pages') AS t`);
-    assert.equal((gone.rows[0] as { t: unknown }).t, null);
+    assert.equal(await table('pages'), null);
     await w5.up({ db: drizzle, payload, req: {} } as never);
-    const back = await drizzle.execute(sql`SELECT to_regclass('payload.pages') AS t`);
-    assert.equal((back.rows[0] as { t: unknown }).t, 'payload.pages');
+    assert.equal(await table('pages'), 'payload.pages');
+    await m1.up({ db: drizzle, payload, req: {} } as never);
+    assert.equal(await table('product_options'), 'payload.product_options');
+    assert.equal(await table('service_accounts'), 'payload.service_accounts');
   });
 });

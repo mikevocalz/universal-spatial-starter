@@ -1,6 +1,8 @@
 import * as migration_20261129_154419_initial from './20261129_154419_initial.ts';
 import * as migration_20261129_175334_two_factor from './20261129_175334_two_factor.ts';
 import * as migration_20261129_191019_storefront_content from './20261129_191019_storefront_content.ts';
+import * as migration_20261129_210657_service_accounts_and_product_sync from './20261129_210657_service_accounts_and_product_sync.ts';
+import * as migration_20261129_221608_medusa_customer_link from './20261129_221608_medusa_customer_link.ts';
 
 export const migrations = [
   {
@@ -17,5 +19,15 @@ export const migrations = [
     up: migration_20261129_191019_storefront_content.up,
     down: migration_20261129_191019_storefront_content.down,
     name: '20261129_191019_storefront_content',
+  },
+  {
+    up: migration_20261129_210657_service_accounts_and_product_sync.up,
+    down: migration_20261129_210657_service_accounts_and_product_sync.down,
+    name: '20261129_210657_service_accounts_and_product_sync',
+  },
+  {
+    up: migration_20261129_221608_medusa_customer_link.up,
+    down: migration_20261129_221608_medusa_customer_link.down,
+    name: '20261129_221608_medusa_customer_link',
   },
 ];
