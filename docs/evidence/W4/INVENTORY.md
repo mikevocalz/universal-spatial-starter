@@ -173,6 +173,7 @@ Same local Postgres 18 on port 54329, database `starter_w4c`.
 | After the review fixes: `GET /admin/reset-password?token=…` without a session | 200, the Better Auth "Reset Password" form; `/admin/login` renders `LoginViewWrapperWithPasskey` |
 | `integration.test.ts` | 32 of 32 pass (19 from W4a, 13 new) |
 | `/Volumes/QNX/work/atelier-w4c-gates.sh all` at `089a33b` | frozen install, typecheck, lint, test, `verify:routes`, payload integration (29 of 29), admin-vite build, web build, Storybook, Expo export iOS and Android (Hermes and JS), `verify:pico-graph` on both, budgets: all exit 0. No server-only value in the web client chunks or the admin's `.vercel/output/static` (the one name match, `@better-auth/core`'s env helper naming `BETTER_AUTH_SECRET` as a getter over an empty object, carries no value and is excluded) |
+| The same gates at `d55137d`, after merging `main` with W4b (#58) | all exit 0; payload integration 32 of 32. W4b's web client now carries the same `@better-auth/core` env getter (`get BETTER_AUTH_SECRET(){return B("BETTER_AUTH_SECRET")}`), so the web check uses the admin check's exclusion; with it, both report 0 matches |
 
 NOT VERIFIED: a password reset end to end (it needs Resend to send the link), the theme following a live OS scheme change in a browser (the logic is unit-tested; the server render was checked to include the provider), TOTP enrolment through the admin's own UI (the same endpoints are covered by the integration test), passkey sign-in on the admin, and a deployed Vercel build.
 
