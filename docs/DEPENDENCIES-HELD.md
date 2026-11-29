@@ -1,0 +1,38 @@
+# Dependencies held below npm's newest
+
+Decision 15 (`docs/evidence/PR0/DECISIONS.md`) moves every dependency to its newest version on npm. A package stays behind only when its newest release breaks a build or a peer range, or when pnpm's 24-hour release-age gate has not cleared it yet. Each row says why and when it was checked. Re-check every row at the start of each workstream, and delete a row in the PR that moves the package.
+
+Checked on 2026-11-28 with `pnpm outdated -r`, `npx expo install --check` in `apps/mobile`, `npm view <pkg> dist-tags time peerDependencies`, and `node_modules/expo/bundledNativeModules.json` from expo 58.1.0.
+
+## Peer range or build
+
+| Package | Kept | Newest | Why it is held | Checked |
+| --- | --- | --- | --- | --- |
+| `typescript` | 6.0.3 | 7.0.2 | `typescript-eslint` 8.74.0 (its `latest`) and `@typescript-eslint/parser` 8.74.0 peer `typescript ">=4.8.4 <6.1.0"`. `eslint-config-next` 16.4.6 depends on `typescript-eslint`, and `eslint-config-expo` 58.0.4 on `@typescript-eslint/parser`. 6.0.3 is the newest 6.x. | 2026-11-28 |
+| `eslint` | 9.39.5 | 10.16.0 | `eslint-plugin-import` 2.32.0 peers `eslint "^2 \|\| ... \|\| ^9"`, `eslint-plugin-react` 7.37.5 peers `"... \|\| ^9.7"`, and `eslint-plugin-jsx-a11y` 6.10.2 peers `"... \|\| ^9"`. All three are their packages' `latest` and come in through `eslint-config-expo` 58.0.4 and `eslint-config-next` 16.4.6. `typescript-eslint` 8.74.0 and `eslint-plugin-react-hooks` 7.1.1 already accept `^10.0.0`. npm marks 9.39.5 deprecated ("This version is no longer supported"), so this row has a cost: move as soon as the three plugins accept 10. | 2026-11-28 |
+| `pnpm` (`packageManager`) | 12.22.0 | 12.23.0 | 12.23.0 enforces `blockExoticSubdeps` against lockfile entries (its CHANGELOG, "pnpm install and pnpm install --frozen-lockfile now enforce blockExoticSubdeps"). `pnpm install` fails with `ERR_PNPM_EXOTIC_SUBDEP`: "react-native-nitro-image@0.15.2-nitro-v1.1 (resolved via git-repository) is not allowed in subdependencies when blockExoticSubdeps is enabled", and the same for `react-native-vision-camera@5.2.5-nitro-v1.1`. Both are Nitro V1 forks that `react-native-vision-camera-worklets` and `-resizer` peer on. Naming them in `overrides` did not clear it. Turning the policy off would trade a supply-chain check for a version bump, so pnpm stays on 12.22.0 until the forks are published to a registry. | 2026-11-28 |
+
+## Expo SDK 58 pins
+
+`npx expo install --check` decides these. SDK 58's `bundledNativeModules.json` names the versions below, and a newer one makes the check fail. They move with the next Expo SDK that names them. Expo `latest` is 58.1.0; no stable SDK above 58 is published (`next` is 58.0.11, `canary` is 59.0.0-canary).
+
+| Package | Kept | Newest | SDK 58 range | Checked |
+| --- | --- | --- | --- | --- |
+| `react-native-gesture-handler` | 3.3.0 | 3.5.0 | `~3.3.0` | 2026-11-28 |
+| `react-native-reanimated` | 4.7.1 | 4.8.0 | `4.7.1`. 4.8.0 also peers `react-native-worklets "0.14.x"`, so it can only move with worklets. | 2026-11-28 |
+| `react-native-worklets` | 0.13.0 | 0.14.0 | `0.13.0` | 2026-11-28 |
+| `react-native-keyboard-controller` | 1.22.7 | 1.24.0 | `1.22.7` | 2026-11-28 |
+| `react-native-svg` | 15.16.0 | 15.16.1 | `15.16.0` | 2026-11-28 |
+
+## Release-age gate
+
+pnpm refuses versions published less than 24 hours ago (`minimumReleaseAge`). The gate is not bypassed. These move once it clears.
+
+| Package | Kept | Newest | Published | Gate clears | Checked |
+| --- | --- | --- | --- | --- | --- |
+| `lucide-react` | 1.82.0 | 1.83.0 | 2026-11-28T06:13:25Z | 2026-11-29T06:13Z | 2026-11-28 |
+| `lucide-react-native` | 1.82.0 | 1.83.0 | 2026-11-28T06:17:37Z | 2026-11-29T06:17Z | 2026-11-28 |
+
+## Not covered by `pnpm outdated`
+
+Git and vendored pins (`kinetrell`, `@rive-app/react-native`, `react-native-vision-camera*`, `react-native-nitro-image`, `react-native-fast-tflite`, `@reactvision/react-viro`, `nitro-canvas-in-Vision`, `@expo-pico/core`, `expo-horizon-core`) are Nitro V1 or fork builds of each package's npm `latest`. The lanes that own those forks bump them by rebuilding their release branches; see the comments beside each pin in `pnpm-workspace.yaml`.

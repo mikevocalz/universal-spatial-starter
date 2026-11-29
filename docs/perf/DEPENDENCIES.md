@@ -64,6 +64,7 @@ pnpm 12.8.1 installs isolated here: it no longer reads `node-linker=hoisted` fro
 | `apps/storybook` | `@vitest/coverage-v8` (dev) | Optional peer of Vitest, loaded only for coverage runs. `vitest.config.ts` has no `coverage` block, and no script or CI step passes `--coverage`. |
 | `packages/ui` | `@expo/material-symbols` | No import anywhere; no installed package depends on it. |
 | `packages/ui` | `expo-glass-effect` | No import in the repo. `expo-router` 58.0.33 depends on it, so it stays installed and autolinked. |
+| `packages/ui` | `expo-symbols` | Removed 2026-11-28, after D11 (STRIKE, below). No import anywhere; `packages/ui` was its only declarer, so autolinking linked its iOS native module for nothing. `expo-router` 58.0.33 still lists it as an optional peer and loads it inside `try { require('expo-symbols') }` (`build/optional-libraries/expo-symbols.js`); pnpm keeps installing it for `expo-router`, so that `require` still resolves, and only the native link goes. iOS still links: `pod install` and a simulator Debug build pass without it (below). |
 
 The catalog entries that only these declarations used (`expo-glass-effect`, `@expo/material-symbols`, `canvaskit-wasm`, `gsap`, `@gsap/react`, `vite-plugin-react-native-web`, `@eslint/eslintrc`) were removed from `pnpm-workspace.yaml`. `canvaskit-wasm` stays in `minimumReleaseAgeExclude` because Skia still installs it.
 
@@ -78,7 +79,6 @@ The lockfile lost 9 packages (`@expo-pico/platform-service-common`, `@expo/mater
 | `apps/mobile` | `expo-system-ui` | Config plugin behind `userInterfaceStyle: 'automatic'` in `app.config.ts`. |
 | `apps/mobile` | `expo-constants`, `expo-linking`, `react-dom`, `react-native-web`, `@expo/metro-runtime`, `@expo/dom-webview` | Peers of `expo-router` or `expo`. |
 | `apps/mobile`, `packages/app` | `@react-native/metro-config` | Required peer of `react-native-worklets`; without it pnpm installs 0.87.x. |
-| `packages/ui` | `expo-symbols` | Optional peer of `expo-router`, iOS native code, and `packages/ui` is its only declarer. It adds 0 JS bytes today (the bundle has no `expo-symbols` module), but removing it would drop a native module from the iOS binary, which this lane did not build. |
 | `packages/ui` | `@typegpu/gl`, `@shopify/react-native-skia` | Peer of `@typegpu/three`; alias that `react-native-graph` imports. |
 | `apps/storybook`, `apps/mobile` | `react-native-skia` | `tooling/copy-skia-web-assets.mjs` resolves it from each app manifest. |
 | `apps/web` | `lenis` | `app/globals.css` imports its stylesheet. |
@@ -127,3 +127,12 @@ No swap was made. Each row is a candidate for a later decision.
 | culori | 110,657 native | none at this level | It comes in through uniwind, not through repo code. Only an upstream change in uniwind removes it. |
 | @rive-app/webgl2 | 356,898 web | `@rive-app/canvas` (Canvas 2D renderer) | A different renderer changes what the Rive panel draws, so it needs a visual parity check on `/game` and `/hybrid`, which this lane did not run. |
 | gsap | 113,389 web (3.15.0, via kinetrell) | none | Kinetrell is the one motion abstraction over GSAP, ScrollTrigger and Lenis (catalog comment), so GSAP stays while Kinetrell does. A separate note: the bundled copy is the 3.15.0 that pnpm auto-installs for kinetrell's peers, not the catalog's former 3.15.1 pin. Declaring the peers in `@acme/app` would change the version that ships, which is a swap. |
+
+## `expo-symbols` (STRIKE, 2026-11-28)
+
+Decided with the product-decisions skill. BUILD does not apply: no screen renders an SF Symbol, `packages/ui` exports no `SymbolView` wrapper, and no route uses `NativeTabs`. In `expo-router` 58.0.33 the only caller of `requireExpoSymbols()` is `build/native-tabs/utils/materialIconConverter.android.js`, for `NativeTabs.Trigger.Icon` `md` icons on Android, The Android bundle carries that file and `optional-libraries/expo-symbols.js`; their two error messages are the only `expo-symbols` strings in it. Nothing is blocked on a decision, so DEFER does not apply either. STRIKE: remove the declaration and the catalog entry. It returns when a component in `packages/ui` imports `expo-symbols`; declare it there in the same change.
+
+Evidence: `expo-modules-autolinking search -p apple` in `apps/mobile` lists 23 modules with the declaration and 22 without (the missing one is `expo-symbols`). `expo export --source-maps` with the change gives iOS `.hbc` 5,100,964 bytes and Android 5,278,980, the same as `budgets.json`'s measured values.
+
+iOS, on `c3d0080` (this change on `main` at `d931aaa`), after `expo prebuild --platform ios --clean`: `VIRO_IOS_PODS=skip pod install` (the Viro simulator-slice lane has not merged) finishes with 132 dependencies and 133 pods, and `Podfile.lock` has no `ExpoSymbols`. `xcodebuild -scheme SpatialStarter -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'` (Xcode 27.1, iOS 27.1 SDK) ends `** BUILD SUCCEEDED **` with 0 `error:` lines. In the built `SpatialStarter.debug.dylib`, `nm` finds 122 `ExpoAsset`/`ExpoFont` symbols and none matching `ExpoSymbols`, `SymbolModule` or `SymbolView`. The app was built, not run: this machine has no iOS simulator runtime installed (`xcrun simctl list runtimes` is empty, as #29 also found). Logs: `/Volumes/QNX/work/artifacts/uss-perf/lane-leftovers/pod-install.log` and `xcodebuild-debug.log`.
+
