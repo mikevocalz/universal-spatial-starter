@@ -15,7 +15,10 @@ const origin = process.argv[2] ?? 'http://localhost:3311';
 const out = join(repo, 'docs/evidence/W1/directions');
 mkdirSync(out, { recursive: true });
 
-const DIRECTIONS = ['plinth', 'evening', 'index'];
+// Plinth and Evening were struck in W1 and their routes removed; their
+// captures stay in the evidence folder. Index is shot in both schemes.
+const DIRECTIONS = ['index'];
+const SCHEMES = ['light', 'dark'];
 const WIDTHS = [
   { name: 'desktop-1440', width: 1440, height: 900 },
   { name: 'web-320', width: 320, height: 640 },
@@ -28,8 +31,9 @@ const BAG = [
 
 const browser = await chromium.launch();
 for (const direction of DIRECTIONS) {
+  for (const scheme of SCHEMES) {
   for (const size of WIDTHS) {
-    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: scheme });
     const page = await context.newPage();
     const base = `${origin}/labs/directions/${direction}`;
     const shot = async (screen) => {
@@ -45,7 +49,7 @@ for (const direction of DIRECTIONS) {
         window.scrollTo(0, 0);
       });
       await page.waitForFunction(() => [...document.images].every((img) => img.complete || img.getClientRects().length === 0), null, { timeout: 15000 });
-      await page.screenshot({ path: join(out, `${direction}-${screen}-${size.name}.png`), fullPage: true });
+      await page.screenshot({ path: join(out, `${direction}-${screen}-${size.name}${scheme === 'dark' ? '-dark' : ''}.png`), fullPage: true });
     };
 
     await page.goto(base);
@@ -63,7 +67,8 @@ for (const direction of DIRECTIONS) {
     await page.getByText('3 pieces').waitFor();
     await shot('bag');
     await context.close();
-    console.log(`${direction} ${size.name}: home, product, bag`);
+    console.log(`${direction} ${scheme} ${size.name}: home, product, bag`);
+  }
   }
 }
 await browser.close();

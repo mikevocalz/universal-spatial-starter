@@ -20,9 +20,9 @@ import { TYPE_SCALE_TV } from './type-scale';
  * `md` is 768dp — the kit's REGULAR_MIN_WIDTH, where a layout stops being
  * phone-shaped.
  *
- * Kit type: display, title and heading set in the Archivo Black display
- * face (one weight, so no font-semibold on it); body, caption and label stay
- * in Space Grotesk, because running text in a poster face is hard to read.
+ * Kit type: display, title and heading set in the display face (Archivo
+ * Expanded); body, caption and label stay in Archivo at normal width, which
+ * reads better at length than the expanded cut.
  */
 const VARIANT_SIZE = {
   display: 'text-display-md md:text-display-lg',

@@ -19,7 +19,7 @@ import { writeFileSync } from 'node:fs';
 import {
   palette, semantic, fontFamilies, typeScale, typeRamp, contentWidths,
   radius, shadows, zIndex, motion, motionTokens, breakpoints,
-  leading, minHeights, pageMotion, directions,
+  leading, minHeights, pageMotion,
 } from './tokens.ts';
 
 const HEADER = '/* GENERATED from tokens.ts — do not edit by hand. `node build-css.mjs` */';
@@ -132,33 +132,7 @@ web.push(...sharedThemeTokens());
 for (const [name, { light, dark }] of Object.entries(semantic)) {
   web.push(`  --color-${name}: light-dark(${light}, ${dark});`);
 }
-// W1 direction roles (dir-*): utilities exist everywhere, values only inside
-// a [data-direction] scope on the /labs/directions routes. Outside one they
-// fall back to the semantic roles so a stray class still reads.
-const DIRECTION_FALLBACK = {
-  ground: 'bg', raised: 'surface-raised', well: 'surface-sunken', ink: 'text', muted: 'text-muted',
-  line: 'border', accent: 'cta', 'on-accent': 'on-cta', 'accent-ink': 'accent',
-};
-for (const [role, fallback] of Object.entries(DIRECTION_FALLBACK)) {
-  web.push(`  --color-dir-${role}: var(--color-${fallback});`);
-}
-web.push('  --font-dir-display: var(--font-display);');
-web.push('  --font-dir-body: var(--font-sans);');
 web.push('}');
-web.push('');
-// next/font sets one variable per family on the direction layout
-// (apps/web/app/labs/directions/fonts.ts); a one-family direction maps both roles to it.
-const DIRECTION_FONTS = { plinth: ['bodoni-moda', 'jost'], evening: ['hanken-grotesk', 'hanken-grotesk'], index: ['archivo', 'archivo'] };
-for (const [id, { colors }] of Object.entries(directions)) {
-  web.push(`[data-direction='${id}'] {`);
-  web.push('  color-scheme: ' + (id === 'evening' ? 'dark' : 'light') + ';');
-  for (const [role, value] of Object.entries(colors)) web.push(`  --color-dir-${role}: ${value};`);
-  const [displayFont, bodyFont] = DIRECTION_FONTS[id];
-  const displayStack = displayFont === 'bodoni-moda' ? 'ui-serif, Georgia, serif' : 'ui-sans-serif, system-ui, sans-serif';
-  web.push(`  --font-dir-display: var(--font-${displayFont}), ${displayStack};`);
-  web.push(`  --font-dir-body: var(--font-${bodyFont}), ui-sans-serif, system-ui, sans-serif;`);
-  web.push('}');
-}
 web.push('');
 web.push(':root {');
 web.push('  color-scheme: light; /* light by default; night via [data-theme], scheme-dark, NightScope */');

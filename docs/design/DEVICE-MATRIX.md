@@ -4,12 +4,12 @@ Every storefront screen is checked at each row below, in light and dark. Viewpor
 
 | Row | Viewport (CSS px / pt) | Width class | Navigation | Storefront layout | W1 status |
 | --- | --- | --- | --- | --- | --- |
-| Web 320 | 320 × 640 | compact | Bottom bar (web) | One column; material rail scrolls with a peek; product page order: packshot, identity, price, materials, add, specs, room | Captured, light: `docs/evidence/W1/directions/index-*-web-320.png` |
+| Web 320 | 320 × 640 | compact | Bottom bar (web) | One column; material rail scrolls with a peek; product page order: packshot, identity, price, materials, add, specs, room | Captured, light and dark: `docs/evidence/W1/directions/index-*-web-320{,-dark}.png` |
 | Compact phone | 390 × 844 | compact | Native bottom tabs | As web 320 | NOT VERIFIED (devices last) |
 | Foldable, folded | 360 × 800 class | compact | Right rail (PR #19) | As compact, inside the rail | NOT VERIFIED |
 | Foldable, open | 720 × 800 class | medium | Right rail | Grid two across; product page still one column | NOT VERIFIED |
 | Tablet | 820 × 1180 | medium | Right rail | Grid two across; rail tiles scroll | NOT VERIFIED |
-| Desktop 1440 | 1440 × 900 | large | Right rail (web) | Grid three across; all ten rail tiles visible; product page two columns with a sticky buy box | Captured, light: `docs/evidence/W1/directions/index-*-desktop-1440.png` |
+| Desktop 1440 | 1440 × 900 | large | Right rail (web) | Grid three across; all ten rail tiles visible; product page two columns with a sticky buy box | Captured, light and dark: `docs/evidence/W1/directions/index-*-desktop-1440{,-dark}.png` |
 
 The foldable and tablet sizes stand in for their width classes; the device pass replaces them with the measured window sizes.
 
@@ -20,4 +20,4 @@ The foldable and tablet sizes stand in for their width classes; the device pass 
 
 ## Dark theme
 
-The direction routes ship one palette each. W1 part 3 moves `semantic` in `tokens.ts` to Index in light and dark, with the system as default (decision 12); the dark captures are taken on that PR.
+`semantic` in `tokens.ts` is Index in light and dark, and the app follows the system (decision 12). `tooling/shoot-directions.mjs` shoots both schemes; dark captures end in `-dark.png`.

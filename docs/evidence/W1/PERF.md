@@ -39,3 +39,20 @@ Simulated throttling charges every request that starts before the LCP paint, so 
 ## Bundle budgets
 
 The direction routes are behind `labs`. In a production build without `ATELIER_LABS=1` they render not-found, so CI's bundle job measures them as such. Hermes `.hbc` and Storybook budgets: CI on this PR.
+
+## W1 part 3 re-measure (Index on the app tokens and Archivo)
+
+Archivo and Archivo Expanded (35 KiB woff2 each) replaced Archivo Black and Space Grotesk (73 KiB) in the root layout, and the direction routes no longer load faces of their own. Same method, median of three, same shared machine (load average about 5).
+
+| Page | LCP (ms), runs | Median LCP | CLS | INP (ms) | Perf | A11y |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Index home | 4,444 / 3,539 / 2,909 | 3,539 | 0 | 45 | 87 | 100 |
+| Index product | 2,808 / 2,859 / 2,710 | 2,808 | 0 | 33 | 94 | 100 |
+
+| Metric | Gate | Home | Product | Status |
+| --- | --- | ---: | ---: | --- |
+| LCP | ≤ 2,500 ms | 3,539 | 2,808 | FAIL (simulated); product is 308 ms over |
+| INP | ≤ 200 ms | 45 | 33 | PASS |
+| CLS | ≤ 0.1 | 0 | 0 | PASS |
+
+Product LCP fell 796 ms. What remains is the route's first-load JS ahead of the photo under simulated throttling (step 4 above); with DevTools applied throttling the product page measured 1,532 ms on the part 2 build. The first-load JS is the React Native Web runtime and starter shell every route carries; cutting it is the bundle work in `docs/perf/`, not a W1 token change, so this gate stays FAIL with that cause.

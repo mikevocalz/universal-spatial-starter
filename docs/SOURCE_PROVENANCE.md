@@ -190,3 +190,13 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 | `products/vale-accent-chair-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:2 | none: seed only |
 | `products/weft-dresser-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:3 | none: seed only |
 | `products/weft-dresser-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 4:2 | none: seed only |
+
+## Fonts
+
+| File (`packages/assets/fonts/`) | Source | Licence | sha256 |
+| --- | --- | --- | --- |
+| `Archivo-Variable.ttf`, `.woff2` | `ofl/archivo/Archivo[wdth,wght].ttf` in https://github.com/google/fonts at commit `6c70c829f09ea345d3590406693220ea35c6553f` (2021-02-04), Omnibus-Type's Archivo | SIL OFL 1.1, `OFL-archivo.txt` | ttf `3ac64452…0d6b`, woff2 `fd6aeacd…db96` |
+| `ArchivoExpanded-Variable.ttf`, `.woff2` | Same source file | SIL OFL 1.1 | ttf `60a54e4c…58aa`, woff2 `df73f25c…dfee` |
+| `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it since W1 | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
+
+`tooling/cut-archivo.py` makes both Archivo faces with fontTools: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed in W1.

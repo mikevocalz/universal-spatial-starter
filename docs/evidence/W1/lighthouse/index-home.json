@@ -4,10 +4,10 @@
   "url": "http://localhost:3311/labs/directions/index",
   "performance": 87,
   "accessibility": 100,
-  "lcpMs": 3860,
+  "lcpMs": 3539,
   "cls": 0,
-  "tbtMs": 144,
-  "inpMs": 52,
+  "tbtMs": 206,
+  "inpMs": 45,
   "interactions": [
     "Sage wool",
     "Show every piece"
@@ -18,22 +18,22 @@
   "runs": 3,
   "allRuns": [
     {
-      "lcpMs": 5560,
+      "lcpMs": 4444,
       "cls": 0,
-      "tbtMs": 4740,
-      "inpMs": 138
+      "tbtMs": 2054,
+      "inpMs": 170
     },
     {
-      "lcpMs": 3860,
+      "lcpMs": 3539,
       "cls": 0,
-      "tbtMs": 144,
-      "inpMs": 43
+      "tbtMs": 206,
+      "inpMs": 45
     },
     {
-      "lcpMs": 3775,
+      "lcpMs": 2909,
       "cls": 0,
-      "tbtMs": 134,
-      "inpMs": 52
+      "tbtMs": 118,
+      "inpMs": 44
     }
   ]
 }
