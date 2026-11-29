@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LEAD_PRODUCTS, formatDimensions, productBySlug } from './catalog.ts';
+import { LEAD_PRODUCTS, productBySlug } from './catalog.ts';
+import { formatDimensions } from './dimensions.ts';
 import { formatMoney } from './money.ts';
 import { MAX_QUANTITY, quoteBag } from './quote.ts';
 

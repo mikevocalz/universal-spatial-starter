@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { labsEnabled } from '../../../../lib/labs';
 import { DIRECTION_IDS, isDirection } from './directions';
+import '../../storefront.css';
 
 export function generateStaticParams() {
   return DIRECTION_IDS.map((direction) => ({ direction }));

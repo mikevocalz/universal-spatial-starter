@@ -1,4 +1,5 @@
 import { SEED_PRODUCTS, type SeedProduct } from '@acme/assets/seed/catalog';
+import { MATERIALS, type Material } from './materials.ts';
 import type { Money } from './money.ts';
 
 /**
@@ -8,26 +9,7 @@ import type { Money } from './money.ts';
  * module is the one seam that switches to the Medusa store API, and the
  * screens keep their props.
  */
-export interface Material {
-  readonly id: MaterialId;
-  readonly name: string;
-  readonly family: 'Upholstery' | 'Leather' | 'Wood' | 'Stone';
-}
 
-export const MATERIALS = [
-  { id: 'ivory-boucle', name: 'Ivory bouclé', family: 'Upholstery' },
-  { id: 'oatmeal-linen', name: 'Oatmeal linen', family: 'Upholstery' },
-  { id: 'sage-wool', name: 'Sage wool', family: 'Upholstery' },
-  { id: 'charcoal-felt', name: 'Charcoal felt', family: 'Upholstery' },
-  { id: 'terracotta-velvet', name: 'Terracotta velvet', family: 'Upholstery' },
-  { id: 'cognac-leather', name: 'Cognac leather', family: 'Leather' },
-  { id: 'espresso-leather', name: 'Espresso leather', family: 'Leather' },
-  { id: 'natural-oak', name: 'Natural oak', family: 'Wood' },
-  { id: 'walnut', name: 'Walnut', family: 'Wood' },
-  { id: 'travertine', name: 'Travertine', family: 'Stone' },
-] as const;
-
-export type MaterialId = (typeof MATERIALS)[number]['id'];
 
 /** The six products with pilot photography and the bundled starter images. */
 export const LEAD_SLUGS = ['arc-sofa', 'form-lounge-chair', 'solace-swivel-chair', 'terra-dining-table', 'drift-daybed', 'halo-floor-lamp'] as const;
@@ -68,10 +50,4 @@ export const LEAD_PRODUCTS: readonly Product[] = LEAD_SLUGS.map((slug) => {
 
 export function productBySlug(slug: string): Product | undefined {
   return isLead(slug) ? LEAD_PRODUCTS.find((p) => p.slug === slug) : undefined;
-}
-
-/** "W 290 × D 130 × H 70 cm": centimetres, one decimal only when needed. */
-export function formatDimensions({ width, depth, height }: Product['dimensionsMm']): string {
-  const cm = (mm: number) => (mm % 10 === 0 ? String(mm / 10) : (mm / 10).toFixed(1));
-  return `W ${cm(width)} × D ${cm(depth)} × H ${cm(height)} cm`;
 }

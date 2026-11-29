@@ -1,0 +1,17 @@
+/* The storefront's own stylesheet. Tailwind scans only the storefront screens
+   and the @acme/ui parts they render, so the labs routes link 6 KB of CSS
+   instead of the starter's 17 KB (gzip): less to parse and apply before the
+   first frame, which Lighthouse's LCP simulation is sensitive to
+   (docs/evidence/W1/PERF.md, "Gate re-measure"). */
+@import 'tailwindcss' important;
+@import '@acme/theme/theme.css';
+@import '../base.css';
+
+@source '../../../../packages/app/screens/labs';
+@source '../../../../packages/app/storefront';
+@source '../../../../packages/ui/Photo.tsx';
+@source '../../../../packages/ui/tw.tsx';
+@source '../../../../packages/ui/bento';
+@source '../../../../packages/ui/html';
+@source '../Document.tsx';
+@source '.';

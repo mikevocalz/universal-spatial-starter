@@ -1,14 +1,17 @@
 {
- "basis": "main 5faf3db, measured 2026-11-28 on macOS",
+ "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29",
  "rule": "measured bytes + 3%, rounded down; a route missing here is checked against the median route budget",
  "measured": {
   "web": {
    "/": 232043,
-   "/_not-found": 184235,
+   "/_not-found": 135451,
    "/game": 306525,
    "/hybrid": 391193,
    "/immersive": 231573,
-   "/native": 215896
+   "/native": 215896,
+   "/labs/directions/[direction]": 194054,
+   "/labs/directions/[direction]/bag": 188991,
+   "/labs/directions/[direction]/products/[slug]": 190161
   },
   "native": {
    "ios": 5100964,
@@ -20,11 +23,14 @@
   "metric": "first-load client JS, sum of gzip level 9 per chunk",
   "routes": {
    "/": 239004,
-   "/_not-found": 189762,
+   "/_not-found": 139514,
    "/game": 315720,
    "/hybrid": 402928,
    "/immersive": 238520,
-   "/native": 222372
+   "/native": 222372,
+   "/labs/directions/[direction]": 199875,
+   "/labs/directions/[direction]/bag": 194660,
+   "/labs/directions/[direction]/products/[slug]": 195865
   }
  },
  "native": {

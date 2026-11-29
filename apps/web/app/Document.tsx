@@ -1,4 +1,3 @@
-import NextTopLoader from 'nextjs-toploader';
 import { display, sans } from './fonts';
 
 const THEME_SCRIPT =
@@ -18,7 +17,6 @@ export function Document({ children }: Props) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex h-dvh flex-col overflow-hidden font-sans">
-        <NextTopLoader color="var(--color-accent)" height={3} showSpinner={false} />
         {children}
       </body>
     </html>

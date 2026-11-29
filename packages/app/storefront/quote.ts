@@ -1,4 +1,5 @@
-import { MATERIALS, productBySlug, type MaterialId, type Product } from './catalog.ts';
+import { productBySlug, type Product } from './catalog.ts';
+import { MATERIALS, type MaterialId } from './materials.ts';
 import type { Money } from './money.ts';
 
 /** What the client sends: which piece, which material, how many. Never a price. */
