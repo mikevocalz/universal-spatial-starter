@@ -422,6 +422,9 @@ catalogs:
     jest:
       specifier: 30.5.2
       version: 30.5.2
+    jose:
+      specifier: 6.2.18
+      version: 6.2.18
     kinetrell:
       specifier: github:mikevocalz/Kinetrell#189aab30399fe896875e342921df86da18685837
       version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837
@@ -725,6 +728,9 @@ importers:
       '@medusajs/medusa':
         specifier: 'catalog:'
         version: 2.23.1(10f401711996a7f16dfe74ce9ae6bdf0)
+      jose:
+        specifier: 'catalog:'
+        version: 6.2.18
     devDependencies:
       '@acme/config':
         specifier: workspace:*
