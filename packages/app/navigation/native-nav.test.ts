@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { semantic } from '@acme/theme';
+import { semantic, swiftUIColors } from '@acme/theme';
 import { NAV_REGISTRY, drawerSections, featureFlags, navigationFor, type NavContext, type NavEntry } from './registry.ts';
 import { NAV_SYMBOLS } from './nav-symbols.ts';
-import { nativeNavPalette, selectedNavId, toNativeNavItems, toNativeNavRecords, toNativeNavSections } from './native-nav.ts';
+import { nativeNavPalette, nativeNavTint, selectedNavId, toNativeNavItems, toNativeNavRecords, toNativeNavSections } from './native-nav.ts';
 
 const context: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
 const entry = (patch: Partial<NavEntry> & Pick<NavEntry, 'id' | 'path'>): NavEntry => ({
@@ -87,6 +87,13 @@ test('the palette reads the ATELIER semantic tokens for the scheme', () => {
     });
   }
   assert.notEqual(nativeNavPalette('light').surface, nativeNavPalette('dark').surface);
+});
+
+test('the Apple rail tint is the SwiftUI tint role, the accent token', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    assert.equal(nativeNavTint(scheme), semantic.accent[scheme]);
+    assert.equal(`${nativeNavTint(scheme).toUpperCase()}FF`, swiftUIColors(scheme).tint);
+  }
 });
 
 // The Android host draws Material Symbols from vector drawables, looked up in

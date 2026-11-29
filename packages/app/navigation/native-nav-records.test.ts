@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NAV_SYMBOLS } from './nav-symbols.ts';
 import { RAIL_SPACING, type NativeNavProps } from './native-nav.types.ts';
+import { nativeNavTint } from './native-nav.ts';
 import {
   NATIVE_NAV_COPY,
   badgeRecord,
@@ -15,6 +16,7 @@ import {
 const shop = { id: 'shop', label: 'Shop', symbol: NAV_SYMBOLS.ShoppingBag } as const;
 const inbox = { id: 'inbox', label: 'Inbox', symbol: NAV_SYMBOLS.MessageCircle } as const;
 const returns = { id: 'returns', label: 'Returns and exchanges', shortLabel: 'Returns', symbol: NAV_SYMBOLS.Undo2 } as const;
+const TINT = '#4A5A42';
 const wishlist = { id: 'wishlist', label: 'Wishlist', symbol: NAV_SYMBOLS.Heart } as const;
 
 interface Calls {
@@ -74,7 +76,7 @@ test('a native press resolves to a known id and drops anything else', () => {
 });
 
 test('the rail passes RAIL_SPACING, placement and copy to the native view', () => {
-  const native = railNativeProps(props({ menuInRail: true, expanded: true, hardwareWidth: 72, menuOpen: true }).props);
+  const native = railNativeProps(props({ menuInRail: true, expanded: true, hardwareWidth: 72, menuOpen: true }).props, TINT);
   assert.equal(native.spacingTop, RAIL_SPACING.top);
   assert.equal(native.spacingMenuBottom, RAIL_SPACING.menuBottom);
   assert.equal(native.spacingPrimaryGroupGap, RAIL_SPACING.primaryGroupGap);
@@ -90,12 +92,12 @@ test('the rail passes RAIL_SPACING, placement and copy to the native view', () =
 });
 
 test('tablets keep the menu out of the rail (PR #19)', () => {
-  assert.equal(railNativeProps(props({ menuInRail: false }).props).showsMenu, false);
+  assert.equal(railNativeProps(props({ menuInRail: false }).props, TINT).showsMenu, false);
 });
 
 test('rail events reach the shell callbacks', () => {
   const { props: shell, calls } = props();
-  const native = railNativeProps(shell);
+  const native = railNativeProps(shell, TINT);
   native.onItemSelect({ nativeEvent: { id: 'shop' } });
   native.onItemSelect({ nativeEvent: { id: 'wishlist' } });
   native.onMenuPress();
@@ -105,7 +107,7 @@ test('rail events reach the shell callbacks', () => {
 
 test('the drawer follows menuOpen and reports selection and dismissal', () => {
   const { props: shell, calls } = props({ menuOpen: true });
-  const native = drawerNativeProps(shell);
+  const native = drawerNativeProps(shell, TINT);
   assert.equal(native.isOpen, true);
   assert.equal(native.title, NATIVE_NAV_COPY.drawerTitle);
   assert.equal(native.closeLabel, NATIVE_NAV_COPY.closeLabel);
@@ -114,5 +116,14 @@ test('the drawer follows menuOpen and reports selection and dismissal', () => {
   native.onClose();
   assert.deepEqual(calls.selected, ['returns']);
   assert.equal(calls.closed, 1);
-  assert.equal(drawerNativeProps(props({ menuOpen: false }).props).isOpen, false);
+  assert.equal(drawerNativeProps(props({ menuOpen: false }).props, TINT).isOpen, false);
+});
+
+test('the rail and drawer carry the SwiftUI tint for the scheme', () => {
+  const { props: shell } = props();
+  for (const scheme of ['light', 'dark'] as const) {
+    const tint = nativeNavTint(scheme);
+    assert.equal(railNativeProps(shell, tint).tint, tint);
+    assert.equal(drawerNativeProps(shell, tint).tint, tint);
+  }
 });

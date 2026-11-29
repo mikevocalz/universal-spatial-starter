@@ -37,6 +37,7 @@ struct DrawerView: ExpoSwiftUI.View {
             onClose: close
           )
           .environment(\.layoutDirection, contentDirection)
+          .tint(props.tint)
           .frame(width: panelWidth)
           .frame(maxHeight: .infinity)
           .background { NavigationSurface().ignoresSafeArea() }

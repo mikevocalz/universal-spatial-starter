@@ -13,8 +13,9 @@ const RailView: ComponentType<RailViewProps> = requireNativeView('NativeNavigati
  * The SwiftUI trailing rail. Fills the column the host gives it; the native
  * view applies RAIL_SPACING inside the safe area and steps clear of folds and
  * camera regions. Renders nothing when the shell shows tabs instead (`rail`).
+ * `tint` colours the selected item (`nativeNavTint` in native-nav.ts).
  */
-export function NativeRail({ style, ...props }: NativeNavProps & { readonly style?: StyleProp<ViewStyle> }) {
+export function NativeRail({ style, tint, ...props }: NativeNavProps & { readonly style?: StyleProp<ViewStyle>; readonly tint: string }) {
   if (!props.rail) return null;
-  return <RailView {...railNativeProps(props)} style={style} />;
+  return <RailView {...railNativeProps(props, tint)} style={style} />;
 }

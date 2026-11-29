@@ -52,6 +52,7 @@ struct RailView: ExpoSwiftUI.View {
       .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
     }
     .ignoresSafeArea()
+    .tint(props.tint)
     .background { NavigationSurface().ignoresSafeArea() }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(props.navigationLabel)

@@ -2,6 +2,7 @@
 // SOT: packages/app/navigation/native-nav.types.ts
 // SOT-KEYWORDS: rail props expo swiftui field event dispatcher
 import ExpoModulesCore
+import SwiftUI
 
 final class RailProps: ExpoSwiftUI.ViewProps {
   @Field var items: [NavItemRecord] = []
@@ -22,6 +23,9 @@ final class RailProps: ExpoSwiftUI.ViewProps {
   @Field var spacingTop: Double = RailSpacing.spec.top
   @Field var spacingMenuBottom: Double = RailSpacing.spec.menuBottom
   @Field var spacingPrimaryGroupGap: Double = RailSpacing.spec.primaryGroupGap
+  /// `nativeNavTint(scheme)` from packages/app/navigation/native-nav.ts: the
+  /// selected item's label and well. Nil leaves the system accent.
+  @Field var tint: Color?
 
   var spacing: RailSpacing {
     RailSpacing(top: spacingTop, menuBottom: spacingMenuBottom, primaryGroupGap: spacingPrimaryGroupGap)

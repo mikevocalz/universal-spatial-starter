@@ -1,5 +1,6 @@
 'use client';
-import { Collapsible as ExpoCollapsible, Host } from '@expo/ui';
+import { Collapsible as ExpoCollapsible } from '@expo/ui';
+import { KitHost } from './KitHost';
 import type { CollapsibleProps } from './Collapsible.types';
 
 /**
@@ -15,10 +16,10 @@ import type { CollapsibleProps } from './Collapsible.types';
  */
 export function Collapsible({ label, isOpen, onOpenChange, children }: CollapsibleProps) {
   return (
-    <Host matchContents>
+    <KitHost matchContents>
       <ExpoCollapsible label={label} isOpen={isOpen} onOpenChange={onOpenChange}>
         {children}
       </ExpoCollapsible>
-    </Host>
+    </KitHost>
   );
 }

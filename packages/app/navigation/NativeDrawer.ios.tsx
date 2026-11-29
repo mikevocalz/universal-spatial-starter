@@ -15,8 +15,9 @@ const DrawerView: ComponentType<DrawerViewProps> = requireNativeView('NativeNavi
 /**
  * The SwiftUI leading drawer. Give it the content column's frame, never the
  * rail's: the panel slides in from the left edge of that frame, so the rail
- * stays where it is and uncovered. While closed it takes no touches.
+ * stays where it is and uncovered. While closed it takes no touches. `tint`
+ * colours the selected row (`nativeNavTint` in native-nav.ts).
  */
-export function NativeDrawer({ style, ...props }: NativeNavProps & { readonly style?: StyleProp<ViewStyle> }) {
-  return <DrawerView {...drawerNativeProps(props)} pointerEvents={props.menuOpen ? 'auto' : 'none'} style={style} />;
+export function NativeDrawer({ style, tint, ...props }: NativeNavProps & { readonly style?: StyleProp<ViewStyle>; readonly tint: string }) {
+  return <DrawerView {...drawerNativeProps(props, tint)} pointerEvents={props.menuOpen ? 'auto' : 'none'} style={style} />;
 }

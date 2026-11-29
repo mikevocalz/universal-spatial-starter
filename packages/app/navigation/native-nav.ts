@@ -3,7 +3,7 @@
  * plus the Android host's per-item records and palette. Pure, so `node --test`
  * covers it.
  */
-import { MATERIAL_ROLES, roleHex } from '@acme/theme';
+import { MATERIAL_ROLES, SWIFTUI_COLORS, roleHex } from '@acme/theme';
 import { NAV_SYMBOLS, isNavSymbolName } from './nav-symbols.ts';
 import type { DrawerSection, NavEntry, NavEntryId } from './registry.ts';
 import type { NativeNavItem, NativeNavProps, NativeNavSection } from './native-nav.types.ts';
@@ -91,4 +91,15 @@ export function nativeNavPalette(scheme: 'light' | 'dark'): NativeNavPalette {
     badge: role('error'),
     onBadge: role('onError'),
   };
+}
+
+/**
+ * The Apple rail and drawer's selection colour: the SwiftUI `tint` role, the
+ * same `<Host seedColor>` every kit control on Apple reads (KitHost.ios.tsx).
+ * RailItemButton.swift and DrawerRow.swift draw the selected label in it and
+ * the selected well at 16% of it; docs/design/CONTRAST.md measures that pair
+ * ("tint on selected rail well"). The Android host reads `nativeNavPalette`.
+ */
+export function nativeNavTint(scheme: 'light' | 'dark'): string {
+  return roleHex(SWIFTUI_COLORS.tint, scheme);
 }

@@ -82,15 +82,15 @@ Each row is one implementation. "Reached by" lists the callers outside stories; 
 8. Bottom sheet: pass a `ModalBottomSheet.DragHandle` slot drawn in `outline`. The default handle (onSurfaceVariant at 40%) is under 3:1 in both schemes; the measured row in CONTRAST.md assumes the slot.
 9. Ripple and Material Symbols on kit buttons; the Snackbar decision for `notify`.
 
-**W3b (Apple, SwiftUI):**
+**W3b (Apple, SwiftUI):** status after the W3b PR. Code and builds only; nothing below was seen on a screen (`DEVICES.md`).
 
-1. Switch: `Switch.ios.tsx` on `Toggle`.
-2. Checkbox: `Checkbox.ios.tsx` on `Toggle` (the universal `Checkbox` already does this) or a checkmark row in lists; DataTable's row checkbox follows.
-3. Segmented control: `SegmentedControl.ios.tsx` on `Picker` + `pickerStyle('segmented')`.
-4. Dialog: `Dialog.ios.tsx` on `Alert` and `ConfirmationDialog`.
-5. Progress and loaders on `ProgressView`.
-6. YearGrid: SwiftUI `DatePicker`, or drop the component.
-7. Roles: `seedColor` from `swiftUIColors(scheme).tint` on every SwiftUI Host; pass the tint into `RailView` and `DrawerView` so the selected item stops using the system accent (`RailItemButton.swift`, `DrawerRow.swift`); `Slider.native.tsx` moves to the roles.
+1. [x] Switch: `Switch.ios.tsx` on `Toggle`.
+2. [x] Checkbox: `Checkbox.ios.tsx` on `Toggle`, as `@expo/ui`'s universal `Checkbox` does on iOS. DataTable's row checkbox is still drawn in `DataTable.tsx:393-402`, a base file this lane does not edit. It follows on Apple once W3a's item 2 swaps that `Pressable` for the kit `Checkbox`, which resolves to `Checkbox.ios.tsx`.
+3. [x] Segmented control: `SegmentedControl.ios.tsx` on `Picker` + `pickerStyle('segmented')`.
+4. [x] Dialog: `Dialog.ios.tsx`. Title, description and buttons go to `Alert`, or to `ConfirmationDialog` when a `danger` action is offered on a compact window; a dialog with a body (`children`) goes to the SwiftUI sheet, because an alert holds only text and buttons. ConfirmDestructive keeps its type-to-confirm field and reason Select (G8), so it always has a body and lands in the sheet. The choice is `appleDialogSurface` in `packages/ui/dialog-actions.ts`.
+5. [x] Progress and loaders: `progress/*.ios.tsx` over `progress/SystemProgress.ios.tsx`. No value is the system spinner (`ProgressView`); a value is a linear `ProgressView`; a `meter` is a `Gauge` (`linearCapacity`); CircularProgress and TurbineLoader with a value are a ring `Gauge` (`circularCapacity`), because a circular `ProgressView` on iOS spins whatever its value.
+6. [x] YearGrid, decided: kept, on a SwiftUI menu `Picker` per step (`YearGrid.ios.tsx`), not `DatePicker`. `DatePicker` always holds a full date and always has one selected; YearGrid picks a year and must start with none (`value: null`). Not dropped: it is exported from `@acme/ui` and W3a and W3c have their own forks to decide. Recorded in `REVIEW.md` (W3b).
+7. [x] Roles, with one deferral. `KitHost` (`packages/ui/KitHost.tsx`, Apple fork `KitHost.ios.tsx`) sets `seedColor` from `swiftUIColors(scheme).tint` and `colorScheme` to the same scheme. Every new SwiftUI control uses it, and so do `Collapsible.native.tsx` and `List.native.tsx`; on Android `KitHost` is the plain Host, so nothing changes there. Rail and drawer: `nativeNavTint(scheme)` (`packages/app/navigation/native-nav.ts`) goes through `railNativeProps` and `drawerNativeProps` as `tint`, and `RailView` and `DrawerView` apply it; `DrawerRow.swift` fills the selected row from `.tint` instead of `Color.accentColor`. Slider: `Slider.ios.tsx` takes the Host tint; `Slider.native.tsx` is left for targets with no Apple or Android fork. Deferred: the Hosts in `html/dom.native.tsx` (Select's `Picker`) and `html/native-input.native.tsx` (text fields). Both sit in the kit's fixed night well (`bg-ink-950`), SwiftUI draws the menu picker's label in the tint, and the light-scheme tint on that well is not a measured pair in `native-contrast.ts` (by the WCAG formula, `accent` light #4A5A42 on ink 950 #00041C is 2.73:1, under 4.5:1 for text; worked by hand, not a generated row). They take `KitHost` once a "tint on night well" row passes.
 
 **Either lane, agreed first:** the kit `TabBar` is fenced to web or deleted (row 11).
 
