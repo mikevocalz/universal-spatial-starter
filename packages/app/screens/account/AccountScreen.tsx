@@ -1,8 +1,11 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { useColorScheme } from 'react-native';
+import { semantic } from '@acme/theme';
+import { KeyRound, Mail } from '@acme/ui/icons';
 import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, appURL, type AuthError, type SessionUser } from '@acme/auth';
-import { AuthProviderButton, Banner, ErrorMessage } from '@acme/ui';
+import { AppleMark, AuthProviderButton, Banner, ErrorMessage, GoogleMark } from '@acme/ui';
 import { P, Text, View } from '@acme/ui/tw';
 import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client';
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
@@ -53,6 +56,8 @@ function SignedOut() {
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | undefined>(returnedWithError ? accountCopy.providerFailed : undefined);
   const passkey = isPasskeySupported();
+  // The Apple face is the inverse of the page (bg-text), so its mark takes the page colour.
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
 
   const onPasskey = useCallback(async () => {
     setBusy('passkey');
@@ -84,6 +89,7 @@ function SignedOut() {
           provider="passkey"
           intent="sign-in"
           label={accountCopy.passkey}
+          icon={<KeyRound size={18} className="text-text" />}
           supported={passkey}
           loading={busy === 'passkey'}
           disabled={busy !== null}
@@ -93,6 +99,7 @@ function SignedOut() {
           provider="apple"
           intent="sign-in"
           label={accountCopy.apple}
+          icon={<AppleMark color={semantic.bg[scheme]} />}
           supported={isSocialProviderSupported('apple')}
           loading={busy === 'apple'}
           disabled={busy !== null}
@@ -102,6 +109,7 @@ function SignedOut() {
           provider="google"
           intent="sign-in"
           label={accountCopy.google}
+          icon={<GoogleMark />}
           supported={isSocialProviderSupported('google')}
           loading={busy === 'google'}
           disabled={busy !== null}
@@ -119,7 +127,16 @@ function SignedOut() {
 /** Email goes to its own screen, so its button navigates instead of signing in here. */
 function EmailLink({ disabled }: { disabled: boolean }) {
   const router = useRouter();
-  return <AuthProviderButton provider="email" intent="sign-in" label={accountCopy.email} disabled={disabled} onPress={() => router.push(AUTH_SCREENS.signIn)} />;
+  return (
+    <AuthProviderButton
+      provider="email"
+      intent="sign-in"
+      label={accountCopy.email}
+      icon={<Mail size={18} className="text-text" />}
+      disabled={disabled}
+      onPress={() => router.push(AUTH_SCREENS.signIn)}
+    />
+  );
 }
 
 function SignedIn({ user }: { user: SessionUser }) {

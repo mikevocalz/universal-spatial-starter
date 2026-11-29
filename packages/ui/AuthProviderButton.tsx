@@ -83,8 +83,7 @@ export function AuthProviderButton({
   const styles = providerButton({ provider, disabled: off });
   const label = labelProp ?? AUTH_PROVIDER_LABELS[provider][intent];
 
-  // TODO(assets): add packages/assets/apple-logo.svg and packages/assets/google-g-logo.svg;
-  // until those brand-supplied files exist, Apple and Google intentionally remain text-only.
+  // Apple and Google marks: `AppleMark` and `GoogleMark` (auth-marks.tsx), passed in as `icon`.
   return (
     <PressScale
       onPress={off ? undefined : onPress}
