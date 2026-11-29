@@ -5,8 +5,10 @@ import { Pressable, Text, View } from '@acme/ui/tw';
 import { Photo } from '@acme/ui/Photo';
 import { swatchImage } from '@acme/assets/images';
 import { useBagStore } from './bag-store.ts';
-import { bagCopy, productCopy } from './copy.ts';
-import type { Material, Product } from './catalog.ts';
+import { bagCopy } from './copy/bag.ts';
+import { productCopy } from './copy/product.ts';
+import type { Product } from './catalog.ts';
+import type { Material } from './materials.ts';
 import { formatMoney, type Money } from './money.ts';
 import type { BagLineInput, BagQuote } from './quote.ts';
 

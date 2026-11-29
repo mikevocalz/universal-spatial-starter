@@ -1,0 +1,117 @@
+/* Rules both stylesheets need: the starter's globals.css and the storefront's
+   labs/storefront.css import this after Tailwind. */
+
+/* Token-driven scrollbar — token-driven, no plugin */
+html {
+  scrollbar-color: var(--color-royal-600) transparent;
+  /* The sticky NavBar plus its skyline strip is ~114px tall: keep focused and
+     skip-link targets clear of it (WCAG 2.4.11, contract §13). */
+  scroll-padding-top: calc(var(--spacing) * 32);
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-royal-600);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* RNW's runtime stylesheet injects flex-grow:0 defaults AFTER build CSS and
+   wins ties against .flex-1 on screen roots. Higher-specificity rules restore
+   the full-height contract (see feedback memory: screens fill the viewport). */
+body main[role='main'] {
+  flex: 1 1 auto;
+}
+
+/* Rag control for the site's own content: headings balance their lines so a
+   display title never ends on one stranded word, and paragraphs avoid a
+   one-word last line. Scoped to main so kit chrome keeps its own wrapping. */
+main h1,
+main h2,
+main h3 {
+  text-wrap: balance;
+}
+main p {
+  text-wrap: pretty;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* react-native-web injects its atomic base classes only on the client, so a
+   server-rendered tree paints them unstyled until hydration (the site header
+   stacked its links at 378px → 114px = the page's largest layout shift).
+   These rules mirror the atoms this RNW version emits — if the hashed names
+   ever stop matching, they degrade to no-ops and hydration still wins. */
+.css-g5y9jx {
+  align-content: flex-start;
+  align-items: stretch;
+  background-color: rgba(0, 0, 0, 0);
+  border: 0 solid black;
+  box-sizing: border-box;
+  display: flex;
+  flex-basis: auto;
+  flex-direction: column;
+  flex-shrink: 0;
+  list-style: none;
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  text-decoration: none;
+  z-index: 0;
+}
+.css-146c3p1 {
+  background-color: rgba(0, 0, 0, 0);
+  border: 0 solid black;
+  box-sizing: border-box;
+  color: rgb(0, 0, 0);
+  display: inline;
+  font: 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  text-align: start;
+  text-decoration: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.css-1jxf684 {
+  background-color: rgba(0, 0, 0, 0);
+  border: 0 solid black;
+  box-sizing: border-box;
+  color: inherit;
+  display: inline;
+  font: inherit;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  text-align: inherit;
+  text-decoration: none;
+  white-space: inherit;
+  overflow-wrap: break-word;
+}
+.css-9pa8cd {
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  z-index: -1;
+}

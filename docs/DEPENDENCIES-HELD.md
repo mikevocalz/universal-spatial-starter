@@ -30,8 +30,7 @@ pnpm refuses versions published less than 24 hours ago (`minimumReleaseAge`). Th
 
 | Package | Kept | Newest | Published | Gate clears | Checked |
 | --- | --- | --- | --- | --- | --- |
-| `lucide-react` | 1.82.0 | 1.83.0 | 2026-11-28T06:13:25Z | 2026-11-29T06:13Z | 2026-11-28 |
-| `lucide-react-native` | 1.82.0 | 1.83.0 | 2026-11-28T06:17:37Z | 2026-11-29T06:17Z | 2026-11-28 |
+| `lucide-react` | 1.83.0 | 1.84.0 | 2026-11-29T06:11:17Z | 2026-11-30T06:11Z | 2026-11-29 |
 
 ## Not covered by `pnpm outdated`
 

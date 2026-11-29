@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { bagCopy } from '@acme/app/storefront/copy';
-import { SCREENS, basePath, isDirection } from '../directions';
+import { IndexBag } from '@acme/app/screens/labs/directions/IndexBag';
+import { bagCopy } from '@acme/app/storefront/copy/bag';
+import { basePath, isDirection } from '../directions';
 import { quoteBagAction } from './actions';
 
 export const metadata: Metadata = { title: bagCopy.heading };
@@ -9,6 +10,5 @@ export const metadata: Metadata = { title: bagCopy.heading };
 export default async function Page({ params }: { params: Promise<{ direction: string }> }) {
   const { direction } = await params;
   if (!isDirection(direction)) notFound();
-  const { Bag } = SCREENS[direction];
-  return <Bag base={basePath(direction)} quoteAction={quoteBagAction} />;
+  return <IndexBag base={basePath(direction)} quoteAction={quoteBagAction} />;
 }

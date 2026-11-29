@@ -6,11 +6,15 @@
 //                                renditions, plus manifest.ts (web) and
 //                                manifest.native.ts (native) with sizes and a
 //                                16 px blurred placeholder per image.
-// Heroes are 1536 px wide in the pack; the 2560 px web rendition is a sharp
-// Lanczos3 resample plus a light unsharp mask. It adds no detail (see
-// docs/SOURCE_PROVENANCE.md "Processing").
+// Heroes are 1536 px wide in the pack. The web rendition is 3072 px, made from
+// a super-resolved master per hero (Real-ESRGAN x4plus blended with Lanczos;
+// see docs/SOURCE_PROVENANCE.md "Processing"). Native keeps the pack's 1536.
+// The masters are PNGs outside the repo; seed/media keeps one near-lossless
+// webp of each for the W5 seed. Without a masters dir the build stops rather
+// than fall back to a resample.
 //
-// Usage: node tooling/build-starter-images.mjs <atelier-starter-pack dir>
+// Usage: node tooling/build-starter-images.mjs <atelier-starter-pack dir> <hero masters dir>
+//   <hero masters dir> holds <hero>-3072-blend.png for each pilot hero.
 // sharp is resolved from apps/web (a Next.js dependency); no new package.
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -18,8 +22,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
-const pack = process.argv[2];
-if (!pack) throw new Error('usage: node tooling/build-starter-images.mjs <atelier-starter-pack dir>');
+const [pack, masters] = process.argv.slice(2);
+if (!pack || !masters) throw new Error('usage: node tooling/build-starter-images.mjs <atelier-starter-pack dir> <hero masters dir>');
+const HERO_WEB_WIDTH = 3072;
+const heroMaster = (key) => join(masters, `${key}-${HERO_WEB_WIDTH}-blend.png`);
 const nextRequire = createRequire(createRequire(join(repo, 'apps/web/package.json')).resolve('next/package.json'));
 const sharp = nextRequire('sharp');
 
@@ -41,7 +47,11 @@ const LEAD = ['arc-sofa', 'form-lounge-chair', 'solace-swivel-chair', 'terra-din
 const seed = join(repo, 'packages/assets/seed/media');
 rmSync(seed, { recursive: true, force: true });
 for (const dir of ['heroes', 'swatches', 'products']) mkdirSync(join(seed, dir), { recursive: true });
-for (const f of heroes) copyFileSync(join(pack, 'pilot', f), join(seed, 'heroes', f));
+for (const f of heroes) {
+  copyFileSync(join(pack, 'pilot', f), join(seed, 'heroes', f));
+  const key = f.replace('.jpg', '');
+  await sharp(heroMaster(key)).webp({ quality: 92, effort: 6 }).toFile(join(seed, 'heroes', `${key}-${HERO_WEB_WIDTH}.webp`));
+}
 for (const s of SWATCHES) copyFileSync(join(pack, 'pilot/swatches', `${s}.jpg`), join(seed, 'swatches', `${s}.jpg`));
 for (const f of [...leadShots, ...catalogOk]) copyFileSync(join(pack, 'catalog/products', f), join(seed, 'products', f));
 copyFileSync(join(pack, 'catalog/products.json'), join(repo, 'packages/assets/seed/products.json'));
@@ -55,7 +65,7 @@ for (const dir of ['heroes', 'swatches', 'products']) {
 }
 // widths[0] ships on native, the last width on web.
 const jobs = [
-  ...heroes.map((f) => ({ key: f.replace('.jpg', ''), group: 'heroes', src: join(pack, 'pilot', f), widths: [1536, 2560] })),
+  ...heroes.map((f) => ({ key: f.replace('.jpg', ''), group: 'heroes', src: join(pack, 'pilot', f), widths: [1536, HERO_WEB_WIDTH] })),
   ...LEAD.flatMap((slug) =>
     ['packshot', 'lifestyle'].map((view) => ({
       key: `${slug}-${view}`,
@@ -73,11 +83,11 @@ for (const job of jobs) {
   const meta = await sharp(job.src).metadata();
   const files = [];
   for (const target of job.widths) {
-    const upscale = job.group === 'heroes' && target > meta.width;
-    const width = upscale ? target : Math.min(target, meta.width);
+    // A hero wider than the pack's original comes from its super-resolved master.
+    const fromMaster = job.group === 'heroes' && target > meta.width;
+    const width = fromMaster ? target : Math.min(target, meta.width);
     const name = `${job.key}-${width}.webp`;
-    let image = sharp(job.src).resize({ width, kernel: 'lanczos3', withoutEnlargement: !upscale });
-    if (upscale) image = image.sharpen({ sigma: 0.6 });
+    const image = sharp(fromMaster ? heroMaster(job.key) : job.src).resize({ width, kernel: 'lanczos3', withoutEnlargement: true });
     const info = await image.webp({ quality: 80, effort: 6 }).toFile(join(out, job.group, name));
     files.push({ name, width: info.width, height: info.height, bytes: info.size });
   }

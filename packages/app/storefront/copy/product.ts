@@ -1,0 +1,26 @@
+/**
+ * Product page copy. W5 moves this object into the `product-page` Payload global; until
+ * then this file is the only place these strings live. Copy deck:
+ * docs/design/COPY.md. Product names, prices, dimensions and materials are
+ * catalog data, not copy. One module per screen, so a route's client bundle
+ * carries only its own strings.
+ */
+
+export const productCopy = {
+  fromPrefix: 'From',
+  materialLabel: 'Material',
+  materialSelected: 'Selected',
+  addToBag: 'Add to bag',
+  added: 'Added to your bag',
+  viewBag: 'View bag',
+  viewInRoom: 'View in your room',
+  viewInRoomNote: 'Place it at full size with your phone camera, in the iPhone and Android app.',
+  dimensionsLabel: 'Dimensions',
+  collectionLabel: 'Collection',
+  deliveryLabel: 'Delivery',
+  deliveryBody: 'Made to order. Two-person delivery to the room in New York, Los Angeles, the Bay Area and Chicago; parcel or freight elsewhere in the contiguous US.',
+  swatchNote: (material: string) => `${material} sample. The photos show another cloth; your piece is made in the one you choose.`,
+  galleryPackshot: 'on a plain backdrop',
+  galleryLifestyle: 'in a room',
+  backToShop: 'Back to the shop',
+} as const;
