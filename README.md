@@ -24,8 +24,9 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 | Starter labs: Showcase, Native, Hybrid (Rive), Game, Immersive (Viro) | Built. On in development, off in production unless `ATELIER_LABS=1` |
 | Camera Lab, Rive, Viro, Quest and PICO variants | Built. Hardware checks are listed in [PLATFORMS.md](docs/PLATFORMS.md) |
 | Seed catalog and `pnpm seed` validation | Built |
-| Backend: Payload v4 on Neon Postgres, Better Auth, Stripe, RevenueCat; PostHog and Sentry | Planned (W4). Env names are in the templates; see [Backend](docs/BACKEND.md) |
-| `pnpm seed --target payload` | Arrives with the backend |
+| Backend: Payload v4 and Better Auth on Postgres (Neon outside development), at `/payload-api` | Built (W4a): users, sign-in, media and the bag merge. Sign-in screens and the admin UI come next; see [Backend](docs/BACKEND.md) |
+| Products in Payload, Stripe, RevenueCat, PostHog and Sentry | Planned. Env names are in the templates |
+| `pnpm seed --target payload` | Arrives with W5's product collections |
 
 The registry also lists 33 `planned` routes (orders, checkout, consultations and more). Nav surfaces never show a planned route.
 
@@ -42,7 +43,7 @@ pnpm doctor          # checks Node, pnpm, the install and your env files
 pnpm dev:web         # http://localhost:3000
 ```
 
-No API keys or database are needed to run it. When you want to set variables, `pnpm env:init` creates `.env.local` from the template.
+No API keys or database are needed to run the storefront. The backend at `/payload-api` needs a local Postgres; see [Backend](docs/BACKEND.md). When you want to set variables, `pnpm env:init` creates `.env.local` from the template.
 
 Native apps run as [development builds](https://docs.expo.dev/develop/development-builds/introduction/), not in Expo Go:
 

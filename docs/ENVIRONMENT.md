@@ -1,6 +1,6 @@
 # Environments and variables
 
-**Nothing is required to run the starter.** The web app, the native app and Storybook all boot with an empty environment. This page covers the three environments, where values live in each, and every variable the stack reads today or will read once the backend lands.
+**Nothing is required to run the storefront.** The web app, the native app and Storybook all boot with an empty environment. The Payload and Better Auth backend under `/payload-api` needs a local Postgres (see [Backend](BACKEND.md)). This page covers the three environments, where values live in each, and every variable the stack reads today or will read in later waves.
 
 ## The three environments
 
@@ -53,7 +53,7 @@ Turborepo passes `APP_ENV`, `VERCEL_ENV` and `EAS_BUILD_PROFILE` through to ever
 | --- | --- | --- |
 | `APP_ENV` | `tooling/env.mjs` | `development`, `staging` or `production`. Picks the env files |
 | `ATELIER_LABS` | `apps/web/lib/labs.ts` | `1` keeps the Starter labs on in a production web build. Labs are always on in development |
-| `NEXT_PUBLIC_SITE_URL` | Not read yet | The storefront's public URL, for canonical links and auth callbacks once W4 lands |
+| `NEXT_PUBLIC_SITE_URL` | `packages/payload` (Better Auth) | The storefront's public URL. Better Auth trusts it as an origin |
 | `EXPO_PUBLIC_APP_URL` | Not read yet | The URL the native app links back to |
 
 ### Spatial and headsets (`apps/mobile`)
@@ -86,25 +86,34 @@ The owner chose [PostHog](https://posthog.com/) for product analytics and [Sentr
 | `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` | iOS, Android, Quest, PICO | No | Same project key. [React Native guide](https://posthog.com/docs/libraries/react-native) |
 | `NEXT_PUBLIC_SENTRY_DSN` | Web | No | DSN of the web Sentry project. [Next.js guide](https://docs.sentry.io/platforms/javascript/guides/nextjs/) |
 | `EXPO_PUBLIC_SENTRY_DSN` | Native apps | No | DSN of the mobile Sentry project. [Expo guide](https://docs.sentry.io/platforms/react-native/manual-setup/expo/) |
-| `SENTRY_DSN` | Payload host (W4) | No | DSN of the server project |
+| `SENTRY_DSN` | Payload server (`apps/web` today, `apps/admin-vite` after W4c) | No | DSN of the server project |
 | `SENTRY_ORG`, `SENTRY_PROJECT` | Builds (source-map upload) | No | On each host, set `SENTRY_PROJECT` to that app's project |
 | `SENTRY_AUTH_TOKEN` | Builds (source-map upload) | **Yes** | Set it in Vercel and as an EAS secret only. [Auth tokens](https://docs.sentry.io/account/auth-tokens/) |
 
 Use a separate PostHog project and separate Sentry projects for production, so staging traffic never mixes with customer data.
 
-## Variables for the backend (W4 and later)
+## Payload and Better Auth (built in W4a)
 
-No code reads these yet. They are in the templates so each environment can be provisioned ahead of time. The names follow [ADR 0005](adr/0005-admin-topology.md), [ADR 0010](adr/0010-payload-and-auth-versions.md), the owner decisions in [DECISIONS.md](evidence/PR0/DECISIONS.md) and the Payload ecommerce template; W4 confirms each one against the code it adds. Everything without a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` prefix is server-only and goes to `apps/admin-vite`, the Payload host.
+[`packages/payload`](../packages/payload) reads these, and `apps/web` serves the API at `/payload-api` until W4c moves it to `apps/admin-vite`. Every one is server-only; [Backend](BACKEND.md) covers setup.
+
+| Group | Variables | Development | Staging and production |
+| --- | --- | --- | --- |
+| Database | `DATABASE_URL` | Local Postgres, already set in `.env.example` | The pooled string of that environment's [Neon branch](https://neon.com/docs/introduction/branching) (host ends in `-pooler`). Migrations use the direct string; see [Backend](BACKEND.md) |
+| Payload | `PAYLOAD_SECRET`, `PAYLOAD_PUSH` | Secret optional. `PAYLOAD_PUSH=true` pushes schema without a migration | Secret required (`openssl rand -base64 32`). `PAYLOAD_PUSH=true` is refused |
+| Better Auth | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `AUTH_NATIVE_APP_ORIGIN`, `AUTH_REQUIRE_EMAIL_VERIFICATION` | Secret optional. URL defaults to `http://localhost:3000` | Secret required, URL must be https. `AUTH_NATIVE_APP_ORIGIN` defaults to `spatialstarter://` and must match the app scheme |
+| Email (Resend) | `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | Optional | A key per environment. [Resend API keys](https://resend.com/docs/dashboard/api-keys/introduction) |
+| Apple sign-in | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_IDENTIFIER` | Off until set | [Apple service ids](https://developer.apple.com/account/resources/identifiers/list/serviceId) |
+| Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID` | Off until set | [Google credentials](https://console.cloud.google.com/apis/credentials) |
+| Media (Bunny) | `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_PASSWORD`, `BUNNY_STORAGE_REGION`, `BUNNY_CDN_URL` | Off until set | Zone, password and CDN URL required; a zone per environment. [Bunny Storage API](https://docs.bunny.net/reference/storage-api) |
+
+Staging builds run with `NODE_ENV=production`, so staging gets the production checks. In every environment, Payload refuses to start if a server-only value sits under a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` name, and a test fails if any file names a public database variable.
+
+## Planned for later waves
+
+No code reads these yet. They are in the templates so each environment can be provisioned ahead of time.
 
 | Group | Variables | Differs per environment | Where to get it |
 | --- | --- | --- | --- |
-| Database (Neon Postgres) | `DATABASE_URL` (pooled, host has `-pooler`), `DATABASE_URL_UNPOOLED` (direct, for migrations) | Yes: one [Neon branch](https://neon.com/docs/introduction/branching) per environment | [Neon connection pooling](https://neon.com/docs/connect/connection-pooling) |
-| Payload | `PAYLOAD_SECRET`, `PAYLOAD_SERVER_URL`, `PAYLOAD_PUSH` (`true` in development only), `PREVIEW_SECRET` | Yes: a new secret each, `openssl rand -base64 32` | [Payload environment variables](https://payloadcms.com/docs/configuration/environment-vars), [Postgres adapter](https://payloadcms.com/docs/database/postgres) |
-| API location for the apps | `NEXT_PUBLIC_API_URL`, `EXPO_PUBLIC_API_URL` | Yes | The `admin-vite` origin |
-| Better Auth | `BETTER_AUTH_SECRET` (32+ characters), `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `AUTH_REQUIRE_EMAIL_VERIFICATION`, `AUTH_STAFF_REQUIRE_TWO_FACTOR` | Yes | [Better Auth installation](https://www.better-auth.com/docs/installation) |
-| Email (Resend) | `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | Key per environment | [Resend API keys](https://resend.com/docs/dashboard/api-keys/introduction) |
-| Social sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID`, `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_IDENTIFIER` | Redirect URLs differ | [Google credentials](https://console.cloud.google.com/apis/credentials), [Apple service ids](https://developer.apple.com/account/resources/identifiers/list/serviceId) |
-| Media (Bunny) | `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_PASSWORD`, `BUNNY_STORAGE_REGION`, `BUNNY_CDN_URL` | Use a zone per environment | [Bunny Storage API](https://docs.bunny.net/reference/storage-api) |
 | Payments for goods (Stripe) | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOKS_SIGNING_SECRET` | Test keys in development and staging, live keys in production | [Stripe API keys](https://docs.stripe.com/keys) |
 | Subscriptions (RevenueCat) | `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` (starts `appl_`), `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` (starts `goog_`), `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` (Web Billing: sandbox key `rcb_sb_` outside production), `REVENUECAT_SECRET_API_KEY`, `REVENUECAT_WEBHOOK_AUTH_HEADER` | Web key and webhook | [RevenueCat API keys](https://www.revenuecat.com/docs/projects/authentication), [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk), [webhooks](https://www.revenuecat.com/docs/integrations/webhooks) |
 | Video calls (Fishjam) | `FISHJAM_ID`, `FISHJAM_MANAGEMENT_TOKEN` | Yes | [Fishjam docs](https://fishjam.swmansion.com/docs) |
@@ -116,9 +125,9 @@ RevenueCat sells the Studio+ subscription (DECISIONS.md #8) and Stripe sells the
 
 | Platform | Reads |
 | --- | --- |
-| Web storefront (`apps/web`) | `NEXT_PUBLIC_*` (site and API URLs, Stripe, RevenueCat Web, PostHog, Sentry), `ATELIER_LABS`, and `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` at build time |
-| iOS and Android apps (`apps/mobile`) | `EXPO_PUBLIC_*` (API URL, RevenueCat, PostHog, Sentry, ReactVision), plus the Sentry upload variables at build time. iOS uses the RevenueCat `appl_` key, Android the `goog_` key |
+| Web (`apps/web`) | `NEXT_PUBLIC_*` (site URL, Stripe, RevenueCat Web, PostHog, Sentry), `ATELIER_LABS`, the Sentry upload variables at build time, and, while it serves `/payload-api`, every Payload and Better Auth variable |
+| iOS and Android apps (`apps/mobile`) | `EXPO_PUBLIC_*` (app URL, RevenueCat, PostHog, Sentry, ReactVision), plus the Sentry upload variables at build time. iOS uses the RevenueCat `appl_` key, Android the `goog_` key |
 | Quest and PICO | The Android set, plus `EXPO_PUBLIC_META_QUEST_APP_ID` or `PICO_APP_ID` |
-| Payload host (`apps/admin-vite`, W4) | Every server-only variable above |
+| `apps/admin-vite` (W4c) | Takes over the Payload and Better Auth variables from `apps/web` |
 
 [Back to the docs index](README.md)

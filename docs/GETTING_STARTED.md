@@ -1,6 +1,6 @@
 # Getting started
 
-From a fresh clone to the web app in a browser and the native app on a simulator or headset. Nothing here needs an API key or a database.
+From a fresh clone to the web app in a browser and the native app on a simulator or headset. Nothing here needs an API key. The storefront needs no database; the backend at `/payload-api` needs a local Postgres, covered at the end.
 
 ## 1. Install the tools
 
@@ -39,7 +39,7 @@ It checks Node, pnpm, the install and the vendored Viro fork, lists the env file
 pnpm env:init      # creates .env.local from .env.example
 ```
 
-Every variable is optional for local work. Set `PICO_APP_ID` before you install a PICO build, and the ReactVision keys if you use Viro rooms. The rest belong to the backend that arrives in W4. See [Environments](ENVIRONMENT.md).
+Every variable is optional for local work. Set `PICO_APP_ID` before you install a PICO build, and the ReactVision keys if you use Viro rooms. The Payload and Better Auth variables matter only when you use the backend. See [Environments](ENVIRONMENT.md).
 
 ## 5. Run the web app
 
@@ -86,6 +86,20 @@ pnpm check
 ```
 
 It runs typecheck, lint and tests across the workspace, then the route and Rive guards. CI runs the same gates plus the production builds, so a green `pnpm check` means CI is unlikely to surprise you. The full list is in [Testing](TESTING.md).
+
+## 9. Run the backend (optional)
+
+The storefront never calls it yet, so skip this until you work on sign-in or the API. With Docker:
+
+```bash
+docker run -d --name atelier-pg -p 5432:5432 \
+  -e POSTGRES_USER=user -e POSTGRES_PASSWORD=pass -e POSTGRES_DB=starter postgres:18
+pnpm env:init        # .env.local already points DATABASE_URL at this container
+pnpm db:migrate
+pnpm dev:web         # API at http://localhost:3000/payload-api
+```
+
+[Backend](BACKEND.md) covers sign-up, making an admin, and Neon for staging and production.
 
 ## Next
 

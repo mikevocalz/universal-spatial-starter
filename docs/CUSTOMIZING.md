@@ -10,7 +10,7 @@ Edit [`apps/mobile/app.config.ts`](../apps/mobile/app.config.ts):
 | --- | --- | --- |
 | `name` | `Spatial Starter` | The name under the app icon |
 | `slug` | `universal-spatial-starter` | The Expo project slug; changing it after `eas init` makes a new EAS project |
-| `scheme` | `spatialstarter` | Deep-link scheme, `spatialstarter://` |
+| `scheme` | `spatialstarter` | Deep-link scheme, `spatialstarter://`. Set `AUTH_NATIVE_APP_ORIGIN` to the new scheme too, or native sign-in is refused |
 | `ios.bundleIdentifier` | `dev.spatialstarter.app` | Must be unique on the App Store; you cannot change it after release |
 | `android.package` | `dev.spatialstarter.app` | Same for Google Play and the headset stores |
 | `icon`, `android.adaptiveIcon` | `apps/mobile/assets/images/*` | Replace the images, keep the paths |

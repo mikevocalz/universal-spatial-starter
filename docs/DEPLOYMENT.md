@@ -49,7 +49,7 @@ eas init                        # links the project to your Expo account
 Then add variables per EAS environment, either in the Expo dashboard or with the CLI ([environment variables](https://docs.expo.dev/eas/environment-variables/)):
 
 ```bash
-eas env:create --environment production --name EXPO_PUBLIC_API_URL --value https://admin.example.com --visibility plaintext
+eas env:create --environment production --name EXPO_PUBLIC_APP_URL --value https://www.example.com --visibility plaintext
 eas env:create --environment production --name SENTRY_AUTH_TOKEN --value <token> --visibility secret
 ```
 
@@ -73,9 +73,17 @@ Quest and PICO are Android build variants (`questDebug` and `picoDebug` locally)
 
 The Android app has three product flavors: `mobile`, `quest` and `pico` (added by the config plugins in `app.config.ts`). The EAS profiles above do not pick a flavor yet, so give each Android release profile a `gradleCommand` such as `:app:bundleMobileRelease`, `:app:assembleQuestRelease` or `:app:assemblePicoRelease` ([EAS build configuration](https://docs.expo.dev/build-reference/apk/)). Locally, `pnpm --filter mobile prebuild` then `./gradlew assembleQuestRelease` in `apps/mobile/android` does the same. This release path has not been run end to end.
 
-## The Payload host (W4)
+## The backend (Payload and Better Auth)
 
-`apps/admin-vite` does not exist yet. When it lands it deploys as a second Vercel project with its own root directory, the server-only variables, and the Neon branch for each environment. See [Backend](BACKEND.md).
+Today `apps/web` serves Payload and Better Auth at `/payload-api`, so the web project on Vercel also needs the backend variables for each environment: the Neon branch's pooled `DATABASE_URL`, `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, an https `BETTER_AUTH_URL`, and Bunny's zone, password and CDN URL. A Preview or Production deployment without them fails to start the API. The full list is in [Environments](ENVIRONMENT.md#payload-and-better-auth-built-in-w4a).
+
+No deployment runs migrations. Before a release that adds one, run it yourself over the branch's direct connection string:
+
+```bash
+APP_ENV=production DATABASE_URL='<direct connection string>' pnpm db:migrate
+```
+
+Pull requests can get their own Neon branch from [`neon-preview.yml`](../.github/workflows/neon-preview.yml) once its variables are set. In W4c the API moves to `apps/admin-vite`, a second Vercel project, at the same paths. See [Backend](BACKEND.md).
 
 ## Checklist before production
 
@@ -83,6 +91,7 @@ The Android app has three product flavors: `mobile`, `quest` and `pico` (added b
 - [ ] `ATELIER_LABS` is unset in Vercel Production.
 - [ ] Production uses live Stripe keys, the production RevenueCat keys, and its own Neon branch, PostHog project and Sentry projects.
 - [ ] `PAYLOAD_SECRET` and `BETTER_AUTH_SECRET` are unique to production.
+- [ ] `pnpm db:migrate:status` shows every migration applied on the production branch.
 - [ ] The app identity in `app.config.ts` is yours, not the starter's.
 
 [Back to the docs index](README.md)

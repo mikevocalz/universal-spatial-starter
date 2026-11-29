@@ -1,6 +1,6 @@
 # Monorepo map
 
-One pnpm workspace, one Turborepo pipeline, three apps and seven packages. Apps are thin: routes, platform config and native modules. Everything a screen renders lives in a package, so the phone, the headset and the browser run the same code.
+One pnpm workspace, one Turborepo pipeline, three apps and eight packages. Apps are thin: routes, platform config and native modules. Everything a screen renders lives in a package, so the phone, the headset and the browser run the same code.
 
 ```text
 universal-spatial-starter/
@@ -15,6 +15,7 @@ universal-spatial-starter/
 │   ├── camera/        @acme/camera   Camera Lab: VisionCamera 5 + on-device EfficientDet-Lite0
 │   ├── theme/         @acme/theme    Design tokens, generated theme.css / theme-native.css
 │   ├── assets/        @acme/assets   Fonts, bundled images, Rive files, the ATELIER seed catalog
+│   ├── payload/       @acme/payload  Payload v4 config, Better Auth, collections, migrations (W4a)
 │   └── config/        @acme/config   Shared TypeScript, ESLint and Prettier presets
 ├── tooling/           Install hooks, CI verifiers, asset builders and the `pnpm gen` scaffolder
 ├── vendor/            Vendored tarballs pnpm cannot fetch from a registry (Viro fork, nitro-canvas)
@@ -28,7 +29,7 @@ universal-spatial-starter/
 | App | Package name | What it is | Entry points |
 | --- | --- | --- | --- |
 | [`apps/mobile`](../apps/mobile) | `mobile` | Expo SDK 58 / React Native 0.88 app. Native tabs on compact phones, a native rail on tablets and unfolded foldables. Quest and PICO are Android build variants. | `app/` (Expo Router routes), `app.config.ts`, `eas.json`, `modules/` (local Expo modules: `atelier-navigation`, `native-navigation`, `reserved-regions`), `plugins/withNitroV1Pods.js`, `src/xr/` |
-| [`apps/web`](../apps/web) | `web` | Next.js 16 App Router with Turbopack and the React Compiler. Renders the same `@acme/app` screens through react-native-web. | `app/(shell)/` (routes), `app/labs/directions/` (W1 design directions, labs only), `lib/labs.ts`, `scripts/next.mjs` (loads the root `.env*` before Next starts) |
+| [`apps/web`](../apps/web) | `web` | Next.js 16 App Router with Turbopack and the React Compiler. Renders the same `@acme/app` screens through react-native-web. | `app/(shell)/` (routes), `app/labs/directions/` (W1 design directions, labs only), `lib/labs.ts`, `scripts/next.mjs` (loads the root `.env*` before Next starts), `app/payload-api/[...slug]/route.ts` (serves `@acme/payload` at `/payload-api` until W4c) |
 | [`apps/storybook`](../apps/storybook) | `storybook` | Storybook 10 with `@storybook/react-vite`, the a11y addon and Vitest browser tests. Stories live next to components in `packages/ui`. | `.storybook/`, `vitest.config.ts` |
 
 Thin routes: every route file in `apps/mobile/app` and `apps/web/app` imports a screen from `@acme/app` and renders it. Logic does not live in route files.
@@ -45,6 +46,7 @@ All packages are internal (`"private": true`, version `0.0.0`) and consumed as T
 | [`@acme/camera`](../packages/camera) | `.` | `CameraLab` (native; the web build renders nothing), the detection pipeline and the lab state machine. Model and checksum: [`packages/camera/assets/MODEL.md`](../packages/camera/assets/MODEL.md) |
 | [`@acme/theme`](../packages/theme) | `.`, `./theme.css`, `./theme-native.css`, `./switch` | `tokens.ts` is the only place a hex value may appear. `pnpm --filter @acme/theme build` regenerates both CSS files |
 | [`@acme/assets`](../packages/assets) | `.`, `./rive`, `./images`, `./seed/catalog` | Fonts, the bundled starter images, `.riv` files and their `manifest.json` / `contract.ts`, and the ATELIER seed (`seed/products.json`, `seed/catalog.ts`, `seed/media/`) |
+| [`@acme/payload`](../packages/payload) | `./config`, `./access`, `./roles`, `./env`, `./bags`, `./staged-upload`, `./handler` | Server only. The Payload config, Better Auth options, the `users`, `media` and `bags` collections, access rules, environment checks and migrations (`src/migrations`). See [Backend](BACKEND.md) |
 | [`@acme/config`](../packages/config) | `./typescript/*`, `./eslint/*`, `./prettier`, `./jest-rsc-preset.js` | Shared tool presets; every package's `tsconfig.json` and `eslint.config.*` extend these |
 
 ### How the packages depend on each other
@@ -53,6 +55,7 @@ All packages are internal (`"private": true`, version `0.0.0`) and consumed as T
 flowchart LR
   mobile[apps/mobile] --> app
   web[apps/web] --> app
+  web --> payload["@acme/payload"]
   storybook[apps/storybook] --> ui
   app["@acme/app"] --> ui["@acme/ui"]
   app --> spatial["@acme/spatial"]

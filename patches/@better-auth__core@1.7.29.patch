@@ -1,0 +1,15 @@
+diff --git a/dist/utils/is-api-error.mjs b/dist/utils/is-api-error.mjs
+--- a/dist/utils/is-api-error.mjs
++++ b/dist/utils/is-api-error.mjs
+@@ -2,6 +2,10 @@ import { APIError as APIError$1 } from "../error/index.mjs";
+ import { APIError } from "better-call";
+ // src/utils/is-api-error.ts
+ function isAPIError(error) {
+-	return error instanceof APIError || error instanceof APIError$1 || error?.name === "APIError";
++	// ATELIER patch (docs/evidence/W4/PATCHES.md): name match only with a
++	// numeric statusCode. Payload's APIError is also named "APIError" but
++	// carries a numeric `status` and no `statusCode`; rendering it as ours
++	// answers `200` with an empty body for a write that failed.
++	return error instanceof APIError || error instanceof APIError$1 || error?.name === "APIError" && typeof error.statusCode === "number";
+ }
+ export { isAPIError };

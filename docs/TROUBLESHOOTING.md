@@ -64,10 +64,19 @@ A `.riv` file in `packages/assets/rive` no longer matches `contract.ts` or `mani
 **`pnpm verify:nitro-pods` fails.**
 A Nitro V1 pod no longer compiles every Apple source nitrogen generated, which leaves that native view unregistered on iOS. Re-run nitrogen in the package and commit its output with the change.
 
+**Payload refuses to start: "Payload refuses to start in production without …" or "BETTER_AUTH_SECRET is required in production".**
+A production or staging build (`NODE_ENV=production`) is missing a backend variable. Set the ones the message names in the host for that environment; the list is in [Environments](ENVIRONMENT.md#payload-and-better-auth-built-in-w4a).
+
+**"Server-only values are exposed under a public prefix".**
+A secret or a database URL sits under a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` name, which would put it in the client bundle. Rename the variable without the prefix. This check runs in every environment.
+
+**`/payload-api` fails locally, or `pnpm db:migrate` cannot connect.**
+Postgres is not running, or `DATABASE_URL` in `.env.local` does not match it. Start the container from [Backend](BACKEND.md#run-it-locally), then run `pnpm db:migrate`.
+
 ## FAQ
 
 **Do I need a database or API keys to try it?**
-No. Every screen runs from the bundled seed catalog and local state. Payload, Better Auth and Neon are the next workstream; see [Backend](BACKEND.md).
+Not for the storefront. Every screen runs from the bundled seed catalog and local state. The backend at `/payload-api` (Payload and Better Auth) needs a local Postgres; see [Backend](BACKEND.md).
 
 **Can I use npm or yarn?**
 No. The workspace relies on pnpm catalogs, overrides, patches and `node-linker=hoisted`.

@@ -7,8 +7,8 @@
 // --target check (default)  Validates the catalog against its media, the
 //                           material list and the generated catalog.ts, then
 //                           prints a summary. Read-only; needs no database.
-// --target payload          Writes the catalog to Payload on Neon. Arrives with
-//                           the W4 backend; until then it explains and exits 1.
+// --target payload          Writes the catalog to Payload. Arrives with W5's
+//                           product collections; until then it explains and exits 1.
 // --json                    Prints the validated products as JSON instead.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -108,8 +108,8 @@ async function main() {
   if (values.target === 'check') return;
   if (values.target === 'payload') {
     console.error(
-      '\n`pnpm seed --target payload` writes this catalog to Payload on Neon. It arrives with the\n' +
-        'W4 backend (apps/admin-vite, ADR 0005), which is not in this repo yet. See docs/BACKEND.md.',
+      '\n`pnpm seed --target payload` writes this catalog to Payload. Payload is in (packages/payload,\n' +
+        'W4a) but has no product collections yet; they arrive with W5. See docs/BACKEND.md.',
     );
     process.exit(1);
   }

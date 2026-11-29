@@ -1,9 +1,9 @@
 {
- "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29; W2c shell routes (/shop, /spaces, /showroom, /inbox, /account, /search, /bag, /notifications) measured on macOS on feat/w2c-shell, 2026-11-29; android Hermes re-measured on feat/w2c-shell after merging W2a (#51), 2026-11-29, because the Android rail and drawer host first enters the bundle through the W2c shell",
+ "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29; W2c shell routes (/shop, /spaces, /showroom, /inbox, /account, /search, /bag, /notifications) measured on macOS on feat/w2c-shell, 2026-11-29; android Hermes re-measured on feat/w2c-shell after merging W2a (#51), 2026-11-29, because the Android rail and drawer host first enters the bundle through the W2c shell; web / re-measured by CI on PR #59 (feat/w4a-payload-auth), 2026-11-29: mounting Payload's route handler adds Turbopack's async-module loader (+449 B gzip) to the shared runtime chunk every route loads",
  "rule": "measured bytes + 3%, rounded down; a route missing here is checked against the median route budget",
  "measured": {
   "web": {
-   "/": 232043,
+   "/": 239040,
    "/_not-found": 135451,
    "/game": 306525,
    "/hybrid": 391193,
@@ -30,7 +30,7 @@
  "web": {
   "metric": "first-load client JS, sum of gzip level 9 per chunk",
   "routes": {
-   "/": 239004,
+   "/": 246211,
    "/_not-found": 139514,
    "/game": 315720,
    "/hybrid": 402928,

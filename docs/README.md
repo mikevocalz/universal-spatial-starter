@@ -18,7 +18,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | Page | What it covers |
 | --- | --- |
 | [Deployment](DEPLOYMENT.md) | Vercel for the web, EAS for the stores and headsets, the release checklist |
-| [Backend](BACKEND.md) | The planned Payload, Neon and Better Auth backend (W4), and the seed data |
+| [Backend](BACKEND.md) | Payload and Better Auth on Postgres and Neon: running it, migrations, and the seed data |
 | [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |
 | [Upgrading](UPGRADING.md) | Pulling starter releases into your project and moving dependencies forward |
 

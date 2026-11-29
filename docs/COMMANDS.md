@@ -41,9 +41,13 @@ Store builds of the native app go through EAS; see [Deployment](DEPLOYMENT.md).
 | --- | --- |
 | `pnpm seed` | Validates `packages/assets/seed/products.json` against its images, the material list, the lead products and the generated `catalog.ts`, and prints a summary. Read-only |
 | `pnpm seed --json` | Prints the validated catalog as JSON |
-| `pnpm seed --target payload` | Writes the catalog to Payload on Neon. Arrives with the W4 backend; until then it explains and exits 1 |
+| `pnpm seed --target payload` | Writes the catalog to Payload. Arrives with W5's product collections; until then it explains and exits 1 |
+| `pnpm db:migrate` | Runs pending Payload migrations against `DATABASE_URL` for the current `APP_ENV` |
+| `pnpm db:migrate:status` | Lists migrations and whether each ran |
+| `pnpm db:migrate:create <name>` | Writes a new migration from collection changes |
+| `pnpm db:types` | Regenerates Payload's TypeScript types |
 
-See [Backend](BACKEND.md#seed-data) for what the seed holds and how it reaches the database.
+The `db:*` commands load the root env files first through `tooling/with-env.mjs`, which runs any command with the same environment the apps get (`node tooling/with-env.mjs <command>`). See [Backend](BACKEND.md) for the database and the seed.
 
 ## Quality gates
 
