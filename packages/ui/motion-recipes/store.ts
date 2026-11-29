@@ -19,15 +19,13 @@ export interface Flight {
 export interface MotionRecipesState {
   /** Source rects by shared-element key, recorded when the card is pressed. */
   sharedSources: Record<string, Rect>;
-  /** Where the bag count sits on screen, or null when no header shows it. */
-  bagAnchor: Rect | null;
   /** Tokens in flight to the bag. */
   flights: readonly Flight[];
   /** Increments when a token lands; the bag count bumps on each change. */
   landings: number;
 }
 
-const initialState = (): MotionRecipesState => ({ sharedSources: {}, bagAnchor: null, flights: [], landings: 0 });
+const initialState = (): MotionRecipesState => ({ sharedSources: {}, flights: [], landings: 0 });
 
 export const motionRecipesStore = createStore<MotionRecipesState>(initialState);
 
@@ -40,6 +38,8 @@ let nextFlightId = 1;
 type Measure = () => Promise<Rect | null>;
 const sources = new Map<string, Measure>();
 const origins = new Map<string, Measure>();
+/** Mounted bag counts, newest last; the newest is the one on screen. */
+const anchors: Measure[] = [];
 
 function register(map: Map<string, Measure>, id: string, measure: Measure) {
   map.set(id, measure);
@@ -51,6 +51,13 @@ function register(map: Map<string, Measure>, id: string, measure: Measure) {
 export const motionRecipes = {
   registerSharedSource: (id: string, measure: Measure) => register(sources, id, measure),
   registerBagOrigin: (id: string, measure: Measure) => register(origins, id, measure),
+  registerBagAnchor(measure: Measure) {
+    anchors.push(measure);
+    return () => {
+      const at = anchors.lastIndexOf(measure);
+      if (at >= 0) anchors.splice(at, 1);
+    };
+  },
 
   /** Press handler, before navigating: record where the card's picture sits now. */
   async captureSharedElement(id: string) {
@@ -58,10 +65,14 @@ export const motionRecipes = {
     if (rect) motionRecipes.recordSharedSource(id, rect);
   },
 
-  /** After the bag accepts the item: fly a token from the origin `id` to the bag count. */
+  /**
+   * After the bag accepts the item: fly a token from the origin `id` to the
+   * bag count. Both are measured now, so a scrolled page or a moved header
+   * cannot leave a stale rect behind.
+   */
   async launchToBag(id: string) {
-    const rect = await origins.get(id)?.();
-    return motionRecipes.launch(rect ?? { x: 0, y: 0, width: 0, height: 0 });
+    const [from, to] = await Promise.all([origins.get(id)?.() ?? null, anchors.at(-1)?.() ?? null]);
+    return motionRecipes.launch(from, to);
   },
 
   recordSharedSource(key: string, rect: Rect) {
@@ -81,18 +92,13 @@ export const motionRecipes = {
     return rect;
   },
 
-  setBagAnchor(rect: Rect | null) {
-    motionRecipesStore.setState({ bagAnchor: isMeasurable(rect) ? rect : null });
-  },
-
   /**
    * Launch a token from `from` to the bag. With no bag on screen, or nothing
    * measurable to leave from, there is nowhere to fly: the landing counts
    * straight away so the count still answers the press.
    */
-  launch(from: Rect): number | null {
-    const to = motionRecipesStore.getState().bagAnchor;
-    if (!to || !isMeasurable(from)) {
+  launch(from: Rect | null, to: Rect | null): number | null {
+    if (!isMeasurable(from) || !isMeasurable(to)) {
       motionRecipesStore.setState((s) => ({ landings: s.landings + 1 }));
       return null;
     }
@@ -114,5 +120,6 @@ export const motionRecipes = {
     motionRecipesStore.setState(initialState());
     sources.clear();
     origins.clear();
+    anchors.length = 0;
   },
 };

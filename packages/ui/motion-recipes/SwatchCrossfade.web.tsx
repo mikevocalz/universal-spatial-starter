@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { createGsapTimeline } from 'kinetrell/web/gsap';
 import { GsapMotionProvider, Motion, useBrowserReducedMotion } from 'kinetrell/web/react';
 import { useInstanceStore, useStore } from '../use-instance-store';
@@ -7,14 +7,16 @@ import { compiledMaterialBlend, compiledSwatchCrossfade } from './grammar.ts';
 import type { WebTimeline } from './in-view.web.ts';
 import { layerKeys, layerTarget, type MaterialSwap, type SwatchCrossfadeProps } from './SwatchCrossfade.types.ts';
 
-function useSwapState(key: string) {
+function useSwapState(key: string, onSwap?: () => void) {
   const store = useInstanceStore(() => ({ current: key, previous: null as string | null }));
   const current = useStore(store, (s) => s.current);
   const previous = useStore(store, (s) => s.previous);
   useEffect(() => {
     const was = store.getState().current;
-    if (was !== key) store.setState({ current: key, previous: was });
-  }, [key, store]);
+    if (was === key) return;
+    onSwap?.();
+    store.setState({ current: key, previous: was });
+  }, [key, onSwap, store]);
   return { store, current, previous };
 }
 
@@ -49,11 +51,15 @@ export function SwatchCrossfade({ swatchKey, renderSwatch, className }: SwatchCr
 
 /** Web: a GSAP timeline over a plain object; `mix()` reads that object. */
 export function useMaterialSwap(materialKey: string): MaterialSwap {
-  const { store, current, previous } = useSwapState(materialKey);
-  const reduced = useBrowserReducedMotion('system');
   const blend = useRef({ mix: 1 });
+  // mix() must read 0 from the moment `from` is set, before the timeline exists.
+  const restart = useCallback(() => {
+    blend.current.mix = 0;
+  }, []);
+  const { store, current, previous } = useSwapState(materialKey, restart);
+  const reduced = useBrowserReducedMotion('system');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previous === null) return;
     const settle = () => store.setState({ previous: null });
     if (reduced) {

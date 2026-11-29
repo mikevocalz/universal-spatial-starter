@@ -20,8 +20,7 @@ test('shared element: an unmeasured card records nothing', () => {
 });
 
 test('add to bag: a flight goes to the anchor and lands once', () => {
-  motionRecipes.setBagAnchor(bag);
-  const id = motionRecipes.launch(button);
+  const id = motionRecipes.launch(button, bag);
   assert.ok(id !== null);
   assert.deepEqual(motionRecipesStore.getState().flights, [{ id, from: button, to: bag }]);
   motionRecipes.land(id!);
@@ -31,15 +30,14 @@ test('add to bag: a flight goes to the anchor and lands once', () => {
 });
 
 test('add to bag: with no bag on screen the count still bumps', () => {
-  assert.equal(motionRecipes.launch(button), null);
+  assert.equal(motionRecipes.launch(button, null), null);
   assert.equal(motionRecipesStore.getState().landings, 1);
   assert.equal(motionRecipesStore.getState().flights.length, 0);
 });
 
 test('add to bag: two quick presses make two flights', () => {
-  motionRecipes.setBagAnchor(bag);
-  const a = motionRecipes.launch(button);
-  const b = motionRecipes.launch(button);
+  const a = motionRecipes.launch(button, bag);
+  const b = motionRecipes.launch(button, bag);
   assert.notEqual(a, b);
   assert.equal(motionRecipesStore.getState().flights.length, 2);
 });
@@ -63,15 +61,27 @@ test('register: a stale unregister does not remove the newer view', async () => 
   assert.equal(motionRecipes.takeSharedSource('sofa-ines')?.x, 99);
 });
 
-test('add to bag: launchToBag flies from the registered origin', async () => {
-  motionRecipes.setBagAnchor(bag);
+test('add to bag: launchToBag measures origin and count at launch', async () => {
+  let anchor = bag;
+  motionRecipes.registerBagAnchor(async () => anchor);
   motionRecipes.registerBagOrigin('pdp-add', async () => button);
+  anchor = { ...bag, y: 80 };
   const id = await motionRecipes.launchToBag('pdp-add');
-  assert.deepEqual(motionRecipesStore.getState().flights, [{ id, from: button, to: bag }]);
+  assert.deepEqual(motionRecipesStore.getState().flights, [{ id, from: button, to: { ...bag, y: 80 } }]);
+});
+
+test('add to bag: the newest mounted count is the target, and unmounting it falls back', async () => {
+  motionRecipes.registerBagOrigin('pdp-add', async () => button);
+  motionRecipes.registerBagAnchor(async () => bag);
+  const unmountSheetCount = motionRecipes.registerBagAnchor(async () => ({ ...bag, x: 10 }));
+  await motionRecipes.launchToBag('pdp-add');
+  unmountSheetCount();
+  await motionRecipes.launchToBag('pdp-add');
+  assert.deepEqual(motionRecipesStore.getState().flights.map((f) => f.to.x), [10, bag.x]);
 });
 
 test('add to bag: an unknown origin still bumps the count', async () => {
-  motionRecipes.setBagAnchor(bag);
+  motionRecipes.registerBagAnchor(async () => bag);
   assert.equal(await motionRecipes.launchToBag('nowhere'), null);
   assert.equal(motionRecipesStore.getState().landings, 1);
 });

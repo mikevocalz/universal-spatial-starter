@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMotion } from 'kinetrell/native';
-import { useStore } from '../use-instance-store';
+import { useInstanceStore, useStore } from '../use-instance-store';
+import type { Point, Rect } from './geometry.ts';
 import { bagBumpMotion, bagTravelMotion } from './grammar.ts';
 import { KineticView, MeasuredView, measureWindow, type MeasuredViewRef } from './native-parts.native.tsx';
 import { motionRecipes, motionRecipesStore, type Flight } from './store.ts';
@@ -30,14 +31,10 @@ export function BagCountAnchor({ className, children }: BagCountAnchorProps) {
     motion.restart();
   }, [landings, motion]);
 
-  useEffect(() => () => motionRecipes.setBagAnchor(null), []);
-
-  const onLayout = useCallback(async () => {
-    motionRecipes.setBagAnchor(await measureWindow(ref.current));
-  }, []);
+  useEffect(() => motionRecipes.registerBagAnchor(() => measureWindow(ref.current)), []);
 
   return (
-    <MeasuredView ref={ref} collapsable={false} onLayout={onLayout} className={className}>
+    <MeasuredView ref={ref} collapsable={false} className={className}>
       <KineticView motion={motion} target="count">
         {children}
       </KineticView>
@@ -45,8 +42,11 @@ export function BagCountAnchor({ className, children }: BagCountAnchorProps) {
   );
 }
 
-function FlightToken({ flight }: { flight: Flight }) {
-  const definition = useMemo(() => bagTravelMotion(flight.from, flight.to), [flight]);
+function FlightToken({ flight, origin }: { flight: Flight; origin: Point }) {
+  const definition = useMemo(() => {
+    const local = (r: Rect): Rect => ({ ...r, x: r.x - origin.x, y: r.y - origin.y });
+    return bagTravelMotion(local(flight.from), local(flight.to));
+  }, [flight, origin]);
   const land = useCallback(() => motionRecipes.land(flight.id), [flight.id]);
   const motion = useMotion(definition, { autoplay: true, reducedMotion: 'system', onComplete: land });
   return (
@@ -57,15 +57,22 @@ function FlightToken({ flight }: { flight: Flight }) {
 }
 
 /**
- * Mount once at the app root, above every screen, filling the window: flight
- * coordinates are window coordinates.
+ * Mount once at the app root, above every screen, filling it. Flight rects
+ * are window coordinates; the layer measures its own window origin (a status
+ * bar or inset can move it) and flies tokens relative to it.
  */
 export function BagTravelLayer() {
   const flights = useStore(motionRecipesStore, (s) => s.flights);
+  const ref = useRef<MeasuredViewRef | null>(null);
+  const store = useInstanceStore<{ origin: Point }>(() => ({ origin: { x: 0, y: 0 } }));
+  const origin = useStore(store, (s) => s.origin);
+  const onLayout = useCallback(() => {
+    ref.current?.measureInWindow((x, y) => store.setState({ origin: { x, y } }));
+  }, [store]);
   return (
-    <MeasuredView pointerEvents="none" className="absolute inset-0">
+    <MeasuredView ref={ref} collapsable={false} onLayout={onLayout} pointerEvents="none" className="absolute inset-0">
       {flights.map((flight) => (
-        <FlightToken key={flight.id} flight={flight} />
+        <FlightToken key={flight.id} flight={flight} origin={origin} />
       ))}
     </MeasuredView>
   );

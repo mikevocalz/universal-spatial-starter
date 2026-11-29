@@ -33,10 +33,14 @@ export function SharedElementTarget({ id, className, children }: SharedElementTa
   const definition = useStore(store, (s) => s.definition);
   const motion = useMotion(definition, { autoplay: true, reducedMotion: 'system' });
 
+  // onLayout can fire again before the first measure resolves; the first call
+  // claims the source rect synchronously so a second one cannot cancel it.
+  const claimed = useRef(false);
   const onLayout = useCallback(async () => {
-    if (store.getState().definition !== sharedElementRest.pending) return;
-    const last = await measureWindow(ref.current);
+    if (claimed.current || store.getState().definition !== sharedElementRest.pending) return;
+    claimed.current = true;
     const first = motionRecipes.takeSharedSource(id);
+    const last = first ? await measureWindow(ref.current) : null;
     store.setState({
       definition: first && isMeasurable(last) ? sharedElementMotion(first, last) : sharedElementRest.visible,
     });

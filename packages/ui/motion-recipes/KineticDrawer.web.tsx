@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
 import { compiledDrawer } from './grammar.ts';
 import { usePresence } from './presence.web.ts';
@@ -26,6 +26,9 @@ export function KineticDrawer({ open, onClose, label, children, className }: Kin
   const { mounted, onTimeline } = usePresence(open);
   const panel = useRef<HTMLDivElement | null>(null);
   const opener = useRef<Element | null>(null);
+  // An inline onClose changes identity every render; keying the listener on
+  // it would re-run the effect, whose cleanup returns focus to the opener.
+  const close = useEffectEvent(() => onClose());
 
   useEffect(() => {
     if (open && mounted) panel.current?.focus();
@@ -37,7 +40,7 @@ export function KineticDrawer({ open, onClose, label, children, className }: Kin
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        close();
         return;
       }
       if (e.key !== 'Tab' || !panel.current) return;
@@ -61,7 +64,7 @@ export function KineticDrawer({ open, onClose, label, children, className }: Kin
       document.removeEventListener('keydown', onKey);
       if (opener.current instanceof HTMLElement) opener.current.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!mounted) return null;
   return (

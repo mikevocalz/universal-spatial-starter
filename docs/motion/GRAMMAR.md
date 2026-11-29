@@ -47,7 +47,7 @@ All in `packages/ui/motion-recipes/`, exported from `@acme/ui/motion-recipes` (b
 | Staggered bento reveal | `bentoRevealMotion(count)` | `BentoReveal.native.tsx`: plays on mount | `BentoReveal.web.tsx`: plays the first time it is in view | `StaggeredBento` | "bento modules start one stagger apart…" |
 | Image reveal | `imageRevealMotion` | `ImageReveal.native.tsx` | `ImageReveal.web.tsx`: the veil is not in server HTML | `ImageReveal` | "image reveal ends with the veil gone…" |
 | Swatch crossfade, 3D material hook | `swatchCrossfadeMotion`, `materialBlendMotion` | `SwatchCrossfade.native.tsx`, `useMaterialSwap` reads the native playhead | `SwatchCrossfade.web.tsx`, `useMaterialSwap` runs a GSAP timeline over a plain object | `SwatchCrossfade` | "swatch crossfade ends…", "material blend runs mix…", `swatch-layers.test.ts` (3) |
-| Add to bag, travel to the count | `bagTravelMotion(from, to)`, `bagBumpMotion` | `BagTravel.native.tsx` | `BagTravel.web.tsx` | `AddToBagTravel` | "bag token travels centre to centre…", "bag bump…", `store.test.ts` "add to bag: …" (5) |
+| Add to bag, travel to the count | `bagTravelMotion(from, to)`, `bagBumpMotion` | `BagTravel.native.tsx` | `BagTravel.web.tsx` | `AddToBagTravel` | "bag token travels centre to centre…", "bag bump…", `store.test.ts` "add to bag: …" (6) |
 | Drawer open and close (web) | `drawerMotion` | platform drawer (W2) | `KineticDrawer.web.tsx`: modal dialog, focus trap, Escape, focus return | `Drawer` | "drawer opens to a full scrim…" |
 | Expandable panels (web) | `disclosureMotion` | `@expo/ui` `Collapsible` (platform) | `Collapsible.web.tsx` through `presence.web.ts` | `ExpandablePanels` | "disclosure opens to its content height" |
 | Scroll-driven home hero (web) | `scrollHeroMotion` | none: native scroll stays native | `ScrollHero.web.tsx` in `SmoothScrollArea`; on `/` through `packages/app/screens/ShowcaseScroll.web.tsx` | `ScrollDrivenHero` | "scroll hero rests on its first frame…" |
@@ -65,6 +65,7 @@ onPress={async () => { await motionRecipes.captureSharedElement(slug); router.pu
 <SharedElementTarget id={slug} className="aspect-[4/5] w-full">{picture}</SharedElementTarget>
 
 // Bag: mount the layer once at the root, wrap the count and the button.
+// Origin and count are measured at launch, so scrolling cannot stale them.
 <BagTravelLayer />
 <BagCountAnchor><BagCount /></BagCountAnchor>
 <AddToBagOrigin id="pdp-add"><Button title="Add to bag" onPress={add} /></AddToBagOrigin>

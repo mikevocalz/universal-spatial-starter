@@ -47,17 +47,25 @@ export function SmoothScrollArea({ children, className, contentClassName, label 
     const nodes = { wrapper: wrapper.current, content: content.current };
     let stop: (() => void) | null = null;
     let cancelled = false;
-    void Promise.all([import('kinetrell/web/lenis'), import('kinetrell/web/gsap-lenis')]).then(
-      ([{ createKinetrellLenis }, { connectGsapLenis }]) => {
+    Promise.all([import('kinetrell/web/lenis'), import('kinetrell/web/gsap-lenis')])
+      .then(([{ createKinetrellLenis }, { connectGsapLenis }]) => {
         if (cancelled) return;
         const owned = createKinetrellLenis({ ...nodes, autoRaf: false, anchors: false, allowNestedScroll: true });
-        const disconnect = connectGsapLenis(owned.lenis);
-        stop = () => {
-          disconnect();
+        try {
+          const disconnect = connectGsapLenis(owned.lenis);
+          stop = () => {
+            disconnect();
+            owned.destroy();
+          };
+        } catch (error) {
           owned.destroy();
-        };
-      },
-    );
+          throw error;
+        }
+      })
+      .catch((error: unknown) => {
+        // Native scrolling stays; smoothing is an enhancement.
+        console.warn('SmoothScrollArea: Lenis did not start', error);
+      });
     return () => {
       cancelled = true;
       stop?.();

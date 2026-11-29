@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { compileMotion } from 'kinetrell/core';
 import { GsapMotionProvider, Motion, useBrowserReducedMotion } from 'kinetrell/web/react';
 import { useStore } from '../use-instance-store';
@@ -33,20 +33,7 @@ export function BagCountAnchor({ className, children }: BagCountAnchorProps) {
   const landings = useStore(motionRecipesStore, (s) => s.landings);
   const seen = useRef(landings);
 
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const report = () => motionRecipes.setBagAnchor(rectOf(node));
-    report();
-    const observer = new ResizeObserver(report);
-    observer.observe(node);
-    window.addEventListener('resize', report);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', report);
-      motionRecipes.setBagAnchor(null);
-    };
-  }, []);
+  useEffect(() => motionRecipes.registerBagAnchor(async () => rectOf(ref.current)), []);
 
   useEffect(() => {
     if (landings === seen.current) return;

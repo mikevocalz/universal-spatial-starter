@@ -18,7 +18,9 @@ export function usePlayInView<E extends Element>() {
 
   const onTimeline = useCallback((tl: WebTimeline) => {
     timeline.current = tl;
-    if (tl && seen.current) tl.play();
+    // A rebuilt timeline (a module added, the motion setting flipped) after
+    // the reveal has been seen shows its end state; it does not replay.
+    if (tl && seen.current) tl.progress(1);
   }, []);
 
   useEffect(() => {

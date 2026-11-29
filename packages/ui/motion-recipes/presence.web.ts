@@ -28,7 +28,9 @@ export function usePresence(open: boolean, { animateFirstOpen = true } = {}) {
     }
     if (!isMounted) return;
     const tl = timeline.current;
-    if (!tl || reduced) {
+    // A timeline still at its start (closed in the same tick it opened) has
+    // nothing to reverse and would never fire onReverseComplete.
+    if (!tl || reduced || tl.progress() === 0) {
       store.setState({ mounted: false });
       return;
     }
