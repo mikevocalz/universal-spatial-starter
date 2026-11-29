@@ -1,0 +1,42 @@
+# tooling/verify-motion-browser.mjs on 346efd2 (feat/kit-motion-kinetrell), Kinetrell 189aab3.
+# Production Storybook (storybook build, served statically) and production web (next build, next start), Chromium headless, Playwright 1.65.1, 2026-11-29.
+
+PASS  storybook: Lenis is mounted on the scroll area
+PASS  storybook: exactly one rAF loop does motion work  ({"frames":79,"loops":[1,3],"workingLoops":[1],"idleLoops":[3],"loopOrigins":{"1":"at u (http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:19166) | at Object.wake (http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:19631) | at fn (http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:20048) | at http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:55305","3":"at e (http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:85247) | at e.enable (http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:109989) | at e.register (http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:109190) | at $t (http://127.0.0.1:PORT/assets/gsap-BaCNTGjY.js:1:16512)"}})
+PASS  storybook: every other recurring loop is idle (at most ScrollTrigger's keep-alive)  ({"idleLoops":[3]})
+PASS  storybook: Lenis scroll writes all happen on that loop (no Lenis loop of its own)  ({"lenisWrites":76,"lenisChains":[1]})
+PASS  storybook: GSAP style writes during rAF all happen on that same loop  ({"gsapWrites":166,"gsapChains":[1]})
+PASS  storybook: hero copy fades as the page scrolls (scrub is live)  ({"copyOpacity":0})
+PASS  keyboard: Home goes to the top; ArrowDown, PageDown and Space scroll down; End reaches the bottom  ({"Home":[null,0],"ArrowDown":[0,40],"PageDown":[40,800],"Space":[800,960],"End":[960,960],"max":960})
+PASS  screen reader: focus moving below the fold scrolls there and stays  ({"focusSoon":110,"focusLater":110})
+PASS  screen reader: scrollIntoView lands and stays  ({"intoSoon":672,"intoLater":672})
+PASS  anchor: the link scrolls its target to the top of the scroll area  ({"hash":"#collections","targetTop":0,"scrollTop":640})
+PASS  anchor: Tab continues from the target (focus moved with the jump)  ({"focusedAfterAnchor":"Collection list"})
+PASS  nested: wheel over the inner list scrolls the list, not the page  ({"nestedTop":120,"outerBefore":640,"outerAfter":640})
+PASS  reduced: no Lenis on the scroll area
+PASS  reduced: the hero rests on its first frame and does not scrub  ({"copy":1})
+PASS  reduced: bento modules are at full opacity without playing  ({"bento":[1,1,1,1,1]})
+PASS  reduced: the image veil is drawn back (scaleY 0)  ({"veil":"matrix(1, 0, 0, 0, 0, 0)"})
+PASS  reduced: the drawer opens straight to its end state  ({"panel":"matrix(1, 0, 0, 1, 0, 0)"})
+PASS  drawer: focus moves in, Tab stays inside, Escape closes and returns focus  ({"inside":true,"stillInside":true,"backOnOpener":true})
+PASS  shared element: the product page picture starts over the card and lands in place  ({"flying":"matrix(0.6119, 0, 0, 0.6119, 141.272, 0)","landed":"matrix(1, 0, 0, 1, 0, 0)"})
+PASS  bento: modules rise in and all end at full opacity  ({"bento":[1,1,1,1,1]})
+PASS  image reveal: the veil draws back to scaleY 0  ({"veil":"matrix(1, 0, 0, 0, 0, 0)"})
+PASS  swatch: the new photo fades in over the old, then the old one is dropped  ({"during":2,"after":1})
+PASS  swatch: the material hook runs the same swap  ({"hookDuring":"3D material: ivory-boucle to sage-wool","hookAfter":"3D material: sage-wool"})
+PASS  add to bag: a token flies, lands and the count updates  ({"tokens":1,"tokensAfter":0,"bag":"Bag 1"})
+PASS  panels: opens from 0 to its content height, closes and unmounts  ({"opening":2.3125,"open":64,"closed":0})
+PASS  panels: the panel open in the first render starts open
+PASS  kit: entrance presets start offset and come to rest (FadeIn, ScaleIn, SlideUp)  ({"early":{"slide":"matrix(1, 0, 0, 1, 0, 24)","scale":"matrix(0.94, 0, 0, 0.94, 0, 0)"},"rest":{"fade":"matrix(1, 0, 0, 1, 0, 0)","scale":"matrix(1, 0, 0, 1, 0, 0)","slide":"matrix(1, 0, 0, 1, 0, 0)"}})
+PASS  kit: the badge status light breathes (opacity moves between samples)  ({"samples":[0.3508,0.5471,0.8913,0.9965,0.7992,0.4573]})
+PASS  kit: one rAF loop drives it (GSAP ticker)  ({"frames":67,"loops":[1]})
+PASS  kit: the switch thumb slides to its other side and stops  ({"before":"matrix(1, 0, 0, 1, 26, 0)","sliding":"matrix(1, 0, 0, 1, 16.2014, 0)","after":"matrix(1, 0, 0, 1, 2, 0)"})
+PASS  kit reduced: the presets are at rest at once  ({"still":["matrix(1, 0, 0, 1, 0, 0)","matrix(1, 0, 0, 1, 0, 0)","matrix(1, 0, 0, 1, 0, 0)"]})
+PASS  web /: Lenis is mounted on the home scroll area
+PASS  web /: exactly one rAF loop does motion work  ({"frames":78,"loops":[1,2],"workingLoops":[1],"idleLoops":[2],"loopOrigins":{"1":"at t (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:17460) | at Object.wake (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:17909) | at eY (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:18318) | at module evaluation (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:54841)","2":"at t (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:108853) | at t.enable (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:108878) | at t.register (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:108004) | at eS (http://127.0.0.1:PORT/_next/static/chunks/3th9nb-twom14.js:1:14819)"}})
+PASS  web /: every other recurring loop is idle (at most ScrollTrigger's keep-alive)  ({"idleLoops":[2]})
+PASS  web /: Lenis scroll writes all happen on that loop (no Lenis loop of its own)  ({"lenisWrites":76,"lenisChains":[1]})
+PASS  web /: GSAP style writes during rAF all happen on that same loop  ({"gsapWrites":152,"gsapChains":[1]})
+PASS  web /: PageDown scrolls the home page
+PASS  web / reduced: no Lenis
+{"total":38,"failed":0}

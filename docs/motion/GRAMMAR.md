@@ -125,6 +125,8 @@ In the Timing column, `kit` is `kitMotion`.
 | chart intros | `barIntroMotion`, `donutIntroMotion`, `lineIntroMotion` | Reanimated `withTiming` (native), a `requestAnimationFrame` loop (web) | 700, 800, 900 ms, `cubic.out` |
 | chart selection dot (native) | `selectionDotTransition` | Reanimated `withSpring` 50 / 900 | `kit.spring.selectionDot` |
 
+`tooling/verify-motion-browser.mjs` drives the kit too: the entrance presets start offset and come to rest, a badge status light breathes on GSAP's ticker with no other loop running, the switch thumb slides and stops, and under reduced motion the presets are at rest at once. Run output: [kit-motion-browser-run.txt](../evidence/W1/kit-motion-browser-run.txt) (38 of 38 PASS).
+
 Two behaviours changed on purpose, both to follow rule 4: the kit motions take `reducedMotion: 'system'`, so the reticle, the beam frame and the full-motion presets rest at their end under the OS setting (they used to keep moving unless the caller passed a flag), and the presets' authored reduced siblings take `'never'`, since they are the reduced-motion version.
 
 Left as they are: Tailwind `transition-*` classes on hover and press (CSS, not a motion API), `BlurText.web`'s CSS filter transition, the game clock in `packages/app/screens/GameScreen.tsx` (a simulation tick on `requestAnimationFrame`, not an animation), and the render loops of the three.js, Skia WASM and GPU canvases (law 6: they animate their own scenes).
