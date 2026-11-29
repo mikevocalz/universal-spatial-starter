@@ -136,8 +136,9 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     await payload.db.migrate({ migrations: migrations as never });
 
     const { seedContent } = await import('../seed/content.ts');
-    const first = await seedContent(payload, { catalogPhotos: false });
-    assert.deepEqual(first, { media: 24, materials: 12, products: 50, pages: 1 });
+    // No Medusa here, so the seed writes the product documents itself.
+    const first = await seedContent(payload, { catalogPhotos: false, products: 'create' });
+    assert.deepEqual(first, { media: 24, materials: 12, products: 50, attached: 0, waiting: 0, pages: 1 });
     await staff('merchandiser');
     await staff('designer');
     await staff('customer');
@@ -150,7 +151,7 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
 
   it('seeds once: a second run creates nothing', async () => {
     const { seedContent } = await import('../seed/content.ts');
-    assert.deepEqual(await seedContent(payload, { catalogPhotos: false }), { media: 0, materials: 0, products: 0, pages: 0 });
+    assert.deepEqual(await seedContent(payload, { catalogPhotos: false, products: 'create' }), { media: 0, materials: 0, products: 0, attached: 0, waiting: 0, pages: 0 });
     // The bundled photographs went to Bunny under their own keys.
     assert.ok([...bunny.keys()].some((key) => key.endsWith('arc-sofa-lifestyle-1264.webp')));
   });

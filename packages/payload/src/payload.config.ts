@@ -2,7 +2,8 @@
 // payload.config.ts: Postgres on Neon through `postgresAdapter`, Better Auth
 // on Payload through @delmaredigital/payload-better-auth, Bunny for media
 // bytes (docs/adr/0011-neon-and-bunny-media.md). W5 added the storefront
-// content collections (pages, products, materials, 3D models).
+// content collections (pages, products, materials, 3D models). M1 added the
+// Medusa sync's service account and the option collections it fills.
 // apps/admin-vite renders the admin from this config.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +19,9 @@ import { Bags } from './collections/Bags.ts';
 import { Materials } from './collections/Materials.ts';
 import { Media } from './collections/Media.ts';
 import { Pages } from './collections/Pages.ts';
+import { OptionValues, ProductOptions } from './collections/ProductOptions.ts';
 import { Products } from './collections/Products.ts';
+import { ServiceAccounts } from './collections/ServiceAccounts.ts';
 import { SpatialModels } from './collections/SpatialModels.ts';
 import { Users } from './collections/Users.ts';
 import { readServerEnv } from './env.ts';
@@ -69,7 +72,7 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
-  collections: [Users, Media, Bags, Pages, Products, Materials, SpatialModels],
+  collections: [Users, ServiceAccounts, Media, Bags, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.
