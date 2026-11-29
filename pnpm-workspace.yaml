@@ -322,6 +322,10 @@ catalog:
   # The Medusa CLI loads medusa-config.ts and src/ through ts-node with its
   # SWC transpiler (`"ts-node": { "swc": true }` in apps/medusa/tsconfig.json).
   ts-node: 10.9.2
+  # Stripe's Node SDK for the Stripe Tax provider (apps/medusa/src/modules/stripe-tax)
+  # and for signing webhook test payloads. Same major as @medusajs/payment-stripe
+  # 2.23.1 (stripe ^23.1.0), so pnpm installs one copy.
+  stripe: 23.2.0
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0

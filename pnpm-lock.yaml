@@ -539,6 +539,9 @@ catalogs:
     storybook:
       specifier: 10.6.9
       version: 10.6.9
+    stripe:
+      specifier: 23.2.0
+      version: 23.2.0
     tailwind-merge:
       specifier: 3.7.1
       version: 3.7.1
@@ -725,6 +728,9 @@ importers:
       '@medusajs/medusa':
         specifier: 'catalog:'
         version: 2.23.1(10f401711996a7f16dfe74ce9ae6bdf0)
+      stripe:
+        specifier: 'catalog:'
+        version: 23.2.0(@types/node@26.6.11)
     devDependencies:
       '@acme/config':
         specifier: workspace:*
