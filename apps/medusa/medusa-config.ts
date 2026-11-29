@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, Modules } from "@medusajs/framework/utils"
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
 import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
+import { stripeTaxOptions } from "./src/tax-providers"
 
 // Loads apps/medusa/.env (and .env.<NODE_ENV>) into process.env; values
 // already in the environment win.
@@ -11,6 +12,16 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd())
 const env = readMedusaEnv()
 const stripe = stripeOptions()
 const payloadSync = payloadSyncOptions()
+const stripeTax = stripeTaxOptions()
+// A payment provider that declines every authorisation, so the integration
+// suite can test a failed payment without Stripe. Registered only under Jest
+// (NODE_ENV=test) on a local database. It lives under src/ because Medusa
+// resolves a relative provider path there (@medusajs/utils
+// dist/common/normalize-import-path-with-source.js).
+const declineProvider =
+  process.env.NODE_ENV === "test" && !env.strict
+    ? [{ resolve: "./src/modules/test-decline-payment", id: "decline" }]
+    : []
 
 // Infrastructure modules on Postgres, in every environment: no Redis and
 // none of Medusa's in-memory defaults (docs/adr/0013-medusa-on-postgres-only.md).
@@ -99,11 +110,23 @@ module.exports = defineConfig({
     {
       resolve: "@medusajs/medusa/payment",
       options: {
-        providers: stripe
-          ? [{ resolve: "@medusajs/medusa/payment-stripe", id: "stripe", options: stripe }]
-          : [],
+        providers: [
+          ...(stripe ? [{ resolve: "@medusajs/medusa/payment-stripe", id: "stripe", options: stripe }] : []),
+          ...declineProvider,
+        ],
       },
     },
+    // Stripe Tax as a Tax Module provider (M4, src/modules/stripe-tax). Without
+    // STRIPE_API_KEY only Medusa's built-in tp_system is registered, and
+    // src/tax-providers.ts allows that on a local database only.
+    {
+      resolve: "@medusajs/medusa/tax",
+      options: {
+        providers: stripeTax ? [{ resolve: "./src/modules/stripe-tax", id: "stripe", options: stripeTax }] : [],
+      },
+    },
+    // White-glove delivery slots (M4).
+    { resolve: "./src/modules/delivery-slot" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.

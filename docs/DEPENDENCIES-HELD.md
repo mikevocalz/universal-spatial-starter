@@ -26,6 +26,7 @@ Checked on 2026-11-28 with `pnpm outdated -r`, `npx expo install --check` in `ap
 | `react-native-worklets` | 0.13.0 | 0.14.0 | `0.13.0` | 2026-11-28 |
 | `react-native-keyboard-controller` | 1.22.7 | 1.24.0 | `1.22.7` | 2026-11-28 |
 | `react-native-svg` | 15.16.0 | 15.16.1 | `15.16.0` | 2026-11-28 |
+| `@sentry/react-native` | 8.28.1 | 8.37.0 | `~8.28.1` | 2026-11-29 |
 
 ## Release-age gate
 

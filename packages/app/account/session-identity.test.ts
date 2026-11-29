@@ -1,0 +1,73 @@
+// The identity relay: which session reads reach the provider sinks, and what
+// the Sentry sink sends. Driven with plain session snapshots, no React.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { registerObservabilitySink, resetObservabilityHubForTests, setObservabilityUser } from '@acme/observability/hub';
+import { sentryIdentity } from './identity-sinks.ts';
+import { createIdentityRelay, identityFromSession, type IdentityChange } from './session-identity.ts';
+
+const user = (id: string) => ({ user: { id }, isPending: false, error: null });
+const signedOut = { user: null, isPending: false, error: null };
+
+test('a pending read or a failed read is unknown, never a sign-out', () => {
+  assert.equal(identityFromSession({ user: null, isPending: true, error: null }), undefined);
+  assert.equal(identityFromSession({ user: null, isPending: false, error: new Error('offline') }), undefined);
+  assert.equal(identityFromSession(signedOut), null);
+  assert.equal(identityFromSession(user('usr_1')), 'usr_1');
+  // A user from the cache still counts while a refetch fails.
+  assert.equal(identityFromSession({ user: { id: 'usr_1' }, isPending: false, error: new Error('offline') }), 'usr_1');
+});
+
+test('only confirmed changes reach the sinks, with the previous id', () => {
+  const seen: IdentityChange[] = [];
+  const relay = createIdentityRelay([(change) => seen.push(change)]);
+  relay.publish(undefined);
+  relay.publish(null);
+  relay.publish(null);
+  relay.publish(undefined);
+  relay.publish('usr_1');
+  relay.publish('usr_1');
+  relay.publish(null);
+  relay.publish('usr_2');
+  relay.publish('usr_3');
+  assert.deepEqual(seen, [
+    { userId: null, previous: undefined },
+    { userId: 'usr_1', previous: null },
+    { userId: null, previous: 'usr_1' },
+    { userId: 'usr_2', previous: null },
+    { userId: 'usr_3', previous: 'usr_2' },
+  ]);
+  assert.equal(relay.current(), 'usr_3');
+});
+
+test('a sink that throws does not stop the others hearing a sign-out', () => {
+  const warnings: string[] = [];
+  const heard: (string | null)[] = [];
+  const relay = createIdentityRelay(
+    [
+      () => {
+        throw new Error('boom');
+      },
+      ({ userId }) => heard.push(userId),
+    ],
+    (message) => warnings.push(message),
+  );
+  relay.publish('usr_1');
+  relay.publish(null);
+  assert.deepEqual(heard, ['usr_1', null]);
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[1] ?? '', /sign-out/);
+});
+
+test('Sentry: the hub gets the id on sign-in and null on sign-out, replayed to an SDK that loads later', () => {
+  resetObservabilityHubForTests();
+  const relay = createIdentityRelay([sentryIdentity(setObservabilityUser)]);
+  // Signed in before the SDK chunk loaded (web loads Sentry after load).
+  relay.publish('usr_1');
+  const users: (string | null)[] = [];
+  registerObservabilitySink({ capture: () => undefined, span: (_d, _n, _a, callback) => callback(), setTags: () => undefined, setUser: (id) => users.push(id) });
+  relay.publish(null);
+  relay.publish('usr_2');
+  assert.deepEqual(users, ['usr_1', null, 'usr_2']);
+  resetObservabilityHubForTests();
+});

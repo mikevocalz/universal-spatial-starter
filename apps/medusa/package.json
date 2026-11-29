@@ -30,7 +30,8 @@
     "cron-parser": "catalog:",
     "jose": "catalog:",
     "pg": "catalog:",
-    "pg-boss": "catalog:"
+    "pg-boss": "catalog:",
+    "stripe": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

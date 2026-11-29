@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { featureFlags } from '@acme/app/navigation/registry';
 import { ShowcaseScreen } from '@acme/app/screens/ShowcaseScreen';
+import { SHOWCASE_DEMOS } from '@acme/app/screens/showcase-demos';
 
 const LABS = featureFlags({ production: process.env.NODE_ENV === 'production' }).labs;
 
@@ -17,5 +18,5 @@ export default function Index() {
   useEffect(() => {
     if (!LABS) router.dismissTo('/shop');
   }, [router]);
-  return LABS ? <ShowcaseScreen /> : null;
+  return LABS ? <ShowcaseScreen demos={SHOWCASE_DEMOS} /> : null;
 }

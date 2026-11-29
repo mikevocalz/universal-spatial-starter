@@ -58,7 +58,12 @@
     "./content/model": "./content/model.ts",
     "./content/PageSections": "./content/PageSections.tsx",
     "./screens/roots/ProductScreen": "./screens/roots/ProductScreen.tsx",
-    "./content/load": "./content/load.ts"
+    "./content/load": "./content/load.ts",
+    "./screens/RecoveryScreen": {
+      "react-native": "./screens/RecoveryScreen.native.tsx",
+      "default": "./screens/RecoveryScreen.web.tsx"
+    },
+    "./copy/recovery": "./copy/recovery.ts"
   },
   "sideEffects": false,
   "scripts": {
@@ -70,6 +75,7 @@
     "@acme/assets": "workspace:*",
     "@acme/auth": "workspace:*",
     "@acme/camera": "workspace:*",
+    "@acme/observability": "workspace:*",
     "@acme/spatial": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
