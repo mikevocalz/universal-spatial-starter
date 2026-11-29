@@ -104,6 +104,13 @@ export const NAV_REGISTRY = [
   { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'planned', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in' },
   { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'planned', surfaces: ['stack'], label: 'Showroom room', apps: BOTH },
   { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'planned', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in' },
+  // Account and sign-in (W4b). They live in the Account tab's stack, so a
+  // sign-in started from the tab comes back to it.
+  { id: 'sign-in', contentGlobal: 'sign-in', path: '/account/sign-in', status: 'live', surfaces: ['stack'], label: 'Sign in', apps: BOTH, auth: 'signed-out' },
+  { id: 'sign-up', contentGlobal: 'sign-up', path: '/account/sign-up', status: 'live', surfaces: ['stack'], label: 'Create an account', apps: BOTH, auth: 'signed-out' },
+  { id: 'verify-email', contentGlobal: 'verify-email', path: '/account/verify-email', status: 'live', surfaces: ['stack'], label: 'Check your email', apps: BOTH },
+  { id: 'forgot-password', contentGlobal: 'forgot-password', path: '/account/forgot-password', status: 'live', surfaces: ['stack'], label: 'Reset password', apps: BOTH, auth: 'signed-out' },
+  { id: 'reset-password', contentGlobal: 'reset-password', path: '/account/reset-password', status: 'live', surfaces: ['stack'], label: 'New password', apps: BOTH },
   { id: 'account-addresses', contentGlobal: 'addresses', path: '/account/addresses', status: 'planned', surfaces: ['stack'], label: 'Addresses', apps: BOTH, roles: ['customer'] },
   { id: 'account-settings', contentGlobal: 'account-settings', path: '/account/settings', status: 'planned', surfaces: ['stack'], label: 'Account settings', apps: BOTH, auth: 'signed-in' },
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
@@ -118,7 +125,6 @@ export const NAV_REGISTRY = [
   { id: 'consultation', contentGlobal: 'consultation-detail', path: '/consultations/[id]', status: 'planned', surfaces: ['stack'], label: 'Consultation', apps: BOTH, auth: 'signed-in' },
   { id: 'consultation-call', contentGlobal: 'video-call', path: '/consultations/[id]/call', status: 'planned', surfaces: ['stack'], label: 'Video call', apps: BOTH, auth: 'signed-in' },
   { id: 'quote', contentGlobal: 'quote-detail', path: '/quotes/[id]', status: 'planned', surfaces: ['stack'], label: 'Quote', apps: BOTH, roles: ['customer', ...STAFF] },
-  { id: 'sign-in', contentGlobal: 'sign-in', path: '/sign-in', status: 'planned', surfaces: ['stack'], label: 'Sign in', apps: BOTH, auth: 'signed-out' },
   { id: 'onboarding', contentGlobal: 'onboarding', path: '/onboarding', status: 'planned', surfaces: ['stack'], label: 'Welcome', apps: BOTH },
   { id: 'content-page', contentGlobal: 'content-page', path: '/[slug]', status: 'planned', surfaces: ['stack'], label: 'Page', apps: BOTH },
 ] as const satisfies readonly NavEntry[];
@@ -213,6 +219,24 @@ export function registryProblems(registry: readonly NavEntry[] = NAV_REGISTRY): 
   const tabs = registry.filter((entry) => entry.surfaces.includes('tab'));
   if (tabs.length > MAX_TABS) problems.push(`${tabs.length} tab entries; native tabs allow ${MAX_TABS}`);
   return problems;
+}
+
+/**
+ * Live stack screens that sit inside a tab's own stack (their path starts
+ * with the tab's path), for that tab's navigator to register by file name.
+ */
+export function tabStackScreens(tabId: NavEntryId, app: AppTarget = 'mobile'): readonly { readonly name: string; readonly title: string }[] {
+  const tab = NAV_REGISTRY.find((e) => e.id === tabId);
+  if (!tab) return [];
+  const prefix = `${tab.path}/`;
+  return NAV_REGISTRY.filter(
+    (e) => e.status === 'live' && e.path.startsWith(prefix) && (e.surfaces as readonly NavSurface[]).includes('stack') && (e.apps as readonly AppTarget[]).includes(app),
+  ).map((e) => ({ name: e.path.slice(prefix.length), title: e.label }));
+}
+
+/** Whether a path belongs to a tab's own stack rather than the root stack. */
+export function isInTabStack(path: string): boolean {
+  return NAV_REGISTRY.some((e) => (e.surfaces as readonly NavSurface[]).includes('tab') && path.startsWith(`${e.path}/`));
 }
 
 /** The route path of a registry entry, for links that name their target by id. */

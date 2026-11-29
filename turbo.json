@@ -35,6 +35,7 @@
         "../../.env*",
         "../../packages/ui/**",
         "../../packages/app/**",
+        "../../packages/auth/**",
         "../../packages/theme/**",
         "../../packages/spatial/**",
         "../../packages/camera/**"

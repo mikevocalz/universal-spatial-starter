@@ -15,7 +15,9 @@ const android = join(root, 'apps/mobile/android');
 const appConfig = readFileSync(join(root, 'apps/mobile/app.config.ts'), 'utf8');
 const configValue = (key) => appConfig.match(new RegExp(`${key}: '([^']+)'`))?.[1];
 const appName = configValue('name');
-const scheme = configValue('scheme');
+// `scheme` may be a list (the app scheme first, then the Google OAuth redirect
+// scheme, W4b); the app scheme is the one the manifest must carry.
+const scheme = configValue('scheme') ?? appConfig.match(/scheme: \[\s*'([^']+)'/)?.[1];
 const pkgDir = `app/src/main/java/${configValue('package').replaceAll('.', '/')}`;
 
 if (!existsSync(join(android, 'settings.gradle'))) {

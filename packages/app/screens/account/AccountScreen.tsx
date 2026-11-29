@@ -1,0 +1,267 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import { useColorScheme } from 'react-native';
+import { semantic } from '@acme/theme';
+import { KeyRound, Mail } from '@acme/ui/icons';
+import { useRouter, useSearchParams } from 'solito/navigation';
+import { AUTH_SCREENS, appURL, type AuthError, type SessionUser } from '@acme/auth';
+import { AppleMark, AuthProviderButton, Banner, ErrorMessage, GoogleMark } from '@acme/ui';
+import { P, Text, View } from '@acme/ui/tw';
+import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client';
+import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
+import type { SocialSignInProvider } from '../../account/social-sign-in.types';
+import { accountCopy, authErrorMessage } from '../../copy/account';
+import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
+
+/**
+ * The Account tab. Signed out it is the sign-in chooser (passkey, Apple,
+ * Google, email); signed in it shows who is signed in, email confirmation,
+ * passkey enrolment and sign out. One primary action per state: the first
+ * sign-in method, or "Add a passkey" once signed in without one.
+ *
+ * Structure references (Mobbin, structure only, pulled 2026-11-29): Thumbtack
+ * and Wolt stack one full-width button per method with email last; Mesh and
+ * ClassPass put a single "create account" text link under the methods.
+ */
+export function AccountScreen() {
+  const session = auth().useSession();
+  return (
+    <AuthPage title={accountCopy.title}>
+      {session.isPending ? (
+        <SessionSkeleton label={accountCopy.loading} />
+      ) : session.user ? (
+        <SignedIn user={session.user} />
+      ) : session.error ? (
+        // "No session" and "could not check" are different sentences: a failed read never shows the sign-in chooser as if signed out.
+        <Banner
+          tone="danger"
+          live="alert"
+          title={accountCopy.sessionFailedTitle}
+          description={accountCopy.sessionFailedBody}
+          action={<ActionButton title={accountCopy.retry} onPress={session.refetch} />}
+        />
+      ) : (
+        <SignedOut />
+      )}
+    </AuthPage>
+  );
+}
+
+type Busy = 'passkey' | SocialSignInProvider | null;
+
+function SignedOut() {
+  const params = useSearchParams();
+  // Web: the provider round trip lands here with ?error=<code> when it fails.
+  const returnedWithError = params?.get('error') != null;
+  const [busy, setBusy] = useState<Busy>(null);
+  const [error, setError] = useState<string | undefined>(returnedWithError ? accountCopy.providerFailed : undefined);
+  const passkey = isPasskeySupported();
+  // The Apple face is the inverse of the page (bg-text), so its mark takes the page colour.
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+
+  const onPasskey = useCallback(async () => {
+    setBusy('passkey');
+    setError(undefined);
+    const result = await auth().signIn({ method: 'passkey' });
+    setBusy(null);
+    if (!result.ok && result.error.code !== 'CANCELLED') setError(authErrorMessage(result.error));
+  }, []);
+
+  const onSocial = useCallback(async (provider: SocialSignInProvider) => {
+    setBusy(provider);
+    setError(undefined);
+    const origin = authOrigin();
+    const outcome = await startSocialSignIn(provider, {
+      returnURL: appURL(origin, AUTH_SCREENS.account),
+      errorURL: appURL(origin, AUTH_SCREENS.account),
+    });
+    // `redirecting`: the page is leaving; keep the busy state so nothing else can be pressed.
+    if (outcome.kind === 'redirecting') return;
+    setBusy(null);
+    if (outcome.kind === 'failed') setError(outcome.error ? authErrorMessage(outcome.error) : accountCopy.providerFailed);
+  }, []);
+
+  return (
+    <AuthSection id="account-sign-in" heading={accountCopy.signedOutHeading} body={accountCopy.signedOutBody}>
+      <ErrorMessage message={error} />
+      <View className="gap-3">
+        <AuthProviderButton
+          provider="passkey"
+          intent="sign-in"
+          label={accountCopy.passkey}
+          icon={<KeyRound size={18} className="text-text" />}
+          supported={passkey}
+          loading={busy === 'passkey'}
+          disabled={busy !== null}
+          onPress={() => void onPasskey()}
+        />
+        <AuthProviderButton
+          provider="apple"
+          intent="sign-in"
+          label={accountCopy.apple}
+          icon={<AppleMark color={semantic.bg[scheme]} />}
+          supported={isSocialProviderSupported('apple')}
+          loading={busy === 'apple'}
+          disabled={busy !== null}
+          onPress={() => void onSocial('apple')}
+        />
+        <AuthProviderButton
+          provider="google"
+          intent="sign-in"
+          label={accountCopy.google}
+          icon={<GoogleMark />}
+          supported={isSocialProviderSupported('google')}
+          loading={busy === 'google'}
+          disabled={busy !== null}
+          onPress={() => void onSocial('google')}
+        />
+        <EmailLink disabled={busy !== null} />
+      </View>
+      <TextLink href={AUTH_SCREENS.signUp} prefix={accountCopy.noAccount}>
+        {accountCopy.createAccount}
+      </TextLink>
+    </AuthSection>
+  );
+}
+
+/** Email goes to its own screen, so its button navigates instead of signing in here. */
+function EmailLink({ disabled }: { disabled: boolean }) {
+  const router = useRouter();
+  return (
+    <AuthProviderButton
+      provider="email"
+      intent="sign-in"
+      label={accountCopy.email}
+      icon={<Mail size={18} className="text-text" />}
+      disabled={disabled}
+      onPress={() => router.push(AUTH_SCREENS.signIn)}
+    />
+  );
+}
+
+function SignedIn({ user }: { user: SessionUser }) {
+  const params = useSearchParams();
+  const justVerified = params?.get('verified') === '1' && user.emailVerified;
+  return (
+    <>
+      <AuthSection id="account-profile" heading={accountCopy.signedInHeading(user.name)}>
+        <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
+        <View className="gap-1">
+          <Text className="font-sans text-sm text-text-muted">{accountCopy.signedInAs}</Text>
+          <Text selectable className="font-sans text-lg text-text">
+            {user.email}
+          </Text>
+          {user.emailVerified ? <Text className="font-sans text-sm text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
+        </View>
+        {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
+      </AuthSection>
+      <PasskeySection />
+      <SignOutSection />
+    </>
+  );
+}
+
+function UnverifiedNotice({ email }: { email: string }) {
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | AuthError>('idle');
+  const onResend = async () => {
+    setState('sending');
+    const result = await auth().resendVerification(email, appURL(authOrigin(), AUTH_SCREENS.account, { verified: '1' }));
+    setState(result.ok ? 'sent' : result.error);
+  };
+  return (
+    <View className="gap-3">
+      <Banner
+        tone="info"
+        title={accountCopy.unverifiedTitle}
+        description={accountCopy.unverifiedBody(email)}
+        action={
+          // Stays mounted after sending (aria-disabled), so keyboard focus is not lost.
+          <ActionButton look="secondary" title={accountCopy.resendVerification} loading={state === 'sending'} disabled={state === 'sent'} onPress={() => void onResend()} />
+        }
+      />
+      <LiveStatus>{state === 'sent' ? <Banner tone="success" title={accountCopy.resent} /> : null}</LiveStatus>
+      <ErrorMessage message={typeof state === 'object' ? authErrorMessage(state) : undefined} />
+    </View>
+  );
+}
+
+type PasskeyList = { kind: 'loading' } | { kind: 'ready'; count: number } | { kind: 'unreadable' };
+
+function PasskeySection() {
+  const supported = isPasskeySupported();
+  const [list, setList] = useState<PasskeyList>({ kind: 'loading' });
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+
+  // Bumped after an enrolment so the count is read again.
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    void auth()
+      .listPasskeys()
+      .then((result) => {
+        if (live) setList(result.ok ? { kind: 'ready', count: result.data.length } : { kind: 'unreadable' });
+      });
+    return () => {
+      live = false;
+    };
+  }, [version]);
+
+  const onAdd = async () => {
+    setAdding(true);
+    setError(undefined);
+    setAdded(false);
+    const result = await auth().addPasskey();
+    setAdding(false);
+    if (result.ok) {
+      setAdded(true);
+      setVersion((v) => v + 1);
+    } else if (result.error.code !== 'CANCELLED') {
+      setError(authErrorMessage(result.error));
+    }
+  };
+
+  const status =
+    list.kind === 'loading' ? null : list.kind === 'unreadable' ? accountCopy.passkeysUnreadable : list.count === 0 ? accountCopy.passkeysNone : accountCopy.passkeysCount(list.count);
+  const hasOne = list.kind === 'ready' && list.count > 0;
+
+  return (
+    <AuthSection id="account-passkeys" heading={accountCopy.passkeysHeading} body={accountCopy.passkeysBody}>
+      <LiveStatus>
+        {status ? <Text className="font-sans text-base text-text">{status}</Text> : null}
+        {added ? <Banner tone="success" title={accountCopy.passkeyAdded} /> : null}
+      </LiveStatus>
+      <ErrorMessage message={error} />
+      {supported ? (
+        <View className="self-start">
+          {/* The screen's primary action while the account has no passkey; a quieter button once it has one. */}
+          <ActionButton title={accountCopy.addPasskey} look={hasOne ? 'secondary' : 'primary'} loading={adding} onPress={() => void onAdd()} />
+        </View>
+      ) : (
+        <P className="my-0 font-sans text-base text-text-muted">{accountCopy.passkeyUnsupported}</P>
+      )}
+    </AuthSection>
+  );
+}
+
+function SignOutSection() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  const onSignOut = async () => {
+    setBusy(true);
+    setError(undefined);
+    const result = await auth().signOut();
+    setBusy(false);
+    if (!result.ok) setError(authErrorMessage(result.error));
+  };
+  return (
+    <AuthSection id="account-sign-out" heading={accountCopy.signOut} body={accountCopy.signOutBody}>
+      <ErrorMessage message={error} />
+      <View className="self-start">
+        <ActionButton look="secondary" title={busy ? accountCopy.signingOut : accountCopy.signOut} loading={busy} onPress={() => void onSignOut()} />
+      </View>
+    </AuthSection>
+  );
+}
