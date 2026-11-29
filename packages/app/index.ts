@@ -5,7 +5,6 @@ export { NativeScreen } from './screens/NativeScreen';
 export { HybridScreen } from './screens/HybridScreen';
 export { GameScreen } from './screens/GameScreen';
 export { ImmersiveScreen, type ImmersiveScreenProps } from './screens/ImmersiveScreen';
-export { AppShell } from './screens/AppShell';
 export { NAV_REGISTRY, drawerSections, featureFlags, navigationFor, type NavContext, type NavEntry } from './navigation/registry';
 export { SafeAreaProvider } from './providers/safe-area';
 

@@ -61,7 +61,7 @@ export const useOrbitStore = create<{ open: boolean; setOpen: (open: boolean) =>
   setOpen: (open) => set({ open }),
 }));
 
-/** Camera Lab overlay, opened by the raised Scan button. Not a route. */
+/** Camera Lab overlay, opened from the Native lab. Not a route. */
 export const useCameraLabStore = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({
   open: false,
   setOpen: (open) => set({ open }),
