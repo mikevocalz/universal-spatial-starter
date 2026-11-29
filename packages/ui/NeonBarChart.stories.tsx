@@ -76,7 +76,7 @@ export const Presets: Story = {
     <StoryPage>
       <View className="gap-4 md:flex-row md:flex-wrap">
         {PRESETS.map((d) => (
-          <View key={d} className="md:w-[calc(50%-0.5rem)]">
+          <View key={d} className="md:grow md:basis-[40%]">
             <StoryPanel title={PRESET_NAMES[d]}>
               <NeonBarChart data={REGIONS} dataKey="orders" label="Orders" preset={d} height={180} />
             </StoryPanel>

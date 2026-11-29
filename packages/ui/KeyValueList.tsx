@@ -63,7 +63,7 @@ export function KeyValueList({ items, columns = 2, surface = 'page', className }
         {items.map((item) => (
           <View
             key={item.key}
-            className={`${s.pair()} ${columns === 2 && size.width >= 600 ? 'w-[calc(50%-1rem)]' : ''}`}
+            className={`${s.pair()} ${columns === 2 && size.width >= 600 ? 'grow basis-[40%]' : ''}`}
             // CSS break-inside keeps a pair whole across columns and fold segments.
             style={{ breakInside: 'avoid' } as object}
           >
