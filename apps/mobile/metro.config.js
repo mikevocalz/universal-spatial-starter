@@ -20,10 +20,17 @@ const config = getDefaultConfig(__dirname);
 // assets (not source transforms) so native and web runtimes receive a URI.
 const SPATIAL_ASSET_EXTS = [
   "riv",
-  "glb", "gltf", "bin",
-  "obj", "mtl", "fbx", "vrx",
-  "hdr", "exr",
-  "ktx", "ktx2",
+  "glb",
+  "gltf",
+  "bin",
+  "obj",
+  "mtl",
+  "fbx",
+  "vrx",
+  "hdr",
+  "exr",
+  "ktx",
+  "ktx2",
   "arobject",
   "spz",
   "glxf",
@@ -68,7 +75,11 @@ const VENDORED_NAVIGATION = {
  * bundles get culori's own CommonJS build (the `culori/require` export) instead.
  */
 const CULORI_CJS = require.resolve("culori/require", {
-  paths: [path.dirname(require.resolve("uniwind/package.json", { paths: [__dirname] }))],
+  paths: [
+    path.dirname(
+      require.resolve("uniwind/package.json", { paths: [__dirname] }),
+    ),
+  ],
 });
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
