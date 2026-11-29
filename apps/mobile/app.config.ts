@@ -62,8 +62,8 @@ const config: ExpoConfig & { newArchEnabled: true } = {
       'expo-font',
       {
         fonts: [
-          '../../packages/assets/fonts/ArchivoBlack-Regular.ttf',
-          '../../packages/assets/fonts/SpaceGrotesk-Variable.ttf',
+          '../../packages/assets/fonts/Archivo-Variable.ttf',
+          '../../packages/assets/fonts/ArchivoExpanded-Variable.ttf',
         ],
       },
     ],

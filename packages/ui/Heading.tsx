@@ -42,7 +42,7 @@ export interface HeadingProps
 }
 
 /**
- * Page and section headings in the display face (Archivo Black). Display
+ * Page and section headings in the display face (Archivo Expanded). Display
  * sizes are 24px and up, so the AA large-text threshold applies; every tone
  * here still clears 4.5:1 on its surface.
  */

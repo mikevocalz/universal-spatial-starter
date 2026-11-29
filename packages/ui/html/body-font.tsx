@@ -16,7 +16,7 @@ import { Platform } from 'react-native';
 import type { CN } from './css';
 
 /** A caller class that already picks a font family. */
-const HAS_FACE = /(?:^|\s)(?:[\w-]+:)*font-(?:sans|display|mono|serif|dir-|\[)/;
+const HAS_FACE = /(?:^|\s)(?:[\w-]+:)*font-(?:sans|display|mono|serif|\[)/;
 
 /** `font-sans` before the caller's classes, unless they name a face. Web only. */
 export function withBodyFace(className: string | undefined): string | undefined {

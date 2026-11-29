@@ -29,11 +29,12 @@ overrides:
   # register two views with the same name VRTAmbientLight".
   react-native-web: "catalog:"
 
-# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.2.tgz
-# (sha256 0875fbcd...0ce7): npm pack of github.com/mikevocalz/viro main at
-# e181c40f5f40 (upstream v3.3.0 plus the nitro_canvas_lookup_v2 bridge, AppCompat in the
-# Android wrapper modules, and arm64 iOS Simulator slices), with renderer binaries from
-# mikevocalz/virocore 8112fb1cf040 and the iOS ViroKit from 1bf22d494aef (its simulator pass). The tarball also
+# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.3.tgz
+# (sha256 eb086e3e...10e6): npm pack of github.com/mikevocalz/viro main at
+# 4f7d5f6a8698 (upstream v3.3.0 plus the nitro_canvas_lookup_v2 bridge, AppCompat in the
+# Android wrapper modules, arm64 iOS Simulator slices, and Quest hand joints for
+# onHandUpdate), with the Android renderer from mikevocalz/virocore bf8bd21969b0
+# (merged as c1ec37fe7ced) and the iOS ViroKit from 1bf22d494aef. The tarball also
 # carries a visionOS ViroKit.xcframework that is gitignored upstream, so a git
 # URL would not reproduce it. Regenerate with npm pack (its prepare script runs
 # the build) in a clean checkout at that commit. Its peer range covers Expo 58
@@ -60,7 +61,7 @@ overrides:
 allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
   # build to run. Bump the tarball together with the catalog pin.
-  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.2.tgz": false
+  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz": false
   "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz": false
   # kinetrell ships source for git consumers; its `prepare` runs tsdown to
   # emit dist/ (the exports map only resolves against built files).
@@ -174,26 +175,31 @@ catalog:
   "@typegpu/gl": 0.12.11
 
   # spatial / XR / Rive
-  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.2.tgz
+  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz
   "@reactvision/viro-web-renderer": 1.4.0
   "@metavr/layout-compat": 1.1.0
   "@metavr/layout-window-compat": 1.1.0
   # Loaded lazily by ViroRivePanel; see the vendoring note at the top.
   nitro-canvas-in-Vision: file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz
+  # The Nitro V1 ports below are pinned to their release-branch commits, not
+  # the branch names: a branch spec re-resolves to the branch head on any
+  # non-frozen install, so a moved branch rewrote these lock entries and broke
+  # the patch written against the pinned build. Bump by rebuilding the release
+  # branch and pasting its new commit here.
   # Nitro V1 port of 0.5.20 (npm still ships Nitro 0.37 only).
-  "@rive-app/react-native": github:mikevocalz/rive-react-native-nitro-v1#release/rive-react-native
+  "@rive-app/react-native": github:mikevocalz/rive-react-native-nitro-v1#3edb33b456741d5984a5e66b281d0f96fb21c1d4
   "@rive-app/react-webgl2": 4.41.0
 
   # Camera Lab (packages/camera). VisionCamera v5 is the Nitro rewrite. The
   # worklets add-on peers on react-native-worklets (0.13.0 above). fast-tflite
   # runs inference from a VisionCamera worklet through its synchronous runSync.
   # Nitro V1 ports of the npm releases named in each version field
-  # (5.2.5, 0.15.2 and 3.0.1). Bump by rebuilding their release branches.
-  react-native-vision-camera: github:mikevocalz/react-native-vision-camera-nitro-v1#release/react-native-vision-camera
-  react-native-vision-camera-worklets: github:mikevocalz/react-native-vision-camera-nitro-v1#release/react-native-vision-camera-worklets
-  react-native-vision-camera-resizer: github:mikevocalz/react-native-vision-camera-nitro-v1#release/react-native-vision-camera-resizer
-  react-native-nitro-image: github:mikevocalz/react-native-nitro-image-nitro-v1#release/react-native-nitro-image
-  react-native-fast-tflite: github:mikevocalz/react-native-fast-tflite-nitro-v1#release/react-native-fast-tflite
+  # (5.2.5, 0.15.2 and 3.0.1), pinned to their release-branch commits.
+  react-native-vision-camera: github:mikevocalz/react-native-vision-camera-nitro-v1#b49f9aafd42de2d27ff8aab9a929a6aa0ccf6cdb
+  react-native-vision-camera-worklets: github:mikevocalz/react-native-vision-camera-nitro-v1#74630fe4998208f75511805c9f48d27841d7601b
+  react-native-vision-camera-resizer: github:mikevocalz/react-native-vision-camera-nitro-v1#db7dc6f26557afbb37039230033b90b9d0dc6282
+  react-native-nitro-image: github:mikevocalz/react-native-nitro-image-nitro-v1#46eaee14a4ff079243a421d2002d9f6039acecc0
+  react-native-fast-tflite: github:mikevocalz/react-native-fast-tflite-nitro-v1#8de48fb3269bc667acb418f42e5e30eef166800b
 
   # web
   "@next/env": 16.4.6

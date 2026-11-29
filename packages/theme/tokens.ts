@@ -77,6 +77,37 @@ export const stone = {
 } as const;
 
 /**
+ * ATELIER's own neutrals and sage (W1, docs/design/DIRECTIONS.md "Index"):
+ * travertine grounds, sage-black ink, and sage wool as the one accent. Light
+ * steps carry the light scheme, the `night` steps the dark one.
+ */
+export const atelier = {
+  travertine: '#F3F2EE',
+  paper: '#FFFFFF',
+  well: '#E4E2DC',
+  line: '#D6D4CC',
+  ink: '#1B1E1A',
+  inkSoft: '#3F453C',
+  muted: '#585E55',
+  sage: '#4F6046',
+  sageDeep: '#4A5A42',
+  sagePressed: '#3E4C37',
+  sageFocus: '#66795B',
+  linen: '#F7F8F4',
+  nightGround: '#121411',
+  nightRaised: '#1B1E1A',
+  nightSunken: '#0B0C0A',
+  nightLine: '#2E322B',
+  nightLineStrong: '#8A9184',
+  nightText: '#ECEAE4',
+  nightSecondary: '#C9CCC2',
+  nightMuted: '#A3A99E',
+  nightSage: '#A9BE9A',
+  nightSagePressed: '#BFD0B2',
+  nightSageLink: '#B5C9A6',
+} as const;
+
+/**
  * Mono black and white. `black` is type on light neutrals: pure, not a
  * tinted near-black.
  */
@@ -95,6 +126,7 @@ export const palette = {
   ink,
   stone,
   mono,
+  atelier,
   white: '#FFFFFF',
   // Legacy scale names. Components and stories written against the starter
   // keep working; each name points at the family it now maps to.
@@ -116,41 +148,37 @@ export const palette = {
 
 /** The semantic colour roles; every value is a `{ light, dark }` pair. */
 export const semantic = {
-  /** page base */
-  bg: { light: stone[50], dark: brand.night },
-  surface: { light: stone[50], dark: brand.night },
-  'surface-raised': { light: palette.white, dark: '#0A1230' },
-  'surface-sunken': { light: stone[100], dark: '#000212' },
-  text: { light: mono.black, dark: brand.white },
-  'text-muted': { light: stone[600], dark: brand.silver },
+  /** page base: travertine by day, sage-black at night */
+  bg: { light: atelier.travertine, dark: atelier.nightGround },
+  surface: { light: atelier.travertine, dark: atelier.nightGround },
+  'surface-raised': { light: atelier.paper, dark: atelier.nightRaised },
+  /** image wells and pressed rows: the packshot seamless */
+  'surface-sunken': { light: atelier.well, dark: atelier.nightSunken },
+  text: { light: atelier.ink, dark: atelier.nightText },
+  'text-muted': { light: atelier.muted, dark: atelier.nightMuted },
   /** Secondary text with more weight than muted: quiet status chips (Badge tone="neutral"). */
-  'text-secondary': { light: stone[700], dark: brand.silver },
-  'text-inverse': { light: brand.white, dark: brand.night },
-  /**
-   * Kept for existing screens, which draw it as text (orange-700 on light).
-   * New screens use `cta` for the primary action face, `accent` for links and
-   * `text` for emphasis.
-   */
-  primary: { light: orange[700], dark: brand.orange },
-  'primary-pressed': { light: orange[800], dark: orange[400] },
-  'on-primary': { light: palette.white, dark: brand.night },
-  /** Primary call to action: brand orange is a face in both schemes. Never text. */
-  cta: { light: orange[500], dark: brand.orange },
-  'cta-pressed': { light: orange[400], dark: orange[400] },
-  /** Label on `cta`. Never white: white on orange is 2.62:1. */
-  'on-cta': { light: mono.black, dark: brand.night },
-  // Accent = the secondary voice: royal on light, carolina on night.
-  accent: { light: royal[500], dark: brand.carolina },
-  'accent-pressed': { light: royal[600], dark: carolina[400] },
-  'on-accent': { light: palette.white, dark: brand.night },
-  // Royal blue is the structure: rules, outlines, the grid's glow.
-  structure: { light: royal[500], dark: royal[500] },
-  border: { light: stone[200], dark: '#1A2E6E' },
-  'border-strong': { light: royal[500], dark: royal[400] },
-  focus: { light: royal[500], dark: brand.carolina },
-  success: { light: leaf[700], dark: brand.leaf },
+  'text-secondary': { light: atelier.inkSoft, dark: atelier.nightSecondary },
+  'text-inverse': { light: atelier.linen, dark: atelier.nightGround },
+  /** Kept for existing screens, which draw it as text. New screens use `cta`, `accent` and `text`. */
+  primary: { light: atelier.sageDeep, dark: atelier.nightSage },
+  'primary-pressed': { light: atelier.sagePressed, dark: atelier.nightSagePressed },
+  'on-primary': { light: atelier.linen, dark: atelier.nightGround },
+  /** The one filled action per screen: sage wool. */
+  cta: { light: atelier.sage, dark: atelier.nightSage },
+  'cta-pressed': { light: atelier.sagePressed, dark: atelier.nightSagePressed },
+  'on-cta': { light: atelier.linen, dark: atelier.nightGround },
+  /** Links, the selected ring, the "Show every piece" text action. */
+  accent: { light: atelier.sageDeep, dark: atelier.nightSageLink },
+  'accent-pressed': { light: atelier.sagePressed, dark: atelier.nightSagePressed },
+  'on-accent': { light: atelier.linen, dark: atelier.nightGround },
+  structure: { light: atelier.sage, dark: atelier.nightSage },
+  border: { light: atelier.line, dark: atelier.nightLine },
+  'border-strong': { light: atelier.muted, dark: atelier.nightLineStrong },
+  /** Mid sage: holds 3:1 on the travertine page and on the kit's night controls (ink-950). */
+  focus: { light: atelier.sageFocus, dark: atelier.nightSageLink },
+  success: { light: leaf[800], dark: brand.leaf },
   'on-success': { light: palette.white, dark: brand.night },
-  danger: { light: apple[600], dark: apple[400] },
+  danger: { light: apple[700], dark: apple[300] },
   'on-danger': { light: palette.white, dark: brand.night },
   info: { light: carolina[800], dark: brand.carolina },
   'on-info': { light: palette.white, dark: brand.night },
@@ -161,7 +189,7 @@ export const semantic = {
   // holds 4.5:1 on page, raised and sunken, including under the ghost's 15%
   // hover tint (25% for brick). Measured in contrast.ts.
   'tone-orange-text': { light: orange[800], dark: orange[400] },
-  'tone-royal-text': { light: royal[600], dark: royal[300] },
+  'tone-royal-text': { light: royal[700], dark: royal[300] },
   'tone-carolina-text': { light: carolina[800], dark: carolina[400] },
   'tone-leaf-text': { light: leaf[800], dark: leaf[400] },
   'tone-apple-text': { light: apple[700], dark: apple[400] },
@@ -169,8 +197,8 @@ export const semantic = {
   'tone-brick-text': { light: orange[900], dark: orange[300] },
   // Glow colours (8-digit hex, alpha baked in) for neon shadows. No glow in
   // daylight: the light value is fully transparent (alpha 00).
-  glow: { light: '#0058F800', dark: '#0058F8A6' },
-  'glow-hot': { light: '#FC7C0000', dark: '#FC7C0080' },
+  glow: { light: '#0058F800', dark: '#0058F800' },
+  'glow-hot': { light: '#FC7C0000', dark: '#FC7C0000' },
 } as const;
 
 /**
@@ -190,9 +218,11 @@ export const neon = {
 // ---- typography -------------------------------------------------------------
 
 export const fontFamilies = {
-  // Archivo Black for headlines; Space Grotesk for everything else.
-  display: "'Archivo Black', 'Arial Black', sans-serif",
-  sans: "'Space Grotesk', system-ui, -apple-system, sans-serif",
+  // One family, Archivo (OFL), at two pinned widths (W1, docs/DESIGN_SYSTEM.md
+  // "Type"): Archivo Expanded (width 125) for display, Archivo (width 100) for
+  // reading, prices and UI. Both keep the weight axis, 100 to 900.
+  display: "'Archivo Expanded', 'Archivo', system-ui, sans-serif",
+  sans: "'Archivo', system-ui, -apple-system, sans-serif",
 } as const;
 
 /** Display scale for hero/masthead moments; body text uses the Tailwind defaults. */
@@ -231,7 +261,7 @@ export const leading = {
  */
 export const typeRamp = {
   /** one line per screen at most: the screen's name */
-  'type-station': { family: 'display', sizePt: 34, lineHeightPt: 38, weight: 400 },
+  'type-station': { family: 'display', sizePt: 34, lineHeightPt: 38, weight: 700 },
   /** the screen's question */
   'type-title': { family: 'sans', sizePt: 24, lineHeightPt: 30, weight: 700 },
   /** default body copy */
@@ -256,7 +286,7 @@ export interface TypeStep {
   family: keyof typeof fontFamilies;
   sizePt: number;
   lineHeightPt: number;
-  /** CSS font weight; Archivo Black has only 400 */
+  /** CSS font weight; both Archivo widths carry 100 to 900 */
   weight: 400 | 500 | 600 | 700;
   /** letter spacing in em, for tracked uppercase steps */
   trackingEm?: number;
@@ -649,92 +679,6 @@ export const breakpoints = {
   xl: '80rem',
   '2xl': '96rem',
 } as const;
-
-// ---- W1 design directions ---------------------------------------------------
-// Three candidate looks for the ATELIER storefront, rendered on the labs routes
-// under /labs/directions (docs/design/DIRECTIONS.md). Each is a token set only:
-// the routes read `dir-*` utilities, and `[data-direction]` swaps the values.
-// The chosen direction becomes `semantic` in W1 part 3; the other two are
-// deleted with the exploration routes.
-
-/** One direction's colour roles. Every text pair is measured in directions.test.ts. */
-export interface DirectionColors {
-  /** page ground */
-  ground: string;
-  /** cards, sheets, the buy box */
-  raised: string;
-  /** image wells: matches the packshot seamless so a product sits on the page */
-  well: string;
-  /** body and display type */
-  ink: string;
-  /** secondary type: captions, specs, helper text */
-  muted: string;
-  /** hairlines and frames */
-  line: string;
-  /** the one accent, as a face (primary action fill) */
-  accent: string;
-  /** label on `accent` */
-  'on-accent': string;
-  /** the accent as text or a 2px selection ring on `ground` */
-  'accent-ink': string;
-}
-
-export interface DesignDirection {
-  name: string;
-  /** "<ATELIER> is a <thing>." */
-  concept: string;
-  colors: DirectionColors;
-}
-
-export const directions = {
-  plinth: {
-    name: 'Plinth',
-    concept: 'ATELIER is a gallery where every piece stands on its own plinth.',
-    colors: {
-      ground: '#ECE6DC', // limewash
-      raised: '#F6F2EB',
-      well: '#DED8CF', // the packshot seamless, sampled from the six lead packshots
-      ink: '#221D18', // walnut ink
-      muted: '#655C52',
-      line: '#CDC3B4',
-      accent: '#8C6A32', // brushed brass, as a face
-      'on-accent': '#FBF7F0',
-      'accent-ink': '#76582A',
-    },
-  },
-  evening: {
-    name: 'Evening',
-    concept: 'ATELIER is the showroom at seven in the evening, lamps on, doors locked, one client inside.',
-    colors: {
-      ground: '#1A1512', // espresso
-      raised: '#241D18',
-      well: '#2C241E',
-      ink: '#F1E9DE',
-      muted: '#B9AC9B',
-      line: '#3D332B',
-      accent: '#D08A52', // cognac leather under lamplight
-      'on-accent': '#1A1512',
-      'accent-ink': '#E09C64',
-    },
-  },
-  index: {
-    name: 'Index',
-    concept: 'ATELIER is a material library: you choose the cloth first and the furniture follows.',
-    colors: {
-      ground: '#F3F2EE', // cool travertine
-      raised: '#FFFFFF',
-      well: '#E4E2DC',
-      ink: '#1B1E1A',
-      muted: '#585E55',
-      line: '#D6D4CC',
-      accent: '#4F6046', // sage wool
-      'on-accent': '#F7F8F4',
-      'accent-ink': '#4A5A42',
-    },
-  },
-} as const satisfies Record<string, DesignDirection>;
-
-export type DirectionId = keyof typeof directions;
 
 export type Palette = typeof palette;
 export type SemanticColor = keyof typeof semantic;

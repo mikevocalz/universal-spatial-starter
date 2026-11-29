@@ -76,7 +76,7 @@ export function SwatchButton({
       aria-checked={selected}
       aria-label={material.name}
       onPress={onSelect}
-      className={`${box} ${round} items-center justify-center border-2 p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dir-accent-ink ${selected ? 'border-dir-accent-ink' : 'border-transparent hover:border-dir-line'}`}
+      className={`${box} ${round} items-center justify-center border-2 p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${selected ? 'border-accent' : 'border-transparent hover:border-border'}`}
     >
       <Photo image={swatchImage(material.id)} alt="" className={`h-full w-full ${round}`} sizes="64px" />
     </Pressable>
@@ -84,15 +84,15 @@ export function SwatchButton({
 }
 
 export function QuantityStepper({ quantity, onChange, label }: { quantity: number; onChange: (next: number) => void; label: string }) {
-  const step = 'h-11 w-11 items-center justify-center border border-dir-line text-dir-ink hover:bg-dir-well focus-visible:outline-2 focus-visible:outline-dir-accent-ink disabled:opacity-40';
+  const step = 'h-11 w-11 items-center justify-center border border-border text-text hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-40';
   return (
     <View role="group" aria-label={`${bagCopy.quantityLabel}, ${label}`} className="flex-row items-center">
       <Pressable role="button" aria-label={`${bagCopy.decrease}: ${label}`} disabled={quantity <= 1} onPress={() => onChange(quantity - 1)} className={step}>
-        <Text aria-hidden className="text-lg text-dir-ink">{'−'}</Text>
+        <Text aria-hidden className="text-lg text-text">{'−'}</Text>
       </Pressable>
-      <Text aria-live="polite" className="w-10 text-center tabular-nums text-base text-dir-ink">{quantity}</Text>
+      <Text aria-live="polite" className="w-10 text-center tabular-nums text-base text-text">{quantity}</Text>
       <Pressable role="button" aria-label={`${bagCopy.increase}: ${label}`} onPress={() => onChange(quantity + 1)} className={step}>
-        <Text aria-hidden className="text-lg text-dir-ink">+</Text>
+        <Text aria-hidden className="text-lg text-text">+</Text>
       </Pressable>
     </View>
   );

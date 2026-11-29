@@ -4,7 +4,7 @@
 | --- | --- |
 | Source repository | https://github.com/mikevocalz/nyc-mon |
 | Source commit | `b3e2446cf1e0cca71ca4365daee443455968ed37` (`main`, "feat(web): premium NYC-MON campaign site redesign (#8)") |
-| Viro tarball | `vendor/reactvision-react-viro-3.3.0-moyo.2.tgz`, sha256 `0875fbcd34d9114833ad217059ca0e48f08cc1311dc5bad74200b3ed2adf0ce7`, npm pack of `mikevocalz/viro` `e181c40f5f40` with `mikevocalz/virocore` `8112fb1cf040` renderer binaries and the iOS ViroKit (device and arm64 simulator slices) from `1bf22d494aef` |
+| Viro tarball | `vendor/reactvision-react-viro-3.3.0-moyo.3.tgz`, sha256 `eb086e3efb05e64937109465052e5130b8cadf80b63487b9560947149e1610e6`, npm pack of `mikevocalz/viro` `4f7d5f6a8698` with the Android renderer from `mikevocalz/virocore` `bf8bd21969b0` (merged as `c1ec37fe7ced`, Quest hand joints), the iOS ViroKit (device and arm64 simulator slices) from `1bf22d494aef`, and the visionOS ViroKit carried over from moyo.2 |
 | nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz`, sha256 `3ac3538aa4502b56c7d72593ba7fb6bd79d375f3718a938bc9fd06a0c2a9b64b`, npm pack of the release staging of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `7894142b2a08` |
 | License | MIT, `LICENSE` kept unchanged (copyright Gursel Cakar) |
 | Third-party notices | `packages/ui/THIRD-PARTY-NOTICES.md` kept unchanged (NeonBlade attribution) |
@@ -190,3 +190,13 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 | `products/vale-accent-chair-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:2 | none: seed only |
 | `products/weft-dresser-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:3 | none: seed only |
 | `products/weft-dresser-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 4:2 | none: seed only |
+
+## Fonts
+
+| File (`packages/assets/fonts/`) | Source | Licence | sha256 |
+| --- | --- | --- | --- |
+| `Archivo-Variable.ttf`, `.woff2` | `ofl/archivo/Archivo[wdth,wght].ttf` in https://github.com/google/fonts at commit `6c70c829f09ea345d3590406693220ea35c6553f` (2021-02-04), Omnibus-Type's Archivo | SIL OFL 1.1, `OFL-archivo.txt` | ttf `3ac64452…0d6b`, woff2 `fd6aeacd…db96` |
+| `ArchivoExpanded-Variable.ttf`, `.woff2` | Same source file | SIL OFL 1.1 | ttf `60a54e4c…58aa`, woff2 `df73f25c…dfee` |
+| `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it since W1 | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
+
+`tooling/cut-archivo.py` makes both Archivo faces with fontTools: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed in W1.
