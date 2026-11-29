@@ -9,7 +9,7 @@ Written by W4a on 2026-11-29 so W4b (`packages/auth` and the sign-in screens) ca
 | Payload REST | `/payload-api/*` | `routes.api` in `packages/payload/src/auth/options.ts` (`PAYLOAD_API_ROUTE`) |
 | Better Auth | `/payload-api/auth/*` | `PAYLOAD_API_ROUTE` + `AUTH_BASE_PATH` (`/auth`), Better Auth `basePath` `/payload-api/auth` |
 | JWKS | `GET /payload-api/auth/jwks` | Better Auth `jwt` plugin. Public keys only (`{ keys: [...] }`, EdDSA / Ed25519) |
-| Session JWT | `GET /payload-api/auth/token` | Signed-in only. `{ token }`, a JWT verifiable against the JWKS above |
+| Session JWT | `GET /payload-api/auth/token` | Signed-in only. `{ token }`, an EdDSA JWT verifiable against the JWKS above. Claims `sub` (user id), `email`, `role`, `iss` and `aud` (the API origin), `exp` 15 minutes. `role` can be up to 15 minutes stale after an admin changes it; re-read the user for anything sensitive |
 
 Until W4c ships `apps/admin-vite`, `apps/web` serves both mounts from one Next route handler (`apps/web/app/payload-api/[...slug]/route.ts`). The paths do not change when the host moves: the client reads the origin from configuration, never from a hard-coded host.
 
@@ -53,10 +53,11 @@ Content-Type: application/json
 { "items": [ { "productId": "string", "variantId": "string or omitted", "quantity": 1 } ] }
 ```
 
-- `200 { "bag": { "id", "items": [ { "productId", "variantId", "quantity" } ] }, "merged": <number of guest lines applied> }`. The client then clears its guest bag.
+- `200 { "bag": { "id", "items": [ { "productId", "variantId", "quantity" } ] }, "merged": <guest lines applied>, "dropped": <guest lines left out because the bag was full> }`. The client then clears its guest bag.
 - Lines with the same `productId` and `variantId` add their quantities. Each line is capped at 99; the bag holds at most 100 lines.
-- `401` without a session. `400` when the body fails validation (`errors` lists each problem); nothing is merged.
+- `401` without a session. `400` when the body is not JSON or fails validation (`errors` lists each problem); nothing is merged. `413` over 64 KiB. `403` for a cross-site request (an `Origin` that is not the storefront, the API host or the native origin).
+- Customers cannot `PATCH /payload-api/bags/:id` (`403`): the merge endpoint is the only writer, so it can serialize concurrent merges.
 - The merge runs in one database transaction. Sending the same guest lines twice adds them twice, so the client clears its guest bag on the first `200`.
-- `GET /payload-api/bags/mine` returns the signed-in customer's bag (created empty on first read), same shape as above.
+- `GET /payload-api/bags/mine` returns the signed-in customer's bag, same shape as above. A customer with no bag yet gets `{ "bag": { "id": null, "items": [] } }`; the first merge creates the row.
 
 `productId` and `variantId` are opaque strings so the bag survives W5's product schema and the Medusa move (ATELIER Prompt 3). Guest checkout is not part of W4; it lands with the commerce engine (W6 or Medusa M5).

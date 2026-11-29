@@ -1,0 +1,47 @@
+{
+  "name": "@acme/payload",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./config": "./src/payload.config.ts",
+    "./access": "./src/access/helpers.ts",
+    "./roles": "./src/access/roles.ts",
+    "./env": "./src/env.ts",
+    "./bags": "./src/bags/merge.ts",
+    "./staged-upload": "./src/storage/stagedUpload.ts",
+    "./handler": "./src/handler.ts"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts'",
+    "migrate": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate --force-accept-warning",
+    "migrate:create": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate:create",
+    "migrate:status": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate:status",
+    "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "catalog:",
+    "@delmaredigital/payload-better-auth": "catalog:",
+    "@payloadcms/db-postgres": "catalog:",
+    "@payloadcms/ui": "catalog:",
+    "@vercel/functions": "catalog:",
+    "better-auth": "catalog:",
+    "better-call": "catalog:",
+    "drizzle-orm": "catalog:",
+    "payload": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "resend": "catalog:"
+  },
+  "devDependencies": {
+    "@acme/config": "workspace:*",
+    "@better-auth/core": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-expo": "catalog:",
+    "typescript": "catalog:"
+  }
+}

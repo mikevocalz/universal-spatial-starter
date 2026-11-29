@@ -1,0 +1,306 @@
+// Payload, Better Auth and the bag endpoints against a real Postgres. Runs
+// when ATELIER_TEST_DATABASE_URL names a database this test may wipe (its
+// "payload" schema is dropped first); skips otherwise. CI provides one as a
+// service container; locally, point it at a scratch database, never Neon
+// production.
+//
+// Requests go through `handlePayloadRequest` (src/handler.ts), the function
+// `apps/web/app/payload-api/[...slug]/route.ts` calls.
+import assert from 'node:assert/strict';
+import { createPublicKey, verify } from 'node:crypto';
+import { after, before, describe, it } from 'node:test';
+import type { Payload, SanitizedConfig } from 'payload';
+import { applyTestEnv, TEST_ENV } from './load-config.ts';
+
+const databaseUrl = process.env.ATELIER_TEST_DATABASE_URL;
+
+/**
+ * The test drops the "payload" schema, so it refuses any database that is not
+ * a local one named *_test, whatever the variable says.
+ */
+function assertThrowaway(url: string): void {
+  const parsed = new URL(url);
+  const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(parsed.hostname);
+  if (!local || !/_test$/.test(parsed.pathname)) {
+    throw new Error(`ATELIER_TEST_DATABASE_URL must name a local database ending in _test; got host ${parsed.hostname}, database ${parsed.pathname}.`);
+  }
+}
+const ORIGIN = TEST_ENV.BETTER_AUTH_URL;
+/** Sign-up email that the test-only hook below refuses with a Payload APIError. */
+const REFUSED_EMAIL = 'refused@example.com';
+/** Profile name that the same hook refuses on update. */
+const REFUSED_NAME = 'Refused By Hook';
+
+type Jar = Map<string, string>;
+
+function remember(jar: Jar, response: Response): void {
+  for (const cookie of response.headers.getSetCookie()) {
+    const [pair] = cookie.split(';');
+    const at = pair!.indexOf('=');
+    jar.set(pair!.slice(0, at), pair!.slice(at + 1));
+  }
+}
+
+describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefined ? 'ATELIER_TEST_DATABASE_URL is not set' : false }, () => {
+  let config: SanitizedConfig;
+  let payload: Payload;
+  let handlePayloadRequest: typeof import('../handler.ts').handlePayloadRequest;
+
+  async function call(path: string, init: { method?: string; body?: unknown; jar?: Jar; headers?: Record<string, string> } = {}): Promise<Response> {
+    const headers = new Headers({ origin: ORIGIN, ...init.headers });
+    if (init.body !== undefined) headers.set('content-type', 'application/json');
+    if (init.jar !== undefined && init.jar.size > 0) headers.set('cookie', [...init.jar].map(([k, v]) => `${k}=${v}`).join('; '));
+    const response = await handlePayloadRequest(
+      new Request(`${ORIGIN}${path}`, {
+        method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
+        headers,
+        ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+      }),
+    );
+    if (init.jar !== undefined) remember(init.jar, response);
+    return response;
+  }
+
+  async function signUp(email: string, jar: Jar = new Map()): Promise<{ jar: Jar; response: Response }> {
+    const response = await call('/payload-api/auth/sign-up/email', { body: { email, password: 'correct horse battery', name: 'Test Customer' }, jar });
+    return { jar, response };
+  }
+
+  before(async () => {
+    assertThrowaway(databaseUrl!);
+    applyTestEnv({ DATABASE_URL: databaseUrl! });
+    const payloadModule = await import('payload');
+    ({ handlePayloadRequest } = await import('../handler.ts'));
+    const { default: built } = await import('../payload.config.ts');
+    config = await built;
+    // Test-only: a users hook that throws Payload's base APIError for one
+    // address, the case patches/better-call and @better-auth/core fix.
+    const users = config.collections.find((c) => c.slug === 'users')!;
+    users.hooks.beforeChange = [
+      ...(users.hooks.beforeChange ?? []),
+      ({ data }) => {
+        if (data?.email === REFUSED_EMAIL || data?.name === REFUSED_NAME) throw new payloadModule.APIError('Refused by a test hook.', 400);
+        return data;
+      },
+    ];
+    payload = await payloadModule.getPayload({ config });
+    const { sql } = await import('@payloadcms/db-postgres');
+    const db = payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<unknown> } };
+    await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
+    const { migrations } = await import('../migrations/index.ts');
+    await payload.db.migrate({ migrations: migrations as never });
+  });
+
+  after(async () => {
+    await payload?.destroy();
+  });
+
+  it('answers the health check', async () => {
+    const response = await call('/payload-api/auth/ok');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+  });
+
+  it('signs a customer up and in by email, and Payload sees the same session', async () => {
+    const { jar, response } = await signUp('first@example.com');
+    assert.equal(response.status, 200, await response.clone().text());
+    const me = await call('/payload-api/users/me', { jar });
+    const body = (await me.json()) as { user: { email: string; role: string } };
+    assert.equal(body.user.email, 'first@example.com');
+    assert.equal(body.user.role, 'customer');
+
+    const fresh: Jar = new Map();
+    const signIn = await call('/payload-api/auth/sign-in/email', { body: { email: 'first@example.com', password: 'correct horse battery' }, jar: fresh });
+    assert.equal(signIn.status, 200);
+    const session = (await (await call('/payload-api/auth/get-session', { jar: fresh })).json()) as { user: { email: string } };
+    assert.equal(session.user.email, 'first@example.com');
+  });
+
+  it('gives a native client a bearer token that works on Better Auth and Payload routes', async () => {
+    await signUp('native@example.com');
+    const signIn = await call('/payload-api/auth/sign-in/email', {
+      body: { email: 'native@example.com', password: 'correct horse battery' },
+      headers: { origin: 'spatialstarter://' },
+    });
+    assert.equal(signIn.status, 200);
+    const token = signIn.headers.get('set-auth-token');
+    assert.ok(token, 'sign-in did not answer with set-auth-token');
+    const bearer = { authorization: `Bearer ${token}`, origin: 'spatialstarter://' };
+    const session = (await (await call('/payload-api/auth/get-session', { headers: bearer })).json()) as { user: { email: string } } | null;
+    assert.equal(session?.user.email, 'native@example.com');
+    const me = (await (await call('/payload-api/users/me', { headers: bearer })).json()) as { user: { email: string } | null };
+    assert.equal(me.user?.email, 'native@example.com');
+  });
+
+  it('refuses a cookie-carrying auth call from an untrusted origin', async () => {
+    const { jar } = await signUp('origin@example.com');
+    const response = await call('/payload-api/auth/sign-out', { jar, body: {}, headers: { origin: 'https://evil.example' } });
+    assert.equal(response.status, 403);
+  });
+
+  it('never lets a sign-up choose its role', async () => {
+    const response = await call('/payload-api/auth/sign-up/email', { body: { email: 'climber@example.com', password: 'correct horse battery', name: 'X', role: 'admin' } });
+    // Better Auth 1.7 drops an `input: false` field from the body and creates
+    // the account with the default role.
+    assert.equal(response.status, 200, await response.clone().text());
+    const users = await payload.find({ collection: 'users', where: { email: { equals: 'climber@example.com' } }, overrideAccess: true });
+    assert.equal(users.totalDocs, 1);
+    assert.equal(users.docs[0]?.role, 'customer');
+  });
+
+  it('keeps email changes out of Payload REST', async () => {
+    const { jar } = await signUp('keeps-email@example.com');
+    const me = (await (await call('/payload-api/users/me', { jar })).json()) as { user: { id: number } };
+    await call(`/payload-api/users/${me.user.id}`, { jar, method: 'PATCH', body: { email: 'taken-over@example.com', name: 'New Name' } });
+    const row = await payload.findByID({ collection: 'users', id: me.user.id, overrideAccess: true });
+    assert.equal(row.email, 'keeps-email@example.com');
+    assert.equal(row.name, 'New Name');
+  });
+
+  it('refuses a cross-site write to Payload REST that rides the session cookie', async () => {
+    const { jar } = await signUp('csrf@example.com');
+    const fromElsewhere = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 1 }] }, headers: { origin: 'https://evil.example' } });
+    assert.equal(fromElsewhere.status, 403);
+    const headers = new Headers({ 'content-type': 'application/json', 'sec-fetch-site': 'cross-site', cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') });
+    const noOrigin = await handlePayloadRequest(new Request(`${ORIGIN}/payload-api/bags/merge`, { method: 'POST', headers, body: JSON.stringify({ items: [] }) }));
+    assert.equal(noOrigin.status, 403);
+    const mine = (await (await call('/payload-api/bags/mine', { jar })).json()) as { bag: { id: number | null } };
+    assert.equal(mine.bag.id, null);
+  });
+
+  it('deletes a user who still has a session and a bag', async () => {
+    const { jar } = await signUp('leaving@example.com');
+    await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 1 }] } });
+    const user = await payload.find({ collection: 'users', where: { email: { equals: 'leaving@example.com' } }, overrideAccess: true });
+    await payload.delete({ collection: 'users', id: user.docs[0]!.id, overrideAccess: true });
+    const left = await payload.find({ collection: 'sessions', where: { user: { equals: user.docs[0]!.id } }, overrideAccess: true });
+    assert.equal(left.totalDocs, 0);
+  });
+
+  it('refuses a wrong password with 401', async () => {
+    await signUp('second@example.com');
+    const response = await call('/payload-api/auth/sign-in/email', { body: { email: 'second@example.com', password: 'wrong password here' } });
+    assert.equal(response.status, 401);
+  });
+
+  // patches/@better-auth__core@1.7.29.patch. Unpatched, sign-up answers 200
+  // with no body and no account: the client believes it signed up.
+  it('answers sign-up with an error, not "200" with an empty body, when a Payload APIError escapes the adapter', async () => {
+    const { response } = await signUp(REFUSED_EMAIL);
+    assert.equal(response.status, 422);
+    const users = await payload.find({ collection: 'users', where: { email: { equals: REFUSED_EMAIL } }, overrideAccess: true });
+    assert.equal(users.totalDocs, 0);
+  });
+
+  // patches/better-call@1.4.6.patch. Better Auth's update-user does not catch
+  // adapter errors, so the error reaches better-call's router; unpatched it
+  // answers 200 with no body although nothing was saved.
+  it('answers update-user with 500, not "200" with an empty body, when a Payload APIError escapes the adapter', async () => {
+    const { jar } = await signUp('rename@example.com');
+    const response = await call('/payload-api/auth/update-user', { jar, body: { name: REFUSED_NAME } });
+    assert.equal(response.status, 500);
+    const users = await payload.find({ collection: 'users', where: { email: { equals: 'rename@example.com' } }, overrideAccess: true });
+    assert.equal(users.docs[0]?.name, 'Test Customer');
+  });
+
+  it('publishes a JWKS whose key verifies the session JWT', async () => {
+    const { jar } = await signUp('jwt@example.com');
+    const tokenResponse = await call('/payload-api/auth/token', { jar });
+    assert.equal(tokenResponse.status, 200);
+    const { token } = (await tokenResponse.json()) as { token: string };
+
+    const jwksResponse = await call('/payload-api/auth/jwks');
+    assert.equal(jwksResponse.status, 200);
+    const { keys } = (await jwksResponse.json()) as { keys: Record<string, string>[] };
+    assert.equal(keys.length, 1);
+    const key = keys[0]!;
+    assert.equal(key.kty, 'OKP');
+    assert.equal(key.crv, 'Ed25519');
+    assert.equal(key.d, undefined, 'the JWKS must not publish the private key');
+    assert.equal((key as Record<string, unknown>).privateKey, undefined);
+
+    const [header, claims, signature] = token.split('.') as [string, string, string];
+    const head = JSON.parse(Buffer.from(header, 'base64url').toString()) as { alg: string; kid: string };
+    assert.equal(head.alg, 'EdDSA');
+    assert.equal(head.kid, key.kid);
+    const publicKey = createPublicKey({ key: key as never, format: 'jwk' });
+    assert.ok(verify(null, Buffer.from(`${header}.${claims}`), publicKey, Buffer.from(signature, 'base64url')), 'signature does not verify');
+    const body = JSON.parse(Buffer.from(claims, 'base64url').toString()) as Record<string, unknown>;
+    assert.equal(body.iss, ORIGIN);
+    assert.equal(body.aud, ORIGIN);
+    assert.equal(body.email, 'jwt@example.com');
+    assert.equal(body.role, 'customer');
+    assert.equal(typeof body.sub, 'string');
+
+    // The key row lives in the `jwks` collection, not a double-s `jwkss`.
+    const rows = await payload.find({ collection: 'jwks', overrideAccess: true });
+    assert.equal(rows.totalDocs, 1);
+  });
+
+  it('refuses the token route without a session', async () => {
+    const response = await call('/payload-api/auth/token');
+    assert.equal(response.status, 401);
+  });
+
+  it('merges a guest bag into the signed-in customer bag in one call', async () => {
+    const { jar } = await signUp('bag@example.com');
+    const empty = await call('/payload-api/bags/mine', { jar });
+    assert.equal(empty.status, 200);
+    assert.deepEqual(((await empty.json()) as { bag: unknown }).bag, { id: null, items: [] });
+
+    const first = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'sofa', variantId: 'oat', quantity: 1 }, { productId: 'lamp', quantity: 2 }] } });
+    assert.equal(first.status, 200);
+    assert.equal(((await first.json()) as { merged: number }).merged, 2);
+
+    const second = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'sofa', variantId: 'oat', quantity: 3 }] } });
+    const body = (await second.json()) as { bag: { items: { productId: string; variantId?: string; quantity: number }[] }; merged: number };
+    assert.equal(body.merged, 1);
+    assert.deepEqual(body.bag.items, [
+      { productId: 'sofa', variantId: 'oat', quantity: 4 },
+      { productId: 'lamp', quantity: 2 },
+    ]);
+
+    const bags = await payload.find({ collection: 'bags', overrideAccess: true, where: { 'customer.email': { equals: 'bag@example.com' } } });
+    assert.equal(bags.totalDocs, 1);
+  });
+
+  it('keeps one bag per customer under concurrent merges, losing no lines', async () => {
+    const { jar } = await signUp('race@example.com');
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) => call('/payload-api/bags/merge', { jar, body: { items: [{ productId: `p${i}`, quantity: 1 }] } })),
+    );
+    assert.deepEqual(results.map((r) => r.status), [200, 200, 200, 200, 200, 200]);
+    const mine = (await (await call('/payload-api/bags/mine', { jar })).json()) as { bag: { items: { productId: string }[] } };
+    assert.deepEqual(mine.bag.items.map((line) => line.productId).sort(), ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']);
+  });
+
+  it('refuses a merge without a session or with a bad body', async () => {
+    assert.equal((await call('/payload-api/bags/merge', { body: { items: [] } })).status, 401);
+    const { jar } = await signUp('badbody@example.com');
+    const bad = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 0 }] } });
+    assert.equal(bad.status, 400);
+    const huge = await call('/payload-api/bags/merge', { jar, body: { items: [], pad: 'x'.repeat(70_000) } });
+    assert.equal(huge.status, 413);
+  });
+
+  it("refuses a customer's direct REST write to their own bag", async () => {
+    const { jar } = await signUp('patcher@example.com');
+    const merged = (await (await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 1 }] } })).json()) as { bag: { id: number } };
+    const patch = await call(`/payload-api/bags/${merged.bag.id}`, { jar, method: 'PATCH', body: { items: [] } });
+    assert.equal(patch.status, 403);
+  });
+
+  it("never shows one customer another customer's bag over REST", async () => {
+    const a = await signUp('owner-a@example.com');
+    const b = await signUp('owner-b@example.com');
+    await call('/payload-api/bags/merge', { jar: a.jar, body: { items: [{ productId: 'secret', quantity: 1 }] } });
+    const list = (await (await call('/payload-api/bags', { jar: b.jar })).json()) as { docs: { items: { productId: string }[] }[] };
+    assert.ok(list.docs.every((doc) => doc.items.every((line) => line.productId !== 'secret')));
+  });
+
+  it('refuses REST user creation to anyone but an admin', async () => {
+    const { jar } = await signUp('rest@example.com');
+    const response = await call('/payload-api/users', { jar, body: { email: 'made@example.com', role: 'admin' } });
+    assert.equal(response.status, 403);
+  });
+});

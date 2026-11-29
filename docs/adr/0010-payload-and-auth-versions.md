@@ -42,3 +42,12 @@ What the audit found on 2026-11-28:
 - W4 owns four or five patch files against prerelease and fast-moving packages. Each Payload or better-auth bump re-runs every patch's regression test; a patch that no longer applies fails install (`ERR_PNPM_PATCH_FAILED`), which is the signal to re-create or drop it.
 - `better-call` has no catalog entry in NYC-MON and is pinned only by its patch key and the lockfile (AUDIT.md:578, :678). W4 gives it a catalog pin so a different resolved version cannot skip the patch.
 - Runtime against a database, the better-auth 1.7.29 typecheck and the Shell.tsx fix were NOT VERIFIED in the audit (AUDIT.md:911). W4 verifies them.
+
+## Outcome in W4a (2026-11-29)
+
+- Dist-tags re-checked the day W4 started: `payload` `beta` is still `4.0.0-beta.12` (no newer beta; `canary` is not a release), payload-better-auth `next` is still `0.40.0-next.2`, `better-auth` `latest` is 1.7.29. Installed once pnpm's release-age gate cleared it (published 2026-11-28T16:30:57Z).
+- Patches: two re-created (`@better-auth__core@1.7.29.patch`, the `isAPIError` half of `better-call@1.4.6.patch`), four hunks dropped, each with a regression test or a written reason. Details, red-green results and the upstream report text: [`docs/evidence/W4/PATCHES.md`](../evidence/W4/PATCHES.md).
+- `better-call` 1.4.6 has a catalog pin. `drizzle-orm` 0.45.2 is a declared dependency of `packages/payload` (`docs/DEPENDENCIES-HELD.md`).
+- `@better-auth/api-key` is not installed: the plugin marks it an optional peer, and ATELIER uses no API keys.
+- Runtime against Postgres is verified (local Postgres 18 and CI's service container); see `docs/evidence/W4/INVENTORY.md`.
+- The `useRootTheme` fix is W4c's: W4a ports no admin code.

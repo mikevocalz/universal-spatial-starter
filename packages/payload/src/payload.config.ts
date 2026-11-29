@@ -1,0 +1,99 @@
+// ATELIER's Payload config, wired as NYC-MON wires packages/payload/src/
+// payload.config.ts: Postgres on Neon through `postgresAdapter`, Better Auth
+// on Payload through @delmaredigital/payload-better-auth, Bunny for media
+// bytes (docs/adr/0011-neon-and-bunny-media.md). W5 adds the catalog and
+// page collections; W4c adds the admin app and its import map.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { betterAuthCollections, createBetterAuthPlugin, payloadAdapter } from '@delmaredigital/payload-better-auth';
+import { postgresAdapter } from '@payloadcms/db-postgres';
+import { betterAuth } from 'better-auth';
+import { buildConfig } from 'payload';
+import { STAFF_ROLES } from './access/roles.ts';
+import { customizeAuthCollection } from './auth/collections.ts';
+import { AUTH_BASE_PATH, betterAuthOptions, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
+import { Bags } from './collections/Bags.ts';
+import { Media } from './collections/Media.ts';
+import { Users } from './collections/Users.ts';
+import { readServerEnv } from './env.ts';
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+// Throws before anything connects when production is missing Bunny, the
+// database URL or the Payload secret, or when a server-only value sits under
+// a NEXT_PUBLIC_ or EXPO_PUBLIC_ name.
+const env = readServerEnv(process.env);
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir: dirname },
+  },
+  routes: {
+    api: PAYLOAD_API_ROUTE,
+  },
+  auth: {
+    // Payload's own token is never issued (Users has disableLocalStrategy),
+    // so it reads none from `Authorization: Bearer`. That header carries
+    // Better Auth's bearer session for the native app, and Payload's `me`
+    // operation (payload/dist/auth/operations/me.js:49) decodes any token it
+    // extracted as a JWT, which answered 500 for every native `users/me`
+    // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
+    jwtOrder: ['cookie'],
+  },
+  collections: [Users, Media, Bags],
+  // Off: Payload's default lets any user of the admin auth collection manage
+  // the instructions, and in ATELIER that collection holds customers too.
+  // Whoever adds the MCP plugin turns it back on with staff-only access.
+  llmInstructions: false,
+  plugins: [
+    // Generates Better Auth's session, account, verification, passkey, jwks
+    // and rate-limit collections; `users` is written by hand in Users.ts.
+    betterAuthCollections({
+      betterAuthOptions,
+      skipCollections: ['user'],
+      // No first-user promotion anywhere: the first stranger to sign up on a
+      // fresh database would become admin. The plugin's role guard goes with
+      // it, which is safe because users.access.create and the role field are
+      // admin-only and Better Auth's `role` has `input: false`.
+      firstUserAdmin: false,
+      acknowledgeRoleGuardDisabled: true,
+      customizeCollection: customizeAuthCollection,
+    }),
+    createBetterAuthPlugin({
+      authBasePath: AUTH_BASE_PATH,
+      admin: {
+        login: {
+          // Any one staff role opens the admin.
+          requiredRole: [...STAFF_ROLES],
+          requireAllRoles: false,
+          enableSignUp: false,
+          enablePasskey: true,
+        },
+        enableManagementUI: false,
+      },
+      createAuth: (payload) =>
+        betterAuth({
+          ...betterAuthOptions,
+          database: payloadAdapter({ payloadClient: payload }),
+        }),
+    }),
+  ],
+  db: postgresAdapter({
+    pool: {
+      connectionString: env.databaseUrl,
+      max: 8,
+      connectionTimeoutMillis: 10_000,
+      query_timeout: 30_000,
+    },
+    push: env.push,
+    schemaName: 'payload',
+    migrationDir: path.resolve(dirname, 'migrations'),
+  }),
+  cors: PAYLOAD_ORIGINS,
+  csrf: PAYLOAD_ORIGINS,
+  secret: env.payloadSecret,
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    autoGenerate: false,
+  },
+});
