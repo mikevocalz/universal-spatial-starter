@@ -107,7 +107,7 @@ const MATERIAL_PAIRS: readonly M[] = [
   // buttons and dividers
   m('text button label', 'primary', ['background'], 'text', 'TextButton label', 'buttons'),
   m('text button on surface', 'primary', ['surface'], 'text', 'TextButton in a card or sheet', 'buttons'),
-  m('outlined button edge', 'outline', ['background'], 'ui', 'OutlinedButton border', 'buttons'),
+  m('outlined button edge', 'outlineVariant', ['background'], 'decorative', 'OutlinedButton border (ButtonDefaults.outlinedButtonBorder reads outlineVariant)', 'buttons', 'SC 1.4.11 does not require a boundary on a button its text label identifies; the label is measured as text-button rows'),
   m('divider', 'outlineVariant', ['background'], 'decorative', 'HorizontalDivider', 'divider', 'separator between rows that carry their own labels'),
   m('surface tint', 'surfaceTint', ['surface'], 'decorative', 'tonal elevation overlay', 'elevation', 'an overlay at a few percent over the container; no information'),
   m('bright surface text', 'onSurface', ['surfaceBright'], 'text', 'content on surfaceBright', 'cards'),

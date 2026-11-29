@@ -469,7 +469,7 @@ W1 moved the semantic roles to the ATELIER palette (Index: travertine, sage-blac
 
 <!-- contrast:native-summary:start -->
 
-- 154 measured rows (77 pairs, light and dark): 142 pass AA, 0 fail AA, 12 exempt (decorative).
+- 154 measured rows (77 pairs, light and dark): 140 pass AA, 0 fail AA, 14 exempt (decorative).
 - AAA (SC 1.4.6, text rows only): 62 of 90 pass. UI rows have no AAA level.
 
 <!-- contrast:native-summary:end -->
@@ -649,8 +649,8 @@ W1 moved the semantic roles to the ATELIER palette (Index: travertine, sage-blac
 | M3 text button label | dark | `primary` #A9BE9A | `background` #121411 | 9.27 | text | pass (4.5) | pass (7) | TextButton label ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 text button on surface | light | `primary` #4F6046 | `surface` #FFFFFF | 6.78 | text | pass (4.5) | fail (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 text button on surface | dark | `primary` #A9BE9A | `surface` #1B1E1A | 8.43 | text | pass (4.5) | pass (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 outlined button edge | light | `outline` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | OutlinedButton border ([spec](https://m3.material.io/components/buttons/specs)) |
-| M3 outlined button edge | dark | `outline` #8A9184 | `background` #121411 | 5.70 | ui | pass (3) | n/a | OutlinedButton border ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 outlined button edge | light | `outlineVariant` #D6D4CC | `background` #F3F2EE | 1.32 | decorative | exempt (0) | exempt | OutlinedButton border (ButtonDefaults.outlinedButtonBorder reads outlineVariant); SC 1.4.11 does not require a boundary on a button its text label identifies; the label is measured as text-button rows ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 outlined button edge | dark | `outlineVariant` #2E322B | `background` #121411 | 1.41 | decorative | exempt (0) | exempt | OutlinedButton border (ButtonDefaults.outlinedButtonBorder reads outlineVariant); SC 1.4.11 does not require a boundary on a button its text label identifies; the label is measured as text-button rows ([spec](https://m3.material.io/components/buttons/specs)) |
 | M3 divider | light | `outlineVariant` #D6D4CC | `background` #F3F2EE | 1.32 | decorative | exempt (0) | exempt | HorizontalDivider; separator between rows that carry their own labels ([spec](https://m3.material.io/components/divider/specs)) |
 | M3 divider | dark | `outlineVariant` #2E322B | `background` #121411 | 1.41 | decorative | exempt (0) | exempt | HorizontalDivider; separator between rows that carry their own labels ([spec](https://m3.material.io/components/divider/specs)) |
 | M3 surface tint | light | `surfaceTint` #4F6046 | `surface` #FFFFFF | 6.78 | decorative | exempt (0) | exempt | tonal elevation overlay; an overlay at a few percent over the container; no information ([spec](https://m3.material.io/components/elevation/specs)) |
