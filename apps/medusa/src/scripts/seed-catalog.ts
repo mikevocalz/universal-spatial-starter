@@ -1,0 +1,104 @@
+// The asset pack's 50 products in Medusa (Prompt 3, M1): one "Material"
+// option per product whose values are its `materialOptions`, one variant per
+// value priced from `priceFromUSDCents`, the dimensions, both sales channels,
+// and stock at the warehouse. The Payload sync then writes each product's
+// document, and Payload's content seed (`pnpm --filter @acme/payload
+// seed:content`) fills in the photographs, design note, category and
+// collection by handle.
+//
+// Run after `pnpm seed` (the store). A product whose handle exists is left
+// alone, so a second run creates nothing. Workflows from @medusajs/core-flows:
+// createProductsWorkflow (dist/product/workflows/create-products.js) and
+// createInventoryLevelsWorkflow (dist/inventory/workflows/create-inventory-levels.js).
+import { readFileSync } from "node:fs"
+import path from "node:path"
+
+import type { ExecArgs, MedusaContainer } from "@medusajs/framework/types"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { createInventoryLevelsWorkflow, createProductsWorkflow } from "@medusajs/medusa/core-flows"
+
+import { STORE } from "./seed"
+
+export type CatalogProduct = {
+  slug: string
+  title: string
+  priceFromUSDCents: number
+  dimensionsMm: { width: number; depth: number; height: number }
+  materialOptions: string[]
+}
+
+export const MATERIAL_OPTION = "Material"
+/** Units on hand per variant at the warehouse. A seed value; merchants set real stock in Medusa. */
+export const SEED_STOCK = 10
+
+/** packages/assets/seed/products.json, the asset pack's catalog (docs/SOURCE_PROVENANCE.md). */
+export function readCatalog(file = process.env.CATALOG_PATH || path.resolve(process.cwd(), "../../packages/assets/seed/products.json")): CatalogProduct[] {
+  return JSON.parse(readFileSync(file, "utf8")) as CatalogProduct[]
+}
+
+/** "ivory-boucle" to "Ivory boucle". */
+const label = (key: string) => key.charAt(0).toUpperCase() + key.slice(1).replace(/-/g, " ")
+
+export async function seedCatalog(container: MedusaContainer, catalog: CatalogProduct[] = readCatalog()): Promise<{ created: number; skipped: number }> {
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const productService = container.resolve(Modules.PRODUCT)
+  const salesChannelService = container.resolve(Modules.SALES_CHANNEL)
+  const fulfillmentService = container.resolve(Modules.FULFILLMENT)
+  const stockLocationService = container.resolve(Modules.STOCK_LOCATION)
+
+  const channels = await salesChannelService.listSalesChannels({ name: Object.values(STORE.channels).map((c) => c.name) })
+  const [profile] = await fulfillmentService.listShippingProfiles({ type: "default" })
+  const [location] = await stockLocationService.listStockLocations({ name: STORE.stockLocation.name })
+  if (channels.length === 0 || !profile || !location) throw new Error("Run `pnpm seed` first: the catalog needs the sales channels, shipping profile and warehouse.")
+
+  const existing = new Set((await productService.listProducts({ handle: catalog.map((p) => p.slug) }, { select: ["handle"] })).map((p) => p.handle))
+  const missing = catalog.filter((p) => !existing.has(p.slug))
+  let created = 0
+  for (const item of missing) {
+    // Medusa stores amounts in the currency's main unit (docs/evidence/P3-0/AUDIT.md, F2).
+    const amount = item.priceFromUSDCents / 100
+    const { result } = await createProductsWorkflow(container).run({
+      input: {
+        products: [
+          {
+            title: item.title,
+            handle: item.slug,
+            status: "published",
+            width: item.dimensionsMm.width,
+            length: item.dimensionsMm.depth,
+            height: item.dimensionsMm.height,
+            shipping_profile_id: profile.id,
+            sales_channels: channels.map((c) => ({ id: c.id })),
+            options: [{ title: MATERIAL_OPTION, values: item.materialOptions }],
+            variants: item.materialOptions.map((material) => ({
+              title: label(material),
+              sku: `${item.slug}-${material}`,
+              options: { [MATERIAL_OPTION]: material },
+              manage_inventory: true,
+              prices: [{ currency_code: STORE.currency, amount }],
+            })),
+          },
+        ],
+      },
+    })
+    const { data: variants } = await query.graph({
+      entity: "product_variant",
+      fields: ["id", "inventory_items.inventory_item_id"],
+      filters: { product_id: result[0]!.id },
+    })
+    const levels = (variants as { inventory_items?: { inventory_item_id: string }[] | null }[]).flatMap((v) =>
+      (v.inventory_items ?? []).map((i) => ({ inventory_item_id: i.inventory_item_id, location_id: location.id, stocked_quantity: SEED_STOCK })),
+    )
+    if (levels.length > 0) await createInventoryLevelsWorkflow(container).run({ input: { inventory_levels: levels } })
+    created++
+  }
+  if (created > 0) logger.info(`seed: created ${created} catalog products`)
+  return { created, skipped: catalog.length - missing.length }
+}
+
+export default async function seedCatalogScript({ container }: ExecArgs) {
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const result = await seedCatalog(container)
+  logger.info(`seed-catalog: done ${JSON.stringify(result)}`)
+}
