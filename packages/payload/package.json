@@ -16,17 +16,21 @@
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'src/**/*.test.ts'",
+    "test": "node --test --test-concurrency=1 'src/**/*.test.ts'",
     "migrate": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate --force-accept-warning",
     "migrate:create": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate:create",
     "migrate:status": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate:status",
     "seed:admin": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/cli.ts",
+    "seed:content": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/content-cli.ts",
     "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types"
   },
   "dependencies": {
+    "@acme/assets": "workspace:*",
+    "@acme/ui": "workspace:*",
     "@better-auth/passkey": "catalog:",
     "@delmaredigital/payload-better-auth": "catalog:",
     "@payloadcms/db-postgres": "catalog:",
+    "@payloadcms/plugin-seo": "catalog:",
     "@payloadcms/ui": "catalog:",
     "@vercel/functions": "catalog:",
     "better-auth": "catalog:",
@@ -38,6 +42,7 @@
     "resend": "catalog:"
   },
   "devDependencies": {
+    "@acme/app": "workspace:*",
     "@acme/config": "workspace:*",
     "@better-auth/core": "catalog:",
     "@types/node": "catalog:",

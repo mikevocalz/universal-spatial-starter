@@ -13,6 +13,10 @@
     "./rive": {
       "react-native": "./rive/RiveStage.native.tsx",
       "default": "./rive/RiveStage.web.tsx"
+    },
+    "./product-model": {
+      "react-native": "./ProductModelStage.native.tsx",
+      "default": "./ProductModelStage.web.tsx"
     }
   },
   "scripts": {

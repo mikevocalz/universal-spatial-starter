@@ -209,6 +209,9 @@ catalogs:
     '@payloadcms/db-postgres':
       specifier: 4.0.0-beta.12
       version: 4.0.0-beta.12
+    '@payloadcms/plugin-seo':
+      specifier: 4.0.0-beta.12
+      version: 4.0.0-beta.12
     '@payloadcms/tanstack-start':
       specifier: 4.0.0-beta.12
       version: 4.0.0-beta.12
@@ -586,6 +589,9 @@ importers:
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
         version: 4.0.0-beta.12(@opentelemetry/api@1.9.1)(kysely@0.29.9)(payload@4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3))(supports-color@8.1.1)
+      '@payloadcms/plugin-seo':
+        specifier: 'catalog:'
+        version: 4.0.0-beta.12(@types/react@19.3.3)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)
       '@payloadcms/tanstack-start':
         specifier: 'catalog:'
         version: 4.0.0-beta.12(857f868be008d655be78ff18e1f7820f)
@@ -967,6 +973,9 @@ importers:
       '@acme/app':
         specifier: workspace:*
         version: link:../../packages/app
+      '@acme/assets':
+        specifier: workspace:*
+        version: link:../../packages/assets
       '@acme/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -1283,6 +1292,12 @@ importers:
 
   packages/payload:
     dependencies:
+      '@acme/assets':
+        specifier: workspace:*
+        version: link:../assets
+      '@acme/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@better-auth/passkey':
         specifier: 'catalog:'
         version: 1.7.29(@better-auth/core@1.7.29(patch_hash=d30264139761c8c81f8e2f625f22da20d91ea3848487b43a90d36af491c26408)(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(patch_hash=9d920be425b0c5ebcf190283ff4820c9eba480e6aaceaa508fe88a4768d2a58b)(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(456b099bfc6c85cac1288d91161cd018))(better-call@1.4.6(patch_hash=9d920be425b0c5ebcf190283ff4820c9eba480e6aaceaa508fe88a4768d2a58b)(zod@4.6.7))(nanostores@1.5.5)
@@ -1292,6 +1307,9 @@ importers:
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
         version: 4.0.0-beta.12(@opentelemetry/api@1.9.1)(kysely@0.29.9)(payload@4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3))(supports-color@8.1.1)
+      '@payloadcms/plugin-seo':
+        specifier: 'catalog:'
+        version: 4.0.0-beta.12(@types/react@19.3.3)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)
       '@payloadcms/ui':
         specifier: 'catalog:'
         version: 4.0.0-beta.12(@types/react@19.3.3)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)
@@ -1320,6 +1338,9 @@ importers:
         specifier: 'catalog:'
         version: 6.41.0
     devDependencies:
+      '@acme/app':
+        specifier: workspace:*
+        version: link:../app
       '@acme/config':
         specifier: workspace:*
         version: link:../config
@@ -3715,6 +3736,13 @@ packages:
     peerDependencies:
       graphql: ^16.8.1
       payload: 4.0.0-beta.12
+
+  '@payloadcms/plugin-seo@4.0.0-beta.12':
+    resolution: {integrity: sha512-Zpr2451yKtNA7knrpPtvybHDqU/XCgSf8H+8Or1kCesSKEg86hfQBQzmrdUFMldoIUkaDwxMv1JRQZOvmQXuIw==}
+    peerDependencies:
+      payload: 4.0.0-beta.12
+      react: 19.3.1
+      react-dom: 19.3.1
 
   '@payloadcms/tanstack-start@4.0.0-beta.12':
     resolution: {integrity: sha512-BbHz1omAHEZFWSCMOtm2Kt7TwErVxVsTEyY8XmLBNhES0OsYv2FUeFh7HHOwjAFhd+A5RMBGfPMA6nLhQSpNLg==}
@@ -12062,6 +12090,20 @@ snapshots:
       ts-essentials: 10.0.3(typescript@6.0.3)
       tsx: 4.23.15
     transitivePeerDependencies:
+      - typescript
+
+  '@payloadcms/plugin-seo@4.0.0-beta.12(@types/react@19.3.3)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)':
+    dependencies:
+      '@payloadcms/translations': 4.0.0-beta.12
+      '@payloadcms/ui': 4.0.0-beta.12(@types/react@19.3.3)(monaco-editor@0.58.0)(payload@4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(typescript@6.0.3)
+      payload: 4.0.0-beta.12(graphql@16.15.0)(supports-color@8.1.1)(typescript@6.0.3)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - date-fns-tz
+      - monaco-editor
+      - supports-color
       - typescript
 
   '@payloadcms/tanstack-start@4.0.0-beta.12(857f868be008d655be78ff18e1f7820f)':
