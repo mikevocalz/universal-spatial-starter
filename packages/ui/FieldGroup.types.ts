@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface FieldGroupProps {
   children?: ReactNode;
@@ -12,8 +12,8 @@ export interface FieldSectionProps {
   title?: string;
   /** Kept for older callers; the display face already carries the weight, so it defaults to false. */
   titleUppercase?: boolean;
-  /** Colour family of the cap bar and title. Overrides `district`. */
+  /** Colour family of the cap bar and title. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
 }

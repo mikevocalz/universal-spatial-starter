@@ -8,7 +8,7 @@ import {
 // Barrels that existed when the barrel rules were added (2026-11-28). These
 // lists are debt, not policy: delete an entry once its file stops
 // re-exporting, or once nothing imports through it. Tree-shaking decision D2
-// moved the imports of ./district, ./primitives and ./cards/slider-items to
+// moved the imports of ./preset, ./primitives and ./cards/slider-items to
 // leaf modules, so those three are no longer import exceptions. A new barrel,
 // or a new import through a barrel not listed here, fails lint.
 const grandfatheredBarrels = [
@@ -20,10 +20,10 @@ const grandfatheredBarrels = [
   'cards/slider-items/index.ts',
   'cards/tones.ts',
   'charts/NeonLineChart.tsx',
-  'charts/district-tones.ts',
+  'charts/preset-tones.ts',
   'charts/index.ts',
   'cursors/index.ts',
-  'district/index.ts',
+  'preset/index.ts',
   'elements/AccentFrame.tsx',
   'elements/Timeline.tsx',
   'elements/tones.ts',
@@ -42,10 +42,10 @@ const grandfatheredImports = [
     'adaptive-panes',
     'TextField',
     'CardSlider.shared',
-    'district-tones',
-    'district-tones.ts',
+    'preset-tones',
+    'preset-tones.ts',
   ]),
-  // district/district.test.ts and primitives/primitives.stories.tsx import
+  // preset/preset.test.ts and primitives/primitives.stories.tsx import
   // their own directory index.
   './index',
   './index.ts',

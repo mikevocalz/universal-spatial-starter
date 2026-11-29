@@ -6,7 +6,7 @@ import { Label } from './html';
 import { Text } from './Text';
 import { NeonChevron } from './neon/NeonChevron';
 import { NEON_FIELD } from './cards/neon-field';
-import { resolveControlTone } from './district/tones';
+import { resolveControlTone } from './preset/tones';
 import { dropdown } from './dropdown';
 import { collectOptions, selectField } from './select-look';
 import { useInstanceStore, useStore } from './use-instance-store';
@@ -24,10 +24,10 @@ import type { SelectProps } from './Select.types';
  * A `value` with no `onValueChange` acts as the starting value.
  */
 export function Select({
-  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, district,
+  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, preset,
   options, children, value, onValueChange, 'aria-label': ariaLabel,
 }: SelectProps) {
-  const toneName = resolveControlTone(tone, district);
+  const toneName = resolveControlTone(tone, preset);
   const s = selectField({ error: !!error, disabled, tone: toneName });
   const d = dropdown({ tone: toneName, rounded });
   const items = collectOptions(options, children);

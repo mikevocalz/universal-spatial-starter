@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Waveform } from './audio/Waveform.tsx';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { Text, View } from './tw';
 
 const LEVELS = Array.from({ length: 48 }, (_, i) => 0.1 + 0.9 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)));
@@ -9,11 +9,11 @@ const LEVELS = Array.from({ length: 48 }, (_, i) => 0.1 + 0.9 * Math.abs(Math.si
 const meta = {
   title: 'UI/Waveform',
   component: Waveform,
-  args: { levels: LEVELS, progress: 0.4, height: 56, district: 'midtown' },
+  args: { levels: LEVELS, progress: 0.4, height: 56, preset: 'amber' },
   argTypes: {
     progress: { control: { type: 'range', min: 0, max: 1, step: 0.01 } },
     height: { control: { type: 'range', min: 24, max: 120, step: 4 } },
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
     levels: { control: false },
   },
@@ -31,13 +31,13 @@ export const Recording: Story = {
   args: { progress: undefined, levels: LEVELS.slice(0, 20) },
 };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: (args) => (
     <View className="gap-4">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="gap-1">
-          <Text className="font-display text-sm text-ink-50">{DISTRICT_NAME[d]}</Text>
-          <Waveform levels={LEVELS} progress={args.progress} height={48} district={d} />
+          <Text className="font-display text-sm text-ink-50">{PRESET_NAME[d]}</Text>
+          <Waveform levels={LEVELS} progress={args.progress} height={48} preset={d} />
         </View>
       ))}
     </View>

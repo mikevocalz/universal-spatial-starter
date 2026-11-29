@@ -2,7 +2,7 @@
 import { tv } from 'tailwind-variants';
 import { View, Text } from '../tw';
 import { Mic } from '../icons';
-import { TONE_CLASSES, resolveControlTone, toneVariants } from '../district/tones';
+import { TONE_CLASSES, resolveControlTone, toneVariants } from '../preset/tones';
 import type { VoiceRecorderProps } from './VoiceRecorder.types.ts';
 
 const panel = /*#__PURE__*/ tv({
@@ -24,8 +24,8 @@ const panel = /*#__PURE__*/ tv({
  * than ship controls that cannot record, this states the limit: a disabled
  * button with no explanation is worse than an absent feature.
  */
-export function VoiceRecorder({ tone, district, className }: VoiceRecorderProps) {
-  const t = resolveControlTone(tone, district);
+export function VoiceRecorder({ tone, preset, className }: VoiceRecorderProps) {
+  const t = resolveControlTone(tone, preset);
   const s = panel({ tone: t });
   return (
     <View className={s.root({ className })}>

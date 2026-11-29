@@ -9,7 +9,7 @@ import { CloudUpload } from './icons';
 import { Text } from './Text';
 import { NightScope } from './NightScope';
 import { dropZone } from './DropZone.styles';
-import { resolveControlTone } from './district/tones';
+import { resolveControlTone } from './preset/tones';
 import type { DropZoneProps, DropAsset, Assets } from './DropZone.types';
 
 export type { DropAsset, Assets };
@@ -28,10 +28,10 @@ export function DropZone({
   glyph,
   children,
   tone,
-  district,
+  preset,
   ...props
 }: DropZoneProps) {
-  const s = dropZone({ active, tone: resolveControlTone(tone, district) });
+  const s = dropZone({ active, tone: resolveControlTone(tone, preset) });
   return (
     <CssDragDrop
       className={s.root({ className })}

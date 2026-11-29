@@ -5,8 +5,8 @@ import { View, Text } from './tw';
 import { Button } from './Button';
 import { Select } from './Select';
 import { useSizeClass } from './use-size-class';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 /**
  * Server paging for the ops console (04-components.md G3): "Showing 51–100 of
@@ -32,16 +32,16 @@ export interface PaginationProps {
   pageSizeOptions?: readonly number[];
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
-  /** Colour family for the buttons. Overrides `district`. */
+  /** Colour family for the buttons. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }
 
 export function Pagination({
   page, pageCount, totalCount, pageSize, pageSizeOptions,
-  onPageChange, onPageSizeChange, tone, district, className,
+  onPageChange, onPageSizeChange, tone, preset, className,
 }: PaginationProps) {
   const sizeClass = useSizeClass();
   const s = pagination();
@@ -66,7 +66,7 @@ export function Pagination({
           variant="outline"
           size="sm"
           tone={tone}
-          district={district}
+          preset={preset}
           disabled={current <= 1}
           onPress={() => onPageChange(current - 1)}
         />
@@ -75,7 +75,7 @@ export function Pagination({
           variant="outline"
           size="sm"
           tone={tone}
-          district={district}
+          preset={preset}
           disabled={current >= safeCount}
           onPress={() => onPageChange(current + 1)}
         />
@@ -88,7 +88,7 @@ export function Pagination({
             onValueChange={(text) => onPageSizeChange(Number(text))}
             options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
             tone={tone}
-            district={district}
+            preset={preset}
           />
         </View>
       ) : null}

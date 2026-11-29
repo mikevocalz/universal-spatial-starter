@@ -1,8 +1,8 @@
 import { tv } from 'tailwind-variants';
 import { Header, Nav } from './html';
 import { View, Text } from './tw';
-import { resolveControlTone, toneVariants, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 // §9 contextual top bar: presentational, with the leading control (back/menu)
 // and the trailing action row (IconButtons) passed in as slots.
@@ -29,15 +29,15 @@ export interface ToolbarProps {
   title?: string;
   leading?: React.ReactNode;
   actions?: React.ReactNode;
-  /** Cornice colour family. Overrides `district`. */
+  /** Cornice colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }
 
-export function Toolbar({ title, leading, actions, tone, district, className }: ToolbarProps) {
-  const s = toolbar({ tone: resolveControlTone(tone, district) });
+export function Toolbar({ title, leading, actions, tone, preset, className }: ToolbarProps) {
+  const s = toolbar({ tone: resolveControlTone(tone, preset) });
   return (
     <Header aria-label={title} className={s.root({ className })}>
       <View className={s.row()}>

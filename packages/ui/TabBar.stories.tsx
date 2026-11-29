@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TabBar, type TabBarTab } from './TabBar';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
-import { CONTROL_TONES } from './district/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
+import { CONTROL_TONES } from './preset/tones';
 import { Calendar, Home, Play, Users, MoreHorizontal } from './icons';
 import { Text, View } from './tw';
 
@@ -17,9 +17,9 @@ const tabs = (activeKey: string): TabBarTab[] => TABS.map((t) => ({ ...t, active
 const meta = {
   title: 'UI/TabBar',
   component: TabBar,
-  args: { tabs: tabs('home'), district: 'midtown' },
+  args: { tabs: tabs('home'), preset: 'amber' },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
     emphasizedKey: { control: 'select', options: [undefined, 'home', 'events', 'listen', 'people', 'more'] },
   },
@@ -38,14 +38,14 @@ export const SecondTabActive: Story = {
   args: { tabs: tabs('events').slice(0, 3) },
 };
 
-/** One bar per district, the center tab emphasized and the second tab active. */
-export const Districts: Story = {
+/** One bar per preset, the center tab emphasized and the second tab active. */
+export const Presets: Story = {
   render: () => (
     <View className="gap-6">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="gap-2">
-          <Text className="font-display text-sm text-text">{DISTRICT_NAME[d]}</Text>
-          <TabBar tabs={tabs('events')} emphasizedKey="listen" district={d} />
+          <Text className="font-display text-sm text-text">{PRESET_NAME[d]}</Text>
+          <TabBar tabs={tabs('events')} emphasizedKey="listen" preset={d} />
         </View>
       ))}
     </View>

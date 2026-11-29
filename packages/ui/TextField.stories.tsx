@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextField, type PasteEventPayload } from './TextField';
 import { View } from './tw';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS } from './preset/presets';
 import { Text } from './Text';
 import { Image } from './Image';
 import { create } from 'zustand';
@@ -22,7 +22,7 @@ const meta = {
   component: TextField,
   args: { label: 'Field' },
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
 } satisfies Meta<typeof TextField>;
@@ -77,30 +77,30 @@ export const WithPaste: Story = {
   },
 };
 
-/** District showcase: tone nameplate label, night well, focus glow. One per district plus error and disabled. */
+/** Preset showcase: tone nameplate label, night well, focus glow. One per preset plus error and disabled. */
 export const Neon: Story = {
   render: () => (
     <View className="max-w-content-form gap-5 p-4">
-      <TextField district="downtown" label="Crew name" placeholder="Wall Street Wolves" />
-      <TextField district="midtown" label="Home block" placeholder="W 34th St & 5th Ave" />
-      <TextField district="harlem" label="Stoop" placeholder="Lenox Ave" hint="The corner you play from." />
-      <TextField district="megacity" label="Sky bridge" error="Pick a bridge that exists." defaultValue="Level 90" />
+      <TextField preset="cobalt" label="Room name" placeholder="North living room" />
+      <TextField preset="amber" label="Delivery address" placeholder="40 Linden Row" />
+      <TextField preset="clay" label="Floor" placeholder="Second floor" hint="White-glove delivery carries it up." />
+      <TextField preset="azure" label="Sky bridge" error="Pick a bridge that exists." defaultValue="Level 90" />
       <TextField label="Locked" disabled defaultValue="Read only" />
     </View>
   ),
 };
 
 /**
- * `surface="daylit"`: a raised face with a `text-muted` edge and the label
- * above in type-label `text`, for forms on the daylit page. Every colour is a
+ * `surface="raised"`: a raised face with a `text-muted` edge and the label
+ * above in type-label `text`, for forms on the light page. Every colour is a
  * theme token, so the same field reads at night. Hint, error and disabled.
  */
-export const Daylit: Story = {
+export const Raised: Story = {
   render: () => (
     <View className="max-w-content-form gap-5 bg-bg p-4">
-      <TextField surface="daylit" label="Email" placeholder="you@example.com" hint="We send a code to this address." />
-      <TextField surface="daylit" label="Birth year" defaultValue="20" error="Enter all four digits of the year." />
-      <TextField surface="daylit" label="Locked" disabled defaultValue="Read only" />
+      <TextField surface="raised" label="Email" placeholder="you@example.com" hint="We send a code to this address." />
+      <TextField surface="raised" label="Birth year" defaultValue="20" error="Enter all four digits of the year." />
+      <TextField surface="raised" label="Locked" disabled defaultValue="Read only" />
     </View>
   ),
 };
@@ -117,14 +117,14 @@ export const Clearable: Story = {
     return (
       <View className="max-w-content-form gap-5 bg-bg p-4">
         <TextField
-          surface="daylit"
+          surface="raised"
           label="Display name"
           hint="Up to 16 characters."
           value={value}
           onChangeText={setValue}
           clearable
         />
-        <TextField label="Crew name" value={value} onChangeText={setValue} clearable />
+        <TextField label="Room name" value={value} onChangeText={setValue} clearable />
       </View>
     );
   },

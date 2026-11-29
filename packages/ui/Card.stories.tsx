@@ -3,7 +3,7 @@ import { semantic } from '@acme/theme';
 import { Card, type CardVariant } from './Card';
 import { Text } from './Text';
 import { View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = { title: 'UI/Card', component: Card } satisfies Meta<typeof Card>;
 export default meta;
@@ -19,11 +19,11 @@ const SettingsBody = () => (
   </>
 );
 
-/** No props: the corner-cut facade in the district tone (Midtown orange), glow off. */
+/** No props: the corner-cut facade in the preset tone (Amber orange), glow off. */
 export const Elevated: Story = {
   args: { className: 'gap-4' },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     elevation: { control: 'inline-radio', options: ['flat', 'card', 'raised'] },
     glow: { control: 'boolean' },
     padded: { control: 'boolean' },
@@ -47,13 +47,13 @@ export const Raised: Story = {
   ),
 };
 
-/** The default card in each district, as screens use it (children only, className gap). */
-export const Districts: Story = {
+/** The default card in each preset, as screens use it (children only, className gap). */
+export const Presets: Story = {
   render: () => (
     <View className="gap-6 md:flex-row md:flex-wrap">
-      {DISTRICTS.map((d) => (
-        <Card key={d} district={d} className="gap-3 md:w-80">
-          <Text variant="heading">{DISTRICT_NAME[d]}</Text>
+      {PRESETS.map((d) => (
+        <Card key={d} preset={d} className="gap-3 md:w-80">
+          <Text variant="heading">{PRESET_NAME[d]}</Text>
           <Text tone="muted">Sign out on this device only.</Text>
         </Card>
       ))}
@@ -106,7 +106,7 @@ export const VariantsOnLightPage: Story = {
   render: () => (
     <View className="scheme-light gap-6 bg-surface p-6 md:flex-row md:flex-wrap">
       {VARIANTS.map((v) => (
-        <Card key={v} variant={v} district="midtown" className="gap-3 md:w-80">
+        <Card key={v} variant={v} preset="amber" className="gap-3 md:w-80">
           <Text variant="heading">{v}</Text>
           <Text tone="muted">Sign out on this device only.</Text>
           <Text variant="caption" tone="muted">Last active 2 hours ago</Text>
@@ -116,7 +116,7 @@ export const VariantsOnLightPage: Story = {
   ),
   play: ({ canvasElement }) => {
     assertNightFaces(canvasElement, 2);
-    // Midtown is orange; its notch face takes night ink, so the heading paints ink-950.
+    // Amber is orange; its notch face takes night ink, so the heading paints ink-950.
     const notch = canvasElement.querySelectorAll('article')[2];
     const heading = [...(notch?.querySelectorAll('*') ?? [])].find((e) => e.textContent === 'notch' && !e.children.length);
     const color = heading ? getComputedStyle(heading).color : 'missing';
@@ -128,7 +128,7 @@ const TONES = [undefined, 'orange', 'royal', 'carolina', 'leaf', 'apple', 'brick
 const night = (S: React.ComponentType) => <View className="max-w-md bg-ink-950 p-6"><S /></View>;
 
 const neonArgTypes = {
-  district: { control: 'inline-radio', options: DISTRICTS },
+  preset: { control: 'inline-radio', options: PRESETS },
   tone: { control: 'select', options: TONES },
   size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },
   corner: { control: 'inline-radio', options: ['top-left', 'top-right', 'bottom-right', 'bottom-left', 'all'] },
@@ -144,8 +144,8 @@ const neonArgTypes = {
 /** NeonBlade notch card: a solid tone face with notches bitten out of its sides. */
 export const Notch: Story = {
   args: {
-    variant: 'notch', district: 'midtown', title: 'Empire block',
-    description: 'Deco crown, water towers on every other roof, and a line around the block at noon.',
+    variant: 'notch', preset: 'amber', title: 'Walnut sideboard',
+    description: 'Oiled walnut, brass pulls and a travertine top, made to order in eight weeks.',
     notchSides: ['top'],
   },
   argTypes: neonArgTypes,
@@ -155,7 +155,7 @@ export const Notch: Story = {
 /** NeonBlade neon-glow corner-cut card: night face in a heavy tone ring, glow as the accent. */
 export const CornerCut: Story = {
   args: {
-    variant: 'cornerCut', district: 'downtown', title: 'Wall Street',
+    variant: 'cornerCut', preset: 'cobalt', title: 'Wall Street',
     description: 'Twelve narrow blocks of glass and one spire. The tightest streets in the city.',
   },
   argTypes: neonArgTypes,
@@ -165,8 +165,8 @@ export const CornerCut: Story = {
 /** NeonBlade border-beam card: a light runs the ring, a Reanimated CSS animation on web. */
 export const Beam: Story = {
   args: {
-    variant: 'beam', district: 'megacity', title: 'Level 90 bridge',
-    description: 'The east sky bridge links four megastructures. Traffic never stops up here.',
+    variant: 'beam', preset: 'azure', title: 'Level 90 bridge',
+    description: 'Smoked glass, a steel base and a lamp that dims with the evening.',
     beamVariant: 'single', duration: 4,
   },
   argTypes: neonArgTypes,
@@ -183,7 +183,7 @@ export const Rounded: Story = {
   ),
 };
 
-/** G1: the daylit console face — raised surface, themed type, no frame or glow. */
+/** G1: the light console face — raised surface, themed type, no frame or glow. */
 export const PageSurface: Story = {
   render: () => (
     <View className="max-w-md gap-4 p-4">

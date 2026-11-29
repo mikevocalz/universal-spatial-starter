@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StatCard } from './charts/StatCard';
 import { StoryPage } from './charts/StoryPanel';
-import { DISTRICT_NAMES, DISTRICTS, SPARK, SPARK_DOWN, districtControl, glowControl } from './charts/story-fixtures';
+import { PRESET_NAMES, PRESETS, SPARK, SPARK_DOWN, presetControl, glowControl } from './charts/story-fixtures';
 import { View } from './tw';
 
 const meta = {
@@ -12,17 +12,17 @@ const meta = {
     docs: { description: { component: 'StatCard, the port of NeonBlade stat-card (Stat Card).' } },
   },
   args: {
-    label: 'Legends caught',
+    label: 'Orders placed',
     value: '1,284',
     trend: 'up',
     change: '+12.4%',
     changeLabel: 'vs last week',
     sparkData: SPARK,
-    district: 'midtown',
+    preset: 'amber',
     glowIntensity: 'none',
   },
   argTypes: {
-    district: districtControl,
+    preset: presetControl,
     glowIntensity: glowControl,
     trend: { control: 'inline-radio', options: ['up', 'down', 'neutral'] },
     color: { control: 'inline-radio', options: [undefined, 'orange', 'royal', 'carolina', 'leaf', 'apple'] },
@@ -43,21 +43,21 @@ export const Playground: Story = {
   ),
 };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
     <StoryPage>
       <View className="gap-4 md:flex-row">
-        {DISTRICTS.map((d) => (
+        {PRESETS.map((d) => (
           <StatCard
             key={d}
             className="md:flex-1"
-            label={DISTRICT_NAMES[d]}
-            value={d === 'harlem' ? '318' : '1,042'}
-            trend={d === 'harlem' ? 'down' : 'up'}
-            change={d === 'harlem' ? '-2.0%' : '+8.3%'}
-            sparkData={d === 'harlem' ? SPARK_DOWN : SPARK}
-            district={d}
-            glowIntensity={d === 'megacity' ? 'medium' : 'none'}
+            label={PRESET_NAMES[d]}
+            value={d === 'clay' ? '318' : '1,042'}
+            trend={d === 'clay' ? 'down' : 'up'}
+            change={d === 'clay' ? '-2.0%' : '+8.3%'}
+            sparkData={d === 'clay' ? SPARK_DOWN : SPARK}
+            preset={d}
+            glowIntensity={d === 'azure' ? 'medium' : 'none'}
           />
         ))}
       </View>
@@ -65,7 +65,7 @@ export const Districts: Story = {
   ),
 };
 
-/** G1: the daylit stat tile — no sparkline, themed type on the raised face. */
+/** G1: the light stat tile — no sparkline, themed type on the raised face. */
 export const PageSurface: Story = {
   render: () => (
     <View className="max-w-xs gap-4 p-4">

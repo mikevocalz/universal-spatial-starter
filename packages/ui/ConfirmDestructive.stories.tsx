@@ -19,7 +19,7 @@ const Opener = (props: Omit<React.ComponentProps<typeof ConfirmDestructive>, 'op
 };
 
 const REASONS = [
-  { value: 'guardian-request', label: 'Guardian request' },
+  { value: 'customer-request', label: 'Customer request' },
   { value: 'account-idle', label: 'Account idle' },
 ];
 
@@ -37,14 +37,14 @@ export const ScheduleDeletion: Story = {
   ),
 };
 
-/** Consent deletion: confirm text only, no reason select. */
-export const DeleteConsentRecord: Story = {
+/** Saved room deletion: confirm text only, no reason select. */
+export const DeleteRoomProject: Story = {
   render: () => (
     <Opener
-      title="Delete consent record"
-      consequences={['The consent request can no longer be approved.', 'The guardian is not emailed again.']}
+      title="Delete room project"
+      consequences={['The room and its placed pieces are removed for everyone it was shared with.', 'Your designer can no longer open it.']}
       confirmText="99ZZ1"
-      confirmLabel="Delete record"
+      confirmLabel="Delete room"
       onConfirm={async () => {}}
     />
   ),

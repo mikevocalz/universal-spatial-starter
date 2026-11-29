@@ -3,7 +3,7 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'com.nycmon'
+group = 'dev.spatialstarter'
 version = '0.2.0'
 
 /*
@@ -22,7 +22,7 @@ expoModule {
 }
 
 android {
-  namespace "com.nycmon.reservedregions"
+  namespace "dev.spatialstarter.reservedregions"
   defaultConfig {
     versionCode 2
     versionName "0.2.0"

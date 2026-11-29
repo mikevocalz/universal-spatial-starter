@@ -1,10 +1,10 @@
 import { brand, palette } from '@acme/theme';
 import { neonToken, type NeonColorInput } from '../neon/colors.ts';
 import { shadeSteps } from '../neon/shade.ts';
-import type { District } from './districts.ts';
+import type { Preset } from './presets.ts';
 
 /**
- * Solid colour families. `brick` is Harlem's brownstone: the deep orange
+ * Solid colour families. `brick` is Clay's tone: the deep orange
  * steps, darker than the brand orange, with the apple as its accent.
  */
 export type Tone = 'orange' | 'royal' | 'carolina' | 'leaf' | 'apple' | 'brick' | 'white';
@@ -15,50 +15,50 @@ export const TONES: readonly Tone[] = ['orange', 'royal', 'carolina', 'leaf', 'a
 export const CONTROL_TONES: readonly ControlTone[] = ['orange', 'royal', 'carolina', 'leaf', 'apple', 'brick'];
 
 /**
- * Each district's colour pair. The tone is the main face; the accent is the
+ * Each preset's colour pair. The tone is the main face; the accent is the
  * second voice (cornice caps, active stations, the far bracket pair, the
- * dialog sign). Downtown is glass and steel, Midtown the orange Deco crowns,
- * Harlem brownstone with the apple red, Mega City the carolina sky glow.
+ * dialog sign). Cobalt is royal glass, Amber warm orange,
+ * Clay brick with the apple red, Azure the carolina glow.
  */
-export const DISTRICT_TONES: Record<District, { tone: ControlTone; accent: Tone }> = {
-  downtown: { tone: 'royal', accent: 'carolina' },
-  midtown: { tone: 'orange', accent: 'royal' },
-  harlem: { tone: 'brick', accent: 'apple' },
-  megacity: { tone: 'carolina', accent: 'royal' },
+export const PRESET_TONES: Record<Preset, { tone: ControlTone; accent: Tone }> = {
+  cobalt: { tone: 'royal', accent: 'carolina' },
+  amber: { tone: 'orange', accent: 'royal' },
+  clay: { tone: 'brick', accent: 'apple' },
+  azure: { tone: 'carolina', accent: 'royal' },
 };
 
-/** The district's main tone. */
-export const DISTRICT_TONE: Record<District, ControlTone> = {
-  downtown: DISTRICT_TONES.downtown.tone,
-  midtown: DISTRICT_TONES.midtown.tone,
-  harlem: DISTRICT_TONES.harlem.tone,
-  megacity: DISTRICT_TONES.megacity.tone,
+/** The preset's main tone. */
+export const PRESET_TONE: Record<Preset, ControlTone> = {
+  cobalt: PRESET_TONES.cobalt.tone,
+  amber: PRESET_TONES.amber.tone,
+  clay: PRESET_TONES.clay.tone,
+  azure: PRESET_TONES.azure.tone,
 };
 
-/** Controls: an explicit tone wins, then the district's tone, then orange. */
-export function resolveControlTone(tone?: ControlTone, district?: District): ControlTone {
-  return tone ?? (district ? DISTRICT_TONE[district] : 'orange');
+/** Controls: an explicit tone wins, then the preset's tone, then orange. */
+export function resolveControlTone(tone?: ControlTone, preset?: Preset): ControlTone {
+  return tone ?? (preset ? PRESET_TONE[preset] : 'orange');
 }
 
 /**
  * Surfaces (Badge, Dialog, ToastCard, progress, elements): an explicit
  * `color` wins when it names a brand token or a NeonBlade preset (cyan,
  * pink, green...). Anything else, and no colour at all, falls back to the
- * district's tone. Raw CSS colours are not supported here: these components
+ * preset's tone. Raw CSS colours are not supported here: these components
  * style with classes, and a class table can only name the palette.
  */
-export function resolveTone(district: District = 'midtown', color?: NeonColorInput | Tone): Tone {
+export function resolveTone(preset: Preset = 'amber', color?: NeonColorInput | Tone): Tone {
   if (color === 'brick') return 'brick';
   if (color !== undefined) {
     const token = neonToken(color);
     if (token && token !== 'silver' && token !== 'ink') return token;
   }
-  return DISTRICT_TONES[district].tone;
+  return PRESET_TONES[preset].tone;
 }
 
-/** The accent for a district, or for a tone when the caller picked one. */
-export function resolveAccent(district: District = 'midtown', tone?: Tone): Tone {
-  const pair = DISTRICT_TONES[district];
+/** The accent for a preset, or for a tone when the caller picked one. */
+export function resolveAccent(preset: Preset = 'amber', tone?: Tone): Tone {
+  const pair = PRESET_TONES[preset];
   if (!tone || tone === pair.tone) return pair.accent;
   return tone === 'royal' ? 'carolina' : tone === 'white' ? 'orange' : 'royal';
 }
@@ -85,12 +85,12 @@ export interface ToneClasses {
   shadow: string;
   /** Lit window colour. */
   light: string;
-  /** Tone-coloured text that holds AA on night. Night facades only: it fails on the daylit page. */
+  /** Tone-coloured text that holds AA on night. Night facades only: it fails on the light page. */
   text: string;
   /**
    * Tone-coloured text straight on the page (ghost labels, the slider
    * counter): a themed `tone-*-text` token, so it is the `text` step on night
-   * and a darker step that holds 4.5:1 on concrete in daylight.
+   * and a darker step that holds 4.5:1 on stone in the light scheme.
    */
   pageText: string;
   /** Same as `text`; the name the control ports used. */
@@ -175,9 +175,9 @@ export const TONE_CLASSES: Record<Tone, ToneClasses> = Object.fromEntries(
   TONES.map((t) => [t, { ...TABLE[t], ink: TABLE[t].text }]),
 ) as Record<Tone, ToneClasses>;
 
-/** The class table for a district, or for an explicit colour. */
-export function toneClasses(district?: District, color?: NeonColorInput | Tone): ToneClasses {
-  return TONE_CLASSES[resolveTone(district, color)];
+/** The class table for a preset, or for an explicit colour. */
+export function toneClasses(preset?: Preset, color?: NeonColorInput | Tone): ToneClasses {
+  return TONE_CLASSES[resolveTone(preset, color)];
 }
 
 /** One tv() slot map per control tone: `toneVariants((c) => ({ root: c.face }))`. */

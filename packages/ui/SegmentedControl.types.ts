@@ -1,5 +1,5 @@
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -16,10 +16,10 @@ export interface SegmentedControlProps<T extends string> {
    * row ("basis-[40%] sm:basis-auto" gives a 2x2 grid of four on phones).
    */
   segmentClassName?: string;
-  /** Colour family of the active segment. Overrides `district`. */
+  /** Colour family of the active segment. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
   /** Opt-in rounded corners (rounded-soft). Default false: square. */
   rounded?: boolean;
   /**

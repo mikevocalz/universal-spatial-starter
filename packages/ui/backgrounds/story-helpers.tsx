@@ -16,7 +16,7 @@ export function BackgroundCaption({ title, line }: { title: string; line?: strin
 }
 
 /** One tile per child: a column on phones, two across from md up. */
-export function DistrictGrid({ children }: { children: ReactNode[] }) {
+export function PresetGrid({ children }: { children: ReactNode[] }) {
   return (
     <View className="min-h-screen gap-4 bg-ink-950 p-4 md:flex-row md:flex-wrap">
       {children.map((child, i) => (

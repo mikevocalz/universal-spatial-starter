@@ -3,8 +3,8 @@ import { tv } from 'tailwind-variants';
 import { View } from './tw';
 import { FadeIn, ScaleIn } from './motion';
 import { Text } from './Text';
-import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import { skylineHeights, withoutTextColour } from './surface-look';
 
 /**
@@ -48,14 +48,14 @@ export interface EmptyStateProps {
   description?: string;
   action?: React.ReactNode;
   className?: string;
-  /** Tile and street colour by neighbourhood. Default midtown (orange). */
-  district?: District;
-  /** Tile colour; overrides the district. */
+  /** Tile and street colour by preset. Default amber (orange). */
+  preset?: Preset;
+  /** Tile colour; overrides the preset. */
   tone?: ControlTone;
 }
 
-export function EmptyState({ icon, illustration, title, description, action, className, district, tone }: EmptyStateProps) {
-  const toneName = resolveControlTone(tone, district);
+export function EmptyState({ icon, illustration, title, description, action, className, preset, tone }: EmptyStateProps) {
+  const toneName = resolveControlTone(tone, preset);
   const t = TONE_CLASSES[toneName];
   const on = toneName === 'apple' ? 'text-ink-950' : t.onFace;
   const s = emptyState();

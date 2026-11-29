@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { colorControl, DistrictGrid, districtControl } from './progress/story-kit';
+import { colorControl, PresetGrid, presetControl } from './progress/story-kit';
 import { TurbineLoader } from './progress/TurbineLoader';
 import { View } from './tw';
 
 const meta = {
   title: 'Progress/Rooftop loader',
   component: TurbineLoader,
-  args: { size: 'lg', bladeCount: 5, speed: 1400, direction: 'clockwise', hubSize: 0.26, bladeWidth: 0.34, glowIntensity: 'medium', district: 'midtown', indeterminate: true },
+  args: { size: 'lg', bladeCount: 5, speed: 1400, direction: 'clockwise', hubSize: 0.26, bladeWidth: 0.34, glowIntensity: 'medium', preset: 'amber', indeterminate: true },
   argTypes: {
     value: { control: { type: 'range', min: 0, max: 100, step: 1 } },
-    district: districtControl,
+    preset: presetControl,
     color: colorControl,
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg', 'xl'] },
     bladeCount: { control: { type: 'range', min: 3, max: 8, step: 1 } },
@@ -32,16 +32,16 @@ export const Playground: Story = {};
 
 export const WithValue: Story = { args: { indeterminate: false, value: 60 } };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
-    <DistrictGrid>
-      {(district) => (
+    <PresetGrid>
+      {(preset) => (
         <View className="flex-row flex-wrap items-end gap-6">
-          <TurbineLoader district={district} size="xs" />
-          <TurbineLoader district={district} size="md" />
-          <TurbineLoader district={district} size="lg" value={70} />
+          <TurbineLoader preset={preset} size="xs" />
+          <TurbineLoader preset={preset} size="md" />
+          <TurbineLoader preset={preset} size="lg" value={70} />
         </View>
       )}
-    </DistrictGrid>
+    </PresetGrid>
   ),
 };

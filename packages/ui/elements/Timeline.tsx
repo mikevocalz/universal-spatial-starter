@@ -9,8 +9,8 @@ import { AnimatedView, cssAnimation } from '../progress/motion';
 import { View } from '../tw';
 import { useSizeClass } from '../use-size-class';
 import { itemSide, segmentServed, stationStates, type StationState, type TimelineAlign } from './timeline-model';
-import { resolveTone, TONE_CLASSES, type Tone } from '../district/tones';
-import type { District } from '../district/districts';
+import { resolveTone, TONE_CLASSES, type Tone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 
 export type { TimelineAlign };
 export type TimelineVariant = 'default' | 'glow' | 'minimal' | 'stepped';
@@ -40,7 +40,7 @@ export interface TimelineItemData {
  */
 export interface TimelineProps {
   items: TimelineItemData[];
-  /** Route colour: brand token or NeonBlade preset. Defaults to the district tone. */
+  /** Route colour: brand token or NeonBlade preset. Defaults to the preset tone. */
   color?: NeonColorInput | Tone;
   /** default, glow (lit route glows), minimal (thin rail, small stops), stepped (each stop on a platform). Default default. */
   variant?: TimelineVariant;
@@ -54,8 +54,8 @@ export interface TimelineProps {
   align?: TimelineAlign;
   /** Stagger the stops in on mount. Default false. */
   animate?: boolean;
-  /** Default midtown. */
-  district?: District;
+  /** Default amber. */
+  preset?: Preset;
   /** Names the list for screen readers, e.g. "Order status". */
   accessibilityLabel?: string;
   className?: string;
@@ -103,13 +103,13 @@ export function Timeline({
   dotAnim = 'none',
   align = 'left',
   animate = false,
-  district = 'midtown',
+  preset = 'amber',
   accessibilityLabel,
   className,
 }: TimelineProps) {
   const reduced = useReducedMotion();
   const compact = useSizeClass() === 'compact';
-  const tone = TONE_CLASSES[resolveTone(district, color)];
+  const tone = TONE_CLASSES[resolveTone(preset, color)];
   const s = line({ variant });
   const states = stationStates(items);
   const glowRoute = variant === 'glow' || lineStyle === 'glow';
@@ -148,7 +148,7 @@ export function Timeline({
             {item.date ? <Time dateTime={item.dateTime} className={s.date()}>{item.date}</Time> : null}
             <View className={s.titleRow({ className: side === 'left' ? 'justify-end' : '' })}>
               <Heading level={3} className={s.title()}>{item.title}</Heading>
-              {item.badge ? <Badge variant="neon" size="xs" district={district} color={color} label={item.badge} /> : null}
+              {item.badge ? <Badge variant="neon" size="xs" preset={preset} color={color} label={item.badge} /> : null}
             </View>
             {item.description ? (
               <Paragraph className={s.description({ className: side === 'left' ? 'text-right' : '' })}>

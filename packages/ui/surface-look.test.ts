@@ -23,7 +23,7 @@ test('badgeLegacyLook maps every legacy tone onto a brand tone', () => {
   assert.deepEqual(badgeLegacyLook('info'), { tone: 'carolina', fill: 'solid' });
   assert.deepEqual(badgeLegacyLook('accent'), { tone: 'royal', fill: 'solid' });
   assert.deepEqual(badgeLegacyLook('neutral'), { tone: 'white', fill: 'outline' });
-  assert.deepEqual(badgeLegacyLook('primary'), { tone: 'district', fill: 'solid' });
+  assert.deepEqual(badgeLegacyLook('primary'), { tone: 'preset', fill: 'solid' });
 });
 
 test('initialsOf keeps two initials', () => {

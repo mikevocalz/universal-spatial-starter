@@ -1,4 +1,4 @@
-import type { District } from '../district/districts.ts';
+import type { Preset } from '../preset/presets.ts';
 
 /** Shared pure logic for the progress family. No React, so node:test can run it. */
 
@@ -95,22 +95,22 @@ function rng(seed: number) {
 
 /**
  * Building heights for a skyline of `count` lots, each 0..1 of the bar
- * height, shaped like the district:
- * - downtown: tall and ragged, with the odd supertall at full height;
- * - midtown: mid-rise Deco masses with a few tall crowns;
- * - harlem: a low, even brownstone row broken by a tall project slab;
- * - megacity: uniformly massive.
+ * height, shaped like the preset:
+ * - cobalt: tall and ragged, with the odd tower at full height;
+ * - amber: mid-rise Deco masses with a few tall crowns;
+ * - clay: a low, even row broken by one tall slab;
+ * - azure: uniformly massive.
  */
-export function skylineHeights(count: number, district: District = 'midtown', seed = 1): number[] {
+export function skylineHeights(count: number, preset: Preset = 'amber', seed = 1): number[] {
   const r = rng(seed * 7919 + count);
   return Array.from({ length: Math.max(0, count) }, () => {
     const x = r();
-    switch (district) {
-      case 'downtown':
+    switch (preset) {
+      case 'cobalt':
         return x > 0.82 ? 1 : 0.45 + r() * 0.45;
-      case 'harlem':
+      case 'clay':
         return x > 0.85 ? 0.8 + r() * 0.15 : 0.32 + r() * 0.14;
-      case 'megacity':
+      case 'azure':
         return 0.72 + x * 0.28;
       default:
         return x > 0.8 ? 0.85 + r() * 0.15 : 0.4 + r() * 0.35;

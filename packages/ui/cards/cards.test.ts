@@ -6,14 +6,14 @@ import {
   clampIndex, indexAtOffset, indexForKey, pad2, progressOf, sliderMetrics, stepIndex, visibleFor,
 } from './card-slider-model.ts';
 import { DEFAULT_NOTCH, insetNotch, notchClipPath, notchPolygon } from './notch.ts';
-import { DISTRICT_TONE, TONE_CLASSES, resolveControlTone, toneHex, toneVariants } from '../district/tones.ts';
+import { PRESET_TONE, TONE_CLASSES, resolveControlTone, toneHex, toneVariants } from '../preset/tones.ts';
 
-test('district picks the tone unless a tone is passed', () => {
-  assert.equal(resolveControlTone(undefined, 'harlem'), 'brick');
-  assert.equal(resolveControlTone(undefined, 'downtown'), 'royal');
-  assert.equal(resolveControlTone('leaf', 'harlem'), 'leaf');
+test('preset picks the tone unless a tone is passed', () => {
+  assert.equal(resolveControlTone(undefined, 'clay'), 'brick');
+  assert.equal(resolveControlTone(undefined, 'cobalt'), 'royal');
+  assert.equal(resolveControlTone('leaf', 'clay'), 'leaf');
   assert.equal(resolveControlTone(), 'orange');
-  assert.deepEqual(Object.keys(DISTRICT_TONE).sort(), ['downtown', 'harlem', 'megacity', 'midtown']);
+  assert.deepEqual(Object.keys(PRESET_TONE).sort(), ['amber', 'azure', 'clay', 'cobalt']);
 });
 
 test('tone hex values are the palette steps the classes use', () => {

@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { tv } from 'tailwind-variants';
 import { haptics } from './haptics';
 import { Pressable, Text, View } from './tw';
-import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from './district/tones';
+import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from './preset/tones';
 import { nextRadioIndex, rovingTabIndex } from './radio-group';
 import type { SegmentedControlProps } from './SegmentedControl.types';
 
@@ -40,10 +40,10 @@ const segmented = /*#__PURE__*/ tv({
 });
 
 export function SegmentedControl<T extends string>({
-  options, value, onChange, className, segmentClassName, tone, district, rounded = false,
+  options, value, onChange, className, segmentClassName, tone, preset, rounded = false,
   'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy,
 }: SegmentedControlProps<T>) {
-  const resolved = resolveControlTone(tone, district);
+  const resolved = resolveControlTone(tone, preset);
   const checkedIndex = options.findIndex((option) => option.value === value);
 
   const select = (next: T) => {

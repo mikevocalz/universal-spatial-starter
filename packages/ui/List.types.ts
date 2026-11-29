@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface ListProps {
   children?: ReactNode;
   /** Pull-to-refresh. Native only; the web fork ignores it. */
   onRefresh?: () => Promise<void>;
   className?: string;
-  /** Web: row accent colour by neighbourhood. Default midtown. Native uses the platform list. */
-  district?: District;
-  /** Web: row accent tone; overrides the district. */
+  /** Web: row accent colour by preset. Default amber. Native uses the platform list. */
+  preset?: Preset;
+  /** Web: row accent tone; overrides the preset. */
   tone?: ControlTone;
 }
 

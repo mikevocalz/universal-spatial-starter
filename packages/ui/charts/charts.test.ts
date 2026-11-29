@@ -5,7 +5,7 @@ import {
   bandAt, barLayout, buildingWindows, categoryLabels, describeSeries, donutSegments, formatValue,
   curvePath, linePoints, nearestIndex, niceTicks, polar, resolveSeries, segmentAt, smoothPath,
 } from './chart-model.ts';
-import { keylineFor, seriesColor, seriesShades } from './district-tones.ts';
+import { keylineFor, seriesColor, seriesShades } from './preset-tones.ts';
 
 const DATA = [
   { name: 'Jan', visits: 120, calls: '40' },
@@ -119,15 +119,15 @@ test('series describe themselves for screen readers', () => {
   assert.equal(describeSeries({ label: 'Empty', values: [] }, []), 'Empty: no data.');
 });
 
-test('district tones lead with the district hero and honour explicit colours', () => {
-  assert.equal(seriesColor(0, 'midtown'), brand.orange);
-  assert.equal(seriesColor(0, 'downtown'), brand.carolina);
-  assert.equal(seriesColor(0, 'harlem'), palette.orange[700]);
-  assert.equal(seriesColor(0, 'megacity'), brand.royal);
-  assert.equal(seriesColor(1, 'midtown'), brand.royal);
-  assert.equal(seriesColor(0, 'midtown', 'cyan'), brand.carolina);
-  assert.equal(seriesColor(0, 'midtown', '#123456'), '#123456');
-  assert.equal(seriesShades(0, 'midtown').side, palette.orange[700]);
+test('preset tones lead with the preset hero and honour explicit colours', () => {
+  assert.equal(seriesColor(0, 'amber'), brand.orange);
+  assert.equal(seriesColor(0, 'cobalt'), brand.carolina);
+  assert.equal(seriesColor(0, 'clay'), palette.orange[700]);
+  assert.equal(seriesColor(0, 'azure'), brand.royal);
+  assert.equal(seriesColor(1, 'amber'), brand.royal);
+  assert.equal(seriesColor(0, 'amber', 'cyan'), brand.carolina);
+  assert.equal(seriesColor(0, 'amber', '#123456'), '#123456');
+  assert.equal(seriesShades(0, 'amber').side, palette.orange[700]);
   assert.equal(keylineFor(brand.orange), brand.royal);
   assert.equal(keylineFor(brand.royal), palette.royal[950]);
 });

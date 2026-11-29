@@ -24,7 +24,7 @@ export interface CornerPiece {
  * - setback: three tiers stepping inward (100%, 62%, 30% of the arm), the
  *   stepped shoulders of a Deco tower.
  * - cornice: a cap 1.75t deep with a row of dentils under it, down the side
- *   too: the brownstone roofline.
+ *   too.
  * - square: a single solid L.
  */
 export function cornerPieces(style: CornerStyle, t: number): CornerPiece[] {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Timeline, type TimelineItemData } from './elements/Timeline';
-import { colorControl, DistrictGrid, districtControl } from './progress/story-kit';
+import { colorControl, PresetGrid, presetControl } from './progress/story-kit';
 import { View } from './tw';
 
 const LINE: TimelineItemData[] = [
@@ -15,11 +15,11 @@ const meta = {
   title: 'Elements/Timeline',
   component: Timeline,
   args: {
-    items: LINE, district: 'midtown', variant: 'default', lineStyle: 'solid', dotStyle: 'square', dotAnim: 'ping',
+    items: LINE, preset: 'amber', variant: 'default', lineStyle: 'solid', dotStyle: 'square', dotAnim: 'ping',
     align: 'left', animate: true, accessibilityLabel: 'Route progress',
   },
   argTypes: {
-    district: districtControl,
+    preset: presetControl,
     color: colorControl,
     variant: { control: 'inline-radio', options: ['default', 'glow', 'minimal', 'stepped'] },
     lineStyle: { control: 'inline-radio', options: ['solid', 'dashed', 'glow', 'none'] },
@@ -41,19 +41,19 @@ export const Playground: Story = {};
 /** Alternates on wide screens, stacks left on phones. */
 export const Alternate: Story = { args: { align: 'alternate', variant: 'stepped' } };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
-    <DistrictGrid>
-      {(district) => (
+    <PresetGrid>
+      {(preset) => (
         <Timeline
-          district={district}
+          preset={preset}
           items={LINE.slice(0, 4)}
-          variant={district === 'downtown' ? 'minimal' : district === 'harlem' ? 'stepped' : district === 'megacity' ? 'glow' : 'default'}
-          lineStyle={district === 'megacity' ? 'dashed' : 'solid'}
-          dotStyle={district === 'harlem' ? 'diamond' : 'square'}
+          variant={preset === 'cobalt' ? 'minimal' : preset === 'clay' ? 'stepped' : preset === 'azure' ? 'glow' : 'default'}
+          lineStyle={preset === 'azure' ? 'dashed' : 'solid'}
+          dotStyle={preset === 'clay' ? 'diamond' : 'square'}
           dotAnim="pulse"
         />
       )}
-    </DistrictGrid>
+    </PresetGrid>
   ),
 };

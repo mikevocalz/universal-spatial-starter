@@ -3,24 +3,24 @@ import test from 'node:test';
 import { palette } from '@acme/theme';
 import { DISABLED_FRAME_TONE, controlLook, frameTone, layoutClasses, outerLayout } from './control-look.ts';
 
-test('no variant is the solid corner-cut face in the district tone', () => {
+test('no variant is the solid corner-cut face in the preset tone', () => {
   assert.deepEqual(controlLook(undefined), { look: 'solid', tone: 'orange' });
-  assert.deepEqual(controlLook(undefined, undefined, 'downtown'), { look: 'solid', tone: 'royal' });
+  assert.deepEqual(controlLook(undefined, undefined, 'cobalt'), { look: 'solid', tone: 'royal' });
   assert.deepEqual(controlLook('cornerCut', 'leaf'), { look: 'solid', tone: 'leaf' });
-  assert.deepEqual(controlLook('neon', undefined, 'harlem'), { look: 'solid', tone: 'brick' });
+  assert.deepEqual(controlLook('neon', undefined, 'clay'), { look: 'solid', tone: 'brick' });
   assert.deepEqual(controlLook('primary'), { look: 'solid', tone: 'orange' });
 });
 
 test('legacy variants map to neon looks', () => {
   assert.deepEqual(controlLook('outline'), { look: 'outline', tone: 'orange' });
-  assert.deepEqual(controlLook('ghost', undefined, 'megacity'), { look: 'ghost', tone: 'carolina' });
-  assert.deepEqual(controlLook('danger', 'leaf', 'downtown'), { look: 'solid', tone: 'apple' });
+  assert.deepEqual(controlLook('ghost', undefined, 'azure'), { look: 'ghost', tone: 'carolina' });
+  assert.deepEqual(controlLook('danger', 'leaf', 'cobalt'), { look: 'solid', tone: 'apple' });
 });
 
-test('accent takes the district second voice unless a tone is given', () => {
+test('accent takes the preset second voice unless a tone is given', () => {
   assert.deepEqual(controlLook('accent'), { look: 'solid', tone: 'royal' });
-  assert.deepEqual(controlLook('accent', undefined, 'downtown'), { look: 'solid', tone: 'carolina' });
-  assert.deepEqual(controlLook('accent', undefined, 'harlem'), { look: 'solid', tone: 'apple' });
+  assert.deepEqual(controlLook('accent', undefined, 'cobalt'), { look: 'solid', tone: 'carolina' });
+  assert.deepEqual(controlLook('accent', undefined, 'clay'), { look: 'solid', tone: 'apple' });
   assert.deepEqual(controlLook('accent', 'leaf'), { look: 'solid', tone: 'leaf' });
 });
 
@@ -45,7 +45,7 @@ test('outerLayout lets a caller align the button', () => {
   assert.equal(outerLayout('self-end'), 'self-end');
 });
 
-test('cta is the orange solid face whatever the tone or district', () => {
+test('cta is the orange solid face whatever the tone or preset', () => {
   assert.deepEqual(controlLook('cta'), { look: 'solid', tone: 'orange' });
-  assert.deepEqual(controlLook('cta', 'royal', 'downtown'), { look: 'solid', tone: 'orange' });
+  assert.deepEqual(controlLook('cta', 'royal', 'cobalt'), { look: 'solid', tone: 'orange' });
 });

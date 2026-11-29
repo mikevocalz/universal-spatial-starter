@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Card } from './Card';
 import { Button } from './Button';
 import { CardSlider } from './cards/CardSlider';
-import { DISTRICT_NAME, DISTRICTS, type District } from './district/districts';
+import { PRESET_NAME, PRESETS, type Preset } from './preset/presets';
 import { Heading, Main, Paragraph, Section } from './html';
 import { View } from './tw';
 
@@ -13,36 +13,36 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const COPY: Record<District, { notch: string; cut: string; beam: string; line: string }> = {
-  downtown: { notch: 'Bowling Green', cut: 'Wall Street', beam: 'One World', line: 'Glass towers, setbacks and a spire over the tightest streets in town.' },
-  midtown: { notch: 'Empire block', cut: 'Chrysler crown', beam: 'Grand Central', line: 'Deco crowns, stepped setbacks and water towers on the roofs.' },
-  harlem: { notch: 'Lenox stoop', cut: 'Strivers Row', beam: 'The Apollo', line: 'Brownstone rows, stoops and cornices, with the projects behind.' },
-  megacity: { notch: 'Level 90', cut: 'Grid 12', beam: 'East bridge', line: 'Stacked megastructures joined by sky bridges, still on the grid.' },
+const COPY: Record<Preset, { notch: string; cut: string; beam: string; line: string }> = {
+  cobalt: { notch: 'Glass desk', cut: 'Steel frame', beam: 'Studio lamp', line: 'Smoked glass on a slim steel frame, sized for a corner office.' },
+  amber: { notch: 'Brass pendant', cut: 'Oak bench', beam: 'Linen sofa', line: 'Warm brass, oiled oak and oatmeal linen in late-afternoon light.' },
+  clay: { notch: 'Terracotta chair', cut: 'Leather ottoman', beam: 'Clay vase', line: 'Terracotta velvet, cognac leather and fired clay in one corner.' },
+  azure: { notch: 'Outdoor lounger', cut: 'Teak table', beam: 'Terrace set', line: 'Teak and outdoor weave for a terrace that faces the water.' },
 };
 
-/** Every NeonBlade card variant in every district, then the card slider. One column at 390px, more from md. */
+/** Every NeonBlade card variant in every preset, then the card slider. One column at 390px, more from md. */
 export const All: Story = {
   render: () => (
     <Main className="min-h-screen gap-10 bg-ink-950 px-4 py-8 md:px-10">
-      {DISTRICTS.map((d) => (
-        <Section key={d} aria-label={DISTRICT_NAME[d]} className="gap-4">
-          <Heading level={2} className="my-0 font-display text-2xl text-ink-50">{DISTRICT_NAME[d]}</Heading>
+      {PRESETS.map((d) => (
+        <Section key={d} aria-label={PRESET_NAME[d]} className="gap-4">
+          <Heading level={2} className="my-0 font-display text-2xl text-ink-50">{PRESET_NAME[d]}</Heading>
           <View className="gap-6 md:flex-row">
-            <Card className="md:flex-1" variant="notch" district={d} title={COPY[d].notch} description={COPY[d].line} />
-            <Card className="md:flex-1" variant="cornerCut" district={d} title={COPY[d].cut} description={COPY[d].line}>
-              <Button variant="cornerCut" district={d} size="sm" title="Claim block" onPress={() => {}} />
+            <Card className="md:flex-1" variant="notch" preset={d} title={COPY[d].notch} description={COPY[d].line} />
+            <Card className="md:flex-1" variant="cornerCut" preset={d} title={COPY[d].cut} description={COPY[d].line}>
+              <Button variant="cornerCut" preset={d} size="sm" title="Add to bag" onPress={() => {}} />
             </Card>
-            <Card className="md:flex-1" variant="beam" district={d} title={COPY[d].beam} description={COPY[d].line} beamVariant={d === 'megacity' ? 'dual' : d === 'harlem' ? 'pulse' : 'single'} />
+            <Card className="md:flex-1" variant="beam" preset={d} title={COPY[d].beam} description={COPY[d].line} beamVariant={d === 'azure' ? 'dual' : d === 'clay' ? 'pulse' : 'single'} />
           </View>
         </Section>
       ))}
       <Section aria-label="Card slider" className="gap-4">
         <Heading level={2} className="my-0 font-display text-2xl text-ink-50">Card slider</Heading>
         <Paragraph className="my-0 text-silver-300">Swipe, scroll, use the buttons, or focus the track and press the arrow keys.</Paragraph>
-        <CardSlider label="Blocks by district" visibleCount={{ sm: 1, md: 2, xl: 3 }} district="midtown">
-          {DISTRICTS.flatMap((d) => [
-            <Card key={`${d}-n`} variant="notch" district={d} title={COPY[d].notch} description={COPY[d].line} />,
-            <Card key={`${d}-b`} variant="cornerCut" district={d} title={COPY[d].cut} description={COPY[d].line} />,
+        <CardSlider label="Blocks by preset" visibleCount={{ sm: 1, md: 2, xl: 3 }} preset="amber">
+          {PRESETS.flatMap((d) => [
+            <Card key={`${d}-n`} variant="notch" preset={d} title={COPY[d].notch} description={COPY[d].line} />,
+            <Card key={`${d}-b`} variant="cornerCut" preset={d} title={COPY[d].cut} description={COPY[d].line} />,
           ])}
         </CardSlider>
       </Section>

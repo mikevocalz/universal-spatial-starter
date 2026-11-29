@@ -1,11 +1,11 @@
-import { CONTROL_TONES, TONE_CLASSES } from '../district/tones.ts';
+import { CONTROL_TONES, TONE_CLASSES } from '../preset/tones.ts';
 
 /**
  * The look for the kit's fields (TextField, Textarea, Select,
  * SearchBar, FormField): a solid tone nameplate for the label, a night well
  * with a heavy tone border, and a lighter border plus an accent glow on
  * focus. Errors switch the border to apple and keep the label in its tone,
- * so the field still reads as part of its district. The well sets its own
+ * so the field still reads as part of its preset. The well sets its own
  * text colours, so a field stays legible on a light page too.
  */
 export const NEON_FIELD = {
@@ -16,7 +16,7 @@ export const NEON_FIELD = {
     'placeholder:text-silver-500 transition-all duration-fast focus:outline-none motion-reduce:transition-none',
   /**
    * Validation message in the display face. It sits under the well, on the
-   * page, so it takes the themed `danger` (apple 600 on daylit, apple 400 on
+   * page, so it takes the themed `danger` (apple 600 on light, apple 400 on
    * night), not a fixed night step.
    */
   message: 'font-display text-sm tracking-wide text-danger',

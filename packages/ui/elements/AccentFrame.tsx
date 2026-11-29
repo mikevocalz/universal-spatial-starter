@@ -6,8 +6,8 @@ import type { NeonColorInput } from '../neon/colors';
 import { AnimatedView, cssAnimation } from '../progress/motion';
 import { View } from '../tw';
 import { useInstanceStore, useStore } from '../use-instance-store';
-import { resolveAccent, resolveTone, TONE_CLASSES, type Tone } from '../district/tones';
-import type { District } from '../district/districts';
+import { resolveAccent, resolveTone, TONE_CLASSES, type Tone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { cornerPieces, type Corner, type CornerStyle } from './accent-frame-model';
 
 export type AccentFrameHoverEffect = 'expand' | 'glow' | 'pulse' | 'flicker' | 'none';
@@ -21,9 +21,9 @@ export type { CornerStyle };
  */
 export interface AccentFrameProps {
   children?: ReactNode;
-  /** Primary corners (top-left, and bottom-left in quad). Defaults to the district tone. */
+  /** Primary corners (top-left, and bottom-left in quad). Defaults to the preset tone. */
   color?: NeonColorInput | Tone;
-  /** The opposite pair. Defaults to the district accent. */
+  /** The opposite pair. Defaults to the preset accent. */
   colorB?: NeonColorInput | Tone;
   /** Arm length in px. Default 28. */
   cornerLength?: number;
@@ -35,7 +35,7 @@ export interface AccentFrameProps {
   transitionDuration?: number;
   /**
    * setback: two stepped tiers, a Deco tower's shoulders.
-   * cornice: a heavy cap with dentils, the brownstone roofline.
+   * cornice: a heavy cap with dentils.
    * square: one solid L.
    * Default setback.
    */
@@ -50,8 +50,8 @@ export interface AccentFrameProps {
   animated?: boolean;
   /** Fill inside the frame. Default none. */
   bgVariant?: 'none' | 'subtle' | 'solid';
-  /** Default midtown. */
-  district?: District;
+  /** Default amber. */
+  preset?: Preset;
   className?: string;
 }
 
@@ -89,7 +89,7 @@ export function AccentFrame({
   glowIntensity = 'medium',
   animated = false,
   bgVariant = 'none',
-  district = 'midtown',
+  preset = 'amber',
   className,
 }: AccentFrameProps) {
   const reduced = useReducedMotion();
@@ -98,8 +98,8 @@ export function AccentFrame({
   const active = animated || hovered;
   const s = frame({ bg: bgVariant });
 
-  const toneA = resolveTone(district, color);
-  const toneB = colorB !== undefined ? resolveTone(district, colorB) : resolveAccent(district, toneA);
+  const toneA = resolveTone(preset, color);
+  const toneB = colorB !== undefined ? resolveTone(preset, colorB) : resolveAccent(preset, toneA);
   const corners: Corner[] = mode === 'quad' ? ['tl', 'tr', 'br', 'bl'] : ['tl', 'br'];
   const t = Math.max(2, cornerThickness);
   const length = hoverEffect === 'expand' && active ? hoverLength : cornerLength;

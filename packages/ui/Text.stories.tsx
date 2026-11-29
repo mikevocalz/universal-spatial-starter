@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Text } from './Text';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { View } from './tw';
 
 const meta = {
   title: 'UI/Text',
   component: Text,
-  args: { children: 'Every block has a legend', variant: 'body', tone: 'default', district: 'midtown' },
+  args: { children: 'Every room has a story', variant: 'body', tone: 'default', preset: 'amber' },
   argTypes: {
     variant: { control: 'select', options: ['display', 'title', 'heading', 'body', 'caption', 'label', 'glitch', 'neonGlow', 'outline', 'blur'] },
-    tone: { control: 'select', options: ['default', 'muted', 'accent', 'primary', 'inverse', 'danger', 'district'] },
-    district: { control: 'inline-radio', options: DISTRICTS },
+    tone: { control: 'select', options: ['default', 'muted', 'accent', 'primary', 'inverse', 'danger', 'preset'] },
+    preset: { control: 'inline-radio', options: PRESETS },
   },
 } satisfies Meta<typeof Text>;
 export default meta;
@@ -57,15 +57,15 @@ export const Playground: Story = {
   ),
 };
 
-/** tone="district" on night: each district's AA text step. */
-export const Districts: Story = {
+/** tone="preset" on night: each preset's AA text step. */
+export const Presets: Story = {
   render: () => (
     <View className="gap-3 bg-ink-950 p-4 md:flex-row md:flex-wrap">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="gap-1 border-2 border-ink-800 bg-ink-900 p-4 md:w-64">
-          <Text variant="heading" tone="district" district={d}>{DISTRICT_NAME[d]}</Text>
+          <Text variant="heading" tone="preset" preset={d}>{PRESET_NAME[d]}</Text>
           <Text variant="body" className="text-silver-300">Tonight on the block: rooftop sets from 9.</Text>
-          <Text variant="label" tone="district" district={d}>Get tickets</Text>
+          <Text variant="label" tone="preset" preset={d}>Get tickets</Text>
         </View>
       ))}
     </View>

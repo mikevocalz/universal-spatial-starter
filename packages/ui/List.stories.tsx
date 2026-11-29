@@ -3,7 +3,7 @@ import { List, ListItem } from './List';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';
 import { View } from './tw';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 
 const meta = {
   title: 'UI/List',
@@ -13,12 +13,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No props: the night slab, Midtown accent. Hover a row for the accent bar; Daniel is `selected`. */
+/** No props: the night slab, Amber accent. Hover a row for the accent bar; Daniel is `selected`. */
 export const Roster: Story = {
-  argTypes: { district: { control: 'inline-radio', options: DISTRICTS } },
+  argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
   render: (args) => (
     <View className="max-w-content-form p-4">
-      <List district={args.district}>
+      <List preset={args.preset}>
         <ListItem
           leading={<Avatar name="Maya Rodriguez" size="sm" />}
           trailing={<Badge label="Owner" tone="primary" />}
@@ -60,14 +60,14 @@ export const PlainRows: Story = {
   ),
 };
 
-/** A selected row in each district. */
-export const Districts: Story = {
+/** A selected row in each preset. */
+export const Presets: Story = {
   render: () => (
     <View className="gap-6 p-4 md:flex-row md:flex-wrap">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="md:w-80">
-          <List district={d}>
-            <ListItem supportingText="Selected" selected onPress={() => {}}>{DISTRICT_NAME[d]}</ListItem>
+          <List preset={d}>
+            <ListItem supportingText="Selected" selected onPress={() => {}}>{PRESET_NAME[d]}</ListItem>
             <ListItem supportingText="Hover me" onPress={() => {}}>Next stop</ListItem>
           </List>
         </View>

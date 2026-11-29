@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CircularProgress } from './progress/CircularProgress';
-import { colorControl, DistrictGrid, districtControl } from './progress/story-kit';
+import { colorControl, PresetGrid, presetControl } from './progress/story-kit';
 import { View } from './tw';
 
 const meta = {
   title: 'Progress/Circular progress',
   component: CircularProgress,
-  args: { value: 64, max: 100, size: 'lg', segments: 24, showValue: true, subLabel: 'blocks', glowIntensity: 'medium', district: 'midtown', indeterminate: false },
+  args: { value: 64, max: 100, size: 'lg', segments: 24, showValue: true, subLabel: 'blocks', glowIntensity: 'medium', preset: 'amber', indeterminate: false },
   argTypes: {
     value: { control: { type: 'range', min: 0, max: 100, step: 1 } },
-    district: districtControl,
+    preset: presetControl,
     color: colorControl,
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },
     segments: { control: { type: 'range', min: 8, max: 48, step: 1 } },
@@ -29,16 +29,16 @@ export const Playground: Story = {};
 
 export const Indeterminate: Story = { args: { indeterminate: true, subLabel: undefined, centerLabel: 'GO' } };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
-    <DistrictGrid>
-      {(district) => (
+    <PresetGrid>
+      {(preset) => (
         <View className="flex-row flex-wrap items-center gap-5">
-          <CircularProgress district={district} size="sm" value={30} />
-          <CircularProgress district={district} size="md" value={72} subLabel="done" />
-          <CircularProgress district={district} size="lg" indeterminate centerLabel="GO" />
+          <CircularProgress preset={preset} size="sm" value={30} />
+          <CircularProgress preset={preset} size="md" value={72} subLabel="done" />
+          <CircularProgress preset={preset} size="lg" indeterminate centerLabel="GO" />
         </View>
       )}
-    </DistrictGrid>
+    </PresetGrid>
   ),
 };

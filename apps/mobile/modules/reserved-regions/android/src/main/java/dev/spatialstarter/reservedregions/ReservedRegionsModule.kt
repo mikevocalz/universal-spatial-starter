@@ -1,4 +1,4 @@
-package com.nycmon.reservedregions
+package dev.spatialstarter.reservedregions
 
 import android.app.Activity
 import android.content.Context

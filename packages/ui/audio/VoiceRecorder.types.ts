@@ -1,5 +1,5 @@
-import type { ControlTone } from '../district/tones';
-import type { District } from '../district/districts';
+import type { ControlTone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 
 export interface VoiceRecording {
   /** File URI of the finished take. */
@@ -17,9 +17,9 @@ export interface VoiceRecorderProps {
   onCancel: () => void;
   /** Stop automatically at this many seconds. Omit for no limit. */
   maxSeconds?: number;
-  /** Colour family. Overrides `district`. Recording always switches to apple. */
+  /** Colour family. Overrides `preset`. Recording always switches to apple. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default amber (orange). */
+  preset?: Preset;
   className?: string;
 }

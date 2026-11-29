@@ -3,8 +3,8 @@ import { useMemo } from 'react';
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { toneClasses, type Tone } from '../district/tones';
-import type { District } from '../district/districts';
+import { toneClasses, type Tone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { Text, View } from '../tw';
 import { AnimatedView, cssAnimation, cssTransition } from './motion';
 import {
@@ -26,9 +26,9 @@ export interface ProgressBarProps {
   max?: number;
   /** Loop a construction wave instead of showing a value. */
   indeterminate?: boolean;
-  /** Skyline shape and colour. Default midtown. */
-  district?: District;
-  /** Overrides the district colour with a brand token or NeonBlade preset. */
+  /** Skyline shape and colour. Default amber. */
+  preset?: Preset;
+  /** Overrides the preset colour with a brand token or NeonBlade preset. */
   color?: NeonColorInput | Tone;
   /**
    * solid: buildings shoulder to shoulder.
@@ -104,7 +104,7 @@ export function ProgressBar({
   value,
   max = 100,
   indeterminate,
-  district = 'midtown',
+  preset = 'amber',
   color,
   variant = 'solid',
   size = 'md',
@@ -118,12 +118,12 @@ export function ProgressBar({
   className,
 }: ProgressBarProps) {
   const reduced = useReducedMotion();
-  const tone = toneClasses(district, color);
+  const tone = toneClasses(preset, color);
   const s = bar({ size, variant });
   const busy = isIndeterminate(value, indeterminate);
   const fraction = progressFraction(value, max);
   const count = Math.max(2, Math.round(blocks));
-  const heights = useMemo(() => skylineHeights(count, district, seed), [count, district, seed]);
+  const heights = useMemo(() => skylineHeights(count, preset, seed), [count, preset, seed]);
   const fills = busy ? null : blockFills(fraction, count);
   const leading = fills ? fills.findIndex((f) => f < 1) : -1;
   const showWindows = size !== 'xs';

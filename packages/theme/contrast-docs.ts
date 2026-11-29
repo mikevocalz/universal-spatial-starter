@@ -54,13 +54,12 @@ export function blocks(): Record<string, string> {
   const failed = all.filter((m) => result(m) === 'FAIL').length;
   const passed = all.length - exempt - failed;
 
-  // DESIGN_SYSTEM.md: the daylit, H-Lynk and tone-text rows, the pairs that doc introduces.
+  // DESIGN_SYSTEM.md: the light-page and tone-text rows, the pairs that doc introduces.
   const isNew = (m: Measurement) =>
-    /^(daylit|hlynk):/.test(m.pair.id) || / ghost label on /.test(m.pair.id) || m.pair.id === 'field error message on page';
+    /^light page:/.test(m.pair.id) || / ghost label on /.test(m.pair.id) || m.pair.id === 'field error message on page';
   const newRows = all.filter(isNew);
   const newForbidden = new Set([
-    'orange on daylit page', 'LED on Core body', 'apple-400 on Core body', 'black text on Core body',
-    'concrete-900 keys on Core body', 'black keys on apple-700', 'white on apple',
+    'orange on light page', 'white on apple',
   ]);
 
   return {

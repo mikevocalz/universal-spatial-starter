@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Select } from './Select';
 import { View } from './tw';
-import { CONTROL_TONES } from './district/tones';
-import { DISTRICTS } from './district/districts';
+import { CONTROL_TONES } from './preset/tones';
+import { PRESETS } from './preset/presets';
 
 const meta = {
   title: 'UI/Select',
   component: Select,
   args: { label: 'Role' },
   argTypes: {
-    district: { control: 'inline-radio', options: [undefined, ...DISTRICTS] },
+    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
 } satisfies Meta<typeof Select>;
@@ -36,21 +36,21 @@ export const States: Story = {
   ),
 };
 
-const DISTRICT_OPTIONS = [
-  { value: 'downtown', label: 'Downtown' },
-  { value: 'midtown', label: 'Midtown' },
-  { value: 'harlem', label: 'Harlem' },
-  { value: 'megacity', label: 'Mega City' },
+const PRESET_OPTIONS = [
+  { value: 'cobalt', label: 'Cobalt' },
+  { value: 'amber', label: 'Amber' },
+  { value: 'clay', label: 'Clay' },
+  { value: 'azure', label: 'Azure' },
 ];
 
-/** District showcase, options passed as data (NeonBlade's API). */
+/** Preset showcase, options passed as data (NeonBlade's API). */
 export const Neon: Story = {
   render: () => (
     <View className="max-w-content-form gap-5 p-4">
-      <Select district="downtown" label="Home district" value="downtown" options={DISTRICT_OPTIONS} />
-      <Select district="midtown" label="Rival district" value="harlem" options={DISTRICT_OPTIONS} />
-      <Select district="harlem" label="Missing" value="" error="Choose a district." options={[{ value: '', label: 'Choose one' }, ...DISTRICT_OPTIONS]} />
-      <Select district="megacity" label="Locked" disabled value="megacity" options={DISTRICT_OPTIONS} />
+      <Select preset="cobalt" label="Home preset" value="cobalt" options={PRESET_OPTIONS} />
+      <Select preset="amber" label="Rival preset" value="clay" options={PRESET_OPTIONS} />
+      <Select preset="clay" label="Missing" value="" error="Choose a preset." options={[{ value: '', label: 'Choose one' }, ...PRESET_OPTIONS]} />
+      <Select preset="azure" label="Locked" disabled value="azure" options={PRESET_OPTIONS} />
     </View>
   ),
 };
@@ -59,7 +59,7 @@ export const Neon: Story = {
 export const Rounded: Story = {
   render: () => (
     <View className="max-w-content-form gap-4 p-4">
-      <Select rounded district="megacity" label="Rounded" value="midtown" options={DISTRICT_OPTIONS} />
+      <Select rounded preset="azure" label="Rounded" value="amber" options={PRESET_OPTIONS} />
     </View>
   ),
 };

@@ -1,8 +1,8 @@
 'use client';
 import { tv } from 'tailwind-variants/config';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
-import { TONE_CLASSES, resolveTone, type Tone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveTone, type Tone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import type { NeonColorInput } from './neon/colors';
 import { AnimatedView, cssAnimation } from './progress/motion';
 import { View, Text } from './tw';
@@ -48,14 +48,14 @@ export interface BadgeProps {
   variant?: 'default' | 'neon';
   /**
    * Legacy semantic tone, mapped onto the brand: primary follows the
-   * district, accent royal, success leaf, info carolina, danger apple,
+   * preset, accent royal, success leaf, info carolina, danger apple,
    * inverse a white chip. neutral is the quiet status chip: secondary text on
    * the sunken surface, following the scheme. `color` wins over it.
    */
   tone?: LegacyBadgeTone;
-  /** Colour by neighbourhood. Default midtown (orange). */
-  district?: District;
-  /** A brand token or NeonBlade preset; overrides `tone` and the district. */
+  /** Colour by preset. Default amber (orange). */
+  preset?: Preset;
+  /** A brand token or NeonBlade preset; overrides `tone` and the preset. */
   color?: NeonColorInput | Tone;
   /** Solid face, outline (night face, tone border and text), or ghost (tinted). Default solid, or the legacy tone's fill. */
   fill?: BadgeNeonFill;
@@ -75,7 +75,7 @@ export function Badge({
   label,
   className,
   tone,
-  district = 'midtown',
+  preset = 'amber',
   color,
   fill: fillProp,
   size = 'sm',
@@ -87,8 +87,8 @@ export function Badge({
   const reduced = useReducedMotion();
   const legacy = tone ? badgeLegacyLook(tone) : undefined;
   const fill = fillProp ?? legacy?.fill ?? 'solid';
-  const pick = color ?? (legacy && legacy.tone !== 'district' ? legacy.tone : undefined);
-  const toneName = resolveTone(district, pick);
+  const pick = color ?? (legacy && legacy.tone !== 'preset' ? legacy.tone : undefined);
+  const toneName = resolveTone(preset, pick);
   const t = TONE_CLASSES[toneName];
   const shape = rounded ? 'pill' : (shapeProp ?? 'rectangle');
   const s = neon({ size, shape });

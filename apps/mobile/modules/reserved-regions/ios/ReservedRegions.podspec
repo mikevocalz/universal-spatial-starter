@@ -13,8 +13,8 @@ Pod::Spec.new do |s|
   s.version        = '0.1.0'
   s.summary        = "UIKit reserved regions for the app window"
   s.description    = "Fold division and camera occlusion rects from UIView.reservedRegions(kind:), iOS 27.1+."
-  s.author         = 'NYC-MON'
-  s.homepage       = 'https://github.com/mikevocalz/nyc-mon'
+  s.author         = 'Universal Spatial Starter'
+  s.homepage       = 'https://github.com/mikevocalz/universal-spatial-starter'
   s.platforms      = { :ios => '15.1' }
   s.swift_version  = '6.0'
   s.source         = { git: '' }
@@ -23,7 +23,7 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
 
   swift_conditions = '$(inherited)'
-  swift_conditions += ' NYCMON_HAS_UIKIT_RESERVED_REGIONS' if has_reserved_regions
+  swift_conditions += ' HAS_UIKIT_RESERVED_REGIONS' if has_reserved_regions
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

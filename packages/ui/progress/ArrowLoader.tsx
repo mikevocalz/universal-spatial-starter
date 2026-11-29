@@ -2,8 +2,8 @@
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { toneClasses, type Tone } from '../district/tones';
-import type { District } from '../district/districts';
+import { toneClasses, type Tone } from '../preset/tones';
+import type { Preset } from '../preset/presets';
 import { View } from '../tw';
 import { AnimatedView, cssAnimation, cssTransition } from './motion';
 import { clampInt, isIndeterminate, litCount, progressA11y, progressFraction } from './progress-model';
@@ -14,7 +14,7 @@ import { clampInt, isIndeterminate, litCount, progressA11y, progressFraction } f
  * THIRD-PARTY-NOTICES.md); the stroked SVG arrows became solid chevrons.
  */
 export interface ArrowLoaderProps {
-  /** Brand token or NeonBlade preset; overrides the district colour. */
+  /** Brand token or NeonBlade preset; overrides the preset colour. */
   color?: NeonColorInput | Tone;
   /** Strip height in px. Default 24. */
   height?: number;
@@ -28,8 +28,8 @@ export interface ArrowLoaderProps {
   count?: number;
   /** Arrow direction. Default right (uptown-bound reads left to right). */
   direction?: 'right' | 'left';
-  /** Route colour and line. Default midtown. */
-  district?: District;
+  /** Route colour and line. Default amber. */
+  preset?: Preset;
   /** Optional value: chevrons light up to the value. Unset loops. */
   value?: number;
   max?: number;
@@ -55,7 +55,7 @@ export function ArrowLoader({
   speed = 900,
   count,
   direction = 'right',
-  district = 'midtown',
+  preset = 'amber',
   value,
   max = 100,
   indeterminate,
@@ -63,7 +63,7 @@ export function ArrowLoader({
   className,
 }: ArrowLoaderProps) {
   const reduced = useReducedMotion();
-  const tone = toneClasses(district, color);
+  const tone = toneClasses(preset, color);
   const s = strip();
   const n = clampInt(count, 3, 24, 10);
   const busy = isIndeterminate(value, indeterminate);

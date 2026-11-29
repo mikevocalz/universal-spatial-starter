@@ -7,7 +7,7 @@ import {
 import { brand } from '@acme/theme';
 import { withAlpha } from '../neon/colors';
 import { View } from '../tw';
-import { keylineFor } from './district-tones';
+import { keylineFor } from './preset-tones';
 import type { LinePlotProps } from './LinePlot.types';
 import LinePlotSkia from './LinePlot.skia';
 

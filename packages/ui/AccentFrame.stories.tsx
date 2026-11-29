@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AccentFrame } from './elements/AccentFrame';
 import { Heading, Paragraph } from './html';
-import { colorControl, DistrictGrid, districtControl } from './progress/story-kit';
+import { colorControl, PresetGrid, presetControl } from './progress/story-kit';
 import { View } from './tw';
 
 const Copy = () => (
   <View className="gap-1">
     <Heading level={3} className="my-0 font-display text-lg text-ink-50">Madison Square</Heading>
-    <Paragraph className="my-0 text-sm text-silver-300">Every block has a legend.</Paragraph>
+    <Paragraph className="my-0 text-sm text-silver-300">Every room has a story.</Paragraph>
   </View>
 );
 
@@ -15,11 +15,11 @@ const meta = {
   title: 'Elements/Accent frame',
   component: AccentFrame,
   args: {
-    district: 'midtown', cornerStyle: 'setback', mode: 'duo', cornerLength: 28, cornerThickness: 5, hoverLength: 48,
+    preset: 'amber', cornerStyle: 'setback', mode: 'duo', cornerLength: 28, cornerThickness: 5, hoverLength: 48,
     transitionDuration: 300, hoverEffect: 'expand', glowIntensity: 'medium', animated: false, bgVariant: 'subtle',
   },
   argTypes: {
-    district: districtControl,
+    preset: presetControl,
     color: colorControl,
     colorB: colorControl,
     cornerStyle: { control: 'inline-radio', options: ['setback', 'cornice', 'square'] },
@@ -43,16 +43,16 @@ type Story = StoryObj<typeof meta>;
 /** Hover the frame (pointer) to see the effect. */
 export const Playground: Story = {};
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
-    <DistrictGrid>
-      {(district) => (
+    <PresetGrid>
+      {(preset) => (
         <View className="gap-8 p-3">
-          <AccentFrame district={district} cornerStyle="setback" bgVariant="subtle"><Copy /></AccentFrame>
-          <AccentFrame district={district} cornerStyle="cornice" mode="quad" bgVariant="solid" cornerLength={36}><Copy /></AccentFrame>
-          <AccentFrame district={district} cornerStyle="square" hoverEffect="pulse" animated><Copy /></AccentFrame>
+          <AccentFrame preset={preset} cornerStyle="setback" bgVariant="subtle"><Copy /></AccentFrame>
+          <AccentFrame preset={preset} cornerStyle="cornice" mode="quad" bgVariant="solid" cornerLength={36}><Copy /></AccentFrame>
+          <AccentFrame preset={preset} cornerStyle="square" hoverEffect="pulse" animated><Copy /></AccentFrame>
         </View>
       )}
-    </DistrictGrid>
+    </PresetGrid>
   ),
 };

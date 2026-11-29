@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { NeonLineChart } from './charts/NeonLineChart';
 import { StoryPage, StoryPanel } from './charts/StoryPanel';
-import { DISTRICT_NAMES, DISTRICTS, SIGHTINGS, curveControl, districtControl, glowControl } from './charts/story-fixtures';
+import { PRESET_NAMES, PRESETS, VISITS, curveControl, presetControl, glowControl } from './charts/story-fixtures';
 import { View } from './tw';
 
 const meta = {
@@ -12,9 +12,9 @@ const meta = {
     docs: { description: { component: 'NeonLineChart, the port of NeonBlade neon-line-chart (Neon Line Chart).' } },
   },
   args: {
-    data: SIGHTINGS,
-    series: [{ dataKey: 'sightings', label: 'Sightings' }, { dataKey: 'catches', label: 'Catches' }],
-    district: 'midtown',
+    data: VISITS,
+    series: [{ dataKey: 'visits', label: 'Visits' }, { dataKey: 'orders', label: 'Orders' }],
+    preset: 'amber',
     height: 280,
     area: true,
     grid: true,
@@ -27,9 +27,9 @@ const meta = {
     showYAxis: true,
     selectable: true,
     indicator: true,
-    title: 'Sightings, 2026',
+    title: 'Visits, 2026',
   },
-  argTypes: { district: districtControl, glowIntensity: glowControl, curve: curveControl, color: { control: 'color' } },
+  argTypes: { preset: presetControl, glowIntensity: glowControl, curve: curveControl, color: { control: 'color' } },
 } satisfies Meta<typeof NeonLineChart>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -39,7 +39,7 @@ export const Playground: Story = {
   name: 'Neon Line Chart',
   render: (args) => (
     <StoryPage>
-      <StoryPanel title="Sightings and catches" note="Hover or drag across the plot to read a month.">
+      <StoryPanel title="Visits and orders" note="Hover or drag across the plot to read a month.">
         <NeonLineChart {...args} />
       </StoryPanel>
     </StoryPage>
@@ -54,12 +54,12 @@ export const DotsAndCurves: Story = {
       <View className="gap-4 md:flex-row">
         <View className="md:flex-1">
           <StoryPanel title="Linear with dots">
-            <NeonLineChart data={SIGHTINGS} dataKey="sightings" label="Sightings" district={args.district} curve="linear" dots height={200} />
+            <NeonLineChart data={VISITS} dataKey="visits" label="Visits" preset={args.preset} curve="linear" dots height={200} />
           </StoryPanel>
         </View>
         <View className="md:flex-1">
           <StoryPanel title="Step after">
-            <NeonLineChart data={SIGHTINGS} dataKey="catches" label="Catches" district={args.district} curve="stepAfter" area={false} height={200} />
+            <NeonLineChart data={VISITS} dataKey="orders" label="Orders" preset={args.preset} curve="stepAfter" area={false} height={200} />
           </StoryPanel>
         </View>
       </View>
@@ -67,15 +67,15 @@ export const DotsAndCurves: Story = {
   ),
 };
 
-/** One district per panel. */
-export const Districts: Story = {
+/** One preset per panel. */
+export const Presets: Story = {
   render: () => (
     <StoryPage>
       <View className="gap-4 md:flex-row md:flex-wrap">
-        {DISTRICTS.map((d) => (
+        {PRESETS.map((d) => (
           <View key={d} className="md:w-[calc(50%-0.5rem)]">
-            <StoryPanel title={DISTRICT_NAMES[d]}>
-              <NeonLineChart data={SIGHTINGS} dataKey="sightings" label="Sightings" district={d} height={160} />
+            <StoryPanel title={PRESET_NAMES[d]}>
+              <NeonLineChart data={VISITS} dataKey="visits" label="Visits" preset={d} height={160} />
             </StoryPanel>
           </View>
         ))}

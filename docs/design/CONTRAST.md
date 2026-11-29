@@ -1,8 +1,10 @@
-# NYC-MON contrast table
+# ATELIER contrast table
 
-Measured 2026-10-04 against `packages/theme/tokens.ts` (the only hex source; `theme.css` and `theme-native.css` are generated from it). WCAG 2.2 relative luminance with the 0.04045 linearisation threshold. Translucent colours (`/NN`) are composited over the layers beneath them before measuring.
+Measured against `packages/theme/tokens.ts`, the only hex source (`theme.css` and `theme-native.css` are generated from it). WCAG 2.2 relative luminance with the 0.04045 linearisation threshold. Translucent colours (`/NN`) are composited over the layers beneath them before measuring.
 
-The registry lives in `packages/theme/contrast.ts`; `packages/theme/contrast.test.ts` runs it (`pnpm --filter @acme/theme test`). Every table between `<!-- contrast:... -->` markers is written by `node packages/theme/contrast-docs.ts` from that registry, and the theme tests fail when a table is stale. If the two disagree, the code is right; regenerate rather than editing a number by hand.
+The registry lives in `packages/theme/contrast.ts`, and `packages/theme/contrast.test.ts` runs it (`pnpm --filter @acme/theme test`). Every table between `<!-- contrast:... -->` markers is written by `node packages/theme/contrast-docs.ts` from that registry, and the theme tests fail when a table is stale. If the two disagree, the code is right: regenerate rather than editing a number by hand.
+
+W1 replaces the starter palette with the ATELIER one. The same registry measures it, so this table changes in that PR and every new token lands with its rows.
 
 ## Thresholds
 
@@ -18,63 +20,24 @@ The registry lives in `packages/theme/contrast.ts`; `packages/theme/contrast.tes
 
 <!-- contrast:summary:start -->
 
-- 393 measured rows: 369 pass, 0 fail, 24 exempt (decorative or disabled).
+- 381 measured rows: 361 pass, 0 fail, 20 exempt (decorative or disabled).
 
 <!-- contrast:summary:end -->
+
 - Semantic tokens are measured in light and dark. Palette steps (`orange-500`, `ink-950`) do not change with the theme and get one `both` row.
-- Every semantic token on every surface passes as a token contract. The 10 failures measured in 5e9ce01 came from how screens combined tokens: opacity modifiers on text and focus rings, a tab bar that used a themed background under hard-coded white, and white labels on the apple face. All 10 are fixed; the findings table below records each one before and after.
-- The kit's night facades (cards, fields, nav, tables, charts) pass everywhere. The tone tables in `packages/ui/district/tones.ts` already pick night or white per face by measurement.
-- Tone colour as text straight on the page uses the themed `tone-<tone>-text` tokens (`TONE_CLASSES[tone].pageText`), not the night steps in `.text`. Dark keeps the night step; light takes a darker step measured on page, raised, sunken and under the ghost hover tint.
+- The tone tables in `packages/ui/preset/tones.ts` pick night or white text per face by measurement, and `preset.test.ts` holds every control face to 4.5:1.
+- Tone colour as text straight on the page uses the themed `tone-<tone>-text` tokens (`TONE_CLASSES[tone].pageText`), not the night steps in `.text`. Dark keeps the night step; light takes a darker step measured on page, raised and sunken surfaces and under the ghost hover tint.
+- Text and Heading `tone="preset"` draw the night `.text` step by design. They are documented for night faces, and a themed token there would turn dark on an unscoped night facade.
 
-## Daylit findings
+## Rules the code enforces
 
-The daylit page (62e1772) put three kit classes on `concrete-50` that had only been measured on night. Each was fixed for every caller of the class:
-
-- Field and form errors (`NEON_FIELD.message`: TextField, Textarea, Select, FormField, ErrorMessage, NeonCheckbox; the native VoiceRecorder error) drew `text-apple-400` on the page. They now use `text-danger`, the themed pair, which is `apple-400` inside night scopes. The old "apple tone text on night" row cited this class but measured it on night; the class now has its own row, "field error message on page".
-- Ghost Button and ghost IconButton labels, and the CardSlider counter, drew the tone `.text` steps on the page (orange, royal, carolina, leaf, apple, brick). They now draw `pageText`, the new `tone-*-text` tokens; rows "<tone> ghost label on page" and "... on hover tint".
-- The native VoiceRecorder hint under its controls drew `text-silver-300` on the page; it now uses `text-text-muted`.
-
-Text and Heading `tone="district"` still draw the night `.text` step by design: they are documented for night faces, and a themed token there would turn dark on an unscoped night facade.
-
-## Findings
-
-The 10 failing rows from 5e9ce01, fixed by class rather than by instance (every occurrence of the failing class was changed, not only the cited line).
-
-| # | Where | Before | Measured before | After | Measured after |
-|---|---|---|---:|---|---:|
-| 1 | `packages/app/features/schedule/MiniCalendar.tsx:111` | out-of-month day `text-text-muted/50` on `surface-raised` | light 2.29, dark 3.36 | `text-text-muted`. The days stay pressable (`onSelect`), so they are not disabled; the muted colour against `text-text` marks them as outside the month. | 7.15 / 10.08 |
-| 2 | `packages/app/features/schedule/BookingSurface.tsx:74` | past day `text-text-muted/50` | light 2.24, dark 3.35 | `text-text-muted`. Past days still call `selectDate`, so they must pass. The day strip sits in the `bg-surface-raised` panel (line 48); the old row measured it on `surface`. | 7.15 / 10.08 |
-| 3 | `apps/mobile/components/AppTabBar.tsx:97`, `:109`, `:128` | grid tab idle `text-white/70` on `bg-bg/95` | light 1.04 | Grid bar is a night facade in both themes: `bg-ink-950/95` (rail `bg-ink-950`), idle `text-silver-300`. Measured over a light page, the 95% bar's worst case. | 14.17 (rail 15.36) |
-| 4 | `apps/mobile/components/AppTabBar.tsx:84`, `:96`, `:108` | grid tab active `text-primary` on `bg/95 + primary/15` | light 4.29 | `text-orange-400` on `ink-950/95 + orange-500/15`; slab edge `border-orange-500/60` (3.02, ui). | 7.41 |
-| 5 | `packages/ui/Button.tsx:23`, `IconButton.tsx:20`, `SearchBar.tsx:26`, `SegmentedControl.web.tsx:16` | focus ring `ring-focus/60` | light 2.68 | `ring-focus`. With `ring-offset-bg` the ring sits on the page colour (5.27 / 7.89); without an offset it sits on the night control face (3.63 / 7.89). | 5.27 / 7.89 |
-| 6 | `apps/web/components/site/SiteHeader.tsx` (6 sites), `SiteFooter.tsx:21`, `packages/ui/cards/NeonSwitch.tsx:19`, `NeonCheckbox.tsx:13`, `CardSlider.web.tsx:144` | focus ring `ring-focus/50` | light 2.24, dark 2.66 | `ring-focus` (header on `surface` 5.27 / 7.89, footer on `surface-sunken` 4.74 / 8.02). | 4.74 min |
-| 7 | `packages/ui/dropdown.ts:28`, `packages/ui/nav/NavBar.tsx:83` | active item `text-white` on `bg-apple-500` | 4.21 | `text-ink-950`, what `TONE_CLASSES.apple.onFace` uses. | 4.83 |
-
-`ring-offset-2` now always names its band colour. Button, IconButton, NeonSwitch, NeonCheckbox, CardSlider (web) and the primitives story use `ring-offset-bg`, which follows the theme on the page and resolves to night inside `NightScope` / `scheme-dark` faces. PlayerShell (`ring-offset-ink-900`), CircuitButton and the site header profile ring (`ring-offset-surface`) already set one.
-
-## §1.3 rules against the real tokens
-
-The prompt's Knicks numbers were approximations. The repo samples its anchors from the logo: orange `#FC7C00`, royal `#0058F8`, night `#00041C`, banner white `#F8F8F8`. Measured:
-
-| §1.3 approximation | Repo pair | Repo ratio | Verdict |
-|---|---|---:|---|
-| White on blue ≈ 5.6 | `white` on `royal-500` | 5.60 | body text OK |
-| Orange on blue ≈ 2.2 | `orange-500` on `royal-500` | 2.14 | fails text and 3:1 UI |
-| Black on orange ≈ 8 | `ink-950` (night) on `orange-500` | 7.76 | button label OK |
-| White on orange ≈ 2.6 | `white` on `orange-500` | 2.62 | fails |
-| Blue on white ≈ 5.6 | `royal-500` on `ink-50` | 5.27 | OK |
-
-**Is orange on royal used anywhere?** No. A same-line scan of `packages/ui`, `packages/app`, `apps/web/{app,components}` and `apps/mobile/{app,components}` finds no `text-/border-/stroke-/fill-orange-*` next to `bg-royal-*`. The closest case is the chart keyline: `keylineFor()` (`packages/ui/district/series.ts:75`) draws a royal keyline under orange strokes (`NeonLineChart.tsx:129`). The stroke sits on night (7.76), and the keyline is registered as decorative.
-
-**White on orange buttons anywhere?** No. The scan finds no `text-white`/`text-ink-50` beside `bg-orange-500` or `bg-primary`. Orange faces take night text: `TONE_CLASSES.orange.onFace` (`tones.ts:117`), `dropdown.ts:19`, `NavBar.tsx:69`, and `on-primary` resolves to night in dark mode. In light mode `primary` is `orange-700` and `on-primary` is white: 5.62, an orange-700 face, not the brand orange.
-
-**Orange is an accent on night and neutrals.** Orange as text on night uses `orange-400` (9.74) or `orange-500` (7.76). Orange on the light page measures 2.46 and fails even 3:1, so light-mode `primary` is `orange-700`. The same holds for carolina (2.42) and leaf (2.70); light mode uses `info` (`carolina-800`) and `success` (`leaf-700`).
-
-**Royal is structure, not text, on night.** `royal-500` on night is 3.63: fine for borders and chart marks, short of 4.5 for text. Royal labels use `royal-300` (8.92).
-
-The test keeps these honest: each forbidden pair below must still measure under its threshold (otherwise the rule is stale), and the same-line scan fails the build if a white-on-orange or orange-on-royal class pair appears in component code. The scan is a heuristic. It reads tone tables and `tv()` slot maps, where a face and its label share a line, and misses classes composed across lines.
+- **No white on orange.** Orange faces take night text (`TONE_CLASSES.orange.onFace`), and `on-cta` is `mono-black` in light. White on `orange-500` is a forbidden row.
+- **No orange on royal.** A same-line scan in `contrast.test.ts` over `packages/ui`, `packages/app`, `apps/web/app` and `apps/mobile/app` fails the build when a `text-`, `border-`, `stroke-` or `fill-orange-*` class sits beside `bg-royal-*`, or `text-white` beside `bg-orange-500`. The scan is heuristic: it reads tone tables and `tv()` slot maps, where face and label share a line, and misses classes composed across lines.
+- **Royal is structure on night, not text.** `royal-500` text on night is a forbidden row; royal labels use `royal-300`.
+- **Forbidden rows must stay forbidden.** If a token change lifts a forbidden pair over its threshold, the test fails and the rule is reviewed.
 
 ## Measured table
+
 ### Usage
 
 <!-- contrast:usage:start -->
@@ -117,9 +80,9 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | out-of-month day | dark | `text-muted` #BEC0C2 | `surface-raised` #0A1230 | 10.08 | text (4.5) | pass | token contract; days stay readable and pressable (onSelect); muted colour, not opacity, marks them as outside the month |
 | past day | light | `text-muted` #61656A | `surface-raised` #FFFFFF | 5.87 | text (4.5) | pass | token contract; past days still call selectDate (BookingSurface.tsx:58); the day strip sits in the bg-surface-raised panel (BookingSurface.tsx:48) |
 | past day | dark | `text-muted` #BEC0C2 | `surface-raised` #0A1230 | 10.08 | text (4.5) | pass | token contract; past days still call selectDate (BookingSurface.tsx:58); the day strip sits in the bg-surface-raised panel (BookingSurface.tsx:48) |
-| grid tab label idle | both | `silver-300` #DFE0E1 | `concrete-50 + ink-950/95` #0C1027 | 14.20 | text (4.5) | pass | token contract; bar is bg-ink-950/95 in both themes; measured over a light page |
-| grid tab label active | both | `orange-400` #FD9D40 | `concrete-50 + ink-950/95 + orange-500/15` #302021 | 7.42 | text (4.5) | pass | token contract |
-| grid tab selected edge | both | `orange-500/60` #AA570D | `concrete-50 + ink-950/95 + orange-500/15` #302021 | 3.02 | ui (3) | pass | token contract |
+| grid tab label idle | both | `silver-300` #DFE0E1 | `stone-50 + ink-950/95` #0C1027 | 14.20 | text (4.5) | pass | token contract; bar is bg-ink-950/95 in both themes; measured over a light page |
+| grid tab label active | both | `orange-400` #FD9D40 | `stone-50 + ink-950/95 + orange-500/15` #302021 | 7.42 | text (4.5) | pass | token contract |
+| grid tab selected edge | both | `orange-500/60` #AA570D | `stone-50 + ink-950/95 + orange-500/15` #302021 | 3.02 | ui (3) | pass | token contract |
 | grid rail label idle | both | `silver-300` #DFE0E1 | `ink-950` #00041C | 15.36 | text (4.5) | pass | token contract |
 | focus ring on offset band | light | `focus` #0058F8 | `bg` #F3F4F4 | 5.08 | ui (3) | pass | `packages/ui/Button.tsx:23`, `packages/ui/IconButton.tsx:20`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
 | focus ring on offset band | dark | `focus` #4BA8F0 | `bg` #00041C | 7.89 | ui (3) | pass | `packages/ui/Button.tsx:23`, `packages/ui/IconButton.tsx:20`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
@@ -133,55 +96,55 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | unread dot | dark | `danger` #FA4040 | `surface-raised` #0A1230 | 5.14 | ui (3) | pass | token contract |
 | theme border | light | `border` #D2D4D6 | `surface-raised` #FFFFFF | 1.49 | decorative (0) | exempt | `packages/ui/Card.tsx:159`; frame on controls whose text label or icon identifies them; separators |
 | theme border | dark | `border` #1A2E6E | `surface-raised` #0A1230 | 1.45 | decorative (0) | exempt | `packages/ui/Card.tsx:159`; frame on controls whose text label or icon identifies them; separators |
-| neon glow | light | `glow` #F3F4F4 | `bg` #F3F4F4 | 1.00 | decorative (0) | exempt | `packages/theme/tokens.ts:340`, `packages/ui/district/tones.ts:132`; box-shadow halo behind a surface that already has its own edge; fully transparent on daylit (no glow in daylight) |
-| neon glow | dark | `glow` #003BAB | `bg` #00041C | 2.14 | decorative (0) | exempt | `packages/theme/tokens.ts:340`, `packages/ui/district/tones.ts:132`; box-shadow halo behind a surface that already has its own edge; fully transparent on daylit (no glow in daylight) |
-| hot glow | light | `glow-hot` #F3F4F4 | `bg` #F3F4F4 | 1.00 | decorative (0) | exempt | `packages/theme/tokens.ts:343`; box-shadow halo behind a surface that already has its own edge; fully transparent on daylit (no glow in daylight) |
-| hot glow | dark | `glow-hot` #7E400E | `bg` #00041C | 2.55 | decorative (0) | exempt | `packages/theme/tokens.ts:343`; box-shadow halo behind a surface that already has its own edge; fully transparent on daylit (no glow in daylight) |
+| neon glow | light | `glow` #F3F4F4 | `bg` #F3F4F4 | 1.00 | decorative (0) | exempt | `packages/theme/tokens.ts:172`, `packages/ui/preset/tones.ts:132`; box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme) |
+| neon glow | dark | `glow` #003BAB | `bg` #00041C | 2.14 | decorative (0) | exempt | `packages/theme/tokens.ts:172`, `packages/ui/preset/tones.ts:132`; box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme) |
+| hot glow | light | `glow-hot` #F3F4F4 | `bg` #F3F4F4 | 1.00 | decorative (0) | exempt | `packages/theme/tokens.ts:173`; box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme) |
+| hot glow | dark | `glow-hot` #7E400E | `bg` #00041C | 2.55 | decorative (0) | exempt | `packages/theme/tokens.ts:173`; box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme) |
 | structure rule /40 | light | `structure/40` #92B6F6 | `bg` #F3F4F4 | 1.87 | decorative (0) | exempt | `packages/spatial/rive/RiveStage.native.tsx:19`; frame around the Rive stage; no information |
 | structure rule /40 | dark | `structure/40` #002674 | `bg` #00041C | 1.47 | decorative (0) | exempt | `packages/spatial/rive/RiveStage.native.tsx:19`; frame around the Rive stage; no information |
-| orange ghost label on page | light | `tone-orange-text` #884300 | `bg` #F3F4F4 | 6.69 | text (4.5) | pass | `packages/ui/district/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| orange ghost label on page | dark | `tone-orange-text` #FD9D40 | `bg` #00041C | 9.74 | text (4.5) | pass | `packages/ui/district/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| orange ghost label on hover tint | light | `tone-orange-text` #884300 | `surface-sunken + orange-500/15` #EEDBC9 | 5.48 | text (4.5) | pass | `packages/ui/district/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| orange ghost label on hover tint | dark | `tone-orange-text` #FD9D40 | `surface-sunken + orange-500/15` #26140F | 8.46 | text (4.5) | pass | `packages/ui/district/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| royal ghost label on page | light | `tone-royal-text` #004CD9 | `bg` #F3F4F4 | 6.28 | text (4.5) | pass | `packages/ui/district/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| royal ghost label on page | dark | `tone-royal-text` #80ACFC | `bg` #00041C | 8.92 | text (4.5) | pass | `packages/ui/district/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| royal ghost label on hover tint | light | `tone-royal-text` #004CD9 | `surface-sunken + royal-500/15` #C8D6EF | 4.71 | text (4.5) | pass | `packages/ui/district/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| royal ghost label on hover tint | dark | `tone-royal-text` #80ACFC | `surface-sunken + royal-500/15` #000F35 | 8.25 | text (4.5) | pass | `packages/ui/district/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| carolina ghost label on page | light | `tone-carolina-text` #295D8E | `bg` #F3F4F4 | 6.25 | text (4.5) | pass | `packages/ui/district/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| carolina ghost label on page | dark | `tone-carolina-text` #78BEF4 | `bg` #00041C | 10.12 | text (4.5) | pass | `packages/ui/district/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| carolina ghost label on hover tint | light | `tone-carolina-text` #295D8E | `surface-sunken + carolina-500/15` #D3E2ED | 5.20 | text (4.5) | pass | `packages/ui/district/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| carolina ghost label on hover tint | dark | `tone-carolina-text` #78BEF4 | `surface-sunken + carolina-500/15` #0B1B33 | 8.59 | text (4.5) | pass | `packages/ui/district/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| leaf ghost label on page | light | `tone-leaf-text` #225E1F | `bg` #F3F4F4 | 7.09 | text (4.5) | pass | `packages/ui/district/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| leaf ghost label on page | dark | `tone-leaf-text` #6FC26B | `bg` #00041C | 9.29 | text (4.5) | pass | `packages/ui/district/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| leaf ghost label on hover tint | light | `tone-leaf-text` #225E1F | `surface-sunken + leaf-500/15` #D1E3D2 | 5.80 | text (4.5) | pass | `packages/ui/district/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| leaf ghost label on hover tint | dark | `tone-leaf-text` #6FC26B | `surface-sunken + leaf-500/15` #091C18 | 8.07 | text (4.5) | pass | `packages/ui/district/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| apple ghost label on page | light | `tone-apple-text` #AE0000 | `bg` #F3F4F4 | 6.81 | text (4.5) | pass | `packages/ui/district/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| apple ghost label on page | dark | `tone-apple-text` #FA4040 | `bg` #00041C | 5.68 | text (4.5) | pass | `packages/ui/district/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| apple ghost label on hover tint | light | `tone-apple-text` #AE0000 | `surface-sunken + apple-500/15` #EDC9C9 | 4.92 | text (4.5) | pass | `packages/ui/district/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| apple ghost label on hover tint | dark | `tone-apple-text` #FA4040 | `surface-sunken + apple-500/15` #25020F | 5.37 | text (4.5) | pass | `packages/ui/district/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| brick ghost label on page | light | `tone-brick-text` #602F00 | `bg` #F3F4F4 | 10.01 | text (4.5) | pass | `packages/ui/district/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| brick ghost label on page | dark | `tone-brick-text` #FEBE80 | `bg` #00041C | 12.47 | text (4.5) | pass | `packages/ui/district/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| brick ghost label on hover tint | light | `tone-brick-text` #602F00 | `surface-sunken + orange-800/25` #D2C2B2 | 6.35 | text (4.5) | pass | `packages/ui/district/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| brick ghost label on hover tint | dark | `tone-brick-text` #FEBE80 | `surface-sunken + orange-800/25` #22120E | 11.09 | text (4.5) | pass | `packages/ui/district/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| disabled ghost label on page | both | `ink-400` #90929C | `concrete-50` #F3F4F4 | 2.81 | disabled (0) | exempt | `packages/ui/Button.tsx:48`, `packages/ui/IconButton.tsx:79`; inactive control: aria-disabled, no press handler |
+| orange ghost label on page | light | `tone-orange-text` #884300 | `bg` #F3F4F4 | 6.69 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| orange ghost label on page | dark | `tone-orange-text` #FD9D40 | `bg` #00041C | 9.74 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| orange ghost label on hover tint | light | `tone-orange-text` #884300 | `surface-sunken + orange-500/15` #EEDBC9 | 5.48 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| orange ghost label on hover tint | dark | `tone-orange-text` #FD9D40 | `surface-sunken + orange-500/15` #26140F | 8.46 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| royal ghost label on page | light | `tone-royal-text` #004CD9 | `bg` #F3F4F4 | 6.28 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| royal ghost label on page | dark | `tone-royal-text` #80ACFC | `bg` #00041C | 8.92 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| royal ghost label on hover tint | light | `tone-royal-text` #004CD9 | `surface-sunken + royal-500/15` #C8D6EF | 4.71 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| royal ghost label on hover tint | dark | `tone-royal-text` #80ACFC | `surface-sunken + royal-500/15` #000F35 | 8.25 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| carolina ghost label on page | light | `tone-carolina-text` #295D8E | `bg` #F3F4F4 | 6.25 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| carolina ghost label on page | dark | `tone-carolina-text` #78BEF4 | `bg` #00041C | 10.12 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| carolina ghost label on hover tint | light | `tone-carolina-text` #295D8E | `surface-sunken + carolina-500/15` #D3E2ED | 5.20 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| carolina ghost label on hover tint | dark | `tone-carolina-text` #78BEF4 | `surface-sunken + carolina-500/15` #0B1B33 | 8.59 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| leaf ghost label on page | light | `tone-leaf-text` #225E1F | `bg` #F3F4F4 | 7.09 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| leaf ghost label on page | dark | `tone-leaf-text` #6FC26B | `bg` #00041C | 9.29 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| leaf ghost label on hover tint | light | `tone-leaf-text` #225E1F | `surface-sunken + leaf-500/15` #D1E3D2 | 5.80 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| leaf ghost label on hover tint | dark | `tone-leaf-text` #6FC26B | `surface-sunken + leaf-500/15` #091C18 | 8.07 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| apple ghost label on page | light | `tone-apple-text` #AE0000 | `bg` #F3F4F4 | 6.81 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| apple ghost label on page | dark | `tone-apple-text` #FA4040 | `bg` #00041C | 5.68 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| apple ghost label on hover tint | light | `tone-apple-text` #AE0000 | `surface-sunken + apple-500/15` #EDC9C9 | 4.92 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| apple ghost label on hover tint | dark | `tone-apple-text` #FA4040 | `surface-sunken + apple-500/15` #25020F | 5.37 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| brick ghost label on page | light | `tone-brick-text` #602F00 | `bg` #F3F4F4 | 10.01 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| brick ghost label on page | dark | `tone-brick-text` #FEBE80 | `bg` #00041C | 12.47 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| brick ghost label on hover tint | light | `tone-brick-text` #602F00 | `surface-sunken + orange-800/25` #D2C2B2 | 6.35 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| brick ghost label on hover tint | dark | `tone-brick-text` #FEBE80 | `surface-sunken + orange-800/25` #22120E | 11.09 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| disabled ghost label on page | both | `ink-400` #90929C | `stone-50` #F3F4F4 | 2.81 | disabled (0) | exempt | `packages/ui/Button.tsx:48`, `packages/ui/IconButton.tsx:79`; inactive control: aria-disabled, no press handler |
 | field error message on page | light | `danger` #D50000 | `bg` #F3F4F4 | 4.98 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
 | field error message on page | dark | `danger` #FA4040 | `bg` #00041C | 5.68 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
-| daylit field edge on page | light | `text-muted` #61656A | `bg` #F3F4F4 | 5.33 | ui (3) | pass | `packages/ui/TextField.tsx:41`; the 2px edge is the field boundary (SC 1.4.11) |
-| daylit field edge on page | dark | `text-muted` #BEC0C2 | `bg` #00041C | 11.13 | ui (3) | pass | `packages/ui/TextField.tsx:41`; the 2px edge is the field boundary (SC 1.4.11) |
-| daylit field edge on sunken | light | `text-muted` #61656A | `surface-sunken` #EBECED | 4.96 | ui (3) | pass | `packages/ui/TextField.tsx:41` |
-| daylit field edge on sunken | dark | `text-muted` #BEC0C2 | `surface-sunken` #000212 | 11.31 | ui (3) | pass | `packages/ui/TextField.tsx:41` |
-| daylit field text | light | `text` #000000 | `surface-raised` #FFFFFF | 21.00 | text (4.5) | pass | `packages/ui/TextField.tsx:41` |
-| daylit field text | dark | `text` #F8F8F8 | `surface-raised` #0A1230 | 17.31 | text (4.5) | pass | `packages/ui/TextField.tsx:41` |
-| daylit field placeholder | light | `text-muted` #61656A | `surface-raised` #FFFFFF | 5.87 | text (4.5) | pass | `packages/ui/TextField.tsx:42` |
-| daylit field placeholder | dark | `text-muted` #BEC0C2 | `surface-raised` #0A1230 | 10.08 | text (4.5) | pass | `packages/ui/TextField.tsx:42` |
-| daylit field label | light | `text` #000000 | `bg` #F3F4F4 | 19.06 | text (4.5) | pass | `packages/ui/TextField.tsx:39` |
-| daylit field label | dark | `text` #F8F8F8 | `bg` #00041C | 19.12 | text (4.5) | pass | `packages/ui/TextField.tsx:39` |
-| daylit field error edge | light | `danger` #D50000 | `bg` #F3F4F4 | 4.98 | ui (3) | pass | `packages/ui/TextField.tsx:46` |
-| daylit field error edge | dark | `danger` #FA4040 | `bg` #00041C | 5.68 | ui (3) | pass | `packages/ui/TextField.tsx:46` |
-| daylit field focus edge | light | `focus` #0058F8 | `bg` #F3F4F4 | 5.08 | ui (3) | pass | `packages/ui/TextField.tsx:42` |
-| daylit field focus edge | dark | `focus` #4BA8F0 | `bg` #00041C | 7.89 | ui (3) | pass | `packages/ui/TextField.tsx:42` |
-| field clear glyph (daylit) | light | `text-muted` #61656A | `surface-raised` #FFFFFF | 5.87 | ui (3) | pass | `packages/ui/TextField.tsx:118` |
-| field clear glyph (daylit) | dark | `text-muted` #BEC0C2 | `surface-raised` #0A1230 | 10.08 | ui (3) | pass | `packages/ui/TextField.tsx:118` |
+| raised field edge on page | light | `text-muted` #61656A | `bg` #F3F4F4 | 5.33 | ui (3) | pass | `packages/ui/TextField.tsx:41`; the 2px edge is the field boundary (SC 1.4.11) |
+| raised field edge on page | dark | `text-muted` #BEC0C2 | `bg` #00041C | 11.13 | ui (3) | pass | `packages/ui/TextField.tsx:41`; the 2px edge is the field boundary (SC 1.4.11) |
+| raised field edge on sunken | light | `text-muted` #61656A | `surface-sunken` #EBECED | 4.96 | ui (3) | pass | `packages/ui/TextField.tsx:41` |
+| raised field edge on sunken | dark | `text-muted` #BEC0C2 | `surface-sunken` #000212 | 11.31 | ui (3) | pass | `packages/ui/TextField.tsx:41` |
+| raised field text | light | `text` #000000 | `surface-raised` #FFFFFF | 21.00 | text (4.5) | pass | `packages/ui/TextField.tsx:41` |
+| raised field text | dark | `text` #F8F8F8 | `surface-raised` #0A1230 | 17.31 | text (4.5) | pass | `packages/ui/TextField.tsx:41` |
+| raised field placeholder | light | `text-muted` #61656A | `surface-raised` #FFFFFF | 5.87 | text (4.5) | pass | `packages/ui/TextField.tsx:42` |
+| raised field placeholder | dark | `text-muted` #BEC0C2 | `surface-raised` #0A1230 | 10.08 | text (4.5) | pass | `packages/ui/TextField.tsx:42` |
+| raised field label | light | `text` #000000 | `bg` #F3F4F4 | 19.06 | text (4.5) | pass | `packages/ui/TextField.tsx:39` |
+| raised field label | dark | `text` #F8F8F8 | `bg` #00041C | 19.12 | text (4.5) | pass | `packages/ui/TextField.tsx:39` |
+| raised field error edge | light | `danger` #D50000 | `bg` #F3F4F4 | 4.98 | ui (3) | pass | `packages/ui/TextField.tsx:46` |
+| raised field error edge | dark | `danger` #FA4040 | `bg` #00041C | 5.68 | ui (3) | pass | `packages/ui/TextField.tsx:46` |
+| raised field focus edge | light | `focus` #0058F8 | `bg` #F3F4F4 | 5.08 | ui (3) | pass | `packages/ui/TextField.tsx:42` |
+| raised field focus edge | dark | `focus` #4BA8F0 | `bg` #00041C | 7.89 | ui (3) | pass | `packages/ui/TextField.tsx:42` |
+| field clear glyph (raised) | light | `text-muted` #61656A | `surface-raised` #FFFFFF | 5.87 | ui (3) | pass | `packages/ui/TextField.tsx:118` |
+| field clear glyph (raised) | dark | `text-muted` #BEC0C2 | `surface-raised` #0A1230 | 10.08 | ui (3) | pass | `packages/ui/TextField.tsx:118` |
 | field clear glyph (well) | both | `silver-300` #DFE0E1 | `ink-950` #00041C | 15.36 | ui (3) | pass | `packages/ui/TextField.tsx:118` |
 | system sheet title | light | `text` #000000 | `surface-raised` #FFFFFF | 21.00 | text (4.5) | pass | `packages/ui/BottomSheet.tsx:49` |
 | system sheet title | dark | `text` #F8F8F8 | `surface-raised` #0A1230 | 17.31 | text (4.5) | pass | `packages/ui/BottomSheet.tsx:49` |
@@ -191,7 +154,7 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | system sheet close glyph | dark | `text` #F8F8F8 | `surface-raised` #0A1230 | 17.31 | ui (3) | pass | `packages/ui/BottomSheet.tsx:51` |
 | cta button label | light | `on-cta` #000000 | `cta` #FC7C00 | 8.02 | text (4.5) | pass | `packages/ui/Button.tsx:117`, `packages/ui/control-look.ts:47` |
 | cta button label | dark | `on-cta` #00041C | `cta` #FC7C00 | 7.76 | text (4.5) | pass | `packages/ui/Button.tsx:117`, `packages/ui/control-look.ts:47` |
-| cta keyline on daylit page | both | `orange-950` #3C1E00 | `concrete-50` #F3F4F4 | 13.83 | ui (3) | pass | `packages/ui/neon/frame-colors.ts:10`; the face (orange-500) is 2.38:1 on concrete-50, so the night keyline is the boundary by day |
+| cta keyline on light page | both | `orange-950` #3C1E00 | `stone-50` #F3F4F4 | 13.83 | ui (3) | pass | `packages/ui/neon/frame-colors.ts:10`; the face (orange-500) is 2.38:1 on stone-50, so the night keyline is the boundary in light |
 | cta face on night page | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | `packages/ui/neon/frame-colors.ts:10`; after dark the face itself is the boundary; its orange-950 keyline is not |
 | neutral badge label | light | `text-secondary` #484C51 | `surface-sunken` #EBECED | 7.31 | text (4.5) | pass | `packages/ui/Badge.tsx:100` |
 | neutral badge label | dark | `text-secondary` #BEC0C2 | `surface-sunken` #000212 | 11.31 | text (4.5) | pass | `packages/ui/Badge.tsx:100` |
@@ -208,12 +171,12 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | pager text on ink-900 | both | `silver-400` #CED0D1 | `ink-900` #14182E | 11.31 | text (4.5) | pass | `packages/ui/DataTable.tsx:51` |
 | axis tick on night | both | `silver-500` #BEC0C2 | `ink-950` #00041C | 11.13 | text (4.5) | pass | `packages/ui/charts/NeonBarChart.tsx:64`, `packages/ui/charts/NeonLineChart.tsx:78` |
 | placeholder on field well | both | `silver-500` #BEC0C2 | `ink-950` #00041C | 11.13 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:16` |
-| orange tone text on night | both | `orange-400` #FD9D40 | `ink-950` #00041C | 9.74 | text (4.5) | pass | `packages/ui/district/tones.ts:123` |
-| royal tone text on night | both | `royal-300` #80ACFC | `ink-950` #00041C | 8.92 | text (4.5) | pass | `packages/ui/district/tones.ts:131` |
-| carolina tone text on night | both | `carolina-400` #78BEF4 | `ink-950` #00041C | 10.12 | text (4.5) | pass | `packages/ui/district/tones.ts:138` |
-| leaf tone text on night | both | `leaf-400` #6FC26B | `ink-950` #00041C | 9.29 | text (4.5) | pass | `packages/ui/district/tones.ts:145`, `packages/ui/charts/StatCard.tsx:72` |
-| apple tone text on night | both | `apple-400` #FA4040 | `ink-950` #00041C | 5.68 | text (4.5) | pass | `packages/ui/district/tones.ts:153`, `packages/ui/Menu.web.tsx:63`, `packages/ui/audio/PlayerShell.tsx:34` |
-| brick tone text on night | both | `orange-300` #FEBE80 | `ink-950` #00041C | 12.47 | text (4.5) | pass | `packages/ui/district/tones.ts:160` |
+| orange tone text on night | both | `orange-400` #FD9D40 | `ink-950` #00041C | 9.74 | text (4.5) | pass | `packages/ui/preset/tones.ts:123` |
+| royal tone text on night | both | `royal-300` #80ACFC | `ink-950` #00041C | 8.92 | text (4.5) | pass | `packages/ui/preset/tones.ts:131` |
+| carolina tone text on night | both | `carolina-400` #78BEF4 | `ink-950` #00041C | 10.12 | text (4.5) | pass | `packages/ui/preset/tones.ts:138` |
+| leaf tone text on night | both | `leaf-400` #6FC26B | `ink-950` #00041C | 9.29 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/charts/StatCard.tsx:72` |
+| apple tone text on night | both | `apple-400` #FA4040 | `ink-950` #00041C | 5.68 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Menu.web.tsx:63`, `packages/ui/audio/PlayerShell.tsx:34` |
+| brick tone text on night | both | `orange-300` #FEBE80 | `ink-950` #00041C | 12.47 | text (4.5) | pass | `packages/ui/preset/tones.ts:160` |
 | sort glyph carolina-300 | both | `carolina-300` #A5D4F8 | `ink-900` #14182E | 11.15 | ui (3) | pass | `packages/ui/DataTable.tsx:59` |
 | sort glyph leaf-300 | both | `leaf-300` #9FD79D | `ink-900` #14182E | 10.57 | ui (3) | pass | `packages/ui/DataTable.tsx:60` |
 | sort glyph apple-300 | both | `apple-300` #FC8080 | `ink-900` #14182E | 7.12 | ui (3) | pass | `packages/ui/DataTable.tsx:62` |
@@ -231,27 +194,27 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | card themed text on royal notch | both | `white` #FFFFFF | `royal-500` #0058F8 | 5.60 | text (4.5) | pass | `packages/ui/Card.tsx:36` |
 | card themed text on brick notch | both | `white` #FFFFFF | `orange-800` #884300 | 7.37 | text (4.5) | pass | `packages/ui/Card.tsx:36` |
 | home headline on ink panel | both | `orange-500` #FC7C00 | `ink-800` #25293D | 5.48 | large-text (3) | pass | `packages/ui/neon/SolidPanel.tsx:42`; Heading display-sm (30px web, 26px native at rem 14) on the SolidPanel tone="ink" face, which is night in both themes |
-| orange eyebrow on glass card | both | `orange-500` #FC7C00 | `concrete-50 + ink-950/85` #24283C | 5.55 | text (4.5) | pass | `packages/ui/future/GridCard.tsx:29`, `packages/ui/future/CircuitButton.tsx:49`; measured over a light page, the worst case for the 85% night glass |
-| carolina eyebrow on glass card | both | `carolina-500` #4BA8F0 | `concrete-50 + ink-950/85` #24283C | 5.64 | text (4.5) | pass | `packages/ui/future/GridCard.tsx:30`, `packages/ui/future/CircuitButton.tsx:50`; measured over a light page, the worst case for the 85% night glass |
-| night on orange face | both | `ink-950` #00041C | `orange-500` #FC7C00 | 7.76 | text (4.5) | pass | `packages/ui/district/tones.ts:123`, `packages/ui/dropdown.ts:19` |
-| white on royal face | both | `white` #FFFFFF | `royal-500` #0058F8 | 5.60 | text (4.5) | pass | `packages/ui/district/tones.ts:131`, `packages/ui/dropdown.ts:25`, `packages/ui/DataTable.tsx:58` |
-| banner white on royal face | both | `ink-50` #F8F8F8 | `royal-500` #0058F8 | 5.27 | text (4.5) | pass | `packages/ui/district/tones.ts:131`, `packages/ui/future/CircuitButton.tsx:48` |
-| night on carolina face | both | `ink-950` #00041C | `carolina-500` #4BA8F0 | 7.89 | text (4.5) | pass | `packages/ui/district/tones.ts:138`, `packages/ui/future/CircuitButton.tsx:47` |
-| night on leaf face | both | `ink-950` #00041C | `leaf-500` #3FAE3A | 7.09 | text (4.5) | pass | `packages/ui/district/tones.ts:145` |
-| night on apple face | both | `ink-950` #00041C | `apple-500` #F80000 | 4.83 | text (4.5) | pass | `packages/ui/district/tones.ts:153`, `packages/ui/Badge.tsx:113`, `packages/ui/dropdown.ts:28` |
-| white on brick face | both | `white` #FFFFFF | `orange-800` #884300 | 7.37 | text (4.5) | pass | `packages/ui/district/tones.ts:160`, `packages/ui/dropdown.ts:30` |
-| banner white on brick face | both | `ink-50` #F8F8F8 | `orange-800` #884300 | 6.94 | text (4.5) | pass | `packages/ui/district/tones.ts:160` |
-| night on white face | both | `ink-950` #00041C | `ink-50` #F8F8F8 | 19.12 | text (4.5) | pass | `packages/ui/district/tones.ts:167`, `packages/ui/Badge.tsx:113` |
+| orange eyebrow on glass card | both | `orange-500` #FC7C00 | `stone-50 + ink-950/85` #24283C | 5.55 | text (4.5) | pass | `packages/ui/future/GridCard.tsx:29`, `packages/ui/future/CircuitButton.tsx:49`; measured over a light page, the worst case for the 85% night glass |
+| carolina eyebrow on glass card | both | `carolina-500` #4BA8F0 | `stone-50 + ink-950/85` #24283C | 5.64 | text (4.5) | pass | `packages/ui/future/GridCard.tsx:30`, `packages/ui/future/CircuitButton.tsx:50`; measured over a light page, the worst case for the 85% night glass |
+| night on orange face | both | `ink-950` #00041C | `orange-500` #FC7C00 | 7.76 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/dropdown.ts:19` |
+| white on royal face | both | `white` #FFFFFF | `royal-500` #0058F8 | 5.60 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/dropdown.ts:25`, `packages/ui/DataTable.tsx:58` |
+| banner white on royal face | both | `ink-50` #F8F8F8 | `royal-500` #0058F8 | 5.27 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/future/CircuitButton.tsx:48` |
+| night on carolina face | both | `ink-950` #00041C | `carolina-500` #4BA8F0 | 7.89 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/future/CircuitButton.tsx:47` |
+| night on leaf face | both | `ink-950` #00041C | `leaf-500` #3FAE3A | 7.09 | text (4.5) | pass | `packages/ui/preset/tones.ts:145` |
+| night on apple face | both | `ink-950` #00041C | `apple-500` #F80000 | 4.83 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Badge.tsx:113`, `packages/ui/dropdown.ts:28` |
+| white on brick face | both | `white` #FFFFFF | `orange-800` #884300 | 7.37 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/dropdown.ts:30` |
+| banner white on brick face | both | `ink-50` #F8F8F8 | `orange-800` #884300 | 6.94 | text (4.5) | pass | `packages/ui/preset/tones.ts:160` |
+| night on white face | both | `ink-950` #00041C | `ink-50` #F8F8F8 | 19.12 | text (4.5) | pass | `packages/ui/preset/tones.ts:167`, `packages/ui/Badge.tsx:113` |
 | selected event: white on gold-700 | both | `white` #FFFFFF | `gold-700` #A35100 | 5.62 | text (4.5) | pass | token contract |
 | selected event: white on forest-700 | both | `white` #FFFFFF | `forest-700` #2C7A29 | 5.35 | text (4.5) | pass | token contract |
 | selected event: white on sky-700 | both | `white` #FFFFFF | `sky-700` #3577B0 | 4.75 | text (4.5) | pass | token contract |
 | selected event: white on rose-700 | both | `white` #FFFFFF | `rose-700` #AE0000 | 7.50 | text (4.5) | pass | token contract |
-| orange field edge | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | `packages/ui/district/tones.ts:124`, `packages/ui/cards/neon-field.ts:38` |
-| royal field edge | both | `royal-500` #0058F8 | `ink-950` #00041C | 3.63 | ui (3) | pass | `packages/ui/district/tones.ts:132`, `packages/ui/cards/neon-field.ts:38` |
-| carolina field edge | both | `carolina-500` #4BA8F0 | `ink-950` #00041C | 7.89 | ui (3) | pass | `packages/ui/district/tones.ts:139`, `packages/ui/cards/neon-field.ts:38` |
-| leaf field edge | both | `leaf-500` #3FAE3A | `ink-950` #00041C | 7.09 | ui (3) | pass | `packages/ui/district/tones.ts:146`, `packages/ui/cards/neon-field.ts:38` |
-| apple field edge | both | `apple-500` #F80000 | `ink-950` #00041C | 4.83 | ui (3) | pass | `packages/ui/district/tones.ts:154`, `packages/ui/cards/neon-field.ts:38` |
-| brick field edge | both | `orange-700` #A35100 | `ink-950` #00041C | 3.61 | ui (3) | pass | `packages/ui/district/tones.ts:161`, `packages/ui/control-look.ts:54` |
+| orange field edge | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | `packages/ui/preset/tones.ts:124`, `packages/ui/cards/neon-field.ts:38` |
+| royal field edge | both | `royal-500` #0058F8 | `ink-950` #00041C | 3.63 | ui (3) | pass | `packages/ui/preset/tones.ts:132`, `packages/ui/cards/neon-field.ts:38` |
+| carolina field edge | both | `carolina-500` #4BA8F0 | `ink-950` #00041C | 7.89 | ui (3) | pass | `packages/ui/preset/tones.ts:139`, `packages/ui/cards/neon-field.ts:38` |
+| leaf field edge | both | `leaf-500` #3FAE3A | `ink-950` #00041C | 7.09 | ui (3) | pass | `packages/ui/preset/tones.ts:146`, `packages/ui/cards/neon-field.ts:38` |
+| apple field edge | both | `apple-500` #F80000 | `ink-950` #00041C | 4.83 | ui (3) | pass | `packages/ui/preset/tones.ts:154`, `packages/ui/cards/neon-field.ts:38` |
+| brick field edge | both | `orange-700` #A35100 | `ink-950` #00041C | 3.61 | ui (3) | pass | `packages/ui/preset/tones.ts:161`, `packages/ui/control-look.ts:54` |
 | switch off: track edge | both | `silver-600` #A3A6AB | `ink-950` #00041C | 8.32 | ui (3) | pass | `packages/ui/cards/NeonSwitch.tsx:26` |
 | switch off: thumb on track | both | `silver-400` #CED0D1 | `ink-900` #14182E | 11.31 | ui (3) | pass | `packages/ui/cards/NeonSwitch.tsx:26` |
 | switch on: thumb keyline on orange-500 | both | `ink-950` #00041C | `orange-500` #FC7C00 | 7.76 | ui (3) | pass | `packages/ui/cards/NeonSwitch.tsx:25`, `packages/ui/cards/NeonSwitch.tsx:31` |
@@ -262,50 +225,38 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | switch on: thumb fill on orange-800 | both | `ink-50` #F8F8F8 | `orange-800` #884300 | 6.94 | ui (3) | pass | `packages/ui/cards/NeonSwitch.tsx:25`, `packages/ui/cards/NeonSwitch.tsx:31` |
 | checkbox off: box edge | both | `silver-500` #BEC0C2 | `ink-950` #00041C | 11.13 | ui (3) | pass | `packages/ui/cards/NeonCheckbox.tsx:24` |
 | slider thumb on track | both | `ink-50` #F8F8F8 | `ink-950` #00041C | 19.12 | ui (3) | pass | `packages/ui/Slider.web.tsx:24`, `packages/ui/Slider.web.tsx:30` |
-| chart series: orange | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | `packages/ui/district/series.ts:21`, `packages/ui/charts/NeonLineChart.tsx:128` |
-| chart series: royal | both | `royal-500` #0058F8 | `ink-950` #00041C | 3.63 | ui (3) | pass | `packages/ui/district/series.ts:20`, `packages/ui/charts/NeonLineChart.tsx:128` |
-| chart series: carolina | both | `carolina-500` #4BA8F0 | `ink-950` #00041C | 7.89 | ui (3) | pass | `packages/ui/district/series.ts:20`, `packages/ui/charts/NeonLineChart.tsx:128` |
-| chart series: leaf | both | `leaf-500` #3FAE3A | `ink-950` #00041C | 7.09 | ui (3) | pass | `packages/ui/district/series.ts:21`, `packages/ui/charts/NeonLineChart.tsx:128` |
-| chart series: apple | both | `apple-500` #F80000 | `ink-950` #00041C | 4.83 | ui (3) | pass | `packages/ui/district/series.ts:21`, `packages/ui/charts/NeonLineChart.tsx:128` |
-| chart series: brick | both | `orange-700` #A35100 | `ink-950` #00041C | 3.61 | ui (3) | pass | `packages/ui/district/series.ts:10`, `packages/ui/district/series.ts:22` |
-| chart keyline: royal under orange | both | `royal-500` #0058F8 | `orange-500` #FC7C00 | 2.14 | decorative (0) | exempt | `packages/ui/district/series.ts:75`, `packages/ui/charts/NeonLineChart.tsx:129`; the wordmark keyline under a stroke; the stroke against night carries the data |
+| chart series: orange | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | `packages/ui/preset/series.ts:21`, `packages/ui/charts/NeonLineChart.tsx:128` |
+| chart series: royal | both | `royal-500` #0058F8 | `ink-950` #00041C | 3.63 | ui (3) | pass | `packages/ui/preset/series.ts:20`, `packages/ui/charts/NeonLineChart.tsx:128` |
+| chart series: carolina | both | `carolina-500` #4BA8F0 | `ink-950` #00041C | 7.89 | ui (3) | pass | `packages/ui/preset/series.ts:20`, `packages/ui/charts/NeonLineChart.tsx:128` |
+| chart series: leaf | both | `leaf-500` #3FAE3A | `ink-950` #00041C | 7.09 | ui (3) | pass | `packages/ui/preset/series.ts:21`, `packages/ui/charts/NeonLineChart.tsx:128` |
+| chart series: apple | both | `apple-500` #F80000 | `ink-950` #00041C | 4.83 | ui (3) | pass | `packages/ui/preset/series.ts:21`, `packages/ui/charts/NeonLineChart.tsx:128` |
+| chart series: brick | both | `orange-700` #A35100 | `ink-950` #00041C | 3.61 | ui (3) | pass | `packages/ui/preset/series.ts:10`, `packages/ui/preset/series.ts:22` |
+| chart keyline: royal under orange | both | `royal-500` #0058F8 | `orange-500` #FC7C00 | 2.14 | decorative (0) | exempt | `packages/ui/preset/series.ts:75`, `packages/ui/charts/NeonLineChart.tsx:129`; the wordmark keyline under a stroke; the stroke against night carries the data |
 | night facade border | both | `ink-800` #25293D | `ink-950` #00041C | 1.41 | decorative (0) | exempt | `packages/ui/DataTable.tsx:30`, `packages/ui/SegmentedControl.web.tsx:13`, `packages/ui/charts/StoryPanel.tsx:8`; container keylines; the selected segment face and cell text identify content |
 | night control keyline | both | `ink-700` #3C3F51 | `ink-950` #00041C | 1.96 | decorative (0) | exempt | `packages/ui/DataTable.tsx:52`, `packages/ui/cards/neon-field.ts:26`; frame around a control whose glyph or label (white / silver-100 / silver-300) identifies it |
 | outline knock-out | light | `surface` #F3F4F4 | `surface` #F3F4F4 | 1.00 | decorative (0) | exempt | `packages/ui/text-effects/OutlineText.tsx:63`; fills the glyph face with the surface; the outline stroke carries the text |
 | outline knock-out | dark | `surface` #00041C | `surface` #00041C | 1.00 | decorative (0) | exempt | `packages/ui/text-effects/OutlineText.tsx:63`; fills the glyph face with the surface; the outline stroke carries the text |
-| daylit: signage-black on concrete-50 | both | `signage-black` #000000 | `concrete-50` #F3F4F4 | 19.06 | text (4.5) | pass | token contract |
-| daylit: signage-black on concrete-100 | both | `signage-black` #000000 | `concrete-100` #EBECED | 17.75 | text (4.5) | pass | token contract |
-| daylit: signage-black on white | both | `signage-black` #000000 | `white` #FFFFFF | 21.00 | text (4.5) | pass | token contract |
-| daylit: muted concrete-600 on concrete-50 | both | `concrete-600` #61656A | `concrete-50` #F3F4F4 | 5.33 | text (4.5) | pass | token contract |
-| daylit: muted concrete-600 on concrete-100 | both | `concrete-600` #61656A | `concrete-100` #EBECED | 4.96 | text (4.5) | pass | token contract |
-| daylit: muted concrete-600 on white | both | `concrete-600` #61656A | `white` #FFFFFF | 5.87 | text (4.5) | pass | token contract |
-| daylit: secondary concrete-700 on concrete-50 | both | `concrete-700` #484C51 | `concrete-50` #F3F4F4 | 7.85 | text (4.5) | pass | token contract |
-| daylit: secondary concrete-700 on concrete-100 | both | `concrete-700` #484C51 | `concrete-100` #EBECED | 7.31 | text (4.5) | pass | token contract |
-| daylit: large/ui grey concrete-500 on page | both | `concrete-500` #7C8085 | `concrete-50` #F3F4F4 | 3.61 | large-text (3) | pass | token contract; never body text; large text and marks only |
-| daylit: CTA label | both | `signage-black` #000000 | `orange-500` #FC7C00 | 8.02 | text (4.5) | pass | token contract |
-| daylit: CTA pressed label | both | `signage-black` #000000 | `orange-400` #FD9D40 | 10.07 | text (4.5) | pass | token contract |
-| daylit: link/focus royal-500 on concrete-50 | both | `royal-500` #0058F8 | `concrete-50` #F3F4F4 | 5.08 | text (4.5) | pass | token contract |
-| daylit: danger apple-600 on concrete-50 | both | `apple-600` #D50000 | `concrete-50` #F3F4F4 | 4.98 | text (4.5) | pass | token contract |
-| daylit: success leaf-700 on concrete-50 | both | `leaf-700` #2C7A29 | `concrete-50` #F3F4F4 | 4.86 | text (4.5) | pass | token contract |
-| daylit: info carolina-800 on concrete-50 | both | `carolina-800` #295D8E | `concrete-50` #F3F4F4 | 6.25 | text (4.5) | pass | token contract |
-| daylit: link/focus royal-500 on concrete-100 | both | `royal-500` #0058F8 | `concrete-100` #EBECED | 4.73 | text (4.5) | pass | token contract |
-| daylit: danger apple-600 on concrete-100 | both | `apple-600` #D50000 | `concrete-100` #EBECED | 4.64 | text (4.5) | pass | token contract |
-| daylit: success leaf-700 on concrete-100 | both | `leaf-700` #2C7A29 | `concrete-100` #EBECED | 4.53 | text (4.5) | pass | token contract |
-| daylit: info carolina-800 on concrete-100 | both | `carolina-800` #295D8E | `concrete-100` #EBECED | 5.82 | text (4.5) | pass | token contract |
-| daylit: hairline concrete-200 on page | both | `concrete-200` #D2D4D6 | `concrete-50` #F3F4F4 | 1.35 | decorative (0) | exempt | `packages/theme/tokens.ts:150`; `border` on daylit: dividers and frames around controls whose label identifies them |
-| daylit: keyline concrete-400 on page | both | `concrete-400` #9A9EA2 | `concrete-50` #F3F4F4 | 2.45 | decorative (0) | exempt | `packages/theme/tokens.ts:78`; decorative keylines (docs/DESIGN_SYSTEM.md concrete-400); no information |
-| hlynk: LED on in the black head | both | `led-on` #F80000 | `hlynk-core-black` #000000 | 4.99 | ui (3) | pass | token contract |
-| hlynk: trackpad ring on pad face | both | `hlynk-core-ring` #F80000 | `hlynk-core-black` #000000 | 4.99 | ui (3) | pass | token contract |
-| hlynk: black control edge on body | both | `hlynk-core-black` #000000 | `hlynk-core-body` #D50000 | 3.83 | ui (3) | pass | token contract; the key, pad and head edges identify each control; black is never text on the body |
-| hlynk: key glyph | both | `hlynk-core-glyph` #DFE0E1 | `hlynk-core-black` #000000 | 15.89 | ui (3) | pass | token contract |
-| hlynk: key glyph pressed | both | `hlynk-core-glyph-pressed` #FFFFFF | `hlynk-core-black` #000000 | 21.00 | ui (3) | pass | token contract |
-| hlynk: text on body | both | `hlynk-core-ink` #FFFFFF | `hlynk-core-body` #D50000 | 5.48 | text (4.5) | pass | token contract |
-| hlynk: hatch rim on pad face | both | `hlynk-core-hatch-rim` #FC7C00 | `hlynk-core-black` #000000 | 8.02 | ui (3) | pass | token contract |
-| hlynk: hatch orange on night | both | `hlynk-core-hatch-rim` #FC7C00 | `ink-950` #00041C | 7.76 | text (4.5) | pass | token contract |
-| hlynk: body on daylit page | both | `hlynk-core-body` #D50000 | `concrete-50` #F3F4F4 | 4.98 | decorative (0) | exempt | `packages/theme/tokens.ts:188`; the shell is not a control; its edge needs no ratio (measures 4.98 anyway) |
-| hlynk: body on night page | both | `hlynk-core-body` #D50000 | `ink-950` #00041C | 3.70 | decorative (0) | exempt | `packages/theme/tokens.ts:188`; the shell is not a control; its edge needs no ratio (measures 3.70 anyway) |
-| hlynk: LED off in the black head | both | `led-off` #5E0000 | `hlynk-core-black` #000000 | 1.48 | decorative (0) | exempt | `packages/theme/tokens.ts:174`; the unlit lens; LED state is never conveyed by the LED alone (a text chip sits in the screen) |
-| hlynk: disabled key glyph | both | `hlynk-core-glyph-disabled` #484C51 | `hlynk-core-black` #000000 | 2.43 | disabled (0) | exempt | `packages/theme/tokens.ts:198`; inactive key |
+| light page: mono-black on stone-50 | both | `mono-black` #000000 | `stone-50` #F3F4F4 | 19.06 | text (4.5) | pass | token contract |
+| light page: mono-black on stone-100 | both | `mono-black` #000000 | `stone-100` #EBECED | 17.75 | text (4.5) | pass | token contract |
+| light page: mono-black on white | both | `mono-black` #000000 | `white` #FFFFFF | 21.00 | text (4.5) | pass | token contract |
+| light page: muted stone-600 on stone-50 | both | `stone-600` #61656A | `stone-50` #F3F4F4 | 5.33 | text (4.5) | pass | token contract |
+| light page: muted stone-600 on stone-100 | both | `stone-600` #61656A | `stone-100` #EBECED | 4.96 | text (4.5) | pass | token contract |
+| light page: muted stone-600 on white | both | `stone-600` #61656A | `white` #FFFFFF | 5.87 | text (4.5) | pass | token contract |
+| light page: secondary stone-700 on stone-50 | both | `stone-700` #484C51 | `stone-50` #F3F4F4 | 7.85 | text (4.5) | pass | token contract |
+| light page: secondary stone-700 on stone-100 | both | `stone-700` #484C51 | `stone-100` #EBECED | 7.31 | text (4.5) | pass | token contract |
+| light page: large/ui grey stone-500 on page | both | `stone-500` #7C8085 | `stone-50` #F3F4F4 | 3.61 | large-text (3) | pass | token contract; never body text; large text and marks only |
+| light page: CTA label | both | `mono-black` #000000 | `orange-500` #FC7C00 | 8.02 | text (4.5) | pass | token contract |
+| light page: CTA pressed label | both | `mono-black` #000000 | `orange-400` #FD9D40 | 10.07 | text (4.5) | pass | token contract |
+| light page: link/focus royal-500 on stone-50 | both | `royal-500` #0058F8 | `stone-50` #F3F4F4 | 5.08 | text (4.5) | pass | token contract |
+| light page: danger apple-600 on stone-50 | both | `apple-600` #D50000 | `stone-50` #F3F4F4 | 4.98 | text (4.5) | pass | token contract |
+| light page: success leaf-700 on stone-50 | both | `leaf-700` #2C7A29 | `stone-50` #F3F4F4 | 4.86 | text (4.5) | pass | token contract |
+| light page: info carolina-800 on stone-50 | both | `carolina-800` #295D8E | `stone-50` #F3F4F4 | 6.25 | text (4.5) | pass | token contract |
+| light page: link/focus royal-500 on stone-100 | both | `royal-500` #0058F8 | `stone-100` #EBECED | 4.73 | text (4.5) | pass | token contract |
+| light page: danger apple-600 on stone-100 | both | `apple-600` #D50000 | `stone-100` #EBECED | 4.64 | text (4.5) | pass | token contract |
+| light page: success leaf-700 on stone-100 | both | `leaf-700` #2C7A29 | `stone-100` #EBECED | 4.53 | text (4.5) | pass | token contract |
+| light page: info carolina-800 on stone-100 | both | `carolina-800` #295D8E | `stone-100` #EBECED | 5.82 | text (4.5) | pass | token contract |
+| light page: hairline stone-200 on page | both | `stone-200` #D2D4D6 | `stone-50` #F3F4F4 | 1.35 | decorative (0) | exempt | `packages/theme/tokens.ts:148`; `border` on light: dividers and frames around controls whose label identifies them |
+| light page: keyline stone-400 on page | both | `stone-400` #9A9EA2 | `stone-50` #F3F4F4 | 2.45 | decorative (0) | exempt | `packages/theme/tokens.ts:75`; decorative keylines (docs/DESIGN_SYSTEM.md stone-400); no information |
 | scene plate headline | both | `orange-500` #FC7C00 | `ink-800` #25293D | 5.48 | large-text (3) | pass | token contract; display-sm heading and the display-xl 404 on the plate |
 | scene plate title | both | `ink-50` #F8F8F8 | `ink-800` #25293D | 13.51 | large-text (3) | pass | token contract |
 | scene plate body | both | `silver-200` #ECECED | `ink-800` #25293D | 12.16 | text (4.5) | pass | token contract |
@@ -314,8 +265,8 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | scene plate tab edge | both | `ink-400` #90929C | `ink-800` #25293D | 4.63 | ui (3) | pass | token contract |
 | scene plate selected tab label | both | `ink-950` #00041C | `orange-500` #FC7C00 | 7.76 | text (4.5) | pass | token contract |
 | scene plate selected tab face | both | `orange-500` #FC7C00 | `ink-800` #25293D | 5.48 | ui (3) | pass | token contract |
-| console: signage band headline | both | `signage-white` #FFFFFF | `signage-black` #000000 | 21.00 | text (4.5) | pass | token contract |
-| console: signage band detail | both | `signage-white/85` #D9D9D9 | `signage-black` #000000 | 14.84 | text (4.5) | pass | token contract |
+| console: mono band headline | both | `mono-white` #FFFFFF | `mono-black` #000000 | 21.00 | text (4.5) | pass | token contract |
+| console: mono band detail | both | `mono-white/85` #D9D9D9 | `mono-black` #000000 | 14.84 | text (4.5) | pass | token contract |
 | disabled label | both | `ink-400` #90929C | `ink-950` #00041C | 6.55 | disabled (0) | exempt | `packages/ui/Button.tsx:48`, `packages/ui/IconButton.tsx:79`, `packages/ui/neon/NeonChevron.tsx:55`, `packages/ui/audio/PlayerShell.tsx:123`; inactive control |
 | disabled slider icon | both | `ink-700` #3C3F51 | `ink-950` #00041C | 1.96 | disabled (0) | exempt | `packages/ui/cards/CardSlider.shared.tsx:159`; inactive control |
 
@@ -501,12 +452,7 @@ The test keeps these honest: each forbidden pair below must still measure under 
 | leaf on light | `leaf-500` #3FAE3A on `ink-50` #F8F8F8 | 2.70 | 3 | Leaf on light fails even 3:1; use success (leaf-700). |
 | apple on light (text) | `apple-500` #F80000 on `ink-50` #F8F8F8 | 3.96 | 4.5 | Apple on light holds 3:1 for marks only; text uses danger (apple-600). |
 | royal on night (text) | `royal-500` #0058F8 on `ink-950` #00041C | 3.63 | 4.5 | Royal reads as structure on night, never as text; royal text uses royal-300. |
-| orange on daylit page | `orange-500` #FC7C00 on `concrete-50` #F3F4F4 | 2.38 | 3 | Orange is a face on daylit (cta), never text, icon or line. |
-| LED on Core body | `led-on` #F80000 on `hlynk-core-body` #D50000 | 1.30 | 3 | The LED, emitters and the trackpad ring never touch bare body plastic; they sit on black. |
-| apple-400 on Core body | `apple-400` #FA4040 on `hlynk-core-body` #D50000 | 1.53 | 3 | Same for the lighter red. |
-| black text on Core body | `signage-black` #000000 on `hlynk-core-body` #D50000 | 3.83 | 4.5 | Black is a control face on the body, never text. Text on the body is hlynk-core-ink (white). |
-| concrete-900 keys on Core body | `concrete-900` #1C1E21 on `hlynk-core-body` #D50000 | 3.05 | 3.5 | Passes 3:1 by 0.05; too thin a margin for key edges. Core keys are pure black. |
-| black keys on apple-700 | `signage-black` #000000 on `apple-700` #AE0000 | 2.80 | 3 | Why the body is not the deeper red. |
+| orange on light page | `orange-500` #FC7C00 on `stone-50` #F3F4F4 | 2.38 | 3 | Orange is a face on light (cta), never text, icon or line. |
 | brick face on night | `orange-800` #884300 on `ink-950` #00041C | 2.76 | 3 | Brick (orange-800) is a face colour; its control edge on night is orange-700. |
 
 <!-- contrast:forbidden:end -->

@@ -1,18 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TabBarAccessory } from './TabBarAccessory';
-import { CONTROL_TONES, DISTRICT_TONE, TONE_CLASSES } from './district/tones';
-import { DISTRICTS, DISTRICT_NAME } from './district/districts';
+import { CONTROL_TONES, PRESET_TONE, TONE_CLASSES } from './preset/tones';
+import { PRESETS, PRESET_NAME } from './preset/presets';
 import { View, Text } from './tw';
 
 const meta = {
   title: 'UI/TabBarAccessory',
   component: TabBarAccessory,
   args: {
-    district: 'midtown',
+    preset: 'amber',
     children: <Text className="text-sm text-ink-50">Your download is ready to view</Text>,
   },
   argTypes: {
-    district: { control: 'inline-radio', options: DISTRICTS },
+    preset: { control: 'inline-radio', options: PRESETS },
     color: { control: 'select', options: [undefined, ...CONTROL_TONES] },
     tone: { control: 'inline-radio', options: ['default', 'accent'] },
   },
@@ -47,17 +47,17 @@ export const AccentTone: Story = {
   },
 };
 
-export const Districts: Story = {
+export const Presets: Story = {
   render: () => (
     <View className="gap-4">
-      {DISTRICTS.map((d) => (
+      {PRESETS.map((d) => (
         <View key={d} className="gap-2">
-          <TabBarAccessory district={d}>
-            <Text className="font-display text-sm text-ink-50">{DISTRICT_NAME[d]}</Text>
+          <TabBarAccessory preset={d}>
+            <Text className="font-display text-sm text-ink-50">{PRESET_NAME[d]}</Text>
             <Text className="text-sm text-silver-300">Rooftop set starts at 9</Text>
           </TabBarAccessory>
-          <TabBarAccessory district={d} tone="accent">
-            <Text className={`font-display text-sm ${TONE_CLASSES[DISTRICT_TONE[d]].onFace}`}>{DISTRICT_NAME[d]}: 3 of 12 tracks</Text>
+          <TabBarAccessory preset={d} tone="accent">
+            <Text className={`font-display text-sm ${TONE_CLASSES[PRESET_TONE[d]].onFace}`}>{PRESET_NAME[d]}: 3 of 12 tracks</Text>
           </TabBarAccessory>
         </View>
       ))}

@@ -1,5 +1,5 @@
-import type { ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import type { ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 
 export interface SliderProps {
   value: number;
@@ -11,8 +11,8 @@ export interface SliderProps {
   /** Shown as the neon nameplate above the track, and the control's accessible name. */
   label?: string;
   className?: string;
-  /** Colour family of the filled track. Overrides `district`. */
+  /** Colour family of the filled track. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown (orange). */
-  district?: District;
+  /** Theme by preset. Default Amber (orange). */
+  preset?: Preset;
 }

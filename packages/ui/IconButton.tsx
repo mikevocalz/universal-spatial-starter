@@ -6,8 +6,8 @@ import { View } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
 import { ROUND_RADIUS } from './neon/corner-cut';
 import type { CutCorner } from './neon/corner-cut';
-import { TONE_CLASSES, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import { DISABLED_FRAME_TONE, controlLook, frameTone, type IconButtonVariant } from './control-look';
 
 // The kit's icon button. Solid and outline looks draw a square
@@ -63,18 +63,18 @@ export interface IconButtonProps {
   variant?: IconButtonVariant;
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
-  /** Colour family. Overrides `district`. */
+  /** Colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by neighbourhood. Default Midtown. */
-  district?: District;
+  /** Theme by preset. Default Amber. */
+  preset?: Preset;
   /** Which corner is cut. Default bottom-right. */
   corner?: CutCorner;
 }
 
 export function IconButton({
-  icon, onPress, variant, size = 'md', disabled, className, tone: toneProp, district, corner = 'bottom-right', rounded = false, ...a11y
+  icon, onPress, variant, size = 'md', disabled, className, tone: toneProp, preset, corner = 'bottom-right', rounded = false, ...a11y
 }: IconButtonProps) {
-  const { look, tone } = controlLook(variant, toneProp, district);
+  const { look, tone } = controlLook(variant, toneProp, preset);
   const s = iconButton({ look, size, disabled });
   const face = CUT_FACE[size];
   // Ghost has no face: the icon sits on the page, so it takes the themed page step.

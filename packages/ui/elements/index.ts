@@ -1,13 +1,13 @@
 // Kit elements: the setback/cornice AccentFrame and the subway-line
-// Timeline, plus the district tone tables the progress family and the kit's
+// Timeline, plus the preset tone tables the progress family and the kit's
 // neon variants (Badge, Dialog, ToastCard, notify) share.
 export { AccentFrame, type AccentFrameProps, type AccentFrameHoverEffect, type CornerStyle } from './AccentFrame';
 export {
   Timeline, type TimelineProps, type TimelineItemData, type TimelineVariant, type TimelineLineStyle,
   type TimelineDotStyle, type TimelineDotAnim, type TimelineAlign,
 } from './Timeline';
-export { DISTRICTS, DISTRICT_NAME, type District } from '../district/districts';
+export { PRESETS, PRESET_NAME, type Preset } from '../preset/presets';
 export {
-  DISTRICT_TONES, TONES, TONE_CLASSES, resolveTone, resolveAccent, toneClasses, type Tone,
+  PRESET_TONES, TONES, TONE_CLASSES, resolveTone, resolveAccent, toneClasses, type Tone,
   type ToneClasses,
-} from '../district/tones';
+} from '../preset/tones';

@@ -1,12 +1,12 @@
 /**
- * Page choreography, signage type and home layout tokens (premium site
+ * Page choreography, label type and home layout tokens (premium site
  * Phase 2): the groups exist with sane values, and build-css.mjs emits the
  * variables the web utilities read.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { contentWidths, hud, leading, minHeights, pageMotion, typeRamp, typeScale } from './tokens.ts';
+import { contentWidths, leading, minHeights, pageMotion, typeRamp, typeScale } from './tokens.ts';
 
 const css = (file: string) => readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
 
@@ -40,10 +40,6 @@ test('home layout tokens exist', () => {
   for (const key of ['content-measure', 'content-narrow', 'content-hero-art'] as const) assert.ok(contentWidths[key]);
   assert.ok(minHeights.hero);
   assert.ok(leading.display && leading.heading);
-});
-
-test('the HUD palette is hex colours only', () => {
-  for (const [key, hex] of Object.entries(hud)) assert.match(hex, /^#[0-9A-F]{6}$/i, key);
 });
 
 for (const file of ['theme.css', 'theme-native.css']) {

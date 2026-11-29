@@ -5,7 +5,7 @@ import { tv } from 'tailwind-variants';
 import { Card } from '../Card';
 import { Text } from '../Text';
 import { View } from '../tw';
-import { districtTone, type ChartTone, type District } from './district-tones';
+import { presetTone, type ChartTone, type Preset } from './preset-tones';
 import { NeonSparkline } from './NeonSparkline';
 import type { GlowLevel } from './LinePlot.types';
 
@@ -26,9 +26,9 @@ export interface StatCardProps {
   changeLabel?: string;
   /** Sparkline points; each needs `value`. */
   sparkData?: { value: number }[];
-  /** Accent: a tone family or a NeonBlade preset. Default: the district's hero tone. */
+  /** Accent: a tone family or a NeonBlade preset. Default: the preset's hero tone. */
   color?: ChartTone | 'cyan' | 'pink' | 'green';
-  district?: District;
+  preset?: Preset;
   /** Top right. */
   icon?: ReactNode;
   /** Face fill: any CSS colour (NeonBlade's `background`). Default the night face. */
@@ -39,7 +39,7 @@ export interface StatCardProps {
   /** Opt-in rounded corners in place of the corner cut. Default false. */
   rounded?: boolean;
   /**
-   * 'night' (default) is the neon card; 'page' is the ops console's daylit
+   * 'night' (default) is the neon card; 'page' is the ops console's light
    * face (04-components.md G1): themed text on `surface-raised`, tone only on
    * the accent band.
    */
@@ -76,22 +76,22 @@ const stat = /*#__PURE__*/ tv({
 const ARROWS: Record<StatTrend, string> = { up: '▲', down: '▼', neutral: '–' };
 const TREND_WORD: Record<StatTrend, string> = { up: 'up', down: 'down', neutral: 'flat' };
 const TREND_CLASS: Record<StatTrend, string> = { up: 'text-leaf-400', down: 'text-apple-400', neutral: 'text-silver-400' };
-// Page surface: the same trend meaning, but steps that hold 4.5:1 on a raised face by day.
+// Page surface: the same trend meaning, but steps that hold 4.5:1 on a raised face in light.
 const PAGE_TREND_CLASS: Record<StatTrend, string> = { up: 'text-success', down: 'text-danger', neutral: 'text-text-muted' };
 
 /**
  * NeonBlade's StatCard as a neon card: the kit's corner-cut Card in the
- * district tone (night face, heavy tone ring, depth plate, the cut at the
+ * preset tone (night face, heavy tone ring, depth plate, the cut at the
  * bottom right), a solid tone accent bar across the top with a cornice
  * bracket in the opposite corner, the number in the jersey face, the change
  * in leaf or apple, and the sparkline along the bottom. Glow is an accent:
  * low by default, `glowIntensity="none"` drops it.
  */
 export function StatCard({
-  value, label, unit, trend, change, changeLabel, sparkData, color, district = 'midtown', icon,
+  value, label, unit, trend, change, changeLabel, sparkData, color, preset = 'amber', icon,
   background, glowIntensity = 'low', className, rounded = false, surface = 'night',
 }: StatCardProps) {
-  const tone: ChartTone = color ? (color in PRESET ? PRESET[color as keyof typeof PRESET] : (color as ChartTone)) : districtTone(district);
+  const tone: ChartTone = color ? (color in PRESET ? PRESET[color as keyof typeof PRESET] : (color as ChartTone)) : presetTone(preset);
   const s = stat({ tone });
   const spoken = [label, `${value}${unit ? ` ${unit}` : ''}`, change ? `${trend ? `${TREND_WORD[trend]} ` : ''}${change}` : null, changeLabel]
     .filter(Boolean)
@@ -140,7 +140,7 @@ export function StatCard({
         </View>
       ) : null}
       {sparkData?.length ? (
-        <NeonSparkline data={sparkData} width="100%" height={44} color={tone} district={district} label={label} glowIntensity={glowIntensity} />
+        <NeonSparkline data={sparkData} width="100%" height={44} color={tone} preset={preset} label={label} glowIntensity={glowIntensity} />
       ) : null}
     </Card>
   );

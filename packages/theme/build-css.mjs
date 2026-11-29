@@ -18,7 +18,7 @@
 import { writeFileSync } from 'node:fs';
 import {
   palette, semantic, fontFamilies, typeScale, typeRamp, contentWidths,
-  radius, shadows, zIndex, motion, motionTokens, breakpoints, led, hlynk,
+  radius, shadows, zIndex, motion, motionTokens, breakpoints,
   leading, minHeights, pageMotion,
 } from './tokens.ts';
 
@@ -46,16 +46,6 @@ const sharedThemeTokens = () => {
     out.push(`  --text-${name}: ${t.size};`);
     out.push(`  --text-${name}--line-height: ${t.lineHeight};`);
     out.push(`  --text-${name}--letter-spacing: ${t.tracking};`);
-  }
-
-  // H-Lynk chrome colours: scheme-invariant (the body is plastic), so plain
-  // @theme entries → bg-led-on, border-hlynk-core-black, ...
-  for (const [key, hex] of Object.entries(led)) out.push(`  --color-led-${key}: ${hex};`);
-  for (const [tier, group] of Object.entries(hlynk)) {
-    for (const [key, hex] of Object.entries(group)) {
-      const kebab = key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-      out.push(`  --color-hlynk-${tier}-${kebab}: ${hex};`);
-    }
   }
 
   // mobile type ramp → text-type-* utilities (size + line height + weight)
@@ -145,7 +135,7 @@ for (const [name, { light, dark }] of Object.entries(semantic)) {
 web.push('}');
 web.push('');
 web.push(':root {');
-web.push('  color-scheme: light; /* daylit by default (canon Decision #4); night via [data-theme], scheme-dark, NightScope */');
+web.push('  color-scheme: light; /* light by default; night via [data-theme], scheme-dark, NightScope */');
 web.push(...rootVars());
 web.push('}');
 web.push('');
@@ -179,7 +169,7 @@ web.push(`
    fill or theme it. Stylesheet !important beats the inline styles. */
 [data-vaul-drawer] {
   background-color: var(--color-surface-raised) !important;
-  /* Square like the rest of NYC-MON; vaul rounds its top corners inline. */
+  /* Square like the rest of the kit; vaul rounds its top corners inline. */
   border-radius: 0 !important;
 }
 [data-vaul-handle],

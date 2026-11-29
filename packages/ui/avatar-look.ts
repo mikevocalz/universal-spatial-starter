@@ -24,7 +24,7 @@ export function avatarLook(variant: AvatarVariant | undefined): AvatarLook {
  * hold 4.5:1 from end to end (avatar-look.test.ts checks every preset).
  */
 export const AVATAR_GRADIENTS = {
-  /** Default. Carolina sky through royal into a light Big Apple red; royal and apple mix to violet between them. */
+  /** Default. Carolina through royal into a light apple red; royal and apple mix to violet between them. */
   skyline: [palette.carolina[400], palette.royal[400], palette.apple[300]],
   /** Carolina into royal: the cool, all-blue version. */
   harbor: [palette.carolina[300], palette.royal[400]],

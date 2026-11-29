@@ -75,10 +75,10 @@ export const SurfaceWithoutActions: Story = {
 /** The neon variant: a building facade with a cornice, a sign band and a stoop. */
 export const Neon: Story = {
   name: 'Neon (NeonBlade: Neon Modal)',
-  args: { variant: 'neon', district: 'midtown', size: 'md', footerAlign: 'right', animation: 'scale', glow: true, dividers: false, borderBeam: true, beamSpeed: 3 },
+  args: { variant: 'neon', preset: 'amber', size: 'md', footerAlign: 'right', animation: 'scale', glow: true, dividers: false, borderBeam: true, beamSpeed: 3 },
   argTypes: {
     variant: { control: 'inline-radio', options: ['default', 'neon'] },
-    district: { control: 'inline-radio', options: ['downtown', 'midtown', 'harlem', 'megacity'] },
+    preset: { control: 'inline-radio', options: ['cobalt', 'amber', 'clay', 'azure'] },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg', 'xl', 'full'] },
     footerAlign: { control: 'inline-radio', options: ['left', 'center', 'right', 'between'] },
     animation: { control: 'inline-radio', options: ['scale', 'slide', 'none'] },
@@ -93,14 +93,14 @@ export const Neon: Story = {
     <View className="p-4">
       <DialogCard
         {...args}
-        title="Claim this block?"
-        label="125th St and Lenox"
-        description="Harlem 125th becomes yours until someone beats your score."
+        title="Hold this sofa?"
+        label="Living room, north wall"
+        description="The sofa is held at this price until Friday."
         onClose={() => {}}
         actions={
           <>
             <Button title="Not now" variant="ghost" onPress={() => {}} />
-            <Button title="Claim block" onPress={() => {}} />
+            <Button title="Hold sofa" onPress={() => {}} />
           </>
         }
       />
@@ -108,18 +108,18 @@ export const Neon: Story = {
   ),
 };
 
-/** One facade per district. */
-export const NeonDistricts: Story = {
+/** One facade per preset. */
+export const NeonPresets: Story = {
   render: () => (
     <View className="gap-8 p-4 lg:flex-row lg:flex-wrap">
-      {(['downtown', 'midtown', 'harlem', 'megacity'] as const).map((district) => (
-        <View key={district} className="lg:w-[calc(50%-1rem)]">
+      {(['cobalt', 'amber', 'clay', 'azure'] as const).map((preset) => (
+        <View key={preset} className="lg:w-[calc(50%-1rem)]">
           <DialogCard
             variant="neon"
-            district={district}
+            preset={preset}
             size="sm"
-            title={`Enter ${district === 'megacity' ? 'Mega City' : district[0]!.toUpperCase() + district.slice(1)}`}
-            description="Your crew is two blocks away."
+            title={`Enter ${preset === 'azure' ? 'Azure' : preset[0]!.toUpperCase() + preset.slice(1)}`}
+            description="Your designer joins in two minutes."
             actions={<Button title="Go" onPress={() => {}} />}
           />
         </View>
@@ -134,9 +134,9 @@ export const NeonDistricts: Story = {
  */
 export const NeonModalOpen: Story = {
   name: 'Open neon modal (declarative)',
-  args: { variant: 'neon', district: 'downtown', backdropBlur: true, backdropOverlay: true, closeOnBackdrop: true, closeOnEscape: true },
+  args: { variant: 'neon', preset: 'cobalt', backdropBlur: true, backdropOverlay: true, closeOnBackdrop: true, closeOnEscape: true },
   argTypes: {
-    district: { control: 'inline-radio', options: ['downtown', 'midtown', 'harlem', 'megacity'] },
+    preset: { control: 'inline-radio', options: ['cobalt', 'amber', 'clay', 'azure'] },
   },
   render: function Render(args) {
     const store = useInstanceStore(() => ({ open: false }));
@@ -145,21 +145,21 @@ export const NeonModalOpen: Story = {
     return (
       <View className="min-h-screen items-start gap-4 bg-ink-950 p-6">
         <Text className="text-silver-300">Opens the same facade as notify.modal, rendered by a Dialog you control.</Text>
-        <Button variant="cornerCut" district={args.district} title="Open neon modal" onPress={() => store.setState({ open: true })} />
+        <Button variant="cornerCut" preset={args.preset} title="Open neon modal" onPress={() => store.setState({ open: true })} />
         <Dialog
           {...args}
           open={open}
           onClose={close}
           variant="neon"
           label="Wall St and Broad"
-          title="Join the Downtown crew?"
-          description="You will see their claims on your map and share points on every block."
+          title="Share this room with your designer?"
+          description="They can move pieces, swap fabrics and leave notes on every item."
           dividers
           borderBeam
           actions={
             <>
               <Button title="Not now" variant="ghost" onPress={close} />
-              <Button title="Join crew" variant="cornerCut" district={args.district} onPress={close} />
+              <Button title="Share room" variant="cornerCut" preset={args.preset} onPress={close} />
             </>
           }
         />

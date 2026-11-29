@@ -6,14 +6,14 @@ import { css, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { View } from './tw';
 import { AnimatedView, cssAnimation } from './progress/motion';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
-import { TONE_CLASSES, resolveControlTone, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import { litWindow, skylineHeights } from './surface-look';
 
 /**
  * The kit's skeleton: a skyline shimmer. Each placeholder is a night block
  * holding a row of solid buildings; on taller blocks a few windows glow in
- * the district light, and a pale band sweeps across like headlights down an
+ * the preset light, and a pale band sweeps across like headlights down an
  * avenue. Under reduced motion it is the same skyline, still.
  */
 const skeleton = /*#__PURE__*/ tv({
@@ -47,15 +47,15 @@ export interface LoadingSkeletonProps extends VariantProps<typeof skeleton> {
   /** Number of blocks to render (default 1). */
   count?: number;
   className?: string;
-  /** Window light colour by neighbourhood. Default midtown. */
-  district?: District;
-  /** Window light colour; overrides the district. */
+  /** Window light colour by preset. Default amber. */
+  preset?: Preset;
+  /** Window light colour; overrides the preset. */
   tone?: ControlTone;
 }
 
-export function LoadingSkeleton({ variant, count = 1, className, district, tone }: LoadingSkeletonProps) {
+export function LoadingSkeleton({ variant, count = 1, className, preset, tone }: LoadingSkeletonProps) {
   const reduced = useReducedMotion();
-  const light = TONE_CLASSES[resolveControlTone(tone, district)].light;
+  const light = TONE_CLASSES[resolveControlTone(tone, preset)].light;
   const s = skeleton({ variant });
   const kind = variant ?? 'line';
   // A 16px line has no room for windows; every taller block gets them.

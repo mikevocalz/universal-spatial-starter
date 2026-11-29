@@ -4,8 +4,8 @@ import { Text as TWText } from './tw';
 import { BlurText } from './text-effects/BlurText';
 import { OutlineText } from './text-effects/OutlineText';
 import type { TextEffectOptions } from './text-effects/types';
-import { DISTRICT_TONE, TONE_CLASSES, type ControlTone } from './district/tones';
-import type { District } from './district/districts';
+import { PRESET_TONE, TONE_CLASSES, type ControlTone } from './preset/tones';
+import type { Preset } from './preset/presets';
 import { TYPE_SCALE_TV } from './type-scale';
 
 /**
@@ -61,8 +61,8 @@ const text = /*#__PURE__*/ tv({
       primary: 'text-primary',
       inverse: 'text-text-inverse',
       danger: 'text-danger',
-      // The district colour, from the `.text` step that holds 4.5:1 on night.
-      district: '',
+      // The preset colour, from the `.text` step that holds 4.5:1 on night.
+      preset: '',
     },
   },
   compoundVariants: (Object.entries(VARIANT_SIZE) as [keyof typeof VARIANT_SIZE, string][]).map(([variant, size]) => ({
@@ -77,13 +77,13 @@ export function hasRampStep(className: TextProps['className']): boolean {
 }
 
 /**
- * Tone text for `tone="district"`: the tone's `.text` class (orange-400,
+ * Tone text for `tone="preset"`: the tone's `.text` class (orange-400,
  * royal-300, carolina-400, orange-300 for brick...), every one of them 4.5:1
  * or better on night and ink-900. It is a night-surface colour: on a light
  * page use the semantic tones, which flip with the scheme.
  */
-export function districtTextClass(district: District = 'midtown', color?: ControlTone): string {
-  return TONE_CLASSES[color ?? DISTRICT_TONE[district]].text;
+export function presetTextClass(preset: Preset = 'amber', color?: ControlTone): string {
+  return TONE_CLASSES[color ?? PRESET_TONE[preset]].text;
 }
 
 /**
@@ -133,17 +133,17 @@ export interface TextProps
    * Effects respect reduced motion. Their options are listed on TextEffectOptions.
    */
   variant?: BaseVariant | EffectVariant;
-  /** With `tone="district"`: whose colour. Default midtown (orange). */
-  district?: District;
-  /** With `tone="district"`: an explicit tone, overriding the district's. */
-  districtTone?: ControlTone;
+  /** With `tone="preset"`: whose colour. Default amber (orange). */
+  preset?: Preset;
+  /** With `tone="preset"`: an explicit tone, overriding the preset's. */
+  presetTone?: ControlTone;
   children?: React.ReactNode;
 }
 
 const isEffect = (v: TextProps['variant']): v is EffectVariant => v !== undefined && v in EFFECTS;
 
 export function Text({
-  variant, tone, className, children, district, districtTone,
+  variant, tone, className, children, preset, presetTone,
   mode, colorA, colorB, intensity, speed, colors, glowColor, glowIntensity, animate,
   strokeColor, fillColor, strokeWidth, hoverStrokeColor, hoverFillColor,
   ...props
@@ -170,7 +170,7 @@ export function Text({
         variant,
         tone,
         stepped: !hasRampStep(className),
-        className: tone === 'district' ? [districtTextClass(district, districtTone), className] : className,
+        className: tone === 'preset' ? [presetTextClass(preset, presetTone), className] : className,
       })}
       {...props}
     >
