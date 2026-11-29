@@ -36,11 +36,12 @@ overrides:
 # native commands against a resolution that drifts back to npm.
 #
 # nitro-canvas-in-Vision is vendored at
-# vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz (sha256
-# afd99d0a...0fdd): npm pack of the release staging (scripts/
+# vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz (sha256
+# 3ac3538a...b64b): npm pack of the release staging (scripts/
 # build-release-branches.mjs) of mikevocalz/nitro-canvas-in-Vision-nitro-v1
-# nitro-v1 at 8706d3f73de8 (the Nitro V1 port of rive.5, with the CocoaPods
-# podspec and expo-gl as an optional peer).
+# nitro-v1 at 7894142b2a08 (the Nitro V1 port of rive.5, with the CocoaPods podspec,
+# expo-gl as an optional peer, and NitroRiveCanvas.create resolving a
+# WritableMap; nitro-canvas-in-Vision-nitro-v1#2).
 # That repo is private, so a github: spec would fail CI's frozen install. The
 # package has no build step (lib/ and nitrogen/ are committed).
 # Known, accepted peer warnings (pnpm 12.8.1 ignored the packageExtensions that
@@ -54,7 +55,7 @@ allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
   # build to run. Bump the tarball together with the catalog pin.
   "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.1.tgz": false
-  "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz": false
+  "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz": false
   # kinetrell ships source for git consumers; its `prepare` runs tsdown to
   # emit dist/ (the exports map only resolves against built files).
   "kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/344de51531ce050c4311d3feb70e4d596bdc8041": true
@@ -173,7 +174,7 @@ catalog:
   "@metavr/layout-compat": 1.1.0
   "@metavr/layout-window-compat": 1.1.0
   # Loaded lazily by ViroRivePanel; see the vendoring note at the top.
-  nitro-canvas-in-Vision: file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-8706d3f.tgz
+  nitro-canvas-in-Vision: file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz
   # Nitro V1 port of 0.5.20 (npm still ships Nitro 0.37 only).
   "@rive-app/react-native": github:mikevocalz/rive-react-native-nitro-v1#release/rive-react-native
   "@rive-app/react-webgl2": 4.41.0
