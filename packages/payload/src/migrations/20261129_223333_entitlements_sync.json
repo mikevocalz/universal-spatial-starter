@@ -190,6 +190,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -252,6 +258,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "users_rels_service_accounts_id_idx": {
+          "name": "users_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -276,6 +297,276 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "users_rels_service_accounts_fk": {
+          "name": "users_rels_service_accounts_fk",
+          "tableFrom": "users_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload.service_accounts": {
+      "name": "service_accounts",
+      "schema": "payload",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "api_key": {
+          "name": "api_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "api_key_last4": {
+          "name": "api_key_last4",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "api_key_index": {
+          "name": "api_key_index",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "service_accounts_updated_at_idx": {
+          "name": "service_accounts_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_accounts_created_at_idx": {
+          "name": "service_accounts_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload.service_accounts_rels": {
+      "name": "service_accounts_rels",
+      "schema": "payload",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "users_id": {
+          "name": "users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "service_accounts_rels_order_idx": {
+          "name": "service_accounts_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_accounts_rels_parent_idx": {
+          "name": "service_accounts_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_accounts_rels_path_idx": {
+          "name": "service_accounts_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_accounts_rels_users_id_idx": {
+          "name": "service_accounts_rels_users_id_idx",
+          "columns": [
+            {
+              "expression": "users_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_accounts_rels_service_accounts_id_idx": {
+          "name": "service_accounts_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "service_accounts_rels_parent_fk": {
+          "name": "service_accounts_rels_parent_fk",
+          "tableFrom": "service_accounts_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "service_accounts_rels_users_fk": {
+          "name": "service_accounts_rels_users_fk",
+          "tableFrom": "service_accounts_rels",
+          "tableTo": "users",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "service_accounts_rels_service_accounts_fk": {
+          "name": "service_accounts_rels_service_accounts_fk",
+          "tableFrom": "service_accounts_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -556,6 +847,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -618,6 +915,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "media_rels_service_accounts_id_idx": {
+          "name": "media_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -642,6 +954,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "media_rels_service_accounts_fk": {
+          "name": "media_rels_service_accounts_fk",
+          "tableFrom": "media_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -884,6 +1210,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -946,6 +1278,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "bags_rels_service_accounts_id_idx": {
+          "name": "bags_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -970,6 +1317,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "bags_rels_service_accounts_fk": {
+          "name": "bags_rels_service_accounts_fk",
+          "tableFrom": "bags_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -2178,6 +2539,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -2255,6 +2622,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "pages_rels_service_accounts_id_idx": {
+          "name": "pages_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -2293,6 +2675,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pages_rels_service_accounts_fk": {
+          "name": "pages_rels_service_accounts_fk",
+          "tableFrom": "pages_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -3662,6 +4058,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -3739,6 +4141,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_pages_v_rels_service_accounts_id_idx": {
+          "name": "_pages_v_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -3777,6 +4194,124 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_pages_v_rels_service_accounts_fk": {
+          "name": "_pages_v_rels_service_accounts_fk",
+          "tableFrom": "_pages_v_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload.products_variants": {
+      "name": "products_variants",
+      "schema": "payload",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "medusa_id": {
+          "name": "medusa_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "products_variants_order_idx": {
+          "name": "products_variants_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "products_variants_parent_id_idx": {
+          "name": "products_variants_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "products_variants_medusa_id_idx": {
+          "name": "products_variants_medusa_id_idx",
+          "columns": [
+            {
+              "expression": "medusa_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "products_variants_parent_id_fk": {
+          "name": "products_variants_parent_id_fk",
+          "tableFrom": "products_variants",
+          "tableTo": "products",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "_parent_id"
           ],
           "columnsTo": [
             "id"
@@ -4884,6 +5419,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "product_options_id": {
+          "name": "product_options_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "option_values_id": {
+          "name": "option_values_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "materials_id": {
           "name": "materials_id",
           "type": "integer",
@@ -4892,6 +5439,12 @@
         },
         "users_id": {
           "name": "users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -4943,6 +5496,36 @@
           "method": "btree",
           "with": {}
         },
+        "products_rels_product_options_id_idx": {
+          "name": "products_rels_product_options_id_idx",
+          "columns": [
+            {
+              "expression": "product_options_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "products_rels_option_values_id_idx": {
+          "name": "products_rels_option_values_id_idx",
+          "columns": [
+            {
+              "expression": "option_values_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "products_rels_materials_id_idx": {
           "name": "products_rels_materials_id_idx",
           "columns": [
@@ -4972,6 +5555,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "products_rels_service_accounts_id_idx": {
+          "name": "products_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -4982,6 +5580,34 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "products_rels_product_options_fk": {
+          "name": "products_rels_product_options_fk",
+          "tableFrom": "products_rels",
+          "tableTo": "product_options",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "product_options_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "products_rels_option_values_fk": {
+          "name": "products_rels_option_values_fk",
+          "tableFrom": "products_rels",
+          "tableTo": "option_values",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "option_values_id"
           ],
           "columnsTo": [
             "id"
@@ -5010,6 +5636,130 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "products_rels_service_accounts_fk": {
+          "name": "products_rels_service_accounts_fk",
+          "tableFrom": "products_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload._products_v_version_variants": {
+      "name": "_products_v_version_variants",
+      "schema": "payload",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "medusa_id": {
+          "name": "medusa_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_products_v_version_variants_order_idx": {
+          "name": "_products_v_version_variants_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_products_v_version_variants_parent_id_idx": {
+          "name": "_products_v_version_variants_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_products_v_version_variants_medusa_id_idx": {
+          "name": "_products_v_version_variants_medusa_id_idx",
+          "columns": [
+            {
+              "expression": "medusa_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_products_v_version_variants_parent_id_fk": {
+          "name": "_products_v_version_variants_parent_id_fk",
+          "tableFrom": "_products_v_version_variants",
+          "tableTo": "_products_v",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "_parent_id"
           ],
           "columnsTo": [
             "id"
@@ -6272,6 +7022,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "product_options_id": {
+          "name": "product_options_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "option_values_id": {
+          "name": "option_values_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "materials_id": {
           "name": "materials_id",
           "type": "integer",
@@ -6280,6 +7042,12 @@
         },
         "users_id": {
           "name": "users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -6331,6 +7099,36 @@
           "method": "btree",
           "with": {}
         },
+        "_products_v_rels_product_options_id_idx": {
+          "name": "_products_v_rels_product_options_id_idx",
+          "columns": [
+            {
+              "expression": "product_options_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_products_v_rels_option_values_id_idx": {
+          "name": "_products_v_rels_option_values_id_idx",
+          "columns": [
+            {
+              "expression": "option_values_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_products_v_rels_materials_id_idx": {
           "name": "_products_v_rels_materials_id_idx",
           "columns": [
@@ -6360,6 +7158,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "_products_v_rels_service_accounts_id_idx": {
+          "name": "_products_v_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6370,6 +7183,34 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_products_v_rels_product_options_fk": {
+          "name": "_products_v_rels_product_options_fk",
+          "tableFrom": "_products_v_rels",
+          "tableTo": "product_options",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "product_options_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_products_v_rels_option_values_fk": {
+          "name": "_products_v_rels_option_values_fk",
+          "tableFrom": "_products_v_rels",
+          "tableTo": "option_values",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "option_values_id"
           ],
           "columnsTo": [
             "id"
@@ -6398,6 +7239,574 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_products_v_rels_service_accounts_fk": {
+          "name": "_products_v_rels_service_accounts_fk",
+          "tableFrom": "_products_v_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload.product_options": {
+      "name": "product_options",
+      "schema": "payload",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "medusa_id": {
+          "name": "medusa_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "product_options_medusa_id_idx": {
+          "name": "product_options_medusa_id_idx",
+          "columns": [
+            {
+              "expression": "medusa_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "product_options_updated_at_idx": {
+          "name": "product_options_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "product_options_created_at_idx": {
+          "name": "product_options_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload.product_options_rels": {
+      "name": "product_options_rels",
+      "schema": "payload",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "users_id": {
+          "name": "users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "product_options_rels_order_idx": {
+          "name": "product_options_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "product_options_rels_parent_idx": {
+          "name": "product_options_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "product_options_rels_path_idx": {
+          "name": "product_options_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "product_options_rels_users_id_idx": {
+          "name": "product_options_rels_users_id_idx",
+          "columns": [
+            {
+              "expression": "users_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "product_options_rels_service_accounts_id_idx": {
+          "name": "product_options_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "product_options_rels_parent_fk": {
+          "name": "product_options_rels_parent_fk",
+          "tableFrom": "product_options_rels",
+          "tableTo": "product_options",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "product_options_rels_users_fk": {
+          "name": "product_options_rels_users_fk",
+          "tableFrom": "product_options_rels",
+          "tableTo": "users",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "product_options_rels_service_accounts_fk": {
+          "name": "product_options_rels_service_accounts_fk",
+          "tableFrom": "product_options_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload.option_values": {
+      "name": "option_values",
+      "schema": "payload",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "medusa_id": {
+          "name": "medusa_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "option_id": {
+          "name": "option_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "option_values_medusa_id_idx": {
+          "name": "option_values_medusa_id_idx",
+          "columns": [
+            {
+              "expression": "medusa_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "option_values_option_idx": {
+          "name": "option_values_option_idx",
+          "columns": [
+            {
+              "expression": "option_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "option_values_updated_at_idx": {
+          "name": "option_values_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "option_values_created_at_idx": {
+          "name": "option_values_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "option_values_option_id_product_options_id_fk": {
+          "name": "option_values_option_id_product_options_id_fk",
+          "tableFrom": "option_values",
+          "tableTo": "product_options",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "option_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload.option_values_rels": {
+      "name": "option_values_rels",
+      "schema": "payload",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "users_id": {
+          "name": "users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "option_values_rels_order_idx": {
+          "name": "option_values_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "option_values_rels_parent_idx": {
+          "name": "option_values_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "option_values_rels_path_idx": {
+          "name": "option_values_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "option_values_rels_users_id_idx": {
+          "name": "option_values_rels_users_id_idx",
+          "columns": [
+            {
+              "expression": "users_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "option_values_rels_service_accounts_id_idx": {
+          "name": "option_values_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "option_values_rels_parent_fk": {
+          "name": "option_values_rels_parent_fk",
+          "tableFrom": "option_values_rels",
+          "tableTo": "option_values",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "option_values_rels_users_fk": {
+          "name": "option_values_rels_users_fk",
+          "tableFrom": "option_values_rels",
+          "tableTo": "users",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "option_values_rels_service_accounts_fk": {
+          "name": "option_values_rels_service_accounts_fk",
+          "tableFrom": "option_values_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -6585,6 +7994,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -6647,6 +8062,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "materials_rels_service_accounts_id_idx": {
+          "name": "materials_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6671,6 +8101,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "materials_rels_service_accounts_fk": {
+          "name": "materials_rels_service_accounts_fk",
+          "tableFrom": "materials_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -7217,6 +8661,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -7279,6 +8729,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "spatial_models_rels_service_accounts_id_idx": {
+          "name": "spatial_models_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -7303,6 +8768,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "spatial_models_rels_service_accounts_fk": {
+          "name": "spatial_models_rels_service_accounts_fk",
+          "tableFrom": "spatial_models_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -7462,6 +8941,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -7524,6 +9009,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "room_projects_rels_service_accounts_id_idx": {
+          "name": "room_projects_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -7548,6 +9048,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "room_projects_rels_service_accounts_fk": {
+          "name": "room_projects_rels_service_accounts_fk",
+          "tableFrom": "room_projects_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -7851,6 +9365,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -7913,6 +9433,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "membership_plans_rels_service_accounts_id_idx": {
+          "name": "membership_plans_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -7937,6 +9472,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "membership_plans_rels_service_accounts_fk": {
+          "name": "membership_plans_rels_service_accounts_fk",
+          "tableFrom": "membership_plans_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -8188,6 +9737,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -8250,6 +9805,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "subscription_projections_rels_service_accounts_id_idx": {
+          "name": "subscription_projections_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -8274,6 +9844,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "subscription_projections_rels_service_accounts_fk": {
+          "name": "subscription_projections_rels_service_accounts_fk",
+          "tableFrom": "subscription_projections_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -8470,6 +10054,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -8532,6 +10122,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "entitlements_rels_service_accounts_id_idx": {
+          "name": "entitlements_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -8556,6 +10161,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "entitlements_rels_service_accounts_fk": {
+          "name": "entitlements_rels_service_accounts_fk",
+          "tableFrom": "entitlements_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -8730,6 +10349,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -8792,6 +10417,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "analytics_consent_rels_service_accounts_id_idx": {
+          "name": "analytics_consent_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -8816,6 +10456,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "analytics_consent_rels_service_accounts_fk": {
+          "name": "analytics_consent_rels_service_accounts_fk",
+          "tableFrom": "analytics_consent_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -9099,6 +10753,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -9161,6 +10821,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "webhook_events_rels_service_accounts_id_idx": {
+          "name": "webhook_events_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -9185,6 +10860,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "webhook_events_rels_service_accounts_fk": {
+          "name": "webhook_events_rels_service_accounts_fk",
+          "tableFrom": "webhook_events_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -9405,6 +11094,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -9467,6 +11162,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "audit_logs_rels_service_accounts_id_idx": {
+          "name": "audit_logs_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -9491,6 +11201,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "audit_logs_rels_service_accounts_fk": {
+          "name": "audit_logs_rels_service_accounts_fk",
+          "tableFrom": "audit_logs_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -10984,6 +12708,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "media_id": {
           "name": "media_id",
           "type": "integer",
@@ -11004,6 +12734,18 @@
         },
         "products_id": {
           "name": "products_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_options_id": {
+          "name": "product_options_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "option_values_id": {
+          "name": "option_values_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -11166,6 +12908,21 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_service_accounts_id_idx": {
+          "name": "payload_locked_documents_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_media_id_idx": {
           "name": "payload_locked_documents_rels_media_id_idx",
           "columns": [
@@ -11216,6 +12973,36 @@
           "columns": [
             {
               "expression": "products_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_product_options_id_idx": {
+          "name": "payload_locked_documents_rels_product_options_id_idx",
+          "columns": [
+            {
+              "expression": "product_options_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_option_values_id_idx": {
+          "name": "payload_locked_documents_rels_option_values_id_idx",
+          "columns": [
+            {
+              "expression": "option_values_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -11496,6 +13283,20 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
+        "payload_locked_documents_rels_service_accounts_fk": {
+          "name": "payload_locked_documents_rels_service_accounts_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
         "payload_locked_documents_rels_media_fk": {
           "name": "payload_locked_documents_rels_media_fk",
           "tableFrom": "payload_locked_documents_rels",
@@ -11545,6 +13346,34 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "products_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_product_options_fk": {
+          "name": "payload_locked_documents_rels_product_options_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "product_options",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "product_options_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_option_values_fk": {
+          "name": "payload_locked_documents_rels_option_values_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "option_values",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "option_values_id"
           ],
           "columnsTo": [
             "id"
@@ -11907,6 +13736,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "service_accounts_id": {
+          "name": "service_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -11969,6 +13804,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "payload_preferences_rels_service_accounts_id_idx": {
+          "name": "payload_preferences_rels_service_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "service_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -11993,6 +13843,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_preferences_rels_service_accounts_fk": {
+          "name": "payload_preferences_rels_service_accounts_fk",
+          "tableFrom": "payload_preferences_rels",
+          "tableTo": "service_accounts",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "service_accounts_id"
           ],
           "columnsTo": [
             "id"
@@ -12536,6 +14400,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "c331f0b9-6ed7-4e14-94cf-862e80954e71",
+  "id": "5a25a22d-a005-48ae-9827-49605333e336",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -28,7 +28,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"order" integer,
   	"parent_id" integer NOT NULL,
   	"path" varchar NOT NULL,
-  	"users_id" integer
+  	"users_id" integer,
+  	"service_accounts_id" integer
   );
   
   CREATE TABLE "payload"."audit_logs" (
@@ -50,7 +51,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"order" integer,
   	"parent_id" integer NOT NULL,
   	"path" varchar NOT NULL,
-  	"users_id" integer
+  	"users_id" integer,
+  	"service_accounts_id" integer
   );
   
   ALTER TABLE "payload"."users" ADD COLUMN "stripe_customer_id" varchar;
@@ -58,9 +60,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD COLUMN "audit_logs_id" integer;
   ALTER TABLE "payload"."webhook_events_rels" ADD CONSTRAINT "webhook_events_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."webhook_events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."webhook_events_rels" ADD CONSTRAINT "webhook_events_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."webhook_events_rels" ADD CONSTRAINT "webhook_events_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."audit_logs" ADD CONSTRAINT "audit_logs_actor_id_users_id_fk" FOREIGN KEY ("actor_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."audit_logs_rels" ADD CONSTRAINT "audit_logs_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."audit_logs"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."audit_logs_rels" ADD CONSTRAINT "audit_logs_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."audit_logs_rels" ADD CONSTRAINT "audit_logs_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "webhook_events_provider_idx" ON "payload"."webhook_events" USING btree ("provider");
   CREATE INDEX "webhook_events_type_idx" ON "payload"."webhook_events" USING btree ("type");
   CREATE INDEX "webhook_events_status_idx" ON "payload"."webhook_events" USING btree ("status");
@@ -72,6 +76,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "webhook_events_rels_parent_idx" ON "payload"."webhook_events_rels" USING btree ("parent_id");
   CREATE INDEX "webhook_events_rels_path_idx" ON "payload"."webhook_events_rels" USING btree ("path");
   CREATE INDEX "webhook_events_rels_users_id_idx" ON "payload"."webhook_events_rels" USING btree ("users_id");
+  CREATE INDEX "webhook_events_rels_service_accounts_id_idx" ON "payload"."webhook_events_rels" USING btree ("service_accounts_id");
   CREATE INDEX "audit_logs_actor_idx" ON "payload"."audit_logs" USING btree ("actor_id");
   CREATE INDEX "audit_logs_action_idx" ON "payload"."audit_logs" USING btree ("action");
   CREATE INDEX "audit_logs_subject_id_idx" ON "payload"."audit_logs" USING btree ("subject_id");
@@ -81,6 +86,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "audit_logs_rels_parent_idx" ON "payload"."audit_logs_rels" USING btree ("parent_id");
   CREATE INDEX "audit_logs_rels_path_idx" ON "payload"."audit_logs_rels" USING btree ("path");
   CREATE INDEX "audit_logs_rels_users_id_idx" ON "payload"."audit_logs_rels" USING btree ("users_id");
+  CREATE INDEX "audit_logs_rels_service_accounts_id_idx" ON "payload"."audit_logs_rels" USING btree ("service_accounts_id");
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_webhook_events_fk" FOREIGN KEY ("webhook_events_id") REFERENCES "payload"."webhook_events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_audit_logs_fk" FOREIGN KEY ("audit_logs_id") REFERENCES "payload"."audit_logs"("id") ON DELETE cascade ON UPDATE no action;
   CREATE UNIQUE INDEX "users_stripe_customer_id_idx" ON "payload"."users" USING btree ("stripe_customer_id");

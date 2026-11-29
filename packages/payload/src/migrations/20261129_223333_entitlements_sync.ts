@@ -26,7 +26,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"order" integer,
   	"parent_id" integer NOT NULL,
   	"path" varchar NOT NULL,
-  	"users_id" integer
+  	"users_id" integer,
+  	"service_accounts_id" integer
   );
   
   CREATE TABLE "payload"."membership_plans_features" (
@@ -57,7 +58,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"order" integer,
   	"parent_id" integer NOT NULL,
   	"path" varchar NOT NULL,
-  	"users_id" integer
+  	"users_id" integer,
+  	"service_accounts_id" integer
   );
   
   CREATE TABLE "payload"."subscription_projections" (
@@ -84,7 +86,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"order" integer,
   	"parent_id" integer NOT NULL,
   	"path" varchar NOT NULL,
-  	"users_id" integer
+  	"users_id" integer,
+  	"service_accounts_id" integer
   );
   
   CREATE TABLE "payload"."entitlements" (
@@ -103,7 +106,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"order" integer,
   	"parent_id" integer NOT NULL,
   	"path" varchar NOT NULL,
-  	"users_id" integer
+  	"users_id" integer,
+  	"service_accounts_id" integer
   );
   
   CREATE TABLE "payload"."analytics_consent" (
@@ -122,7 +126,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"order" integer,
   	"parent_id" integer NOT NULL,
   	"path" varchar NOT NULL,
-  	"users_id" integer
+  	"users_id" integer,
+  	"service_accounts_id" integer
   );
   
   ALTER TABLE "payload"."webhook_events" ADD COLUMN "subject" varchar;
@@ -134,18 +139,23 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload"."room_projects" ADD CONSTRAINT "room_projects_owner_id_users_id_fk" FOREIGN KEY ("owner_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."room_projects_rels" ADD CONSTRAINT "room_projects_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."room_projects"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."room_projects_rels" ADD CONSTRAINT "room_projects_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."room_projects_rels" ADD CONSTRAINT "room_projects_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."membership_plans_features" ADD CONSTRAINT "membership_plans_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."membership_plans"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."membership_plans_rels" ADD CONSTRAINT "membership_plans_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."membership_plans"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."membership_plans_rels" ADD CONSTRAINT "membership_plans_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."membership_plans_rels" ADD CONSTRAINT "membership_plans_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."subscription_projections" ADD CONSTRAINT "subscription_projections_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."subscription_projections_rels" ADD CONSTRAINT "subscription_projections_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."subscription_projections"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."subscription_projections_rels" ADD CONSTRAINT "subscription_projections_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."subscription_projections_rels" ADD CONSTRAINT "subscription_projections_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."entitlements" ADD CONSTRAINT "entitlements_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."entitlements_rels" ADD CONSTRAINT "entitlements_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."entitlements"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."entitlements_rels" ADD CONSTRAINT "entitlements_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."entitlements_rels" ADD CONSTRAINT "entitlements_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."analytics_consent" ADD CONSTRAINT "analytics_consent_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."analytics_consent_rels" ADD CONSTRAINT "analytics_consent_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."analytics_consent"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."analytics_consent_rels" ADD CONSTRAINT "analytics_consent_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."analytics_consent_rels" ADD CONSTRAINT "analytics_consent_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "room_projects_owner_idx" ON "payload"."room_projects" USING btree ("owner_id");
   CREATE INDEX "room_projects_updated_at_idx" ON "payload"."room_projects" USING btree ("updated_at");
   CREATE INDEX "room_projects_created_at_idx" ON "payload"."room_projects" USING btree ("created_at");
@@ -153,6 +163,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "room_projects_rels_parent_idx" ON "payload"."room_projects_rels" USING btree ("parent_id");
   CREATE INDEX "room_projects_rels_path_idx" ON "payload"."room_projects_rels" USING btree ("path");
   CREATE INDEX "room_projects_rels_users_id_idx" ON "payload"."room_projects_rels" USING btree ("users_id");
+  CREATE INDEX "room_projects_rels_service_accounts_id_idx" ON "payload"."room_projects_rels" USING btree ("service_accounts_id");
   CREATE INDEX "membership_plans_features_order_idx" ON "payload"."membership_plans_features" USING btree ("_order");
   CREATE INDEX "membership_plans_features_parent_id_idx" ON "payload"."membership_plans_features" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "membership_plans_slug_idx" ON "payload"."membership_plans" USING btree ("slug");
@@ -164,6 +175,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "membership_plans_rels_parent_idx" ON "payload"."membership_plans_rels" USING btree ("parent_id");
   CREATE INDEX "membership_plans_rels_path_idx" ON "payload"."membership_plans_rels" USING btree ("path");
   CREATE INDEX "membership_plans_rels_users_id_idx" ON "payload"."membership_plans_rels" USING btree ("users_id");
+  CREATE INDEX "membership_plans_rels_service_accounts_id_idx" ON "payload"."membership_plans_rels" USING btree ("service_accounts_id");
   CREATE INDEX "subscription_projections_user_idx" ON "payload"."subscription_projections" USING btree ("user_id");
   CREATE INDEX "subscription_projections_updated_at_idx" ON "payload"."subscription_projections" USING btree ("updated_at");
   CREATE INDEX "subscription_projections_created_at_idx" ON "payload"."subscription_projections" USING btree ("created_at");
@@ -172,6 +184,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "subscription_projections_rels_parent_idx" ON "payload"."subscription_projections_rels" USING btree ("parent_id");
   CREATE INDEX "subscription_projections_rels_path_idx" ON "payload"."subscription_projections_rels" USING btree ("path");
   CREATE INDEX "subscription_projections_rels_users_id_idx" ON "payload"."subscription_projections_rels" USING btree ("users_id");
+  CREATE INDEX "subscription_projections_rels_service_accounts_id_idx" ON "payload"."subscription_projections_rels" USING btree ("service_accounts_id");
   CREATE INDEX "entitlements_user_idx" ON "payload"."entitlements" USING btree ("user_id");
   CREATE INDEX "entitlements_updated_at_idx" ON "payload"."entitlements" USING btree ("updated_at");
   CREATE INDEX "entitlements_created_at_idx" ON "payload"."entitlements" USING btree ("created_at");
@@ -180,6 +193,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "entitlements_rels_parent_idx" ON "payload"."entitlements_rels" USING btree ("parent_id");
   CREATE INDEX "entitlements_rels_path_idx" ON "payload"."entitlements_rels" USING btree ("path");
   CREATE INDEX "entitlements_rels_users_id_idx" ON "payload"."entitlements_rels" USING btree ("users_id");
+  CREATE INDEX "entitlements_rels_service_accounts_id_idx" ON "payload"."entitlements_rels" USING btree ("service_accounts_id");
   CREATE UNIQUE INDEX "analytics_consent_user_idx" ON "payload"."analytics_consent" USING btree ("user_id");
   CREATE INDEX "analytics_consent_updated_at_idx" ON "payload"."analytics_consent" USING btree ("updated_at");
   CREATE INDEX "analytics_consent_created_at_idx" ON "payload"."analytics_consent" USING btree ("created_at");
@@ -187,6 +201,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "analytics_consent_rels_parent_idx" ON "payload"."analytics_consent_rels" USING btree ("parent_id");
   CREATE INDEX "analytics_consent_rels_path_idx" ON "payload"."analytics_consent_rels" USING btree ("path");
   CREATE INDEX "analytics_consent_rels_users_id_idx" ON "payload"."analytics_consent_rels" USING btree ("users_id");
+  CREATE INDEX "analytics_consent_rels_service_accounts_id_idx" ON "payload"."analytics_consent_rels" USING btree ("service_accounts_id");
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_room_projects_fk" FOREIGN KEY ("room_projects_id") REFERENCES "payload"."room_projects"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_membership_plans_fk" FOREIGN KEY ("membership_plans_id") REFERENCES "payload"."membership_plans"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_subscription_projections_fk" FOREIGN KEY ("subscription_projections_id") REFERENCES "payload"."subscription_projections"("id") ON DELETE cascade ON UPDATE no action;

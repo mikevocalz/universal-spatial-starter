@@ -48,10 +48,10 @@ export interface MedusaCommerceOptions {
   /** The region carts are priced in. Without it, Medusa uses the store's default region. */
   readonly regionId?: string | undefined;
   /**
-   * The signed-in customer's bearer token for Medusa, or `null` for a guest.
-   * In this repo that is the Better Auth JWT from `/payload-api/auth/token`,
-   * which Medusa is to verify against `/payload-api/auth/jwks` once M2's auth
-   * provider exists in apps/medusa (ADR 0015). Until then Medusa cannot verify it.
+   * The signed-in customer's Medusa bearer token, or `null` for a guest. In
+   * this repo that is the token M2's exchange returns (POST
+   * /store/identity/session, PR #67; ADR 0015 "Sessions and M2"), never the
+   * Better Auth JWT itself.
    */
   readonly getAuthToken?: () => Promise<string | null> | string | null;
   /** Payment provider for checkout. Default {@link MEDUSA_STRIPE_PROVIDER_ID}. */

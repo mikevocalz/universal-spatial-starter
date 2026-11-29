@@ -141,3 +141,13 @@ describe('admin Health', () => {
     assert.equal(hostile.find((r) => r.provider === 'medusa')?.dashboardUrl, null);
   });
 });
+
+describe('POST /stripe/customer and service accounts', () => {
+  it('answers 401 to the Medusa sync service account before reading Stripe or the database', async () => {
+    const { stripeCustomerEndpoint } = await import('../stripe/customer.ts');
+    // Same id as a user would have: readUserId must still refuse it (access/roles.ts).
+    const req = { user: { id: 41, collection: 'service-accounts', _strategy: 'api-key' } };
+    const response = await stripeCustomerEndpoint.handler(req as never);
+    assert.equal(response.status, 401);
+  });
+});
