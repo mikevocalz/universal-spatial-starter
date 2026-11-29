@@ -6,7 +6,8 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { View } from '../tw';
-import { AnimatedView, cssAnimation, cssTransition, steps } from './motion';
+import { rainFillTransition, rainWindowsDelay, rainWindowsMotion } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import {
   blockFills, clampInt, isIndeterminate, progressA11y, progressFraction, quantize, resolveSize, skylineHeights,
 } from './progress-model';
@@ -58,6 +59,37 @@ const loader = /*#__PURE__*/ tv({
   },
 });
 
+interface TowerLightsProps {
+  className: string;
+  /** windows: floors lighting while indeterminate; still: indeterminate under reduced motion; fill: follows the value. */
+  mode: 'windows' | 'still' | 'fill';
+  fill: number;
+  floors: number;
+  durationMs: number;
+  delayMs: number;
+}
+
+// Lights grow up from the street.
+const FROM_BOTTOM = { transformOrigin: 'bottom' } as const;
+
+function LightingFloors({ className, floors, durationMs, delayMs }: Omit<TowerLightsProps, 'mode' | 'fill'>) {
+  const motion = useKineticMotion(rainWindowsMotion(durationMs, floors), { delayMs });
+  return <KineticView className={className} style={FROM_BOTTOM} motion={motion} target="lit" />;
+}
+
+function FilledFloors({ className, fill }: { className: string; fill: number }) {
+  const transition = useKineticTransition(rainFillTransition, { scaleY: fill });
+  return <KineticView className={className} style={FROM_BOTTOM} transition={transition} />;
+}
+
+/** A tower's lit floors: filled to the value, or lighting floor by floor while indeterminate. */
+function TowerLights({ mode, ...props }: TowerLightsProps) {
+  if (mode === 'windows') return <LightingFloors {...props} />;
+  // Reduced motion, indeterminate: a half-lit tower.
+  if (mode === 'still') return <KineticView className={props.className} style={[FROM_BOTTOM, { opacity: 0.5 }]} />;
+  return <FilledFloors className={props.className} fill={props.fill} />;
+}
+
 export function RainLoader({
   color,
   size = 'md',
@@ -99,20 +131,13 @@ export function RainLoader({
           // Tower size is computed from the height and width-ratio props.
           <View key={i} aria-hidden className={s.tower()} style={{ width, height: '100%' }}>
             <View className={s.body({ className: `${tone.deep} ${tone.keyline}` })} style={{ height: `${h * 100}%` }}>
-              <AnimatedView
+              <TowerLights
                 className={s.lit({ className: `${tone.light} ${glowIntensity === 'high' ? glow : ''}` })}
-                // Animated: floor-by-floor fill (keyframes) or the value fill (transition).
-                style={{
-                  transformOrigin: 'bottom',
-                  transform: [{ scaleY: fill }],
-                  opacity: busy && reduced ? 0.5 : 1,
-                  ...(busy
-                    ? cssAnimation(reduced, 'windows', duration, {
-                        delay: (i * duration) / (count * 2),
-                        timing: steps(towerFloors, 'jump-start'),
-                      })
-                    : cssTransition(reduced, 280)),
-                }}
+                mode={busy ? (reduced ? 'still' : 'windows') : 'fill'}
+                fill={fill}
+                floors={towerFloors}
+                durationMs={duration}
+                delayMs={rainWindowsDelay(i, count, duration)}
               />
               {Array.from({ length: towerFloors - 1 }, (_, f) => (
                 // Floor lines sit at computed fractions of the tower.

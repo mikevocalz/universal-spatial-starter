@@ -1,34 +1,53 @@
 'use client';
 
-import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
+import { beamRotorMotion } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import { View } from '../tw';
 import { useLayoutSize } from '../use-layout-size';
 import { cornerCutClipPath, insetCut } from '../neon/corner-cut';
 import { beamWidth, rotorSize, type BeamFrameProps } from './BeamFrame.types';
 
-// Reanimated 4 CSS keyframes. Module constants, so the animation is not
-// restarted by a re-render.
-const SPIN: CSSAnimationKeyframes = {
-  from: { transform: [{ rotate: '0deg' }] },
-  to: { transform: [{ rotate: '360deg' }] },
-};
-const SPIN_BACK: CSSAnimationKeyframes = {
-  from: { transform: [{ rotate: '180deg' }] },
-  to: { transform: [{ rotate: '-180deg' }] },
-};
-const SPIN_PULSE: CSSAnimationKeyframes = {
-  '0%': { transform: [{ rotate: '0deg' }], opacity: 1 },
-  '50%': { transform: [{ rotate: '180deg' }], opacity: 0.35 },
-  '100%': { transform: [{ rotate: '360deg' }], opacity: 1 },
-};
-
 /** Where a frozen beam rests: across the top-right corner. */
 const STILL_ANGLE = '35deg';
 
+type RotorBox = { position: 'absolute'; left: number; top: number; width: number; height: number };
+
+function SpinningRotor({ box, variant, periodMs, children }: { box: RotorBox; variant: 'spin' | 'back' | 'pulse'; periodMs: number; children: React.ReactNode }) {
+  const motion = useKineticMotion(beamRotorMotion(periodMs, variant));
+  return (
+    <KineticView aria-hidden pointerEvents="none" style={box} motion={motion} target="rotor">
+      {children}
+    </KineticView>
+  );
+}
+
+/** A rotor turning once per `periodMs`, or frozen at `startAngle`. */
+function Rotor({ box, variant, periodMs, still, startAngle, children }: {
+  box: RotorBox;
+  variant: 'spin' | 'back' | 'pulse';
+  periodMs: number;
+  still: boolean;
+  startAngle: string;
+  children: React.ReactNode;
+}) {
+  if (still) {
+    return (
+      <View aria-hidden pointerEvents="none" style={[box, { transform: [{ rotate: startAngle }] }]}>
+        {children}
+      </View>
+    );
+  }
+  return (
+    <SpinningRotor box={box} variant={variant} periodMs={periodMs}>
+      {children}
+    </SpinningRotor>
+  );
+}
+
 /**
  * Web: the border track is a clipped ring; behind the face a square rotor,
- * big enough to cover the frame at any angle, spins with a Reanimated CSS
- * animation. A solid bar runs from the rotor's centre to its edge, so where
+ * big enough to cover the frame at any angle, spins on a Kinetrell loop
+ * (beamRotorMotion). A solid bar runs from the rotor's centre to its edge, so where
  * it crosses the ring it lights a stretch of border that travels around the
  * card. The face sits on top, so only the ring shows the beam. Clip-path
  * keeps the beam inside the cut corner.
@@ -48,26 +67,12 @@ export function BeamFrame({
   const inner = corner === 'none' ? undefined : cornerCutClipPath(insetCut(cut, borderWidth), corner);
   const rotorBox = { position: 'absolute', left: (size.width - s) / 2, top: (size.height - s) / 2, width: s, height: s } as const;
 
-  const rotor = (color: string, tailColor: string, keyframes: CSSAnimationKeyframes, seconds: number, startAngle: string) => (
-    <Animated.View
-      aria-hidden
-      pointerEvents="none"
-      style={[
-        rotorBox,
-        still
-          ? { transform: [{ rotate: startAngle }] }
-          : {
-              animationName: keyframes,
-              animationDuration: `${seconds}s`,
-              animationTimingFunction: 'linear',
-              animationIterationCount: 'infinite',
-            },
-      ]}
-    >
+  const rotor = (color: string, tailColor: string, variant: 'spin' | 'back' | 'pulse', seconds: number, startAngle: string) => (
+    <Rotor box={rotorBox} variant={variant} periodMs={seconds * 1000} still={still} startAngle={startAngle}>
       {/* Computed: the tail is a wider, darker bar under the beam; both sized from the measured frame. */}
       <View style={{ position: 'absolute', left: s / 2 - bar, top: 0, width: bar * 2, height: s / 2, backgroundColor: tailColor }} />
       <View style={{ position: 'absolute', left: s / 2 - bar / 2, top: 0, width: bar, height: s / 2, backgroundColor: color }} />
-    </Animated.View>
+    </Rotor>
   );
 
   return (
@@ -86,8 +91,8 @@ export function BeamFrame({
         // Computed: track width, colour and clip polygon from props.
         style={{ padding: borderWidth, backgroundColor: track, clipPath: outer } as object}
       >
-        {rotor(beam, tail, variant === 'pulse' ? SPIN_PULSE : SPIN, duration, STILL_ANGLE)}
-        {variant === 'dual' && beamB ? rotor(beamB, 'transparent', SPIN_BACK, durationB, '215deg') : null}
+        {rotor(beam, tail, variant === 'pulse' ? 'pulse' : 'spin', duration, STILL_ANGLE)}
+        {variant === 'dual' && beamB ? rotor(beamB, 'transparent', 'back', durationB, '215deg') : null}
         {/* Computed: face colour and inset clip polygon from props. */}
         <View className={`relative ${className ?? ''}`} style={{ backgroundColor: fill, clipPath: inner } as object}>
           {children}

@@ -12,13 +12,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 // hoisted ../../node_modules path.
 const uiManifest = resolve(here, '../../../packages/ui/package.json');
 const requireFromUi = createRequire(uiManifest);
-// @legendapp/motion's package entry is `export * from './lib/commonjs'`,
-// which the optimizer cannot enumerate, so named exports such as
-// AnimatePresence disappear. Its ESM build exports them statically.
-const legendMotionEsm = resolve(
-  dirname(requireFromUi.resolve('@legendapp/motion/package.json')),
-  'lib/module/index.js',
-);
 
 const WEB_EXTENSIONS = ['.web.tsx', '.web.ts', '.web.jsx', '.web.js'];
 // Vite's built-in `resolve.extensions` default.
@@ -118,7 +111,6 @@ const config: StorybookConfig = {
           find: /^react-native-web$/,
           replacement: resolve(here, '../node_modules/react-native-web/dist/index.js'),
         },
-        { find: /^@legendapp\/motion$/, replacement: legendMotionEsm },
         {
           find: /^react-native\/(?:Libraries\/Image|src\/private\/assets)\/AssetRegistry(?:\.js)?$/,
           replacement: resolve(here, '../node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
@@ -153,9 +145,6 @@ const config: StorybookConfig = {
       // each one from the package that actually depends on it.
       include: [
         ...(viteConfig.optimizeDeps?.include ?? []),
-        // CJS deps of @legendapp/motion (a dependency of @acme/ui)
-        '@acme/ui > @legendapp/motion > @legendapp/tools',
-        '@acme/ui > @legendapp/motion > @legendapp/tools/react',
         'react-native-web',
         ...[
           '@react-native/normalize-colors',

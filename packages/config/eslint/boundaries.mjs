@@ -25,8 +25,9 @@ export const FORBID_KINETRELL_WEB_FROM_NATIVE = [
   },
 ];
 
-// Law 6: Kinetrell is the only motion API in app code. Reanimated and the
-// web engines are reached through it (kinetrell/native, kinetrell/web/*).
+// Law 6: Kinetrell is the only motion API in app code and in the @acme/ui
+// kit. Reanimated and the web engines are reached through it
+// (kinetrell/native, kinetrell/web/*).
 export const FORBID_MOTION_OUTSIDE_KINETRELL = [
   {
     regex: '^(gsap|@gsap/react|framer-motion|motion|lenis|react-native-reanimated|@legendapp/motion)(/.*)?$',

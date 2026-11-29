@@ -1,18 +1,17 @@
 'use client';
-// First: Reanimated reads __DEV__ at module load, and web bundlers don't define it.
-import '../rn-globals-shim';
-
-import Animated from 'react-native-reanimated';
 import { neonColor } from '../neon/colors';
 import { neonTextGlow } from '../neon/glow';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { Text as TWText, View } from '../tw';
+import { glowMotion } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import { GLOW_RADIUS, type EffectTextProps } from './types';
 
-const PULSE = {
-  from: { opacity: 0.35 },
-  to: { opacity: 1 },
-};
+/** The glow layer, breathing when `pulse` is on (Kinetrell; the face never moves). */
+function GlowLayer({ pulse, children }: { pulse: boolean; children: React.ReactNode }) {
+  const motion = useKineticMotion(glowMotion);
+  return <KineticView motion={pulse ? motion : undefined} target="glow">{children}</KineticView>;
+}
 
 /**
  * NeonBlade's NeonGlow, in the kit style. The letters are solid first: the face
@@ -58,19 +57,12 @@ export function NeonGlowText({
         ))}
       {glow ? (
         <View aria-hidden className="absolute inset-0">
-          <Animated.View
-            // Reanimated CSS animation on the glow layer only.
-            style={
-              pulse
-                ? { animationName: PULSE, animationDuration: 1600, animationIterationCount: 'infinite', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out' }
-                : undefined
-            }
-          >
+          <GlowLayer pulse={pulse}>
             {/* Glow colour and radius are runtime props. */}
             <TWText className={className} style={{ color: face, ...neonTextGlow(glowTint, glow) }}>
               {children}
             </TWText>
-          </Animated.View>
+          </GlowLayer>
         </View>
       ) : null}
       <TWText className={className} style={{ color: face }}>

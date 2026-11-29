@@ -7,6 +7,7 @@ import { withAlpha } from '../neon/colors';
 import type { ShadeSteps } from '../neon/shade';
 import { polar, type Segment } from './chart-model';
 import { useIntro, useIntroValue } from './use-intro';
+import { donutIntroMotion } from '../motion-recipes/grammar.ts';
 
 export interface DonutCanvasProps {
   size: number;
@@ -51,7 +52,7 @@ export default function DonutCanvas({
 }: DonutCanvasProps) {
   const cx = size / 2;
   const cy = size / 2 - depth / 2;
-  const progress = useIntro(800, reduced);
+  const progress = useIntro(donutIntroMotion, reduced);
   const transform = useIntroValue(progress, spin);
 
   const paths = useMemo(

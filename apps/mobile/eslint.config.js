@@ -49,7 +49,7 @@ module.exports = defineConfig([
                 '@react-three/drei', '@react-three/drei/*',
               ],
               message:
-                'Browser-only animation/rendering libraries stay out of apps/mobile; use Reanimated, Gesture Handler, Legend Motion, and Skia.',
+                'Browser-only animation/rendering libraries stay out of apps/mobile; use Kinetrell (kinetrell/native), Gesture Handler and Skia.',
             },
           ],
         },

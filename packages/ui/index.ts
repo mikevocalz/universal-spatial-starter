@@ -86,11 +86,7 @@ export { List, ListItem, type ListProps, type ListItemProps } from './List';
 export { NativeSlot, type NativeSlotProps } from './NativeSlot';
 export { Menu, type MenuProps, type MenuAction } from './Menu';
 export { useSizeClass, type SizeClass } from './use-size-class';
-export {
-  Motion, AnimatePresence, createMotionComponent, createMotionAnimatedComponent,
-  motion, MotionView, MotionText, FadeIn, ScaleIn, SlideUp, useHydrated,
-  type MotionViewProps, type MotionTextProps, type MotionPresetProps,
-} from './motion';
+export { FadeIn, ScaleIn, SlideUp, useHydrated, type MotionPresetProps } from './motion';
 export { PressScale, type PressScaleProps } from './press-scale';
 export { useInstanceStore, useStore } from './use-instance-store';
 export * from './audio';

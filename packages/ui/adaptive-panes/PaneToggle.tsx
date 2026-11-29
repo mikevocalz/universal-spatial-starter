@@ -1,6 +1,7 @@
 'use client';
 import { I18nManager, useWindowDimensions } from 'react-native';
-import { MotionView } from '../motion';
+import { disclosureRotateTransition } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { Pressable } from '../tw';
 import {
   Columns2,
@@ -18,7 +19,6 @@ import { resolvePaneVisibility, type TogglablePane } from './pane-overrides.ts';
 // a second store from the one AdaptivePanes renders from, and every press would
 // write to a map nothing draws.
 import { usePaneOverrideStore } from './pane-overrides.store';
-import { TRANSITIONS } from './transitions.ts';
 
 /** Each pane's pair of icons, closed state first. */
 const ICONS = {
@@ -63,6 +63,9 @@ export function PaneToggle({ pane, columnCount, className }: PaneToggleProps) {
   const toggle = usePaneOverrideStore((state) => state.toggle);
 
   const visible = resolvePaneVisibility(sizeClass, columnCount, overrides)[pane];
+  // Rotation only, on its own node: the supplementary pane reuses one icon for
+  // both states, so the half-turn is what communicates the change.
+  const chevron = useKineticTransition(disclosureRotateTransition, { rotate: visible ? 0 : 180 });
 
   // If forcing it on changes nothing, this class cannot show the pane.
   const canToggle =
@@ -102,17 +105,9 @@ export function PaneToggle({ pane, columnCount, className }: PaneToggleProps) {
       // separates an action from the header's own text.
       className={`h-11 w-11 items-center justify-center rounded-none border-2 border-border bg-surface-raised transition-colors duration-fast hover:bg-surface-sunken active:bg-surface-sunken motion-reduce:transition-none ${className ?? ''}`}
     >
-      {/* Rotation only — a native-driven property, so it never shares a node
-          with the pane width animation on the JS thread. The supplementary
-          pane reuses one icon for both states, so the half-turn is what
-          communicates the change. */}
-      <MotionView
-        animate={{ rotate: visible ? '0deg' : '180deg' }}
-        transition={TRANSITIONS.disclosure}
-        transformOrigin={{ x: '50%', y: '50%' }}
-      >
+      <KineticView transition={chevron}>
         <Icon size={20} className="text-accent" />
-      </MotionView>
+      </KineticView>
     </Pressable>
   );
 }

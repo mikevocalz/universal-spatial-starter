@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { tv } from 'tailwind-variants';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import type { NeonColorInput } from '../neon/colors';
-import { AnimatedView, cssAnimation } from '../progress/motion';
+import { frameArmTransition, frameFlickerMotion, framePulseMotion } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import { View } from '../tw';
 import { useInstanceStore, useStore } from '../use-instance-store';
 import { resolveAccent, resolveTone, TONE_CLASSES, type Tone } from '../preset/tones';
@@ -75,6 +76,35 @@ interface HoverState {
   hovered: boolean;
 }
 
+/** Plays the hover loop (pulse or flicker) over a corner's pieces. */
+function CornerLoop({ kind, children }: { kind: 'pulse' | 'flicker'; children: ReactNode }) {
+  const motion = useKineticMotion(kind === 'pulse' ? framePulseMotion : frameFlickerMotion);
+  return (
+    <KineticView motion={motion} target="arm" className="absolute inset-0">
+      {children}
+    </KineticView>
+  );
+}
+
+/** One corner: its arm length follows hover through the frame's transition. */
+function FrameCorner({
+  className, position, length, durationMs, loop, children,
+}: {
+  className: string;
+  position: Record<string, number>;
+  length: number;
+  durationMs: number;
+  loop: 'pulse' | 'flicker' | null;
+  children: ReactNode;
+}) {
+  const arm = useKineticTransition(frameArmTransition(durationMs), { width: length, height: length });
+  return (
+    <KineticView aria-hidden pointerEvents="none" className={className} style={position} transition={arm}>
+      {loop ? <CornerLoop kind={loop}>{children}</CornerLoop> : children}
+    </KineticView>
+  );
+}
+
 export function AccentFrame({
   children,
   color,
@@ -104,12 +134,7 @@ export function AccentFrame({
   const t = Math.max(2, cornerThickness);
   const length = hoverEffect === 'expand' && active ? hoverLength : cornerLength;
   const glowing = active && (hoverEffect === 'glow' || hoverEffect === 'pulse');
-  const loop =
-    active && hoverEffect === 'pulse'
-      ? cssAnimation(reduced, 'pulse', 1200, { timing: 'ease-in-out' })
-      : active && hoverEffect === 'flicker'
-        ? cssAnimation(reduced, 'flicker', 1800)
-        : undefined;
+  const loop = !active || reduced ? null : hoverEffect === 'pulse' ? 'pulse' : hoverEffect === 'flicker' ? 'flicker' : null;
   const glowClass = glowIntensity === 'low' ? 'shadow-card' : glowIntensity === 'high' ? 'shadow-overlay' : '';
 
   // Pointer hover only; touch screens never fire these, and the frame stays at rest.
@@ -124,22 +149,14 @@ export function AccentFrame({
         const tone = TONE_CLASSES[corner === 'tl' || corner === 'bl' ? toneA : toneB];
         const [v, h] = corner === 'tl' ? ['top', 'left'] : corner === 'tr' ? ['top', 'right'] : corner === 'br' ? ['bottom', 'right'] : ['bottom', 'left'];
         return (
-          <AnimatedView
+          <FrameCorner
             key={corner}
-            aria-hidden
-            pointerEvents="none"
             className={s.corner()}
-            // Animated: arm length transitions on hover; position and size come from px props.
-            style={{
-              [v]: -t / 2,
-              [h]: -t / 2,
-              width: length,
-              height: length,
-              transitionProperty: ['width', 'height'],
-              transitionDuration: reduced ? '0ms' : `${transitionDuration}ms`,
-              transitionTimingFunction: 'ease-out',
-              ...loop,
-            }}
+            // Position comes from the thickness prop; the arm length transitions on hover.
+            position={{ [v]: -t / 2, [h]: -t / 2 }}
+            length={length}
+            durationMs={transitionDuration}
+            loop={loop}
           >
             {cornerPieces(cornerStyle, t).map((p, i) => (
               <View
@@ -156,7 +173,7 @@ export function AccentFrame({
                 }}
               />
             ))}
-          </AnimatedView>
+          </FrameCorner>
         );
       })}
       <View className={s.content()}>{children}</View>

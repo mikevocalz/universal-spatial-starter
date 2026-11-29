@@ -7,10 +7,10 @@
 // SOT: ./README.md
 // SOT-KEYWORDS: collapsible pane width animate reflow leading column
 import { useEffect } from 'react';
-import { MotionView } from '../motion';
+import { paneWidthTransition } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { useInstanceStore, useStore } from '../use-instance-store';
 import { View } from '../tw';
-import { TRANSITIONS } from './transitions.ts';
 
 /** Per-pane measurement, held in an instance store (kit rule: no useState). */
 export interface PaneMeasure {
@@ -52,11 +52,12 @@ export interface CollapsiblePaneProps {
  * continuously — the detail pane is `flex-1`, so it grows frame by frame as
  * this shrinks.
  *
- * Width is not on React Native's native-driver list, so this animation runs on
- * the JS thread. That is the cost of neighbours reflowing, and it is why this
- * node animates WIDTH AND NOTHING ELSE: mixing a JS-driven property with a
- * native-driven one on a single component is unsupported by RN's Animated, and
- * Legend Motion inherits that constraint.
+ * The width is a Kinetrell transition (paneWidthTransition): on native it
+ * runs on the UI thread, which commits the layout itself, so the neighbours
+ * reflow frame by frame even while the JS thread is busy driving a three.js
+ * or Skia scene in a pane; on web it is a GSAP tween. This node animates
+ * WIDTH AND NOTHING ELSE, so the only layout work per frame is the reflow
+ * the collapse exists to cause.
  *
  * The child keeps its full width on a plain inner View, so text inside the pane
  * does not re-wrap on every frame of the collapse — the pane is clipped rather
@@ -74,7 +75,7 @@ export function CollapsiblePane({ width, open, fill, children, className }: Coll
 
     So the pane records the width it actually grew to, and animates from THAT.
     The sequence: opening animates 0 → (last measured, or the token on a
-    first-ever open); `onAnimationComplete` then applies `grow`, at which
+    first-ever open); the transition's `onComplete` then applies `grow`, at which
     point the explicit width is the flex BASIS and grow absorbs any remainder
     — a seamless handoff when the window has not changed, a short animated
     catch-up when it has (onLayout keeps the measurement current while
@@ -100,13 +101,18 @@ export function CollapsiblePane({ width, open, fill, children, className }: Coll
   const setGrown = (value: boolean) => pane.setState({ grownStored: value });
   const setMeasured = (value: number) => pane.setState({ measured: value });
   const contentWidth = fill ? (measured ?? width) : width;
+  const paneWidth = useKineticTransition(
+    paneWidthTransition,
+    { width: open ? contentWidth : 0 },
+    {
+      onComplete: () => {
+        if (open && fill) setGrown(true);
+      },
+    },
+  );
   return (
-    <MotionView
-      animate={{ width: open ? contentWidth : 0 }}
-      transition={TRANSITIONS.paneWidth}
-      onAnimationComplete={(key: string) => {
-        if (key === 'width' && open && fill) setGrown(true);
-      }}
+    <KineticView
+      transition={paneWidth}
       onLayout={
         fill
           ? (event: { nativeEvent: { layout: { width: number } } }) => {
@@ -142,6 +148,6 @@ export function CollapsiblePane({ width, open, fill, children, className }: Coll
       >
         {children}
       </View>
-    </MotionView>
+    </KineticView>
   );
 }

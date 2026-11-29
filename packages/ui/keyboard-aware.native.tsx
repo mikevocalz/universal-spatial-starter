@@ -1,5 +1,5 @@
 'use client';
-import Animated from 'react-native-reanimated';
+import { createMotionComponent } from 'kinetrell/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { css } from './html/css';
 
@@ -12,14 +12,15 @@ import { css } from './html/css';
  * no per-frame Android primitive — so Android content snaps instead of tracking
  * the keyboard. This library maps both onto one animated value.
  *
- * Wrapped with `createAnimatedComponent` so it can also carry a Reanimated
- * scroll handler — that is what lets a pane have BOTH keyboard avoidance and an
- * auto-hiding header without nesting two scroll views inside each other.
+ * Wrapped with Kinetrell's `createMotionComponent` so it can also carry a
+ * Kinetrell scroll handler (the pane header's `useScrollRetract`) — that is
+ * what lets a pane have BOTH keyboard avoidance and an auto-hiding header
+ * without nesting two scroll views inside each other.
  *
  * Lives in the kit so screens compose it from `@acme/ui` rather than importing
  * the library, matching every other primitive here.
  */
 export const KeyboardAwareScroll = /*#__PURE__*/ css(
-  Animated.createAnimatedComponent(KeyboardAwareScrollView),
+  createMotionComponent(KeyboardAwareScrollView),
   'KeyboardAwareScroll',
 );

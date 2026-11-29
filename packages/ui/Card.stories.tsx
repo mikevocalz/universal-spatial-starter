@@ -162,7 +162,7 @@ export const CornerCut: Story = {
   decorators: [night],
 };
 
-/** NeonBlade border-beam card: a light runs the ring, a Reanimated CSS animation on web. */
+/** NeonBlade border-beam card: a light runs the ring, a Kinetrell loop on web. */
 export const Beam: Story = {
   args: {
     variant: 'beam', preset: 'azure', title: 'Level 90 bridge',

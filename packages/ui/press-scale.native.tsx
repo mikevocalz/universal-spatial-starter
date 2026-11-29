@@ -1,18 +1,18 @@
 'use client';
 /**
- * PLATFORM FORK — native press feedback: Legend Motion spring scale.
- * Two layers by design: the outer Motion.Pressable owns the hit area and
- * layout (outerClassName), the inner MotionView carries the visual classes
- * and springs to whileTap. Pass the same alignment class to both when needed.
+ * PLATFORM FORK — native press feedback: the pressed state on the kit's
+ * `press` spring (a Kinetrell transition, motion-recipes/grammar.ts).
+ * Two layers by design: the outer Pressable owns the hit area and layout
+ * (outerClassName), the inner view carries the visual classes and springs to
+ * the pressed state. Pass the same alignment class to both when needed.
  */
-import { Motion } from '@legendapp/motion';
+import { Pressable as NativePressable } from 'react-native';
 import { css } from './html/css';
-import { MotionView } from './motion';
+import { pressState, pressTransition } from './motion-recipes/grammar.ts';
+import { KineticView, useKineticTransition } from './motion-recipes/kinetic';
+import { useInstanceStore, useStore } from './use-instance-store';
 
-const CssMotionPressable = /*#__PURE__*/ css(
-  Motion.Pressable as React.ComponentType<object>,
-  'Motion.Pressable',
-) as React.FC<React.ComponentProps<typeof Motion.Pressable> & { className?: string }>;
+const CssPressable = /*#__PURE__*/ css(NativePressable, 'PressScale.Pressable');
 
 export interface PressScaleProps {
   children?: React.ReactNode;
@@ -31,20 +31,21 @@ export interface PressScaleProps {
 export function PressScale({
   children, className, outerClassName, onPress, disabled, role, ...a11y
 }: PressScaleProps) {
+  const press = useInstanceStore(() => ({ pressed: false }));
+  const pressed = useStore(press, (s) => s.pressed);
+  const transition = useKineticTransition(pressTransition, pressed ? pressState.pressed : pressState.rest);
   return (
-    <CssMotionPressable
+    <CssPressable
       role={(role ?? 'button') as never}
       onPress={disabled ? undefined : onPress}
+      onPressIn={() => press.setState({ pressed: true })}
+      onPressOut={() => press.setState({ pressed: false })}
       className={outerClassName}
       {...a11y}
     >
-      <MotionView
-        className={className}
-        whileTap={{ scale: 0.96, opacity: 0.9 }}
-        transition={{ type: 'spring', damping: 22, stiffness: 500 }}
-      >
+      <KineticView className={className} transition={transition}>
         {children}
-      </MotionView>
-    </CssMotionPressable>
+      </KineticView>
+    </CssPressable>
   );
 }

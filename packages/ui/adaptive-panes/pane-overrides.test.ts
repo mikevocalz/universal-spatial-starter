@@ -8,7 +8,11 @@ import {
   type PaneOverrides,
   type TogglablePane,
 } from './pane-overrides.ts';
-import { TRANSITIONS } from './transitions.ts';
+import {
+  disclosureRotateTransition,
+  inspectorTransition,
+  paneWidthTransition,
+} from '../motion-recipes/grammar.ts';
 import { PANE_WIDTH_DP, REM } from './pane-widths.ts';
 import { DEFAULT_PRIMARY_WIDTH } from './resize.ts';
 import {
@@ -252,16 +256,18 @@ describe('clearPaneOverrides', () => {
   });
 });
 
-describe('TRANSITIONS', () => {
+describe('pane transitions', () => {
+  const isSpring = (t: { ease?: unknown }) => typeof t.ease === 'object' && (t.ease as { type?: string }).type === 'spring';
+
   it('keeps width on a tween — a spring reflows neighbours on every overshoot frame', () => {
-    assert.equal(TRANSITIONS.paneWidth.type, 'timing');
+    assert.equal(isSpring(paneWidthTransition), false);
   });
 
-  it('uses a spring only for the native-driven pane slide', () => {
-    const springs = Object.entries(TRANSITIONS)
-      .filter(([, t]) => t.type === 'spring')
+  it('uses a spring only for the transform-driven inspector slide', () => {
+    const springs = Object.entries({ paneWidthTransition, disclosureRotateTransition, inspectorTransition })
+      .filter(([, t]) => isSpring(t))
       .map(([name]) => name);
-    assert.deepEqual(springs, ['paneSlide']);
+    assert.deepEqual(springs, ['inspectorTransition']);
   });
 });
 

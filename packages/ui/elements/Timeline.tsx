@@ -5,7 +5,8 @@ import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { Badge } from '../Badge';
 import { Heading, List, ListItem, Paragraph, Time } from '../html';
 import type { NeonColorInput } from '../neon/colors';
-import { AnimatedView, cssAnimation } from '../progress/motion';
+import { beaconPingMotion, beaconPulseMotion, stopEnterDelay, stopEnterMotion } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion, type KineticViewProps } from '../motion-recipes/kinetic';
 import { View } from '../tw';
 import { useSizeClass } from '../use-size-class';
 import { itemSide, segmentServed, stationStates, type StationState, type TimelineAlign } from './timeline-model';
@@ -94,6 +95,18 @@ const STATION_SIZE: Record<StationState, { full: number; minimal: number }> = {
   upcoming: { full: 16, minimal: 10 },
 };
 
+/** A stop rising in, `stopStagger` after the one before it. */
+function StopEntrance({ index, play, ...props }: Omit<KineticViewProps, 'motion' | 'target'> & { index: number; play: boolean }) {
+  const motion = useKineticMotion(stopEnterMotion, { delayMs: stopEnterDelay(index) });
+  return <KineticView {...props} motion={play ? motion : undefined} target="view" />;
+}
+
+/** The current-stop beacon: a breathing ring or a ping. */
+function Beacon({ kind, still, ...props }: Omit<KineticViewProps, 'motion' | 'target'> & { kind: 'ping' | 'pulse'; still: boolean }) {
+  const motion = useKineticMotion(kind === 'ping' ? beaconPingMotion : beaconPulseMotion);
+  return <KineticView aria-hidden {...props} motion={still ? undefined : motion} target="light" />;
+}
+
 export function Timeline({
   items,
   color,
@@ -167,11 +180,7 @@ export function Timeline({
 
         return (
           <ListItem key={`${item.title}-${i}`} aria-current={current ? 'step' : undefined} className="list-none">
-            <AnimatedView
-              className={s.item()}
-              // Animated: the staggered entrance.
-              style={animate ? cssAnimation(reduced, 'enter', 360, { delay: i * 90, iterations: 1, timing: 'ease-out' }) : undefined}
-            >
+            <StopEntrance index={i} play={animate && !reduced} className={s.item()}>
               {side === 'left' ? body : align === 'alternate' && !compact ? <View className={s.spacer()} /> : null}
               <View className={s.rail()}>
                 {i > 0 ? track(segmentServed(states, i - 1), 'above') : null}
@@ -179,19 +188,12 @@ export function Timeline({
                 {/* Station size depends on its state and the variant. */}
                 <View className={s.stationWrap()} style={{ width: 28, height: 28 }}>
                   {current && dotAnim !== 'none' ? (
-                    <AnimatedView
-                      aria-hidden
+                    <Beacon
+                      kind={dotAnim === 'ping' ? 'ping' : 'pulse'}
+                      still={reduced}
                       className={`${s.ring()} ${shape} ${tone.face}`}
-                      // Animated: the current-stop beacon.
-                      style={{
-                        width: size,
-                        height: size,
-                        left: (28 - size) / 2,
-                        top: (28 - size) / 2,
-                        ...cssAnimation(reduced, dotAnim === 'ping' ? 'ping' : 'pulse', dotAnim === 'ping' ? 1400 : 1100, {
-                          timing: 'ease-out',
-                        }),
-                      }}
+                      // The ring is sized and centred on the 28px station by its state.
+                      style={{ width: size, height: size, left: (28 - size) / 2, top: (28 - size) / 2 }}
                     />
                   ) : null}
                   <View
@@ -204,7 +206,7 @@ export function Timeline({
                 </View>
               </View>
               {side === 'right' ? body : align === 'alternate' && !compact ? <View className={s.spacer()} /> : null}
-            </AnimatedView>
+            </StopEntrance>
           </ListItem>
         );
       })}

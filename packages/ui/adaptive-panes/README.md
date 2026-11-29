@@ -217,8 +217,7 @@ require moving it to `onBackInvokedCallback`.
 | `use-split-view-back` | Android `hardwareBackPress` | no-op |
 | `pane-overrides.store` | in memory until configured | `localStorage` |
 | `PaneDivider` | `PanResponder` drag + keyboard | keyboard / press only |
-| `CollapsiblePane` | Reanimated width tween (UI thread) | Legend Motion width tween |
-| `use-sticky-header` / `PaneListHeader` | Reanimated auto-hide | static header |
+| `use-sticky-header` / `PaneListHeader` | Kinetrell auto-hide (UI thread) | static header |
 | `../reserved-regions` | native module | empty, or the override |
 
 Each fork has a same-extension anchor (`.ts` beside `.ts` forks, `.tsx` beside
@@ -231,12 +230,15 @@ needs Gesture Handler and Worklets, which `@acme/ui` does not declare.
 
 ## Animation
 
-`CollapsiblePane` animates width and nothing else on its node: neighbours have
-to reflow, which a `translateX` slide would not do. The content holds its last
-width on an inner view, so text does not re-wrap and a canvas is not resized
-while the clip moves. Legend Motion runs on RN `Animated`, which cannot mix
-native- and JS-driven properties on one component, which is why rotation and
-width never share a node. Transition values live in `transitions.ts`.
+Every pane motion is a Kinetrell transition defined in
+`../motion-recipes/grammar.ts` (`paneWidthTransition`,
+`disclosureRotateTransition`, `inspectorTransition`) and played through
+`../motion-recipes/kinetic`: on the UI thread on native, on GSAP's ticker on
+web. `CollapsiblePane` animates width and nothing else on its node: neighbours
+have to reflow, which a `translateX` slide would not do. The content holds its
+last width on an inner view, so text does not re-wrap and a canvas is not
+resized while the clip moves. The pane header's hide-on-scroll is
+`stickyHeaderMotion`, scrubbed by Kinetrell's `useScrollRetract`.
 
 ## Storybook
 

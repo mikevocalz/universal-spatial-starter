@@ -1,10 +1,13 @@
 'use client';
-// RN globals (__DEV__) must exist before Reanimated evaluates on web.
-import './rn-globals-shim';
 import { tv, type VariantProps } from 'tailwind-variants';
-import { css, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { View } from './tw';
-import { AnimatedView, cssAnimation } from './progress/motion';
+import {
+  skeletonSweepDelay,
+  skeletonSweepMotion,
+  skeletonWindowDelay,
+  skeletonWindowMotion,
+} from './motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
@@ -36,11 +39,6 @@ const skeleton = /*#__PURE__*/ tv({
 });
 
 // The headlight band: starts one band-width left of the block, ends past its right edge (band is 1/3 wide).
-const SWEEP = css.keyframes({
-  from: { transform: [{ translateX: '-100%' }] },
-  to: { transform: [{ translateX: '320%' }] },
-});
-
 const BUILDINGS = { line: 14, card: 12, avatar: 4, custom: 12 } as const;
 
 export interface LoadingSkeletonProps extends VariantProps<typeof skeleton> {
@@ -51,6 +49,18 @@ export interface LoadingSkeletonProps extends VariantProps<typeof skeleton> {
   preset?: Preset;
   /** Window light colour; overrides the preset. */
   tone?: ControlTone;
+}
+
+/** A lit window breathing at its own phase. */
+function SkeletonWindow({ row, building, className }: { row: number; building: number; className: string }) {
+  const motion = useKineticMotion(skeletonWindowMotion, { delayMs: skeletonWindowDelay(row, building) });
+  return <KineticView motion={motion} target="light" className={className} />;
+}
+
+/** The headlight band sweeping one row. */
+function SkeletonSweep({ row, className }: { row: number; className: string }) {
+  const motion = useKineticMotion(skeletonSweepMotion, { delayMs: skeletonSweepDelay(row) });
+  return <KineticView motion={motion} target="band" className={className} />;
 }
 
 export function LoadingSkeleton({ variant, count = 1, className, preset, tone }: LoadingSkeletonProps) {
@@ -68,29 +78,16 @@ export function LoadingSkeleton({ variant, count = 1, className, preset, tone }:
           // Computed geometry: each building's height is a share of the block.
           <View key={i} className={s.building()} style={{ height: `${h}%` }}>
             {windows && litWindow(row, i) ? (
-              <AnimatedView
-                className={s.window({ className: light })}
-                // Animated: windows switch on and off at their own pace.
-                style={cssAnimation(reduced, 'pulse', 2400, { delay: (i * 370 + row * 210) % 2400, timing: 'ease-in-out' })}
-              />
+              reduced ? (
+                <View className={s.window({ className: light })} />
+              ) : (
+                <SkeletonWindow row={row} building={i} className={s.window({ className: light })} />
+              )
             ) : null}
           </View>
         ))}
       </View>
-      {reduced ? null : (
-        <AnimatedView
-          className={s.sweep()}
-          // Animated: the headlight sweep, a Reanimated CSS loop staggered per row.
-          style={{
-            animationName: SWEEP as unknown as CSSAnimationKeyframes,
-            animationDuration: '1600ms',
-            animationDelay: `${row * 120}ms`,
-            animationTimingFunction: 'ease-in-out',
-            animationIterationCount: 'infinite',
-            animationFillMode: 'both',
-          }}
-        />
-      )}
+      {reduced ? null : <SkeletonSweep row={row} className={s.sweep()} />}
     </View>
   );
 

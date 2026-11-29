@@ -1,21 +1,23 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { compileMotion, type MotionDefinition } from 'kinetrell/core';
+import { createGsapTimeline } from 'kinetrell/web/gsap';
 import { useInstanceStore, useStore } from '../use-instance-store';
 
-/** Intro progress, 0 to 1. A plain number on web, a SharedValue on native. */
+/** Intro progress, 0 to 1. A plain number on web, the playing motion on native. */
 export type IntroProgress = number;
 
-const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
-
 /**
- * Chart intro on web: 0 to 1 over `duration` ms with an ease-out.
+ * Chart intro on web: the grammar intro (barIntroMotion and its siblings) as
+ * a GSAP timeline over a plain object, on GSAP's ticker.
  *
  * On CanvasKit, Skia props fed from Reanimated shared values do not draw
- * (static props do, see use-web-phase), so web steps the progress with
- * requestAnimationFrame in a per-instance zustand store and the canvas
- * redraws for the length of the intro only. Reduced motion starts at 1.
+ * (static props do, see use-web-phase), so web copies the progress into a
+ * per-instance zustand store on each timeline update and the canvas redraws
+ * for the length of the intro only. Reduced motion starts at 1.
  */
-export function useIntro(duration: number, reduced: boolean): IntroProgress {
+export function useIntro(intro: MotionDefinition, reduced: boolean): IntroProgress {
+  const compiled = useMemo(() => compileMotion(intro), [intro]);
   const store = useInstanceStore(() => ({ p: reduced ? 1 : 0 }));
   const p = useStore(store, (s) => s.p);
   useEffect(() => {
@@ -23,16 +25,14 @@ export function useIntro(duration: number, reduced: boolean): IntroProgress {
       store.setState({ p: 1 });
       return;
     }
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      store.setState({ p: easeOutCubic(t) });
-      if (t < 1) frame = requestAnimationFrame(tick);
+    const value = { p: 0 };
+    const timeline = createGsapTimeline(compiled, { intro: value }, { paused: true });
+    timeline.eventCallback('onUpdate', () => store.setState({ p: value.p }));
+    timeline.play();
+    return () => {
+      timeline.kill();
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [duration, reduced, store]);
+  }, [compiled, reduced, store]);
   return reduced ? 1 : p;
 }
 

@@ -4,7 +4,8 @@ import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveTone, type Tone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import type { NeonColorInput } from './neon/colors';
-import { AnimatedView, cssAnimation } from './progress/motion';
+import { dotFlickerMotion, dotPulseMotion } from './motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { View, Text } from './tw';
 import { badgeLegacyLook, type LegacyBadgeTone } from './surface-look';
 import { TYPE_SCALE_TV } from './type-scale';
@@ -71,6 +72,12 @@ export interface BadgeProps {
   glow?: boolean;
 }
 
+/** The status light's breath or flicker loop. */
+function StatusLight({ kind, className }: { kind: 'pulse' | 'flicker'; className: string }) {
+  const motion = useKineticMotion(kind === 'pulse' ? dotPulseMotion : dotFlickerMotion);
+  return <KineticView aria-hidden motion={motion} target="light" className={className} />;
+}
+
 export function Badge({
   label,
   className,
@@ -119,14 +126,11 @@ export function Badge({
     <View className={s.root({ className })}>
       {fill === 'solid' ? <View aria-hidden className={s.plate({ className: t.side })} /> : null}
       <View className={s.face({ className: `${face} ${glow ? t.glow : ''}` })}>
-        {dot !== 'none' ? (
-          <AnimatedView
-            aria-hidden
-            className={s.dot({ className: dotFill })}
-            // Animated: the status light's pulse or flicker loop.
-            style={dot === 'solid' ? undefined : cssAnimation(reduced, dot, dot === 'pulse' ? 1100 : 2200, { timing: 'ease-in-out' })}
-          />
-        ) : null}
+        {dot === 'none' ? null : dot === 'solid' || reduced ? (
+          <View aria-hidden className={s.dot({ className: dotFill })} />
+        ) : (
+          <StatusLight kind={dot} className={s.dot({ className: dotFill })} />
+        )}
         <Text className={s.label({ className: text })}>{label}</Text>
       </View>
     </View>

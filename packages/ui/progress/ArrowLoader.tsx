@@ -5,8 +5,35 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { View } from '../tw';
-import { AnimatedView, cssAnimation, cssTransition } from './motion';
+import { arrowFillTransition, arrowMarchDelay, arrowMarchMotion } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion, useKineticTransition, type KineticViewProps } from '../motion-recipes/kinetic';
 import { clampInt, isIndeterminate, litCount, progressA11y, progressFraction } from './progress-model';
+
+type CellProps = Omit<KineticViewProps, 'motion' | 'target' | 'transition'> & {
+  /** march: the indeterminate wave; still: indeterminate under reduced motion; lit and dim: the value fill. */
+  mode: 'march' | 'still' | 'lit' | 'dim';
+  speedMs: number;
+  delayMs: number;
+};
+
+/** Chevron at rest; lit ones are full, the rest dim. */
+const DIM = 0.22;
+
+function MarchingCell({ speedMs, delayMs, ...props }: Omit<CellProps, 'mode'>) {
+  const motion = useKineticMotion(arrowMarchMotion(speedMs), { delayMs });
+  return <KineticView {...props} motion={motion} target="cell" />;
+}
+
+function FillCell({ lit, ...props }: Omit<CellProps, 'mode' | 'speedMs' | 'delayMs'> & { lit: boolean }) {
+  const transition = useKineticTransition(arrowFillTransition, { opacity: lit ? 1 : DIM });
+  return <KineticView {...props} transition={transition} />;
+}
+
+function ArrowCell({ mode, speedMs, delayMs, style, ...props }: CellProps) {
+  if (mode === 'march') return <MarchingCell {...props} style={style} speedMs={speedMs} delayMs={delayMs} />;
+  if (mode === 'still') return <KineticView {...props} style={style} />;
+  return <FillCell {...props} style={style} lit={mode === 'lit'} />;
+}
 
 /**
  * A subway direction strip: solid chevrons on a route-coloured bar that light
@@ -86,19 +113,15 @@ export function ArrowLoader({
       {Array.from({ length: n }, (_, i) => {
         const on = order(i) < lit;
         return (
-          <AnimatedView
+          <ArrowCell
             key={i}
             aria-hidden
             className={s.cell()}
-            // Animated: the lit wave (keyframes) or the value fill (transition). Size is computed from props.
-            style={{
-              width: size,
-              height: size,
-              opacity: busy ? (reduced ? 1 : 0.22) : on ? 1 : 0.22,
-              ...(busy
-                ? cssAnimation(reduced, 'march', speed * 1.6, { delay: (order(i) * speed) / n })
-                : cssTransition(reduced, 200)),
-            }}
+            // Cell size is computed from props.
+            style={{ width: size, height: size }}
+            mode={busy ? (reduced ? 'still' : 'march') : on ? 'lit' : 'dim'}
+            speedMs={speed}
+            delayMs={arrowMarchDelay(order(i), n, speed)}
           >
             {[-1, 1].map((sign) => (
               <View
@@ -115,7 +138,7 @@ export function ArrowLoader({
                 }}
               />
             ))}
-          </AnimatedView>
+          </ArrowCell>
         );
       })}
     </View>

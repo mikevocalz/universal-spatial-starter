@@ -5,7 +5,8 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { Text, View } from '../tw';
-import { AnimatedView, cssAnimation } from './motion';
+import { arcLapMotion } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import {
   clampInt, isIndeterminate, litCount, percentLabel, progressA11y, progressFraction, resolveSize, ringAngles,
 } from './progress-model';
@@ -70,6 +71,16 @@ const ring = /*#__PURE__*/ tv({
   },
 });
 
+/** The lit arc lapping the ring; still under reduced motion. */
+function ArcLayer({ className, still, children }: { className: string; still: boolean; children: React.ReactNode }) {
+  const motion = useKineticMotion(arcLapMotion);
+  return (
+    <KineticView aria-hidden className={className} motion={still ? undefined : motion} target="arc">
+      {children}
+    </KineticView>
+  );
+}
+
 export function CircularProgress({
   value,
   max = 100,
@@ -124,14 +135,9 @@ export function CircularProgress({
       </View>
 
       {busy ? (
-        <AnimatedView
-          aria-hidden
-          className={s.layer()}
-          // Animated: the lit arc laps the ring.
-          style={cssAnimation(reduced, 'spin', 1400)}
-        >
+        <ArcLayer className={s.layer()} still={reduced}>
           {angles.slice(0, arc).map((a, i) => segment(a, i === arc - 1 ? tone.top : tone.face, `arc-${i}`))}
-        </AnimatedView>
+        </ArcLayer>
       ) : null}
 
       {/* Badge face over a depth plate stepped down and right; sizes are computed from the token size. */}

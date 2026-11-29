@@ -13,6 +13,7 @@ import { View } from '../tw';
 import { curvePath, linePoints, nearestIndex, type PathCommand, type Point } from './chart-model';
 import { GLOW_BLUR, type LinePlotProps } from './LinePlot.types';
 import { useIntro, useIntroValue } from './use-intro';
+import { lineIntroMotion } from '../motion-recipes/grammar.ts';
 
 type PointerLike = { nativeEvent: { offsetX?: number; locationX?: number } };
 
@@ -40,7 +41,7 @@ export default function LinePlotSkia({
   const box = useMemo(() => ({ width, height, padX: pad, padY: pad }), [width, height, pad]);
   const selection = useInstanceStore<{ index: number }>(() => ({ index: -1 }));
   const selected = useStore(selection, (s) => s.index);
-  const progress = useIntro(900, reduced);
+  const progress = useIntro(lineIntroMotion, reduced);
   // Left-to-right reveal. A number on web, a shared value on native (the
   // non-smooth curve fallback), so the clip is mapped through useIntroValue.
   const reveal = useIntroValue(progress, (p) => {

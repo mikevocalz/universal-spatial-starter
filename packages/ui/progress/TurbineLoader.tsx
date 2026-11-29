@@ -5,7 +5,8 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { View } from '../tw';
-import { AnimatedView, cssAnimation, cssTransition } from './motion';
+import { sloshMotion, spinMotion, tankFillTransition } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import {
   clampInt, isIndeterminate, progressA11y, progressFraction, resolveSize, ringAngles,
 } from './progress-model';
@@ -64,6 +65,49 @@ const roof = /*#__PURE__*/ tv({
     hub: 'absolute rounded-full border-2 border-ink-950 bg-ink-50',
   },
 });
+
+// Water fills up from the tank floor.
+const FROM_BOTTOM = { transformOrigin: 'bottom' } as const;
+/** Water level while indeterminate under reduced motion: a still, half-full tank. */
+const STILL_LEVEL = 0.55;
+
+function SloshingWater({ className }: { className: string }) {
+  const motion = useKineticMotion(sloshMotion);
+  return <KineticView className={className} style={FROM_BOTTOM} motion={motion} target="water" />;
+}
+
+function FilledWater({ className, level }: { className: string; level: number }) {
+  const transition = useKineticTransition(tankFillTransition, { scaleY: level });
+  return <KineticView className={className} style={FROM_BOTTOM} transition={transition} />;
+}
+
+/** The water in the tank: at the value, or rocking while indeterminate. */
+function TankWater({ className, mode, level }: { className: string; mode: 'slosh' | 'still' | 'fill'; level: number }) {
+  if (mode === 'slosh') return <SloshingWater className={className} />;
+  if (mode === 'still') {
+    return <KineticView className={className} style={[FROM_BOTTOM, { transform: [{ scaleY: STILL_LEVEL }] }]} />;
+  }
+  return <FilledWater className={className} level={level} />;
+}
+
+function SpinningBlades({ className, periodMs, reverse, children }: { className: string; periodMs: number; reverse: boolean; children: React.ReactNode }) {
+  const motion = useKineticMotion(spinMotion(periodMs, reverse));
+  return (
+    <KineticView className={className} motion={motion} target="rotor">
+      {children}
+    </KineticView>
+  );
+}
+
+/** The exhaust fan, turning once per `periodMs` while there is work left. */
+function FanBlades({ spin, periodMs, reverse, className, children }: { spin: boolean; periodMs: number; reverse: boolean; className: string; children: React.ReactNode }) {
+  if (!spin) return <KineticView className={className}>{children}</KineticView>;
+  return (
+    <SpinningBlades className={className} periodMs={periodMs} reverse={reverse}>
+      {children}
+    </SpinningBlades>
+  );
+}
 
 export function TurbineLoader({
   color,
@@ -141,14 +185,10 @@ export function TurbineLoader({
             className={s.tank({ className: `${tone.deep} ${tone.keyline}` })}
             style={{ left: tankLeft, top: tankTop, width: tankW, height: tankH }}
           >
-            <AnimatedView
+            <TankWater
               className={`absolute inset-0 ${tone.face}`}
-              // Animated: water level (transition) or the rocking tank (keyframes).
-              style={{
-                transformOrigin: 'bottom',
-                transform: [{ scaleY: busy ? (reduced ? 0.55 : 0.3) : fraction }],
-                ...(busy ? cssAnimation(reduced, 'slosh', 2400, { timing: 'ease-in-out' }) : cssTransition(reduced, 420)),
-              }}
+              mode={busy ? (reduced ? 'still' : 'slosh') : 'fill'}
+              level={fraction}
             />
             <View className={s.hoop()} style={{ top: '30%' }} />
             <View className={s.hoop()} style={{ top: '68%' }} />
@@ -174,13 +214,7 @@ export function TurbineLoader({
         className={s.housing({ className: `${tone.keyline} ${glow}` })}
         style={{ left: fanLeft, top: fanTop, width: fan, height: fan }}
       >
-        <AnimatedView
-          className={s.blades()}
-          // Animated: the fan revolution.
-          style={spinning
-            ? cssAnimation(reduced, direction === 'clockwise' ? 'spin' : 'spinReverse', speed)
-            : undefined}
-        >
+        <FanBlades className={s.blades()} spin={spinning && !reduced} periodMs={speed} reverse={direction !== 'clockwise'}>
           {blades.map((a) => (
             <View key={a} className={s.arm()} style={{ transform: [{ rotate: `${a}deg` }] }}>
               <View
@@ -189,7 +223,7 @@ export function TurbineLoader({
               />
             </View>
           ))}
-        </AnimatedView>
+        </FanBlades>
         <View className={s.hub()} style={{ width: hub, height: hub }} />
       </View>
 

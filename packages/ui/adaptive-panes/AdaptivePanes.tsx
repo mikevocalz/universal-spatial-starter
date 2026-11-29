@@ -29,12 +29,13 @@ import {
 } from 'react';
 import { Freeze } from './pane-freeze';
 import { useInstanceStore } from '../use-instance-store';
-import { I18nManager, View as NativeView, type LayoutChangeEvent, useWindowDimensions } from 'react-native';
+import { I18nManager, View as NativeView, type LayoutChangeEvent, type ViewStyle, useWindowDimensions } from 'react-native';
 import { useStore } from 'zustand';
 import { View } from '../tw';
 import { Aside, Main, Section } from '../html';
 import { SafeArea } from '../SafeArea';
-import { MotionView } from '../motion';
+import { inspectorTransition } from '../motion-recipes/grammar.ts';
+import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { isCollapsed } from './constants';
 import { resolvePaneVisibility } from './pane-overrides';
 import { CollapsiblePane } from './CollapsiblePane';
@@ -659,18 +660,17 @@ function AdaptivePanesNavigator({
           beside it.
         */}
         {/*
-          Legend Motion (never moti) drives the drawer. It stays MOUNTED and
-          animates between open and closed instead of being unmounted by
-          AnimatePresence — the exit transition did not run reliably through the
-          kit's css-wrapped MotionView, which left the panel stuck on screen.
-          TRANSFORM-ONLY, never opacity-from-0, so a stalled animation still
-          leaves a readable panel. pointerEvents is dropped while closed so the
-          parked drawer cannot swallow taps meant for the grid.
+          A Kinetrell transition (inspectorTransition, a spring) drives the
+          drawer. It stays MOUNTED and slides between open and closed rather
+          than being unmounted on close. TRANSFORM-ONLY, never opacity-from-0,
+          so a stalled animation still leaves a readable panel. pointerEvents is
+          dropped while closed so the parked drawer cannot swallow taps meant
+          for the grid.
         */}
         {inspectorPane ? (
-          <MotionView
-            pointerEvents={inspectorOpen ? 'auto' : 'none'}
-            aria-hidden={!inspectorOpen}
+          <InspectorDrawer
+            open={inspectorOpen}
+            closedX={inspectorLayout.closedX}
             className={`absolute bottom-0 top-0 ${
               inspectorLayout.edge === 'right' ? 'border-l' : 'border-r'
             } ${PANE_DIVIDER} bg-surface shadow-overlay`}
@@ -678,19 +678,41 @@ function AdaptivePanesNavigator({
               width: inspectorLayout.width,
               ...(inspectorLayout.edge === 'right' ? { right: 0 } : { left: 0 }),
             }}
-            animate={{ x: inspectorOpen ? 0 : inspectorLayout.closedX }}
-            transition={{ type: 'spring', damping: 32, stiffness: 140, mass: 1.1 }}
           >
             <Aside className="flex-1">
               <PaneContent open={inspectorOpen}>{inspectorPane}</PaneContent>
             </Aside>
-          </MotionView>
+          </InspectorDrawer>
         ) : null}
       </SafeArea>
     </AdaptivePanesContext>
   );
 }
 
+
+/** The inspector drawer, parked off its edge when closed and sprung in when opened. */
+function InspectorDrawer({
+  open, closedX, className, style, children,
+}: {
+  open: boolean;
+  closedX: number;
+  className: string;
+  style: ViewStyle;
+  children: React.ReactNode;
+}) {
+  const slide = useKineticTransition(inspectorTransition, { x: open ? 0 : closedX });
+  return (
+    <KineticView
+      pointerEvents={open ? 'auto' : 'none'}
+      aria-hidden={!open}
+      className={className}
+      style={style}
+      transition={slide}
+    >
+      {children}
+    </KineticView>
+  );
+}
 /**
  * The adaptive list-detail host: up to three tiled panes (two
  * {@linkcode AdaptivePanes.Column}s plus the detail) and an

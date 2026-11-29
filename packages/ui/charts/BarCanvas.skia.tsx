@@ -9,6 +9,7 @@ import type { ShadeSteps } from '../neon/shade';
 import { buildingWindows, type Bar, type BarLayout } from './chart-model';
 import type { Preset } from './preset-tones';
 import { useIntro, useIntroValue } from './use-intro';
+import { barIntroMotion } from '../motion-recipes/grammar.ts';
 
 export interface BarCanvasProps {
   layout: BarLayout;
@@ -110,7 +111,7 @@ export default function BarCanvas({
   layout, width, height, orientation, shades, light, preset, selected, windows, crown, glow, reduced, radius = 0,
 }: BarCanvasProps) {
   const vertical = orientation === 'vertical';
-  const progress = useIntro(700, reduced);
+  const progress = useIntro(barIntroMotion, reduced);
   const transform = useIntroValue(progress, vertical ? scaleY : scaleX);
 
   const shapes = useMemo(
