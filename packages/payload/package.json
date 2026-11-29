@@ -11,8 +11,7 @@
     "./env": "./src/env.ts",
     "./bags": "./src/bags/merge.ts",
     "./staged-upload": "./src/storage/stagedUpload.ts",
-    "./handler": "./src/handler.ts",
-    "./storefront": "./src/storefront.ts"
+    "./handler": "./src/handler.ts"
   },
   "scripts": {
     "lint": "eslint",
