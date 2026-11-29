@@ -1,7 +1,7 @@
 import type { CollectionBeforeChangeHook, CollectionConfig, Field } from 'payload';
 import { APIError } from 'payload';
 import { hasRole, MODEL_EDITORS } from '../access/helpers.ts';
-import { STAFF_ROLES, userHasRole } from '../access/roles.ts';
+import { isServiceAccountUser, STAFF_ROLES, userHasRole } from '../access/roles.ts';
 import { modelUploadEndpoints, SPATIAL_MODELS_SLUG } from '../models/endpoints.ts';
 import { readGlb } from '../models/glb.ts';
 import { checkModelFile, MODEL_FILE_MESSAGES } from '../models/modelFile.ts';
@@ -59,8 +59,10 @@ export const SpatialModels: CollectionConfig = {
   },
   versions: false,
   access: {
-    // Customers load approved models; every staff role sees all of them.
-    read: ({ req }) => userHasRole(req.user, STAFF_ROLES) || { status: { equals: 'approved' } },
+    // Customers load approved models; every staff role sees all of them. The
+    // Medusa sync's service account reads them too, so the Medusa Admin
+    // product widget can tell "in review" from "missing" (Prompt 3, M3).
+    read: ({ req }) => userHasRole(req.user, STAFF_ROLES) || isServiceAccountUser(req.user) || { status: { equals: 'approved' } },
     create: hasRole(MODEL_EDITORS),
     update: hasRole(MODEL_EDITORS),
     delete: hasRole(['admin', 'merchandiser']),

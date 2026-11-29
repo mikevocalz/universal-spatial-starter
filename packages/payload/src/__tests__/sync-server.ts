@@ -77,6 +77,28 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(result));
       return;
     }
+    // A signed-in staff member for the merchant walkthrough
+    // (apps/medusa/integration-tests/http/merchant-walkthrough.spec.ts):
+    // signs up through Better Auth, takes the role, signs in, and answers
+    // with the session cookie the test then sends as that person.
+    if (url.pathname === '/__test/staff-session' && req.method === 'POST') {
+      const body: Buffer[] = [];
+      for await (const chunk of req) body.push(chunk as Buffer);
+      const { email, role } = JSON.parse(Buffer.concat(body).toString()) as { email: string; role: string };
+      const origin = process.env.BETTER_AUTH_URL!;
+      const auth = (path: string, data: unknown) =>
+        handlePayloadRequest(new Request(`${origin}/payload-api/auth/${path}`, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(data) }));
+      const password = 'walkthrough horse battery';
+      const signUp = await auth('sign-up/email', { email, password, name: role });
+      if (signUp.status !== 200) throw new Error(`sign-up answered ${signUp.status}: ${await signUp.text()}`);
+      const { docs } = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      await payload.update({ collection: 'users', id: docs[0]!.id, data: { role } as never, overrideAccess: true });
+      const signIn = await auth('sign-in/email', { email, password });
+      if (signIn.status !== 200) throw new Error(`sign-in answered ${signIn.status}: ${await signIn.text()}`);
+      const cookie = signIn.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ cookie, origin }));
+      return;
+    }
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(chunk as Buffer);
     const headers = new Headers();
