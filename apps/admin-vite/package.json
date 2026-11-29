@@ -19,6 +19,7 @@
     "@better-auth/passkey": "catalog:",
     "@delmaredigital/payload-better-auth": "catalog:",
     "@payloadcms/db-postgres": "catalog:",
+    "@payloadcms/plugin-seo": "catalog:",
     "@payloadcms/tanstack-start": "catalog:",
     "@payloadcms/ui": "catalog:",
     "@tanstack/react-router": "catalog:",
