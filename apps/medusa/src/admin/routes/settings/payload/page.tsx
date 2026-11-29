@@ -148,7 +148,7 @@ const PayloadSettingsPage = () => {
             checks every product at once, for example after Payload was down.
           </Text>
         </div>
-        <Button size="small" variant="secondary" onClick={() => void start()} isLoading={starting} disabled={!status?.configured || running || starting}>
+        <Button size="small" variant="secondary" className="shrink-0" onClick={() => void start()} isLoading={starting} disabled={!status?.configured || running || starting}>
           {running ? "Syncing…" : "Sync now"}
         </Button>
       </div>

@@ -6,8 +6,9 @@
 // `/products/:id/commerce` endpoint (medusa/commerce.ts), which holds the
 // Medusa key; the browser never talks to Medusa.
 //
-// Styles use Payload admin's theme variables (--theme-elevation-*, --base,
-// --theme-success-*, --theme-warning-*) so the panel follows light and dark.
+// Styles use the Payload 4 admin's design tokens (--color-border,
+// --color-text-*, --spacer-*, --field-border-radius), read from the running
+// admin, so the panel follows its light and dark themes. Each has a fallback.
 import { useConfig, useDocumentInfo } from '@payloadcms/ui';
 import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import type { CommerceStatus, VariantCommerce } from '../medusa/commerce.ts';
@@ -15,18 +16,18 @@ import type { CommerceStatus, VariantCommerce } from '../medusa/commerce.ts';
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'done'; status: CommerceStatus };
 
 const box: CSSProperties = {
-  border: '1px solid var(--theme-elevation-150)',
-  borderRadius: 'var(--style-radius-m, 4px)',
-  padding: 'calc(var(--base) * 0.75)',
-  marginBottom: 'var(--base)',
+  border: '1px solid var(--color-border, #e6e6e6)',
+  borderRadius: 'var(--field-border-radius, 5px)',
+  padding: 'var(--spacer-3, 1rem)',
+  marginBottom: 'var(--spacer-4, 1.5rem)',
   display: 'grid',
-  gap: 'calc(var(--base) * 0.5)',
+  gap: 'var(--spacer-2, 0.5rem)',
 };
 const label: CSSProperties = { fontSize: 13, fontWeight: 600, margin: 0 };
-const muted: CSSProperties = { fontSize: 13, color: 'var(--theme-elevation-600)', margin: 0, lineHeight: 1.45 };
+const muted: CSSProperties = { fontSize: 13, color: 'var(--color-text-secondary, rgba(0, 0, 0, 0.5))', margin: 0, lineHeight: 1.45 };
 const row: CSSProperties = { display: 'grid', gridTemplateColumns: '1fr auto', gap: 4, fontSize: 13, alignItems: 'baseline' };
-const link: CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--theme-text)', textDecoration: 'underline', textUnderlineOffset: 3 };
-const bar = (width: string): CSSProperties => ({ height: 12, width, borderRadius: 3, background: 'var(--theme-elevation-100)' });
+const link: CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--color-text, inherit)', textDecoration: 'underline', textUnderlineOffset: 3 };
+const bar = (width: string): CSSProperties => ({ height: 12, width, borderRadius: 3, background: 'var(--color-border, #e6e6e6)' });
 
 function money(amount: number, currency: string): string {
   try {
@@ -38,8 +39,8 @@ function money(amount: number, currency: string): string {
 
 function stock(variant: VariantCommerce): { text: string; tone: CSSProperties } {
   if (variant.inventory_quantity === null) return { text: 'Not tracked', tone: muted };
-  if (variant.inventory_quantity > 0) return { text: `${variant.inventory_quantity} in stock`, tone: { color: 'var(--theme-success-750, inherit)' } };
-  return { text: variant.allow_backorder ? 'Out of stock, backorders on' : 'Out of stock', tone: { color: 'var(--theme-warning-750, inherit)' } };
+  if (variant.inventory_quantity > 0) return { text: `${variant.inventory_quantity} in stock`, tone: { color: 'var(--color-text-success, inherit)' } };
+  return { text: variant.allow_backorder ? 'Out of stock, backorders on' : 'Out of stock', tone: { color: 'var(--color-text-warning, inherit)' } };
 }
 
 function Body({ status }: { status: CommerceStatus }) {
