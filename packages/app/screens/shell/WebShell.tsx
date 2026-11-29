@@ -187,10 +187,11 @@ function DrawerContents({ model, selectedId, mode, canPin, onNavigate }: { model
  * The drawer opens from the left and its overlay stops at the rail. From `xl`
  * it can be pinned beside the content; the rail never moves.
  */
-// The guest bag merge pulls in the auth client (Better Auth, WebAuthn). It
-// mounts on the client only, from its own chunk, so no route's first load
-// pays for it and the server render never reads the session.
-const GuestBagMerge = lazy(() => import('../../account/use-guest-bag-merge').then((m) => ({ default: m.GuestBagMerge })));
+// The session effects (guest bag merge, provider identities) pull in the
+// auth client (Better Auth, WebAuthn). They mount on the client only, from
+// their own chunk, so no route's first load pays for them and the server
+// render never reads the session.
+const SessionEffects = lazy(() => import('../../account/session-effects').then((m) => ({ default: m.SessionEffects })));
 const subscribeNothing = () => () => undefined;
 const useOnClient = () => useSyncExternalStore(subscribeNothing, () => true, () => false);
 
@@ -232,7 +233,7 @@ export function WebShell({ model, children }: { model: ShellModel; children: Rea
     <View style={{ direction: 'ltr' }} className="min-h-0 flex-1 flex-row bg-bg">
       {onClient ? (
         <Suspense fallback={null}>
-          <GuestBagMerge />
+          <SessionEffects />
         </Suspense>
       ) : null}
       <Link href="#main">

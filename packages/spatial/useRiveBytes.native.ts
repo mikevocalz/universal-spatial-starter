@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
+import { captureDomainError } from '@acme/observability';
 import { useInstanceStore, useStore } from '@acme/ui';
 
 /**
@@ -28,7 +29,9 @@ export function useRiveBytes(
       const copy = data.slice().buffer as ArrayBuffer;
       if (live) store.setState({ bytes: copy });
     })().catch((error: unknown) => {
-      if (live) onError?.(error instanceof Error ? error : new Error(String(error)));
+      if (!live) return;
+      captureDomainError('assets.3d', error, { kind: 'rive', stage: 'read-bytes' });
+      onError?.(error instanceof Error ? error : new Error(String(error)));
     });
     return () => {
       live = false;

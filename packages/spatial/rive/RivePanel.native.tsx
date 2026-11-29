@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { Fit, RiveView, useRiveFile, useViewModelInstance, type RiveError, type ViewModelInstance } from '@rive-app/react-native';
+import { captureDomainError } from '@acme/observability';
 import { useInstanceStore, useStore } from '@acme/ui';
 import type { RivePanelContract, RivePanelProps, RivePanelStatus, RivePropertyKind } from './RivePanel.types';
 import { RivePanelFrame } from './RivePanelFrame';
@@ -108,6 +109,13 @@ export function RivePanel<C extends RivePanelContract>({ source, contract, value
       : riveFile && instance
         ? { kind: 'ready' }
         : { kind: 'loading' };
+
+  // One report per distinct failure: a missing contract property, a file
+  // that fails to load or a runtime error from the view.
+  const errorMessage = status.kind === 'error' ? status.message : null;
+  useEffect(() => {
+    if (errorMessage) captureDomainError('assets.3d', new Error(errorMessage), { kind: 'rive', viewModel: contract.viewModel });
+  }, [errorMessage, contract.viewModel]);
 
   return (
     <RivePanelFrame status={status} label={label} aspectRatio={aspectRatio} className={className}>
