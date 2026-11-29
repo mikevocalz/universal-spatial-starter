@@ -8,13 +8,15 @@ struct DrawerScrim: View {
   let action: () -> Void
 
   var body: some View {
-    Color.black.opacity(0.25)
+    // `Color(white:opacity:)` is a View. `Color.black.opacity(_:)` resolves to
+    // `ShapeStyle.opacity` in the iOS 27.1 SDK and has no `ignoresSafeArea`.
+    Color(white: 0, opacity: 0.25)
       .ignoresSafeArea()
       .contentShape(Rectangle())
       .onTapGesture(perform: action)
       .accessibilityElement()
       .accessibilityLabel(label)
       .accessibilityAddTraits(.isButton)
-      .accessibilityAction(perform: action)
+      .accessibilityAction(.default, action)
   }
 }
