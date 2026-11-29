@@ -8,8 +8,9 @@ import { useSwiftUIColors } from './use-swiftui-colors.ios';
  * Apple: the Host with `seedColor` set to `swiftUIColors(scheme).tint`
  * (packages/theme/native-roles.ts), so Toggle tracks, Slider fills, Picker
  * selections and borderless buttons draw in the ATELIER accent instead of
- * system blue. The scheme is the app's (the system's), and `colorScheme` is
- * set to it so the SwiftUI subtree and its tint never disagree. A caller that
+ * system blue. The scheme is Uniwind's (`use-swiftui-colors.ios.ts`): the
+ * system's, or dark inside a `NightScope`. `colorScheme` is set to it so the
+ * SwiftUI subtree and its tint never disagree. A caller that
  * forces `colorScheme` gets the tint for that scheme; a caller's own
  * `seedColor` wins outright.
  */

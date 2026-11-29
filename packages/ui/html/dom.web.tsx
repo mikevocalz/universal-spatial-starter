@@ -93,7 +93,8 @@ export interface PressBaseProps extends P {
   role?: string;
   'aria-label'?: string;
   'aria-disabled'?: boolean;
-  'aria-checked'?: boolean;
+  /** `'mixed'` is a checkbox's indeterminate state. */
+  'aria-checked'?: boolean | 'mixed';
   'aria-hidden'?: boolean;
   'aria-busy'?: boolean;
   'aria-describedby'?: string;
@@ -103,7 +104,7 @@ export interface PressBaseProps extends P {
   accessibilityLabel?: string;
   /** RN's hint prop; on web it lands as aria-description on the element. */
   accessibilityHint?: string;
-  accessibilityState?: { checked?: boolean; disabled?: boolean; selected?: boolean };
+  accessibilityState?: { checked?: boolean | 'mixed'; disabled?: boolean; selected?: boolean };
 }
 
 // RN views default to display:flex — raw DOM elements don't, so seed it
