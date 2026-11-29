@@ -64,3 +64,129 @@ The four `.riv` files in `packages/assets/rive/` are new work authored in this r
 | `game-controls.riv` | `rive-src/game-controls/scene.rml` | Space Grotesk, as above |
 
 The OFL allows embedding the font in a document. None of the files carry scripts, so they are unsigned builds that the web runtime accepts as they are.
+## ATELIER imagery
+
+Every photograph below is original: generated on 2026-11-28 from text prompts written for ATELIER (templates in the asset pack's `catalog/build_catalog.py`), with no reference images and no third-party photography. The products are original designs. The source logs are the asset pack's `PROVENANCE-pilot.md` and `PROVENANCE-catalog.md`; this table copies their generator, model and source id for every image marked OK. Figma AI images are also in the Figma file "ATELIER pilot imagery" (https://www.figma.com/design/AwILfVadXDN4A9FnWRqAkH); ElevenLabs images are in the flow https://elevenlabs.io/app/flows/6JzlY7XuUxlrsqk3ED2p; ReactVision images are in the ReactVision team asset library.
+
+Paths are under `packages/assets/`. `seed/media/` holds the originals for the W5 seed and the Bunny upload; nothing imports them, so no bundle carries them. `images/` is the bundled starter set, built by `node tooling/build-starter-images.mjs <pack>`.
+
+### Not shipped
+
+Six catalog images are marked "Check" in the pack's log and stay out of the repo until they are regenerated or approved: `arbor-extending-table-packshot` (leaf seam not visible), `atlas-task-chair-packshot` (base may have five spokes, not four), `brim-bar-stool-lifestyle` (one stool shown, not a pair), `dune-sofa-lifestyle` (extra coffee table cropped at the bottom edge), `grove-round-table-lifestyle` (base reads as a chunky pedestal, not three blades) and `sable-wardrobe-lifestyle` (door reeding hard to see). The pack's superseded and replaced first passes are not in the repo either.
+
+### Processing
+
+- Renditions: sharp 0.35.5 (resolved from Next.js), Lanczos3 resize, webp quality 80, plus a 16 px webp placeholder per image in `images/manifest.ts` and `images/manifest.native.ts`. Native ships the first width listed, web the last.
+- Hero upscale: the three heroes are 1536 px wide. The 2560 px web renditions are a Lanczos3 resample with a 0.6 sigma unsharp mask. A resample adds no detail; it only lets next/image serve a sharper srcset step on 1440-wide, 2x screens than the 1536 original would. An ML super-resolution pass (Real-ESRGAN ncnn, BSD-3) was tried and not run: this session was not permitted to clear the macOS quarantine flag on the downloaded binary. Regenerating the heroes at 2560 px or running that upscaler replaces these files with no code change.
+- Halo floor lamp: its lifestyle scene is 4:5, not 3:2, as generated.
+
+| Original (`seed/media/`) | Size | Source | Model | Source id | Bundled renditions (`images/`) |
+| --- | --- | --- | --- | --- | --- |
+| `heroes/home-hero.jpg` | 1536x864 | Figma AI | gpt-image-2.5-flare | node 1:18 | `images/heroes/home-hero-1536.webp`, `images/heroes/home-hero-2560.webp` |
+| `heroes/collection-dining-hero.jpg` | 1536x864 | Figma AI | gpt-image-2.5-flare | node 1:6 | `images/heroes/collection-dining-hero-1536.webp`, `images/heroes/collection-dining-hero-2560.webp` |
+| `heroes/showroom-hero.jpg` | 1536x864 | Figma AI | gpt-image-2.5-flare | node 1:7 | `images/heroes/showroom-hero-1536.webp`, `images/heroes/showroom-hero-2560.webp` |
+| `products/arc-sofa-packshot.jpg` | 928x1152 | ReactVision Studio | gemini-3.1-flash-image | aa8af7fd-e258-46f2-aae7-d624d5455670 | `images/products/arc-sofa-packshot-928.webp` |
+| `products/arc-sofa-lifestyle.jpg` | 1264x848 | ReactVision Studio | gemini-3.1-flash-image | 9b258fc6-d2ae-44c4-b6d7-072a268d03a4 | `images/products/arc-sofa-lifestyle-1264.webp` |
+| `products/form-lounge-chair-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 1:4 | `images/products/form-lounge-chair-packshot-960.webp` |
+| `products/form-lounge-chair-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 1:5 | `images/products/form-lounge-chair-lifestyle-1280.webp` |
+| `products/solace-swivel-chair-packshot.jpg` | 928x1152 | ReactVision Studio | gemini-3.1-flash-image | 2f14c31e-eeb5-4794-8973-32bd872efc1b | `images/products/solace-swivel-chair-packshot-928.webp` |
+| `products/solace-swivel-chair-lifestyle.jpg` | 1264x848 | ReactVision Studio | gemini-3.1-flash-image | 90bb7684-7bb4-4c65-827b-67d5519bc6b2 | `images/products/solace-swivel-chair-lifestyle-1264.webp` |
+| `products/terra-dining-table-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 1:3 | `images/products/terra-dining-table-packshot-960.webp` |
+| `products/terra-dining-table-lifestyle.jpg` | 1264x848 | ReactVision Studio | gemini-3.1-flash-image | bfdf4dbf-71f2-495b-b65f-89a61d3a82b6 | `images/products/terra-dining-table-lifestyle-1264.webp` |
+| `products/drift-daybed-packshot.jpg` | 928x1152 | ReactVision Studio | gemini-3.1-flash-image | 27bb0461-9672-4121-ac6d-3816b6f864e1 | `images/products/drift-daybed-packshot-928.webp` |
+| `products/drift-daybed-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 1:2 | `images/products/drift-daybed-lifestyle-1280.webp` |
+| `products/halo-floor-lamp-packshot.jpg` | 928x1152 | ReactVision Studio | gemini-3.1-flash-image | 0b3420bf-5dc5-4316-9e79-fa2186455d09 | `images/products/halo-floor-lamp-packshot-928.webp` |
+| `products/halo-floor-lamp-lifestyle.jpg` | 928x1152 | ReactVision Studio | gemini-3.1-flash-image | 8c162a6f-3484-4b12-a3db-289b693a4e69 | `images/products/halo-floor-lamp-lifestyle-928.webp` |
+| `swatches/ivory-boucle.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/ivory-boucle-1024.webp`, `images/swatches/ivory-boucle-512.webp` |
+| `swatches/oatmeal-linen.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/oatmeal-linen-1024.webp`, `images/swatches/oatmeal-linen-512.webp` |
+| `swatches/sage-wool.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/sage-wool-1024.webp`, `images/swatches/sage-wool-512.webp` |
+| `swatches/charcoal-felt.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/charcoal-felt-1024.webp`, `images/swatches/charcoal-felt-512.webp` |
+| `swatches/terracotta-velvet.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/terracotta-velvet-1024.webp`, `images/swatches/terracotta-velvet-512.webp` |
+| `swatches/cognac-leather.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/cognac-leather-1024.webp`, `images/swatches/cognac-leather-512.webp` |
+| `swatches/espresso-leather.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/espresso-leather-1024.webp`, `images/swatches/espresso-leather-512.webp` |
+| `swatches/natural-oak.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/natural-oak-1024.webp`, `images/swatches/natural-oak-512.webp` |
+| `swatches/walnut.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/walnut-1024.webp`, `images/swatches/walnut-512.webp` |
+| `swatches/travertine.jpg` | 1024x1024 | Figma AI | gpt-image-2.5-flare | one of nodes 1:8 to 1:17 (the pack logs the range, not each node) | `images/swatches/travertine-1024.webp`, `images/swatches/travertine-512.webp` |
+| `products/arbor-extending-table-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation S4jpILrrP3B4CnYCWAvU | none: seed only |
+| `products/atlas-task-chair-lifestyle.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:52 | none: seed only |
+| `products/atoll-outdoor-sofa-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:45 | none: seed only |
+| `products/atoll-outdoor-sofa-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:41 | none: seed only |
+| `products/basalt-fire-table-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation qiwnqdw3nXPjNN3vJt2K | none: seed only |
+| `products/basalt-fire-table-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation YJ2Z1qv7b7B3JVMA1V6T | none: seed only |
+| `products/beacon-floor-lamp-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation 6UXjkqb52DvqKFkIVgIt | none: seed only |
+| `products/beacon-floor-lamp-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation 6JMrgU5LBVUWsdwCY84c | none: seed only |
+| `products/bower-bedroom-bench-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:20 | none: seed only |
+| `products/bower-bedroom-bench-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:16 | none: seed only |
+| `products/brim-bar-stool-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:39 | none: seed only |
+| `products/cairn-nightstand-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation kiPgcSdgIF600pPh4WOY | none: seed only |
+| `products/cairn-nightstand-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation WAaREcPUAIDjHjAadYyv | none: seed only |
+| `products/canto-dining-chair-lifestyle.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:12 | none: seed only |
+| `products/canto-dining-chair-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:8 | none: seed only |
+| `products/cove-loveseat-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:29 | none: seed only |
+| `products/cove-loveseat-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:24 | none: seed only |
+| `products/dune-sofa-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:17 | none: seed only |
+| `products/ember-table-lamp-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation SaWhQ3U8YxP0W1BugrX7 | none: seed only |
+| `products/ember-table-lamp-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation R1YGzxocVXxo1I9eby2v | none: seed only |
+| `products/fathom-tallboy-lifestyle.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:28 | none: seed only |
+| `products/fathom-tallboy-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:25 | none: seed only |
+| `products/folio-cabinet-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation oYEvgQViJNrlaOJSnzPE | none: seed only |
+| `products/folio-cabinet-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation RNzr3ytV9Bs7WjB120Sg | none: seed only |
+| `products/grove-round-table-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:33 | none: seed only |
+| `products/harbor-sectional-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:38 | none: seed only |
+| `products/harbor-sectional-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:34 | none: seed only |
+| `products/hearth-bed-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation VAONTcsiNwkEvzLm5UCO | none: seed only |
+| `products/hearth-bed-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation K1WKN7E6eZykNUoTEpO8 | none: seed only |
+| `products/keel-dining-bench-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:19 | none: seed only |
+| `products/keel-dining-bench-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:15 | none: seed only |
+| `products/kiln-wall-sconce-lifestyle.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:14 | none: seed only |
+| `products/kiln-wall-sconce-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:10 | none: seed only |
+| `products/lantern-portable-lamp-lifestyle.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:30 | none: seed only |
+| `products/lantern-portable-lamp-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:26 | none: seed only |
+| `products/ledger-shelving-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation gvCoazDflnacjwQKYq3I | none: seed only |
+| `products/ledger-shelving-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:56 | none: seed only |
+| `products/linea-writing-desk-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:44 | none: seed only |
+| `products/linea-writing-desk-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:40 | none: seed only |
+| `products/loom-ottoman-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:51 | none: seed only |
+| `products/loom-ottoman-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:47 | none: seed only |
+| `products/lune-upholstered-bed-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation h4nCkzJtbF7VZrQdAoM5 | none: seed only |
+| `products/lune-upholstered-bed-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation Rz79f23ZBxTGzLaczz1r | none: seed only |
+| `products/mesa-coffee-table-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:5 | none: seed only |
+| `products/mesa-coffee-table-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 5:2 | none: seed only |
+| `products/nave-sideboard-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation LRDESg9GdRMIeyk4KUVp | none: seed only |
+| `products/nave-sideboard-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:23 | none: seed only |
+| `products/orb-pendant-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation X7bIFLGKO6rYMfvlFEdl | none: seed only |
+| `products/orb-pendant-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 3:2 | none: seed only |
+| `products/perch-stool-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation 2HpGaLOXxTIEAIEsYTMN | none: seed only |
+| `products/perch-stool-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation CrGEHS5B3WwJNqI3gQ8x | none: seed only |
+| `products/pier-outdoor-chair-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation hfcMz120LfA7ape4zyAH | none: seed only |
+| `products/pier-outdoor-chair-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation LkXtQXcwZQSLLwt4kbNr | none: seed only |
+| `products/pillar-console-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:59 | none: seed only |
+| `products/pillar-console-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:55 | none: seed only |
+| `products/quarry-side-table-lifestyle.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:13 | none: seed only |
+| `products/quarry-side-table-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:9 | none: seed only |
+| `products/reed-bookcase-lifestyle.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation rO8V2MU5CgxUr5sVzLZd | none: seed only |
+| `products/reed-bookcase-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation 4Nzpon8JZruekOQEQTD8 | none: seed only |
+| `products/ridge-armchair-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:46 | none: seed only |
+| `products/ridge-armchair-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:42 | none: seed only |
+| `products/sable-wardrobe-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:7 | none: seed only |
+| `products/shore-lounge-chair-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:53 | none: seed only |
+| `products/shore-lounge-chair-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:49 | none: seed only |
+| `products/sill-counter-stool-lifestyle.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:54 | none: seed only |
+| `products/sill-counter-stool-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:50 | none: seed only |
+| `products/slate-desk-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation 2IIBwLQUUnDjIi3aS9UU | none: seed only |
+| `products/slate-desk-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:31 | none: seed only |
+| `products/sol-sun-lounger-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation L0qe2LL7dNvlOIauUTVN | none: seed only |
+| `products/sol-sun-lounger-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation 8ng2onoyxesyF8Sxxbc8 | none: seed only |
+| `products/strata-media-unit-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation SccJ7wDDt0xCjTUNJHxH | none: seed only |
+| `products/strata-media-unit-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation rLrmSapNVAVStHZsrjeC | none: seed only |
+| `products/strata-media-unit-wide.jpg` | 1280x720 | ElevenLabs | gpt-image-2.5-sunburst | generation 0E99ysiFKI5pIiagH1pr | none: seed only |
+| `products/terrace-dining-table-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation xxQtzulzqPNImunk8F2B | none: seed only |
+| `products/terrace-dining-table-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:57 | none: seed only |
+| `products/tide-bench-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation Q4IY7YActaRS1bpwogrj | none: seed only |
+| `products/tide-bench-packshot.jpg` | 832x1040 | ElevenLabs | gpt-image-2.5-sunburst | generation 50PTjGUtTwA2WY13Uiko | none: seed only |
+| `products/trio-chandelier-lifestyle.jpg` | 1536x1024 | ElevenLabs | gpt-image-2.5-sunburst | generation 2xcgSRUdV4zi1QqZkgf4 | none: seed only |
+| `products/trio-chandelier-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:32 | none: seed only |
+| `products/vale-accent-chair-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:4 | none: seed only |
+| `products/vale-accent-chair-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 2:2 | none: seed only |
+| `products/weft-dresser-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:3 | none: seed only |
+| `products/weft-dresser-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 4:2 | none: seed only |

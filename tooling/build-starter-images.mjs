@@ -1,0 +1,139 @@
+// Builds ATELIER's imagery from the asset pack (master prompt §1a):
+//   packages/assets/seed/media/  every original whose provenance row is OK, for
+//                                the W5 seed and the Bunny upload. Not bundled.
+//   packages/assets/images/      the bundled starter set (pilot heroes, the six
+//                                lead products, the ten swatches) as webp
+//                                renditions, plus manifest.ts (web) and
+//                                manifest.native.ts (native) with sizes and a
+//                                16 px blurred placeholder per image.
+// Heroes are 1536 px wide in the pack; the 2560 px web rendition is a sharp
+// Lanczos3 resample plus a light unsharp mask. It adds no detail (see
+// docs/SOURCE_PROVENANCE.md "Processing").
+//
+// Usage: node tooling/build-starter-images.mjs <atelier-starter-pack dir>
+// sharp is resolved from apps/web (a Next.js dependency); no new package.
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
+const pack = process.argv[2];
+if (!pack) throw new Error('usage: node tooling/build-starter-images.mjs <atelier-starter-pack dir>');
+const nextRequire = createRequire(createRequire(join(repo, 'apps/web/package.json')).resolve('next/package.json'));
+const sharp = nextRequire('sharp');
+
+const rows = (file) =>
+  readFileSync(join(pack, file), 'utf8')
+    .split('\n')
+    .filter((line) => /^\| [a-z0-9-]+\.jpg /.test(line))
+    .map((line) => line.split('|').map((cell) => cell.trim()));
+
+// PROVENANCE-catalog.md has a Status column; only "OK" ships. PROVENANCE-pilot.md
+// lists only shipped files (its superseded images are in a separate section).
+const catalogOk = rows('PROVENANCE-catalog.md').filter((r) => r[5] === 'OK').map((r) => r[1]);
+const pilot = rows('PROVENANCE-pilot.md').map((r) => r[1]);
+const heroes = pilot.filter((f) => f.endsWith('-hero.jpg'));
+const leadShots = pilot.filter((f) => !f.endsWith('-hero.jpg'));
+const SWATCHES = ['ivory-boucle', 'oatmeal-linen', 'sage-wool', 'charcoal-felt', 'terracotta-velvet', 'cognac-leather', 'espresso-leather', 'natural-oak', 'walnut', 'travertine'];
+const LEAD = ['arc-sofa', 'form-lounge-chair', 'solace-swivel-chair', 'terra-dining-table', 'drift-daybed', 'halo-floor-lamp'];
+
+const seed = join(repo, 'packages/assets/seed/media');
+rmSync(seed, { recursive: true, force: true });
+for (const dir of ['heroes', 'swatches', 'products']) mkdirSync(join(seed, dir), { recursive: true });
+for (const f of heroes) copyFileSync(join(pack, 'pilot', f), join(seed, 'heroes', f));
+for (const s of SWATCHES) copyFileSync(join(pack, 'pilot/swatches', `${s}.jpg`), join(seed, 'swatches', `${s}.jpg`));
+for (const f of [...leadShots, ...catalogOk]) copyFileSync(join(pack, 'catalog/products', f), join(seed, 'products', f));
+copyFileSync(join(pack, 'catalog/products.json'), join(repo, 'packages/assets/seed/products.json'));
+writeSeedCatalog(JSON.parse(readFileSync(join(pack, 'catalog/products.json'), 'utf8')));
+console.log(`seed: ${heroes.length} heroes, ${SWATCHES.length} swatches, ${leadShots.length + catalogOk.length} product images`);
+
+const out = join(repo, 'packages/assets/images');
+for (const dir of ['heroes', 'swatches', 'products']) {
+  rmSync(join(out, dir), { recursive: true, force: true });
+  mkdirSync(join(out, dir), { recursive: true });
+}
+// widths[0] ships on native, the last width on web.
+const jobs = [
+  ...heroes.map((f) => ({ key: f.replace('.jpg', ''), group: 'heroes', src: join(pack, 'pilot', f), widths: [1536, 2560] })),
+  ...LEAD.flatMap((slug) =>
+    ['packshot', 'lifestyle'].map((view) => ({
+      key: `${slug}-${view}`,
+      group: 'products',
+      src: join(pack, 'catalog/products', `${slug}-${view}.jpg`),
+      widths: [view === 'packshot' ? 960 : 1280],
+    })),
+  ),
+  ...SWATCHES.map((s) => ({ key: s, group: 'swatches', src: join(pack, 'pilot/swatches', `${s}.jpg`), widths: [512, 1024] })),
+];
+
+const camel = (key) => key.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+const entries = [];
+for (const job of jobs) {
+  const meta = await sharp(job.src).metadata();
+  const files = [];
+  for (const target of job.widths) {
+    const upscale = job.group === 'heroes' && target > meta.width;
+    const width = upscale ? target : Math.min(target, meta.width);
+    const name = `${job.key}-${width}.webp`;
+    let image = sharp(job.src).resize({ width, kernel: 'lanczos3', withoutEnlargement: !upscale });
+    if (upscale) image = image.sharpen({ sigma: 0.6 });
+    const info = await image.webp({ quality: 80, effort: 6 }).toFile(join(out, job.group, name));
+    files.push({ name, width: info.width, height: info.height, bytes: info.size });
+  }
+  const tiny = await sharp(job.src).resize({ width: 16, kernel: 'lanczos3' }).webp({ quality: 40 }).toBuffer();
+  entries.push({ ...job, files, placeholder: `data:image/webp;base64,${tiny.toString('base64')}` });
+}
+
+function manifest(platform) {
+  const pick = (files) => (platform === 'native' ? files[0] : files.at(-1));
+  const lines = [
+    '// GENERATED by tooling/build-starter-images.mjs; do not edit by hand.',
+    platform === 'native'
+      ? '// Native: phone-sized renditions (heroes 1536 w, swatches 512 w).'
+      : '// Web: the largest rendition; next/image builds the responsive srcset from it.',
+    "import type { ImageAsset } from './types';",
+    '',
+    ...entries.map((e) => `import ${camel(e.key)} from './${e.group}/${pick(e.files).name}';`),
+    '',
+    'export const IMAGES = {',
+    ...entries.map((e) => {
+      const f = pick(e.files);
+      return `  '${e.group}/${e.key}': { src: ${camel(e.key)}, width: ${f.width}, height: ${f.height}, placeholder: '${e.placeholder}' },`;
+    }),
+    '} as const satisfies Record<string, ImageAsset>;',
+    '',
+  ];
+  writeFileSync(join(out, platform === 'native' ? 'manifest.native.ts' : 'manifest.ts'), lines.join('\n'));
+  return entries.reduce((sum, e) => sum + pick(e.files).bytes, 0);
+}
+const kib = (b) => `${(b / 1024).toFixed(0)} KiB`;
+console.log(`bundled: ${entries.length} images; web ${kib(manifest('web'))}, native ${kib(manifest('native'))}`);
+
+// packages/assets/seed/catalog.ts: products.json as a typed module, so Metro,
+// Turbopack and node --test all read it without JSON import attributes.
+function writeSeedCatalog(products) {
+  const lines = [
+    '// GENERATED by tooling/build-starter-images.mjs from seed/products.json; do not edit by hand.',
+    '// The asset pack\'s 50 original products. Prices are seed values in USD cents;',
+    '// Medusa owns live price and stock, and merchants edit them there.',
+    '',
+    'export interface SeedProduct {',
+    '  readonly slug: string;',
+    '  readonly title: string;',
+    "  readonly category: 'living' | 'dining' | 'bedroom' | 'office' | 'lighting' | 'outdoor';",
+    '  readonly collection: string;',
+    "  readonly currency: 'USD';",
+    '  readonly priceFromUSDCents: number;',
+    '  readonly dimensionsMm: { readonly width: number; readonly depth: number; readonly height: number };',
+    '  readonly materialOptions: readonly string[];',
+    '  readonly designNote: string;',
+    '  readonly gallery: readonly string[];',
+    "  readonly status: 'draft';",
+    '}',
+    '',
+    `export const SEED_PRODUCTS: readonly SeedProduct[] = ${JSON.stringify(products, null, 2)};`,
+    '',
+  ];
+  writeFileSync(join(repo, 'packages/assets/seed/catalog.ts'), lines.join('\n'));
+}

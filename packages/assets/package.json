@@ -8,14 +8,18 @@
   "sideEffects": false,
   "exports": {
     ".": "./index.ts",
-    "./rive": "./rive/index.ts"
+    "./rive": "./rive/index.ts",
+    "./images": "./images/index.ts",
+    "./seed/catalog": "./seed/catalog.ts"
   },
   "scripts": {
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test '**/*.test.ts'"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
     "typescript": "catalog:"
