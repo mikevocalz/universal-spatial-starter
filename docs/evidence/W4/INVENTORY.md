@@ -125,6 +125,7 @@ Same local Postgres 18 on port 54329, database `starter_w4c`.
 | Seeded admin signs in at the admin origin | `200`; `/admin` 200 with Users, Media and Bags; `/payload-api/access` `canAccessAdmin: true`; `/admin/account` shows the Two-Factor Authentication and Passkeys fields |
 | A customer signs up and opens `/admin` | 307 to `/admin/unauthorized` |
 | `integration.test.ts` | 29 of 29 pass (19 from W4a, 10 new) |
+| `/Volumes/QNX/work/atelier-w4c-gates.sh all` at `089a33b` | frozen install, typecheck, lint, test, `verify:routes`, payload integration (29 of 29), admin-vite build, web build, Storybook, Expo export iOS and Android (Hermes and JS), `verify:pico-graph` on both, budgets: all exit 0. No server-only value in the web client chunks or the admin's `.vercel/output/static` (the one name match, `@better-auth/core`'s env helper naming `BETTER_AUTH_SECRET` as a getter over an empty object, carries no value and is excluded) |
 
 NOT VERIFIED: the theme following a live OS scheme change in a browser (the logic is unit-tested; the server render was checked to include the provider), TOTP enrolment through the admin's own UI (the same endpoints are covered by the integration test), passkey sign-in on the admin, and a deployed Vercel build.
 
@@ -137,5 +138,6 @@ NOT VERIFIED: the theme following a live OS scheme change in a browser (the logi
 | Email OTP as a second factor (`otpOptions.sendOTP` through Resend) | TOTP and backup codes only today | Whoever turns on Resend in production |
 | Staff sign-ups from `/admin/login` stay off (`enableSignUp: false`); invites by email | The seed command is the only way to make staff | Later admin lane |
 | `@tanstack/react-start` 1.170.0 once the release-age gate clears (`docs/DEPENDENCIES-HELD.md`) | Newest is 1.170.0 | Next dependency pass |
+| The 29 `react-hooks/refs` errors `eslint-plugin-react-hooks` 7.1.1 reports in `packages/ui`, then drop the `eslint-config-expo>eslint-plugin-react-hooks` override | The override holds one plugin a minor version back | UI lane |
 | A smoke test that boots `apps/admin-vite` in CI and requests `/admin/login` | CI builds the app but never serves it | CI lane |
 
