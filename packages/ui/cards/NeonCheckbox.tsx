@@ -43,6 +43,17 @@ export interface NeonCheckboxProps {
   preset?: Preset;
   /** Validation message under the box (the form binding passes it once touched). */
   error?: string;
+  /**
+   * Mixed state, for a "select all" box over a partial selection. It wins
+   * over `checked` for what is drawn and announced (`aria-checked="mixed"`),
+   * and a press reports `onChange(true)`.
+   */
+  indeterminate?: boolean;
+  /**
+   * Draw the box alone, as in a table's selection column. `label` is still
+   * the control's accessible name; only the visible text is dropped.
+   */
+  hideLabel?: boolean;
 }
 
 /**
@@ -52,26 +63,30 @@ export interface NeonCheckboxProps {
  * `variant="neon"`; the pressable is a real <button role="checkbox"> on web
  * and a Pressable with the checkbox role on native.
  */
-export function NeonCheckbox({ checked, onChange, label, disabled, className, tone, preset, error, rounded = false }: NeonCheckboxProps) {
-  const s = neonCheckbox({ checked, disabled, tone: resolveControlTone(tone, preset) });
+export function NeonCheckbox({
+  checked, onChange, label, disabled, className, tone, preset, error, indeterminate = false, hideLabel = false, rounded = false,
+}: NeonCheckboxProps) {
+  // Mixed draws as a filled box, like checked, with a dash for the mark.
+  const s = neonCheckbox({ checked: checked || indeterminate, disabled, tone: resolveControlTone(tone, preset) });
+  const state = indeterminate ? 'mixed' : checked;
   const box = (
     <Pressable
       role="checkbox"
-      aria-checked={checked}
+      aria-checked={state}
       aria-label={label}
       aria-invalid={!!error}
       aria-disabled={disabled}
-      accessibilityState={{ checked, disabled: !!disabled }}
-      onPress={disabled ? undefined : () => { haptics.selection(); onChange(!checked); }}
+      accessibilityState={{ checked: state, disabled: !!disabled }}
+      onPress={disabled ? undefined : () => { haptics.selection(); onChange(indeterminate || !checked); }}
       className={s.root({ className })}
     >
       <View aria-hidden className={s.wrap()}>
         <View className={s.plate()} />
         <View className={s.box({ className: rounded ? 'rounded-[4px]' : '' })}>
-          {checked ? <TWText className={s.check()}>✓</TWText> : null}
+          {indeterminate ? <TWText className={s.check()}>−</TWText> : checked ? <TWText className={s.check()}>✓</TWText> : null}
         </View>
       </View>
-      <Text className={s.label()}>{label}</Text>
+      {hideLabel ? null : <Text className={s.label()}>{label}</Text>}
     </Pressable>
   );
   if (!error) return box;

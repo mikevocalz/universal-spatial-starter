@@ -1,6 +1,6 @@
 'use client';
 import { Toggle } from '@expo/ui/swift-ui';
-import { disabled as disabledModifier } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityValue, disabled as disabledModifier, labelsHidden } from '@expo/ui/swift-ui/modifiers';
 import { NEON_FIELD } from './cards/neon-field';
 import { KitHost } from './KitHost';
 import { Text } from './Text';
@@ -17,16 +17,27 @@ import type { CheckboxProps } from './Checkbox.tsx';
  * `error` stays under the row as kit text with the alert role, as on the
  * other platforms. `tone`, `preset`, `rounded` and `variant` style the drawn
  * kit box and are not applied here (see Switch.ios.tsx).
+ *
+ * `hideLabel` keeps `label` on the Toggle, so VoiceOver still reads it, and
+ * hides the text with `labelsHidden()`; the Host then sizes to the switch
+ * alone. A switch has no mixed state, so `indeterminate` shows it off, sets
+ * the VoiceOver value to "Mixed", and a tap reports `onChange(true)`, the
+ * same as the drawn box's press.
  */
-export function Checkbox({ checked, onChange, label, disabled, className, error }: CheckboxProps) {
+export function Checkbox({ checked, onChange, label, disabled, className, error, indeterminate, hideLabel }: CheckboxProps) {
+  const modifiers = [
+    ...(hideLabel ? [labelsHidden()] : []),
+    ...(indeterminate ? [accessibilityValue('Mixed')] : []),
+    ...(disabled ? [disabledModifier(true)] : []),
+  ];
   return (
     <View className={`gap-1 ${className ?? ''}`}>
-      <KitHost matchContents={{ vertical: true, horizontal: false }}>
+      <KitHost matchContents={hideLabel ? true : { vertical: true, horizontal: false }}>
         <Toggle
-          isOn={checked}
-          onIsOnChange={onChange}
+          isOn={indeterminate ? false : checked}
+          onIsOnChange={(next) => onChange(indeterminate ? true : next)}
           label={label}
-          modifiers={disabled ? [disabledModifier(true)] : undefined}
+          modifiers={modifiers.length ? modifiers : undefined}
         />
       </KitHost>
       {error ? <Text role="alert" className={NEON_FIELD.message}>{error}</Text> : null}

@@ -14,6 +14,7 @@ export { Card, type CardProps } from './Card';
 export { Badge, type BadgeProps } from './Badge';
 export { Avatar, AVATAR_GRADIENTS, type AvatarProps, type AvatarGradient, type AvatarGradientPreset, type AvatarVariant } from './Avatar';
 export { Image, type ImageProps } from './Image';
+export { NightScope, NIGHT_SCHEME } from './NightScope';
 
 // forms
 export { TextField, type TextFieldProps, type PasteEventPayload } from './TextField';

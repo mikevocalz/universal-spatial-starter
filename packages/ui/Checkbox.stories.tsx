@@ -4,6 +4,7 @@ import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
 import { CONTROL_TONES } from './preset/tones';
 import { PRESETS, PRESET_NAME } from './preset/presets';
+import { check } from './story-assert';
 
 const meta = {
   title: 'UI/Checkbox',
@@ -26,8 +27,19 @@ export const States: Story = {
       <Checkbox checked={false} onChange={() => {}} label="Disabled" disabled />
       <Checkbox checked onChange={() => {}} label="Checked disabled" disabled />
       <Checkbox checked={false} onChange={() => {}} label="Accept the sharing terms" error="Tick this to share the room." />
+      <Checkbox checked={false} indeterminate onChange={() => {}} label="Some rooms shared" />
+      <Checkbox checked onChange={() => {}} label="Box only" hideLabel />
     </View>
   ),
+  /** Browser check: a mixed box reports `aria-checked="mixed"`; a box-only one keeps its name and drops the text. */
+  play: async ({ canvas }) => {
+    const mixed = canvas.getByRole('checkbox', { name: 'Some rooms shared' });
+    check(mixed.getAttribute('aria-checked') === 'mixed', `indeterminate box is aria-checked=${mixed.getAttribute('aria-checked')}`);
+    const boxOnly = canvas.getByRole('checkbox', { name: 'Box only' });
+    check(boxOnly.getAttribute('aria-checked') === 'true', 'the box-only checkbox lost its checked state');
+    check(canvas.queryByText('Box only') === null, 'hideLabel still draws the label text');
+    check(canvas.getByText('Unchecked') !== null, 'a labelled checkbox stopped drawing its text');
+  },
 };
 
 function PresetDemo() {
