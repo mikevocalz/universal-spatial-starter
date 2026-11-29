@@ -71,3 +71,13 @@ The Better Auth client, `@simplewebauthn/browser` and the account screens cost a
 | `/account/reset-password` | 253,526 |
 
 Native Hermes grows with the sign-in modules, which every build carries: iOS 5,751,668 bytes (+12.8% on the 5,100,964 baseline), Android 6,027,764 (+10.6% on 5,448,024). `docs/perf/budgets.json` takes these as the new measured values (+3%), with the cause in its `basis` line. Cutting them needs the account screens behind a lazy native import, which Metro does not split today: open item.
+
+### After merging W4a (`main` `b1dc3e4`)
+
+The first gate run on the merge (`2256b9c`) failed the web build: `/account` prerender threw "Cannot read properties of null (reading 'useRef')" in `useSession`. W4a lists `better-auth` in `serverExternalPackages`, so during the server render its React hook ran against a different React copy. `useSession` now returns "pending" on the server and reads the session in the browser. The gate results for the final head are in the PR body.
+
+### Client against the real server
+
+A one-off test, not committed: `@acme/auth`'s native client (memory token store, `Origin: spatialstarter://`) and `mergeGuestBag` with `fetch` routed in-process to W4a's `handlePayloadRequest`, on a throwaway local Postgres 18 (`initdb` in `/Volumes/QNX/tmp`, deleted afterwards), migrated with W4a's migrations. It passed (1 test, 0 fail): sign-up; wrong password answers `INVALID_EMAIL_OR_PASSWORD`; sign-in stores `set-auth-token`; `listPasskeys` succeeds on the bearer; the first merge returns the two lines as the account bag; a second merge of one sofa makes its quantity 2; sign-out clears the token, after which `listPasskeys` fails and the merge answers 401.
+
+NOT VERIFIED against the real server: the web cookie flow in a browser, email verification and reset mail (no Resend configured), passkeys, Apple and Google.

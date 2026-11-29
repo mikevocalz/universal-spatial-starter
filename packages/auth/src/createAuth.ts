@@ -259,6 +259,12 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
 
   /** React hook: the current session. `user` is `null` when signed out. */
   function useSession(): { user: SessionUser | null; isPending: boolean; error: AuthError | null; refetch: () => void } {
+    // Server render (Next): no session to read, and apps/web loads better-auth
+    // as a server-external package, whose React is not the one rendering the
+    // page, so its hook cannot run there. The page renders "pending" and the
+    // browser reads the session after hydration. `window` never changes
+    // within one environment, so the hook order is stable.
+    if (typeof window === 'undefined') return SERVER_SESSION;
     const state = client.useSession();
     const raw = state.data?.user;
     const user: SessionUser | null =
@@ -280,6 +286,8 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
     useSession,
   };
 }
+
+const SERVER_SESSION = { user: null, isPending: true, error: null, refetch: () => undefined } as const;
 
 function missingReply(): ClientError {
   return { code: 'UNKNOWN', message: 'The server sent no options', status: 500, statusText: 'Internal Server Error' };
