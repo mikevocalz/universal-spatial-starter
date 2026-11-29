@@ -26,31 +26,36 @@ const HANDLE = { width: 32, height: 4, inset: 22 } as const;
  * Opening, the animated close and the half and full stops follow the
  * universal `BottomSheet` this replaces (`src/universal/BottomSheet/index.android.tsx`):
  * the sheet stays mounted until `hide()` finishes, and the partial stop is on.
+ * Unlike that component, reopening during the close animation mounts a new
+ * sheet instead of leaving the controlled sheet hidden.
  */
 export function BottomSheet({ open, onClose, closeLabel, ...surfaceProps }: BottomSheetProps) {
   const sheet = useRef<ModalBottomSheetRef>(null);
-  const store = useInstanceStore(() => ({ mounted: open }));
+  // `hiding` marks a close animation in flight; `generation` keys the native sheet.
+  const store = useInstanceStore(() => ({ mounted: open, hiding: false, generation: 0 }));
   const mounted = useStore(store, (s) => s.mounted);
+  const generation = useStore(store, (s) => s.generation);
 
   useEffect(() => {
+    const state = store.getState();
     if (open) {
-      store.setState({ mounted: true });
+      // Reopened during the close animation: `hide()` cannot be called back, so
+      // a fresh sheet replaces the one on its way out.
+      store.setState({ mounted: true, hiding: false, generation: state.hiding ? state.generation + 1 : state.generation });
       return;
     }
-    let cancelled = false;
-    void sheet.current?.hide().then(() => {
-      if (!cancelled) store.setState({ mounted: false });
+    if (!state.mounted) return;
+    store.setState({ hiding: true });
+    void (sheet.current?.hide() ?? Promise.resolve()).then(() => {
+      if (store.getState().hiding) store.setState({ mounted: false, hiding: false });
     });
-    return () => {
-      cancelled = true;
-    };
   }, [open, store]);
 
   if (!mounted) return null;
   return (
     // Fills the parent so React Native keeps a sized view; touches pass through to the page.
     <MaterialHost style={StyleSheet.absoluteFill} pointerEvents="none">
-      <ModalBottomSheet ref={sheet} onDismissRequest={onClose}>
+      <ModalBottomSheet key={generation} ref={sheet} onDismissRequest={onClose}>
         <ModalBottomSheet.DragHandle>
           <DragHandle />
         </ModalBottomSheet.DragHandle>

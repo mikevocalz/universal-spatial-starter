@@ -45,3 +45,5 @@ Test counts: `@acme/ui` 288 pass (281 before, plus 7 in `material-theme.test.ts`
 Bundle sizes: android Hermes 5,373,172 bytes against a 5,611,464 budget; ios Hermes 5,179,924 against 5,253,992 (the forks are Android-only, and the iOS bundle check found no Android literal). Web routes and Storybook are within budget; the full table is in the gate log `budgets-report.md`.
 
 The Gradle build compiles the `@expo/ui` Compose views these forks call into, but it runs no Kotlin unit tests and launches nothing. No frame timing or memory was measured: that needs a device (`DEVICES.md`). One cost to watch there: every kit control on Android is its own Compose `Host`, so a screen with many switches or checkboxes creates one Compose view per control.
+
+Review fixes (`BottomSheet.android.tsx` close/reopen race, `MaterialHost` scheme from Uniwind): `pnpm typecheck`, `lint` and `test` (9/9 each, `TURBO_FORCE=true`) exited 0, and `expo export --platform android` (Hermes) exited 0. Only two Android forks changed, so the web, Storybook, iOS export and Gradle gates above were not rerun; CI reruns its jobs on the push.

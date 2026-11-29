@@ -40,4 +40,11 @@ One review pass by an `ecc:react-reviewer` subagent over the uncommitted Android
 
 The reviewer also confirmed: no double toggle on Switch or Checkbox (`nativeClickable` is false when `onCheckedChange` is omitted, `Switch/index.js:22`, `Checkbox/index.js:11`); every modifier and slot shape exists as used; the explicit `.tsx` imports are needed because `./BottomSheet` from `BottomSheet.android.tsx` would resolve to itself; Metro picks `native-input.native.android.tsx` for `./native-input.native`; the local `SelectBase` export overrides the `export *` in both Metro's and Babel's transforms.
 
+PR #56 bot reviews:
+
+| Reviewer | Finding | Resolution |
+| --- | --- | --- |
+| Codex (`BottomSheet.android.tsx:38`) | Reopening while the close animation runs left the controlled sheet hidden: `hide()` cannot be called back and nothing showed the sheet again | The fork tracks the pending close and remounts the sheet under a new key when `open` turns true during it. The universal `BottomSheet` it replaces has the same gap |
+| Devin (`SegmentedControl.android.tsx:32-42`) | Below Android 12 in light mode, the Game and Hybrid lab `Panel` (`packages/app/screens/parts.tsx:31-38`) stays night, and the Material segments draw light-scheme labels on it | `MaterialHost` now takes its scheme from Uniwind (`useUniwind().theme`), which honours `NightScope`, so a control inside a night facade draws its dark scheme. **Open:** `Panel` does not wrap its children in `NightScope`. That one-line change is in a base file outside this lane and is reported to the lead; until it lands, the lab panels keep the issue on Android below 12 in light mode. The same applies to the Switch on the Hybrid lab |
+
 Not reviewed: on-screen rendering, TalkBack output and dynamic colour against the fallback (no device run; see `DEVICES.md`).
