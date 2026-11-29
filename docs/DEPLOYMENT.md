@@ -22,7 +22,7 @@ Run `pnpm check` and `pnpm build` locally before your first deploy. CI runs the 
 Build the same output locally:
 
 ```bash
-APP_ENV=production pnpm build:web && pnpm start
+APP_ENV=production pnpm build:web && APP_ENV=production pnpm start
 ```
 
 The Starter labs are off in a production build. Staging keeps them on with `ATELIER_LABS=1`, so reviewers can reach them; leave it unset in production.

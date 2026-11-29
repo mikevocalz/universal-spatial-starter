@@ -114,7 +114,7 @@ pnpm seed --target payload --standalone    # validate, then create the products 
 
 `pnpm seed` checks every product's fields, that each material exists, that each lead product is in the catalog, that `catalog.ts` matches `products.json`, and that the gallery images exist. Six gallery images are held back for review on purpose ([SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md)); the seed reports and skips them.
 
-`--target payload` then runs `pnpm --filter @acme/payload seed:content` with the env files for the current `APP_ENV` loaded, so `APP_ENV=staging pnpm seed --target payload` seeds staging. It is idempotent and fills only empty fields, so an editor's changes stay. Photographs upload to Bunny when it is configured; without it the 25 bundled photographs still draw.
+`--target payload` then runs Payload's content seed with only the env files for the current `APP_ENV` loaded, so `APP_ENV=staging pnpm seed --target payload` seeds staging. It is idempotent and fills only empty fields, so an editor's changes stay. Photographs upload to Bunny when it is configured; without it the 25 bundled photographs still draw.
 
 ## Not verified
 

@@ -8,15 +8,17 @@
 //                           material list and the generated catalog.ts, then
 //                           prints a summary. Read-only; needs no database.
 // --target payload          Validates, then loads the catalog into Payload for the
-//                           current APP_ENV through `pnpm --filter @acme/payload
-//                           seed:content`. Run `pnpm db:migrate` first. By default
-//                           it fills the product documents Medusa's sync created.
+//                           current APP_ENV by running packages/payload's content
+//                           CLI with only that environment's files loaded. Run
+//                           `pnpm db:migrate` first. By default it fills the
+//                           product documents Medusa's sync created.
 // --standalone              With --target payload: create the product documents in
 //                           Payload itself, for a setup with no Medusa beside it.
 // --json                    Prints the validated products as JSON instead.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { loadEnv, workspaceRoot } from './env.mjs';
 
@@ -113,14 +115,17 @@ async function main() {
 
   if (values.target === 'check') return;
   if (values.target === 'payload') {
-    const args = ['--filter', '@acme/payload', 'seed:content', ...(values.standalone ? ['--', '--standalone'] : [])];
-    console.log(`\nLoading the catalog into Payload (${process.env.APP_ENV}): pnpm ${args.join(' ')}`);
-    const run = spawnSync('pnpm', args, { cwd: workspaceRoot, env: process.env, stdio: 'inherit' });
-    if (run.error) console.error(`Could not start pnpm: ${run.error.message}`);
+    // The CLI runs directly rather than through `pnpm --filter @acme/payload
+    // seed:content`: that script loads the root .env.local itself, which would
+    // hand a staging or production seed the development DATABASE_URL.
+    const args = ['src/seed/content-cli.ts', ...(values.standalone ? ['--standalone'] : [])];
+    console.log(`\nLoading the catalog into Payload (${process.env.APP_ENV}): node ${args.join(' ')}`);
+    const run = spawnSync(process.execPath, args, { cwd: join(workspaceRoot, 'packages/payload'), env: process.env, stdio: 'inherit' });
+    if (run.error) console.error(`Could not start the content seed: ${run.error.message}`);
     process.exit(run.status ?? 1);
   }
   console.error(`Unknown --target "${values.target}". Use check or payload.`);
   process.exit(1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

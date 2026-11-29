@@ -43,14 +43,14 @@ Store builds of the native app go through EAS; see [Deployment](DEPLOYMENT.md).
 | --- | --- |
 | `pnpm seed` | Validates `packages/assets/seed/products.json` against its images, the material list, the lead products and the generated `catalog.ts`, and prints a summary. Read-only |
 | `pnpm seed --json` | Prints the validated catalog as JSON |
-| `pnpm seed --target payload` | Validates, then loads the catalog into Payload for the current `APP_ENV` by running `pnpm --filter @acme/payload seed:content`. Run `pnpm db:migrate` first. It fills the product documents Medusa's sync created |
+| `pnpm seed --target payload` | Validates, then loads the catalog into Payload for the current `APP_ENV`, with only that environment's env files loaded. Run `pnpm db:migrate` first. It fills the product documents Medusa's sync created |
 | `pnpm seed --target payload --standalone` | The same, but creates the product documents in Payload itself, for a setup with no Medusa |
 | `pnpm db:migrate` | Runs pending Payload migrations against `DATABASE_URL` for the current `APP_ENV` |
 | `pnpm db:migrate:status` | Lists migrations and whether each ran |
 | `pnpm db:migrate:create <name>` | Writes a new migration from collection changes |
 | `pnpm db:types` | Regenerates Payload's TypeScript types |
 | `pnpm --filter @acme/payload seed:admin --email <address>` | Makes an existing account staff (`--role` picks the staff role, `--name` sets a name). It creates the account only when `ADMIN_SEED_PASSWORD` is set in the environment. An unverified address is refused unless you pass `--allow-unverified` |
-| `pnpm --filter @acme/payload seed:content` | Loads the storefront seed (photographs, materials, products, the home page) into Payload. Add `-- --standalone` to create the products without Medusa |
+| `pnpm --filter @acme/payload seed:content` | Loads the storefront seed (photographs, materials, products, the home page) into Payload. Add `-- --standalone` to create the products without Medusa. It loads the root `.env` and `.env.local`, so use it for development; for staging or production use `APP_ENV=staging pnpm seed --target payload` |
 
 The `db:*` commands load the root env files first through `tooling/with-env.mjs`, which runs any command with the same environment the apps get (`node tooling/with-env.mjs <command>`). `seed:admin` and `seed:content`, run on their own, read only the root `.env` and `.env.local`. See [Backend](BACKEND.md) for the database and the seed.
 
