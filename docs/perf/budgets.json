@@ -1,5 +1,5 @@
 {
- "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29",
+ "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29; W2c shell routes (/shop, /spaces, /showroom, /inbox, /account, /search, /bag, /notifications) measured on macOS on feat/w2c-shell, 2026-11-29",
  "rule": "measured bytes + 3%, rounded down; a route missing here is checked against the median route budget",
  "measured": {
   "web": {
@@ -11,7 +11,15 @@
    "/native": 215896,
    "/labs/directions/[direction]": 194054,
    "/labs/directions/[direction]/bag": 188991,
-   "/labs/directions/[direction]/products/[slug]": 190161
+   "/labs/directions/[direction]/products/[slug]": 190161,
+   "/shop": 188172,
+   "/spaces": 188165,
+   "/showroom": 188139,
+   "/inbox": 188144,
+   "/account": 188147,
+   "/search": 188139,
+   "/bag": 194169,
+   "/notifications": 188118
   },
   "native": {
    "ios": 5100964,
@@ -30,7 +38,15 @@
    "/native": 222372,
    "/labs/directions/[direction]": 199875,
    "/labs/directions/[direction]/bag": 194660,
-   "/labs/directions/[direction]/products/[slug]": 195865
+   "/labs/directions/[direction]/products/[slug]": 195865,
+   "/shop": 193817,
+   "/spaces": 193809,
+   "/showroom": 193783,
+   "/inbox": 193788,
+   "/account": 193791,
+   "/search": 193783,
+   "/bag": 199994,
+   "/notifications": 193761
   }
  },
  "native": {
