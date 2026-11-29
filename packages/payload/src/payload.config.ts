@@ -2,7 +2,7 @@
 // payload.config.ts: Postgres on Neon through `postgresAdapter`, Better Auth
 // on Payload through @delmaredigital/payload-better-auth, Bunny for media
 // bytes (docs/adr/0011-neon-and-bunny-media.md). W5 adds the catalog and
-// page collections; W4c adds the admin app and its import map.
+// page collections. apps/admin-vite renders the admin from this config.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { betterAuthCollections, createBetterAuthPlugin, payloadAdapter } from '@delmaredigital/payload-better-auth';
@@ -26,7 +26,17 @@ const env = readServerEnv(process.env);
 export default buildConfig({
   admin: {
     user: Users.slug,
-    importMap: { baseDir: dirname },
+    // Paths in admin components resolve from this package; the generated
+    // map lives in the app that renders the admin.
+    importMap: {
+      baseDir: dirname,
+      importMapFile: path.resolve(dirname, '../../../apps/admin-vite/src/routes/_payload/importMap.js'),
+    },
+    components: {
+      // Keeps the panel on the system theme while it is in auto mode
+      // (sr./admin/RootThemeSync.ts).
+      providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
+    },
   },
   routes: {
     api: PAYLOAD_API_ROUTE,
@@ -69,7 +79,11 @@ export default buildConfig({
           enableSignUp: false,
           enablePasskey: true,
         },
-        enableManagementUI: false,
+        // On: adds the two-factor and passkey settings to each staff
+        // account page (the plugin's TwoFactorField and PasskeysField).
+        // API keys stay off, so no sidebar view is added.
+        enableManagementUI: true,
+        betterAuthOptions,
       },
       createAuth: (payload) =>
         betterAuth({

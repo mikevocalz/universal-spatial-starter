@@ -40,6 +40,7 @@
     "@acme/config": "workspace:*",
     "@better-auth/core": "catalog:",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
     "typescript": "catalog:"

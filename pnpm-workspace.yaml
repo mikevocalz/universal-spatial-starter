@@ -242,6 +242,22 @@ catalog:
   payload: 4.0.0-beta.12
   "@payloadcms/db-postgres": 4.0.0-beta.12
   "@payloadcms/ui": 4.0.0-beta.12
+  # apps/admin-vite (W4c, docs/adr/0005-admin-topology.md). The adapter moves
+  # with payload; its peers set the floor for the TanStack and Vite packages.
+  "@payloadcms/tanstack-start": 4.0.0-beta.12
+  # 1.170.0 was published 2026-11-28 19:24 UTC, inside pnpm's 24-hour
+  # release-age window on 2026-11-29 (docs/DEPENDENCIES-HELD.md).
+  "@tanstack/react-start": 1.169.7
+  "@tanstack/react-router": 1.170.46
+  "@vitejs/plugin-rsc": 0.5.39
+  nitro: 3.0.261103-rc
+  # The adapter's @payloadcms/graphql peers graphql ^16.8.1; npm latest is 17.
+  graphql: 16.15.0
+  # Nitro resolves the server bundle's bare imports from apps/admin-vite, so
+  # the Postgres driver Payload externalises is a direct dependency there.
+  pg: 8.23.1
+  # Better Auth's endpoints import zod; the server bundle resolves it from the app.
+  zod: 4.6.7
   # The `next` line; `latest` (0.14.x) is the Payload 3 line.
   "@delmaredigital/payload-better-auth": 0.40.0-next.2
   # The better-auth family moves together: passkey peers better-auth exactly.
