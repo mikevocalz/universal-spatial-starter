@@ -20,16 +20,16 @@ flowchart TD
 ```
 
 1. **App state:** Zustand stores user selection, score, layout activity, camera permission state, and navigation intent. Instance-scoped stores prevent two hosts accidentally sharing pane selection. Long-running gameplay state must not be duplicated into every panel.
-2. **Contracts:** `@viro-external/xr-contract` and the starter's proposed layout contracts express what a panel means. Reuse `WorkspaceDefinition` + `WorkspaceActivity`; migrate legacy `SpatialWorkspaceIntent` deliberately.
+2. **Contracts:** `@viro-external/xr-contract` is a package in the separate [viro-external](https://github.com/mikevocalz/viro-external) monorepo, not in this repo. It is not a dependency here and no code imports it. Its `WorkspaceDefinition` and `WorkspaceActivity` types are the shape to reuse if you add a shared workspace contract later. Today the starter resolves pane geometry locally in `packages/app/screens/workspace-layout.ts`.
 3. **Renderer:** React Native/Expo UI, Rive, and Three/Viro own different drawing systems. No renderer is a layout type.
 4. **Host:** AdaptivePanes tiles/sheets on phones/foldables; Meta and PICO create OS spatial windows; ViroCore/Eskiu own immersive engine panels. OS-managed spatial windows are *not* Viro planes.
 5. **Motion:** Kinetrell orchestrates React/native/web chrome; Rive artboards animate themselves; engine panel transforms remain on their renderer's presentation clock. Avoid competing updates to one property.
-6. **Inference:** `@starter/camera` owns camera source acquisition, on-device model execution and detections. Its output consists of compact observations, never a copy of camera frames stored in Zustand.
+6. **Inference:** `@acme/camera` owns camera source acquisition, on-device model execution and detections. Its output consists of compact observations, never a copy of camera frames stored in Zustand.
 
 ## Server and client boundaries
 
 - **Next.js 16.4:** server-rendered shell, SEO docs/content, optional cached non-sensitive reference catalogs using `'use cache'` and Cache Components. Dynamically personalized values must not enter shared caches.
-- **Expo native:** five fully functional client routes offline. Expo RSC/Server Functions experiments belong behind a separate optional lab flag because native navigation and server RSC support are still experimental.
+- **Expo native:** 13 client routes work offline: the five starter labs (`/`, `/native`, `/hybrid`, `/game`, `/immersive`), the five tabs (`/shop`, `/spaces`, `/showroom`, `/inbox`, `/account`) and the `/search`, `/bag` and `/notifications` actions. The web app has the same 13 plus three web-only design-direction routes under `/labs/directions`, so 16 in all. `packages/app/navigation/registry.ts` lists them as `live`; the other registry entries are `planned`. The labs and the design directions sit behind the `labs` flag, which is on in development builds and off in production builds. Expo RSC/Server Functions experiments belong behind a separate optional lab flag because native navigation and server RSC support are still experimental.
 - **Shared:** serializable types, static content, pure layout resolution and Kinetrell motion definitions may cross server/client boundaries.
 - **Client only:** Rive runtime, VisionCamera, ViroCore, gesture handling, camera permissions, OS window handles, GPU allocations and interactive Zustand stores.
 - **Privacy:** raw frames never cross a network or enter server component props. ML inference runs on-device.

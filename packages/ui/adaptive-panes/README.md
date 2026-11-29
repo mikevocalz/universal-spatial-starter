@@ -21,25 +21,32 @@ import { SplitView } from '@acme/ui/adaptive-panes';
 
 ## Platforms
 
-| Platform | Renderer | Chosen in |
+| Platform | Renderer | Where it runs today |
 |---|---|---|
-| iOS | expo-router's native `SplitView` (UISplitViewController) | `apps/mobile/src/navigation/split-view/index.ios.tsx` |
-| Android | this package, bound to expo-router | `index.android.tsx` → `AdaptiveSplitView.tsx` |
-| Web | this package | `index.web.tsx`, Storybook |
+| Android | this package | no app screen mounts it yet |
+| Web | this package | Storybook (`packages/ui/SplitView.stories.tsx`) |
+| iOS | expo-router's native `SplitView` (UISplitViewController), by design | no app screen mounts it yet |
 
-The call site is the same on all three. iOS re-exports expo-router's component
-untouched because expo-router keeps a column only when
+No app screen mounts the host today. The app's adaptive chrome is the shell in
+`packages/app/screens/shell/` (`NativeShell.tsx`, `WebShell.tsx`), and the
+Native lab draws its own list and detail split with `resolveWorkspaceLayout`
+(`packages/app/screens/workspace-layout.ts`). The earlier
+`apps/mobile/src/navigation/split-view` bindings were removed.
+
+The props mirror expo-router's `SplitView` names, so one call site compiles
+against both (`types.ts`). When an app binds iOS to expo-router's component, it should re-export
+it untouched: expo-router keeps a column only when
 `child.type === SplitViewColumn`, and any wrapper would fail that check.
 
 `@acme/ui` does not depend on expo-router, MMKV, Gesture Handler or Worklets.
-The app supplies the router-bound pieces as props or configuration:
+An app supplies the router-bound pieces as props or configuration:
 
-| Seam | Kit default | apps/mobile passes |
+| Seam | Kit default | What an app passes |
 |---|---|---|
-| `detail` | empty | `<Slot />` |
+| `detail` | empty | the router's `<Slot />` |
 | `canGoBack` | `() => false` | `router.canGoBack` |
-| pane override storage | in memory (native), `localStorage` (web) | MMKV `split-view` via `configurePaneOverrideStorage` |
-| `paneControls` | `true` | `false`; the split layout mounts its own toggles |
+| pane override storage | in memory (native), `localStorage` (web) | persistent storage through `configurePaneOverrideStorage` |
+| `paneControls` | `true` | `false` when the screen mounts its own toggles |
 
 ## Breakpoints
 
@@ -225,8 +232,8 @@ Each fork has a same-extension anchor (`.ts` beside `.ts` forks, `.tsx` beside
 win on native. Import the anchors extensionless (`./pane-overrides.store`, not
 `./pane-overrides.store.ts`), or Metro loads the web fork on device.
 
-`SwipeableRow` stays in `apps/mobile/src/navigation/split-view` because it
-needs Gesture Handler and Worklets, which `@acme/ui` does not declare.
+Swipe-to-reveal rows are not part of this package: they need Gesture Handler
+and Worklets, which `@acme/ui` does not declare.
 
 ## Animation
 
@@ -261,7 +268,8 @@ Both former constants are theme tokens in `packages/theme/tokens.ts`:
 - `widthClassMinDp` (`compact` 0, `medium` 600, `expanded` 840, `large` 1200,
   `extraLarge` 1600): `WINDOW_SIZE_CLASS_MIN_WIDTH_DP` reads it.
 - `navChrome.railExpanded` (240px; Material allows 220–360 dp): the expanded
-  rail width AppTabBar draws when `placement.expanded` is set.
+  rail width. `packages/app/navigation/NativeNavigation.ios.tsx` and
+  `NativeNavigation.android.tsx` draw it when the rail is expanded.
 
 ## Testing
 

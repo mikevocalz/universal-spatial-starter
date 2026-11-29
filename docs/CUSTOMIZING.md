@@ -1,0 +1,81 @@
+# Customizing
+
+Turn the starter into your product. Work top to bottom: identity first, because store builds and deep links depend on it, then brand, content and platforms. Keep your changes in the files named here and in new files, so later starter updates merge cleanly ([Upgrading](UPGRADING.md)).
+
+## 1. App identity
+
+Edit [`apps/mobile/app.config.ts`](../apps/mobile/app.config.ts):
+
+| Field | Starter value | Notes |
+| --- | --- | --- |
+| `name` | `Spatial Starter` | The name under the app icon |
+| `slug` | `universal-spatial-starter` | The Expo project slug; changing it after `eas init` makes a new EAS project |
+| `scheme` | `spatialstarter` | Deep-link scheme, `spatialstarter://` |
+| `ios.bundleIdentifier` | `dev.spatialstarter.app` | Must be unique on the App Store; you cannot change it after release |
+| `android.package` | `dev.spatialstarter.app` | Same for Google Play and the headset stores |
+| `icon`, `android.adaptiveIcon` | `apps/mobile/assets/images/*` | Replace the images, keep the paths |
+
+Also update `name` and `description` in the root `package.json`, the web metadata in `apps/web/app/layout.tsx`, and `NEXT_PUBLIC_SITE_URL` / `EXPO_PUBLIC_APP_URL` in your env files.
+
+## 2. Package scope (optional)
+
+Internal packages use the `@acme/*` scope. To rename it, replace `@acme/` across the repo (package names, `workspace:*` dependencies, imports, `optimizePackageImports` in `apps/web/next.config.ts`), then run `pnpm install` and `pnpm check`. The rename is mechanical; skip it if you don't publish packages.
+
+## 3. Brand
+
+- **Colors and type scale:** [`packages/theme/tokens.ts`](../packages/theme/tokens.ts) is the only file where a hex value may appear. Change the primitive palettes and the `semantic` roles, then regenerate the CSS:
+
+  ```bash
+  pnpm --filter @acme/theme build
+  ```
+
+- **Fonts:** files live in `packages/assets/fonts` with their licenses. Add your own there and record them in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+- **Components:** check your palette in Storybook (`pnpm dev:storybook`); the a11y addon flags contrast failures. See [Design system](DESIGN_SYSTEM.md).
+
+## 4. Words
+
+Screen copy lives in modules, not in components:
+
+- `packages/app/copy/*.ts`: shell, navigation and screen copy (Shop, Spaces, Showroom, Inbox, Account, Search, Notifications).
+- `packages/app/storefront/copy/*.ts`: storefront copy (home, product, bag).
+
+Labels in the drawer, tabs and rail come from `label` and `shortLabel` in [`packages/app/navigation/registry.ts`](../packages/app/navigation/registry.ts).
+
+## 5. Navigation
+
+The registry is the single list of routes. To add a screen:
+
+1. Build it in `packages/app/screens/` (or scaffold a feature with `pnpm gen feature <name>`).
+2. Add a thin route file to `apps/mobile/app` and `apps/web/app` that renders it.
+3. Add or edit its registry entry and set `status: 'live'`.
+4. Run `pnpm verify:routes`.
+
+To hide a screen, set it back to `planned` or give it a `flag`. Nav surfaces never show a `planned` route.
+
+## 6. Catalog and images
+
+Replace the ATELIER products in `packages/assets/seed/products.json`, the images in `packages/assets/seed/media/`, and the materials in `packages/app/storefront/materials.ts`. Regenerate `catalog.ts` and the bundled images with `tooling/build-starter-images.mjs` (its header lists the arguments), then validate:
+
+```bash
+pnpm seed
+```
+
+Update `LEAD_SLUGS` in `packages/app/storefront/catalog.ts` to the products that get the full product page, and record the source of every image in [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md). See [Backend](BACKEND.md#seed-data).
+
+## 7. Starter labs
+
+The five labs (Showcase, Native, Hybrid, Game, Immersive) and the web design directions are behind the `labs` flag: on in development, off in production. To remove them for good, delete their registry entries, their route files in both apps and their screens, then run `pnpm verify:routes`. `docs/perf/budgets.json` and the Rive and Viro verify scripts are keyed to these routes, so update or remove those budgets and checks in the same change.
+
+## 8. Platforms you don't ship
+
+- **No headsets:** you can ship phone, tablet and web without ever building `questDebug` or `picoDebug`. To remove them, drop the Quest and PICO plugins and their entries from `app.config.ts`, remove `@expo-pico/core` and the Meta layout packages from `apps/mobile/package.json`, and remove the PICO steps from CI. Viro stays, because the Immersive lab uses it on every platform.
+- **No web:** delete `apps/web`, its CI jobs and its `turbo.json` task, and keep `react-native-web` only if Storybook still needs it.
+- **No native:** delete `apps/mobile` and the native CI jobs. The packages still build for the web.
+
+Run `pnpm check` and a full CI run after any of these.
+
+## 9. Environments and services
+
+Fill in the providers you use in each environment file and remove the groups you don't. The variable list and where each value comes from: [Environments](ENVIRONMENT.md).
+
+[Back to the docs index](README.md)

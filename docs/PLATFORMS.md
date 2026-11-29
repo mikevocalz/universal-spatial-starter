@@ -9,17 +9,21 @@
 | Platform | Standard + Game layout placement | Native UI / Rive | Required sensing path for Camera Lab |
 | --- | --- | --- | --- |
 | iPhone | AdaptivePanes, native sheets | Expo UI / Rive RN | VisionCamera, actual camera frames, native inference |
-| Android phone | AdaptivePanes, bottom dock | Compose/Expo UI / Rive RN | VisionCamera + native inference |
+| Android phone | AdaptivePanes, bottom tabs | Compose/Expo UI / Rive RN | VisionCamera + native inference |
 | iPad | Sidebars, inspector, adaptive content | SwiftUI / Rive RN | Supported native camera acquisition |
 | Android foldable / dual-screen | Hinge-aware panes, physical right navigation rail | Compose / Rive RN | Supported live camera, never fold-sensitive fake preview |
-| Web | Responsive panes and inspector | DOM/React + Rive WebGL2 | Browser camera access only with permission; not XR headset passthrough by assumption |
+| Web | Responsive panes and inspector | DOM/React + Rive WebGL2 | None. The web build has no camera: `CameraLab` renders nothing on web and `/native` hides the Scan action |
 | Meta Quest 3 / 3S | Main window + up to 2 prioritized `SpatialWindow`s | Meta Compose UI Set + Rive native | Supported native passthrough camera path (e.g. authorized Camera2) **verified per hardware/OS** |
 | PICO | PICO window/subwindow or Viro immersive panels | Android native + Rive | Verify `XR_PICO_camera_image`/supported vendor path on actual device |
 | Android XR | Android XR spatial layout | Compose for XR / Rive native | Runtime/device-provided authorized camera service if available; **never assume** |
 | Apple Vision Pro | SwiftUI windows/full immersive space and ARKit anchors | Rive Apple runtime + native visionOS | **ARKit `ObjectTrackingProvider` for trained `.referenceobject` objects**, World Sensing permission and Full Space; raw main camera is separate/restricted |
-| Viro immersive | Engine-managed world panels on shared comfort arc | Viro/Three + Rive offscreen integration (planned) | Native authorized camera or provider-specific native real-world detection |
+| Viro immersive | Engine-managed world panels on shared comfort arc | Viro/Three + Rive through `SpatialRivePanel` (the fork's `ViroRivePanel`; not verified on a headset) | Native authorized camera or provider-specific native real-world detection |
+
+Built today: Camera Lab uses VisionCamera and the on-device detector on every native target, headsets included ([ADR 0001](adr/0001-camera-lab-detector.md)). Native detection is NOT VERIFIED on any device. The visionOS `ObjectTrackingProvider` path and the PICO camera extension are not built.
 
 ## Host selection
+
+The resolver below is the design target. Today `ForkSpatialLayout` and `getSpatialForkCapabilities` in `@acme/spatial` cover part of it. When the Viro fork provides its spatial window components, `ForkSpatialLayout` puts its `panel` in a `ViroSpatialWindow` that falls back to inline; on Meta Horizon OS that goes through Meta's layout SDK. Otherwise, and always on web, the children and the panel render inline. `getSpatialForkCapabilities()` reports `metaSpatialWindows`, `viroRivePanel` and `platform`.
 
 App screen provides `WorkspaceDefinition`/intent. Resolver interrogates a **runtime capability report**, prioritizes requested auxiliary windows, and returns `spatial`, `adaptive`, `immersive`, `inline` or a named unsupported requirement. The center `main`/`stage` is never promoted to a Meta auxiliary window. A system-managed `SpatialWindow` is not a Viro quad.
 
@@ -48,4 +52,4 @@ ARKit visionOS object tracking operates on real objects through the OS without g
 
 ## Dependency + operating constraints
 
-The fork initially inherits Expo SDK 58, Next.js and React Native dependencies from NYC-Mon. Its build is not proven compatible with *unbounded* npm `latest`; upgrade to latest **compatible stable** releases, record exceptions, pin the lockfile, and run `expo install --fix`, type checks and native build tests. Rive/Nitro and Worklets/Reanimated peer constraints are explicit first-class acceptance gates.
+The fork initially inherits Expo SDK 58, Next.js and React Native dependencies from NYC-Mon. Its build is not proven compatible with *unbounded* npm `latest`; upgrade to latest **compatible stable** releases, record exceptions, pin the lockfile, and run `npx expo install --check` in `apps/mobile`, type checks and native build tests. Rive/Nitro and Worklets/Reanimated peer constraints are explicit first-class acceptance gates.

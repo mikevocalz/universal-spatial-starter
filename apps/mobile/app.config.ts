@@ -1,11 +1,13 @@
 import type { ExpoConfig } from 'expo/config';
-import { loadProjectEnv } from '@expo/env';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { palette } from '@acme/theme';
+import { loadEnv } from '../../tooling/env.mjs';
 
 const appDir = dirname(fileURLToPath(import.meta.url));
-loadProjectEnv(join(appDir, '../..'), { silent: true, force: true });
+// Root .env files for APP_ENV (development, staging or production). See
+// tooling/env.mjs and docs/ENVIRONMENT.md.
+loadEnv({ root: join(appDir, '../..') });
 
 // SDK 58 always runs the New Architecture and dropped `newArchEnabled` from
 // ExpoConfig, but @expo-pico/core's plugin still reads the key (and warns
