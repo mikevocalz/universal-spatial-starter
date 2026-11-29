@@ -28,7 +28,9 @@
     "./admin": "./admin/index.ts",
     "./adaptive-panes": "./adaptive-panes/index.tsx",
     "./adaptive-panes/parts": "./adaptive-panes/parts.ts",
-    "./Photo": "./Photo.tsx"
+    "./Photo": "./Photo.tsx",
+    "./bento": "./bento/BentoGrid.tsx",
+    "./bento/rules": "./bento/rules.ts"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",
