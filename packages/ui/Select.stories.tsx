@@ -3,6 +3,7 @@ import { Select } from './Select';
 import { View } from './tw';
 import { CONTROL_TONES } from './preset/tones';
 import { PRESETS } from './preset/presets';
+import { check } from './story-assert';
 
 const meta = {
   title: 'UI/Select',
@@ -34,6 +35,20 @@ export const States: Story = {
       </Select>
     </View>
   ),
+  /** Browser check: each field is a real `<select>` named by its label, and an error is wired to it. */
+  play: async ({ canvas, userEvent }) => {
+    const role = canvas.getByLabelText('Role');
+    check(role instanceof HTMLSelectElement, `Role is <${role.tagName.toLowerCase()}>, not <select>`);
+    check(role.value === 'editor', `starting value is ${role.value}`);
+    await userEvent.selectOptions(role, 'admin');
+    const picked: string = role.value;
+    check(picked === 'admin', 'picking Admin did not change the value');
+    const team = canvas.getByLabelText('Team');
+    check(team.getAttribute('aria-invalid') === 'true', 'the errored field is not aria-invalid');
+    const message = document.getElementById(team.getAttribute('aria-describedby') ?? '');
+    check(message?.textContent === 'Choose a team.', 'the error is not linked with aria-describedby');
+    check((canvas.getByLabelText('Locked') as HTMLSelectElement).disabled, 'Locked is not disabled');
+  },
 };
 
 const PRESET_OPTIONS = [

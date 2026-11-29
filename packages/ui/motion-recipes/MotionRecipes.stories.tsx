@@ -6,6 +6,7 @@ import { Image } from '../Image';
 import { Text } from '../Text';
 import { Pressable, View } from '../tw';
 import { useInstanceStore, useStore } from '../use-instance-store';
+import { check, until } from '../story-assert';
 import { BagCountAnchor, BagTravelLayer, AddToBagOrigin } from './BagTravel';
 import { BentoReveal, BentoRevealItem } from './BentoReveal';
 import { ImageReveal as ImageRevealRecipe } from './ImageReveal';
@@ -242,7 +243,40 @@ function DrawerDemo() {
 }
 
 /** Web drawer from the left: Escape, the scrim or a link closes it, and focus returns to the opener. */
-export const Drawer: Story = { render: () => <DrawerDemo /> };
+export const Drawer: Story = {
+  render: () => <DrawerDemo />,
+  /**
+   * Browser check: the drawer is a modal `<dialog>`, focus moves in, Tab
+   * wraps from the last link to the first, a close request (`cancel`, what
+   * Escape fires) closes it after its exit and focus returns to the opener;
+   * the scrim closes it too.
+   */
+  play: async ({ canvas, userEvent }) => {
+    const opener = canvas.getByRole('button', { name: 'Open the menu' });
+    await userEvent.click(opener);
+    const drawer = await canvas.findByRole('dialog', { name: 'Shop' });
+    check(drawer instanceof HTMLDialogElement, `expected <dialog>, got <${drawer.tagName.toLowerCase()}>`);
+    check(drawer.matches(':modal'), 'drawer is not modal (showModal was not used)');
+    await until(() => drawer.contains(document.activeElement), 'focus did not move into the drawer');
+    const links = [...drawer.querySelectorAll<HTMLElement>('a[href]')];
+    links[links.length - 1]!.focus();
+    await userEvent.tab();
+    check(document.activeElement === links[0], 'Tab from the last link did not wrap to the first');
+    // Escape reaches the drawer as the `cancel` close request; synthetic key
+    // events do not make the browser fire it, so the test dispatches it.
+    drawer.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await until(() => !drawer.isConnected, 'cancel did not close and unmount the drawer', 3000);
+    check(document.activeElement === opener, 'focus did not return to the opener');
+
+    await userEvent.click(opener);
+    const again = await canvas.findByRole('dialog', { name: 'Shop' });
+    check(again instanceof HTMLDialogElement, 'the reopened drawer is not a <dialog>');
+    const scrim = again.querySelector<HTMLElement>('[aria-hidden="true"]');
+    check(scrim, 'no scrim');
+    await userEvent.click(scrim);
+    await until(() => !again.isConnected, 'the scrim did not close the drawer', 3000);
+  },
+};
 
 const SPEC = [
   { label: 'Dimensions', body: 'W 2900 mm, D 1300 mm, H 700 mm. Seat height 420 mm.' },

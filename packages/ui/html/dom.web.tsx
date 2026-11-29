@@ -56,13 +56,31 @@ export const LegendBase = dom<P & { id?: string }>('legend');
 export const SelectBase = (
   props: P & {
     value?: string;
+    /** Uncontrolled starting value (web). */
+    defaultValue?: string;
+    /** The DOM change event (web); `onValueChange` gets the value. */
+    onChange?: (event: React.ChangeEvent<HTMLSelectElement>) => void;
     onValueChange?: (value: string) => void;
     disabled?: boolean;
     'aria-label'?: string;
+    'aria-invalid'?: boolean;
+    'aria-describedby'?: string;
+    id?: string;
+    name?: string;
+    required?: boolean;
   },
 ) => {
-  const { onValueChange, className, style, ...rest } = props;
-  return <select {...toDom(className, style)} {...rest} onChange={(e) => onValueChange?.(e.target.value)} />;
+  const { onValueChange, onChange, className, style, ...rest } = props;
+  return (
+    <select
+      {...toDom(className, style)}
+      {...rest}
+      onChange={(e) => {
+        onChange?.(e);
+        onValueChange?.(e.target.value);
+      }}
+    />
+  );
 };
 
 // ---- interactive controls — real DOM elements, RN-style prop surface -------

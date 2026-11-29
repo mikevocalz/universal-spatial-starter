@@ -9,8 +9,9 @@ import { View } from '../tw';
 import { rainFillTransition, rainWindowsDelay, rainWindowsMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import {
-  blockFills, clampInt, isIndeterminate, progressA11y, progressFraction, quantize, resolveSize, skylineHeights,
+  blockFills, clampInt, isIndeterminate, progressFraction, quantize, resolveSize, skylineHeights,
 } from './progress-model';
+import { ProgressRoot } from './progress-root';
 
 export type RainLoaderSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
 export type GlowLevel = 'none' | 'low' | 'medium' | 'high';
@@ -118,8 +119,11 @@ export function RainLoader({
   const glow = glowIntensity === 'none' ? '' : tone.glow;
 
   return (
-    <View
-      {...progressA11y({ value, max, indeterminate, label: accessibilityLabel })}
+    <ProgressRoot
+      value={value}
+      max={max}
+      indeterminate={indeterminate}
+      label={accessibilityLabel}
       className={s.root({ className })}
       // Gap and height come from px props.
       style={{ height, gap }}
@@ -148,6 +152,6 @@ export function RainLoader({
           </View>
         );
       })}
-    </View>
+    </ProgressRoot>
   );
 }

@@ -4,6 +4,7 @@ import { Button } from './Button';
 import { View } from './tw';
 import { Text } from './Text';
 import { useInstanceStore, useStore } from './use-instance-store';
+import { check, until } from './story-assert';
 
 const meta = {
   title: 'UI/Dialog',
@@ -45,6 +46,50 @@ export const Open: Story = {
         />
       </View>
     );
+  },
+};
+
+/**
+ * Browser check (storybook vitest): the web Dialog is a real `<dialog>`
+ * opened with showModal(), the card does not nest a second dialog role, and
+ * a close request (the `cancel` event the browser fires on Escape) closes it
+ * and returns focus to the opener. The test dispatches `cancel` itself:
+ * synthetic key events do not make a browser fire it.
+ */
+export const ModalRoundTrip: Story = {
+  args: { open: false },
+  render: Open.render,
+  play: async ({ canvas, userEvent }) => {
+    const opener = canvas.getByRole('button', { name: 'Open dialog' });
+    await userEvent.click(opener);
+    const dialog = await canvas.findByRole('dialog', { name: 'Discard changes?' });
+    check(dialog instanceof HTMLDialogElement, `expected <dialog>, got <${dialog.tagName.toLowerCase()}>`);
+    check(dialog.matches(':modal'), 'dialog is not modal (showModal was not used)');
+    check(dialog.querySelector('[role="dialog"]') === null, 'the card nests a second role="dialog"');
+    check(dialog.contains(document.activeElement), 'focus did not move into the dialog');
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await until(() => canvas.queryByRole('dialog') === null, 'cancel did not close the dialog');
+    check(document.activeElement === opener, 'focus did not return to the opener');
+
+    await userEvent.click(opener);
+    const open = await canvas.findByRole('dialog', { name: 'Discard changes?' });
+    check(open instanceof HTMLDialogElement, 'the reopened dialog is not a <dialog>');
+    const scrim = open.querySelector<HTMLElement>('[aria-hidden="true"]');
+    check(scrim, 'no scrim');
+    // A press that starts on the card and ends on the scrim keeps it open.
+    const title = open.querySelector<HTMLElement>('h2');
+    check(title, 'no title heading');
+    await userEvent.pointer([{ keys: '[MouseLeft>]', target: title }, { target: scrim }, { keys: '[/MouseLeft]', target: scrim }]);
+    check(open.isConnected && open.open, 'a drag from the card onto the scrim closed the dialog');
+    await userEvent.click(scrim);
+    await until(() => canvas.queryByRole('dialog') === null, 'a scrim click did not close the dialog');
+
+    await userEvent.click(opener);
+    const again = await canvas.findByRole('dialog', { name: 'Discard changes?' });
+    const close = again.querySelector<HTMLElement>('[aria-label="Close"]');
+    check(close, 'no close control on the sign');
+    await userEvent.click(close);
+    await until(() => canvas.queryByRole('dialog') === null, 'the close control did not close the dialog');
   },
 };
 

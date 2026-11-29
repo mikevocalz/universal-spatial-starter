@@ -9,8 +9,9 @@ import { Text, View } from '../tw';
 import { blockPulseMotion, cityBuildDelay, cityBuildMotion, cityFillTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition, type KineticViewProps } from '../motion-recipes/kinetic';
 import {
-  blockFills, isIndeterminate, percentLabel, progressA11y, progressFraction, skylineHeights,
+  blockFills, isIndeterminate, percentLabel, progressFraction, skylineHeights,
 } from './progress-model';
+import { ProgressRoot } from './progress-root';
 
 export type ProgressBarVariant = 'solid' | 'segmented' | 'striped' | 'pulse';
 export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -162,7 +163,7 @@ export function ProgressBar({
   const showWindows = size !== 'xs';
 
   return (
-    <View {...progressA11y({ value, max, indeterminate, label: accessibilityLabel, role })} className={s.root({ className })}>
+    <ProgressRoot value={value} max={max} indeterminate={indeterminate} label={accessibilityLabel} role={role} className={s.root({ className })}>
       {showLabel ? (
         <View className={s.header()}>
           <Text className={s.label()}>{label ?? accessibilityLabel}</Text>
@@ -213,6 +214,6 @@ export function ProgressBar({
         })}
       </View>
       <View aria-hidden className={s.street({ className: tone.side })} />
-    </View>
+    </ProgressRoot>
   );
 }

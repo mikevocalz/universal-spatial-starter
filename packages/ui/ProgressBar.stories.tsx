@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ProgressBar } from './progress/ProgressBar';
 import { colorControl, PresetGrid, presetControl } from './progress/story-kit';
 import { View } from './tw';
+import { check } from './story-assert';
 
 const meta = {
   title: 'Progress/Progress bar',
@@ -48,4 +49,10 @@ export const Presets: Story = {
 /** G18: a level read off a scale (care meter, bond) — role="meter". */
 export const Meter: Story = {
   args: { role: 'meter', value: 74, label: 'Bond', size: 'sm', showLabel: true },
+  /** Browser check: role="meter" renders a real `<meter>` holding the value. */
+  play: async ({ canvas }) => {
+    const meter = canvas.getByRole('meter');
+    check(meter instanceof HTMLMeterElement, `meter is <${meter.tagName.toLowerCase()}>`);
+    check(meter.value === 74, `meter value ${meter.value}, not 74`);
+  },
 };
