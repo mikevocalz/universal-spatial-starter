@@ -30,7 +30,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # packages/theme's scheme-scope test renders in headless Chromium.
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm --filter web --filter @acme/ui --filter @acme/theme --filter @acme/assets test
+      - run: pnpm --filter web --filter @acme/ui --filter @acme/theme --filter @acme/assets --filter @acme/app test
       # android/ is generated (CNG); build it before checking the XR contract.
       # No PICO_APP_ID: expo-pico rejects placeholder IDs, and the pico flavor
       # builds without one (PICO OS won't launch it, which CI never does).

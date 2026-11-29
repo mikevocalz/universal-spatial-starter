@@ -27,7 +27,8 @@
     "./native": "./native.ts",
     "./admin": "./admin/index.ts",
     "./adaptive-panes": "./adaptive-panes/index.tsx",
-    "./adaptive-panes/parts": "./adaptive-panes/parts.ts"
+    "./adaptive-panes/parts": "./adaptive-panes/parts.ts",
+    "./Photo": "./Photo.tsx"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",
