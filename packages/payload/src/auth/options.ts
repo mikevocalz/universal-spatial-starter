@@ -15,6 +15,7 @@ import { waitUntil } from '@vercel/functions';
 import type { BetterAuthOptions } from 'better-auth';
 import { bearer } from 'better-auth/plugins/bearer';
 import { jwt } from 'better-auth/plugins/jwt';
+import { twoFactor } from 'better-auth/plugins/two-factor';
 import { DEFAULT_ROLE } from '../access/roles.ts';
 import { createAuthMailer } from './email.ts';
 import { readAuthEnv } from './env.ts';
@@ -96,7 +97,7 @@ export const NATIVE_APP_ORIGIN = env.nativeAppOrigin;
  */
 export const PAYLOAD_ORIGINS: string[] = [
   ...new Set(
-    [baseOrigin.origin, env.siteURL, ...env.trustedOrigins]
+    [baseOrigin.origin, env.siteURL, env.adminURL, ...env.trustedOrigins]
       .filter((origin): origin is string => origin !== undefined)
       .filter((origin) => /^https?:\/\//.test(origin))
       .map((origin) => new URL(origin).origin),
@@ -113,6 +114,15 @@ const plugins = [
     // WebAuthn reports the page's origin, which is the storefront when it is
     // not the API host, so every Payload origin is accepted.
     origin: PAYLOAD_ORIGINS,
+  }),
+  // Staff two-factor (docs/evidence/W4/DECISIONS.md C3). TOTP with backup
+  // codes; any account may enrol from its admin account page, and once
+  // enrolled every password sign-in stops at `twoFactorRedirect` until the
+  // second factor is verified. Passkey sign-in already proves two factors.
+  twoFactor({
+    issuer: 'ATELIER',
+    // An enrolment only counts once the user has entered a code from it.
+    skipVerificationOnEnable: false,
   }),
   // Native sessions: sign-in answers with `set-auth-token`, and the app sends
   // `Authorization: Bearer` afterwards (docs/evidence/W4/CONTRACT.md).

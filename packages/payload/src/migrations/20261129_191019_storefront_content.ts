@@ -829,8 +829,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
-  // Written by hand: the generated down() dropped every table, the initial
-  // migration's included. This one drops only what up() created; dropping a
+  // Written by hand: the generated down() dropped every table, the earlier
+  // migrations' included. This one drops only what up() created; dropping a
   // column also drops its foreign key and index.
   await db.execute(sql`
   DROP TABLE "payload"."payload_jobs_stats" CASCADE;
@@ -876,10 +876,10 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payload"."pages_blocks_content" CASCADE;
   DROP TABLE "payload"."pages_blocks_bento" CASCADE;
   DROP TABLE "payload"."pages_blocks_bento_modules" CASCADE;
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "pages_id";
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "products_id";
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "materials_id";
   ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "spatial_models_id";
+  ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "materials_id";
+  ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "products_id";
+  ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "pages_id";
   ALTER TABLE "payload"."media" DROP COLUMN "starter_asset";
   DROP TYPE "payload"."enum_payload_jobs_task_slug";
   DROP TYPE "payload"."enum_payload_jobs_log_parent_task_slug";

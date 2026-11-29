@@ -39,5 +39,11 @@ export function customizeAuthCollection(modelKey: string, collection: Collection
       ? // Social and credential sign-in find the account by provider and id.
         [...(collection.indexes ?? []), { fields: ['providerId', 'accountId'], unique: true }]
       : collection.indexes;
-  return { ...collection, fields, ...(indexes === undefined ? {} : { indexes }) };
+  // A two-factor row holds the TOTP secret and backup codes, and
+  // `users.twoFactorEnabled` is what makes Better Auth ask for them. Deleting
+  // or editing the row from the admin or REST would leave the flag on with no
+  // factor that can pass, locking the account out. Only Better Auth (through
+  // the adapter, which overrides access) and the user delete hook touch it.
+  const access = modelKey === 'twoFactor' ? { ...collection.access, create: () => false, update: () => false, delete: () => false } : collection.access;
+  return { ...collection, fields, ...(access === undefined ? {} : { access }), ...(indexes === undefined ? {} : { indexes }) };
 }

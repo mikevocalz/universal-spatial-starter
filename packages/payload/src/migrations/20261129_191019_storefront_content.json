@@ -37,6 +37,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "two_factor_enabled": {
+          "name": "two_factor_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "role": {
           "name": "role",
           "type": "enum_users_role",
@@ -7879,6 +7886,138 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "payload.two_factors": {
+      "name": "two_factors",
+      "schema": "payload",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "secret": {
+          "name": "secret",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "backup_codes": {
+          "name": "backup_codes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verified": {
+          "name": "verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "failed_verification_count": {
+          "name": "failed_verification_count",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "two_factors_user_idx": {
+          "name": "two_factors_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "two_factors_updated_at_idx": {
+          "name": "two_factors_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "two_factors_created_at_idx": {
+          "name": "two_factors_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "two_factors_user_id_users_id_fk": {
+          "name": "two_factors_user_id_users_id_fk",
+          "tableFrom": "two_factors",
+          "tableTo": "users",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "payload.jwks": {
       "name": "jwks",
       "schema": "payload",
@@ -8696,6 +8835,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "two_factors_id": {
+          "name": "two_factors_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "jwks_id": {
           "name": "jwks_id",
           "type": "integer",
@@ -8920,6 +9065,21 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_two_factors_id_idx": {
+          "name": "payload_locked_documents_rels_two_factors_id_idx",
+          "columns": [
+            {
+              "expression": "two_factors_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_jwks_id_idx": {
           "name": "payload_locked_documents_rels_jwks_id_idx",
           "columns": [
@@ -9113,6 +9273,20 @@
           "schemaTo": "payload",
           "columnsFrom": [
             "passkeys_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_two_factors_fk": {
+          "name": "payload_locked_documents_rels_two_factors_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "two_factors",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "two_factors_id"
           ],
           "columnsTo": [
             "id"
@@ -9795,6 +9969,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b0be6969-75f2-4c58-92a2-9b407f234194",
+  "id": "eda9151b-8f39-4e87-be46-3697333a19b9",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
