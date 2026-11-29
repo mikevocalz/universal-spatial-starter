@@ -108,3 +108,5 @@ TabBar absence in the native bundles. The check greps every JS file of the `--no
 | android, `EXPO_UNSTABLE_TREE_SHAKING=0` | 0 | 1 |
 
 With tree-shaking on, nothing renders TabBar on native, so neither module ships; that row alone would not show which file Metro picked. With tree-shaking off the `@acme/ui` index export survives, and the module in the bundle is the stub.
+
+After merging W3a (#56) and W3b (#55): the same script on the merged tree (main at `27e93e2`), `TURBO_FORCE=true`. Exit 0 for frozen install, typecheck (9/9), lint (9/9), test (9/9), verify:routes, web build, storybook build, both `expo export` platforms in Hermes, JS and tree-shaking-off, and budgets; pico-graph OK on both. TabBar: 0 bar files on either platform, 1 stub file each with tree-shaking off. Tests: storybook vitest 312/312, `@acme/ui` 303, `@acme/app` 62, `@acme/theme` 529 pass and 1 skipped, `@acme/camera` 22, `@acme/assets` 4. The first run on the merged tree failed lint (`prefer-source-imports` on the forks' `./Dialog.tsx` import, see `REVIEW.md`); this run is after the fix.

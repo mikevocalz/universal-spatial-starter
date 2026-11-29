@@ -3,10 +3,16 @@ import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type Synth
 import { tv } from 'tailwind-variants';
 import { DialogSurface } from './dialog-card';
 import { lockPageScroll } from './modal-scroll-lock.web';
-import type { DialogProps } from './Dialog.types';
+// Type-only, so the explicit `.tsx` names the native file's types and is
+// erased from the web build.
+import type { DialogCardProps, DialogProps } from './Dialog.tsx';
 
-export { DialogCard, type DialogCardProps } from './dialog-card';
-export type { DialogProps } from './Dialog.types';
+export type { DialogCardProps, DialogProps };
+
+/** The presentational dialog surface, rendered inline without a modal. */
+export function DialogCard(props: DialogCardProps) {
+  return <DialogSurface {...props} />;
+}
 
 const dialog = /*#__PURE__*/ tv({
   slots: {

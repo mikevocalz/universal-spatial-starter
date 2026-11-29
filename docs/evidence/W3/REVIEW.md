@@ -117,3 +117,6 @@ Bot reviews on #54:
 | --- | --- | --- |
 | A controlled Select with no matching value (ConfirmDestructive's reason starts unset) showed the first option, and picking it fired no change, so the confirm button stayed disabled | Codex P2, Devin | When no option holds the value, the select renders an empty, disabled, hidden option for it, so the field shows nothing and the first real pick fires a change. The `States` story checks this on an "Unset" field |
 | In the customizable picker, hover or focus on the selected row replaced its tone face with `ink-800` and kept the dark label (1.41:1) | Devin | The highlight rules skip `:checked`, so the selected row keeps its face; its focus outline takes the face's ink colour (the measured "night on orange face" and "white on royal face" pairs) |
+
+Merge with W3a (#56) and W3b (#55): their `Dialog.android.tsx` and `Dialog.ios.tsx` import `DialogProps` from `./Dialog.tsx`. With `Dialog.tsx` re-exporting from `Dialog.types.ts` and `dialog-card.tsx`, the `no-barrel-files/prefer-source-imports` rule failed lint on the merged tree. `Dialog.tsx` now defines `DialogProps`, `DialogCardProps` and `DialogCard` itself, and `Dialog.types.ts` is gone; the public names and props are unchanged.
+

@@ -11,7 +11,7 @@ import { TONE_CLASSES, resolveAccent, resolveTone, type Preset, type Tone } from
 import type { NeonColorInput } from './neon/colors';
 
 // The dialog surface, shared by the Dialog forks (Dialog.tsx on native,
-// Dialog.web.tsx on web) and rendered inline by DialogCard.
+// Dialog.web.tsx on web), each of which wraps it as DialogCard.
 
 /**
  * The neon variant: a building facade. A cornice with dentils caps it, the
@@ -126,14 +126,6 @@ export interface DialogCardProps {
  */
 export interface DialogSurfaceProps extends DialogCardProps {
   contained?: boolean;
-}
-
-/**
- * The presentational dialog surface — exported separately so it can render
- * inline (e.g. in Storybook) without the RN Modal portal.
- */
-export function DialogCard(props: DialogCardProps) {
-  return <DialogSurface {...props} />;
 }
 
 /** The card with the internal `contained` flag; Dialog forks render this. */

@@ -103,7 +103,7 @@ Each row is one implementation. "Reached by" lists the callers outside stories; 
 
 Each web imitation from the "Count, web" list, with what web renders now. Checked in headless Chromium by story `play` functions (storybook vitest); see `REVIEW.md` for what that covers.
 
-- [x] Dialog (#4, web): `packages/ui/Dialog.web.tsx` renders a `<dialog>` opened with `showModal()`. The card moved to `packages/ui/dialog-card.tsx`; inside the `<dialog>` it drops its own `role="dialog"`. `Dialog.tsx` is the native fallback until W3a/W3b land their platform files. Props are in `Dialog.types.ts`, unchanged.
+- [x] Dialog (#4, web): `packages/ui/Dialog.web.tsx` renders a `<dialog>` opened with `showModal()`. The card moved to `packages/ui/dialog-card.tsx`; inside the `<dialog>` it drops its own `role="dialog"`. `Dialog.tsx` is the fallback where no platform file exists, and still defines `DialogProps` and `DialogCardProps` (unchanged), which the Android, iOS and web forks import as types.
 - [x] Progress bar (#7, web): a `<progress>` (or `<meter>` for `role="meter"`) laid over the skyline, from `packages/ui/progress/progress-root.web.tsx`. Native keeps the View with ARIA props (`progress-root.tsx`).
 - [x] Circular progress (#8, web): same root.
 - [x] Loaders (#9, web): `ArrowLoader`, `RainLoader`, `TurbineLoader` use the same root. A loader with no value is a `<progress>` without `value`, the browser's indeterminate state.
