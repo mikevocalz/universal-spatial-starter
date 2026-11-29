@@ -11,6 +11,28 @@ No simulator, emulator or device was run for this PR (devices come last in the A
 | Light and dark follow the system on device | NOT VERIFIED on screen; `apps/mobile/app/_layout.tsx` reads `useColorScheme()` and nothing calls `setThemePreference` |
 | TalkBack and VoiceOver on replaced controls | NOT VERIFIED (W3a, W3b) |
 
+## W3a (Android Compose controls)
+
+No emulator or device was run for W3a; the program runs devices in one final pass. The Android build was compiled only (`PERF.md`, W3a section). Every on-screen and assistive-technology check below waits for that pass, on a device or emulator below Android 12 (the ATELIER roles) and one on 12 or later (dynamic colour).
+
+| Check | Status |
+| --- | --- |
+| Switch, Checkbox, SegmentedControl, Slider render as Material 3 controls | NOT VERIFIED |
+| Android 12+: controls take the wallpaper palette | NOT VERIFIED |
+| Below Android 12: controls take `MATERIAL_ROLES` (`CONTRAST.md` Material 3 pairs) | NOT VERIFIED |
+| Light and dark follow the system in every `MaterialHost` | NOT VERIFIED |
+| Switch thumb shows the Material Symbols check when on | NOT VERIFIED |
+| Dialog: `AlertDialog` opens, kit `children` and `actions` wrap inside it, back and outside tap follow `closeOnEscape` and `closeOnBackdrop` | NOT VERIFIED |
+| ConfirmDestructive: typed field and reason Select work inside the `AlertDialog` (medium width and up) and the sheet (compact) | NOT VERIFIED |
+| Bottom sheet: drag handle drawn in `outline`, sheet opens at the partial stop, closes with its animation | NOT VERIFIED |
+| Menu: opens from the trigger, destructive item in `error`, popup stays on its anchor near the bottom edge | NOT VERIFIED |
+| Progress, circular progress and the three loaders animate; determinate values move | NOT VERIFIED |
+| YearGrid: menu of years, nothing selected until a year is chosen | NOT VERIFIED |
+| Ripple on Button, IconButton and AuthProviderButton | NOT VERIFIED |
+| TalkBack: switch and checkbox rows read label, state (and error); segmented row reads selection; slider name; picker name; progress content descriptions | NOT VERIFIED |
+| Touch targets of 48 dp on rows and segments | NOT VERIFIED |
+| 200% font scale on Compose labels | NOT VERIFIED |
+
 ## W3c (web native controls)
 
 No device, simulator or emulator was run. W3c changes web files; the native bundles change only in that `TabBar` resolves to a stub (checked in the `expo export` output, `PERF.md`) and the progress drawings render their root through `progress/progress-root.tsx`, which spreads the same `progressA11y` props as before.
