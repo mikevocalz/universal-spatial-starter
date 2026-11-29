@@ -14,6 +14,11 @@
  *
  * The wrappers are marked pure so a minifier may drop an unused one.
  */
+import SofaIcon from 'lucide-react-native/icons/sofa';
+import SearchIcon from 'lucide-react-native/icons/search';
+import ShoppingBagIcon from 'lucide-react-native/icons/shopping-bag';
+import PinIcon from 'lucide-react-native/icons/pin';
+import PinOffIcon from 'lucide-react-native/icons/pin-off';
 import TrendingUpIcon from 'lucide-react-native/icons/trending-up';
 import UsersIcon from 'lucide-react-native/icons/users';
 import ShoppingCartIcon from 'lucide-react-native/icons/shopping-cart';
@@ -113,6 +118,11 @@ export type IconProps = React.ComponentProps<typeof BellIcon> & { className?: st
 const icon = (Component: React.ComponentType<object>, name: string) =>
   css(Component, `Icon(${name})`) as React.FC<IconProps>;
 
+export const Sofa = /*#__PURE__*/ icon(SofaIcon as React.ComponentType<object>, 'Sofa');
+export const Search = /*#__PURE__*/ icon(SearchIcon as React.ComponentType<object>, 'Search');
+export const ShoppingBag = /*#__PURE__*/ icon(ShoppingBagIcon as React.ComponentType<object>, 'ShoppingBag');
+export const Pin = /*#__PURE__*/ icon(PinIcon as React.ComponentType<object>, 'Pin');
+export const PinOff = /*#__PURE__*/ icon(PinOffIcon as React.ComponentType<object>, 'PinOff');
 export const TrendingUp = /*#__PURE__*/ icon(TrendingUpIcon as React.ComponentType<object>, 'TrendingUp');
 export const Users = /*#__PURE__*/ icon(UsersIcon as React.ComponentType<object>, 'Users');
 export const ShoppingCart = /*#__PURE__*/ icon(ShoppingCartIcon as React.ComponentType<object>, 'ShoppingCart');

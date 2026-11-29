@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveAdaptiveNavigationPlacement, type ResolveAdaptiveNavigationPlacementInput } from './adaptive-navigation.ts';
+import { resolveAdaptiveNavigationPlacement, type AdaptiveNavigationPlacement, type ResolveAdaptiveNavigationPlacementInput } from './adaptive-navigation.ts';
+import { breakpoints, widthClassMinDp } from '@acme/theme';
+import { windowSizeClassForWidth } from './adaptive-panes/constants.ts';
 
 const base: ResolveAdaptiveNavigationPlacementInput = {
   platform: 'android', sizeClass: 'compact', heightDp: 800, folds: [], isRTL: false,
@@ -42,23 +44,56 @@ test('Duo hardware column width is consumed on the right once', () => {
   assert.equal(leftColumn.hardwareWidth, 0);
 });
 
-test('web never gets a rail: header navigation wide, header plus tabs at phone widths', () => {
+test('web: bottom tabs below the expanded class, the right rail from it, menu at the rail foot', () => {
   for (const isFoldable of [false, true]) {
     for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
       const result = resolve({ platform: 'other', sizeClass, isFoldable });
-      assert.equal(result.rail, false);
-      assert.equal(result.position, sizeClass === 'compact' ? 'bottom' : 'top');
-      assert.equal(result.kind, sizeClass === 'compact' ? 'bottom-compact' : 'header-only');
+      const rail = sizeClass !== 'compact' && sizeClass !== 'medium';
+      assert.equal(result.rail, rail, sizeClass);
+      assert.equal(result.position, rail ? 'right' : 'bottom');
+      assert.equal(result.menuInRail, rail);
+      assert.equal(result.kind, rail ? 'rail-collapsed' : sizeClass === 'compact' ? 'bottom-compact' : 'bottom-medium');
+      assert.equal(result.expanded, false);
     }
   }
 });
 
-test('foldables always put the header menu in the rail; phones, tablets and web keep it in the header', () => {
+test('native foldables always put the header menu in the rail; native phones and tablets keep it in the header', () => {
   for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
     assert.equal(resolve({ sizeClass, isFoldable: true, isTablet: false }).menuInRail, true);
     assert.equal(resolve({ platform: 'ios', sizeClass, hardwareEdge: { edge: 'right', width: 84 } }).menuInRail, true);
     assert.equal(resolve({ sizeClass, isTablet: true }).menuInRail, false);
     assert.equal(resolve({ sizeClass, isTablet: false }).menuInRail, false);
-    assert.equal(resolve({ platform: 'other', sizeClass, isFoldable: true }).menuInRail, false);
   }
+});
+
+// Fixtures named in the W2 brief. Widths go through the same size-class
+// resolver the live hooks use, so a fixture is a window, not a class name.
+const at = (width: number, patch: Partial<ResolveAdaptiveNavigationPlacementInput>) =>
+  resolve({ sizeClass: windowSizeClassForWidth(width), ...patch });
+
+test('posture fixtures: folded, open, tablet, split-screen, web 320 and 1440', () => {
+  const fixtures: [string, AdaptiveNavigationPlacement, Pick<AdaptiveNavigationPlacement, 'position' | 'menuInRail'>][] = [
+    ['foldable folded cover (Android, 360 wide)', at(360, { isFoldable: true, isTablet: false }), { position: 'right', menuInRail: true }],
+    ['foldable open (Android, 841 wide, vertical hinge)', at(841, { isFoldable: true, isTablet: false, folds: [{ orientation: 'vertical', state: 'flat', posture: 'book', separating: true, x: 420, y: 0, width: 0, height: 900 }] }), { position: 'right', menuInRail: true }],
+    ['iPad full screen (1024 wide)', at(1024, { platform: 'ios', isTablet: true }), { position: 'right', menuInRail: false }],
+    ['iPad split-screen third (320 wide)', at(320, { platform: 'ios', isTablet: true }), { position: 'right', menuInRail: false }],
+    ['Android tablet split-screen half (600 wide)', at(600, { isTablet: true }), { position: 'right', menuInRail: false }],
+    ['phone in split-screen (Android, 412 wide)', at(412, { isTablet: false }), { position: 'bottom', menuInRail: false }],
+    ['web 320', at(320, { platform: 'other' }), { position: 'bottom', menuInRail: false }],
+    ['web 1440', at(1440, { platform: 'other' }), { position: 'right', menuInRail: true }],
+  ];
+  for (const [name, result, expected] of fixtures) {
+    assert.deepEqual({ position: result.position, menuInRail: result.menuInRail }, expected, name);
+    assert.equal(result.rail, expected.position === 'right', name);
+  }
+});
+
+test('web switches to the rail exactly at the expanded class boundary', () => {
+  assert.equal(at(839, { platform: 'other' }).rail, false);
+  assert.equal(at(840, { platform: 'other' }).rail, true);
+});
+
+test('the CSS expanded breakpoint the web shell uses is the policy threshold', () => {
+  assert.equal(breakpoints.expanded, `${widthClassMinDp.expanded / 16}rem`);
 });

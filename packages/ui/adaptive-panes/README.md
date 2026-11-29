@@ -177,8 +177,8 @@ goes:
 - The Android module exposes stable hinge/supported-posture capability; iOS includes inactive division regions. Once a fold is observed the hook retains that device identity.
 - Duo's right hardware column supplies the rail width. Consume that inset once, and vertically center the navigation group.
 - On every native foldable the header menu button sits at the bottom of the rail, below the scrolling destinations, and is removed from the header. The rail has 20px of top padding (`pt-5`). Tablets, headsets and phones keep it in the header.
-- Web never shows a rail. Wide browsers use header navigation; phone-width browsers add bottom tabs and a header menu. Browser window segments do not activate the native rail policy.
-- `packages/app/screens/AppShell.tsx` owns the persistent brand header and navigation.
+- Web follows window width, since a browser reports no device family. Below the expanded class (840 px, the theme's `expanded` breakpoint) it shows bottom tabs and a header menu button; from there, a right rail with the menu button at its foot. Browser window segments do not activate the native rail policy.
+- The shell lives in `packages/app/screens/shell/`: `WebShell.tsx` draws the web header, tabs, rail and drawer, and `NativeShell.tsx` places the platform rail and drawer host (`packages/app/navigation/NativeNavigation.tsx`) beside NativeTabs. Both read `packages/app/navigation/shell-model.ts`.
 - The starter's Native Workspace measures its available content: 40/60 columns at 600dp and above, a 30% right inspector overlay, one full-width pane below that. Inspector visibility never changes column geometry. This is a screen recipe, not a forced policy for every adaptive-pane consumer.
 
 ## Back behaviour (Android)

@@ -12,6 +12,14 @@ export interface KineticDrawerProps {
   children?: ReactNode;
   /** Panel classes: width, surface, padding. */
   className?: string;
+  /**
+   * Overlay classes, added to its `fixed inset-0`. A shell with a right rail
+   * passes a `right-*` inset so neither the scrim nor the panel covers the
+   * rail (navigation spec: the drawer never moves or covers the rail).
+   */
+  overlayClassName?: string;
+  /** `id` of the dialog, for the opener's `aria-controls`. */
+  id?: string;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
@@ -22,7 +30,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,t
  * Tab stays inside, Escape and the scrim close it, and focus returns to the
  * opener. Native platforms use their own drawer control instead.
  */
-export function KineticDrawer({ open, onClose, label, children, className }: KineticDrawerProps) {
+export function KineticDrawer({ open, onClose, label, children, className, overlayClassName, id }: KineticDrawerProps) {
   const { mounted, onTimeline } = usePresence(open);
   const panel = useRef<HTMLDivElement | null>(null);
   const opener = useRef<Element | null>(null);
@@ -69,11 +77,12 @@ export function KineticDrawer({ open, onClose, label, children, className }: Kin
   if (!mounted) return null;
   return (
     <GsapMotionProvider motion={compiledDrawer} reducedMotion="system" onTimeline={onTimeline}>
-      <div className="fixed inset-0 z-(--z-modal)">
+      <div className={`fixed inset-0 z-(--z-modal) ${overlayClassName ?? ''}`}>
         <Motion.div target="scrim" aria-hidden className="absolute inset-0 bg-bg/70" onClick={onClose} />
         <Motion.div
           target="panel"
           ref={panel}
+          id={id}
           role="dialog"
           aria-modal="true"
           aria-label={label}
