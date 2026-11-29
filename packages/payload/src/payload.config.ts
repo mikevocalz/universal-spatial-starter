@@ -11,7 +11,7 @@ import { betterAuth } from 'better-auth';
 import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
-import { AUTH_BASE_PATH, betterAuthOptions, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
+import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { Bags } from './collections/Bags.ts';
 import { Media } from './collections/Media.ts';
 import { Users } from './collections/Users.ts';
@@ -34,8 +34,21 @@ export default buildConfig({
     },
     components: {
       // Keeps the panel on the system theme while it is in auto mode
-      // (sr./admin/RootThemeSync.ts).
+      // (src/admin/RootThemeSync.ts).
       providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
+      views: {
+        // The login form's "Forgot password" asks Better Auth to send the
+        // reset link to `${routes.admin}/reset-password?token=…`. The auth
+        // plugin registers only the login view, so this one is mounted here.
+        betterAuthResetPassword: {
+          Component: {
+            path: '@delmaredigital/payload-better-auth/components#ResetPasswordView',
+            clientProps: { minPasswordLength: MIN_PASSWORD_LENGTH },
+          },
+          path: '/reset-password',
+          exact: true,
+        },
+      },
     },
   },
   routes: {
@@ -79,6 +92,10 @@ export default buildConfig({
           enableSignUp: false,
           enablePasskey: true,
         },
+        // The default LoginViewWrapper builds its auth client without
+        // passkeyClient(), so "Sign in with passkey" stopped at a
+        // configuration error before WebAuthn started.
+        loginViewComponent: '@delmaredigital/payload-better-auth/components/login-passkey#LoginViewWrapperWithPasskey',
         // On: adds the two-factor and passkey settings to each staff
         // account page (the plugin's TwoFactorField and PasskeysField).
         // API keys stay off, so no sidebar view is added.

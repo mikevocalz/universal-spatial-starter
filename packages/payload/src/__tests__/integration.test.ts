@@ -364,9 +364,16 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(await canAccessAdmin(new Map()), false);
     });
 
+    it('refuses to promote an account whose email is not verified', async () => {
+      await signUp('squatter@staff.example');
+      await assert.rejects(seedStaff(payload, { email: 'squatter@staff.example', role: 'admin' }), /has not verified/);
+      const row = await payload.find({ collection: 'users', where: { email: { equals: 'squatter@staff.example' } }, overrideAccess: true });
+      assert.equal(row.docs[0]!.role, 'customer');
+    });
+
     it('promotes an existing account without touching its password, and refuses to seed a customer', async () => {
       await signUp('promote@staff.example');
-      const result = await seedStaff(payload, { email: 'promote@staff.example', role: 'ops' });
+      const result = await seedStaff(payload, { email: 'promote@staff.example', role: 'ops', allowUnverified: true });
       assert.deepEqual([result.created, result.role], [false, 'ops']);
       const { jar, response } = await signInAtAdmin('promote@staff.example', 'correct horse battery');
       assert.equal(response.status, 200);
@@ -401,6 +408,28 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       const verified = await call('/payload-api/auth/two-factor/verify-totp', { jar: second.jar, body: { code: totp(secret) }, headers: { origin: ADMIN_ORIGIN } });
       assert.equal(verified.status, 200, await verified.clone().text());
       assert.equal(await canAccessAdmin(second.jar), true);
+    });
+
+    it('serves the Better Auth reset form at the path the login form sends reset links to', async () => {
+      const config = (await import('../payload.config.ts')).default;
+      const views = (await config).admin.components.views as Record<string, { path?: string; Component?: unknown }>;
+      const view = Object.values(views).find((entry) => entry.path === '/reset-password');
+      assert.ok(view, 'no admin view at /reset-password');
+      assert.match(JSON.stringify(view.Component), /payload-better-auth\/components#ResetPasswordView/);
+      const login = (await config).admin.components.views?.login as { Component?: unknown } | undefined;
+      assert.match(JSON.stringify(login?.Component), /LoginViewWrapperWithPasskey/);
+    });
+
+    it("refuses an admin's REST delete of a two-factor row", async () => {
+      const email = 'keep-2fa@staff.example';
+      await seedStaff(payload, { email, role: 'admin', password: STAFF_PASSWORD });
+      const { jar } = await signInAtAdmin(email);
+      assert.equal((await call('/payload-api/auth/two-factor/enable', { jar, body: { password: STAFF_PASSWORD }, headers: { origin: ADMIN_ORIGIN } })).status, 200);
+      const rows = await payload.find({ collection: 'twoFactors', overrideAccess: true, where: { 'user.email': { equals: email } } });
+      assert.equal(rows.totalDocs, 1);
+      const response = await call(`/payload-api/twoFactors/${rows.docs[0]!.id}`, { jar, method: 'DELETE', headers: { origin: ADMIN_ORIGIN } });
+      assert.notEqual(response.status, 200);
+      assert.equal((await payload.find({ collection: 'twoFactors', overrideAccess: true, where: { 'user.email': { equals: email } } })).totalDocs, 1);
     });
 
     it('refuses a user any write to their own twoFactorEnabled flag', async () => {

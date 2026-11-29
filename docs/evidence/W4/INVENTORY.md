@@ -43,7 +43,8 @@ Port source: `~/nyc-mon` at `718994d8`, read only. Target: `main` at `c76f661` (
 No sign-up becomes staff (`DECISIONS.md` A5). W4c added the seed command (C4). With `DATABASE_URL` pointing at a migrated database:
 
 ```sh
-# Promote an account that already signed up:
+# Promote an account that already signed up and verified its email
+# (add --allow-unverified only after confirming who holds an unverified one):
 pnpm --filter @acme/payload seed:admin --email <the account> --role admin
 # Or create it; the password comes from the environment, never an argument:
 ADMIN_SEED_PASSWORD=<password> pnpm --filter @acme/payload seed:admin --email <the account> --role ops --name "<name>"
@@ -109,6 +110,7 @@ Left behind (law 11): `src/routes/v1/**`, `src/routes/oauth/**`, `src/routes/gua
 | Admin origin in CORS, CSRF, Better Auth trusted origins and passkey origins | `ADMIN_URL` in `packages/payload/src/auth/env.ts`, `options.ts` |
 | Staff two-factor | `twoFactor` in `auth/options.ts`; `users.twoFactorEnabled` (no REST writes); `twoFactors` rows removed in the user `beforeDelete` hook; migration `20261129_175334_two_factor` (generated; its DOWN was reordered by hand, since the generated one dropped the table before its foreign key) |
 | Admin seed | `packages/payload/src/seed/{staff,cli}.ts`, `pnpm --filter @acme/payload seed:admin` |
+| Review fixes (Devin on `a09a476`) | Admin login uses the plugin's `LoginViewWrapperWithPasskey` (the default wrapper had no passkey client); Better Auth's `ResetPasswordView` is mounted at `/admin/reset-password`, where the login form sends reset links; `twoFactors` rows are read-only to admins and closed to REST writes and deletes, since deleting one with `twoFactorEnabled` still on locked the account out; `seed:admin` refuses to promote an unverified account unless `--allow-unverified` is passed, and no longer marks a promoted account verified |
 | Tests | `integration.test.ts` "staff sign-in to the admin": each of the five staff roles signs in at the admin origin and gets `canAccessAdmin`; a customer and an anonymous request do not; seeding promotes without touching the password and refuses `customer`; TOTP enrolment, then a password-only sign-in stops at `twoFactorRedirect` and a wrong code is refused; `twoFactorEnabled` cannot be written over REST; a user with 2FA rows can be deleted. `src/admin/root-theme.test.ts` for the theme sync |
 | Turbo | `admin-vite#build` outputs `.vercel/output/**` |
 
@@ -124,10 +126,11 @@ Same local Postgres 18 on port 54329, database `starter_w4c`.
 | `vite dev`, then `curl` on `http://localhost:5174` | `/` 307 to `/admin`; `/admin` without a session 307 to `/admin/login`, which renders 200 with the passkey sign-in; `GET /payload-api/auth/ok` 200 |
 | Seeded admin signs in at the admin origin | `200`; `/admin` 200 with Users, Media and Bags; `/payload-api/access` `canAccessAdmin: true`; `/admin/account` shows the Two-Factor Authentication and Passkeys fields |
 | A customer signs up and opens `/admin` | 307 to `/admin/unauthorized` |
-| `integration.test.ts` | 29 of 29 pass (19 from W4a, 10 new) |
+| After the review fixes: `GET /admin/reset-password?token=…` without a session | 200, the Better Auth "Reset Password" form; `/admin/login` renders `LoginViewWrapperWithPasskey` |
+| `integration.test.ts` | 32 of 32 pass (19 from W4a, 13 new) |
 | `/Volumes/QNX/work/atelier-w4c-gates.sh all` at `089a33b` | frozen install, typecheck, lint, test, `verify:routes`, payload integration (29 of 29), admin-vite build, web build, Storybook, Expo export iOS and Android (Hermes and JS), `verify:pico-graph` on both, budgets: all exit 0. No server-only value in the web client chunks or the admin's `.vercel/output/static` (the one name match, `@better-auth/core`'s env helper naming `BETTER_AUTH_SECRET` as a getter over an empty object, carries no value and is excluded) |
 
-NOT VERIFIED: the theme following a live OS scheme change in a browser (the logic is unit-tested; the server render was checked to include the provider), TOTP enrolment through the admin's own UI (the same endpoints are covered by the integration test), passkey sign-in on the admin, and a deployed Vercel build.
+NOT VERIFIED: a password reset end to end (it needs Resend to send the link), the theme following a live OS scheme change in a browser (the logic is unit-tested; the server render was checked to include the provider), TOTP enrolment through the admin's own UI (the same endpoints are covered by the integration test), passkey sign-in on the admin, and a deployed Vercel build.
 
 ### Follow-ups (cut from W4c, not built)
 

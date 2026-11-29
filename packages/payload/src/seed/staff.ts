@@ -16,6 +16,12 @@ export interface SeedStaffInput {
   /** Needed only when the account does not exist yet. Never logged. */
   password?: string | undefined;
   name?: string | undefined;
+  /**
+   * Promote an existing account whose email is not verified. Off by default:
+   * anyone can sign up with an address they do not own, and promoting that
+   * account would hand staff access to whoever chose the password.
+   */
+  allowUnverified?: boolean | undefined;
 }
 
 export interface SeedStaffResult {
@@ -62,12 +68,19 @@ export async function seedStaff(payload: Payload, raw: SeedStaffInput): Promise<
     if (existing === undefined) throw new Error(`Sign-up for ${input.email} did not create a user row.`);
     created = true;
   }
-  // The operator vouches for the address, so a seeded account can sign in
-  // where email verification is required.
+  if (!created && existing.emailVerified !== true && raw.allowUnverified !== true) {
+    throw new Error(
+      `${input.email} has not verified its email, so whoever signed it up may not own the address. ` +
+        'Have the owner verify it first, or pass --allow-unverified once you have confirmed who holds the account.',
+    );
+  }
+  // An account this command created has a password the operator chose, so
+  // the operator vouches for it and it can sign in where verification is
+  // required. A promoted account keeps whatever verification it had.
   const updated = await payload.update({
     collection: 'users',
     id: existing.id,
-    data: { role: input.role, emailVerified: true },
+    data: created ? { role: input.role, emailVerified: true } : { role: input.role },
     overrideAccess: true,
   });
   return { id: updated.id, email: updated.email, role: input.role, created };

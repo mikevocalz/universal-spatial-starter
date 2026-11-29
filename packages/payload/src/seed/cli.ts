@@ -1,4 +1,4 @@
-// `pnpm --filter @acme/payload seed:admin --email <address> [--role ops] [--name "Ada"]`
+// `pnpm --filter @acme/payload seed:admin --email <address> [--role ops] [--name "Ada"] [--allow-unverified]`
 //
 // Promotes an existing account to a staff role, or creates it when
 // ADMIN_SEED_PASSWORD is set in the environment (never as an argument, so
@@ -11,10 +11,10 @@ import { checkSeedInput, seedStaff, type SeedStaffInput } from './staff.ts';
 let input: SeedStaffInput;
 try {
   const { values } = parseArgs({
-    options: { email: { type: 'string' }, role: { type: 'string' }, name: { type: 'string' } },
+    options: { email: { type: 'string' }, role: { type: 'string' }, name: { type: 'string' }, 'allow-unverified': { type: 'boolean' } },
     allowPositionals: false,
   });
-  input = { ...checkSeedInput({ email: values.email, role: values.role, password: process.env.ADMIN_SEED_PASSWORD }), name: values.name };
+  input = { ...checkSeedInput({ email: values.email, role: values.role, password: process.env.ADMIN_SEED_PASSWORD }), name: values.name, allowUnverified: values['allow-unverified'] === true };
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(2);
