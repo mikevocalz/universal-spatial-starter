@@ -1,0 +1,25 @@
+{
+  // Medusa compiles this app itself (`medusa build` into .medusa/server);
+  // `tsc --noEmit` is the typecheck gate. Settings follow the Medusa starter
+  // (github.com/medusajs/medusa-starter-default, tsconfig.json): CommonJS
+  // under Node16 resolution, decorators on.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "esModuleInterop": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "jsx": "react-jsx",
+    "types": ["node", "jest"]
+  },
+  "ts-node": { "swc": true },
+  "include": ["**/*", ".medusa/types/*"],
+  "exclude": ["node_modules", ".medusa/server", ".medusa/admin", ".cache", "dist"]
+}

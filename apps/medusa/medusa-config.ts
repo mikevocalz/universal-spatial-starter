@@ -1,0 +1,59 @@
+import { defineConfig, loadEnv } from "@medusajs/framework/utils"
+
+import { readMedusaEnv, stripeOptions } from "./src/env"
+
+// Loads apps/medusa/.env (and .env.<NODE_ENV>) into process.env; values
+// already in the environment win.
+loadEnv(process.env.NODE_ENV || "development", process.cwd())
+
+const env = readMedusaEnv()
+const stripe = stripeOptions()
+
+// Redis-backed infrastructure modules replace the in-memory defaults when
+// REDIS_URL is set. Production requires it (src/env.ts); development and the
+// integration tests run on the defaults. docs/adr/0012-medusa-backend.md.
+const redisModules = env.redisUrl
+  ? [
+      { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl: env.redisUrl } },
+      { resolve: "@medusajs/medusa/workflow-engine-redis", options: { redis: { redisUrl: env.redisUrl } } },
+      {
+        resolve: "@medusajs/medusa/locking",
+        options: {
+          providers: [
+            { resolve: "@medusajs/medusa/locking-redis", id: "locking-redis", is_default: true, options: { redisUrl: env.redisUrl } },
+          ],
+        },
+      },
+    ]
+  : []
+
+module.exports = defineConfig({
+  projectConfig: {
+    databaseUrl: env.databaseUrl,
+    redisUrl: env.redisUrl,
+    workerMode: env.workerMode,
+    http: {
+      storeCors: env.storeCors,
+      adminCors: env.adminCors,
+      authCors: env.authCors,
+      jwtSecret: env.jwtSecret,
+      cookieSecret: env.cookieSecret,
+    },
+  },
+  admin: {
+    // The worker process serves no HTTP, so it does not build the admin.
+    disable: env.disableAdmin || env.workerMode === "worker",
+    backendUrl: env.backendUrl,
+  },
+  modules: [
+    {
+      resolve: "@medusajs/medusa/payment",
+      options: {
+        providers: stripe
+          ? [{ resolve: "@medusajs/medusa/payment-stripe", id: "stripe", options: stripe }]
+          : [],
+      },
+    },
+    ...redisModules,
+  ],
+})
