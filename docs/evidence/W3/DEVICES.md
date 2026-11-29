@@ -61,3 +61,20 @@ No device, simulator or emulator was run. W3c changes web files; the native bund
 | Firefox, Safari | NOT VERIFIED |
 | Customizable select picker drawn as the kit panel | NOT VERIFIED on screen; the rules are in the built CSS behind `@supports (appearance:base-select)` |
 | Native progress accessibility unchanged on device | NOT VERIFIED on device |
+
+## W3 follow-ups (Panel night scheme, DataTable checkbox)
+
+No simulator, emulator or device was run (devices come last). The iOS and Android bundles were built with `expo export` only (`PERF.md`, W3 follow-ups).
+
+| Check | Status |
+| --- | --- |
+| Android below 12, light mode: the Game and Hybrid segmented rows, the Hybrid switch and slider draw the dark Material roles inside `Panel` | NOT VERIFIED |
+| Android 12+, light mode: the same controls take the dark wallpaper palette inside `Panel` | NOT VERIFIED |
+| iOS light mode: SwiftUI `Toggle`, segmented `Picker` and `Slider` inside `Panel` draw the dark scheme and the dark tint | NOT VERIFIED |
+| iOS light mode: SwiftUI controls inside `Card`, ink `SolidPanel`, the night `BottomSheet` and `DropZone` now draw dark (they did not before this PR) | NOT VERIFIED |
+| iOS and Android: controls outside a `NightScope` still follow the system scheme | NOT VERIFIED on screen; Uniwind's unscoped theme is the system scheme (`uniwind/dist/module/core/config/config.common.js`), and nothing calls `Uniwind.setTheme` |
+| DataTable select column: Material checkbox (Android), switch (iOS) fit the column and line up with the header | NOT VERIFIED |
+| TalkBack reads "Select all rows, partially checked" on a partial selection | NOT VERIFIED |
+| VoiceOver reads "Select all rows, Mixed" on a partial selection, and "Select <first cell>" with on/off on each row | NOT VERIFIED |
+| Web: the selection column and the mixed state in headless Chromium (storybook vitest `play` checks) | verified, see `REVIEW.md` |
+| Web: screen reader on the selection column | NOT VERIFIED |

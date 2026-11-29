@@ -120,3 +120,19 @@ Bot reviews on #54:
 
 Merge with W3a (#56) and W3b (#55): their `Dialog.android.tsx` and `Dialog.ios.tsx` import `DialogProps` from `./Dialog.tsx`. With `Dialog.tsx` re-exporting from `Dialog.types.ts` and `dialog-card.tsx`, the `no-barrel-files/prefer-source-imports` rule failed lint on the merged tree. `Dialog.tsx` now defines `DialogProps`, `DialogCardProps` and `DialogCard` itself, and `Dialog.types.ts` is gone; the public names and props are unchanged.
 
+
+## W3 follow-ups (Panel night scheme, DataTable checkbox)
+
+One review pass by an `ecc:react-reviewer` subagent over the diff after the first commit. No critical or high findings. Each finding and what was done:
+
+| Finding | Severity | Resolution |
+| --- | --- | --- |
+| The neon box's root is `self-start`, so it sat against the left padding of the select cell on web, PICO and Quest, while iOS and Android centred | medium | `selectBox` passes `className="self-center"`; the root slot merges it over `self-start` |
+| Every row box was named "Select row", which reads the same N times once the visible text is gone | medium | A row's box is named after its first cell when that is a string or number ("Select usr_01JX4K2"), else "Select row". The story finds each row box by that name |
+| Android: a mixed box with a visible label reads the label twice (content description, then the text) | low | Not changed. `@expo/ui` 58.0.30 has no `clearAndSetSemantics` or hide modifier (`jetpack-compose/modifiers/index.d.ts`), and the kit's only mixed box hides its label. The comment in `Checkbox.android.tsx` says so |
+| iOS `useSwiftUIColors` follows Uniwind's theme, which equals the system scheme only while adaptive themes stay on | low | Nothing calls `Uniwind.setTheme` (`git grep -n "setTheme(" -- apps packages` finds only the comment in `use-swiftui-colors.ios.ts`); Android's `MaterialHost` already reads the same source. On-device check listed in `DEVICES.md` |
+| The `Selection` story's header box lives in the visually hidden header row if the story falls into the records layout | low | Not changed; the story renders the table layout at its width and `getByRole` finds the box either way |
+
+Browser checks (storybook vitest, headless Chromium): the `DataTable` `Selection` story checks that the select column is checkboxes named per row with no visible label text, that the header is `aria-checked="mixed"` over one of three rows, and that select all, clear all and one row press update the rows and the header. The `Checkbox` `States` story checks a mixed box and a box-only box. Red-green: with `main`'s `DataTable.tsx` and `cards/NeonCheckbox.tsx`, both stories fail (2 of 13 tests in the two files); with this branch, 13 of 13 pass.
+
+NOT VERIFIED: TalkBack and VoiceOver on the new column; the Panel scheme on screen (`DEVICES.md`).

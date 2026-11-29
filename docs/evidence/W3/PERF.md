@@ -110,3 +110,29 @@ TabBar absence in the native bundles. The check greps every JS file of the `--no
 With tree-shaking on, nothing renders TabBar on native, so neither module ships; that row alone would not show which file Metro picked. With tree-shaking off the `@acme/ui` index export survives, and the module in the bundle is the stub.
 
 After merging W3a (#56) and W3b (#55): the same script on the merged tree (main at `27e93e2`), `TURBO_FORCE=true`. Exit 0 for frozen install, typecheck (9/9), lint (9/9), test (9/9), verify:routes, web build, storybook build, both `expo export` platforms in Hermes, JS and tree-shaking-off, and budgets; pico-graph OK on both. TabBar: 0 bar files on either platform, 1 stub file each with tree-shaking off. Tests: storybook vitest 312/312, `@acme/ui` 303, `@acme/app` 62, `@acme/theme` 529 pass and 1 skipped, `@acme/camera` 22, `@acme/assets` 4. The first run on the merged tree failed lint (`prefer-source-imports` on the forks' `./Dialog.tsx` import, see `REVIEW.md`); this run is after the fix.
+
+## W3 follow-ups (Panel night scheme, DataTable checkbox)
+
+Run with `TURBO_FORCE=true` on macOS, Node 24.22.3, pnpm 12.22.0, from a fresh clone of `main` at `c76f661`. Script: `/Volumes/QNX/work/atelier-w3f-gates.sh` (the W3c script with paths changed). Each exit code was read from its log. Two full runs: one on the first commit (`60e825d`), one on the review fixes (`7baa25a`).
+
+| Gate | `60e825d` | `7baa25a` |
+| --- | --- | --- |
+| `pnpm install --frozen-lockfile` | 0 | 0 |
+| `pnpm typecheck` (9/9) | 0 | 0 |
+| `pnpm lint` (9/9) | 0 | 0 |
+| `pnpm test` | 0 (9/9) | 1, then 0 and 0 on two reruns (see below) |
+| `pnpm verify:routes` | 0 | 0 |
+| web build (`next build`) | 0 | 0 |
+| storybook build | 0 | 0 |
+| `expo export --platform ios`, Hermes and JS | 0, 0 | 0, 0 |
+| `expo export --platform android`, Hermes and JS | 0, 0 | 0, 0 |
+| `verify:pico-graph` ios, android | OK, OK | OK, OK |
+| TabBar bar files (shaking on / off), ios and android | 0 / 0 each | 0 / 0 each |
+| TabBar stub files with tree-shaking off, ios and android | 1, 1 | 1, 1 |
+| `docs/perf/scripts/check-budgets.py` | 0 | 0 |
+
+The failed `pnpm test` on `7baa25a` was `@acme/theme`'s `page-tokens.test.ts` ("theme.css emits the page motion and layout vars", `duration utility xs`). `turbo test` runs `^build` for the other packages, which includes `@acme/theme#build`; `build-css.mjs` rewrites `theme.css` with `writeFileSync` while `@acme/theme#test` can be reading it, so the test can see a truncated file. Neither commit touches `packages/theme`. Two `TURBO_FORCE=true pnpm test` reruns on `7baa25a` exited 0 (9/9). The race is not fixed here.
+
+Test counts (rerun on `7baa25a`): storybook vitest 312/312 (headless Chromium; the `Selection` and `Checkbox` `States` stories carry the new `play` checks), `@acme/ui` 303, `@acme/app` 62, `@acme/theme` 529 pass and 1 skipped (the `scheme-scope.test.ts` skip), `@acme/camera` 22, `@acme/assets` 4.
+
+No Gradle or Xcode build was run for this PR; the native code paths are TypeScript only and are covered by typecheck and the two `expo export` bundles.
