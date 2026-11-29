@@ -13,12 +13,6 @@ Both show up with Expo tree shaking off as well as on, so they are not D7 regres
 - iOS simulator release build: `UnimplementedView: native component 'rive.RiveView' is not registered`; the Hybrid "Signal studio" panel is blank. The same APK on the Android emulator draws the rings.
 - Android emulator, Orbit Lab: `[OrbitLab] Rive panel failed: Cannot convert argument of type class java.util.LinkedHashMap`. I did not trace which argument the native side rejects.
 
-### Android release build needs two resource checks skipped
-
-Owner: the Viro lane for Android release resources and the iOS simulator slice (running 2026-11-28; no PR yet).
-
-`./gradlew assembleMobileRelease` fails in `:react_viro:verifyMobileReleaseResources` and `:viro_renderer:verifyMobileReleaseResources` (`AAPT: error: resource attr/colorPrimary … not found`, and `dialogCornerRadius`, `colorAccent`, `buttonBarButtonStyle`). The Viro library modules' merged release resources reference AppCompat attributes without depending on AppCompat. Independent of tree shaking. The smoke-run APK was built with `-x` on both tasks (log: `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/gradle-mobileRelease-attempt1.log`). EAS release builds will hit the same failure until the vendored Viro package declares the dependency.
-
 ### Expo tree shaking drops side-effecting `export const` initialisers
 
 Upstream report: [expo/expo#54464](https://github.com/expo/expo/issues/54464) (open), which replaces the closed #54461. The workaround in `apps/mobile/metro.config.js` (culori resolved to its CommonJS build on native) stays until Expo fixes it.
@@ -100,4 +94,5 @@ Decision (2026-11-28): STRIKE a test route. Mounting a component only to exercis
 - **Storybook has no treemap**: the `bundle-size` artifact has `treemaps/storybook.html` since #26.
 - **Which Babel caller flags Turbopack passes**: `supportsStaticESM: true`. The Turbopack binary (`@next/swc-darwin-arm64` 16.4.6) names `next/dist/build/babel/loader` as its Babel loader, and that loader's caller in `next/dist/build/babel/loader/get-config.js` (line 300, `name: 'next-babel-turbo-loader'`) sets `supportsStaticESM: true` and `supportsDynamicImport: true`. So `next/babel`'s `modules: 'auto'` keeps ESM, which matches the probe result.
 - **Meaning of the `·` marker before `optimizePackageImports`**: `next/dist/server/lib/app-info-log.js` (line 116) prints `✓` or `⨯` for a boolean experiment and `·` for any other value. `optimizePackageImports` is an array, so it gets `·`. It says nothing about merging with Next's built-in list.
+- **Android release build needed two resource checks skipped**: fixed by Viro 3.3.0-moyo.2 (mikevocalz/viro#89). Its `react_viro` and `viro_renderer` wrapper modules declare `androidx.appcompat:appcompat`, so `assembleMobileRelease`, `assembleQuestRelease` and `assemblePicoRelease` pass with no `-x`.
 - **The app did not start with two copies of `@reactvision/react-viro`**: fixed by #18 (one `react-native-web` for every importer). The same change also removed a duplicate `react-native-web` from the `/hybrid` and `/native` web routes (BUNDLE-BASELINE.md, "After #16").
