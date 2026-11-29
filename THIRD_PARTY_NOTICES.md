@@ -11,7 +11,7 @@ The starter's own code is MIT (see `LICENSE`). These files in the repository com
 | nitro-canvas-in-Vision 0.0.2-rive.5, Nitro V1 build | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz` | MIT (declared in its `package.json`) | none shipped in the tarball |
 | Viro Web Renderer wasm and its dependencies | `apps/{mobile,web}/public/viro/` | Several, listed per component | `apps/web/public/viro/wasm/THIRD-PARTY-LICENSES.md` |
 | NeonBlade-derived UI components and other ports | `packages/ui` | MIT and others, listed per component | `packages/ui/THIRD-PARTY-NOTICES.md` |
-| Material Symbols (Outlined, 24 dp), 52 Android vector drawables | `apps/mobile/modules/atelier-navigation/android/src/main/res/drawable/atelier_symbol_*.xml` | Apache License 2.0 | `apps/mobile/modules/atelier-navigation/MATERIAL-SYMBOLS.md` |
+| Material Symbols (Outlined, 24 dp), 54 Android vector drawables | `apps/mobile/modules/atelier-navigation/android/src/main/res/drawable/atelier_symbol_*.xml` | Apache License 2.0 | `apps/mobile/modules/atelier-navigation/MATERIAL-SYMBOLS.md` |
 
 The Rive artboards in `packages/assets/rive` were authored for this repository with the Rive CLI and are covered by `LICENSE`. The Rive WebGL2 runtime wasm (MIT) is copied from `@rive-app/webgl2` into `apps/web/public/rive` at install and is not committed.
 

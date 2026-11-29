@@ -1,6 +1,11 @@
 'use client';
 // PLATFORM FORK — lucide-react on web: real SVGs, styled by className.
 export {
+  Sofa,
+  Search,
+  ShoppingBag,
+  Pin,
+  PinOff,
   TrendingUp,
   Users,
   ShoppingCart,

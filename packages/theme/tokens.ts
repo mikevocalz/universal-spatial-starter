@@ -675,6 +675,12 @@ export type KineticEase = keyof typeof kineticMotion.ease;
 export const breakpoints = {
   sm: '40rem',
   md: '48rem',
+  /**
+   * Material's expanded window class (`widthClassMinDp.expanded`, 840) at the
+   * 16 px root. The web shell trades bottom tabs for the right rail here, the
+   * same threshold `resolveAdaptiveNavigationPlacement` uses for web.
+   */
+  expanded: '52.5rem',
   lg: '64rem',
   xl: '80rem',
   '2xl': '96rem',

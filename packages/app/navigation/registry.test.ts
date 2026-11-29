@@ -20,21 +20,33 @@ test('the shipped registry is well formed', () => {
   assert.deepEqual(registryProblems(), []);
 });
 
-test('every live route is a labs route: the five starter screens and the W1 direction renders', () => {
+test('live routes: the starter labs, the W1 direction renders, the five tab roots and the three header actions', () => {
   const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
+    '/shop', '/spaces', '/showroom', '/inbox', '/account',
+    '/search', '/bag', '/notifications',
   ]);
-  for (const entry of live) assert.equal(entry.flag, 'labs');
-  for (const entry of live.slice(0, 5)) {
+  const labs = live.filter((entry) => entry.flag === 'labs');
+  assert.equal(labs.length, 8);
+  for (const entry of labs.slice(0, 5)) {
     assert.equal(entry.group, 'labs');
     assert.deepEqual(entry.surfaces, ['drawer']);
   }
-  for (const entry of live.slice(5)) {
+  for (const entry of labs.slice(5)) {
     assert.deepEqual(entry.surfaces, ['stack']);
     assert.deepEqual(entry.apps, ['web']);
   }
+  for (const entry of live.filter((e) => !e.flag)) assert.deepEqual(entry.apps, ['mobile', 'web'], entry.id);
+});
+
+test('tab entries carry no gate, because native tabs are static', () => {
+  for (const entry of NAV_REGISTRY.filter((e) => (e.surfaces as readonly string[]).includes('tab'))) {
+    assert.ok(!('auth' in entry) && !('roles' in entry) && !('flag' in entry), entry.id);
+  }
+  const gated: NavEntry = { id: 'x', path: '/x', status: 'live', surfaces: ['tab', 'rail'], label: 'X', contentGlobal: 'x', icon: 'Star', apps: ['mobile'], auth: 'signed-in' };
+  assert.ok(registryProblems([gated]).some((problem) => /cannot be gated/.test(problem)));
 });
 
 test('every live route names the Payload global that will hold its copy', () => {
@@ -51,6 +63,7 @@ test('labs is on in development and off in production', () => {
   assert.equal(featureFlags({ production: true }).labs, false);
   assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
   assert.deepEqual(navigationFor('drawer', prod), []);
+  assert.deepEqual(ids(navigationFor('tab', prod)), ['shop', 'spaces', 'showroom', 'inbox', 'account']);
   assert.deepEqual(drawerSections(prod), []);
 });
 

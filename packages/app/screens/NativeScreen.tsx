@@ -1,9 +1,11 @@
 'use client';
 
+import { Platform } from 'react-native';
+import { CameraLab } from '@acme/camera';
 import { BottomSheet, useLayoutSize } from '@acme/ui';
 import { resolveWorkspaceLayout } from './workspace-layout';
 import { Pressable, Text, TextInput, View } from '@acme/ui/tw';
-import { useWorkspaceStore } from '../state';
+import { useCameraLabStore, useWorkspaceStore } from '../state';
 import { ActionButton, Panel, ScreenFrame } from './parts';
 
 /** Content mirrors docs/PLATFORMS.md. Every row is a target; none is hardware-verified yet. */
@@ -27,6 +29,8 @@ export function NativeScreen() {
   const needle = query.trim().toLowerCase();
   const rows = needle ? SURFACES.filter((s) => `${s.name} ${s.placement} ${s.ui}`.toLowerCase().includes(needle)) : SURFACES;
   const selected = SURFACES.find((s) => s.id === selectedId) ?? null;
+  const cameraOpen = useCameraLabStore((s) => s.open);
+  const setCameraOpen = useCameraLabStore((s) => s.setOpen);
 
   const list = (
     <Panel label="Surfaces" className="flex-1">
@@ -119,6 +123,15 @@ export function NativeScreen() {
         </View>
         {inspector}
       </View>
+      {/* Camera Lab lived behind the old tab bar's raised Scan button; native tabs cannot host one, so it opens from this lab. */}
+      {Platform.OS === 'web' ? null : (
+        <>
+          <View className="flex-row">
+            <ActionButton label="Scan with Camera Lab" onPress={() => setCameraOpen(true)} />
+          </View>
+          <CameraLab open={cameraOpen} onClose={() => setCameraOpen(false)} />
+        </>
+      )}
     </ScreenFrame>
   );
 }

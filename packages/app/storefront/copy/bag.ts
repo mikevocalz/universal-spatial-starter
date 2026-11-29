@@ -26,4 +26,8 @@ export const bagCopy = {
   emptyHeading: 'Your bag is empty',
   emptyBody: 'Pieces you add stay here while this tab is open.',
   emptyAction: 'Browse the six lead pieces',
+  /** The bag route behind the header action; native keeps the bag in memory. */
+  rootEmptyBodyApp: 'Pieces you add stay here while the app is open.',
+  rootEmptyAction: 'Browse the shop',
+  rootPricesNote: 'Prices and the subtotal appear at checkout.',
 } as const;

@@ -67,17 +67,19 @@ export const NAV_REGISTRY = [
   { id: 'labs-directions-product', contentGlobal: 'labs-directions-product', path: '/labs/directions/[direction]/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction: product', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-bag', contentGlobal: 'labs-directions-bag', path: '/labs/directions/[direction]/bag', status: 'live', surfaces: ['stack'], label: 'Direction: bag', apps: ['web'], flag: 'labs' },
 
-  // Rail and tab bar: where you go.
-  { id: 'shop', contentGlobal: 'shop-home', path: '/shop', status: 'planned', surfaces: PRIMARY, label: 'Shop', icon: 'ShoppingBag', apps: BOTH },
-  { id: 'spaces', contentGlobal: 'spaces', path: '/spaces', status: 'planned', surfaces: PRIMARY, label: 'Spaces', icon: 'LayoutGrid', apps: BOTH },
-  { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'planned', surfaces: PRIMARY, label: 'Showroom', icon: 'Compass', apps: BOTH },
-  { id: 'inbox', contentGlobal: 'inbox', path: '/inbox', status: 'planned', surfaces: PRIMARY, label: 'Inbox', icon: 'MessageCircle', apps: BOTH, auth: 'signed-in' },
-  { id: 'account', contentGlobal: 'account', path: '/account', status: 'planned', surfaces: PRIMARY, label: 'Account', icon: 'User', apps: BOTH },
+  // Rail and tab bar: where you go. Native tabs are static (changing the
+  // visible set remounts the navigator, NativeBottomTabsNavigator.js:108-122),
+  // so these five carry no auth, role or flag gate; Inbox gates its content.
+  { id: 'shop', contentGlobal: 'shop-home', path: '/shop', status: 'live', surfaces: PRIMARY, label: 'Shop', icon: 'Sofa', apps: BOTH },
+  { id: 'spaces', contentGlobal: 'spaces', path: '/spaces', status: 'live', surfaces: PRIMARY, label: 'Spaces', icon: 'LayoutGrid', apps: BOTH },
+  { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: PRIMARY, label: 'Showroom', icon: 'Compass', apps: BOTH },
+  { id: 'inbox', contentGlobal: 'inbox', path: '/inbox', status: 'live', surfaces: PRIMARY, label: 'Inbox', icon: 'MessageCircle', apps: BOTH },
+  { id: 'account', contentGlobal: 'account', path: '/account', status: 'live', surfaces: PRIMARY, label: 'Account', icon: 'User', apps: BOTH },
 
   // Global actions.
-  { id: 'search', contentGlobal: 'search', path: '/search', status: 'planned', surfaces: ['action'], label: 'Search', icon: 'Search', apps: BOTH },
-  { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'planned', surfaces: ['action'], label: 'Shopping bag', shortLabel: 'Bag', icon: 'ShoppingBag', apps: BOTH },
-  { id: 'notifications', contentGlobal: 'notifications', path: '/notifications', status: 'planned', surfaces: ['action'], label: 'Notifications', icon: 'Bell', apps: BOTH, auth: 'signed-in' },
+  { id: 'search', contentGlobal: 'search', path: '/search', status: 'live', surfaces: ['action'], label: 'Search', icon: 'Search', apps: BOTH },
+  { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: ['action'], label: 'Shopping bag', shortLabel: 'Bag', icon: 'ShoppingBag', apps: BOTH },
+  { id: 'notifications', contentGlobal: 'notifications', path: '/notifications', status: 'live', surfaces: ['action'], label: 'Notifications', icon: 'Bell', apps: BOTH, auth: 'signed-in' },
 
   // Drawer: shopping services.
   { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Wishlist', icon: 'Heart', apps: BOTH },
@@ -125,7 +127,7 @@ export type NavEntryId = (typeof NAV_REGISTRY)[number]['id'];
 export type ContentGlobalSlug = (typeof NAV_REGISTRY)[number]['contentGlobal'];
 type LiveEntry = Extract<(typeof NAV_REGISTRY)[number], { status: 'live' }>;
 /** Icons of live entries: the only icons a nav surface can render today. */
-export type LiveNavIcon = LiveEntry extends { icon: infer I extends string } ? I : never;
+export type LiveNavIcon = LiveEntry extends infer E ? (E extends { icon: infer I extends string } ? I : never) : never;
 
 export type FeatureFlags = Readonly<Record<FeatureFlag, boolean>>;
 
@@ -205,7 +207,17 @@ export function registryProblems(registry: readonly NavEntry[] = NAV_REGISTRY): 
     if (entry.surfaces.some((surface) => surface !== 'stack') && !entry.icon) problems.push(`${entry.id}: nav entry without an icon`);
     if (entry.surfaces.includes('stack') && entry.surfaces.length > 1) problems.push(`${entry.id}: a stack screen is on no other surface`);
   }
+  for (const entry of registry) {
+    if (entry.surfaces.includes('tab') && (entry.auth || entry.roles || entry.flag)) problems.push(`${entry.id}: a tab entry cannot be gated; native tabs are static`);
+  }
   const tabs = registry.filter((entry) => entry.surfaces.includes('tab'));
   if (tabs.length > MAX_TABS) problems.push(`${tabs.length} tab entries; native tabs allow ${MAX_TABS}`);
   return problems;
+}
+
+/** The route path of a registry entry, for links that name their target by id. */
+export function entryPath(id: NavEntryId): string {
+  const entry = NAV_REGISTRY.find((e) => e.id === id);
+  if (!entry) throw new Error(`unknown navigation entry ${id}`);
+  return entry.path;
 }

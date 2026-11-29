@@ -1,1 +1,21 @@
-export { ShowcaseScreen as default } from '@acme/app/screens/ShowcaseScreen';
+import { useEffect } from 'react';
+import { useRouter } from 'expo-router';
+import { featureFlags } from '@acme/app/navigation/registry';
+import { ShowcaseScreen } from '@acme/app/screens/ShowcaseScreen';
+
+const LABS = featureFlags({ production: process.env.NODE_ENV === 'production' }).labs;
+
+/**
+ * `/` is the labs Showcase (decision 2). With labs off, the app opens on Shop.
+ * The root stack launches as `[(tabs), index]` because `(tabs)` is its anchor,
+ * so a `<Redirect>` (a replace) would leave a second tabs entry under Shop and
+ * Android back would land on it. `dismissTo` pops to the anchor entry and
+ * selects Shop inside it.
+ */
+export default function Index() {
+  const router = useRouter();
+  useEffect(() => {
+    if (!LABS) router.dismissTo('/shop');
+  }, [router]);
+  return LABS ? <ShowcaseScreen /> : null;
+}

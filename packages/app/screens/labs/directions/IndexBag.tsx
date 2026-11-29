@@ -5,7 +5,8 @@ import { Photo } from '@acme/ui/Photo';
 import { H1, Main, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { useBagStore } from '../../../storefront/bag-store';
 import { bagCopy } from '../../../storefront/copy/bag';
-import { Price, QuantityStepper, directionLinks, pieceCount, useBagQuote, type QuoteAction } from '../../../storefront/parts';
+import { pieceCount } from '../../../storefront/bag-count';
+import { Price, QuantityStepper, directionLinks, useBagQuote, type QuoteAction } from '../../../storefront/parts';
 import { Masthead, action, type, wide } from './index-parts';
 
 export function IndexBag({ base, quoteAction }: { base: string; quoteAction: QuoteAction }) {

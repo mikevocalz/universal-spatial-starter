@@ -7,7 +7,6 @@ import type { FoldLayout } from './adaptive-panes/fold-layout.ts';
 
 /** Which navigation chrome a window gets. */
 export type AdaptiveNavigationKind =
-  | 'header-only'
   | 'bottom-compact'
   | 'bottom-medium'
   | 'rail-collapsed'
@@ -39,6 +38,9 @@ export interface AdaptiveNavigationPlacement {
   menuInRail: boolean;
 }
 
+/** Web window classes that get the right rail; narrower windows get bottom tabs. */
+export const WEB_RAIL_SIZE_CLASSES: readonly WindowSizeClass[] = ['expanded', 'large', 'extraLarge'];
+
 /** Input to {@linkcode resolveAdaptiveNavigationPlacement}. */
 export interface ResolveAdaptiveNavigationPlacementInput {
   platform: 'android' | 'ios' | 'other';
@@ -55,18 +57,31 @@ export interface ResolveAdaptiveNavigationPlacementInput {
 }
 
 /**
- * Navigation follows device family, not fold posture or current window width.
- * Foldables (including closed covers), tablets and headsets keep a physical
- * right rail. Ordinary phones keep bottom tabs, even in landscape. Web uses
- * header links/menu and adds bottom tabs only at phone widths. Web never gets a rail.
- * On a foldable the header menu button always lives at the bottom of the rail.
+ * Native navigation follows device family, not fold posture or current window
+ * width. Foldables (including closed covers), tablets and headsets keep a
+ * physical right rail. Ordinary phones keep bottom tabs, even in landscape. On
+ * a native foldable the header menu button always lives at the bottom of the
+ * rail (PR #19).
+ *
+ * Web has no device family to read, so it follows window width: bottom tabs
+ * with the menu in the header below the expanded class (840 px), and from
+ * there the right rail with the menu at its foot (navigation spec, "Web and
+ * desktop"). The web shell applies the same threshold in CSS through the
+ * theme's `expanded` breakpoint, so server and client render one layout.
  */
 export function resolveAdaptiveNavigationPlacement({
   platform, sizeClass, folds, hardwareEdge, isFoldable, isTablet, isHeadset,
 }: ResolveAdaptiveNavigationPlacementInput): AdaptiveNavigationPlacement {
   if (platform === 'other') {
-    const compact = sizeClass === 'compact';
-    return { kind: compact ? 'bottom-compact' : 'header-only', position: compact ? 'bottom' : 'top', rail: false, expanded: false, hardwareWidth: 0, menuInRail: false };
+    const rail = WEB_RAIL_SIZE_CLASSES.includes(sizeClass);
+    return {
+      kind: rail ? 'rail-collapsed' : sizeClass === 'compact' ? 'bottom-compact' : 'bottom-medium',
+      position: rail ? 'right' : 'bottom',
+      rail,
+      expanded: false,
+      hardwareWidth: 0,
+      menuInRail: rail,
+    };
   }
   const foldable = isFoldable || folds.length > 0 || Boolean(hardwareEdge?.width);
   const hardwareWidth = platform === 'ios' && hardwareEdge?.edge === 'right'

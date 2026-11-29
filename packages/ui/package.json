@@ -32,7 +32,8 @@
     "./motion-recipes/web": "./motion-recipes/web.ts",
     "./Photo": "./Photo.tsx",
     "./bento": "./bento/BentoGrid.tsx",
-    "./bento/rules": "./bento/rules.ts"
+    "./bento/rules": "./bento/rules.ts",
+    "./adaptive-navigation": "./adaptive-navigation.ts"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",
