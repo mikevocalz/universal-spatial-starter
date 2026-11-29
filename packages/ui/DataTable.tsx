@@ -402,8 +402,17 @@ export function DataTable<T extends RowData>({
       indeterminate={indeterminate}
       onChange={onChange}
       tone={tone}
+      // The neon box's root is self-start; the cell centres it.
+      className="self-center"
     />
   );
+
+  // A row's box is named after the row's first cell when that is plain text,
+  // so a screen reader hears "Select usr_01JX4K2", not "Select row" each time.
+  const rowSelectLabel = (row: TanStackRow<typeof features, T>) => {
+    const first = row.getAllCells()[0]?.getValue();
+    return typeof first === 'string' || typeof first === 'number' ? `Select ${first}` : 'Select row';
+  };
 
   const allIds = visible.map((row) => getRowId?.(row.original) ?? row.id);
   const allSelected = !!selection && allIds.length > 0 && allIds.every((id) => selection.selectedIds.includes(id));
@@ -434,7 +443,7 @@ export function DataTable<T extends RowData>({
           selection.onSelectedIdsChange(
             checked ? selection.selectedIds.filter((x) => x !== id) : [...selection.selectedIds, id],
           );
-        }, 'Select row')}
+        }, rowSelectLabel(row))}
       </TableCell>
     );
   };

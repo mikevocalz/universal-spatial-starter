@@ -241,17 +241,18 @@ const SelectionDemo = () => {
 export const Selection: Story = {
   render: () => <SelectionDemo />,
   /**
-   * Browser check: the column is the kit Checkbox (named by its label, the
-   * text itself hidden), the header box is mixed over a partial selection,
+   * Browser check: the column is the kit Checkbox (each row's box named
+   * after its first cell, the text itself hidden), the header box is mixed
+   * over a partial selection,
    * and select-all, clear-all and one row each update the header.
    */
   play: async ({ canvas, userEvent }) => {
     const all = canvas.getByRole('checkbox', { name: 'Select all rows' });
-    const rows = canvas.getAllByRole('checkbox', { name: 'Select row' });
+    const rows = ['usr_01JX4K2', 'usr_01JX9Q7', 'usr_01JY2B4'].map((id) => canvas.getByRole('checkbox', { name: `Select ${id}` }));
     const states = () => rows.map((r) => r.getAttribute('aria-checked')).join(',');
     check(rows.length === 3, `expected 3 row checkboxes, found ${rows.length}`);
     check(canvas.queryByText('Select all rows') === null, 'the select-all label is drawn as text');
-    check(canvas.queryAllByText('Select row').length === 0, 'the row label is drawn as text');
+    check(canvas.queryByText('Select usr_01JX4K2') === null, 'the row label is drawn as text');
     check(all.getAttribute('aria-checked') === 'mixed', `one of three selected: header is ${all.getAttribute('aria-checked')}, not mixed`);
     check(states() === 'true,false,false', `starting rows are ${states()}`);
 
