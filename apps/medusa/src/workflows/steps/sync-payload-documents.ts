@@ -99,7 +99,13 @@ export const syncPayloadDocumentsStep = createStep(
     const payload: PayloadModuleService = container.resolve(PAYLOAD_MODULE)
     const journal: Journal = { created: [], updated: [] }
     const result: SyncPayloadDocumentsResult = { payload_ids: {}, created: 0, updated: 0, deleted: 0 }
-    const inList = (ids: string[]) => ({ in: ids.join(",") })
+    // Payload splits `in` on commas, so a value with a comma would match more
+    // than itself. Medusa ids and handles never contain one; refuse any that do.
+    const inList = (ids: string[]) => {
+      const bad = ids.find((id) => id.includes(","))
+      if (bad !== undefined) throw new Error(`Refusing to sync "${bad}": ids and handles cannot contain a comma.`)
+      return { in: ids.join(",") }
+    }
 
     try {
       // Every option the products use, plus any asked for directly.

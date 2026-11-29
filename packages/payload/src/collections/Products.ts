@@ -1,6 +1,6 @@
-import type { CollectionConfig, Field, FieldHook, Validate } from 'payload';
+import type { CollectionBeforeChangeHook, CollectionConfig, Field, FieldHook, Validate } from 'payload';
 import { anyOf, CONTENT_EDITORS, hasRole, isServiceAccount, serviceAccountFieldAccess, staffOrPublished } from '../access/helpers.ts';
-import { STAFF_ROLES, userHasRole } from '../access/roles.ts';
+import { isServiceAccountUser, STAFF_ROLES, userHasRole } from '../access/roles.ts';
 import { PRODUCT_BLOCKS } from '../blocks/index.ts';
 import { scaleMismatches } from '../models/glb.ts';
 import { kebabSlug } from '../fields/slug.ts';
@@ -59,6 +59,24 @@ const slotInModel: Validate = async (value, { req, data }) => {
   return slots.includes(value) ? true : `The model has no material named "${value}". Its materials are: ${slots.join(', ') || 'none'}.`;
 };
 
+/** The fields Medusa owns, written only by the sync's service account. */
+const SYNC_OWNED = ['medusaId', 'handle', 'options', 'variants'] as const;
+
+/**
+ * Keeps the Medusa-owned fields as stored on every update that is not the
+ * sync's. Field access already drops an editor's write to them, but
+ * restoring an old version skips the fallback to the stored value
+ * (payload/dist/fields/hooks/beforeValidate/promise.js, `isRestoringVersion`),
+ * which would empty them and cut the document loose from Medusa.
+ */
+const keepSyncOwned: CollectionBeforeChangeHook = ({ data, operation, originalDoc, req }) => {
+  if (operation !== 'update' || !originalDoc || isServiceAccountUser(req.user)) return data;
+  for (const name of SYNC_OWNED) {
+    if (name in originalDoc) (data as Record<string, unknown>)[name] = (originalDoc as Record<string, unknown>)[name];
+  }
+  return data;
+};
+
 /** A field only the sync's service account writes; everyone else sees it read-only. */
 function syncOwned(field: Field): Field {
   const admin = 'admin' in field ? field.admin : undefined;
@@ -79,6 +97,7 @@ export const Products: CollectionConfig = {
     description: 'Words, photographs, the 3D model and page blocks. Price, variants and stock live in Medusa.',
   },
   versions: { drafts: { autosave: { interval: 800 }, schedulePublish: true }, maxPerDoc: 50 },
+  hooks: { beforeChange: [keepSyncOwned] },
   access: {
     // Version history holds earlier published copies of pages that may since
     // have been unpublished or rewritten; only staff read it. Without this,

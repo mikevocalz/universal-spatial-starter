@@ -58,7 +58,7 @@ async function settled(): Promise<string> {
 
 medusaIntegrationTestRunner({
   env: {},
-  testSuite: ({ getContainer }) => {
+  testSuite: ({ api, getContainer }) => {
     beforeAll(async () => {
       await payload.createDatabase()
       await payload.startProxy()
@@ -110,6 +110,11 @@ medusaIntegrationTestRunner({
       )
       return doc
     }
+
+    it("refuses the full-sync route without an admin session", async () => {
+      const response = await api.post("/admin/payload/sync", {}).catch((error: { response: { status: number } }) => error.response)
+      expect(response.status).toBe(401)
+    })
 
     it("mirrors product, variant and option creates, edits and deletes", async () => {
       const container = getContainer()

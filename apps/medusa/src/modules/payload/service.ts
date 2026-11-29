@@ -68,8 +68,10 @@ export default class PayloadModuleService {
   private readonly baseUrl: string | undefined
   private readonly authorization: string | undefined
   private readonly timeoutMs: number
+  private readonly logger: { warn: (message: string) => void } | undefined
 
-  constructor(_container: Record<string, unknown>, options: PayloadModuleOptions = {}) {
+  constructor(container: { logger?: { warn: (message: string) => void } }, options: PayloadModuleOptions = {}) {
+    this.logger = container.logger
     const serverUrl = options.serverUrl?.trim()
     const apiKey = options.apiKey?.trim()
     if (serverUrl) {
@@ -104,6 +106,8 @@ export default class PayloadModuleService {
         },
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
         signal: AbortSignal.timeout(this.timeoutMs),
+        // A redirect is never followed: the next hop would get the request again.
+        redirect: "error",
       })
     } catch (error) {
       // Only the cause's message: the request carried the API key.
@@ -170,10 +174,17 @@ export default class PayloadModuleService {
     if (!this.isConfigured() || filter.product_id === undefined) return []
     const ids = (Array.isArray(filter.product_id) ? filter.product_id : [filter.product_id]).filter(Boolean)
     if (ids.length === 0) return []
-    const docs = await this.findAll("products", {
-      where: { and: [{ medusaId: { in: ids.join(",") } }, { _status: { equals: "published" } }] },
-      depth: 2,
-    })
-    return docs.map((doc) => ({ ...doc, product_id: String(doc.medusaId) }))
+    try {
+      const docs = await this.findAll("products", {
+        where: { and: [{ medusaId: { in: ids.join(",") } }, { _status: { equals: "published" } }] },
+        depth: 2,
+      })
+      return docs.map((doc) => ({ ...doc, product_id: String(doc.medusaId) }))
+    } catch (error) {
+      // A shopper still gets the product from Medusa when Payload is down;
+      // `payload_product` is then empty instead of the whole request failing.
+      this.logger?.warn(`payload: product content unavailable: ${(error as Error).message}`)
+      return []
+    }
   }
 }

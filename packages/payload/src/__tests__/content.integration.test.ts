@@ -371,6 +371,22 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
       assert.deepEqual((stored.variants as { medusaId: string }[]).map((v) => v.medusaId), ['variant_test']);
     });
 
+    it('keeps the Medusa fields when an editor restores an older version', async () => {
+      // v1 has the first handle; the sync then moves it.
+      const moved = await sync(`/payload-api/products/${productId}?draft=true`, { method: 'PATCH', body: { handle: 'sync-test-chair-moved' } });
+      assert.equal(moved.status, 200, await moved.clone().text());
+      const versions = (await (await call(`/payload-api/products/versions?where[parent][equals]=${productId}&sort=createdAt&depth=0`, { jar: jars.merchandiser })).json()) as { docs: { id: string; version: { handle: string } }[] };
+      const first = versions.docs.find((v) => v.version.handle === 'sync-test-chair');
+      assert.ok(first, 'the first version is listed');
+      const restored = await call(`/payload-api/products/versions/${first.id}?draft=true`, { method: 'POST', jar: jars.merchandiser });
+      assert.equal(restored.status, 200, await restored.clone().text());
+      const stored = (await payload.findByID({ collection: 'products', id: productId, draft: true, depth: 0, overrideAccess: true })) as unknown as Record<string, unknown>;
+      assert.equal(stored.handle, 'sync-test-chair-moved');
+      assert.equal(stored.medusaId, 'prod_test');
+      assert.deepEqual((stored.variants as { medusaId: string }[]).map((v) => v.medusaId), ['variant_test']);
+      assert.equal((stored.options as unknown[]).length, 1);
+    });
+
     it('lets only the service account delete a product', async () => {
       for (const jar of [jars.merchandiser, jars.designer, jars.customer, undefined]) {
         assert.equal((await call(`/payload-api/products/${productId}`, { method: 'DELETE', jar })).status, 403);

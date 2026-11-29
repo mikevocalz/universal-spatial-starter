@@ -61,16 +61,16 @@ export class PayloadHarness {
 
   /** Starts Payload. `fresh` drops its schema, migrates and creates the service account. */
   async start({ fresh }: { fresh: boolean }): Promise<void> {
+    // Medusa's own database URL and jest's Node options stay out of Payload's process.
+    const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== "DATABASE_URL" && name !== "NODE_OPTIONS"))
     const env: NodeJS.ProcessEnv = {
-      ...process.env,
+      ...inherited,
       NODE_ENV: "test",
       SYNC_SERVER_DATABASE_URL: this.databaseUrl,
       SYNC_SERVER_PORT: String(this.payloadPort),
       SYNC_SERVER_API_KEY: this.apiKey,
       SYNC_SERVER_FRESH: fresh ? "1" : "0",
     }
-    delete env.NODE_OPTIONS
-    delete env.DATABASE_URL
     this.child = spawn(process.execPath, ["src/__tests__/sync-server.ts"], { cwd: PAYLOAD_DIR, env, stdio: ["ignore", "pipe", "pipe"] })
     this.child.stdout?.on("data", (d: Buffer) => (this.log += d.toString()))
     this.child.stderr?.on("data", (d: Buffer) => (this.log += d.toString()))
