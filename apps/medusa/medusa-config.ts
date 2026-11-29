@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from "@medusajs/framework/utils"
 
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
+import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
 import { stripeTaxOptions } from "./src/tax-providers"
 
 // Loads apps/medusa/.env (and .env.<NODE_ENV>) into process.env; values
@@ -58,6 +59,15 @@ module.exports = defineConfig({
       authCors: env.authCors,
       jwtSecret: env.jwtSecret,
       cookieSecret: env.cookieSecret,
+      // One identity (prompt 3 M2): customers sign in only through Better
+      // Auth, staff only through Medusa's own invite-only emailpass accounts
+      // (P3-0 DECISIONS.md 4). The map limits which provider each actor may
+      // use (https://docs.medusajs.com/learn/configurations/medusa-config#httpauthmethodsperactor),
+      // so POST /auth/customer/emailpass/register, a second sign-up, is refused.
+      authMethodsPerActor: {
+        user: ["emailpass"],
+        customer: [BETTER_AUTH_PROVIDER],
+      },
     },
   },
   admin: {
@@ -66,6 +76,17 @@ module.exports = defineConfig({
     backendUrl: env.backendUrl,
   },
   modules: [
+    {
+      // Listing providers replaces the default list, so emailpass (staff) is
+      // named again (https://docs.medusajs.com/resources/references/auth/provider).
+      resolve: "@medusajs/medusa/auth",
+      options: {
+        providers: [
+          { resolve: "@medusajs/medusa/auth-emailpass", id: "emailpass" },
+          { resolve: "./src/modules/better-auth", id: BETTER_AUTH_PROVIDER, options: env.betterAuth },
+        ],
+      },
+    },
     {
       resolve: "@medusajs/medusa/payment",
       options: {

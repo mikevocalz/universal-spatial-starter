@@ -326,6 +326,10 @@ catalog:
   # and for signing webhook test payloads. Same major as @medusajs/payment-stripe
   # 2.23.1 (stripe ^23.1.0), so pnpm installs one copy.
   stripe: 23.2.0
+  # M2: the Better Auth auth provider verifies EdDSA JWTs against the JWKS
+  # (apps/medusa/src/modules/better-auth). Better Auth's own jwt plugin
+  # depends on jose 6.
+  jose: 6.2.18
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0

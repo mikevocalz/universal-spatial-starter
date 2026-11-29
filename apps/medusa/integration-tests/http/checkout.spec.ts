@@ -179,6 +179,8 @@ medusaIntegrationTestRunner({
           STORE_CORS: "https://atelier.example",
           ADMIN_CORS: "https://commerce.atelier.example",
           AUTH_CORS: "https://atelier.example",
+          BETTER_AUTH_JWKS_URL: "https://atelier.example/payload-api/auth/jwks",
+          BETTER_AUTH_ISSUER: "https://atelier.example",
         })
         try {
           const refused = await api
