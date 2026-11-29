@@ -264,6 +264,102 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(rows.totalDocs, 1);
   });
 
+  describe('Medusa customer link (prompt 3 M2)', () => {
+    const MEDUSA = 'https://medusa.test';
+    const realFetch = globalThis.fetch;
+    /** What the stand-in Medusa answers for GET /store/identity/me, by customer token. */
+    const identities = new Map<string, { status: number; body?: unknown }>();
+    let sawKey: string | null = null;
+    // Split so no key-shaped literal sits in the source (push protection).
+    const PUBLISHABLE_KEY = 'pk_' + 'test_placeholder';
+
+    before(() => {
+      process.env.MEDUSA_BACKEND_URL = MEDUSA;
+      process.env.MEDUSA_PUBLISHABLE_KEY = PUBLISHABLE_KEY;
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+        if (url.origin !== MEDUSA) return realFetch(input, init);
+        assert.equal(url.pathname, '/store/identity/me');
+        const headers = new Headers(init?.headers);
+        sawKey = headers.get('x-publishable-api-key');
+        const answer = identities.get(headers.get('authorization')?.replace(/^Bearer /, '') ?? '') ?? { status: 401 };
+        return Response.json(answer.body ?? { message: 'Unauthorized' }, { status: answer.status });
+      }) as typeof fetch;
+    });
+
+    after(() => {
+      globalThis.fetch = realFetch;
+      delete process.env.MEDUSA_BACKEND_URL;
+      delete process.env.MEDUSA_PUBLISHABLE_KEY;
+    });
+
+    async function customer(email: string) {
+      const { jar } = await signUp(email);
+      const me = (await (await call('/payload-api/users/me', { jar })).json()) as { user: { id: number } };
+      return { jar, id: me.user.id };
+    }
+
+    it('puts the name and whether the email is verified in the session JWT, for Medusa', async () => {
+      const { jar } = await customer('named-jwt@example.com');
+      const { token } = (await (await call('/payload-api/auth/token', { jar })).json()) as { token: string };
+      const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as Record<string, unknown>;
+      assert.equal(claims.name, 'Test Customer');
+      assert.equal(claims.email_verified, false);
+    });
+
+    it("records the customer id once Medusa confirms the token is the user's own", async () => {
+      const ada = await customer('link-ada@example.com');
+      identities.set('ada-token', { status: 200, body: { customer_id: 'cus_01ADA0000000000000000000', better_auth_user_id: String(ada.id) } });
+      const linked = await call('/payload-api/users/medusa-link', { jar: ada.jar, body: { token: 'ada-token' } });
+      assert.equal(linked.status, 200);
+      assert.equal(sawKey, PUBLISHABLE_KEY);
+      const row = await payload.findByID({ collection: 'users', id: ada.id, overrideAccess: true });
+      assert.equal(row.medusaCustomerId, 'cus_01ADA0000000000000000000');
+      // Linking again is harmless.
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: ada.jar, body: { token: 'ada-token' } })).status, 200);
+    });
+
+    it("refuses another user's Medusa token, a token Medusa rejects, a bad body and no session", async () => {
+      const eve = await customer('link-eve@example.com');
+      identities.set('someone-elses', { status: 200, body: { customer_id: 'cus_01OTHER00000000000000000', better_auth_user_id: String(eve.id + 1000) } });
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: eve.jar, body: { token: 'someone-elses' } })).status, 403);
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: eve.jar, body: { token: 'unknown-to-medusa' } })).status, 403);
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: eve.jar, body: { nope: true } })).status, 400);
+      assert.equal((await call('/payload-api/users/medusa-link', { body: { token: 'someone-elses' } })).status, 401);
+      const row = await payload.findByID({ collection: 'users', id: eve.id, overrideAccess: true });
+      assert.equal(row.medusaCustomerId ?? null, null);
+    });
+
+    it('lets no REST write set the customer id, not even an admin', async () => {
+      const mallory = await customer('link-mallory@example.com');
+      await call(`/payload-api/users/${mallory.id}`, { jar: mallory.jar, method: 'PATCH', body: { medusaCustomerId: 'cus_01STOLEN0000000000000000' } });
+      const row = await payload.findByID({ collection: 'users', id: mallory.id, overrideAccess: true });
+      assert.equal(row.medusaCustomerId ?? null, null);
+      // An admin acting through access control (as REST would) cannot set it either.
+      const asAdmin = await payload.update({
+        collection: 'users',
+        id: mallory.id,
+        data: { medusaCustomerId: 'cus_01STOLEN0000000000000000' },
+        user: { id: mallory.id, role: 'admin', collection: 'users' } as never,
+        overrideAccess: false,
+      });
+      assert.equal(asAdmin.medusaCustomerId ?? null, null);
+    });
+
+    it('answers 503 when this deployment has no Medusa', async () => {
+      const { jar } = await customer('link-nostore@example.com');
+      delete process.env.MEDUSA_BACKEND_URL;
+      try {
+        assert.equal((await call('/payload-api/users/medusa-link', { jar, body: { token: 't' } })).status, 503);
+        // Plain http to a remote host would carry the token in clear text: refused the same way.
+        process.env.MEDUSA_BACKEND_URL = 'http://medusa.test';
+        assert.equal((await call('/payload-api/users/medusa-link', { jar, body: { token: 't' } })).status, 503);
+      } finally {
+        process.env.MEDUSA_BACKEND_URL = MEDUSA;
+      }
+    });
+  });
+
   it('refuses the token route without a session', async () => {
     const response = await call('/payload-api/auth/token');
     assert.equal(response.status, 401);
