@@ -1,4 +1,4 @@
-// pnpm seed [--target check|payload] [--json]
+// pnpm seed [--target check|payload] [--standalone] [--json]
 //
 // The ATELIER seed catalog lives in packages/assets/seed: products.json (the
 // source), catalog.ts (generated from it by tooling/build-starter-images.mjs)
@@ -7,9 +7,14 @@
 // --target check (default)  Validates the catalog against its media, the
 //                           material list and the generated catalog.ts, then
 //                           prints a summary. Read-only; needs no database.
-// --target payload          Writes the catalog to Payload. Arrives with W5's
-//                           product collections; until then it explains and exits 1.
+// --target payload          Validates, then loads the catalog into Payload for the
+//                           current APP_ENV through `pnpm --filter @acme/payload
+//                           seed:content`. Run `pnpm db:migrate` first. By default
+//                           it fills the product documents Medusa's sync created.
+// --standalone              With --target payload: create the product documents in
+//                           Payload itself, for a setup with no Medusa beside it.
 // --json                    Prints the validated products as JSON instead.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -19,6 +24,7 @@ const { values } = parseArgs({
   options: {
     target: { type: 'string', default: 'check' },
     json: { type: 'boolean', default: false },
+    standalone: { type: 'boolean', default: false },
   },
 });
 
@@ -107,11 +113,11 @@ async function main() {
 
   if (values.target === 'check') return;
   if (values.target === 'payload') {
-    console.error(
-      '\n`pnpm seed --target payload` writes this catalog to Payload. Payload is in (packages/payload,\n' +
-        'W4a) but has no product collections yet; they arrive with W5. See docs/BACKEND.md.',
-    );
-    process.exit(1);
+    const args = ['--filter', '@acme/payload', 'seed:content', ...(values.standalone ? ['--', '--standalone'] : [])];
+    console.log(`\nLoading the catalog into Payload (${process.env.APP_ENV}): pnpm ${args.join(' ')}`);
+    const run = spawnSync('pnpm', args, { cwd: workspaceRoot, env: process.env, stdio: 'inherit' });
+    if (run.error) console.error(`Could not start pnpm: ${run.error.message}`);
+    process.exit(run.status ?? 1);
   }
   console.error(`Unknown --target "${values.target}". Use check or payload.`);
   process.exit(1);

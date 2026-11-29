@@ -15,6 +15,7 @@ import { waitUntil } from '@vercel/functions';
 import type { BetterAuthOptions } from 'better-auth';
 import { bearer } from 'better-auth/plugins/bearer';
 import { jwt } from 'better-auth/plugins/jwt';
+import { twoFactor } from 'better-auth/plugins/two-factor';
 import { DEFAULT_ROLE } from '../access/roles.ts';
 import { createAuthMailer } from './email.ts';
 import { readAuthEnv } from './env.ts';
@@ -96,7 +97,7 @@ export const NATIVE_APP_ORIGIN = env.nativeAppOrigin;
  */
 export const PAYLOAD_ORIGINS: string[] = [
   ...new Set(
-    [baseOrigin.origin, env.siteURL, ...env.trustedOrigins]
+    [baseOrigin.origin, env.siteURL, env.adminURL, ...env.trustedOrigins]
       .filter((origin): origin is string => origin !== undefined)
       .filter((origin) => /^https?:\/\//.test(origin))
       .map((origin) => new URL(origin).origin),
@@ -114,6 +115,15 @@ const plugins = [
     // not the API host, so every Payload origin is accepted.
     origin: PAYLOAD_ORIGINS,
   }),
+  // Staff two-factor (docs/evidence/W4/DECISIONS.md C3). TOTP with backup
+  // codes; any account may enrol from its admin account page, and once
+  // enrolled every password sign-in stops at `twoFactorRedirect` until the
+  // second factor is verified. Passkey sign-in already proves two factors.
+  twoFactor({
+    issuer: 'ATELIER',
+    // An enrolment only counts once the user has entered a code from it.
+    skipVerificationOnEnable: false,
+  }),
   // Native sessions: sign-in answers with `set-auth-token`, and the app sends
   // `Authorization: Bearer` afterwards (docs/evidence/W4/CONTRACT.md).
   bearer(),
@@ -123,9 +133,17 @@ const plugins = [
       issuer: baseOrigin.origin,
       audience: baseOrigin.origin,
       expirationTime: '15m',
-      // The subject is the user id; only the role and email ride along, so a
-      // verifier never sees more of the account than it needs.
-      definePayload: ({ user }) => ({ email: user.email, role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE }),
+      // The subject is the user id; only the email, name and role ride along,
+      // so a verifier never sees more of the account than it needs. Medusa
+      // copies email and name onto its customer at each sign-in (prompt 3 M2,
+      // apps/medusa/src/identity/session.ts).
+      definePayload: ({ user }) => ({
+        email: user.email,
+        // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
+        email_verified: user.emailVerified === true,
+        name: typeof user.name === 'string' ? user.name : '',
+        role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
+      }),
     },
     // No `set-auth-jwt` header on ordinary session calls; a client that needs
     // a JWT asks `/token` for one.

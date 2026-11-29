@@ -40,13 +40,17 @@ Port source: `~/nyc-mon` at `718994d8`, read only. Target: `main` at `c76f661` (
 
 ## Making an admin
 
-No sign-up becomes staff (`DECISIONS.md` A5). On a database you own, set the role on an existing account:
+No sign-up becomes staff (`DECISIONS.md` A5). W4c added the seed command (C4). With `DATABASE_URL` pointing at a migrated database:
 
-```sql
-UPDATE payload.users SET role = 'admin' WHERE email = '<the account>';
+```sh
+# Promote an account that already signed up and verified its email
+# (add --allow-unverified only after confirming who holds an unverified one):
+pnpm --filter @acme/payload seed:admin --email <the account> --role admin
+# Or create it; the password comes from the environment, never an argument:
+ADMIN_SEED_PASSWORD=<password> pnpm --filter @acme/payload seed:admin --email <the account> --role ops --name "<name>"
 ```
 
-W4c replaces this with a seed command when the admin app lands.
+`--role` takes `sales-rep`, `designer`, `merchandiser`, `ops` or `admin` (default `admin`). Then sign in at `/admin` on `apps/admin-vite` and enrol TOTP from the account page.
 
 ## Runtime verification (2026-11-29)
 
@@ -78,6 +82,110 @@ The lead cut everything outside W4's done-when list on 2026-11-29. Each item is 
 | `DATABASE_URL` is one variable for the app (pooled) and migrations (direct). A production warning when the host lacks `-pooler`, or a separate migrate URL | Pool `max: 8` per serverless instance on a direct host can exhaust Neon's connection limit | Hosting lane |
 | `statement_timeout` and `idle_in_transaction_session_timeout` on the pool | A hung merge holds its advisory lock until `query_timeout` | Hosting lane |
 | Pin `neondatabase/*` actions by SHA in `neon-preview.yml` (the repo pins every action by major today) | Those steps hold `NEON_API_KEY` | Owner, when the workflow is switched on |
-| Staff two-factor (`DECISIONS.md` A6) and an admin seed command (A5) | Staff sign-in by role works today with email, passkey, Apple or Google; 2FA and bootstrap need the admin app | W4c |
 | Guest checkout (`DECISIONS.md` A3) | Not on W4's done-when list | W6 or Medusa M5 |
 | `@payloadcms/plugin-ecommerce` and the template's collections | W5 decides, with Medusa (Prompt 3) | W5 |
+
+## W4b (auth client, account screens, guest bag merge)
+
+### Ported from NYC-MON `packages/auth` (read-only source `~/nyc-mon`)
+
+| NYC-MON | ATELIER | Change |
+| --- | --- | --- |
+| `createAuth.ts` | `packages/auth/src/createAuth.ts` | Kept: email, passkey, web social, native id-token, sign-up, sign-out, password reset, verification resend, passkey enrolment, `useSession`. Added: `resetPassword`, `listPasskeys`, `sessionHeaders`, the native bearer token store and the native passkey ceremony. Removed: the app-surface header, `birthYear`, `deleteAccount`, `listAccounts`, `changeEmail`, `changePassword`, `linkSocial` (not in W4's done-when) |
+| `SignInRequest.ts` | same name | `amazon` provider and `birthYear` removed |
+| `SignUpRequest.ts` | same name | `birthYear` removed |
+| `AuthResult.ts`, `AuthError.ts`, `toAuthResult.ts` | same names | `AuthDataResult` moved into `AuthResult.ts`; status 0 maps to `NETWORK`; `thrownToAuthResult` for calls that reject |
+| `paths.ts` | same name | `nycmon://` to `spatialstarter://`; surface header removed; `BAG_MERGE_PATH`, `AUTH_SCREENS`, `appURL`, `NATIVE_TOKEN_KEY` added |
+| `packages/app/features/onboarding/social-sign-in*.ts` | `packages/app/account/social-sign-in*.ts` | `birthYear` removed; redirect scheme `dev.spatialstarter.app:/oauthredirect` |
+| `packages/app/features/onboarding/auth.ts` | `packages/app/account/auth-client{,.web,.native}.ts` | Split per platform; native adds SecureStore and the passkey sheet |
+
+Left behind (spec §W4, law 11): age gate and `birthYear`, Amazon, phone and SMS, guardian consent, the app and admin allowlists and their surface header, `@better-auth/oauth-provider`.
+
+### New files
+
+| Path | What |
+| --- | --- |
+| `packages/auth/src/passkey.ts`, `policy.ts` | Native passkey types and error mapping; password length and email shape checks |
+| `packages/app/account/guest-bag-merge.ts`, `use-guest-bag-merge.ts` | Merge request, retry policy, key per guest bag, the shell hook |
+| `packages/app/account/native-passkey.ts` | `react-native-passkey` adapter |
+| `packages/app/screens/account/*` | Account, sign in, sign up, check your email, forgot and reset password, shared parts |
+| `packages/app/copy/account.ts` | All account and sign-in copy |
+| `packages/ui/auth-marks.tsx` | Apple and Google marks as SVG |
+| `apps/web/app/(shell)/account/*/page.tsx`, `apps/mobile/app/(tabs)/account/*.tsx` | Route files for the five stack screens |
+
+### Dependencies added (catalog)
+
+| Package | Version | Where |
+| --- | --- | --- |
+| `better-auth`, `@better-auth/passkey` | 1.7.29 (ADR 0010), installed at 16:33Z after pnpm's 24-hour release-age gate cleared; no bypass | `packages/auth` |
+| `expo-secure-store` | 58.0.3 | app, mobile |
+| `expo-apple-authentication` | 58.0.3 | app, mobile |
+| `expo-auth-session` | 58.0.20 | app, mobile |
+| `expo-crypto` | 58.0.9 | app, mobile |
+| `expo-web-browser` | 58.1.0 | app, mobile |
+| `react-native-passkey` | 3.6.2 | app, mobile |
+
+### Routes
+
+Five registry entries went live, all `stack` surfaces under `/account`: `sign-in` (moved from the planned `/sign-in`), `sign-up`, `verify-email`, `forgot-password`, `reset-password`. `pnpm verify:routes` lists 21 live and 32 planned.
+
+## W4c: the admin app (2026-11-29)
+
+Port source: `~/nyc-mon` at `718994d8`, `apps/admin-vite`, read only. Target: `main` at `b1dc3e4` (after W4a, #59).
+
+### Ported from NYC-MON `apps/admin-vite`
+
+| NYC-MON file | ATELIER file | Changes |
+| --- | --- | --- |
+| `package.json` | `apps/admin-vite/package.json` | Same scripts minus the migrate aliases (migrations run from `@acme/payload`). Direct dependencies are what Nitro's server bundle resolves from the app: Payload, the adapter, `@payloadcms/db-postgres`, `pg`, `better-auth`, the auth plugin, passkey, `drizzle-orm`, `@vercel/functions`, `resend`, `zod`, `graphql`. No `@acme/ui`, `@acme/theme`, `react-native-web` or `sharp` |
+| `vite.config.ts` | same path | `withPayload`, one copy each of `rsc()`, `tanstackStart()`, `viteReact()`, `nitro({ preset: 'vercel' })`, prerender off, `tsconfigPaths: false`, per-environment optimizer tsconfig, port 5174 `strictPort`. The react-native-web aliases, Viro JSX transform and kit pre-bundling are left out: the admin renders only Payload's views |
+| `src/router.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/routes/_payload.tsx`, `src/routes/_payload/admin.$.tsx`, `admin.index.tsx`, `server.functions.ts` | same paths | Unchanged apart from dropping the console stylesheets, `rn-globals.ts` and the `@acme/ui` error boundary |
+| `src/routes/_payload/payload-api.$.ts` | same path | Calls `@acme/payload/handler` (W4a's origin check and private headers) instead of its own `handleEndpoints` copy |
+| `src/routes/_payload/importMap.js` | same path | Regenerated by `pnpm --filter admin-vite payload:importmap` from ATELIER's config (`admin.importMap.importMapFile`) |
+| `vercel.json`, `.gitignore`, `tsconfig.json`, `eslint.config.mjs` | same paths | `vercel.json` no longer migrates in the build step |
+| `packages/payload/src/admin/console/Shell.tsx` `ConsoleEditorNav` theme effect | `packages/payload/src/admin/RootThemeSync.ts`, `root-theme.ts` | `useRootTheme` in place of `useTheme` (`DECISIONS.md` C2) |
+
+Left behind (law 11): `src/routes/v1/**`, `src/routes/oauth/**`, `src/routes/guardian-consent/**`, `src/routes/[.]well-known/**`, `src/oauth-link.functions.ts`, `console.css`, `editor.css`, `console-scope.postcss.mjs`, `postcss.config.mjs`, `rn-globals.ts`, `console-route-error.tsx`, `public/basis/**`, `public/viro/**` and both `.test.mjs` files (they test the console stylesheets). The `admin/console/**` views come back with W5's model console.
+
+### New in W4c
+
+| What | Where |
+| --- | --- |
+| Admin origin in CORS, CSRF, Better Auth trusted origins and passkey origins | `ADMIN_URL` in `packages/payload/src/auth/env.ts`, `options.ts` |
+| Staff two-factor | `twoFactor` in `auth/options.ts`; `users.twoFactorEnabled` (no REST writes); `twoFactors` rows removed in the user `beforeDelete` hook; migration `20261129_175334_two_factor` (generated; its DOWN was reordered by hand, since the generated one dropped the table before its foreign key) |
+| Admin seed | `packages/payload/src/seed/{staff,cli}.ts`, `pnpm --filter @acme/payload seed:admin` |
+| Review fixes (Devin on `a09a476`) | Admin login uses the plugin's `LoginViewWrapperWithPasskey` (the default wrapper had no passkey client); Better Auth's `ResetPasswordView` is mounted at `/admin/reset-password`, where the login form sends reset links; `twoFactors` rows are read-only to admins and closed to REST writes and deletes, since deleting one with `twoFactorEnabled` still on locked the account out; `seed:admin` refuses to promote an unverified account unless `--allow-unverified` is passed, and no longer marks a promoted account verified |
+| Tests | `integration.test.ts` "staff sign-in to the admin": each of the five staff roles signs in at the admin origin and gets `canAccessAdmin`; a customer and an anonymous request do not; seeding promotes without touching the password and refuses `customer`; TOTP enrolment, then a password-only sign-in stops at `twoFactorRedirect` and a wrong code is refused; `twoFactorEnabled` cannot be written over REST; a user with 2FA rows can be deleted. `src/admin/root-theme.test.ts` for the theme sync |
+| Turbo | `admin-vite#build` outputs `.vercel/output/**` |
+
+### Runtime verification (2026-11-29)
+
+Same local Postgres 18 on port 54329, database `starter_w4c`.
+
+| Step | Result |
+| --- | --- |
+| `pnpm --filter @acme/payload migrate`, then `payload migrate:down`, then `migrate` again | both migrations up, down and up |
+| `seed:admin` creating, then promoting, an account; `--role customer`; an unknown email without `ADMIN_SEED_PASSWORD` | `Created … as ops`, `Updated … as admin`; refused with exit 2; refused with the "No account" message |
+| `vite build` in `apps/admin-vite` | exit 0, `.vercel/output` written |
+| `vite dev`, then `curl` on `http://localhost:5174` | `/` 307 to `/admin`; `/admin` without a session 307 to `/admin/login`, which renders 200 with the passkey sign-in; `GET /payload-api/auth/ok` 200 |
+| Seeded admin signs in at the admin origin | `200`; `/admin` 200 with Users, Media and Bags; `/payload-api/access` `canAccessAdmin: true`; `/admin/account` shows the Two-Factor Authentication and Passkeys fields |
+| A customer signs up and opens `/admin` | 307 to `/admin/unauthorized` |
+| After the review fixes: `GET /admin/reset-password?token=…` without a session | 200, the Better Auth "Reset Password" form; `/admin/login` renders `LoginViewWrapperWithPasskey` |
+| `integration.test.ts` | 32 of 32 pass (19 from W4a, 13 new) |
+| `/Volumes/QNX/work/atelier-w4c-gates.sh all` at `089a33b` | frozen install, typecheck, lint, test, `verify:routes`, payload integration (29 of 29), admin-vite build, web build, Storybook, Expo export iOS and Android (Hermes and JS), `verify:pico-graph` on both, budgets: all exit 0. No server-only value in the web client chunks or the admin's `.vercel/output/static` (the one name match, `@better-auth/core`'s env helper naming `BETTER_AUTH_SECRET` as a getter over an empty object, carries no value and is excluded) |
+| The same gates at `d55137d`, after merging `main` with W4b (#58) | all exit 0; payload integration 32 of 32. W4b's web client now carries the same `@better-auth/core` env getter (`get BETTER_AUTH_SECRET(){return B("BETTER_AUTH_SECRET")}`), so the web check uses the admin check's exclusion; with it, both report 0 matches |
+
+NOT VERIFIED: a password reset end to end (it needs Resend to send the link), the theme following a live OS scheme change in a browser (the logic is unit-tested; the server render was checked to include the provider), TOTP enrolment through the admin's own UI (the same endpoints are covered by the integration test), passkey sign-in on the admin, and a deployed Vercel build.
+
+### Follow-ups (cut from W4c, not built)
+
+| Item | Why it matters | Owner |
+| --- | --- | --- |
+| Move `BETTER_AUTH_URL` and the API to the admin host, and delete or rewrite `apps/web/app/payload-api` (`DECISIONS.md` C1) | Two hosts serve one API until then; the storefront build still lists Payload in `serverExternalPackages` | Hosting lane |
+| Mandatory 2FA for staff, with a first-sign-in enrolment step (C3) | Today enrolment is opt-in | Owner policy, then W5 or a security lane |
+| An admin action that resets a staff member's 2FA (clears `twoFactorEnabled` and deletes the `twoFactors` row together) | `twoFactors` rows are read-only in the admin; a lost authenticator with no backup codes left needs a database fix today | Later admin lane |
+| Email OTP as a second factor (`otpOptions.sendOTP` through Resend) | TOTP and backup codes only today | Whoever turns on Resend in production |
+| Staff sign-ups from `/admin/login` stay off (`enableSignUp: false`); invites by email | The seed command is the only way to make staff | Later admin lane |
+| `@tanstack/react-start` 1.170.0 once the release-age gate clears (`docs/DEPENDENCIES-HELD.md`) | Newest is 1.170.0 | Next dependency pass |
+| The 29 `react-hooks/refs` errors `eslint-plugin-react-hooks` 7.1.1 reports in `packages/ui`, then drop the `eslint-config-expo>eslint-plugin-react-hooks` override | The override holds one plugin a minor version back | UI lane |
+| A smoke test that boots `apps/admin-vite` in CI and requests `/admin/login` | CI builds the app but never serves it | CI lane |

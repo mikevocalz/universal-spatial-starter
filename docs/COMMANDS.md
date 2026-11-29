@@ -1,6 +1,6 @@
 # Commands
 
-Run everything from the repository root. Root scripts wrap Turborepo or `pnpm --filter`, so you never need to `cd` into an app.
+Run everything from the repository root. Root scripts wrap Turborepo or `pnpm --filter`, so you never need to `cd` into an app. The admin and Medusa have no root shortcuts: run their scripts with `pnpm --filter admin-vite` and `pnpm --filter medusa`.
 
 ## Setup
 
@@ -9,16 +9,18 @@ Run everything from the repository root. Root scripts wrap Turborepo or `pnpm --
 | `pnpm install` | Installs the workspace from `pnpm-lock.yaml`, applies `patches/`, then copies the web runtimes (`postinstall`) |
 | `pnpm doctor` | Checks Node, pnpm, the install, the Viro fork, env files and native tools. Read-only; exits 1 on a required failure |
 | `pnpm env:init [development\|staging\|production]` | Copies `.env.example` to `.env.local`, or `.env.<env>.example` to `.env.<env>.local`. Never overwrites |
-| `pnpm clean` | Deletes build output and caches (`.next`, `.expo`, `storybook-static`, `.turbo`, `dist`). Leaves source, env files and `node_modules` |
+| `pnpm clean` | Deletes build output and caches (`.next`, `.expo`, `storybook-static`, `.turbo`, `dist`). Leaves source, env files and `node_modules`, and does not touch `apps/admin-vite/.vercel` or `apps/medusa/.medusa` |
 
 ## Develop
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Every app's `dev` task through Turborepo |
-| `pnpm dev:web` | Next.js dev server on http://localhost:3000 |
+| `pnpm dev` | Every app's `dev` task through Turborepo: web, Metro, Storybook, the admin and Medusa. Medusa needs `apps/medusa/.env` and its database, so without them use the one-app commands, or `pnpm turbo dev --filter='!medusa'` |
+| `pnpm dev:web` | Next.js dev server on http://localhost:3000, with Payload and Better Auth at `/payload-api` |
 | `pnpm dev:mobile` | Metro for an installed development build (checks the Viro fork first) |
 | `pnpm dev:storybook` | Storybook on http://localhost:6006 |
+| `pnpm --filter admin-vite dev` | The Payload admin on http://localhost:5174/admin (the port is fixed, because `ADMIN_URL` and the auth origin lists name it) |
+| `pnpm --filter medusa dev` | Medusa on http://localhost:9000, Medusa Admin at http://localhost:9000/app. Reads `apps/medusa/.env` |
 | `pnpm ios` | Builds and runs the iOS development build (`expo run:ios`) |
 | `pnpm android` | Builds and runs the Android development build (`expo run:android`) |
 | `pnpm android:quest` | Same, `questDebug` variant for Meta Quest |
@@ -41,19 +43,33 @@ Store builds of the native app go through EAS; see [Deployment](DEPLOYMENT.md).
 | --- | --- |
 | `pnpm seed` | Validates `packages/assets/seed/products.json` against its images, the material list, the lead products and the generated `catalog.ts`, and prints a summary. Read-only |
 | `pnpm seed --json` | Prints the validated catalog as JSON |
-| `pnpm seed --target payload` | Writes the catalog to Payload. Arrives with W5's product collections; until then it explains and exits 1 |
+| `pnpm seed --target payload` | Validates, then loads the catalog into Payload for the current `APP_ENV` by running `pnpm --filter @acme/payload seed:content`. Run `pnpm db:migrate` first. It fills the product documents Medusa's sync created |
+| `pnpm seed --target payload --standalone` | The same, but creates the product documents in Payload itself, for a setup with no Medusa |
 | `pnpm db:migrate` | Runs pending Payload migrations against `DATABASE_URL` for the current `APP_ENV` |
 | `pnpm db:migrate:status` | Lists migrations and whether each ran |
 | `pnpm db:migrate:create <name>` | Writes a new migration from collection changes |
 | `pnpm db:types` | Regenerates Payload's TypeScript types |
+| `pnpm --filter @acme/payload seed:admin --email <address>` | Makes an existing account staff (`--role` picks the staff role, `--name` sets a name). It creates the account only when `ADMIN_SEED_PASSWORD` is set in the environment. An unverified address is refused unless you pass `--allow-unverified` |
+| `pnpm --filter @acme/payload seed:content` | Loads the storefront seed (photographs, materials, products, the home page) into Payload. Add `-- --standalone` to create the products without Medusa |
 
-The `db:*` commands load the root env files first through `tooling/with-env.mjs`, which runs any command with the same environment the apps get (`node tooling/with-env.mjs <command>`). See [Backend](BACKEND.md) for the database and the seed.
+The `db:*` commands load the root env files first through `tooling/with-env.mjs`, which runs any command with the same environment the apps get (`node tooling/with-env.mjs <command>`). `seed:admin` and `seed:content`, run on their own, read only the root `.env` and `.env.local`. See [Backend](BACKEND.md) for the database and the seed.
+
+### Medusa
+
+Every Medusa command reads `apps/medusa/.env` (copy [`apps/medusa/.env.example`](../apps/medusa/.env.example)) and Medusa's own database, never Payload's.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm --filter medusa db:migrate` | Runs Medusa's migrations (`medusa db:migrate`) |
+| `pnpm --filter medusa seed` | Sets up the store: the US region, the web and app sales channels with a publishable key each, a stock location with a parcel shipping option, and the US tax region. Running it again changes nothing |
+| `pnpm --filter medusa seed:catalog` | Creates the 50 ATELIER products, with variants, prices and stock, from `packages/assets/seed/products.json`. Run it after `seed`. Products that exist are left alone |
+| `pnpm --filter medusa build` · `pnpm --filter medusa start` | Production build into `.medusa/`, and the production server |
 
 ## Quality gates
 
 | Command | What it does |
 | --- | --- |
-| `pnpm check` | `typecheck`, `lint` and `test` everywhere, then `verify:routes` and `verify:rive`. Run before you push |
+| `pnpm check` | `typecheck`, `lint` and `test` everywhere, then `verify:routes` and `verify:rive`. Run before you push. Without `ATELIER_TEST_DATABASE_URL` and `DB_HOST`, the Payload and Medusa database tests are skipped; see [Testing](TESTING.md) |
 | `pnpm typecheck` · `pnpm lint` · `pnpm test` | One gate across the workspace |
 | `pnpm verify:routes` | Route files in both apps match `packages/app/navigation/registry.ts` |
 | `pnpm verify:rive` | `.riv` files match `contract.ts` and `manifest.json` |

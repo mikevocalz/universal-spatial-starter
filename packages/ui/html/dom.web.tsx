@@ -189,6 +189,7 @@ const TEXT_CONTENT_AUTO_COMPLETE: Record<string, string> = {
   emailAddress: 'email',
   username: 'username',
   nickname: 'nickname',
+  name: 'name',
   password: 'current-password',
   newPassword: 'new-password',
   oneTimeCode: 'one-time-code',
@@ -206,7 +207,7 @@ export const InputBase = ({
   return (
   <input
     ref={el}
-    type={secureTextEntry ? 'password' : 'text'}
+    type={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'email' : 'text'}
     readOnly={editable === false}
     enterKeyHint={returnKeyType ? ENTER_KEY_HINT[returnKeyType] : undefined}
     inputMode={keyboardType ? KEYBOARD_INPUT_MODE[keyboardType] : undefined}

@@ -27,6 +27,7 @@ export { ErrorMessage, type ErrorMessageProps } from './ErrorMessage';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { DropZone, type DropZoneProps, type DropAsset } from './DropZone';
 export { AuthProviderButton, type AuthProviderButtonProps, type AuthProvider, type AuthIntent } from './AuthProviderButton';
+export { AppleMark, GoogleMark } from './auth-marks';
 export { StatusRow, type StatusRowProps, type StatusRowItem, type StatusRowTone } from './StatusRow';
 export { Banner, type BannerProps } from './Banner';
 export { Timestamp, type TimestampProps } from './Timestamp';

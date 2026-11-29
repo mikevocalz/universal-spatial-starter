@@ -1,12 +1,12 @@
 # Deployment
 
-The web storefront ships to Vercel, the native app to the App Store, Google Play and the headset stores through EAS. Both follow the same three environments: development, staging and production ([Environments](ENVIRONMENT.md)).
+The web storefront and the Payload admin ship to Vercel as two projects, the native app to the App Store, Google Play and the headset stores through EAS, and Medusa to a Node host of your choice with Redis. All of them follow the same three environments: development, staging and production ([Environments](ENVIRONMENT.md)). Nothing in this repo has been deployed to these hosts yet; the steps below follow the config in the repo and the hosts' docs.
 
-| Environment | Web | Native |
-| --- | --- | --- |
-| development | `pnpm dev:web` on your machine | `pnpm ios` / `pnpm android`, or the EAS `development` profile |
-| staging | Vercel Preview (every branch and PR) | EAS `preview` profile, internal distribution |
-| production | Vercel Production (`main`) | EAS `production` profile, store submission |
+| Environment | Web and admin | Native | Medusa |
+| --- | --- | --- | --- |
+| development | `pnpm dev:web` and `pnpm --filter admin-vite dev` on your machine | `pnpm ios` / `pnpm android`, or the EAS `development` profile | `pnpm --filter medusa dev` |
+| staging | Vercel Preview (every branch and PR) | EAS `preview` profile, internal distribution | A staging server and worker |
+| production | Vercel Production (`main`) | EAS `production` profile, store submission | A production server and worker |
 
 Run `pnpm check` and `pnpm build` locally before your first deploy. CI runs the same gates on every PR.
 
@@ -16,7 +16,7 @@ Run `pnpm check` and `pnpm build` locally before your first deploy. CI runs the 
 2. Set **Root Directory** to `apps/web` and keep **Include files outside the root directory** on, because the app builds from `packages/*` and `tooling/`.
 3. Framework preset: **Next.js**. Leave the install and build commands at their defaults: Vercel runs `pnpm install` at the workspace root (which also runs `postinstall`), then `pnpm build` in `apps/web`, which is `node scripts/next.mjs build`.
 4. Set **Node.js Version** to 24.x in Project Settings → Build and Deployment ([Node versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)).
-5. Add the variables from [`.env.production.example`](../.env.production.example) to the **Production** environment and from [`.env.staging.example`](../.env.staging.example) to **Preview** ([environment variables](https://vercel.com/docs/environment-variables)). Mark secrets as **Sensitive**. Today only `NEXT_PUBLIC_SITE_URL` and, for staging, `ATELIER_LABS=1` matter.
+5. Add the variables from [`.env.production.example`](../.env.production.example) to the **Production** environment and from [`.env.staging.example`](../.env.staging.example) to **Preview** ([environment variables](https://vercel.com/docs/environment-variables)). Mark secrets as **Sensitive**. The storefront needs `NEXT_PUBLIC_SITE_URL`, the backend variables below and, for staging, `ATELIER_LABS=1`.
 6. Deploy. `APP_ENV` follows `VERCEL_ENV` automatically (Preview is `staging`, Production is `production`); set it explicitly if you want the choice visible.
 
 Build the same output locally:
@@ -62,6 +62,8 @@ eas build --profile production --platform ios
 eas submit --profile production --platform ios    # https://docs.expo.dev/submit/introduction/
 ```
 
+The EAS `production` profile refuses to build unless `EXPO_PUBLIC_APP_URL` is an https origin, because the app sends sign-in credentials to it and reads Payload content from it. Point it at the production web project.
+
 Before the first store build, replace the starter's identity in `apps/mobile/app.config.ts` (name, slug, scheme, `ios.bundleIdentifier`, `android.package`). See [Customizing](CUSTOMIZING.md).
 
 ### Headsets
@@ -75,7 +77,7 @@ The Android app has three product flavors: `mobile`, `quest` and `pico` (added b
 
 ## The backend (Payload and Better Auth)
 
-Today `apps/web` serves Payload and Better Auth at `/payload-api`, so the web project on Vercel also needs the backend variables for each environment: the Neon branch's pooled `DATABASE_URL`, `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, an https `BETTER_AUTH_URL`, and Bunny's zone, password and CDN URL. A Preview or Production deployment without them fails to start the API. The full list is in [Environments](ENVIRONMENT.md#payload-and-better-auth-built-in-w4a).
+`apps/web` serves Payload and Better Auth at `/payload-api`, and its origin is `BETTER_AUTH_URL`. So the web project on Vercel also needs the backend variables for each environment: the Neon branch's pooled `DATABASE_URL`, `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, an https `BETTER_AUTH_URL`, and Bunny's zone, password and CDN URL. A Preview or Production deployment without them fails to start the API. Once Medusa runs, add `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` too; without them Payload's customer link endpoint answers 503 and the admin's price and stock panel says Medusa is not connected. The full list is in [Environments](ENVIRONMENT.md).
 
 No deployment runs migrations. Before a release that adds one, run it yourself over the branch's direct connection string:
 
@@ -83,15 +85,40 @@ No deployment runs migrations. Before a release that adds one, run it yourself o
 APP_ENV=production DATABASE_URL='<direct connection string>' pnpm db:migrate
 ```
 
-Pull requests can get their own Neon branch from [`neon-preview.yml`](../.github/workflows/neon-preview.yml) once its variables are set. In W4c the API moves to `apps/admin-vite`, a second Vercel project, at the same paths. See [Backend](BACKEND.md).
+Load content and make the first staff account the same way, against the same environment: `pnpm seed --target payload` and `pnpm --filter @acme/payload seed:admin --email <address>`. Pull requests can get their own Neon branch from [`neon-preview.yml`](../.github/workflows/neon-preview.yml) once its variables are set. See [Backend](BACKEND.md).
+
+## The Payload admin on Vercel
+
+[`apps/admin-vite`](../apps/admin-vite) is a second Vercel project from the same repository. Nitro's `vercel` preset in `vite.config.ts` writes the Build Output API format to `.vercel/output`, and [`apps/admin-vite/vercel.json`](../apps/admin-vite/vercel.json) sets the rest:
+
+1. Import the repository again as a new project and set **Root Directory** to `apps/admin-vite`. Keep **Include files outside the root directory** on.
+2. Leave the framework preset, install and build commands to `vercel.json`: no framework, `pnpm install --frozen-lockfile` at the workspace root, then `pnpm --filter admin-vite... build`.
+3. Set **Node.js Version** to 24.x.
+4. Add the same Payload, Better Auth and Medusa variables as the web project, pointing at the same Neon branch, plus `ADMIN_URL` (this project's own origin). The admin's origin must be on Payload's CORS and CSRF lists and Better Auth's trusted origins, which `ADMIN_URL` feeds.
+5. The build does not migrate. Run `pnpm db:migrate` yourself first, as above.
+
+One known limit: a 3D model over 4.5 MB fails to upload through the admin's stock edit view on Vercel, because it sends the file in one request ([W5 follow-ups](evidence/W5/INVENTORY.md)). A deployed admin build has not been checked ([W4 inventory](evidence/W4/INVENTORY.md)).
+
+## Medusa
+
+[`apps/medusa`](../apps/medusa) is a long-running Node server, not a Vercel function, so it needs a Node host. [ADR 0012](adr/0012-medusa-backend.md) sets what production needs:
+
+- **Its own database.** A separate database in the same Neon project as Payload, never Payload's. The app uses the pooled host; migrations use the direct host.
+- **Redis.** Production refuses to start without `REDIS_URL`. Medusa moves its event bus, workflow engine, locking, caching and sessions to it.
+- **Two processes from one build.** One instance with `MEDUSA_WORKER_MODE=server` serves the API and Medusa Admin. One with `MEDUSA_WORKER_MODE=worker` (and `MEDUSA_DISABLE_ADMIN=true`) runs the subscribers, jobs and the Payload sync. Deploy both together.
+- **Secrets and origins.** Production refuses to start without `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS` and `AUTH_CORS`, and without `BETTER_AUTH_JWKS_URL` and `BETTER_AUTH_ISSUER`, which let it trust storefront sign-ins (the audience defaults to the issuer). Set `MEDUSA_BACKEND_URL` to the server's public URL for the admin build, `PAYLOAD_SERVER_URL` and `PAYLOAD_API_KEY` (a Payload service account) for the product sync, and `PAYLOAD_ADMIN_URL` (the admin project's `/admin`) so the product widget in Medusa Admin links to the right host. Every variable is listed in [`apps/medusa/.env.example`](../apps/medusa/.env.example).
+
+`pnpm --filter medusa build` writes the production build to `apps/medusa/.medusa/`, and the app's `start` script runs `medusa start`. Run `pnpm --filter medusa db:migrate` over the direct host before a release; no deployment runs it. How to install and start the build on your host is in Medusa's [deployment guide](https://docs.medusajs.com/learn/deployment/general) and [worker mode](https://docs.medusajs.com/learn/production/worker-mode) pages. The split server and worker deployment has not been run outside a single development process.
 
 ## Checklist before production
 
 - [ ] `pnpm check` and `pnpm build` pass, and CI is green on the release commit.
 - [ ] `ATELIER_LABS` is unset in Vercel Production.
-- [ ] Production uses live Stripe keys, the production RevenueCat keys, and its own Neon branch, PostHog project and Sentry projects.
-- [ ] `PAYLOAD_SECRET` and `BETTER_AUTH_SECRET` are unique to production.
-- [ ] `pnpm db:migrate:status` shows every migration applied on the production branch.
+- [ ] Production has its own Neon branch for Payload and its own Medusa database and Redis.
+- [ ] `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `JWT_SECRET` and `COOKIE_SECRET` are unique to production.
+- [ ] `pnpm db:migrate:status` shows every Payload migration applied on the production branch, and `pnpm --filter medusa db:migrate` has run on Medusa's production database.
+- [ ] `ADMIN_URL` is the production admin's origin, and Medusa's CORS lists name the production origins.
+- [ ] Once Stripe, RevenueCat, PostHog and Sentry land (open pull requests), production uses live Stripe keys, the production RevenueCat keys, and its own PostHog and Sentry projects.
 - [ ] The app identity in `app.config.ts` is yours, not the starter's.
 
 [Back to the docs index](README.md)

@@ -182,3 +182,47 @@ export function bentoProblems(spec: BentoSpec): string[] {
 export function compactSequence<M extends BentoModuleSpec>(modules: readonly M[]): M[] {
   return [...modules].sort((a, b) => a.compactOrder - b.compactOrder);
 }
+
+/**
+ * The module sizes an editor can pick in the Payload Bento block. Editors
+ * choose a size, never a raw span, so every module is one the grid was
+ * designed for; the block's validation then runs {@link bentoProblems}.
+ */
+export const BENTO_SIZES = {
+  '7x2': { cols: 7, rows: 2, label: 'Lead, 7 columns by 2 rows' },
+  '8x2': { cols: 8, rows: 2, label: 'Lead, 8 columns by 2 rows' },
+  '6x2': { cols: 6, rows: 2, label: 'Tall, 6 columns by 2 rows' },
+  '4x2': { cols: 4, rows: 2, label: 'Tall, 4 columns by 2 rows' },
+  '12x1': { cols: 12, rows: 1, label: 'Full width, 1 row' },
+  '8x1': { cols: 8, rows: 1, label: 'Wide, 8 columns' },
+  '6x1': { cols: 6, rows: 1, label: 'Half, 6 columns' },
+  '5x1': { cols: 5, rows: 1, label: 'Side, 5 columns' },
+  '4x1': { cols: 4, rows: 1, label: 'Third, 4 columns' },
+  '3x1': { cols: 3, rows: 1, label: 'Quarter, 3 columns' },
+} as const;
+
+export type BentoSize = keyof typeof BENTO_SIZES;
+
+export const isBentoSize = (value: unknown): value is BentoSize => typeof value === 'string' && Object.hasOwn(BENTO_SIZES, value);
+
+/** A bento module row as the CMS stores it. Unknown values come through as they are and fail {@link bentoProblems}. */
+export interface BentoRow {
+  readonly moduleId?: unknown;
+  readonly size?: unknown;
+  readonly dominant?: unknown;
+  readonly action?: { readonly label?: unknown; readonly href?: unknown } | null;
+}
+
+/** Saved module rows as the register reads them. The phone order is the row order. */
+export function bentoSpecFromRows(rows: readonly BentoRow[]): BentoModuleSpec[] {
+  return rows.map((row, index) => {
+    const size = isBentoSize(row.size) ? BENTO_SIZES[row.size] : { cols: 0, rows: 0 };
+    return {
+      id: typeof row.moduleId === 'string' ? row.moduleId : '',
+      span: { cols: size.cols, rows: size.rows },
+      dominant: row.dominant === true,
+      compactOrder: index + 1,
+      action: { label: typeof row.action?.label === 'string' ? row.action.label : '', href: typeof row.action?.href === 'string' ? row.action.href : '' },
+    };
+  });
+}

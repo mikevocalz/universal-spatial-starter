@@ -1,7 +1,9 @@
 // DATABASE_URL is server-only (ATELIER master prompt §W4, Neon table). These
 // checks read the tree as it is: no file may read or define a database URL
-// under NEXT_PUBLIC_ or EXPO_PUBLIC_, the Payload config is the only reader
-// of DATABASE_URL, and neither app config forwards it to client code.
+// under NEXT_PUBLIC_ or EXPO_PUBLIC_, the Payload config and apps/medusa's env
+// reader are the only readers of DATABASE_URL, and neither app config forwards
+// it to client code. Medusa reads its own DATABASE_URL from apps/medusa/.env,
+// which names Medusa's database, never Payload's (docs/adr/0012-medusa-backend.md).
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -9,7 +11,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
-const SKIP = new Set(['node_modules', '.next', '.next-size', '.expo', '.turbo', 'dist', 'build', 'ios', 'android', '.git', 'vendor', 'storybook-static']);
+const SKIP = new Set(['node_modules', '.next', '.next-size', '.expo', '.turbo', 'dist', 'build', 'ios', 'android', '.git', 'vendor', 'storybook-static', '.vercel', '.output', '.tanstack', '.medusa']);
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|json|ya?ml)$|(^|\/)\.env\.example$/;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -39,9 +41,9 @@ describe('DATABASE_URL stays on the server', () => {
     assert.deepEqual(offenders.map((path) => relative(repoRoot, path)), []);
   });
 
-  it('is read only by packages/payload/src/env.ts (the integration test may set it)', () => {
+  it('is read only by the Payload and Medusa env readers (the integration test may set it)', () => {
     const readers = files.filter((path) => /process\.env\.DATABASE_URL(?!\s*=[^=])|env\[['"]DATABASE_URL['"]\]|env\.DATABASE_URL(?!\s*=[^=])|\{[^}]*\bDATABASE_URL\b[^}]*\}\s*=\s*process\.env/.test(readFileSync(path, 'utf8')));
-    assert.deepEqual(readers.map((path) => relative(repoRoot, path)), ['packages/payload/src/env.ts']);
+    assert.deepEqual(readers.map((path) => relative(repoRoot, path)), ['apps/medusa/src/env.ts', 'packages/payload/src/env.ts']);
   });
 
   it('is not forwarded by the Next or Expo config', () => {

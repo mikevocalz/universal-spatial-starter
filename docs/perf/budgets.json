@@ -1,62 +1,74 @@
 {
- "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29; W2c shell routes (/shop, /spaces, /showroom, /inbox, /account, /search, /bag, /notifications) measured on macOS on feat/w2c-shell, 2026-11-29; android Hermes re-measured on feat/w2c-shell after merging W2a (#51), 2026-11-29, because the Android rail and drawer host first enters the bundle through the W2c shell; web / re-measured by CI on PR #59 (feat/w4a-payload-auth), 2026-11-29: mounting Payload's route handler adds Turbopack's async-module loader (+449 B gzip) to the shared runtime chunk every route loads",
+ "basis": "main 5faf3db, measured 2026-11-28 on macOS; storefront routes and /_not-found re-measured by CI on PR #46 (perf/w1-storefront-lcp), 2026-11-29; W2c shell routes (/shop, /spaces, /showroom, /inbox, /account, /search, /bag, /notifications) measured on macOS on feat/w2c-shell, 2026-11-29; android Hermes re-measured on feat/w2c-shell after merging W2a (#51), 2026-11-29, because the Android rail and drawer host first enters the bundle through the W2c shell; W4b (feat/w4b-auth-client, 2026-11-29, macOS): the six /account routes, / (+464 bytes for the client-only guest bag merge mount in the web shell) and both Hermes bundles re-measured, because the Better Auth client and its WebAuthn and native sign-in modules first enter through the account screens (docs/evidence/W4/PERF.md, W4b); web / re-measured by CI on PR #59 (feat/w4a-payload-auth), 2026-11-29: mounting Payload's route handler adds Turbopack's async-module loader (+449 B gzip) to the shared runtime chunk every route loads; W5 (feat/w5-schema-pages, 2026-11-29, macOS): /shop (+16,898 B gzip: the Payload page renderers, BentoGrid, Photo and the bundled-photo manifest replace the empty state), the new /products/[slug] and /immersive (+128 B, the bento size presets in the shared @acme/ui chunk) re-measured (docs/evidence/W5/INVENTORY.md, Verification)",
  "rule": "measured bytes + 3%, rounded down; a route missing here is checked against the median route budget",
  "measured": {
   "web": {
-   "/": 239040,
+   "/": 239468,
    "/_not-found": 135451,
    "/game": 306525,
    "/hybrid": 391193,
-   "/immersive": 231573,
+   "/immersive": 238648,
    "/native": 215896,
    "/labs/directions/[direction]": 194054,
    "/labs/directions/[direction]/bag": 188991,
    "/labs/directions/[direction]/products/[slug]": 190161,
-   "/shop": 188172,
+   "/shop": 210715,
    "/spaces": 188165,
    "/showroom": 188139,
    "/inbox": 188144,
-   "/account": 188147,
+   "/account": 254291,
    "/search": 188139,
    "/bag": 194169,
-   "/notifications": 188118
+   "/notifications": 188118,
+   "/account/sign-in": 252938,
+   "/account/sign-up": 253439,
+   "/account/verify-email": 249036,
+   "/account/forgot-password": 253052,
+   "/account/reset-password": 253526,
+   "/products/[slug]": 211448
   },
   "native": {
-   "ios": 5100964,
-   "android": 5448024
+   "ios": 5751668,
+   "android": 6027764
   },
   "storybook": 2789081
  },
  "web": {
   "metric": "first-load client JS, sum of gzip level 9 per chunk",
   "routes": {
-   "/": 246211,
+   "/": 246652,
    "/_not-found": 139514,
    "/game": 315720,
    "/hybrid": 402928,
-   "/immersive": 238520,
+   "/immersive": 245807,
    "/native": 222372,
    "/labs/directions/[direction]": 199875,
    "/labs/directions/[direction]/bag": 194660,
    "/labs/directions/[direction]/products/[slug]": 195865,
-   "/shop": 193817,
+   "/shop": 217036,
    "/spaces": 193809,
    "/showroom": 193783,
    "/inbox": 193788,
-   "/account": 193791,
+   "/account": 261919,
    "/search": 193783,
    "/bag": 199994,
-   "/notifications": 193761
+   "/notifications": 193761,
+   "/account/sign-in": 260526,
+   "/account/sign-up": 261042,
+   "/account/verify-email": 256507,
+   "/account/forgot-password": 260643,
+   "/account/reset-password": 261131,
+   "/products/[slug]": 217791
   }
  },
  "native": {
   "ios": {
    "metric": "Hermes .hbc bytes from expo export",
-   "hbc": 5253992
+   "hbc": 5924218
   },
   "android": {
    "metric": "Hermes .hbc bytes from expo export",
-   "hbc": 5611464
+   "hbc": 6208596
   }
  },
  "storybook": {

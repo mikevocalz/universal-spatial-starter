@@ -12,23 +12,26 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 - **Spatial and motion.** Rive panels and stages, a Viro 3D scene (vendored SDK 58 fork), Skia, WebGPU and three.js surfaces, and [Kinetrell](https://github.com/mikevocalz/Kinetrell) motion recipes that run on native and web.
 - **Camera Lab.** VisionCamera 5 with on-device EfficientDet-Lite0 detection on every native target. The web build has no camera.
 - **A design system.** Tokens in one file (`packages/theme/tokens.ts`), generated CSS for Uniwind and Tailwind 4, components with Storybook 10 stories, a11y checks and interaction tests.
-- **Seed data.** A 50-product ATELIER catalog with photography and materials, validated by `pnpm seed`.
+- **A backend.** Payload v4 and Better Auth on Postgres for content and accounts, with the Payload admin in `apps/admin-vite`, and Medusa 2 for prices, stock, carts and orders on its own database. Medusa accepts Better Auth sign-ins through `@acme/auth`, so a customer has one account for both. See [Backend](docs/BACKEND.md).
+- **Seed data.** A 50-product ATELIER catalog with photography and materials, validated by `pnpm seed` and loaded into Payload and Medusa by their seed commands.
 - **Three environments.** `development`, `staging` and `production` env templates with every variable the stack needs, loaded by one script for both apps.
-- **Guard rails in CI.** Typecheck, lint, tests, route and Rive contract checks, Expo prebuild, both production exports and bundle-size budgets on every PR.
+- **Guard rails in CI.** Typecheck, lint, tests (Payload's on a real Postgres), route and Rive contract checks, Expo prebuild, a Medusa boot on Postgres and Redis, both production exports and bundle-size budgets on every PR.
 
 ## Status
 
 | Area | State |
 | --- | --- |
-| Mobile and web apps, adaptive shell, ATELIER Shop, Spaces, Showroom, Inbox, Account, Search, Bag, Notifications | Built: 8 live routes, plus 3 web-only design-direction routes |
+| Mobile and web apps, adaptive shell, ATELIER Shop, Spaces, Showroom, Inbox, Account, Search, Bag, Notifications, product pages | Built: 14 live storefront routes on both apps, plus 3 web-only design-direction routes |
 | Starter labs: Showcase, Native, Hybrid (Rive), Game, Immersive (Viro) | Built. On in development, off in production unless `ATELIER_LABS=1` |
 | Camera Lab, Rive, Viro, Quest and PICO variants | Built. Hardware checks are listed in [PLATFORMS.md](docs/PLATFORMS.md) |
-| Seed catalog and `pnpm seed` validation | Built |
-| Backend: Payload v4 and Better Auth on Postgres (Neon outside development), at `/payload-api` | Built (W4a): users, sign-in, media and the bag merge. Sign-in screens and the admin UI come next; see [Backend](docs/BACKEND.md) |
-| Products in Payload, Stripe, RevenueCat, PostHog and Sentry | Planned. Env names are in the templates |
-| `pnpm seed --target payload` | Arrives with W5's product collections |
+| W4a: Payload v4 and Better Auth on Postgres (Neon outside development) at `/payload-api` | Built: users, sign-in, media and the bag merge |
+| W4b: `@acme/auth` and the account screens (sign in, sign up, forgot and reset password, verify email) on web and native | Built, with the guest bag merged on sign-in |
+| W4c: the Payload admin (`apps/admin-vite`), opt-in staff two-factor, `seed:admin` | Built |
+| W5: products, options, materials, pages and 3D models in Payload; the Shop home and product pages read them | Built, with `seed:content` |
+| M0 to M3: Medusa (`apps/medusa`), the Medusa to Payload product sync, one sign-in, the two admins linked | Built. See [ADR 0012](docs/adr/0012-medusa-backend.md) and the [merchant guide](docs/MERCHANT-GUIDE.md) |
+| Stripe checkout (#63), Studio+ with RevenueCat (#64, #70), Sentry (#68), PostHog (#69) | Planned, in open pull requests |
 
-The registry also lists 33 `planned` routes (orders, checkout, consultations and more). Nav surfaces never show a planned route.
+The registry also lists 31 `planned` routes (orders, checkout, consultations and more). Nav surfaces never show a planned route.
 
 ## Quick start
 
@@ -43,7 +46,7 @@ pnpm doctor          # checks Node, pnpm, the install and your env files
 pnpm dev:web         # http://localhost:3000
 ```
 
-No API keys or database are needed to run the storefront. The backend at `/payload-api` needs a local Postgres; see [Backend](docs/BACKEND.md). When you want to set variables, `pnpm env:init` creates `.env.local` from the template.
+No API keys are needed, and most screens run without a database. The Shop home, product pages, sign-in and the admin need Payload, which needs a local Postgres; Medusa is optional and has its own database. See [Backend](docs/BACKEND.md). When you want to set variables, `pnpm env:init` creates `.env.local` from the template.
 
 Native apps run as [development builds](https://docs.expo.dev/develop/development-builds/introduction/), not in Expo Go:
 
@@ -61,12 +64,14 @@ The full walkthrough is in [Getting started](docs/GETTING_STARTED.md).
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Every app in watch mode through Turborepo |
+| `pnpm dev` | Every app in watch mode through Turborepo, the admin and Medusa included |
 | `pnpm dev:web` · `pnpm dev:mobile` · `pnpm dev:storybook` | One app |
 | `pnpm ios` · `pnpm android` · `pnpm android:quest` · `pnpm android:pico` | Build and run a native development build |
 | `pnpm build` · `pnpm build:web` | Production build of everything, or of the web app |
 | `pnpm start` | Serve the web production build |
-| `pnpm seed` | Validate the ATELIER seed catalog |
+| `pnpm seed` · `pnpm seed --target payload` | Validate the ATELIER seed catalog, or validate it and load it into Payload |
+| `pnpm db:migrate` | Run pending Payload migrations |
+| `pnpm --filter admin-vite dev` · `pnpm --filter medusa dev` | The Payload admin on :5174, Medusa on :9000 |
 | `pnpm check` | Typecheck, lint, test, route and Rive guards: run it before you push |
 | `pnpm doctor` · `pnpm env:init` · `pnpm clean` | Check the setup, create env files, remove build output |
 | `pnpm gen domain <name>` · `pnpm gen component <Name>` | Scaffold a domain or a component |
@@ -79,12 +84,16 @@ Every script, with flags and environment selection, is in [COMMANDS.md](docs/COM
 apps/mobile       Expo app: phone, tablet, foldable, Quest, PICO
 apps/web          Next.js app: the ATELIER storefront on the web
 apps/storybook    Storybook 10: stories, a11y and interaction tests
-packages/app      Screens, navigation registry, storefront logic, copy
+apps/admin-vite   The Payload admin (TanStack Start on Vite)
+apps/medusa       Medusa 2: prices, stock, carts, orders
+packages/app      Screens, navigation registry, storefront logic, content reads, copy
 packages/ui       Components, adaptive panes, motion recipes, icons
 packages/spatial  Rive and Viro hosts, spatial layouts
 packages/camera   Camera Lab
 packages/theme    Design tokens and generated CSS
 packages/assets   Fonts, images, Rive files, the seed catalog
+packages/auth     The one Better Auth client for web and native
+packages/payload  Payload config, Better Auth, collections, migrations, seeds
 packages/config   Shared TypeScript, ESLint and Prettier presets
 tooling/          Scripts behind the root commands and CI guards
 ```
@@ -105,9 +114,11 @@ On Vercel and EAS, `APP_ENV` follows the deployment (Vercel Preview and the EAS 
 ## Deploy
 
 - **Web:** a [Vercel](https://vercel.com/docs/monorepos) project with root directory `apps/web`. Set the variables from `.env.production.example` in the project settings.
+- **Admin:** a second Vercel project with root directory `apps/admin-vite`; its `vercel.json` sets the install and build commands.
+- **Medusa:** a Node host with Postgres and Redis, run as a server and a worker ([ADR 0012](docs/adr/0012-medusa-backend.md)).
 - **Mobile:** [EAS Build](https://docs.expo.dev/build/introduction/) profiles `development`, `preview` (staging) and `production` in [`apps/mobile/eas.json`](apps/mobile/eas.json), then [EAS Submit](https://docs.expo.dev/submit/introduction/) for the stores.
 
-Step by step, with headset distribution: [Deployment](docs/DEPLOYMENT.md).
+Step by step, with headset distribution and migrations: [Deployment](docs/DEPLOYMENT.md).
 
 ## Make it yours
 
@@ -122,6 +133,7 @@ Rename the app, swap the palette and copy, replace the catalog and drop the plat
 | [Monorepo map](docs/MONOREPO.md) | [Design system](docs/DESIGN_SYSTEM.md) | [Backend](docs/BACKEND.md) |
 | [Customizing](docs/CUSTOMIZING.md) | [Platforms](docs/PLATFORMS.md) | [Testing](docs/TESTING.md) |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Rive](docs/RIVE.md) · [Motion](docs/KINETRELL_MOTION.md) · [Camera and XR](docs/CAMERA_AND_XR.md) | [Upgrading](docs/UPGRADING.md) |
+|  |  | [Merchant guide](docs/MERCHANT-GUIDE.md) |
 
 Decisions are recorded as [ADRs](docs/adr/). Contribution rules: [CONTRIBUTING.md](CONTRIBUTING.md). Instructions for coding agents: [AGENTS.md](AGENTS.md).
 

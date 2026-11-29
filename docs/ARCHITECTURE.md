@@ -29,16 +29,25 @@ flowchart TD
 ## Server and client boundaries
 
 - **Next.js 16.4:** server-rendered shell, SEO docs/content, optional cached non-sensitive reference catalogs using `'use cache'` and Cache Components. Dynamically personalized values must not enter shared caches.
-- **Expo native:** 13 client routes work offline: the five starter labs (`/`, `/native`, `/hybrid`, `/game`, `/immersive`), the five tabs (`/shop`, `/spaces`, `/showroom`, `/inbox`, `/account`) and the `/search`, `/bag` and `/notifications` actions. The web app has the same 13 plus three web-only design-direction routes under `/labs/directions`, so 16 in all. `packages/app/navigation/registry.ts` lists them as `live`; the other registry entries are `planned`. The labs and the design directions sit behind the `labs` flag, which is on in development builds and off in production builds. Expo RSC/Server Functions experiments belong behind a separate optional lab flag because native navigation and server RSC support are still experimental.
+- **Expo native:** 19 client routes: the five starter labs (`/`, `/native`, `/hybrid`, `/game`, `/immersive`), the five tabs (`/shop`, `/spaces`, `/showroom`, `/inbox`, `/account`), the `/search`, `/bag` and `/notifications` actions, the five account screens under `/account/` (sign-in, sign-up, verify-email, forgot-password, reset-password) and `/products/[slug]`. The Shop home and the product page read published content from Payload over REST after they mount, and the account screens call Better Auth, so those need the network; the rest work offline. The web app has the same 19 plus three web-only design-direction routes under `/labs/directions`, so 22 in all. `packages/app/navigation/registry.ts` lists them as `live`; the other registry entries are `planned`. The labs and the design directions sit behind the `labs` flag, which is on in development builds and off in production builds. Expo RSC/Server Functions experiments belong behind a separate optional lab flag because native navigation and server RSC support are still experimental.
 - **Shared:** serializable types, static content, pure layout resolution and Kinetrell motion definitions may cross server/client boundaries.
 - **Client only:** Rive runtime, VisionCamera, ViroCore, gesture handling, camera permissions, OS window handles, GPU allocations and interactive Zustand stores.
 - **Privacy:** raw frames never cross a network or enter server component props. ML inference runs on-device.
+
+## Backend boundaries
+
+Each fact has one owner ([merchant guide](MERCHANT-GUIDE.md), [ADR 0012](adr/0012-medusa-backend.md)):
+
+- **Payload and Better Auth** (`packages/payload`) own words, photographs, pages, 3D models, materials and accounts. `apps/web` serves them at `/payload-api` and is the Better Auth origin. `apps/admin-vite` serves the Payload admin and a second copy of `/payload-api` on the same config ([ADR 0005](adr/0005-admin-topology.md)).
+- **Medusa** (`apps/medusa`) owns prices, stock, carts, orders and payments, on its own database. Products are created in Medusa, and its subscribers sync them into Payload as content documents keyed by handle.
+- **One sign-in.** A person signs in once through Better Auth. Medusa trusts Better Auth's JWTs (checked against its JWKS), and `@acme/auth`'s `createCommerceSession` exchanges one for a Medusa customer session and links the Medusa customer to the Payload user.
+- **Clients** (`@acme/auth`, `@acme/app`) talk to both over HTTP and never import server code. `@acme/payload` is server only.
 
 ## Reuse rather than rebuild
 
 | Source repo | Reuse | Engineering caution |
 | --- | --- | --- |
-| NYC-Mon | Expo SDK 58 app, Next.js, Rive Nitro, Viro fork, theme foundation, Storybook | Remove game IP, admin and auth from public starter |
+| NYC-Mon | Expo SDK 58 app, Next.js, Rive Nitro, Viro fork, theme foundation, Storybook, the admin host and auth wiring (ported in W4 as `apps/admin-vite`, `packages/payload` and `packages/auth`) | Remove game IP and private data from the public starter |
 | Moyo Learn | `AdaptivePanes`, fold-safe reserved regions, right rail policy, inspector | Audit patches against Expo Router version before porting |
 | viro-external | layout capabilities, Meta resolver, Viro UI, Rive session contract | Keep backwards compatibility; validate native Rive host actually renders |
 | Kinetrell | portable motion model and Reanimated/GSAP/Lenis runtime integrations | Resolve SDK peer compatibility; do not handwrite imaginary exports |

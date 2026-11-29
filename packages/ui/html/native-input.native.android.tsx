@@ -50,6 +50,12 @@ export interface NativeInputProps {
   secureTextEntry?: boolean;
   editable?: boolean;
   returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send';
+  /** Keyboard layout (`email-address` for sign-in fields). */
+  keyboardType?: 'default' | 'email-address' | 'numeric' | 'number-pad' | 'decimal-pad' | 'phone-pad' | 'url';
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
+  /** Autofill hint in React Native's `autoComplete` spelling (`email`, `current-password`, `new-password`, `name`). */
+  autoComplete?: 'email' | 'current-password' | 'new-password' | 'name' | 'username' | 'one-time-code' | 'off';
   multiline?: boolean;
   numberOfLines?: number;
   'aria-label'?: string;
@@ -94,6 +100,10 @@ export function NativeInput({
   secureTextEntry,
   editable,
   returnKeyType,
+  keyboardType,
+  autoCapitalize,
+  autoCorrect,
+  autoComplete,
   multiline,
   numberOfLines,
   'aria-label': ariaLabel,
@@ -149,9 +159,16 @@ export function NativeInput({
           secureTextEntry={secureTextEntry}
           editable={editable}
           returnKeyType={returnKeyType}
+          keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          autoComplete={autoComplete}
           multiline={multiline}
           numberOfLines={numberOfLines}
           testID={ariaLabel}
+          // The visible label is a sibling Text, not bound to the field, so
+          // VoiceOver and TalkBack need the name on the field itself.
+          accessibilityLabel={ariaLabel}
           textStyle={{ color, fontSize }}
         />
       </MaterialHost>

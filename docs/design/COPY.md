@@ -43,6 +43,28 @@ Voice: plain, specific, unhurried. Sentence case. No urgency, no discounts, no e
 | `updating` | Updating prices |
 | `emptyHeading` / `emptyBody` / `emptyAction` | Your bag is empty / Pieces you add stay here while this tab is open. / Browse the six lead pieces |
 
+## Account and sign-in (`accountCopy` and the sign-in objects)
+
+Source: `packages/app/copy/account.ts`, one object per screen (`accountCopy`, `signInCopy`, `signUpCopy`, `verifyEmailCopy`, `forgotPasswordCopy`, `resetPasswordCopy`), plus `fieldCopy` and `authErrorCopy`. W5 moves each object to the Payload global its registry entry names (`account`, `sign-in`, `sign-up`, `verify-email`, `forgot-password`, `reset-password`).
+
+| Field | Copy | Why |
+| --- | --- | --- |
+| `accountCopy.signedOutHeading` / `signedOutBody` | Sign in to ATELIER / Your account keeps your orders, delivery addresses and saved rooms. Anything in your bag comes with you when you sign in. | Says what an account is for, and answers the guest's real worry (the bag) before they ask |
+| `passkey` / `apple` / `google` / `email` | Sign in with a passkey / with Apple / with Google / with email | One verb per row, method last; Apple's and Google's own button wording |
+| `noAccount` / `createAccount` | New to ATELIER? / Create an account | One link under the methods, not a second set of buttons |
+| `providerFailed` | That sign-in did not finish. Try again, or use another way to sign in. | Shown after a provider round trip returns `?error=`; names a next step |
+| `sessionFailedTitle` / `sessionFailedBody` | We could not reach your account / Check your connection, then try again. Your bag is safe on this device. | "Could not check" is a different sentence from "signed out" |
+| `unverifiedTitle` / `unverifiedBody(email)` | Confirm your email address / We sent a link to <email>. Open it to confirm the address; until then we cannot send order updates there. | Says what verification is for, not just that it is missing |
+| `passkeysBody` | A passkey signs you in with Face ID, Touch ID, your fingerprint or your device PIN. There is no password to remember. | Names the hardware people know |
+| `passkeyUnsupported` | This device cannot make passkeys for ATELIER yet. You can add one from the website. | Native without a configured passkey domain; says where the job gets done today |
+| `signOutBody` | Signing out empties the bag on this device. Your account keeps a copy. | The bag is cleared on sign-out (W4b decision 4), so the screen says so first |
+| `forgotPasswordCopy.sentBody(email)` | If <email> has an ATELIER account, a reset link is on its way. It works for one hour. | Same answer for every address (account enumeration) |
+| `authErrorCopy.INVALID_EMAIL_OR_PASSWORD` | That email and password do not match. Check both, or reset your password. | Never says which half was wrong |
+| `authErrorCopy.NETWORK` | We could not reach ATELIER. Check your connection, then try again. | Status 0: no reply arrived |
+| `fieldCopy.passwordShort(min)` | Use at least <min> characters. | 10, the server minimum in CONTRACT.md |
+
+The other fields follow the same voice; the file is the source of truth.
+
 ## Removed on purpose
 
 "Talk to a designer" and "Book a consultation" were drafted and cut: the consultations route is still `planned` in the navigation registry, and a link to it would be a dead button (law 8). They return when W8 ships consultations.

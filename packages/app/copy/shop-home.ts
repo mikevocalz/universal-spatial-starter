@@ -1,7 +1,7 @@
 /**
- * Shop copy. W5 moves this object into the `shop-home` Payload global; until then
- * this file is the only place these strings live. Copy deck:
- * docs/design/COPY.md, "Tab roots and header actions".
+ * Shop tab copy for the one state Payload cannot fill: no home page is
+ * published yet. The published page itself is the Payload `pages` document
+ * `home`. Copy deck: docs/design/COPY.md, "Tab roots and header actions".
  */
 
 export const shopCopy = {

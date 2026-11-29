@@ -1,19 +1,28 @@
 // ATELIER's Payload config, wired as NYC-MON wires packages/payload/src/
 // payload.config.ts: Postgres on Neon through `postgresAdapter`, Better Auth
 // on Payload through @delmaredigital/payload-better-auth, Bunny for media
-// bytes (docs/adr/0011-neon-and-bunny-media.md). W5 adds the catalog and
-// page collections; W4c adds the admin app and its import map.
+// bytes (docs/adr/0011-neon-and-bunny-media.md). W5 added the storefront
+// content collections (pages, products, materials, 3D models). M1 added the
+// Medusa sync's service account and the option collections it fills.
+// apps/admin-vite renders the admin from this config.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { betterAuthCollections, createBetterAuthPlugin, payloadAdapter } from '@delmaredigital/payload-better-auth';
 import { postgresAdapter } from '@payloadcms/db-postgres';
+import { seoPlugin } from '@payloadcms/plugin-seo';
 import { betterAuth } from 'better-auth';
 import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
-import { AUTH_BASE_PATH, betterAuthOptions, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
+import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { Bags } from './collections/Bags.ts';
+import { Materials } from './collections/Materials.ts';
 import { Media } from './collections/Media.ts';
+import { Pages } from './collections/Pages.ts';
+import { OptionValues, ProductOptions } from './collections/ProductOptions.ts';
+import { Products } from './collections/Products.ts';
+import { ServiceAccounts } from './collections/ServiceAccounts.ts';
+import { SpatialModels } from './collections/SpatialModels.ts';
 import { Users } from './collections/Users.ts';
 import { readServerEnv } from './env.ts';
 
@@ -26,7 +35,30 @@ const env = readServerEnv(process.env);
 export default buildConfig({
   admin: {
     user: Users.slug,
-    importMap: { baseDir: dirname },
+    // Paths in admin components resolve from this package; the generated
+    // map lives in the app that renders the admin.
+    importMap: {
+      baseDir: dirname,
+      importMapFile: path.resolve(dirname, '../../../apps/admin-vite/src/routes/_payload/importMap.js'),
+    },
+    components: {
+      // Keeps the panel on the system theme while it is in auto mode
+      // (src/admin/RootThemeSync.ts).
+      providers: ['./admin/RootThemeSync.ts#RootThemeSync'],
+      views: {
+        // The login form's "Forgot password" asks Better Auth to send the
+        // reset link to `${routes.admin}/reset-password?token=…`. The auth
+        // plugin registers only the login view, so this one is mounted here.
+        betterAuthResetPassword: {
+          Component: {
+            path: '@delmaredigital/payload-better-auth/components#ResetPasswordView',
+            clientProps: { minPasswordLength: MIN_PASSWORD_LENGTH },
+          },
+          path: '/reset-password',
+          exact: true,
+        },
+      },
+    },
   },
   routes: {
     api: PAYLOAD_API_ROUTE,
@@ -40,12 +72,20 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
-  collections: [Users, Media, Bags],
+  collections: [Users, ServiceAccounts, Media, Bags, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.
   llmInstructions: false,
   plugins: [
+    // Meta title, description and image on pages and products, read by the
+    // web routes' generateMetadata. Its fields follow each collection's access.
+    seoPlugin({
+      collections: [Pages.slug, Products.slug],
+      uploadsCollection: Media.slug,
+      tabbedUI: false,
+      generateTitle: ({ doc }) => (typeof doc?.title === 'string' ? `${doc.title} | ATELIER` : 'ATELIER'),
+    }),
     // Generates Better Auth's session, account, verification, passkey, jwks
     // and rate-limit collections; `users` is written by hand in Users.ts.
     betterAuthCollections({
@@ -69,7 +109,15 @@ export default buildConfig({
           enableSignUp: false,
           enablePasskey: true,
         },
-        enableManagementUI: false,
+        // The default LoginViewWrapper builds its auth client without
+        // passkeyClient(), so "Sign in with passkey" stopped at a
+        // configuration error before WebAuthn started.
+        loginViewComponent: '@delmaredigital/payload-better-auth/components/login-passkey#LoginViewWrapperWithPasskey',
+        // On: adds the two-factor and passkey settings to each staff
+        // account page (the plugin's TwoFactorField and PasskeysField).
+        // API keys stay off, so no sidebar view is added.
+        enableManagementUI: true,
+        betterAuthOptions,
       },
       createAuth: (payload) =>
         betterAuth({

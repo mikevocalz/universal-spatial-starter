@@ -17,8 +17,9 @@ Read the first section and you can run, change and ship the starter. The rest ex
 
 | Page | What it covers |
 | --- | --- |
-| [Deployment](DEPLOYMENT.md) | Vercel for the web, EAS for the stores and headsets, the release checklist |
-| [Backend](BACKEND.md) | Payload and Better Auth on Postgres and Neon: running it, migrations, and the seed data |
+| [Deployment](DEPLOYMENT.md) | Vercel for the web and the admin, EAS for the stores and headsets, a Node host and Redis for Medusa, the release checklist |
+| [Backend](BACKEND.md) | Payload and Better Auth (content, accounts, the admin) and Medusa (prices, stock, orders) on their own Postgres databases: running them, migrations, the sync and the seed data |
+| [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |
 | [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |
 | [Upgrading](UPGRADING.md) | Pulling starter releases into your project and moving dependencies forward |
 
@@ -38,7 +39,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 
 ## What the app shows
 
-ATELIER, the furniture storefront, is the product: Shop, Spaces, Showroom, Inbox and Account, plus Search, Bag and Notifications. Five starter labs sit beside it and teach one technique each:
+ATELIER, the furniture storefront, is the product: Shop, Spaces, Showroom, Inbox and Account, plus Search, Bag, Notifications, the product pages and the account screens (sign in, sign up, verify email, forgot and reset password). Five starter labs sit beside it and teach one technique each:
 
 | Lab | Route | What it teaches |
 | --- | --- | --- |

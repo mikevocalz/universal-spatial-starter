@@ -7,7 +7,7 @@
 // Requests go through `handlePayloadRequest` (src/handler.ts), the function
 // `apps/web/app/payload-api/[...slug]/route.ts` calls.
 import assert from 'node:assert/strict';
-import { createPublicKey, verify } from 'node:crypto';
+import { createHmac, createPublicKey, verify } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import type { Payload, SanitizedConfig } from 'payload';
 import { applyTestEnv, TEST_ENV } from './load-config.ts';
@@ -26,6 +26,23 @@ function assertThrowaway(url: string): void {
   }
 }
 const ORIGIN = TEST_ENV.BETTER_AUTH_URL;
+/** apps/admin-vite in development (auth/env.ts `adminURL`). */
+const ADMIN_ORIGIN = 'http://localhost:5174';
+const STAFF_PASSWORD = 'staff horse battery staple';
+
+/** RFC 6238 TOTP (SHA-1, 6 digits, 30 s), the authenticator-app default Better Auth issues. */
+function totp(base32Secret: string, at = Date.now()): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const char of base32Secret.replace(/=+$/, '').toUpperCase()) bits += alphabet.indexOf(char).toString(2).padStart(5, '0');
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
+  const digest = createHmac('sha1', key).update(counter).digest();
+  const offset = digest[digest.length - 1]! & 0xf;
+  const code = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+  return code.toString().padStart(6, '0');
+}
 /** Sign-up email that the test-only hook below refuses with a Payload APIError. */
 const REFUSED_EMAIL = 'refused@example.com';
 /** Profile name that the same hook refuses on update. */
@@ -240,6 +257,100 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(rows.totalDocs, 1);
   });
 
+  describe('Medusa customer link (prompt 3 M2)', () => {
+    const MEDUSA = 'https://medusa.test';
+    const realFetch = globalThis.fetch;
+    /** What the stand-in Medusa answers for GET /store/identity/me, by customer token. */
+    const identities = new Map<string, { status: number; body?: unknown }>();
+    let sawKey: string | null = null;
+
+    before(() => {
+      process.env.MEDUSA_BACKEND_URL = MEDUSA;
+      process.env.MEDUSA_PUBLISHABLE_KEY = 'pk_test_placeholder';
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+        if (url.origin !== MEDUSA) return realFetch(input, init);
+        assert.equal(url.pathname, '/store/identity/me');
+        const headers = new Headers(init?.headers);
+        sawKey = headers.get('x-publishable-api-key');
+        const answer = identities.get(headers.get('authorization')?.replace(/^Bearer /, '') ?? '') ?? { status: 401 };
+        return Response.json(answer.body ?? { message: 'Unauthorized' }, { status: answer.status });
+      }) as typeof fetch;
+    });
+
+    after(() => {
+      globalThis.fetch = realFetch;
+      delete process.env.MEDUSA_BACKEND_URL;
+      delete process.env.MEDUSA_PUBLISHABLE_KEY;
+    });
+
+    async function customer(email: string) {
+      const { jar } = await signUp(email);
+      const me = (await (await call('/payload-api/users/me', { jar })).json()) as { user: { id: number } };
+      return { jar, id: me.user.id };
+    }
+
+    it('puts the name and whether the email is verified in the session JWT, for Medusa', async () => {
+      const { jar } = await customer('named-jwt@example.com');
+      const { token } = (await (await call('/payload-api/auth/token', { jar })).json()) as { token: string };
+      const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as Record<string, unknown>;
+      assert.equal(claims.name, 'Test Customer');
+      assert.equal(claims.email_verified, false);
+    });
+
+    it("records the customer id once Medusa confirms the token is the user's own", async () => {
+      const ada = await customer('link-ada@example.com');
+      identities.set('ada-token', { status: 200, body: { customer_id: 'cus_01ADA0000000000000000000', better_auth_user_id: String(ada.id) } });
+      const linked = await call('/payload-api/users/medusa-link', { jar: ada.jar, body: { token: 'ada-token' } });
+      assert.equal(linked.status, 200);
+      assert.equal(sawKey, 'pk_test_placeholder');
+      const row = await payload.findByID({ collection: 'users', id: ada.id, overrideAccess: true });
+      assert.equal(row.medusaCustomerId, 'cus_01ADA0000000000000000000');
+      // Linking again is harmless.
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: ada.jar, body: { token: 'ada-token' } })).status, 200);
+    });
+
+    it("refuses another user's Medusa token, a token Medusa rejects, a bad body and no session", async () => {
+      const eve = await customer('link-eve@example.com');
+      identities.set('someone-elses', { status: 200, body: { customer_id: 'cus_01OTHER00000000000000000', better_auth_user_id: String(eve.id + 1000) } });
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: eve.jar, body: { token: 'someone-elses' } })).status, 403);
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: eve.jar, body: { token: 'unknown-to-medusa' } })).status, 403);
+      assert.equal((await call('/payload-api/users/medusa-link', { jar: eve.jar, body: { nope: true } })).status, 400);
+      assert.equal((await call('/payload-api/users/medusa-link', { body: { token: 'someone-elses' } })).status, 401);
+      const row = await payload.findByID({ collection: 'users', id: eve.id, overrideAccess: true });
+      assert.equal(row.medusaCustomerId ?? null, null);
+    });
+
+    it('lets no REST write set the customer id, not even an admin', async () => {
+      const mallory = await customer('link-mallory@example.com');
+      await call(`/payload-api/users/${mallory.id}`, { jar: mallory.jar, method: 'PATCH', body: { medusaCustomerId: 'cus_01STOLEN0000000000000000' } });
+      const row = await payload.findByID({ collection: 'users', id: mallory.id, overrideAccess: true });
+      assert.equal(row.medusaCustomerId ?? null, null);
+      // An admin acting through access control (as REST would) cannot set it either.
+      const asAdmin = await payload.update({
+        collection: 'users',
+        id: mallory.id,
+        data: { medusaCustomerId: 'cus_01STOLEN0000000000000000' },
+        user: { id: mallory.id, role: 'admin', collection: 'users' } as never,
+        overrideAccess: false,
+      });
+      assert.equal(asAdmin.medusaCustomerId ?? null, null);
+    });
+
+    it('answers 503 when this deployment has no Medusa', async () => {
+      const { jar } = await customer('link-nostore@example.com');
+      delete process.env.MEDUSA_BACKEND_URL;
+      try {
+        assert.equal((await call('/payload-api/users/medusa-link', { jar, body: { token: 't' } })).status, 503);
+        // Plain http to a remote host would carry the token in clear text: refused the same way.
+        process.env.MEDUSA_BACKEND_URL = 'http://medusa.test';
+        assert.equal((await call('/payload-api/users/medusa-link', { jar, body: { token: 't' } })).status, 503);
+      } finally {
+        process.env.MEDUSA_BACKEND_URL = MEDUSA;
+      }
+    });
+  });
+
   it('refuses the token route without a session', async () => {
     const response = await call('/payload-api/auth/token');
     assert.equal(response.status, 401);
@@ -305,5 +416,133 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     const { jar } = await signUp('rest@example.com');
     const response = await call('/payload-api/users', { jar, body: { email: 'made@example.com', role: 'admin' } });
     assert.equal(response.status, 403);
+  });
+  describe('staff sign-in to the admin', () => {
+    let seedStaff: typeof import('../seed/staff.ts').seedStaff;
+    before(async () => {
+      ({ seedStaff } = await import('../seed/staff.ts'));
+    });
+
+    async function signInAtAdmin(email: string, password = STAFF_PASSWORD): Promise<{ jar: Jar; response: Response }> {
+      const jar: Jar = new Map();
+      const response = await call('/payload-api/auth/sign-in/email', { body: { email, password }, jar, headers: { origin: ADMIN_ORIGIN } });
+      return { jar, response };
+    }
+
+    async function canAccessAdmin(jar: Jar): Promise<boolean> {
+      const response = await call('/payload-api/access', { jar, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(response.status, 200);
+      // Payload leaves the key out when access is refused.
+      return ((await response.json()) as { canAccessAdmin?: boolean }).canAccessAdmin === true;
+    }
+
+    for (const role of ['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'] as const) {
+      it(`lets the ${role} role into the admin`, async () => {
+        const email = `${role}@staff.example`;
+        const seeded = await seedStaff(payload, { email, role, password: STAFF_PASSWORD });
+        assert.equal(seeded.created, true);
+        const { jar, response } = await signInAtAdmin(email);
+        assert.equal(response.status, 200, await response.clone().text());
+        const me = (await (await call('/payload-api/users/me', { jar, headers: { origin: ADMIN_ORIGIN } })).json()) as { user: { role: string } };
+        assert.equal(me.user.role, role);
+        assert.equal(await canAccessAdmin(jar), true);
+      });
+    }
+
+    it('refuses a customer the admin', async () => {
+      const { response: signedUp } = await signUp('shopper@staff.example');
+      assert.equal(signedUp.status, 200);
+      const { jar, response } = await signInAtAdmin('shopper@staff.example', 'correct horse battery');
+      assert.equal(response.status, 200);
+      assert.equal(await canAccessAdmin(jar), false);
+      assert.equal(await canAccessAdmin(new Map()), false);
+    });
+
+    it('refuses to promote an account whose email is not verified', async () => {
+      await signUp('squatter@staff.example');
+      await assert.rejects(seedStaff(payload, { email: 'squatter@staff.example', role: 'admin' }), /has not verified/);
+      const row = await payload.find({ collection: 'users', where: { email: { equals: 'squatter@staff.example' } }, overrideAccess: true });
+      assert.equal(row.docs[0]!.role, 'customer');
+    });
+
+    it('promotes an existing account without touching its password, and refuses to seed a customer', async () => {
+      await signUp('promote@staff.example');
+      const result = await seedStaff(payload, { email: 'promote@staff.example', role: 'ops', allowUnverified: true });
+      assert.deepEqual([result.created, result.role], [false, 'ops']);
+      const { jar, response } = await signInAtAdmin('promote@staff.example', 'correct horse battery');
+      assert.equal(response.status, 200);
+      assert.equal(await canAccessAdmin(jar), true);
+      await assert.rejects(seedStaff(payload, { email: 'promote@staff.example', role: 'customer' as never }), /must be one of/);
+      await assert.rejects(seedStaff(payload, { email: 'nobody@staff.example', role: 'ops' }), /No account/);
+    });
+
+    it('holds a staff sign-in at the second factor once TOTP is enrolled', async () => {
+      const email = 'totp@staff.example';
+      await seedStaff(payload, { email, role: 'admin', password: STAFF_PASSWORD });
+      const { jar } = await signInAtAdmin(email);
+      const enable = await call('/payload-api/auth/two-factor/enable', { jar, body: { password: STAFF_PASSWORD }, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(enable.status, 200, await enable.clone().text());
+      const { totpURI, backupCodes } = (await enable.json()) as { totpURI: string; backupCodes: string[] };
+      assert.ok(backupCodes.length > 0);
+      const secret = new URL(totpURI).searchParams.get('secret')!;
+      // Not enabled until a code from the new secret is verified.
+      let row = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      assert.equal(row.docs[0]!.twoFactorEnabled, false);
+      const confirm = await call('/payload-api/auth/two-factor/verify-totp', { jar, body: { code: totp(secret) }, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(confirm.status, 200, await confirm.clone().text());
+      row = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      assert.equal(row.docs[0]!.twoFactorEnabled, true);
+
+      const second = await signInAtAdmin(email);
+      assert.equal(second.response.status, 200);
+      assert.equal(((await second.response.json()) as { twoFactorRedirect?: boolean }).twoFactorRedirect, true);
+      assert.equal(await canAccessAdmin(second.jar), false, 'a password alone opened the admin');
+      const wrong = await call('/payload-api/auth/two-factor/verify-totp', { jar: second.jar, body: { code: '000000' }, headers: { origin: ADMIN_ORIGIN } });
+      assert.notEqual(wrong.status, 200);
+      const verified = await call('/payload-api/auth/two-factor/verify-totp', { jar: second.jar, body: { code: totp(secret) }, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(verified.status, 200, await verified.clone().text());
+      assert.equal(await canAccessAdmin(second.jar), true);
+    });
+
+    it('serves the Better Auth reset form at the path the login form sends reset links to', async () => {
+      const config = (await import('../payload.config.ts')).default;
+      const views = (await config).admin.components.views as Record<string, { path?: string; Component?: unknown }>;
+      const view = Object.values(views).find((entry) => entry.path === '/reset-password');
+      assert.ok(view, 'no admin view at /reset-password');
+      assert.match(JSON.stringify(view.Component), /payload-better-auth\/components#ResetPasswordView/);
+      const login = (await config).admin.components.views?.login as { Component?: unknown } | undefined;
+      assert.match(JSON.stringify(login?.Component), /LoginViewWrapperWithPasskey/);
+    });
+
+    it("refuses an admin's REST delete of a two-factor row", async () => {
+      const email = 'keep-2fa@staff.example';
+      await seedStaff(payload, { email, role: 'admin', password: STAFF_PASSWORD });
+      const { jar } = await signInAtAdmin(email);
+      assert.equal((await call('/payload-api/auth/two-factor/enable', { jar, body: { password: STAFF_PASSWORD }, headers: { origin: ADMIN_ORIGIN } })).status, 200);
+      const rows = await payload.find({ collection: 'twoFactors', overrideAccess: true, where: { 'user.email': { equals: email } } });
+      assert.equal(rows.totalDocs, 1);
+      const response = await call(`/payload-api/twoFactors/${rows.docs[0]!.id}`, { jar, method: 'DELETE', headers: { origin: ADMIN_ORIGIN } });
+      assert.notEqual(response.status, 200);
+      assert.equal((await payload.find({ collection: 'twoFactors', overrideAccess: true, where: { 'user.email': { equals: email } } })).totalDocs, 1);
+    });
+
+    it('refuses a user any write to their own twoFactorEnabled flag', async () => {
+      const { jar } = await signUp('flag@staff.example');
+      const me = (await (await call('/payload-api/users/me', { jar })).json()) as { user: { id: number } };
+      await call(`/payload-api/users/${me.user.id}`, { jar, method: 'PATCH', body: { twoFactorEnabled: true } });
+      const row = await payload.findByID({ collection: 'users', id: me.user.id, overrideAccess: true });
+      assert.equal(row.twoFactorEnabled, false);
+    });
+
+    it('deletes a user who has enrolled two-factor', async () => {
+      const email = 'leaver-2fa@staff.example';
+      await seedStaff(payload, { email, role: 'ops', password: STAFF_PASSWORD });
+      const { jar } = await signInAtAdmin(email);
+      assert.equal((await call('/payload-api/auth/two-factor/enable', { jar, body: { password: STAFF_PASSWORD }, headers: { origin: ADMIN_ORIGIN } })).status, 200);
+      const user = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      await payload.delete({ collection: 'users', id: user.docs[0]!.id, overrideAccess: true });
+      const left = await payload.find({ collection: 'twoFactors', where: { user: { equals: user.docs[0]!.id } }, overrideAccess: true });
+      assert.equal(left.totalDocs, 0);
+    });
   });
 });

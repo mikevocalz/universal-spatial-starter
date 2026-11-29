@@ -17,6 +17,8 @@ Edit [`apps/mobile/app.config.ts`](../apps/mobile/app.config.ts):
 
 Also update `name` and `description` in the root `package.json`, the web metadata in `apps/web/app/layout.tsx`, and `NEXT_PUBLIC_SITE_URL` / `EXPO_PUBLIC_APP_URL` in your env files.
 
+The backend carries the ATELIER name too: Better Auth's `appName`, the passkey `rpName` and the two-factor `issuer` in `packages/payload/src/auth/options.ts`, the email `BRAND` in `packages/payload/src/auth/templates.ts`, the page title suffix in `packages/payload/src/payload.config.ts`, and the store, sales channel and warehouse names in `apps/medusa/src/scripts/seed.ts`.
+
 ## 2. Package scope (optional)
 
 Internal packages use the `@acme/*` scope. To rename it, replace `@acme/` across the repo (package names, `workspace:*` dependencies, imports, `optimizePackageImports` in `apps/web/next.config.ts`), then run `pnpm install` and `pnpm check`. The rename is mechanical; skip it if you don't publish packages.
@@ -60,7 +62,9 @@ Replace the ATELIER products in `packages/assets/seed/products.json`, the images
 pnpm seed
 ```
 
-Update `LEAD_SLUGS` in `packages/app/storefront/catalog.ts` to the products that get the full product page, and record the source of every image in [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md). See [Backend](BACKEND.md#seed-data).
+Update `LEAD_SLUGS` in `packages/app/storefront/catalog.ts` to the products that get the full product page, and record the source of every image in [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md).
+
+The same `products.json` feeds both backends. `pnpm --filter medusa seed:catalog` creates the products, variants, prices and stock in Medusa, and `pnpm seed --target payload` loads the words, photographs, materials and the home page into Payload. The store's region (United States, USD), sales channels and warehouse are in `apps/medusa/src/scripts/seed.ts`. See [Backend](BACKEND.md#seed-data).
 
 ## 7. Starter labs
 
@@ -69,7 +73,8 @@ The five labs (Showcase, Native, Hybrid, Game, Immersive) and the web design dir
 ## 8. Platforms you don't ship
 
 - **No headsets:** you can ship phone, tablet and web without ever building `questDebug` or `picoDebug`. To remove them, drop the Quest and PICO plugins and their entries from `app.config.ts`, remove `@expo-pico/core` and the Meta layout packages from `apps/mobile/package.json`, and remove the PICO steps from CI. Viro stays, because the Immersive lab uses it on every platform.
-- **No web:** delete `apps/web`, its CI jobs and its `turbo.json` task, and keep `react-native-web` only if Storybook still needs it.
+- **No web:** `apps/web` also serves `/payload-api`, and its origin is `BETTER_AUTH_URL`, which the native app signs in against. Move that API to another host first (the handler is `@acme/payload/handler`, which `apps/admin-vite` already mounts), then delete `apps/web`, its CI steps and its `turbo.json` task, and keep `react-native-web` only if Storybook still needs it.
+- **No Medusa:** delete `apps/medusa`, its `medusa` CI job and its `turbo.json` tasks, and load Payload with `pnpm seed --target payload --standalone`, which creates the products in Payload itself. Payload's price and stock panel then says Medusa is not connected.
 - **No native:** delete `apps/mobile` and the native CI jobs. The packages still build for the web.
 
 Run `pnpm check` and a full CI run after any of these.

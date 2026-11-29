@@ -3,7 +3,7 @@
 // them from `@acme/payload/access`; whether they are also handed to
 // @payloadcms/plugin-ecommerce is W5's decision (Medusa may own commerce).
 import type { Access, FieldAccess, Where } from 'payload';
-import { readRole, readUserId, type Role, userHasRole } from './roles.ts';
+import { isServiceAccountUser, readRole, readUserId, type Role, STAFF_ROLES, userHasRole } from './roles.ts';
 
 /** Collection access: only `admin`. */
 export const isAdmin: Access = ({ req }) => readRole(req.user) === 'admin';
@@ -79,3 +79,29 @@ export function anyOf(...rules: Access[]): Access {
     return queries.length === 1 ? queries[0]! : { or: queries };
   };
 }
+
+/** Staff who write storefront content: pages, product copy and materials. */
+export const CONTENT_EDITORS = ['admin', 'merchandiser'] as const satisfies readonly Role[];
+
+/** Staff who upload, replace and approve 3D models: the catalog owners and the designers who build the models. */
+export const MODEL_EDITORS = ['admin', 'merchandiser', 'designer'] as const satisfies readonly Role[];
+
+/**
+ * Collection access for drafted storefront content: every staff role reads
+ * drafts (a sales rep checks a page before a call), everyone else reads
+ * published documents only.
+ */
+export const staffOrPublished: Access = ({ req }) => {
+  if (userHasRole(req.user, STAFF_ROLES)) return true;
+  return { _status: { equals: 'published' } } satisfies Where;
+};
+
+/**
+ * Collection access: only the Medusa sync's service account (Prompt 3,
+ * section 1 and law 5). Replaces the tutorial's `is_from_medusa` query flag:
+ * a query parameter is something any browser can send, an API key is not.
+ */
+export const isServiceAccount: Access = ({ req }) => isServiceAccountUser(req.user);
+
+/** Field access: only the Medusa sync's service account. */
+export const serviceAccountFieldAccess: FieldAccess = ({ req }) => isServiceAccountUser(req.user);

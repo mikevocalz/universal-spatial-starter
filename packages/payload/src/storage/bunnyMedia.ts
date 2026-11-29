@@ -11,6 +11,7 @@ import type {
   PayloadRequest,
   TypeWithID,
 } from 'payload';
+import { waitUntil } from '@vercel/functions';
 import { readBunnyEnv } from '../env.ts';
 
 type IncomingFile = {
@@ -215,21 +216,57 @@ export const bunnyMediaAfterChange: CollectionAfterChangeHook<
   }
 
   if (previousDoc && operation === 'update') {
-    const previousFiles = filenamesFor(previousDoc);
     const newFiles = new Set(filenamesFor(doc));
-    // Best effort: the new file and row are already saved, so a failed delete
-    // leaves an orphan on Bunny instead of rolling back the replacement.
-    await Promise.all(
-      previousFiles
-        .filter((filename) => !newFiles.has(filename))
-        .map((filename) => deleteFile(collection.slug, filename).catch((error: unknown) => {
-          req.payload.logger.warn({ err: error, filename }, 'Bunny Storage delete of a replaced file failed');
-        })),
-    );
+    const replaced = filenamesFor(previousDoc).filter((filename) => !newFiles.has(filename));
+    if (replaced.length > 0) deleteAfterCommit(req, collection.slug, doc.id, replaced);
   }
 
   return withBunnyMediaURLs({ ...doc, bunnyUrl: mainURL });
 };
+
+/** Replaced-file deletes still waiting for their transaction to settle. */
+const pendingDeletes = new Set<Promise<void>>();
+
+/** Resolves once every replaced-file delete started so far has run or given up. Tests wait on it. */
+export const settledBunnyDeletes = async (): Promise<void> => {
+  await Promise.all([...pendingDeletes]);
+};
+
+const COMMIT_POLL_MS = [100, 250, 500, 1000, 2000, 4000];
+
+/**
+ * Deletes the files a replacement made obsolete, but only once the database
+ * shows the replacement: the save runs inside a transaction, and deleting
+ * first would leave a rolled-back document pointing at a file that is gone.
+ * Each check reads the row outside the request's transaction; a file the
+ * committed row still names is never deleted. If the row never changes (the
+ * save rolled back) the old file stays, and a stale replacement upload is
+ * left for the staging sweep (docs/evidence/W5/INVENTORY.md).
+ */
+function deleteAfterCommit(req: PayloadRequest, slug: string, id: number | string, filenames: string[]): void {
+  const run = (async () => {
+    for (const delay of COMMIT_POLL_MS) {
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      const committed = await req.payload
+        .findByID({ collection: slug as 'media', id, depth: 0, overrideAccess: true, disableErrors: true })
+        .catch(() => null);
+      if (!committed) return;
+      const live = new Set(filenamesFor(committed as unknown as Partial<FileData>));
+      if (filenames.some((filename) => live.has(filename))) continue;
+      await Promise.all(
+        filenames.map((filename) => deleteFile(slug, filename).catch((error: unknown) => {
+          req.payload.logger.warn({ err: error, filename }, 'Bunny Storage delete of a replaced file failed');
+        })),
+      );
+      return;
+    }
+    req.payload.logger.warn({ slug, id, filenames }, 'Replaced files kept: the replacement never showed as committed');
+  })();
+  pendingDeletes.add(run);
+  void run.finally(() => pendingDeletes.delete(run));
+  // Keeps a Vercel Function alive until the delete runs; elsewhere a no-op.
+  waitUntil(run);
+}
 
 /** req.context key holding the full documents a delete is about to remove. */
 const PENDING_DELETES = 'bunnyMediaPendingDeletes';

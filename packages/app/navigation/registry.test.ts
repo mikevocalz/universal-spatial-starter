@@ -6,8 +6,10 @@ import {
   NAV_REGISTRY,
   drawerSections,
   featureFlags,
+  isInTabStack,
   navigationFor,
   registryProblems,
+  tabStackScreens,
   type NavContext,
   type NavEntry,
 } from './registry.ts';
@@ -20,13 +22,15 @@ test('the shipped registry is well formed', () => {
   assert.deepEqual(registryProblems(), []);
 });
 
-test('live routes: the starter labs, the W1 direction renders, the five tab roots and the three header actions', () => {
+test('live routes: the starter labs, the W1 direction renders, the five tab roots, the three header actions, the account sign-in screens and the product page', () => {
   const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
     '/shop', '/spaces', '/showroom', '/inbox', '/account',
     '/search', '/bag', '/notifications',
+    '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
+    '/products/[slug]',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
   assert.equal(labs.length, 8);
@@ -139,4 +143,18 @@ test('registryProblems catches malformed entries', () => {
   for (const [name, registry, pattern] of cases) {
     assert.ok(registryProblems(registry).some((problem) => pattern.test(problem)), name);
   }
+});
+
+test('the sign-in screens sit in the Account tab stack, not the root stack', () => {
+  assert.deepEqual(tabStackScreens('account'), [
+    { name: 'sign-in', title: 'Sign in' },
+    { name: 'sign-up', title: 'Create an account' },
+    { name: 'verify-email', title: 'Check your email' },
+    { name: 'forgot-password', title: 'Reset password' },
+    { name: 'reset-password', title: 'New password' },
+  ]);
+  assert.equal(isInTabStack('/account/sign-in'), true);
+  assert.equal(isInTabStack('/account'), false);
+  assert.equal(isInTabStack('/bag'), false);
+  assert.deepEqual(tabStackScreens('shop'), []);
 });
