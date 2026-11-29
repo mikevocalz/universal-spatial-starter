@@ -1,0 +1,22 @@
+/**
+ * Shell copy: header, rail, tabs and drawer. W5 moves this object into the
+ * `navigation` Payload global. Destination labels are not here; they come
+ * from the navigation registry. Copy deck: docs/design/COPY.md, "Shell".
+ */
+
+export const navigationCopy = {
+  brand: 'ATELIER',
+  brandLink: 'ATELIER, go to Shop',
+  skipToContent: 'Skip to content',
+  primaryNav: 'Primary',
+  actionsNav: 'Store',
+  openMenu: 'Open menu',
+  hideMenu: 'Hide menu',
+  closeMenu: 'Close menu',
+  menuTitle: 'Menu',
+  pinMenu: 'Keep menu open',
+  unpinMenu: 'Unpin menu',
+  bagEmpty: 'Shopping bag, empty',
+  bagOne: 'Shopping bag, 1 piece',
+  bagMany: (n: number) => `Shopping bag, ${n} pieces`,
+} as const;
