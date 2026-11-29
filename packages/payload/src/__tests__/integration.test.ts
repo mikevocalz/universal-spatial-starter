@@ -969,7 +969,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       }
     });
 
-    it('seeds ATELIER STUDIO+ with display-only pricing', async () => {
+    it('seeds ATELIER STUDIO+ with identifiers and no price', async () => {
       const plans = (await (await call('/payload-api/membership-plans')).json()) as { docs: Record<string, unknown>[] };
       const plan = plans.docs.find((p) => p.slug === 'studio-plus');
       assert.ok(plan);
@@ -978,7 +978,8 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(plan.packageId, '$rc_annual');
       assert.equal(plan.appleProductId, 'atelier_studio_plus_annual');
       assert.equal(plan.googleProductId, 'atelier_studio_plus');
-      assert.equal(plan.displayPrice, '$79.99 / year');
+      // The paywall reads the price from the RevenueCat offering (ADR 0016).
+      assert.ok(!Object.keys(plan).some((k) => /price|amount|currency/i.test(k)), 'no price field');
     });
   });
 

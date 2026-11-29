@@ -21,8 +21,6 @@ export interface PlanSeed {
   readonly packageId: string;
   readonly appleProductId: string;
   readonly googleProductId: string;
-  /** Display only, e.g. "$79.99 / year". */
-  readonly displayPrice: string;
   readonly billingPeriod: 'annual';
   readonly features: readonly string[];
 }
@@ -35,7 +33,6 @@ export const STUDIO_PLUS: PlanSeed = {
   packageId: '$rc_annual',
   appleProductId: 'atelier_studio_plus_annual',
   googleProductId: 'atelier_studio_plus',
-  displayPrice: '$79.99 / year',
   billingPeriod: 'annual',
   features: ['Everything in Free', 'Unlimited room projects', 'Room project export'],
 };

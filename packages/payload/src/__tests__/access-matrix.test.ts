@@ -279,11 +279,8 @@ describe('access matrix', () => {
   it('keeps price and stock out of Payload', () => {
     // Prompt 3 law 2: Medusa owns money and stock.
     const banned = /price|stock|inventory|^amount|^currency/i;
-    // Studio+ is not a Medusa product: RevenueCat sells it and the store
-    // charges it. Its paywall label is display text only (ADR 0016).
-    const allowed = new Set(['membership-plans.displayPrice']);
     const offenders = config.collections.flatMap((c) => c.flattenedFields.filter((f) => 'name' in f && banned.test(f.name)).map((f) => `${c.slug}.${f.name}`));
-    assert.deepEqual(offenders.filter((o) => !allowed.has(o)), []);
+    assert.deepEqual(offenders, []);
   });
 
   it('keeps a bag from being handed to another customer', async () => {

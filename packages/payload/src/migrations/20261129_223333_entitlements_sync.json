@@ -9212,12 +9212,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "display_price": {
-          "name": "display_price",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
         "billing_period": {
           "name": "billing_period",
           "type": "enum_membership_plans_billing_period",
@@ -14400,6 +14394,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "5a25a22d-a005-48ae-9827-49605333e336",
+  "id": "be10ea4b-5fcb-44f1-8586-cce3bda04bc6",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

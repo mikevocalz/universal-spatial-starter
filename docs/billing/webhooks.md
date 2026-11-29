@@ -31,6 +31,8 @@ An event whose `livemode` differs from the configured key's mode is skipped, so 
 
 ## RevenueCat (Studio+)
 
+The Studio+ price lives in App Store Connect, Google Play and RevenueCat Web Billing, not in this repo. The paywall reads it from the RevenueCat offering (`priceString`), and neither a webhook nor `membership-plans` stores it ([ADR 0016](../adr/0016-entitlements-and-billing-sync.md), decision 3).
+
 | | |
 | --- | --- |
 | URL | `https://<host>/payload-api/webhooks/revenuecat` |
