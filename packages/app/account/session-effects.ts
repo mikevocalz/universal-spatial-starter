@@ -3,12 +3,17 @@ import { useEffect } from 'react';
 import { analytics } from '@acme/analytics/client';
 import { setObservabilityUser } from '@acme/observability';
 import { auth } from './auth-client';
-import { posthogIdentity, sentryIdentity } from './identity-sinks.ts';
+import { billingIdentity } from './billing-identity.ts';
+import { posthogIdentity, revenueCatIdentity, sentryIdentity } from './identity-sinks.ts';
 import { createIdentityRelay, identityFromSession, type IdentitySink } from './session-identity.ts';
 import { useGuestBagMergeOnSignIn } from './use-guest-bag-merge';
 
 /** Every provider that follows the signed-in user. Add a provider's sink here. */
-const IDENTITY_SINKS: readonly IdentitySink[] = [sentryIdentity(setObservabilityUser), posthogIdentity(analytics)];
+const IDENTITY_SINKS: readonly IdentitySink[] = [
+  sentryIdentity(setObservabilityUser),
+  posthogIdentity(analytics),
+  revenueCatIdentity(billingIdentity.set),
+];
 
 const relay = createIdentityRelay(IDENTITY_SINKS);
 

@@ -12,6 +12,7 @@ import { SafeAreaProvider } from "@acme/app/providers/safe-area";
 import { RecoveryScreen } from "@acme/app/screens/RecoveryScreen";
 import { setObservabilityRoute } from "@acme/observability";
 import { initSentry, wrapRoot, wrapRouteErrorBoundary } from "@acme/observability/sentry/expo";
+import { MembershipProvider } from "@acme/app/providers/membership";
 import { semantic } from "@acme/theme";
 import "../global.css";
 
@@ -66,14 +67,16 @@ function RootLayout() {
       <AnalyticsRoot />
       <KeyboardProvider>
         <SafeAreaProvider>
-          <NativeShell>
-            <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              {PUSHED.map((screen) => (
-                <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title }} />
-              ))}
-            </Stack>
-          </NativeShell>
+          <MembershipProvider>
+            <NativeShell>
+              <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                {PUSHED.map((screen) => (
+                  <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title }} />
+                ))}
+              </Stack>
+            </NativeShell>
+          </MembershipProvider>
         </SafeAreaProvider>
       </KeyboardProvider>
     </GestureRoot>
