@@ -3,7 +3,7 @@
  * plus the Android host's per-item records and palette. Pure, so `node --test`
  * covers it.
  */
-import { semantic } from '@acme/theme';
+import { MATERIAL_ROLES, roleHex } from '@acme/theme';
 import { NAV_SYMBOLS, isNavSymbolName } from './nav-symbols.ts';
 import type { DrawerSection, NavEntry, NavEntryId } from './registry.ts';
 import type { NativeNavItem, NativeNavProps, NativeNavSection } from './native-nav.types.ts';
@@ -73,17 +73,22 @@ export interface NativeNavPalette {
   readonly onBadge: string;
 }
 
+/**
+ * The rail and drawer read the Material roles the Kotlin host overrides
+ * (ColorScheme+withAtelierPalette.kt), each from MATERIAL_ROLES.
+ */
 export function nativeNavPalette(scheme: 'light' | 'dark'): NativeNavPalette {
+  const role = (r: keyof typeof MATERIAL_ROLES) => roleHex(MATERIAL_ROLES[r], scheme);
   return {
-    surface: semantic['surface-raised'][scheme],
-    onSurface: semantic.text[scheme],
-    onSurfaceVariant: semantic['text-muted'][scheme],
-    indicator: semantic['surface-sunken'][scheme],
-    onIndicator: semantic.accent[scheme],
-    primary: semantic.cta[scheme],
-    onPrimary: semantic['on-cta'][scheme],
-    outline: semantic.border[scheme],
-    badge: semantic.danger[scheme],
-    onBadge: semantic['on-danger'][scheme],
+    surface: role('surface'),
+    onSurface: role('onSurface'),
+    onSurfaceVariant: role('onSurfaceVariant'),
+    indicator: role('secondaryContainer'),
+    onIndicator: role('onSecondaryContainer'),
+    primary: role('primary'),
+    onPrimary: role('onPrimary'),
+    outline: role('outlineVariant'),
+    badge: role('error'),
+    onBadge: role('onError'),
   };
 }

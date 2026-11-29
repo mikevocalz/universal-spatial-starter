@@ -73,9 +73,18 @@ test('the selected id is the longest route that contains the pathname', () => {
 test('the palette reads the ATELIER semantic tokens for the scheme', () => {
   for (const scheme of ['light', 'dark'] as const) {
     const palette = nativeNavPalette(scheme);
-    assert.equal(palette.surface, semantic['surface-raised'][scheme]);
-    assert.equal(palette.onIndicator, semantic.accent[scheme]);
-    assert.equal(palette.badge, semantic.danger[scheme]);
+    assert.deepEqual(palette, {
+      surface: semantic['surface-raised'][scheme],
+      onSurface: semantic.text[scheme],
+      onSurfaceVariant: semantic['text-muted'][scheme],
+      indicator: semantic['surface-sunken'][scheme],
+      onIndicator: semantic.accent[scheme],
+      primary: semantic.cta[scheme],
+      onPrimary: semantic['on-cta'][scheme],
+      outline: semantic.border[scheme],
+      badge: semantic.danger[scheme],
+      onBadge: semantic['on-danger'][scheme],
+    });
   }
   assert.notEqual(nativeNavPalette('light').surface, nativeNavPalette('dark').surface);
 });

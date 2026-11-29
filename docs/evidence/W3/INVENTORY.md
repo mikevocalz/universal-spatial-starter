@@ -1,0 +1,101 @@
+# W3 control inventory
+
+Every control in `packages/ui`, `packages/app` and `apps/*`, with what iOS, Android and web render today. Taken from `main` at `4853ba0` (after W2c, #52). This is the W3a (Android) and W3b (Apple) work queue.
+
+- **Native**: an `@expo/ui` SwiftUI or Compose component, or a React Native core control backed by the OS.
+- **Imitation**: the control is drawn from `View`, `Pressable` and `Text` on a platform that has the real one. Law 7 ("Native means native", `ATELIER-MASTER-PROMPT-v2.md` §5) forbids these.
+- **Web**: a real HTML control (`<input>`, `<select>`, `<dialog>`, `<button role=...>`) counts as native on web.
+
+Platform resolution follows Metro's extension order (`.ios`/`.android`, then `.native`, then the bare file) and Next's (`.web`, then the bare file). `Switch.tsx`, `Slider.tsx`, `Select.tsx`, `Menu.tsx` and `SegmentedControl.tsx` are type anchors that re-export the web fork; devices never load them.
+
+API names in the "Native replacement" column are the exports of the installed `@expo/ui` 58.0.30 (`node_modules/@expo/ui/build/<toolkit>/<Component>/index.d.ts`). The W3a and W3b lanes confirm props against those files and the [Compose](https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/) and [SwiftUI](https://docs.expo.dev/versions/latest/sdk/ui/swift-ui/) docs before use.
+
+## Imitations to replace
+
+Each row is one implementation. "Reached by" lists the callers outside stories; "stories only" means nothing in `packages/app` or `apps/*` renders it today, and "kit only" means another kit component uses it but no app screen does. Every row is exported from `@acme/ui`, so a new screen could pick any of them up.
+
+| # | Control | File (what it draws) | iOS | Android | Web | Reached by | Native replacement |
+|---|---|---|---|---|---|---|---|
+| 1 | Switch | `packages/ui/Switch.native.tsx:12` and `Switch.web.tsx` both return `NeonSwitch` (`packages/ui/cards/NeonSwitch.tsx:61-78`, a `Pressable role="switch"` around a track `View` and a Kinetrell thumb) | imitation | imitation | web (`<button role="switch">`) | `packages/app/screens/HybridScreen.tsx`; kit `packages/ui/form.tsx` | iOS `Toggle` (`swift-ui/Toggle`); Android `Switch` (`jetpack-compose/Switch`) |
+| 2 | Checkbox | `packages/ui/Checkbox.tsx:17` (native fallback) and `Checkbox.web.tsx` return `NeonCheckbox` (`cards/NeonCheckbox.tsx:58-75`, a `Pressable role="checkbox"` with a drawn box and a "✓" glyph) | imitation | imitation | web (`<button role="checkbox">`) | kit only: `packages/ui/form.tsx`, which no app screen renders | iOS has no checkbox: `@expo/ui`'s universal `Checkbox` renders a SwiftUI `Toggle` (`src/universal/Checkbox/index.ios.tsx`), and a checklist row uses a checkmark in a `List`. Android `Checkbox` (`jetpack-compose/Checkbox`) |
+| 3 | Segmented control | `packages/ui/SegmentedControl.native.tsx:8` re-exports `SegmentedControl.web.tsx:69-96` (a `View role="radiogroup"` of `Pressable role="radio"`) | imitation | imitation | web (ARIA radios on buttons) | `packages/app/screens/GameScreen.tsx`, `HybridScreen.tsx` | iOS `Picker` with `pickerStyle('segmented')` (`swift-ui/Picker`, `swift-ui/modifiers/pickerStyle`); Android `SingleChoiceSegmentedButtonRow` + `SegmentedButton` (`jetpack-compose/SegmentedButton`). `packages/ui/native.ts:33` already exports `@expo/ui/community/segmented-control` and nothing uses it |
+| 4 | Dialog (alert and confirm card) | `packages/ui/Dialog.tsx:141-202` draws the card inside a transparent RN `Modal` (`:232`) with a `Pressable` scrim (`:244`); the card is a `View role="dialog"` (`:160`) | imitation | imitation | imitation (no `<dialog>`) | kit only: `packages/ui/ResponsiveDialog.tsx` (expanded widths) and `packages/ui/notify-modal.tsx`; no app screen renders either | iOS `Alert` and `ConfirmationDialog` (`swift-ui/Alert`, `swift-ui/ConfirmationDialog`); Android `AlertDialog` (`jetpack-compose/AlertDialog`) |
+| 5 | Confirm destructive | `packages/ui/ConfirmDestructive.tsx:3-6` composes ResponsiveDialog, TextField, Select and Button | follows #4 | follows #4 | follows #4 | stories only | follows #4 (iOS `ConfirmationDialog` with a destructive role; Android `AlertDialog`) |
+| 6 | Table row checkbox | `packages/ui/DataTable.tsx:393-402` (`Pressable role="checkbox"` with a "✓" `Text`) | imitation | imitation | web | stories only | follows #2 |
+| 7 | Progress bar | `packages/ui/progress/ProgressBar.tsx:165` (drawn `View`s with `role="progressbar"` from `progress-model.ts`) | imitation | imitation | imitation (no `<progress>`) | stories only | iOS `ProgressView` (`swift-ui/ProgressView`); Android `LinearProgressIndicator` (`jetpack-compose/Progress`) |
+| 8 | Circular progress | `packages/ui/progress/CircularProgress.tsx:128` | imitation | imitation | imitation | stories only | iOS `ProgressView` (circular style); Android `CircularProgressIndicator` |
+| 9 | Loaders | `packages/ui/progress/ArrowLoader.tsx`, `RainLoader.tsx`, `TurbineLoader.tsx` (Kinetrell-animated `View`s) | imitation | imitation | imitation | stories only | iOS `ProgressView`; Android `LoadingIndicator` or `CircularProgressIndicator`. The busy state inside `Button.tsx:128` is already RN `ActivityIndicator` (native) |
+| 10 | Year picker | `packages/ui/YearGrid.tsx:74,85` (`Pressable role="radio"` grid) | imitation | imitation | web | stories only | iOS `DatePicker` (`swift-ui/DatePicker`); Android `DatePicker` or `DatePickerDialog` (`jetpack-compose/DatePicker`). The lane decides whether a year-only picker survives or the kit drops it |
+| 11 | Tab bar (kit) | `packages/ui/TabBar.tsx:91,129-139` (`Pressable role="tab"`); `TabBarAccessory.tsx:61` | imitation | imitation | web | stories only | Already replaced in the app by `NativeTabs` (`apps/mobile/app/(tabs)/_layout.tsx`). Fence the kit `TabBar` to web (`TabBar.web.tsx`) or delete it so no native screen can pick it up |
+| 12 | Rail and drawer tint (iOS) | `apps/mobile/modules/native-navigation/ios/Rail/RailItemButton.swift:19,25` and `Drawer/DrawerRow.swift:23-24` read `.tint` / `Color.accentColor` for the selected item and the system `.secondary` for idle labels, and nothing passes an ATELIER tint into the views (`packages/app/navigation/NativeRail.ios.tsx`, `NativeDrawer.ios.tsx`) | native control, system-blue selection | n/a | n/a | `packages/app/screens/shell/NativeShell.tsx` | Not an imitation: the view is SwiftUI. The selected item falls back to the system accent instead of `SWIFTUI_COLORS.tint`; on-screen colour NOT VERIFIED |
+
+**Count, iOS:** 11 imitations (rows 1-11). 2 are on app screens today (Switch in `HybridScreen.tsx`, SegmentedControl in `GameScreen.tsx` and `HybridScreen.tsx`); Checkbox and Dialog are used inside the kit; the other 7 are stories only. Row 12 is a native view with the wrong tint.
+
+**Count, Android:** 11 imitations (rows 1-11), the same split.
+
+**Count, web:** 6 drawn where HTML has the element: Dialog (#4, no `<dialog>`), progress bar, circular progress and loaders (#7-9), the web `Select` (`packages/ui/Select.web.tsx:115-160` draws a `role="combobox"` and `role="listbox"` instead of `<select>`; `html/dom.web.tsx:65` has a `<select>` primitive it does not use) and `KineticDrawer` (`packages/ui/motion-recipes/KineticDrawer.web.tsx:84-90`, a `<div role="dialog" aria-modal>`). The W2 spec asks for a Kinetrell-animated panel there, so the drawer's markup is a web-lane call, not W3a/W3b.
+
+## Already native
+
+| Control | File | iOS | Android | Web | Reached by |
+|---|---|---|---|---|---|
+| Bottom sheet | `packages/ui/BottomSheet.tsx:3,130` (`BottomSheet` from `@expo/ui`) | SwiftUI sheet | Compose `ModalBottomSheet` | `<dialog>` from `@expo/ui/build/web/BottomSheetDialog`, opened non-modal with `show()` | `packages/app/screens/NativeScreen.tsx`, `ResponsiveDialog.tsx` (compact widths) |
+| Menu | `packages/ui/Menu.native.tsx:3` (`MenuView` from `@expo/ui/community/menu`); web `Menu.web.tsx:39-70` | SwiftUI `Menu` / `ContextMenu` | Compose `DropdownMenu` | `<details>`/`<summary>` around a drawn item list | stories only (WebShell's `Menu` import is the icon) |
+| Slider | `packages/ui/Slider.native.tsx:2-3` (iOS), `Slider.android.tsx:3` (Android), `Slider.web.tsx:44-52` | SwiftUI `Slider` | Compose `Slider` | `<input type="range">` | `HybridScreen.tsx`, `packages/ui/audio/PlayerShell.tsx` |
+| Select / picker | `packages/ui/Select.native.tsx` to `html/dom.native.tsx:13,57-67` (`Picker` from `@expo/ui`) | SwiftUI `Picker` | Compose picker | imitation, see web count | `form.tsx`, `Pagination.tsx`, `ConfirmDestructive.tsx` |
+| Text field, textarea, search field | `packages/ui/html/native-input.native.tsx:4,128-145` (`TextInput` from `@expo/ui`); web `html/dom.web.tsx:188,205` | SwiftUI `TextField` | Compose `TextField` | `<input>`, `<textarea>` | `TextField.tsx`, `Textarea.tsx`, `SearchBar.tsx`, `NativeScreen.tsx` (via `@acme/ui/tw`) |
+| Tab bar (app) | `apps/mobile/app/(tabs)/_layout.tsx` (`NativeTabs` from `expo-router/native-tabs`) | UITabBar | Material bottom navigation | WebShell `<nav>` | the mobile app |
+| Rail and drawer | `packages/app/navigation/NativeNavigation.android.tsx`, `NativeRail.ios.tsx`, `NativeDrawer.ios.tsx` | SwiftUI views we own (W2b) | Compose `NavigationRail` and `ModalDrawerSheet` (W2a) | `<nav>`, Kinetrell drawer | `NativeShell.tsx` |
+| Modal container | `packages/ui/Modal.tsx:3,16` (RN `Modal`) | UIKit presentation | Android `Dialog` window | react-native-web portal | `Dialog.tsx`, `Lightbox.tsx`, `packages/camera/lab-ui.tsx` |
+| Busy spinner | `packages/ui/Button.tsx:3,128`, `AuthProviderButton.tsx:3,98` (RN `ActivityIndicator`) | UIActivityIndicatorView | ProgressBar | CSS spinner from react-native-web | buttons |
+
+## Drawn on purpose (no native control to swap in)
+
+| Control | File | Why it stays drawn |
+|---|---|---|
+| Button, IconButton, LinkButton | `packages/ui/press-scale.native.tsx:9,38` (RN `Pressable`); web `<button>` (`html/dom.web.tsx:93-108`) | Pressable is the RN button primitive, and the kit look is the brand. Ripple on Android is a W3a call: `android_ripple` on the Pressable, or the Compose `Button` (exported at `packages/ui/native.ts:10`, unused) |
+| Lightbox | `packages/ui/Lightbox.tsx:84` | A full-screen photo viewer on an RN `Modal`; neither toolkit has one |
+| Toast | `packages/ui/notify.native.tsx:3` (`sonner-native`), `notify.web.tsx:4` (`sonner`), card `ToastCard.tsx` | iOS has no system toast. Android has Compose `Snackbar` (`jetpack-compose/Snackbar`); W3a decides whether `notify` uses it. `Toaster` is mounted in no app today |
+| Quantity stepper, swatch radios | `packages/app/storefront/parts.tsx:62-87`, `packages/app/screens/IndexHome.tsx:20-31`, `IndexProduct.tsx:40-57` | Reached only from `apps/web/app/labs/directions/` and render real `<button>`s there. When the bag and product page reach native, the stepper maps to SwiftUI `Stepper`; Material 3 has no stepper |
+| Card slider | `packages/ui/cards/CardSlider.native.tsx` / `.web.tsx` | A carousel, not a value slider |
+
+## Colour roles (this PR)
+
+`packages/theme/native-roles.ts` is the token map both lanes read. Its contrast report is the "Native control roles" section of `docs/design/CONTRAST.md`.
+
+- Compose: platform Hosts from `@expo/ui/jetpack-compose` take `colorOverrides={materialColorOverrides(scheme)}` when `isDynamicColorAvailable` is false (dynamic colour on Android 12+, ATELIER below). The universal `Host` from `@expo/ui` has `seedColor` but no `colorOverrides` (`build/universal/Host/types.d.ts`), so a control that needs exact roles uses the Compose Host.
+- SwiftUI: `<Host seedColor={swiftUIColors(scheme).tint}>`, labels through `foregroundStyle`, `.borderedProminent` faces with `prominentFill` and `onProminent`.
+- `packages/app/navigation/native-nav.ts` (`nativeNavPalette`) now reads `MATERIAL_ROLES`, so the W2 rail and drawer and the W3 controls share one map.
+- `Slider.android.tsx` and `Slider.native.tsx` still colour the slider from the kit tone table (`toneHex`, `palette.ink`), not from the roles. Both lanes move them.
+
+## Proposed split
+
+**W3a (Android, Compose):**
+
+1. Switch: `Switch.android.tsx` on the Compose `Switch`.
+2. Checkbox: `Checkbox.android.tsx` on the Compose `Checkbox`; DataTable's row checkbox uses it.
+3. Segmented control: `SegmentedControl.android.tsx` on `SingleChoiceSegmentedButtonRow`.
+4. Dialog: `Dialog.android.tsx` on `AlertDialog` (title, text, confirm and dismiss slots); ResponsiveDialog and `notify.modal` keep their API.
+5. Progress: ProgressBar and CircularProgress on `LinearProgressIndicator` and `CircularProgressIndicator`; the three loaders on `LoadingIndicator`.
+6. YearGrid: Compose `DatePicker`, or drop the component.
+7. Roles: every Compose Host in the kit applies `materialColorOverrides` when dynamic colour is unavailable; `Slider.android.tsx` moves from the tone table to the roles.
+8. Bottom sheet: pass a `ModalBottomSheet.DragHandle` slot drawn in `outline`. The default handle (onSurfaceVariant at 40%) is under 3:1 in both schemes; the measured row in CONTRAST.md assumes the slot.
+9. Ripple and Material Symbols on kit buttons; the Snackbar decision for `notify`.
+
+**W3b (Apple, SwiftUI):**
+
+1. Switch: `Switch.ios.tsx` on `Toggle`.
+2. Checkbox: `Checkbox.ios.tsx` on `Toggle` (the universal `Checkbox` already does this) or a checkmark row in lists; DataTable's row checkbox follows.
+3. Segmented control: `SegmentedControl.ios.tsx` on `Picker` + `pickerStyle('segmented')`.
+4. Dialog: `Dialog.ios.tsx` on `Alert` and `ConfirmationDialog`.
+5. Progress and loaders on `ProgressView`.
+6. YearGrid: SwiftUI `DatePicker`, or drop the component.
+7. Roles: `seedColor` from `swiftUIColors(scheme).tint` on every SwiftUI Host; pass the tint into `RailView` and `DrawerView` so the selected item stops using the system accent (`RailItemButton.swift`, `DrawerRow.swift`); `Slider.native.tsx` moves to the roles.
+
+**Either lane, agreed first:** the kit `TabBar` is fenced to web or deleted (row 11).
+
+**Not in W3a/W3b:** the web rows (Dialog `<dialog>`, `<progress>`, the web `Select` on `<select>`, `KineticDrawer` markup).
+
+## Theme default
+
+`apps/mobile/app/_layout.tsx` no longer forces dark: `RootLayout` reads `useColorScheme()` and passes `semantic.bg[scheme]` to the stack (W1 decision 12, follow the system). `setThemePreference` (`packages/theme/switch.native.ts`) has no caller in `apps/` or `packages/`. Checked with `git grep -n setThemePreference -- apps packages` on this branch.

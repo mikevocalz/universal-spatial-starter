@@ -456,3 +456,257 @@ W1 moved the semantic roles to the ATELIER palette (Index: travertine, sage-blac
 | brick face on night | `orange-800` #884300 on `ink-950` #00041C | 2.76 | 3 | Brick (orange-800) is a face colour; its control edge on night is orange-700. |
 
 <!-- contrast:forbidden:end -->
+
+## Native control roles (W3)
+
+`packages/theme/native-roles.ts` maps the semantic tokens to the colour roles the native toolkits read: Material 3 roles for Jetpack Compose (`MATERIAL_ROLES`, passed as `<Host colorOverrides>`) and SwiftUI colours for Apple (`SWIFTUI_COLORS`, with `tint` as `<Host seedColor>`). Rebranding means editing `semantic` in `tokens.ts`; this file only changes when a role should read a different token. `packages/theme/native-contrast.ts` lists the pairs the controls draw from those roles, and the tables below are generated from it like the ones above.
+
+- Each Material row links the Material 3 spec for the component whose roles it measures ([m3.material.io](https://m3.material.io/components)). SwiftUI rows follow how the kit applies `SWIFTUI_COLORS`.
+- Dynamic colour where supported, ATELIER as the fallback (spec W3). On Android 12 and later the Compose Host starts from the wallpaper palette (`isDynamicColorAvailable` in `@expo/ui/jetpack-compose` `colors.d.ts`), and the W2 navigation host leaves it in place (`AtelierNavigationTheme.kt`). Controls follow the same rule: `colorOverrides` goes on the Host only when `isDynamicColorAvailable` is false. The tables measure the ATELIER fallback. Contrast of the wallpaper palette comes from Material's tonal system and is NOT VERIFIED here.
+- AAA is WCAG 2.2 SC 1.4.6 (7:1 text, 4.5:1 large text). It is reported, not required. SC 1.4.11 (UI) has no AAA level.
+- SwiftUI's `Toggle` thumb is the system white and no token sets it. The on state is carried by the `tint` track against the page, which is measured.
+- Ratios here are rounded down to two decimals, so a row shown at 7.00 clears 7:1.
+
+<!-- contrast:native-summary:start -->
+
+- 154 measured rows (77 pairs, light and dark): 142 pass AA, 0 fail AA, 12 exempt (decorative).
+- AAA (SC 1.4.6, text rows only): 62 of 90 pass. UI rows have no AAA level.
+
+<!-- contrast:native-summary:end -->
+
+### Material 3 role map
+
+<!-- contrast:material-roles:start -->
+
+| Role | Light | Dark |
+|---|---|---|
+| `primary` | `cta` #4F6046 | `cta` #A9BE9A |
+| `onPrimary` | `on-cta` #F7F8F4 | `on-cta` #121411 |
+| `primaryContainer` | `surface-sunken` #E4E2DC | `surface-sunken` #0B0C0A |
+| `onPrimaryContainer` | `text` #1B1E1A | `text` #ECEAE4 |
+| `inversePrimary` | `cta` (dark) #A9BE9A | `cta` (light) #4F6046 |
+| `secondary` | `accent` #4A5A42 | `accent` #B5C9A6 |
+| `onSecondary` | `on-accent` #F7F8F4 | `on-accent` #121411 |
+| `secondaryContainer` | `surface-sunken` #E4E2DC | `surface-sunken` #0B0C0A |
+| `onSecondaryContainer` | `accent` #4A5A42 | `accent` #B5C9A6 |
+| `tertiary` | `info` #295D8E | `info` #4BA8F0 |
+| `onTertiary` | `on-info` #FFFFFF | `on-info` #00041C |
+| `tertiaryContainer` | `surface-sunken` #E4E2DC | `surface-sunken` #0B0C0A |
+| `onTertiaryContainer` | `info` #295D8E | `info` #4BA8F0 |
+| `error` | `danger` #AE0000 | `danger` #FC8080 |
+| `onError` | `on-danger` #FFFFFF | `on-danger` #00041C |
+| `errorContainer` | `surface-sunken` #E4E2DC | `surface-sunken` #0B0C0A |
+| `onErrorContainer` | `danger` #AE0000 | `danger` #FC8080 |
+| `background` | `bg` #F3F2EE | `bg` #121411 |
+| `onBackground` | `text` #1B1E1A | `text` #ECEAE4 |
+| `surface` | `surface-raised` #FFFFFF | `surface-raised` #1B1E1A |
+| `onSurface` | `text` #1B1E1A | `text` #ECEAE4 |
+| `surfaceVariant` | `surface-sunken` #E4E2DC | `surface-sunken` #0B0C0A |
+| `onSurfaceVariant` | `text-muted` #585E55 | `text-muted` #A3A99E |
+| `surfaceTint` | `cta` #4F6046 | `cta` #A9BE9A |
+| `inverseSurface` | `text` #1B1E1A | `text` #ECEAE4 |
+| `inverseOnSurface` | `text-inverse` #F7F8F4 | `text-inverse` #121411 |
+| `outline` | `border-strong` #585E55 | `border-strong` #8A9184 |
+| `outlineVariant` | `border` #D6D4CC | `border` #2E322B |
+| `surfaceBright` | `surface-raised` #FFFFFF | `surface-raised` #1B1E1A |
+| `surfaceDim` | `surface-sunken` #E4E2DC | `surface-sunken` #0B0C0A |
+| `surfaceContainerLowest` | `surface-raised` #FFFFFF | `surface-sunken` #0B0C0A |
+| `surfaceContainerLow` | `surface-raised` #FFFFFF | `surface-raised` #1B1E1A |
+| `surfaceContainer` | `surface-raised` #FFFFFF | `surface-raised` #1B1E1A |
+| `surfaceContainerHigh` | `surface-raised` #FFFFFF | `surface-raised` #1B1E1A |
+| `surfaceContainerHighest` | `surface-sunken` #E4E2DC | `surface-raised` #1B1E1A |
+
+<!-- contrast:material-roles:end -->
+
+### SwiftUI colour map
+
+<!-- contrast:swiftui-colors:start -->
+
+| Role | Light | Dark |
+|---|---|---|
+| `tint` | `accent` #4A5A42 | `accent` #B5C9A6 |
+| `prominentFill` | `cta` #4F6046 | `cta` #A9BE9A |
+| `onProminent` | `on-cta` #F7F8F4 | `on-cta` #121411 |
+| `label` | `text` #1B1E1A | `text` #ECEAE4 |
+| `secondaryLabel` | `text-secondary` #3F453C | `text-secondary` #C9CCC2 |
+| `tertiaryLabel` | `text-muted` #585E55 | `text-muted` #A3A99E |
+| `background` | `bg` #F3F2EE | `bg` #121411 |
+| `secondaryBackground` | `surface-raised` #FFFFFF | `surface-raised` #1B1E1A |
+| `tertiaryBackground` | `surface-sunken` #E4E2DC | `surface-sunken` #0B0C0A |
+| `separator` | `border` #D6D4CC | `border` #2E322B |
+| `opaqueSeparator` | `border-strong` #585E55 | `border-strong` #8A9184 |
+| `destructive` | `danger` #AE0000 | `danger` #FC8080 |
+
+<!-- contrast:swiftui-colors:end -->
+
+### Material 3 pairs
+
+<!-- contrast:native-material:start -->
+
+| Pair | Mode | Foreground | Background | Ratio | Role | AA | AAA | Control |
+|---|---|---|---|---:|---|---|---|---|
+| M3 onPrimary on primary | light | `onPrimary` #F7F8F4 | `primary` #4F6046 | 6.36 | text | pass (4.5) | fail (7) | Button (filled) label, Switch checked thumb ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onPrimary on primary | dark | `onPrimary` #121411 | `primary` #A9BE9A | 9.27 | text | pass (4.5) | pass (7) | Button (filled) label, Switch checked thumb ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onPrimaryContainer on primaryContainer | light | `onPrimaryContainer` #1B1E1A | `primaryContainer` #E4E2DC | 12.99 | text | pass (4.5) | pass (7) | FloatingActionButton content ([spec](https://m3.material.io/components/fab/specs)) |
+| M3 onPrimaryContainer on primaryContainer | dark | `onPrimaryContainer` #ECEAE4 | `primaryContainer` #0B0C0A | 16.29 | text | pass (4.5) | pass (7) | FloatingActionButton content ([spec](https://m3.material.io/components/fab/specs)) |
+| M3 onSecondary on secondary | light | `onSecondary` #F7F8F4 | `secondary` #4A5A42 | 6.95 | text | pass (4.5) | fail (7) | role pair: no default Compose control paints it; kept so a secondary fill stays legible ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onSecondary on secondary | dark | `onSecondary` #121411 | `secondary` #B5C9A6 | 10.46 | text | pass (4.5) | pass (7) | role pair: no default Compose control paints it; kept so a secondary fill stays legible ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onSecondaryContainer on secondaryContainer | light | `onSecondaryContainer` #4A5A42 | `secondaryContainer` #E4E2DC | 5.72 | text | pass (4.5) | fail (7) | SegmentedButton selected label, NavigationRail indicator ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 onSecondaryContainer on secondaryContainer | dark | `onSecondaryContainer` #B5C9A6 | `secondaryContainer` #0B0C0A | 11.08 | text | pass (4.5) | pass (7) | SegmentedButton selected label, NavigationRail indicator ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 onTertiary on tertiary | light | `onTertiary` #FFFFFF | `tertiary` #295D8E | 6.88 | text | pass (4.5) | fail (7) | role pair: info fill; no default Compose control paints it ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onTertiary on tertiary | dark | `onTertiary` #00041C | `tertiary` #4BA8F0 | 7.88 | text | pass (4.5) | pass (7) | role pair: info fill; no default Compose control paints it ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 onTertiaryContainer on tertiaryContainer | light | `onTertiaryContainer` #295D8E | `tertiaryContainer` #E4E2DC | 5.31 | text | pass (4.5) | fail (7) | role pair: info container; no default Compose control paints it ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 onTertiaryContainer on tertiaryContainer | dark | `onTertiaryContainer` #4BA8F0 | `tertiaryContainer` #0B0C0A | 7.61 | text | pass (4.5) | pass (7) | role pair: info container; no default Compose control paints it ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 onError on error | light | `onError` #FFFFFF | `error` #AE0000 | 7.50 | text | pass (4.5) | pass (7) | Badge count ([spec](https://m3.material.io/components/badges/specs)) |
+| M3 onError on error | dark | `onError` #00041C | `error` #FC8080 | 8.25 | text | pass (4.5) | pass (7) | Badge count ([spec](https://m3.material.io/components/badges/specs)) |
+| M3 onErrorContainer on errorContainer | light | `onErrorContainer` #AE0000 | `errorContainer` #E4E2DC | 5.79 | text | pass (4.5) | fail (7) | role pair: error container; no default Compose control paints it ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 onErrorContainer on errorContainer | dark | `onErrorContainer` #FC8080 | `errorContainer` #0B0C0A | 7.97 | text | pass (4.5) | pass (7) | role pair: error container; no default Compose control paints it ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 onBackground on background | light | `onBackground` #1B1E1A | `background` #F3F2EE | 15.03 | text | pass (4.5) | pass (7) | page text behind Compose content ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 onBackground on background | dark | `onBackground` #ECEAE4 | `background` #121411 | 15.39 | text | pass (4.5) | pass (7) | page text behind Compose content ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 onSurface on surface | light | `onSurface` #1B1E1A | `surface` #FFFFFF | 16.83 | text | pass (4.5) | pass (7) | TopAppBar title, ListItem headline ([spec](https://m3.material.io/components/lists/specs)) |
+| M3 onSurface on surface | dark | `onSurface` #ECEAE4 | `surface` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | TopAppBar title, ListItem headline ([spec](https://m3.material.io/components/lists/specs)) |
+| M3 onSurfaceVariant on surfaceVariant | light | `onSurfaceVariant` #585E55 | `surfaceVariant` #E4E2DC | 5.15 | text | pass (4.5) | fail (7) | role pair: content on surfaceVariant ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 onSurfaceVariant on surfaceVariant | dark | `onSurfaceVariant` #A3A99E | `surfaceVariant` #0B0C0A | 8.14 | text | pass (4.5) | pass (7) | role pair: content on surfaceVariant ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 selected filter chip | light | `onSecondaryContainer` #4A5A42 | `secondaryContainer` #E4E2DC | 5.72 | text | pass (4.5) | fail (7) | FilterChip selected label ([spec](https://m3.material.io/components/chips/specs)) |
+| M3 selected filter chip | dark | `onSecondaryContainer` #B5C9A6 | `secondaryContainer` #0B0C0A | 11.08 | text | pass (4.5) | pass (7) | FilterChip selected label ([spec](https://m3.material.io/components/chips/specs)) |
+| M3 suggestion chip label | light | `onSurfaceVariant` #585E55 | `background` #F3F2EE | 5.95 | text | pass (4.5) | fail (7) | SuggestionChip label (transparent container) ([spec](https://m3.material.io/components/chips/specs)) |
+| M3 suggestion chip label | dark | `onSurfaceVariant` #A3A99E | `background` #121411 | 7.69 | text | pass (4.5) | pass (7) | SuggestionChip label (transparent container) ([spec](https://m3.material.io/components/chips/specs)) |
+| M3 inverseOnSurface on inverseSurface | light | `inverseOnSurface` #F7F8F4 | `inverseSurface` #1B1E1A | 15.78 | text | pass (4.5) | pass (7) | Snackbar message ([spec](https://m3.material.io/components/snackbar/specs)) |
+| M3 inverseOnSurface on inverseSurface | dark | `inverseOnSurface` #121411 | `inverseSurface` #ECEAE4 | 15.39 | text | pass (4.5) | pass (7) | Snackbar message ([spec](https://m3.material.io/components/snackbar/specs)) |
+| M3 inversePrimary on inverseSurface | light | `inversePrimary` #A9BE9A | `inverseSurface` #1B1E1A | 8.43 | text | pass (4.5) | pass (7) | Snackbar action ([spec](https://m3.material.io/components/snackbar/specs)) |
+| M3 inversePrimary on inverseSurface | dark | `inversePrimary` #4F6046 | `inverseSurface` #ECEAE4 | 5.64 | text | pass (4.5) | fail (7) | Snackbar action ([spec](https://m3.material.io/components/snackbar/specs)) |
+| M3 dialog title | light | `onSurface` #1B1E1A | `surfaceContainerHigh` #FFFFFF | 16.83 | text | pass (4.5) | pass (7) | AlertDialog headline ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 dialog title | dark | `onSurface` #ECEAE4 | `surfaceContainerHigh` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | AlertDialog headline ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 dialog body | light | `onSurfaceVariant` #585E55 | `surfaceContainerHigh` #FFFFFF | 6.67 | text | pass (4.5) | fail (7) | AlertDialog supporting text ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 dialog body | dark | `onSurfaceVariant` #A3A99E | `surfaceContainerHigh` #1B1E1A | 6.99 | text | pass (4.5) | fail (7) | AlertDialog supporting text ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 dialog action | light | `primary` #4F6046 | `surfaceContainerHigh` #FFFFFF | 6.78 | text | pass (4.5) | fail (7) | AlertDialog TextButton label ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 dialog action | dark | `primary` #A9BE9A | `surfaceContainerHigh` #1B1E1A | 8.43 | text | pass (4.5) | pass (7) | AlertDialog TextButton label ([spec](https://m3.material.io/components/dialogs/specs)) |
+| M3 menu item | light | `onSurface` #1B1E1A | `surfaceContainer` #FFFFFF | 16.83 | text | pass (4.5) | pass (7) | DropdownMenu item label ([spec](https://m3.material.io/components/menus/specs)) |
+| M3 menu item | dark | `onSurface` #ECEAE4 | `surfaceContainer` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | DropdownMenu item label ([spec](https://m3.material.io/components/menus/specs)) |
+| M3 menu leading icon | light | `onSurfaceVariant` #585E55 | `surfaceContainer` #FFFFFF | 6.67 | ui | pass (3) | n/a | DropdownMenu item icon ([spec](https://m3.material.io/components/menus/specs)) |
+| M3 menu leading icon | dark | `onSurfaceVariant` #A3A99E | `surfaceContainer` #1B1E1A | 6.99 | ui | pass (3) | n/a | DropdownMenu item icon ([spec](https://m3.material.io/components/menus/specs)) |
+| M3 sheet text | light | `onSurface` #1B1E1A | `surfaceContainerLow` #FFFFFF | 16.83 | text | pass (4.5) | pass (7) | ModalBottomSheet content ([spec](https://m3.material.io/components/bottom-sheets/specs)) |
+| M3 sheet text | dark | `onSurface` #ECEAE4 | `surfaceContainerLow` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | ModalBottomSheet content ([spec](https://m3.material.io/components/bottom-sheets/specs)) |
+| M3 sheet drag handle | light | `outline` #585E55 | `surfaceContainerLow` #FFFFFF | 6.67 | ui | pass (3) | n/a | ModalBottomSheet.DragHandle slot drawn in outline; the default handle (onSurfaceVariant at 40%) is under 3:1 in both schemes ([spec](https://m3.material.io/components/bottom-sheets/specs)) |
+| M3 sheet drag handle | dark | `outline` #8A9184 | `surfaceContainerLow` #1B1E1A | 5.18 | ui | pass (3) | n/a | ModalBottomSheet.DragHandle slot drawn in outline; the default handle (onSurfaceVariant at 40%) is under 3:1 in both schemes ([spec](https://m3.material.io/components/bottom-sheets/specs)) |
+| M3 sheet edge on page | light | `surfaceContainerLow` #FFFFFF | `background` #F3F2EE | 1.12 | decorative | exempt (0) | exempt | ModalBottomSheet container; the scrim and the drag handle mark the sheet; its face is not the boundary ([spec](https://m3.material.io/components/bottom-sheets/specs)) |
+| M3 sheet edge on page | dark | `surfaceContainerLow` #1B1E1A | `background` #121411 | 1.09 | decorative | exempt (0) | exempt | ModalBottomSheet container; the scrim and the drag handle mark the sheet; its face is not the boundary ([spec](https://m3.material.io/components/bottom-sheets/specs)) |
+| M3 lowest container text | light | `onSurface` #1B1E1A | `surfaceContainerLowest` #FFFFFF | 16.83 | text | pass (4.5) | pass (7) | role pair: content on surfaceContainerLowest ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 lowest container text | dark | `onSurface` #ECEAE4 | `surfaceContainerLowest` #0B0C0A | 16.29 | text | pass (4.5) | pass (7) | role pair: content on surfaceContainerLowest ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 filled card text | light | `onSurface` #1B1E1A | `surfaceContainerHighest` #E4E2DC | 12.99 | text | pass (4.5) | pass (7) | Card (filled) content ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 filled card text | dark | `onSurface` #ECEAE4 | `surfaceContainerHighest` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | Card (filled) content ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 switch checked track on page | light | `primary` #4F6046 | `background` #F3F2EE | 6.05 | ui | pass (3) | n/a | Switch checked track ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch checked track on page | dark | `primary` #A9BE9A | `background` #121411 | 9.27 | ui | pass (3) | n/a | Switch checked track ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch checked thumb | light | `onPrimary` #F7F8F4 | `primary` #4F6046 | 6.36 | ui | pass (3) | n/a | Switch checked thumb ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch checked thumb | dark | `onPrimary` #121411 | `primary` #A9BE9A | 9.27 | ui | pass (3) | n/a | Switch checked thumb ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch unchecked thumb | light | `outline` #585E55 | `surfaceContainerHighest` #E4E2DC | 5.15 | ui | pass (3) | n/a | Switch unchecked thumb ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch unchecked thumb | dark | `outline` #8A9184 | `surfaceContainerHighest` #1B1E1A | 5.18 | ui | pass (3) | n/a | Switch unchecked thumb ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch unchecked edge on page | light | `outline` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | Switch unchecked track border ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch unchecked edge on page | dark | `outline` #8A9184 | `background` #121411 | 5.70 | ui | pass (3) | n/a | Switch unchecked track border ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch unchecked edge on surface | light | `outline` #585E55 | `surface` #FFFFFF | 6.67 | ui | pass (3) | n/a | Switch in a list row or sheet ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 switch unchecked edge on surface | dark | `outline` #8A9184 | `surface` #1B1E1A | 5.18 | ui | pass (3) | n/a | Switch in a list row or sheet ([spec](https://m3.material.io/components/switch/specs)) |
+| M3 checkbox checked box | light | `primary` #4F6046 | `background` #F3F2EE | 6.05 | ui | pass (3) | n/a | Checkbox checked container ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox checked box | dark | `primary` #A9BE9A | `background` #121411 | 9.27 | ui | pass (3) | n/a | Checkbox checked container ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox checkmark | light | `onPrimary` #F7F8F4 | `primary` #4F6046 | 6.36 | ui | pass (3) | n/a | Checkbox checkmark ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox checkmark | dark | `onPrimary` #121411 | `primary` #A9BE9A | 9.27 | ui | pass (3) | n/a | Checkbox checkmark ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox unchecked edge | light | `onSurfaceVariant` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | Checkbox unchecked outline ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox unchecked edge | dark | `onSurfaceVariant` #A3A99E | `background` #121411 | 7.69 | ui | pass (3) | n/a | Checkbox unchecked outline ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox unchecked edge on surface | light | `onSurfaceVariant` #585E55 | `surface` #FFFFFF | 6.67 | ui | pass (3) | n/a | Checkbox in a sheet or dialog ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 checkbox unchecked edge on surface | dark | `onSurfaceVariant` #A3A99E | `surface` #1B1E1A | 6.99 | ui | pass (3) | n/a | Checkbox in a sheet or dialog ([spec](https://m3.material.io/components/checkbox/specs)) |
+| M3 radio selected | light | `primary` #4F6046 | `background` #F3F2EE | 6.05 | ui | pass (3) | n/a | RadioButton selected ([spec](https://m3.material.io/components/radio-button/specs)) |
+| M3 radio selected | dark | `primary` #A9BE9A | `background` #121411 | 9.27 | ui | pass (3) | n/a | RadioButton selected ([spec](https://m3.material.io/components/radio-button/specs)) |
+| M3 radio unselected | light | `onSurfaceVariant` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | RadioButton unselected ([spec](https://m3.material.io/components/radio-button/specs)) |
+| M3 radio unselected | dark | `onSurfaceVariant` #A3A99E | `background` #121411 | 7.69 | ui | pass (3) | n/a | RadioButton unselected ([spec](https://m3.material.io/components/radio-button/specs)) |
+| M3 segmented edge | light | `outline` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | SegmentedButton outline ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 segmented edge | dark | `outline` #8A9184 | `background` #121411 | 5.70 | ui | pass (3) | n/a | SegmentedButton outline ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 segmented idle label | light | `onSurface` #1B1E1A | `background` #F3F2EE | 15.03 | text | pass (4.5) | pass (7) | SegmentedButton unselected label ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 segmented idle label | dark | `onSurface` #ECEAE4 | `background` #121411 | 15.39 | text | pass (4.5) | pass (7) | SegmentedButton unselected label ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 segmented selected face | light | `secondaryContainer` #E4E2DC | `background` #F3F2EE | 1.15 | decorative | exempt (0) | exempt | SegmentedButton selected container; the check icon marks the selected segment; the container tint is a second cue ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 segmented selected face | dark | `secondaryContainer` #0B0C0A | `background` #121411 | 1.05 | decorative | exempt (0) | exempt | SegmentedButton selected container; the check icon marks the selected segment; the container tint is a second cue ([spec](https://m3.material.io/components/segmented-buttons/specs)) |
+| M3 slider active track | light | `primary` #4F6046 | `background` #F3F2EE | 6.05 | ui | pass (3) | n/a | Slider active track and thumb ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider active track | dark | `primary` #A9BE9A | `background` #121411 | 9.27 | ui | pass (3) | n/a | Slider active track and thumb ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider active on inactive track | light | `primary` #4F6046 | `secondaryContainer` #E4E2DC | 5.23 | ui | pass (3) | n/a | Slider active vs inactive track ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider active on inactive track | dark | `primary` #A9BE9A | `secondaryContainer` #0B0C0A | 9.81 | ui | pass (3) | n/a | Slider active vs inactive track ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider inactive track | light | `secondaryContainer` #E4E2DC | `background` #F3F2EE | 1.15 | decorative | exempt (0) | exempt | Slider inactive track; the thumb and the active track carry the value; the inactive track is the remainder ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 slider inactive track | dark | `secondaryContainer` #0B0C0A | `background` #121411 | 1.05 | decorative | exempt (0) | exempt | Slider inactive track; the thumb and the active track carry the value; the inactive track is the remainder ([spec](https://m3.material.io/components/sliders/specs)) |
+| M3 progress indicator | light | `primary` #4F6046 | `background` #F3F2EE | 6.05 | ui | pass (3) | n/a | LinearProgressIndicator / CircularProgressIndicator ([spec](https://m3.material.io/components/progress-indicators/specs)) |
+| M3 progress indicator | dark | `primary` #A9BE9A | `background` #121411 | 9.27 | ui | pass (3) | n/a | LinearProgressIndicator / CircularProgressIndicator ([spec](https://m3.material.io/components/progress-indicators/specs)) |
+| M3 field text | light | `onSurface` #1B1E1A | `surfaceContainerHighest` #E4E2DC | 12.99 | text | pass (4.5) | pass (7) | TextField (filled) input text ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field text | dark | `onSurface` #ECEAE4 | `surfaceContainerHighest` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | TextField (filled) input text ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field label | light | `onSurfaceVariant` #585E55 | `surfaceContainerHighest` #E4E2DC | 5.15 | text | pass (4.5) | fail (7) | TextField (filled) label and placeholder ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field label | dark | `onSurfaceVariant` #A3A99E | `surfaceContainerHighest` #1B1E1A | 6.99 | text | pass (4.5) | fail (7) | TextField (filled) label and placeholder ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field focus indicator | light | `primary` #4F6046 | `surfaceContainerHighest` #E4E2DC | 5.23 | ui | pass (3) | n/a | TextField (filled) focused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field focus indicator | dark | `primary` #A9BE9A | `surfaceContainerHighest` #1B1E1A | 8.43 | ui | pass (3) | n/a | TextField (filled) focused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field idle indicator | light | `onSurfaceVariant` #585E55 | `surfaceContainerHighest` #E4E2DC | 5.15 | ui | pass (3) | n/a | TextField (filled) unfocused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field idle indicator | dark | `onSurfaceVariant` #A3A99E | `surfaceContainerHighest` #1B1E1A | 6.99 | ui | pass (3) | n/a | TextField (filled) unfocused indicator ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field error text | light | `error` #AE0000 | `background` #F3F2EE | 6.69 | text | pass (4.5) | fail (7) | TextField supporting text in error ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 field error text | dark | `error` #FC8080 | `background` #121411 | 7.53 | text | pass (4.5) | pass (7) | TextField supporting text in error ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 outlined field edge | light | `outline` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | OutlinedTextField border ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 outlined field edge | dark | `outline` #8A9184 | `background` #121411 | 5.70 | ui | pass (3) | n/a | OutlinedTextField border ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 outlined field text | light | `onSurface` #1B1E1A | `background` #F3F2EE | 15.03 | text | pass (4.5) | pass (7) | OutlinedTextField input text ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 outlined field text | dark | `onSurface` #ECEAE4 | `background` #121411 | 15.39 | text | pass (4.5) | pass (7) | OutlinedTextField input text ([spec](https://m3.material.io/components/text-fields/specs)) |
+| M3 text button label | light | `primary` #4F6046 | `background` #F3F2EE | 6.05 | text | pass (4.5) | fail (7) | TextButton label ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 text button label | dark | `primary` #A9BE9A | `background` #121411 | 9.27 | text | pass (4.5) | pass (7) | TextButton label ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 text button on surface | light | `primary` #4F6046 | `surface` #FFFFFF | 6.78 | text | pass (4.5) | fail (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 text button on surface | dark | `primary` #A9BE9A | `surface` #1B1E1A | 8.43 | text | pass (4.5) | pass (7) | TextButton in a card or sheet ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 outlined button edge | light | `outline` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | OutlinedButton border ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 outlined button edge | dark | `outline` #8A9184 | `background` #121411 | 5.70 | ui | pass (3) | n/a | OutlinedButton border ([spec](https://m3.material.io/components/buttons/specs)) |
+| M3 divider | light | `outlineVariant` #D6D4CC | `background` #F3F2EE | 1.32 | decorative | exempt (0) | exempt | HorizontalDivider; separator between rows that carry their own labels ([spec](https://m3.material.io/components/divider/specs)) |
+| M3 divider | dark | `outlineVariant` #2E322B | `background` #121411 | 1.41 | decorative | exempt (0) | exempt | HorizontalDivider; separator between rows that carry their own labels ([spec](https://m3.material.io/components/divider/specs)) |
+| M3 surface tint | light | `surfaceTint` #4F6046 | `surface` #FFFFFF | 6.78 | decorative | exempt (0) | exempt | tonal elevation overlay; an overlay at a few percent over the container; no information ([spec](https://m3.material.io/components/elevation/specs)) |
+| M3 surface tint | dark | `surfaceTint` #A9BE9A | `surface` #1B1E1A | 8.43 | decorative | exempt (0) | exempt | tonal elevation overlay; an overlay at a few percent over the container; no information ([spec](https://m3.material.io/components/elevation/specs)) |
+| M3 bright surface text | light | `onSurface` #1B1E1A | `surfaceBright` #FFFFFF | 16.83 | text | pass (4.5) | pass (7) | content on surfaceBright ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 bright surface text | dark | `onSurface` #ECEAE4 | `surfaceBright` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | content on surfaceBright ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 dim surface text | light | `onSurface` #1B1E1A | `surfaceDim` #E4E2DC | 12.99 | text | pass (4.5) | pass (7) | content on surfaceDim ([spec](https://m3.material.io/components/cards/specs)) |
+| M3 dim surface text | dark | `onSurface` #ECEAE4 | `surfaceDim` #0B0C0A | 16.29 | text | pass (4.5) | pass (7) | content on surfaceDim ([spec](https://m3.material.io/components/cards/specs)) |
+
+<!-- contrast:native-material:end -->
+
+### SwiftUI pairs
+
+<!-- contrast:native-swiftui:start -->
+
+| Pair | Mode | Foreground | Background | Ratio | Role | AA | AAA | Control |
+|---|---|---|---|---:|---|---|---|---|
+| SwiftUI label on background | light | `label` #1B1E1A | `background` #F3F2EE | 15.03 | text | pass (4.5) | pass (7) | Text, List row title (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI label on background | dark | `label` #ECEAE4 | `background` #121411 | 15.39 | text | pass (4.5) | pass (7) | Text, List row title (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI label on secondary | light | `label` #1B1E1A | `secondaryBackground` #FFFFFF | 16.83 | text | pass (4.5) | pass (7) | Form, sheet and rail content (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI label on secondary | dark | `label` #ECEAE4 | `secondaryBackground` #1B1E1A | 13.99 | text | pass (4.5) | pass (7) | Form, sheet and rail content (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI label on tertiary | light | `label` #1B1E1A | `tertiaryBackground` #E4E2DC | 12.99 | text | pass (4.5) | pass (7) | grouped row in a sunken well (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI label on tertiary | dark | `label` #ECEAE4 | `tertiaryBackground` #0B0C0A | 16.29 | text | pass (4.5) | pass (7) | grouped row in a sunken well (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI secondaryLabel on background | light | `secondaryLabel` #3F453C | `background` #F3F2EE | 8.81 | text | pass (4.5) | pass (7) | row subtitle (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI secondaryLabel on background | dark | `secondaryLabel` #C9CCC2 | `background` #121411 | 11.37 | text | pass (4.5) | pass (7) | row subtitle (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI secondaryLabel on secondary | light | `secondaryLabel` #3F453C | `secondaryBackground` #FFFFFF | 9.86 | text | pass (4.5) | pass (7) | row subtitle in a sheet (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI secondaryLabel on secondary | dark | `secondaryLabel` #C9CCC2 | `secondaryBackground` #1B1E1A | 10.34 | text | pass (4.5) | pass (7) | row subtitle in a sheet (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tertiaryLabel on background | light | `tertiaryLabel` #585E55 | `background` #F3F2EE | 5.95 | text | pass (4.5) | fail (7) | footnote (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tertiaryLabel on background | dark | `tertiaryLabel` #A3A99E | `background` #121411 | 7.69 | text | pass (4.5) | pass (7) | footnote (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tertiaryLabel on secondary | light | `tertiaryLabel` #585E55 | `secondaryBackground` #FFFFFF | 6.67 | text | pass (4.5) | fail (7) | footnote in a sheet (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tertiaryLabel on secondary | dark | `tertiaryLabel` #A3A99E | `secondaryBackground` #1B1E1A | 6.99 | text | pass (4.5) | fail (7) | footnote in a sheet (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tertiaryLabel on tertiary | light | `tertiaryLabel` #585E55 | `tertiaryBackground` #E4E2DC | 5.15 | text | pass (4.5) | fail (7) | footnote in a sunken well (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tertiaryLabel on tertiary | dark | `tertiaryLabel` #A3A99E | `tertiaryBackground` #0B0C0A | 8.14 | text | pass (4.5) | pass (7) | footnote in a sunken well (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on background | light | `tint` #4A5A42 | `background` #F3F2EE | 6.61 | text | pass (4.5) | fail (7) | borderless Button, Link (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on background | dark | `tint` #B5C9A6 | `background` #121411 | 10.46 | text | pass (4.5) | pass (7) | borderless Button, Link (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on secondary | light | `tint` #4A5A42 | `secondaryBackground` #FFFFFF | 7.41 | text | pass (4.5) | pass (7) | borderless Button in a sheet, selected rail label (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint text on secondary | dark | `tint` #B5C9A6 | `secondaryBackground` #1B1E1A | 9.51 | text | pass (4.5) | pass (7) | borderless Button in a sheet, selected rail label (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint on selected rail well | light | `tint` #4A5A42 | `secondaryBackground + tint at 16%` #E2E5E1 | 5.81 | text | pass (4.5) | fail (7) | selected rail and drawer item (RailItemButton.swift, DrawerRow.swift) (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI tint on selected rail well | dark | `tint` #B5C9A6 | `secondaryBackground + tint at 16%` #343930 | 6.66 | text | pass (4.5) | fail (7) | selected rail and drawer item (RailItemButton.swift, DrawerRow.swift) (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track | light | `tint` #4A5A42 | `background` #F3F2EE | 6.61 | ui | pass (3) | n/a | Toggle on state (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track | dark | `tint` #B5C9A6 | `background` #121411 | 10.46 | ui | pass (3) | n/a | Toggle on state (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track in a sheet | light | `tint` #4A5A42 | `secondaryBackground` #FFFFFF | 7.41 | ui | pass (3) | n/a | Toggle in a Form row (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Toggle on track in a sheet | dark | `tint` #B5C9A6 | `secondaryBackground` #1B1E1A | 9.51 | ui | pass (3) | n/a | Toggle in a Form row (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Slider minimum track | light | `tint` #4A5A42 | `background` #F3F2EE | 6.61 | ui | pass (3) | n/a | Slider filled track (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI Slider minimum track | dark | `tint` #B5C9A6 | `background` #121411 | 10.46 | ui | pass (3) | n/a | Slider filled track (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button label | light | `onProminent` #F7F8F4 | `prominentFill` #4F6046 | 6.36 | text | pass (4.5) | fail (7) | Button .borderedProminent (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button label | dark | `onProminent` #121411 | `prominentFill` #A9BE9A | 9.27 | text | pass (4.5) | pass (7) | Button .borderedProminent (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button face | light | `prominentFill` #4F6046 | `background` #F3F2EE | 6.05 | ui | pass (3) | n/a | Button .borderedProminent face on the page (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI prominent button face | dark | `prominentFill` #A9BE9A | `background` #121411 | 9.27 | ui | pass (3) | n/a | Button .borderedProminent face on the page (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI destructive on background | light | `destructive` #AE0000 | `background` #F3F2EE | 6.69 | text | pass (4.5) | fail (7) | Button(role: .destructive), error text (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI destructive on background | dark | `destructive` #FC8080 | `background` #121411 | 7.53 | text | pass (4.5) | pass (7) | Button(role: .destructive), error text (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI destructive on secondary | light | `destructive` #AE0000 | `secondaryBackground` #FFFFFF | 7.50 | text | pass (4.5) | pass (7) | destructive action in a sheet or confirmation dialog (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI destructive on secondary | dark | `destructive` #FC8080 | `secondaryBackground` #1B1E1A | 6.84 | text | pass (4.5) | fail (7) | destructive action in a sheet or confirmation dialog (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI opaque separator | light | `opaqueSeparator` #585E55 | `background` #F3F2EE | 5.95 | ui | pass (3) | n/a | TextField .roundedBorder edge (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI opaque separator | dark | `opaqueSeparator` #8A9184 | `background` #121411 | 5.70 | ui | pass (3) | n/a | TextField .roundedBorder edge (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI separator | light | `separator` #D6D4CC | `background` #F3F2EE | 1.32 | decorative | exempt (0) | exempt | Divider, List separator; separator between rows that carry their own labels (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+| SwiftUI separator | dark | `separator` #2E322B | `background` #121411 | 1.41 | decorative | exempt (0) | exempt | Divider, List separator; separator between rows that carry their own labels (`packages/theme/native-roles.ts:SWIFTUI_COLORS`) |
+
+<!-- contrast:native-swiftui:end -->
