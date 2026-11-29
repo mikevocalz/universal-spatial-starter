@@ -9,7 +9,8 @@ import path from "node:path"
 import { Client } from "pg"
 
 const PAYLOAD_DIR = path.resolve(__dirname, "../../../../packages/payload")
-const DATABASE = "payload_sync_test"
+// PAYLOAD_SYNC_TEST_DATABASE lets parallel checkouts on one Postgres keep apart; it must end in _test.
+const DATABASE = process.env.PAYLOAD_SYNC_TEST_DATABASE?.trim() || "payload_sync_test"
 
 export type ProxyMode = { kind: "pass" } | { kind: "down" } | { kind: "kill-after-writes"; writes: number }
 
@@ -133,11 +134,36 @@ export class PayloadHarness {
     return (await response.json()) as T
   }
 
+  /** A signed-in Payload staff member (sync-server's /__test/staff-session). */
+  async staffSession(email: string, role: string): Promise<StaffSession> {
+    const response = await fetch(`http://127.0.0.1:${this.payloadPort}/__test/staff-session`, { method: "POST", body: JSON.stringify({ email, role }) })
+    if (!response.ok) throw new Error(`staff session: ${response.status} ${await response.text()}`)
+    const { cookie, origin } = (await response.json()) as { cookie: string; origin: string }
+    const port = this.payloadPort
+    return {
+      async call(pathAndQuery, init = {}) {
+        const headers: Record<string, string> = { cookie, origin }
+        let body: BodyInit | undefined
+        if (init.form) body = init.form
+        else if (init.json !== undefined) {
+          headers["content-type"] = "application/json"
+          body = JSON.stringify(init.json)
+        }
+        return fetch(`http://127.0.0.1:${port}${pathAndQuery}`, { method: init.method ?? (body === undefined ? "GET" : "POST"), headers, body })
+      },
+    }
+  }
+
   /** Every document of a collection, drafts included, depth 0. */
   async all(collection: string): Promise<Record<string, unknown>[]> {
     const { docs } = await this.rest(`/payload-api/${collection}?limit=1000&depth=0&draft=true`)
     return docs
   }
+}
+
+/** Requests as one Payload staff member, over HTTP with their session cookie. */
+export type StaffSession = {
+  call(pathAndQuery: string, init?: { method?: string; json?: unknown; form?: FormData }): Promise<Response>
 }
 
 /** Polls `check` until it stops throwing. */

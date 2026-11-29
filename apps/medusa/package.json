@@ -10,7 +10,7 @@
     "start": "medusa start",
     "db:migrate": "medusa db:migrate",
     "seed": "medusa exec ./src/scripts/seed.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/admin",
     "lint": "eslint",
     "test": "node scripts/test.mjs",
     "seed:catalog": "medusa exec ./src/scripts/seed-catalog.ts"
@@ -21,8 +21,10 @@
     "@medusajs/cli": "catalog:",
     "@medusajs/dashboard": "catalog:",
     "@medusajs/framework": "catalog:",
+    "@medusajs/js-sdk": "catalog:",
     "@medusajs/medusa": "catalog:",
     "@medusajs/payment-stripe": "catalog:",
+    "@medusajs/ui": "catalog:",
     "jose": "catalog:"
   },
   "devDependencies": {

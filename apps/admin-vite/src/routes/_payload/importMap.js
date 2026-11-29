@@ -5,6 +5,7 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { MedusaCommercePanel as MedusaCommercePanel_e5624e603f9aca53e62907e4ec5e20ec } from '../../../../../packages/payload/src/admin/MedusaCommercePanel.tsx'
 import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { RootThemeSync as RootThemeSync_2fd873128db650fcd2b9ac8c85454556 } from '../../../../../packages/payload/src/admin/RootThemeSync.ts'
 import { ResetPasswordView as ResetPasswordView_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
@@ -30,6 +31,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "./admin/MedusaCommercePanel.tsx#MedusaCommercePanel": MedusaCommercePanel_e5624e603f9aca53e62907e4ec5e20ec,
   "@delmaredigital/payload-better-auth/components#LogoutButton": LogoutButton_aa8e4427b70b37c7820895ace344eb78,
   "./admin/RootThemeSync.ts#RootThemeSync": RootThemeSync_2fd873128db650fcd2b9ac8c85454556,
   "@delmaredigital/payload-better-auth/components#ResetPasswordView": ResetPasswordView_aa8e4427b70b37c7820895ace344eb78,

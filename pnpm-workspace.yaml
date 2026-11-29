@@ -321,6 +321,10 @@ catalog:
   # installed under @medusajs/medusa, declared so the subclass can import it.
   "@medusajs/payment-stripe": 2.23.1
   "@medusajs/test-utils": 2.23.1
+  # Admin extensions (M3): the settings page and the product widget use
+  # Medusa's UI kit and JS SDK, at the versions @medusajs/dashboard 2.23.1 pins.
+  "@medusajs/js-sdk": 2.23.1
+  "@medusajs/ui": 4.3.1
   # Jest is what @medusajs/test-utils' medusaIntegrationTestRunner runs under;
   # @swc/jest compiles the TypeScript specs, as in the Medusa starter.
   jest: 30.5.2
@@ -332,9 +336,9 @@ catalog:
   ts-node: 10.9.2
   # Commerce (packages/commerce, ADR 0015). Medusa owns catalog, carts,
   # orders and PaymentIntents; the storefront talks to its Store API through
-  # the official SDK. @medusajs/types is the SDK's own type source (its
-  # declarations import it), so it moves with the SDK at one version.
-  "@medusajs/js-sdk": 2.23.1
+  # the official SDK (@medusajs/js-sdk, above). @medusajs/types is the SDK's
+  # own type source (its declarations import it), so it moves with the SDK at
+  # one version.
   "@medusajs/types": 2.23.1
   # Client payment UI fed by Medusa's Stripe payment session. The web pair
   # loads on the checkout route only. @stripe/stripe-react-native is the
