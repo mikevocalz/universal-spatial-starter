@@ -1,0 +1,10 @@
+{
+  "name": "atelier-navigation",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "ATELIER's native navigation hosts on Android: a Material 3 NavigationRail on the right edge and a ModalNavigationDrawer from the left, as @expo/ui Compose extensions.",
+  "private": true,
+  "platforms": [
+    "android"
+  ]
+}
