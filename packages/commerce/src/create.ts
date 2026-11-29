@@ -40,6 +40,8 @@ const METHODS = [
   'completeCheckout',
   'getOrderStatus',
   'requestRefund',
+  'getDeliverySlots',
+  'holdDeliverySlot',
 ] as const satisfies readonly (keyof CommerceProvider)[];
 
 function withErrorHook<P extends CommerceProvider>(provider: P, onError: CommerceErrorHook | undefined): P {
@@ -90,6 +92,8 @@ function brokenStore(reason: string): CommerceProvider {
     completeCheckout: fail,
     getOrderStatus: fail,
     requestRefund: fail,
+    getDeliverySlots: fail,
+    holdDeliverySlot: fail,
   };
 }
 

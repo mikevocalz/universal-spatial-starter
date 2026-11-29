@@ -1,4 +1,5 @@
 import NextTopLoader from 'nextjs-toploader';
+import { shellModel } from '@acme/app/navigation/shell-model';
 import { WebShell } from '@acme/app/screens/shell/WebShell';
 import { labsEnabled } from '../../lib/labs';
 import '../globals.css';
@@ -9,12 +10,17 @@ import '../globals.css';
  * drawer state and the rail mounted. The W1 storefront direction routes sit
  * outside this group, so their first-load JS carries neither the shell nor
  * the top loader (docs/evidence/W1/PERF.md, "Gate re-measure").
+ *
+ * The shell model is built here, on the server, and reaches WebShell as RSC
+ * data, so the navigation registry stays out of the client bundle.
  */
+const model = shellModel({ app: 'web', flags: { labs: labsEnabled }, session: null });
+
 export default function ShellLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
       <NextTopLoader color="var(--color-accent)" height={3} showSpinner={false} />
-      <WebShell labs={labsEnabled}>{children}</WebShell>
+      <WebShell model={model}>{children}</WebShell>
     </>
   );
 }

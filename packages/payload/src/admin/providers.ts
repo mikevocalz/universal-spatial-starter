@@ -68,7 +68,10 @@ export function providerHealth(env: Env): ProviderHealth[] {
 
   const posthogProject = clean(env.POSTHOG_PROJECT_ID);
   const posthogRegion = clean(env.POSTHOG_REGION) === 'eu' ? 'eu' : 'us';
-  const posthogOn = anySet(env, ['POSTHOG_API_KEY', 'NEXT_PUBLIC_POSTHOG_KEY', 'EXPO_PUBLIC_POSTHOG_KEY']);
+  // Server analytics (@acme/analytics) read POSTHOG_SERVER_KEY and fall back to
+  // the public project key while it is unset, so report the same three states.
+  const posthogServer = clean(env.POSTHOG_SERVER_KEY) !== undefined;
+  const posthogShared = !posthogServer && anySet(env, ['NEXT_PUBLIC_POSTHOG_KEY', 'EXPO_PUBLIC_POSTHOG_KEY']);
 
   return [
     {
@@ -112,8 +115,12 @@ export function providerHealth(env: Env): ProviderHealth[] {
     {
       provider: 'posthog',
       label: 'PostHog',
-      status: posthogOn ? 'configured' : 'unconfigured',
-      detail: posthogOn ? 'A project key is set.' : 'No PostHog project key is set.',
+      status: posthogServer || posthogShared ? 'configured' : 'unconfigured',
+      detail: posthogServer
+        ? 'POSTHOG_SERVER_KEY is set.'
+        : posthogShared
+          ? 'Shared key: the server sends with the public project key until POSTHOG_SERVER_KEY is set.'
+          : 'No PostHog key is set (POSTHOG_SERVER_KEY, or NEXT_PUBLIC_POSTHOG_KEY / EXPO_PUBLIC_POSTHOG_KEY).',
       dashboardUrl: posthogProject !== undefined && /^\d{1,12}$/.test(posthogProject) ? `https://${posthogRegion}.posthog.com/project/${posthogProject}` : null,
       linkNeeds: posthogProject !== undefined && /^\d{1,12}$/.test(posthogProject) ? [] : ['POSTHOG_PROJECT_ID (and POSTHOG_REGION=eu for the EU cloud)'],
     },

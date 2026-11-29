@@ -1,9 +1,10 @@
 // The membership plans this server knows, and the seed for the
 // `membership-plans` collection. Studio+ is the only plan: annual only, sold
-// only through RevenueCat (docs/adr/0016). The price here is display text and
-// never an input to a charge or a check: what a store charged is the store's,
-// and whether a user holds Studio+ is RevenueCat's answer, read back over its
-// REST API.
+// only through RevenueCat (docs/adr/0016). No price is stored here: it lives in
+// App Store Connect, Google Play and RevenueCat Web Billing, and the paywall
+// reads it from the RevenueCat offering. A plan holds only the identifiers
+// that tie it to those stores. Whether a user holds Studio+ is RevenueCat's
+// answer, read back over its REST API.
 
 /** Entitlement ids, as configured in RevenueCat. */
 export const ENTITLEMENT_IDS = ['studio_plus'] as const;

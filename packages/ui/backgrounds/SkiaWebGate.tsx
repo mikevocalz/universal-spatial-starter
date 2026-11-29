@@ -1,6 +1,7 @@
 'use client';
 
 import { createElement, useEffect, type ComponentType, type ReactNode } from 'react';
+import { captureDomainError } from '@acme/observability';
 import { useInstanceStore, useStore } from '../use-instance-store';
 
 type ModuleWithDefault<P extends object> = { default: ComponentType<P> };
@@ -35,6 +36,11 @@ export function SkiaWebGate<P extends object>({
       .then(load)
       .then((module) => {
         if (active) store.setState({ Component: module.default });
+      })
+      .catch((error: unknown) => {
+        // The fallback stays on screen; report why the scene never loaded.
+        console.warn('[SkiaWebGate] Skia scene failed to load, keeping the fallback.', error);
+        captureDomainError('spatial.skia', error, { backend: 'canvaskit', stage: 'load' });
       });
     return () => {
       active = false;

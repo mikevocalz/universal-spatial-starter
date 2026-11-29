@@ -56,3 +56,14 @@ test('memory: the demo catalog uses the handles, titles, SKUs and prices of apps
     assert.deepEqual(product.variants.map((v) => ({ title: v.title, sku: v.sku, price: v.price })), expected);
   }
 });
+
+test('memory: the demo store offers no white-glove slots and holds none', async () => {
+  const provider = createMemoryCommerce();
+  const quote = await provider.createCart([{ variantId: 'variant_demo_table', quantity: 1 }]);
+  const slots = await provider.getDeliverySlots(quote.cartId);
+  assert.equal(slots.available, false);
+  assert.deepEqual(slots.slots, []);
+  await assert.rejects(provider.holdDeliverySlot(quote.cartId, 'dwin_demo@2026-12-01'), { code: 'not_ready' });
+  await assert.rejects(provider.holdDeliverySlot(quote.cartId, 'not a slot'), { code: 'invalid_input' });
+  await assert.rejects(provider.getDeliverySlots('cart_missing'), { code: 'not_found' });
+});

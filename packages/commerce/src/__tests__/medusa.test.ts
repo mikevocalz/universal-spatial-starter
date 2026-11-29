@@ -168,3 +168,37 @@ test('medusa: the SDK is loaded once, on first use', async () => {
   await Promise.all([provider.listProducts(), provider.listProducts()]);
   assert.equal(loads, 1);
 });
+
+test('medusa: white-glove slots and holds go to apps/medusa\'s delivery-slot routes', async () => {
+  const { fake, provider } = adapter({ token: FAKE_TOKEN });
+  const quote = await provider.createCart([{ variantId: 'variant_fake_a', quantity: 1 }]);
+  const before = await provider.getDeliverySlots(quote.cartId);
+  assert.equal(before.available, false, 'no address yet, so no zone');
+  if (!before.available) assert.match(before.reason, /New York City/);
+
+  await provider.startCheckout({ cartId: quote.cartId, email: 'buyer@example.com', shippingAddress: ADDRESS, shippingOptionId: quote.shippingOptions[0]!.id });
+  const offered = await provider.getDeliverySlots(quote.cartId);
+  assert.ok(offered.available);
+  assert.equal(offered.zoneName, 'New York City');
+  assert.equal(offered.holdMinutes, 30);
+  assert.equal(offered.hold, null);
+  assert.deepEqual(offered.slots[0], { id: 'dwin_fake@2026-12-01', date: '2026-12-01', windowLabel: '8 to 12', startHour: 8, endHour: 12, remaining: 4 });
+
+  const hold = await provider.holdDeliverySlot(quote.cartId, 'dwin_fake@2026-12-01');
+  assert.deepEqual(hold, { slotId: 'dwin_fake@2026-12-01', status: 'held', expiresAt: '2026-12-01T13:30:00.000Z' });
+  const after = await provider.getDeliverySlots(quote.cartId);
+  assert.ok(after.available);
+  assert.deepEqual(after.hold, hold);
+
+  const post = fake.calls.find((c) => c.method === `fetch POST /store/carts/${quote.cartId}/delivery-slot`);
+  assert.deepEqual(post?.args, [{ slot_id: 'dwin_fake@2026-12-01' }], 'the hold sends the slot id and nothing else');
+  assert.equal(post?.headers?.authorization, `Bearer ${FAKE_TOKEN}`);
+
+  // Medusa refuses a full slot; a malformed id never leaves the adapter.
+  await assert.rejects(provider.holdDeliverySlot(quote.cartId, 'dwin_fake@2026-12-02'), (e: { code?: string }) => e.code === 'invalid_input');
+  const sent = fake.calls.length;
+  for (const bad of ['dwin_fake', 'dwin_fake@tomorrow', '../x@2026-12-01', 'a@2026-12-01/../../admin']) {
+    await assert.rejects(provider.holdDeliverySlot(quote.cartId, bad), (e: { code?: string }) => e.code === 'invalid_input', bad);
+  }
+  assert.equal(fake.calls.length, sent);
+});

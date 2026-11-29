@@ -6,9 +6,10 @@ import { ArrowRight } from '@acme/ui/icons';
 import { Text, View } from '@acme/ui/tw';
 import { RevealTarget, ShowcaseReveal } from './ShowcaseReveal';
 import { ShowcaseHero, ShowcaseScroll } from './ShowcaseScroll';
-import { SHOWCASE_DEMOS, type ShowcaseDemo } from './showcase-demos';
+import type { ShowcaseDemo } from './showcase-demos';
 
-export function ShowcaseScreen({ demos = SHOWCASE_DEMOS }: { demos?: readonly ShowcaseDemo[] }) {
+/** `demos` is required so the demo list never ships in the web client bundle: the web page loads it on the server and native passes `SHOWCASE_DEMOS`. */
+export function ShowcaseScreen({ demos }: { demos: readonly ShowcaseDemo[] }) {
   const { size, onLayout } = useLayoutSize();
   const columns = size.width >= 640 ? 2 : 1;
   return (

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
+import { setDeviceCapabilities } from '@acme/observability';
 import type { DeviceCapabilities } from './device-capabilities.types';
 
 type CapabilityModule = { deviceCapabilities?(): DeviceCapabilities | Promise<DeviceCapabilities> };
@@ -21,6 +22,7 @@ export function useDeviceCapabilities(): DeviceCapabilities | null {
     if (!native?.deviceCapabilities) return;
     pending = Promise.resolve().then(() => native.deviceCapabilities!()).then((result) => {
       store.setState({ capabilities: result });
+      setDeviceCapabilities({ foldable: result.isFoldable, tablet: result.isTablet, headset: result.isHeadset });
     }).finally(() => { pending = undefined; });
     void pending.catch((error: unknown) => console.warn('Could not read device navigation capabilities', error));
   }, []);

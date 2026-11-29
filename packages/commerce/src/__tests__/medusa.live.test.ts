@@ -12,7 +12,8 @@
 // the payment session: the adapter opens only Stripe sessions, and this test
 // never calls Stripe, so the session is opened on Medusa's system provider
 // (pp_system_default) through the Store API. The test refuses to run when the
-// region offers Stripe, so no PaymentIntent is ever created.
+// region offers Stripe, so no PaymentIntent is ever created. The white-glove
+// leg uses M4's seed: its New York City zone and delivery slots.
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { createCommerce } from '../create.ts';
@@ -30,6 +31,7 @@ const APP_KEY_TITLE = 'ATELIER App';
 const WEB_CHANNEL = 'ATELIER Web';
 const REGION = 'United States';
 const PARCEL = 'Parcel';
+const WHITE_GLOVE = 'White-glove delivery';
 const ADDRESS = { firstName: 'Ada', lastName: 'Guest', address1: '1 Main Street', city: 'New York', province: 'NY', postalCode: '10001', countryCode: 'US' };
 
 function assertLocal(url: string): void {
@@ -170,5 +172,37 @@ describe('medusa adapter against a running apps/medusa', { skip: baseUrl === und
     assert.equal(polled.status.state, 'paid');
 
     await assert.rejects(commerce.setLines(cartId, [{ variantId, quantity: 2 }]), (error) => isCommerceError(error) && error.code === 'conflict');
+  });
+
+  it('completes a white-glove order only with a held delivery slot', async () => {
+    const quote = await commerce.createCart([{ variantId, quantity: 1 }]);
+    const { cartId } = quote;
+    const whiteGlove = quote.shippingOptions.find((o) => o.name === WHITE_GLOVE) ?? assert.fail('the seed’s white-glove option is offered');
+    assert.deepEqual(whiteGlove.amount, { amount: 25_000, currency: 'USD' });
+
+    // Sets the New York City address and the white-glove method, then stops
+    // at the Stripe session as the parcel leg does.
+    await assert.rejects(
+      commerce.startCheckout({ cartId, email: 'guest@atelier.test', shippingAddress: ADDRESS, shippingOptionId: whiteGlove.id }),
+      (error) => isCommerceError(error) && error.code === 'invalid_input',
+    );
+    const offered = await commerce.getDeliverySlots(cartId);
+    assert.ok(offered.available, 'ZIP 10001 is in the seed’s zone');
+    assert.equal(offered.hold, null);
+    const slot = offered.slots.find((s) => s.remaining > 0) ?? assert.fail('the seed’s zone has an open slot');
+
+    const { payment_collection } = await store<{ payment_collection: { id: string } }>('/store/payment-collections', { cart_id: cartId });
+    await store(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: SYSTEM_PROVIDER_ID });
+    await assert.rejects(commerce.completeCheckout(cartId), (error) => isCommerceError(error) && /delivery slot/i.test(error.message), 'no hold, no order');
+
+    const hold = await commerce.holdDeliverySlot(cartId, slot.id);
+    assert.equal(hold.slotId, slot.id);
+    assert.equal(hold.status, 'held');
+    assert.ok(hold.expiresAt !== null && Date.parse(hold.expiresAt) > Date.now());
+    assert.deepEqual((await commerce.getDeliverySlots(cartId)).hold, hold);
+
+    const order = await commerce.completeCheckout(cartId);
+    assert.equal(order.state, 'paid');
+    assert.deepEqual(order.total, { amount: 150_000, currency: 'USD' }, 'the chair and the $250 white-glove delivery, no tax in M0');
   });
 });
