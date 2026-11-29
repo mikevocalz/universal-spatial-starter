@@ -20,9 +20,11 @@ import {
   Link, Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden,
 } from './html';
 import { View, Text, Pressable, ScrollView } from './tw';
+import { Checkbox } from './Checkbox';
 import { presetTone, type ChartTone } from './preset/series';
 import type { Preset } from './preset/presets';
 import type { ReactNode } from 'react';
+import { Platform } from 'react-native';
 
 /**
  * The kit's table. `surface="night"` (default) is NeonBlade's NeonTable as
@@ -58,8 +60,10 @@ const dataTable = /*#__PURE__*/ tv({
     pagerText: 'text-xs',
     pagerButton: 'min-h-11 justify-center border-2 px-3 disabled:opacity-40',
     pagerLabel: 'text-sm font-semibold',
-    selectCell: 'w-12 items-center justify-center p-3',
-    selectBox: 'h-5 w-5 items-center justify-center border-2',
+    // Wide enough for the kit Checkbox each platform draws with its label
+    // hidden: the 32 px neon box (web, PICO, Quest), the 48 dp Material box
+    // (Android) or the SwiftUI switch (iOS, 51 pt).
+    selectCell: `${Platform.OS === 'ios' ? 'w-20' : 'w-16'} items-center justify-center px-2 py-1`,
     record: 'gap-2 p-4',
     recordField: 'gap-0.5',
     recordLabel: 'font-display text-xs',
@@ -87,7 +91,6 @@ const dataTable = /*#__PURE__*/ tv({
         pagerLabel: 'text-silver-100',
         recordLabel: 'text-silver-400',
         detailsLabel: 'text-silver-200',
-        selectBox: 'border-ink-600 bg-ink-950',
       },
       page: {
         root: 'border-border bg-surface-raised',
@@ -106,11 +109,10 @@ const dataTable = /*#__PURE__*/ tv({
         pagerLabel: 'text-text',
         recordLabel: 'text-text-muted',
         detailsLabel: 'text-text',
-        selectBox: 'border-border-strong bg-surface-raised',
       },
     },
     tone: {
-      orange: { titleBar: 'bg-orange-500', titlePlate: 'bg-orange-800', headRow: 'border-b-orange-500', row: 'hover:border-l-orange-500 hover:bg-orange-500/10', rowSelected: 'border-l-orange-500 bg-orange-500/10', sortGlyph: 'text-orange-400', corner: 'border-orange-500', selectBox: '' },
+      orange: { titleBar: 'bg-orange-500', titlePlate: 'bg-orange-800', headRow: 'border-b-orange-500', row: 'hover:border-l-orange-500 hover:bg-orange-500/10', rowSelected: 'border-l-orange-500 bg-orange-500/10', sortGlyph: 'text-orange-400', corner: 'border-orange-500' },
       royal: { titleBar: 'bg-royal-500', titlePlate: 'bg-royal-800', headRow: 'border-b-royal-500', row: 'hover:border-l-royal-400 hover:bg-royal-500/15', rowSelected: 'border-l-royal-500 bg-royal-500/10', sortGlyph: 'text-royal-300', corner: 'border-royal-500', titleText: 'text-white' },
       carolina: { titleBar: 'bg-carolina-500', titlePlate: 'bg-carolina-800', headRow: 'border-b-carolina-500', row: 'hover:border-l-carolina-500 hover:bg-carolina-500/10', rowSelected: 'border-l-carolina-500 bg-carolina-500/10', sortGlyph: 'text-carolina-300', corner: 'border-carolina-500' },
       leaf: { titleBar: 'bg-leaf-500', titlePlate: 'bg-leaf-800', headRow: 'border-b-leaf-500', row: 'hover:border-l-leaf-500 hover:bg-leaf-500/10', rowSelected: 'border-l-leaf-500 bg-leaf-500/10', sortGlyph: 'text-leaf-300', corner: 'border-leaf-500' },
@@ -390,20 +392,22 @@ export function DataTable<T extends RowData>({
     );
   };
 
-  const selectBox = (checked: boolean, onChange: () => void, label: string) => (
-    <Pressable
-      role="checkbox"
-      aria-checked={checked}
-      aria-label={label}
-      onPress={onChange}
-      className={s.selectBox()}
-    >
-      {checked ? <Text className="text-sm">✓</Text> : null}
-    </Pressable>
+  // The kit Checkbox, so each platform draws its own control (Checkbox.web,
+  // .ios, .android); the label is the accessible name only.
+  const selectBox = (checked: boolean, onChange: () => void, label: string, indeterminate = false) => (
+    <Checkbox
+      hideLabel
+      label={label}
+      checked={checked}
+      indeterminate={indeterminate}
+      onChange={onChange}
+      tone={tone}
+    />
   );
 
   const allIds = visible.map((row) => getRowId?.(row.original) ?? row.id);
   const allSelected = !!selection && allIds.length > 0 && allIds.every((id) => selection.selectedIds.includes(id));
+  const someSelected = !!selection && !allSelected && allIds.some((id) => selection.selectedIds.includes(id));
   const toggleAll = () => {
     if (!selection) return;
     selection.onSelectedIdsChange(
@@ -578,7 +582,7 @@ export function DataTable<T extends RowData>({
             <TableRow key={headerGroup.id} className={s.headRow()} style={recordsLayout && gi === 0 ? VISUALLY_HIDDEN_ROW : undefined}>
               {selection ? (
                 <TableHeaderCell className={s.selectCell()}>
-                  {selectBox(allSelected, toggleAll, 'Select all rows')}
+                  {selectBox(allSelected, toggleAll, 'Select all rows', someSelected)}
                 </TableHeaderCell>
               ) : null}
               {headers.map((header, i) => headerCell(header, i, headers.length))}

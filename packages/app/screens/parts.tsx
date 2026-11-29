@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { NIGHT_SCHEME, NightScope } from '@acme/ui';
 import { Pressable, ScrollView, Text, View } from '@acme/ui/tw';
 
 export function ScreenFrame({ title, purpose, children }: { title: string; purpose: string; children: ReactNode }) {
@@ -28,6 +29,13 @@ export function ScreenFrame({ title, purpose, children }: { title: string; purpo
   );
 }
 
+/**
+ * A lab panel. Its face is ink in both themes, so the kit controls dropped
+ * into it must draw their dark scheme on a light page too: `NightScope`
+ * scopes Uniwind's dark theme on native (the Compose `MaterialHost` and the
+ * SwiftUI `KitHost` read it), and `NIGHT_SCHEME` redeclares the semantic
+ * tokens at their dark values on web, where `NightScope` renders nothing.
+ */
 export function Panel({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
     <View role="region" aria-label={label} className={`overflow-hidden border border-ink-700/80 bg-ink-900/90 shadow-card ${className}`}>
@@ -35,7 +43,9 @@ export function Panel({ label, children, className = '' }: { label: string; chil
         <View aria-hidden className="h-2 w-2 bg-royal-400 shadow-glow-royal" />
         <Text className="text-xs font-semibold uppercase tracking-[0.18em] text-silver-300">{label}</Text>
       </View>
-      <View className="gap-5 p-5 md:p-6">{children}</View>
+      <NightScope>
+        <View className={`${NIGHT_SCHEME} gap-5 p-5 md:p-6`}>{children}</View>
+      </NightScope>
     </View>
   );
 }

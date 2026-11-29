@@ -4,6 +4,7 @@ import { DataTable, type ColumnDef, type SortState } from './DataTable';
 import { Badge } from './Badge';
 import { Text, View } from './tw';
 import { PRESETS, PRESET_NAME } from './preset/presets';
+import { check, until } from './story-assert';
 
 type Row = { name: string; role: string; status: 'Active' | 'Invited'; logins: number };
 
@@ -239,6 +240,33 @@ const SelectionDemo = () => {
 /** A selection column for a bulk action. */
 export const Selection: Story = {
   render: () => <SelectionDemo />,
+  /**
+   * Browser check: the column is the kit Checkbox (named by its label, the
+   * text itself hidden), the header box is mixed over a partial selection,
+   * and select-all, clear-all and one row each update the header.
+   */
+  play: async ({ canvas, userEvent }) => {
+    const all = canvas.getByRole('checkbox', { name: 'Select all rows' });
+    const rows = canvas.getAllByRole('checkbox', { name: 'Select row' });
+    const states = () => rows.map((r) => r.getAttribute('aria-checked')).join(',');
+    check(rows.length === 3, `expected 3 row checkboxes, found ${rows.length}`);
+    check(canvas.queryByText('Select all rows') === null, 'the select-all label is drawn as text');
+    check(canvas.queryAllByText('Select row').length === 0, 'the row label is drawn as text');
+    check(all.getAttribute('aria-checked') === 'mixed', `one of three selected: header is ${all.getAttribute('aria-checked')}, not mixed`);
+    check(states() === 'true,false,false', `starting rows are ${states()}`);
+
+    await userEvent.click(all);
+    await until(() => all.getAttribute('aria-checked') === 'true', 'select all from mixed did not check the header');
+    check(states() === 'true,true,true', `after select all, rows are ${states()}`);
+
+    await userEvent.click(all);
+    await until(() => all.getAttribute('aria-checked') === 'false', 'clearing all did not uncheck the header');
+    check(states() === 'false,false,false', `after clear all, rows are ${states()}`);
+
+    await userEvent.click(rows[1]!);
+    await until(() => rows[1]!.getAttribute('aria-checked') === 'true', 'pressing a row did not select it');
+    check(all.getAttribute('aria-checked') === 'mixed', 'one selected row did not make the header mixed');
+  },
 };
 
 /** emptyState and errorState replace the body. */
