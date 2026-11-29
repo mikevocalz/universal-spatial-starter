@@ -4,7 +4,7 @@ import { navigationCopy } from '@acme/app/copy/navigation';
 import { isNavSymbolName } from '@acme/app/navigation/nav-symbols';
 import { useShellStore } from '@acme/app/navigation/shell-store';
 import { NATIVE_SHELL_MODEL, useNativeShellSurfaces } from '@acme/app/screens/shell/NativeShell';
-import { useBagCount } from '@acme/app/storefront/parts';
+import { useBagCount } from '@acme/app/storefront/bag-count';
 import { semantic } from '@acme/theme';
 import { useMaterialSymbolSources } from './material-symbols';
 import { CHECKED_NAV_SYMBOLS } from './symbols';

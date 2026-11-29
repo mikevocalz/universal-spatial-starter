@@ -9,7 +9,7 @@ import { nativeNavigation } from '../../navigation/NativeNavigation';
 import { entryPath, featureFlags, type NavContext, type NavEntryId } from '../../navigation/registry';
 import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
-import { useBagCount } from '../../storefront/parts';
+import { useBagCount } from '../../storefront/bag-count';
 
 const NAV_CONTEXT: NavContext = {
   app: 'mobile',

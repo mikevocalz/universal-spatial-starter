@@ -4,7 +4,7 @@ import { Text, View } from '@acme/ui/tw';
 import { productBySlug } from '../../storefront/catalog';
 import { bagCopy } from '../../storefront/copy/bag';
 import { MATERIALS } from '../../storefront/materials';
-import { useHydratedBag, pieceCount } from '../../storefront/parts';
+import { pieceCount, useHydratedBag } from '../../storefront/bag-count';
 import { RootEmptyState } from './RootEmptyState';
 
 /**

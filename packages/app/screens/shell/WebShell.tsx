@@ -1,17 +1,16 @@
 'use client';
 
-import { useEffect, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { breakpoints } from '@acme/theme';
 import { Bell, Box, Compass, Gamepad2, Layers, LayoutGrid, Menu, MessageCircle, Navigation, Pin, PinOff, Search, ShoppingBag, Sofa, Star, User, X } from '@acme/ui/icons';
-import { KineticDrawer } from '@acme/ui/motion-recipes/web';
 import { H2, H3, Header, Main, Nav, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import type { LiveNavIcon, NavEntry } from '../../navigation/registry';
 import { selectedEntryId, shellModel } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
-import { useBagCount } from '../../storefront/parts';
+import { useBagCount } from '../../storefront/bag-count';
 
 interface IconProps {
   size?: number;
@@ -43,6 +42,27 @@ type Model = (typeof MODELS)['on'];
 const everyEntry = (model: Model) => [...model.rail, ...model.actions, ...model.drawer.flatMap((section) => section.entries)];
 const SELECTABLE = { on: everyEntry(MODELS.on), off: everyEntry(MODELS.off) };
 const MENU_ID = 'site-menu';
+
+/**
+ * The drawer brings GSAP through Kinetrell, which most shell routes never
+ * otherwise load. It is fetched once the browser is idle after hydration
+ * (or on the first open, if that comes sooner), so it stays out of every
+ * route's first-load JS without delaying the first open.
+ */
+const loadDrawer = () => import('@acme/ui/motion-recipes/web');
+const KineticDrawer = lazy(() => loadDrawer().then((m) => ({ default: m.KineticDrawer })));
+function usePreloadDrawer(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const preload = () => void loadDrawer();
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(preload, 1500);
+    return () => window.clearTimeout(id);
+  }, [enabled]);
+}
 
 /** The drawer pins beside the content from `xl` (1280 px); narrower windows keep the modal drawer. */
 const PIN_QUERY = `(min-width: ${breakpoints.xl})`;
@@ -189,7 +209,11 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
   const canPin = useCanPin();
   const pinnedVisible = hasDrawer && pinned && canPin;
   const selectedId = selectedEntryId(pathname, SELECTABLE[key]);
+  // Mounted from the first open on, so the close animation can still play.
+  const [drawerWanted, setDrawerWanted] = useState(false);
+  if (menuOpen && !drawerWanted) setDrawerWanted(true);
 
+  usePreloadDrawer(hasDrawer);
   useEffect(() => {
     void useShellStore.persist.rehydrate();
   }, []);
@@ -267,16 +291,20 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
           <View className="shrink-0 pb-[calc(var(--spacing)*5+env(safe-area-inset-bottom))]" />
         )}
       </Nav>
-      <KineticDrawer
-        id={MENU_ID}
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        label={navigationCopy.menuTitle}
-        overlayClassName="expanded:right-20"
-        className="w-80 max-w-full bg-surface-raised shadow-card"
-      >
-        <DrawerContents model={model} selectedId={selectedId} mode="modal" onNavigate={() => setMenuOpen(false)} />
-      </KineticDrawer>
+      {drawerWanted ? (
+        <Suspense fallback={null}>
+          <KineticDrawer
+            id={MENU_ID}
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            label={navigationCopy.menuTitle}
+            overlayClassName="expanded:right-20"
+            className="w-80 max-w-full bg-surface-raised shadow-card"
+          >
+            <DrawerContents model={model} selectedId={selectedId} mode="modal" onNavigate={() => setMenuOpen(false)} />
+          </KineticDrawer>
+        </Suspense>
+      ) : null}
     </View>
   );
 }

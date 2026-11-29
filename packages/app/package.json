@@ -23,6 +23,7 @@
     "./storefront/catalog": "./storefront/catalog.ts",
     "./storefront/quote": "./storefront/quote.ts",
     "./storefront/parts": "./storefront/parts.tsx",
+    "./storefront/bag-count": "./storefront/bag-count.ts",
     "./screens/labs/directions/IndexHome": "./screens/labs/directions/IndexHome.tsx",
     "./screens/labs/directions/IndexProduct": "./screens/labs/directions/IndexProduct.tsx",
     "./screens/labs/directions/IndexBag": "./screens/labs/directions/IndexBag.tsx",

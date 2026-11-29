@@ -5,6 +5,7 @@ import { Pressable, Text, View } from '@acme/ui/tw';
 import { Photo } from '@acme/ui/Photo';
 import { swatchImage } from '@acme/assets/images';
 import { useBagStore } from './bag-store.ts';
+import { pieceCount, useBagCount, useHydratedBag } from './bag-count.ts';
 import { bagCopy } from './copy/bag.ts';
 import { productCopy } from './copy/product.ts';
 import type { Product } from './catalog.ts';
@@ -17,19 +18,6 @@ export type QuoteAction = (previous: BagQuote, lines: readonly BagLineInput[]) =
 
 export const EMPTY_QUOTE: BagQuote = { lines: [], count: 0, subtotal: { amount: 0, currency: 'USD' } };
 
-/** Rehydrates the session bag once on the client; the server render is always empty. */
-export function useHydratedBag() {
-  useEffect(() => {
-    void useBagStore.persist.rehydrate();
-  }, []);
-  return useBagStore((s) => s.lines);
-}
-
-export function useBagCount(): number {
-  const lines = useHydratedBag();
-  return lines.reduce((n, l) => n + l.quantity, 0);
-}
-
 /** Re-prices on the server whenever the bag's choices change. */
 export function useBagQuote(action: QuoteAction): { quote: BagQuote; pending: boolean; hydrated: boolean } {
   const lines = useHydratedBag();
@@ -40,8 +28,6 @@ export function useBagQuote(action: QuoteAction): { quote: BagQuote; pending: bo
   }, [lines, dispatch]);
   return { quote, pending, hydrated };
 }
-
-export const pieceCount = (n: number) => (n === 1 ? bagCopy.countOne : bagCopy.countMany(n));
 
 /** Prices are set in tabular lining figures so a column of them aligns. */
 export function Price({ money, from, className }: { money: Money; from?: boolean; className?: string }) {
