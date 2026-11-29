@@ -267,6 +267,10 @@
   --transition-duration-page-lg: 950ms;
   --transition-duration-page-xl: 1300ms;
   --scale-page-hover: 1.03;
+  --transition-duration-kinetic-micro: 160ms;
+  --transition-duration-kinetic-quick: 240ms;
+  --transition-duration-kinetic-standard: 320ms;
+  --transition-duration-kinetic-narrative: 560ms;
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
@@ -374,6 +378,10 @@
   --duration-page-md: 720ms;
   --duration-page-lg: 950ms;
   --duration-page-xl: 1300ms;
+  --duration-kinetic-micro: 160ms;
+  --duration-kinetic-quick: 240ms;
+  --duration-kinetic-standard: 320ms;
+  --duration-kinetic-narrative: 560ms;
   --duration-motion-tap: 120ms;
   --duration-motion-tap-reduced: 120ms;
   --duration-motion-step: 200ms;

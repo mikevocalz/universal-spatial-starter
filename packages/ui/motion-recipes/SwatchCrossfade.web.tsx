@@ -1,0 +1,76 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { createGsapTimeline } from 'kinetrell/web/gsap';
+import { GsapMotionProvider, Motion, useBrowserReducedMotion } from 'kinetrell/web/react';
+import { useInstanceStore, useStore } from '../use-instance-store';
+import { compiledMaterialBlend, compiledSwatchCrossfade } from './grammar.ts';
+import type { WebTimeline } from './in-view.web.ts';
+import { layerKeys, layerTarget, type MaterialSwap, type SwatchCrossfadeProps } from './SwatchCrossfade.types.ts';
+
+function useSwapState(key: string) {
+  const store = useInstanceStore(() => ({ current: key, previous: null as string | null }));
+  const current = useStore(store, (s) => s.current);
+  const previous = useStore(store, (s) => s.previous);
+  useEffect(() => {
+    const was = store.getState().current;
+    if (was !== key) store.setState({ current: key, previous: was });
+  }, [key, store]);
+  return { store, current, previous };
+}
+
+/**
+ * Web: the incoming layer mounts, the provider sees both targets and builds
+ * the timeline, which plays; on completion the old photo is dropped.
+ */
+export function SwatchCrossfade({ swatchKey, renderSwatch, className }: SwatchCrossfadeProps) {
+  const { store, current, previous } = useSwapState(swatchKey);
+  const reduced = useBrowserReducedMotion('system');
+  const onTimeline = useCallback(
+    (tl: WebTimeline) => {
+      if (!tl) return;
+      const settle = () => store.setState({ previous: null });
+      if (reduced) queueMicrotask(settle);
+      else tl.eventCallback('onComplete', settle);
+    },
+    [reduced, store],
+  );
+  return (
+    <GsapMotionProvider motion={compiledSwatchCrossfade} reducedMotion="system" onTimeline={onTimeline}>
+      <div className={`relative overflow-hidden ${className ?? ''}`}>
+        {layerKeys(current, previous).map((key) => (
+          <Motion.div key={key} target={layerTarget(key, current, previous)} className="absolute inset-0">
+            {renderSwatch(key)}
+          </Motion.div>
+        ))}
+      </div>
+    </GsapMotionProvider>
+  );
+}
+
+/** Web: a GSAP timeline over a plain object; `mix()` reads that object. */
+export function useMaterialSwap(materialKey: string): MaterialSwap {
+  const { store, current, previous } = useSwapState(materialKey);
+  const reduced = useBrowserReducedMotion('system');
+  const blend = useRef({ mix: 1 });
+
+  useEffect(() => {
+    if (previous === null) return;
+    const settle = () => store.setState({ previous: null });
+    if (reduced) {
+      blend.current.mix = 1;
+      settle();
+      return;
+    }
+    const timeline = createGsapTimeline(compiledMaterialBlend, { blend: blend.current }, { paused: true });
+    timeline.eventCallback('onComplete', settle);
+    timeline.play();
+    return () => {
+      timeline.kill();
+    };
+  }, [current, previous, reduced, store]);
+
+  return useMemo(
+    () => ({ from: previous, to: current, mix: () => (store.getState().previous === null ? 1 : blend.current.mix) }),
+    [current, previous, store],
+  );
+}

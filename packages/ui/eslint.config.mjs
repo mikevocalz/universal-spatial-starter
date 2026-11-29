@@ -1,7 +1,10 @@
 import { baseConfig } from '@acme/config/eslint/base.mjs';
 import { atAnyDepth, barrelRules } from '@acme/config/eslint/barrels.mjs';
 import {
+  FORBID_BACKEND_DIRECT,
+  FORBID_DEEP_IMPORTS,
   FORBID_DOMAIN_FROM_UI,
+  FORBID_KINETRELL_WEB_FROM_NATIVE,
   FORBID_WEB_RENDERING_FROM_NATIVE,
 } from '@acme/config/eslint/boundaries.mjs';
 
@@ -53,5 +56,24 @@ const grandfatheredImports = [
 
 export default [
   ...baseConfig([...FORBID_DOMAIN_FROM_UI, ...FORBID_WEB_RENDERING_FROM_NATIVE]),
+  {
+    // A later no-restricted-imports entry replaces the earlier one, so the
+    // native block repeats the package-wide patterns.
+    files: ['**/*.native.ts', '**/*.native.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...FORBID_BACKEND_DIRECT,
+            ...FORBID_DEEP_IMPORTS,
+            ...FORBID_DOMAIN_FROM_UI,
+            ...FORBID_WEB_RENDERING_FROM_NATIVE,
+            ...FORBID_KINETRELL_WEB_FROM_NATIVE,
+          ],
+        },
+      ],
+    },
+  },
   barrelRules({ packageDir: import.meta.dirname, grandfatheredBarrels, grandfatheredImports }),
 ];

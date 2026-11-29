@@ -5,23 +5,33 @@
  */
 
 // Browser motion/rendering systems must not enter the native app or shared
-// package code that Metro can resolve.
+// package code that Metro can resolve. Anchored to the package names: a
+// gitignore-style `gsap` group also matched `kinetrell/web/gsap`, which is
+// the sanctioned route to GSAP (law 6, docs/motion/GRAMMAR.md).
 export const FORBID_WEB_RENDERING_FROM_NATIVE = [
   {
-    group: [
-      'gsap',
-      'gsap/*',
-      'framer-motion',
-      'framer-motion/*',
-      'lenis',
-      'lenis/*',
-      '@react-three/fiber',
-      '@react-three/fiber/*',
-      '@react-three/drei',
-      '@react-three/drei/*',
-    ],
+    regex: '^(gsap|@gsap/react|framer-motion|lenis|@react-three/fiber|@react-three/drei)(/.*)?$',
     message:
-      'Browser-only animation/rendering libraries stay in apps/web or *.web files; native uses Reanimated and Gesture Handler.',
+      'Browser-only animation/rendering libraries stay out of native and shared code. Motion goes through Kinetrell (kinetrell/web/* in *.web files); three.js scenes stay in apps/web or *.web files.',
+  },
+];
+
+// Kinetrell's browser adapters pull in GSAP and Lenis; native code uses
+// kinetrell/native.
+export const FORBID_KINETRELL_WEB_FROM_NATIVE = [
+  {
+    regex: '^kinetrell/web/.*$',
+    message: 'kinetrell/web/* is browser-only. Native motion uses kinetrell/native.',
+  },
+];
+
+// Law 6: Kinetrell is the only motion API in app code. Reanimated and the
+// web engines are reached through it (kinetrell/native, kinetrell/web/*).
+export const FORBID_MOTION_OUTSIDE_KINETRELL = [
+  {
+    regex: '^(gsap|@gsap/react|framer-motion|motion|lenis|react-native-reanimated|@legendapp/motion)(/.*)?$',
+    message:
+      'Kinetrell is the only motion API in app code (law 6). Define the motion in @acme/ui/motion-recipes and run it through kinetrell/native or kinetrell/web/*.',
   },
 ];
 

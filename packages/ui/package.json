@@ -27,7 +27,9 @@
     "./native": "./native.ts",
     "./admin": "./admin/index.ts",
     "./adaptive-panes": "./adaptive-panes/index.tsx",
-    "./adaptive-panes/parts": "./adaptive-panes/parts.ts"
+    "./adaptive-panes/parts": "./adaptive-panes/parts.ts",
+    "./motion-recipes": "./motion-recipes/index.ts",
+    "./motion-recipes/web": "./motion-recipes/web.ts"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",
@@ -51,6 +53,7 @@
     "@tanstack/react-virtual": "catalog:",
     "expo-drag-drop-content-view": "catalog:",
     "expo-paste-input": "catalog:",
+    "kinetrell": "catalog:",
     "lucide-react": "catalog:",
     "lucide-react-native": "catalog:",
     "react-native-audio-api": "catalog:",
@@ -77,6 +80,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
+    "@acme/assets": "workspace:*",
     "@acme/config": "workspace:*",
     "@expo/dom-webview": "catalog:",
     "@storybook/react-vite": "catalog:",
