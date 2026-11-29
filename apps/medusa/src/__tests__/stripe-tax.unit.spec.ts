@@ -82,6 +82,9 @@ describe("tax provider choice", () => {
     STORE_CORS: "https://atelier.example",
     ADMIN_CORS: "https://commerce.atelier.example",
     AUTH_CORS: "https://atelier.example",
+    // Required against a remote database since M2 (src/env.ts).
+    BETTER_AUTH_JWKS_URL: "https://atelier.example/api/auth/jwks",
+    BETTER_AUTH_ISSUER: "https://atelier.example",
   }
 
   it("picks Stripe Tax whenever a Stripe key is set", () => {
