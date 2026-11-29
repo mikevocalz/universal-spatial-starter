@@ -3,9 +3,9 @@
 /// <reference path="./webp.d.ts" />
 import type { ImageAsset } from './types';
 
-import homeHero from './heroes/home-hero-2560.webp';
-import collectionDiningHero from './heroes/collection-dining-hero-2560.webp';
-import showroomHero from './heroes/showroom-hero-2560.webp';
+import homeHero from './heroes/home-hero-3072.webp';
+import collectionDiningHero from './heroes/collection-dining-hero-3072.webp';
+import showroomHero from './heroes/showroom-hero-3072.webp';
 import arcSofaPackshot from './products/arc-sofa-packshot-928.webp';
 import arcSofaLifestyle from './products/arc-sofa-lifestyle-1264.webp';
 import formLoungeChairPackshot from './products/form-lounge-chair-packshot-960.webp';
@@ -30,9 +30,9 @@ import walnut from './swatches/walnut-1024.webp';
 import travertine from './swatches/travertine-1024.webp';
 
 export const IMAGES = {
-  'heroes/home-hero': { src: homeHero, width: 2560, height: 1440, placeholder: 'data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoQAAkAA4BaJQBOgCPKj/4AAP7JWzMMWUlfgZ51pQyjeiOnKeWHSGkeCu8P7lzRSRkaXuWikOWoK+gA' },
-  'heroes/collection-dining-hero': { src: collectionDiningHero, width: 2560, height: 1440, placeholder: 'data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAkAA4BaJYgCdADDdolBAAD+Xy6fd5P0x7PuUIYJHlTwixhcxw8WUDtHCc5V6qDuOcHSHjCaYMF7IcnwAA==' },
-  'heroes/showroom-hero': { src: showroomHero, width: 2560, height: 1440, placeholder: 'data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoQAAkAA4BaJQBOgBlxVDWAAP33RQWan1rgBtHzPTgXF/C2IuNq/ChftAtNade1oj5QmO2QWQ9gAA==' },
+  'heroes/home-hero': { src: homeHero, width: 3072, height: 1728, placeholder: 'data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoQAAkAA4BaJQBOgCPKj/4AAP7JWzMMWUlfgZ51pQyjeiOnKeWHSGkeCu8P7lzRSRkaXuWikOWoK+gA' },
+  'heroes/collection-dining-hero': { src: collectionDiningHero, width: 3072, height: 1728, placeholder: 'data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAkAA4BaJYgCdADDdolBAAD+Xy6fd5P0x7PuUIYJHlTwixhcxw8WUDtHCc5V6qDuOcHSHjCaYMF7IcnwAA==' },
+  'heroes/showroom-hero': { src: showroomHero, width: 3072, height: 1728, placeholder: 'data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoQAAkAA4BaJQBOgBlxVDWAAP33RQWan1rgBtHzPTgXF/C2IuNq/ChftAtNade1oj5QmO2QWQ9gAA==' },
   'products/arc-sofa-packshot': { src: arcSofaPackshot, width: 928, height: 1152, placeholder: 'data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwBACdASoQABQAPu1iqU2ppaQiMAgBMB2JZQC7ACHfaQqbuVgZu8vyKwAA/ucY/Brr5ob+eb4vQI8ktELq96I4e44CJUnn4dVVbQitQdGAAA==' },
   'products/arc-sofa-lifestyle': { src: arcSofaLifestyle, width: 1264, height: 848, placeholder: 'data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAsAA4BaJQBOgBhl11HYwAD+4om3bt3IGy++pelmmmbvCck8GT6k31ANkUps1Vj7+JLMfFhIO0NgauGS0dz6XAAAAA==' },
   'products/form-lounge-chair-packshot': { src: formLoungeChairPackshot, width: 960, height: 1200, placeholder: 'data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoQABQAPu1iqU2ppaOvMAgB4B2JYgCdMoADTe1JhKVB7IAA/u1YDEWEqwSvH/12eoUuXLTy+g+wzR1qKXise41j+ij93MyzKgB5lY1kKzyPkkpaS2/1UBqAAAA=' },

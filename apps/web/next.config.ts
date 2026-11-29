@@ -38,13 +38,20 @@ const nextConfig: NextConfig = {
     // still serves a stylesheet. TRADE-OFF: inlined CSS can't be cached
     // separately from the HTML, so returning visitors re-download it each
     // navigation; drop this if the audience is repeat-visit heavy.
-    inlineCss: true,
+    inlineCss: false,
   },
 
   // Dev DX: forwards browser console output into the terminal. Lived at
   // `experimental.browserDebugInfoInTerminal` until 16.3.1 moved it here.
   logging: {
     browserToTerminal: true,
+  },
+  // AVIF first: the storefront's photographs (fabric close-ups, limewash walls)
+  // come out smaller than WebP at the same quality, and every byte ahead of
+  // the LCP photo counts under Lighthouse's simulated Slow 4G
+  // (docs/evidence/W1/PERF.md). Browsers without AVIF get WebP.
+  images: {
+    formats: ['image/avif', 'image/webp'],
   },
   cacheComponents: true,
   partialPrefetching: true,

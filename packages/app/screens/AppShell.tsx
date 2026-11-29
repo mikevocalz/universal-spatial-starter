@@ -118,9 +118,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const destinations = barEntries(placement.rail);
   const hasMenu = MENU_ENTRIES.length > 0;
   const railWidth = placement.hardwareWidth || (placement.expanded ? EXPANDED_RAIL_WIDTH : RAIL_WIDTH) + insets.right;
-  // The W1 direction renders show a storefront without the starter shell,
-  // which W2 replaces; every hook above still runs, so hook order is stable.
-  const chromeless = pathname.startsWith('/labs/directions/');
   const menuButton = (
     <Pressable
       role="button"
@@ -178,8 +175,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       {placement.menuInRail && hasMenu ? <View className="shrink-0 items-center border-t border-border py-3">{menuButton}</View> : null}
     </Nav>
   );
-
-  if (chromeless) return <>{children}</>;
 
   return (
     <SafeArea edges={['top', 'bottom']} style={{ direction: 'ltr' }} className={`min-h-0 flex-1 bg-bg ${placement.rail ? 'flex-row' : ''}`}>

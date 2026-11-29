@@ -22,10 +22,10 @@
     "./storefront/catalog": "./storefront/catalog.ts",
     "./storefront/quote": "./storefront/quote.ts",
     "./storefront/parts": "./storefront/parts.tsx",
-    "./screens/labs/directions/Plinth": "./screens/labs/directions/Plinth.tsx",
-    "./screens/labs/directions/Evening": "./screens/labs/directions/Evening.tsx",
-    "./screens/labs/directions/MaterialIndex": "./screens/labs/directions/MaterialIndex.tsx",
-    "./storefront/copy": "./storefront/copy.ts"
+    "./screens/labs/directions/IndexHome": "./screens/labs/directions/IndexHome.tsx",
+    "./screens/labs/directions/IndexProduct": "./screens/labs/directions/IndexProduct.tsx",
+    "./screens/labs/directions/IndexBag": "./screens/labs/directions/IndexBag.tsx",
+    "./storefront/copy/bag": "./storefront/copy/bag.ts"
   },
   "sideEffects": false,
   "scripts": {

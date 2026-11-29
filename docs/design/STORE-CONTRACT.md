@@ -1,6 +1,6 @@
 # Store contract: Index
 
-The spec that storefront screens are built and critiqued against. Direction: Index (DIRECTIONS.md). Template: `atelier-designer-pro/references/store-contract.md`. Copy lives in `packages/app/storefront/copy.ts` until W5 moves each object into its Payload global (`shop-home`, `product-page`, `bag`).
+The spec that storefront screens are built and critiqued against. Direction: Index (DIRECTIONS.md). Template: `atelier-designer-pro/references/store-contract.md`. Copy lives in `packages/app/storefront/copy/` (one module per screen) until W5 moves each object into its Payload global (`shop-home`, `product-page`, `bag`).
 
 ## 1. Product page anatomy
 
@@ -55,7 +55,7 @@ Not yet shown, waiting on data: lead time per material and returns (BRIEF.md "Op
 | B3 | Product page, below the buy box | View in your room | W7, once a model is approved |
 | B4–B7 | Spaces, Showroom, Account, Studio+ | As in the master prompt W1 | Their workstreams |
 
-B1 modules, desktop 12 columns, as built (`packages/app/screens/labs/directions/MaterialIndex.tsx:EditorialB1`). Every action opens a live product page; the collection, delivery and material pages are not built yet, so no module links to them.
+B1 modules, desktop 12 columns, as built (`packages/app/screens/labs/directions/IndexHome.tsx:EditorialB1`). Every action opens a live product page; the collection, delivery and material pages are not built yet, so no module links to them.
 
 | Module | Span | Content | Action | Compact order |
 | --- | --- | --- | --- | --- |
