@@ -51,7 +51,6 @@
     "@tanstack/react-virtual": "catalog:",
     "expo-drag-drop-content-view": "catalog:",
     "expo-paste-input": "catalog:",
-    "expo-symbols": "catalog:",
     "lucide-react": "catalog:",
     "lucide-react-native": "catalog:",
     "react-native-audio-api": "catalog:",
