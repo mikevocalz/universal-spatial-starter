@@ -30,7 +30,7 @@
     "./adaptive-panes/parts": "./adaptive-panes/parts.ts",
     "./motion-recipes": "./motion-recipes/index.ts",
     "./motion-recipes/web": "./motion-recipes/web.ts",
-        "./Photo": "./Photo.tsx",
+    "./Photo": "./Photo.tsx",
     "./bento": "./bento/BentoGrid.tsx",
     "./bento/rules": "./bento/rules.ts"
   },
