@@ -80,9 +80,33 @@ type Client = ReturnType<typeof buildClient>;
 type FetchReply = { data: unknown; error: ClientError | null };
 
 /** `$fetch` with `throw: false`, typed loosely: the passkey and session routes return JSON we read field by field. */
-async function call(client: Client, path: string, init: { method: 'GET' | 'POST'; body?: unknown; query?: Record<string, string> }): Promise<FetchReply> {
+interface CallInit {
+  method: 'GET' | 'POST';
+  body?: unknown;
+  query?: Record<string, string>;
+  headers?: Record<string, string>;
+  /** Receives the reply's cookies as a `cookie` header value (`name=value; ...`). */
+  onCookies?: (cookie: string) => void;
+}
+
+/** `name=value` pairs from a Set-Cookie header, which fetch joins with commas. */
+export function cookiePairs(setCookie: string | null): string {
+  if (!setCookie) return '';
+  return setCookie
+    .split(/,(?=\s*[^;,=\s]+=)/)
+    .map((part) => part.split(';')[0]?.trim() ?? '')
+    .filter((pair) => pair.includes('='))
+    .join('; ');
+}
+
+/** `$fetch` with `throw: false`, typed loosely: the passkey and session routes return JSON we read field by field. */
+async function call(client: Client, path: string, { onCookies, ...init }: CallInit): Promise<FetchReply> {
   try {
-    return (await client.$fetch(path, { ...init, throw: false })) as FetchReply;
+    return (await client.$fetch(path, {
+      ...init,
+      throw: false,
+      ...(onCookies === undefined ? {} : { onResponse: (context: { response: Response }) => onCookies(cookiePairs(context.response.headers.get('set-cookie'))) }),
+    })) as FetchReply;
   } catch (thrown) {
     const failed = thrownToAuthResult(thrown);
     return { data: null, error: failed.ok ? null : { code: failed.error.code, message: failed.error.message, status: 0, statusText: '' } };
@@ -98,7 +122,11 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
 
   /** Native passkey sign-in: options from the server, the platform sheet, then verification. */
   async function nativePasskeySignIn(authenticator: PasskeyAuthenticator): Promise<AuthResult> {
-    const options = await call(client, '/passkey/generate-authenticate-options', { method: 'GET' });
+    // Native sends no cookies (credentials: 'omit'), but the passkey plugin
+    // keeps the challenge in a signed cookie on the options reply and reads
+    // it back on verification. It is carried by hand from one to the other.
+    let challenge = '';
+    const options = await call(client, '/passkey/generate-authenticate-options', { method: 'GET', onCookies: (c) => (challenge = c) });
     if (options.error !== null || options.data === null) return toAuthResult({ error: options.error ?? missingReply() });
     let response: Record<string, unknown>;
     try {
@@ -107,13 +135,14 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
       return { ok: false, error: authenticatorFailure(thrown) };
     }
     const { clientExtensionResults: _ignored, ...body } = response;
-    const verified = await call(client, '/passkey/verify-authentication', { method: 'POST', body: { response: body } });
+    const verified = await call(client, '/passkey/verify-authentication', { method: 'POST', body: { response: body }, ...(challenge === '' ? {} : { headers: { cookie: challenge } }) });
     if (verified.error === null) client.$store.notify('$sessionSignal');
     return toAuthResult(verified);
   }
 
   async function nativeAddPasskey(authenticator: PasskeyAuthenticator, name: string | undefined): Promise<AuthResult> {
-    const options = await call(client, '/passkey/generate-register-options', { method: 'GET', ...(name === undefined ? {} : { query: { name } }) });
+    let challenge = '';
+    const options = await call(client, '/passkey/generate-register-options', { method: 'GET', onCookies: (c) => (challenge = c), ...(name === undefined ? {} : { query: { name } }) });
     if (options.error !== null || options.data === null) return toAuthResult({ error: options.error ?? missingReply() });
     let response: Record<string, unknown>;
     try {
@@ -122,7 +151,13 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
       return { ok: false, error: authenticatorFailure(thrown) };
     }
     const { clientExtensionResults: _ignored, ...body } = response;
-    return toAuthResult(await call(client, '/passkey/verify-registration', { method: 'POST', body: { response: body, ...(name === undefined ? {} : { name }) } }));
+    return toAuthResult(
+      await call(client, '/passkey/verify-registration', {
+        method: 'POST',
+        body: { response: body, ...(name === undefined ? {} : { name }) },
+        ...(challenge === '' ? {} : { headers: { cookie: challenge } }),
+      }),
+    );
   }
 
   async function signIn(request: SignInRequest): Promise<AuthResult> {

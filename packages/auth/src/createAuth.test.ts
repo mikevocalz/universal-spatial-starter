@@ -2,7 +2,7 @@
 // for each method, and how each reply folds into an AuthResult. No server runs.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { createAuth } from './createAuth.ts';
+import { cookiePairs, createAuth } from './createAuth.ts';
 import type { PasskeyAuthenticator } from './passkey.ts';
 
 const realFetch = globalThis.fetch;
@@ -282,4 +282,21 @@ test('native sign-out forgets the token even when the server call fails', async 
   assert.equal(result.ok, false);
   assert.equal(seen[0]?.url, `${BASE}/payload-api/auth/sign-out`);
   assert.equal(store.peek(), null);
+});
+
+test('native passkey carries the challenge cookie from the options reply to verification', async () => {
+  const store = memoryStore('tok-1');
+  const seen = stubFetch(
+    { status: 200, body: { challenge: 'ch', rpId: 'shop.example' }, headers: { 'set-cookie': 'better-auth.better-auth-passkey=abc.sig; Path=/; HttpOnly; SameSite=Lax' } },
+    { status: 200, body: { session: { id: 's' } } },
+  );
+  await createAuth({ baseURL: BASE, tokenStore: store, appOrigin: 'spatialstarter://', passkeyAuthenticator: fakeAuthenticator() }).signIn({ method: 'passkey' });
+  assert.equal(seen[1]?.url, `${BASE}/payload-api/auth/passkey/verify-authentication`);
+  assert.equal(seen[1]?.headers.cookie, 'better-auth.better-auth-passkey=abc.sig');
+  assert.equal(seen[1]?.headers.authorization, 'Bearer tok-1');
+});
+
+test('cookiePairs keeps name=value pairs from a comma-joined Set-Cookie', () => {
+  assert.equal(cookiePairs('a=1; Path=/; Expires=Wed, 21 Oct 2026 07:28:00 GMT, b=2; HttpOnly'), 'a=1; b=2');
+  assert.equal(cookiePairs(null), '');
 });
