@@ -10,7 +10,6 @@ import { navigationCopy } from '../../copy/navigation';
 import type { LiveNavIcon, NavEntry } from '../../navigation/registry';
 import { selectedEntryId, shellModel } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
-import { GuestBagMerge } from '../../account/use-guest-bag-merge';
 import { useBagCount } from '../../storefront/bag-count';
 
 interface IconProps {
@@ -198,6 +197,13 @@ function DrawerContents({ model, selectedId, mode, canPin, onNavigate }: { model
  * The drawer opens from the left and its overlay stops at the rail. From `xl`
  * it can be pinned beside the content; the rail never moves.
  */
+// The guest bag merge pulls in the auth client (Better Auth, WebAuthn). It
+// mounts on the client only, from its own chunk, so no route's first load
+// pays for it and the server render never reads the session.
+const GuestBagMerge = lazy(() => import('../../account/use-guest-bag-merge').then((m) => ({ default: m.GuestBagMerge })));
+const subscribeNothing = () => () => undefined;
+const useOnClient = () => useSyncExternalStore(subscribeNothing, () => true, () => false);
+
 export function WebShell({ labs, children }: { labs: boolean; children: ReactNode }) {
   const key = labs ? 'on' : 'off';
   const model = MODELS[key];
@@ -208,6 +214,7 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
   const setMenuOpen = useShellStore((s) => s.setMenuOpen);
   const setPinned = useShellStore((s) => s.setPinned);
   const canPin = useCanPin();
+  const onClient = useOnClient();
   const pinnedVisible = hasDrawer && pinned && canPin;
   const selectedId = selectedEntryId(pathname, SELECTABLE[key]);
   // Mounted from the first open on, so the close animation can still play.
@@ -227,7 +234,11 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
 
   return (
     <View style={{ direction: 'ltr' }} className="min-h-0 flex-1 flex-row bg-bg">
-      <GuestBagMerge />
+      {onClient ? (
+        <Suspense fallback={null}>
+          <GuestBagMerge />
+        </Suspense>
+      ) : null}
       <Link href="#main">
         <View className="absolute left-2 top-2 z-(--z-toast) -translate-y-24 bg-cta px-4 py-3 in-focus:translate-y-0">
           <Text className="font-sans text-base font-semibold text-on-cta">{navigationCopy.skipToContent}</Text>
