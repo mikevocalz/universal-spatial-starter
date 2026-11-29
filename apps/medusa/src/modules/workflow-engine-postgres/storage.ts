@@ -103,8 +103,20 @@ function nextIntervalStart(interval: number, from = Date.now()): number {
   return (Math.floor(from / interval) + 1) * interval
 }
 
-function optionsHash(options: SchedulerOptions): string {
-  return createHash("sha1").update(JSON.stringify(options)).digest("hex").slice(0, 16)
+/** JSON with sorted keys: jsonb reorders object keys, so a plain stringify of the stored row would not match. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value as Record<string, unknown>)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`)
+      .join(",")}}`
+  }
+  return JSON.stringify(value)
+}
+
+export function optionsHash(options: SchedulerOptions): string {
+  return createHash("sha1").update(canonical(options)).digest("hex").slice(0, 16)
 }
 
 export class PostgresDistributedTransactionStorage implements IDistributedTransactionStorage, IDistributedSchedulerStorage {

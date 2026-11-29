@@ -308,6 +308,35 @@ describe("5. background job retries", () => {
   })
 })
 
+describe("5b. scheduled jobs", () => {
+  it("registers every scheduled job, M4's included, on the worker only", async () => {
+    const rows = await sql<{ job_id: string }>(cluster.database, `select job_id from medusa_infra.workflow_schedule order by 1`)
+    const ids = rows.map((r) => r.job_id)
+    expect(ids).toEqual(expect.arrayContaining(["job-cancel-expired-authorizations", "job-release-expired-delivery-holds", "job-infra-probe-tick"]))
+    for (const id of ["job-cancel-expired-authorizations", "job-release-expired-delivery-holds"]) {
+      const [next] = await sql<{ n: number }>(
+        cluster.database,
+        `select count(*)::int as n from medusa_jobs.job where name = 'medusa-workflows-jobs' and data->>'jobId' = $1 and state = 'created'`,
+        [id]
+      )
+      expect(next!.n).toBe(1)
+    }
+  })
+
+  it("runs an interval job on the worker, once per slot, through a worker restart", async () => {
+    const ticks = async () => sql<{ ref: string; instance: string }>(cluster.database, `select ref, instance from infra_probe.record where kind = 'tick' order by id`)
+    const before = (await ticks()).length
+    await until("three ticks", async () => (await ticks()).length >= before + 3, 30_000)
+    await W.kill("SIGKILL")
+    W = await start("W")
+    const seen = (await ticks()).length
+    await until("ticks after the restart", async () => (await ticks()).length >= seen + 2, 60_000)
+    const all = await ticks()
+    expect(all.every((t) => t.instance === "W")).toBe(true)
+    expect(new Set(all.map((t) => t.ref)).size).toBe(all.length)
+  })
+})
+
 describe("6. multi-instance: two servers and a worker share events, locks, workflows and cache", () => {
   it("runs one lock holder at a time across both servers", async () => {
     const key = `probe-lock-${ref()}`

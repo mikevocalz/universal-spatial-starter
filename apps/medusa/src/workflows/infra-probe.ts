@@ -81,8 +81,11 @@ export const infraProbeCrashWorkflow = createWorkflow(
 )
 
 // --- flaky: fails once, so it finishes on a worker; the caller waits through LISTEN/NOTIFY.
+// The orchestrator publishes to other instances only for flows with async
+// steps (workflow-orchestrator.js, notify: `if (publish && isFlowAsync)`), as
+// the Redis engine does, so this step is async.
 const flaky = createStep(
-  { name: "infra-probe-flaky", maxRetries: 3, retryInterval: 1 },
+  { name: "infra-probe-flaky", async: true, backgroundExecution: true, maxRetries: 3, retryInterval: 1 },
   async ({ ref }: Input, { container }) => {
     await record(container, "flaky-attempt", ref)
     if ((await count(container, "flaky-attempt", ref)) < 2) throw new Error("infra probe: first attempt fails")
