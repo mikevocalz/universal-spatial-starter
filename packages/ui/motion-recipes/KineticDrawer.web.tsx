@@ -23,6 +23,8 @@ export interface KineticDrawerProps {
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+/** Rendered and not hidden by CSS (`display: none`, `visibility: hidden`), so Tab can reach it. */
+const isReachable = (el: HTMLElement) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 
 /**
  * Web drawer from the left edge (navigation spec: the drawer always opens from
@@ -39,10 +41,6 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
   const close = useEffectEvent(() => onClose());
 
   useEffect(() => {
-    if (open && mounted) panel.current?.focus();
-  }, [open, mounted]);
-
-  useEffect(() => {
     if (!open) return;
     opener.current = document.activeElement;
     const onKey = (e: KeyboardEvent) => {
@@ -52,7 +50,7 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
         return;
       }
       if (e.key !== 'Tab' || !panel.current) return;
-      const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isReachable);
       if (items.length === 0) {
         e.preventDefault();
         return;
@@ -73,6 +71,12 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
       if (opener.current instanceof HTMLElement) opener.current.focus();
     };
   }, [open]);
+
+  // Declared after the effect above so that, on a mount that is already open
+  // (a lazily loaded drawer), the opener is saved before focus moves in.
+  useEffect(() => {
+    if (open && mounted) panel.current?.focus();
+  }, [open, mounted]);
 
   if (!mounted) return null;
   return (

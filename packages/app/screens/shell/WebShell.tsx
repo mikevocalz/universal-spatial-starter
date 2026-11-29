@@ -131,7 +131,7 @@ function Destination({ entry, selected, layout }: { entry: NavEntry; selected: b
   );
 }
 
-function DrawerContents({ model, selectedId, mode, onNavigate }: { model: Model; selectedId: string | null; mode: 'modal' | 'pinned'; onNavigate: () => void }) {
+function DrawerContents({ model, selectedId, mode, canPin, onNavigate }: { model: Model; selectedId: string | null; mode: 'modal' | 'pinned'; canPin: boolean; onNavigate: () => void }) {
   const setPinned = useShellStore((s) => s.setPinned);
   const setMenuOpen = useShellStore((s) => s.setMenuOpen);
   return (
@@ -139,7 +139,7 @@ function DrawerContents({ model, selectedId, mode, onNavigate }: { model: Model;
       <View className="min-h-12 flex-row items-center justify-between gap-2 border-b border-border pb-3">
         <H2 className="my-0 font-display text-xl font-bold text-text">{navigationCopy.menuTitle}</H2>
         <View className="flex-row items-center gap-1">
-          {mode === 'modal' ? (
+          {mode === 'modal' && canPin ? (
             <Pressable
               role="button"
               aria-label={navigationCopy.pinMenu}
@@ -147,15 +147,15 @@ function DrawerContents({ model, selectedId, mode, onNavigate }: { model: Model;
                 setPinned(true);
                 setMenuOpen(false);
               }}
-              className={`hidden xl:flex ${ICON_BUTTON}`}
+              className={ICON_BUTTON}
             >
               <Pin size={20} className="text-text" aria-hidden />
             </Pressable>
-          ) : (
+          ) : mode === 'pinned' ? (
             <Pressable role="button" aria-label={navigationCopy.unpinMenu} onPress={() => setPinned(false)} className={ICON_BUTTON}>
               <PinOff size={20} className="text-text" aria-hidden />
             </Pressable>
-          )}
+          ) : null}
           {mode === 'modal' ? (
             <Pressable role="button" aria-label={navigationCopy.closeMenu} onPress={() => setMenuOpen(false)} className={ICON_BUTTON}>
               <X size={22} className="text-text" aria-hidden />
@@ -234,7 +234,7 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
       {pinnedVisible ? (
         <View className="w-72 shrink-0 border-r border-border bg-surface-raised">
           <ScrollView className="flex-1">
-            <DrawerContents model={model} selectedId={selectedId} mode="pinned" onNavigate={() => undefined} />
+            <DrawerContents model={model} selectedId={selectedId} mode="pinned" canPin onNavigate={() => undefined} />
           </ScrollView>
         </View>
       ) : null}
@@ -301,7 +301,7 @@ export function WebShell({ labs, children }: { labs: boolean; children: ReactNod
             overlayClassName="expanded:right-20"
             className="w-80 max-w-full bg-surface-raised shadow-card"
           >
-            <DrawerContents model={model} selectedId={selectedId} mode="modal" onNavigate={() => setMenuOpen(false)} />
+            <DrawerContents model={model} selectedId={selectedId} mode="modal" canPin={canPin} onNavigate={() => setMenuOpen(false)} />
           </KineticDrawer>
         </Suspense>
       ) : null}
