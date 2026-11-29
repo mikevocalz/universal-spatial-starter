@@ -1,6 +1,6 @@
 # W1b motion: browser evidence
 
-`tooling/verify-motion-browser.mjs`, run in Chromium (Playwright 1.65.1, headless) against a production Storybook build (`storybook build`, served statically) and a production web build (`next build` then `next start`). 33 checks, 33 PASS on `10770f8`, against the builds the gate run produced. The raw output is [motion-browser-run.txt](motion-browser-run.txt). Rerun:
+`tooling/verify-motion-browser.mjs`, run in Chromium (Playwright 1.65.1, headless) against a production Storybook build (`storybook build`, served statically) and a production web build (`next build` then `next start`). 33 checks, 33 PASS on `77155fc` (the branch after merging main at `7af73ee`), against the builds the gate run produced. The raw output is [motion-browser-run.txt](motion-browser-run.txt). Rerun:
 
 ```sh
 pnpm --filter storybook exec storybook build --output-dir /tmp/sb && python3 -m http.server 6106 -d /tmp/sb &
@@ -16,8 +16,8 @@ How it is measured: an init script wraps `requestAnimationFrame` before any page
 
 | Page | Frames | Recurring loops | Loop doing the work | Lenis writes on it | GSAP writes on it | Other loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| web `/` (`ShowcaseScroll.web.tsx`) | 74 | 2 | 1 (GSAP ticker) | 71 of 71 | 143 of 143 | ScrollTrigger keep-alive, idle |
-| Storybook Motion/Recipes, Scroll-driven hero | 78 | 2 | 1 (GSAP ticker) | 74 of 74 | 163 of 163 | ScrollTrigger keep-alive, idle |
+| web `/` (`ShowcaseScroll.web.tsx`) | 78 | 2 | 1 (GSAP ticker) | 76 of 76 | 152 of 152 | ScrollTrigger keep-alive, idle |
+| Storybook Motion/Recipes, Scroll-driven hero | 81 | 2 | 1 (GSAP ticker) | 76 of 76 | 166 of 166 | ScrollTrigger keep-alive, idle |
 
 Identifying the two loops from their scheduling stacks in the minified bundle:
 
@@ -57,11 +57,11 @@ Storybook story Motion/Recipes, Scroll-driven hero: a `SmoothScrollArea` (Lenis 
 
 | Recipe | Result | Measured |
 | --- | --- | --- |
-| Shared element | PASS | 60 ms after the press `matrix(0.6326, 0, 0, 0.6326, 133.753, 0)` (over the card); at 760 ms identity |
+| Shared element | PASS | 60 ms after the press `matrix(0.6241, 0, 0, 0.6241, 136.824, 0)` (over the card); at 760 ms identity |
 | Staggered bento | PASS | five modules at opacity 1 |
 | Image reveal | PASS | veil `matrix(1, 0, 0, 0, 0, 0)` |
 | Swatch crossfade | PASS | two photo layers 60 ms after the change, one after 660 ms |
 | 3D material hook | PASS | "ivory-boucle to sage-wool" during, "sage-wool" after |
 | Add to bag | PASS | one token at 80 ms, none at 780 ms, count reads "Bag 1" |
-| Expandable panels | PASS | body 5.3 px tall at 40 ms, 64 px at 540 ms, unmounted after closing; the panel open in the first render starts open |
+| Expandable panels | PASS | body 5.8 px tall at 40 ms, 64 px at 540 ms, unmounted after closing; the panel open in the first render starts open |
 | Drawer keyboard | PASS | focus moves into the dialog, eight Tabs stay inside, Escape closes and returns focus to the opener |
