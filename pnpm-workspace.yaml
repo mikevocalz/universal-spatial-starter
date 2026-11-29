@@ -344,6 +344,10 @@ catalog:
   "@medusajs/framework": 2.23.1
   "@medusajs/medusa": 2.23.1
   "@medusajs/test-utils": 2.23.1
+  # Admin extensions (M3): the settings page and the product widget use
+  # Medusa's UI kit and JS SDK, at the versions @medusajs/dashboard 2.23.1 pins.
+  "@medusajs/js-sdk": 2.23.1
+  "@medusajs/ui": 4.3.1
   # Jest is what @medusajs/test-utils' medusaIntegrationTestRunner runs under;
   # @swc/jest compiles the TypeScript specs, as in the Medusa starter.
   jest: 30.5.2
@@ -353,6 +357,10 @@ catalog:
   # The Medusa CLI loads medusa-config.ts and src/ through ts-node with its
   # SWC transpiler (`"ts-node": { "swc": true }` in apps/medusa/tsconfig.json).
   ts-node: 10.9.2
+  # M2: the Better Auth auth provider verifies EdDSA JWTs against the JWKS
+  # (apps/medusa/src/modules/better-auth). Better Auth's own jwt plugin
+  # depends on jose 6.
+  jose: 6.2.18
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0

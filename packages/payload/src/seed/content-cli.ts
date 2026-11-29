@@ -8,7 +8,7 @@ import { seedContent } from './content.ts';
 
 const payload = await getPayload({ config });
 try {
-  await seedContent(payload, { catalogPhotos: true, log: (line) => payload.logger.info(line) });
+  await seedContent(payload, { catalogPhotos: true, products: process.argv.includes('--standalone') ? 'create' : 'attach', log: (line) => payload.logger.info(line) });
 } finally {
   await payload.destroy();
 }
