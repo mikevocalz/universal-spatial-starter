@@ -4,9 +4,8 @@ import { imageByKey } from '@acme/assets/images';
 import { BentoGrid } from '@acme/ui/bento';
 import { Photo, type PhotoSource } from '@acme/ui/Photo';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
-import { ProductModelStage } from '@acme/spatial/product-model';
 import type { Hero, ImageRef, PageView, Section as PageSection } from './model';
-import { contentCopy } from './copy';
+import { ModelStage } from './ModelStage';
 
 // Renders a Payload page on web (semantic HTML through react-native-web) and
 // in the app (React Native views), from the typed sections in ./model. The
@@ -139,7 +138,7 @@ function SectionView({ section }: { section: PageSection }) {
       return (
         <Section aria-labelledby={section.heading ? headingId : undefined} className="w-full gap-4">
           {section.heading ? <H2 id={headingId} className={`${display} my-0 text-2xl font-semibold`}>{section.heading}</H2> : null}
-          <ProductModelStage model={section.model} label={contentCopy.modelLabel(section.model.title)} unavailable={contentCopy.modelUnavailable} />
+          <ModelStage model={section.model} title={section.model.title} />
         </Section>
       );
   }

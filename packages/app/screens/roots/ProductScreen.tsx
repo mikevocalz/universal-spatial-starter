@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, Main, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
-import { ProductModelStage } from '@acme/spatial/product-model';
+import { ModelStage } from '../../content/ModelStage';
 import { contentCopy } from '../../content/copy';
 import { fetchProduct, type Load } from '../../content/load';
 import { contentOrigin } from '../../content/origin';
@@ -34,7 +34,7 @@ function ProductBody({ product }: { product: ProductView }) {
           {product.model ? (
             <Section aria-labelledby="product-model" className="gap-3">
               <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
-              <ProductModelStage model={product.model} label={contentCopy.modelLabel(product.title)} unavailable={contentCopy.modelUnavailable} />
+              <ModelStage model={product.model} title={product.title} />
             </Section>
           ) : null}
           {rest.map((image, i) => (
