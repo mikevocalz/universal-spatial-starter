@@ -249,9 +249,8 @@ catalog:
   "@better-auth/passkey": 1.7.29
   # Imported by the patch regression tests; carries a patch.
   "@better-auth/core": 1.7.29
-  # Pinned (ADR 0010) so better-auth's router version only moves on purpose;
-  # its name-matching isAPIError is still upstream (docs/evidence/W4/PATCHES.md).
-  # better-auth 1.7.29 depends on exactly 1.4.6.
+  # Pinned so a different resolved version cannot skip its patch
+  # (patches/better-call@1.4.6.patch). better-auth 1.7.29 depends on 1.4.6.
   better-call: 1.4.6
   # payload-better-auth's Postgres adapter imports drizzle-orm
   # (dist/adapter/atomic-postgres.js:1). 0.45.2 is the exact version both it
@@ -307,13 +306,13 @@ catalog:
 # 74630fe49982, built from nitro-v1 bdd57f5 after #7) ship the podspecs and
 # nitro_v1_cocoapods.rb.
 patchedDependencies:
-  # Payload's APIError shares the name "APIError" with Better Auth's, and
-  # @better-auth/core's isAPIError matches on the name alone, so a Payload
-  # error thrown while Better Auth writes through the Payload adapter answers
-  # 200 with an empty body. Regression tests: packages/payload/src/__tests__/
-  # patches.test.ts and integration.test.ts. Notes, the dropped better-call
-  # patch and upstream text: docs/evidence/W4/PATCHES.md.
+  # Payload's APIError shares the name "APIError" with better-call's, and both
+  # isAPIError checks match on the name alone, so a Payload error thrown while
+  # Better Auth writes through the Payload adapter answers 200 with an empty
+  # body. Regression tests: packages/payload/src/__tests__/patches.test.ts and
+  # integration.test.ts. Notes and upstream text: docs/evidence/W4/PATCHES.md.
   "@better-auth/core@1.7.29": patches/@better-auth__core@1.7.29.patch
+  better-call@1.4.6: patches/better-call@1.4.6.patch
   '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch
   # ExpoModulesMacros scan-modules timeout: 5000 ms hardcoded at build/platforms/apple/moduleScanner.js:140
   # (src/platforms/apple/moduleScanner.ts:153); EXPO_MODULES_SCAN_TIMEOUT_MS overrides the patched 30000 default.

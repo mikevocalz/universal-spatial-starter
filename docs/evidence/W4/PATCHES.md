@@ -6,23 +6,30 @@ The bug's case, used for every row below: a Payload `APIError` (name `"APIError"
 
 ## Results of the red-green runs
 
-Run against the local Postgres 18 on `/Volumes/QNX`, with the installed patched files edited back to upstream one at a time and restored after. The patches were written while pnpm's release-age gate still held better-auth 1.7.29, so the first run was on 1.7.28 (same `is-api-error.mjs`, byte for byte); the second run, after the gate cleared at 16:31Z, is on the final pins.
+Run against the local Postgres 18 on `/Volumes/QNX`, with the installed patched files edited back to upstream one at a time and restored after. The patches were written while pnpm's release-age gate still held better-auth 1.7.29, so the first run was on 1.7.28 (its `is-api-error.mjs` is byte-identical); the second ran on the final pins after the gate cleared.
 
 | Patches applied | better-auth 1.7.28: sign-up / update-user | better-auth 1.7.29: sign-up / update-user |
 | --- | --- | --- |
-| none (upstream) | `200` empty / `200` empty | not run |
+| none (upstream) | `200` empty / `200` empty | `200` empty / `200` empty |
 | `better-call` only | `200` / `200` | `200` / `200` |
-| `@better-auth/core` only | `422` / `200` | `422` / `500` |
-| both | `422` / `500` | `422` / `500` |
+| `@better-auth/core` only | `422` / `200` | `422` / `200` |
+| both | `422` (Better Auth's "Failed to create user") / `500` | `422` / `500` |
 
-On 1.7.28 each patch fixed a path the other did not. On 1.7.29 the `@better-auth/core` patch alone fixes both paths: Better Auth now turns an error that its own `isAPIError` rejects into a real `APIError` before better-call's router sees it. The better-call patch no longer changes any Better Auth response, so it is dropped (below). `patches.test.ts` keeps unit cases for the core patch.
+Each patch fixes a path the other does not, so both stay. `patches.test.ts` adds unit cases that fail without each patch.
+
+The lockfile holds two copies of `better-call` 1.4.6 (peer variants for zod 4.6.5 and 4.6.7); better-auth resolves the zod 4.6.7 one. pnpm patches both, because the patch key is the version. A first 1.7.29 run edited only the other copy and wrongly showed the better-call patch as unneeded; the gate run's integration failure caught it, and the table above is the corrected run.
 
 ## Fate of each patch
 
 | NYC-MON patch | Fate | Why |
 | --- | --- | --- |
-| `@better-auth__core@1.7.28.patch` (`isAPIError` name match needs a numeric `statusCode`) | **Re-created** as `patches/@better-auth__core@1.7.29.patch`. Same one-line change; 1.7.29's `dist/utils/is-api-error.mjs` is byte-identical to 1.7.28's. | Still needed: without it sign-up answers `200` with no account and update-user `200` with nothing saved. Tests: `patches.test.ts` "does not take a Payload APIError for its own"; `integration.test.ts` "answers sign-up with an error" and "answers update-user with 500". |
-| `better-call@1.4.6.patch`, `isAPIError` hunks (`dist/utils.cjs`, `dist/utils.mjs`) | **Dropped** after the 1.7.29 run. `better-call` keeps its catalog pin (ADR 0010). | With better-auth 1.7.29 and the core patch, removing it changes neither test path (table above). The name match is still in 1.4.6 (`dist/utils.mjs:59-61`) and still answers `200` for a Payload `APIError` thrown straight into a better-call router, which ATELIER does not do. Re-create it if a better-auth bump brings the `update-user` failure back. |
+| `@better-auth__core@1.7.28.patch` (`isAPIError` name match needs a numeric `statusCode`) | **Re-created** as `patches/@better-auth__core@1.7.29.patch`. Same one-line change. | Still needed: without it sign-up answers `200` with no account. Tests: `patches.test.ts` "does not take a Payload APIError for its own"; `integration.test.ts` "answers sign-up with an error". |
+| `better-call@1.4.6.patch`, `isAPIError` hunks (`dist/utils.cjs`, `dist/utils.mjs`) | **Re-created** as `patches/better-call@1.4.6.patch`, with a catalog pin. | Still needed: without it update-user answers `200` and saves nothing. Tests: `patches.test.ts` "renders a Payload APIError thrown by an endpoint as a real 500"; `integration.test.ts` "answers update-user with 500". |
+| `better-call@1.4.6.patch`, `toResponse` envelope hunks (`dist/to-response.*`) | **Dropped.** | The envelope (`{ headers, response }`) only reaches `toResponse` when a before-hook returns an inner API call's `returnHeaders` result. In NYC-MON that was `@better-auth/oauth-provider`'s authorize hook, which ATELIER leaves behind (law 11). ATELIER's options define no `hooks.before`; of its plugins only `bearer` has a before-hook, and it returns `{ context: { headers } }` (`better-auth/dist/plugins/bearer/index.mjs:23-48`), which `runBeforeHooks` handles. The bug is still upstream (1.4.6 `dist/to-response.mjs:127-132`). |
+| `better-auth@1.7.10.patch` (NYC-MON `main`; `runBeforeHooks` envelope in `dist/api/dispatch.mjs`) | **Dropped.** | Same reason as the row above: no before-hook in ATELIER returns the envelope. Still upstream in 1.7.29 (`dist/api/dispatch.mjs:110-125`). Whoever adds a plugin with a before-hook that calls another endpoint with `returnHeaders: true` re-creates both envelope patches. |
+| `@delmaredigital__payload-better-auth@0.40.0-next.0.patch`, error-translation hunks (`withPayloadErrorTranslation` in `dist/adapter/index.js`) | **Dropped.** | With the two `isAPIError` patches both test paths answer an error status, which is what the translation was for; it only added a log prefix. next.2 still rethrows Payload errors raw (`dist/adapter/index.js`, every method's `catch`), so this row is revisited if either `isAPIError` patch is ever dropped. |
+| `@delmaredigital__payload-better-auth` patch, JWKS double-s slug hunk | **Dropped.** | Fixed upstream in next.2 (`dist/adapter/index.js:306-316`, delmaredigital/payload-better-auth#52, closed 2026-11-01). `integration.test.ts` "publishes a JWKS whose key verifies the session JWT" checks the key row sits in `jwks`. |
+
 ## New in W4: Payload's `me` decodes a Better Auth bearer token
 
 Not a NYC-MON patch. Found by `integration.test.ts` "gives a native client a bearer token": on beta.12, `GET /payload-api/users/me` with `Authorization: Bearer <better-auth token>` answered `500 Something went wrong`, logged `JWTInvalid: Invalid JWT` at `payload/dist/auth/operations/me.js:49`. Payload v4 extracts `Bearer` tokens (`dist/auth/extractJWT.js`, `extractBearerToken`) and `me` decodes whatever it extracted as a Payload JWT. Better Auth's session token is not one. NYC-MON never hit it: its native client sends the session as a cookie.
