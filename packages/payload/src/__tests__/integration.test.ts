@@ -74,7 +74,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     const { default: built } = await import('../payload.config.ts');
     config = await built;
     // Test-only: a users hook that throws Payload's base APIError for one
-    // address, the case patches/better-call and @better-auth/core fix.
+    // address, the case patches/@better-auth__core@1.7.29.patch fixes.
     const users = config.collections.find((c) => c.slug === 'users')!;
     users.hooks.beforeChange = [
       ...(users.hooks.beforeChange ?? []),
@@ -192,9 +192,8 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(users.totalDocs, 0);
   });
 
-  // patches/better-call@1.4.6.patch. Better Auth's update-user does not catch
-  // adapter errors, so the error reaches better-call's router; unpatched it
-  // answers 200 with no body although nothing was saved.
+  // patches/@better-auth__core@1.7.29.patch, second path. Unpatched,
+  // update-user answers 200 with no body although nothing was saved.
   it('answers update-user with 500, not "200" with an empty body, when a Payload APIError escapes the adapter', async () => {
     const { jar } = await signUp('rename@example.com');
     const response = await call('/payload-api/auth/update-user', { jar, body: { name: REFUSED_NAME } });

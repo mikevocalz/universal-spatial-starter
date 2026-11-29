@@ -63,9 +63,9 @@ Local Postgres 18.7 (Homebrew) from a data directory on `/Volumes/QNX/work/ateli
 | `GET /payload-api/auth/jwks` | `200`, one key: `kty OKP`, `crv Ed25519`, `alg EdDSA`, no private `d` |
 | `GET /payload-api/auth/token` | `200`; claims `sub "1"`, `email`, `role "customer"`, `iss` and `aud` `http://localhost:3000`, 15-minute `exp` |
 | `POST /payload-api/bags/merge` | `200 {"bag":{"id":1,"items":[{"productId":"sofa-arlo","variantId":"oat","quantity":2}]},"merged":1}` |
-| `integration.test.ts` (15 tests: sign-up, sign-in, bearer, origin check, role escalation, wrong password, both patch paths, JWKS signature verify, token without session, bag merge, concurrent merges, bad bodies, cross-customer read, REST user create) | all pass |
+| `integration.test.ts` (19 tests: sign-up, sign-in, bearer, origin checks, role escalation, email change refused, cross-site write refused, user delete with live rows, wrong password, both paths of the core patch, JWKS signature verify, token without session, bag merge, concurrent merges, bad bodies, cross-customer read, REST user create) | all pass |
 
-NOT VERIFIED: passkey ceremonies, Apple, Google, Resend, Bunny, a production build serving requests (`next start`), and anything on Neon.
+The table above ran on better-auth 1.7.28 before the release-age gate cleared; the integration suite was re-run on 1.7.29 (`PERF.md`). NOT VERIFIED: passkey ceremonies, Apple, Google, Resend, Bunny, a production build serving requests (`next start`), and anything on Neon.
 
 ## Follow-ups (cut from W4a, not built)
 
