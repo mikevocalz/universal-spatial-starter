@@ -2,7 +2,7 @@
 
 The storefront's commerce interface. One typed `CommerceProvider` that the app calls for products, carts, quotes, checkout and order status, with two backends behind it:
 
-- **Medusa** (`@medusajs/js-sdk`), when `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` are set.
+- **Medusa** (`@medusajs/js-sdk`), when `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` are set. The backend is `apps/medusa` ([ADR 0012](../../docs/adr/0012-medusa-backend.md)).
 - **Demo**, an in-memory store with placeholder products, when neither is set. `state()` answers `{ status: 'unconfigured', mode: 'demo' }` and the UI must say it is a demo. No money moves.
 
 If only one of the two is set, or a value is malformed, `state()` answers `error` and every call throws `CommerceError('unconfigured')`, so a half-set environment never shows demo data as real.
@@ -11,8 +11,8 @@ The boundary with Stripe, Better Auth and Medusa is in [ADR 0015](../../docs/adr
 
 ## Rules
 
-- The client never sends a price. Lines are `{ variantId, quantity }`; every amount comes back from the backend as integer minor units with a currency.
-- Errors are `CommerceError` with a `code`: `unconfigured`, `not_found`, `invalid_input`, `out_of_stock`, `conflict`, `not_ready`, `payment_failed`, `unsupported`, `unauthorized`, `network` or `backend`. Backend messages are not passed through.
+- The client never sends a price. Lines are `{ variantId, quantity }`; every amount comes back from the backend as integer minor units with a currency. Medusa answers major units (`1250` for $1,250.00, `docs/evidence/P3-0/AUDIT.md` F2), and the adapter converts them.
+- Errors are `CommerceError` with a `code`: `unconfigured`, `not_found`, `invalid_input`, `out_of_stock`, `conflict`, `not_ready`, `payment_failed`, `unsupported`, `unauthorized`, `network` or `backend`. Medusa's own message is kept in the error for a 400 or 409 answer (what was wrong with the request, such as stock or a completed cart), for the app to log; show the user a message chosen by `code`. Every other status gets a fixed message.
 - Nothing on the client marks an order paid. After the Payment Element or PaymentSheet reports that Stripe accepted the attempt, call `pollOrderStatus(provider, cartId)` and show what it answers. `timedOut: true` means "we are still confirming", not a failure.
 
 ## Configuration
@@ -28,15 +28,21 @@ const commerce = createCommerce(
     MEDUSA_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
     MEDUSA_REGION_ID: process.env.NEXT_PUBLIC_MEDUSA_REGION_ID,
   }),
-  { getAuthToken: () => sessionJwt(), onError: (domain, error, context) => report(domain, error, context) },
+  // getAuthToken: () => sessionJwt(),  // from M2, when Medusa verifies Better Auth JWTs
+  { onError: (domain, error, context) => report(domain, error, context) },
 );
 ```
 
-`getAuthToken` returns the Better Auth session JWT, which Medusa verifies against `/payload-api/auth/jwks`. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
+`getAuthToken` returns the Better Auth session JWT. Medusa is to verify it against `/payload-api/auth/jwks` with M2's auth provider (`docs/evidence/P3-0/AUDIT.md` section 5); until that exists, Medusa cannot verify it. In the local round trip a token Medusa could not verify was ignored on the product list, and carts were tested only as guest carts, so leave `getAuthToken` out until M2. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
 
 ### New environment variables
 
-None of these is in `.env.example` yet (PR #60 owns the templates).
+None of these is in the root `.env.example` yet (PR #60 owns the templates). The Medusa values come from `apps/medusa`:
+
+- `MEDUSA_BACKEND_URL` is the same public server URL that `apps/medusa/.env` names `MEDUSA_BACKEND_URL`; locally `http://localhost:9000`. Medusa's default `STORE_CORS` already allows apps/web on `:3000` and Expo web on `:8081`.
+- `MEDUSA_PUBLISHABLE_KEY` is one of the two keys `pnpm --filter medusa seed` creates and prints: "ATELIER Web storefront" for apps/web (`NEXT_PUBLIC_`), "ATELIER App" for apps/mobile (`EXPO_PUBLIC_`, AUDIT.md section 8). Each key scopes the catalog to its own sales channel.
+- `MEDUSA_REGION_ID` is optional. Without it Medusa prices carts in the store's default region, which the seed sets to its United States region (USD).
+- The adapter opens only Stripe payment sessions (`pp_stripe_stripe`), which exist once `STRIPE_API_KEY` is set in `apps/medusa/.env` (owner action O1). Without it, `startCheckout` fails with `invalid_input`. Medusa's system provider (`pp_system_default`) is for local tests only.
 
 | Name | Where | Purpose |
 | --- | --- | --- |
@@ -46,8 +52,8 @@ None of these is in `.env.example` yet (PR #60 owns the templates).
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | web client | Stripe publishable key, `pk_test_...`. |
 | `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | native client | Stripe publishable key, `pk_test_...`. |
 | `STRIPE_APPLE_MERCHANT_ID` | app build | Apple Pay merchant id for the config plugin, for example `merchant.com.example.atelier`. Empty turns Apple Pay off. |
-| `STRIPE_SECRET_KEY` | Payload server | `sk_test_...` or `rk_test_...`. Server-only. |
-| `STRIPE_WEBHOOKS_SIGNING_SECRET` | Payload server | `whsec_...` for the `customer.*` endpoint. |
+| `STRIPE_SECRET_KEY` | Payload server | `sk_test_...` or `rk_test_...`. Server-only. Not Medusa's `STRIPE_API_KEY`, but from the same Stripe account (ADR 0015, "Two Stripe keys and two webhooks"). |
+| `STRIPE_WEBHOOKS_SIGNING_SECRET` | Payload server | The signing secret of the `customer.*` endpoint, `/payload-api/auth/stripe/webhook`. Medusa's endpoint has its own, `STRIPE_WEBHOOK_SECRET`. |
 | `STRIPE_CREATE_CUSTOMER_ON_SIGN_UP` | Payload server | `true` creates the Stripe customer at sign-up; default `false` creates it on `POST /payload-api/stripe/customer`. |
 | `STRIPE_ALLOW_LIVE_MODE` | Payload server | Must be `true` before a live key is accepted. Default off. |
 | `REVENUECAT_PROJECT_ID`, `SENTRY_ORG`, `SENTRY_PROJECT`, `POSTHOG_PROJECT_ID`, `POSTHOG_REGION` | Payload server | Only build the admin Health widget's dashboard links. |
@@ -63,7 +69,7 @@ Apple Pay and Google Pay are set up by the config plugin in `apps/mobile/app.con
 1. The user signs in (Better Auth).
 2. Before the first checkout, the client calls `POST /payload-api/stripe/customer`. It answers the existing id, or creates one Stripe customer (one per user, by lock and idempotency key).
 3. The client refreshes its session JWT; the new token carries `stripe_customer_id`.
-4. Medusa's Stripe provider reuses that id for the account holder instead of creating a customer. That subclass lives in the Medusa repo.
+4. Medusa's Stripe provider is to reuse that id for the account holder instead of creating a customer. That subclass, in `apps/medusa`, is not built yet (M2): today the stock provider makes a second Stripe customer for a signed-in Medusa customer's first payment session. ADR 0015 has the details.
 
 ### Better Auth client plugin
 
@@ -72,3 +78,16 @@ When PR #58 adds the Better Auth client, add `stripeClient({ subscription: false
 ## Tests
 
 `pnpm --filter @acme/commerce test` runs one contract suite against both the demo store and the Medusa adapter (on a fake SDK), plus unit tests for money, env, errors, the key check and the poll.
+
+`src/__tests__/medusa.live.test.ts` runs the adapter against a real, local `apps/medusa` with no Stripe key: catalog, channel scoping, cart, quote, and an order completed on the system provider. It skips unless `ATELIER_MEDUSA_TEST_URL` is set, and the `medusa` CI job runs it after booting Medusa. Locally, with Medusa's database migrated and seeded and `pnpm --filter medusa dev` running:
+
+```sh
+cd apps/medusa
+pnpm exec medusa user -e live-test@atelier.test -p "$PASSWORD"   # once
+cd ../../packages/commerce
+ATELIER_MEDUSA_TEST_URL=http://localhost:9000 \
+ATELIER_MEDUSA_TEST_ADMIN_EMAIL=live-test@atelier.test ATELIER_MEDUSA_TEST_ADMIN_PASSWORD="$PASSWORD" \
+  node --test src/__tests__/medusa.live.test.ts
+```
+
+It refuses a non-local URL and a region that offers Stripe, and it creates one product and one order each run.

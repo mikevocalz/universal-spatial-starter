@@ -98,6 +98,45 @@
       "outputs": [
         ".vercel/output/**"
       ]
+    },
+    "medusa#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULTS$",
+        ".env*"
+      ],
+      "outputs": [
+        ".medusa/server/**",
+        ".medusa/types/**"
+      ],
+      "env": [
+        "NODE_ENV",
+        "MEDUSA_BACKEND_URL",
+        "MEDUSA_DISABLE_ADMIN",
+        "MEDUSA_WORKER_MODE"
+      ],
+      "passThroughEnv": [
+        "SWC_NATIVE_BINDING_CACHE"
+      ]
+    },
+    "medusa#test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULTS$"
+      ],
+      "env": [
+        "DB_HOST"
+      ],
+      "passThroughEnv": [
+        "DB_PORT",
+        "DB_USERNAME",
+        "DB_PASSWORD",
+        "SWC_NATIVE_BINDING_CACHE"
+      ]
     }
   }
 }

@@ -1,0 +1,42 @@
+{
+  "name": "medusa",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "ATELIER commerce engine: Medusa owns products, prices, stock, carts, orders and payments.",
+  "scripts": {
+    "dev": "medusa develop",
+    "build": "medusa build",
+    "start": "medusa start",
+    "db:migrate": "medusa db:migrate",
+    "seed": "medusa exec ./src/scripts/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "test": "node scripts/test.mjs"
+  },
+  "dependencies": {
+    "@medusajs/admin-sdk": "catalog:",
+    "@medusajs/admin-shared": "catalog:",
+    "@medusajs/cli": "catalog:",
+    "@medusajs/dashboard": "catalog:",
+    "@medusajs/framework": "catalog:",
+    "@medusajs/medusa": "catalog:"
+  },
+  "devDependencies": {
+    "@acme/config": "workspace:*",
+    "@medusajs/test-utils": "catalog:",
+    "@swc/core": "catalog:",
+    "@swc/jest": "catalog:",
+    "@types/jest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "jest": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "ts-node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
