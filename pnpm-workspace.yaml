@@ -313,6 +313,10 @@ catalog:
   "@medusajs/framework": 2.23.1
   "@medusajs/medusa": 2.23.1
   "@medusajs/test-utils": 2.23.1
+  # Admin extensions (M3): the settings page and the product widget use
+  # Medusa's UI kit and JS SDK, at the versions @medusajs/dashboard 2.23.1 pins.
+  "@medusajs/js-sdk": 2.23.1
+  "@medusajs/ui": 4.3.1
   # The Postgres infrastructure modules (docs/adr/0013-medusa-on-postgres-only.md)
   # reuse Medusa's own workflow-engine service and orchestrator classes and
   # subclass the official Postgres locking provider, so both are direct
