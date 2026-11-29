@@ -80,9 +80,10 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     delete: adminOnly,
   },
   // Customers see approved models only; designers build and replace them.
+  // The sync's account reads every model for the Medusa Admin widget (M3).
   'spatial-models': {
     create: allFor(['admin', 'merchandiser', 'designer'], 'none'),
-    read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'approved', 'approved'),
+    read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'approved', 'approved', 'all'),
     update: allFor(['admin', 'merchandiser', 'designer'], 'none'),
     delete: allFor(['admin', 'merchandiser'], 'none'),
   },

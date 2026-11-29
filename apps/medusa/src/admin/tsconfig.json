@@ -1,0 +1,19 @@
+{
+  // Admin extensions are bundled by Vite inside `medusa build`, as ES modules
+  // in the browser, so they typecheck apart from the CommonJS server code
+  // (the Medusa starter keeps the same split: src/admin/tsconfig.json).
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "types": ["vite/client"]
+  },
+  "include": ["."]
+}

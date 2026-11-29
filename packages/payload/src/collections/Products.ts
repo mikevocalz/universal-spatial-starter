@@ -4,6 +4,7 @@ import { isServiceAccountUser, STAFF_ROLES, userHasRole } from '../access/roles.
 import { PRODUCT_BLOCKS } from '../blocks/index.ts';
 import { scaleMismatches } from '../models/glb.ts';
 import { kebabSlug } from '../fields/slug.ts';
+import { commerceEndpoint, readMedusaStoreEnv } from '../medusa/commerce.ts';
 
 // A product's content: the words, pictures, 3D model and page blocks a
 // customer reads. Price and stock are Medusa's (ATELIER Prompt 3, section 1,
@@ -98,6 +99,8 @@ export const Products: CollectionConfig = {
   },
   versions: { drafts: { autosave: { interval: 800 }, schedulePublish: true }, maxPerDoc: 50 },
   hooks: { beforeChange: [keepSyncOwned] },
+  // GET /payload-api/products/:id/commerce, for the Medusa panel below.
+  endpoints: [commerceEndpoint(() => readMedusaStoreEnv(process.env))],
   access: {
     // Version history holds earlier published copies of pages that may since
     // have been unpublished or rewritten; only staff read it. Without this,
@@ -111,6 +114,14 @@ export const Products: CollectionConfig = {
     delete: isServiceAccount,
   },
   fields: [
+    {
+      // Live price and stock from Medusa, read-only, with a link back to
+      // Medusa Admin (Prompt 3, M3). A `ui` field stores nothing.
+      name: 'medusaCommerce',
+      label: 'Price and stock',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: './admin/MedusaCommercePanel.tsx#MedusaCommercePanel' } },
+    },
     { name: 'title', type: 'text', required: true, maxLength: 120 },
     syncOwned(kebabSlug('handle', 'The product handle, shared with Medusa, and the last part of the product URL. Change it in Medusa.')),
     syncOwned({
