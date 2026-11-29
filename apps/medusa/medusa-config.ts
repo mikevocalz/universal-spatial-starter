@@ -21,6 +21,7 @@ const infra = {
   directDatabaseUrl: env.directDatabaseUrl,
   poolMax: env.infraPoolMax,
   strict: env.strict,
+  heartbeatSeconds: env.jobHeartbeatSeconds,
 }
 
 const infrastructureModules = [

@@ -99,9 +99,9 @@ export class PgInfra {
     }
   }
 
-  /** NOTIFY through the pooled URL: it is delivered at commit, which PgBouncer's transaction mode allows. */
+  /** NOTIFY on the direct LISTEN connection (see PgListener.notify). */
   async notify(channel: string, payload: string): Promise<void> {
-    await this.pool.query("select pg_notify($1, $2)", [channel, payload])
+    await this.listener().notify(channel, payload)
   }
 
   listener(): PgListener {

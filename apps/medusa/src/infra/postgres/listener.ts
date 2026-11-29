@@ -53,6 +53,18 @@ export class PgListener {
     await this.client?.query(`UNLISTEN ${quoteIdent(channel)}`).catch(() => undefined)
   }
 
+  /**
+   * NOTIFY on this same direct session. Neon's pooler documentation lists
+   * LISTEN and NOTIFY among the statements its transaction mode does not
+   * support (https://neon.com/docs/connect/connection-pooling), so neither
+   * goes through the pooled URL.
+   */
+  async notify(channel: string, payload: string): Promise<void> {
+    await this.ensureConnected()
+    if (!this.client) throw new Error("[pg-infra] the LISTEN/NOTIFY connection is down")
+    await this.client.query("select pg_notify($1, $2)", [channel, payload])
+  }
+
   onReconnect(hook: () => void): void {
     this.reconnectHooks.add(hook)
   }

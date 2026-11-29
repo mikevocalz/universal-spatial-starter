@@ -68,7 +68,6 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
     moduleOptions: EventBusPostgresOptions = {},
     moduleDeclaration: InternalModuleDeclaration
   ) {
-    // eslint-disable-next-line prefer-rest-params
     super(...(arguments as unknown as [Record<string, unknown>, EventBusPostgresOptions, InternalModuleDeclaration]))
     this.logger_ = logger
     this.infra_ = eventBusPgInfra
@@ -114,7 +113,7 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
     }
     return messages.map((message) => {
       const opts: EmitJobOptions = { ...base, ...(message.options ?? {}) }
-      if (opts.priority != undefined && (opts.priority < 1 || opts.priority > EventPriority.LOWEST)) {
+      if (opts.priority !== undefined && opts.priority !== null && (opts.priority < 1 || opts.priority > EventPriority.LOWEST)) {
         this.logger_.warn(`Invalid priority value: ${opts.priority} for event ${message.name}. Must be between 1 and ${EventPriority.LOWEST}`)
         opts.priority = EventPriority.DEFAULT
       }

@@ -17,6 +17,8 @@ export type MedusaEnv = {
   dbPoolMax: number
   /** The infrastructure modules' shared pool (events, workflows, jobs, caches), per process. */
   infraPoolMax: number
+  /** How long a worker may go silent before pg-boss hands its job to another (minimum 10). */
+  jobHeartbeatSeconds: number
   jwtSecret: string
   cookieSecret: string
   storeCors: string
@@ -79,6 +81,7 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     directDatabaseUrl: env.DATABASE_URL_UNPOOLED?.trim() || undefined,
     dbPoolMax: positiveInt(env, "MEDUSA_DB_POOL_MAX", 10),
     infraPoolMax: positiveInt(env, "MEDUSA_INFRA_POOL_MAX", 5),
+    jobHeartbeatSeconds: Math.max(10, positiveInt(env, "MEDUSA_JOB_HEARTBEAT_SECONDS", 30)),
     jwtSecret: env.JWT_SECRET?.trim() || DEV_SECRET,
     cookieSecret: env.COOKIE_SECRET?.trim() || DEV_SECRET,
     // Development origins: apps/web (3000), Expo web (8081), the Medusa admin

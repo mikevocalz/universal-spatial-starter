@@ -6,7 +6,7 @@
 //   mode). Every query and transaction here works through it.
 // - `directUrl`, the unpooled host. LISTEN needs a session that stays on one
 //   backend, which PgBouncer's transaction mode does not give, so the one
-//   listening connection per process uses this URL.
+//   LISTEN/NOTIFY connection per process uses this URL.
 
 export type PgInfraModuleOptions = {
   /** Defaults to `projectConfig.databaseUrl`, which the Medusa test runner also overrides. */
