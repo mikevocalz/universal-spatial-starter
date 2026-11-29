@@ -15,7 +15,7 @@ struct DrawerRow: View {
           .symbolVariant(item.isSelected ? .fill : .none)
           .fontWeight(item.isSelected ? .semibold : .regular)
         Spacer(minLength: 0)
-        if let badge = item.badgeText { RailBadge(text: badge) }
+        if let badge = item.badge { RailBadge(text: badge.text) }
       }
       .frame(minHeight: RailMetrics.hitTarget)
       .contentShape(Rectangle())
@@ -23,7 +23,7 @@ struct DrawerRow: View {
     .foregroundStyle(item.isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
     .listRowBackground(item.isSelected ? Color.accentColor.opacity(0.16) : Color.clear)
     .accessibilityLabel(item.label)
-    .accessibilityValue(item.accessibilityValue ?? "")
+    .accessibilityValue(item.badge?.accessibilityValue ?? "")
     .accessibilityAddTraits(item.isSelected ? .isSelected : [])
   }
 }

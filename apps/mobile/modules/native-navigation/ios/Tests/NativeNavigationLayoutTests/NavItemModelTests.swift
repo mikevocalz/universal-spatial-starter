@@ -17,31 +17,30 @@ final class NavItemModelTests: XCTestCase {
 
   func testBadgeTextAndVoiceOverValue() {
     let model = NavItemModel(input: inbox, selectedId: nil, badgeCount: 3, badgeNoun: "new")
-    XCTAssertEqual(model.badgeText, "3")
-    XCTAssertEqual(model.accessibilityValue, "3 new")
+    XCTAssertEqual(model.badge?.text, "3")
+    XCTAssertEqual(model.badge?.accessibilityValue, "3 new")
   }
 
   func testBadgeCapsAtNinetyNinePlusButVoiceOverReadsTheCount() {
     let model = NavItemModel(input: inbox, selectedId: nil, badgeCount: 140, badgeNoun: "new")
-    XCTAssertEqual(model.badgeText, "99+")
-    XCTAssertEqual(model.accessibilityValue, "140 new")
+    XCTAssertEqual(model.badge?.text, "99+")
+    XCTAssertEqual(model.badge?.accessibilityValue, "140 new")
   }
 
   func testZeroAndNegativeCountsShowNoBadge() {
     for count in [0, -2] {
       let model = NavItemModel(input: inbox, selectedId: nil, badgeCount: count, badgeNoun: "new")
-      XCTAssertNil(model.badgeText)
-      XCTAssertNil(model.accessibilityValue)
+      XCTAssertNil(model.badge)
     }
   }
 
   func testEmptyNounReadsTheBareCount() {
-    XCTAssertEqual(NavItemModel(input: inbox, selectedId: nil, badgeCount: 2, badgeNoun: "").accessibilityValue, "2")
+    XCTAssertEqual(NavItemModel(input: inbox, selectedId: nil, badgeCount: 2, badgeNoun: "").badge?.accessibilityValue, "2")
   }
 
   func testBadgesAreMatchedById() {
     let models = NavItemModel.models(inputs: [shop, inbox], selectedId: nil, badges: ["inbox": 4, "orders": 1], badgeNoun: "new")
-    XCTAssertEqual(models.map(\.badgeText), [nil, "4"])
+    XCTAssertEqual(models.map(\.badge?.text), [nil, "4"])
   }
 
   func testDuplicateIdsKeepTheFirst() {

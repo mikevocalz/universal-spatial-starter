@@ -26,7 +26,7 @@ struct RailItemButton: View {
     .padding(.horizontal, 6)
     .hoverEffect(.highlight)
     .accessibilityLabel(item.label)
-    .accessibilityValue(item.accessibilityValue ?? "")
+    .accessibilityValue(item.badge?.accessibilityValue ?? "")
     .accessibilityAddTraits(item.isSelected ? .isSelected : [])
   }
 
@@ -39,13 +39,13 @@ struct RailItemButton: View {
         symbol
         Text(item.label).font(.subheadline.weight(item.isSelected ? .semibold : .regular)).lineLimit(1)
         Spacer(minLength: 0)
-        if let badge = item.badgeText { RailBadge(text: badge) }
+        if let badge = item.badge { RailBadge(text: badge.text) }
       }
       .padding(.horizontal, 12)
     } else {
       VStack(spacing: 4) {
         symbol.overlay(alignment: .topTrailing) {
-          if let badge = item.badgeText { RailBadge(text: badge).offset(x: 12, y: -8) }
+          if let badge = item.badge { RailBadge(text: badge.text).offset(x: 12, y: -8) }
         }
         Text(item.shortLabel)
           .font(.caption2.weight(item.isSelected ? .semibold : .regular))

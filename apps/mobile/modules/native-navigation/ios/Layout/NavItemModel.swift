@@ -1,11 +1,7 @@
-// What a rail or drawer row renders: selection, the badge text and the
-// VoiceOver value derived from the badge count.
+// What a rail or drawer row renders: selection and the optional badge.
 // SOT: ./NavItemInput.swift
 // SOT-KEYWORDS: native nav item model selected badge accessibility value
 struct NavItemModel: Equatable, Identifiable, Sendable {
-  /// Counts above this read as "99+", the way system badges cap them.
-  static let badgeCap = 99
-
   let id: String
   /// Full label: expanded rail, drawer row and the VoiceOver name.
   let label: String
@@ -13,8 +9,7 @@ struct NavItemModel: Equatable, Identifiable, Sendable {
   let shortLabel: String
   let systemImage: String
   let isSelected: Bool
-  let badgeText: String?
-  let accessibilityValue: String?
+  let badge: NavBadge?
 
   init(input: NavItemInput, selectedId: String?, badgeCount: Int?, badgeNoun: String) {
     id = input.id
@@ -22,13 +17,7 @@ struct NavItemModel: Equatable, Identifiable, Sendable {
     shortLabel = input.shortLabel
     systemImage = input.systemImage
     isSelected = input.id == selectedId
-    guard let badgeCount, badgeCount > 0 else {
-      badgeText = nil
-      accessibilityValue = nil
-      return
-    }
-    badgeText = badgeCount > Self.badgeCap ? "\(Self.badgeCap)+" : String(badgeCount)
-    accessibilityValue = badgeNoun.isEmpty ? String(badgeCount) : "\(badgeCount) \(badgeNoun)"
+    badge = NavBadge(count: badgeCount, noun: badgeNoun)
   }
 
   /// Duplicate ids keep their first occurrence so SwiftUI identity stays stable.
