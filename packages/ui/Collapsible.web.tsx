@@ -1,5 +1,6 @@
 'use client';
 import { tv } from 'tailwind-variants';
+import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
 import { Pressable, View } from './tw';
 import { Text } from './Text';
 import { NeonChevron } from './neon/NeonChevron';
@@ -7,12 +8,18 @@ import { NIGHT_SCHEME } from './NightScope';
 import { TONE_CLASSES, resolveControlTone } from './preset/tones';
 import { ROW_BAR } from './surface-look';
 import type { CollapsibleProps } from './Collapsible.types';
+import { compiledDisclosure } from './motion-recipes/grammar.ts';
+import { usePresence } from './motion-recipes/presence.web.ts';
 
 /**
  * Web disclosure in the kit look: a night row with a heavy keyline and a
  * label in the display face. Open, the row takes a tone accent bar on its
  * left edge and the kit chevron turns down; the content hangs under it
  * on a tone rule, like floors under a cornice.
+ *
+ * The body opens and closes through the Kinetrell disclosure motion
+ * (motion-recipes/grammar.ts `disclosureMotion`). A panel that is open in
+ * the server HTML starts open, without an entrance.
  */
 const collapsible = /*#__PURE__*/ tv({
   slots: {
@@ -35,6 +42,7 @@ export function Collapsible({ label, isOpen, onOpenChange, children, className, 
   const toneName = resolveControlTone(tone, preset);
   const t = TONE_CLASSES[toneName];
   const s = collapsible({ open: isOpen });
+  const body = usePresence(isOpen, { animateFirstOpen: false });
   return (
     <View className={s.root({ className })}>
       <Pressable
@@ -46,7 +54,13 @@ export function Collapsible({ label, isOpen, onOpenChange, children, className, 
         <NeonChevron direction="side" open={isOpen} tone={toneName} size="sm" />
         <Text className={s.label()}>{label}</Text>
       </Pressable>
-      {isOpen ? <View className={s.body({ className: t.border })}>{children}</View> : null}
+      {body.mounted ? (
+        <GsapMotionProvider motion={compiledDisclosure} reducedMotion="system" onTimeline={body.onTimeline}>
+          <Motion.div target="body" inert={!isOpen} className="overflow-hidden">
+            <View className={s.body({ className: t.border })}>{children}</View>
+          </Motion.div>
+        </GsapMotionProvider>
+      ) : null}
     </View>
   );
 }

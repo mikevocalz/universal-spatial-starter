@@ -2,7 +2,9 @@
 
 > **Integration specification.** The starter should reuse the APIs in [Kinetrell](https://github.com/mikevocalz/Kinetrell); examples below are based on the current repository. This is not proof that the fork or all five animations are already implemented.
 
-[Documentation index](README.md) · [Rive](RIVE.md) · [Testing](TESTING.md)
+[Documentation index](README.md) · [Motion grammar](motion/GRAMMAR.md) · [Rive](RIVE.md) · [Testing](TESTING.md)
+
+The motion that ships (tokens, definitions, recipes, the Lenis ticker proof) is specified in [motion/GRAMMAR.md](motion/GRAMMAR.md); this page is the background.
 
 ## Philosophy: one motion language, three rendering responsibilities
 

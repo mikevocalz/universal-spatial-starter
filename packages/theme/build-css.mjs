@@ -19,7 +19,7 @@ import { writeFileSync } from 'node:fs';
 import {
   palette, semantic, fontFamilies, typeScale, typeRamp, contentWidths,
   radius, shadows, zIndex, motion, motionTokens, breakpoints,
-  leading, minHeights, pageMotion,
+  leading, minHeights, pageMotion, kineticMotion,
 } from './tokens.ts';
 
 const HEADER = '/* GENERATED from tokens.ts — do not edit by hand. `node build-css.mjs` */';
@@ -88,6 +88,9 @@ const sharedThemeTokens = () => {
     out.push(`  --transition-duration-page-${name}: ${Math.round(seconds * 1000)}ms;`);
   }
   out.push(`  --scale-page-hover: ${pageMotion.scale.hover};`);
+  for (const [name, ms] of Object.entries(kineticMotion.duration)) {
+    out.push(`  --transition-duration-kinetic-${name}: ${ms}ms;`);
+  }
   for (const [name, value] of Object.entries(breakpoints)) {
     out.push(`  --breakpoint-${name}: ${value};`);
   }
@@ -105,6 +108,9 @@ const rootVars = () => {
   }
   for (const [name, seconds] of Object.entries(pageMotion.duration)) {
     out.push(`  --duration-page-${name}: ${Math.round(seconds * 1000)}ms;`);
+  }
+  for (const [name, ms] of Object.entries(kineticMotion.duration)) {
+    out.push(`  --duration-kinetic-${name}: ${ms}ms;`);
   }
   // Named motion: each tween and its reduced sibling (instant/absent → 0ms).
   const ms = (step) => (step.kind === 'tween' ? `${step.durationMs}ms` : step.kind === 'breathe' ? `${step.periodMs}ms` : null);

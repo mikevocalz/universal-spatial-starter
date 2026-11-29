@@ -4,6 +4,8 @@ import {
   FORBID_BACKEND_DIRECT,
   FORBID_DEEP_IMPORTS,
   FORBID_DIRECT_PLATFORM_UI,
+  FORBID_KINETRELL_WEB_FROM_NATIVE,
+  FORBID_MOTION_OUTSIDE_KINETRELL,
   FORBID_REACT_NATIVE_VISUAL_PATH,
   FORBID_WEB_RENDERING_FROM_NATIVE,
 } from '@acme/config/eslint/boundaries.mjs';
@@ -12,6 +14,7 @@ const sharedPatterns = [
   ...FORBID_BACKEND_DIRECT,
   ...FORBID_DEEP_IMPORTS,
   ...FORBID_DIRECT_PLATFORM_UI,
+  ...FORBID_MOTION_OUTSIDE_KINETRELL,
 ];
 
 export default [
@@ -35,7 +38,7 @@ export default [
         'error',
         {
           paths: [FORBID_REACT_NATIVE_VISUAL_PATH],
-          patterns: [...sharedPatterns, ...FORBID_WEB_RENDERING_FROM_NATIVE],
+          patterns: [...sharedPatterns, ...FORBID_WEB_RENDERING_FROM_NATIVE, ...FORBID_KINETRELL_WEB_FROM_NATIVE],
         },
       ],
       'no-restricted-globals': [
