@@ -113,7 +113,7 @@ export const NeonPresets: Story = {
   render: () => (
     <View className="gap-8 p-4 lg:flex-row lg:flex-wrap">
       {(['cobalt', 'amber', 'clay', 'azure'] as const).map((preset) => (
-        <View key={preset} className="lg:w-[calc(50%-1rem)]">
+        <View key={preset} className="lg:grow lg:basis-[40%]">
           <DialogCard
             variant="neon"
             preset={preset}

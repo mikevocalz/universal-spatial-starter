@@ -89,7 +89,7 @@ export const Neon: StoryObj<typeof DataTable<Project>> = {
       </View>
       <View className="max-w-content-detail gap-6 md:flex-row md:flex-wrap">
         {PRESETS.map((d) => (
-          <View key={d} className="md:w-[calc(50%-12px)]">
+          <View key={d} className="md:grow md:basis-[40%]">
             <DataTable preset={d} title={PRESET_NAME[d]} data={PROJECTS.slice(0, 3)} columns={PROJECT_COLUMNS.slice(0, 2)} compact />
           </View>
         ))}

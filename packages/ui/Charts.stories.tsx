@@ -35,7 +35,7 @@ export const All: StoryObj<{ preset: Preset }> = {
     <View className="min-h-screen gap-4 bg-ink-950 p-4 md:p-8">
       <Heading level={1} className="my-0 font-display text-3xl text-white md:text-4xl">{PRESET_NAMES[preset]}</Heading>
       <View className="gap-4 md:flex-row md:flex-wrap">
-        <View className="md:w-[calc(50%-0.5rem)]">
+        <View className="md:grow md:basis-[40%]">
           <Panel title="Visits and orders">
             <NeonLineChart
               data={VISITS}
@@ -45,17 +45,17 @@ export const All: StoryObj<{ preset: Preset }> = {
             />
           </Panel>
         </View>
-        <View className="md:w-[calc(50%-0.5rem)]">
+        <View className="md:grow md:basis-[40%]">
           <Panel title="Orders by region">
             <NeonBarChart data={REGIONS} dataKey="orders" label="Orders" preset={preset} height={220} />
           </Panel>
         </View>
-        <View className="md:w-[calc(50%-0.5rem)]">
+        <View className="md:grow md:basis-[40%]">
           <Panel title="Orders by room">
             <NeonDonutChart data={TYPES} preset={preset} height={220} />
           </Panel>
         </View>
-        <View className="md:w-[calc(50%-0.5rem)]">
+        <View className="md:grow md:basis-[40%]">
           <Panel title="Orders and returns">
             <NeonBarChart
               data={REGIONS}
@@ -66,11 +66,11 @@ export const All: StoryObj<{ preset: Preset }> = {
             />
           </Panel>
         </View>
-        <View className="gap-4 md:w-[calc(50%-0.5rem)] md:flex-row">
+        <View className="gap-4 md:grow md:basis-[40%] md:flex-row">
           <StatCard className="md:flex-1" label="Orders placed" value="1,284" trend="up" change="+12.4%" changeLabel="vs last week" sparkData={SPARK} preset={preset} />
           <StatCard className="md:flex-1" label="Avg. chase" value="38" unit="s" trend="down" change="-4.1%" changeLabel="vs last week" sparkData={SPARK_DOWN} color="royal" preset={preset} />
         </View>
-        <View className="md:w-[calc(50%-0.5rem)]">
+        <View className="md:grow md:basis-[40%]">
           <Panel title="Sparklines">
             <View className="flex-row flex-wrap items-center gap-6">
               <NeonSparkline data={SPARK} preset={preset} width={140} height={40} label="Visits" />
