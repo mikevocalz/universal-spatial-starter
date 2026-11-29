@@ -104,8 +104,9 @@ medusaIntegrationTestRunner({
         }
       }
       expect((doc.options as unknown[]).map(String).sort()).toEqual(await Promise.all(product.options.map(async (o) => String((await byMedusaId("product-options", o.id))!.id))).then((ids) => ids.sort()))
-      expect((doc.variants as Variant[]).map((v) => ({ title: v.title, medusaId: v.medusaId, optionValues: v.optionValues.map(String) }))).toEqual(
-        product.variants.map((v) => ({ title: v.title, medusaId: v.id, optionValues: v.options.map((o) => values.get(o.id)) })),
+      const order = (a: { medusaId: string }, b: { medusaId: string }) => a.medusaId.localeCompare(b.medusaId)
+      expect((doc.variants as Variant[]).map((v) => ({ title: v.title, medusaId: v.medusaId, optionValues: v.optionValues.map(String).sort() })).sort(order)).toEqual(
+        product.variants.map((v) => ({ title: v.title, medusaId: v.id, optionValues: v.options.map((o) => values.get(o.id)!).sort() })).sort(order),
       )
       return doc
     }
@@ -120,10 +121,11 @@ medusaIntegrationTestRunner({
           products: [
             {
               title: "Test Sofa",
-              handle: "test-sofa",
+              // A catalog handle, so Payload's content seed can fill and publish it.
+              handle: "arc-sofa",
               status: "published",
               shipping_profile_id: profile!.id,
-              options: [{ title: "Material", values: ["ivory-boucle", "sage-wool"] }],
+              options: [{ title: "Material", values: ["ivory-boucle", "sage-wool", "charcoal-felt"] }],
               variants: [
                 { title: "Ivory boucle", options: { Material: "ivory-boucle" }, prices: [{ currency_code: "usd", amount: 1200 }] },
                 { title: "Sage wool", options: { Material: "sage-wool" }, prices: [{ currency_code: "usd", amount: 1200 }] },
@@ -136,20 +138,43 @@ medusaIntegrationTestRunner({
       const created = await eventually(() => expectMirrored(productId))
       expect(created.title).toBe("Test Sofa")
       expect(created._status).toBe("draft")
+      expect(created.designNote).toBeNull()
 
-      // Edit the product: the handle follows Medusa, the title stays Payload's.
+      // The content seed publishes it; then an editor leaves a draft.
+      expect(await fetch(`http://127.0.0.1:${payload.payloadPort}/__test/seed-content`, { method: "POST" }).then((r) => r.json())).toMatchObject({ attached: 1 })
+      const published = await payload.rest<{ docs: Doc[] }>(`/payload-api/products?where[medusaId][equals]=${productId}&depth=0`, { anonymous: true })
+      expect(published.docs).toHaveLength(1)
+      const liveNote = published.docs[0]!.designNote
+      await fetch(`http://127.0.0.1:${payload.payloadPort}/payload-api/products/${created.id}?draft=true`, {
+        method: "PATCH",
+        headers: { Authorization: `service-accounts API-Key ${payload.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ designNote: "An editor's draft, not published." }),
+      }).then((r) => expect(r.status).toBe(200))
+
+      // Edit the product: the handle follows Medusa, the title stays Payload's,
+      // the change is published and the editor's draft stays a draft.
       await updateProductsWorkflow(container).run({ input: { selector: { id: productId }, update: { handle: "test-sofa-two", title: "Renamed in Medusa" } } })
       await eventually(async () => {
         const doc = await expectMirrored(productId)
         expect(doc.handle).toBe("test-sofa-two")
         expect(doc.title).toBe("Test Sofa")
+        expect(doc.designNote).toBe("An editor's draft, not published.")
+        const live = (await payload.rest<{ docs: Doc[] }>(`/payload-api/products?where[medusaId][equals]=${productId}&depth=0`, { anonymous: true })).docs[0]!
+        expect(live.handle).toBe("test-sofa-two")
+        expect(live.designNote).toBe(liveNote)
       })
 
-      // Option: add a value, then a variant that uses it.
+      // Rename the product's option.
       const option = (await medusaProduct(productId)).options[0]!
-      await updateProductOptionsWorkflow(container).run({ input: { selector: { id: option.id }, update: { values: ["ivory-boucle", "sage-wool", "charcoal-felt"] } } })
+      await updateProductOptionsWorkflow(container).run({ input: { selector: { id: option.id }, update: { title: "Upholstery" } } })
+      await eventually(async () => {
+        await expectMirrored(productId)
+        expect((await byMedusaId("product-options", option.id))?.title).toBe("Upholstery")
+      })
+
+      // Add a variant for the value no variant uses yet.
       const { result: added } = await createProductVariantsWorkflow(container).run({
-        input: { product_variants: [{ product_id: productId, title: "Charcoal felt", options: { Material: "charcoal-felt" }, prices: [{ currency_code: "usd", amount: 1200 }] }] },
+        input: { product_variants: [{ product_id: productId, title: "Charcoal felt", options: { Upholstery: "charcoal-felt" }, prices: [{ currency_code: "usd", amount: 1200 }] }] },
       })
       await eventually(async () => {
         const doc = await expectMirrored(productId)
@@ -253,7 +278,7 @@ medusaIntegrationTestRunner({
       // The subscribers have synced each product; the full sync finds nothing left.
       await settled()
       const report = await syncAllProductsToPayload(container)
-      expect(report).toMatchObject({ products: 50, failed: [] })
+      expect(report).toEqual({ products: 50, created: 0, updated: 0, deleted: 0, failed: [] })
 
       // Prices in Medusa's main unit, stock at the warehouse.
       const query = container.resolve("query")
@@ -272,12 +297,16 @@ medusaIntegrationTestRunner({
       for (const doc of published.docs) {
         const seed = catalog.find((p) => p.slug === doc.handle) as (typeof catalog)[number] & { designNote: string }
         expect(doc.designNote).toBe(seed.designNote)
-        expect((doc.gallery as { image: { url?: string } }[]).length).toBeGreaterThanOrEqual(2)
+        expect((doc.gallery as { image: { url?: string } }[]).length).toBeGreaterThanOrEqual(1)
         for (const row of doc.gallery as { image: { url?: string } }[]) expect(row.image.url).toBeTruthy()
         expect((doc.variants as Variant[]).map((v) => v.title).length).toBe(seed.materialOptions.length)
       }
 
-      // The Store API returns the content through the read-only link.
+      // Two photographs each, except the six whose second original is held
+      // back (docs/SOURCE_PROVENANCE.md).
+      expect(published.docs.filter((d) => (d.gallery as unknown[]).length === 2)).toHaveLength(44)
+
+      // Query returns the content through the read-only link.
       const { data: linked } = await query.graph({ entity: "product", fields: ["id", "handle", "payload_product.*"], filters: { handle: "arc-sofa" } })
       expect((linked[0] as { payload_product?: { handle?: string } }).payload_product?.handle).toBe("arc-sofa")
 

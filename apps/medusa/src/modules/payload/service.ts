@@ -39,11 +39,20 @@ export class PayloadRequestError extends MedusaError {
   }
 }
 
-/** Encodes `{ where: { medusaId: { in: "a,b" } } }` as `where[medusaId][in]=a,b`, the form Payload's REST parser reads. */
+/**
+ * Encodes `{ where: { medusaId: { in: "a,b" } } }` as `where[medusaId][in]=a,b`
+ * and `{ where: { or: [{ ... }] } }` as `where[or][0][...]`, the bracket form
+ * Payload's REST parser (qs) reads. A list of plain values is joined with commas.
+ */
 export function toQueryString(params: Record<string, unknown>): string {
   const pairs: string[] = []
   const walk = (prefix: string, value: unknown) => {
     if (value === undefined) return
+    if (Array.isArray(value) && value.some((item) => item !== null && typeof item === "object")) {
+      // `or` and `and` lists: where[or][0][field][op]=value
+      value.forEach((item, index) => walk(`${prefix}[${index}]`, item))
+      return
+    }
     if (value !== null && typeof value === "object" && !Array.isArray(value)) {
       for (const [key, inner] of Object.entries(value)) walk(prefix ? `${prefix}[${key}]` : key, inner)
       return

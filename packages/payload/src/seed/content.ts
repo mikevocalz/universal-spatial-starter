@@ -15,7 +15,7 @@
 // Bunny is configured; the other 44 products' photographs need Bunny to be
 // seen at all, so `catalogPhotos: false` (the tests) leaves those products as
 // drafts without a gallery.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Payload } from 'payload';
@@ -163,8 +163,12 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
       gallery.push({ image: await bundled(`products/${seed.slug}-packshot` as ImageKey, `${seed.title} on a warm off-white backdrop`) });
       gallery.push({ image: await bundled(`products/${seed.slug}-lifestyle` as ImageKey, `${seed.title} in a room`) });
     } else if (options.catalogPhotos) {
-      gallery.push({ image: await media(`seed/media/products/${seed.slug}-packshot.jpg`, `${seed.title} on a warm off-white backdrop`) });
-      gallery.push({ image: await media(`seed/media/products/${seed.slug}-lifestyle.jpg`, `${seed.title} in a room`) });
+      // Six originals are held back pending regeneration (docs/SOURCE_PROVENANCE.md);
+      // those products get the one photograph that is in the repo.
+      for (const [shot, alt] of [['packshot', `${seed.title} on a warm off-white backdrop`], ['lifestyle', `${seed.title} in a room`]] as const) {
+        const file = `seed/media/products/${seed.slug}-${shot}.jpg`;
+        if (existsSync(path.join(assets, file))) gallery.push({ image: await media(file, alt) });
+      }
     }
     if (existing) {
       await attach(existing, seed, gallery);
@@ -221,7 +225,10 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
 
   for (const seed of SEED_PRODUCTS) await product(seed);
 
-  if (!(await findOne('pages', 'slug', 'home'))) {
+  // The home page's product rail needs the six lead products, so it waits
+  // until the sync has written all of them.
+  const leadsReady = [...LEAD].every((slug) => productIds.has(slug));
+  if (leadsReady && !(await findOne('pages', 'slug', 'home'))) {
     const b1 = homeCopy.b1;
     const href = (slug: string) => `/products/${slug}`;
     await payload.create({

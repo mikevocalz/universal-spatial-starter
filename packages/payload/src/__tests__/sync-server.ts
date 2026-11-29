@@ -13,19 +13,18 @@
 import { createServer } from 'node:http';
 import { applyTestEnv } from './load-config.ts';
 
-const env = (name: string): string => {
-  const value = process.env[name];
+const required = (name: string, value: string | undefined): string => {
   if (!value) throw new Error(`${name} is not set.`);
   return value;
 };
 
-const databaseUrl = env('SYNC_SERVER_DATABASE_URL');
+const databaseUrl = required('SYNC_SERVER_DATABASE_URL', process.env.SYNC_SERVER_DATABASE_URL);
 const parsed = new URL(databaseUrl);
 if (!['localhost', '127.0.0.1'].includes(parsed.hostname) || !/_test$/.test(parsed.pathname)) {
   throw new Error('SYNC_SERVER_DATABASE_URL must name a local database ending in _test.');
 }
-const port = Number(env('SYNC_SERVER_PORT'));
-const apiKey = env('SYNC_SERVER_API_KEY');
+const port = Number(required('SYNC_SERVER_PORT', process.env.SYNC_SERVER_PORT));
+const apiKey = required('SYNC_SERVER_API_KEY', process.env.SYNC_SERVER_API_KEY);
 
 process.env.DATABASE_URL = databaseUrl;
 process.env.BUNNY_STORAGE_ZONE = 'atelier-test';
@@ -87,7 +86,8 @@ const server = createServer(async (req, res) => {
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch (error) {
-    res.writeHead(500).end(String(error));
+    const detail = (error as { data?: unknown }).data;
+    res.writeHead(500, { 'content-type': 'application/json' }).end(JSON.stringify({ error: String(error), detail }));
   }
 });
 server.listen(port, '127.0.0.1', () => console.log(`sync-server listening on ${port}`));

@@ -1,7 +1,26 @@
 import { baseConfig } from '@acme/config/eslint/base.mjs';
+import { FORBID_DEEP_IMPORTS } from '@acme/config/eslint/boundaries.mjs';
 
 export default [
   ...baseConfig(),
+  {
+    // The Payload SDK stays out of Medusa, but the rule's `payload` pattern
+    // also matched this app's own Payload module (src/modules/payload, named
+    // in Prompt 3 M1), which talks to Payload over REST only. Bare `payload`
+    // and `@payloadcms/*` specifiers are still refused.
+    files: ['**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { regex: '^(payload|@payloadcms/[^/]+)(/.*)?$', message: 'Medusa reaches Payload over REST through src/modules/payload, never the Payload SDK.' },
+            ...FORBID_DEEP_IMPORTS,
+          ],
+        },
+      ],
+    },
+  },
   {
     // jest.config.js and integration-tests/setup.js are CommonJS, as in the Medusa starter.
     files: ['jest.config.js', 'integration-tests/setup.js'],
