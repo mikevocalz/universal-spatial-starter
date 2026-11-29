@@ -8,7 +8,6 @@ const LIVE_KEY = "sk_live_placeholder"
 const PRODUCTION = {
   NODE_ENV: "production",
   DATABASE_URL: "postgres://medusa@db/medusa",
-  REDIS_URL: "redis://cache:6379",
   JWT_SECRET: "jwt-from-the-secret-store",
   COOKIE_SECRET: "cookie-from-the-secret-store",
   STORE_CORS: "https://atelier.example",
@@ -65,13 +64,15 @@ describe("readMedusaEnv", () => {
   it("runs development on local defaults", () => {
     const env = readMedusaEnv({ NODE_ENV: "development" })
     expect(env.workerMode).toBe("shared")
-    expect(env.redisUrl).toBeUndefined()
+    expect(env.directDatabaseUrl).toBeUndefined()
+    expect(env.dbPoolMax).toBe(10)
+    expect(env.infraPoolMax).toBe(5)
     expect(env.storeCors).toContain("http://localhost:3000")
   })
 
   it("names every missing production setting", () => {
     expect(() => readMedusaEnv({ NODE_ENV: "production" })).toThrow(
-      "Medusa production is missing: DATABASE_URL, REDIS_URL, JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS, BETTER_AUTH_JWKS_URL, BETTER_AUTH_ISSUER.",
+      "Medusa production is missing: DATABASE_URL, JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS, BETTER_AUTH_JWKS_URL, BETTER_AUTH_ISSUER.",
     )
   })
 
@@ -92,6 +93,24 @@ describe("readMedusaEnv", () => {
 
   it("accepts a complete production environment", () => {
     expect(readMedusaEnv({ ...PRODUCTION, MEDUSA_WORKER_MODE: "server" }).workerMode).toBe("server")
+  })
+
+  it("needs no Redis setting in production", () => {
+    const env = readMedusaEnv({ ...PRODUCTION })
+    expect(env).not.toHaveProperty("redisUrl")
+    expect(Object.keys(PRODUCTION).some((name) => /REDIS/i.test(name))).toBe(false)
+  })
+
+  it("requires the unpooled URL when DATABASE_URL is a Neon pooler host", () => {
+    const pooled = "postgresql://medusa@ep-x-pooler.us-east-2.aws.neon.tech/medusa?sslmode=require"
+    expect(() => readMedusaEnv({ ...PRODUCTION, DATABASE_URL: pooled })).toThrow(/DATABASE_URL_UNPOOLED/)
+    const direct = "postgresql://medusa@ep-x.us-east-2.aws.neon.tech/medusa?sslmode=require"
+    expect(readMedusaEnv({ ...PRODUCTION, DATABASE_URL: pooled, DATABASE_URL_UNPOOLED: direct }).directDatabaseUrl).toBe(direct)
+  })
+
+  it("reads the pool sizes and rejects nonsense", () => {
+    expect(readMedusaEnv({ MEDUSA_DB_POOL_MAX: "4", MEDUSA_INFRA_POOL_MAX: "2" })).toMatchObject({ dbPoolMax: 4, infraPoolMax: 2 })
+    expect(() => readMedusaEnv({ MEDUSA_INFRA_POOL_MAX: "0" })).toThrow(/MEDUSA_INFRA_POOL_MAX/)
   })
 
   it("rejects an unknown worker mode", () => {

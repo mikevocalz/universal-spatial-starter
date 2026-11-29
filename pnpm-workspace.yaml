@@ -313,6 +313,12 @@ catalog:
   "@medusajs/framework": 2.23.1
   "@medusajs/medusa": 2.23.1
   "@medusajs/test-utils": 2.23.1
+  # The Postgres infrastructure modules (docs/adr/0013-medusa-on-postgres-only.md)
+  # reuse Medusa's own workflow-engine service and orchestrator classes and
+  # subclass the official Postgres locking provider, so both are direct
+  # dependencies. Nothing from either opens a Redis connection.
+  "@medusajs/locking-postgres": 2.23.1
+  "@medusajs/workflow-engine-redis": 2.23.1
   # Jest is what @medusajs/test-utils' medusaIntegrationTestRunner runs under;
   # @swc/jest compiles the TypeScript specs, as in the Medusa starter.
   jest: 30.5.2
@@ -326,6 +332,10 @@ catalog:
   # (apps/medusa/src/modules/better-auth). Better Auth's own jwt plugin
   # depends on jose 6.
   jose: 6.2.18
+  # Durable jobs for the event bus and the workflow engine (ADR 0013).
+  pg-boss: 12.40.0
+  cron-parser: 5.10.7
+  "@types/pg": 8.23.1
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0

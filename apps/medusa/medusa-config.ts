@@ -1,6 +1,7 @@
-import { defineConfig, loadEnv } from "@medusajs/framework/utils"
+import { defineConfig, loadEnv, Modules } from "@medusajs/framework/utils"
 
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
+import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
 
 // Loads apps/medusa/.env (and .env.<NODE_ENV>) into process.env; values
@@ -11,36 +12,54 @@ const env = readMedusaEnv()
 const stripe = stripeOptions()
 const payloadSync = payloadSyncOptions()
 
-// Redis-backed infrastructure modules replace the in-memory defaults when
-// REDIS_URL is set. Production requires it (src/env.ts); development and the
-// integration tests run on the defaults. docs/adr/0012-medusa-backend.md.
-const redisModules = env.redisUrl
-  ? [
-      { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl: env.redisUrl } },
-      { resolve: "@medusajs/medusa/workflow-engine-redis", options: { redis: { redisUrl: env.redisUrl } } },
-      {
-        resolve: "@medusajs/medusa/caching",
-        options: {
-          providers: [
-            { resolve: "@medusajs/medusa/caching-redis", id: "caching-redis", is_default: true, options: { redisUrl: env.redisUrl } },
-          ],
-        },
-      },
-      {
-        resolve: "@medusajs/medusa/locking",
-        options: {
-          providers: [
-            { resolve: "@medusajs/medusa/locking-redis", id: "locking-redis", is_default: true, options: { redisUrl: env.redisUrl } },
-          ],
-        },
-      },
-    ]
-  : []
+// Infrastructure modules on Postgres, in every environment: no Redis and
+// none of Medusa's in-memory defaults (docs/adr/0013-medusa-on-postgres-only.md).
+// Each module below replaces the default Medusa would otherwise load for that
+// key; assertPostgresInfrastructure (src/infra/postgres/guard.ts) refuses to
+// boot a config where one of them is missing.
+const infra = {
+  directDatabaseUrl: env.directDatabaseUrl,
+  poolMax: env.infraPoolMax,
+  strict: env.strict,
+}
+
+const infrastructureModules = [
+  // `key` names the Medusa module each local one replaces.
+  { key: Modules.EVENT_BUS, resolve: "./src/modules/event-bus-postgres", options: infra },
+  { key: Modules.WORKFLOW_ENGINE, resolve: "./src/modules/workflow-engine-postgres", options: infra },
+  { key: Modules.CACHE, resolve: "./src/modules/cache-postgres", options: infra },
+  {
+    resolve: "@medusajs/medusa/locking",
+    options: {
+      providers: [{ resolve: "./src/modules/locking-postgres", id: "locking-postgres", is_default: true }],
+    },
+  },
+  {
+    // The Caching module (MEDUSA_FF_CACHING turns on Medusa's own use of it;
+    // Medusa marks that flag work in progress, so it stays off). Its built-in
+    // memory provider is off; entries live in Postgres for every instance.
+    resolve: "@medusajs/medusa/caching",
+    options: {
+      in_memory: { enable: false },
+      providers: [{ resolve: "./src/modules/caching-postgres", id: "caching-postgres", is_default: true, options: infra }],
+    },
+  },
+]
+
+// Medusa Admin signs staff in with a bearer token instead of a cookie
+// session. Medusa keeps cookie sessions in Redis, DynamoDB or process memory
+// (@medusajs/framework dist/http/express-loader.js); with neither of the first
+// two, a session would die with its process and never reach a second
+// instance. The dashboard reads this at build time
+// (@medusajs/admin-bundler dist/index.js, ADMIN_AUTH_TYPE).
+process.env.ADMIN_AUTH_TYPE ??= "jwt"
 
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: env.databaseUrl,
-    redisUrl: env.redisUrl,
+    // Medusa's own knex pool. With the infrastructure pool and one LISTEN
+    // connection it is everything one process opens (docs/runbooks/medusa-postgres.md).
+    databaseDriverOptions: { pool: { min: 1, max: env.dbPoolMax } },
     workerMode: env.workerMode,
     http: {
       storeCors: env.storeCors,
@@ -88,6 +107,8 @@ module.exports = defineConfig({
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.
     { resolve: "./src/modules/payload", options: payloadSync },
-    ...redisModules,
+    ...infrastructureModules,
   ],
 })
+
+assertPostgresInfrastructure(module.exports)
