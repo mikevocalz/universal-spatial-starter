@@ -64,8 +64,10 @@ export function selectedId(event: NativeSelectEvent, known: readonly NativeNavIt
   return known.find((item) => item.id === event.nativeEvent.id)?.id ?? null;
 }
 
-export function railNativeProps(props: NativeNavProps) {
+/** `tint` is `nativeNavTint(scheme)`; RailProps.swift decodes it as a SwiftUI `Color`. */
+export function railNativeProps(props: NativeNavProps, tint: string) {
   return {
+    tint,
     items: props.items.map(navItemRecord),
     selectedId: props.selectedId,
     badges: badgeRecord(props.badges),
@@ -87,9 +89,11 @@ export function railNativeProps(props: NativeNavProps) {
   };
 }
 
-export function drawerNativeProps(props: NativeNavProps) {
+/** `tint` is `nativeNavTint(scheme)`; DrawerProps.swift decodes it as a SwiftUI `Color`. */
+export function drawerNativeProps(props: NativeNavProps, tint: string) {
   const rows = props.drawerSections.flatMap((section) => section.items);
   return {
+    tint,
     sections: drawerSectionRecords(props.drawerSections),
     selectedId: props.selectedId,
     badges: badgeRecord(props.badges),

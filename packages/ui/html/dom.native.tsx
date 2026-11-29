@@ -56,6 +56,10 @@ export const SelectBase = (
     <Div {...rest}>
       <Host matchContents>
         <Picker
+          // The wrapper's aria-label does not reach the SwiftUI picker; the
+          // picker takes it as its own VoiceOver label (as dom.android.tsx does).
+          accessibilityLabel={props['aria-label']}
+          enabled={!disabled}
           selectedValue={value ?? options[0]?.value ?? ''}
           onValueChange={(next: string) => {
             if (!disabled) onValueChange?.(next);

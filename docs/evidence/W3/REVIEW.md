@@ -48,3 +48,36 @@ PR #56 bot reviews:
 | Devin (`SegmentedControl.android.tsx:32-42`) | Below Android 12 in light mode, the Game and Hybrid lab `Panel` (`packages/app/screens/parts.tsx:31-38`) stays night, and the Material segments draw light-scheme labels on it | `MaterialHost` now takes its scheme from Uniwind (`useUniwind().theme`), which honours `NightScope`, so a control inside a night facade draws its dark scheme. **Open:** `Panel` does not wrap its children in `NightScope`. That one-line change is in a base file outside this lane and is reported to the lead; until it lands, the lab panels keep the issue on Android below 12 in light mode. The same applies to the Switch on the Hybrid lab |
 
 Not reviewed: on-screen rendering, TalkBack output and dynamic colour against the fallback (no device run; see `DEVICES.md`).
+
+## W3b (Apple controls)
+
+Two review passes over the uncommitted diff before the first commit, read-only: `ecc:typescript-reviewer` over the TypeScript and `ecc:swift-reviewer` over the Swift. Neither found a critical issue. Each finding and what was done:
+
+| Finding | Severity | Resolution |
+| --- | --- | --- |
+| `Slider.ios.tsx` sized the Host to the slider on both axes; a SwiftUI `Slider` has no intrinsic width | high | `matchContents={{ vertical: true, horizontal: false }}`, as the other stretchy controls use |
+| `Dialog.ios.tsx` could call `onClose` twice: once from a kit Button's own `onPress`, again from the native dismissal | medium | A per-instance store records whether this presentation's close was reported, set from `open` in a layout effect; the native dismissal reports only if it was not |
+| An `actions` element that is not a kit Button was dropped silently, leaving SwiftUI's default OK | medium | `dialogActions` returns `complete: false` and `appleDialogSurface` sends that dialog to the sheet, where the element renders as given (`dialog-actions.test.ts`) |
+| `onPress` was cast to `() => void` | medium | Typed in `ButtonLikeProps`; cast removed |
+| The alert's trigger was 0 by 0 pt and might not be laid out | medium | 1 by 1 pt, still drawing nothing and hidden from VoiceOver. Presentation itself is NOT VERIFIED until a device run (`DEVICES.md`) |
+| `Checkbox.ios.tsx` set the error as an accessibility hint and showed it as alert text, so VoiceOver read it twice | low | Hint removed |
+| `DrawerRow.swift`: `AnyShapeStyle(.clear)` inference and line length | low | `rowFill` computed property with `Color.clear` |
+| A malformed tint string would make the Expo prop conversion throw | low | Not changed: the only source is `nativeNavTint`, which returns a token hex (`native-nav.test.ts`) |
+| YearGrid: with a year chosen, picking another decade keeps the old decade's years | low | Not changed: same rule as `YearGrid.tsx:67`, kept for parity; a fix belongs in the base and the model together |
+| A plain alert's lone `ghost` button is not given the cancel role | low | Not changed: the cancel role is only inferred next to a destructive action, the one place the kit pairs them |
+
+PR review on #55:
+
+| Finding | Source | Resolution |
+| --- | --- | --- |
+| The SwiftUI sheet presents in its own view controller, so the kit sheet's Pressables (close, the Dialog's kit Buttons, ConfirmDestructive's form) get no touches without `RNHostView` | Devin Review, `Dialog.ios.tsx:49-55` | `BottomSheet.ios.tsx` wraps `SheetSurface` in `RNHostView`, which attaches its own touch handler inside a presented sheet (`@expo/ui` `ios/RNHostView.swift`, `build/PresentedContentContext.js`). The same gap existed on the compact ResponsiveDialog path and `NativeScreen.tsx` before this PR; the fork closes it there too. Taps in the sheet are NOT VERIFIED until a device run |
+| With the decade still selected, picking it again fires no change, so its years cannot be reopened | Codex, `YearGrid.ios.tsx:46` | The decade step never holds a selection (`yearPickerChoices`); test added |
+| The Select picker in `html/dom.native.tsx` had no accessibility name on iOS: `aria-label` stayed on the wrapper `Div` | W3a, raised by the lead after #56 | The universal `Picker` now gets `accessibilityLabel={props['aria-label']}`, as `dom.android.tsx` does, and `enabled={!disabled}`, so a disabled Select no longer opens a menu that ignores the pick. NOT VERIFIED with VoiceOver |
+
+Product decisions (`product-decisions` skill), recorded in `INVENTORY.md`:
+
+- **YearGrid: BUILD on a menu `Picker`.** `DatePicker` was rejected: it always holds a full date and always has one selected, and YearGrid's contract is a year with no implicit selection. Dropping the component was rejected: it is exported from `@acme/ui`, and the other lanes own its Android and web forms.
+- **ConfirmDestructive: stays type-to-confirm, in the sheet.** A `ConfirmationDialog` cannot hold the typed field or the reason Select, and removing them would drop the safeguard G8 asks for.
+- **Select and text field Hosts: DEFER.** They sit in the fixed night well, and the light-scheme tint on it is 2.73:1 by the WCAG formula. Blocker: a measured "tint on night well" row in `native-contrast.ts`.
+
+Not reviewed: on-screen rendering and VoiceOver (no device run; see `DEVICES.md`).

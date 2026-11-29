@@ -21,9 +21,15 @@ struct DrawerRow: View {
       .contentShape(Rectangle())
     }
     .foregroundStyle(item.isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-    .listRowBackground(item.isSelected ? Color.accentColor.opacity(0.16) : Color.clear)
+    .listRowBackground(Rectangle().fill(rowFill))
     .accessibilityLabel(item.label)
     .accessibilityValue(item.badge?.accessibilityValue ?? "")
     .accessibilityAddTraits(item.isSelected ? .isSelected : [])
+  }
+
+  /// The selected row's well reads `.tint`, the ATELIER tint DrawerView sets,
+  /// so it matches the selected label; it used `Color.accentColor` before.
+  private var rowFill: AnyShapeStyle {
+    item.isSelected ? AnyShapeStyle(.tint.opacity(0.16)) : AnyShapeStyle(Color.clear)
   }
 }
