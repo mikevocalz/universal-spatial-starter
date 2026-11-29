@@ -67,7 +67,9 @@ Tested fix, not committed (it is a separate change from D7): in `apps/mobile/met
 
 `removeUnusedExports` in `@expo/metro-config` 58.0.24 (`build/serializer/treeShakeSerializerPlugin.js`, lines 487-497) deletes an unused `export const x = f()` without checking whether `f()` has side effects, and does so even in a file the package lists under `sideEffects`. culori's colour-space registration (`export const rgb = useMode(modeRgb)`) was lost this way, which broke every Uniwind `colour/NN` opacity class on native. The D7 branch works around it for culori only, by resolving culori to its CommonJS build. Any other dependency that registers something in an unused export initialiser would break the same way; the smoke run showed no other case, but it covers five routes on two simulators, not every screen. Worth reporting upstream to Expo with the culori example.
 
-## Android release build needs two resource checks skipped
+## Fixed by Viro 3.3.0-moyo.2: Android release build needed two resource checks skipped
+
+Viro 3.3.0-moyo.2 declares `androidx.appcompat:appcompat` in its `react_viro` and `viro_renderer` wrapper modules (mikevocalz/viro#89), so `./gradlew assembleMobileRelease`, `assembleQuestRelease` and `assemblePicoRelease` pass with no `-x`. Original notes:
 
 `./gradlew assembleMobileRelease` fails in `:react_viro:verifyMobileReleaseResources` and `:viro_renderer:verifyMobileReleaseResources` (`AAPT: error: resource attr/colorPrimary … not found`, and `dialogCornerRadius`, `colorAccent`, `buttonBarButtonStyle`). The Viro library modules' merged release resources reference AppCompat attributes without depending on AppCompat. Independent of tree shaking. The smoke-run APK was built with `-x` on both tasks (log: `/Volumes/QNX/work/artifacts/uss-perf/lane-expo/gradle-mobileRelease-attempt1.log`). EAS release builds will hit the same failure until the vendored Viro package declares the dependency.
 
