@@ -10,7 +10,7 @@ import { loadConfig } from './load-config.ts';
 type Who = 'anonymous' | Role;
 type Op = 'create' | 'read' | 'update' | 'delete';
 /** What one access result means for the caller. */
-type Grant = 'all' | 'none' | 'own' | 'published';
+type Grant = 'all' | 'none' | 'own' | 'published' | 'approved';
 
 const WHO: readonly Who[] = ['anonymous', ...ROLES];
 const OPS: readonly Op[] = ['create', 'read', 'update', 'delete'];
@@ -55,6 +55,32 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
   // for everyone else, admins included.
   'webhook-events': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
   'audit-logs': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
+  // W5 storefront content. Staff read drafts; everyone else reads what is published.
+  pages: {
+    create: allFor(['admin', 'merchandiser'], 'none'),
+    read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'published', 'published'),
+    update: allFor(['admin', 'merchandiser'], 'none'),
+    delete: adminOnly,
+  },
+  products: {
+    create: allFor(['admin', 'merchandiser'], 'none'),
+    read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'published', 'published'),
+    update: allFor(['admin', 'merchandiser'], 'none'),
+    delete: adminOnly,
+  },
+  materials: {
+    create: allFor(['admin', 'merchandiser', 'designer'], 'none'),
+    read: every('all'),
+    update: allFor(['admin', 'merchandiser', 'designer'], 'none'),
+    delete: adminOnly,
+  },
+  // Customers see approved models only; designers build and replace them.
+  'spatial-models': {
+    create: allFor(['admin', 'merchandiser', 'designer'], 'none'),
+    read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'approved', 'approved'),
+    update: allFor(['admin', 'merchandiser', 'designer'], 'none'),
+    delete: allFor(['admin', 'merchandiser'], 'none'),
+  },
   sessions: betterAuthDefault,
   accounts: betterAuthDefault,
   verifications: betterAuthDefault,
@@ -66,6 +92,7 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
   rateLimits: betterAuthDefault,
   // Payload's own collections. Preferences belong to their user; the
   // migrations log and document locks follow Payload's defaults.
+  'payload-jobs': { create: nobody, read: nobody, update: nobody, delete: nobody },
   'payload-kv': { create: nobody, read: nobody, update: nobody, delete: nobody },
   'payload-locked-documents': { create: allFor([], 'all', 'none'), read: allFor([], 'all', 'none'), update: allFor([], 'all', 'none'), delete: allFor([], 'all', 'none') },
   'payload-preferences': { create: allFor([], 'all', 'none'), read: allFor([], 'own', 'none'), update: allFor([], 'own', 'none'), delete: allFor([], 'own', 'none') },
@@ -94,6 +121,7 @@ function grantOf(result: unknown, slug: string, op: Op, who: Who): Grant {
   const query = JSON.stringify(result);
   if (slug in OWN_QUERY && query === JSON.stringify(OWN_QUERY[slug])) return 'own';
   if (query === JSON.stringify({ _status: { equals: 'published' } })) return 'published';
+  if (query === JSON.stringify({ status: { equals: 'approved' } })) return 'approved';
   throw new Error(`${slug}.${op} for ${who} returned a query this test does not know: ${query}`);
 }
 
@@ -125,6 +153,18 @@ describe('access matrix', () => {
       });
     }
   }
+
+  it('keeps version history of drafted collections to staff', async () => {
+    const staffOnly = { anonymous: 'none', customer: 'none', 'sales-rep': 'all', designer: 'all', merchandiser: 'all', ops: 'all', admin: 'all' };
+    const drafted = config.collections.filter((c) => c.versions && typeof c.versions === 'object' && c.versions.drafts);
+    assert.deepEqual(drafted.map((c) => c.slug).sort(), ['pages', 'products']);
+    for (const collection of drafted) {
+      const readVersions = collection.access.readVersions as Access;
+      const actual: Record<string, Grant> = {};
+      for (const who of WHO) actual[who] = grantOf(await readVersions({ req: { user: userFor(who), payload: { config }, context: {}, headers: new Headers() } } as never), collection.slug, 'read', who);
+      assert.deepEqual(actual, staffOnly, collection.slug);
+    }
+  });
 
   it('opens the admin for staff roles only', async () => {
     const users = config.collections.find((c) => c.slug === 'users')!;

@@ -1,8 +1,18 @@
 {
   "extends": "@acme/config/typescript/react-library.json",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
   "include": [
-    "account/**/*", "game/**/*", "navigation/**/*", "screens/**/*", "providers/**/*", "state.ts",
+    "content/**/*",
+    "account/**/*",
+    "game/**/*",
+    "navigation/**/*",
+    "screens/**/*",
+    "providers/**/*",
+    "state.ts",
     "index.ts"
   ]
 }

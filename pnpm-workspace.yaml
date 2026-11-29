@@ -255,6 +255,7 @@ catalog:
   payload: 4.0.0-beta.12
   "@payloadcms/db-postgres": 4.0.0-beta.12
   "@payloadcms/ui": 4.0.0-beta.12
+  "@payloadcms/plugin-seo": 4.0.0-beta.12
   # apps/admin-vite (W4c, docs/adr/0005-admin-topology.md). The adapter moves
   # with payload; its peers set the floor for the TanStack and Vite packages.
   "@payloadcms/tanstack-start": 4.0.0-beta.12

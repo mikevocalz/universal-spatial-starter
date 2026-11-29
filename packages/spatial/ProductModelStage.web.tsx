@@ -1,0 +1,37 @@
+'use client';
+
+import { useMemo, type ComponentType } from 'react';
+import { View } from '@acme/ui/tw';
+import { ProductModelScene, type ProductModelSource } from './ProductModelScene';
+import { Viro3DSceneNavigator } from './viro';
+
+type WebNavigatorProps = {
+  initialScene: { scene: ComponentType<any> };
+  webRendererOptions: { assetBaseUrl: string };
+  showReticle?: boolean;
+  style?: Record<string, unknown>;
+};
+
+const WebViro3DSceneNavigator = Viro3DSceneNavigator as unknown as ComponentType<WebNavigatorProps>;
+
+/** The product's approved model in the Viro Web Renderer, the same scene the app draws. */
+/** `unavailable` is the native fallback's text; the Viro Web Renderer is always present on web. */
+export function ProductModelStage({ model, label }: { model: ProductModelSource; label: string; unavailable?: string }) {
+  // A new URL is a new scene: a swapped model never shows the old file.
+  const scene = useMemo(() => {
+    const Scene = () => <ProductModelScene model={model} />;
+    return Scene;
+  }, [model]);
+  return (
+    <View role="img" aria-label={label} className="relative aspect-square w-full bg-surface-sunken md:aspect-[4/3]">
+      <WebViro3DSceneNavigator
+        key={model.url}
+        initialScene={{ scene }}
+        webRendererOptions={{ assetBaseUrl: '/viro/wasm/' }}
+        showReticle={false}
+        // Navigator host props are a style object, not a className target.
+        style={{ flex: 1 }}
+      />
+    </View>
+  );
+}

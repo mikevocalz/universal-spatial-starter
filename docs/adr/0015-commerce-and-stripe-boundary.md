@@ -4,7 +4,7 @@ Date: 2026-11-29
 
 ## Status
 
-Accepted. This ADR records the owner's decisions for the commerce workstream (PR 4 of 6): Medusa owns products, prices, carts, orders, shipping and Stripe Tax, and verifies sessions through `/payload-api/auth/jwks`. Payload adds no ecommerce plugin and no cart, order, product or variant collection. Studio+ is $79.99 a year, annual only, and is sold only through RevenueCat. This ADR supersedes the tax and shipping parts of [ADR 0008](0008-tax-and-shipping.md); see the note dated 2026-11-29 there.
+Accepted. This ADR records the owner's decisions for the commerce workstream (PR 4 of 6): Medusa owns products, prices, carts, orders, shipping and Stripe Tax, and verifies sessions through `/payload-api/auth/jwks`. Payload adds no ecommerce plugin and no cart, order or variant collection; its `products` collection (W5) holds content only, with no price, variant or stock field. Studio+ is $79.99 a year, annual only, and is sold only through RevenueCat. This ADR supersedes the tax and shipping parts of [ADR 0008](0008-tax-and-shipping.md); see the note dated 2026-11-29 there.
 
 ## Context
 
@@ -45,6 +45,7 @@ Without a boundary, one shopper could get two Stripe customers, Stripe events co
 - **Two Stripe webhook endpoints.** Each gets its own Stripe webhook endpoint and signing secret, split by event type: `customer.*` to `/payload-api/auth/stripe/webhook`, and payment events to Medusa's `/hooks/payment/stripe_stripe`. A Medusa-owned event that reaches this repo is skipped, recorded, and counted on the Overview as misrouted.
 - **The JWT claim and timing.** A session token minted before the customer exists has no `stripe_customer_id`; the client refreshes its token after `POST /payload-api/stripe/customer`.
 - **Storefront seed prices** in `packages/app/storefront/quote.ts` are display data for the demo and must not reach Medusa.
+- **Payload `products` (W5, #62) and Medusa's catalog.** Each owns different facts of the same product, so neither duplicates the other. Payload holds the words, photographs, materials, 3D model and page blocks; Medusa holds the price, variants, stock and the product itself. They join on `handle`: Payload's `products.handle` is the Medusa product handle, the same key `@acme/commerce` reads with `getProduct(handle)`. A product page is meant to read its content from Payload and its price and stock from `@acme/commerce`, never a price from Payload. W5's product page does not read Medusa yet (ATELIER Prompt 3, M5): it shows no price, and its ordering panel sends the customer to a designer. `products.medusaId` is written only by the Medusa sync (admin field access); this PR writes neither field. The commerce code adds no collection, field or endpoint that overlaps W5: its collections are `webhook-events` and `audit-logs`, and its one endpoint is `/stripe/customer`.
 
 ## Alternatives considered
 
@@ -58,4 +59,4 @@ Without a boundary, one shopper could get two Stripe customers, Stripe events co
 - The Medusa repo needs: the Stripe provider subclass that reuses `stripe_customer_id`, JWKS verification against `/payload-api/auth/jwks`, the Stripe Tax provider, shipping options for the contiguous US, and its own webhook endpoint and secret.
 - Stripe needs two webhook endpoints in test mode, each with its own secret. Neither is created by this repo.
 - `STRIPE_SECRET_KEY` is server-only and `packages/payload/src/env.ts` refuses it under a public name.
-- Admin widgets, the Payment Element and PaymentSheet are compiled and unit-tested here but NOT VERIFIED in a browser or on a device; there is no admin host yet (W4c), and no Stripe test account is used.
+- Admin widgets, the Payment Element and PaymentSheet are compiled and unit-tested here but NOT VERIFIED in a browser or on a device. The widgets are registered in apps/admin-vite's import map (W4c), but no one has opened them there yet, and no Stripe test account is used.

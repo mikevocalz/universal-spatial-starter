@@ -53,7 +53,12 @@
     "./copy/navigation": "./copy/navigation.ts",
     "./navigation/shell-model": "./navigation/shell-model.ts",
     "./navigation/shell-store": "./navigation/shell-store.ts",
-    "./screens/shell/NativeShell": "./screens/shell/NativeShell.tsx"
+    "./screens/shell/NativeShell": "./screens/shell/NativeShell.tsx",
+    "./storefront/copy/home": "./storefront/copy/home.ts",
+    "./content/model": "./content/model.ts",
+    "./content/PageSections": "./content/PageSections.tsx",
+    "./screens/roots/ProductScreen": "./screens/roots/ProductScreen.tsx",
+    "./content/load": "./content/load.ts"
   },
   "sideEffects": false,
   "scripts": {
