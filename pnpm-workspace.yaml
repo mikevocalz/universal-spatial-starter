@@ -317,6 +317,9 @@ catalog:
   "@medusajs/dashboard": 2.23.1
   "@medusajs/framework": 2.23.1
   "@medusajs/medusa": 2.23.1
+  # The stock Stripe provider apps/medusa/src/modules/stripe extends; already
+  # installed under @medusajs/medusa, declared so the subclass can import it.
+  "@medusajs/payment-stripe": 2.23.1
   "@medusajs/test-utils": 2.23.1
   # Jest is what @medusajs/test-utils' medusaIntegrationTestRunner runs under;
   # @swc/jest compiles the TypeScript specs, as in the Medusa starter.
@@ -340,6 +343,10 @@ catalog:
   "@stripe/stripe-js": 10.4.0
   "@stripe/react-stripe-js": 7.1.0
   "@stripe/stripe-react-native": 0.81.0
+  # M2: the Better Auth auth provider verifies EdDSA JWTs against the JWKS
+  # (apps/medusa/src/modules/better-auth). Better Auth's own jwt plugin
+  # depends on jose 6.
+  jose: 6.2.18
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0

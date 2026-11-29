@@ -33,11 +33,11 @@ const commerce = createCommerce(
 );
 ```
 
-`getAuthToken` returns the signed-in shopper's Medusa customer token, or `null` for a guest. That token comes from M2's exchange ([#67](https://github.com/mikevocalz/universal-spatial-starter/pull/67), draft): `createCommerceSession(...).token()` in `packages/auth` trades the Better Auth JWT for a Medusa token at `POST /store/identity/session`. Never pass the Better Auth JWT itself: Medusa does not accept it as a bearer token. Until #67 lands, leave `getAuthToken` out and every cart is a guest cart. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
+`getAuthToken` returns the signed-in shopper's Medusa customer token, or `null` for a guest. That token comes from M2's exchange ([#67](https://github.com/mikevocalz/universal-spatial-starter/pull/67)): `createCommerceSession(...).token()` in `packages/auth` trades the Better Auth JWT for a Medusa token at `POST /store/identity/session`. Never pass the Better Auth JWT itself: Medusa does not accept it as a bearer token. Without `getAuthToken`, every cart is a guest cart. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
 
 ### New environment variables
 
-None of these is in the root `.env.example` yet (PR #60 owns the templates). #67 adds `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` there for Payload's server, under the same names and meaning as below. The Medusa values come from `apps/medusa`:
+#67 added `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` to the root `.env.example` for Payload's server, under the same names and meaning as below; the others are not there yet (PR #60 owns the templates). The Medusa values come from `apps/medusa`:
 
 - `MEDUSA_BACKEND_URL` is the same public server URL that `apps/medusa/.env` names `MEDUSA_BACKEND_URL`; locally `http://localhost:9000`. Medusa's default `STORE_CORS` already allows apps/web on `:3000` and Expo web on `:8081`.
 - `MEDUSA_PUBLISHABLE_KEY` is one of the two keys `pnpm --filter medusa seed` creates and prints: "ATELIER Web storefront" for apps/web (`NEXT_PUBLIC_`), "ATELIER App" for apps/mobile (`EXPO_PUBLIC_`, AUDIT.md section 8). Each key scopes the catalog to its own sales channel.
@@ -68,8 +68,8 @@ Apple Pay and Google Pay are set up by the config plugin in `apps/mobile/app.con
 
 1. The user signs in (Better Auth).
 2. Before the first checkout, the client calls `POST /payload-api/stripe/customer`. It answers the existing id, or creates one Stripe customer (one per user, by lock and idempotency key).
-3. The client refreshes its session JWT; the new token carries `stripe_customer_id`.
-4. Medusa's Stripe provider is to reuse that id for the account holder instead of creating a customer. That subclass, in `apps/medusa`, is not built yet. Once #67 signs shoppers in to Medusa, the stock provider makes a second Stripe customer at a signed-in shopper's first payment session; ADR 0015 ("Duplicate Stripe customers") lists the three pieces that close it.
+3. The client refreshes its session JWT; the new token carries `stripe_customer_id`. It exchanges that token for a Medusa token again (`createCommerceSession`), which copies the id into the Medusa customer's metadata.
+4. Medusa's Stripe provider (`apps/medusa/src/modules/stripe`) returns that customer as the account holder instead of creating one. ADR 0015, "Duplicate Stripe customers", has the details.
 
 ### Better Auth client plugin
 

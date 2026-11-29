@@ -52,6 +52,12 @@
           "notNull": true,
           "default": "'customer'"
         },
+        "medusa_customer_id": {
+          "name": "medusa_customer_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "stripe_customer_id": {
           "name": "stripe_customer_id",
           "type": "varchar",
@@ -100,6 +106,21 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_medusa_customer_id_idx": {
+          "name": "users_medusa_customer_id_idx",
+          "columns": [
+            {
+              "expression": "medusa_customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -12440,6 +12461,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "a25c26b0-7d54-46f7-b52b-bf8389fdece0",
+  "id": "6958b5fa-d297-4987-973a-03ea24e4926d",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -9,7 +9,7 @@ Written by W4a on 2026-11-29 so W4b (`packages/auth` and the sign-in screens) ca
 | Payload REST | `/payload-api/*` | `routes.api` in `packages/payload/src/auth/options.ts` (`PAYLOAD_API_ROUTE`) |
 | Better Auth | `/payload-api/auth/*` | `PAYLOAD_API_ROUTE` + `AUTH_BASE_PATH` (`/auth`), Better Auth `basePath` `/payload-api/auth` |
 | JWKS | `GET /payload-api/auth/jwks` | Better Auth `jwt` plugin. Public keys only (`{ keys: [...] }`, EdDSA / Ed25519) |
-| Session JWT | `GET /payload-api/auth/token` | Signed-in only. `{ token }`, an EdDSA JWT verifiable against the JWKS above. Claims `sub` (user id), `email`, `role`, `iss` and `aud` (the API origin), `exp` 15 minutes. `role` can be up to 15 minutes stale after an admin changes it; re-read the user for anything sensitive |
+| Session JWT | `GET /payload-api/auth/token` | Signed-in only. `{ token }`, an EdDSA JWT verifiable against the JWKS above. Claims `sub` (user id), `email`, `name` (added in M2, so Medusa can copy it), `role`, `iss` and `aud` (the API origin), `exp` 15 minutes. `role` can be up to 15 minutes stale after an admin changes it; re-read the user for anything sensitive |
 
 Until W4c ships `apps/admin-vite`, `apps/web` serves both mounts from one Next route handler (`apps/web/app/payload-api/[...slug]/route.ts`). The paths do not change when the host moves: the client reads the origin from configuration, never from a hard-coded host.
 
@@ -42,6 +42,9 @@ Callback URLs must be absolute and on a trusted origin (`BETTER_AUTH_URL`, `NEXT
 `GET /payload-api/users/me` returns `{ user }` with `id` (number), `email`, `emailVerified`, `name`, `image` and `role`. `role` is one of `customer`, `sales-rep`, `designer`, `merchandiser`, `ops`, `admin`. Every sign-up is `customer`; nobody can set their own role (Better Auth `input: false`, and the Payload field is admin-only).
 
 ## Guest bag merge
+
+Prompt 3 M2 moved bag ownership to Medusa carts (`docs/evidence/M2/DECISIONS.md` 3). This endpoint stays until M5 moves the bag screens, then goes in a migration. The Medusa side is `POST /store/identity/cart` with the same merge rule.
+
 
 A guest holds their bag on the device (W4b owns that store). After any successful sign-in, the client sends the guest lines once:
 

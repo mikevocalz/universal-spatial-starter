@@ -221,6 +221,9 @@ catalogs:
     '@medusajs/medusa':
       specifier: 2.23.1
       version: 2.23.1
+    '@medusajs/payment-stripe':
+      specifier: 2.23.1
+      version: 2.23.1
     '@medusajs/test-utils':
       specifier: 2.23.1
       version: 2.23.1
@@ -440,6 +443,9 @@ catalogs:
     jest:
       specifier: 30.5.2
       version: 30.5.2
+    jose:
+      specifier: 6.2.18
+      version: 6.2.18
     kinetrell:
       specifier: github:mikevocalz/Kinetrell#189aab30399fe896875e342921df86da18685837
       version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837
@@ -746,6 +752,12 @@ importers:
       '@medusajs/medusa':
         specifier: 'catalog:'
         version: 2.23.1(10f401711996a7f16dfe74ce9ae6bdf0)
+      '@medusajs/payment-stripe':
+        specifier: 'catalog:'
+        version: 2.23.1(@medusajs/framework@2.23.1(@medusajs/cli@2.23.1(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7))(@types/node@26.6.11)
+      jose:
+        specifier: 'catalog:'
+        version: 6.2.18
     devDependencies:
       '@acme/config':
         specifier: workspace:*

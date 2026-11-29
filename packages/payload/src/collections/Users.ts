@@ -2,6 +2,7 @@ import { betterAuthStrategy } from '@delmaredigital/payload-better-auth';
 import type { Access, CollectionConfig } from 'payload';
 import { adminOnlyFieldAccess, anyOf, hasRole, isAdmin } from '../access/helpers.ts';
 import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES, userHasRole } from '../access/roles.ts';
+import { medusaLinkEndpoint } from '../commerce/link.ts';
 
 // Better Auth owns sign-in. This collection is Better Auth's `user` model,
 // written by hand (as in NYC-MON packages/payload/src/collections/Users.ts)
@@ -41,6 +42,9 @@ export const Users: CollectionConfig = {
       return role !== undefined && (STAFF_ROLES as readonly string[]).includes(role);
     },
   },
+  // POST /payload-api/users/medusa-link (prompt 3 M2): records the Medusa
+  // customer id after Medusa confirms the token is this user's.
+  endpoints: [medusaLinkEndpoint()],
   hooks: {
     // The foreign keys on bags, sessions, accounts and passkeys are NOT NULL
     // with ON DELETE SET NULL (Payload's default for a required
@@ -86,6 +90,19 @@ export const Users: CollectionConfig = {
       index: true,
       access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess },
       admin: { position: 'sidebar' },
+    },
+    // The Medusa customer this user shops as (prompt 3 M2). Written only by
+    // the medusa-link endpoint (overrideAccess), after Medusa confirms the
+    // link; no REST write may set it, not even an admin's, or a profile edit
+    // could point one person's orders at another.
+    {
+      name: 'medusaCustomerId',
+      type: 'text',
+      unique: true,
+      index: true,
+      maxLength: 64,
+      access: { create: () => false, update: () => false },
+      admin: { readOnly: true, position: 'sidebar' },
     },
     // The Better Auth Stripe plugin's one user field (@better-auth/stripe
     // schema `user.stripeCustomerId`, `input: false`). Written by the plugin
