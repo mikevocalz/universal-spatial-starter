@@ -141,6 +141,16 @@ export const TextareaBase = ({ style, ...props }: InputBaseProps) => (
  * out of it and passed as values. That is what keeps `text-base text-text`
  * working on a field that is no longer a React Native TextInput.
  */
+const NATIVE_AUTO_COMPLETE: Partial<Record<string, NativeInputProps['autoComplete']>> = {
+  emailAddress: 'email',
+  username: 'username',
+  password: 'current-password',
+  newPassword: 'new-password',
+  name: 'name',
+  oneTimeCode: 'one-time-code',
+  none: 'off',
+};
+
 function toNativeInputProps(
   props: InputBaseProps,
   style: InputBaseProps['style'],
@@ -167,6 +177,12 @@ function toNativeInputProps(
     secureTextEntry: props.secureTextEntry,
     editable: props.editable,
     returnKeyType: props.returnKeyType as NativeInputProps['returnKeyType'],
+    keyboardType: props.keyboardType as NativeInputProps['keyboardType'],
+    autoCapitalize: props.autoCapitalize,
+    autoCorrect: props.autoCorrect,
+    // iOS's textContentType names, which the web fork maps to autocomplete,
+    // become React Native's autoComplete values for the native field.
+    autoComplete: props.textContentType ? NATIVE_AUTO_COMPLETE[props.textContentType] : undefined,
     'aria-label': typeof props['aria-label'] === 'string' ? props['aria-label'] : undefined,
   };
 }

@@ -85,6 +85,50 @@ The lead cut everything outside W4's done-when list on 2026-11-29. Each item is 
 | Guest checkout (`DECISIONS.md` A3) | Not on W4's done-when list | W6 or Medusa M5 |
 | `@payloadcms/plugin-ecommerce` and the template's collections | W5 decides, with Medusa (Prompt 3) | W5 |
 
+## W4b (auth client, account screens, guest bag merge)
+
+### Ported from NYC-MON `packages/auth` (read-only source `~/nyc-mon`)
+
+| NYC-MON | ATELIER | Change |
+| --- | --- | --- |
+| `createAuth.ts` | `packages/auth/src/createAuth.ts` | Kept: email, passkey, web social, native id-token, sign-up, sign-out, password reset, verification resend, passkey enrolment, `useSession`. Added: `resetPassword`, `listPasskeys`, `sessionHeaders`, the native bearer token store and the native passkey ceremony. Removed: the app-surface header, `birthYear`, `deleteAccount`, `listAccounts`, `changeEmail`, `changePassword`, `linkSocial` (not in W4's done-when) |
+| `SignInRequest.ts` | same name | `amazon` provider and `birthYear` removed |
+| `SignUpRequest.ts` | same name | `birthYear` removed |
+| `AuthResult.ts`, `AuthError.ts`, `toAuthResult.ts` | same names | `AuthDataResult` moved into `AuthResult.ts`; status 0 maps to `NETWORK`; `thrownToAuthResult` for calls that reject |
+| `paths.ts` | same name | `nycmon://` to `spatialstarter://`; surface header removed; `BAG_MERGE_PATH`, `AUTH_SCREENS`, `appURL`, `NATIVE_TOKEN_KEY` added |
+| `packages/app/features/onboarding/social-sign-in*.ts` | `packages/app/account/social-sign-in*.ts` | `birthYear` removed; redirect scheme `dev.spatialstarter.app:/oauthredirect` |
+| `packages/app/features/onboarding/auth.ts` | `packages/app/account/auth-client{,.web,.native}.ts` | Split per platform; native adds SecureStore and the passkey sheet |
+
+Left behind (spec §W4, law 11): age gate and `birthYear`, Amazon, phone and SMS, guardian consent, the app and admin allowlists and their surface header, `@better-auth/oauth-provider`.
+
+### New files
+
+| Path | What |
+| --- | --- |
+| `packages/auth/src/passkey.ts`, `policy.ts` | Native passkey types and error mapping; password length and email shape checks |
+| `packages/app/account/guest-bag-merge.ts`, `use-guest-bag-merge.ts` | Merge request, retry policy, key per guest bag, the shell hook |
+| `packages/app/account/native-passkey.ts` | `react-native-passkey` adapter |
+| `packages/app/screens/account/*` | Account, sign in, sign up, check your email, forgot and reset password, shared parts |
+| `packages/app/copy/account.ts` | All account and sign-in copy |
+| `packages/ui/auth-marks.tsx` | Apple and Google marks as SVG |
+| `apps/web/app/(shell)/account/*/page.tsx`, `apps/mobile/app/(tabs)/account/*.tsx` | Route files for the five stack screens |
+
+### Dependencies added (catalog)
+
+| Package | Version | Where |
+| --- | --- | --- |
+| `better-auth`, `@better-auth/passkey` | 1.7.29 (ADR 0010), installed at 16:33Z after pnpm's 24-hour release-age gate cleared; no bypass | `packages/auth` |
+| `expo-secure-store` | 58.0.3 | app, mobile |
+| `expo-apple-authentication` | 58.0.3 | app, mobile |
+| `expo-auth-session` | 58.0.20 | app, mobile |
+| `expo-crypto` | 58.0.9 | app, mobile |
+| `expo-web-browser` | 58.1.0 | app, mobile |
+| `react-native-passkey` | 3.6.2 | app, mobile |
+
+### Routes
+
+Five registry entries went live, all `stack` surfaces under `/account`: `sign-in` (moved from the planned `/sign-in`), `sign-up`, `verify-email`, `forgot-password`, `reset-password`. `pnpm verify:routes` lists 21 live and 32 planned.
+
 ## W4c: the admin app (2026-11-29)
 
 Port source: `~/nyc-mon` at `718994d8`, `apps/admin-vite`, read only. Target: `main` at `b1dc3e4` (after W4a, #59).
@@ -144,4 +188,3 @@ NOT VERIFIED: a password reset end to end (it needs Resend to send the link), th
 | `@tanstack/react-start` 1.170.0 once the release-age gate clears (`docs/DEPENDENCIES-HELD.md`) | Newest is 1.170.0 | Next dependency pass |
 | The 29 `react-hooks/refs` errors `eslint-plugin-react-hooks` 7.1.1 reports in `packages/ui`, then drop the `eslint-config-expo>eslint-plugin-react-hooks` override | The override holds one plugin a minor version back | UI lane |
 | A smoke test that boots `apps/admin-vite` in CI and requests `/admin/login` | CI builds the app but never serves it | CI lane |
-

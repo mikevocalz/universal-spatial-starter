@@ -1,5 +1,5 @@
 'use client';
-import { useRef } from 'react';
+import { useImperativeHandle, useRef } from 'react';
 import { tv } from 'tailwind-variants/config';
 import { PasteWrapper, type PasteEventPayload } from './paste-wrapper';
 import { View, Text as TWText } from './tw';
@@ -93,6 +93,10 @@ export function TextField({
     ? raised({ error: !!error, disabled })
     : field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) });
   const fieldRef = useRef<InputHandle>(null);
+  // The field keeps its own ref for the clear button; a caller's ref (a form
+  // moving focus to its first invalid field) gets the same focus handle.
+  const { ref: callerRef, ...restInputProps } = inputProps as typeof inputProps & { ref?: React.Ref<InputHandle> };
+  useImperativeHandle(callerRef, () => ({ focus: () => fieldRef.current?.focus() }), []);
   const value = inputProps.value;
   const hasClearControl = clearable || !!clearButton;
   const showClear = hasClearControl && !disabled && inputProps.editable !== false && typeof value === 'string' && value.length > 0;
@@ -105,7 +109,7 @@ export function TextField({
       editable={!disabled}
       placeholderTextColor={undefined}
       className={s.input({ className: `${rounded ? 'rounded-soft' : ''} ${trail} ${className ?? ''}` })}
-      {...inputProps}
+      {...restInputProps}
       ref={fieldRef}
     />
   );
