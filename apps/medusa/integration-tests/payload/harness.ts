@@ -14,6 +14,19 @@ const DATABASE = process.env.PAYLOAD_SYNC_TEST_DATABASE?.trim() || "payload_sync
 
 export type ProxyMode = { kind: "pass" } | { kind: "down" } | { kind: "kill-after-writes"; writes: number }
 
+/**
+ * Where each spec's Payload and proxy ports start. Each range spans 4,000 ports (2,000 pid slots of two).
+ *
+ * Both ranges sit below Linux's ephemeral range (32768 to 60999 by default), because the
+ * kernel hands those ports to outgoing connections such as Postgres clients and fetch, and
+ * to Medusa's own test server, which listens on a free port the OS picks. A fixed port inside that
+ * range can already be taken when Payload binds it, which failed CI with EADDRINUSE.
+ */
+export const HARNESS_PORT_RANGES = {
+  payloadSync: 20_000,
+  merchantWalkthrough: 24_000,
+} as const
+
 export class PayloadHarness {
   readonly apiKey = `test-only-${randomBytes(24).toString("hex")}`
   readonly payloadPort: number

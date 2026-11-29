@@ -18,6 +18,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createInventoryLevelsWorkflow, createProductsWorkflow } from "@medusajs/medusa/core-flows"
 
 import { STORE } from "./seed"
+import { seedSamples } from "./seed-samples"
 
 export type CatalogProduct = {
   slug: string
@@ -99,6 +100,9 @@ export async function seedCatalog(container: MedusaContainer, catalog: CatalogPr
 
 export default async function seedCatalogScript({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
-  const result = await seedCatalog(container)
-  logger.info(`seed-catalog: done ${JSON.stringify(result)}`)
+  const catalog = readCatalog()
+  const result = await seedCatalog(container, catalog)
+  // M4: material samples, one variant per material in the catalog.
+  const samples = await seedSamples(container, catalog)
+  logger.info(`seed-catalog: done ${JSON.stringify({ ...result, samples })}`)
 }

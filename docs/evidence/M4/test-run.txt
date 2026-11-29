@@ -1,0 +1,52 @@
+# M4 test run, 2026-11-29 18:32 EST, head 414d7d8
+# Medusa 2.23.1, Node v24.22.3, Postgres 18 on localhost:54329, no Redis running.
+# TEST_TYPE=integration:http DB_HOST=localhost jest --runInBand --json, on the four M4 spec files.
+# 40 passed, 0 failed, 40 total; 4/4 suites passed.
+
+PASSED apps/medusa/integration-tests/http/commerce.spec.ts
+  ok   shipping > offers parcel and white-glove in New York City, and refuses white-glove elsewhere (2717 ms)
+  ok   shipping > lists slots by postcode and date: three windows a day, Monday to Saturday, four places each (2965 ms)
+  ok   shipping > holds a slot with the bag and confirms it with the order (2929 ms)
+  ok   shipping > refuses a white-glove checkout without a slot (2246 ms)
+  ok   shipping > refuses a fifth bag for a full slot (4009 ms)
+  ok   shipping > holds only for a bag with items on white-glove, and never extends a hold (2897 ms)
+  ok   shipping > holds one slot per bag even under parallel requests (2166 ms)
+  ok   shipping > lets a held slot expire (2632 ms)
+  ok   tax > uses Medusa's system provider without STRIPE_API_KEY, and Medusa computes the tax (2092 ms)
+  ok   promotions > applies a promotion code to the bag and the order (2271 ms)
+  ok   promotions > refuses an expired promotion code instead of accepting it with no discount (1904 ms)
+  ok   inventory > refuses an oversold variant at add-to-cart and at checkout (2995 ms)
+  ok   inventory > releases the reservation and the slot when the payment is declined (2757 ms)
+  ok   inventory > cancels an order whose authorisation was never captured, and releases its stock (2855 ms)
+  ok   inventory > gives a cancelled order's white-glove slot back (2826 ms)
+  ok   returns and exchanges > takes a return and puts the item back in stock (2974 ms)
+  ok   returns and exchanges > exchanges oiled oak for walnut (2968 ms)
+  ok   quotes > quotes the design service as a draft order and converts it to an order (1812 ms)
+  ok   material samples > sells a sample beside a chair on the same checkout (2612 ms)
+  ok   material samples > sells samples on their own (2347 ms)
+  ok   material samples > seeds samples once (1587 ms)
+  ok   sales channels (AUDIT F1) > refuses a web-only variant in an app-channel bag (1833 ms)
+
+PASSED apps/medusa/integration-tests/http/stripe-webhook.spec.ts
+  ok   registers Stripe payments and Stripe Tax when STRIPE_API_KEY is set (1336 ms)
+  ok   accepts an event signed with the webhook secret and maps it to a Medusa action (2359 ms)
+  ok   rejects an event signed with another secret, a tampered body, and an unsigned one (1247 ms)
+  ok   answers Stripe's POST on the provider's webhook route (1275 ms)
+
+PASSED apps/medusa/src/__tests__/delivery-schedule.unit.spec.ts
+  ok   white-glove coverage > covers ZIP prefixes 100 to 104 and 110 to 116 only (2 ms)
+  ok   white-glove coverage > normalises a ZIP+4 and refuses anything that is not a US ZIP (1 ms)
+  ok   bookable dates > uses the zone's own calendar day (0 ms)
+  ok   bookable dates > starts two days out, ends thirty days out, and skips Sundays (1 ms)
+  ok   capacity > counts confirmed bookings and live holds, not expired or released ones (1 ms)
+  ok   capacity > leaves a cart's own hold open to it and never goes below zero (0 ms)
+  ok   slot ids > round-trips a window and a date, and refuses anything else (0 ms)
+
+PASSED apps/medusa/src/__tests__/stripe-tax.unit.spec.ts
+  ok   Stripe Tax calculation request > sends smallest-unit, tax-exclusive amounts keyed by Medusa line id, and the shipping address (2 ms)
+  ok   Stripe Tax calculation request > leaves out shipping when the cart has no shipping method (1 ms)
+  ok   Stripe Tax calculation request > rounds to the cent (0 ms)
+  ok   Stripe Tax calculation response > adds the jurisdictions into one rate per line, items and shipping (1 ms)
+  ok   Stripe Tax calculation response > fails rather than guess when Stripe leaves a line out (4 ms)
+  ok   tax provider choice > picks Stripe Tax whenever a Stripe key is set (0 ms)
+  ok   tax provider choice > falls back to the system provider on a local database only (1 ms)
