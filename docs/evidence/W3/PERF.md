@@ -19,3 +19,31 @@ Run with `TURBO_FORCE=true` (0 of 9 turbo tasks cached in each run) on macOS, No
 Test counts: `@acme/theme` 530 tests, 529 pass, 0 fail, 1 skipped (the `scheme-scope.test.ts` check that reads a `next build` newer than `theme.css`; the gate script builds web after the tests). `@acme/app` 60 pass, `@acme/ui` 281 pass, `@acme/camera` 22 pass, `@acme/assets` 4 pass.
 
 No native `xcodebuild`, Gradle, Kotlin unit tests or `swift test` were run: the PR changes no native source.
+
+## W3b (Apple controls)
+
+Run with `TURBO_FORCE=true` (0 of 9 turbo tasks cached for typecheck, lint and test) on macOS, Node 24.22.3, pnpm 12.22.0, from a fresh clone of `main` at `e79791c` with this branch committed (`6fd8321`). Each exit code below was read from its log. Scripts: `/Volumes/QNX/work/atelier-w3b-gates.sh` (the W3 gate script with paths changed) and `/Volumes/QNX/work/atelier-w3b-native.sh`; the native steps ran under `lockf -k /Volumes/QNX/tmp/native-build.lock`.
+
+| Gate | Exit |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | 0 |
+| `pnpm typecheck` (9/9) | 0 |
+| `pnpm lint` (9/9) | 0 |
+| `pnpm test` (9/9) | 0 |
+| `pnpm verify:routes` | 0 |
+| web build (`next build`) | 0 |
+| storybook build | 0 |
+| `expo export --platform ios`, Hermes and JS | 0, 0 |
+| `expo export --platform android`, Hermes and JS | 0, 0 |
+| `verify:pico-graph` ios, android | OK, OK |
+| `docs/perf/scripts/check-budgets.py` | 0 |
+| `swift test` in `apps/mobile/modules/native-navigation` (40 tests) | 0 |
+| `expo prebuild --platform ios --no-install` | 0 |
+| `pod install` | 0 |
+| `xcodebuild -sdk iphonesimulator build`, compile only, Debug, arm64 | 0 (`BUILD SUCCEEDED`) |
+
+Test counts: `@acme/ui` 295 pass (281 before; 14 new in `dialog-actions.test.ts`, `year-picker-model.test.ts`, `progress/native-progress.test.ts`), `@acme/app` 62 pass (60 before; the rail tint tests), `@acme/theme` 528 tests, 527 pass, 1 skipped (the `scheme-scope.test.ts` check that needs a `next build` newer than `theme.css`), `@acme/camera` 22, `@acme/assets` 4. No failures.
+
+Bundles (`check-budgets.py` report): iOS Hermes 5,099,340 bytes against a 5,253,992 budget; Android Hermes 5,449,680 against 5,611,464; every web route and Storybook within budget. The iOS JS export holds the segmented `Picker` style and the rail `tint`; the progress forks are absent from it because no app screen renders the progress components yet (stories only, `INVENTORY.md`).
+
+Not run: any simulator or device launch, Android Gradle or Kotlin builds (this lane changes no Android source; `KitHost.tsx` is the plain Host there).
