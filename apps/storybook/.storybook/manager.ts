@@ -1,43 +1,42 @@
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming/create';
 
-// Storybook chrome for the @acme/ui kit in packages/ui. Colours copy the
-// brand tokens in packages/theme/tokens.ts (night, orange,
-// royal, carolina, white, silver) and the dark surface/border values in
-// theme.css. The manager bundle is built apart from the preview, so they are
-// literals here rather than imports.
+// Storybook chrome for the @acme/ui kit. Colours copy the light column of
+// `semantic` and `atelier` in packages/theme/tokens.ts (travertine, paper,
+// well, ink, muted, sage). The manager bundle is built apart from the preview,
+// so they are literals here rather than imports; change them with tokens.ts.
 const kitTheme = create({
-  base: 'dark',
-  brandTitle: 'Universal Spatial Starter',
+  base: 'light',
+  brandTitle: 'ATELIER',
 
-  colorPrimary: '#FC7C00',
-  colorSecondary: '#4BA8F0',
+  colorPrimary: '#4F6046',
+  colorSecondary: '#4A5A42',
 
-  appBg: '#000212',
-  appContentBg: '#00041C',
-  appPreviewBg: '#00041C',
-  appBorderColor: '#1A2E6E',
+  appBg: '#F3F2EE',
+  appContentBg: '#FFFFFF',
+  appPreviewBg: '#F3F2EE',
+  appBorderColor: '#D6D4CC',
   appBorderRadius: 0,
 
-  fontBase: "'Space Grotesk', system-ui, -apple-system, sans-serif",
+  fontBase: "'Archivo', system-ui, -apple-system, sans-serif",
 
-  textColor: '#F8F8F8',
-  textMutedColor: '#BEC0C2',
-  textInverseColor: '#00041C',
+  textColor: '#1B1E1A',
+  textMutedColor: '#585E55',
+  textInverseColor: '#F7F8F4',
 
-  barBg: '#0A1230',
-  barTextColor: '#BEC0C2',
-  barSelectedColor: '#FC7C00',
-  barHoverColor: '#4BA8F0',
+  barBg: '#FFFFFF',
+  barTextColor: '#585E55',
+  barSelectedColor: '#4A5A42',
+  barHoverColor: '#4F6046',
 
-  buttonBg: '#0A1230',
-  buttonBorder: '#1A2E6E',
-  booleanBg: '#000212',
-  booleanSelectedBg: '#0058F8',
+  buttonBg: '#FFFFFF',
+  buttonBorder: '#D6D4CC',
+  booleanBg: '#E4E2DC',
+  booleanSelectedBg: '#4F6046',
 
-  inputBg: '#000212',
-  inputBorder: '#1A2E6E',
-  inputTextColor: '#F8F8F8',
+  inputBg: '#FFFFFF',
+  inputBorder: '#D6D4CC',
+  inputTextColor: '#1B1E1A',
   inputBorderRadius: 0,
 });
 

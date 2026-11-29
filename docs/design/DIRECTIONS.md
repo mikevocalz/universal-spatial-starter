@@ -34,7 +34,7 @@ All three passed WCAG AA on every text pair (`packages/theme/directions.test.ts`
 
 Merged into Index from the others: Evening's room-led lifestyle card becomes the B1 dominant module (STORE-CONTRACT.md §5); Plinth's raised plate crossing a photograph becomes the material band crossing the home hero.
 
-The struck directions stay on their routes until W1 part 3 moves `semantic` to Index's palette; that PR deletes `Plinth.tsx`, `Evening.tsx` and their tokens, and the comparison lives on in these captures.
+W1 part 3 moved `semantic` to Index's palette in light and dark and deleted `Plinth.tsx`, `Evening.tsx`, the direction token sets and their fonts. The `/labs/directions/index` routes now render on the app's own tokens; the struck directions live on in their captures.
 
 ## Rounds
 

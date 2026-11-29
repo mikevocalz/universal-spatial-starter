@@ -204,7 +204,7 @@ export const Typography: Story = {
         <Heading className="text-ink-50">Every room has a story</Heading>
         <KitText variant="title" className="text-ink-50">Title, display face</KitText>
         <KitText variant="heading" className="text-ink-50">Heading, display face</KitText>
-        <KitText className="text-ink-50">Body stays in Space Grotesk, because running text in a poster face is hard to read.</KitText>
+        <KitText className="text-ink-50">Body stays in Archivo at normal width, which reads better at length than the expanded cut.</KitText>
         <KitText variant="caption" className="text-silver-300">Caption</KitText>
         <KitText variant="label" tone="preset" preset="amber">Label, Amber tone</KitText>
       </View>

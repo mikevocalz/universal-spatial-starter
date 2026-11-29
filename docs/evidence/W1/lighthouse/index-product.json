@@ -2,12 +2,12 @@
   "direction": "index",
   "screen": "product",
   "url": "http://localhost:3311/labs/directions/index/products/arc-sofa",
-  "performance": 90,
+  "performance": 94,
   "accessibility": 100,
-  "lcpMs": 3604,
-  "cls": 0.003,
-  "tbtMs": 35,
-  "inpMs": 40,
+  "lcpMs": 2808,
+  "cls": 0,
+  "tbtMs": 145,
+  "inpMs": 33,
   "interactions": [
     "Sage wool",
     "Charcoal felt",
@@ -19,22 +19,22 @@
   "runs": 3,
   "allRuns": [
     {
-      "lcpMs": 3604,
-      "cls": 0.003,
+      "lcpMs": 2808,
+      "cls": 0,
+      "tbtMs": 145,
+      "inpMs": 73
+    },
+    {
+      "lcpMs": 2859,
+      "cls": 0,
       "tbtMs": 35,
-      "inpMs": 35
+      "inpMs": 33
     },
     {
-      "lcpMs": 3604,
-      "cls": 0.003,
-      "tbtMs": 29,
-      "inpMs": 48
-    },
-    {
-      "lcpMs": 3604,
-      "cls": 0.003,
-      "tbtMs": 29,
-      "inpMs": 40
+      "lcpMs": 2710,
+      "cls": 0,
+      "tbtMs": 30,
+      "inpMs": 33
     }
   ]
 }
