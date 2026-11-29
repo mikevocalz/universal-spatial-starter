@@ -3,12 +3,19 @@
 // 50 products and the home page. Idempotent: every record is looked up by its
 // natural key first, so running it twice changes nothing.
 //
+// Products come from Medusa (Prompt 3, M1): Medusa's catalog seed creates
+// them, the sync writes a draft document for each, and this seed attaches
+// the copy, photographs, category, collection and dimensions by `handle`,
+// then publishes. It fills only empty fields, so an editor's changes stay.
+// `products: 'create'` writes the documents itself, for a Payload with no
+// Medusa beside it (the tests, and a web-only local setup).
+//
 // Photographs are the asset pack's originals (docs/SOURCE_PROVENANCE.md). The
 // 25 the app bundles carry `starterAsset`, so the storefront draws them before
 // Bunny is configured; the other 44 products' photographs need Bunny to be
 // seen at all, so `catalogPhotos: false` (the tests) leaves those products as
 // drafts without a gallery.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Payload } from 'payload';
@@ -70,13 +77,23 @@ const LEAD = new Set(['arc-sofa', 'form-lounge-chair', 'solace-swivel-chair', 't
 export interface SeedOptions {
   /** Upload the 88 catalog photographs the app does not bundle. */
   catalogPhotos: boolean;
+  /**
+   * `attach` (default): fill the documents the Medusa sync created, and skip
+   * a handle the sync has not written yet. `create`: also create missing ones.
+   */
+  products?: 'attach' | 'create';
   log?: (line: string) => void;
 }
 
 export interface SeedResult {
   media: number;
   materials: number;
+  /** Product documents created (`products: 'create'` only). */
   products: number;
+  /** Synced product documents this run filled in. */
+  attached: number;
+  /** Handles with no document yet: the Medusa sync has not reached them. */
+  waiting: number;
   pages: number;
 }
 
@@ -84,7 +101,8 @@ type Id = number | string;
 
 export async function seedContent(payload: Payload, options: SeedOptions): Promise<SeedResult> {
   const log = options.log ?? (() => {});
-  const created: SeedResult = { media: 0, materials: 0, products: 0, pages: 0 };
+  const created: SeedResult = { media: 0, materials: 0, products: 0, attached: 0, waiting: 0, pages: 0 };
+  const mode = options.products ?? 'attach';
 
   async function findOne(collection: string, field: string, value: string): Promise<Record<string, unknown> | undefined> {
     const { docs } = await payload.find({ collection: collection as never, where: { [field]: { equals: value } }, limit: 1, depth: 0, draft: true, overrideAccess: true });
@@ -130,18 +148,31 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
   const productIds = new Map<string, Id>();
   async function product(seed: SeedProduct): Promise<void> {
     const existing = await findOne('products', 'handle', seed.slug);
-    if (existing) {
-      productIds.set(seed.slug, existing.id as Id);
+    if (existing) productIds.set(seed.slug, existing.id as Id);
+    if (!existing && mode === 'attach') {
+      created.waiting++;
       return;
     }
+    // Only an empty gallery gets photographs, so a second run uploads nothing.
+    const galleryEmpty = !existing || !Array.isArray(existing.gallery) || existing.gallery.length === 0;
     const lead = LEAD.has(seed.slug);
     const gallery: { image: Id }[] = [];
-    if (lead) {
+    if (!galleryEmpty) {
+      // Keeps what is there.
+    } else if (lead) {
       gallery.push({ image: await bundled(`products/${seed.slug}-packshot` as ImageKey, `${seed.title} on a warm off-white backdrop`) });
       gallery.push({ image: await bundled(`products/${seed.slug}-lifestyle` as ImageKey, `${seed.title} in a room`) });
     } else if (options.catalogPhotos) {
-      gallery.push({ image: await media(`seed/media/products/${seed.slug}-packshot.jpg`, `${seed.title} on a warm off-white backdrop`) });
-      gallery.push({ image: await media(`seed/media/products/${seed.slug}-lifestyle.jpg`, `${seed.title} in a room`) });
+      // Six originals are held back pending regeneration (docs/SOURCE_PROVENANCE.md);
+      // those products get the one photograph that is in the repo.
+      for (const [shot, alt] of [['packshot', `${seed.title} on a warm off-white backdrop`], ['lifestyle', `${seed.title} in a room`]] as const) {
+        const file = `seed/media/products/${seed.slug}-${shot}.jpg`;
+        if (existsSync(path.join(assets, file))) gallery.push({ image: await media(file, alt) });
+      }
+    }
+    if (existing) {
+      await attach(existing, seed, gallery);
+      return;
     }
     const publish = gallery.length > 0;
     const doc = await payload.create({
@@ -164,9 +195,40 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
     productIds.set(seed.slug, (doc as { id: Id }).id);
     created.products++;
   }
+  /** Fills the empty content fields of a synced document, and publishes it once it has photographs. */
+  async function attach(doc: Record<string, unknown>, seed: SeedProduct, gallery: { image: Id }[]): Promise<void> {
+    const empty = (value: unknown) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
+    const dimensions = doc.dimensionsMm as Record<string, unknown> | null | undefined;
+    const fill: Record<string, unknown> = {};
+    if (empty(doc.category)) {
+      fill.category = seed.category;
+      // The first fill: the sync created the document with the default class.
+      fill.deliveryClass = seed.category === 'lighting' ? 'parcel' : 'white-glove';
+    }
+    if (empty(doc.collection)) fill.collection = seed.collection;
+    if (empty(doc.designNote)) fill.designNote = seed.designNote;
+    if (!dimensions || empty(dimensions.width) || empty(dimensions.depth) || empty(dimensions.height)) fill.dimensionsMm = seed.dimensionsMm;
+    if (empty(doc.materials)) fill.materials = seed.materialOptions.flatMap((key) => materialIds.get(key) ?? []);
+    if (gallery.length > 0) fill.gallery = gallery;
+    const hasGallery = gallery.length > 0 || (Array.isArray(doc.gallery) && doc.gallery.length > 0);
+    const publish = hasGallery && doc._status !== 'published';
+    if (Object.keys(fill).length === 0 && !publish) return;
+    await payload.update({
+      collection: 'products' as never,
+      id: doc.id as Id,
+      draft: !hasGallery,
+      data: { ...fill, ...(hasGallery ? { _status: 'published' } : {}) } as never,
+      overrideAccess: true,
+    });
+    created.attached++;
+  }
+
   for (const seed of SEED_PRODUCTS) await product(seed);
 
-  if (!(await findOne('pages', 'slug', 'home'))) {
+  // The home page's product rail needs the six lead products, so it waits
+  // until the sync has written all of them.
+  const leadsReady = [...LEAD].every((slug) => productIds.has(slug));
+  if (leadsReady && !(await findOne('pages', 'slug', 'home'))) {
     const b1 = homeCopy.b1;
     const href = (slug: string) => `/products/${slug}`;
     await payload.create({
@@ -205,6 +267,6 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
     created.pages++;
   }
 
-  log(`seed: created ${created.media} photographs, ${created.materials} materials, ${created.products} products, ${created.pages} pages`);
+  log(`seed: created ${created.media} photographs, ${created.materials} materials, ${created.products} products, ${created.pages} pages; filled ${created.attached} synced products; ${created.waiting} handles not synced from Medusa yet`);
   return created;
 }

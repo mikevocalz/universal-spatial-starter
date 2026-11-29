@@ -69,7 +69,7 @@ function withErrorHook<P extends CommerceProvider>(provider: P, onError: Commerc
 /** A demo store whose state says that Medusa is not configured. */
 function demoStore(reason: string, options: MemoryCommerceOptions | undefined): MemoryCommerce {
   const memory = createMemoryCommerce(options);
-  const state: CommerceState = { status: 'unconfigured', mode: 'demo', reason: `${reason} Demo mode: placeholder products, no money moves.` };
+  const state: CommerceState = { status: 'unconfigured', mode: 'demo', reason: `${reason} Demo mode: demo stock and prices, no money moves.` };
   return { ...memory, state: () => state };
 }
 

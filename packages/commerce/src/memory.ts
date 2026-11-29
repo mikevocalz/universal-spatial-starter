@@ -48,33 +48,42 @@ export interface MemoryCommerceOptions {
 }
 
 /**
- * Three placeholder pieces, deliberately unbranded: a starter that ships
- * someone else's catalog would mislead. Replace them with `catalog`.
+ * Three pieces from the asset pack's catalog (packages/assets/seed/products.json),
+ * under the handles, titles, SKUs and prices that apps/medusa's
+ * `pnpm --filter medusa seed:catalog` gives them, so a page that joins on
+ * `handle` finds the same product in demo mode and against Medusa. Medusa makes
+ * its own ids; ids here are demo ids. Stock differs from the seed's 10 a variant
+ * on purpose, so the demo shows an out-of-stock variant and an untracked one.
+ * Replace them with `catalog`.
  */
 export const DEMO_CATALOG: readonly DemoProduct[] = [
   {
-    id: 'prod_demo_chair',
-    handle: 'demo-lounge-chair',
-    title: 'Demo Lounge Chair',
-    description: 'Placeholder product served by the in-memory demo store.',
+    id: 'prod_demo_form_lounge_chair',
+    handle: 'form-lounge-chair',
+    title: 'Form Lounge Chair',
+    description: 'Demo product served by the in-memory demo store.',
     variants: [
-      { id: 'variant_demo_chair_oak', title: 'Oak', sku: 'DEMO-CHAIR-OAK', price: 89_500, stock: 12 },
-      { id: 'variant_demo_chair_walnut', title: 'Walnut', sku: 'DEMO-CHAIR-WAL', price: 99_500, stock: 0 },
+      { id: 'variant_demo_chair_cognac', title: 'Cognac leather', sku: 'form-lounge-chair-cognac-leather', price: 189_500, stock: 12 },
+      { id: 'variant_demo_chair_espresso', title: 'Espresso leather', sku: 'form-lounge-chair-espresso-leather', price: 189_500, stock: 0 },
+      { id: 'variant_demo_chair_boucle', title: 'Ivory boucle', sku: 'form-lounge-chair-ivory-boucle', price: 189_500, stock: 10 },
     ],
   },
   {
-    id: 'prod_demo_table',
-    handle: 'demo-side-table',
-    title: 'Demo Side Table',
-    description: 'Placeholder product served by the in-memory demo store.',
-    variants: [{ id: 'variant_demo_table', title: 'Default', sku: 'DEMO-TABLE', price: 34_950, stock: 30 }],
+    id: 'prod_demo_quarry_side_table',
+    handle: 'quarry-side-table',
+    title: 'Quarry Side Table',
+    description: 'Demo product served by the in-memory demo store.',
+    variants: [
+      { id: 'variant_demo_table', title: 'Travertine', sku: 'quarry-side-table-travertine', price: 69_500, stock: 30 },
+      { id: 'variant_demo_table_walnut', title: 'Walnut', sku: 'quarry-side-table-walnut', price: 69_500, stock: 10 },
+    ],
   },
   {
-    id: 'prod_demo_lamp',
-    handle: 'demo-floor-lamp',
-    title: 'Demo Floor Lamp',
-    description: 'Placeholder product served by the in-memory demo store.',
-    variants: [{ id: 'variant_demo_lamp', title: 'Default', sku: 'DEMO-LAMP', price: 21_000 }],
+    id: 'prod_demo_halo_floor_lamp',
+    handle: 'halo-floor-lamp',
+    title: 'Halo Floor Lamp',
+    description: 'Demo product served by the in-memory demo store.',
+    variants: [{ id: 'variant_demo_lamp', title: 'Travertine', sku: 'halo-floor-lamp-travertine', price: 69_500 }],
   },
 ];
 
@@ -204,7 +213,7 @@ export function createMemoryCommerce(options: MemoryCommerceOptions = {}): Memor
   const state: CommerceState = {
     status: 'ready',
     mode: 'demo',
-    reason: 'Demo mode: an in-memory store with placeholder products. No money moves.',
+    reason: 'Demo mode: an in-memory store with demo stock and prices. No money moves.',
   };
 
   return {

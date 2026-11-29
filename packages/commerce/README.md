@@ -3,7 +3,7 @@
 The storefront's commerce interface. One typed `CommerceProvider` that the app calls for products, carts, quotes, checkout and order status, with two backends behind it:
 
 - **Medusa** (`@medusajs/js-sdk`), when `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` are set. The backend is `apps/medusa` ([ADR 0012](../../docs/adr/0012-medusa-backend.md)).
-- **Demo**, an in-memory store with placeholder products, when neither is set. `state()` answers `{ status: 'unconfigured', mode: 'demo' }` and the UI must say it is a demo. No money moves.
+- **Demo**, an in-memory store, when neither is set. Its three products use the handles, titles, SKUs and prices that `pnpm --filter medusa seed:catalog` gives the same pieces (`form-lounge-chair`, `quarry-side-table`, `halo-floor-lamp`), so a page that joins Payload content on `handle` works in both modes; the stock is demo stock. `state()` answers `{ status: 'unconfigured', mode: 'demo' }` and the UI must say it is a demo. No money moves.
 
 If only one of the two is set, or a value is malformed, `state()` answers `error` and every call throws `CommerceError('unconfigured')`, so a half-set environment never shows demo data as real.
 
@@ -28,16 +28,16 @@ const commerce = createCommerce(
     MEDUSA_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
     MEDUSA_REGION_ID: process.env.NEXT_PUBLIC_MEDUSA_REGION_ID,
   }),
-  // getAuthToken: () => sessionJwt(),  // from M2, when Medusa verifies Better Auth JWTs
+  // getAuthToken: async () => { const t = await commerceSession.token(); return t.ok ? t.data : null; },  // from M2 (#67)
   { onError: (domain, error, context) => report(domain, error, context) },
 );
 ```
 
-`getAuthToken` returns the Better Auth session JWT. Medusa is to verify it against `/payload-api/auth/jwks` with M2's auth provider (`docs/evidence/P3-0/AUDIT.md` section 5); until that exists, Medusa cannot verify it. In the local round trip a token Medusa could not verify was ignored on the product list, and carts were tested only as guest carts, so leave `getAuthToken` out until M2. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
+`getAuthToken` returns the signed-in shopper's Medusa customer token, or `null` for a guest. That token comes from M2's exchange ([#67](https://github.com/mikevocalz/universal-spatial-starter/pull/67), draft): `createCommerceSession(...).token()` in `packages/auth` trades the Better Auth JWT for a Medusa token at `POST /store/identity/session`. Never pass the Better Auth JWT itself: Medusa does not accept it as a bearer token. Until #67 lands, leave `getAuthToken` out and every cart is a guest cart. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
 
 ### New environment variables
 
-None of these is in the root `.env.example` yet (PR #60 owns the templates). The Medusa values come from `apps/medusa`:
+None of these is in the root `.env.example` yet (PR #60 owns the templates). #67 adds `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` there for Payload's server, under the same names and meaning as below. The Medusa values come from `apps/medusa`:
 
 - `MEDUSA_BACKEND_URL` is the same public server URL that `apps/medusa/.env` names `MEDUSA_BACKEND_URL`; locally `http://localhost:9000`. Medusa's default `STORE_CORS` already allows apps/web on `:3000` and Expo web on `:8081`.
 - `MEDUSA_PUBLISHABLE_KEY` is one of the two keys `pnpm --filter medusa seed` creates and prints: "ATELIER Web storefront" for apps/web (`NEXT_PUBLIC_`), "ATELIER App" for apps/mobile (`EXPO_PUBLIC_`, AUDIT.md section 8). Each key scopes the catalog to its own sales channel.
@@ -69,7 +69,7 @@ Apple Pay and Google Pay are set up by the config plugin in `apps/mobile/app.con
 1. The user signs in (Better Auth).
 2. Before the first checkout, the client calls `POST /payload-api/stripe/customer`. It answers the existing id, or creates one Stripe customer (one per user, by lock and idempotency key).
 3. The client refreshes its session JWT; the new token carries `stripe_customer_id`.
-4. Medusa's Stripe provider is to reuse that id for the account holder instead of creating a customer. That subclass, in `apps/medusa`, is not built yet (M2): today the stock provider makes a second Stripe customer for a signed-in Medusa customer's first payment session. ADR 0015 has the details.
+4. Medusa's Stripe provider is to reuse that id for the account holder instead of creating a customer. That subclass, in `apps/medusa`, is not built yet. Once #67 signs shoppers in to Medusa, the stock provider makes a second Stripe customer at a signed-in shopper's first payment session; ADR 0015 ("Duplicate Stripe customers") lists the three pieces that close it.
 
 ### Better Auth client plugin
 
