@@ -10,9 +10,12 @@ struct RailLayout: Equatable, Sendable {
   let itemOffsets: [Double]
   /// Top edge of the menu button, or nil when the rail has no menu.
   let menuOffset: Double?
-  /// True when the group does not fit between the top padding and the menu;
-  /// the view then scrolls the destinations instead of positioning them.
-  let overflows: Bool
+  /// Set when the group does not fit between the top padding and the menu:
+  /// the view then scrolls the destinations inside this band-free span
+  /// instead of positioning them at `itemOffsets`.
+  let scrollSpan: RailSpan?
+
+  var overflows: Bool { scrollSpan != nil }
 
   static func resolve(
     height: Double,
@@ -37,6 +40,7 @@ struct RailLayout: Equatable, Sendable {
     } else {
       cursor = bottom - spacing.menuBottom
     }
+    let groupBottom = cursor
 
     var offsets = [Double](repeating: 0, count: max(itemCount, 0))
     for index in offsets.indices.reversed() {
@@ -46,7 +50,10 @@ struct RailLayout: Equatable, Sendable {
     }
 
     let highest = offsets.first ?? menuOffset ?? top
-    return RailLayout(itemOffsets: offsets, menuOffset: menuOffset, overflows: highest < top)
+    let scrollSpan = highest < top
+      ? RailSpan.tallestFree(minY: top, maxY: max(groupBottom, top), avoiding: sorted)
+      : nil
+    return RailLayout(itemOffsets: offsets, menuOffset: menuOffset, scrollSpan: scrollSpan)
   }
 
   /// Top edge for a target of `height` whose bottom edge is at most `maxY`,

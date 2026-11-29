@@ -1,8 +1,9 @@
 // Places the rail's destinations and menu button at the offsets RailLayout
-// computed. When the group does not fit, the destinations scroll from the top
-// padding instead and the menu stays pinned.
+// computed. When the group does not fit, the destinations scroll inside
+// RailLayout's band-free `scrollSpan`, so a fold or camera band never covers
+// a scrolled destination, and the menu stays pinned.
 // SOT: ../Layout/RailLayout.swift
-// SOT-KEYWORDS: rail content positioned scroll overflow menu
+// SOT-KEYWORDS: rail content positioned scroll overflow menu band free span
 import SwiftUI
 
 struct RailContent: View {
@@ -12,23 +13,20 @@ struct RailContent: View {
   let menuLabel: String
   let column: RailColumn
   let layout: RailLayout
-  let spacing: RailSpacing
-  let safeTop: Double
   let onSelect: (String) -> Void
   let onMenu: () -> Void
 
   var body: some View {
     ZStack(alignment: .topLeading) {
-      if layout.overflows {
+      if let span = layout.scrollSpan {
         ScrollView {
           VStack(spacing: RailMetrics.itemSpacing) {
             ForEach(items) { item in button(for: item) }
           }
-          .padding(.top, safeTop + spacing.top)
-          .padding(.bottom, spacing.primaryGroupGap)
         }
         .scrollIndicators(.hidden)
-        .frame(height: layout.menuOffset.map { CGFloat($0) })
+        .frame(width: column.contentWidth, height: span.height)
+        .offset(y: span.minY)
       } else {
         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
           button(for: item).offset(y: layout.itemOffsets[index])

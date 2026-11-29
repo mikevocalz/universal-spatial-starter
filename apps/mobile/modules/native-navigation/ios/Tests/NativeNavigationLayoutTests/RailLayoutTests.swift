@@ -88,4 +88,40 @@ final class RailLayoutTests: XCTestCase {
       }
     }
   }
+
+  func testOverflowScrollsInTheTallestSpanClearOfABand() throws {
+    // 400 - 20 - 44 = 336 menu top; the group ends 40 above it at 296. Five
+    // 56 pt items do not fit, so they scroll. The band at 200-220 splits the
+    // 20...296 range into 20...200 and 220...296; the taller one wins.
+    let band = RailBand(minY: 200, maxY: 220)
+    let layout = RailLayout.resolve(height: 400, safeTop: 0, safeBottom: 0, itemCount: 5, itemHeight: item, hasMenu: true, bands: [band])
+    let span = try XCTUnwrap(layout.scrollSpan)
+    XCTAssertEqual(span, RailSpan(minY: 20, maxY: 200))
+    XCTAssertFalse(band.overlaps(minY: span.minY, maxY: span.maxY))
+  }
+
+  func testOverflowWithoutBandsScrollsFromTheTopPaddingToTheGroupGap() throws {
+    let layout = RailLayout.resolve(height: 400, safeTop: 24, safeBottom: 0, itemCount: 5, itemHeight: item, hasMenu: true)
+    XCTAssertEqual(try XCTUnwrap(layout.scrollSpan), RailSpan(minY: 44, maxY: 296))
+  }
+
+  func testFittingGroupHasNoScrollSpan() {
+    let layout = RailLayout.resolve(height: 800, safeTop: 0, safeBottom: 0, itemCount: 3, itemHeight: item, hasMenu: true)
+    XCTAssertNil(layout.scrollSpan)
+  }
+
+  func testTallestFreeSplitsOnAZeroHeightFold() {
+    let fold = RailBand(minY: 150, maxY: 150)
+    XCTAssertEqual(RailSpan.tallestFree(minY: 0, maxY: 200, avoiding: [fold]), RailSpan(minY: 0, maxY: 150))
+  }
+
+  func testTallestFreePrefersTheLowerSpanOnATie() {
+    let band = RailBand(minY: 90, maxY: 110)
+    XCTAssertEqual(RailSpan.tallestFree(minY: 0, maxY: 200, avoiding: [band]), RailSpan(minY: 110, maxY: 200))
+  }
+
+  func testTallestFreeFallsBackToTheRangeWhenBandsCoverIt() {
+    let band = RailBand(minY: 0, maxY: 300)
+    XCTAssertEqual(RailSpan.tallestFree(minY: 20, maxY: 200, avoiding: [band]), RailSpan(minY: 20, maxY: 200))
+  }
 }

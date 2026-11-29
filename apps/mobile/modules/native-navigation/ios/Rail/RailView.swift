@@ -46,8 +46,6 @@ struct RailView: ExpoSwiftUI.View {
           spacing: spacing,
           bands: proxy.railBands()
         ),
-        spacing: spacing,
-        safeTop: proxy.safeAreaInsets.top,
         onSelect: { props.onItemSelect(["id": $0]) },
         onMenu: { props.onMenuPress() }
       )
