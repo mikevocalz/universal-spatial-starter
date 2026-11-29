@@ -1,47 +1,41 @@
 'use client';
-import { palette } from '@acme/theme';
-import { Host, Slider as ComposeSlider } from '@expo/ui/jetpack-compose';
+import { Slider as ComposeSlider } from '@expo/ui/jetpack-compose';
+import { fillMaxWidth, semantics } from '@expo/ui/jetpack-compose/modifiers';
 import { View } from './tw';
 import { Label } from './html';
 import { NEON_FIELD } from './cards/neon-field';
-import { TONE_CLASSES, resolveControlTone, toneHex } from './preset/tones';
+import { MaterialHost } from './material-host.android.tsx';
+import { sliderSteps, snapToStep } from './material-theme.ts';
+import { TONE_CLASSES, resolveControlTone } from './preset/tones';
 import type { SliderProps } from './Slider.types';
 
 /**
- * Android, PICO and Quest: the Material 3 Compose slider in the tone (fill
- * and thumb in the tone face, the unfilled track in night ink). It stays the
- * OS control for the same reason as iOS: drag physics, TalkBack adjust
- * actions and step detents come with it.
+ * Android, PICO and Quest: the Material 3 Compose slider. It stays the OS
+ * control for the same reason as iOS: drag physics, TalkBack adjust actions
+ * and step detents come with it. Its colours come from the Host theme
+ * (dynamic colour, or the ATELIER roles: `primary` for the thumb and active
+ * track, `secondaryContainer` for the inactive track), not from the tone; the
+ * tone still dresses the kit label above it, and the label is the slider's
+ * content description, its name for TalkBack.
  */
 export function Slider({
   value, onValueChange, min = 0, max = 1, step, disabled, label, className, tone, preset,
 }: SliderProps) {
-  const resolved = resolveControlTone(tone, preset);
-  const c = TONE_CLASSES[resolved];
-  const face = toneHex(resolved).face;
-  // Compose counts the stops between min and max; the kit API gives the increment.
-  const steps = step && step > 0 ? Math.max(0, Math.round((max - min) / step) - 1) : undefined;
+  const c = TONE_CLASSES[resolveControlTone(tone, preset)];
   return (
     <View className={`gap-2 ${className ?? ''}`}>
       {label ? <Label className={`${NEON_FIELD.label} ${c.face} ${c.onFace}`}>{label}</Label> : null}
-      <Host matchContents>
+      <MaterialHost matchContents={{ vertical: true }}>
         <ComposeSlider
           value={value}
           min={min}
           max={max}
-          steps={steps}
+          steps={sliderSteps(min, max, step)}
           enabled={!disabled}
-          onValueChange={(v) => onValueChange(step && step > 0 ? Math.round((v - min) / step) * step + min : v)}
-          // Compose takes colours as props, not classes.
-          colors={{
-            thumbColor: face,
-            activeTrackColor: face,
-            inactiveTrackColor: palette.ink[800],
-            activeTickColor: palette.ink[950],
-            inactiveTickColor: palette.ink[500],
-          }}
+          onValueChange={(v) => onValueChange(snapToStep(v, min, step))}
+          modifiers={label ? [fillMaxWidth(), semantics({ contentDescription: label })] : [fillMaxWidth()]}
         />
-      </Host>
+      </MaterialHost>
     </View>
   );
 }

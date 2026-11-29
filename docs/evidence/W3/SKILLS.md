@@ -12,6 +12,19 @@ Format: `docs/spec/prompts/SKILLS.md` §L. "Loaded" means the skill was invoked 
 | `verification-before-completion` | `~/.claude/skills/verification-before-completion` | Red-green on the AA test (remapping `onPrimary` to `structure` failed 6 subtests and the override test; restoring it passed); every gate exit code read from its log | `PERF.md`, PR body |
 | `no-ai-slop` | `~/.claude/skills/no-ai-slop` | Commit message, PR body, this folder, the CONTRAST.md prose | PR body, `docs/evidence/W3/` |
 
+## W3a (Android Compose controls)
+
+| Skill | Loaded from | Applied to | Artifact |
+| --- | --- | --- | --- |
+| `expo:expo-ui-jetpack-compose` | Claude plugin `expo` 1.0.0 | Every Compose component, slot and modifier read from the installed `.d.ts` before use; Material Symbols as XML vector assets for `Icon` | `packages/ui/*.android.tsx`, `packages/ui/material-symbols/` |
+| `expo:expo-ui` | Claude plugin `expo` 1.13.9 | The universal `Host` on Android is the Compose `Host`; universal components (Collapsible, List, Picker, TextInput) re-hosted in `MaterialHost` | `material-host.android.tsx`, `Collapsible.android.tsx`, `List.android.tsx`, `html/dom.android.tsx` |
+| `kotlin` | `~/.claude/skills/kotlin` | Read the `@expo/ui` Kotlin (`CheckboxView.kt`, `ModalBottomSheetView.kt`) to confirm `nativeClickable` and the drag-handle slot; no Kotlin was written | `Switch.android.tsx`, `Checkbox.android.tsx`, `BottomSheet.android.tsx` |
+| `native-module-helper` | `~/.claude/skills/native-module-helper` | Decided no new native module: every control exists in `@expo/ui` | INVENTORY.md W3a list |
+| `accessibility` | `~/.claude/skills/accessibility` | Toggleable rows with roles, content descriptions for slider, progress, picker and checkbox errors, 48 dp minimum rows (SC 4.1.2, 1.3.1, 2.5.5) | the forks; `DEVICES.md` checks |
+| `product-decisions` | `~/.claude/skills/product-decisions` | YearGrid (native Select, DatePicker rejected), Snackbar (struck for `notify`), Material Symbols on kit buttons (deferred), DataTable row checkbox (blocked on a base edit) | INVENTORY.md W3a items 2, 7, 11, 12 |
+| `verification-before-completion` | `~/.claude/skills/verification-before-completion` | Every gate exit code read from its log; device checks left NOT VERIFIED | `PERF.md`, `DEVICES.md`, PR body |
+| `no-ai-slop` | `~/.claude/skills/no-ai-slop` | Docblocks, this folder, commit message, PR body | `docs/evidence/W3/`, PR body |
+
 ## W3b (Apple controls)
 
 | Skill | Loaded from | Applied to | Artifact |

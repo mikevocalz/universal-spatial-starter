@@ -19,6 +19,36 @@ Devin Review on #53 (`native-contrast.ts:110`): the OutlinedButton row measured 
 
 Not reviewed: on-screen rendering (no device run; see `DEVICES.md`).
 
+## W3a (Android Compose controls)
+
+One review pass by an `ecc:react-reviewer` subagent over the uncommitted Android forks, checked against the installed `@expo/ui` 58.0.30 `.d.ts`, `src/` and Kotlin. Each finding and what was done:
+
+| Finding | Severity | Resolution |
+| --- | --- | --- |
+| `Dialog.android.tsx` hosted `children` and `actions` in `RNHostView matchContents` on both axes, so React Native content had no width: long text would not wrap and `flex-wrap` rows had nothing to fill | high | Both slots, and the custom `header`, use `matchContents={{ vertical: true }}`, which takes the width from the dialog (RNHostView/index.d.ts) |
+| The Dialog fork dropped `header`, `label` and `scrollableBody`; a long body would clip | high | `header` replaces the title slot, `label` sits above the title, and the text slot always scrolls (`verticalScroll`). `ariaLabel`, `footerAlign`, `backdropOverlay`, `backdropBlur` and `position` are listed in the docblock as not applying to the Material dialog |
+| `Slider.android.tsx` never gave the Compose slider its name, and its Host sized on both axes with no `fillMaxWidth` | high | `semantics({ contentDescription: label })` and `fillMaxWidth()` on the slider, Host `matchContents` vertical only |
+| `List.android.tsx` put kit `leading` and `trailing` views straight into Compose slots | high | Both go through `NativeSlot` (`RNHostView`) when they are elements, as `children` already did. `List.native.tsx` has the same gap on Android today; this fork closes it for Android |
+| The Checkbox fork showed an error only as colour plus a separate alert; TalkBack did not hear it with the control | high | The error is also the row's content description, so the merged row reads label, error, state |
+| `Menu.android.tsx` left `DropdownMenu` popup clipping on; `MenuView` turns it off because a clipped popup detaches from an anchor near the bottom of an edge-to-edge window | medium | `properties={{ clippingEnabled: false }}` |
+| The Select picker on Android took no accessible name; `aria-label` stayed on the wrapper | medium | `html/dom.android.tsx` passes it as the Picker's `accessibilityLabel` (universal Picker types). The shared `dom.native.tsx` still has the gap on iOS; noted for W3b |
+| `SheetSurface` sits in a Compose `Column` without `RNHostView` | medium | Kept: it is what the universal `BottomSheet` does (`src/universal/BottomSheet/index.android.tsx`). Inner `ScrollView` height NOT VERIFIED on device |
+| "Close" (dialog with no actions) and "Drag handle" are English literals | medium | Kept for now: the base Dialog's own labels are English literals too, and neither component takes copy for them. Recorded for the i18n pass |
+| Segmented buttons are 40 dp tall by Material's default | medium | Not changed; Material reaches 48 dp touch targets through its minimum interactive size. NOT VERIFIED on device |
+| `ProgressBar` `role="meter"` has no Compose counterpart | low | Documented in the fork: announced as progress |
+| `YearGrid.android.tsx` ignores `step`, `onStepChange` and `yearGroupLabel` | low | Intended (decision in `INVENTORY.md`, W3a item 7) and documented in the file |
+
+The reviewer also confirmed: no double toggle on Switch or Checkbox (`nativeClickable` is false when `onCheckedChange` is omitted, `Switch/index.js:22`, `Checkbox/index.js:11`); every modifier and slot shape exists as used; the explicit `.tsx` imports are needed because `./BottomSheet` from `BottomSheet.android.tsx` would resolve to itself; Metro picks `native-input.native.android.tsx` for `./native-input.native`; the local `SelectBase` export overrides the `export *` in both Metro's and Babel's transforms.
+
+PR #56 bot reviews:
+
+| Reviewer | Finding | Resolution |
+| --- | --- | --- |
+| Codex (`BottomSheet.android.tsx:38`) | Reopening while the close animation runs left the controlled sheet hidden: `hide()` cannot be called back and nothing showed the sheet again | The fork tracks the pending close and remounts the sheet under a new key when `open` turns true during it. The universal `BottomSheet` it replaces has the same gap |
+| Devin (`SegmentedControl.android.tsx:32-42`) | Below Android 12 in light mode, the Game and Hybrid lab `Panel` (`packages/app/screens/parts.tsx:31-38`) stays night, and the Material segments draw light-scheme labels on it | `MaterialHost` now takes its scheme from Uniwind (`useUniwind().theme`), which honours `NightScope`, so a control inside a night facade draws its dark scheme. **Open:** `Panel` does not wrap its children in `NightScope`. That one-line change is in a base file outside this lane and is reported to the lead; until it lands, the lab panels keep the issue on Android below 12 in light mode. The same applies to the Switch on the Hybrid lab |
+
+Not reviewed: on-screen rendering, TalkBack output and dynamic colour against the fallback (no device run; see `DEVICES.md`).
+
 ## W3b (Apple controls)
 
 Two review passes over the uncommitted diff before the first commit, read-only: `ecc:typescript-reviewer` over the TypeScript and `ecc:swift-reviewer` over the Swift. Neither found a critical issue. Each finding and what was done:
@@ -42,6 +72,7 @@ PR review on #55:
 | --- | --- | --- |
 | The SwiftUI sheet presents in its own view controller, so the kit sheet's Pressables (close, the Dialog's kit Buttons, ConfirmDestructive's form) get no touches without `RNHostView` | Devin Review, `Dialog.ios.tsx:49-55` | `BottomSheet.ios.tsx` wraps `SheetSurface` in `RNHostView`, which attaches its own touch handler inside a presented sheet (`@expo/ui` `ios/RNHostView.swift`, `build/PresentedContentContext.js`). The same gap existed on the compact ResponsiveDialog path and `NativeScreen.tsx` before this PR; the fork closes it there too. Taps in the sheet are NOT VERIFIED until a device run |
 | With the decade still selected, picking it again fires no change, so its years cannot be reopened | Codex, `YearGrid.ios.tsx:46` | The decade step never holds a selection (`yearPickerChoices`); test added |
+| The Select picker in `html/dom.native.tsx` had no accessibility name on iOS: `aria-label` stayed on the wrapper `Div` | W3a, raised by the lead after #56 | The universal `Picker` now gets `accessibilityLabel={props['aria-label']}`, as `dom.android.tsx` does, and `enabled={!disabled}`, so a disabled Select no longer opens a menu that ignores the pick. NOT VERIFIED with VoiceOver |
 
 Product decisions (`product-decisions` skill), recorded in `INVENTORY.md`:
 

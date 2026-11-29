@@ -70,17 +70,20 @@ Each row is one implementation. "Reached by" lists the callers outside stories; 
 
 ## Proposed split
 
-**W3a (Android, Compose):**
+**W3a (Android, Compose):** status after the W3a PR. "Done" means the code is in and compiles (`PERF.md`, W3a section); nothing here was looked at on a device (`DEVICES.md`).
 
-1. Switch: `Switch.android.tsx` on the Compose `Switch`.
-2. Checkbox: `Checkbox.android.tsx` on the Compose `Checkbox`; DataTable's row checkbox uses it.
-3. Segmented control: `SegmentedControl.android.tsx` on `SingleChoiceSegmentedButtonRow`.
-4. Dialog: `Dialog.android.tsx` on `AlertDialog` (title, text, confirm and dismiss slots); ResponsiveDialog and `notify.modal` keep their API.
-5. Progress: ProgressBar and CircularProgress on `LinearProgressIndicator` and `CircularProgressIndicator`; the three loaders on `LoadingIndicator`.
-6. YearGrid: Compose `DatePicker`, or drop the component.
-7. Roles: every Compose Host in the kit applies `materialColorOverrides` when dynamic colour is unavailable; `Slider.android.tsx` moves from the tone table to the roles.
-8. Bottom sheet: pass a `ModalBottomSheet.DragHandle` slot drawn in `outline`. The default handle (onSurfaceVariant at 40%) is under 3:1 in both schemes; the measured row in CONTRAST.md assumes the slot.
-9. Ripple and Material Symbols on kit buttons; the Snackbar decision for `notify`.
+1. [x] Switch: `Switch.android.tsx` on the Compose `Switch`, label and switch in one `toggleable` row (role switch, 48 dp minimum height), Material Symbols check in the checked thumb (`packages/ui/material-symbols/`).
+2. [x] Checkbox: `Checkbox.android.tsx` on the Compose `Checkbox`, same row pattern (role checkbox); an error paints the box in the `error` role. [ ] DataTable's row checkbox: **blocked on a base-file edit**. The box is drawn inline in `packages/ui/DataTable.tsx:393-402`, which belongs to the shared lanes; an Android fork of the 626-line table would copy it whole. Proposed one-line change for the owner of `DataTable.tsx`: render `<Checkbox>` (or a label-less row checkbox the three platforms fork) in `selectBox`.
+3. [x] Segmented control: `SegmentedControl.android.tsx` on `SingleChoiceSegmentedButtonRow` + `SegmentedButton`. `aria-label` becomes the row's content description; `aria-labelledby` has no Compose equivalent (no element ids).
+4. [x] Dialog: `Dialog.android.tsx` on `AlertDialog` (title, text and confirm slots; kit `children` and `actions` through `RNHostView`). `ResponsiveDialog` and `notify.modal` keep their API and reach it unchanged. `DialogCard`, the inline story surface, stays the facade.
+5. [x] Confirm destructive: no fork. It composes `ResponsiveDialog`, so it renders the Compose `AlertDialog` from the `medium` width class up and the Compose `ModalBottomSheet` at `compact`.
+6. [x] Progress: `ProgressBar.android.tsx` and `CircularProgress.android.tsx` on `LinearProgressIndicator` and `CircularProgressIndicator`; `ArrowLoader`, `RainLoader` and `TurbineLoader` on the Expressive `LoadingIndicator` (`progress/MaterialLoader.android.tsx`).
+7. [x] YearGrid, decided (product-decisions: BUILD the native replacement, DatePicker rejected). Material 3 has no year-only picker, and `DatePicker` returns a full date (`@expo/ui/jetpack-compose` DatePicker/index.d.ts, `onDateSelected: (date: Date | null)`), so it would make the user pick a day the component throws away. `YearGrid.android.tsx` renders the kit `Select` (a Compose picker) with one entry per year, newest first, and a first entry that selects nothing, so `value: null` still means no default. The decade step has no Android counterpart. The kit grid stays for iOS and web until W3b and W3c decide; dropping the component would delete a base file shared by all three lanes.
+8. [x] Roles: `material-host.android.tsx` (`MaterialHost`) applies `materialColorOverrides(scheme)` when `isDynamicColorAvailable` is false. Its scheme is Uniwind's: the system scheme, or dark inside a `NightScope`. Every kit Compose Host on Android now goes through it: Switch, Checkbox, SegmentedControl, Dialog, BottomSheet, Slider, the progress family, `Collapsible.android.tsx`, `List.android.tsx`, `Menu.android.tsx` (Compose `DropdownMenu`; the community `MenuView` builds its own Host with only a `colorScheme`), the Select picker (`html/dom.android.tsx`) and the text fields (`html/native-input.native.android.tsx`). `Slider.android.tsx` no longer passes tone colours; the theme paints it.
+9. [x] Bottom sheet: `BottomSheet.android.tsx` hosts `ModalBottomSheet` directly with a `DragHandle` slot drawn in `outline`, 32 x 4 dp, the pair the CONTRAST.md row measures.
+10. [x] Ripple: `press-scale.android.tsx` (Button, IconButton, AuthProviderButton) adds `android_ripple` in the foreground, the page text colour at Material's 10% pressed state layer, on top of the Kinetrell press spring.
+11. [ ] Material Symbols on kit buttons: **deferred**. The kit's button icons are lucide SVGs drawn in React Native views (`packages/ui/icons.native.tsx`, 110 icons). A Material Symbol on Android renders through the Compose `Icon`, which needs a Compose Host per glyph, or through a symbols font the kit does not ship. Either choice rewrites the icon module every platform shares, so it is a design-system decision, not a W3a fork. Material Symbols are used inside the Compose controls this PR draws (the switch thumb).
+12. [x] Snackbar, decided (product-decisions: STRIKE for `notify`). `notify` stays on sonner-native on Android. `SnackbarHostRef` exposes only `showSnackbar` (`@expo/ui/jetpack-compose` Snackbar/index.d.ts), so `notify.dismiss(id)` and the update-in-place by `id` that turns a `loading` toast into `success` have no Compose equivalent, and a loading snackbar with `duration: 'indefinite'` could never be closed. `Toaster` is mounted in no app today, so nothing on screen changes. The decision can be revisited if `@expo/ui` adds a dismiss to the host ref.
 
 **W3b (Apple, SwiftUI):** status after the W3b PR. Code and builds only; nothing below was seen on a screen (`DEVICES.md`).
 
