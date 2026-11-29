@@ -349,6 +349,10 @@ catalog:
   # The Medusa CLI loads medusa-config.ts and src/ through ts-node with its
   # SWC transpiler (`"ts-node": { "swc": true }` in apps/medusa/tsconfig.json).
   ts-node: 10.9.2
+  # Stripe's Node SDK for the Stripe Tax provider (apps/medusa/src/modules/stripe-tax)
+  # and for signing webhook test payloads. Same major as @medusajs/payment-stripe
+  # 2.23.1 (stripe ^23.1.0), so pnpm installs one copy.
+  stripe: 23.2.0
   # M2: the Better Auth auth provider verifies EdDSA JWTs against the JWKS
   # (apps/medusa/src/modules/better-auth). Better Auth's own jwt plugin
   # depends on jose 6.
