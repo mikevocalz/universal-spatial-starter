@@ -1,22 +1,26 @@
 /**
- * Registry entries to native navigation items, shared by every platform's
- * rail and drawer host. Pure, so `node --test` covers it.
+ * Registry entries to the `NativeNavProps` pieces every platform host reads,
+ * plus the Android host's per-item records and palette. Pure, so `node --test`
+ * covers it.
  */
 import { semantic } from '@acme/theme';
-import type { DrawerSection, NavEntry } from './registry.ts';
-import type { NativeNavBadges, NativeNavItem, NativeNavSection } from './native-nav.types.ts';
+import { NAV_SYMBOLS, isNavSymbolName } from './nav-symbols.ts';
+import type { DrawerSection, NavEntry, NavEntryId } from './registry.ts';
+import type { NativeNavItem, NativeNavProps, NativeNavSection } from './native-nav.types.ts';
 
 /**
  * Live entries only, in registry order. `navigationFor` already filters by
  * status; this checks again so a host handed a raw list never links to a
- * screen that is not built.
+ * screen that is not built. An entry whose icon has no `NAV_SYMBOLS` row is a
+ * registry bug and throws.
  */
 export function toNativeNavItems(entries: readonly NavEntry[]): NativeNavItem[] {
   return entries
     .filter((entry) => entry.status === 'live')
     .map((entry) => {
-      if (!entry.icon) throw new Error(`Navigation entry "${entry.id}" has no icon`);
-      return { id: entry.id, label: entry.label, shortLabel: entry.shortLabel ?? entry.label, icon: entry.icon, path: entry.path };
+      if (!isNavSymbolName(entry.icon)) throw new Error(`Navigation entry "${entry.id}" has no symbol for icon "${entry.icon ?? ''}"`);
+      const item: NativeNavItem = { id: entry.id as NavEntryId, label: entry.label, symbol: NAV_SYMBOLS[entry.icon] };
+      return entry.shortLabel ? { ...item, shortLabel: entry.shortLabel } : item;
     });
 }
 
@@ -27,31 +31,31 @@ export function toNativeNavSections(sections: readonly DrawerSection[]): NativeN
     .filter((section) => section.items.length > 0);
 }
 
-/** The id of the item whose route contains `pathname`, longest match first. */
-export function selectedNavId(items: readonly NativeNavItem[], pathname: string): string | null {
-  const matches = items.filter((item) => (item.path === '/' ? pathname === '/' : pathname === item.path || pathname.startsWith(`${item.path}/`)));
+/** The id of the entry whose route contains `pathname`, longest match first. */
+export function selectedNavId(entries: readonly Pick<NavEntry, 'id' | 'path'>[], pathname: string): NavEntryId | null {
+  const matches = entries.filter((entry) => (entry.path === '/' ? pathname === '/' : pathname === entry.path || pathname.startsWith(`${entry.path}/`)));
   matches.sort((a, b) => b.path.length - a.path.length);
-  return matches[0]?.id ?? null;
+  return (matches[0]?.id as NavEntryId | undefined) ?? null;
 }
 
-/** What a host receives per item: the item plus its badge and the badge's spoken form. */
+/** What the Android host sends per item: the item with its Material Symbol name, its badge and the badge's spoken form. */
 export interface NativeNavItemRecord {
   readonly id: string;
   readonly label: string;
   readonly shortLabel: string;
-  readonly icon: string;
+  readonly symbol: string;
   readonly badgeCount: number;
   readonly badgeDescription: string;
 }
 
 export function toNativeNavRecords(
   items: readonly NativeNavItem[],
-  badges: NativeNavBadges,
+  badges: NativeNavProps['badges'],
   describeBadge: (count: number) => string,
 ): NativeNavItemRecord[] {
-  return items.map(({ id, label, shortLabel, icon }) => {
+  return items.map(({ id, label, shortLabel, symbol }) => {
     const count = Math.max(0, Math.trunc(badges[id] ?? 0));
-    return { id, label, shortLabel, icon, badgeCount: count, badgeDescription: count > 0 ? describeBadge(count) : '' };
+    return { id, label, shortLabel: shortLabel ?? label, symbol: symbol.md, badgeCount: count, badgeDescription: count > 0 ? describeBadge(count) : '' };
   });
 }
 

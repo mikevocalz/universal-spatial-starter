@@ -13,7 +13,7 @@ class NavItemMappingTest {
     id = "inbox",
     label = "Inbox",
     shortLabel = "",
-    icon = "MessageCircle",
+    symbol = "chat_bubble",
     badgeCount = 3,
     badgeDescription = "3 new"
   )
@@ -63,8 +63,8 @@ class NavItemMappingTest {
   }
 
   @Test
-  fun `an unknown icon or an empty id fails loudly`() {
-    assertThrows(IllegalArgumentException::class.java) { inbox.copy(icon = "Rocket").toNavItemModel(null) }
+  fun `an unknown symbol or an empty id fails loudly`() {
+    assertThrows(IllegalArgumentException::class.java) { inbox.copy(symbol = "rocket_launch").toNavItemModel(null) }
     assertThrows(IllegalArgumentException::class.java) { inbox.copy(id = "").toNavItemModel(null) }
     assertThrows(IllegalArgumentException::class.java) { inbox.copy(label = " ").toNavItemModel(null) }
   }

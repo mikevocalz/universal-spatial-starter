@@ -7,7 +7,7 @@ internal fun NavItemRecord.toNavItemModel(selectedId: String?): NavItemModel {
     id = id,
     label = label,
     shortLabel = shortLabel.ifBlank { label },
-    symbol = MaterialSymbol.fromKey(icon),
+    symbol = MaterialSymbol.fromKey(this.symbol),
     badge = NavBadge.fromCount(badgeCount, badgeDescription),
     selected = id == selectedId
   )

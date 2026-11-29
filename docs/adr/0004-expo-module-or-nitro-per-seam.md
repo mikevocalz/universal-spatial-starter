@@ -21,9 +21,9 @@ What the repo has today:
 
 | Seam | Choice | Why |
 |---|---|---|
-| Android right rail (Compose `NavigationRail`) | Expo Module, as an `@expo/ui` Compose extension: `apps/mobile/modules/atelier-navigation` (`RailView`), JS host `packages/app/navigation/NativeRail.android.tsx` | A view host. The extension path is documented and gives `Host`, modifiers and children for free (AUDIT.md:117). |
+| Android right rail (Compose `NavigationRail`) | Expo Module, as an `@expo/ui` Compose extension: `apps/mobile/modules/atelier-navigation` (`RailView`), JS host `packages/app/navigation/NativeNavigation.android.tsx` | A view host. The extension path is documented and gives `Host`, modifiers and children for free (AUDIT.md:117). |
 | Apple right rail (SwiftUI) | Expo Module view | A view host. `@expo/ui` documents no SwiftUI extension path, so it is a plain local Expo module view ([ADR 0003](0003-right-side-rail-per-platform.md)). |
-| Left drawer on Android (Material 3 modal drawer) and Apple (leading panel) | Expo Module, same modules as the rails. Android: `atelier-navigation` (`DrawerView`), JS host `packages/app/navigation/NativeDrawer.android.tsx` | View hosts. No installed `ModalNavigationDrawer` (AUDIT.md:115). |
+| Left drawer on Android (Material 3 modal drawer) and Apple (leading panel) | Expo Module, same modules as the rails. Android: `atelier-navigation` (`DrawerView`), JS host `packages/app/navigation/NativeNavigation.android.tsx` | View hosts. No installed `ModalNavigationDrawer` (AUDIT.md:115). |
 | Reserved regions and hinge | Expo Module, kept | Already one; W0c renames it. Async events at posture change need no synchronous JSI call. |
 | Camera frames for room capture | No new seam: the existing VisionCamera Nitro fork and `packages/camera/native-session.tsx` | AUDIT.md:1303, :1328. |
 | AR placement and plane measuring | No new seam: the vendored Viro 3.3.0-moyo.1 | `ViroARPlane`, `ViroARPlaneSelector` and `ViroARScene.performARHitTestWithPoint` are in its typings ([ADR 0007](0007-room-capture-v1.md)). |

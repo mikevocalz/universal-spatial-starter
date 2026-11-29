@@ -5,7 +5,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class RailSpacingTest {
-  private val tokens = RailSpacingRecord(top = 20f, menuBottom = 20f, menuGap = 40f)
+  private val tokens = RailSpacingRecord(top = 20f, menuBottom = 20f, primaryGroupGap = 40f)
   private val padding = RailSpacing.RAIL_COLUMN_PADDING_DP
 
   /** Distances as the rail lays them out: window inset plus the rail's own column padding and item spacing. */
@@ -48,7 +48,7 @@ class RailSpacingTest {
   @Test
   fun `spacing the rail cannot reach is rejected`() {
     assertThrows(IllegalArgumentException::class.java) {
-      RailSpacing.compute(SafeAreaRecord(), tokens.copy(menuGap = 6f), showMenu = true)
+      RailSpacing.compute(SafeAreaRecord(), tokens.copy(primaryGroupGap = 6f), showMenu = true)
     }
     assertThrows(IllegalArgumentException::class.java) {
       RailSpacing.compute(SafeAreaRecord(), tokens.copy(top = 2f), showMenu = true)

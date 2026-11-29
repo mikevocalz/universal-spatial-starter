@@ -34,31 +34,41 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import expo.modules.kotlin.views.FunctionalComposableScope
 import expo.modules.ui.ModifierRegistry
-import expo.modules.ui.UIComposableScope
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 
 /**
- * A Material 3 `ModalNavigationDrawer` over the React children, which are
- * the shell's content column. The rail is the content column's sibling, so
- * the sheet and its scrim never reach the rail's hit area.
+ * A Material 3 `ModalNavigationDrawer` filling its `<Host>`. The JS host
+ * (`packages/app/navigation/NativeNavigation.android.tsx`) lays that Host
+ * over the window from the left edge to the rail's left edge, so the sheet
+ * and its scrim never reach the rail. The drawer has no content of its own:
+ * the screen under it is ordinary React Native.
  *
  * The drawer opens from the physical left in every locale: the drawer itself
- * is laid out left-to-right, and the sheet's rows and the children get the
- * locale's direction back.
+ * is laid out left-to-right, and the sheet's rows get the locale's direction
+ * back.
  *
  * JS owns `menuOpen`. Scrim taps, the swipe, back (handled by
  * `ModalDrawerSheet(drawerState)`, with predictive back on Android 14+) and
  * selection all report `onDrawerClose`; JS then sets `menuOpen` to false.
+ *
+ * The drawer always composes closed and animates to `menuOpen`, so the JS
+ * host can mount it on demand. Once a close animation settles,
+ * `onDrawerHidden` fires and the host unmounts the full-window view, which
+ * would otherwise sit over the screen while closed.
  */
 @Composable
 fun FunctionalComposableScope.DrawerContent(
   props: DrawerProps,
   onSelect: (String) -> Unit,
-  onDrawerClose: () -> Unit
+  onDrawerClose: () -> Unit,
+  onDrawerHidden: () -> Unit
 ) {
-  val drawerState = rememberDrawerState(if (props.menuOpen) DrawerValue.Open else DrawerValue.Closed)
+  val drawerState = rememberDrawerState(DrawerValue.Closed)
   val requestedOpen by rememberUpdatedState(props.menuOpen)
   val reportClose by rememberUpdatedState(onDrawerClose)
+  val reportHidden by rememberUpdatedState(onDrawerHidden)
   LaunchedEffect(props.menuOpen) {
     if (props.menuOpen) drawerState.open() else drawerState.close()
   }
@@ -67,6 +77,14 @@ fun FunctionalComposableScope.DrawerContent(
     snapshotFlow { drawerState.currentValue }.drop(1).collect { value ->
       if (value == DrawerValue.Closed && requestedOpen) reportClose()
     }
+  }
+  // Closed and at rest. The first emission is the initial closed state, before any open.
+  LaunchedEffect(drawerState) {
+    snapshotFlow { drawerState.isClosed && !drawerState.isAnimationRunning }
+      .distinctUntilChanged()
+      .drop(1)
+      .filter { it }
+      .collect { reportHidden() }
   }
   val sections = remember(props.sections, props.selectedId) {
     props.sections.map { section -> section to section.items.map { it.toNavItemModel(props.selectedId) } }
@@ -129,11 +147,7 @@ fun FunctionalComposableScope.DrawerContent(
             }
           }
         }
-      ) {
-        CompositionLocalProvider(LocalLayoutDirection provides localeDirection) {
-          Children(UIComposableScope())
-        }
-      }
+      ) {}
     }
   }
 }

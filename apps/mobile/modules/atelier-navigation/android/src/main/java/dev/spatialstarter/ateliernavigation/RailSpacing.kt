@@ -2,11 +2,11 @@ package dev.spatialstarter.ateliernavigation
 
 /**
  * The rail's vertical spacing in dp, computed from the safe-area insets and
- * the ATELIER spacing tokens (ADR 0003):
+ * `RAIL_SPACING` (ADR 0003):
  *
  * - the first item starts `spec.top` below the top inset;
  * - the menu item ends `spec.menuBottom` above the bottom inset;
- * - the bottom-aligned primary group ends `spec.menuGap` above the menu item;
+ * - the bottom-aligned primary group ends `spec.primaryGroupGap` above the menu item;
  * - with no menu in the rail, the primary group ends `spec.menuBottom` above the inset.
  *
  * Material 3's `NavigationRail` already pads its column by 4 dp top and bottom
@@ -34,12 +34,12 @@ data class RailSpacing(
       require(spec.top >= RAIL_COLUMN_PADDING_DP && spec.menuBottom >= RAIL_COLUMN_PADDING_DP) {
         "Rail padding below the rail's own $RAIL_COLUMN_PADDING_DP dp: $spec"
       }
-      require(spec.menuGap >= 2 * RAIL_COLUMN_PADDING_DP) { "Menu gap below the rail's item spacing: $spec" }
+      require(spec.primaryGroupGap >= 2 * RAIL_COLUMN_PADDING_DP) { "Primary-group gap below the rail's item spacing: $spec" }
       return RailSpacing(
         windowTop = safeArea.top + spec.top - RAIL_COLUMN_PADDING_DP,
         windowBottom = safeArea.bottom + spec.menuBottom - RAIL_COLUMN_PADDING_DP,
         windowRight = safeArea.right,
-        menuGapSpacer = if (showMenu) spec.menuGap - 2 * RAIL_COLUMN_PADDING_DP else 0f
+        menuGapSpacer = if (showMenu) spec.primaryGroupGap - 2 * RAIL_COLUMN_PADDING_DP else 0f
       )
     }
   }

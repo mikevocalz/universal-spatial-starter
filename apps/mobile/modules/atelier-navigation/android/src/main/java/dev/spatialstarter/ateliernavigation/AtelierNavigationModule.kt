@@ -25,9 +25,15 @@ class AtelierNavigationModule : Module() {
     ExpoUIView<DrawerProps>("DrawerView") {
       val onSelect by Event<SelectEvent>()
       val onDrawerClose by Event<Unit>()
+      val onDrawerHidden by Event<Unit>()
 
       Content { props ->
-        DrawerContent(props, onSelect = { id -> onSelect(SelectEvent(id)) }, onDrawerClose = { onDrawerClose(Unit) })
+        DrawerContent(
+          props,
+          onSelect = { id -> onSelect(SelectEvent(id)) },
+          onDrawerClose = { onDrawerClose(Unit) },
+          onDrawerHidden = { onDrawerHidden(Unit) }
+        )
       }
     }
   }

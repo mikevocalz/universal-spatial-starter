@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { semantic } from '@acme/theme';
 import { NAV_REGISTRY, drawerSections, featureFlags, navigationFor, type NavContext, type NavEntry } from './registry.ts';
+import { NAV_SYMBOLS } from './nav-symbols.ts';
 import { nativeNavPalette, selectedNavId, toNativeNavItems, toNativeNavRecords, toNativeNavSections } from './native-nav.ts';
 
 const context: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
@@ -10,11 +11,12 @@ const entry = (patch: Partial<NavEntry> & Pick<NavEntry, 'id' | 'path'>): NavEnt
   status: 'live', surfaces: ['rail'], label: patch.id, contentGlobal: patch.id, icon: 'Star', apps: ['mobile'], ...patch,
 });
 
-test('live registry entries map to native items with their label, short label, icon and path', () => {
+test('live registry entries map to native items with their label, short label and platform symbols', () => {
   const items = toNativeNavItems(navigationFor('drawer', context));
   const immersive = items.find((item) => item.id === 'labs-immersive');
-  assert.deepEqual(immersive, { id: 'labs-immersive', label: 'Immersive', shortLabel: '3D', icon: 'Navigation', path: '/immersive' });
-  assert.equal(items.find((item) => item.id === 'labs-native')?.shortLabel, 'Native');
+  assert.deepEqual(immersive, { id: 'labs-immersive', label: 'Immersive', shortLabel: '3D', symbol: NAV_SYMBOLS.Navigation });
+  const native = items.find((item) => item.id === 'labs-native');
+  assert.deepEqual(native, { id: 'labs-native', label: 'Native', symbol: NAV_SYMBOLS.Box });
 });
 
 test('planned entries are dropped even when a host is handed the raw registry', () => {
@@ -34,27 +36,32 @@ test('drawer sections keep registry order and drop groups with no live item', ()
   assert.deepEqual(toNativeNavSections([planned]), []);
 });
 
-test('a live nav entry without an icon is a registry bug and throws', () => {
-  assert.throws(() => toNativeNavItems([entry({ id: 'bare', path: '/bare', icon: undefined })]), /no icon/);
+test('a live nav entry without an icon, or with one NAV_SYMBOLS lacks, is a registry bug and throws', () => {
+  assert.throws(() => toNativeNavItems([entry({ id: 'bare', path: '/bare', icon: undefined })]), /no symbol/);
+  assert.throws(() => toNativeNavItems([entry({ id: 'odd', path: '/odd', icon: 'Rocket' })]), /no symbol for icon "Rocket"/);
 });
 
 test('badges attach by id, ignore zero and fractional junk, and get a spoken form', () => {
-  const items = toNativeNavItems([entry({ id: 'inbox', path: '/inbox' }), entry({ id: 'bag', path: '/bag' }), entry({ id: 'shop', path: '/shop' })]);
+  const items = toNativeNavItems([
+    entry({ id: 'inbox', path: '/inbox', icon: 'MessageCircle' }),
+    entry({ id: 'bag', path: '/bag', icon: 'ShoppingBag', shortLabel: 'Bag' }),
+    entry({ id: 'shop', path: '/shop' }),
+  ]);
   const records = toNativeNavRecords(items, { inbox: 3, bag: 2.7, shop: 0 }, (count) => `${count} new`);
-  assert.deepEqual(records.map(({ id, badgeCount, badgeDescription }) => ({ id, badgeCount, badgeDescription })), [
-    { id: 'inbox', badgeCount: 3, badgeDescription: '3 new' },
-    { id: 'bag', badgeCount: 2, badgeDescription: '2 new' },
-    { id: 'shop', badgeCount: 0, badgeDescription: '' },
+  assert.deepEqual(records, [
+    { id: 'inbox', label: 'inbox', shortLabel: 'inbox', symbol: 'chat_bubble', badgeCount: 3, badgeDescription: '3 new' },
+    { id: 'bag', label: 'bag', shortLabel: 'Bag', symbol: 'shopping_bag', badgeCount: 2, badgeDescription: '2 new' },
+    { id: 'shop', label: 'shop', shortLabel: 'shop', symbol: 'star', badgeCount: 0, badgeDescription: '' },
   ]);
 });
 
 test('the selected id is the longest route that contains the pathname', () => {
-  const items = toNativeNavItems([
-    entry({ id: 'home', path: '/' }),
-    entry({ id: 'shop', path: '/shop' }),
-    entry({ id: 'shop-sale', path: '/shop/sale' }),
-    entry({ id: 'shopping', path: '/shopping' }),
-  ]);
+  const items = [
+    { id: 'home', path: '/' },
+    { id: 'shop', path: '/shop' },
+    { id: 'shop-sale', path: '/shop/sale' },
+    { id: 'shopping', path: '/shopping' },
+  ];
   assert.equal(selectedNavId(items, '/'), 'home');
   assert.equal(selectedNavId(items, '/shop'), 'shop');
   assert.equal(selectedNavId(items, '/shop/chairs'), 'shop');
@@ -73,22 +80,27 @@ test('the palette reads the ATELIER semantic tokens for the scheme', () => {
   assert.notEqual(nativeNavPalette('light').surface, nativeNavPalette('dark').surface);
 });
 
-// The Android host maps registry icons to Material Symbols in Kotlin. Every
-// icon a nav surface can show must have an entry there and both drawables.
+// The Android host draws Material Symbols from vector drawables, looked up in
+// Kotlin by the `md` names in NAV_SYMBOLS. Every symbol a nav surface can show
+// needs a row there and both drawables.
 const MODULE = new URL('../../../apps/mobile/modules/atelier-navigation/android/src/main/', import.meta.url);
 
-test('every registry nav icon has a Material Symbol on Android, outlined and filled', () => {
+test('every NAV_SYMBOLS Material Symbol has a Kotlin row and both drawables, and every registry nav icon is in NAV_SYMBOLS', () => {
   const kotlin = readFileSync(new URL('java/dev/spatialstarter/ateliernavigation/MaterialSymbol.kt', MODULE), 'utf8');
-  const rows = [...kotlin.matchAll(/^\s+[A-Z_]+\("(\w+)", R\.drawable\.(\w+), R\.drawable\.(\w+)\)/gm)];
+  const rows = [...kotlin.matchAll(/^\s+[A-Z][A-Z0-9_]*\("(\w+)", R\.drawable\.(\w+), R\.drawable\.(\w+)\)/gm)];
   const keys = new Map(rows.map(([, key = '', outlined = '', filled = '']) => [key, [outlined, filled]]));
   const drawables = new Set(readdirSync(new URL('res/drawable/', MODULE)).map((file) => file.replace(/\.xml$/, '')));
 
   const icons = new Set(NAV_REGISTRY.flatMap((item) => (item.surfaces.some((surface) => surface !== 'stack') && 'icon' in item ? [item.icon] : [])));
   assert.ok(icons.size > 20);
-  for (const icon of icons) {
-    const pair = keys.get(icon);
-    assert.ok(pair, `registry icon "${icon}" has no MaterialSymbol entry`);
+  for (const icon of icons) assert.ok(Object.hasOwn(NAV_SYMBOLS, icon), `registry icon "${icon}" has no NAV_SYMBOLS row`);
+
+  const { Menu, ...destinations } = NAV_SYMBOLS;
+  for (const [name, { md }] of Object.entries(destinations)) {
+    const pair = keys.get(md);
+    assert.ok(pair, `NAV_SYMBOLS.${name} (${md}) has no MaterialSymbol row`);
     for (const drawable of pair) assert.ok(drawables.has(drawable), `missing res/drawable/${drawable}.xml`);
   }
+  assert.equal(Menu.md, 'menu');
   for (const drawable of ['atelier_symbol_menu', 'atelier_symbol_menu_open']) assert.ok(drawables.has(drawable));
 });

@@ -4,4 +4,4 @@ The `res/drawable/atelier_symbol_*.xml` files are Material Symbols Outlined (wei
 
 Each `atelier_symbol_<name>.xml` is `symbols/android/<name>/materialsymbolsoutlined/<name>_24px.xml`; each `atelier_symbol_<name>_filled.xml` is the `<name>_fill1_24px.xml` file beside it. Two edits were made to every file: the `android:tint="?attr/colorControlNormal"` attribute was removed, because Compose's `Icon` tints from `LocalContentColor`, and the `<vector>` start tag was closed again after that line was removed.
 
-`android/src/main/java/dev/spatialstarter/ateliernavigation/MaterialSymbol.kt` maps the registry's icon names to these files.
+`android/src/main/java/dev/spatialstarter/ateliernavigation/MaterialSymbol.kt` maps the `md` names in `packages/app/navigation/nav-symbols.ts` to these files.

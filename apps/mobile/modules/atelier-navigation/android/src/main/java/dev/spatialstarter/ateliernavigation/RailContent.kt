@@ -20,9 +20,11 @@ import expo.modules.ui.ModifierRegistry
  * The shell places the Host on the physical right edge (ADR 0003); nothing
  * here flips with layout direction.
  *
- * Top to bottom: global actions under the top padding, a flexible spacer, the
- * primary destinations, then the menu button. [RailSpacing] turns the safe
- * area and the spacing tokens into the window insets and the menu gap.
+ * Top to bottom: a flexible spacer, the bottom-aligned primary destinations,
+ * then the menu button when `showMenu`. Search, bag and notifications are
+ * header actions (master prompt v2, W2), so the rail carries none.
+ * [RailSpacing] turns the safe area and `RAIL_SPACING` into the window insets
+ * and the gap above the menu.
  */
 @Composable
 fun FunctionalComposableScope.RailContent(
@@ -34,7 +36,6 @@ fun FunctionalComposableScope.RailContent(
     RailSpacing.compute(props.safeArea, props.spacing, props.showMenu)
   }
   val items = remember(props.items, props.selectedId) { props.items.map { it.toNavItemModel(props.selectedId) } }
-  val actions = remember(props.actions, props.selectedId) { props.actions.map { it.toNavItemModel(props.selectedId) } }
   val modifier = ModifierRegistry.applyModifiers(props.modifiers, appContext, composableScope, globalEventDispatcher)
 
   AtelierNavigationTheme(props.palette) {
@@ -46,7 +47,6 @@ fun FunctionalComposableScope.RailContent(
         bottom = spacing.windowBottom.dp
       )
     ) {
-      actions.forEach { RailDestination(it, props.expanded, onSelect) }
       Spacer(Modifier.weight(1f))
       items.forEach { RailDestination(it, props.expanded, onSelect) }
       if (props.showMenu) {

@@ -4,7 +4,7 @@ import expo.modules.kotlin.views.ComposeProps
 import expo.modules.kotlin.views.OptimizedComposeProps
 import expo.modules.ui.ModifierList
 
-/** Props of `DrawerView`; the JS side is `packages/app/navigation/NativeDrawer.android.tsx`. */
+/** Props of `DrawerView`; the JS side is `packages/app/navigation/NativeNavigation.android.tsx`. */
 @OptimizedComposeProps
 data class DrawerProps(
   val sections: List<NavSectionRecord> = emptyList(),
