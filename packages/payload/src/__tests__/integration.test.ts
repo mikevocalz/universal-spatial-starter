@@ -258,7 +258,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
   });
 
   describe('Medusa customer link (prompt 3 M2)', () => {
-    const MEDUSA = 'http://medusa.test';
+    const MEDUSA = 'https://medusa.test';
     const realFetch = globalThis.fetch;
     /** What the stand-in Medusa answers for GET /store/identity/me, by customer token. */
     const identities = new Map<string, { status: number; body?: unknown }>();
@@ -341,6 +341,9 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       const { jar } = await customer('link-nostore@example.com');
       delete process.env.MEDUSA_BACKEND_URL;
       try {
+        assert.equal((await call('/payload-api/users/medusa-link', { jar, body: { token: 't' } })).status, 503);
+        // Plain http to a remote host would carry the token in clear text: refused the same way.
+        process.env.MEDUSA_BACKEND_URL = 'http://medusa.test';
         assert.equal((await call('/payload-api/users/medusa-link', { jar, body: { token: 't' } })).status, 503);
       } finally {
         process.env.MEDUSA_BACKEND_URL = MEDUSA;

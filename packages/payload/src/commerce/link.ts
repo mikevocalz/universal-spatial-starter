@@ -68,7 +68,13 @@ export function medusaLinkEndpoint(options: { env?: Env; fetchImpl?: typeof fetc
     handler: async (req) => {
       const userId = readUserId(req.user);
       if (userId === undefined) return json({ errors: [{ message: 'Sign in first.' }] }, 401);
-      const env = readMedusaLinkEnv(options.env ?? process.env);
+      let env: MedusaLinkEnv | undefined;
+      try {
+        env = readMedusaLinkEnv(options.env ?? process.env);
+      } catch (error) {
+        // A misconfigured URL (for example plain http to a remote host): never call it.
+        req.payload.logger.error({ err: error }, 'medusa-link: MEDUSA_BACKEND_URL is not usable');
+      }
       if (env === undefined) return json({ errors: [{ message: 'The store is not connected.' }] }, 503);
       const token = await readToken(req);
       if (token === undefined) return json({ errors: [{ message: 'The body must be { "token": "<Medusa customer token>" }.' }] }, 400);
