@@ -1,4 +1,5 @@
-import { Stack } from "expo-router";
+import { Stack, useSegments, type ErrorBoundaryProps } from "expo-router";
+import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -7,8 +8,15 @@ import { withUniwind } from "uniwind";
 import { NAV_REGISTRY, isInTabStack } from "@acme/app/navigation/registry";
 import { NativeShell } from "@acme/app/screens/shell/NativeShell";
 import { SafeAreaProvider } from "@acme/app/providers/safe-area";
+import { RecoveryScreen } from "@acme/app/screens/RecoveryScreen";
+import { setObservabilityRoute } from "@acme/observability";
+import { initSentry, wrapRoot, wrapRouteErrorBoundary } from "@acme/observability/sentry/expo";
 import { semantic } from "@acme/theme";
 import "../global.css";
+
+// Before anything renders, so app start and the first screen are measured.
+// A no-op (one dev warning) without EXPO_PUBLIC_SENTRY_DSN.
+initSentry();
 
 // className-capable gesture root (third-party component → withUniwind).
 // Module scope, not render scope — withUniwind builds the wrapper eagerly.
@@ -30,7 +38,24 @@ const PUSHED = NAV_REGISTRY.filter(
     !isInTabStack(entry.path),
 ).map((entry) => ({ name: entry.path === "/" ? "index" : entry.path.slice(1), title: entry.label }));
 
-export default function RootLayout() {
+/**
+ * Shown in place of a route that threw while rendering. Sentry's wrapper
+ * reports the error with the route; `retry` re-renders the route.
+ */
+function RouteRecovery({ retry }: ErrorBoundaryProps) {
+  return <RecoveryScreen retry={() => void retry()} />;
+}
+export const ErrorBoundary = wrapRouteErrorBoundary(RouteRecovery);
+
+/** Tags Sentry events with the templated route (`/products/[slug]`), groups like `(tabs)` left out. */
+function useRouteTag() {
+  const segments = useSegments() as string[];
+  const route = `/${segments.filter((segment) => !segment.startsWith("(")).join("/")}`;
+  useEffect(() => setObservabilityRoute(route), [route]);
+}
+
+function RootLayout() {
+  useRouteTag();
   // ATELIER follows the system appearance (decision 12); light and dark both ship.
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
   return (
@@ -51,3 +76,6 @@ export default function RootLayout() {
     </GestureRoot>
   );
 }
+
+// Touch breadcrumbs and render profiling for the whole tree; unchanged without a DSN.
+export default wrapRoot(RootLayout);

@@ -1,5 +1,6 @@
 import { enterImmersiveScene, getXrMode } from '@expo-pico/core';
 import { isQuest } from '@reactvision/react-viro';
+import { captureDomainError } from '@acme/observability';
 
 /**
  * Opens Orbit Lab in PICO's immersive activity. Resolves false on phones,
@@ -8,5 +9,11 @@ import { isQuest } from '@reactvision/react-viro';
  */
 export async function enterImmersive(): Promise<boolean> {
   if (isQuest || getXrMode() === 'mobile') return false;
-  return enterImmersiveScene();
+  try {
+    return await enterImmersiveScene();
+  } catch (error) {
+    // Fall back to the inline view instead of leaving the button dead.
+    captureDomainError('spatial.xr', error, { runtime: 'pico', stage: 'enter-immersive' });
+    return false;
+  }
 }

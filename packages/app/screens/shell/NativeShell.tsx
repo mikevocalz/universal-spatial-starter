@@ -9,7 +9,7 @@ import { nativeNavigation } from '../../navigation/NativeNavigation';
 import { entryPath, featureFlags, type NavContext, type NavEntryId } from '../../navigation/registry';
 import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
-import { GuestBagMerge } from '../../account/use-guest-bag-merge';
+import { SessionEffects } from '../../account/session-effects';
 import { useBagCount } from '../../storefront/bag-count';
 
 const NAV_CONTEXT: NavContext = {
@@ -66,7 +66,7 @@ export function NativeShell({ children }: { children: ReactNode }) {
 
   return (
     <View style={{ direction: 'ltr' }} className="min-h-0 flex-1 flex-row bg-bg">
-      <GuestBagMerge />
+      <SessionEffects />
       <View style={{ direction: I18nManager.isRTL ? 'rtl' : 'ltr' }} className="min-h-0 min-w-0 flex-1">
         {children}
       </View>

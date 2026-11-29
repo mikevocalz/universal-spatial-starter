@@ -2,6 +2,7 @@
 
 import { createElement, useEffect, useRef } from 'react';
 import { twMerge } from 'tailwind-merge';
+import { captureDomainError } from '@acme/observability';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { ensureGpu, gpuStore } from '../gpu/gpu-store';
 import { View } from '../tw';
@@ -65,6 +66,10 @@ export function SkiaWasmCanvas<P>({
   const fail = (reason: SkiaWasmFailure, error?: unknown) => {
     if (store.getState().status.state === 'fallback') return;
     if (error) console.warn(`[SkiaWasmCanvas] ${reason}, showing the fallback.`, error);
+    // No WebGPU or no adapter is a browser capability, not a failure.
+    if (reason !== 'no-webgpu' && reason !== 'no-adapter') {
+      captureDomainError('spatial.skia', error ?? new Error(`skia-wasm ${reason}`), { backend: 'skia-wasm', stage: reason, device });
+    }
     store.setState({ status: { state: 'fallback', reason } });
   };
 

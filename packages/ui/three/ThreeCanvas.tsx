@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import { PixelRatio, Platform, type GestureResponderEvent } from 'react-native';
 import { twMerge } from 'tailwind-merge';
+import { captureDomainError, withDomainSpan } from '@acme/observability';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
 import { useGpuState } from '../gpu/gpu-store';
 import { useInstanceStore, useStore } from '../use-instance-store';
@@ -172,7 +173,9 @@ export function ThreeCanvas<P>({
       rt.surface?.present();
     } catch (error) {
       console.error('[ThreeCanvas] render failed.', error);
-      status.setState((s) => ({ failed: [...s.failed, (renderer.backend as { isWebGLBackend?: boolean }).isWebGLBackend ? 'webgl2' : 'webgpu'] }));
+      const failedBackend = (renderer.backend as { isWebGLBackend?: boolean }).isWebGLBackend ? 'webgl2' : 'webgpu';
+      captureDomainError('assets.3d', error, { renderer: 'three', backend: failedBackend, stage: 'render' });
+      status.setState((s) => ({ failed: [...s.failed, failedBackend] }));
     }
   };
 
@@ -222,9 +225,10 @@ export function ThreeCanvas<P>({
       onBackendChange?.(using);
       invalidate();
     };
-    start().catch((error: unknown) => {
+    withDomainSpan('assets.3d', 'three.start', start, { renderer: 'three', backend: using, platform: Platform.OS }).catch((error: unknown) => {
       if (cancelled) return;
       console.error(`[ThreeCanvas] the ${using} backend failed to start.`, error);
+      captureDomainError('assets.3d', error, { renderer: 'three', backend: using, stage: 'start' });
       status.setState((s) => ({ failed: [...s.failed, using] }));
     });
     return () => {

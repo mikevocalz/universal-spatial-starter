@@ -45,6 +45,7 @@
     "test": "node --test '**/*.test.ts'"
   },
   "dependencies": {
+    "@acme/observability": "workspace:*",
     "@acme/theme": "workspace:*",
     "@expo/html-elements": "catalog:",
     "@expo/ui": "catalog:",

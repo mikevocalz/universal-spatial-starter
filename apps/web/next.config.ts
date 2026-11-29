@@ -1,4 +1,39 @@
 import type { NextConfig } from 'next'
+import { withSentryConfig } from '@sentry/nextjs/config'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+
+// Build identity for @acme/observability/runtime and the Sentry release
+// (docs/observability/sentry.md, "Releases"). Same format as runtime.ts.
+const appVersion = process.env.npm_package_version ?? '0.1.0'
+const buildId = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 12)
+const sentryRelease = `atelier-web@${appVersion}${buildId ? `+${buildId}` : ''}`
+const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN)
+
+// Without a DSN Sentry is off, so the build is not wrapped at all and ships
+// none of Sentry's injected values (docs/observability/sentry.md, "Bundle size").
+const sentryConfigured = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN)
+
+// The route manifest names navigation spans by route (/products/:slug rather
+// than each URL). withSentryConfig would inject it into instrumentation-client,
+// so into every route's first-load JS, growing with each dynamic route. It is
+// built here with the SDK's own scanner instead and inlined only into the
+// lazily loaded SDK chunk (packages/observability/src/sentry/next-browser-sdk.ts).
+// The scanner is not a public export, so a failure here only leaves spans
+// named by URL (Sentry then groups URL names itself) and warns.
+function sentryRouteManifest(): string {
+  try {
+    const load = createRequire(join(process.cwd(), 'package.json'))
+    const sentryConfigDir = dirname(load.resolve('@sentry/nextjs/config'))
+    const { createRouteManifest } = load(join(sentryConfigDir, 'manifest', 'createRouteManifest.js')) as {
+      createRouteManifest: (options: { silent?: boolean }) => unknown
+    }
+    return JSON.stringify(createRouteManifest({ silent: true }))
+  } catch (error) {
+    console.warn(`[sentry] Route manifest not built; navigation spans keep their URLs (${error instanceof Error ? error.message : String(error)}).`)
+    return ''
+  }
+}
 
 // Turbopack (Next 16 default). webpack is unusable in this workspace — its
 // FileSystemInfo snapshot walker dies with RangeError on the pnpm symlink
@@ -8,6 +43,20 @@ const nextConfig: NextConfig = {
   // NEXT_DIST_DIR lets a second build (perf lanes, bisects) write beside the
   // served `.next` without clobbering it. Must stay inside apps/web.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Build identity for @acme/observability/runtime (Sentry release, PostHog
+  // super-properties). APP_ENV comes from the root env loader; the build id is
+  // the deploy's commit on Vercel and empty locally.
+  env: {
+    NEXT_PUBLIC_APP_ENV: process.env.APP_ENV ?? (process.env.VERCEL_ENV === 'production' ? 'production' : process.env.VERCEL_ENV === 'preview' ? 'staging' : ''),
+    NEXT_PUBLIC_APP_VERSION: appVersion,
+    NEXT_PUBLIC_BUILD_ID: buildId,
+    // Inlined even when unset, so a build without a DSN compiles the browser
+    // Sentry boot (packages/observability/src/sentry/next-client.ts) down to
+    // nothing and never emits the SDK chunk.
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN ?? '',
+    NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE: process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE ?? '',
+    NEXT_PUBLIC_SENTRY_ROUTE_MANIFEST: sentryConfigured ? sentryRouteManifest() : '',
+  },
   // React Compiler — auto-memoization, same as the mobile app's
   // experiments.reactCompiler in app.config.ts.
   reactCompiler: true,
@@ -123,4 +172,30 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+// Sentry's build step (https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/).
+// Supports Next 16 with Turbopack: it injects build values through Turbopack
+// loader rules and uploads after the production compile. Source maps are
+// built, uploaded and deleted only when SENTRY_AUTH_TOKEN is set, so the
+// deployed site never serves them and a build without Sentry credentials
+// produces none. The `webpack.*` options do nothing under Turbopack and are
+// not used. No tunnel route: see docs/observability/sentry.md, "Ad blockers".
+export default sentryConfigured ? withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  sourcemaps: sentryUpload ? { deleteSourcemapsAfterUpload: true } : { disable: true },
+  release: { name: sentryRelease, create: sentryUpload, finalize: sentryUpload },
+  // Upload source maps for workspace packages too (@acme/*), not only app code.
+  widenClientFileUpload: true,
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    // Session Replay is not used (PostHog owns replay, docs/adr/0017).
+    excludeReplayShadowDom: true,
+    excludeReplayIframe: true,
+    excludeReplayWorker: true,
+  },
+  // Built above and inlined into the SDK chunk instead.
+  routeManifestInjection: false,
+}) : nextConfig

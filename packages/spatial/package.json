@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@acme/assets": "workspace:*",
+    "@acme/observability": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
     "@reactvision/react-viro": "catalog:",
