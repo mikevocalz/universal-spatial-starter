@@ -38,10 +38,14 @@ Prompt 3 moves commerce to Medusa: products, prices, stock, carts, orders and pa
    - Medusa 2.23's BullMQ 6 requires deploying both instances together ([v2.23.0 release notes](https://github.com/medusajs/medusa/releases/tag/v2.23.0)).
 5. **Secrets.**
    - Production refuses to start without `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS` and `AUTH_CORS`, or with Medusa's development default secret.
+   - The same rules apply to any process whose `DATABASE_URL` is not on the local machine, whatever `NODE_ENV` says. A deploy that forgets `NODE_ENV=production` therefore cannot sign JWTs with the public default secret.
 6. **Payments.**
    - Stripe (`pp_stripe_stripe`) is registered only when `STRIPE_API_KEY` is set. It accepts only `sk_test_` and `rk_test_` keys unless `STRIPE_LIVE_MODE=true`.
    - Payments authorise at checkout and capture later (`capture: false`; capture on shipment is M4).
-   - The system provider (`pp_system_default`) never reaches the production region, because it completes a cart without taking money (`apps/medusa/src/payment-providers.ts`).
+   - The system provider (`pp_system_default`) completes a cart without taking money. The payment module registers it whatever the config says, so two guards keep it out of real checkouts:
+     - The seed leaves it off the region in production and against any remote database (`apps/medusa/src/payment-providers.ts`).
+     - A store middleware refuses a payment session on it in the same cases, even if staff add it back in the admin (`apps/medusa/src/api/system-payment-guard.ts`).
+   - Production Stripe requires `STRIPE_WEBHOOK_SECRET`.
 7. **File storage is deferred to M1.**
    - Medusa holds no media in M0. Product media lives in Payload and Bunny ([ADR 0011](0011-neon-and-bunny-media.md)).
    - The first Medusa file need is M1's catalog seed. M1 decides between the S3 provider against Bunny's S3-compatible endpoint and keeping image URLs that point at Bunny, which needs no Medusa file provider at all.
