@@ -4,9 +4,9 @@
   "private": true,
   "description": "Five-screen Expo + Next.js reference app: native UI, Rive and Viro across phone, web and headsets.",
   "license": "MIT",
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.22.0",
   "engines": {
-    "node": ">=24.15.0 <26"
+    "node": "^24.22.3"
   },
   "scripts": {
     "dev": "turbo dev",
