@@ -34,9 +34,15 @@ export function readRole(user: unknown): Role | undefined {
   return isRole(role) ? role : undefined;
 }
 
-/** The signed-in user's id, or `undefined` without a user. */
+/**
+ * The signed-in person's `users` id, or `undefined` without one. A service
+ * account's id is a row in another table, so it never counts: without this, a
+ * service account with id 7 would match "own" rules written for user 7.
+ */
 export function readUserId(user: unknown): number | string | undefined {
   if (typeof user !== 'object' || user === null || !('id' in user)) return undefined;
+  const collection = (user as { collection?: unknown }).collection;
+  if (collection !== undefined && collection !== 'users') return undefined;
   const id = (user as { id: unknown }).id;
   return typeof id === 'number' || typeof id === 'string' ? id : undefined;
 }
@@ -45,4 +51,18 @@ export function readUserId(user: unknown): number | string | undefined {
 export function userHasRole(user: unknown, roles: readonly Role[]): boolean {
   const role = readRole(user);
   return role !== undefined && roles.includes(role);
+}
+
+/** The slug of the machine-account collection Medusa's sync signs in with (collections/ServiceAccounts.ts). */
+export const SERVICE_ACCOUNTS = 'service-accounts';
+
+/**
+ * True when the request was authenticated by a service account's API key.
+ * Payload's API-key strategy sets `collection` on the user it returns
+ * (payload/dist/auth/strategies/apiKey.js, `user.collection = collectionConfig.slug`),
+ * and only that strategy authenticates this collection. A Better Auth user
+ * always carries `collection: 'users'`.
+ */
+export function isServiceAccountUser(user: unknown): boolean {
+  return typeof user === 'object' && user !== null && (user as { collection?: unknown }).collection === SERVICE_ACCOUNTS;
 }

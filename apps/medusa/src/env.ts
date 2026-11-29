@@ -134,3 +134,22 @@ export function stripeOptions(env: NodeJS.ProcessEnv = process.env): StripeOptio
     capture: false,
   }
 }
+
+export type PayloadSyncOptions = { serverUrl?: string; apiKey?: string; userCollection: string }
+
+/**
+ * The Payload module's options (src/modules/payload). Both or neither of
+ * PAYLOAD_SERVER_URL and PAYLOAD_API_KEY: with neither, the sync is off and
+ * says so in the log. Production must reach Payload over https.
+ */
+export function payloadSyncOptions(env: NodeJS.ProcessEnv = process.env): PayloadSyncOptions {
+  const serverUrl = env.PAYLOAD_SERVER_URL?.trim() || undefined
+  const apiKey = env.PAYLOAD_API_KEY?.trim() || undefined
+  if (Boolean(serverUrl) !== Boolean(apiKey)) {
+    throw new Error("Set both PAYLOAD_SERVER_URL and PAYLOAD_API_KEY, or neither.")
+  }
+  if (serverUrl && env.NODE_ENV === "production" && !serverUrl.startsWith("https://")) {
+    throw new Error("PAYLOAD_SERVER_URL must use https in production: the API key travels in a header.")
+  }
+  return { serverUrl, apiKey, userCollection: env.PAYLOAD_USER_COLLECTION?.trim() || "service-accounts" }
+}

@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv } from "@medusajs/framework/utils"
 
-import { readMedusaEnv, stripeOptions } from "./src/env"
+import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
 
 // Loads apps/medusa/.env (and .env.<NODE_ENV>) into process.env; values
@@ -9,6 +9,7 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
 const env = readMedusaEnv()
 const stripe = stripeOptions()
+const payloadSync = payloadSyncOptions()
 
 // Redis-backed infrastructure modules replace the in-memory defaults when
 // REDIS_URL is set. Production requires it (src/env.ts); development and the
@@ -83,6 +84,10 @@ module.exports = defineConfig({
           : [],
       },
     },
+    // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
+    // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
+    // PAYLOAD_API_KEY are set.
+    { resolve: "./src/modules/payload", options: payloadSync },
     ...redisModules,
   ],
 })

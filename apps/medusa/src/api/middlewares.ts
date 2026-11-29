@@ -1,4 +1,4 @@
-import { authenticate, defineMiddlewares } from "@medusajs/framework/http"
+import { allowFields, authenticate, defineMiddlewares } from "@medusajs/framework/http"
 
 import {
   closeGenericProviderRoute,
@@ -12,6 +12,12 @@ import { systemPaymentGuard } from "./system-payment-guard"
 // (@medusajs/medusa dist/api/store/customers/middlewares.js, "/store/customers/me{*splat}").
 export default defineMiddlewares({
   routes: [
+    // Lets storefronts ask for the Payload content with `fields=*payload_product`
+    // (Medusa's Payload guide, step 9a; `allowFields` is in
+    // @medusajs/framework dist/http/middlewares/allow-fields-middleware.d.ts).
+    // No `method`: a method-scoped middleware runs after `fields` is validated.
+    { matcher: "/store/products", middlewares: [allowFields("payload_product")] },
+    { matcher: "/store/products/:id", middlewares: [allowFields("payload_product")] },
     {
       matcher: "/store/payment-collections/:id/payment-sessions",
       method: ["POST"],
