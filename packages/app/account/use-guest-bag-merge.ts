@@ -2,12 +2,18 @@
 import { useEffect } from 'react';
 import { useBagStore } from '../storefront/bag-store.ts';
 import { auth, bagMergeTransport } from './auth-client';
-import { bagActionFor, createGuestBagMerger, mergeLines, pendingMergeFor } from './guest-bag-merge.ts';
+import { bagActionFor, bagAfterMerge, createGuestBagMerger, mergeLines, pendingMergeFor } from './guest-bag-merge.ts';
 
-const mergeOnce = createGuestBagMerger(bagMergeTransport);
 
 /** The session as last confirmed, so a merge reply that lands after sign-out is dropped. */
 let confirmedUserId: string | null = null;
+
+// Every attempt re-checks the session: a retry never carries one person's
+// bag under the next person's cookie or bearer token.
+const mergeOnce = createGuestBagMerger(() => {
+  const forUser = confirmedUserId;
+  return { ...bagMergeTransport(), stillCurrent: () => confirmedUserId !== null && confirmedUserId === forUser };
+});
 
 const mint = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
@@ -38,8 +44,10 @@ export function useGuestBagMergeOnSignIn(): void {
       const store = useBagStore.getState();
       const action = bagActionFor(userId, store.owner, store.lines.length);
       if (action === 'clear') store.clear();
+      if (action === 'claim' && userId !== null) store.adoptAccountBag(userId, []);
       if (action !== 'merge' || userId === null) return;
-      const lines = mergeLines(store.lines);
+      const sent = store.lines;
+      const lines = mergeLines(sent);
       const pending = pendingMergeFor(userId, lines, store.pendingMerge, mint);
       if (pending !== store.pendingMerge) store.setPendingMerge(pending);
       const run = mergeOnce(lines, pending.key);
@@ -47,7 +55,7 @@ export function useGuestBagMergeOnSignIn(): void {
       void run.then((outcome) => {
         // Signed out (or someone else signed in) while the reply was on its way.
         if (confirmedUserId !== userId) return;
-        if (outcome.kind === 'merged') useBagStore.getState().adoptAccountBag(userId, outcome.bag);
+        if (outcome.kind === 'merged') useBagStore.getState().adoptAccountBag(userId, bagAfterMerge(outcome.bag, sent, useBagStore.getState().lines));
         else if (outcome.kind === 'failed') console.warn(`[bag] guest bag merge failed after ${outcome.attempts} attempts (status ${outcome.status})`);
       });
     });

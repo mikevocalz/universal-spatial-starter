@@ -25,8 +25,15 @@ export const MAX_LINE_QUANTITY = 99;
 export const MAX_LINES = 100;
 
 export type MergeOutcome =
-  /** The server applied the lines and answered with the account bag. */
-  | { kind: 'merged'; attempts: number; bag: readonly BagLineInput[] }
+  /**
+   * The server applied the lines. `bag` is the account bag from the reply, or
+   * `null` when a 2xx arrived without a readable bag: the merge still happened,
+   * so the caller keeps its own lines as the account bag rather than erasing
+   * them or posting them again.
+   */
+  | { kind: 'merged'; attempts: number; bag: readonly BagLineInput[] | null }
+  /** Stopped because the session changed: the lines must not go out under someone else's session. */
+  | { kind: 'cancelled'; attempts: number }
   /** An empty bag: nothing was sent. */
   | { kind: 'empty' }
   /** Gave up. `retryable` is false for a refusal that retrying cannot fix (401, 400, 422). */
@@ -45,6 +52,12 @@ export interface MergeTransport {
   readonly maxAttempts?: number;
   /** First backoff step; doubles per attempt. Default 500 ms. */
   readonly baseDelayMs?: number;
+  /**
+   * Checked before every attempt: false once the person who signed in has
+   * signed out or someone else has signed in, so a retry never carries one
+   * person's bag under another person's session.
+   */
+  readonly stillCurrent?: () => boolean;
 }
 
 /**
@@ -86,9 +99,9 @@ export function mergeLines(lines: readonly BagLineInput[]): MergeLine[] {
 }
 
 /** The account bag from a 200 reply, back in the local store's shape. Malformed lines are dropped. */
-export function bagFromReply(body: unknown): BagLineInput[] {
+export function bagFromReply(body: unknown): BagLineInput[] | null {
   const items = (body as { bag?: { items?: unknown } } | null)?.bag?.items;
-  if (!Array.isArray(items)) return [];
+  if (!Array.isArray(items)) return null;
   const out: BagLineInput[] = [];
   for (const item of items) {
     if (typeof item !== 'object' || item === null) continue;
@@ -145,6 +158,7 @@ export async function mergeGuestBag(lines: readonly MergeLine[], key: string, tr
   const body = JSON.stringify({ items: lines });
   let status = 0;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    if (transport.stillCurrent && !transport.stillCurrent()) return { kind: 'cancelled', attempts: attempt - 1 };
     let delay = baseDelay * 2 ** (attempt - 1);
     try {
       const extra = (await transport.headers?.()) ?? {};
@@ -194,10 +208,34 @@ export function createGuestBagMerger(transport: () => MergeTransport) {
  * - `merge`: a guest bag with lines and a signed-in person.
  * - `clear`: signed out while the bag belongs to an account, or a bag that
  *   belongs to someone else (a session that expired without a sign-out).
+ * - `claim`: a signed-in person and an empty guest bag (the bag becomes theirs).
  * - `none`: everything else.
  */
-export function bagActionFor(userId: string | null, owner: string | null, lineCount: number): 'merge' | 'clear' | 'none' {
+export function bagActionFor(userId: string | null, owner: string | null, lineCount: number): 'merge' | 'claim' | 'clear' | 'none' {
   if (userId === null) return owner === null ? 'none' : 'clear';
-  if (owner === null) return lineCount > 0 ? 'merge' : 'none';
+  // An empty guest bag still becomes this person's, so pieces added while
+  // signed in are emptied at sign-out and never merge into someone else's bag.
+  if (owner === null) return lineCount > 0 ? 'merge' : 'claim';
   return owner === userId ? 'none' : 'clear';
+}
+
+/**
+ * The bag after a merge reply. Edits made while the request was in flight
+ * (a piece added, a quantity changed) are laid over the account bag instead
+ * of being thrown away; `null` (an unreadable reply) keeps the current lines.
+ */
+export function bagAfterMerge(
+  accountBag: readonly BagLineInput[] | null,
+  sent: readonly BagLineInput[],
+  current: readonly BagLineInput[],
+): BagLineInput[] {
+  if (accountBag === null) return [...current];
+  const key = (l: BagLineInput) => `${l.slug}\u0000${l.material}`;
+  const before = new Map(sent.map((l) => [key(l), l.quantity]));
+  const out = new Map(accountBag.map((l) => [key(l), { ...l }]));
+  for (const line of current) {
+    if (before.get(key(line)) === line.quantity) continue;
+    out.set(key(line), { ...line });
+  }
+  return [...out.values()];
 }

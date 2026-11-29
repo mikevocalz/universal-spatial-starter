@@ -44,6 +44,7 @@ export function bagMergeTransport(): MergeTransport {
   return {
     url: `${authOrigin()}${BAG_MERGE_PATH}`,
     fetch: (url, init) => fetch(url, init),
+    credentials: 'omit',
     headers: () => auth().sessionHeaders(),
   };
 }

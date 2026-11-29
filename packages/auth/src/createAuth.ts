@@ -58,6 +58,10 @@ function buildClient(baseURL: string, tokenStore: SessionTokenStore | undefined,
       ...(tokenStore === undefined
         ? {}
         : {
+            // The bearer token is the only credential on native. `omit` keeps
+            // React Native's shared cookie jar out of it, so a sign-out that
+            // never reached the server leaves no session cookie behind.
+            credentials: 'omit' as const,
             auth: { type: 'Bearer' as const, token: async () => (await tokenStore.get()) ?? undefined },
             onSuccess: async (context: { response: Response }) => {
               const token = context.response.headers.get('set-auth-token');

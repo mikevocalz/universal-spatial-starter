@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
 import { useRouter } from 'solito/navigation';
 import { AUTH_SCREENS } from '@acme/auth';
 import { ErrorMessage, TextField } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
+import { useLeaveToAccount } from '../../account/leave-to-account';
 import { authErrorMessage, fieldCopy, signInCopy } from '../../copy/account';
 import { emailFieldError } from './form-checks';
 import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
@@ -28,14 +28,12 @@ export function SignInScreen() {
   const passwordRef = useRef<FieldHandle>(null);
   const signedIn = session.user !== null;
 
+  const leave = useLeaveToAccount();
   // The one way out once signed in, whether by this form, another tab or a
-  // passkey: native pops back to the Account tab root this screen was pushed
-  // from; web replaces the URL so Back does not return to the form.
+  // passkey: native returns to the Account tab root, web replaces the URL.
   useEffect(() => {
-    if (!signedIn) return;
-    if (Platform.OS === 'web') router.replace(AUTH_SCREENS.account);
-    else router.back();
-  }, [signedIn, router]);
+    if (signedIn) leave();
+  }, [signedIn, leave]);
 
   const onSubmit = async () => {
     if (busy) return;

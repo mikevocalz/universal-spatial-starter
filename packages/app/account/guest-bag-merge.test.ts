@@ -3,7 +3,7 @@
 // the same key, and that one bag merges once.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_LINE_QUANTITY, bagActionFor, bagFingerprint, bagFromReply, createGuestBagMerger, mergeGuestBag, mergeLines, pendingMergeFor, type MergeTransport } from './guest-bag-merge.ts';
+import { MAX_LINE_QUANTITY, bagActionFor, bagAfterMerge, bagFingerprint, bagFromReply, createGuestBagMerger, mergeGuestBag, mergeLines, pendingMergeFor, type MergeTransport } from './guest-bag-merge.ts';
 
 interface Call {
   url: string;
@@ -164,8 +164,8 @@ test('one key per guest bag: kept for the same person and lines, new for a new p
 
 test('bagFromReply keeps well-formed items and tolerates a missing bag', () => {
   assert.deepEqual(bagFromReply({ bag: { items: [{ productId: 'a', quantity: 0 }, { productId: 'b', quantity: 1 }, 'x'] } }), [{ slug: 'b', material: '', quantity: 1 }]);
-  assert.deepEqual(bagFromReply(null), []);
-  assert.deepEqual(bagFromReply({}), []);
+  assert.equal(bagFromReply(null), null);
+  assert.equal(bagFromReply({}), null);
 });
 
 test('mergeOnce: the session hook firing twice while the first post is in flight still posts once', async () => {
@@ -191,9 +191,37 @@ test('mergeOnce forgets a settled key, so a later sign-in with a new guest bag p
 
 test('bagActionFor: only a guest bag with lines merges; an account bag never posts again', () => {
   assert.equal(bagActionFor('u1', null, 2), 'merge');
-  assert.equal(bagActionFor('u1', null, 0), 'none');
+  assert.equal(bagActionFor('u1', null, 0), 'claim');
   assert.equal(bagActionFor('u1', 'u1', 3), 'none');
   assert.equal(bagActionFor('u2', 'u1', 3), 'clear');
   assert.equal(bagActionFor(null, 'u1', 3), 'clear');
   assert.equal(bagActionFor(null, null, 3), 'none');
+});
+
+test('a 2xx without a readable bag still counts as merged, with no bag to install', async () => {
+  const { t } = transport([{ status: 200, body: { ok: true } }]);
+  const outcome = await mergeGuestBag(mergeLines(LINES), 'k', t);
+  assert.deepEqual(outcome, { kind: 'merged', attempts: 1, bag: null });
+});
+
+test('a session change during backoff cancels the next attempt', async () => {
+  let current = true;
+  const { t, calls } = transport([503, 200], { stillCurrent: () => current, sleep: async () => { current = false; } });
+  assert.deepEqual(await mergeGuestBag(mergeLines(LINES), 'k', t), { kind: 'cancelled', attempts: 1 });
+  assert.equal(calls.length, 1);
+});
+
+test('bagAfterMerge keeps edits made while the merge was in flight', () => {
+  const sent = [{ slug: 'arc-sofa', material: 'boucle-ivory', quantity: 1 }];
+  const account = [
+    { slug: 'arc-sofa', material: 'boucle-ivory', quantity: 3 },
+    { slug: 'side-table', material: '', quantity: 1 },
+  ];
+  const current = [
+    { slug: 'arc-sofa', material: 'boucle-ivory', quantity: 1 },
+    { slug: 'alma-chair', material: 'leather-cognac', quantity: 2 },
+  ];
+  assert.deepEqual(bagAfterMerge(account, sent, current), [...account, { slug: 'alma-chair', material: 'leather-cognac', quantity: 2 }]);
+  assert.deepEqual(bagAfterMerge(account, sent, sent), account);
+  assert.deepEqual(bagAfterMerge(null, sent, current), current);
 });

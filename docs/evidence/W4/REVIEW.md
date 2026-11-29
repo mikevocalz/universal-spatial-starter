@@ -101,3 +101,16 @@ Three review subagents read commit `20f63b4` cold, read-only: `ecc:react-reviewe
 
 - The kit Button's `cta` variant draws the old orange-500 face with the W1 `on-cta` linen label, which breaks "no white on orange" (`docs/design/CONTRAST.md`). The contrast row "cta button label" measures `on-cta` on the `cta` token (sage), not on the face the Button draws. The account screens use `ActionButton` on the measured tokens instead. Open for the kit owner.
 - Android passkeys: Credential Manager reports an `android:apk-key-hash:` origin, not `https://<rpId>`. Open for W4a: the passkey plugin's `origin` must list it, or native Android passkey sign-in fails verification.
+
+### Devin and Codex on PR #58 (head `620653c`)
+
+| Thread | Finding | Outcome |
+| --- | --- | --- |
+| Codex P1, `use-guest-bag-merge.ts` | A retry during backoff could send one person's bag under the next person's session | Fixed. Every attempt checks the session it started under (`stillCurrent`); a change ends the run as `cancelled` |
+| Codex P2, `use-guest-bag-merge.ts` | Edits made while the merge was in flight were overwritten by the reply | Fixed. `bagAfterMerge` lays lines added or changed during the request over the account bag. A line removed during the request comes back from the server bag (the server has it) |
+| Codex P2, `guest-bag-merge.ts` | Signing in with an empty bag left it ownerless, so later pieces could merge into the next person's bag | Fixed. An empty guest bag is claimed by the person who signs in (`claim`) |
+| Devin, `guest-bag-merge.ts` | A 2xx with an unreadable body erased the guest bag | Fixed. It counts as merged with `bag: null`, and the current lines stay as the account bag: no erase, no second post |
+| Devin, `social-sign-in.native.ts` | On Android the Google redirect also reached Expo Router, which showed its unmatched screen | Fixed. `apps/mobile/app/+native-intent.tsx` sends `oauthredirect` to `/account` |
+| Devin, `SignInScreen.tsx` | On native, sign-in reached from "Check your email" popped back to that screen | Fixed. `useLeaveToAccount` calls `router.dismissTo('/account')` on native and `replace` on web |
+| Devin, `createAuth.ts` | A failed native sign-out could leave a session cookie in React Native's cookie jar | Fixed. Native requests use `credentials: 'omit'`; the bearer token is the only credential |
+| Devin, `guest-bag-merge.ts` | Bag retries cross account boundaries | Fixed with the Codex P1 change |

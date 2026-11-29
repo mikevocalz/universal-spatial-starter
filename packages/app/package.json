@@ -72,6 +72,7 @@
     "expo-apple-authentication": "catalog:",
     "expo-auth-session": "catalog:",
     "expo-crypto": "catalog:",
+    "expo-router": "catalog:",
     "expo-secure-store": "catalog:",
     "expo-web-browser": "catalog:",
     "kinetrell": "catalog:",

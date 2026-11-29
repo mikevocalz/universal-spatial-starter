@@ -15,6 +15,7 @@ interface Seen {
   method: string;
   body: string;
   headers: Record<string, string>;
+  credentials: string;
 }
 
 type Reply = { status: number; body: unknown; headers?: Record<string, string> } | 'network-error';
@@ -24,7 +25,7 @@ function stubFetch(...replies: Reply[]): Seen[] {
   const seen: Seen[] = [];
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = input instanceof Request ? input : new Request(input, init);
-    seen.push({ url: request.url, method: request.method, body: await request.text(), headers: Object.fromEntries(request.headers) });
+    seen.push({ url: request.url, method: request.method, body: await request.text(), headers: Object.fromEntries(request.headers), credentials: request.credentials });
     const reply = replies[Math.min(seen.length - 1, replies.length - 1)] ?? { status: 200, body: {} };
     if (reply === 'network-error') throw new TypeError('Network request failed');
     return new Response(JSON.stringify(reply.body), { status: reply.status, headers: { 'content-type': 'application/json', ...reply.headers } });
@@ -266,6 +267,8 @@ test('native keeps the set-auth-token from sign-in and sends it as a bearer with
   await auth.signIn({ method: 'email', email: 'ada@example.com', password: 'correct horse battery' });
   assert.equal(store.peek(), 'tok-1');
   assert.equal(seen[0]?.headers.origin, 'spatialstarter://');
+  // No cookie jar on native: the bearer token is the only credential.
+  assert.equal(seen[0]?.credentials, 'omit');
   await auth.listPasskeys();
   assert.equal(seen[1]?.headers.authorization, 'Bearer tok-1');
   assert.equal(seen[1]?.headers.origin, 'spatialstarter://');
