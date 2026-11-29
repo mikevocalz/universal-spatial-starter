@@ -15,7 +15,7 @@ export function PresetGrid({ children }: { children: (preset: Preset) => ReactNo
   return (
     <View className="gap-4 p-4 md:flex-row md:flex-wrap">
       {PRESETS.map((preset) => (
-        <Section key={preset} className="gap-3 border-2 border-ink-800 bg-ink-950 p-4 md:w-[calc(50%-0.5rem)]">
+        <Section key={preset} className="gap-3 border-2 border-ink-800 bg-ink-950 p-4 md:grow md:basis-[40%]">
           <Heading level={3} className="my-0 font-display text-base text-ink-50">{PRESET_NAME[preset]}</Heading>
           {children(preset)}
         </Section>
