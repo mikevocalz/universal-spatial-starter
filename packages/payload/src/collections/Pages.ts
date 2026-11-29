@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { CONTENT_EDITORS, hasRole, staffOrPublished } from '../access/helpers.ts';
 import { linkFields, PAGE_BLOCKS } from '../blocks/index.ts';
 import { kebabSlug } from '../fields/slug.ts';
+import { STAFF_ROLES } from '../access/roles.ts';
 
 // Storefront pages built from blocks (Payload's ecommerce template,
 // templates/ecommerce at 9402c41, src/collections/Pages). The `home` page is
@@ -18,6 +19,11 @@ export const Pages: CollectionConfig = {
   versions: { drafts: { autosave: { interval: 800 }, schedulePublish: true }, maxPerDoc: 50 },
   access: {
     read: staffOrPublished,
+    // Version history holds earlier published copies of pages that may since
+    // have been unpublished or rewritten; only staff read it. Without this,
+    // readVersions falls back to `read` and the published filter matches old
+    // snapshots.
+    readVersions: hasRole(STAFF_ROLES),
     create: hasRole(CONTENT_EDITORS),
     update: hasRole(CONTENT_EDITORS),
     delete: hasRole(['admin']),

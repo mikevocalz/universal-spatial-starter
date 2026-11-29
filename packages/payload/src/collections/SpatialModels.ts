@@ -21,6 +21,9 @@ const vector = (name: string, label: string, defaultValue: number, description: 
   fields: (['x', 'y', 'z'] as const).map((axis) => ({ name: axis, type: 'number' as const, defaultValue, required: true })),
 });
 
+/** Who may approve or unapprove a model. */
+export const MODEL_APPROVERS = ['admin', 'merchandiser'] as const;
+
 const readOnlyFacts = { readOnly: true, description: 'Read from the uploaded file; never typed by hand.' } as const;
 
 const inspectUpload: CollectionBeforeChangeHook = async ({ data, req }) => {
@@ -86,7 +89,13 @@ export const SpatialModels: CollectionConfig = {
         { label: 'In review', value: 'in-review' },
         { label: 'Approved', value: 'approved' },
       ],
-      admin: { position: 'sidebar', description: 'Only approved models reach the product page, the configurator and AR. Uploading a new file sets this back to In review.' },
+      // Designers upload and replace; approval is a catalog call (docs/evidence/W5/DECISIONS.md, D11).
+      access: { update: ({ req }) => userHasRole(req.user, MODEL_APPROVERS) },
+      // A new file always goes back to review, whoever uploads it. Set here as
+      // well as in inspectUpload: field access drops the collection hook's
+      // value for a designer, and this hook runs after that check.
+      hooks: { beforeChange: [({ req, value }) => (req.file ? 'in-review' : value)] },
+      admin: { position: 'sidebar', description: 'Only approved models reach the product page, the configurator and AR. Uploading a new file sets this back to In review. Admins and merchandisers approve.' },
     },
     // Written only by the Bunny hook through the Local API (access bypassed).
     { name: 'bunnyUrl', type: 'text', access: { create: () => false, update: () => false }, admin: { readOnly: true, hidden: true } },

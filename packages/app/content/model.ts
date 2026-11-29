@@ -83,7 +83,8 @@ function link(value: unknown): Link | null {
   if (!isDoc(value)) return null;
   const label = text(value.label).trim();
   const href = text(value.href).trim();
-  return label && href.startsWith('/') ? { label, href } : null;
+  // Store paths only. `//host` and `/\host` leave the site in a browser.
+  return label && /^\/(?![/\\])/.test(href) ? { label, href } : null;
 }
 
 /** A Media record as a photograph, or null while it is only an id or has no bytes anywhere. */

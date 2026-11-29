@@ -1,4 +1,5 @@
-import type { CollectionConfig } from 'payload';
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload';
+import { APIError } from 'payload';
 import { IMAGE_KEYS } from '@acme/assets/images/keys';
 import { anyone, hasRole } from '../access/helpers.ts';
 import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunnyMediaBeforeDelete } from '../storage/bunnyMedia.ts';
@@ -7,6 +8,24 @@ import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunn
 // Bunny Storage and are served from Bunny CDN; Postgres keeps the metadata
 // (docs/adr/0011-neon-and-bunny-media.md). The admin redirects NYC-MON added
 // for its console are not ported; W4c owns the admin views.
+
+/**
+ * Raster photographs only. SVG and HTML can carry script, and the CDN serves
+ * these files from a public origin, so a staff upload must never be markup.
+ */
+export const MEDIA_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
+
+/** The largest photograph: the 3072 px heroes are under 2 MB, so this leaves room without inviting video. */
+export const MEDIA_MAX_BYTES = 20 * 1024 * 1024;
+
+/** Payload's mimeTypes check sees the declared type; this one also refuses an oversized file before it reaches Bunny. */
+const checkUpload: CollectionBeforeChangeHook = ({ data, req }) => {
+  const file = req.file;
+  if (!file) return data;
+  if (!(MEDIA_MIME_TYPES as readonly string[]).includes(file.mimetype)) throw new APIError('Upload a JPEG, PNG, WebP or AVIF photograph.', 400);
+  if (file.size > MEDIA_MAX_BYTES) throw new APIError('This photograph is over 20 MB. Export it smaller and upload again.', 413);
+  return data;
+};
 
 /** Staff who upload and edit product and room imagery. */
 const mediaEditors = hasRole(['admin', 'merchandiser', 'designer']);
@@ -27,9 +46,11 @@ export const Media: CollectionConfig = {
     disableLocalStorage: true,
     adminThumbnail: ({ doc }) => (typeof doc.bunnyUrl === 'string' ? doc.bunnyUrl : ''),
     bulkUpload: true,
+    mimeTypes: [...MEDIA_MIME_TYPES],
     displayPreview: true,
   },
   hooks: {
+    beforeChange: [checkUpload],
     afterChange: [bunnyMediaAfterChange],
     afterRead: [bunnyMediaAfterRead],
     beforeDelete: [bunnyMediaBeforeDelete],

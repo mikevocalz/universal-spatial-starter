@@ -6,12 +6,12 @@ Scope decided in `DECISIONS.md`. Commerce schema waits for Medusa (D1).
 
 | Slug | File | Holds | Access (rows in `access-matrix.test.ts`) |
 | --- | --- | --- | --- |
-| `pages` | `packages/payload/src/collections/Pages.ts` | Title, slug, surface (web, app, both), hero (none, high, medium, low), `layout` blocks, SEO; drafts with autosave, scheduled publish, 50 versions | Read: staff all, others published. Write: admin, merchandiser. Delete: admin |
-| `products` | `collections/Products.ts` | Product content keyed by `handle`; `medusaId`; dimensions, gallery, materials, 3D model, AR placement, material mappings, the scale check, blocks, SEO; drafts | Same as pages; `medusaId` admin-only |
+| `pages` | `packages/payload/src/collections/Pages.ts` | Title, slug, surface (web, app, both), hero (none, high, medium, low), `layout` blocks, SEO; drafts with autosave, scheduled publish, 50 versions | Read: staff all, others published. Version history: staff only. Write: admin, merchandiser. Delete: admin |
+| `products` | `collections/Products.ts` | Product content keyed by `handle`; `medusaId`; dimensions, gallery, materials, 3D model, AR placement, material mappings, the scale check, blocks, SEO; drafts | Same as pages, version history included; `medusaId` admin-only |
 | `materials` | `collections/Materials.ts` | Name, key, family, swatch, care. Seeded: the ten swatch materials plus teak and outdoor weave | Read: anyone. Write: admin, merchandiser, designer. Delete: admin |
-| `spatial-models` | `collections/SpatialModels.ts` | One GLB: status (in review, approved), scale, position, rotation, material slots, clips, bounds in mm, triangles, credit, staff-only notes | Read: staff all, others approved. Write: admin, merchandiser, designer. Delete: admin, merchandiser |
+| `spatial-models` | `collections/SpatialModels.ts` | One GLB: status (in review, approved), scale, position, rotation, material slots, clips, bounds in mm, triangles, credit, staff-only notes | Read: staff all, others approved. Write: admin, merchandiser, designer; `status` admin and merchandiser only (D11). Delete: admin, merchandiser |
 | `payload-jobs` | Payload, from `schedulePublish` | Scheduled publish jobs | Closed to REST |
-| `media.starterAsset` | `collections/Media.ts` | The bundled photograph a record stands for (D6) | Field of `media` |
+| `media.starterAsset` | `collections/Media.ts` | The bundled photograph a record stands for (D6). Media now accepts JPEG, PNG, WebP and AVIF only, up to 20 MB | Field of `media` |
 
 The SEO plugin (`@payloadcms/plugin-seo` 4.0.0-beta.12) adds a `meta` group to pages and products. Migration: `src/migrations/20261129_191019_storefront_content.ts`, generated on top of W4c's two-factor snapshot; its `down()` is written by hand because the generated one dropped every table, and `content.integration.test.ts` rolls it down and up on Postgres.
 
@@ -46,6 +46,7 @@ Not ported: `ModelsClient.tsx`, `stores/models.ts`, `Redirects#CollectionRedirec
 | A merchandiser reorders the home bento as a draft, visitors still see the old order, publishing shows the new order to the web and app models | `content.integration.test.ts`, "lets a merchandiser reorder the bento as a draft, then publish it", through the same handler `apps/web` mounts | PASS |
 | A broken bento (two dominant modules) is refused with the register's sentence; customers and visitors cannot edit pages | same file, "refuses a bento that breaks the register…" | PASS |
 | A model uploaded by a designer starts in review and is hidden from customers; approval shows it; a replacement file gets a fresh URL, goes back to review, keeps scale and credit, and the old file leaves Bunny; a second approval shows the new URL | same file, "shows a product model only once it is approved…" (Bunny replaced at the fetch boundary) | PASS |
+| Security review of 76fdcb6: anonymous and customer reads of `pages/versions` and `products/versions` answer 403 and staff read them; GraphQL is not mounted; SVG and HTML uploads to `media` are refused; a designer cannot approve a model and a designer's replacement goes back to review; block links refuse `//host` and `/\host`; the replaced Bunny file is deleted after the replacement commits | `content.integration.test.ts`, `access-matrix.test.ts`, `blocks/links.test.ts`, `content/model.test.ts` | PASS |
 | Material mappings must name a slot the model has; the scale check reads the model against the declared size | same test | PASS |
 | The seed is idempotent | "seeds once: a second run creates nothing" | PASS |
 | The migration rolls down and up | "rolls the W5 migration down and up again" | PASS |
@@ -76,4 +77,7 @@ The lead cut everything outside W5's done-when list. Each item is left for a nam
 | Tag revalidation through a signed endpoint on the web host, then server-rendered reads with `use cache` for SEO metadata (D4) | Product page titles come from the seed catalog, not the CMS `meta` fields | Hosting lane |
 | A blur preview for CDN photographs (they borrow the travertine tile's) | Bunny-only photos fade in from a neutral tone | Content lane |
 | GLBs for the six lead products (PR0 DECISIONS row 10) | No model exists in the asset pack; the storefront shows none until one is approved | W7 |
+| `media.visibility` so customers read only photographs a published document uses, and a private staging zone for unreleased photography (DECISIONS D12) | Today a list call shows every photograph's CDN URL | Content lane |
+| A Bunny sweep: `_staging/` folders past the token's hour, and collection files no row names (DECISIONS D13) | A rolled-back upload leaves its new file on Bunny | Hosting lane |
+| A jobs runner for scheduled publish (`jobs.autoRun` or a cron hitting the jobs endpoint) | `schedulePublish` queues jobs, and nothing runs them yet | Hosting lane |
 | Medusa service account for `medusaId` and the product sync (Prompt 3, M1) | Only `admin` writes `medusaId` today | Medusa M1 |

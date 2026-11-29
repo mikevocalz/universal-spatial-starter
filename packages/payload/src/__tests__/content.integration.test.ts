@@ -239,8 +239,10 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     assert.equal(productView(inReview, 'web')?.model, null);
     assert.equal(inReview.modelFit, undefined);
 
-    // Customers cannot approve; the merchandiser can.
+    // Customers cannot approve, and neither can the designer who built it; the merchandiser can.
     assert.equal((await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.customer, body: { status: 'approved' } })).status, 403);
+    await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.designer, body: { status: 'approved' } });
+    assert.equal(((await payload.findByID({ collection: 'spatial-models' as never, id: model.id, overrideAccess: true })) as { status: string }).status, 'in-review');
     const approve = await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { status: 'approved' } });
     assert.equal(approve.status, 200, await approve.clone().text());
     const first = productView(await anonymousProduct('arc-sofa'), 'app')?.model;
@@ -265,10 +267,45 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     assert.equal((await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { status: 'approved' } })).status, 200);
     const swapped = productView(await anonymousProduct('arc-sofa'), 'web')?.model;
     assert.equal(swapped?.url, replaced.url);
-    // The old file is gone from Bunny; the new one is there.
+    // The old file leaves Bunny once the replacement has committed; the new one is there.
+    const { settledBunnyDeletes } = await import('../storage/bunnyMedia.ts');
+    await settledBunnyDeletes();
     const key = (url: string) => decodeURIComponent(new URL(url).pathname.slice(1));
     assert.equal(bunny.has(key(model.url)), false);
     assert.equal(bunny.has(key(replaced.url)), true);
+  });
+
+  it('keeps version history to staff, and serves no GraphQL', async () => {
+    const home = await anonymousHome();
+    const product = await anonymousProduct('arc-sofa');
+    for (const path of [`/payload-api/pages/versions?where[parent][equals]=${home.id}`, `/payload-api/products/versions?where[parent][equals]=${product.id}`]) {
+      const anonymous = await call(path);
+      assert.equal(anonymous.status, 403, path);
+      const customer = await call(path, { jar: jars.customer });
+      assert.equal(customer.status, 403, path);
+      const staff = (await (await call(path, { jar: jars.merchandiser })).json()) as { totalDocs: number };
+      assert.ok(staff.totalDocs > 0, path);
+    }
+    // GraphQL is not mounted on either host (handler.ts serves REST only), so
+    // versionsPages and versionsProducts are unreachable; their resolvers use
+    // the same readVersions rule, checked in access-matrix.test.ts.
+    const graphql = await call('/payload-api/graphql', { body: { query: '{ versionsPages { totalDocs } }' } });
+    assert.equal(graphql.status, 404);
+  });
+
+  it('accepts raster photographs only', async () => {
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>');
+    const form = new FormData();
+    form.append('file', new Blob([new Uint8Array(svg)], { type: 'image/svg+xml' }), 'logo.svg');
+    form.append('_payload', JSON.stringify({ alt: 'Logo' }));
+    const refused = await call('/payload-api/media', { jar: jars.merchandiser, form });
+    assert.equal(refused.status, 400, await refused.clone().text());
+    const html = new FormData();
+    html.append('file', new Blob(['<script>alert(1)</script>'], { type: 'text/html' }), 'x.html');
+    html.append('_payload', JSON.stringify({ alt: 'Page' }));
+    assert.equal((await call('/payload-api/media', { jar: jars.merchandiser, form: html })).status, 400);
+    const { docs } = await payload.find({ collection: 'media', where: { alt: { in: ['Logo', 'Page'] } }, overrideAccess: true });
+    assert.equal(docs.length, 0);
   });
 
   it('keeps drafts and unapproved models out of anonymous reads', async () => {

@@ -149,6 +149,18 @@ describe('access matrix', () => {
     }
   }
 
+  it('keeps version history of drafted collections to staff', async () => {
+    const staffOnly = { anonymous: 'none', customer: 'none', 'sales-rep': 'all', designer: 'all', merchandiser: 'all', ops: 'all', admin: 'all' };
+    const drafted = config.collections.filter((c) => c.versions && typeof c.versions === 'object' && c.versions.drafts);
+    assert.deepEqual(drafted.map((c) => c.slug).sort(), ['pages', 'products']);
+    for (const collection of drafted) {
+      const readVersions = collection.access.readVersions as Access;
+      const actual: Record<string, Grant> = {};
+      for (const who of WHO) actual[who] = grantOf(await readVersions({ req: { user: userFor(who), payload: { config }, context: {}, headers: new Headers() } } as never), collection.slug, 'read', who);
+      assert.deepEqual(actual, staffOnly, collection.slug);
+    }
+  });
+
   it('opens the admin for staff roles only', async () => {
     const users = config.collections.find((c) => c.slug === 'users')!;
     const admin = users.access.admin as ((args: { req: unknown }) => boolean | Promise<boolean>) | undefined;

@@ -15,6 +15,12 @@ import { BENTO_MAX_MODULES, BENTO_MIN_MODULES, BENTO_REGISTER, BENTO_SIZES, bent
 /** Where a block can render. `both` blocks have a renderer on web and in the app. */
 export type BlockSurfaces = 'both' | 'web';
 
+/**
+ * A path in the store. A second leading slash is refused: `//host` is a
+ * protocol-relative URL that would send the customer off the site.
+ */
+export const STORE_PATH = /^\/(?!\/)[a-z0-9\-/]*$/;
+
 /** A link the storefront follows: an app path such as `/products/arc-sofa`. */
 export const linkFields = (name: string, label: string, required = true, admin?: GroupField['admin']): GroupField => ({
   name,
@@ -31,7 +37,7 @@ export const linkFields = (name: string, label: string, required = true, admin?:
       admin: { description: 'A path in the store, starting with /, for example /products/arc-sofa.' },
       validate: (value: unknown) => {
         if (value === undefined || value === null || value === '') return required ? 'Add a path.' : true;
-        return typeof value === 'string' && /^\/[a-z0-9\-/]*$/.test(value) ? true : 'Use a store path that starts with /, in lowercase letters, numbers and hyphens.';
+        return typeof value === 'string' && STORE_PATH.test(value) ? true : 'Use a store path that starts with /, in lowercase letters, numbers and hyphens.';
       },
     },
   ],

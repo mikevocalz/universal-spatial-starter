@@ -141,3 +141,14 @@ describe('fetchPage and fetchProduct', () => {
     assert.deepEqual(await fetchProduct('https://atelier.test', 'arc-sofa', 'app', async () => { throw new TypeError('offline'); }), { state: 'error' });
   });
 });
+
+describe('links', () => {
+  const withAction = (href: string) => pageView({ ...HOME, layout: [{ id: 'c', blockType: 'cta', heading: 'Go', action: { label: 'Go', href } }] }, 'web')!.sections;
+
+  it('keeps store paths and drops anything that would leave the site', () => {
+    assert.equal(withAction('/showroom').length, 1);
+    for (const href of ['//evil.example', '/\\evil.example', 'https://evil.example', 'javascript:alert(1)', 'showroom']) {
+      assert.deepEqual(withAction(href), [], href);
+    }
+  });
+});
