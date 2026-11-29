@@ -121,20 +121,22 @@ jobs:
           REDIS_URL: redis://localhost:6379
         run: |
           pnpm db:migrate
-          pnpm seed | tee seed-1.log
-          pnpm seed | tee seed-2.log
+          # Logs go to RUNNER_TEMP: `medusa develop` watches the app directory
+          # and restarts on every write to a file inside it.
+          pnpm seed | tee "$RUNNER_TEMP/seed-1.log"
+          pnpm seed | tee "$RUNNER_TEMP/seed-2.log"
           # The second run must create nothing.
-          if grep -q "seed: created" seed-2.log; then echo "::error::the seed is not idempotent"; exit 1; fi
-          pnpm dev > medusa.log 2>&1 &
+          if grep -q "seed: created" "$RUNNER_TEMP/seed-2.log"; then echo "::error::the seed is not idempotent"; exit 1; fi
+          pnpm dev > "$RUNNER_TEMP/medusa.log" 2>&1 &
           for i in $(seq 1 90); do curl -sf localhost:9000/health > /dev/null && break; sleep 2; done
           curl -sf localhost:9000/health
-          grep -q "Connection to Redis in module 'event-bus-redis' established" medusa.log
+          grep -q "Connection to Redis in module 'event-bus-redis' established" "$RUNNER_TEMP/medusa.log"
           curl -sf -o /dev/null localhost:9000/app
-          key=$(grep -o 'pk_[0-9a-f]*' seed-1.log | head -1)
-          curl -sf -H "x-publishable-api-key: $key" "localhost:9000/store/regions?fields=name,currency_code" | tee regions.json
-          grep -q '"currency_code":"usd"' regions.json
+          key=$(grep -o 'pk_[0-9a-f]*' "$RUNNER_TEMP/seed-1.log" | head -1)
+          curl -sf -H "x-publishable-api-key: $key" "localhost:9000/store/regions?fields=name,currency_code" | tee "$RUNNER_TEMP/regions.json"
+          grep -q '"currency_code":"usd"' "$RUNNER_TEMP/regions.json"
       - if: ${{ failure() }}
-        run: tail -n 200 apps/medusa/medusa.log || true
+        run: tail -n 200 "$RUNNER_TEMP/medusa.log" || true
 
   # The Apple rail's spacing math and item mapping (apps/mobile/modules/
   # native-navigation/ios/Layout) are plain Swift, tested by the module's

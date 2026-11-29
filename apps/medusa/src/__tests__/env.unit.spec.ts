@@ -49,8 +49,13 @@ describe("regionPaymentProviders", () => {
   })
 
   it("never offers the system provider in production", () => {
-    expect(regionPaymentProviders({ ...PRODUCTION, STRIPE_API_KEY: TEST_KEY })).toEqual([STRIPE_PROVIDER_ID])
-    expect(() => regionPaymentProviders({ ...PRODUCTION })).toThrow(/needs STRIPE_API_KEY/)
+    expect(regionPaymentProviders({ ...PRODUCTION, STRIPE_API_KEY: TEST_KEY, STRIPE_WEBHOOK_SECRET: "whsec_x" })).toEqual([STRIPE_PROVIDER_ID])
+    expect(() => regionPaymentProviders({ ...PRODUCTION })).toThrow(/Set STRIPE_API_KEY/)
+  })
+
+  it("never offers the system provider against a remote database, even without NODE_ENV", () => {
+    const remote = { ...PRODUCTION, NODE_ENV: undefined, DATABASE_URL: "postgres://medusa@ep-x.neon.tech/medusa" }
+    expect(regionPaymentProviders({ ...remote, STRIPE_API_KEY: TEST_KEY })).toEqual([STRIPE_PROVIDER_ID])
   })
 })
 
@@ -66,6 +71,17 @@ describe("readMedusaEnv", () => {
     expect(() => readMedusaEnv({ NODE_ENV: "production" })).toThrow(
       "Medusa production is missing: DATABASE_URL, REDIS_URL, JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS.",
     )
+  })
+
+  it("refuses development secrets against a remote database when NODE_ENV is missing", () => {
+    expect(() => readMedusaEnv({ DATABASE_URL: "postgres://medusa@ep-x.neon.tech/medusa" })).toThrow(
+      "Medusa against a remote database is missing: JWT_SECRET, COOKIE_SECRET, STORE_CORS, ADMIN_CORS, AUTH_CORS.",
+    )
+    expect(readMedusaEnv({ DATABASE_URL: "postgresql://atelier@localhost:54329/medusa" }).strict).toBe(false)
+  })
+
+  it("requires the Stripe webhook secret in production", () => {
+    expect(() => stripeOptions({ NODE_ENV: "production", STRIPE_API_KEY: TEST_KEY })).toThrow(/STRIPE_WEBHOOK_SECRET/)
   })
 
   it("refuses the development secret in production", () => {

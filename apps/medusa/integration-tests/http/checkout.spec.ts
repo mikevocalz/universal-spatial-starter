@@ -163,6 +163,33 @@ medusaIntegrationTestRunner({
         expect(reservations[0].quantity).toBe(1)
       })
 
+      it("refuses a system-provider payment session outside local development", async () => {
+        const store = { headers: { "x-publishable-api-key": seeded.publishableKeys.web } }
+        const cart = (await api.post("/store/carts", { region_id: seeded.regionId }, store)).data.cart
+        await api.post(`/store/carts/${cart.id}/line-items`, { variant_id: variantId, quantity: 1 }, store)
+        const collection = (await api.post("/store/payment-collections", { cart_id: cart.id }, store)).data.payment_collection
+
+        // The guard reads the environment per request (src/api/system-payment-guard.ts):
+        // point this process at a remote database, with the secrets that then become required.
+        const saved = { ...process.env }
+        Object.assign(process.env, {
+          DATABASE_URL: "postgres://medusa@ep-guard.neon.tech/medusa",
+          JWT_SECRET: "guard-jwt",
+          COOKIE_SECRET: "guard-cookie",
+          STORE_CORS: "https://atelier.example",
+          ADMIN_CORS: "https://commerce.atelier.example",
+          AUTH_CORS: "https://atelier.example",
+        })
+        try {
+          const refused = await api
+            .post(`/store/payment-collections/${collection.id}/payment-sessions`, { provider_id: SYSTEM_PROVIDER_ID }, store)
+            .catch((error: { response: { status: number } }) => error.response)
+          expect(refused.status).toBe(400)
+        } finally {
+          process.env = saved
+        }
+      })
+
       it("lists a web-only product to the web key and not to the app key", async () => {
         const handles = async (key: string) =>
           (await api.get("/store/products?fields=handle", { headers: { "x-publishable-api-key": key } })).data.products.map(
