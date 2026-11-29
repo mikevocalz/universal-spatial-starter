@@ -37,6 +37,18 @@ test('medusa: major-unit amounts become minor units without float drift', async 
   assert.equal(quote.shipping, null);
 });
 
+test('medusa: the quote shows tax once Medusa holds an address, before a shipping method', async () => {
+  const { fake, provider } = adapter();
+  const quote = await provider.createCart([{ variantId: 'variant_fake_a', quantity: 1 }]);
+  assert.equal(quote.tax, null);
+  // An address set outside the adapter, or a checkout that stopped before
+  // its shipping method: the adapter must ask Medusa for the address to see it.
+  await fake.sdk.store.cart.update(quote.cartId, { shipping_address: { country_code: 'us' } } as never, undefined as never);
+  const withAddress = await provider.getQuote(quote.cartId);
+  assert.notEqual(withAddress.tax, null);
+  assert.equal(withAddress.shipping, null);
+});
+
 test('medusa: zero-decimal currencies keep their amount', async () => {
   const fake = createFakeMedusa('jpy');
   const provider = createMedusaCommerce({ backendUrl: 'http://localhost:9000', publishableKey: 'pk_fake', sdk: fake.sdk }, noLoad);

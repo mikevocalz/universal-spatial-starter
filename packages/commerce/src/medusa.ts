@@ -50,7 +50,8 @@ export interface MedusaCommerceOptions {
   /**
    * The signed-in customer's bearer token for Medusa, or `null` for a guest.
    * In this repo that is the Better Auth JWT from `/payload-api/auth/token`,
-   * which Medusa verifies against `/payload-api/auth/jwks` (ADR 0015).
+   * which Medusa is to verify against `/payload-api/auth/jwks` once M2's auth
+   * provider exists in apps/medusa (ADR 0015). Until then Medusa cannot verify it.
    */
   readonly getAuthToken?: () => Promise<string | null> | string | null;
   /** Payment provider for checkout. Default {@link MEDUSA_STRIPE_PROVIDER_ID}. */
@@ -75,8 +76,11 @@ export interface MedusaStoreSdk {
 }
 
 const PRODUCT_FIELDS = 'id,handle,title,description,thumbnail,*variants,*variants.calculated_price,+variants.inventory_quantity';
+// `shipping_address.id` only says whether an address is set (quoteOf reads
+// it for the tax line); the address itself is not fetched. Medusa returns only
+// the relations a `fields` list names.
 const CART_FIELDS =
-  'id,currency_code,region_id,email,completed_at,subtotal,item_subtotal,discount_total,shipping_total,tax_total,total,*items,*shipping_methods';
+  'id,currency_code,region_id,email,completed_at,subtotal,item_subtotal,discount_total,shipping_total,tax_total,total,*items,*shipping_methods,shipping_address.id';
 const ORDER_FIELDS = 'id,display_id,status,payment_status,total,currency_code';
 
 /** Reads `status` and `message` off whatever the SDK threw. */
@@ -321,12 +325,20 @@ export function createMedusaCommerce(options: MedusaCommerceOptions, sdkFactory:
       const result = await call('Complete cart', (c, h) => c.store.cart.complete(cartId, { fields: ORDER_FIELDS }, h));
       if (result.type === 'order') {
         const { order } = result;
+        // The complete route reads the new order with a plain query, which
+        // leaves out the computed `payment_status` (store/carts/[id]/complete/
+        // route.ts in 2.23.1). The order route computes it, so read it there;
+        // if that read fails, the order exists and the poll reads it next.
+        const settledOrder = await call('Retrieve order', (c, h) => c.store.order.retrieve(order.id, { fields: ORDER_FIELDS }, h)).then(
+          (r) => r.order,
+          () => order,
+        );
         return {
-          orderId: order.id,
-          displayId: order.display_id === undefined || order.display_id === null ? null : String(order.display_id),
+          orderId: settledOrder.id,
+          displayId: settledOrder.display_id === undefined || settledOrder.display_id === null ? null : String(settledOrder.display_id),
           cartId,
-          state: orderState(order.payment_status, order.status),
-          total: amount(order.total, order.currency_code.toUpperCase()),
+          state: orderState(settledOrder.payment_status, settledOrder.status),
+          total: amount(settledOrder.total, settledOrder.currency_code.toUpperCase()),
         };
       }
       // Medusa answers 200 with the cart for the two payment errors it

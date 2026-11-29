@@ -49,7 +49,8 @@ export function createFakeMedusa(currency = 'usd') {
     return c;
   };
   const round = (x: number) => Math.round(x * 100) / 100;
-  const cartBody = (c: ReturnType<typeof cartOf>) => {
+  // Like Medusa, a relation comes back only when the `fields` list names it.
+  const cartBody = (c: ReturnType<typeof cartOf>, fields = '') => {
     const items = c.items.map((i) => {
       const v = variant(i.variant_id);
       return { id: i.id, variant_id: i.variant_id, title: v.title, product_title: 'Fake product', variant_title: v.title, quantity: i.quantity, unit_price: v.price, subtotal: round(v.price * i.quantity) };
@@ -68,7 +69,7 @@ export function createFakeMedusa(currency = 'usd') {
       shipping_total,
       tax_total,
       total: round(item_subtotal + shipping_total + tax_total),
-      shipping_address: c.address ? { id: 'addr_fake' } : null,
+      ...(fields.includes('shipping_address') ? { shipping_address: c.address ? { id: 'addr_fake' } : null } : {}),
       shipping_methods: c.shipping ? [{ id: 'sm_fake', shipping_option_id: c.shipping, amount: SHIPPING.amount }] : [],
     };
   };
@@ -99,9 +100,9 @@ export function createFakeMedusa(currency = 'usd') {
           carts.set(c.id, c);
           return { cart: { id: c.id } };
         },
-        retrieve: async (cid: string, _q: unknown, headers?: Record<string, string>) => {
+        retrieve: async (cid: string, query: { fields?: string } | undefined, headers?: Record<string, string>) => {
           record('cart.retrieve', [cid], headers);
-          return { cart: cartBody(cartOf(cid)) };
+          return { cart: cartBody(cartOf(cid), query?.fields) };
         },
         update: async (cid: string, body: unknown, _q: unknown, headers?: Record<string, string>) => {
           record('cart.update', [cid, body], headers);
@@ -138,11 +139,13 @@ export function createFakeMedusa(currency = 'usd') {
           return { cart: { id: cid } };
         },
         complete: async (cid: string, _q: unknown, headers?: Record<string, string>) => {
+          // Medusa's complete route reads the order with a plain query, so its
+          // answer has no computed payment_status (2.23.1 route.ts).
           record('cart.complete', [cid], headers);
           const c = cartOf(cid);
           if (c.completed) {
             const o = orders.get(c.completed)!;
-            return { type: 'order', order: { id: o.id, display_id: o.display_id, status: 'pending', payment_status: o.payment_status, total: o.total, currency_code: currency } };
+            return { type: 'order', order: { id: o.id, display_id: o.display_id, status: 'pending', total: o.total, currency_code: currency } };
           }
           if (!c.session) throw new HttpError(400, 'No payment session');
           if (c.outcome !== 'succeeded') {
@@ -162,7 +165,7 @@ export function createFakeMedusa(currency = 'usd') {
           const o = { id: id('order'), display_id: orders.size + 1, total: body.total, payment_status: 'authorized', items: new Map(c.items.map((i) => [i.id, i.quantity])) };
           orders.set(o.id, o);
           c.completed = o.id;
-          return { type: 'order', order: { id: o.id, display_id: o.display_id, status: 'pending', payment_status: o.payment_status, total: o.total, currency_code: currency } };
+          return { type: 'order', order: { id: o.id, display_id: o.display_id, status: 'pending', total: o.total, currency_code: currency } };
         },
       },
       fulfillment: {
