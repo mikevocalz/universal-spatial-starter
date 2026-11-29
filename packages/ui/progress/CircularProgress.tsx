@@ -8,8 +8,9 @@ import { Text, View } from '../tw';
 import { arcLapMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import {
-  clampInt, isIndeterminate, litCount, percentLabel, progressA11y, progressFraction, resolveSize, ringAngles,
+  clampInt, isIndeterminate, litCount, percentLabel, progressFraction, resolveSize, ringAngles,
 } from './progress-model';
+import { ProgressRoot } from './progress-root';
 
 export type CircularProgressSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -124,8 +125,11 @@ export function CircularProgress({
   );
 
   return (
-    <View
-      {...progressA11y({ value, max, indeterminate, label: accessibilityLabel })}
+    <ProgressRoot
+      value={value}
+      max={max}
+      indeterminate={indeterminate}
+      label={accessibilityLabel}
       className={s.root({ className })}
       // Token size is a px preset.
       style={{ width: px, height: px }}
@@ -153,6 +157,6 @@ export function CircularProgress({
         {showValue && text ? <Text aria-hidden className={s.value({ className: tone.on })}>{text}</Text> : null}
         {subLabel ? <Text className={s.sub({ className: tone.on })}>{subLabel}</Text> : null}
       </View>
-    </View>
+    </ProgressRoot>
   );
 }

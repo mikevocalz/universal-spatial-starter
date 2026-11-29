@@ -7,7 +7,8 @@ import type { Preset } from '../preset/presets';
 import { View } from '../tw';
 import { arrowFillTransition, arrowMarchDelay, arrowMarchMotion } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition, type KineticViewProps } from '../motion-recipes/kinetic';
-import { clampInt, isIndeterminate, litCount, progressA11y, progressFraction } from './progress-model';
+import { clampInt, isIndeterminate, litCount, progressFraction } from './progress-model';
+import { ProgressRoot } from './progress-root';
 
 type CellProps = Omit<KineticViewProps, 'motion' | 'target' | 'transition'> & {
   /** march: the indeterminate wave; still: indeterminate under reduced motion; lit and dim: the value fill. */
@@ -104,8 +105,11 @@ export function ArrowLoader({
   const order = (i: number) => (direction === 'left' ? n - 1 - i : i);
 
   return (
-    <View
-      {...progressA11y({ value, max, indeterminate, label: accessibilityLabel })}
+    <ProgressRoot
+      value={value}
+      max={max}
+      indeterminate={indeterminate}
+      label={accessibilityLabel}
       className={s.root({ className: `${tone.face} ${tone.keyline}` })}
       // Strip height is a px prop.
       style={{ height }}
@@ -141,6 +145,6 @@ export function ArrowLoader({
           </ArrowCell>
         );
       })}
-    </View>
+    </ProgressRoot>
   );
 }

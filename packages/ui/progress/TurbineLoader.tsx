@@ -8,8 +8,9 @@ import { View } from '../tw';
 import { sloshMotion, spinMotion, tankFillTransition } from '../motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion, useKineticTransition } from '../motion-recipes/kinetic';
 import {
-  clampInt, isIndeterminate, progressA11y, progressFraction, resolveSize, ringAngles,
+  clampInt, isIndeterminate, progressFraction, resolveSize, ringAngles,
 } from './progress-model';
+import { ProgressRoot } from './progress-root';
 
 export type TurbineLoaderSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
 
@@ -155,8 +156,11 @@ export function TurbineLoader({
   const glow = glowIntensity === 'none' || glowIntensity === 'low' ? '' : tone.glow;
 
   return (
-    <View
-      {...progressA11y({ value, max, indeterminate, label: accessibilityLabel })}
+    <ProgressRoot
+      value={value}
+      max={max}
+      indeterminate={indeterminate}
+      label={accessibilityLabel}
       className={s.root({ className })}
       // Every piece below is placed by computed px geometry, so positions are inline styles.
       style={{ width: px, height: px }}
@@ -228,6 +232,6 @@ export function TurbineLoader({
       </View>
 
       <View aria-hidden className={s.deck({ className: `${tone.side} ${tone.keyline}` })} style={{ height: deck }} />
-    </View>
+    </ProgressRoot>
   );
 }

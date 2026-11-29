@@ -1,204 +1,20 @@
 'use client';
 import { tv } from 'tailwind-variants';
 import { Modal } from './Modal';
-import { View, Text, Pressable, ScrollView } from './tw';
+import { View, Pressable } from './tw';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
-import { ScaleIn, SlideUp } from './motion';
-import { marqueeDelay, marqueeMotion } from './motion-recipes/kit-grammar.ts';
-import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
-import { X } from './icons';
-import { Heading } from './html';
-import { TONE_CLASSES, resolveAccent, resolveTone, type Preset, type Tone } from './elements/tones';
-import type { NeonColorInput } from './neon/colors';
+import { DialogSurface, type DialogCardProps as SurfaceCardProps } from './dialog-card';
 
-const dialog = /*#__PURE__*/ tv({
-  slots: {
-    // Modal content is portal-rendered; the wrapper centers the surface.
-    wrapper: 'flex-1 items-center justify-center p-6',
-    scrim: 'absolute inset-0',
-  },
-  variants: {
-    overlay: { true: { scrim: 'bg-ink-950/70' }, false: { scrim: 'bg-transparent' } },
-    blur: { true: { scrim: 'backdrop-blur-[3px]' }, false: {} },
-  },
-  defaultVariants: { overlay: true, blur: true },
-});
+// Defined here, not re-exported, so platform forks can import these types
+// from './Dialog.tsx' without going through a barrel (lint rule).
+export type DialogCardProps = SurfaceCardProps;
 
 /**
- * The neon variant: a building facade. A cornice with dentils caps it, the
- * title hangs on a storefront sign band, a row of windows sits under the
- * cornice, and the actions stand on the stoop. Ported from NeonBlade UI's
- * NeonModal (MIT, see THIRD-PARTY-NOTICES.md), keeping its size, corner-free
- * glow and footer-align props.
- */
-const facade = /*#__PURE__*/ tv({
-  slots: {
-    card: 'w-full self-center',
-    cornice: 'h-3 border-2 border-b-0 border-ink-950 -mx-2',
-    dentils: 'flex-row justify-between px-3',
-    dentil: 'h-1.5 w-2',
-    face: 'border-x-4 border-b-4 bg-ink-900',
-    windows: 'flex-row gap-1.5 px-4 pt-3',
-    window: 'h-3 flex-1 border border-ink-950',
-    sign: 'mx-4 mt-3 flex-row items-center gap-2 border-2 border-ink-950 px-3 py-2',
-    signText: 'flex-1 gap-0.5',
-    label: 'text-xs font-semibold',
-    title: 'my-0 font-display text-xl leading-tight',
-    close: 'h-9 w-9 items-center justify-center rounded-none border-2 border-ink-950 bg-ink-950/20',
-    description: 'px-5 pt-3 text-base leading-snug text-silver-300',
-    body: 'px-5 pt-4',
-    scroll: 'max-h-[55vh]',
-    divider: 'mx-5 mt-4 h-1',
-    stoop: 'mt-5 flex-row flex-wrap items-center gap-3 border-t-4 bg-ink-950 px-5 py-4',
-  },
-  variants: {
-    size: {
-      xs: { card: 'max-w-[380px]' },
-      sm: { card: 'max-w-[480px]' },
-      md: { card: 'max-w-[560px]' },
-      lg: { card: 'max-w-[680px]' },
-      xl: { card: 'max-w-[820px]' },
-      full: { card: 'max-w-none' },
-    },
-    footerAlign: {
-      left: { stoop: 'justify-start' },
-      center: { stoop: 'justify-center' },
-      right: { stoop: 'justify-end' },
-      between: { stoop: 'justify-between' },
-    },
-  },
-});
-
-// Which windows are lit: a fixed pattern so the facade doesn't change between renders.
-const WINDOWS = [true, false, true, true, false, true, false, true];
-
-// NeonBlade's comet border beam, as a theatre marquee: a run of bright
-// windows chases along the row. Each window stays lit for `length` eighths
-// of the lap, so `length` windows glow at once (marqueeMotion in the grammar).
-function MarqueeWindow({ index, length, lapMs }: { index: number; length: number; lapMs: number }) {
-  const motion = useKineticMotion(marqueeMotion(lapMs, length, WINDOWS.length), {
-    delayMs: marqueeDelay(index, WINDOWS.length, lapMs),
-  });
-  return (
-    <KineticView motion={motion} target="window" className="flex-1 opacity-0">
-      <View className="flex-1 bg-white" />
-    </KineticView>
-  );
-}
-
-export interface DialogCardProps {
-  title: string;
-  description?: string;
-  children?: React.ReactNode;
-  actions?: React.ReactNode;
-  className?: string;
-  /** The facade is the only look; kept so older callers compile. */
-  variant?: 'default' | 'neon';
-  /** neon: colour by preset. Default amber. */
-  preset?: Preset;
-  /** neon: brand token or NeonBlade preset; overrides the preset. */
-  color?: NeonColorInput | Tone;
-  /** neon: max width, 380 to 820 px or full. Default md. */
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
-  /** neon: entrance. Default scale. */
-  animation?: 'scale' | 'slide' | 'none';
-  /** neon: accent glow around the facade. Default true. */
-  glow?: boolean;
-  /** neon: action alignment on the stoop. Default right. */
-  footerAlign?: 'left' | 'center' | 'right' | 'between';
-  /** neon: shows a close control on the sign when set. */
-  onClose?: () => void;
-  /** neon: a small line over the title on the sign, e.g. the address. NeonBlade's `label`. */
-  label?: string;
-  /** neon: solid rules between the sign, the body and the stoop. Default false. */
-  dividers?: boolean;
-  /** neon: NeonBlade's border beam, drawn as a marquee light running along the window row. Default false. */
-  borderBeam?: boolean;
-  /** neon: seconds per marquee lap. Default 3. */
-  beamSpeed?: number;
-  /** neon: cap the body at 55% of the viewport and scroll it. Default false. */
-  scrollableBody?: boolean;
-  /** neon: how many windows the marquee lights at once (NeonBlade's beamLength). Default 1. */
-  beamLength?: number;
-  /** neon: glow strength; none drops it (overrides `glow`). Default medium. */
-  glowIntensity?: 'none' | 'low' | 'medium' | 'high';
-  /** neon: facade fill, any CSS colour (NeonBlade's bgColor). Default night. */
-  bgColor?: string;
-  /** neon: replaces the sign band with your own header. */
-  header?: React.ReactNode;
-  /** Accessible name when the title alone is not enough. Default the title. */
-  ariaLabel?: string;
-}
-
-/**
- * The presentational dialog surface — exported separately so it can render
- * inline (e.g. in Storybook) without the RN Modal portal.
+ * The presentational dialog surface, rendered inline (stories, previews)
+ * without a modal.
  */
 export function DialogCard(props: DialogCardProps) {
-  return <FacadeCard {...props} />;
-}
-
-function FacadeCard({
-  title, description, children, actions, className,
-  preset = 'amber', color, size = 'md', animation = 'scale', glow = true, footerAlign = 'right', onClose,
-  label, dividers = false, borderBeam = false, beamSpeed = 3, scrollableBody = false,
-  beamLength = 1, glowIntensity, bgColor, header, ariaLabel,
-}: DialogCardProps) {
-  const reduced = useReducedMotion();
-  const toneName = resolveTone(preset, color);
-  const t = TONE_CLASSES[toneName];
-  const a = TONE_CLASSES[resolveAccent(preset, toneName)];
-  const s = facade({ size, footerAlign });
-  const Shell = reduced || animation === 'none' ? View : animation === 'slide' ? SlideUp : ScaleIn;
-  const marquee = borderBeam && !reduced;
-  const beam = Math.max(1, Math.min(4, Math.round(beamLength)));
-  const glowOn = glowIntensity ? glowIntensity !== 'none' : glow;
-  const lap = Math.max(0.6, beamSpeed) * 1000;
-  const body = children ? <View className={s.body()}>{children}</View> : null;
-
-  return (
-    <Shell role="dialog" aria-modal aria-label={ariaLabel ?? title} className={s.card({ className: `${glowOn ? t.glow : ''} ${className ?? ''}` })}>
-      <View aria-hidden className={s.cornice({ className: t.side })} />
-      <View aria-hidden className={s.dentils()}>
-        {Array.from({ length: 12 }, (_, i) => (
-          <View key={i} className={s.dentil({ className: t.deep })} />
-        ))}
-      </View>
-      <View
-        className={s.face({ className: t.border })}
-        // Runtime colour: bgColor takes any CSS colour.
-        style={bgColor ? { backgroundColor: bgColor } : undefined}
-      >
-        <View aria-hidden className={s.windows()}>
-          {WINDOWS.map((lit, i) => (
-            <View key={i} className={s.window({ className: lit ? t.light : 'bg-ink-800' })}>
-              {marquee ? (
-                <MarqueeWindow index={i} length={beam} lapMs={lap} />
-              ) : null}
-            </View>
-          ))}
-        </View>
-        {header ?? (
-        <View className={s.sign({ className: a.face })}>
-          <View className={s.signText()}>
-            {label ? <Text className={s.label({ className: a.on })}>{label}</Text> : null}
-            <Heading level={2} className={s.title({ className: a.on })}>{title}</Heading>
-          </View>
-          {onClose ? (
-            <Pressable role="button" aria-label="Close" onPress={onClose} className={s.close()}>
-              <X size={18} className={a.on} />
-            </Pressable>
-          ) : null}
-        </View>
-        )}
-        {description ? <Text className={s.description()}>{description}</Text> : null}
-        {dividers && (description || body) ? <View aria-hidden className={s.divider({ className: t.side })} /> : null}
-        {body && scrollableBody ? <ScrollView className={s.scroll()}>{body}</ScrollView> : body}
-        {dividers && actions ? <View aria-hidden className={s.divider({ className: t.side })} /> : null}
-        {actions ? <View className={s.stoop({ className: t.border })}>{actions}</View> : <View className="h-5" />}
-      </View>
-    </Shell>
-  );
+  return <DialogSurface {...props} />;
 }
 
 export interface DialogProps extends DialogCardProps {
@@ -218,9 +34,24 @@ export interface DialogProps extends DialogCardProps {
   backdropBlur?: boolean;
 }
 
+const dialog = /*#__PURE__*/ tv({
+  slots: {
+    // Modal content is portal-rendered; the wrapper centers the surface.
+    wrapper: 'flex-1 items-center justify-center p-6',
+    scrim: 'absolute inset-0',
+  },
+  variants: {
+    overlay: { true: { scrim: 'bg-ink-950/70' }, false: { scrim: 'bg-transparent' } },
+    blur: { true: { scrim: 'backdrop-blur-[3px]' }, false: {} },
+  },
+  defaultVariants: { overlay: true, blur: true },
+});
+
 /**
- * The modal: the kit Modal (react-native-web's Modal on web, which portals to
- * the body, traps focus and closes on Escape) with a scrim and the card.
+ * The modal on native: the kit Modal (an RN Modal) with a scrim and the card.
+ * Web loads Dialog.web.tsx, a real `<dialog>`. Platform files
+ * (Dialog.android.tsx, Dialog.ios.tsx) take precedence over this one on
+ * their platform.
  */
 export function Dialog({
   open, onClose, position = 'center', showCloseButton = true, closeOnBackdrop = true, closeOnEscape = true,
@@ -239,7 +70,7 @@ export function Dialog({
         {/* The card comes first so the Modal's focus trap lands inside it, not
             on the scrim (focus on the scrim made Enter close the dialog). */}
         <View className="z-10 w-full items-center">
-          <DialogCard {...cardProps} onClose={showCloseButton ? onClose : undefined} />
+          <DialogSurface {...cardProps} onClose={showCloseButton ? onClose : undefined} />
         </View>
         <Pressable
           aria-label="Close dialog"

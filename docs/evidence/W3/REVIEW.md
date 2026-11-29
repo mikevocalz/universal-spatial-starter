@@ -81,3 +81,42 @@ Product decisions (`product-decisions` skill), recorded in `INVENTORY.md`:
 - **Select and text field Hosts: DEFER.** They sit in the fixed night well, and the light-scheme tint on it is 2.73:1 by the WCAG formula. Blocker: a measured "tint on night well" row in `native-contrast.ts`.
 
 Not reviewed: on-screen rendering and VoiceOver (no device run; see `DEVICES.md`).
+
+## W3c (web native controls)
+
+One review pass by an `ecc:react-reviewer` subagent over the staged diff, before the first commit. It found no critical issues. Each finding and what was done:
+
+| Finding | Severity | Resolution |
+| --- | --- | --- |
+| The drawer called `close()` when `open` went false and stayed drawn as a fixed layer for the exit: outside the top layer, the page was live, scroll unlocked and the box swallowed clicks | high | The drawer stays modal until the exit timeline ends; `close()`, the scroll unlock and the focus return run when it unmounts |
+| The drawer's document-level Escape handler also closed the drawer when Escape was meant for a Dialog opened on top of it | high | The Escape branch is gone; `cancel`, which the browser fires on the topmost modal only, calls `onClose` |
+| With `showModal()` the right rail is inert while the drawer is open; before, it stayed clickable | medium | Decided, see below; no code change |
+| A queued `close` event could shut a drawer reopened before it ran | medium | The handler checks `!e.currentTarget.open` too |
+| `flex` on the `<dialog>` overrode the UA `display:none` while closed (server HTML, hydration) | medium | `open:flex` only |
+| `justify-center` with `overflow-y-auto` cut off the top of a card taller than the viewport | medium | The frame centres with `my-auto` (`mt-auto` for `position="bottom"`) |
+| A text-selection drag from the card onto the scrim closed the dialog | medium | The scrim closes only when the press started on it; the dialog's own click handler is gone. The `ModalRoundTrip` story checks the drag |
+| `SelectBase` dropped a caller's `onChange` | medium | It calls `onChange`, then `onValueChange` |
+| `aria-label` on Select overrides the visible label (label in name) | low | Not changed: it is only set when a caller passes `aria-label`; the default name is the `<label for>` |
+| A controlled Select whose `value` starts `undefined` warns | low | Passes `value ?? ''` |
+| An owner that ignores `onClose` after the browser closed the element itself | low | The element is shown again if it is still mounted |
+| `overflow: hidden` on `<html>` shifts the layout by the scrollbar width | low | The lock also sets `scrollbar-gutter: stable` |
+| The drawer scrim called `onClose` again during the exit | low | Guarded by `open` |
+| `open: _open` unused | low | Lint passes; kept so `open` is not forwarded to the card |
+
+Browser checks: story `play` functions run by the storybook vitest project (`apps/storybook/vitest.config.ts`, Playwright, headless Chromium). They cover what is in each story's comment: `<dialog>` and `:modal`, no nested `role="dialog"`, focus in and back to the opener, the close control, the scrim, a drag that must not close (Dialog); `<select>` named by its label, picking an option, `aria-invalid` and `aria-describedby` (Select); ten `<progress>` elements with value or indeterminate, and a `<meter>` (Progress); `<dialog>`, Tab wrap, focus back, the scrim (drawer). Red-green: with the `main` versions of `Select.web.tsx` and `KineticDrawer.web.tsx` and without `Dialog.web.tsx` and `progress-root.web.tsx`, the first four checks failed (5 of 26 tests); with this branch they pass. The drag check was added after that run and was not red-checked.
+
+Escape is not sent as a key in these tests: synthetic key events do not make Chromium fire `cancel`, so the tests dispatch `cancel` on the element. That the browser fires `cancel` on Escape is browser behaviour these tests do not exercise.
+
+NOT VERIFIED: a screen reader (VoiceOver, NVDA) on any of these controls; Firefox and Safari; the customizable select picker on screen (headless Chromium supports `appearance: base-select`, but no test looks at the drawn picker); `prefers-reduced-motion` on the drawer exit.
+
+Decision, rail under the modal drawer (product-decisions: BUILD as shipped, decided by the program lead on 2026-11-29). While the modal drawer is open the right rail is inert: `showModal()` makes everything outside the `<dialog>` inert, as Material's modal navigation drawer blocks the content behind its scrim. The rail stays visible, uncovered and unmoved, which is what the navigation spec asks for. A click on the rail lands on the dialog box and closes the drawer, so reaching a rail item takes one more click than in W2, where the rail stayed clickable under `aria-modal`. The component comment in `KineticDrawer.web.tsx` describes this. Revisit only if the drawer gains a non-modal (standard) mode.
+
+Bot reviews on #54:
+
+| Finding | Source | Resolution |
+| --- | --- | --- |
+| A controlled Select with no matching value (ConfirmDestructive's reason starts unset) showed the first option, and picking it fired no change, so the confirm button stayed disabled | Codex P2, Devin | When no option holds the value, the select renders an empty, disabled, hidden option for it, so the field shows nothing and the first real pick fires a change. The `States` story checks this on an "Unset" field |
+| In the customizable picker, hover or focus on the selected row replaced its tone face with `ink-800` and kept the dark label (1.41:1) | Devin | The highlight rules skip `:checked`, so the selected row keeps its face; its focus outline takes the face's ink colour (the measured "night on orange face" and "white on royal face" pairs) |
+
+Merge with W3a (#56) and W3b (#55): their `Dialog.android.tsx` and `Dialog.ios.tsx` import `DialogProps` from `./Dialog.tsx`. With `Dialog.tsx` re-exporting from `Dialog.types.ts` and `dialog-card.tsx`, the `no-barrel-files/prefer-source-imports` rule failed lint on the merged tree. `Dialog.tsx` now defines `DialogProps`, `DialogCardProps` and `DialogCard` itself, and `Dialog.types.ts` is gone; the public names and props are unchanged.
+

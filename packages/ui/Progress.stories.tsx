@@ -4,6 +4,7 @@ import { Heading, Paragraph, Section } from './html';
 import { ArrowLoader, CircularProgress, ProgressBar, RainLoader, TurbineLoader } from './progress';
 import { presetControl } from './progress/story-kit';
 import { View } from './tw';
+import { check } from './story-assert';
 
 interface AllArgs {
   preset: Preset;
@@ -49,7 +50,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Showcase: Story = {};
+/**
+ * Browser check: every drawing carries a real `<progress>`. The five value
+ * rows report 64 of 100; the five busy rows have no value (the browser's
+ * indeterminate state).
+ */
+export const Showcase: Story = {
+  play: async ({ canvas }) => {
+    const bars = canvas.getAllByRole('progressbar');
+    check(bars.length === 10, `expected 10 progressbars, found ${bars.length}`);
+    for (const bar of bars) check(bar instanceof HTMLProgressElement, `progressbar is <${bar.tagName.toLowerCase()}>`);
+    const valued = bars.filter((b) => b.hasAttribute('value'));
+    check(valued.length === 5, `expected 5 with a value, found ${valued.length}`);
+    for (const b of valued) check((b as HTMLProgressElement).value === 64, `value ${(b as HTMLProgressElement).value}, not 64`);
+  },
+};
 export const Cobalt: Story = { args: { preset: 'cobalt', value: 30 } };
 export const Clay: Story = { args: { preset: 'clay', value: 80 } };
 export const Azure: Story = { args: { preset: 'azure', value: 100 } };
