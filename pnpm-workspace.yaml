@@ -72,6 +72,16 @@ allowBuilds:
   # emit dist/ (the exports map only resolves against built files).
   "kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837": true
   unrs-resolver: true
+  # apps/medusa (M0). None of these is needed: @swc/core and msgpackr-extract
+  # load their prebuilt binaries from platform optionalDependencies, and
+  # @parcel/watcher's install script only builds from source when no prebuilt
+  # exists. @medusajs/telemetry's postinstall prints a telemetry notice and
+  # protobufjs's checks its own version.
+  "@swc/core": false
+  msgpackr-extract: false
+  "@parcel/watcher": false
+  "@medusajs/telemetry": false
+  protobufjs: false
   esbuild: true
 
 # Expo SDK 58 packages were published together. Keep pnpm's 24-hour
@@ -289,6 +299,29 @@ catalog:
   drizzle-orm: 0.45.2
   resend: 6.41.0
   "@vercel/functions": 3.12.0
+
+  # Medusa commerce engine (apps/medusa, M0; docs/adr/0012-medusa-backend.md).
+  # Every @medusajs/* package moves together at one exact version.
+  "@medusajs/admin-sdk": 2.23.1
+  "@medusajs/cli": 2.23.1
+  # The admin entry `medusa build` generates (.medusa/client/entry.jsx) imports
+  # @medusajs/dashboard, and its virtual i18n module imports
+  # @medusajs/admin-shared. pnpm's isolated layout only links both under
+  # @medusajs/admin-bundler, so apps/medusa declares them for Vite to resolve.
+  "@medusajs/admin-shared": 2.23.1
+  "@medusajs/dashboard": 2.23.1
+  "@medusajs/framework": 2.23.1
+  "@medusajs/medusa": 2.23.1
+  "@medusajs/test-utils": 2.23.1
+  # Jest is what @medusajs/test-utils' medusaIntegrationTestRunner runs under;
+  # @swc/jest compiles the TypeScript specs, as in the Medusa starter.
+  jest: 30.5.2
+  "@types/jest": 30.0.0
+  "@swc/core": 1.16.22
+  "@swc/jest": 0.2.39
+  # The Medusa CLI loads medusa-config.ts and src/ through ts-node with its
+  # SWC transpiler (`"ts-node": { "swc": true }` in apps/medusa/tsconfig.json).
+  ts-node: 10.9.2
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0
