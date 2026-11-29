@@ -20,7 +20,8 @@
     "@medusajs/cli": "catalog:",
     "@medusajs/dashboard": "catalog:",
     "@medusajs/framework": "catalog:",
-    "@medusajs/medusa": "catalog:"
+    "@medusajs/medusa": "catalog:",
+    "jose": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

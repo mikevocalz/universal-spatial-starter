@@ -322,6 +322,10 @@ catalog:
   # The Medusa CLI loads medusa-config.ts and src/ through ts-node with its
   # SWC transpiler (`"ts-node": { "swc": true }` in apps/medusa/tsconfig.json).
   ts-node: 10.9.2
+  # M2: the Better Auth auth provider verifies EdDSA JWTs against the JWKS
+  # (apps/medusa/src/modules/better-auth). Better Auth's own jwt plugin
+  # depends on jose 6.
+  jose: 6.2.18
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0
