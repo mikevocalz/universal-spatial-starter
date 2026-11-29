@@ -82,6 +82,10 @@ allowBuilds:
   "@parcel/watcher": false
   "@medusajs/telemetry": false
   protobufjs: false
+  # false: the postinstall only downloads sentry-cli from Sentry's CDN when
+  # the platform binary (optionalDependencies @sentry/cli-<platform>) is
+  # missing. pnpm installs that package, so the script has nothing to do.
+  "@sentry/cli": false
   esbuild: true
 
 # Expo SDK 58 packages were published together. Keep pnpm's 24-hour
@@ -128,6 +132,12 @@ catalog:
   # Reads bundled .riv bytes for ViroRivePanel (packages/spatial/useRiveBytes).
   expo-file-system: 58.0.15
   expo-constants: 58.0.16
+  # Native build number for @acme/observability/runtime (Sentry release, PostHog).
+  expo-application: 58.1.2
+  # Sentry (@acme/observability, docs/adr/0017). The React Native SDK is the
+  # newest 8.28.x: SDK 58's bundledNativeModules.json names ~8.28.1 and npm
+  # latest 8.37.0 fails `expo install --check` (docs/DEPENDENCIES-HELD.md).
+  "@sentry/react-native": 8.28.1
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12
   expo-image: 58.0.19
@@ -228,6 +238,8 @@ catalog:
   # web
   "@next/env": 16.4.6
   next: 16.4.6
+  # Browser, Node and edge runtimes of apps/web (one SDK; no @sentry/node).
+  "@sentry/nextjs": 11.20.0
   nextjs-toploader: 3.9.17
 
   # cinematic web motion — Kinetrell is the one abstraction over GSAP,
@@ -302,6 +314,10 @@ catalog:
   # (docs/adr/0015-commerce-and-stripe-boundary.md). Same 1.7.29 line as
   # better-auth, as the 1.7 upgrade guide asks; it peers stripe ^18 to ^23.
   "@better-auth/stripe": 1.7.29
+  # Stripe's Node SDK, one entry for Payload's Stripe customer code and for
+  # apps/medusa's Stripe Tax provider and webhook test payloads (M4). Same
+  # major as @medusajs/payment-stripe 2.23.1 (stripe ^23.1.0), so pnpm
+  # installs one copy.
   stripe: 23.2.0
   "@vercel/functions": 3.12.0
 

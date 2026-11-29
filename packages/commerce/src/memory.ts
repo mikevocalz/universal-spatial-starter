@@ -15,6 +15,8 @@ import type {
   CheckoutSession,
   CommerceProvider,
   CommerceState,
+  DeliveryAvailability,
+  DeliveryHold,
   Money,
   OrderState,
   OrderStatus,
@@ -24,7 +26,7 @@ import type {
   RefundRequestResult,
   ShippingOption,
 } from './types.ts';
-import { assertCheckoutInput, assertId, assertRefundInput, normalizeLines } from './validate.ts';
+import { assertCheckoutInput, assertId, assertRefundInput, assertSlotId, normalizeLines } from './validate.ts';
 
 /** A demo product: variant prices are minor units in the store currency. */
 export interface DemoProduct {
@@ -312,6 +314,20 @@ export function createMemoryCommerce(options: MemoryCommerceOptions = {}): Memor
         if (line.quantity > bought) throw new CommerceError('invalid_input', `Line ${line.lineId} has ${bought} units; ${line.quantity} requested.`);
       }
       return { requestId: newId('return'), state: 'requested' };
+    },
+
+    // The demo store has no white-glove option, so it offers no slots.
+    async getDeliverySlots(cartId: string): Promise<DeliveryAvailability> {
+      assertId(cartId, 'cartId');
+      cartOf(cartId);
+      return { available: false, reason: 'The demo store offers no white-glove delivery.', slots: [], hold: null };
+    },
+
+    async holdDeliverySlot(cartId: string, slotId: string): Promise<DeliveryHold> {
+      assertId(cartId, 'cartId');
+      assertSlotId(slotId);
+      cartOf(cartId);
+      throw new CommerceError('not_ready', 'The demo store offers no white-glove delivery.');
     },
 
     confirmDemoPayment(cartId: string, outcome: 'succeeded' | 'failed' = 'succeeded'): void {

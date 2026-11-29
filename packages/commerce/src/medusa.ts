@@ -12,6 +12,9 @@
 //   cart.complete                                Medusa authorizes and creates the order
 //   order.retrieve                               order and payment status
 //   client.fetch('/store/returns')               return request (no SDK method in 2.23.1)
+//   client.fetch('/store/carts/:id/delivery-slots') and '/delivery-slot'
+//                                                white-glove slots and holds
+//                                                (apps/medusa, M4)
 //
 // Medusa v2 answers amounts in the currency's main unit (34.95); every amount
 // is converted to minor units here, the same way Medusa's Stripe provider
@@ -29,6 +32,8 @@ import type {
   CommerceProvider,
   CommerceState,
   Address,
+  DeliveryAvailability,
+  DeliveryHold,
   Money,
   OrderState,
   OrderStatus,
@@ -37,7 +42,7 @@ import type {
   RefundRequestResult,
   ShippingOption,
 } from './types.ts';
-import { assertCheckoutInput, assertId, assertRefundInput, normalizeLines } from './validate.ts';
+import { assertCheckoutInput, assertId, assertRefundInput, assertSlotId, normalizeLines } from './validate.ts';
 
 /** Medusa's provider id for the basic Stripe payment (`pp_{identifier}_{id}`). */
 export const MEDUSA_STRIPE_PROVIDER_ID = 'pp_stripe_stripe';
@@ -158,6 +163,17 @@ function orderState(paymentStatus: string | undefined, status: string | undefine
       return 'pending_payment';
   }
 }
+
+/** What apps/medusa's `GET /store/carts/:id/delivery-slots` answers. */
+interface MedusaDeliverySlots {
+  available: boolean;
+  reason?: string;
+  zone: { id: string; name: string; hold_minutes: number } | null;
+  hold?: { id: string; slot_id: string; status: string; expires_at: string | null } | null;
+  slots: { id: string; date: string; window: { id: string; label: string; start_hour: number; end_hour: number }; remaining: number }[];
+}
+
+const isoOrNull = (value: string | Date | null | undefined): string | null => (value === null || value === undefined ? null : new Date(value).toISOString());
 
 export function createMedusaCommerce(options: MedusaCommerceOptions, sdkFactory: () => Promise<MedusaStoreSdk>): CommerceProvider {
   const providerId = options.paymentProviderId ?? MEDUSA_STRIPE_PROVIDER_ID;
@@ -385,6 +401,44 @@ export function createMedusaCommerce(options: MedusaCommerceOptions, sdkFactory:
         }),
       );
       return { requestId: result.return.id, state: 'requested' };
+    },
+
+    async getDeliverySlots(cartId: string): Promise<DeliveryAvailability> {
+      assertId(cartId, 'cartId');
+      const result = await call('List delivery slots', (c, h) =>
+        c.client.fetch<MedusaDeliverySlots>(`/store/carts/${encodeURIComponent(cartId)}/delivery-slots`, { method: 'GET', headers: h }),
+      );
+      if (!result.available || result.zone === null) {
+        return { available: false, reason: result.reason ?? 'White-glove delivery is not offered at this address.', slots: [], hold: null };
+      }
+      const hold = result.hold ?? null;
+      return {
+        available: true,
+        zoneName: result.zone.name,
+        holdMinutes: result.zone.hold_minutes,
+        hold: hold === null ? null : { slotId: hold.slot_id, status: hold.status === 'confirmed' ? 'confirmed' : 'held', expiresAt: isoOrNull(hold.expires_at) },
+        slots: result.slots.map((slot) => ({
+          id: slot.id,
+          date: slot.date,
+          windowLabel: slot.window.label,
+          startHour: slot.window.start_hour,
+          endHour: slot.window.end_hour,
+          remaining: slot.remaining,
+        })),
+      };
+    },
+
+    async holdDeliverySlot(cartId: string, slotId: string): Promise<DeliveryHold> {
+      assertId(cartId, 'cartId');
+      assertSlotId(slotId);
+      const { hold } = await call('Hold delivery slot', (c, h) =>
+        c.client.fetch<{ hold: { slot_id: string; expires_at: string | null } }>(`/store/carts/${encodeURIComponent(cartId)}/delivery-slot`, {
+          method: 'POST',
+          headers: h,
+          body: { slot_id: slotId },
+        }),
+      );
+      return { slotId: hold.slot_id, status: 'held', expiresAt: isoOrNull(hold.expires_at) };
     },
   };
 }

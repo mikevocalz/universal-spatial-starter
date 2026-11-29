@@ -58,6 +58,16 @@ const commerce = createCommerce(
 | `STRIPE_ALLOW_LIVE_MODE` | Payload server | Must be `true` before a live key is accepted. Default off. |
 | `REVENUECAT_PROJECT_ID`, `SENTRY_ORG`, `SENTRY_PROJECT`, `POSTHOG_PROJECT_ID`, `POSTHOG_REGION` | Payload server | Only build the admin Health widget's dashboard links. |
 
+## White-glove delivery
+
+A parcel order needs no slot. A white-glove order does: `apps/medusa` (M4, `docs/evidence/M4/DECISIONS.md` decisions 1 to 4) refuses to complete a cart whose shipping method is the white-glove option without a live slot hold, and offers that option only in its New York City zone. Checkout does this in order:
+
+1. `startCheckout` with the white-glove option, which sets the address and the shipping method.
+2. `getDeliverySlots(cartId)`. Outside the zone it answers `available: false` with a reason to show before payment. Inside it lists slots (a window on a date, with places left) and any hold the cart already has.
+3. `holdDeliverySlot(cartId, slotId)` before the shopper confirms payment. The hold lasts `holdMinutes` (30 in the seed); holding another slot releases the first. Medusa confirms the hold when the order is created, so a lapsed hold fails `completeCheckout` with a message to choose a slot again.
+
+The demo store has no white-glove option, so it answers `available: false`.
+
 ## Payment UI
 
 `@acme/commerce/payment` exports `StripePayment`, the only checkout component in this package. On web it lazy-loads Stripe.js and renders the Payment Element; on native it opens PaymentSheet (`@stripe/stripe-react-native` 0.81.0, held at Expo SDK 58's pin, see `docs/DEPENDENCIES-HELD.md`). It takes the client secret of a payment session that Medusa created, and calls `onSubmitted` when Stripe accepted the attempt. It refuses a secret or restricted key, and a live publishable key unless told otherwise.
@@ -79,7 +89,7 @@ When PR #58 adds the Better Auth client, add `stripeClient({ subscription: false
 
 `pnpm --filter @acme/commerce test` runs one contract suite against both the demo store and the Medusa adapter (on a fake SDK), plus unit tests for money, env, errors, the key check and the poll.
 
-`src/__tests__/medusa.live.test.ts` runs the adapter against a real, local `apps/medusa` with no Stripe key: catalog, channel scoping, cart, quote, and an order completed on the system provider. It skips unless `ATELIER_MEDUSA_TEST_URL` is set, and the `medusa` CI job runs it after booting Medusa. Locally, with Medusa's database migrated and seeded and `pnpm --filter medusa dev` running:
+`src/__tests__/medusa.live.test.ts` runs the adapter against a real, local `apps/medusa` with no Stripe key: catalog, channel scoping, cart, quote, an order completed on the system provider with the seed's Parcel option, and a white-glove order that Medusa refuses without a delivery-slot hold and completes with one. It skips unless `ATELIER_MEDUSA_TEST_URL` is set, and the `medusa` CI job runs it after booting Medusa. Locally, with Medusa's database migrated and seeded and `pnpm --filter medusa dev` running:
 
 ```sh
 cd apps/medusa
@@ -90,4 +100,4 @@ ATELIER_MEDUSA_TEST_ADMIN_EMAIL=live-test@atelier.test ATELIER_MEDUSA_TEST_ADMIN
   node --test src/__tests__/medusa.live.test.ts
 ```
 
-It refuses a non-local URL and a region that offers Stripe, and it creates one product and one order each run.
+It refuses a non-local URL and a region that offers Stripe, and it creates one product, two orders and one slot booking each run.

@@ -1,6 +1,7 @@
 'use client';
 
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
+import { captureDomainError, setDeviceCapabilities } from '@acme/observability';
 import { Text, View } from '@acme/ui/tw';
 import { isMetaHorizonXR, isPico, Viro3DSceneNavigator, ViroXRSceneNavigator } from './viro';
 import { OrbitLabScene } from './OrbitLabScene';
@@ -28,7 +29,16 @@ const HeadsetNavigator =
  * get the flat preview.
  */
 export function SpatialViroExperience({ onExit }: { onExit?: () => void } = {}) {
-  if (!isViroAvailable()) {
+  const viroAvailable = isViroAvailable();
+  // Tags later Sentry events with the XR host this build runs on. A native
+  // build without Viro reaching this screen is a packaging mistake, so it is
+  // reported too.
+  useEffect(() => {
+    setDeviceCapabilities({ xr: isMetaHorizonXR ? 'meta-horizon' : isPico ? 'pico' : 'none', viro: viroAvailable });
+    if (!viroAvailable) captureDomainError('spatial.xr', new Error('Viro native modules missing'), { stage: 'renderer-check' });
+  }, [viroAvailable]);
+
+  if (!viroAvailable) {
     return (
       <View className="flex-1 items-center justify-center gap-3 p-6">
         <Text role="heading" className="text-lg text-silver-50">Native 3D preview unavailable</Text>

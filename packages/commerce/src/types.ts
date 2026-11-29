@@ -187,6 +187,48 @@ export interface RefundRequestResult {
   readonly state: 'requested';
 }
 
+/**
+ * One white-glove delivery slot: a window on a date, in the delivery zone's
+ * own time zone. Slots are the backend's; the client only picks one.
+ */
+export interface DeliverySlot {
+  /** The backend's slot id, `{windowId}@{YYYY-MM-DD}`. */
+  readonly id: string;
+  /** `YYYY-MM-DD`. */
+  readonly date: string;
+  readonly windowLabel: string;
+  /** Hours of the day, 0 to 24, in the zone's time zone. */
+  readonly startHour: number;
+  readonly endHour: number;
+  /** Places left. 0 means full. */
+  readonly remaining: number;
+}
+
+/** A slot held for the cart until `expiresAt`, or confirmed by an order (`expiresAt` is then `null`). */
+export interface DeliveryHold {
+  readonly slotId: string;
+  readonly status: 'held' | 'confirmed';
+  /** ISO 8601. */
+  readonly expiresAt: string | null;
+}
+
+/**
+ * White-glove delivery for the cart's shipping address. A white-glove order
+ * completes only with a live hold, so checkout reads this after
+ * `startCheckout` (which sets the address and the shipping method) and calls
+ * `holdDeliverySlot` before payment is confirmed.
+ */
+export type DeliveryAvailability =
+  | { readonly available: false; readonly reason: string; readonly slots: readonly []; readonly hold: null }
+  | {
+      readonly available: true;
+      readonly zoneName: string;
+      /** How long a hold lasts. */
+      readonly holdMinutes: number;
+      readonly hold: DeliveryHold | null;
+      readonly slots: readonly DeliverySlot[];
+    };
+
 /** The interface every commerce backend implements. Every method may throw a `CommerceError`. */
 export interface CommerceProvider {
   readonly mode: CommerceMode;
@@ -209,4 +251,12 @@ export interface CommerceProvider {
   completeCheckout(cartId: string): Promise<OrderStatus>;
   getOrderStatus(orderId: string): Promise<OrderStatus>;
   requestRefund(input: RefundRequestInput): Promise<RefundRequestResult>;
+  /** White-glove slots for the cart's shipping address. Parcel orders need none. */
+  getDeliverySlots(cartId: string): Promise<DeliveryAvailability>;
+  /**
+   * Holds one slot for the cart. The white-glove option must already be the
+   * cart's shipping method. Holding another slot releases the first; holding
+   * the same one again returns the live hold without extending it.
+   */
+  holdDeliverySlot(cartId: string, slotId: string): Promise<DeliveryHold>;
 }

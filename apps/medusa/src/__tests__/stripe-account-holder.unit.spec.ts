@@ -117,10 +117,11 @@ describe("medusa-config.ts", () => {
   }
 
   it("registers the subclass under id stripe, only with STRIPE_API_KEY", () => {
-    expect(paymentProviders({ STRIPE_API_KEY: "sk_" + "test_unit_only", STRIPE_LIVE_MODE: undefined })).toEqual([
-      expect.objectContaining({ resolve: "./src/modules/stripe", id: "stripe" }),
-    ])
-    expect(paymentProviders({ STRIPE_API_KEY: undefined })).toEqual([])
+    // Beside M4's decline provider, which Jest on a local database also registers.
+    const withKey = paymentProviders({ STRIPE_API_KEY: "sk_" + "test_unit_only", STRIPE_LIVE_MODE: undefined }) ?? []
+    expect(withKey.filter((p) => p.id === "stripe")).toEqual([expect.objectContaining({ resolve: "./src/modules/stripe", id: "stripe" })])
+    expect(withKey.some((p) => p.resolve === "@medusajs/medusa/payment-stripe")).toBe(false)
+    expect((paymentProviders({ STRIPE_API_KEY: undefined }) ?? []).filter((p) => p.id === "stripe")).toEqual([])
   })
 
   it("still refuses a live key without STRIPE_LIVE_MODE", () => {

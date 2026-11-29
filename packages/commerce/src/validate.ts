@@ -15,6 +15,13 @@ export function assertId(id: unknown, field: string): asserts id is string {
   }
 }
 
+const SLOT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,100}@\d{4}-\d{2}-\d{2}$/;
+
+/** Throws `invalid_input` unless `id` is shaped like a delivery slot id, `{windowId}@{YYYY-MM-DD}`. */
+export function assertSlotId(id: unknown): asserts id is string {
+  if (typeof id !== 'string' || !SLOT_ID_PATTERN.test(id)) throw new CommerceError('invalid_input', 'slotId must be a window id, "@" and a YYYY-MM-DD date.');
+}
+
 /**
  * Validates lines and folds duplicates: the same variant twice becomes one
  * line with the quantities added, capped at {@link MAX_LINE_QUANTITY}. With

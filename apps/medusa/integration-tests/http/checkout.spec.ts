@@ -199,10 +199,9 @@ medusaIntegrationTestRunner({
           )
         expect(await handles(seeded.publishableKeys.web)).toContain("oslo-lounge-chair")
         expect(await handles(seeded.publishableKeys.app)).not.toContain("oslo-lounge-chair")
-        // Medusa 2.23.1 does not stop that variant from being added to an
-        // app-channel cart: add-to-cart checks stock locations, not product
-        // channel membership (core-flows dist/cart/utils/prepare-confirm-inventory-input.js).
-        // Follow-up in docs/evidence/P3-0/AUDIT.md.
+        // Add-to-cart refuses that variant in an app-channel bag since M4
+        // (src/workflows/hooks/sales-channel-guard.ts, AUDIT F1); the test is
+        // in integration-tests/http/commerce.spec.ts.
       })
     })
   },

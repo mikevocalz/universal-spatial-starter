@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import type { TgpuRoot } from 'typegpu';
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
+import { captureDomainError, setDeviceCapabilities } from '@acme/observability';
 import { loadWebGpu } from './load-webgpu';
 import type { GpuSupport, WebGpuModule } from './types';
 
@@ -34,6 +35,7 @@ async function start(): Promise<void> {
     const adapter = module ? await navigator.gpu.requestAdapter() : null;
     if (!module || !adapter) {
       gpuStore.setState({ support: 'unsupported' });
+      setDeviceCapabilities({ webgpu: false });
       return;
     }
     // TypeGPU (~110 KB gzip) loads only once a device exists: every page
@@ -46,6 +48,7 @@ async function start(): Promise<void> {
       format: navigator.gpu.getPreferredCanvasFormat(),
       module,
     });
+    setDeviceCapabilities({ webgpu: true });
     // A lost device (driver reset, tab backgrounded too long on some
     // mobiles) invalidates every resource. Drop the root and build a new
     // one; canvases rebuild their scenes when the root changes.
@@ -53,11 +56,18 @@ async function start(): Promise<void> {
       if (gpuStore.getState().root !== root) return;
       gpuStore.setState({ support: 'pending', root: null });
       starting = null;
-      if (info.reason !== 'destroyed') ensureGpu();
+      if (info.reason !== 'destroyed') {
+        captureDomainError('spatial.webgpu', new Error(`GPU device lost: ${info.reason}`), { stage: 'device-lost', reason: info.reason });
+        ensureGpu();
+      }
     });
   } catch (error) {
     console.warn('[GpuCanvas] WebGPU unavailable, using the fallback renderer.', error);
+    // An adapter existed but the device or TypeGPU failed: a real failure,
+    // unlike a browser without WebGPU (handled above, not reported).
+    captureDomainError('spatial.webgpu', error, { stage: 'device' });
     gpuStore.setState({ support: 'unsupported' });
+    setDeviceCapabilities({ webgpu: false });
   }
 }
 

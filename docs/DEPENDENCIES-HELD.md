@@ -27,6 +27,7 @@ Checked on 2026-11-28 with `pnpm outdated -r`, `npx expo install --check` in `ap
 | `react-native-keyboard-controller` | 1.22.7 | 1.24.0 | `1.22.7` | 2026-11-28 |
 | `react-native-svg` | 15.16.0 | 15.16.1 | `15.16.0` | 2026-11-28 |
 | `@stripe/stripe-react-native` | 0.81.0 | 0.85.1 | `0.81.0`. Added in the commerce workstream for PaymentSheet ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md)); [ADR 0009](adr/0009-dependency-policy.md) keeps native modules on the SDK's pin. | 2026-11-29 |
+| `@sentry/react-native` | 8.28.1 | 8.37.0 | `~8.28.1` | 2026-11-29 |
 
 ## Release-age gate
 

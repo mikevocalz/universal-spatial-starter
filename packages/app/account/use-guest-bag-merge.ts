@@ -64,9 +64,3 @@ export function useGuestBagMergeOnSignIn(): void {
     };
   }, [known, userId]);
 }
-
-/** The hook as an element, so a shell can mount it without its own render reading the session. */
-export function GuestBagMerge(): null {
-  useGuestBagMergeOnSignIn();
-  return null;
-}

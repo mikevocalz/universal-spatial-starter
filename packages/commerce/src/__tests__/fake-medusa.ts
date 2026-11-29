@@ -36,6 +36,11 @@ export function createFakeMedusa(currency = 'usd') {
   const carts = new Map<string, { id: string; items: { id: string; variant_id: string; quantity: number }[]; shipping: string | null; address: boolean; completed: string | null; session: { id: string; secret: string; amount: number } | null; outcome: 'pending' | 'succeeded' | 'failed' | 'requires_action' }>();
   const orders = new Map<string, { id: string; display_id: number; total: number; payment_status: string; items: Map<string, number> }>();
   const SHIPPING = { id: 'so_fake_ground', name: 'Ground', amount: 12.5 };
+  const SLOTS = [
+    { id: 'dwin_fake@2026-12-01', window: 'dwin_fake', date: '2026-12-01', remaining: 4 },
+    { id: 'dwin_fake@2026-12-02', window: 'dwin_fake', date: '2026-12-02', remaining: 0 },
+  ];
+  const hold = new Map<string, { id: string; slot_id: string; status: string; expires_at: string }>();
 
   const record = (method: string, args: unknown[], headers?: Record<string, string>) => calls.push({ method, args, headers });
   const variant = (vid: string) => {
@@ -196,6 +201,28 @@ export function createFakeMedusa(currency = 'usd') {
     client: {
       fetch: async (path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }) => {
         record(`fetch ${init?.method ?? 'GET'} ${path}`, [init?.body], init?.headers);
+        // apps/medusa's white-glove routes (M4), in its shapes: a cart with an
+        // address is in the zone, and a hold needs a slot the zone offers.
+        const slotsRoute = /^\/store\/carts\/([^/]+)\/delivery-slots?$/.exec(path);
+        if (slotsRoute) {
+          const c = cartOf(decodeURIComponent(slotsRoute[1]!));
+          if (path.endsWith('/delivery-slots')) {
+            if (!c.address) return { available: false, reason: 'White-glove delivery is offered in New York City only.', zone: null, slots: [] } as never;
+            return {
+              available: true,
+              zone: { id: 'dzone_fake', name: 'New York City', hold_minutes: 30 },
+              hold: hold.get(c.id) ?? null,
+              slots: SLOTS.map((slot) => ({ id: slot.id, date: slot.date, window: { id: slot.window, label: '8 to 12', start_hour: 8, end_hour: 12 }, remaining: slot.remaining })),
+            } as never;
+          }
+          const slotId = (init?.body as { slot_id?: string } | undefined)?.slot_id;
+          const slot = SLOTS.find((s) => s.id === slotId);
+          if (!slot) throw new HttpError(400, 'That delivery slot does not exist.');
+          if (slot.remaining === 0) throw new HttpError(400, 'That delivery slot is full. Choose another slot.');
+          const held = { id: id('dbook'), slot_id: slot.id, status: 'held', expires_at: '2026-12-01T13:30:00.000Z' };
+          hold.set(c.id, held);
+          return { hold: { id: held.id, slot_id: held.slot_id, date: slot.date, window: '8 to 12', expires_at: held.expires_at } } as never;
+        }
         if (path !== '/store/returns') throw new HttpError(404, 'Not found');
         const body = init?.body as { order_id: string; items: { id: string; quantity: number }[] };
         const o = orders.get(body.order_id);
