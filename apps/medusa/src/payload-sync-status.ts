@@ -23,6 +23,15 @@ export type SyncRun = {
   error: string | null
 }
 
+/**
+ * Runs `fn` while holding the status lock (Locking Module `execute`,
+ * @medusajs/types dist/locking/index.d.ts), so a check-then-write on the
+ * stored run cannot interleave with another one.
+ */
+export async function withSyncStatusLock<T>(container: MedusaContainer, fn: () => Promise<T>): Promise<T> {
+  return container.resolve(Modules.LOCKING).execute("payload-sync-status", fn, { timeout: 10 })
+}
+
 /** Failures kept in the stored report; the server log has the full list. */
 const MAX_STORED_FAILURES = 50
 

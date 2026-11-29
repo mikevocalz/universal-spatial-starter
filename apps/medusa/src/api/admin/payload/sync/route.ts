@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { Modules } from "@medusajs/framework/utils"
 
 import { PAYLOAD_SYNC_ALL_EVENT, payloadConfigured } from "../../../../payload-sync"
-import { readSyncRun, writeSyncRun } from "../../../../payload-sync-status"
+import { readSyncRun, type SyncRun, withSyncStatusLock, writeSyncRun } from "../../../../payload-sync-status"
 
 // Admin routes need a signed-in Medusa user (Medusa applies its admin
 // authentication to every route under /admin).
@@ -21,13 +21,18 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
  * A second press while a run is going answers 409 instead of queueing another.
  */
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
-  const last = await readSyncRun(req.scope)
-  if (last?.state === "running" && Date.now() - Date.parse(last.started_at) < STALE_RUN_MS) {
-    res.status(409).json({ message: "A sync is already running.", last_run: last })
+  // Check and mark under one lock, so two presses cannot both start a run.
+  const outcome = await withSyncStatusLock(req.scope, async (): Promise<{ started: boolean; run: SyncRun | null }> => {
+    const last = await readSyncRun(req.scope)
+    if (last?.state === "running" && Date.now() - Date.parse(last.started_at) < STALE_RUN_MS) return { started: false, run: last }
+    const run: SyncRun = { state: "running", started_at: new Date().toISOString(), finished_at: null, report: null, error: null }
+    await writeSyncRun(req.scope, run)
+    return { started: true, run }
+  })
+  if (!outcome.started) {
+    res.status(409).json({ message: "A sync is already running.", last_run: outcome.run })
     return
   }
-  const run = { state: "running" as const, started_at: new Date().toISOString(), finished_at: null, report: null, error: null }
-  await writeSyncRun(req.scope, run)
   await req.scope.resolve(Modules.EVENT_BUS).emit({ name: PAYLOAD_SYNC_ALL_EVENT, data: {} })
-  res.status(202).json({ message: "Syncing products to Payload.", last_run: run })
+  res.status(202).json({ message: "Syncing products to Payload.", last_run: outcome.run })
 }

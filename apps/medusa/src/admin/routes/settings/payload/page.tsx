@@ -79,7 +79,7 @@ function LastRun({ run }: { run: SyncRun }) {
             {run.report.failed.map((failure) => (
               <li key={failure.product_id}>
                 <Text size="small" className="text-ui-fg-subtle">
-                  <a className="text-ui-fg-interactive hover:underline" href={`/app/products/${failure.product_id}`}>
+                  <a className="text-ui-fg-interactive hover:underline" href={`/app/products/${encodeURIComponent(failure.product_id)}`}>
                     {failure.product_id}
                   </a>
                   : {failure.error}
