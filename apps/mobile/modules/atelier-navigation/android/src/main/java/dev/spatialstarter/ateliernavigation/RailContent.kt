@@ -1,14 +1,21 @@
 package dev.spatialstarter.ateliernavigation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationRail
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -20,8 +27,12 @@ import expo.modules.ui.ModifierRegistry
  * The shell places the Host on the physical right edge (ADR 0003); nothing
  * here flips with layout direction.
  *
- * Top to bottom: a flexible spacer, the bottom-aligned primary destinations,
- * then the menu button when `showMenu`. Search, bag and notifications are
+ * Top to bottom: the primary destinations, bottom-aligned in the height the
+ * menu leaves, then the menu button when `showMenu`. `NavigationRail` does
+ * not scroll, so the destinations sit in their own scrolling column: in a
+ * short window (a folded phone in landscape keeps the rail down to 420 dp,
+ * `packages/ui/adaptive-navigation.test.ts`) they scroll and the menu button
+ * stays in place. Search, bag and notifications are
  * header actions (master prompt v2, W2), so the rail carries none.
  * [RailSpacing] turns the safe area and `RAIL_SPACING` into the window insets
  * and the gap above the menu.
@@ -47,8 +58,16 @@ fun FunctionalComposableScope.RailContent(
         bottom = spacing.windowBottom.dp
       )
     ) {
-      Spacer(Modifier.weight(1f))
-      items.forEach { RailDestination(it, props.expanded, onSelect) }
+      Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        Column(
+          modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+          // The rail's own child spacing (`RailSpacing.RAIL_COLUMN_PADDING_DP`), so items sit as they would unwrapped.
+          verticalArrangement = Arrangement.spacedBy(RailSpacing.RAIL_COLUMN_PADDING_DP.dp),
+          horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+          items.forEach { RailDestination(it, props.expanded, onSelect) }
+        }
+      }
       if (props.showMenu) {
         Spacer(Modifier.height(spacing.menuGapSpacer.dp))
         IconButton(onClick = onMenuPress) {
