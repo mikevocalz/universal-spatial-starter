@@ -8,6 +8,8 @@
   "exports": {
     ".": "./index.ts",
     "./navigation/registry": "./navigation/registry.ts",
+    "./navigation/native-nav.types": "./navigation/native-nav.types.ts",
+    "./navigation/nav-symbols": "./navigation/nav-symbols.ts",
     "./screens/AppShell": "./screens/AppShell.tsx",
     "./screens/ShowcaseScreen": "./screens/ShowcaseScreen.tsx",
     "./screens/showcase-demos": "./screens/showcase-demos.ts",

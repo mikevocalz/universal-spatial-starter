@@ -1,91 +1,90 @@
 /**
- * The props contract every native navigation host implements: the Compose
- * rail and drawer on Android (W2a), the SwiftUI rail and leading panel on
- * Apple and the `<nav>` rail and panel on web (W2c). The shell renders the
- * same `NativeRail` and `NativeDrawer` on every platform and the platform file
- * picks the host.
+ * The contract between the shared shell and the platform navigation hosts:
+ * the Compose rail and Material 3 modal drawer on Android (W2a) and the
+ * SwiftUI rail and leading panel on Apple (W2b). The shell builds these props
+ * from the navigation registry and the placement policy; a host renders them
+ * and reports presses back. Hosts own no navigation state: selection follows
+ * the router, and the drawer's open state lives in the shell's store.
  *
- * Props go in, events come out. The hosts keep no navigation state of their
- * own: the selected id, the badge counts and whether the menu is open live in
- * the shell's Zustand store, and the items come from the registry through
- * `toNativeNavItems` and `toNativeNavSections` in `./native-nav.ts`.
+ * How a host plugs in: `NativeNavigation.android.tsx` and
+ * `NativeNavigation.ios.tsx` beside this file export `nativeNavigation`, a
+ * `NativeNavigationHost`. The default `NativeNavigation.tsx` exports `null`;
+ * the shell then keeps the native tab bar on every layout and shows no menu
+ * button, because there is no native drawer for it to open.
  *
- * Spacing (ADR 0003, master prompt v2 §1 "Navigation spec"), measured inside
- * the safe area in dp on Android, pt on Apple and CSS px on web:
- * - rail top padding `navChrome.railTop` (20), matching PR #19's `pt-5`;
- * - the menu item `navChrome.railMenuBottom` (20) above the bottom inset;
- * - the primary group, bottom-aligned, ending `navChrome.railMenuGap` (40)
- *   above the menu item.
- *
- * Layout the shell owes every host: the rail is the last child of a row and
- * sits on the physical right in both layout directions; the drawer wraps the
- * content column that is the rail's sibling. The rail reaches the window's
- * top, bottom and right edges and insets its own items, so the shell gives it
- * no safe-area padding.
+ * Imports types only, so Node's test runner can load it.
  */
-import type { ReactNode } from 'react';
+import type { ComponentType } from 'react';
+import type { DrawerGroup, NavEntryId } from './registry';
+import type { NavSymbol } from './nav-symbols';
 
-/** One destination, already filtered by the registry for this context. */
 export interface NativeNavItem {
-  /** Registry id; `onSelect` hands it back. */
-  readonly id: string;
-  /** Full label: the expanded rail and the drawer show it, and screen readers read it. */
+  readonly id: NavEntryId;
+  /** Full label: rail item, drawer row, accessibility name. */
   readonly label: string;
-  /** Collapsed-rail label: the registry's `shortLabel`, or `label` when it has none. */
-  readonly shortLabel: string;
-  /** Registry icon name (a lucide name); each host maps it to its own symbol set. */
-  readonly icon: string;
-  /** Route the shell navigates to when the item is selected. */
-  readonly path: string;
+  /** Shorter label for a narrow rail; falls back to `label`. */
+  readonly shortLabel?: string;
+  /** SF Symbol and Material Symbols names for the item's icon. */
+  readonly symbol: NavSymbol;
 }
 
-/** A drawer group from `drawerSections`, with its items mapped. */
 export interface NativeNavSection {
-  readonly id: string;
+  readonly id: DrawerGroup;
+  /** Section heading in the drawer. */
   readonly label: string;
   readonly items: readonly NativeNavItem[];
+}
+
+export interface NativeNavProps {
+  /** Rail destinations in registry order: Shop, Spaces, Showroom, Inbox, Account. */
+  readonly items: readonly NativeNavItem[];
+  /** Drawer contents in group order; empty groups are already removed. */
+  readonly drawerSections: readonly NativeNavSection[];
+  /** The rail or drawer entry the current route belongs to; `null` on a route no surface lists. */
+  readonly selectedId: NavEntryId | null;
+  /** Badge counts by entry id. A missing id or 0 shows no badge. */
+  readonly badges: Readonly<Partial<Record<NavEntryId, number>>>;
+  /** True while the drawer is open. The host opens and closes its drawer to match. */
+  readonly menuOpen: boolean;
+  /**
+   * False on compact phones, where NativeTabs is the primary navigation: the
+   * host renders the drawer only, and no rail.
+   */
+  readonly rail: boolean;
+  /**
+   * True on native foldables (PR #19): the menu button is the rail's last item,
+   * `RAIL_SPACING.menuBottom` above the bottom inset. False on tablets and
+   * headsets, whose menu button is in the screen header.
+   */
+  readonly menuInRail: boolean;
+  /** Extra-large windows: labels beside icons instead of under them. */
+  readonly expanded: boolean;
+  /** Width of a hardware control column the rail must sit inside (Apple), else 0. */
+  readonly hardwareWidth: number;
+  /** A rail item or drawer row was pressed. The shell navigates and closes the drawer. */
+  readonly onSelect: (id: NavEntryId) => void;
+  /** The menu button in the rail was pressed. */
+  readonly onMenuPress: () => void;
+  /** The drawer was dismissed by its scrim, a swipe, Escape or system back. */
+  readonly onDrawerClose: () => void;
 }
 
 /**
- * Counts keyed by item id: unread conversations on `inbox`, the bag count on
- * `bag`. A missing id or a count of 0 shows no badge.
+ * Rail spacing from the navigation spec, in dp on Android, pt on Apple and CSS
+ * px on web, measured inside the safe area. Hosts read these instead of
+ * restating the numbers.
  */
-export type NativeNavBadges = Readonly<Record<string, number>>;
+export const RAIL_SPACING = {
+  /** Space above the first item (PR #19's `pt-5`). */
+  top: 20,
+  /** Bottom inset to the bottom edge of the menu button. */
+  menuBottom: 20,
+  /** The bottom-aligned primary group ends this far above the menu button. */
+  primaryGroupGap: 40,
+} as const;
 
-export interface NativeRailProps {
-  /** Primary destinations, bottom-aligned: `navigationFor('rail', ...)`. */
-  readonly items: readonly NativeNavItem[];
-  /** Global actions (search, bag, notifications) under the top padding: `navigationFor('action', ...)`. */
-  readonly actions: readonly NativeNavItem[];
-  readonly selectedId: string | null;
-  readonly badges: NativeNavBadges;
-  /** `placement.menuInRail`: the menu button sits at the bottom of the rail. */
-  readonly showMenu: boolean;
-  /** Whether the drawer is open; the menu item reports it as expanded. */
-  readonly menuOpen: boolean;
-  /** `placement.expanded`: labels beside icons instead of under them. */
-  readonly expanded: boolean;
-  /** Accessible label of the menu item. */
-  readonly menuLabel: string;
-  readonly onSelect: (id: string) => void;
-  readonly onMenuPress: () => void;
-}
-
-export interface NativeDrawerProps {
-  /** `drawerSections(...)` mapped through `toNativeNavSections`. */
-  readonly sections: readonly NativeNavSection[];
-  readonly selectedId: string | null;
-  readonly badges: NativeNavBadges;
-  /** Heading above the sections. */
-  readonly title: string;
-  readonly menuOpen: boolean;
-  /** Fires on selection before `onDrawerClose`; the shell navigates. */
-  readonly onSelect: (id: string) => void;
-  /** Scrim tap, swipe, back and selection all close the drawer through this. */
-  readonly onDrawerClose: () => void;
-  /**
-   * The content the drawer opens over. The shell puts the rail beside this
-   * subtree, never inside it, so the drawer and its scrim cannot cover the rail.
-   */
-  readonly children: ReactNode;
+/** What a platform host exports as `nativeNavigation`. */
+export interface NativeNavigationHost {
+  /** Renders the rail (when `rail`) and the left drawer. Placed on the physical right edge by the shell. */
+  readonly Navigation: ComponentType<NativeNavProps>;
 }

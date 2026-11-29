@@ -360,12 +360,6 @@ export const navChrome = {
    * sit inside the 80 rail with room either side.
    */
   indicator: '40px',
-  /** Rail top padding inside the safe area (PR #19's `pt-5`; ADR 0003). */
-  railTop: '20px',
-  /** Gap between the rail's menu item and the bottom safe-area inset. */
-  railMenuBottom: '20px',
-  /** Gap between the bottom of the rail's primary group and the menu item. */
-  railMenuGap: '40px',
 } as const;
 
 /** §8.2 content-width scale — width scales by adding columns, not stretching. */
