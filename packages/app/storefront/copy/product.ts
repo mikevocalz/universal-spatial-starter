@@ -6,21 +6,38 @@
  * carries only its own strings.
  */
 
+const lower = (s: string) => s.toLowerCase();
+
 export const productCopy = {
   fromPrefix: 'From',
   materialLabel: 'Material',
   materialSelected: 'Selected',
+  /** Beside the Material label: "5 materials". */
+  materialCount: (n: number) => (n === 1 ? '1 material' : `${n} materials`),
   addToBag: 'Add to bag',
-  added: 'Added to your bag',
+  /** Confirmation after Add to bag; names the piece and the cloth. */
+  added: (title: string, material: string) => `${title} in ${lower(material)} is in your bag.`,
   viewBag: 'View bag',
+  /** Under the packshot when the chosen material is the photographed one. */
+  swatchShown: (material: string) => `Shown in ${lower(material)}.`,
+  /** Under the packshot when it is not: the chip is the real cloth, the photo is another. */
+  swatchNote: (chosen: string, shown: string) => `${chosen} sample. The photos show ${lower(shown)}; yours is made in ${lower(chosen)}.`,
+  /** Buy box. No week count until Medusa holds lead times per material (BRIEF.md "Open"). */
+  madeToOrder: (material: string) => `Made to order in ${lower(material)}.`,
   viewInRoom: 'View in your room',
-  viewInRoomNote: 'Place it at full size with your phone camera, in the iPhone and Android app.',
+  viewInRoomNote:
+    'The ATELIER app for iPhone and Android uses your camera to place it at full size in your room. It asks for camera access first; without it, the dimensions are the check.',
+  /** Native only, when camera access was refused (STORE-CONTRACT.md §7). */
+  cameraDenied: 'Camera access is off, so the room view can’t open. Turn it on in Settings, or check the space with the dimensions.',
   dimensionsLabel: 'Dimensions',
   collectionLabel: 'Collection',
   deliveryLabel: 'Delivery',
-  deliveryBody: 'Made to order. Two-person delivery to the room in New York, Los Angeles, the Bay Area and Chicago; parcel or freight elsewhere in the contiguous US.',
-  swatchNote: (material: string) => `${material} sample. The photos show another cloth; your piece is made in the one you choose.`,
+  deliveryBody:
+    'Two people carry it into the room in New York, Los Angeles, the Bay Area and Chicago. Elsewhere in the contiguous US it comes by parcel or freight. Delivery is priced at checkout from your ZIP code.',
+  offline: 'You’re offline. This is the price from when the page opened. You can still add the piece; the bag prices it again when you’re back online.',
   galleryPackshot: 'on a plain backdrop',
   galleryLifestyle: 'in a room',
-  backToShop: 'Back to the shop',
+  notFoundHeading: 'This piece isn’t in the catalogue',
+  notFoundBody: 'The link may be mistyped, or from a catalogue that has changed. These are the six pieces we make now.',
+  notFoundHome: 'Back to the materials',
 } as const;

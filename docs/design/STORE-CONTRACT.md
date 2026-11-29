@@ -6,12 +6,12 @@ The spec that storefront screens are built and critiqued against. Direction: Ind
 
 | # | Section | Contents | Layout |
 | --- | --- | --- | --- |
-| 1 | Gallery | 4:5 packshot with the chosen swatch (1:1) crossing its lower-right corner, and the caption under it | Compact: first. From `lg`: left column, 7/12 |
+| 1 | Gallery | 4:5 packshot with the chosen swatch (1:1) crossing its lower-right corner, and the caption under it ("Shown in ivory bouclé." or "Sage wool sample. The photos show ivory bouclé; …") | Compact: first. From `lg`: left column, 7/12 |
 | 2 | Identity | Collection, title (Archivo expanded, bold), `designNote` | Compact: after the gallery. From `lg`: right column, sticky |
 | 3 | Price | "From" plus the Medusa price (§2) | Directly under the title |
-| 4 | Materials | One 56pt row per option: swatch photo, name, "Selected" on the chosen row | `role="radiogroup"`; the name is the accessible label |
-| 5 | Buy box | Add to bag; on success "Added to your bag" with a View bag link | The only filled button on the page |
-| 6 | Objections | View in your room (app only), dimensions in cm, delivery | One label and one line each |
+| 4 | Materials | "Material" with the count, then one 48pt row per option: swatch photo, name, "Selected" on the chosen row | `role="radiogroup"`, one Tab stop, arrows move the choice; the name is the accessible label |
+| 5 | Buy box | "Made to order in <material>.", Add to bag; on success "<Piece> in <material> is in your bag." with a View bag link | The only filled button on the page. Compact: a buy bar sticky to the viewport bottom carries the chosen swatch, its name, the price and Add to bag from the first screen, and comes to rest at the page end. From `lg`: inline in the sticky right column |
+| 6 | Objections | Dimensions in cm, View in your room (app only; on web it says how to get it and what happens without camera access), delivery | One label and one line each. At 320 × 640 all three labels start within the first two screens (1,280 CSS px): Dimensions at 1,043, View in your room at 1,105, Delivery at 1,271, measured in Playwright Chromium |
 | 7 | Room | 3:2 lifestyle | Compact: last. From `lg`: under the packshot |
 | 8 | B3 bento | "View in your room" dominant, with dimensions, materials, care, delivery | Only once W7 approves a model for the product (decision 10); until then omitted |
 | 9 | Related | Same collection as a catalogue row | W5, when collection pages exist |
@@ -30,12 +30,13 @@ Not yet shown, waiting on data: lead time per material and returns (BRIEF.md "Op
 ## 3. Swatch behaviour
 
 - Tiles are the pack's swatch photographs, never flat colour.
-- Home: the rail is a radio group of all ten materials. Choosing one narrows the grid to pieces made in it and titles the grid "Pieces in <material>"; choosing it again, or "Show every piece", clears it.
-- Product page: choosing a row moves the chip on the packshot to that cloth and names it in the caption. The packshot does not change, because the pack has one photographed finish per product; the caption says so. Never tint a photo to fake a fabric.
-- Selected state: a 2px `accent-ink` border plus the bold name and "Selected" text, so it survives greyscale and High Contrast.
-- Targets: rail tiles 112pt wide, rows 56pt tall, both above 44pt.
-- The choice is carried into the bag line, where the chip crosses the thumbnail.
-- To do with the real catalog (W5 and M5): keep the choice in the URL on web (`?material=`), show lead time per material, explain unavailable combinations, and offer a free sample beside the rows.
+- Home: the rail is a radio group of all ten materials. Choosing one narrows the grid to pieces made in it, titles the grid "2 pieces in sage wool", lays the chosen cloth's chip across each remaining packshot (the same move as the product page) and outlines it in each card's tile strip; choosing it again, or "Show every piece", clears it. Every card shows its materials as a strip of real tiles, so the grid reads as a sample book index.
+- Product page: choosing a row crossfades the chip on the packshot to that cloth (Kinetrell `SwatchCrossfade`) and names it in the caption. The packshot does not change, because the pack has one photographed finish per product (the first in `materialOptions`); the caption says which. Never tint a photo to fake a fabric.
+- Selected state: a 2px accent border plus the bold name (underlined on the home tile) and "Selected" text on the product row, so it survives greyscale. In forced colours the chosen border is the system `Highlight` colour and the rest `Canvas` (`chosenBorder` in `index-parts.tsx`).
+- Targets: rail tiles 112pt wide, rows 48pt tall, both above 44pt.
+- The choice is in the web URL as `?material=<id>` on home and on the product page (`packages/app/storefront/material-param.ts`): read on mount, written with `history.replaceState` (no history entry, no `useSearchParams`, so the pages stay static). A home filter carries into every card link, so the product page opens on that cloth; arriving with an unknown id falls back to the photographed one.
+- The choice is carried into the bag line, where the chip crosses the thumbnail, and "Other materials for this piece" opens the product page on the line's cloth.
+- To do with the real catalog (W5 and M5): show lead time per material, explain unavailable combinations, and offer a free sample beside the rows. None of these is shown now, because none of the data exists.
 
 ## 4. Photography ratios
 
@@ -43,7 +44,7 @@ Not yet shown, waiting on data: lead time per material and returns (BRIEF.md "Op
 | --- | --- | --- |
 | Product | 4:5 | Whole piece, centred, same scale across a grid |
 | Lifestyle | 3:2 | Whole piece. Halo Floor Lamp's scene is 4:5 as generated; crop it 4:5 where it appears alone |
-| Hero | 21:9 from `sm` and 16:9 in content bands; 4:5 on compact | The sofa sits in the lower third so the material band can cross it without covering the piece |
+| Hero | 21:9 from `sm` and 16:9 in content bands; 1:1 on compact | 1:1 (was 4:5) so the room, the headline and the first rail tiles all fit the 320 × 640 first screen; the square centre crop keeps the whole sofa, and the band crosses its base |
 | Swatch | 1:1 | Fill the tile; no edge |
 
 ## 5. Bento register
@@ -71,30 +72,37 @@ Never bento: catalog grids, search, the bag, checkout, forms, chat, spec tables,
 
 ## 6. Signature moments
 
-Built by the motion lane (W1b, Kinetrell); storyboards only here.
+| Screen | Signature | Built |
+| --- | --- | --- |
+| Home | Choosing a material reorganises the page: the tile takes the accent ring, the grid narrows and is retitled with the count ("2 pieces in sage wool"), the chosen cloth's chip crosses each remaining packshot and is outlined in each card's tile strip, and the card links carry the cloth to the product page. The chips crossfade when the choice changes between two cloths a card shares. Reduced motion: the chips swap with no fade. | Chips through `SwatchChip` (Kinetrell `SwatchCrossfade`); the filter itself is instant |
+| Product page | Choosing a row: the chip on the packshot crossfades to the new cloth (`swatchCrossfadeMotion`, `duration.quick` 240 ms, `ease.enter`); the caption, the buy bar's swatch and name, and the URL change with it. Reduced motion: the chip swaps in one frame (the recipe's `finish` rest). | `SwatchChip` in `packages/app/storefront/swatch-chip.tsx` |
+| Bag | The chip stays on every line's thumbnail, and "Other materials for this piece" reopens the product on that cloth. | Static |
+| Showroom | W7 writes it; the rule is the same: the material, not the camera, is the moving part. | W7 |
 
-| Screen | Signature |
-| --- | --- |
-| Home | Choosing a material: the tile's border draws in (120 ms, standard); cards leaving the grid fade out (200 ms), the rest close the gap (300 ms, emphasized); the grid heading changes in place. Reduced motion: the filtered grid appears in one frame. |
-| Product page | Choosing a row: the chip on the packshot crossfades to the new cloth and settles 8pt up into place (200 ms, emphasized); the caption updates with it. Reduced motion: the chip swaps with no travel. |
-| Showroom | W7 writes it; the rule is the same: the material, not the camera, is the moving part. |
+The crossfade pulls GSAP, so `SwatchChip` loads it with `React.lazy` after hydration: the server HTML and the first frame show the plain swatch photo (the crossfade's resting frame) and the storefront's first-load JS does not grow by the recipe. Measured after this pass: home 197,831, product page 194,167 and bag 191,544 bytes gzip first-load JS, against budgets of 199,875, 195,865 and 194,660.
 
 ## 7. States
 
-| State | Product page | Bag |
-| --- | --- | --- |
-| Loading | Photos show their 16px blurred placeholder from the manifest; text is server-rendered | Server render shows the heading; lines arrive with the first quote; `aria-busy` while re-pricing, "Updating prices" in a live region |
-| Empty | n/a | "Your bag is empty", why it might be (session-only bag), and "Browse the six lead pieces" |
-| Error | Product not found: Next not-found | A failed quote keeps the lines and shows the last good subtotal (M5 adds the retry) |
-| Offline | Bundled photos still render (`@acme/assets/images`) | Bag readable from session storage; checkout disabled with its reason |
-| Out of stock / lead time | Waits on Medusa inventory | Same |
-| Checkout | n/a | Disabled outline button with "Checkout opens with payments…" until payments go live |
+Every state below is a real code path. None is a `?state=` switch.
+
+| State | Home | Product page | Bag |
+| --- | --- | --- | --- |
+| Loading | Server-rendered text; photos show their 16px blurred placeholder from the manifest | Same; the price, materials and buy bar are in the server HTML | Until the session bag is read and first priced: skeleton lines at the real line's fixed heights, one per line in the session, a skeleton subtotal, "Pricing your bag" in a live region, `aria-busy` on main |
+| Empty | Not reachable: every one of the ten materials has at least one lead piece | n/a | "Your bag is empty", why (session bag), and "Start with the material" back to the rail |
+| Error | n/a (no client request) | Unknown slug: `products/[slug]/not-found.tsx` renders "This piece isn’t in the catalogue" with the six pieces that exist, status 404 | A failed re-price (server action throws) keeps the lines at the quantities chosen, shows the last good subtotal marked "Last confirmed", and offers "Price the bag again" |
+| Offline | `navigator.onLine` and its events (`packages/app/storefront/online.ts`): a notice that photos on the page still show and prices are from when it opened | Notice under the price: price from when the page opened; adding still works and the bag re-prices when back online | Notice; lines stay; subtotal marked "Last confirmed"; no re-price until the `online` event, then it re-prices by itself |
+| Out of stock / lead time | n/a | Designed, not shown: "Made to order in <material>." sits in the buy box today. With Medusa inventory a material row will carry its lead time as text beside the name ("12 weeks"), never a strike-through, and an unavailable material stays in the list with the reason. Not built, because no stock or lead-time data exists to drive it | Same text on the line before checkout, from Medusa |
+| Permission (camera) | n/a | Web has no room view; the "View in your room" line says the iPhone and Android app does it, that it asks for camera access first, and that the dimensions are the check without it. Native, when access is refused: `cameraDenied` ("Camera access is off … check the space with the dimensions") | n/a |
+| Checkout | n/a | n/a | Disabled outline button with "Checkout isn’t open yet…" until payments go live |
+
+Captures, one per state per screen, light and dark, 1440 and 320: `docs/evidence/W1/directions/index-<screen>-<state>-<width>[-dark].png` (`tooling/shoot-directions.mjs`).
 
 ## 8. Layering plan
 
 - Home first screen: plane 1 the room photo, plane 2 the travertine band holding the headline and rail, which crosses the photo's lower edge, plane 3 the selected tile's ring. Below: the grid (cards on the ground), then the dining room photo with the delivery copy.
-- Product page: packshot, the swatch chip crossing its corner with a 4px ground border, the sticky buy box.
-- Bag: thumbnail with its swatch chip crossing the corner, on the line; the summary as a raised panel.
+- Product page: packshot, the swatch chip crossing its corner with a 4px ground border, the sticky buy box (from `lg`) or the buy bar sticky to the viewport bottom (compact).
+- Bag: thumbnail with its swatch chip crossing the corner, on the line; the summary as a raised panel; on compact a subtotal bar sticky to the viewport bottom, linking to the summary.
+- Home on compact: the 1:1 room photo, the raised band crossing its lower edge with the headline and the rail's first two tiles, all inside 320 × 640 (`index-home-first-320x640.png`).
 
 ## 9. Rut items used
 

@@ -31,6 +31,7 @@
     "./motion-recipes": "./motion-recipes/index.ts",
     "./motion-recipes/web": "./motion-recipes/web.ts",
     "./Photo": "./Photo.tsx",
+    "./radio-group": "./radio-group.ts",
     "./bento": "./bento/BentoGrid.tsx",
     "./bento/rules": "./bento/rules.ts"
   },

@@ -25,7 +25,8 @@
     "./screens/labs/directions/IndexHome": "./screens/labs/directions/IndexHome.tsx",
     "./screens/labs/directions/IndexProduct": "./screens/labs/directions/IndexProduct.tsx",
     "./screens/labs/directions/IndexBag": "./screens/labs/directions/IndexBag.tsx",
-    "./storefront/copy/bag": "./storefront/copy/bag.ts"
+    "./storefront/copy/bag": "./storefront/copy/bag.ts",
+    "./storefront/copy/product": "./storefront/copy/product.ts"
   },
   "sideEffects": false,
   "scripts": {

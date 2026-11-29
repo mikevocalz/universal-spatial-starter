@@ -55,3 +55,25 @@ test('two entries for the same piece and material merge into one line', () => {
   assert.equal(quote.lines.length, 1);
   assert.equal(quote.lines[0]?.quantity, 3);
 });
+
+test('the material parameter reads only known ids and keeps the rest of the URL', async () => {
+  const { readMaterialParam, withMaterialParam } = await import('./material-param.ts');
+  const ids = ['sage-wool', 'walnut'] as const;
+  assert.equal(readMaterialParam('?material=sage-wool', ids), 'sage-wool');
+  assert.equal(readMaterialParam('?material=velvet', ids), undefined);
+  assert.equal(readMaterialParam('', ids), undefined);
+  assert.equal(withMaterialParam('/labs/directions/index/products/arc-sofa', 'sage-wool'), '/labs/directions/index/products/arc-sofa?material=sage-wool');
+  assert.equal(withMaterialParam('/p?x=1&material=walnut#top', 'sage-wool'), '/p?x=1&material=sage-wool#top');
+  assert.equal(withMaterialParam('/p?material=walnut', null), '/p');
+});
+
+test('copy names the piece, the cloth and the count in plain sentences', async () => {
+  const { homeCopy } = await import('./copy/home.ts');
+  const { productCopy } = await import('./copy/product.ts');
+  assert.equal(homeCopy.materialsShowing(1, 'Walnut'), '1 piece in walnut');
+  assert.equal(homeCopy.materialsShowing(3, 'Sage wool'), '3 pieces in sage wool');
+  assert.equal(homeCopy.cardMaterials(['Travertine']), 'Comes in travertine');
+  assert.equal(homeCopy.cardMaterials(['Ivory bouclé', 'Oatmeal linen', 'Sage wool']), 'Comes in ivory bouclé, oatmeal linen and sage wool');
+  assert.equal(productCopy.added('Arc Modular Sofa', 'Sage wool'), 'Arc Modular Sofa in sage wool is in your bag.');
+  assert.equal(productCopy.swatchNote('Sage wool', 'Ivory bouclé'), 'Sage wool sample. The photos show ivory bouclé; yours is made in sage wool.');
+});

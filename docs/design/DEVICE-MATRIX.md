@@ -4,8 +4,8 @@ Every storefront screen is checked at each row below, in light and dark. Viewpor
 
 | Row | Viewport (CSS px / pt) | Width class | Navigation | Storefront layout | W1 status |
 | --- | --- | --- | --- | --- | --- |
-| Web 320 | 320 × 640 | compact | Bottom bar (web) | One column; material rail scrolls with a peek; product page order: packshot, identity, price, materials, add, specs, room | Captured, light and dark: `docs/evidence/W1/directions/index-*-web-320{,-dark}.png` |
-| Compact phone | 390 × 844 | compact | Native bottom tabs | As web 320 | NOT VERIFIED (devices last) |
+| Web 320 | 320 × 640 | compact | Bottom bar (web) | One column; material rail scrolls with a peek; product page order: packshot, identity, price, materials, add, specs, room | Captured, light and dark: `docs/evidence/W1/directions/index-*-web-320{,-dark}.png`, every state, and first viewport `index-{home,product}-first-320x640{,-dark}.png` |
+| Compact phone | 390 × 844 | compact | Native bottom tabs | As web 320 | Web first viewport only: `index-{home,product}-first-390x844{,-dark}.png`; native NOT VERIFIED (devices last) |
 | Foldable, folded | 360 × 800 class | compact | Right rail (PR #19) | As compact, inside the rail | NOT VERIFIED |
 | Foldable, open | 720 × 800 class | medium | Right rail | Grid two across; product page still one column | NOT VERIFIED |
 | Tablet | 820 × 1180 | medium | Right rail | Grid two across; rail tiles scroll | NOT VERIFIED |
@@ -15,7 +15,7 @@ The foldable and tablet sizes stand in for their width classes; the device pass 
 
 ## How to capture
 
-- Web rows: serve a production build with `ATELIER_LABS=1`, then `node tooling/shoot-directions.mjs`. It adds three pieces through the product pages' own buttons before shooting the bag, so the bag is a real session state.
+- Web rows: serve a production build with `ATELIER_LABS=1`, then `node tooling/shoot-directions.mjs`. It adds three pieces through the product pages' own buttons before shooting the bag, so the bag is a real session state, and reaches every state through a real code path (offline through `context.setOffline`, loading and error by holding or aborting the request, not-found through an unknown slug). Full-page captures grow the viewport to the page height, so the compact sticky bars rest at the page end.
 - Native rows: the final device pass (owner's rule: devices last). Simulator captures are reported as simulator evidence, never as device evidence (law 13).
 
 ## Dark theme

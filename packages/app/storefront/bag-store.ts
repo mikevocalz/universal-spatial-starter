@@ -48,3 +48,11 @@ export const useBagStore = create<BagState>()(
     },
   ),
 );
+
+/**
+ * Whether the session bag has been read back on this client. The server
+ * render cannot know what is in the bag, so the bag screen shows its loading
+ * skeleton until this turns true, and only then the empty state.
+ */
+export const useBagHydration = create<{ hydrated: boolean }>(() => ({ hydrated: false }));
+

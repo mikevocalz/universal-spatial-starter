@@ -4,14 +4,24 @@
 
 ### Summary
 
-**Issues found:** 2 | **Critical:** 0 | **Major:** 1 | **Minor:** 1. Lighthouse accessibility: 100 on all six home and product runs (`docs/evidence/W1/lighthouse/`). Automated checks catch a fraction of issues; screen-reader passes on VoiceOver and TalkBack are NOT VERIFIED (native rows wait for the device pass).
+**Issues found:** 2 | **Critical:** 0 | **Major:** 1 | **Minor:** 1 | **Open:** 0 (both fixed in the W1 jury-gate pass, see "Fixes"). Lighthouse accessibility: 100 on all six home and product runs (`docs/evidence/W1/lighthouse/`). Automated checks catch a fraction of issues; screen-reader passes on VoiceOver and TalkBack are NOT VERIFIED (native rows wait for the device pass).
 
 ### Findings
 
 | # | Issue | WCAG | Severity | Fix |
 | --- | --- | --- | --- | --- |
-| 1 | The material rail and the material rows are `role="radio"` buttons that are each a tab stop. A radio group should be one tab stop with arrow keys moving the choice. | 2.1.1, 4.1.2 | Major | A shared `RadioGroup` in `@acme/ui` with roving `tabIndex` and arrow, Home and End keys; on native, the platform segmented or list selection control (law 7). Owner: the storefront build (M5), before these screens leave labs. |
-| 2 | The bag link's accessible name reads "bag(0)": the `aria-label` sits on the inner view, not the anchor. | 2.4.4, 4.1.2 | Minor | Put "Your bag, 0 pieces" on the link element. |
+| 1 | The material rail and the material rows are `role="radio"` buttons that are each a tab stop. A radio group should be one tab stop with arrow keys moving the choice. | 2.1.1, 4.1.2 | Major | **Fixed.** Roving `tabIndex` from `rovingTabIndex` and arrow, Home and End keys from `nextRadioIndex` (`@acme/ui/radio-group`), wired by `radioKeyDown` in `packages/app/storefront/parts.tsx`. Native keeps the platform's own focus model (law 7). |
+| 2 | The bag link's accessible name reads "bag(0)": the `aria-label` sits on the inner view, not the anchor. | 2.4.4, 4.1.2 | Minor | **Fixed.** `BagLink` puts "Your bag, 0 pieces" on the `<a>` itself; the visible text is "Bag (0)". |
+
+### Fixes (W1 jury-gate pass)
+
+Verified by `node tooling/verify-storefront-keyboard.mjs` (Playwright Chromium against the production build with `ATELIER_LABS=1`): 29 checks, all PASS, exit 0.
+
+- Home rail: one Tab stop (the first tile before a choice, the checked tile after); ArrowRight, ArrowLeft, ArrowDown, Home and End move the choice and the focus together and wrap at the ends; each choice writes `?material=` to the URL; one Tab leaves the rail; Shift+Tab comes back to the checked tile; Space on the checked tile clears the filter.
+- Product rows: `?material=charcoal-felt` preselects that row; one Tab stop on the checked row; arrows and Home move choice, focus, the caption and the URL; one Tab leaves for Add to bag; Enter adds the piece.
+- Bag link: "Your bag, 0 pieces" on the anchor, then "Your bag, 1 piece" after adding.
+- The radios' accessible names are the material names alone ("Sage wool, radio button, checked"); the visible "Selected" no longer joins the name.
+- Forced colours: the chosen tile and row take the system `Highlight` border and the others `Canvas`, with the bold, underlined name (home) or "Selected" (product) as a non-colour cue. Captures: `docs/evidence/W1/directions/index-{home,product}-forced-colors-{desktop-1440,web-320}.png` (Chromium `forcedColors: 'active'`, not Windows itself).
 
 ### Colour contrast
 
@@ -31,15 +41,17 @@ Round 1's disabled checkout (on-accent text over a 50% accent fill, about 2.2:1)
 
 | Page | Tab order | Notes |
 | --- | --- | --- |
-| Home | Wordmark, bag, ten material tiles, six product cards, then the page end | Every stop shows a focus outline; Enter or Space on a tile filters the grid |
-| Product page | Wordmark, bag, five material rows, Add to bag | After Add to bag, "View bag" joins the order |
+| Home | Wordmark, bag, the material rail (one stop), "Show every piece" when filtered, the product cards, then the page end | Every stop shows a focus outline; Enter or Space on a tile filters the grid |
+| Product page | Wordmark, bag, the material rows (one stop), Add to bag | After Add to bag, "View bag" joins the order |
 | Bag | Wordmark, bag, per line: product link, One fewer, One more, Remove; then the disabled checkout is skipped | Each control's name includes the product title ("Remove: Arc Modular Sofa") |
 
 ### Screen reader (names checked in the DOM, not with an assistive technology)
 
 | Element | Announced as |
 | --- | --- |
-| Material tile | "Sage wool, radio button, not checked" |
+| Material tile | "Sage wool, radio button, not checked" (group: "Start with the material") |
+| Bag link | "Your bag, 3 pieces, link" |
+| Offline and pricing errors | `role="status"` notices, read when they appear |
 | Grid heading after filtering | "Pieces in sage wool" (live region) |
 | Quantity group | "Quantity, Arc Modular Sofa" with "One fewer: Arc Modular Sofa" and "One more: …" |
 | Re-pricing | `aria-busy` on main, "Updating prices" in a live region |

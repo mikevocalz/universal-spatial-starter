@@ -71,6 +71,8 @@ export interface PressBaseProps extends P {
   onPress?: () => void;
   /** Real <button> on web, so it can be driven from the keyboard. */
   onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
+  /** Roving focus in a composite widget (radio group): 0 is the group's one Tab stop, -1 the rest. */
+  tabIndex?: 0 | -1;
   disabled?: boolean;
   role?: string;
   'aria-label'?: string;

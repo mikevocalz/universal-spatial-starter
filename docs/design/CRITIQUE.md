@@ -59,3 +59,27 @@ Jury gate: **FAIL** (no criterion at 8 yet).
 | Widows ("US.", "code") | Not fixed: they depend on the final copy W5 seeds |
 
 Round 3 was not scored. The fixes above were captured again and checked by eye only.
+
+## Jury-gate pass (after round 2)
+
+Every finding that cost points, and what changed. Captures: `docs/evidence/W1/directions/` (`tooling/shoot-directions.mjs`); keyboard: `tooling/verify-storefront-keyboard.mjs`. Not yet re-scored; the next critic round reads these captures.
+
+| Finding | Change | Where |
+| --- | --- | --- |
+| Usability: price and Add to bag below two phone screens | A buy bar sticky to the viewport bottom on compact carries the chosen swatch and its name, the price and Add to bag from the first screen; the confirmation names the piece and cloth. Material rows 48pt; Dimensions (1,043), View in your room (1,105) and Delivery (1,271) all start inside 1,280 CSS px at 320 × 640 | `IndexProduct.tsx:IndexProduct`; `index-product-first-{320x640,390x844}.png` |
+| Usability: bag total out of reach at 320 | Subtotal bar sticky to the viewport bottom on compact, linking to the summary | `IndexBag.tsx:IndexBag`; `index-bag-web-320.png` |
+| First screen at 320: rail below the fold | Compact hero 1:1 (was 4:5); the band keeps crossing the photo; the body line moves after the rail on compact. Room, headline and the first two tiles sit inside 320 × 640 (tiles end at 629) | `IndexHome.tsx:IndexHome`; `index-home-first-320x640.png` |
+| Swatches: no `?material=`, High Contrast unchecked | `?material=` on home and product, read on mount, written with `replaceState`; the home filter carries into card links; forced-colours borders on the chosen tile and row | `material-param.ts`, `choice.ts:useProductChoice`, `index-parts.tsx:chosenBorder`; `index-*-forced-colors-*.png`, `index-product-from-home-*.png` |
+| Accessibility issues 1 and 2 | Roving tabindex with arrows, Home and End; bag link named on the anchor | `parts.tsx:radioKeyDown`, `parts.tsx:BagLink`; ACCESSIBILITY.md "Fixes" |
+| States not captured | Loading, empty, error, offline, not-found reachable through real code paths and captured per screen; out of stock designed in STORE-CONTRACT.md §7 and not built (no inventory data) | `parts.tsx:useBagQuote`, `online.ts`, `products/[slug]/not-found.tsx`; `index-*-{loading,empty,error,offline,not-found}-*.png` |
+| Content 6: strings off | Copy pass recorded in COPY.md "Changed in the W1 jury-gate pass" | `storefront/copy/*.ts` |
+| Signature (creativity 7) | Product chip crossfades through Kinetrell `SwatchCrossfade`, loaded after hydration; home choice narrows the grid, counts it, crosses each packshot with the chosen chip and outlines it in each card's tile strip; bag lines reopen the product on their cloth | `swatch-chip.tsx:SwatchChip`, `index-card.tsx:IndexCard`; `index-home-material-*.png` |
+| Widows | Strings rewritten; "US." and "code" no longer end their paragraphs at 1440 or 320 in the new captures | COPY.md |
+
+Still open, and why:
+
+| Item | Why |
+| --- | --- |
+| Lead time per material, returns, Medusa prices, Payload copy | No data yet (Medusa, W5). Not invented |
+| Arc packshot on an oak floor while the others sit on seamless | The pack has one photographed finish per product; a reshoot is an asset-pack change |
+| Native device rows, VoiceOver and TalkBack | Devices last (owner's rule) |

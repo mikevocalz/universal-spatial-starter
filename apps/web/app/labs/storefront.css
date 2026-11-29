@@ -12,6 +12,7 @@
 @source '../../../../packages/ui/Photo.tsx';
 @source '../../../../packages/ui/tw.tsx';
 @source '../../../../packages/ui/bento';
+@source '../../../../packages/ui/motion-recipes/SwatchCrossfade.web.tsx';
 @source '../../../../packages/ui/html';
 @source '../Document.tsx';
 @source '.';

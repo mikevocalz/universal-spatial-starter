@@ -8,9 +8,12 @@
 
 export const bagCopy = {
   heading: 'Your bag',
+  /** Visible text of the header link; its accessible name is `heading` plus the count. */
+  linkText: 'Bag',
   countOne: '1 piece',
   countMany: (n: number) => `${n} pieces`,
   materialLabel: 'Material',
+  otherMaterials: 'Other materials for this piece',
   quantityLabel: 'Quantity',
   decrease: 'One fewer',
   increase: 'One more',
@@ -21,9 +24,16 @@ export const bagCopy = {
   tax: 'Tax',
   taxValue: 'Calculated at checkout',
   checkout: 'Continue to checkout',
-  checkoutNote: 'Checkout opens with payments. Your pieces stay here for this visit.',
+  checkoutNote: 'Checkout isn’t open yet. Your pieces stay in this bag until you close the tab.',
+  /** The compact bar's link down to the summary. */
+  summaryLink: 'Delivery, tax and checkout',
+  loading: 'Pricing your bag',
   updating: 'Updating prices',
+  lastConfirmed: 'Last confirmed',
+  error: 'The bag couldn’t be priced just now. Your pieces are still here, and the subtotal is the last one confirmed.',
+  retry: 'Price the bag again',
+  offline: 'You’re offline. Your pieces are saved in this tab and the subtotal is the last one confirmed. Prices update when you’re back online.',
   emptyHeading: 'Your bag is empty',
-  emptyBody: 'Pieces you add stay here while this tab is open.',
-  emptyAction: 'Browse the six lead pieces',
+  emptyBody: 'Pieces you add stay here while this tab is open. The shop starts with the ten materials; choose one and see what is made in it.',
+  emptyAction: 'Start with the material',
 } as const;

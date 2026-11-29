@@ -1,19 +1,35 @@
 'use client';
-import { Link } from 'solito/link';
+import { useEffect } from 'react';
 import { heroImage, productImage, swatchImage } from '@acme/assets/images';
 import type { ImageAsset } from '@acme/assets/images';
 import { Photo } from '@acme/ui/Photo';
 import { BentoGrid } from '@acme/ui/bento';
 import { useInstanceStore, useStore } from '@acme/ui';
+import { rovingTabIndex } from '@acme/ui/radio-group';
 import { H1, H2, Main, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import type { Product } from '../../../storefront/catalog';
 import { homeCopy } from '../../../storefront/copy/home';
 import { productCopy } from '../../../storefront/copy/product';
+import { currentMaterialParam, replaceMaterialParam } from '../../../storefront/material-param';
 import { MATERIALS, type MaterialId } from '../../../storefront/materials';
-import { Price, directionLinks, type DirectionLinks } from '../../../storefront/parts';
-import { Masthead, type, wide } from './index-parts';
+import { useOnline } from '../../../storefront/online';
+import { directionLinks, radioKeyDown, type DirectionLinks } from '../../../storefront/parts';
+import { IndexCard } from './index-card';
+import { Masthead, Notice, chosenBorder, type, wide } from './index-parts';
 
-function MaterialTile({ id, selected, onSelect }: { id: MaterialId; selected: boolean; onSelect: () => void }) {
+function MaterialTile({
+  id,
+  selected,
+  tabIndex,
+  onSelect,
+  onKeyDown,
+}: {
+  id: MaterialId;
+  selected: boolean;
+  tabIndex: 0 | -1;
+  onSelect: () => void;
+  onKeyDown: ReturnType<typeof radioKeyDown>;
+}) {
   const material = MATERIALS.find((m) => m.id === id);
   if (!material) return null;
   return (
@@ -21,31 +37,16 @@ function MaterialTile({ id, selected, onSelect }: { id: MaterialId; selected: bo
       role="radio"
       aria-checked={selected}
       aria-label={material.name}
+      tabIndex={tabIndex}
       onPress={onSelect}
-      className={`w-28 shrink-0 snap-start gap-2 p-1 focus-visible:outline-2 focus-visible:outline-focus lg:w-auto lg:shrink lg:flex-1 ${selected ? 'bg-surface-raised' : 'hover:bg-surface-raised'}`}
+      onKeyDown={onKeyDown}
+      className={`w-28 shrink-0 snap-start gap-2 p-1 focus-visible:outline-2 focus-visible:outline-focus lg:w-auto lg:shrink lg:flex-1 ${selected ? 'bg-bg md:bg-surface-raised' : 'hover:bg-surface-raised'}`}
     >
-      <View className={`border-2 ${selected ? 'border-accent' : 'border-transparent'}`}>
+      <View className={`border-2 ${chosenBorder(selected)}`}>
         <Photo image={swatchImage(id)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="(min-width: 64rem) 10vw, 112px" />
       </View>
-      <Text className={`${type} px-1 pb-1 text-sm ${selected ? 'font-semibold' : ''}`}>{material.name}</Text>
+      <Text className={`${type} px-1 pb-1 text-left text-sm ${selected ? 'font-semibold underline decoration-2 underline-offset-4' : ''}`}>{material.name}</Text>
     </Pressable>
-  );
-}
-
-function IndexCard({ product, links, priority }: { product: Product; links: DirectionLinks; priority?: boolean }) {
-  return (
-    <Link href={links.product(product.slug)}>
-      <View className="group w-full gap-3">
-        <Photo image={productImage(product.slug, 'packshot')} alt={`${product.title}, ${productCopy.galleryPackshot}`} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 30vw, (min-width: 30rem) 45vw, 92vw" priority={priority} />
-        <View className="gap-1">
-          <Text className={`${wide} text-lg font-semibold leading-tight group-hover:underline`}>{product.title}</Text>
-          <View className="flex-row items-baseline justify-between gap-3">
-            <Text className={`${type} text-sm text-text-muted`}>{product.collection}</Text>
-            <Price money={product.priceFrom} from className={`${type} text-base`} />
-          </View>
-        </View>
-      </View>
-    </Link>
   );
 }
 
@@ -137,41 +138,71 @@ function EditorialB1({ links }: { links: DirectionLinks }) {
 /** `products` comes from the server page, so the 50-product seed stays out of this bundle. */
 export function IndexHome({ base, products }: { base: string; products: readonly Product[] }) {
   const links = directionLinks(base);
+  const online = useOnline();
   const filter = useInstanceStore<{ material: MaterialId | null }>(() => ({ material: null }));
   const material = useStore(filter, (s) => s.material);
+  useEffect(() => {
+    const fromUrl = currentMaterialParam(MATERIALS.map((m) => m.id));
+    if (!fromUrl) return;
+    filter.setState({ material: fromUrl });
+    // On a phone the rail scrolls sideways; bring the chosen tile into view (web only).
+    requestAnimationFrame(() =>
+      globalThis.document?.getElementById('index-rail')?.querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }),
+    );
+  }, [filter]);
+  const choose = (id: MaterialId | null) => {
+    filter.setState({ material: id });
+    replaceMaterialParam(id);
+  };
   const shown = material ? products.filter((p) => p.materials.some((m) => m.id === material)) : products;
   const name = MATERIALS.find((m) => m.id === material)?.name;
+  const checked = MATERIALS.findIndex((m) => m.id === material);
   return (
     <View className="min-h-screen w-full bg-bg">
       <Masthead links={links} />
       <Main className="w-full">
-        <Photo image={heroImage('home-hero')} alt={homeCopy.heroImageAlt} className="aspect-[4/5] w-full bg-surface-sunken sm:aspect-[21/9]" sizes="100vw" priority />
-        <Section aria-labelledby="index-materials" className="relative mx-4 -mt-16 gap-6 bg-surface-raised px-4 pb-6 pt-6 sm:-mt-20 md:mx-10 md:bg-bg md:px-8 md:pt-10">
-          <View className="gap-4 md:flex-row md:items-end md:justify-between md:gap-12">
-            <H1 id="index-materials" className={`${wide} my-0 max-w-[16ch] text-4xl font-bold leading-none md:text-7xl`}>{homeCopy.materialsHeading}</H1>
-            <P className={`${type} my-0 max-w-content-narrow text-base leading-relaxed text-text-muted md:pb-2`}>{homeCopy.materialsBody}</P>
+        {online ? null : (
+          <View className="w-full px-4 py-3 md:px-10">
+            <Notice text={homeCopy.offline} />
           </View>
-          <View role="radiogroup" aria-labelledby="index-materials" className="-mx-1 snap-x flex-row gap-2 overflow-x-auto scroll-px-1 pb-2 pr-12 lg:overflow-visible lg:pr-0">
-            {MATERIALS.map((m) => (
-              <MaterialTile key={m.id} id={m.id} selected={material === m.id} onSelect={() => filter.setState({ material: material === m.id ? null : m.id })} />
+        )}
+        <Photo image={heroImage('home-hero')} alt={homeCopy.heroImageAlt} className="aspect-square w-full bg-surface-sunken sm:aspect-[21/9]" sizes="100vw" priority />
+        <Section
+          aria-labelledby="index-materials"
+          className="relative mx-4 -mt-16 gap-5 bg-surface-raised px-4 pb-6 pt-5 sm:-mt-20 md:mx-10 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-12 md:gap-y-6 md:bg-bg md:px-8 md:pt-10"
+        >
+          <H1 id="index-materials" className={`${wide} my-0 max-w-[16ch] text-4xl font-bold leading-none md:text-7xl`}>{homeCopy.materialsHeading}</H1>
+          <P className={`${type} order-last my-0 max-w-content-narrow text-pretty text-base leading-relaxed text-text-muted md:order-none md:pb-2`}>{homeCopy.materialsBody}</P>
+          <View id="index-rail" role="radiogroup" aria-labelledby="index-materials" className="-mx-1 w-full snap-x flex-row gap-2 overflow-x-auto scroll-px-1 pb-2 pr-12 lg:overflow-visible lg:pr-0">
+            {MATERIALS.map((m, i) => (
+              <MaterialTile
+                key={m.id}
+                id={m.id}
+                selected={material === m.id}
+                tabIndex={rovingTabIndex(i, checked)}
+                onSelect={() => choose(material === m.id ? null : m.id)}
+                onKeyDown={radioKeyDown(i, MATERIALS.length, (next) => choose(MATERIALS[next]?.id ?? null))}
+              />
             ))}
           </View>
         </Section>
 
-        <Section aria-labelledby="index-lead" className="w-full gap-6 px-4 pb-16 md:px-10">
+        <Section aria-labelledby="index-lead" className="w-full gap-6 px-4 pb-16 pt-10 md:px-10">
           <View className="flex-row flex-wrap items-baseline justify-between gap-3 border-t border-border pt-5">
             <H2 id="index-lead" aria-live="polite" className={`${wide} my-0 text-2xl font-semibold`}>
-              {name ? `${homeCopy.materialsShowing} ${name.toLowerCase()}` : homeCopy.leadHeading}
+              {name ? homeCopy.materialsShowing(shown.length, name) : homeCopy.leadHeading}
             </H2>
             {material ? (
-              <Pressable role="button" onPress={() => filter.setState({ material: null })} className="min-h-11 justify-center">
+              <Pressable role="button" onPress={() => choose(null)} className="min-h-11 justify-center">
                 <Text className={`${type} text-base text-accent underline`}>{homeCopy.materialsClear}</Text>
               </Pressable>
             ) : null}
           </View>
-          <View className="gap-y-10 sm:-mx-3 sm:flex-row sm:flex-wrap">
+          <View className="gap-y-12 sm:-mx-3 sm:flex-row sm:flex-wrap">
             {shown.map((product) => (
-              <View key={product.slug} className="sm:w-1/2 sm:px-3 lg:w-1/3"><IndexCard product={product} links={links} /></View>
+              <View key={product.slug} className="sm:w-1/2 sm:px-3 lg:w-1/3">
+                <IndexCard product={product} links={links} material={material} materialsLabel={homeCopy.cardMaterials} alt={`${product.title}, ${productCopy.galleryPackshot}`} />
+              </View>
             ))}
           </View>
         </Section>
@@ -182,7 +213,7 @@ export function IndexHome({ base, products }: { base: string; products: readonly
           <Photo image={heroImage('showroom-hero')} alt={homeCopy.serviceImageAlt} className="aspect-[4/3] w-full bg-surface-sunken md:aspect-video" sizes="100vw" />
           <View className="gap-3 md:flex-row md:gap-12">
             <H2 id="index-service" className={`${wide} my-0 text-3xl font-bold md:basis-1/3`}>{homeCopy.serviceHeading}</H2>
-            <P className={`${type} my-0 max-w-content-measure text-lg leading-relaxed text-text-muted md:basis-2/3`}>{homeCopy.serviceBody}</P>
+            <P className={`${type} my-0 max-w-content-measure text-pretty text-lg leading-relaxed text-text-muted md:basis-2/3`}>{homeCopy.serviceBody}</P>
           </View>
         </Section>
       </Main>
