@@ -28,11 +28,11 @@ Left behind (spec §W4, law 11): age gate and `birthYear`, Amazon, phone and SMS
 | `packages/ui/auth-marks.tsx` | Apple and Google marks as SVG |
 | `apps/web/app/(shell)/account/*/page.tsx`, `apps/mobile/app/(tabs)/account/*.tsx` | Route files for the five stack screens |
 
-### Dependencies added (catalog, all past pnpm's 24-hour gate)
+### Dependencies added (catalog)
 
 | Package | Version | Where |
 | --- | --- | --- |
-| `better-auth`, `@better-auth/passkey` | 1.7.28 now, 1.7.29 once the gate clears at 2026-11-29T16:31Z (ADR 0010) | `packages/auth` |
+| `better-auth`, `@better-auth/passkey` | 1.7.29 (ADR 0010), installed at 16:33Z after pnpm's 24-hour release-age gate cleared; no bypass | `packages/auth` |
 | `expo-secure-store` | 58.0.3 | app, mobile |
 | `expo-apple-authentication` | 58.0.3 | app, mobile |
 | `expo-auth-session` | 58.0.20 | app, mobile |
