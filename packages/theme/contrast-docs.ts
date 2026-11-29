@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import {
   FORBIDDEN, PAIRS, THRESHOLD, measureAll, measureForbidden, resolveToken, toHex, type Measurement, type Pair,
 } from './contrast.ts';
+import { measureAllNative, type NativeMeasurement } from './native-contrast.ts';
+import { MATERIAL_ROLES, SWIFTUI_COLORS, roleHex, roleToken, type RoleSource } from './native-roles.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -46,7 +48,57 @@ function forbiddenTable(ids?: ReadonlySet<string>): string {
   return lines.join('\n');
 }
 
+// Two decimals, rounded down, so a ratio shown as 7.00 always clears 7:1.
+const floor2 = (n: number) => (Math.floor(n * 100) / 100).toFixed(2);
+
+function sourceCell(source: RoleSource): string {
+  const l = roleToken(source, 'light');
+  const d = roleToken(source, 'dark');
+  const name = (t: { token: string; scheme: string }, scheme: string) => (t.scheme === scheme ? `\`${t.token}\`` : `\`${t.token}\` (${t.scheme})`);
+  return `${name(l, 'light')} ${roleHex(source, 'light')} | ${name(d, 'dark')} ${roleHex(source, 'dark')}`;
+}
+
+function roleMap(roles: Record<string, RoleSource>): string {
+  const lines = ['| Role | Light | Dark |', '|---|---|---|'];
+  for (const [role, source] of Object.entries(roles)) lines.push(`| \`${role}\` | ${sourceCell(source)} |`);
+  return lines.join('\n');
+}
+
+const verdict = (m: NativeMeasurement, level: 'aa' | 'aaa') => {
+  if (m.pair.role === 'decorative' || m.pair.role === 'disabled') return 'exempt';
+  if (level === 'aa') return m.passAA ? 'pass' : 'FAIL';
+  return m.passAAA === undefined ? 'n/a' : m.passAAA ? 'pass' : 'fail';
+};
+
+function nativeTable(rows: readonly NativeMeasurement[]): string {
+  const lines = [
+    '| Pair | Mode | Foreground | Background | Ratio | Role | AA | AAA | Control |',
+    '|---|---|---|---|---:|---|---|---|---|',
+  ];
+  for (const m of rows) {
+    const bg = m.pair.bg.map((l) => (typeof l === 'string' ? l : `${l[0]} at ${Math.round(l[1] * 100)}%`)).join(' + ');
+    const aa = `${verdict(m, 'aa')} (${m.aa})`;
+    const aaa = m.aaa === undefined ? verdict(m, 'aaa') : `${verdict(m, 'aaa')} (${m.aaa})`;
+    const control = m.pair.reason ? `${m.pair.control}; ${m.pair.reason}` : m.pair.control;
+    const src = m.pair.source.startsWith('http') ? `[spec](${m.pair.source})` : `\`${m.pair.source}\``;
+    lines.push(`| ${m.pair.id} | ${m.scheme} | \`${m.pair.fg}\` ${m.fgHex} | \`${bg}\` ${m.bgHex} | ${floor2(m.ratio)} | ${m.pair.role} | ${aa} | ${aaa} | ${control} (${src}) |`);
+  }
+  return lines.join('\n');
+}
+
+function nativeSummary(rows: readonly NativeMeasurement[]): string {
+  const rated = rows.filter((m) => m.pair.role !== 'decorative' && m.pair.role !== 'disabled');
+  const aaFail = rated.filter((m) => !m.passAA).length;
+  const aaaRated = rated.filter((m) => m.passAAA !== undefined);
+  const aaaPass = aaaRated.filter((m) => m.passAAA).length;
+  return [
+    `- ${rows.length} measured rows (${rows.length / 2} pairs, light and dark): ${rated.length - aaFail} pass AA, ${aaFail} fail AA, ${rows.length - rated.length} exempt (decorative).`,
+    `- AAA (SC 1.4.6, text rows only): ${aaaPass} of ${aaaRated.length} pass. UI rows have no AAA level.`,
+  ].join('\n');
+}
+
 export function blocks(): Record<string, string> {
+  const native = measureAllNative();
   const all = measureAll(PAIRS);
   const contract = all.filter((m) => m.pair.id.startsWith('contract:'));
   const usage = all.filter((m) => !m.pair.id.startsWith('contract:'));
@@ -69,11 +121,19 @@ export function blocks(): Record<string, string> {
     forbidden: forbiddenTable(),
     'design-system-pairs': [HEAD, ...newRows.map(row)].join('\n'),
     'design-system-forbidden': forbiddenTable(newForbidden),
+    'native-summary': nativeSummary(native),
+    'material-roles': roleMap(MATERIAL_ROLES),
+    'swiftui-colors': roleMap(SWIFTUI_COLORS),
+    'native-material': nativeTable(native.filter((m) => m.pair.toolkit === 'material')),
+    'native-swiftui': nativeTable(native.filter((m) => m.pair.toolkit === 'swiftui')),
   };
 }
 
 const DOCS: Record<string, readonly string[]> = {
-  'docs/design/CONTRAST.md': ['summary', 'usage', 'contract', 'forbidden'],
+  'docs/design/CONTRAST.md': [
+    'summary', 'usage', 'contract', 'forbidden',
+    'native-summary', 'material-roles', 'swiftui-colors', 'native-material', 'native-swiftui',
+  ],
   'docs/DESIGN_SYSTEM.md': ['design-system-pairs', 'design-system-forbidden'],
 };
 
