@@ -1,3 +1,4 @@
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
 import { PAYLOAD_MODULE } from "../../modules/payload"
@@ -203,8 +204,19 @@ export const syncPayloadDocumentsStep = createStep(
       // 3. Deletes run last, so nothing after them in this step can fail and
       // leave a half-undone delete. Values go before their option: the
       // option relationship is required.
+      // An option a deleted product used goes only if Medusa no longer has
+      // it: options are shared, and another product may still use it.
+      const candidates = storedOptions.flatMap((o) => (staleOptionPayloadIds.has(String(o.id)) && o.medusaId && !options.has(o.medusaId) ? [o.medusaId] : []))
+      const stillInMedusa = new Set<string>()
+      if (candidates.length > 0) {
+        const query = container.resolve(ContainerRegistrationKeys.QUERY)
+        const { data } = await query.graph({ entity: "product_option", fields: ["id"], filters: { id: candidates } })
+        for (const option of data as { id: string }[]) stillInMedusa.add(option.id)
+      }
       const deletedOptions = storedOptions.filter(
-        (o) => (o.medusaId && input.deleted_option_ids.includes(o.medusaId)) || (staleOptionPayloadIds.has(String(o.id)) && o.medusaId && !options.has(o.medusaId)),
+        (o) =>
+          (o.medusaId && input.deleted_option_ids.includes(o.medusaId)) ||
+          (o.medusaId !== undefined && o.medusaId !== null && candidates.includes(o.medusaId) && !stillInMedusa.has(o.medusaId)),
       )
       // Values Medusa no longer has under a synced option.
       const keptValueIds = new Set([...valuePayloadIds.values()].map(String))

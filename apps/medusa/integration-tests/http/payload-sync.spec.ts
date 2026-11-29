@@ -214,6 +214,34 @@ medusaIntegrationTestRunner({
         expect(values.totalDocs).toBe(0)
       })
 
+      // Deleting a product keeps a shared option another product still uses.
+      const { result: shared } = await createProductOptionsWorkflow(container).run({ input: { product_options: [{ title: "Leg finish", values: ["oak", "walnut"] }] } })
+      const sharedId = shared[0]!.id
+      const twoProducts = await createProductsWorkflow(container).run({
+        input: {
+          products: ["shared-one", "shared-two"].map((handle) => ({
+            title: handle,
+            handle,
+            shipping_profile_id: profile!.id,
+            options: [{ id: sharedId }],
+            variants: [{ title: "Oak", options: { "Leg finish": "oak" }, prices: [{ currency_code: "usd", amount: 100 }] }],
+          })),
+        },
+      })
+      const [one, two] = twoProducts.result.map((p) => p.id)
+      await eventually(async () => {
+        await expectMirrored(one!)
+        await expectMirrored(two!)
+      })
+      await deleteProductsWorkflow(container).run({ input: { ids: [one!] } })
+      await eventually(async () => {
+        expect(await byMedusaId("products", one!)).toBeUndefined()
+        expect(await byMedusaId("product-options", sharedId)).toBeDefined()
+        await expectMirrored(two!)
+      })
+      await deleteProductsWorkflow(container).run({ input: { ids: [two!] } })
+      await deleteProductOptionsWorkflow(container).run({ input: { ids: [sharedId] } })
+
       // Delete the product: its document, its option and the option's values go.
       const productDoc = (await byMedusaId("products", productId))!
       await deleteProductsWorkflow(container).run({ input: { ids: [productId] } })
