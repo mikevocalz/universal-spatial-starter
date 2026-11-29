@@ -1,0 +1,297 @@
+// The W5 done-when paths against a real Postgres, through the same request
+// handler apps/web mounts at /payload-api:
+//
+// 1. A merchandiser with no code access edits the home page, reorders its
+//    bento, publishes, and the page the web and the app read changes.
+// 2. A merchandiser swaps a product's 3D model, approves it, and the product
+//    the storefront reads carries the new model on the next read.
+//
+// Bunny Storage and CDN are replaced by an in-memory store at the fetch
+// boundary, so uploads run the real hooks. Same throwaway-database rules as
+// integration.test.ts; node --test runs the files one at a time
+// (--test-concurrency=1) because both drop the "payload" schema.
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import type { Payload } from 'payload';
+import { pageView, productView, type Section } from '@acme/app/content/model';
+import { glbFixture } from './glb-fixture.ts';
+import { applyTestEnv, TEST_ENV } from './load-config.ts';
+
+const databaseUrl = process.env.ATELIER_TEST_DATABASE_URL;
+const ORIGIN = TEST_ENV.BETTER_AUTH_URL;
+const CDN = 'https://cdn.atelier.test';
+
+function assertThrowaway(url: string): void {
+  const parsed = new URL(url);
+  const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(parsed.hostname);
+  if (!local || !/_test$/.test(parsed.pathname)) {
+    throw new Error(`ATELIER_TEST_DATABASE_URL must name a local database ending in _test; got host ${parsed.hostname}, database ${parsed.pathname}.`);
+  }
+}
+
+type Jar = Map<string, string>;
+
+describe('storefront content on Postgres', { skip: databaseUrl === undefined ? 'ATELIER_TEST_DATABASE_URL is not set' : false }, () => {
+  let payload: Payload;
+  let handlePayloadRequest: typeof import('../handler.ts').handlePayloadRequest;
+  const bunny = new Map<string, Uint8Array>();
+  const realFetch = globalThis.fetch;
+  const jars: Record<'merchandiser' | 'designer' | 'customer', Jar> = { merchandiser: new Map(), designer: new Map(), customer: new Map() };
+
+  async function call(path: string, init: { method?: string; body?: unknown; form?: FormData; jar?: Jar } = {}): Promise<Response> {
+    const headers = new Headers({ origin: ORIGIN });
+    if (init.body !== undefined) headers.set('content-type', 'application/json');
+    if (init.jar !== undefined && init.jar.size > 0) headers.set('cookie', [...init.jar].map(([k, v]) => `${k}=${v}`).join('; '));
+    const response = await handlePayloadRequest(
+      new Request(`${ORIGIN}${path}`, {
+        method: init.method ?? (init.body === undefined && init.form === undefined ? 'GET' : 'POST'),
+        headers,
+        ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : init.form !== undefined ? { body: init.form } : {}),
+      }),
+    );
+    if (init.jar !== undefined) {
+      for (const cookie of response.headers.getSetCookie()) {
+        const [pair] = cookie.split(';');
+        const at = pair!.indexOf('=');
+        init.jar.set(pair!.slice(0, at), pair!.slice(at + 1));
+      }
+    }
+    return response;
+  }
+
+  async function staff(role: 'merchandiser' | 'designer' | 'customer'): Promise<void> {
+    const email = `${role}@atelier.test`;
+    const signUp = await call('/payload-api/auth/sign-up/email', { body: { email, password: 'correct horse battery', name: role } });
+    assert.equal(signUp.status, 200, await signUp.clone().text());
+    if (role !== 'customer') {
+      const { docs } = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      await payload.update({ collection: 'users', id: docs[0]!.id, data: { role } as never, overrideAccess: true });
+    }
+    const signIn = await call('/payload-api/auth/sign-in/email', { body: { email, password: 'correct horse battery' }, jar: jars[role] });
+    assert.equal(signIn.status, 200);
+  }
+
+  /** The published home page as an anonymous visitor reads it over REST. */
+  async function anonymousHome(): Promise<Record<string, unknown>> {
+    const response = await call('/payload-api/pages?where[slug][equals]=home&depth=2&limit=1');
+    assert.equal(response.status, 200);
+    const { docs } = (await response.json()) as { docs: Record<string, unknown>[] };
+    assert.equal(docs.length, 1);
+    return docs[0]!;
+  }
+
+  async function anonymousProduct(handle: string): Promise<Record<string, unknown>> {
+    const response = await call(`/payload-api/products?where[handle][equals]=${handle}&depth=2&limit=1`);
+    assert.equal(response.status, 200);
+    const { docs } = (await response.json()) as { docs: Record<string, unknown>[] };
+    assert.equal(docs.length, 1);
+    return docs[0]!;
+  }
+
+  const bentoOf = (sections: readonly Section[] | undefined) => {
+    const bento = sections?.find((s) => s.kind === 'bento');
+    assert.ok(bento && bento.kind === 'bento', 'the page has no bento section');
+    return bento.modules.map((m) => `${m.id}:${m.compactOrder}`);
+  };
+
+  const glbForm = (glb: Uint8Array, data: Record<string, unknown>) => {
+    const form = new FormData();
+    form.append('file', new Blob([new Uint8Array(glb)], { type: 'model/gltf-binary' }), 'arc-sofa.glb');
+    form.append('_payload', JSON.stringify(data));
+    return form;
+  };
+
+  before(async () => {
+    assertThrowaway(databaseUrl!);
+    process.env.DATABASE_URL = databaseUrl!;
+    process.env.BUNNY_STORAGE_ZONE = 'atelier-test';
+    process.env.BUNNY_STORAGE_PASSWORD = 'test-only-storage-key';
+    process.env.BUNNY_CDN_URL = CDN;
+    applyTestEnv();
+    // Bunny Storage at the fetch boundary; everything else goes out as usual.
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      if (!url.hostname.endsWith('storage.bunnycdn.com')) return realFetch(input as never, init);
+      const key = decodeURIComponent(url.pathname.replace(/^\/atelier-test\//, ''));
+      if (init?.method === 'PUT') {
+        bunny.set(key, new Uint8Array(init.body as Uint8Array));
+        return new Response('', { status: 201 });
+      }
+      if (init?.method === 'DELETE') {
+        for (const k of [...bunny.keys()]) if (k.startsWith(key)) bunny.delete(k);
+        return new Response('', { status: 200 });
+      }
+      const body = bunny.get(key);
+      return body ? new Response(new Uint8Array(body)) : new Response('', { status: 404 });
+    }) as typeof fetch;
+
+    const payloadModule = await import('payload');
+    ({ handlePayloadRequest } = await import('../handler.ts'));
+    const { default: built } = await import('../payload.config.ts');
+    payload = await payloadModule.getPayload({ config: await built });
+    const { sql } = await import('@payloadcms/db-postgres');
+    const db = payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<unknown> } };
+    await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
+    const { migrations } = await import('../migrations/index.ts');
+    await payload.db.migrate({ migrations: migrations as never });
+
+    const { seedContent } = await import('../seed/content.ts');
+    const first = await seedContent(payload, { catalogPhotos: false });
+    assert.deepEqual(first, { media: 24, materials: 12, products: 50, pages: 1 });
+    await staff('merchandiser');
+    await staff('designer');
+    await staff('customer');
+  });
+
+  after(async () => {
+    globalThis.fetch = realFetch;
+    await payload?.destroy();
+  });
+
+  it('seeds once: a second run creates nothing', async () => {
+    const { seedContent } = await import('../seed/content.ts');
+    assert.deepEqual(await seedContent(payload, { catalogPhotos: false }), { media: 0, materials: 0, products: 0, pages: 0 });
+    // The bundled photographs went to Bunny under their own keys.
+    assert.ok([...bunny.keys()].some((key) => key.endsWith('arc-sofa-lifestyle-1264.webp')));
+  });
+
+  it('serves the seeded home page to web and the app with the same bento', async () => {
+    const home = await anonymousHome();
+    const web = pageView(home, 'web');
+    const app = pageView(home, 'app');
+    assert.equal(web?.hero?.heading, 'Furniture made to stay');
+    assert.deepEqual(bentoOf(web?.sections), ['room:1', 'material:2', 'daybed:3', 'walnut:4', 'dining:5']);
+    assert.deepEqual(bentoOf(app?.sections), bentoOf(web?.sections));
+    const room = web?.sections.find((s) => s.kind === 'bento');
+    assert.ok(room?.kind === 'bento');
+    assert.deepEqual(room.modules[0]!.image, { kind: 'bundled', key: 'products/arc-sofa-lifestyle', alt: 'Arc Modular Sofa in a room' });
+    const rail = web?.sections.find((s) => s.kind === 'productRail');
+    assert.equal(rail?.kind === 'productRail' && rail.products.length, 6);
+  });
+
+  it('lets a merchandiser reorder the bento as a draft, then publish it', async () => {
+    const home = await anonymousHome();
+    const bento = (home.layout as { blockType: string; modules: Record<string, unknown>[] }[]).find((b) => b.blockType === 'bento')!;
+    // Swap the two 5x1 modules: the desktop grid still tiles, the phone order changes.
+    const [room, material, daybed, ...rest] = bento.modules;
+    const reordered = [room, daybed, material, ...rest].map((m) => ({ ...m!, image: (m!.image as { id: number }).id }));
+    const layout = (home.layout as Record<string, unknown>[]).map((block) =>
+      block.blockType === 'bento' ? { ...block, modules: reordered } : block.blockType === 'productRail' ? { ...block, products: (block.products as { id: number }[]).map((p) => p.id) } : block,
+    );
+    const heroMedia = ((home.hero as { media: { id: number } }).media).id;
+
+    const draft = await call(`/payload-api/pages/${home.id}?draft=true`, { method: 'PATCH', jar: jars.merchandiser, body: { layout, hero: { ...(home.hero as object), media: heroMedia }, _status: 'draft' } });
+    assert.equal(draft.status, 200, await draft.clone().text());
+    // Visitors still see the published order.
+    assert.deepEqual(bentoOf(pageView(await anonymousHome(), 'web')?.sections), ['room:1', 'material:2', 'daybed:3', 'walnut:4', 'dining:5']);
+
+    const published = await call(`/payload-api/pages/${home.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { layout, hero: { ...(home.hero as object), media: heroMedia }, _status: 'published' } });
+    assert.equal(published.status, 200, await published.clone().text());
+    const after = await anonymousHome();
+    assert.deepEqual(bentoOf(pageView(after, 'web')?.sections), ['room:1', 'daybed:2', 'material:3', 'walnut:4', 'dining:5']);
+    assert.deepEqual(bentoOf(pageView(after, 'app')?.sections), ['room:1', 'daybed:2', 'material:3', 'walnut:4', 'dining:5']);
+  });
+
+  it('refuses a bento that breaks the register, and a customer editing the page', async () => {
+    const home = await anonymousHome();
+    const bento = (home.layout as { blockType: string; modules: Record<string, unknown>[] }[]).find((b) => b.blockType === 'bento')!;
+    const twoLeads = bento.modules.map((m) => ({ ...m, dominant: true, image: (m.image as { id: number }).id }));
+    const layout = [{ ...bento, modules: twoLeads }];
+    const refused = await call(`/payload-api/pages/${home.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { layout } });
+    assert.equal(refused.status, 400);
+    assert.match(await refused.text(), /exactly one module must be dominant/);
+
+    const customer = await call(`/payload-api/pages/${home.id}`, { method: 'PATCH', jar: jars.customer, body: { title: 'Mine now' } });
+    assert.equal(customer.status, 403);
+    const anonymous = await call(`/payload-api/pages/${home.id}`, { method: 'PATCH', body: { title: 'Mine now' } });
+    assert.equal(anonymous.status, 403);
+  });
+
+  it('shows a product model only once it is approved, and the swapped model after approval', async () => {
+    const product = await anonymousProduct('arc-sofa');
+    assert.equal(productView(product, 'web')?.model, null);
+
+    // A designer uploads the model; it starts in review.
+    const upload = await call('/payload-api/spatial-models', {
+      jar: jars.designer,
+      form: glbForm(glbFixture({ sizeM: [2.9, 0.7, 1.3], materials: ['Upholstery', 'Plinth'] }), { title: 'Arc Modular Sofa' }),
+    });
+    assert.equal(upload.status, 201, await upload.clone().text());
+    const model = ((await upload.json()) as { doc: { id: number; status: string; url: string; materialSlots: { name: string }[]; boundsMm: { width: number } } }).doc;
+    assert.equal(model.status, 'in-review');
+    assert.deepEqual(model.materialSlots.map((s) => s.name), ['Upholstery', 'Plinth']);
+    assert.equal(model.boundsMm.width, 2900);
+    assert.ok(model.url.startsWith(`${CDN}/spatial-models/model-`));
+
+    // The merchandiser assigns it and maps a material option onto a slot.
+    const bouclé = (await payload.find({ collection: 'materials' as never, where: { key: { equals: 'ivory-boucle' } }, overrideAccess: true })).docs[0] as { id: number };
+    const badSlot = await call(`/payload-api/products/${product.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { spatialModel: model.id, materialMappings: [{ optionValue: 'ivory-boucle', material: bouclé.id, slot: 'Cushion' }] } });
+    assert.equal(badSlot.status, 400);
+    const badSlotBody = (await badSlot.json()) as { errors: { data: { errors: { message: string }[] } }[] };
+    assert.match(badSlotBody.errors[0]!.data.errors[0]!.message, /^The model has no material named "Cushion"\. Its materials are: Upholstery, Plinth\.$/);
+    const assigned = await call(`/payload-api/products/${product.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { spatialModel: model.id, materialMappings: [{ optionValue: 'ivory-boucle', material: bouclé.id, slot: 'Upholstery' }], _status: 'published' } });
+    assert.equal(assigned.status, 200, await assigned.clone().text());
+    // Staff see the scale check on the edit screen: the model matches 2900 x 700 x 1300.
+    const staffRead = (await (await call(`/payload-api/products/${product.id}`, { jar: jars.merchandiser })).json()) as { modelFit: string };
+    assert.match(staffRead.modelFit, /matches the declared dimensions/);
+    // Still in review, so customers see no model.
+    assert.equal(productView(await anonymousProduct('arc-sofa'), 'web')?.model, null);
+
+    // Customers cannot approve; the merchandiser can.
+    assert.equal((await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.customer, body: { status: 'approved' } })).status, 403);
+    const approve = await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { status: 'approved' } });
+    assert.equal(approve.status, 200, await approve.clone().text());
+    const first = productView(await anonymousProduct('arc-sofa'), 'app')?.model;
+    assert.equal(first?.url, model.url);
+    assert.deepEqual(first?.materialSlots, ['Upholstery', 'Plinth']);
+
+    // The designer replaces the file: a fresh URL, back in review, scale and credit kept.
+    await payload.update({ collection: 'spatial-models' as never, id: model.id, data: { scale: 1, credit: { author: 'ATELIER studio' } } as never, overrideAccess: true });
+    const replace = await call(`/payload-api/spatial-models/${model.id}`, {
+      method: 'PATCH',
+      jar: jars.designer,
+      form: glbForm(glbFixture({ sizeM: [2.9, 0.7, 1.3], materials: ['Upholstery', 'Plinth'], triangles: 2 }), {}),
+    });
+    assert.equal(replace.status, 200, await replace.clone().text());
+    const replaced = ((await replace.json()) as { doc: { status: string; url: string; triangles: number; credit: { author: string } } }).doc;
+    assert.equal(replaced.status, 'in-review');
+    assert.notEqual(replaced.url, model.url);
+    assert.equal(replaced.triangles, 2);
+    assert.equal(replaced.credit.author, 'ATELIER studio');
+    assert.equal(productView(await anonymousProduct('arc-sofa'), 'web')?.model, null);
+
+    assert.equal((await call(`/payload-api/spatial-models/${model.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { status: 'approved' } })).status, 200);
+    const swapped = productView(await anonymousProduct('arc-sofa'), 'web')?.model;
+    assert.equal(swapped?.url, replaced.url);
+    // The old file is gone from Bunny; the new one is there.
+    const key = (url: string) => decodeURIComponent(new URL(url).pathname.slice(1));
+    assert.equal(bunny.has(key(model.url)), false);
+    assert.equal(bunny.has(key(replaced.url)), true);
+  });
+
+  it('keeps drafts and unapproved models out of anonymous reads', async () => {
+    const drafts = (await (await call('/payload-api/products?where[_status][equals]=draft&limit=100')).json()) as { totalDocs: number };
+    assert.equal(drafts.totalDocs, 0);
+    const staffDrafts = (await (await call('/payload-api/products?draft=true&where[_status][equals]=draft&limit=100', { jar: jars.merchandiser })).json()) as { totalDocs: number };
+    assert.equal(staffDrafts.totalDocs, 44);
+    const glb = Buffer.from(glbFixture({ sizeM: [1, 1, 1], materials: [] }));
+    await payload.create({ collection: 'spatial-models' as never, data: { title: 'Unreviewed', notes: 'Back legs float' } as never, file: { data: glb, name: 'x.glb', size: glb.byteLength, mimetype: 'model/gltf-binary' }, overrideAccess: true });
+    const models = (await (await call('/payload-api/spatial-models?limit=100')).json()) as { docs: { title: string; status: string; notes?: unknown }[] };
+    assert.deepEqual(models.docs.map((m) => [m.title, m.status, m.notes]), [['Arc Modular Sofa', 'approved', undefined]]);
+    const staffModels = (await (await call('/payload-api/spatial-models?limit=100&sort=id', { jar: jars.designer })).json()) as { docs: { title: string; notes?: unknown }[] };
+    assert.deepEqual(staffModels.docs.map((m) => [m.title, m.notes ?? null]), [['Arc Modular Sofa', null], ['Unreviewed', 'Back legs float']]);
+  });
+
+  it('rolls the W5 migration down and up again', async () => {
+    const { migrations } = await import('../migrations/index.ts');
+    const w5 = migrations.find((m) => m.name.endsWith('_storefront_content'))!;
+    const drizzle = (payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: unknown[] }> } }).drizzle;
+    const { sql } = await import('@payloadcms/db-postgres');
+    await w5.down({ db: drizzle, payload, req: {} } as never);
+    const gone = await drizzle.execute(sql`SELECT to_regclass('payload.pages') AS t`);
+    assert.equal((gone.rows[0] as { t: unknown }).t, null);
+    await w5.up({ db: drizzle, payload, req: {} } as never);
+    const back = await drizzle.execute(sql`SELECT to_regclass('payload.pages') AS t`);
+    assert.equal((back.rows[0] as { t: unknown }).t, 'payload.pages');
+  });
+});

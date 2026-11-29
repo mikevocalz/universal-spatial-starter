@@ -1,0 +1,219 @@
+// The storefront's reading of Payload content: page and product documents in,
+// typed sections out. Web and the app render the same sections, so this
+// module decides what each surface shows and imports no React, no images and
+// nothing from Payload (the REST JSON and the Local API return one shape).
+import { bentoProblems, bentoSpecFromRows, type BentoModuleSpec, type BentoRegisterId } from '@acme/ui/bento/rules';
+import { isImageKey, type ImageKey } from '@acme/assets/images/keys';
+
+/** Where a section draws. The app never sees a web-only block. */
+export type Surface = 'web' | 'app';
+
+/** A photograph to draw: the copy the app bundles, or the CDN file. */
+export type ImageRef = { readonly kind: 'bundled'; readonly key: ImageKey; readonly alt: string } | { readonly kind: 'remote'; readonly url: string; readonly alt: string };
+
+export interface Link {
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface ApprovedModel {
+  readonly id: string;
+  readonly title: string;
+  readonly url: string;
+  readonly scale: number;
+  readonly position: readonly [number, number, number];
+  readonly rotation: readonly [number, number, number];
+  readonly materialSlots: readonly string[];
+}
+
+export interface BentoModuleView extends BentoModuleSpec {
+  readonly title: string;
+  readonly body: string;
+  readonly image: ImageRef | null;
+}
+
+export interface ProductCard {
+  readonly handle: string;
+  readonly title: string;
+  readonly collection: string;
+  readonly image: ImageRef | null;
+}
+
+export type Hero =
+  | { readonly impact: 'high' | 'medium'; readonly heading: string; readonly body: string; readonly image: ImageRef | null; readonly action: Link | null }
+  | { readonly impact: 'low'; readonly heading: string; readonly body: string; readonly action: Link | null };
+
+export type Section =
+  | { readonly kind: 'bento'; readonly key: string; readonly register: BentoRegisterId; readonly heading: string; readonly modules: readonly BentoModuleView[] }
+  | { readonly kind: 'content'; readonly key: string; readonly heading: string; readonly paragraphs: readonly string[] }
+  | { readonly kind: 'media'; readonly key: string; readonly image: ImageRef; readonly caption: string }
+  | { readonly kind: 'cta'; readonly key: string; readonly heading: string; readonly body: string; readonly action: Link }
+  | { readonly kind: 'productRail'; readonly key: string; readonly heading: string; readonly products: readonly ProductCard[] }
+  | { readonly kind: 'model'; readonly key: string; readonly heading: string; readonly model: ApprovedModel };
+
+export interface PageView {
+  readonly title: string;
+  readonly hero: Hero | null;
+  readonly sections: readonly Section[];
+}
+
+export interface ProductView {
+  readonly handle: string;
+  readonly title: string;
+  readonly collection: string;
+  readonly designNote: string;
+  readonly care: string;
+  readonly dimensionsMm: { readonly width: number; readonly depth: number; readonly height: number } | null;
+  readonly gallery: readonly ImageRef[];
+  readonly materials: readonly { readonly key: string; readonly name: string; readonly swatch: ImageRef | null }[];
+  readonly model: ApprovedModel | null;
+  readonly arPlacement: 'floor' | 'wall';
+  readonly sections: readonly Section[];
+}
+
+type Doc = Record<string, unknown>;
+
+const isDoc = (value: unknown): value is Doc => typeof value === 'object' && value !== null && !Array.isArray(value);
+const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+const num = (value: unknown, fallback: number): number => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+const docs = (value: unknown): Doc[] => (Array.isArray(value) ? value.filter(isDoc) : []);
+const idText = (value: unknown): string => (typeof value === 'number' || typeof value === 'string' ? String(value) : '');
+
+function link(value: unknown): Link | null {
+  if (!isDoc(value)) return null;
+  const label = text(value.label).trim();
+  const href = text(value.href).trim();
+  return label && href.startsWith('/') ? { label, href } : null;
+}
+
+/** A Media record as a photograph, or null while it is only an id or has no bytes anywhere. */
+export function imageRef(media: unknown): ImageRef | null {
+  if (!isDoc(media)) return null;
+  const alt = text(media.alt);
+  if (isImageKey(media.starterAsset)) return { kind: 'bundled', key: media.starterAsset, alt };
+  const url = text(media.url);
+  return /^https:\/\//.test(url) ? { kind: 'remote', url, alt } : null;
+}
+
+const vector = (value: unknown, fallback: number): [number, number, number] => {
+  const v = isDoc(value) ? value : {};
+  return [num(v.x, fallback), num(v.y, fallback), num(v.z, fallback)];
+};
+
+/**
+ * A 3D model the customer may see. Anything else is null: an id the read
+ * rules left unpopulated, a model in review, or one whose file never reached
+ * the CDN. The product page, the configurator and AR all ask this function.
+ */
+export function approvedModel(model: unknown): ApprovedModel | null {
+  if (!isDoc(model) || model.status !== 'approved') return null;
+  const url = text(model.url);
+  if (!/^https:\/\//.test(url)) return null;
+  return {
+    id: idText(model.id),
+    title: text(model.title),
+    url,
+    scale: num(model.scale, 1),
+    position: vector(model.position, 0),
+    rotation: vector(model.rotation, 0),
+    materialSlots: docs(model.materialSlots).map((slot) => text(slot.name)).filter(Boolean),
+  };
+}
+
+function bentoSection(block: Doc, key: string): Section | null {
+  const rows = docs(block.modules);
+  const specs = bentoSpecFromRows(rows);
+  const register = text(block.register) as BentoRegisterId;
+  // The CMS validated this on save; a document that still breaks the register
+  // (an older version, a hand edit) is left out rather than drawn wrong.
+  if (bentoProblems({ register, modules: specs }).length > 0) return null;
+  const modules = specs.map((spec, index) => {
+    const row = rows[index]!;
+    return { ...spec, title: text(row.title), body: text(row.body), image: imageRef(row.image) };
+  });
+  return { kind: 'bento', key, register, heading: text(block.heading), modules };
+}
+
+function productCard(product: unknown): ProductCard | null {
+  if (!isDoc(product) || !text(product.handle)) return null;
+  const first = docs(product.gallery)[0];
+  return { handle: text(product.handle), title: text(product.title), collection: text(product.collection), image: imageRef(first?.image) };
+}
+
+function section(block: Doc, index: number): Section | null {
+  const key = text(block.id) || `${text(block.blockType)}-${index}`;
+  switch (block.blockType) {
+    case 'bento':
+      return bentoSection(block, key);
+    case 'content': {
+      const paragraphs = text(block.body).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+      return paragraphs.length > 0 ? { kind: 'content', key, heading: text(block.heading), paragraphs } : null;
+    }
+    case 'mediaBlock': {
+      const image = imageRef(block.media);
+      return image ? { kind: 'media', key, image, caption: text(block.caption) } : null;
+    }
+    case 'cta': {
+      const action = link(block.action);
+      return action ? { kind: 'cta', key, heading: text(block.heading), body: text(block.body), action } : null;
+    }
+    case 'productRail': {
+      const products = (Array.isArray(block.products) ? block.products : []).map(productCard).filter((p): p is ProductCard => p !== null);
+      return products.length > 0 ? { kind: 'productRail', key, heading: text(block.heading), products } : null;
+    }
+    case 'model': {
+      const model = approvedModel(block.model);
+      return model ? { kind: 'model', key, heading: text(block.heading), model } : null;
+    }
+    default:
+      // A block type this build has no renderer for.
+      return null;
+  }
+}
+
+/** Blocks the app cannot draw. Mirrors `custom.surfaces: 'web'` in packages/payload/src/blocks; none today. */
+const WEB_ONLY_BLOCKS: ReadonlySet<string> = new Set<string>();
+
+export function sections(layout: unknown, surface: Surface): Section[] {
+  return docs(layout)
+    .filter((block) => surface === 'web' || !WEB_ONLY_BLOCKS.has(text(block.blockType)))
+    .map(section)
+    .filter((s): s is Section => s !== null);
+}
+
+function hero(value: unknown): Hero | null {
+  if (!isDoc(value)) return null;
+  const heading = text(value.heading);
+  if (value.impact === 'none' || !heading) return null;
+  const body = text(value.body);
+  const action = link(value.action);
+  if (value.impact === 'low') return { impact: 'low', heading, body, action };
+  return { impact: value.impact === 'medium' ? 'medium' : 'high', heading, body, image: imageRef(value.media), action };
+}
+
+/** A page for one surface, or null when the page is not meant for it. */
+export function pageView(page: unknown, surface: Surface): PageView | null {
+  if (!isDoc(page)) return null;
+  const target = text(page.surface) || 'both';
+  if (target !== 'both' && target !== surface) return null;
+  return { title: text(page.title), hero: hero(page.hero), sections: sections(page.layout, surface) };
+}
+
+export function productView(product: unknown, surface: Surface): ProductView | null {
+  if (!isDoc(product) || !text(product.handle)) return null;
+  const d = isDoc(product.dimensionsMm) ? product.dimensionsMm : null;
+  const dimensionsMm = d && typeof d.width === 'number' && typeof d.depth === 'number' && typeof d.height === 'number' ? { width: d.width, depth: d.depth, height: d.height } : null;
+  return {
+    handle: text(product.handle),
+    title: text(product.title),
+    collection: text(product.collection),
+    designNote: text(product.designNote),
+    care: text(product.care),
+    dimensionsMm,
+    gallery: docs(product.gallery).map((row) => imageRef(row.image)).filter((image): image is ImageRef => image !== null),
+    materials: (Array.isArray(product.materials) ? product.materials : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name), swatch: imageRef(m.swatch) })).filter((m) => m.key && m.name),
+    model: approvedModel(product.spatialModel),
+    arPlacement: product.arPlacement === 'wall' ? 'wall' : 'floor',
+    sections: sections(product.layout, surface),
+  };
+}

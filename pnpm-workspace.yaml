@@ -250,6 +250,7 @@ catalog:
   payload: 4.0.0-beta.12
   "@payloadcms/db-postgres": 4.0.0-beta.12
   "@payloadcms/ui": 4.0.0-beta.12
+  "@payloadcms/plugin-seo": 4.0.0-beta.12
   # The `next` line; `latest` (0.14.x) is the Payload 3 line.
   "@delmaredigital/payload-better-auth": 0.40.0-next.2
   # The better-auth family moves together: passkey peers better-auth exactly.
