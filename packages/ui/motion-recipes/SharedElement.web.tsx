@@ -1,0 +1,51 @@
+'use client';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { compileMotion, type CompiledMotion } from 'kinetrell/core';
+import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
+import { useInstanceStore, useStore } from '../use-instance-store';
+import { isMeasurable, type Rect } from './geometry.ts';
+import { compiledSharedElementVisible, sharedElementMotion } from './grammar.ts';
+import { motionRecipes } from './store.ts';
+import type { SharedElementSourceProps, SharedElementTargetProps } from './SharedElement.types.ts';
+
+const rectOf = (node: Element | null): Rect | null => {
+  if (!node) return null;
+  const r = node.getBoundingClientRect();
+  return { x: r.left, y: r.top, width: r.width, height: r.height };
+};
+
+export function SharedElementSource({ id, className, children }: SharedElementSourceProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => motionRecipes.registerSharedSource(id, async () => rectOf(ref.current)), [id]);
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Web: measured in a layout effect, so the flight's first frame is set before
+ * the browser paints the page. Server HTML renders the picture at rest.
+ */
+export function SharedElementTarget({ id, className, children }: SharedElementTargetProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const store = useInstanceStore<{ motion: CompiledMotion }>(() => ({ motion: compiledSharedElementVisible }));
+  const motion = useStore(store, (s) => s.motion);
+
+  useLayoutEffect(() => {
+    const first = motionRecipes.takeSharedSource(id);
+    const last = rectOf(ref.current);
+    if (first && isMeasurable(last)) store.setState({ motion: compileMotion(sharedElementMotion(first, last)) });
+  }, [id, store]);
+
+  return (
+    <div ref={ref} className={className}>
+      <GsapMotionProvider motion={motion} reducedMotion="system">
+        <Motion.div target="element" className="h-full w-full origin-top-left">
+          {children}
+        </Motion.div>
+      </GsapMotionProvider>
+    </div>
+  );
+}

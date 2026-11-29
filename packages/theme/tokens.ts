@@ -603,6 +603,75 @@ export const motionTokens = {
 
 export type MotionTokenName = keyof typeof motionTokens;
 
+// ---- kinetic motion (W1b: Kinetrell grammar) --------------------------------
+// Owned by the motion lane; docs/motion/GRAMMAR.md is the contract. Every
+// recipe in packages/ui/motion-recipes reads its numbers from here, so a
+// component never carries a raw duration, distance or scale. Durations are
+// milliseconds (Kinetrell's `durationMs`), distances are pt on native and CSS
+// px on web, eases are Kinetrell `EaseName`s (kinetrell/core
+// dist/core/index.d.mts:EaseName). There is no ease-in: exits use `settle`.
+//
+// Emitted as `--duration-kinetic-<step>` (:root) and `duration-kinetic-<step>`
+// utilities, so a CSS transition can share the scale.
+
+export const kineticMotion = {
+  duration: {
+    /** count bump */
+    micro: 160,
+    /** swatch crossfade, disclosure, scrim */
+    quick: 240,
+    /** shared element flight, drawer, bag travel, bento module */
+    standard: 320,
+    /** image reveal: the one slow beat on a screen */
+    narrative: 560,
+  },
+  ease: {
+    /** something arriving */
+    enter: 'cubic.out',
+    /** something moving between two places on screen */
+    move: 'cubic.inOut',
+    /** something leaving or coming to rest */
+    settle: 'quad.out',
+    /** scroll-scrubbed: the scroll position is the easing */
+    scrub: 'linear',
+  },
+  /** gap between two bento modules starting, ms (inside the 50-100 ms band) */
+  stagger: {
+    bento: 70,
+  },
+  distance: {
+    /** disclosure body settling under its row */
+    nudge: 8,
+    /** bento module rising into place */
+    rise: 24,
+    /** hero copy lifting away as the page scrolls */
+    lift: 48,
+  },
+  scale: {
+    /** image settling from slightly large as its veil draws back */
+    imageSettle: 1.06,
+    /** bag count bump */
+    bump: 1.18,
+    /** the bag token shrinking as it lands */
+    flightEnd: 0.35,
+    /** hero media pushing in as the page scrolls */
+    heroPush: 1.08,
+  },
+  /** hero media drift as yPercent of its own height, over the hero's scroll range */
+  parallax: {
+    hero: 12,
+  },
+  /** web drawer travel as xPercent of the panel's own width */
+  drawer: {
+    closedX: -100,
+  },
+  /** ScrollTrigger scrub lag, seconds (GSAP's unit) */
+  scrub: 0.6,
+} as const;
+
+export type KineticDuration = keyof typeof kineticMotion.duration;
+export type KineticEase = keyof typeof kineticMotion.ease;
+
 export const breakpoints = {
   sm: '40rem',
   md: '48rem',

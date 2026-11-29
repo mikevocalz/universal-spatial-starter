@@ -7,7 +7,7 @@ This documentation is written in **user journey order**, not in dependency order
 1. **[Architecture](ARCHITECTURE.md):** Three independent questions—what is the layout, what renders inside each panel, and who hosts the panel?
 2. **[Layouts](LAYOUT_SYSTEM.md):** Standard (`master/content/inspector`) and Game (`controls/stage/HUD`) are semantically different. Both survive phone/dual-screen/spatial changes.
 3. **[Components](COMPONENTS.md):** A stable React-facing API using Margelo's `api-design` criteria. Props describe requirements and preferences; resolved state is reported.
-4. **[Kinetrell Motion](KINETRELL_MOTION.md):** Why motion contracts, native Reanimated and browser GSAP/Lenis are coordinated instead of competing.
+4. **[Kinetrell Motion](KINETRELL_MOTION.md):** Why motion contracts, native Reanimated and browser GSAP/Lenis are coordinated instead of competing. The shipped grammar, tokens and recipes are in [motion/GRAMMAR.md](motion/GRAMMAR.md).
 5. **[Rive](RIVE.md):** Why a Rive artboard is an interactive renderer, not automatically a native semantic control or an engine panel.
 6. **[Camera & XR](CAMERA_AND_XR.md):** Center scan button, frame-based inference **and** native visionOS ARKit reference-object tracking, lifecycle, no simulated XR input.
 7. **[Mobile & Foldables](MOBILE_AND_FOLDABLES.md):** Moyo-inspired rail, split panes, inspector, reserved regions and iPhone Duo treatment.

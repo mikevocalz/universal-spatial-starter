@@ -3,8 +3,9 @@
 import { Link } from 'solito/link';
 import { useLayoutSize } from '@acme/ui';
 import { ArrowRight } from '@acme/ui/icons';
-import { ScrollView, Text, View } from '@acme/ui/tw';
+import { Text, View } from '@acme/ui/tw';
 import { RevealTarget, ShowcaseReveal } from './ShowcaseReveal';
+import { ShowcaseHero, ShowcaseScroll } from './ShowcaseScroll';
 import { SHOWCASE_DEMOS, type ShowcaseDemo } from './showcase-demos';
 
 export function ShowcaseScreen({ demos = SHOWCASE_DEMOS }: { demos?: readonly ShowcaseDemo[] }) {
@@ -12,33 +13,40 @@ export function ShowcaseScreen({ demos = SHOWCASE_DEMOS }: { demos?: readonly Sh
   const columns = size.width >= 640 ? 2 : 1;
   return (
     <ShowcaseReveal>
-      <ScrollView
-        className="flex-1 bg-ink-950"
+      <ShowcaseScroll
+        className="min-h-0 flex-1 bg-ink-950"
         contentContainerClassName="relative mx-auto w-full max-w-4xl gap-14 overflow-hidden px-4 py-12 md:px-6 md:py-20"
       >
-        <View aria-hidden className="absolute -right-32 -top-24 h-96 w-96 rounded-full bg-royal-500/15" />
-        <View aria-hidden className="absolute right-40 top-36 h-56 w-56 rounded-full bg-carolina-400/10" />
-        <View className="gap-8">
-          <View className="min-w-0 max-w-4xl gap-6">
-            <RevealTarget target="headline">
-              <View className="gap-5">
-                <Text className="text-xs font-semibold uppercase tracking-[0.28em] text-royal-300">Universal spatial starter</Text>
-                <Text role="heading" aria-level={1} className="font-display text-5xl leading-[1.02] text-silver-50 md:text-7xl">
-                  Premium interfaces for every dimension.
+        <ShowcaseHero
+          media={
+            <>
+              <View className="absolute -right-32 -top-24 h-96 w-96 rounded-full bg-royal-500/15" />
+              <View className="absolute right-40 top-36 h-56 w-56 rounded-full bg-carolina-400/10" />
+            </>
+          }
+        >
+          <View className="gap-8">
+            <View className="min-w-0 max-w-4xl gap-6">
+              <RevealTarget target="headline">
+                <View className="gap-5">
+                  <Text className="text-xs font-semibold uppercase tracking-[0.28em] text-royal-300">Universal spatial starter</Text>
+                  <Text role="heading" aria-level={1} className="font-display text-5xl leading-[1.02] text-silver-50 md:text-7xl">
+                    Premium interfaces for every dimension.
+                  </Text>
+                </View>
+              </RevealTarget>
+              <RevealTarget target="intro">
+                <Text className="max-w-3xl text-lg leading-8 text-silver-300 md:text-xl md:leading-9">
+                  One production-minded system for native controls, authored motion, real-time graphics and spatial computing—built with Expo and Next.js.
                 </Text>
-              </View>
-            </RevealTarget>
-            <RevealTarget target="intro">
-              <Text className="max-w-3xl text-lg leading-8 text-silver-300 md:text-xl md:leading-9">
-                One production-minded system for native controls, authored motion, real-time graphics and spatial computing—built with Expo and Next.js.
-              </Text>
-            </RevealTarget>
+              </RevealTarget>
+            </View>
+            <View className="gap-2 border-l-2 border-royal-500 bg-ink-900/80 px-5 py-4 shadow-card">
+              <Text className="font-display text-3xl text-silver-50">05</Text>
+              <Text className="text-xs font-semibold uppercase tracking-[0.18em] text-silver-400">Connected surfaces</Text>
+            </View>
           </View>
-          <View className="gap-2 border-l-2 border-royal-500 bg-ink-900/80 px-5 py-4 shadow-card">
-            <Text className="font-display text-3xl text-silver-50">05</Text>
-            <Text className="text-xs font-semibold uppercase tracking-[0.18em] text-silver-400">Connected surfaces</Text>
-          </View>
-        </View>
+        </ShowcaseHero>
 
         <RevealTarget target="demos">
           <View role="list" onLayout={onLayout} className="flex-row flex-wrap gap-4">
@@ -65,7 +73,7 @@ export function ShowcaseScreen({ demos = SHOWCASE_DEMOS }: { demos?: readonly Sh
             ))}
           </View>
         </RevealTarget>
-      </ScrollView>
+      </ShowcaseScroll>
     </ShowcaseReveal>
   );
 }
