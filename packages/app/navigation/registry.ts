@@ -62,6 +62,11 @@ export const NAV_REGISTRY = [
   { id: 'labs-game', contentGlobal: 'labs-game', path: '/game', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Game', icon: 'Gamepad2', apps: BOTH, flag: 'labs' },
   { id: 'labs-immersive', contentGlobal: 'labs-immersive', path: '/immersive', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Immersive', shortLabel: '3D', icon: 'Navigation', apps: BOTH, flag: 'labs' },
 
+  // W1 design directions: three looks on the home, product and bag screens (docs/design/DIRECTIONS.md). Web only, removed once the chosen direction ships.
+  { id: 'labs-directions-home', contentGlobal: 'labs-directions-home', path: '/labs/directions/[direction]', status: 'live', surfaces: ['stack'], label: 'Direction: home', apps: ['web'], flag: 'labs' },
+  { id: 'labs-directions-product', contentGlobal: 'labs-directions-product', path: '/labs/directions/[direction]/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction: product', apps: ['web'], flag: 'labs' },
+  { id: 'labs-directions-bag', contentGlobal: 'labs-directions-bag', path: '/labs/directions/[direction]/bag', status: 'live', surfaces: ['stack'], label: 'Direction: bag', apps: ['web'], flag: 'labs' },
+
   // Rail and tab bar: where you go.
   { id: 'shop', contentGlobal: 'shop-home', path: '/shop', status: 'planned', surfaces: PRIMARY, label: 'Shop', icon: 'ShoppingBag', apps: BOTH },
   { id: 'spaces', contentGlobal: 'spaces', path: '/spaces', status: 'planned', surfaces: PRIMARY, label: 'Spaces', icon: 'LayoutGrid', apps: BOTH },

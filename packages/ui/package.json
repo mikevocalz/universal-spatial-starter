@@ -29,7 +29,8 @@
     "./adaptive-panes": "./adaptive-panes/index.tsx",
     "./adaptive-panes/parts": "./adaptive-panes/parts.ts",
     "./motion-recipes": "./motion-recipes/index.ts",
-    "./motion-recipes/web": "./motion-recipes/web.ts"
+    "./motion-recipes/web": "./motion-recipes/web.ts",
+    "./Photo": "./Photo.tsx"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",

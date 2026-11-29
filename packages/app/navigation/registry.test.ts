@@ -20,13 +20,20 @@ test('the shipped registry is well formed', () => {
   assert.deepEqual(registryProblems(), []);
 });
 
-test('the five starter screens are the only live routes, all in the labs group', () => {
-  const live = NAV_REGISTRY.filter((entry) => entry.status === 'live');
-  assert.deepEqual(live.map((entry) => entry.path), ['/', '/native', '/hybrid', '/game', '/immersive']);
-  for (const entry of live) {
+test('every live route is a labs route: the five starter screens and the W1 direction renders', () => {
+  const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
+  assert.deepEqual(live.map((entry) => entry.path), [
+    '/', '/native', '/hybrid', '/game', '/immersive',
+    '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
+  ]);
+  for (const entry of live) assert.equal(entry.flag, 'labs');
+  for (const entry of live.slice(0, 5)) {
     assert.equal(entry.group, 'labs');
-    assert.equal(entry.flag, 'labs');
     assert.deepEqual(entry.surfaces, ['drawer']);
+  }
+  for (const entry of live.slice(5)) {
+    assert.deepEqual(entry.surfaces, ['stack']);
+    assert.deepEqual(entry.apps, ['web']);
   }
 });
 

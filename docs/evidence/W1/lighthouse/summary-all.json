@@ -1,0 +1,113 @@
+[
+  {
+    "direction": "plinth",
+    "screen": "home",
+    "url": "http://localhost:3311/labs/directions/plinth",
+    "performance": 63,
+    "accessibility": 100,
+    "lcpMs": 4183,
+    "cls": 0,
+    "tbtMs": 1145,
+    "inpMs": null,
+    "interactions": [
+      "Sage wool",
+      "Show every piece"
+    ],
+    "lighthouse": "13.6.0",
+    "formFactor": "mobile",
+    "throttling": "simulate"
+  },
+  {
+    "direction": "plinth",
+    "screen": "product",
+    "url": "http://localhost:3311/labs/directions/plinth/products/arc-sofa",
+    "performance": 57,
+    "accessibility": 100,
+    "lcpMs": 3774,
+    "cls": 0,
+    "tbtMs": 2355,
+    "inpMs": 347,
+    "interactions": [
+      "Sage wool",
+      "Charcoal felt",
+      "Add to bag"
+    ],
+    "lighthouse": "13.6.0",
+    "formFactor": "mobile",
+    "throttling": "simulate"
+  },
+  {
+    "direction": "evening",
+    "screen": "home",
+    "url": "http://localhost:3311/labs/directions/evening",
+    "performance": 82,
+    "accessibility": 100,
+    "lcpMs": 3359,
+    "cls": 0,
+    "tbtMs": 429,
+    "inpMs": null,
+    "interactions": [
+      "Sage wool",
+      "Show every piece"
+    ],
+    "lighthouse": "13.6.0",
+    "formFactor": "mobile",
+    "throttling": "simulate"
+  },
+  {
+    "direction": "evening",
+    "screen": "product",
+    "url": "http://localhost:3311/labs/directions/evening/products/arc-sofa",
+    "performance": 86,
+    "accessibility": 100,
+    "lcpMs": 1989,
+    "cls": 0,
+    "tbtMs": 528,
+    "inpMs": 28,
+    "interactions": [
+      "Sage wool",
+      "Charcoal felt",
+      "Add to bag"
+    ],
+    "lighthouse": "13.6.0",
+    "formFactor": "mobile",
+    "throttling": "simulate"
+  },
+  {
+    "direction": "index",
+    "screen": "home",
+    "url": "http://localhost:3311/labs/directions/index",
+    "performance": 65,
+    "accessibility": 100,
+    "lcpMs": 3557,
+    "cls": 0,
+    "tbtMs": 1057,
+    "inpMs": 277,
+    "interactions": [
+      "Sage wool",
+      "Show every piece"
+    ],
+    "lighthouse": "13.6.0",
+    "formFactor": "mobile",
+    "throttling": "simulate"
+  },
+  {
+    "direction": "index",
+    "screen": "product",
+    "url": "http://localhost:3311/labs/directions/index/products/arc-sofa",
+    "performance": 91,
+    "accessibility": 100,
+    "lcpMs": 3313,
+    "cls": 0.003,
+    "tbtMs": 119,
+    "inpMs": 40,
+    "interactions": [
+      "Sage wool",
+      "Charcoal felt",
+      "Add to bag"
+    ],
+    "lighthouse": "13.6.0",
+    "formFactor": "mobile",
+    "throttling": "simulate"
+  }
+]

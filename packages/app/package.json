@@ -18,7 +18,14 @@
     "./providers/safe-area": {
       "react-native": "./providers/safe-area/index.native.ts",
       "default": "./providers/safe-area/index.web.tsx"
-    }
+    },
+    "./storefront/catalog": "./storefront/catalog.ts",
+    "./storefront/quote": "./storefront/quote.ts",
+    "./storefront/parts": "./storefront/parts.tsx",
+    "./screens/labs/directions/Plinth": "./screens/labs/directions/Plinth.tsx",
+    "./screens/labs/directions/Evening": "./screens/labs/directions/Evening.tsx",
+    "./screens/labs/directions/MaterialIndex": "./screens/labs/directions/MaterialIndex.tsx",
+    "./storefront/copy": "./storefront/copy.ts"
   },
   "sideEffects": false,
   "scripts": {
