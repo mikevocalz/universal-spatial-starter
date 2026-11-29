@@ -33,6 +33,11 @@ function payloadModule(container: MedusaContainer): PayloadModuleService | undef
   return service?.isConfigured() ? service : undefined
 }
 
+/** True when PAYLOAD_SERVER_URL and PAYLOAD_API_KEY are both set. */
+export function payloadConfigured(container: MedusaContainer): boolean {
+  return payloadModule(container) !== undefined
+}
+
 /** Syncs these products and options under a lock. Returns null when the Payload module is not configured. */
 export async function runPayloadSync(container: MedusaContainer, input: SyncProductsToPayloadInput) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
