@@ -35,7 +35,7 @@ type Claims = Record<string, unknown>
 /** A token shaped like Better Auth's: EdDSA, kid, iss and aud the API origin, 15 minutes. */
 function betterAuthToken(claims: Claims = {}, options: { key?: KeyObject; header?: Record<string, unknown> } = {}): string {
   const now = Math.floor(Date.now() / 1000)
-  const body = { iat: now, exp: now + 15 * 60, iss: ISSUER, aud: ISSUER, sub: "101", email: "ada@atelier.test", name: "Ada Lovelace", role: "customer", ...claims }
+  const body = { iat: now, exp: now + 15 * 60, iss: ISSUER, aud: ISSUER, sub: "101", email: "ada@atelier.test", email_verified: true, name: "Ada Lovelace", role: "customer", ...claims }
   const head = b64({ alg: "EdDSA", kid: KID, typ: "JWT", ...options.header })
   const input = `${head}.${b64(body)}`
   return `${input}.${sign(null, Buffer.from(input), options.key ?? privateKey).toString("base64url")}`
@@ -47,6 +47,8 @@ let jwks: Server
 // (src/env.ts); the runner's own `env` option is applied too late for that.
 process.env.BETTER_AUTH_JWKS_URL = `http://127.0.0.1:${JWKS_PORT}/payload-api/auth/jwks`
 process.env.BETTER_AUTH_ISSUER = ISSUER
+// Production's rule (src/env.ts strict mode), switched on for this suite.
+process.env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL = "true"
 
 medusaIntegrationTestRunner({
   env: {},
@@ -173,6 +175,7 @@ medusaIntegrationTestRunner({
         ["HS256 keyed with the public key", hs256],
         ["longer-lived than Better Auth issues", () => betterAuthToken({ iat: now() - 3600, exp: now() + 3600 })],
         ["without a subject", () => betterAuthToken({ sub: undefined })],
+        ["for an email Better Auth has not verified", () => betterAuthToken({ email_verified: false })],
         ["tampered after signing", () => betterAuthToken().replace(/\.([^.]+)\./, (_m, body: string) => `.${b64({ ...JSON.parse(Buffer.from(body, "base64url").toString()), sub: "999" })}.`)],
         ["missing", () => undefined],
         ["not a string", () => ({ token: "x" })],
@@ -200,11 +203,16 @@ medusaIntegrationTestRunner({
         // The provider's generic routes are closed: only the exchange signs in.
         expect(await status(api.post("/auth/customer/better-auth", { token: betterAuthToken() }))).toBe(401)
         expect(await status(api.post("/auth/customer/better-auth/register", { token: betterAuthToken() }))).toBe(401)
+        // However the provider is spelled: Express decodes params after matching the raw path.
+        expect(await status(api.post("/auth/customer/%62etter-auth", { token: betterAuthToken() }))).toBe(401)
+        expect(await status(api.post("/auth/customer/Better-Auth", { token: betterAuthToken() }))).toBe(401)
+        expect(await status(api.post("/auth/customer/better-auth/", { token: betterAuthToken() }))).toBe(401)
       })
 
       it("never makes a Better Auth admin a Medusa admin", async () => {
         const token = betterAuthToken({ role: "admin", sub: "1" })
         expect(await status(api.post("/auth/user/better-auth", { token }))).toBe(401)
+        expect(await status(api.post("/auth/user/%62etter-auth", { token }))).toBe(401)
         const session = await signIn({ role: "admin", sub: "1", email: "owner@atelier.test" })
         expect(await status(api.get("/admin/products", as(session.token)))).toBe(401)
       })

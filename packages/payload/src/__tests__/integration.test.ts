@@ -290,11 +290,12 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       return { jar, id: me.user.id };
     }
 
-    it('puts the name in the session JWT, so Medusa can copy it', async () => {
+    it('puts the name and whether the email is verified in the session JWT, for Medusa', async () => {
       const { jar } = await customer('named-jwt@example.com');
       const { token } = (await (await call('/payload-api/auth/token', { jar })).json()) as { token: string };
       const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as Record<string, unknown>;
       assert.equal(claims.name, 'Test Customer');
+      assert.equal(claims.email_verified, false);
     });
 
     it("records the customer id once Medusa confirms the token is the user's own", async () => {

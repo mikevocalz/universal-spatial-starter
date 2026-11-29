@@ -20,6 +20,9 @@ import { createCustomerAccountWorkflow, updateCustomersWorkflow } from "@medusaj
 
 import { BETTER_AUTH_PROVIDER } from "../modules/better-auth/service"
 
+/** Better Auth's jwt plugin lifetime (packages/payload/src/auth/options.ts, `expirationTime: '15m'`). */
+const MAX_SESSION_SECONDS = 15 * 60
+
 /** The customer metadata key that names the Better Auth user (prompt 3 M2). */
 export const BETTER_AUTH_USER_KEY = "better_auth_user_id"
 
@@ -83,12 +86,19 @@ async function resolveCustomer(scope: MedusaContainer, authIdentityId: string, c
     customer.last_name !== names.last_name ||
     customer.metadata?.[BETTER_AUTH_USER_KEY] !== claims.sub
   if (stale) {
-    await updateCustomersWorkflow(scope).run({
-      input: {
-        selector: { id: linked },
-        update: { email: claims.email, ...names, metadata: { ...(customer.metadata ?? {}), [BETTER_AUTH_USER_KEY]: claims.sub } },
-      },
-    })
+    try {
+      await updateCustomersWorkflow(scope).run({
+        input: {
+          selector: { id: linked },
+          update: { email: claims.email, ...names, metadata: { ...(customer.metadata ?? {}), [BETTER_AUTH_USER_KEY]: claims.sub } },
+        },
+      })
+    } catch (error) {
+      // The new email already belongs to another customer account.
+      const message = error instanceof Error ? error.message : JSON.stringify(error)
+      scope.resolve(ContainerRegistrationKeys.LOGGER).warn(`better-auth: could not update customer ${linked}: ${message}`)
+      throw new MedusaError(MedusaError.Types.CONFLICT, "This account cannot be linked to a store customer.")
+    }
   }
   return linked
 }
@@ -109,13 +119,14 @@ export async function exchangeBetterAuthToken(scope: MedusaContainer, token: unk
   // One customer per Better Auth user, even when web and phone sign in for
   // the first time at the same moment: resolution runs under a lock on the
   // auth identity (Locking module, @medusajs/types dist/locking/index.d.ts,
-  // execute). Redis-backed in production (medusa-config.ts).
+  // execute), on whichever locking provider medusa-config.ts registers.
   const customerId = await scope
     .resolve(Modules.LOCKING)
     .execute(`better-auth-customer:${authIdentity.id}`, () => resolveCustomer(scope, authIdentity.id, claims), { timeout: 10 })
 
   const now = Math.floor(Date.now() / 1000)
-  const expiresIn = claims.exp - now
+  // Never longer than Better Auth issues, even if its exp were misconfigured.
+  const expiresIn = Math.min(claims.exp - now, MAX_SESSION_SECONDS)
   if (!Number.isFinite(expiresIn) || expiresIn <= 0) throw unauthorized()
 
   const { http } = scope.resolve(ContainerRegistrationKeys.CONFIG_MODULE).projectConfig
@@ -133,5 +144,5 @@ export async function exchangeBetterAuthToken(scope: MedusaContainer, token: unk
     // A number is seconds (jsonwebtoken), and it overrides jwtOptions.expiresIn.
     { secret: http.jwtSecret, expiresIn, jwtOptions: http.jwtOptions },
   )
-  return { token: medusaToken, customer_id: customerId, expires_at: new Date(claims.exp * 1000).toISOString() }
+  return { token: medusaToken, customer_id: customerId, expires_at: new Date((now + expiresIn) * 1000).toISOString() }
 }

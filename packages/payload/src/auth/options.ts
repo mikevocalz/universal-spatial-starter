@@ -139,6 +139,8 @@ const plugins = [
       // apps/medusa/src/identity/session.ts).
       definePayload: ({ user }) => ({
         email: user.email,
+        // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
+        email_verified: user.emailVerified === true,
         name: typeof user.name === 'string' ? user.name : '',
         role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
       }),

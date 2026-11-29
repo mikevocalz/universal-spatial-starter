@@ -38,6 +38,7 @@ export class BetterAuthProviderService extends AbstractAuthModuleProvider {
 
   protected readonly logger_: Logger
   protected readonly verify_: (token: unknown) => Promise<BetterAuthClaims>
+  protected readonly requireVerifiedEmail_: boolean
 
   static validateOptions(options: Record<string, unknown>): void {
     readVerifierOptions(options)
@@ -47,10 +48,17 @@ export class BetterAuthProviderService extends AbstractAuthModuleProvider {
     // @ts-expect-error AbstractAuthModuleProvider's constructor takes the same two arguments (emailpass does the same).
     super(...arguments)
     this.logger_ = logger
-    this.verify_ = createBetterAuthVerifier(readVerifierOptions(options))
+    const verifierOptions = readVerifierOptions(options)
+    this.verify_ = createBetterAuthVerifier(verifierOptions)
+    this.requireVerifiedEmail_ = verifierOptions.requireVerifiedEmail ?? true
   }
 
   async authenticate(data: AuthenticationInput, service: AuthIdentityProviderService): Promise<AuthenticationResponse> {
+    // Medusa's generic /auth/:actor_type/:auth_provider route sets
+    // actor_type; the exchange (src/identity/session.ts) does not. Refusing
+    // here closes that route however its path is spelled (for example
+    // percent-encoded), which a path matcher alone cannot promise.
+    if ((data as { actor_type?: unknown }).actor_type !== undefined) return REJECTED
     let claims: BetterAuthClaims
     try {
       claims = await this.verify_((data.body as Record<string, unknown> | undefined)?.token)
@@ -62,6 +70,10 @@ export class BetterAuthProviderService extends AbstractAuthModuleProvider {
       throw error
     }
 
+    if (this.requireVerifiedEmail_ && !claims.emailVerified) {
+      this.logger_.debug("better-auth: token refused, email not verified")
+      return REJECTED
+    }
     const userMetadata = { email: claims.email, name: claims.name ?? null }
     try {
       let identity

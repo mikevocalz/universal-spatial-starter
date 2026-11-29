@@ -5,6 +5,7 @@ import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusaj
 import { MedusaError } from "@medusajs/framework/utils"
 
 import { BETTER_AUTH_USER_KEY } from "../identity/session"
+import { BETTER_AUTH_PROVIDER } from "../modules/better-auth/service"
 
 const refused = () => new MedusaError(MedusaError.Types.UNAUTHORIZED, "Authentication failed")
 
@@ -33,7 +34,14 @@ export function unverifiedBearerClaims(req: MedusaRequest): Record<string, unkno
  * Auth session, and they never create the customer.
  */
 export function closeGenericProviderRoute() {
-  return (_req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) => next(refused())
+  return (req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) => {
+    // Express matches the raw path but decodes params, so
+    // /auth/customer/%62etter-auth reaches this matcher only as a param.
+    // The provider also refuses any call that comes through that route.
+    const provider = (req.params as Record<string, unknown> | undefined)?.auth_provider
+    if (provider === undefined || String(provider).toLowerCase() === BETTER_AUTH_PROVIDER) return next(refused())
+    next()
+  }
 }
 
 /**

@@ -1,7 +1,8 @@
 // Verifies the Better Auth session JWT a signed-in client holds
 // (docs/evidence/W4/CONTRACT.md, "Session JWT"): EdDSA over Ed25519, keys at
 // `/payload-api/auth/jwks`, `iss` and `aud` the API origin, 15 minutes.
-// Claims: `sub` (the Better Auth user id), `email`, `name` and `role`.
+// Claims: `sub` (the Better Auth user id), `email`, `email_verified`, `name`
+// and `role`.
 //
 // jose is ESM only. It is imported lazily, the way @medusajs/auth-emailpass
 // loads scrypt-kdf (dist/services/emailpass.js, loadScrypt), because Jest under
@@ -18,6 +19,8 @@ export type BetterAuthVerifierOptions = {
   maxTokenAgeSeconds?: number
   /** Clock skew allowed on `exp`, `nbf` and `iat`, in seconds. */
   clockToleranceSeconds?: number
+  /** Refuse tokens whose `email_verified` is not true (docs/evidence/M2/DECISIONS.md 10). Default true. */
+  requireVerifiedEmail?: boolean
 }
 
 export type BetterAuthClaims = {
@@ -26,6 +29,8 @@ export type BetterAuthClaims = {
   email: string
   name: string | undefined
   role: string | undefined
+  /** Whether Better Auth has verified the email address. */
+  emailVerified: boolean
   /** Expiry, seconds since the epoch. */
   exp: number
 }
@@ -61,6 +66,7 @@ export function readVerifierOptions(options: Record<string, unknown> | undefined
     audience,
     maxTokenAgeSeconds: typeof options?.maxTokenAgeSeconds === "number" ? options.maxTokenAgeSeconds : DEFAULT_MAX_AGE,
     clockToleranceSeconds: typeof options?.clockToleranceSeconds === "number" ? options.clockToleranceSeconds : DEFAULT_TOLERANCE,
+    requireVerifiedEmail: options?.requireVerifiedEmail !== false,
   }
 }
 
@@ -100,6 +106,7 @@ export function createBetterAuthVerifier(options: BetterAuthVerifierOptions) {
       email: email.toLowerCase(),
       name: typeof payload.name === "string" && payload.name.trim() ? payload.name.trim().slice(0, 120) : undefined,
       role: typeof payload.role === "string" ? payload.role : undefined,
+      emailVerified: payload.email_verified === true,
       exp: payload.exp as number,
     }
   }

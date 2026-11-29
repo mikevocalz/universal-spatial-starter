@@ -29,6 +29,8 @@ describe("identity guards", () => {
 
   it("closes the generic provider routes and customer sign-up", () => {
     expect(run(closeGenericProviderRoute(), {})).toBeDefined()
+    expect(run(closeGenericProviderRoute(), { params: { auth_provider: "Better-Auth" } })).toBeDefined()
+    expect(run(closeGenericProviderRoute(), { params: { auth_provider: "emailpass" } })).toBeUndefined()
     expect(run(refuseCustomerSignUp(), {})).toBeDefined()
   })
 

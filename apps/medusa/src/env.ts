@@ -19,7 +19,7 @@ export type MedusaEnv = {
   workerMode: "shared" | "worker" | "server"
   disableAdmin: boolean
   /** Where customer sign-in tokens come from (M2): Better Auth on Payload. */
-  betterAuth: { jwksUrl: string; issuer: string; audience: string }
+  betterAuth: { jwksUrl: string; issuer: string; audience: string; requireVerifiedEmail: boolean }
 }
 
 const WORKER_MODES = ["shared", "worker", "server"] as const
@@ -78,6 +78,14 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
       jwksUrl: env.BETTER_AUTH_JWKS_URL?.trim() || "http://localhost:3000/payload-api/auth/jwks",
       issuer: env.BETTER_AUTH_ISSUER?.trim() || "http://localhost:3000",
       audience: env.BETTER_AUTH_AUDIENCE?.trim() || env.BETTER_AUTH_ISSUER?.trim() || "http://localhost:3000",
+      // Medusa copies the email onto the customer for receipts and order
+      // lookup, so it must be one Better Auth has verified. Development
+      // without a mail sender cannot verify, so only strict mode requires it
+      // unless BETTER_AUTH_REQUIRE_VERIFIED_EMAIL says otherwise
+      // (docs/evidence/M2/DECISIONS.md 10).
+      requireVerifiedEmail:
+        env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() === "true" ||
+        (env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() !== "false" && (production || !isLocalDatabase(databaseUrl))),
     },
   }
 

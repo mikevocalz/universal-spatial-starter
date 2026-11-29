@@ -25,6 +25,7 @@ export default defineMiddlewares({
     },
     // One identity (prompt 3 M2). See src/api/identity-guards.ts.
     { matcher: "/auth/:actor_type/better-auth{*splat}", middlewares: [closeGenericProviderRoute()] },
+    { matcher: "/auth/:actor_type/:auth_provider{/*splat}", middlewares: [closeGenericProviderRoute()] },
     { matcher: "/auth/session", method: ["POST"], middlewares: [refuseCustomerTokenRenewal()] },
     { matcher: "/auth/token/refresh", method: ["POST"], middlewares: [refuseCustomerTokenRenewal()] },
     { matcher: "/store/customers", method: ["POST"], middlewares: [refuseCustomerSignUp()] },

@@ -12,6 +12,9 @@
 //   W4's bag merge did (docs/evidence/W4/CONTRACT.md, "Guest bag merge"), and
 //   then removed from the guest cart with deleteLineItemsWorkflow, so a retry
 //   of the same merge adds nothing twice.
+// Any caller who knows a guest cart's id can claim it, exactly as with
+// Medusa's own POST /store/carts/:id/customer: Medusa treats a cart id as the
+// guest's credential. A cart that belongs to another account is never moved.
 // Prices come from Medusa in both cases (prompt 3 law 3): only variant ids
 // and quantities move.
 import type { MedusaContainer } from "@medusajs/framework/types"
@@ -36,7 +39,16 @@ export async function findCustomerCart(scope: MedusaContainer, customerId: strin
   return carts.find((cart) => cart.id !== exceptId && !cart.completed_at)?.id ?? null
 }
 
+/**
+ * Serialized per customer, so two devices signing in together cannot both
+ * read the same guest lines and add them twice.
+ */
 export async function mergeGuestCart(scope: MedusaContainer, customerId: string, guestCartId: string | undefined) {
+  if (guestCartId === undefined) return mergeLocked(scope, customerId, undefined)
+  return scope.resolve(Modules.LOCKING).execute(`identity-cart:${customerId}`, () => mergeLocked(scope, customerId, guestCartId), { timeout: 10 })
+}
+
+async function mergeLocked(scope: MedusaContainer, customerId: string, guestCartId: string | undefined) {
   if (guestCartId === undefined) {
     const id = await findCustomerCart(scope, customerId)
     return id ? readCart(scope, id) : null

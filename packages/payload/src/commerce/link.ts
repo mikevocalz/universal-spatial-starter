@@ -28,7 +28,9 @@ export function readMedusaLinkEnv(env: Env): MedusaLinkEnv | undefined {
   const publishableKey = clean(env.MEDUSA_PUBLISHABLE_KEY);
   if (backendUrl === undefined || publishableKey === undefined) return undefined;
   const url = new URL(backendUrl);
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('MEDUSA_BACKEND_URL must be an http(s) URL.');
+  const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(url.hostname);
+  // The customer's Medusa token travels on this call, so only https leaves the machine.
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) throw new Error('MEDUSA_BACKEND_URL must be https (plain http only on localhost).');
   return { backendUrl: url.origin, publishableKey };
 }
 
