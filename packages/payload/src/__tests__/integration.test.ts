@@ -68,7 +68,10 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
 
   before(async () => {
     assertThrowaway(databaseUrl!);
-    applyTestEnv({ DATABASE_URL: databaseUrl! });
+    // Set outright: applyTestEnv keeps a DATABASE_URL already in the
+    // environment, and the schema drop below must hit the checked database.
+    process.env.DATABASE_URL = databaseUrl!;
+    applyTestEnv();
     const payloadModule = await import('payload');
     ({ handlePayloadRequest } = await import('../handler.ts'));
     const { default: built } = await import('../payload.config.ts');

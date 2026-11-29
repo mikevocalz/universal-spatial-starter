@@ -37,3 +37,12 @@ Not changed, with reasons:
 - Action SHA pinning, pool timeouts, a separate migrate URL, rate limits on bag routes: follow-ups in `INVENTORY.md`.
 
 CI and PR-bot review threads are answered on the PR.
+
+## Devin Review on #59 (599a33a)
+
+| Thread | Resolution |
+| --- | --- |
+| `load-config.ts:16`: the integration test kept a `DATABASE_URL` already in the environment, so the schema drop could hit a database the `_test` check never saw | Real. The test now sets `DATABASE_URL` to the checked URL outright. Re-run with `DATABASE_URL` pointing at the `starter` database: the suite passed and `starter`'s schema was untouched |
+| `bunnyMedia.ts:193`: a REST `select` narrows `doc`, so the hooks could miss filenames and skip the Bunny upload or delete | Real. `afterChange` reads filenames from the incoming data as well as `doc`; a new `beforeDelete` reads the full document and `afterDelete` deletes from it |
+| `options.ts:111`: passkey ceremonies on a storefront origin fail, since the verifier accepted only the API origin | Real when the storefront is its own origin. `origin` is now every Payload origin; the RP id note says a separate site needs a shared parent domain |
+| `endpoints.ts:58`: a merge body without `Content-Length` was buffered whole, and counted in characters | Real. The body is read as a stream and cut off at 64 KiB of bytes |

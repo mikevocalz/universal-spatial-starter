@@ -54,8 +54,24 @@ type Body = { kind: 'json'; value: unknown } | { kind: 'too-large' } | { kind: '
 async function readJson(req: PayloadRequest): Promise<Body> {
   const declared = Number(req.headers.get('content-length') ?? '0');
   if (Number.isFinite(declared) && declared > MAX_MERGE_BODY_BYTES) return { kind: 'too-large' };
-  const text = req.text === undefined ? '' : await req.text();
-  if (text.length > MAX_MERGE_BODY_BYTES) return { kind: 'too-large' };
+  // Counted in bytes as it streams, so a body with no Content-Length is cut
+  // off at the limit instead of buffered whole.
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  const reader = req.body?.getReader();
+  if (reader !== undefined) {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_MERGE_BODY_BYTES) {
+        await reader.cancel();
+        return { kind: 'too-large' };
+      }
+      chunks.push(value);
+    }
+  }
+  const text = new TextDecoder().decode(Buffer.concat(chunks));
   try {
     return { kind: 'json', value: JSON.parse(text) as unknown };
   } catch {

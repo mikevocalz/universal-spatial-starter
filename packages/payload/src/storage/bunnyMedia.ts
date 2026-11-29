@@ -6,6 +6,7 @@ import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
   CollectionAfterReadHook,
+  CollectionBeforeDeleteHook,
   FileData,
   PayloadRequest,
   TypeWithID,
@@ -184,10 +185,12 @@ const filenamesFor = (doc: Partial<FileData>) => {
 
 export const bunnyMediaAfterChange: CollectionAfterChangeHook<
   FileData & TypeWithID
-> = async ({ collection, doc, operation, previousDoc, req }) => {
+> = async ({ collection, data, doc, operation, previousDoc, req }) => {
   if (req.context?.skipBunnyMedia || !configured) return doc;
 
-  const files = getIncomingFiles(doc, req);
+  // A REST `select` narrows `doc` to the fields the caller asked for, which
+  // can drop filename and mimeType; the incoming data still has them.
+  const files = getIncomingFiles({ ...(data as Partial<FileData>), ...doc }, req);
   if (files.length === 0) return doc;
 
   const uploaded = await Promise.all(files.map((file) => uploadFile(collection.slug, file)));
@@ -228,12 +231,30 @@ export const bunnyMediaAfterChange: CollectionAfterChangeHook<
   return withBunnyMediaURLs({ ...doc, bunnyUrl: mainURL });
 };
 
+/** req.context key holding the full documents a delete is about to remove. */
+const PENDING_DELETES = 'bunnyMediaPendingDeletes';
+
+/**
+ * Reads the whole document before a delete, because a REST `select` can
+ * narrow the `doc` afterDelete receives to fields without the filenames.
+ */
+export const bunnyMediaBeforeDelete: CollectionBeforeDeleteHook = async ({ collection, id, req }) => {
+  if (!configured) return;
+  const full = await req.payload.findByID({ collection: collection.slug as 'media', id, depth: 0, overrideAccess: true, req });
+  const pending = (req.context[PENDING_DELETES] as Record<string, Partial<FileData>> | undefined) ?? {};
+  pending[String(id)] = full as unknown as Partial<FileData>;
+  req.context[PENDING_DELETES] = pending;
+};
+
 export const bunnyMediaAfterDelete: CollectionAfterDeleteHook<
   FileData & TypeWithID
-> = async ({ collection, doc }) => {
+> = async ({ collection, doc, id, req }) => {
   if (!configured) return;
+  const pending = req.context[PENDING_DELETES] as Record<string, Partial<FileData>> | undefined;
+  const full = pending?.[String(id)] ?? doc;
+  if (pending) delete pending[String(id)];
 
-  await Promise.all(filenamesFor(doc).map((filename) => deleteFile(collection.slug, filename)));
+  await Promise.all(filenamesFor(full).map((filename) => deleteFile(collection.slug, filename)));
 };
 
 

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { anyone, hasRole } from '../access/helpers.ts';
-import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead } from '../storage/bunnyMedia.ts';
+import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunnyMediaBeforeDelete } from '../storage/bunnyMedia.ts';
 
 // Ported from NYC-MON packages/payload/src/collections/Media.ts. Bytes live in
 // Bunny Storage and are served from Bunny CDN; Postgres keeps the metadata
@@ -31,6 +31,7 @@ export const Media: CollectionConfig = {
   hooks: {
     afterChange: [bunnyMediaAfterChange],
     afterRead: [bunnyMediaAfterRead],
+    beforeDelete: [bunnyMediaBeforeDelete],
     afterDelete: [bunnyMediaAfterDelete],
   },
   fields: [

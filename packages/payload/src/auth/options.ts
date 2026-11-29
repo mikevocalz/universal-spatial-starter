@@ -105,9 +105,14 @@ export const PAYLOAD_ORIGINS: string[] = [
 
 const plugins = [
   passkey({
+    // The RP id must be a registrable suffix of every page that runs a
+    // ceremony; a storefront on another site needs BETTER_AUTH_URL on a
+    // shared parent domain.
     rpID: baseOrigin.hostname,
     rpName: 'ATELIER',
-    origin: baseOrigin.origin,
+    // WebAuthn reports the page's origin, which is the storefront when it is
+    // not the API host, so every Payload origin is accepted.
+    origin: PAYLOAD_ORIGINS,
   }),
   // Native sessions: sign-in answers with `set-auth-token`, and the app sends
   // `Authorization: Bearer` afterwards (docs/evidence/W4/CONTRACT.md).

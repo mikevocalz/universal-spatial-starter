@@ -39,8 +39,8 @@ describe('DATABASE_URL stays on the server', () => {
     assert.deepEqual(offenders.map((path) => relative(repoRoot, path)), []);
   });
 
-  it('is read only by packages/payload/src/env.ts', () => {
-    const readers = files.filter((path) => /process\.env\.DATABASE_URL|env\[['"]DATABASE_URL['"]\]|env\.DATABASE_URL|\{[^}]*\bDATABASE_URL\b[^}]*\}\s*=\s*process\.env/.test(readFileSync(path, 'utf8')));
+  it('is read only by packages/payload/src/env.ts (the integration test may set it)', () => {
+    const readers = files.filter((path) => /process\.env\.DATABASE_URL(?!\s*=[^=])|env\[['"]DATABASE_URL['"]\]|env\.DATABASE_URL(?!\s*=[^=])|\{[^}]*\bDATABASE_URL\b[^}]*\}\s*=\s*process\.env/.test(readFileSync(path, 'utf8')));
     assert.deepEqual(readers.map((path) => relative(repoRoot, path)), ['packages/payload/src/env.ts']);
   });
 
