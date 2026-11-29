@@ -1,0 +1,10 @@
+{
+  "name": "native-navigation",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "The Apple right rail and left drawer as SwiftUI views in a local Expo module.",
+  "private": true,
+  "platforms": [
+    "ios"
+  ]
+}
