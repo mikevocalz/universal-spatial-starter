@@ -14,9 +14,15 @@ export function deliverySlots(container: MedusaContainer): DeliverySlotModuleSer
   return container.resolve<DeliverySlotModuleService>(DELIVERY_SLOT_MODULE)
 }
 
-/** The lock every read-then-write on one slot's capacity takes (Locking Module, @medusajs/types dist/locking/index.d.ts, execute). */
-export function withSlotLock<T>(container: MedusaContainer, slotId: string, job: () => Promise<T>): Promise<T> {
-  return container.resolve(Modules.LOCKING).execute(`delivery-slot:${slotId}`, job, { timeout: 5 })
+/**
+ * The lock every read-then-write on one slot's capacity takes (Locking Module,
+ * @medusajs/types dist/locking/index.d.ts, execute takes one key or several).
+ * With a cart id it also locks the cart, so parallel requests from one bag
+ * for different slots cannot each miss the others and hold them all.
+ */
+export function withSlotLock<T>(container: MedusaContainer, slotId: string, job: () => Promise<T>, cartId?: string): Promise<T> {
+  const keys = cartId ? [`delivery-cart:${cartId}`, `delivery-slot:${slotId}`] : `delivery-slot:${slotId}`
+  return container.resolve(Modules.LOCKING).execute(keys, job, { timeout: 5 })
 }
 
 /** Which of these shipping option ids are white-glove, by their type code. */

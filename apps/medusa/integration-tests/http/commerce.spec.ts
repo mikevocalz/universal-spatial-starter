@@ -187,7 +187,11 @@ medusaIntegrationTestRunner({
 
       it("refuses a fifth bag for a full slot", async () => {
         const carts = []
-        for (let i = 0; i < 5; i++) carts.push(await bag([{ variant_id: oak, quantity: 1 }]))
+        for (let i = 0; i < 5; i++) {
+          const cart = await bag([{ variant_id: oak, quantity: 1 }])
+          await ship(cart.id, seeded.whiteGloveOptionId)
+          carts.push(cart)
+        }
         const slot = await firstSlot(carts[0]!.id)
         for (const cart of carts.slice(0, 4)) {
           expect((await api.post(`/store/carts/${cart.id}/delivery-slot`, { slot_id: slot.id }, store)).status).toBe(200)
@@ -197,6 +201,33 @@ medusaIntegrationTestRunner({
         expect(refusal.data.message).toMatch(/slot is full/)
         expect((await firstSlot(carts[4]!.id)).remaining).toBe(0)
         expect(await bookingsFor(carts[4]!.id)).toHaveLength(0)
+      })
+
+      it("holds only for a bag with items on white-glove, and never extends a hold", async () => {
+        const empty = (await api.post("/store/carts", { region_id: seeded.regionId }, store)).data.cart
+        await api.post(`/store/carts/${empty.id}`, { shipping_address: address("10001") }, store)
+        const slot = (await api.get(`/store/carts/${empty.id}/delivery-slots`, store)).data.slots[0]
+        expect((await refused(api.post(`/store/carts/${empty.id}/delivery-slot`, { slot_id: slot.id }, store))).data.message).toMatch(/Add something/)
+
+        const parcel = await bag([{ variant_id: oak, quantity: 1 }])
+        await ship(parcel.id, seeded.shippingOptionId)
+        expect((await refused(api.post(`/store/carts/${parcel.id}/delivery-slot`, { slot_id: slot.id }, store))).data.message).toMatch(/Choose white-glove/)
+
+        const cart = await bag([{ variant_id: oak, quantity: 1 }])
+        await ship(cart.id, seeded.whiteGloveOptionId)
+        const first = (await api.post(`/store/carts/${cart.id}/delivery-slot`, { slot_id: slot.id }, store)).data.hold
+        await new Promise((r) => setTimeout(r, 50))
+        const again = (await api.post(`/store/carts/${cart.id}/delivery-slot`, { slot_id: slot.id }, store)).data.hold
+        expect(again.id).toBe(first.id)
+        expect(again.expires_at).toBe(first.expires_at)
+      })
+
+      it("holds one slot per bag even under parallel requests", async () => {
+        const cart = await bag([{ variant_id: oak, quantity: 1 }])
+        await ship(cart.id, seeded.whiteGloveOptionId)
+        const slots = (await api.get(`/store/carts/${cart.id}/delivery-slots`, store)).data.slots.slice(0, 6)
+        await Promise.allSettled(slots.map((s: { id: string }) => api.post(`/store/carts/${cart.id}/delivery-slot`, { slot_id: s.id }, store)))
+        expect((await bookingsFor(cart.id)).filter((b) => b.status === "held")).toHaveLength(1)
       })
 
       it("lets a held slot expire", async () => {
@@ -335,6 +366,26 @@ medusaIntegrationTestRunner({
         expect(await cancelExpiredAuthorizations(container, eightDays)).toEqual([order.id])
         expect(await reservedFor(oakInventory)).toBe(0)
         expect((await api.get(`/admin/orders/${order.id}?fields=status`, admin)).data.order.status).toBe("canceled")
+      })
+
+      it("gives a cancelled order's white-glove slot back", async () => {
+        const cart = await bag([{ variant_id: oak, quantity: 1 }])
+        await ship(cart.id, seeded.whiteGloveOptionId)
+        const slot = await firstSlot(cart.id)
+        await api.post(`/store/carts/${cart.id}/delivery-slot`, { slot_id: slot.id }, store)
+        await pay(cart.id)
+        const order = (await complete(cart.id)).data.order
+        let booking: Booking | undefined
+        for (let i = 0; i < 40 && !booking?.order_id; i++) {
+          booking = (await bookingsFor(cart.id))[0]
+          if (!booking?.order_id) await new Promise((r) => setTimeout(r, 250))
+        }
+        await api.post(`/admin/orders/${order.id}/cancel`, {}, admin)
+        for (let i = 0; i < 40 && booking?.status !== "released"; i++) {
+          booking = (await bookingsFor(cart.id))[0]
+          if (booking?.status !== "released") await new Promise((r) => setTimeout(r, 250))
+        }
+        expect(booking?.status).toBe("released")
       })
     })
 

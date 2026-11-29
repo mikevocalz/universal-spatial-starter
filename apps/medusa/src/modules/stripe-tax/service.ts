@@ -30,7 +30,8 @@ export default class StripeTaxProvider implements ITaxProvider {
 
   constructor(_cradle: Record<string, unknown>, options: StripeTaxOptions) {
     if (!options?.apiKey) throw new Error("The Stripe Tax provider needs apiKey.")
-    this.stripe = new Stripe(options.apiKey)
+    // Bounded, so a slow Stripe fails the cart update instead of holding it open.
+    this.stripe = new Stripe(options.apiKey, { timeout: 10_000, maxNetworkRetries: 2 })
   }
 
   getIdentifier(): string {
