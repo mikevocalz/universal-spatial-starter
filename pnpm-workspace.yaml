@@ -113,7 +113,6 @@ catalog:
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12
   expo-image: 58.0.19
-  expo-symbols: 58.0.5
   expo-linking: 58.0.17
   expo-router: 58.0.33
   expo-splash-screen: 58.0.15
@@ -266,14 +265,13 @@ catalog:
 #   -resizer), react-native-fast-tflite: the podspecs and the shared
 #   nitro_v1_cocoapods.rb from the open PRs on each port's nitro-v1 branch
 #   (rive #1, vision-camera #7, fast-tflite #6)
-# - react-native-nitro-image: its release branch (5ab001b2cff7) ships the
-#   podspec and nitro_v1_cocoapods.rb now, so the patch keeps only the
-#   Hybrid<Name>Component.mm glob from #29
+# react-native-nitro-image needs no patch any more: its release branch
+# (46eaee14a4ff) ships the podspec, nitro_v1_cocoapods.rb and the
+# Hybrid<Name>Component.mm glob from #29.
 patchedDependencies:
   '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch
   react-native-fast-tflite@3.0.1-nitro-v1.0: patches/react-native-fast-tflite@3.0.1-nitro-v1.0.patch
   react-native-graph@1.4.0: patches/react-native-graph@1.4.0.patch
-  react-native-nitro-image@0.15.2-nitro-v1.1: patches/react-native-nitro-image@0.15.2-nitro-v1.1.patch
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch
   react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch
   react-native-vision-camera-resizer@5.2.5-nitro-v1.1: patches/react-native-vision-camera-resizer@5.2.5-nitro-v1.1.patch
