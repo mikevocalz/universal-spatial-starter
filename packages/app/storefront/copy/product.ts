@@ -26,7 +26,7 @@ export const productCopy = {
   madeToOrder: (material: string) => `Made to order in ${lower(material)}.`,
   viewInRoom: 'View in your room',
   viewInRoomNote:
-    'The ATELIER app for iPhone and Android uses your camera to place it at full size in your room. It asks for camera access first; without it, the dimensions are the check.',
+    'The ATELIER app for iPhone and Android uses your camera to place it at full size in your room. It asks for camera access first; without it, measure the space against the dimensions above.',
   /** Native only, when camera access was refused (STORE-CONTRACT.md §7). */
   cameraDenied: 'Camera access is off, so the room view can’t open. Turn it on in Settings, or check the space with the dimensions.',
   dimensionsLabel: 'Dimensions',
@@ -37,6 +37,8 @@ export const productCopy = {
   offline: 'You’re offline. This is the price from when the page opened. You can still add the piece; the bag prices it again when you’re back online.',
   galleryPackshot: 'on a plain backdrop',
   galleryLifestyle: 'in a room',
+  /** Under the room photo: which material it shows. */
+  roomCaption: (material: string) => `The room photo shows it in ${lower(material)}.`,
   notFoundHeading: 'This piece isn’t in the catalogue',
   notFoundBody: 'The link may be mistyped, or from a catalogue that has changed. These are the six pieces we make now.',
   notFoundHome: 'Back to the materials',

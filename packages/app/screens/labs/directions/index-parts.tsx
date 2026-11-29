@@ -1,6 +1,7 @@
 'use client';
 import { Link } from 'solito/link';
 import { Header, Pressable, Text, View } from '@acme/ui/tw';
+import { brandCopy } from '../../../storefront/copy/brand';
 import { BagLink, type DirectionLinks } from '../../../storefront/parts';
 
 // Direction C, "Index": a material library where you choose the cloth first
@@ -11,23 +12,37 @@ import { BagLink, type DirectionLinks } from '../../../storefront/parts';
 
 export const wide = 'font-display text-text';
 export const type = 'font-sans text-text';
+/**
+ * The one filled action per screen, and the only place the sage `cta` colour
+ * appears. In forced colours the fill is dropped, so a `ButtonText` border
+ * keeps the button's boundary.
+ */
 export const action =
-  'min-h-12 items-center justify-center bg-cta px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:opacity-90';
+  'min-h-12 items-center justify-center bg-cta px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:opacity-90 forced-colors:border-2 forced-colors:border-[color:ButtonText]';
 
 /**
- * Selected-state border for a material tile or row. The accent ring alone
- * would vanish in forced colours (Windows High Contrast repaints every border
- * the same), so there the chosen one takes the system Highlight colour and
- * the rest the Canvas colour; the bold name and "Selected" text carry it too.
+ * Selected-state border for a material tile, row or strip. It is drawn in the
+ * ink (`text`) colour, not sage: sage has one job, the filled action, and a
+ * sage ring around the sage wool tile would vanish. In forced colours
+ * (Windows High Contrast repaints every border the same) the chosen one takes
+ * the system Highlight colour and the rest Canvas; the bold, underlined name
+ * and "Selected" text carry it too.
  */
 export const chosenBorder = (selected: boolean) =>
-  selected ? 'border-accent forced-colors:border-[color:Highlight]' : 'border-transparent forced-colors:border-[color:Canvas]';
+  selected ? 'border-text forced-colors:border-[color:Highlight]' : 'border-transparent forced-colors:border-[color:Canvas]';
+
+/**
+ * A packshot's mat: a raised panel with a hairline edge and a fixed inset, so
+ * the seamless warm-white backdrop reads as a framed print on the travertine
+ * ground and, in dark mode, as an intended light rectangle on the night ground.
+ */
+export const mat = 'border border-border bg-surface-raised p-2';
 
 export function Masthead({ links }: { links: DirectionLinks }) {
   return (
     <Header className="w-full flex-row items-center justify-between border-b border-border px-4 py-2 md:px-10">
       <Link href={links.home}>
-        <Text className={`${wide} min-h-11 py-2 text-xl font-bold`}>ATELIER</Text>
+        <Text className={`${wide} min-h-11 py-2 text-xl font-bold`}>{brandCopy.wordmark}</Text>
       </Link>
       <BagLink href={links.bag} labelClassName={`${type} text-base`} />
     </Header>

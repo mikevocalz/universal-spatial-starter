@@ -34,6 +34,9 @@ export const bagCopy = {
   retry: 'Price the bag again',
   offline: 'You’re offline. Your pieces are saved in this tab and the subtotal is the last one confirmed. Prices update when you’re back online.',
   emptyHeading: 'Your bag is empty',
-  emptyBody: 'Pieces you add stay here while this tab is open. The shop starts with the ten materials; choose one and see what is made in it.',
-  emptyAction: 'Start with the material',
+  emptyBody: 'Pieces you add stay here while this tab is open. Choose a material to see the pieces made in it.',
+  /** Names the ten material tiles under the empty bag. */
+  emptyMaterials: 'Choose a material',
+  /** After a unit price when a line holds more than one: "$3,495 each". */
+  each: 'each',
 } as const;

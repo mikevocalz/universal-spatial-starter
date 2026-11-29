@@ -12,7 +12,7 @@ import { useOnline } from '../../../storefront/online';
 import { Price, directionLinks, radioKeyDown } from '../../../storefront/parts';
 import { SwatchChip } from '../../../storefront/swatch-chip';
 import { useProductChoice } from './choice';
-import { Masthead, Notice, action, chosenBorder, type, wide } from './index-parts';
+import { Masthead, Notice, action, chosenBorder, mat, type, wide } from './index-parts';
 
 /** "Arc Modular Sofa in sage wool is in your bag. View bag", shown once Add to bag has run. */
 function Added({ product, material, bag, className }: { product: Product; material: Material; bag: string; className: string }) {
@@ -41,21 +41,27 @@ export function IndexProduct({ product, base }: { product: Product; base: string
     <View className="min-h-screen w-full bg-bg">
       <Masthead links={links} />
       <Main className="w-full gap-6 px-4 pb-16 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-10 lg:pb-24 lg:pt-8">
-        <View className="lg:basis-7/12">
-          <View className="relative">
-            <Photo image={productImage(product.slug, 'packshot')} alt={`${product.title}, ${productCopy.galleryPackshot}`} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority />
+        {/* From lg the column is as wide as a 4:5 packshot that fits the first screen with the chip and its name under it (12rem for the header, padding and the chip's overhang), up to 58% of the row. */}
+        <View className="lg:w-[min(58%,calc((100svh-12rem)*0.8+1rem))] lg:shrink-0">
+          <View className={`relative w-full ${mat}`}>
+            <Photo image={productImage(product.slug, 'packshot')} alt={`${product.title}, ${productCopy.galleryPackshot}`} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 50vw, 100vw" priority />
+            {selected && shown ? (
+              // A float on the photo's lower-left from md, a label inside the mat below the photo on compact. Its solid band survives forced colours.
+              <Text className={`${type} max-w-content-measure pr-28 pt-3 text-sm text-text-muted md:absolute md:bottom-6 md:left-6 md:max-w-[52%] md:bg-surface-raised md:px-3 md:py-2 md:pr-3 md:pt-2 md:text-text`}>
+                {selected.id === shown.id ? productCopy.swatchShown(shown.name) : productCopy.swatchNote(selected.name, shown.name)}
+              </Text>
+            ) : null}
             {selected ? (
-              <View className="absolute -bottom-6 right-4 w-24 border-4 border-bg md:w-44">
-                <SwatchChip id={selected.id} alt={selected.name} className="aspect-square w-full bg-surface-sunken" sizes="(min-width: 48rem) 176px, 96px" />
+              <View className="absolute -bottom-8 right-4 w-24 border-4 border-bg bg-bg md:-bottom-10 md:w-40">
+                <SwatchChip id={selected.id} alt="" className="aspect-square w-full bg-surface-sunken" sizes="(min-width: 48rem) 160px, 96px" />
+                <Text className={`${type} px-1 pt-1 text-sm font-semibold leading-tight`}>{selected.name}</Text>
               </View>
             ) : null}
           </View>
-          {selected && shown ? (
-            <Text className={`${type} mt-8 max-w-content-measure pr-28 text-sm text-text-muted md:pr-48`}>
-              {selected.id === shown.id ? productCopy.swatchShown(shown.name) : productCopy.swatchNote(selected.name, shown.name)}
-            </Text>
-          ) : null}
-          <Photo image={productImage(product.slug, 'lifestyle')} alt={`${product.title}, ${productCopy.galleryLifestyle}`} className="mt-10 hidden aspect-[3/2] w-full bg-surface-sunken lg:flex" sizes="55vw" />
+          <View className="mt-16 hidden gap-2 lg:flex">
+            <Photo image={productImage(product.slug, 'lifestyle')} alt={`${product.title}, ${productCopy.galleryLifestyle}`} className="aspect-[3/2] w-full bg-surface-sunken" sizes="55vw" />
+            {shown ? <Text className={`${type} text-sm text-text-muted`}>{productCopy.roomCaption(shown.name)}</Text> : null}
+          </View>
         </View>
 
         <Section aria-labelledby="index-title" className="gap-5 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1">
@@ -63,6 +69,7 @@ export function IndexProduct({ product, base }: { product: Product; base: string
             <Text className={`${type} text-sm text-text-muted`}>{productCopy.collectionLabel}: {product.collection}</Text>
             <H1 id="index-title" className={`${wide} my-0 text-4xl font-bold leading-none md:text-5xl`}>{product.title}</H1>
             <Price money={product.priceFrom} from className={`${type} text-2xl font-medium`} />
+            <P className={`${type} my-0 hidden text-pretty text-lg leading-relaxed lg:flex`}>{product.designNote}</P>
           </View>
           {online ? null : <Notice text={productCopy.offline} />}
 
@@ -119,8 +126,12 @@ export function IndexProduct({ product, base }: { product: Product; base: string
               </View>
             ))}
           </View>
-          <P className={`${type} my-0 text-lg leading-relaxed`}>{product.designNote}</P>
-          <Photo image={productImage(product.slug, 'lifestyle')} alt={`${product.title}, ${productCopy.galleryLifestyle}`} className="aspect-[3/2] w-full bg-surface-sunken lg:hidden" sizes="100vw" />
+          {/* Compact: the design note follows the objections so all four stay inside two phone screens. */}
+          <P className={`${type} my-0 text-pretty text-lg leading-relaxed lg:hidden`}>{product.designNote}</P>
+          <View className="gap-2 lg:hidden">
+            <Photo image={productImage(product.slug, 'lifestyle')} alt={`${product.title}, ${productCopy.galleryLifestyle}`} className="aspect-[3/2] w-full bg-surface-sunken" sizes="100vw" />
+            {shown ? <Text className={`${type} text-sm text-text-muted`}>{productCopy.roomCaption(shown.name)}</Text> : null}
+          </View>
         </Section>
       </Main>
 

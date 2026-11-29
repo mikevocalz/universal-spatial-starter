@@ -11,14 +11,20 @@ Voice: plain, specific, unhurried. Sentence case. No urgency, no discounts, no e
 | `materialsHeading` | Start with the material | The screen's one instruction |
 | `materialsBody` | Ten materials, photographed up close. Choose one and the pieces below narrow to the ones made in it. | Says what the rail holds and what choosing does |
 | `leadHeading` | Six pieces and the materials they come in | Honest count; names what the tile strip under each card shows |
+| `cardMaterialCount(n)` | 5 materials | Beside a card's material strip |
+| `upClose(name)` / `upCloseBody(n)` / `upCloseAlt(name)` | Sage wool, up close / 2 pieces are made in it. / Sage wool, photographed close enough to see the weave or grain | The grid's closing tile when fewer than three pieces match |
 | `materialsShowing(count, name)` | 2 pieces in sage wool | Grid heading once filtered, with the count |
 | `materialsClear` | Show every piece | Names the result, not "Reset" |
 | `cardMaterials(names)` | Comes in ivory bouclé, oatmeal linen and sage wool | Accessible name of a card's tile strip |
 | `serviceHeading` | Delivered to the room | |
 | `serviceBody` | In New York, Los Angeles, the Bay Area and Chicago, two people carry it in, unwrap it and take the packing away. Choose a four-hour window at checkout. | Decision 7 and Prompt 3 §9 item 7: four regions, three four-hour slots |
-| `offline` | You’re offline. The photos already on this page still show, and the prices are the ones from when it opened. | Offline state |
+| `offline` | You’re offline. The photos already on this page still show, and prices are from when you opened the page. | Offline state |
 | `heroImageAlt` | A limewashed living room in late-afternoon light, with the Arc Modular Sofa in ivory bouclé and a leather lounge chair | Describes the photo |
-| `b1.heading` | The materials, in their rooms | Ties the bento to the rail above it |
+| `b1.heading` | The collections, in their rooms | The modules are collections |
+| `b1.headingRoom(name)` / `b1.headingUpClose(name)` | Cognac leather, in a room / Oatmeal linen, up close | B1 heading when its dominant module follows the chosen material |
+| `b1.upCloseBody` | No room is photographed in this material yet, so this is the material itself. The pieces above are made to order in it. | Honest fallback when the pack has no room in that material |
+| `b1.material.body` | The looped cloth the Arc sofa and the Solace chair are photographed in. | |
+| `serviceImageAlt` | A dining room in late-afternoon light, with the Terra Dining Table in travertine, bouclé chairs and a brass pendant | The delivery section's photo |
 
 ## Product page (`productCopy`)
 
@@ -31,7 +37,8 @@ Voice: plain, specific, unhurried. Sentence case. No urgency, no discounts, no e
 | `swatchShown(material)` | Shown in ivory bouclé. (the chosen cloth is the photographed one, the first in `materialOptions`) |
 | `swatchNote(chosen, shown)` | Sage wool sample. The photos show ivory bouclé; yours is made in sage wool. |
 | `madeToOrder(material)` | Made to order in sage wool. (no week count until Medusa has lead times) |
-| `viewInRoom` / `viewInRoomNote` | View in your room / The ATELIER app for iPhone and Android uses your camera to place it at full size in your room. It asks for camera access first; without it, the dimensions are the check. |
+| `viewInRoom` / `viewInRoomNote` | View in your room / The ATELIER app for iPhone and Android uses your camera to place it at full size in your room. It asks for camera access first; without it, measure the space against the dimensions above. |
+| `roomCaption(material)` | The room photo shows it in ivory bouclé. |
 | `cameraDenied` | Camera access is off, so the room view can’t open. Turn it on in Settings, or check the space with the dimensions. (native only) |
 | `dimensionsLabel` | Dimensions (value from `formatDimensions`: "W 290 × D 130 × H 70 cm") |
 | `deliveryLabel` / `deliveryBody` | Delivery / Two people carry it into the room in New York, Los Angeles, the Bay Area and Chicago. Elsewhere in the contiguous US it comes by parcel or freight. Delivery is priced at checkout from your ZIP code. |
@@ -54,7 +61,25 @@ Voice: plain, specific, unhurried. Sentence case. No urgency, no discounts, no e
 | `loading` / `updating` | Pricing your bag / Updating prices |
 | `error` / `retry` | The bag couldn’t be priced just now. Your pieces are still here, and the subtotal is the last one confirmed. / Price the bag again |
 | `offline` | You’re offline. Your pieces are saved in this tab and the subtotal is the last one confirmed. Prices update when you’re back online. |
-| `emptyHeading` / `emptyBody` / `emptyAction` | Your bag is empty / Pieces you add stay here while this tab is open. The shop starts with the ten materials; choose one and see what is made in it. / Start with the material |
+| `emptyHeading` / `emptyBody` / `emptyMaterials` | Your bag is empty / Pieces you add stay here while this tab is open. Choose a material to see the pieces made in it. / Choose a material (names the ten tiles under it) |
+| `each` | each ("$3,495 each" when a line holds more than one) |
+
+## Brand (`brandCopy`, `storefront/copy/brand.ts`)
+
+| Field | Copy |
+| --- | --- |
+| `wordmark` | ATELIER (the header link on every screen; W5 moves it to site settings with the logo) |
+
+## Changed in round 2 of the jury gate
+
+| Was | Now | Why |
+| --- | --- | --- |
+| …without it, the dimensions are the check. | …without it, measure the space against the dimensions above. | "The dimensions are the check" was shorthand; the new line says what to do |
+| The shop starts with the ten materials; choose one and see what is made in it. | Choose a material to see the pieces made in it. | Read as site architecture; the ten tiles are now under it |
+| One of five cloths for the Arc sofa and four for the Solace chair. | The looped cloth the Arc sofa and the Solace chair are photographed in. | Stilted counting |
+| …the prices are the ones from when it opened. | …prices are from when you opened the page. | Plainer |
+| The materials, in their rooms | The collections, in their rooms | The modules are named by collection |
+| ATELIER (JSX text in the header) | `brandCopy.wordmark` | The only hardcoded JSX string `tooling/check-storefront-copy.mjs` found |
 
 ## Changed in the W1 jury-gate pass
 

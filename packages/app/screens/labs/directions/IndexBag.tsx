@@ -2,18 +2,19 @@
 import { Link } from 'solito/link';
 import { productImage, swatchImage } from '@acme/assets/images';
 import { Photo } from '@acme/ui/Photo';
-import { H1, Main, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, Main, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { useBagStore } from '../../../storefront/bag-store';
 import { bagCopy } from '../../../storefront/copy/bag';
 import { withMaterialParam } from '../../../storefront/material-param';
+import { MATERIALS } from '../../../storefront/materials';
 import { Price, QuantityStepper, directionLinks, pieceCount, useBagQuote, type QuoteAction } from '../../../storefront/parts';
-import { Masthead, Notice, action, type, wide } from './index-parts';
+import { Masthead, Notice, type, wide } from './index-parts';
 
 /** One bag line's shape at fixed heights, while the first quote is on its way. */
 function SkeletonLine() {
   return (
-    <View className="flex-row gap-4 border-b border-border py-5">
-      <View className="aspect-[4/5] w-24 bg-surface-sunken md:w-32" />
+    <View className="flex-row gap-5 border-b border-border pb-16 pt-5 md:gap-8">
+      <View className="aspect-[4/5] w-28 bg-surface-sunken md:w-40" />
       <View className="flex-1 gap-3 pt-1">
         <View className="h-5 w-3/5 bg-surface-sunken" />
         <View className="h-4 w-2/5 bg-surface-sunken" />
@@ -50,13 +51,21 @@ export function IndexBag({ base, quoteAction }: { base: string; quoteAction: Quo
         {empty ? (
           <View className="gap-4 border-t border-border py-8">
             <Text className={`${wide} text-2xl font-semibold`}>{bagCopy.emptyHeading}</Text>
-            <Text className={`${type} max-w-content-measure text-lg leading-relaxed text-text-muted`}>{bagCopy.emptyBody}</Text>
-            <View className="flex-row">
-              <Link href={links.home}>
-                <View className={action}>
-                  <Text className="font-sans text-base font-semibold text-on-cta">{bagCopy.emptyAction}</Text>
+            <Text className={`${type} max-w-content-measure text-pretty text-lg leading-relaxed text-text-muted`}>{bagCopy.emptyBody}</Text>
+            {/* The empty bag starts the material choice: the home rail's ten tiles, each opening home filtered to it. */}
+            <H2 id="index-empty-materials" className={`${type} my-0 pt-4 text-sm font-semibold`}>{bagCopy.emptyMaterials}</H2>
+            <View aria-labelledby="index-empty-materials" className="flex-row flex-wrap gap-2">
+              {MATERIALS.map((m) => (
+                // Ten across from lg, sharing the row equally, as on the home rail.
+                <View key={m.id} className="w-24 md:w-28 lg:w-auto lg:min-w-0 lg:flex-1 lg:basis-0">
+                  <Link href={withMaterialParam(links.home, m.id)}>
+                    <View className="w-full gap-2 p-1 hover:bg-surface-raised">
+                      <Photo image={swatchImage(m.id)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="112px" />
+                      <Text className={`${type} px-1 text-sm underline`}>{m.name}</Text>
+                    </View>
+                  </Link>
                 </View>
-              </Link>
+              ))}
             </View>
           </View>
         ) : loading ? (
@@ -71,11 +80,13 @@ export function IndexBag({ base, quoteAction }: { base: string; quoteAction: Quo
             {quote.lines.map((line) => {
               const href = withMaterialParam(links.product(line.product.slug), line.material.id);
               return (
-                <View key={line.key} className="flex-row gap-4 border-b border-border py-5">
-                  <View className="relative w-24 self-start md:w-32">
-                    <Photo image={productImage(line.product.slug, 'packshot')} alt={line.product.title} className="aspect-[4/5] w-full bg-surface-sunken" sizes="128px" />
-                    <View className="absolute -bottom-2 -right-2 w-10 border-2 border-bg md:w-12">
-                      <Photo image={swatchImage(line.material.id)} alt="" className="aspect-square w-full" sizes="48px" />
+                <View key={line.key} className="flex-row gap-5 border-b border-border pb-16 pt-5 md:gap-8">
+                  {/* The line's subject: the packshot on its mat, and the material as a large chip crossing its lower edge, named. */}
+                  <View className="relative w-28 self-start border border-border bg-surface-raised p-1 md:w-40">
+                    <Photo image={productImage(line.product.slug, 'packshot')} alt={line.product.title} className="aspect-[4/5] w-full bg-surface-sunken" sizes="160px" />
+                    <View className="absolute -bottom-12 -right-4 w-20 border-4 border-bg bg-bg md:-right-6 md:w-24">
+                      <Photo image={swatchImage(line.material.id)} alt="" className="aspect-square w-full" sizes="96px" />
+                      <Text className={`${type} px-0.5 pt-1 text-sm font-semibold leading-tight`}>{line.material.name}</Text>
                     </View>
                   </View>
                   <View className="min-w-0 flex-1 gap-2">
@@ -83,7 +94,15 @@ export function IndexBag({ base, quoteAction }: { base: string; quoteAction: Quo
                       <Link href={href}>
                         <Text className={`${wide} text-lg font-semibold`}>{line.product.title}</Text>
                       </Link>
-                      <Price money={line.total} className={`${type} text-lg font-medium`} />
+                      <View className="md:items-end">
+                        <Price money={line.total} className={`${type} text-lg font-medium`} />
+                        {line.quantity > 1 ? (
+                          <Text className={`${type} text-sm text-text-muted`}>
+                            <Price money={line.unit} className={`${type} text-sm text-text-muted`} /> {bagCopy.each}
+                          </Text>
+                        ) : null}
+                        {stale ? <Text className={`${type} text-sm text-text-muted`}>{bagCopy.lastConfirmed}</Text> : null}
+                      </View>
                     </View>
                     <Text className={`${type} text-base text-text-muted`}>
                       {bagCopy.materialLabel}: {line.material.name}

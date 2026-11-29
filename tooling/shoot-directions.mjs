@@ -5,7 +5,9 @@
 //   index-<screen>-<width>[-dark].png             full page, the default state
 //   index-<screen>-<state>-<width>[-dark].png     one per state the screen has
 // Plus first-viewport captures (not full page) of home and the product page at
-// 320 x 640 and 390 x 844, and forced-colours captures of the material choice.
+// 320 x 640 and 390 x 844, the device-matrix rows (foldable folded 360 x 800,
+// foldable open 720 x 800, tablet 820 x 1180) for all three screens, and
+// forced-colours captures of the material choice.
 //
 // Every state comes from a real code path, never a demo switch:
 //   offline      context.setOffline(true) after load (navigator.onLine + events)
@@ -39,6 +41,13 @@ const WIDTHS = [
 const FIRST_VIEWPORTS = [
   { width: 320, height: 640 },
   { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+];
+// Window-class stand-ins for the device rows (docs/design/DEVICE-MATRIX.md); browser captures, not device evidence.
+const DEVICE_ROWS = [
+  { name: 'foldable-folded-360', width: 360, height: 800 },
+  { name: 'foldable-open-720', width: 720, height: 800 },
+  { name: 'tablet-820', width: 820, height: 1180 },
 ];
 const BAG = [
   ['arc-sofa', 'Sage wool'],
@@ -72,7 +81,7 @@ async function settle(page, { scroll = true, images = true } = {}) {
           return !all && (r.bottom < 0 || r.top > window.innerHeight);
         }),
       scroll,
-      { timeout: 15000 },
+      { timeout: 60000 },
     );
   }
   await page.waitForTimeout(150);
@@ -80,8 +89,8 @@ async function settle(page, { scroll = true, images = true } = {}) {
 
 async function capture(page, file, { fullPage = true, ...opts } = {}) {
   await settle(page, opts);
-  if (fullPage) {
-    // Grow the viewport to the page instead of Playwright's stitched full-page
+  if (fullPage && page.viewportSize().width < 1024) {
+    // Compact only: grow the viewport to the page instead of Playwright's stitched full-page
     // mode, so the compact sticky bars come to rest at the end of the page as
     // they do when a shopper scrolls there, rather than floating mid-capture.
     const viewport = page.viewportSize();
@@ -91,7 +100,8 @@ async function capture(page, file, { fullPage = true, ...opts } = {}) {
     await page.screenshot({ path: join(out, file) });
     await page.setViewportSize(viewport);
   } else {
-    await page.screenshot({ path: join(out, file) });
+    // From lg there are no sticky bars, and the product packshot is capped to the viewport height (svh), which a grown viewport would undo.
+    await page.screenshot({ path: join(out, file), fullPage });
   }
   written.push(file);
 }
@@ -218,6 +228,32 @@ for (const scheme of SCHEMES) {
     await ctx.close();
   }
   console.log(`${scheme}: first viewports`);
+}
+
+// Device-matrix rows: home, the product page with Sage wool chosen, and the bag with the three pieces.
+for (const scheme of SCHEMES) {
+  const dark = scheme === 'dark' ? '-dark' : '';
+  for (const row of DEVICE_ROWS) {
+    const ctx = await context(scheme, row);
+    const page = await ctx.newPage();
+    await page.goto(base);
+    await page.waitForLoadState('networkidle');
+    await capture(page, `index-home-${row.name}${dark}.png`);
+    for (const [slug, material] of BAG) {
+      await page.goto(`${base}/products/${slug}`);
+      await page.waitForLoadState('networkidle');
+      if (material) await page.getByRole('radio', { name: new RegExp(`^${material}`) }).click();
+      await page.getByRole('button', { name: 'Add to bag' }).click();
+      await page.getByText('is in your bag.').filter({ visible: true }).waitFor();
+      if (slug === 'arc-sofa') await capture(page, `index-product-${row.name}${dark}.png`);
+    }
+    await page.goto(`${base}/bag`);
+    await page.getByText('3 pieces', { exact: true }).waitFor();
+    await page.getByText('Pricing your bag').waitFor({ state: 'detached' });
+    await capture(page, `index-bag-${row.name}${dark}.png`);
+    await ctx.close();
+  }
+  console.log(`${scheme}: device rows`);
 }
 
 // Forced colours (Windows High Contrast): the chosen material must stay visible without colour.

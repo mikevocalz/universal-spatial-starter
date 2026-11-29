@@ -8,24 +8,28 @@ import { withMaterialParam } from '../../../storefront/material-param';
 import type { MaterialId } from '../../../storefront/materials';
 import { Price, type DirectionLinks } from '../../../storefront/parts';
 import { SwatchChip } from '../../../storefront/swatch-chip';
-import { chosenBorder, type, wide } from './index-parts';
+import { chosenBorder, mat, type, wide } from './index-parts';
 
 /**
- * A catalogue card. Under the title, the piece's materials as a strip of real
- * tiles; with a material chosen on home, that cloth's chip crosses the
- * packshot's corner and the link carries `?material=` to the product page.
+ * A catalogue card. Under the title, the piece's materials as one continuous
+ * strip of real cloth, like the edge of a sample card, with the count beside
+ * it: a caption, not a row of buttons (the whole card is the one link). With a
+ * material chosen on home, that cloth's chip crosses the packshot's mat and the
+ * link carries `?material=` to the product page.
  */
 export function IndexCard({
   product,
   links,
   material,
   materialsLabel,
+  materialCount,
   alt,
 }: {
   product: Product;
   links: DirectionLinks;
   material?: MaterialId | null;
   materialsLabel: (names: readonly string[]) => string;
+  materialCount: (n: number) => string;
   alt: string;
 }) {
   const chosen = product.materials.find((m) => m.id === material);
@@ -33,7 +37,7 @@ export function IndexCard({
   return (
     <Link href={href}>
       <View className="group w-full gap-3">
-        <View className="relative">
+        <View className={`relative ${mat}`}>
           <Photo image={productImage(product.slug, 'packshot')} alt={alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 30vw, (min-width: 30rem) 45vw, 92vw" />
           {chosen ? (
             <View className="absolute -bottom-3 right-3 w-16 border-4 border-bg">
@@ -47,12 +51,15 @@ export function IndexCard({
             <Text className={`${type} text-sm text-text-muted`}>{product.collection}</Text>
             <Price money={product.priceFrom} from className={`${type} text-base`} />
           </View>
-          <View role="img" aria-label={materialsLabel(product.materials.map((m) => m.name))} className="flex-row gap-1">
-            {product.materials.map((m) => (
-              <View key={m.id} className={`border-2 ${m.id === chosen?.id ? chosenBorder(true) : 'border-transparent'}`}>
-                <Photo image={swatchImage(m.id)} alt="" className="h-6 w-6 bg-surface-sunken" sizes="24px" />
-              </View>
-            ))}
+          <View className="flex-row items-center gap-3">
+            <View role="img" aria-label={materialsLabel(product.materials.map((m) => m.name))} className="flex-row">
+              {product.materials.map((m) => (
+                <View key={m.id} className={`border-b-2 pb-0.5 ${m.id === chosen?.id ? chosenBorder(true) : 'border-transparent'}`}>
+                  <Photo image={swatchImage(m.id)} alt="" className="h-3 w-7 bg-surface-sunken" sizes="28px" />
+                </View>
+              ))}
+            </View>
+            <Text aria-hidden className={`${type} text-sm text-text-muted`}>{materialCount(product.materials.length)}</Text>
           </View>
         </View>
       </View>

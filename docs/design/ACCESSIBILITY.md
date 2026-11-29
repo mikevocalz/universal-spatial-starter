@@ -21,7 +21,7 @@ Verified by `node tooling/verify-storefront-keyboard.mjs` (Playwright Chromium a
 - Product rows: `?material=charcoal-felt` preselects that row; one Tab stop on the checked row; arrows and Home move choice, focus, the caption and the URL; one Tab leaves for Add to bag; Enter adds the piece.
 - Bag link: "Your bag, 0 pieces" on the anchor, then "Your bag, 1 piece" after adding.
 - The radios' accessible names are the material names alone ("Sage wool, radio button, checked"); the visible "Selected" no longer joins the name.
-- Forced colours: the chosen tile and row take the system `Highlight` border and the others `Canvas`, with the bold, underlined name (home) or "Selected" (product) as a non-colour cue. Captures: `docs/evidence/W1/directions/index-{home,product}-forced-colors-{desktop-1440,web-320}.png` (Chromium `forcedColors: 'active'`, not Windows itself).
+- Forced colours: Add to bag and the other filled actions get a `ButtonText` border, and every home rail tile a `ButtonText` edge, since forced colours drop their fill (`matrix.mjs` windows-hc: PASS on all three screens). The chosen tile and row take the system `Highlight` border and the others `Canvas`, with the bold, underlined name (home) or "Selected" (product) as a non-colour cue. Captures: `docs/evidence/W1/directions/index-{home,product}-forced-colors-{desktop-1440,web-320}.png` (Chromium `forcedColors: 'active'`, not Windows itself).
 
 ### Colour contrast
 

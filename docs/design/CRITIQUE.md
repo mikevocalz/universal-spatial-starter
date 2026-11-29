@@ -83,3 +83,27 @@ Still open, and why:
 | Lead time per material, returns, Medusa prices, Payload copy | No data yet (Medusa, W5). Not invented |
 | Arc packshot on an oak floor while the others sit on seamless | The pack has one photographed finish per product; a reshoot is an asset-pack change |
 | Native device rows, VoiceOver and TalkBack | Devices last (owner's rule) |
+
+## Round 2 of the jury gate: scores and fixes
+
+The critic scored the first jury-gate captures design 6, usability 7, creativity 6, content 7. What changed for each ask:
+
+| Ask | Change | Where |
+| --- | --- | --- |
+| Bag as the last page of the sample book | Line chip 80pt (compact) to 96pt, named, crossing the packshot's lower edge; packshot on a mat. Empty bag shows the ten material tiles, each opening home filtered to it. Stale line totals marked "Last confirmed"; a line holding more than one shows "$3,495 each" | `IndexBag.tsx:IndexBag`; `index-bag-*`, `index-bag-empty-*`, `index-bag-error-*` |
+| Sage has one job | `cta` only fills the primary action. The chosen ring on rail tiles, product rows and card strips is ink (`text`); "Show every piece" is ink. Forced colours: `ButtonText` border on filled actions and rail tiles | `index-parts.tsx:chosenBorder`, `action` |
+| Home below the grid | Delivery section uses the dining room (`collection-dining-hero`), with the heading and body on its upper-left wall from `lg` on a travertine wash, ink at 10.5:1 minimum on the real pixels; a raised band below `lg`; Canvas band in forced colours. Walnut Line module is the Form Lounge Chair lifestyle 3:2; the Travertine Studio module is the Terra lifestyle 3:2. B1 heading "The collections, in their rooms". Card material strips are one continuous strip with a count, inside the card's one link | `IndexHome.tsx`, `index-card.tsx:IndexCard`; `docs/evidence/W1/CAPTION-CONTRAST.md` |
+| Filtered home leaves an empty column; page below should answer the choice | With fewer than three matches the row closes with the material at 4:5 (8:5 across two columns), "Sage wool, up close", "2 pieces are made in it." B1's dominant module follows the choice to a room photographed in that material (ivory bouclé, cognac leather, travertine) or to the material up close; no new images, no `seed/media` | `IndexHome.tsx:EditorialB1`; `index-home-material-*` |
+| Product page at 1440 × 900 | Column sized so the 4:5 packshot, the chip and its name fit the first screen; caption floats on the photo's lower-left on a solid band from `md`; design note under the price; chip carries the material's name; room photo captioned with its material | `IndexProduct.tsx:IndexProduct`; `index-product-first-1440x900.png` |
+| Dark packshots unframed | Packshots in the grid, on the product page and on bag lines sit on a mat: raised panel, hairline edge, fixed inset (8pt; 4pt on bag lines) | `index-parts.tsx:mat` |
+| Bag first screen has no subject | The first line's packshot and its large named chip | `index-bag-desktop-1440*.png`, `index-bag-web-320*.png` |
+| Strings | Four rewrites plus the wordmark moved into `brandCopy`; COPY.md "Changed in round 2" | `storefront/copy/*.ts` |
+| Evidence | Device rows (foldable folded 360 × 800, foldable open 720 × 800, tablet 820 × 1180) for all three screens in both themes; `matrix.mjs` on all three routes (no FAIL, one warn); computed-type report (Archivo and Archivo Expanded, smallest 14 px, none under 12); hardcoded-copy AST check (the repo ESLint has no JSX-text rule): none found | `docs/evidence/W1/{MATRIX,TYPE-REPORT,COPY-LINT}.md` |
+
+Not done:
+
+| Item | Why |
+| --- | --- |
+| A room photo for every material | The pack photographs each product in one finish. B1 follows the choice only where a real photo exists and shows the material itself otherwise |
+| windows-150 warn | At 1280 × 610 the rail tiles end below the fold; shrinking the room further would lose the band-over-photo move |
+| On the capped 1440 hero the band covers the sofa's base | The 45svh cap trades the coffee table for the rail being in the first screen on short laptops |
