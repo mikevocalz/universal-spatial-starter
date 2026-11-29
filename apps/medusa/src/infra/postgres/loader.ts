@@ -18,7 +18,7 @@ export function pgInfraLoader(key: string) {
       | { projectConfig?: { databaseUrl?: string } }
       | undefined
     const config = resolveInfraConfig(configModule, options ?? {})
-    const infra = PgInfra.acquire(config, (logger ?? console) as InfraLogger)
+    const infra = PgInfra.acquire(config, (logger ?? console) as InfraLogger, key)
     container.register({ [key]: asValue(infra) })
   }
 }

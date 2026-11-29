@@ -30,7 +30,8 @@ export class PgInfra {
   private static readonly instances = new Map<string, PgInfra>()
 
   readonly pool: Pool
-  private refs = 0
+  /** Modules holding this instance, by registration key: a loader that runs twice holds once. */
+  private readonly holders = new Set<string>()
   private ready_: Promise<void> | undefined
   private boss_: Promise<PgBoss> | undefined
   private listener_: PgListener | undefined
@@ -53,13 +54,14 @@ export class PgInfra {
     this.pool.on("error", (error) => this.logger.warn(`[pg-infra] idle connection error: ${error.message}`))
   }
 
-  static acquire(config: ResolvedPgInfraConfig, logger: InfraLogger): PgInfra {
+  static acquire(config: ResolvedPgInfraConfig, logger: InfraLogger, holder: string): PgInfra {
     let infra = PgInfra.instances.get(config.databaseUrl)
     if (!infra || infra.closing) {
       infra = new PgInfra(config, logger)
       PgInfra.instances.set(config.databaseUrl, infra)
     }
-    infra.refs++
+    infra.holders.add(holder)
+    if (process.env.PG_INFRA_DEBUG) logger.info(`[pg-infra] acquire ${holder} -> ${[...infra.holders].join(",")}`)
     return infra
   }
 
@@ -163,9 +165,10 @@ export class PgInfra {
     this.sweeper.unref()
   }
 
-  async release(): Promise<void> {
-    this.refs = Math.max(0, this.refs - 1)
-    if (this.refs > 0) return
+  async release(holder: string): Promise<void> {
+    this.holders.delete(holder)
+    if (process.env.PG_INFRA_DEBUG) this.logger.info(`[pg-infra] release ${holder} -> ${[...this.holders].join(",")}`)
+    if (this.holders.size > 0) return
     this.closing ??= (async () => {
       if (PgInfra.instances.get(this.config.databaseUrl) === this) {
         PgInfra.instances.delete(this.config.databaseUrl)

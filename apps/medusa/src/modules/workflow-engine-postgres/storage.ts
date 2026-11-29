@@ -211,7 +211,7 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
   }
 
   async onApplicationShutdown(): Promise<void> {
-    await this.infra_.release()
+    await this.infra_.release("workflowPgInfra")
   }
 
   private async saveToDb(data: TransactionCheckpoint, retentionTime?: number): Promise<void> {

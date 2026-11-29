@@ -22,7 +22,7 @@ export default class PostgresCacheService implements ICacheService {
 
   __hooks = {
     onApplicationShutdown: async () => {
-      await this.infra.release()
+      await this.infra.release("cachePgInfra")
     },
   }
 

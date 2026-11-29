@@ -105,6 +105,6 @@ export class PostgresCachingProvider implements ICachingProviderService {
   }
 
   async shutdown(): Promise<void> {
-    await this.infra.release()
+    await this.infra.release("cachingPgInfra")
   }
 }

@@ -59,7 +59,7 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
       if (boss && this.workerId_) await boss.offWork(this.queueName_, { id: this.workerId_, wait: true })
     },
     onApplicationShutdown: async () => {
-      await this.infra_.release()
+      await this.infra_.release("eventBusPgInfra")
     },
   }
 
