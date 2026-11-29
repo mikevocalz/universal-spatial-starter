@@ -50,6 +50,7 @@ None of these is in `.env.example` yet (PR #60 owns the templates).
 | `STRIPE_WEBHOOKS_SIGNING_SECRET` | Payload server | `whsec_...` for the `customer.*` endpoint. |
 | `STRIPE_CREATE_CUSTOMER_ON_SIGN_UP` | Payload server | `true` creates the Stripe customer at sign-up; default `false` creates it on `POST /payload-api/stripe/customer`. |
 | `STRIPE_ALLOW_LIVE_MODE` | Payload server | Must be `true` before a live key is accepted. Default off. |
+| `REVENUECAT_WEBHOOK_AUTH_HEADER`, `REVENUECAT_SECRET_API_KEY`, `REVENUECAT_ALLOW_SANDBOX` | Payload server | The Studio+ webhook and subscriber read-back ([docs/billing/webhooks.md](../../docs/billing/webhooks.md), ADR 0016). |
 | `REVENUECAT_PROJECT_ID`, `SENTRY_ORG`, `SENTRY_PROJECT`, `POSTHOG_PROJECT_ID`, `POSTHOG_REGION` | Payload server | Only build the admin Health widget's dashboard links. |
 
 ## Payment UI

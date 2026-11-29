@@ -28,6 +28,9 @@ function assertThrowaway(url: string): void {
 const ORIGIN = TEST_ENV.BETTER_AUTH_URL;
 const FAKE_STRIPE_KEY = 'sk_' + 'test_AtelierFakeKeyNeverValid0001';
 const FAKE_WHSEC = 'whsec' + '_AtelierFakeSigningSecret0001';
+/** Made-up RevenueCat values: the REST API is faked below, nothing reaches RevenueCat. */
+const FAKE_RC_AUTH = 'Bearer ' + 'atelier-fake-revenuecat-webhook-header-0001';
+const FAKE_RC_KEY = 'sk_' + 'AtelierFakeRevenueCatSecret0001';
 /** apps/admin-vite in development (auth/env.ts `adminURL`). */
 const ADMIN_ORIGIN = 'http://localhost:5174';
 const STAFF_PASSWORD = 'staff horse battery staple';
@@ -92,7 +95,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     process.env.DATABASE_URL = databaseUrl!;
     // Made-up test-mode values: the webhook is verified locally against
     // this secret, and no test here reaches Stripe's API.
-    applyTestEnv({ STRIPE_SECRET_KEY: FAKE_STRIPE_KEY, STRIPE_WEBHOOKS_SIGNING_SECRET: FAKE_WHSEC });
+    applyTestEnv({ STRIPE_SECRET_KEY: FAKE_STRIPE_KEY, STRIPE_WEBHOOKS_SIGNING_SECRET: FAKE_WHSEC, REVENUECAT_WEBHOOK_AUTH_HEADER: FAKE_RC_AUTH, REVENUECAT_SECRET_API_KEY: FAKE_RC_KEY });
     const payloadModule = await import('payload');
     ({ handlePayloadRequest } = await import('../handler.ts'));
     const { default: built } = await import('../payload.config.ts');
@@ -515,6 +518,468 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     await payload.update({ collection: 'users', id: designer.id, data: { role: 'designer' }, overrideAccess: true });
     const designerReq = await createPayloadRequest({ payload, user: { ...designer, role: 'designer', collection: 'users' } as never });
     assert.deepEqual(await loadOverview(designerReq), { permitted: false });
+  });
+
+  describe('RevenueCat sync and entitlements', () => {
+    // A fake of RevenueCat's REST API v1: subscribers by app user id, a
+    // failure switch and a call count. Everything else goes to the real fetch.
+    const rc = {
+      subscribers: new Map<string, unknown>(),
+      failing: false,
+      calls: 0,
+      // Holds the next read of one user after it has taken its snapshot, so a
+      // test can make that read slow and let a later one overtake it.
+      hold: undefined as { id: string; taken: () => void; until: Promise<void> } | undefined,
+    };
+    const events: { name: string; props: Record<string, unknown>; eventId: string }[] = [];
+    let realFetch: typeof fetch;
+    let restoreHooks: () => void;
+    const T0 = Date.parse('2026-12-01T12:00:00.000Z');
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
+    const ANNUAL = 'atelier_studio_plus_annual';
+    let seq = 0;
+
+    before(async () => {
+      realFetch = globalThis.fetch;
+      const { REVENUECAT_API } = await import('../revenuecat/rest.ts');
+      globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (!url.startsWith(REVENUECAT_API)) return realFetch(input, init);
+        rc.calls += 1;
+        assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${FAKE_RC_KEY}`);
+        if (rc.failing) return new Response('{"message":"unavailable"}', { status: 503 });
+        const id = decodeURIComponent(url.slice(`${REVENUECAT_API}/subscribers/`.length));
+        const snapshot = structuredClone(rc.subscribers.get(id) ?? { entitlements: {}, subscriptions: {} });
+        const hold = rc.hold;
+        if (hold !== undefined && hold.id === id) {
+          rc.hold = undefined;
+          hold.taken();
+          await hold.until;
+        }
+        return Response.json({ subscriber: snapshot });
+      }) as typeof fetch;
+      const { configureServerHooks } = await import('../hooks.ts');
+      const previous = configureServerHooks({ onServerEvent: (name, props, eventId) => events.push({ name, props, eventId }) });
+      restoreHooks = () => configureServerHooks(previous);
+    });
+
+    after(() => {
+      globalThis.fetch = realFetch;
+      restoreHooks();
+      delete process.env.REVENUECAT_ALLOW_SANDBOX;
+    });
+
+    function setSubscription(userId: number | string, sub: Record<string, unknown> | null, product = ANNUAL): void {
+      rc.subscribers.set(String(userId), {
+        entitlements: sub === null ? {} : { studio_plus: { product_identifier: product, expires_date: sub.expires_date ?? null } },
+        subscriptions: sub === null ? {} : { [product]: { store: 'app_store', is_sandbox: false, purchase_date: day(-1), ...sub } },
+      });
+    }
+
+    function rcEvent(type: string, userId: number | string | null, extra: Record<string, unknown> = {}) {
+      seq += 1;
+      return {
+        api_version: '1.0',
+        event: {
+          id: `atelier-fake-rc-${seq.toString().padStart(4, '0')}`,
+          type,
+          environment: 'PRODUCTION',
+          event_timestamp_ms: T0 + seq * 1000,
+          ...(userId === null ? {} : { app_user_id: String(userId), original_app_user_id: String(userId) }),
+          entitlement_ids: ['studio_plus'],
+          product_id: ANNUAL,
+          store: 'APP_STORE',
+          price: 79.99,
+          currency: 'USD',
+          ...extra,
+        },
+      };
+    }
+
+    async function rcWebhook(body: unknown, auth: string | null = FAKE_RC_AUTH): Promise<Response> {
+      // As RevenueCat sends it: no Origin, no cookie.
+      return handlePayloadRequest(
+        new Request(`${ORIGIN}/payload-api/webhooks/revenuecat`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', ...(auth === null ? {} : { authorization: auth }) },
+          body: JSON.stringify(body),
+        }),
+      );
+    }
+
+    async function projection(userId: number | string, environment = 'production') {
+      const found = await payload.find({
+        collection: 'subscription-projections',
+        where: { and: [{ user: { equals: userId } }, { entitlementId: { equals: 'studio_plus' } }, { environment: { equals: environment } }] },
+        overrideAccess: true,
+        depth: 0,
+      });
+      return found.docs[0];
+    }
+
+    async function entitlement(userId: number | string) {
+      const found = await payload.find({ collection: 'entitlements', where: { user: { equals: userId } }, overrideAccess: true, depth: 0 });
+      return found.docs[0];
+    }
+
+    async function webhookRow(eventId: string) {
+      const found = await payload.find({ collection: 'webhook-events', where: { and: [{ provider: { equals: 'revenuecat' } }, { eventId: { equals: eventId } }] }, overrideAccess: true, depth: 0 });
+      return found.docs[0];
+    }
+
+    async function customer(email: string) {
+      const { jar } = await signUp(email);
+      const user = await userByEmail(email);
+      return { jar, id: user.id as number };
+    }
+
+    async function me(jar: Jar) {
+      const response = await call('/payload-api/entitlements/me', { jar });
+      return { response, body: (await response.json()) as { userId: string; checkedAt: string; entitlements: Record<string, Record<string, unknown>> } };
+    }
+
+    it('refuses a RevenueCat webhook without the exact Authorization header and stores nothing', async () => {
+      const body = rcEvent('INITIAL_PURCHASE', 1);
+      const callsBefore = rc.calls;
+      for (const auth of [null, 'Bearer wrong', `${FAKE_RC_AUTH}x`, FAKE_RC_AUTH.toLowerCase()]) {
+        const response = await rcWebhook(body, auth);
+        assert.equal(response.status, 401);
+        assert.deepEqual(await response.json(), { error: 'unauthorized' });
+      }
+      assert.equal(await webhookRow(body.event.id), undefined);
+      assert.equal(rc.calls, callsBefore, 'no RevenueCat read before the header is checked');
+      const bad = await rcWebhook({ event: { id: 'x' } });
+      assert.equal(bad.status, 400);
+    });
+
+    it('grants Studio+ from the subscriber read back, once however often the event is delivered', async () => {
+      const { jar, id } = await customer('rc-buyer@example.com');
+      setSubscription(id, { expires_date: day(365) });
+      const body = rcEvent('INITIAL_PURCHASE', id);
+      const first = await rcWebhook(body);
+      assert.equal(first.status, 200);
+      assert.deepEqual(await first.json(), { status: 'processed' });
+      const callsAfterFirst = rc.calls;
+      const again = await Promise.all([rcWebhook(body), rcWebhook(body), rcWebhook(body)]);
+      for (const response of again) assert.deepEqual(await response.json(), { status: 'duplicate' });
+      assert.equal(rc.calls, callsAfterFirst, 'a processed event is answered without reading RevenueCat again');
+
+      const p = await projection(id);
+      assert.equal(p?.state, 'active');
+      assert.equal(p?.store, 'app_store');
+      assert.equal(p?.willRenew, true);
+      assert.equal(p?.lastRcEventId, body.event.id);
+      assert.equal((await entitlement(id))?.active, true);
+      assert.equal((await webhookRow(body.event.id))?.status, 'processed');
+      assert.equal((await webhookRow(body.event.id))?.subject, String(id));
+      const activated = events.filter((e) => e.eventId === body.event.id);
+      assert.deepEqual(activated.map((e) => e.name), ['subscription_activated']);
+      assert.equal(activated[0]!.props.userId, String(id));
+      assert.ok(!JSON.stringify(activated[0]!.props).includes('79.99'), 'no price in server events');
+      const audit = await payload.find({ collection: 'audit-logs', where: { action: { equals: 'entitlements.granted' } }, overrideAccess: true, depth: 0 });
+      assert.ok(audit.docs.some((row) => row.actorType === 'webhook'));
+
+      const { response, body: view } = await me(jar);
+      assert.equal(response.status, 200);
+      // The contract's `private, no-store`; the shared handler adds max-age=0.
+      assert.match(response.headers.get('cache-control') ?? '', /^private, no-store\b/);
+      assert.equal(view.userId, String(id));
+      assert.ok(!Number.isNaN(Date.parse(view.checkedAt)));
+      assert.deepEqual(Object.keys(view.entitlements), ['studio_plus']);
+      assert.deepEqual(view.entitlements.studio_plus, {
+        active: true,
+        state: 'active',
+        expiresAt: p?.periodEndsAt,
+        store: 'app_store',
+        environment: 'production',
+        willRenew: true,
+        billingIssueDetectedAt: null,
+      });
+    });
+
+    it('answers the entitlements route with 401 without a session, and none for a user with nothing', async () => {
+      const anonymous = await call('/payload-api/entitlements/me');
+      assert.equal(anonymous.status, 401);
+      assert.deepEqual(await anonymous.json(), { error: 'unauthenticated' });
+      const { jar } = await customer('rc-nothing@example.com');
+      const { body } = await me(jar);
+      assert.equal(body.entitlements.studio_plus!.state, 'none');
+      assert.equal(body.entitlements.studio_plus!.active, false);
+    });
+
+    it('walks every lifecycle state, and an older event arriving late never moves the markers back', async () => {
+      const { jar, id } = await customer('rc-lifecycle@example.com');
+      const steps: [string, Record<string, unknown> | null, Record<string, unknown>, string, boolean][] = [
+        ['INITIAL_PURCHASE', { expires_date: day(365) }, {}, 'active', true],
+        ['RENEWAL', { expires_date: day(730) }, {}, 'active', true],
+        ['BILLING_ISSUE', { expires_date: day(3), billing_issues_detected_at: day(-1) }, {}, 'billing_issue', true],
+        ['BILLING_ISSUE', { expires_date: day(-1), grace_period_expires_date: day(6), billing_issues_detected_at: day(-2) }, {}, 'grace_period', true],
+        ['CANCELLATION', { expires_date: day(30), unsubscribe_detected_at: day(-1) }, { cancel_reason: 'UNSUBSCRIBE' }, 'cancelled_active_until', true],
+        ['UNCANCELLATION', { expires_date: day(30) }, {}, 'active', true],
+        ['EXPIRATION', { expires_date: day(-1) }, { expiration_reason: 'UNSUBSCRIBE' }, 'expired', false],
+      ];
+      const sent: ReturnType<typeof rcEvent>[] = [];
+      for (const [type, sub, extra, state, active] of steps) {
+        setSubscription(id, sub);
+        const body = rcEvent(type, id, extra);
+        sent.push(body);
+        assert.equal((await rcWebhook(body)).status, 200, type);
+        assert.equal((await projection(id))?.state, state, type);
+        assert.equal((await entitlement(id))?.active, active, type);
+        assert.equal((await me(jar)).body.entitlements.studio_plus!.state, state, type);
+      }
+      assert.deepEqual(
+        events.filter((e) => sent.some((b) => b.event.id === e.eventId)).map((e) => e.name),
+        ['subscription_activated', 'subscription_renewed', 'subscription_cancelled', 'subscription_restored', 'subscription_expired'],
+      );
+
+      // A RENEWAL from before the EXPIRATION, delivered now: the state is
+      // RevenueCat's current answer (still expired) and the markers stay.
+      const late = rcEvent('RENEWAL', id, { event_timestamp_ms: T0 });
+      assert.equal((await rcWebhook(late)).status, 200);
+      const p = await projection(id);
+      assert.equal(p?.state, 'expired');
+      assert.equal(p?.lastRcEventId, sent.at(-1)!.event.id);
+    });
+
+    it('revokes Studio+ at once on a refund, a CANCELLATION with CUSTOMER_SUPPORT', async () => {
+      const { jar, id } = await customer('rc-refund@example.com');
+      setSubscription(id, { expires_date: day(300) });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', id));
+      setSubscription(id, { expires_date: day(300), refunded_at: day(0) });
+      const refund = rcEvent('CANCELLATION', id, { cancel_reason: 'CUSTOMER_SUPPORT' });
+      assert.equal((await rcWebhook(refund)).status, 200);
+      assert.equal((await projection(id))?.state, 'expired');
+      assert.equal((await entitlement(id))?.active, false);
+      assert.deepEqual(events.filter((e) => e.eventId === refund.event.id).map((e) => e.name), ['purchase_refunded']);
+      const exported = await call('/payload-api/room-projects/1/export', { method: 'POST', jar });
+      assert.equal(exported.status, 403);
+      const revoked = await payload.find({ collection: 'audit-logs', where: { action: { equals: 'entitlements.revoked' } }, overrideAccess: true, depth: 0 });
+      assert.ok(revoked.docs.length >= 1);
+    });
+
+    it('never lets a slow read of RevenueCat that started first overwrite a newer one', async () => {
+      const { jar, id } = await customer('rc-race@example.com');
+      setSubscription(id, { expires_date: day(300) });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', id));
+      assert.equal((await entitlement(id))?.active, true);
+
+      // A RENEWAL's read takes RevenueCat's answer (active) and then stalls.
+      let taken!: () => void;
+      const tookSnapshot = new Promise<void>((resolve) => (taken = resolve));
+      let release!: () => void;
+      rc.hold = { id: String(id), taken, until: new Promise<void>((resolve) => (release = resolve)) };
+      const slow = rcWebhook(rcEvent('RENEWAL', id));
+      await tookSnapshot;
+      // Meanwhile the purchase is refunded and the refund's event arrives.
+      setSubscription(id, { expires_date: day(300), refunded_at: day(0) });
+      const fast = rcWebhook(rcEvent('CANCELLATION', id, { cancel_reason: 'CUSTOMER_SUPPORT' }));
+      await Promise.race([fast, new Promise((resolve) => setTimeout(resolve, 750))]);
+      release();
+      const answers = await Promise.all([slow, fast]);
+      for (const response of answers) assert.equal(response.status, 200);
+
+      // RevenueCat's latest answer wins, whichever write lands last.
+      assert.equal((await projection(id))?.state, 'expired');
+      assert.equal((await entitlement(id))?.active, false);
+      const { body } = await me(jar);
+      assert.equal(body.entitlements.studio_plus?.active, false);
+    });
+
+    it('moves Studio+ between accounts on a TRANSFER, and on switching accounts', async () => {
+      const a = await customer('rc-transfer-a@example.com');
+      const b = await customer('rc-transfer-b@example.com');
+      setSubscription(a.id, { expires_date: day(200) });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', a.id));
+      assert.equal((await entitlement(a.id))?.active, true);
+
+      // The device signs in as B and restores: RevenueCat moves the purchase.
+      setSubscription(a.id, null);
+      setSubscription(b.id, { expires_date: day(200) });
+      const transfer = rcEvent('TRANSFER', null, { transferred_from: [String(a.id)], transferred_to: [String(b.id)], entitlement_ids: undefined });
+      assert.equal((await rcWebhook(transfer)).status, 200);
+      assert.equal((await entitlement(a.id))?.active, false);
+      assert.equal((await entitlement(b.id))?.active, true);
+      assert.equal((await me(a.jar)).body.entitlements.studio_plus!.active, false);
+      assert.equal((await me(b.jar)).body.entitlements.studio_plus!.active, true);
+      const restored = events.filter((e) => e.eventId === transfer.event.id);
+      assert.deepEqual(restored.map((e) => [e.name, e.props.userId]), [['subscription_restored', String(b.id)]]);
+      assert.equal((await webhookRow(transfer.event.id))?.subject, [a.id, b.id].sort((x, y) => x - y).join(','));
+    });
+
+    it('records a sandbox event as skipped on a server that does not allow sandbox, and ignores sandbox rows there', async () => {
+      const { jar, id } = await customer('rc-sandbox@example.com');
+      rc.subscribers.set(String(id), {
+        entitlements: { studio_plus: { product_identifier: ANNUAL, expires_date: day(5) } },
+        subscriptions: { [ANNUAL]: { store: 'app_store', is_sandbox: true, expires_date: day(5) } },
+      });
+      // Allowed (the default outside production): the sandbox purchase counts.
+      const allowed = rcEvent('INITIAL_PURCHASE', id, { environment: 'SANDBOX' });
+      assert.equal((await rcWebhook(allowed)).status, 200);
+      assert.equal((await projection(id, 'sandbox'))?.state, 'active');
+      assert.equal((await projection(id, 'production')), undefined, 'a sandbox purchase never writes the production row');
+      assert.equal((await me(jar)).body.entitlements.studio_plus!.environment, 'sandbox');
+
+      process.env.REVENUECAT_ALLOW_SANDBOX = 'false';
+      try {
+        const callsBefore = rc.calls;
+        const blocked = rcEvent('RENEWAL', id, { environment: 'SANDBOX' });
+        const response = await rcWebhook(blocked);
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), { status: 'skipped', reason: 'sandbox_not_allowed' });
+        assert.equal(rc.calls, callsBefore);
+        assert.equal((await webhookRow(blocked.event.id))?.status, 'skipped');
+        assert.equal((await webhookRow(blocked.event.id))?.environment, 'sandbox');
+        const view = (await me(jar)).body.entitlements.studio_plus!;
+        assert.equal(view.active, false);
+        assert.equal(view.environment, 'production');
+      } finally {
+        delete process.env.REVENUECAT_ALLOW_SANDBOX;
+      }
+    });
+
+    it('answers 503 when RevenueCat cannot be read, records the failure, and processes the retry and reconcile once', async () => {
+      const { id } = await customer('rc-retry@example.com');
+      setSubscription(id, { expires_date: day(100) });
+      rc.failing = true;
+      const body = rcEvent('INITIAL_PURCHASE', id);
+      const failed = await rcWebhook(body);
+      assert.equal(failed.status, 503);
+      const row = await webhookRow(body.event.id);
+      assert.equal(row?.status, 'failed');
+      assert.equal(row?.attempts, 1);
+      assert.ok(!String(row?.lastError).includes(FAKE_RC_KEY));
+      assert.equal(await projection(id), undefined);
+      rc.failing = false;
+      assert.equal((await rcWebhook(body)).status, 200);
+      assert.equal((await webhookRow(body.event.id))?.status, 'processed');
+      assert.equal(events.filter((e) => e.eventId === body.event.id).length, 1);
+
+      // A second failure, left for the reconcile run.
+      const { id: other } = await customer('rc-reconcile@example.com');
+      setSubscription(other, { expires_date: day(100) });
+      rc.failing = true;
+      const lost = rcEvent('INITIAL_PURCHASE', other);
+      assert.equal((await rcWebhook(lost)).status, 503);
+      rc.failing = false;
+      const { reconcileRevenueCat } = await import('../revenuecat/reconcile.ts');
+      await payload.db.updateMany({ collection: 'webhook-events', where: { eventId: { equals: lost.event.id } }, data: { updatedAt: new Date(Date.now() - 3_600_000).toISOString() } } as never);
+      const report = await reconcileRevenueCat(payload, { secretApiKey: FAKE_RC_KEY, allowSandbox: true });
+      assert.ok(report.events.processed >= 1);
+      assert.equal((await webhookRow(lost.event.id))?.status, 'processed');
+      assert.equal((await entitlement(other))?.active, true);
+    });
+
+    it('skips events for anonymous or unknown app users, and the TEST event', async () => {
+      for (const body of [rcEvent('INITIAL_PURCHASE', '$RCAnonymousID:00aa11bb'), rcEvent('INITIAL_PURCHASE', 999_999), rcEvent('TEST', null)]) {
+        const response = await rcWebhook(body);
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), { status: 'skipped' });
+      }
+    });
+
+    it('caps Free users at one room project, under concurrency, and lets Studio+ create more', async () => {
+      const free = await customer('rooms-free@example.com');
+      const created = await call('/payload-api/room-projects', { jar: free.jar, body: { name: 'Living room' } });
+      assert.equal(created.status, 201);
+      const second = await call('/payload-api/room-projects', { jar: free.jar, body: { name: 'Bedroom' } });
+      assert.equal(second.status, 403);
+      assert.match(await second.text(), /entitlement_required/);
+
+      const racer = await customer('rooms-race@example.com');
+      const raced = await Promise.all([1, 2, 3].map((n) => call('/payload-api/room-projects', { jar: racer.jar, body: { name: `Room ${n}` } })));
+      assert.deepEqual(raced.map((r) => r.status).sort(), [201, 403, 403]);
+
+      const paid = await customer('rooms-paid@example.com');
+      setSubscription(paid.id, { expires_date: day(365) });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', paid.id));
+      for (const name of ['One', 'Two', 'Three']) assert.equal((await call('/payload-api/room-projects', { jar: paid.jar, body: { name } })).status, 201);
+
+      // An owner is always the caller, whatever the body says.
+      const sneaky = await call('/payload-api/room-projects', { jar: paid.jar, body: { name: 'For someone else', owner: free.id } });
+      const sneakyDoc = ((await sneaky.json()) as { doc: { owner: unknown } }).doc;
+      assert.equal(typeof sneakyDoc.owner === 'object' ? (sneakyDoc.owner as { id: number }).id : sneakyDoc.owner, paid.id);
+
+      const projectId = ((await created.json()) as { doc: { id: number } }).doc.id;
+      const denied = await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: free.jar });
+      assert.equal(denied.status, 403);
+      assert.deepEqual(await denied.json(), { error: 'entitlement_required', entitlement: 'studio_plus' });
+      assert.equal((await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: paid.jar })).status, 404, "another user's project");
+      const paidProject = await payload.find({ collection: 'room-projects', where: { owner: { equals: paid.id } }, limit: 1, overrideAccess: true, depth: 0 });
+      assert.equal((await call(`/payload-api/room-projects/${paidProject.docs[0]!.id}/export`, { method: 'POST', jar: paid.jar })).status, 501);
+      assert.equal((await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST' })).status, 401);
+    });
+
+    it('lets owners read only their own billing rows, and nobody but admins write them over REST', async () => {
+      const owner = await customer('rc-owner@example.com');
+      const other = await customer('rc-other@example.com');
+      setSubscription(owner.id, { expires_date: day(50) });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', owner.id));
+      for (const collection of ['subscription-projections', 'entitlements']) {
+        const mine = (await (await call(`/payload-api/${collection}`, { jar: owner.jar })).json()) as { docs: { user: unknown }[] };
+        assert.ok(mine.docs.length >= 1, collection);
+        const theirs = (await (await call(`/payload-api/${collection}`, { jar: other.jar })).json()) as { docs: unknown[] };
+        assert.equal(theirs.docs.length, 0, collection);
+        const forged = await call(`/payload-api/${collection}`, { jar: other.jar, body: { user: other.id, entitlementId: 'studio_plus', active: true, environment: 'production', state: 'active', syncedAt: new Date().toISOString() } });
+        assert.equal(forged.status, 403, collection);
+      }
+      const row = await entitlement(owner.id);
+      const patched = await call(`/payload-api/entitlements/${row!.id}`, { method: 'PATCH', jar: owner.jar, body: { expiresAt: day(9999) } });
+      assert.equal(patched.status, 403);
+      assert.equal((await me(other.jar)).body.entitlements.studio_plus!.active, false);
+    });
+
+    it('keeps analytics consent off by default and always on the caller', async () => {
+      const a = await customer('consent-a@example.com');
+      const b = await customer('consent-b@example.com');
+      const created = await call('/payload-api/analytics-consent', { jar: a.jar, body: { user: b.id, analytics: true } });
+      assert.equal(created.status, 201);
+      const doc = ((await created.json()) as { doc: { user: unknown; crashReports: boolean } }).doc;
+      assert.equal(typeof doc.user === 'object' ? (doc.user as { id: number }).id : doc.user, a.id);
+      assert.equal(doc.crashReports, false);
+      const seen = (await (await call('/payload-api/analytics-consent', { jar: b.jar })).json()) as { docs: unknown[] };
+      assert.equal(seen.docs.length, 0);
+    });
+
+    it('counts an admin grant everywhere, keeps it through a sync, and gives the gate and the route one answer', async () => {
+      const { jar, id } = await customer('rc-granted@example.com');
+      await payload.create({ collection: 'entitlements', data: { user: id, entitlementId: 'studio_plus', active: true, expiresAt: day(30), source: 'admin' }, overrideAccess: true });
+      assert.equal((await me(jar)).body.entitlements.studio_plus!.state, 'active');
+      assert.equal((await me(jar)).body.entitlements.studio_plus!.store, 'promotional');
+      setSubscription(id, null);
+      assert.equal((await rcWebhook(rcEvent('EXPIRATION', id))).status, 200);
+      assert.equal((await entitlement(id))?.source, 'admin');
+      for (const name of ['A', 'B']) assert.equal((await call('/payload-api/room-projects', { jar, body: { name } })).status, 201);
+
+      // A sandbox-only buyer on a server that then stops allowing sandbox:
+      // the route and the gate both say no, before any new sync.
+      const sb = await customer('rc-sandbox-gate@example.com');
+      rc.subscribers.set(String(sb.id), {
+        entitlements: { studio_plus: { product_identifier: ANNUAL, expires_date: day(5) } },
+        subscriptions: { [ANNUAL]: { store: 'app_store', is_sandbox: true, expires_date: day(5) } },
+      });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', sb.id, { environment: 'SANDBOX' }));
+      assert.equal((await call('/payload-api/room-projects', { jar: sb.jar, body: { name: 'One' } })).status, 201);
+      process.env.REVENUECAT_ALLOW_SANDBOX = 'false';
+      try {
+        assert.equal((await me(sb.jar)).body.entitlements.studio_plus!.active, false);
+        assert.equal((await call('/payload-api/room-projects', { jar: sb.jar, body: { name: 'Two' } })).status, 403);
+      } finally {
+        delete process.env.REVENUECAT_ALLOW_SANDBOX;
+      }
+    });
+
+    it('seeds ATELIER STUDIO+ with display-only pricing', async () => {
+      const plans = (await (await call('/payload-api/membership-plans')).json()) as { docs: Record<string, unknown>[] };
+      const plan = plans.docs.find((p) => p.slug === 'studio-plus');
+      assert.ok(plan);
+      assert.equal(plan.entitlementId, 'studio_plus');
+      assert.equal(plan.offeringId, 'studio_plus_default');
+      assert.equal(plan.packageId, '$rc_annual');
+      assert.equal(plan.appleProductId, 'atelier_studio_plus_annual');
+      assert.equal(plan.googleProductId, 'atelier_studio_plus');
+      assert.equal(plan.displayPrice, '$79.99 / year');
+    });
   });
 
   describe('staff sign-in to the admin', () => {

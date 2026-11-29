@@ -29,8 +29,33 @@ An event whose `livemode` differs from the configured key's mode is skipped, so 
 2. Copy its signing secret into `STRIPE_WEBHOOKS_SIGNING_SECRET`, and a test secret key (`sk_test_...`) or restricted key into `STRIPE_SECRET_KEY`.
 3. Locally, `stripe listen --forward-to localhost:3000/payload-api/auth/stripe/webhook --events customer.created,customer.updated,customer.deleted` prints a secret to use instead.
 
+## RevenueCat (Studio+)
+
+| | |
+| --- | --- |
+| URL | `https://<host>/payload-api/webhooks/revenuecat` |
+| Auth | the `Authorization` header must equal `REVENUECAT_WEBHOOK_AUTH_HEADER` exactly (at least 32 characters; compared in constant time) |
+| Reads back with | `REVENUECAT_SECRET_API_KEY` (a v1 secret key, `sk_...`), `GET https://api.revenuecat.com/v1/subscribers/{user id}` |
+| Sandbox | `REVENUECAT_ALLOW_SANDBOX=true` or `false`; unset, sandbox counts everywhere except `NODE_ENV=production` |
+| Answers | 200 `processed`, `skipped` or `duplicate`; 400 bad body; 401 bad header; 413 over 256 KB; 503 not configured or failed (RevenueCat retries) |
+
+Every event type is accepted. The body only says which users changed: the server reads each one's subscriber back from RevenueCat and writes `subscription-projections`, `entitlements` and `audit-logs` in one transaction with the `webhook-events` row ([ADR 0016](../adr/0016-entitlements-and-billing-sync.md)). A `TRANSFER` syncs both sides. A sandbox event on a server that does not allow sandbox is recorded as `skipped`. Server events (`subscription_activated`, `subscription_renewed`, `subscription_cancelled`, `subscription_expired`, `subscription_restored`, `purchase_refunded`) go to the injected `onServerEvent` hook after commit, with the RevenueCat event id as `eventId`.
+
+### Setting it up (sandbox)
+
+1. In RevenueCat, under Integrations, Webhooks, add the URL above and set the Authorization header to a long random value, for example `openssl rand -hex 32`. Put the same value in `REVENUECAT_WEBHOOK_AUTH_HEADER`.
+2. Create a v1 secret API key and put it in `REVENUECAT_SECRET_API_KEY`. It stays on the server.
+3. Make the app log in to RevenueCat with the Better Auth user id.
+4. Send RevenueCat's test event; it is recorded as `skipped`.
+
 ## Reconcile
 
 `reconcileWebhookEvents(payload, { provider, refetch })` retries rows that are `failed`, or stuck in `received` after a crash, by fetching each event again from the provider. No body was stored, so the provider's copy is the only source. Stripe keeps events for 30 days; an event it no longer has is counted as `gone`.
 
-Nothing in this repo schedules it. Run it from a cron job you schedule (for example every 15 minutes).
+For RevenueCat, `pnpm --filter @acme/payload reconcile:entitlements` runs it with the users stored in each row's `subject` (RevenueCat has no event lookup), then re-syncs users whose paid period has passed or who have not been synced for 24 hours. It prints counts only and exits 1 if anything failed.
+
+Nothing in this repo schedules either. Run them from a cron job you schedule, for example every 15 minutes:
+
+```
+*/15 * * * * cd /srv/atelier && pnpm --filter @acme/payload reconcile:entitlements
+```

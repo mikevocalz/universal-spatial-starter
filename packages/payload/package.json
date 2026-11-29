@@ -11,7 +11,8 @@
     "./env": "./src/env.ts",
     "./bags": "./src/bags/merge.ts",
     "./staged-upload": "./src/storage/stagedUpload.ts",
-    "./handler": "./src/handler.ts"
+    "./handler": "./src/handler.ts",
+    "./entitlements": "./src/entitlements/require.ts"
   },
   "scripts": {
     "lint": "eslint",
@@ -21,7 +22,8 @@
     "migrate:create": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate:create",
     "migrate:status": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate:status",
     "seed:admin": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/cli.ts",
-    "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types"
+    "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types",
+    "reconcile:entitlements": "node src/scripts/reconcile-entitlements.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "catalog:",

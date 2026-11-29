@@ -12,12 +12,18 @@ import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
+import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
 import { Bags } from './collections/Bags.ts';
+import { Entitlements } from './collections/Entitlements.ts';
 import { Media } from './collections/Media.ts';
+import { MembershipPlans } from './collections/MembershipPlans.ts';
+import { RoomProjects } from './collections/RoomProjects.ts';
+import { SubscriptionProjections } from './collections/SubscriptionProjections.ts';
 import { Users } from './collections/Users.ts';
 import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { readServerEnv } from './env.ts';
+import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
 import { stripeAuthPlugins } from './stripe/plugin.ts';
@@ -81,8 +87,8 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
-  collections: [Users, Media, Bags, WebhookEvents, AuditLogs],
-  endpoints: [stripeCustomerEndpoint],
+  collections: [Users, Media, Bags, RoomProjects, MembershipPlans, SubscriptionProjections, Entitlements, AnalyticsConsent, WebhookEvents, AuditLogs],
+  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.

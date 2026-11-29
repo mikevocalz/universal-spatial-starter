@@ -3,6 +3,7 @@
 // is written in this repo, and no metric is computed here: every number on
 // the Overview and Health views is a count of rows in this database.
 import { clean, type Env } from '../env.ts';
+import { readRevenueCatEnv } from '../revenuecat/env.ts';
 import { readStripeEnv } from '../stripe/env.ts';
 
 export type ProviderStatus = 'configured' | 'unconfigured' | 'invalid';
@@ -56,8 +57,9 @@ export function providerHealth(env: Env): ProviderHealth[] {
         ? 'configured'
         : 'invalid';
 
-  const rcSecret = clean(env.REVENUECAT_SECRET_API_KEY);
-  const rcAuth = clean(env.REVENUECAT_WEBHOOK_AUTH_HEADER);
+  // The same reader the webhook uses, so Health never says "configured" for
+  // values the webhook answers 503 to (a short header, a public SDK key).
+  const revenuecat = readRevenueCatEnv(env);
   const rcProject = slug(env.REVENUECAT_PROJECT_ID);
 
   const sentryOrg = slug(env.SENTRY_ORG);
@@ -94,11 +96,8 @@ export function providerHealth(env: Env): ProviderHealth[] {
     {
       provider: 'revenuecat',
       label: 'RevenueCat (Studio+)',
-      status: rcSecret !== undefined && rcAuth !== undefined ? 'configured' : rcSecret === undefined && rcAuth === undefined ? 'unconfigured' : 'invalid',
-      detail:
-        rcSecret !== undefined && rcAuth !== undefined
-          ? 'Webhook and REST key set.'
-          : 'Set REVENUECAT_SECRET_API_KEY and REVENUECAT_WEBHOOK_AUTH_HEADER together.',
+      status: revenuecat.status,
+      detail: revenuecat.status === 'configured' ? `Webhook and REST key set; sandbox ${revenuecat.allowSandbox ? 'allowed' : 'ignored'}.` : revenuecat.reason,
       dashboardUrl: rcProject === undefined ? null : `https://app.revenuecat.com/projects/${rcProject}`,
       linkNeeds: rcProject === undefined ? ['REVENUECAT_PROJECT_ID'] : [],
     },

@@ -37,5 +37,7 @@ export const WebhookEvents: CollectionConfig = {
     { name: 'processedAt', type: 'date' },
     { name: 'lastError', type: 'text', maxLength: 500 },
     { name: 'payloadHash', type: 'text', required: true, maxLength: 64 },
+    // What the event is about, for reconcile: a user id for RevenueCat. Never an email.
+    { name: 'subject', type: 'text', maxLength: 255, index: true },
   ],
 };
