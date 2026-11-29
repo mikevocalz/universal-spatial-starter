@@ -6,7 +6,7 @@ Items from the bundle-size work (BUNDLE-BASELINE.md) that a lane could not measu
 
 ### Rive on the iOS simulator and in Android Orbit Lab
 
-Owner: the Rive iOS and Android lane (running 2026-11-28; no PR yet). Not a tree-shaking regression: both show with Expo tree shaking off as well as on.
+Owner: the Rive iOS and Android lane (running 2026-11-28). iOS: [#29](https://github.com/mikevocalz/universal-spatial-starter/pull/29) (merged 2026-11-28) found the cause, CocoaPods not compiling Nitro's generated `Hybrid<Name>Component.mm` files, and fixed the glob; its body says the fix is built and linked but not yet seen on screen, because the machine's simulator runtime went missing. Android Orbit Lab: no PR yet.
 
 Both show up with Expo tree shaking off as well as on, so they are not D7 regressions, but they leave two gate steps without a positive result:
 
