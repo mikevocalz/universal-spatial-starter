@@ -7,7 +7,7 @@
 // Requests go through `handlePayloadRequest` (src/handler.ts), the function
 // `apps/web/app/payload-api/[...slug]/route.ts` calls.
 import assert from 'node:assert/strict';
-import { createPublicKey, verify } from 'node:crypto';
+import { createHmac, createPublicKey, verify } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import type { Payload, SanitizedConfig } from 'payload';
 import { applyTestEnv, TEST_ENV } from './load-config.ts';
@@ -26,6 +26,23 @@ function assertThrowaway(url: string): void {
   }
 }
 const ORIGIN = TEST_ENV.BETTER_AUTH_URL;
+/** apps/admin-vite in development (auth/env.ts `adminURL`). */
+const ADMIN_ORIGIN = 'http://localhost:5174';
+const STAFF_PASSWORD = 'staff horse battery staple';
+
+/** RFC 6238 TOTP (SHA-1, 6 digits, 30 s), the authenticator-app default Better Auth issues. */
+function totp(base32Secret: string, at = Date.now()): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const char of base32Secret.replace(/=+$/, '').toUpperCase()) bits += alphabet.indexOf(char).toString(2).padStart(5, '0');
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
+  const digest = createHmac('sha1', key).update(counter).digest();
+  const offset = digest[digest.length - 1]! & 0xf;
+  const code = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+  return code.toString().padStart(6, '0');
+}
 /** Sign-up email that the test-only hook below refuses with a Payload APIError. */
 const REFUSED_EMAIL = 'refused@example.com';
 /** Profile name that the same hook refuses on update. */
@@ -305,5 +322,104 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     const { jar } = await signUp('rest@example.com');
     const response = await call('/payload-api/users', { jar, body: { email: 'made@example.com', role: 'admin' } });
     assert.equal(response.status, 403);
+  });
+  describe('staff sign-in to the admin', () => {
+    let seedStaff: typeof import('../seed/staff.ts').seedStaff;
+    before(async () => {
+      ({ seedStaff } = await import('../seed/staff.ts'));
+    });
+
+    async function signInAtAdmin(email: string, password = STAFF_PASSWORD): Promise<{ jar: Jar; response: Response }> {
+      const jar: Jar = new Map();
+      const response = await call('/payload-api/auth/sign-in/email', { body: { email, password }, jar, headers: { origin: ADMIN_ORIGIN } });
+      return { jar, response };
+    }
+
+    async function canAccessAdmin(jar: Jar): Promise<boolean> {
+      const response = await call('/payload-api/access', { jar, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(response.status, 200);
+      // Payload leaves the key out when access is refused.
+      return ((await response.json()) as { canAccessAdmin?: boolean }).canAccessAdmin === true;
+    }
+
+    for (const role of ['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'] as const) {
+      it(`lets the ${role} role into the admin`, async () => {
+        const email = `${role}@staff.example`;
+        const seeded = await seedStaff(payload, { email, role, password: STAFF_PASSWORD });
+        assert.equal(seeded.created, true);
+        const { jar, response } = await signInAtAdmin(email);
+        assert.equal(response.status, 200, await response.clone().text());
+        const me = (await (await call('/payload-api/users/me', { jar, headers: { origin: ADMIN_ORIGIN } })).json()) as { user: { role: string } };
+        assert.equal(me.user.role, role);
+        assert.equal(await canAccessAdmin(jar), true);
+      });
+    }
+
+    it('refuses a customer the admin', async () => {
+      const { response: signedUp } = await signUp('shopper@staff.example');
+      assert.equal(signedUp.status, 200);
+      const { jar, response } = await signInAtAdmin('shopper@staff.example', 'correct horse battery');
+      assert.equal(response.status, 200);
+      assert.equal(await canAccessAdmin(jar), false);
+      assert.equal(await canAccessAdmin(new Map()), false);
+    });
+
+    it('promotes an existing account without touching its password, and refuses to seed a customer', async () => {
+      await signUp('promote@staff.example');
+      const result = await seedStaff(payload, { email: 'promote@staff.example', role: 'ops' });
+      assert.deepEqual([result.created, result.role], [false, 'ops']);
+      const { jar, response } = await signInAtAdmin('promote@staff.example', 'correct horse battery');
+      assert.equal(response.status, 200);
+      assert.equal(await canAccessAdmin(jar), true);
+      await assert.rejects(seedStaff(payload, { email: 'promote@staff.example', role: 'customer' as never }), /must be one of/);
+      await assert.rejects(seedStaff(payload, { email: 'nobody@staff.example', role: 'ops' }), /No account/);
+    });
+
+    it('holds a staff sign-in at the second factor once TOTP is enrolled', async () => {
+      const email = 'totp@staff.example';
+      await seedStaff(payload, { email, role: 'admin', password: STAFF_PASSWORD });
+      const { jar } = await signInAtAdmin(email);
+      const enable = await call('/payload-api/auth/two-factor/enable', { jar, body: { password: STAFF_PASSWORD }, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(enable.status, 200, await enable.clone().text());
+      const { totpURI, backupCodes } = (await enable.json()) as { totpURI: string; backupCodes: string[] };
+      assert.ok(backupCodes.length > 0);
+      const secret = new URL(totpURI).searchParams.get('secret')!;
+      // Not enabled until a code from the new secret is verified.
+      let row = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      assert.equal(row.docs[0]!.twoFactorEnabled, false);
+      const confirm = await call('/payload-api/auth/two-factor/verify-totp', { jar, body: { code: totp(secret) }, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(confirm.status, 200, await confirm.clone().text());
+      row = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      assert.equal(row.docs[0]!.twoFactorEnabled, true);
+
+      const second = await signInAtAdmin(email);
+      assert.equal(second.response.status, 200);
+      assert.equal(((await second.response.json()) as { twoFactorRedirect?: boolean }).twoFactorRedirect, true);
+      assert.equal(await canAccessAdmin(second.jar), false, 'a password alone opened the admin');
+      const wrong = await call('/payload-api/auth/two-factor/verify-totp', { jar: second.jar, body: { code: '000000' }, headers: { origin: ADMIN_ORIGIN } });
+      assert.notEqual(wrong.status, 200);
+      const verified = await call('/payload-api/auth/two-factor/verify-totp', { jar: second.jar, body: { code: totp(secret) }, headers: { origin: ADMIN_ORIGIN } });
+      assert.equal(verified.status, 200, await verified.clone().text());
+      assert.equal(await canAccessAdmin(second.jar), true);
+    });
+
+    it('refuses a user any write to their own twoFactorEnabled flag', async () => {
+      const { jar } = await signUp('flag@staff.example');
+      const me = (await (await call('/payload-api/users/me', { jar })).json()) as { user: { id: number } };
+      await call(`/payload-api/users/${me.user.id}`, { jar, method: 'PATCH', body: { twoFactorEnabled: true } });
+      const row = await payload.findByID({ collection: 'users', id: me.user.id, overrideAccess: true });
+      assert.equal(row.twoFactorEnabled, false);
+    });
+
+    it('deletes a user who has enrolled two-factor', async () => {
+      const email = 'leaver-2fa@staff.example';
+      await seedStaff(payload, { email, role: 'ops', password: STAFF_PASSWORD });
+      const { jar } = await signInAtAdmin(email);
+      assert.equal((await call('/payload-api/auth/two-factor/enable', { jar, body: { password: STAFF_PASSWORD }, headers: { origin: ADMIN_ORIGIN } })).status, 200);
+      const user = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+      await payload.delete({ collection: 'users', id: user.docs[0]!.id, overrideAccess: true });
+      const left = await payload.find({ collection: 'twoFactors', where: { user: { equals: user.docs[0]!.id } }, overrideAccess: true });
+      assert.equal(left.totalDocs, 0);
+    });
   });
 });

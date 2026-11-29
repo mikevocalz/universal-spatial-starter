@@ -1,5 +1,6 @@
-// The request handler a host mounts at `/payload-api/*` (today
-// apps/web/app/payload-api/[...slug]/route.ts; W4c's apps/admin-vite next).
+// The request handler a host mounts at `/payload-api/*` (apps/web
+// app/payload-api/[...slug]/route.ts and apps/admin-vite
+// src/routes/_payload/payload-api.$.ts, docs/evidence/W4/DECISIONS.md C1).
 // Lives here, not in the app, so `payload` and the config resolve from this
 // package's dependencies and every host shares one implementation.
 //

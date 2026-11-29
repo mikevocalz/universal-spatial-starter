@@ -54,6 +54,7 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
   accounts: betterAuthDefault,
   verifications: betterAuthDefault,
   passkeys: betterAuthDefault,
+  twoFactors: betterAuthDefault,
   jwks: betterAuthDefault,
   rateLimits: betterAuthDefault,
   // Payload's own collections. Preferences belong to their user; the
