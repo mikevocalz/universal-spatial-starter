@@ -138,6 +138,7 @@ NOT VERIFIED: a password reset end to end (it needs Resend to send the link), th
 | --- | --- | --- |
 | Move `BETTER_AUTH_URL` and the API to the admin host, and delete or rewrite `apps/web/app/payload-api` (`DECISIONS.md` C1) | Two hosts serve one API until then; the storefront build still lists Payload in `serverExternalPackages` | Hosting lane |
 | Mandatory 2FA for staff, with a first-sign-in enrolment step (C3) | Today enrolment is opt-in | Owner policy, then W5 or a security lane |
+| An admin action that resets a staff member's 2FA (clears `twoFactorEnabled` and deletes the `twoFactors` row together) | `twoFactors` rows are read-only in the admin; a lost authenticator with no backup codes left needs a database fix today | Later admin lane |
 | Email OTP as a second factor (`otpOptions.sendOTP` through Resend) | TOTP and backup codes only today | Whoever turns on Resend in production |
 | Staff sign-ups from `/admin/login` stay off (`enableSignUp: false`); invites by email | The seed command is the only way to make staff | Later admin lane |
 | `@tanstack/react-start` 1.170.0 once the release-age gate clears (`docs/DEPENDENCIES-HELD.md`) | Newest is 1.170.0 | Next dependency pass |
