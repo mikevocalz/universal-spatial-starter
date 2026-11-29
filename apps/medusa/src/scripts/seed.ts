@@ -1,7 +1,9 @@
-// Store setup for ATELIER (M0): one region (United States, USD), two sales
-// channels (web, app) with a publishable key each, one stock location with a
-// parcel shipping option, and the US tax region. Products are not seeded here;
-// M1 seeds the catalog through the Payload sync.
+// Store setup for ATELIER (M0, M4): one region (United States, USD), two sales
+// channels (web, app) with a publishable key each, one stock location with
+// parcel, white-glove and return shipping options, the US tax region on Stripe
+// Tax (or Medusa's system provider locally), and the New York City
+// white-glove delivery zone. Products are not seeded here; M1 seeds the
+// catalog through the Payload sync.
 //
 // Every step looks up what it would create first, so running the script again
 // changes nothing. Built from the workflows the official starter's seed uses
@@ -20,9 +22,13 @@ import {
   linkSalesChannelsToStockLocationWorkflow,
   updateRegionsWorkflow,
   updateStoresWorkflow,
+  updateTaxRegionsWorkflow,
 } from "@medusajs/medusa/core-flows"
 
+import type { Window, Zone } from "../modules/delivery-slot/service"
 import { regionPaymentProviders } from "../payment-providers"
+import { taxProviderId } from "../tax-providers"
+import { deliverySlots, WHITE_GLOVE_CODE } from "../white-glove"
 
 export const STORE = {
   currency: "usd",
@@ -39,9 +45,28 @@ export const STORE = {
   serviceZone: "United States",
   shippingProfile: "Default Shipping Profile",
   // Medusa v2 stores amounts in the currency's main unit: 0 here is $0.00.
-  // The parcel price is set per product class in M4; M0 needs one option a
-  // cart can select so an order can complete.
+  // Parcel stays free until it is priced per product class (follow-up in
+  // docs/evidence/M4/DECISIONS.md).
   parcel: { name: "Parcel", code: "parcel", amount: 0 },
+  // M4 (docs/evidence/M4/DECISIONS.md). Room-of-choice delivery and assembly
+  // by a two-person crew, New York City only.
+  whiteGlove: { name: "White-glove delivery", code: WHITE_GLOVE_CODE, amount: 250, description: "Delivered to the room of your choice and assembled, in a four-hour slot." },
+  returnOption: { name: "Return by carrier", code: "return-parcel", amount: 0, description: "Prepaid return label." },
+  // docs/evidence/P3-0/DECISIONS.md, decision 7.
+  deliveryZone: {
+    name: "New York City",
+    postal_prefixes: ["100", "101", "102", "103", "104", "110", "111", "112", "113", "114", "115", "116"],
+    weekdays: [1, 2, 3, 4, 5, 6],
+    lead_days: 2,
+    horizon_days: 30,
+    hold_minutes: 30,
+    time_zone: "America/New_York",
+    windows: [
+      { label: "8 am to 12 pm", start_hour: 8, end_hour: 12, capacity: 4 },
+      { label: "12 pm to 4 pm", start_hour: 12, end_hour: 16, capacity: 4 },
+      { label: "4 pm to 8 pm", start_hour: 16, end_hour: 20, capacity: 4 },
+    ],
+  },
 } as const
 
 export type SeedResult = {
@@ -50,10 +75,12 @@ export type SeedResult = {
   publishableKeys: { web: string; app: string }
   stockLocationId: string
   shippingOptionId: string
+  whiteGloveOptionId: string
+  returnOptionId: string
+  deliveryZoneId: string
 }
 
 const MANUAL_FULFILLMENT = "manual_manual"
-const SYSTEM_TAX = "tp_system"
 
 export async function seedStore(container: MedusaContainer): Promise<SeedResult> {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -130,13 +157,18 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
     },
   })
 
-  // Tax region (Medusa's system tax provider; rates are set in M4)
+  // Tax region: Stripe Tax when STRIPE_API_KEY is set, Medusa's system
+  // provider in local development and tests (src/tax-providers.ts).
+  const taxProvider = taxProviderId()
   const taxRegion = (await taxService.listTaxRegions({ country_code: "us" })).find((r) => !r.parent_id)
   if (!taxRegion) {
     await createTaxRegionsWorkflow(container).run({
-      input: [{ country_code: "us", provider_id: SYSTEM_TAX }],
+      input: [{ country_code: "us", provider_id: taxProvider }],
     })
-    logger.info("seed: created US tax region")
+    logger.info(`seed: created US tax region on ${taxProvider}`)
+  } else if (taxRegion.provider_id !== taxProvider) {
+    await updateTaxRegionsWorkflow(container).run({ input: [{ id: taxRegion.id, provider_id: taxProvider }] })
+    logger.info(`seed: US tax region moved to ${taxProvider}`)
   }
 
   // Stock location, linked to the manual fulfillment provider
@@ -198,30 +230,55 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
   const serviceZone = fulfillmentSet.service_zones.find((z) => z.name === STORE.serviceZone)
   if (!serviceZone) throw new Error(`Fulfillment set ${STORE.fulfillmentSet} has no ${STORE.serviceZone} zone.`)
 
-  let [parcel] = await fulfillmentService.listShippingOptions({ name: STORE.parcel.name, service_zone: { id: serviceZone.id } })
-  if (!parcel) {
+  // Shipping options. Prices are in the currency's main unit.
+  const ensureOption = async (spec: { name: string; code: string; amount: number; description: string }, isReturn: boolean) => {
+    const [existing] = await fulfillmentService.listShippingOptions({ name: spec.name, service_zone: { id: serviceZone.id } })
+    if (existing) return existing
     const { result } = await createShippingOptionsWorkflow(container).run({
       input: [
         {
-          name: STORE.parcel.name,
+          name: spec.name,
           price_type: "flat",
           provider_id: MANUAL_FULFILLMENT,
           service_zone_id: serviceZone.id,
           shipping_profile_id: profile.id,
-          type: { label: STORE.parcel.name, description: "Boxed delivery by carrier.", code: STORE.parcel.code },
+          type: { label: spec.name, description: spec.description, code: spec.code },
           prices: [
-            { currency_code: STORE.currency, amount: STORE.parcel.amount },
-            { region_id: region.id, amount: STORE.parcel.amount },
+            { currency_code: STORE.currency, amount: spec.amount },
+            { region_id: region.id, amount: spec.amount },
           ],
           rules: [
             { attribute: "enabled_in_store", value: "true", operator: "eq" },
-            { attribute: "is_return", value: "false", operator: "eq" },
+            { attribute: "is_return", value: isReturn ? "true" : "false", operator: "eq" },
           ],
         },
       ],
     })
-    parcel = result[0]!
-    logger.info("seed: created the Parcel shipping option")
+    logger.info(`seed: created the ${spec.name} shipping option`)
+    return result[0]!
+  }
+  const parcel = await ensureOption({ ...STORE.parcel, description: "Boxed delivery by carrier." }, false)
+  // White-glove sits in the same US zone as parcel. Which addresses may use it
+  // is the delivery-slot module's zone (src/workflows/hooks/white-glove-guard.ts).
+  const whiteGlove = await ensureOption(STORE.whiteGlove, false)
+  const returnOption = await ensureOption(STORE.returnOption, true)
+
+  // White-glove delivery zone and its windows (src/modules/delivery-slot)
+  const slots = deliverySlots(container)
+  const { windows, ...zoneSpec } = STORE.deliveryZone
+  let [zone] = (await slots.listDeliveryZones({ name: zoneSpec.name })) as unknown as Zone[]
+  if (!zone) {
+    zone = (await slots.createDeliveryZones({
+      ...zoneSpec,
+      postal_prefixes: [...zoneSpec.postal_prefixes],
+      weekdays: [...zoneSpec.weekdays],
+    } as never)) as unknown as Zone
+    logger.info(`seed: created the ${zoneSpec.name} delivery zone`)
+  }
+  const existingWindows = (await slots.listDeliveryWindows({ zone_id: zone.id })) as unknown as Window[]
+  const missingWindows = windows.filter((w) => !existingWindows.some((e) => e.start_hour === w.start_hour))
+  if (missingWindows.length) {
+    await slots.createDeliveryWindows(missingWindows.map((w) => ({ ...w, zone_id: zone!.id })))
   }
 
   // Both channels sell from the one warehouse
@@ -260,6 +317,9 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
     publishableKeys: keys,
     stockLocationId: location.id,
     shippingOptionId: parcel.id,
+    whiteGloveOptionId: whiteGlove.id,
+    returnOptionId: returnOption.id,
+    deliveryZoneId: zone.id,
   }
 }
 
