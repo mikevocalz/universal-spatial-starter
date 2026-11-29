@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
 
-// Unknown deep links land on Showcase; the starter has exactly five routes.
+// Unknown deep links land on Shop, the first tab.
 export default function NotFound() {
-  return <Redirect href="/" />;
+  return <Redirect href="/shop" />;
 }

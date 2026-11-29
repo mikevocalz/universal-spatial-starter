@@ -45,6 +45,7 @@
     "expo-router": "catalog:",
     "expo-splash-screen": "catalog:",
     "expo-status-bar": "catalog:",
+    "expo-symbols": "catalog:",
     "expo-system-ui": "catalog:",
     "nitro-canvas-in-Vision": "catalog:",
     "nitro-core": "catalog:",
@@ -69,7 +70,8 @@
     "react-native-web": "catalog:",
     "react-native-webgpu": "catalog:",
     "react-native-worklets": "catalog:",
-    "uniwind": "catalog:"
+    "uniwind": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",
