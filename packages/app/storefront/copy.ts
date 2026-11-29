@@ -19,8 +19,42 @@ export const homeCopy = {
   materialsShowing: 'Pieces in',
   materialsClear: 'Show every piece',
   serviceHeading: 'Delivered to the room',
+  serviceImageAlt: 'A long skylit showroom with pieces set on low travertine plinths',
   serviceBody: 'In New York, Los Angeles, the Bay Area and Chicago, two people carry it in, unwrap it and take the packing away. Choose a four-hour window at checkout.',
   fromPrefix: 'From',
+  /** B1, the home's editorial bento (STORE-CONTRACT.md §5). Facts come from the seed's design notes. */
+  b1: {
+    heading: 'From the collections',
+    room: {
+      title: 'Soft Forms',
+      body: 'Low sculpted sections in bouclé, linen, wool, felt or velvet, on a slim oak plinth.',
+      alt: 'The Arc Modular Sofa in ivory bouclé in a limewashed room',
+      action: 'See the Arc Modular Sofa',
+    },
+    material: {
+      title: 'Ivory bouclé',
+      body: 'One of five cloths for the Arc sofa and four for the Solace chair.',
+      action: 'See the Solace Swivel Chair',
+    },
+    walnut: {
+      title: 'Walnut Line',
+      body: 'One continuous walnut band forms the arms and back.',
+      alt: 'The Form Lounge Chair in cognac leather on its walnut band',
+      action: 'See the Form Lounge Chair',
+    },
+    daybed: {
+      title: 'Drift Daybed',
+      body: 'A solid-walnut platform with a channel-tufted leather mattress and a round bolster.',
+      alt: 'The Drift Daybed in cognac leather by a tall window',
+      action: 'See the Drift Daybed',
+    },
+    dining: {
+      title: 'Travertine Studio',
+      body: 'A long oval of honed travertine on one fluted travertine pedestal.',
+      alt: 'The Terra Dining Table in travertine under a brass pendant, with bouclé chairs',
+      action: 'See the Terra Dining Table',
+    },
+  },
 } as const;
 
 export const productCopy = {
