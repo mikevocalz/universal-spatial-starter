@@ -13,6 +13,7 @@ This documentation is written in **user journey order**, not in dependency order
 7. **[Mobile & Foldables](MOBILE_AND_FOLDABLES.md):** Moyo-inspired rail, split panes, inspector, reserved regions and iPhone Duo treatment.
 8. **[Platforms](PLATFORMS.md):** What each native adapter must prove, instead of hardcoded universal claims.
 9. **[Testing](TESTING.md):** Device test evidence and release gates.
+10. **[Release readiness](release/README.md):** Deploy checklist, test strategy, provider test mode and rebranding.
 
 ## Five demo routes, no sixth route
 

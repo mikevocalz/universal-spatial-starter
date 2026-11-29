@@ -1,6 +1,6 @@
 # Testing, release quality and design review
 
-[Docs index](README.md) · [Platforms](PLATFORMS.md) · [Camera & XR](CAMERA_AND_XR.md)
+[Docs index](README.md) · [Platforms](PLATFORMS.md) · [Camera & XR](CAMERA_AND_XR.md) · [Release readiness](release/README.md)
 
 > **Release rule:** Passing TypeScript is necessary, never sufficient. A platform is not certified until its native build and required hardware-dependent behaviors are validated. This documentation is a checklist, not a report claiming tests already ran.
 
