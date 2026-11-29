@@ -20,10 +20,10 @@ test('live registry entries map to native items with their label, short label an
 });
 
 test('planned entries are dropped even when a host is handed the raw registry', () => {
-  const rail = NAV_REGISTRY.filter((item) => (item.surfaces as readonly string[]).includes('rail'));
+  const rail = (NAV_REGISTRY as readonly NavEntry[]).filter((item) => item.surfaces.includes('rail'));
   assert.ok(rail.length > 0);
-  assert.ok(rail.every((item) => item.status === 'planned'));
-  assert.deepEqual(toNativeNavItems(rail), []);
+  assert.equal(toNativeNavItems(rail).length, rail.length, 'the live rail entries all map');
+  assert.deepEqual(toNativeNavItems(rail.map((item) => ({ ...item, status: 'planned' }))), []);
   const mixed = [entry({ id: 'shop', path: '/shop', status: 'planned' }), entry({ id: 'spaces', path: '/spaces' })];
   assert.deepEqual(toNativeNavItems(mixed).map((item) => item.id), ['spaces']);
 });
