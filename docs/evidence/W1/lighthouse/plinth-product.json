@@ -1,0 +1,19 @@
+{
+  "direction": "plinth",
+  "screen": "product",
+  "url": "http://localhost:3311/labs/directions/plinth/products/arc-sofa",
+  "performance": 57,
+  "accessibility": 100,
+  "lcpMs": 3774,
+  "cls": 0,
+  "tbtMs": 2355,
+  "inpMs": 347,
+  "interactions": [
+    "Sage wool",
+    "Charcoal felt",
+    "Add to bag"
+  ],
+  "lighthouse": "13.6.0",
+  "formFactor": "mobile",
+  "throttling": "simulate"
+}

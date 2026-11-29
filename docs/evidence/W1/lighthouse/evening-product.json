@@ -1,0 +1,19 @@
+{
+  "direction": "evening",
+  "screen": "product",
+  "url": "http://localhost:3311/labs/directions/evening/products/arc-sofa",
+  "performance": 86,
+  "accessibility": 100,
+  "lcpMs": 1989,
+  "cls": 0,
+  "tbtMs": 528,
+  "inpMs": 28,
+  "interactions": [
+    "Sage wool",
+    "Charcoal felt",
+    "Add to bag"
+  ],
+  "lighthouse": "13.6.0",
+  "formFactor": "mobile",
+  "throttling": "simulate"
+}

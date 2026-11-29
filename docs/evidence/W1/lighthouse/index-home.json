@@ -1,0 +1,39 @@
+{
+  "direction": "index",
+  "screen": "home",
+  "url": "http://localhost:3311/labs/directions/index",
+  "performance": 87,
+  "accessibility": 100,
+  "lcpMs": 3860,
+  "cls": 0,
+  "tbtMs": 144,
+  "inpMs": 52,
+  "interactions": [
+    "Sage wool",
+    "Show every piece"
+  ],
+  "lighthouse": "13.6.0",
+  "formFactor": "mobile",
+  "throttling": "simulate",
+  "runs": 3,
+  "allRuns": [
+    {
+      "lcpMs": 5560,
+      "cls": 0,
+      "tbtMs": 4740,
+      "inpMs": 138
+    },
+    {
+      "lcpMs": 3860,
+      "cls": 0,
+      "tbtMs": 144,
+      "inpMs": 43
+    },
+    {
+      "lcpMs": 3775,
+      "cls": 0,
+      "tbtMs": 134,
+      "inpMs": 52
+    }
+  ]
+}

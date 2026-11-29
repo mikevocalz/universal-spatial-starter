@@ -1,0 +1,18 @@
+{
+  "direction": "plinth",
+  "screen": "home",
+  "url": "http://localhost:3311/labs/directions/plinth",
+  "performance": 63,
+  "accessibility": 100,
+  "lcpMs": 4183,
+  "cls": 0,
+  "tbtMs": 1145,
+  "inpMs": null,
+  "interactions": [
+    "Sage wool",
+    "Show every piece"
+  ],
+  "lighthouse": "13.6.0",
+  "formFactor": "mobile",
+  "throttling": "simulate"
+}

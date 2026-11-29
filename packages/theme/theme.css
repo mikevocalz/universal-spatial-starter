@@ -307,6 +307,60 @@
   --color-tone-brick-text: light-dark(#602F00, #FEBE80);
   --color-glow: light-dark(#0058F800, #0058F8A6);
   --color-glow-hot: light-dark(#FC7C0000, #FC7C0080);
+  --color-dir-ground: var(--color-bg);
+  --color-dir-raised: var(--color-surface-raised);
+  --color-dir-well: var(--color-surface-sunken);
+  --color-dir-ink: var(--color-text);
+  --color-dir-muted: var(--color-text-muted);
+  --color-dir-line: var(--color-border);
+  --color-dir-accent: var(--color-cta);
+  --color-dir-on-accent: var(--color-on-cta);
+  --color-dir-accent-ink: var(--color-accent);
+  --font-dir-display: var(--font-display);
+  --font-dir-body: var(--font-sans);
+}
+
+[data-direction='plinth'] {
+  color-scheme: light;
+  --color-dir-ground: #ECE6DC;
+  --color-dir-raised: #F6F2EB;
+  --color-dir-well: #DED8CF;
+  --color-dir-ink: #221D18;
+  --color-dir-muted: #655C52;
+  --color-dir-line: #CDC3B4;
+  --color-dir-accent: #8C6A32;
+  --color-dir-on-accent: #FBF7F0;
+  --color-dir-accent-ink: #76582A;
+  --font-dir-display: var(--font-bodoni-moda), ui-serif, Georgia, serif;
+  --font-dir-body: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+}
+[data-direction='evening'] {
+  color-scheme: dark;
+  --color-dir-ground: #1A1512;
+  --color-dir-raised: #241D18;
+  --color-dir-well: #2C241E;
+  --color-dir-ink: #F1E9DE;
+  --color-dir-muted: #B9AC9B;
+  --color-dir-line: #3D332B;
+  --color-dir-accent: #D08A52;
+  --color-dir-on-accent: #1A1512;
+  --color-dir-accent-ink: #E09C64;
+  --font-dir-display: var(--font-hanken-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-dir-body: var(--font-hanken-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+[data-direction='index'] {
+  color-scheme: light;
+  --color-dir-ground: #F3F2EE;
+  --color-dir-raised: #FFFFFF;
+  --color-dir-well: #E4E2DC;
+  --color-dir-ink: #1B1E1A;
+  --color-dir-muted: #585E55;
+  --color-dir-line: #D6D4CC;
+  --color-dir-accent: #4F6046;
+  --color-dir-on-accent: #F7F8F4;
+  --color-dir-accent-ink: #4A5A42;
+  --font-dir-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-dir-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {

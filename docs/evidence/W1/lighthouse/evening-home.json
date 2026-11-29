@@ -1,0 +1,18 @@
+{
+  "direction": "evening",
+  "screen": "home",
+  "url": "http://localhost:3311/labs/directions/evening",
+  "performance": 82,
+  "accessibility": 100,
+  "lcpMs": 3359,
+  "cls": 0,
+  "tbtMs": 429,
+  "inpMs": null,
+  "interactions": [
+    "Sage wool",
+    "Show every piece"
+  ],
+  "lighthouse": "13.6.0",
+  "formFactor": "mobile",
+  "throttling": "simulate"
+}

@@ -92,6 +92,7 @@ function manifest(platform) {
     platform === 'native'
       ? '// Native: phone-sized renditions (heroes 1536 w, swatches 512 w).'
       : '// Web: the largest rendition; next/image builds the responsive srcset from it.',
+    '/// <reference path="./webp.d.ts" />',
     "import type { ImageAsset } from './types';",
     '',
     ...entries.map((e) => `import ${camel(e.key)} from './${e.group}/${pick(e.files).name}';`),

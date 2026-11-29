@@ -581,6 +581,92 @@ export const breakpoints = {
   '2xl': '96rem',
 } as const;
 
+// ---- W1 design directions ---------------------------------------------------
+// Three candidate looks for the ATELIER storefront, rendered on the labs routes
+// under /labs/directions (docs/design/DIRECTIONS.md). Each is a token set only:
+// the routes read `dir-*` utilities, and `[data-direction]` swaps the values.
+// The chosen direction becomes `semantic` in W1 part 3; the other two are
+// deleted with the exploration routes.
+
+/** One direction's colour roles. Every text pair is measured in directions.test.ts. */
+export interface DirectionColors {
+  /** page ground */
+  ground: string;
+  /** cards, sheets, the buy box */
+  raised: string;
+  /** image wells: matches the packshot seamless so a product sits on the page */
+  well: string;
+  /** body and display type */
+  ink: string;
+  /** secondary type: captions, specs, helper text */
+  muted: string;
+  /** hairlines and frames */
+  line: string;
+  /** the one accent, as a face (primary action fill) */
+  accent: string;
+  /** label on `accent` */
+  'on-accent': string;
+  /** the accent as text or a 2px selection ring on `ground` */
+  'accent-ink': string;
+}
+
+export interface DesignDirection {
+  name: string;
+  /** "<ATELIER> is a <thing>." */
+  concept: string;
+  colors: DirectionColors;
+}
+
+export const directions = {
+  plinth: {
+    name: 'Plinth',
+    concept: 'ATELIER is a gallery where every piece stands on its own plinth.',
+    colors: {
+      ground: '#ECE6DC', // limewash
+      raised: '#F6F2EB',
+      well: '#DED8CF', // the packshot seamless, sampled from the six lead packshots
+      ink: '#221D18', // walnut ink
+      muted: '#655C52',
+      line: '#CDC3B4',
+      accent: '#8C6A32', // brushed brass, as a face
+      'on-accent': '#FBF7F0',
+      'accent-ink': '#76582A',
+    },
+  },
+  evening: {
+    name: 'Evening',
+    concept: 'ATELIER is the showroom at seven in the evening, lamps on, doors locked, one client inside.',
+    colors: {
+      ground: '#1A1512', // espresso
+      raised: '#241D18',
+      well: '#2C241E',
+      ink: '#F1E9DE',
+      muted: '#B9AC9B',
+      line: '#3D332B',
+      accent: '#D08A52', // cognac leather under lamplight
+      'on-accent': '#1A1512',
+      'accent-ink': '#E09C64',
+    },
+  },
+  index: {
+    name: 'Index',
+    concept: 'ATELIER is a material library: you choose the cloth first and the furniture follows.',
+    colors: {
+      ground: '#F3F2EE', // cool travertine
+      raised: '#FFFFFF',
+      well: '#E4E2DC',
+      ink: '#1B1E1A',
+      muted: '#585E55',
+      line: '#D6D4CC',
+      accent: '#4F6046', // sage wool
+      'on-accent': '#F7F8F4',
+      'accent-ink': '#4A5A42',
+    },
+  },
+} as const satisfies Record<string, DesignDirection>;
+
+export type DirectionId = keyof typeof directions;
+
 export type Palette = typeof palette;
 export type SemanticColor = keyof typeof semantic;
 export type TypeRampStep = keyof typeof typeRamp;
