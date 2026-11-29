@@ -1,13 +1,11 @@
 'use client';
-// First: Reanimated reads __DEV__ at module load, and web bundlers don't define it.
-import '../rn-globals-shim';
-
-import Animated from 'react-native-reanimated';
 import { tv } from 'tailwind-variants';
 import { neonColor, type NeonColorInput } from '../neon/colors';
 import { View } from '../tw';
 import { Arrow } from './arrow';
 import { Face } from './face';
+import { counterSpinMotion, spinMotion } from '../motion-recipes/kit-grammar.ts';
+import { KineticView, useKineticMotion } from '../motion-recipes/kinetic';
 import type { CursorGlow } from './types';
 
 export interface CursorArrowProps {
@@ -51,8 +49,6 @@ export interface ReticleShapeProps {
   innerSpeed?: number;
 }
 
-const SPIN = { from: { transform: [{ rotate: '0deg' }] }, to: { transform: [{ rotate: '360deg' }] } };
-const SPIN_BACK = { from: { transform: [{ rotate: '0deg' }] }, to: { transform: [{ rotate: '-360deg' }] } };
 
 // Corner brackets of a rounded square: each is one corner of a bordered,
 // rounded box. The royal keyline set is a little larger and thicker, so it
@@ -76,15 +72,27 @@ const BRACKETS = [
   'absolute h-[38%] w-[38%] bottom-[8%] left-[8%] rounded-bl-lg border-b-4 border-l-4',
 ] as const;
 
-function Layer({ spin, seconds, children }: { spin: typeof SPIN | null; seconds: number; children: React.ReactNode }) {
+function SpinningLayer({ counter, seconds, children }: { counter: boolean; seconds: number; children: React.ReactNode }) {
+  const periodMs = seconds * 1000;
+  const motion = useKineticMotion(counter ? counterSpinMotion(periodMs) : spinMotion(periodMs));
+  return (
+    <KineticView className="flex-1" motion={motion} target="rotor">
+      {children}
+    </KineticView>
+  );
+}
+
+/** A full-size layer that turns once every `seconds` (counter-clockwise when `counter`), or holds still. */
+function Layer({ spin, counter = false, seconds, children }: { spin: boolean; counter?: boolean; seconds: number; children: React.ReactNode }) {
   return (
     <View className="absolute inset-0">
-      <Animated.View
-        // Reanimated CSS animation: a continuous rotation can't be a class.
-        style={[{ flex: 1 }, spin && seconds > 0 ? { animationName: spin, animationDuration: seconds * 1000, animationIterationCount: 'infinite', animationTimingFunction: 'linear' } : null]}
-      >
-        {children}
-      </Animated.View>
+      {spin && seconds > 0 ? (
+        <SpinningLayer counter={counter} seconds={seconds}>
+          {children}
+        </SpinningLayer>
+      ) : (
+        <View className="flex-1">{children}</View>
+      )}
     </View>
   );
 }
@@ -93,7 +101,7 @@ function Layer({ spin, seconds, children }: { spin: typeof SPIN | null; seconds:
  * The kit's reticle: a rounded square of four corner brackets on a royal
  * keyline, a counter-rotating diamond and a solid centre dot. Built from
  * plain views, so it draws the same on web and native with no canvas; spins
- * with Reanimated CSS animations unless `animated` is false.
+ * with Kinetrell loops unless `animated` is false.
  */
 export function ReticleShape({
   size = 44,
@@ -112,7 +120,7 @@ export function ReticleShape({
     // Computed geometry: size is a numeric prop. Colours below are runtime props
     // on borders, which carry no colour class.
     <View aria-hidden className="relative" style={{ width: size, height: size }}>
-      <Layer spin={animated ? SPIN : null} seconds={outerSpeed}>
+      <Layer spin={animated} seconds={outerSpeed}>
         {KEYLINE.map((cls) => (
           <View key={cls} className={cls} style={{ borderColor: o }} />
         ))}
@@ -120,7 +128,7 @@ export function ReticleShape({
           <View key={cls} className={cls} style={{ borderColor: c }} />
         ))}
       </Layer>
-      <Layer spin={animated ? SPIN_BACK : null} seconds={innerSpeed}>
+      <Layer spin={animated} counter seconds={innerSpeed}>
         <View className={s.diamond()} style={{ borderColor: a }} />
       </Layer>
       <View className={s.dot()} style={{ backgroundColor: c, borderColor: o }} />

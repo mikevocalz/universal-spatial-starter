@@ -1,13 +1,10 @@
 'use client';
-// RN globals before Reanimated: it reads __DEV__ at module scope, and on web
-// this file can be the first kit module a page evaluates.
-import '../rn-globals-shim';
-import Animated from 'react-native-reanimated';
 import { tv } from 'tailwind-variants';
 import { haptics } from '../haptics';
 import { Pressable, View } from '../tw';
 import { Text } from '../Text';
-import { useReducedMotion } from '../backgrounds/use-reduced-motion';
+import { switchThumbTransition } from '../motion-recipes/kit-grammar.ts';
+import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { resolveControlTone, toneVariants, type ControlTone, type ToneClasses } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 
@@ -51,12 +48,12 @@ export interface NeonSwitchProps {
 
 /**
  * NeonBlade's neon toggle as a solid badge switch: the track fills with the
- * tone when on and the night thumb slides across. The slide is a Reanimated
- * 4 CSS transition on the thumb; reduced motion makes it instant. Shared by
+ * tone when on and the night thumb slides across. The slide is a Kinetrell
+ * transition on the thumb; reduced motion makes it instant. Shared by
  * the web and native Switch forks for `variant="neon"`.
  */
 export function NeonSwitch({ value, onChange, label, disabled, className, tone, preset, rounded = false }: NeonSwitchProps) {
-  const reduced = useReducedMotion();
+  const thumb = useKineticTransition(switchThumbTransition, { x: value ? ON_X : OFF_X });
   const s = neonSwitch({ value, disabled, tone: resolveControlTone(tone, preset) });
   return (
     <View className={s.root({ className })}>
@@ -75,17 +72,9 @@ export function NeonSwitch({ value, onChange, label, disabled, className, tone, 
         }}
         className={s.track({ className: rounded ? 'rounded-soft' : '' })}
       >
-        <Animated.View
-          // Animated style: the thumb offset is a Reanimated CSS transition, which a class cannot drive.
-          style={{
-            transform: [{ translateX: value ? ON_X : OFF_X }],
-            transitionProperty: 'transform',
-            transitionDuration: reduced ? 0 : 180,
-            transitionTimingFunction: 'ease-out',
-          }}
-        >
+        <KineticView transition={thumb}>
           <View className={s.thumb()} />
-        </Animated.View>
+        </KineticView>
       </Pressable>
     </View>
   );

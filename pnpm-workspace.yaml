@@ -65,7 +65,7 @@ allowBuilds:
   "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz": false
   # kinetrell ships source for git consumers; its `prepare` runs tsdown to
   # emit dist/ (the exports map only resolves against built files).
-  "kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/6f565209f30f1b184af1496b03b728b652435f5c": true
+  "kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837": true
   unrs-resolver: true
   esbuild: true
 
@@ -209,7 +209,7 @@ catalog:
   # cinematic web motion — Kinetrell is the one abstraction over GSAP,
   # ScrollTrigger and Lenis (do not add a second animation library).
   # Pinned to the known-good git commit; bump the SHA to upgrade.
-  kinetrell: github:mikevocalz/Kinetrell#6f565209f30f1b184af1496b03b728b652435f5c
+  kinetrell: github:mikevocalz/Kinetrell#189aab30399fe896875e342921df86da18685837
   # apps/web imports lenis/dist/lenis.css directly.
   lenis: 1.3.29
   # Kinetrell's web entry (dist/web/gsap.mjs) imports gsap and @gsap/react,
@@ -233,7 +233,6 @@ catalog:
   "@tanstack/react-pacer": 0.24.1
   "@tanstack/react-table": 9.3.1
   "@legendapp/list": 3.9.2
-  "@legendapp/motion": 2.5.3
   zustand: 5.1.0
 
   storybook: 10.6.9

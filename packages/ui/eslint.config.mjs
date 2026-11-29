@@ -5,6 +5,7 @@ import {
   FORBID_DEEP_IMPORTS,
   FORBID_DOMAIN_FROM_UI,
   FORBID_KINETRELL_WEB_FROM_NATIVE,
+  FORBID_MOTION_OUTSIDE_KINETRELL,
   FORBID_WEB_RENDERING_FROM_NATIVE,
 } from '@acme/config/eslint/boundaries.mjs';
 
@@ -32,8 +33,6 @@ const grandfatheredBarrels = [
   'elements/tones.ts',
   'form.tsx',
   'future/index.ts',
-  'motion.tsx',
-  'progress/motion.tsx',
   'text-effects/index.ts',
   'use-instance-store.ts',
 ];
@@ -54,8 +53,11 @@ const grandfatheredImports = [
   './index.ts',
 ];
 
+// Law 6 holds in the design-system package too: every kit motion is a grammar
+// entry (motion-recipes/kit-grammar.ts) played through kinetrell. Nothing in
+// packages/ui, motion-recipes included, imports Reanimated or the web engines.
 export default [
-  ...baseConfig([...FORBID_DOMAIN_FROM_UI, ...FORBID_WEB_RENDERING_FROM_NATIVE]),
+  ...baseConfig([...FORBID_DOMAIN_FROM_UI, ...FORBID_WEB_RENDERING_FROM_NATIVE, ...FORBID_MOTION_OUTSIDE_KINETRELL]),
   {
     // A later no-restricted-imports entry replaces the earlier one, so the
     // native block repeats the package-wide patterns.
@@ -70,6 +72,7 @@ export default [
             ...FORBID_DOMAIN_FROM_UI,
             ...FORBID_WEB_RENDERING_FROM_NATIVE,
             ...FORBID_KINETRELL_WEB_FROM_NATIVE,
+            ...FORBID_MOTION_OUTSIDE_KINETRELL,
           ],
         },
       ],

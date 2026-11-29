@@ -6,7 +6,8 @@ import type { NeonColorInput } from '../neon/colors';
 import { toneClasses, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
 import { Text, View } from '../tw';
-import { AnimatedView, cssAnimation, cssTransition } from './motion';
+import { blockPulseMotion, cityBuildDelay, cityBuildMotion, cityFillTransition } from '../motion-recipes/kit-grammar.ts';
+import { KineticView, useKineticMotion, useKineticTransition, type KineticViewProps } from '../motion-recipes/kinetic';
 import {
   blockFills, isIndeterminate, percentLabel, progressA11y, progressFraction, skylineHeights,
 } from './progress-model';
@@ -97,6 +98,38 @@ const bar = /*#__PURE__*/ tv({
 const STRIPES = [0.3, 0.55, 0.8];
 /** Floors in a full-height building, per size. */
 const FLOORS: Record<ProgressBarSize, number> = { xs: 0, sm: 3, md: 5, lg: 8 };
+
+type LotProps = Omit<KineticViewProps, 'motion' | 'target' | 'transition'> & {
+  /** build: the indeterminate wave; still: indeterminate under reduced motion; fill: follows the value. */
+  mode: 'build' | 'still' | 'fill';
+  fill: number;
+  delayMs: number;
+};
+
+function BuildingLot({ delayMs, ...props }: Omit<LotProps, 'mode' | 'fill'>) {
+  const motion = useKineticMotion(cityBuildMotion, { delayMs });
+  return <KineticView {...props} motion={motion} target="block" />;
+}
+
+function FillLot({ fill, ...props }: Omit<LotProps, 'mode' | 'delayMs'>) {
+  const transition = useKineticTransition(cityFillTransition, { scaleY: fill });
+  return <KineticView {...props} transition={transition} />;
+}
+
+/** One lot of the skyline: built to its share of the value, or rising and falling while indeterminate. */
+function Lot({ mode, fill, delayMs, style, ...props }: LotProps) {
+  if (mode === 'build') return <BuildingLot {...props} style={style} delayMs={delayMs} />;
+  // Reduced motion, indeterminate: a half-lit full block.
+  if (mode === 'still') return <KineticView {...props} style={[style, { opacity: 0.5 }]} />;
+  return <FillLot {...props} style={style} fill={fill} />;
+}
+
+/** The building lot's pulse. */
+function BlockPulse({ className }: { className: string }) {
+  const motion = useKineticMotion(blockPulseMotion);
+  return <KineticView className={className} motion={motion} target="light" />;
+}
+
 /** A fixed lit/unlit pattern, about two in three windows on. */
 const windowLit = (lot: number, floor: number, col: number) => ((lot * 7 + floor * 3 + col * 5) % 3) !== 0;
 
@@ -127,7 +160,6 @@ export function ProgressBar({
   const fills = busy ? null : blockFills(fraction, count);
   const leading = fills ? fills.findIndex((f) => f < 1) : -1;
   const showWindows = size !== 'xs';
-  const cycle = 1800;
 
   return (
     <View {...progressA11y({ value, max, indeterminate, label: accessibilityLabel, role })} className={s.root({ className })}>
@@ -146,18 +178,13 @@ export function ProgressBar({
             <View key={i} className={s.lot()}>
               {/* Lot heights are computed per building, so they can't be classes. */}
               <View className={s.ghost()} style={{ height: `${h * 100}%` }} />
-              <AnimatedView
+              <Lot
                 className={s.built({ className: `${tone.face} ${building && glow ? tone.glow : ''}` })}
-                // Animated: the build fill (transition) or the construction wave (keyframes).
-                style={{
-                  height: `${h * 100}%`,
-                  transformOrigin: 'bottom',
-                  transform: [{ scaleY: busy ? 1 : fill }],
-                  opacity: busy && reduced ? 0.5 : 1,
-                  ...(busy
-                    ? cssAnimation(reduced, 'build', cycle, { delay: (i * cycle * 0.6) / count, timing: 'ease-in-out' })
-                    : cssTransition(reduced, 360)),
-                }}
+                // Lot height is computed per building, so it can't be a class.
+                style={{ height: `${h * 100}%`, transformOrigin: 'bottom' }}
+                mode={busy ? (reduced ? 'still' : 'build') : 'fill'}
+                fill={fill}
+                delayMs={cityBuildDelay(i, count)}
               >
                 <View className={s.cap({ className: tone.top })} />
                 {showWindows && variant === 'striped'
@@ -178,12 +205,9 @@ export function ProgressBar({
                   </View>
                 ) : null}
                 {variant === 'pulse' && building && !busy ? (
-                  <AnimatedView
-                    className={`absolute inset-0 ${tone.top}`}
-                    style={cssAnimation(reduced, 'pulse', 900, { timing: 'ease-in-out' })}
-                  />
+                  reduced ? <View className={`absolute inset-0 ${tone.top}`} /> : <BlockPulse className={`absolute inset-0 ${tone.top}`} />
                 ) : null}
-              </AnimatedView>
+              </Lot>
             </View>
           );
         })}

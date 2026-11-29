@@ -1,21 +1,23 @@
 import { useMemo } from 'react';
-import { Circle, Group, Line, vec } from 'react-native-skia';
+import { Circle, Group, Rect } from 'react-native-skia';
 import { LineGraph, type GraphPoint, type SelectionDotProps } from 'react-native-graph';
-import {
-  useAnimatedReaction, useDerivedValue, useSharedValue, withSpring,
-} from 'react-native-reanimated';
+import { useMotionTransitionValue } from 'kinetrell/native';
 import { brand } from '@acme/theme';
 import { withAlpha } from '../neon/colors';
 import { View } from '../tw';
 import { keylineFor } from './preset-tones';
 import type { LinePlotProps } from './LinePlot.types';
 import LinePlotSkia from './LinePlot.skia';
+import { selectionDotTransition } from '../motion-recipes/kit-grammar.ts';
 
 // react-native-graph only draws its B-spline. Straight and stepped curves use
 // the Skia plot, the same drawing web uses.
 const SPLINE = new Set(['smooth', 'monotone', 'basis', undefined]);
 
-const SPRING = { mass: 1, stiffness: 900, damping: 50 } as const;
+/** The dot at full size: keyline ring and face radii, and the rule's opacity. */
+const RING = 8;
+const FACE = 5.5;
+const RULE = 0.35;
 
 /**
  * The kit's selection dot for react-native-graph: a solid disc on a
@@ -24,22 +26,25 @@ const SPRING = { mass: 1, stiffness: 900, damping: 50 } as const;
  */
 function KitSelectionDot({ isActive, color, circleX, circleY }: SelectionDotProps) {
     const keyline = keylineFor(color);
-    const radius = useSharedValue(0);
-    useAnimatedReaction(
-      () => isActive.get(),
-      (active) => {
-        radius.set(withSpring(active ? 1 : 0, SPRING));
-      },
-    );
-    const ring = useDerivedValue(() => radius.get() * 8);
-    const face = useDerivedValue(() => radius.get() * 5.5);
-    const ruleOpacity = useDerivedValue(() => radius.get() * 0.35);
-    const top = useDerivedValue(() => vec(circleX.get(), 0));
-    // Taller than any chart; the canvas clips it.
-    const bottom = useDerivedValue(() => vec(circleX.get(), 2000));
+    // Each size springs in on the selection-dot spring while the finger is down.
+    const ring = useMotionTransitionValue(selectionDotTransition, () => {
+      'worklet';
+      return isActive.get() ? RING : 0;
+    });
+    const face = useMotionTransitionValue(selectionDotTransition, () => {
+      'worklet';
+      return isActive.get() ? FACE : 0;
+    });
+    const ruleOpacity = useMotionTransitionValue(selectionDotTransition, () => {
+      'worklet';
+      return isActive.get() ? RULE : 0;
+    });
     return (
       <Group>
-        <Line p1={top} p2={bottom} color={brand.white} opacity={ruleOpacity} strokeWidth={1} />
+        {/* The rule: a 1px column centred on the dot, taller than any chart (the canvas clips it). */}
+        <Group transform={[{ translateX: -0.5 }]}>
+          <Rect x={circleX} y={0} width={1} height={2000} color={brand.white} opacity={ruleOpacity} />
+        </Group>
         <Circle cx={circleX} cy={circleY} r={ring} color={keyline} />
         <Circle cx={circleX} cy={circleY} r={face} color={color} />
       </Group>

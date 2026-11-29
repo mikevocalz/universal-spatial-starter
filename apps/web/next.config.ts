@@ -69,7 +69,6 @@ const nextConfig: NextConfig = {
     '@expo/html-elements',
     'expo-paste-input',
     'expo-drag-drop-content-view',
-    '@legendapp/motion',
     '@expo/ui',
     'expo-image',
     'expo-modules-core',

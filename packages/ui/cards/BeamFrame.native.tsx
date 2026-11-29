@@ -1,8 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Canvas, Group, Path, Rect, Skia, vec } from 'react-native-skia';
-import {
-  cancelAnimation, Easing, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue,
-} from 'react-native-reanimated';
+import { useMotion, useMotionValue, type NativeMotionHandle } from 'kinetrell/native';
+import { beamLapMotion } from '../motion-recipes/kit-grammar.ts';
 import { View } from '../tw';
 import { useLayoutSize } from '../use-layout-size';
 import { cornerCutPolygon, insetCut } from '../neon/corner-cut';
@@ -14,28 +13,23 @@ function polygonPath(points: [number, number][], dx = 0, dy = 0) {
   return builder.close().build();
 }
 
-const TAU = Math.PI * 2;
 const STILL = (35 / 180) * Math.PI;
 
+/** The lap angle as a Skia transform. */
+function rotation(angle: number) {
+  'worklet';
+  return [{ rotate: angle }];
+}
+
 /**
- * Lap angle as a Reanimated shared value. Native views cannot be clipped to
- * the cut-corner polygon, so a CSS-animated rotor view (the web fork) would
- * spill past the cut. Here the rotor is drawn in Skia inside a clip group,
- * and its angle is a Reanimated 4 `withRepeat(withTiming)` loop passed to
- * Skia as an animated prop: no React render per frame.
+ * The lap: the beam's angle in radians as a Kinetrell loop (beamLapMotion),
+ * read by Skia as a shared value. Native views cannot be clipped to the
+ * cut-corner polygon, so a rotating rotor view (the web fork) would spill
+ * past the cut; here the rotor is drawn in Skia inside a clip group, with no
+ * React render per frame. A still lap holds its start angle.
  */
-function useLap(seconds: number, still: boolean, reverse: boolean, start: number): SharedValue<number> {
-  const angle = useSharedValue(start);
-  useEffect(() => {
-    if (still) {
-      angle.set(start);
-      return undefined;
-    }
-    angle.set(start);
-    angle.set(withRepeat(withTiming(start + (reverse ? -TAU : TAU), { duration: seconds * 1000, easing: Easing.linear }), -1, false));
-    return () => cancelAnimation(angle);
-  }, [angle, seconds, still, reverse, start]);
-  return angle;
+function useLap(seconds: number, still: boolean, reverse: boolean, start: number): NativeMotionHandle {
+  return useMotion(beamLapMotion(seconds * 1000, start, reverse), { autoplay: !still, reducedMotion: 'system' });
 }
 
 /**
@@ -65,12 +59,14 @@ export function BeamFrame({
 
   const lapA = useLap(duration, still, false, STILL);
   const lapB = useLap(durationB, still || variant !== 'dual', true, STILL + Math.PI);
-  const transformA = useDerivedValue(() => [{ rotate: lapA.get() }]);
-  const transformB = useDerivedValue(() => [{ rotate: lapB.get() }]);
+  const transformA = useMotionValue(lapA, 'lap', 'angle', rotation);
+  const transformB = useMotionValue(lapB, 'lap', 'angle', rotation);
   // Pulse: brightness follows the lap, dimmest halfway round.
-  const opacityA = useDerivedValue(() =>
-    variant === 'pulse' ? 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(lapA.get() - STILL)) : 1,
-  );
+  const pulse = variant === 'pulse';
+  const opacityA = useMotionValue(lapA, 'lap', 'angle', (angle) => {
+    'worklet';
+    return pulse ? 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(angle - STILL)) : 1;
+  });
 
   const top = cy - s / 2;
 

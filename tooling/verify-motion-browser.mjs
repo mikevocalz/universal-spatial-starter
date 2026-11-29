@@ -370,6 +370,81 @@ try {
     await context.close();
   }
 
+  // ---- Storybook: the @acme/ui kit's motion through Kinetrell ---------------
+  // Kit components play grammar motions through motion-recipes/kinetic: on web
+  // a GSAP timeline or tween on the component's own DOM node.
+  {
+    const context = await browser.newContext({ viewport: { width: 1100, height: 760 } });
+    await context.addInitScript(PROBE);
+    const page = await context.newPage();
+    const isIdentity = (t) => /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(t);
+    // The preset view is the block's parent: Kinetic view > block > label.
+    const presetTransform = (label) =>
+      page.getByText(label, { exact: true }).evaluate((el) => getComputedStyle(el.parentElement.parentElement).transform);
+
+    await page.goto(story('ui-motion-presets--full'));
+    await page.getByText('SlideUp', { exact: true }).waitFor();
+    await settle(page, 30);
+    const early = { slide: await presetTransform('SlideUp'), scale: await presetTransform('ScaleIn') };
+    await settle(page, 1500);
+    const rest = { fade: await presetTransform('FadeIn'), scale: await presetTransform('ScaleIn'), slide: await presetTransform('SlideUp') };
+    check('kit: entrance presets start offset and come to rest (FadeIn, ScaleIn, SlideUp)', !isIdentity(early.slide) && !isIdentity(early.scale) && Object.values(rest).every(isIdentity), { early, rest });
+
+    // A loop: the badge status light breathes on GSAP's ticker, and nothing else runs a loop.
+    await page.goto(story('ui-badge--neon'));
+    const dot = page.locator('[aria-hidden="true"].rounded-full, .rounded-full[aria-hidden]').first();
+    await dot.waitFor();
+    await page.evaluate(() => {
+      const p = window.__motionProbe;
+      p.frames = [];
+      p.writes = [];
+      p.recording = true;
+    });
+    const samples = [];
+    for (let i = 0; i < 6; i += 1) {
+      samples.push(Number(await dot.evaluate((el) => getComputedStyle(el).opacity)));
+      await settle(page, 180);
+    }
+    const loops = await page.evaluate(() => {
+      const p = window.__motionProbe;
+      p.recording = false;
+      const counts = new Map();
+      for (const f of p.frames) for (const c of f.chains) counts.set(c, (counts.get(c) ?? 0) + 1);
+      return { frames: p.frames.length, loops: [...counts].filter(([, n]) => n >= p.frames.length * 0.6).map(([c]) => c) };
+    });
+    const span = Math.max(...samples) - Math.min(...samples);
+    check('kit: the badge status light breathes (opacity moves between samples)', span > 0.2, { samples });
+    check('kit: one rAF loop drives it (GSAP ticker)', loops.loops.length === 1 && loops.frames > 20, loops);
+
+    // A transition: the switch thumb slides when toggled and settles on the other side.
+    await page.goto(story('ui-switch--neon'));
+    const neonSwitch = page.getByRole('switch').first();
+    await neonSwitch.waitFor();
+    const thumb = () => neonSwitch.evaluate((el) => getComputedStyle(el.firstElementChild).transform);
+    const before = await thumb();
+    await neonSwitch.click();
+    await settle(page, 40);
+    const sliding = await thumb();
+    await settle(page, 400);
+    const after = await thumb();
+    check('kit: the switch thumb slides to its other side and stops', before !== sliding && sliding !== after && before !== after, { before, sliding, after });
+    await context.close();
+
+    // Reduced motion: the presets are at rest from the first frame.
+    const reduced = await browser.newContext({ viewport: { width: 1100, height: 760 }, reducedMotion: 'reduce' });
+    const rp = await reduced.newPage();
+    await rp.goto(story('ui-motion-presets--full'));
+    await rp.getByText('SlideUp', { exact: true }).waitFor();
+    await settle(rp, 60);
+    const still = await Promise.all(
+      ['FadeIn', 'ScaleIn', 'SlideUp'].map((label) =>
+        rp.getByText(label, { exact: true }).evaluate((el) => getComputedStyle(el.parentElement.parentElement).transform),
+      ),
+    );
+    check('kit reduced: the presets are at rest at once', still.every(isIdentity), { still });
+    await reduced.close();
+  }
+
   // ---- The web app's home route -----------------------------------------------
   if (args.web) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });

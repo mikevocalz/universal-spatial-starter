@@ -1,9 +1,9 @@
 'use client';
-import { MotionView } from '../motion';
+import { disclosureRotateTransition } from '../motion-recipes/kit-grammar.ts';
+import { KineticView, useKineticTransition } from '../motion-recipes/kinetic';
 import { Pressable, Text, View } from '../tw';
 import { ChevronRight } from '../icons';
 import { haptics } from '../haptics';
-import { TRANSITIONS } from './transitions.ts';
 
 export interface SidebarSectionProps {
   label: string;
@@ -17,12 +17,8 @@ export interface SidebarSectionProps {
 /**
  * A collapsible group in the sidebar.
  *
- * The chevron rotates rather than swapping glyphs, and `transformOrigin` is
- * passed UNCONDITIONALLY — Legend Motion adds a hook for it internally, so
- * setting it only sometimes changes hook order between renders and crashes.
- *
- * Legend Motion rather than Reanimated: this is a declarative state change, not
- * a gesture. Rotation is native-driven, so it is safe on a node of its own.
+ * The chevron rotates rather than swapping glyphs: a Kinetrell transition
+ * (disclosureRotateTransition) on a node of its own, turning about its centre.
  *
  * In rail mode the section header disappears entirely instead of collapsing to
  * a truncated label — at 16rem there is no room for text, and a clipped word is
@@ -35,6 +31,7 @@ export function SidebarSection({
   rail,
   children,
 }: SidebarSectionProps) {
+  const chevron = useKineticTransition(disclosureRotateTransition, { rotate: open ? 90 : 0 });
   if (rail) {
     return <View className="gap-2">{children}</View>;
   }
@@ -51,13 +48,9 @@ export function SidebarSection({
         }}
         className="min-h-11 flex-row items-center gap-1.5 rounded-none px-1 py-1.5 transition-colors duration-fast hover:bg-surface-sunken motion-reduce:transition-none"
       >
-        <MotionView
-          animate={{ rotate: open ? '90deg' : '0deg' }}
-          transition={TRANSITIONS.disclosure}
-          transformOrigin={{ x: '50%', y: '50%' }}
-        >
+        <KineticView transition={chevron}>
           <ChevronRight size={14} className="text-text-muted" />
-        </MotionView>
+        </KineticView>
         <Text className="flex-1 text-sm font-semibold text-text-muted md:text-base">
           {label}
         </Text>

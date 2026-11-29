@@ -78,4 +78,8 @@ export {
   type PaneOverrideStorage,
 } from './pane-overrides.store';
 export type { TogglablePane, PaneOverrides } from './pane-overrides';
-export { TRANSITIONS } from './transitions';
+export {
+  disclosureRotateTransition,
+  inspectorTransition,
+  paneWidthTransition,
+} from '../motion-recipes/kit-grammar.ts';

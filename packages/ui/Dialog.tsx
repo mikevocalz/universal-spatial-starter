@@ -1,12 +1,11 @@
 'use client';
-// First: Reanimated reads __DEV__ at import time, and on web nothing has defined it yet.
-import './rn-globals-shim';
 import { tv } from 'tailwind-variants';
-import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { Modal } from './Modal';
 import { View, Text, Pressable, ScrollView } from './tw';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { ScaleIn, SlideUp } from './motion';
+import { marqueeDelay, marqueeMotion } from './motion-recipes/kit-grammar.ts';
+import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { X } from './icons';
 import { Heading } from './html';
 import { TONE_CLASSES, resolveAccent, resolveTone, type Preset, type Tone } from './elements/tones';
@@ -75,23 +74,16 @@ const WINDOWS = [true, false, true, true, false, true, false, true];
 
 // NeonBlade's comet border beam, as a theatre marquee: a run of bright
 // windows chases along the row. Each window stays lit for `length` eighths
-// of the lap, so `length` windows glow at once. Reanimated 4 CSS keyframes,
-// cached per length so a re-render never restarts the chase.
-const MARQUEE_CACHE = new Map<number, CSSAnimationKeyframes>();
-function marqueeFrames(length: number): CSSAnimationKeyframes {
-  let frames = MARQUEE_CACHE.get(length);
-  if (!frames) {
-    const on = (length / WINDOWS.length) * 100;
-    frames = {
-      '0%': { opacity: 0 },
-      '3%': { opacity: 1 },
-      [`${on.toFixed(1)}%`]: { opacity: 1 },
-      [`${Math.min(99, on + 6).toFixed(1)}%`]: { opacity: 0 },
-      '100%': { opacity: 0 },
-    };
-    MARQUEE_CACHE.set(length, frames);
-  }
-  return frames;
+// of the lap, so `length` windows glow at once (marqueeMotion in the grammar).
+function MarqueeWindow({ index, length, lapMs }: { index: number; length: number; lapMs: number }) {
+  const motion = useKineticMotion(marqueeMotion(lapMs, length, WINDOWS.length), {
+    delayMs: marqueeDelay(index, WINDOWS.length, lapMs),
+  });
+  return (
+    <KineticView motion={motion} target="window" className="flex-1 opacity-0">
+      <View className="flex-1 bg-white" />
+    </KineticView>
+  );
 }
 
 export interface DialogCardProps {
@@ -159,7 +151,7 @@ function FacadeCard({
   const s = facade({ size, footerAlign });
   const Shell = reduced || animation === 'none' ? View : animation === 'slide' ? SlideUp : ScaleIn;
   const marquee = borderBeam && !reduced;
-  const beam = marqueeFrames(Math.max(1, Math.min(4, Math.round(beamLength))));
+  const beam = Math.max(1, Math.min(4, Math.round(beamLength)));
   const glowOn = glowIntensity ? glowIntensity !== 'none' : glow;
   const lap = Math.max(0.6, beamSpeed) * 1000;
   const body = children ? <View className={s.body()}>{children}</View> : null;
@@ -181,20 +173,7 @@ function FacadeCard({
           {WINDOWS.map((lit, i) => (
             <View key={i} className={s.window({ className: lit ? t.light : 'bg-ink-800' })}>
               {marquee ? (
-                <Animated.View
-                  // Reanimated CSS animation: per-window delay staggers the chase along the row.
-                  style={{
-                    flex: 1,
-                    opacity: 0,
-                    animationName: beam,
-                    animationDuration: lap,
-                    animationDelay: (i / WINDOWS.length) * lap,
-                    animationIterationCount: 'infinite',
-                    animationTimingFunction: 'linear',
-                  }}
-                >
-                  <View className="flex-1 bg-white" />
-                </Animated.View>
+                <MarqueeWindow index={i} length={beam} lapMs={lap} />
               ) : null}
             </View>
           ))}

@@ -1,11 +1,14 @@
 'use client';
-// First: Reanimated reads __DEV__ at module load, and web bundlers don't define it.
-import '../rn-globals-shim';
-
-import { useEffect, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from 'react';
+import { compileTransition, type MotionState } from 'kinetrell/core';
+import { gsapTransitionTo } from 'kinetrell/web/gsap';
+import { kitMotion } from '@acme/theme';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
+import { cursorScaleTransition } from '../motion-recipes/kit-grammar.ts';
+import { View } from '../tw';
 import { useInstanceStore, useStore } from '../use-instance-store';
+
+const { scale: cursorScale } = kitMotion;
 
 const FINE = '(pointer: fine)';
 const subscribeFine = (cb: () => void) => {
@@ -63,20 +66,24 @@ export interface FollowerProps {
 }
 
 /**
- * Moves a drawing with the mouse. Position lives in Reanimated shared values
- * and reaches the screen through an animated transform, so moving the mouse
- * never re-renders React; only entering or leaving an interactive element
- * (hot) and pressing do. Contained mode tracks inside `containerRef` and
- * hides when the pointer leaves it.
+ * Moves a drawing with the mouse. The pointer position is written straight
+ * to the element through GSAP (kinetrell/web/gsap), so moving the mouse never
+ * re-renders React; only entering or leaving an interactive element (hot)
+ * and pressing do, and those spring the scale (cursorScaleTransition).
+ * Contained mode tracks inside `containerRef` and hides when the pointer
+ * leaves it.
  */
 export function Follower({ anchor, size, hideNativeCursor, containerRef, filter, interactive = true, children }: FollowerProps) {
   const reduced = useReducedMotion();
-  const x = useSharedValue(-200);
-  const y = useSharedValue(-200);
-  const visible = useSharedValue(containerRef ? 0 : 1);
-  const scale = useSharedValue(1);
+  const node = useRef<HTMLElement | null>(null);
+  const transition = useMemo(() => compileTransition(cursorScaleTransition), []);
   const store = useInstanceStore<FollowerState>(() => ({ hot: false, pressed: false }));
   const state = useStore(store);
+
+  useLayoutEffect(() => {
+    const el = node.current;
+    if (el) gsapTransitionTo(el, { x: -200, y: -200, scale: 1, opacity: containerRef ? 0 : 1 }, transition, { immediate: true });
+  }, [containerRef, transition]);
 
   useEffect(() => {
     const container = containerRef?.current ?? null;
@@ -88,31 +95,36 @@ export function Follower({ anchor, size, hideNativeCursor, containerRef, filter,
       const r = container.getBoundingClientRect();
       return { left: r.left + container.clientLeft, top: r.top + container.clientTop };
     };
-    const setScale = (v: number) => scale.set(reduced ? v : withSpring(v, { damping: 18, stiffness: 420 }));
+    // The pointer is followed exactly; only the scale moves on its own.
+    const place = (values: MotionState) => {
+      if (node.current) gsapTransitionTo(node.current, values, transition, { immediate: true });
+    };
+    const setScale = (scale: number) => {
+      if (node.current) gsapTransitionTo(node.current, { scale }, transition, { immediate: reduced });
+    };
+    const rest = () => (store.getState().pressed ? cursorScale.cursorPressed : store.getState().hot ? cursorScale.cursorHot : 1);
     const move = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
       const o = origin();
-      x.set(e.clientX - o.left - anchor.x);
-      y.set(e.clientY - o.top - anchor.y);
-      visible.set(1);
+      place({ x: e.clientX - o.left - anchor.x, y: e.clientY - o.top - anchor.y, opacity: 1 });
       if (!interactive) return;
       const hot = e.target instanceof Element && e.target.closest(INTERACTIVE) !== null;
       if (hot !== store.getState().hot) {
         store.setState({ hot });
-        setScale(store.getState().pressed ? 0.85 : hot ? 1.15 : 1);
+        setScale(rest());
       }
     };
     const down = () => {
       if (!interactive) return;
       store.setState({ pressed: true });
-      setScale(0.85);
+      setScale(cursorScale.cursorPressed);
     };
     const up = () => {
       if (!interactive) return;
       store.setState({ pressed: false });
-      setScale(store.getState().hot ? 1.15 : 1);
+      setScale(rest());
     };
-    const leave = () => visible.set(0);
+    const leave = () => place({ opacity: 0 });
     target.addEventListener('pointermove', move as EventListener, { passive: true });
     target.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up);
@@ -125,39 +137,28 @@ export function Follower({ anchor, size, hideNativeCursor, containerRef, filter,
       scope.removeEventListener('pointerleave', leave);
       restore?.();
     };
-  }, [anchor.x, anchor.y, containerRef, hideNativeCursor, interactive, reduced, scale, store, visible, x, y]);
-
-  // Explicit dependencies: the web bundlers run without Reanimated's Babel plugin.
-  const animated = useAnimatedStyle(
-    () => ({
-      opacity: visible.get(),
-      transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: scale.get() }],
-    }),
-    [visible, x, y, scale],
-  );
+  }, [anchor.x, anchor.y, containerRef, hideNativeCursor, interactive, reduced, store, transition]);
 
   return (
-    <Animated.View
+    <View
+      ref={node as Ref<never>}
       aria-hidden
       pointerEvents="none"
       // Web-only follower: fixed/absolute positioning, the scale origin at the
-      // hotspot, and a CSS glow filter are not expressible as RN classes, and
-      // the transform is animated per pointer move.
-      style={[
-        {
-          position: (containerRef ? 'absolute' : 'fixed') as 'absolute',
-          left: 0,
-          top: 0,
-          width: size,
-          height: size,
-          zIndex: 99999,
-          transformOrigin: `${anchor.x}px ${anchor.y}px`,
-          filter,
-        } as object,
-        animated,
-      ]}
+      // hotspot, and a CSS glow filter are not expressible as RN classes; the
+      // transform and opacity are written by GSAP per pointer move.
+      style={{
+        position: (containerRef ? 'absolute' : 'fixed') as 'absolute',
+        left: 0,
+        top: 0,
+        width: size,
+        height: size,
+        zIndex: 99999,
+        transformOrigin: `${anchor.x}px ${anchor.y}px`,
+        filter,
+      } as object}
     >
       {children(state)}
-    </Animated.View>
+    </View>
   );
 }

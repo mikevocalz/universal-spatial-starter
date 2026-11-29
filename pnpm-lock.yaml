@@ -188,9 +188,6 @@ catalogs:
     '@legendapp/list':
       specifier: 3.9.2
       version: 3.9.2
-    '@legendapp/motion':
-      specifier: 2.5.3
-      version: 2.5.3
     '@metavr/layout-compat':
       specifier: 1.1.0
       version: 1.1.0
@@ -330,8 +327,8 @@ catalogs:
       specifier: 3.15.1
       version: 3.15.1
     kinetrell:
-      specifier: github:mikevocalz/Kinetrell#6f565209f30f1b184af1496b03b728b652435f5c
-      version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/6f565209f30f1b184af1496b03b728b652435f5c
+      specifier: github:mikevocalz/Kinetrell#189aab30399fe896875e342921df86da18685837
+      version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837
     lenis:
       specifier: 1.3.29
       version: 1.3.29
@@ -888,7 +885,7 @@ importers:
         version: link:../ui
       kinetrell:
         specifier: 'catalog:'
-        version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/6f565209f30f1b184af1496b03b728b652435f5c(e18418777f9f962bea2cea536a3eb936)
+        version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837(e18418777f9f962bea2cea536a3eb936)
       react-native-safe-area-context:
         specifier: 'catalog:'
         version: 5.11.1(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -1126,9 +1123,6 @@ importers:
       '@legendapp/list':
         specifier: 'catalog:'
         version: 3.9.2(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
-      '@legendapp/motion':
-        specifier: 'catalog:'
-        version: 2.5.3(nativewind@5.0.0-preview.4(react-native-css@3.0.7(96e1e1b7a05e66b1148b6048140680f7))(tailwindcss@4.3.5))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@shopify/react-native-skia':
         specifier: 'catalog:'
         version: react-native-skia@3.13.1(patch_hash=c9e27f1705280ae8faa98a2569042c06efa6f00e1117380894ffe61db4c5070e)(51bc15eb533c0df50aa79e195f4a45de)
@@ -1158,7 +1152,7 @@ importers:
         version: 0.2.2(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.33)(expo@58.1.0)(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       kinetrell:
         specifier: 'catalog:'
-        version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/6f565209f30f1b184af1496b03b728b652435f5c(e18418777f9f962bea2cea536a3eb936)
+        version: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837(e18418777f9f962bea2cea536a3eb936)
       lucide-react:
         specifier: 'catalog:'
         version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
@@ -2418,21 +2412,6 @@ packages:
       react-dom:
         optional: true
       react-native:
-        optional: true
-
-  '@legendapp/motion@2.5.3':
-    resolution: {integrity: sha512-IcNiStiK3qG5LaIPLC8fVV0BHIrkf7EY5HfOv3xbuMH0z4D945yaaEDafP5bboHf/uj9XRjTQHVTtZgwpMNlHw==}
-    peerDependencies:
-      nativewind: '>=4.0.0'
-      react: 19.3.1
-      react-native: '*'
-
-  '@legendapp/tools@2.0.1':
-    resolution: {integrity: sha512-Kxt0HWvWElRK6oybHRzcYxdgaKGwuaiRNreS7usW7QuHXRIHaH4yMcW2YNRG4DHE5fpefv+Bno/BohQcCE4FaA==}
-    peerDependencies:
-      react: 19.3.1
-    peerDependenciesMeta:
-      react:
         optional: true
 
   '@metavr/layout-compat@1.1.0':
@@ -5659,8 +5638,8 @@ packages:
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
 
-  kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/6f565209f30f1b184af1496b03b728b652435f5c:
-    resolution: {gitHosted: true, integrity: sha512-e2d1bM7jZcUqr4Qq5jBOS9TEofCZvw8zUqEWCwbFlezgzVRhgAYn25UETgZrmVhVM6orHu0VRWPIHa2eqySdrw==, tarball: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/6f565209f30f1b184af1496b03b728b652435f5c}
+  kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837:
+    resolution: {gitHosted: true, integrity: sha512-/VPLGNqFaj5M5KncK4WLuK3yLvVLe+d1O+ZJU7YWGnERqljCMJfmmawXTuboaQ8J5RK4FcscUsyzkgFfD1SbCQ==, tarball: https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837}
     version: 0.1.0-alpha.2
     engines: {node: '>=22.13'}
     peerDependencies:
@@ -6077,13 +6056,6 @@ packages:
     engines: {node: '>=20'}
     cpu: [x64, arm64]
     os: [win32]
-
-  nativewind@5.0.0-preview.4:
-    resolution: {integrity: sha512-eLsFGczxIsWADoD18EbEyt01aWgw4uP1/t/O7JIsp/OEbSgVYVobW97e2DDTOxxiiqSu0RexC1KSo5d7tes9uQ==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      react-native-css: ^3.0.1
-      tailwindcss: '>4.1.11'
 
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
@@ -7167,12 +7139,6 @@ packages:
   tailwind-variants@4.1.0:
     resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
     engines: {node: '>=16.9.x', pnpm: '>=7.x'}
-
-  tailwindcss-safe-area@1.3.0:
-    resolution: {integrity: sha512-RoxnW1zAjBWC3XK+row7Qj5toRMRlKNN/p3FLXb6fTGKxDGWT6JP/mcNX1yf09xRficQ308hbwiedgniepSp1Q==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      tailwindcss: ^4.0.0
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -9121,17 +9087,6 @@ snapshots:
     optionalDependencies:
       react-dom: 19.3.1(react@19.3.1)
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
-
-  '@legendapp/motion@2.5.3(nativewind@5.0.0-preview.4(react-native-css@3.0.7(96e1e1b7a05e66b1148b6048140680f7))(tailwindcss@4.3.5))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
-    dependencies:
-      '@legendapp/tools': 2.0.1(react@19.3.1)
-      nativewind: 5.0.0-preview.4(react-native-css@3.0.7(96e1e1b7a05e66b1148b6048140680f7))(tailwindcss@4.3.5)
-      react: 19.3.1
-      react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
-
-  '@legendapp/tools@2.0.1(react@19.3.1)':
-    optionalDependencies:
-      react: 19.3.1
 
   '@metavr/layout-compat@1.1.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
     dependencies:
@@ -12557,7 +12512,7 @@ snapshots:
     dependencies:
       json-buffer: 3.0.1
 
-  kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/6f565209f30f1b184af1496b03b728b652435f5c(e18418777f9f962bea2cea536a3eb936):
+  kinetrell@https://codeload.github.com/mikevocalz/Kinetrell/tar.gz/189aab30399fe896875e342921df86da18685837(e18418777f9f962bea2cea536a3eb936):
     optionalDependencies:
       '@gsap/react': 2.1.2(gsap@3.15.1)(react@19.3.1)
       gsap: 3.15.1
@@ -12951,12 +12906,6 @@ snapshots:
 
   napi-windows-process-start-time@0.1.0:
     optional: true
-
-  nativewind@5.0.0-preview.4(react-native-css@3.0.7(96e1e1b7a05e66b1148b6048140680f7))(tailwindcss@4.3.5):
-    dependencies:
-      react-native-css: 3.0.7(96e1e1b7a05e66b1148b6048140680f7)
-      tailwindcss: 4.3.5
-      tailwindcss-safe-area: 1.3.0(tailwindcss@4.3.5)
 
   natural-compare@1.4.0: {}
 
@@ -14215,10 +14164,6 @@ snapshots:
   tailwind-merge@3.7.1: {}
 
   tailwind-variants@4.1.0: {}
-
-  tailwindcss-safe-area@1.3.0(tailwindcss@4.3.5):
-    dependencies:
-      tailwindcss: 4.3.5
 
   tailwindcss@4.3.5: {}
 
