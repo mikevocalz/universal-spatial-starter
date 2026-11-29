@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { useRouter } from 'solito/navigation';
 import { AUTH_SCREENS } from '@acme/auth';
 import { ErrorMessage, TextField } from '@acme/ui';
@@ -7,7 +8,7 @@ import { View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { authErrorMessage, fieldCopy, signInCopy } from '../../copy/account';
 import { emailFieldError } from './form-checks';
-import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
+import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
 
 /**
  * Email and password sign-in. Field checks run on submit, not on every
@@ -23,23 +24,29 @@ export function SignInScreen() {
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
 
-  // Already signed in (another tab, or a passkey from the account tab): this screen has nothing to do.
+  const emailRef = useRef<FieldHandle>(null);
+  const passwordRef = useRef<FieldHandle>(null);
+  const signedIn = session.user !== null;
+
+  // The one way out once signed in, whether by this form, another tab or a
+  // passkey: native pops back to the Account tab root this screen was pushed
+  // from; web replaces the URL so Back does not return to the form.
   useEffect(() => {
-    if (session.user) router.replace(AUTH_SCREENS.account);
-  }, [session.user, router]);
+    if (!signedIn) return;
+    if (Platform.OS === 'web') router.replace(AUTH_SCREENS.account);
+    else router.back();
+  }, [signedIn, router]);
 
   const onSubmit = async () => {
     if (busy) return;
     const next = { email: emailFieldError(email), password: password === '' ? fieldCopy.passwordRequired : undefined };
     setErrors(next);
-    if (next.email || next.password) return;
+    if (focusFirstInvalid([[next.email, emailRef], [next.password, passwordRef]])) return;
     setBusy(true);
     const result = await auth().signIn({ method: 'email', email: email.trim(), password });
     setBusy(false);
-    if (result.ok) {
-      router.replace(AUTH_SCREENS.account);
-      return;
-    }
+    // Success: the session updates and the effect above leaves the screen.
+    if (result.ok) return;
     if (result.error.code === 'EMAIL_NOT_VERIFIED') {
       router.push(`${AUTH_SCREENS.verifyEmail}?email=${encodeURIComponent(email.trim())}`);
       return;
@@ -52,6 +59,7 @@ export function SignInScreen() {
       <AuthSection id="sign-in" heading={signInCopy.heading}>
         <View className="gap-5">
           <TextField
+            ref={emailRef}
             surface="raised"
             label={signInCopy.emailLabel}
             value={email}
@@ -64,6 +72,7 @@ export function SignInScreen() {
             returnKeyType="next"
           />
           <TextField
+            ref={passwordRef}
             surface="raised"
             label={signInCopy.passwordLabel}
             value={password}

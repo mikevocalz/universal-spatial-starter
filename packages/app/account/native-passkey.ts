@@ -36,12 +36,30 @@ async function guarded<T>(run: () => Promise<T>): Promise<T> {
 }
 
 /**
+ * The options must name the relying party this app is associated with and
+ * carry a challenge. The OS enforces the associated domain too; this check
+ * refuses a mismatched or malformed reply before any sheet opens.
+ */
+function checkedOptions(options: Record<string, unknown>, kind: 'get' | 'create'): Record<string, unknown> {
+  const rpId = kind === 'get' ? options.rpId : (options.rp as { id?: unknown } | undefined)?.id;
+  if (rpId !== PASSKEY_RP_ID || typeof options.challenge !== 'string' || options.challenge === '') {
+    throw Object.assign(new Error('Passkey options do not match this app'), { code: 'PASSKEY_BAD_OPTIONS' });
+  }
+  return options;
+}
+
+/**
  * The platform sheet behind `@acme/auth`'s passkey calls. The server's
  * options JSON is what react-native-passkey takes, and its result is the
  * credential JSON Better Auth verifies.
  */
 export const nativePasskeyAuthenticator: PasskeyAuthenticator = {
-  get: (options) => guarded(async () => (await Passkey.get(options as unknown as Parameters<typeof Passkey.get>[0])) as unknown as Record<string, unknown>),
-  create: (options) =>
-    guarded(async () => (await Passkey.create(options as unknown as Parameters<typeof Passkey.create>[0])) as unknown as Record<string, unknown>),
+  get: async (options) => {
+    const checked = checkedOptions(options, 'get');
+    return guarded(async () => (await Passkey.get(checked as unknown as Parameters<typeof Passkey.get>[0])) as unknown as Record<string, unknown>);
+  },
+  create: async (options) => {
+    const checked = checkedOptions(options, 'create');
+    return guarded(async () => (await Passkey.create(checked as unknown as Parameters<typeof Passkey.create>[0])) as unknown as Record<string, unknown>);
+  },
 };

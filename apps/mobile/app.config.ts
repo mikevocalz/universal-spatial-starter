@@ -16,6 +16,13 @@ loadProjectEnv(join(appDir, '../..'), { silent: true, force: true });
 // claimed and the app hides its passkey button (packages/app/account/native-passkey.ts).
 const passkeyRpId = process.env.EXPO_PUBLIC_PASSKEY_RP_ID;
 
+// The app sends passwords, ID tokens and its session token to this origin, so
+// a store build refuses plain http. Development keeps http://localhost.
+const appUrl = process.env.EXPO_PUBLIC_APP_URL;
+if (process.env.EAS_BUILD_PROFILE === 'production' && !appUrl?.startsWith('https://')) {
+  throw new Error('EXPO_PUBLIC_APP_URL must be an https:// origin for a production build (it carries sign-in credentials).');
+}
+
 const config: ExpoConfig & { newArchEnabled: true } = {
   name: 'Spatial Starter',
   slug: 'universal-spatial-starter',

@@ -8,7 +8,7 @@ import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client'
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
-import { ActionButton, AuthPage, AuthSection, SessionSkeleton, TextLink } from './parts';
+import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
 
 /**
  * The Account tab. Signed out it is the sign-in chooser (passkey, Apple,
@@ -28,7 +28,7 @@ export function AccountScreen() {
         <SessionSkeleton label={accountCopy.loading} />
       ) : session.user ? (
         <SignedIn user={session.user} />
-      ) : session.error && session.error.code === 'NETWORK' ? (
+      ) : session.error ? (
         // "No session" and "could not check" are different sentences: a failed read never shows the sign-in chooser as if signed out.
         <Banner
           tone="danger"
@@ -128,7 +128,7 @@ function SignedIn({ user }: { user: SessionUser }) {
   return (
     <>
       <AuthSection id="account-profile" heading={accountCopy.signedInHeading(user.name)}>
-        {justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}
+        <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
         <View className="gap-1">
           <Text className="font-sans text-sm text-text-muted">{accountCopy.signedInAs}</Text>
           <Text selectable className="font-sans text-lg text-text">
@@ -156,13 +156,13 @@ function UnverifiedNotice({ email }: { email: string }) {
       <Banner
         tone="info"
         title={accountCopy.unverifiedTitle}
-        description={state === 'sent' ? accountCopy.resent : accountCopy.unverifiedBody(email)}
+        description={accountCopy.unverifiedBody(email)}
         action={
-          state === 'sent' ? undefined : (
-            <ActionButton look="secondary" title={accountCopy.resendVerification} loading={state === 'sending'} onPress={() => void onResend()} />
-          )
+          // Stays mounted after sending (aria-disabled), so keyboard focus is not lost.
+          <ActionButton look="secondary" title={accountCopy.resendVerification} loading={state === 'sending'} disabled={state === 'sent'} onPress={() => void onResend()} />
         }
       />
+      <LiveStatus>{state === 'sent' ? <Banner tone="success" title={accountCopy.resent} /> : null}</LiveStatus>
       <ErrorMessage message={typeof state === 'object' ? authErrorMessage(state) : undefined} />
     </View>
   );
@@ -212,12 +212,10 @@ function PasskeySection() {
 
   return (
     <AuthSection id="account-passkeys" heading={accountCopy.passkeysHeading} body={accountCopy.passkeysBody}>
-      {status ? (
-        <Text role="status" className="font-sans text-base text-text">
-          {status}
-        </Text>
-      ) : null}
-      {added ? <Banner tone="success" title={accountCopy.passkeyAdded} /> : null}
+      <LiveStatus>
+        {status ? <Text className="font-sans text-base text-text">{status}</Text> : null}
+        {added ? <Banner tone="success" title={accountCopy.passkeyAdded} /> : null}
+      </LiveStatus>
       <ErrorMessage message={error} />
       {supported ? (
         <View className="self-start">

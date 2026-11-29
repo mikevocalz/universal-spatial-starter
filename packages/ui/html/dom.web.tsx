@@ -206,7 +206,7 @@ export const InputBase = ({
   return (
   <input
     ref={el}
-    type={secureTextEntry ? 'password' : 'text'}
+    type={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'email' : 'text'}
     readOnly={editable === false}
     enterKeyHint={returnKeyType ? ENTER_KEY_HINT[returnKeyType] : undefined}
     inputMode={keyboardType ? KEYBOARD_INPUT_MODE[keyboardType] : undefined}

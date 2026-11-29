@@ -49,7 +49,7 @@ export interface SessionUser {
   readonly emailVerified: boolean;
 }
 
-function buildClient(baseURL: string, tokenStore: SessionTokenStore | undefined, appOrigin: string | undefined) {
+function buildClient(baseURL: string, tokenStore: SessionTokenStore | undefined, appOrigin: string | undefined, onToken: () => void) {
   return createAuthClient({
     baseURL: `${baseURL.replace(/\/$/, '')}${AUTH_BASE_PATH}`,
     plugins: [passkeyClient()],
@@ -61,7 +61,11 @@ function buildClient(baseURL: string, tokenStore: SessionTokenStore | undefined,
             auth: { type: 'Bearer' as const, token: async () => (await tokenStore.get()) ?? undefined },
             onSuccess: async (context: { response: Response }) => {
               const token = context.response.headers.get('set-auth-token');
-              if (token) await tokenStore.set(token);
+              if (!token) return;
+              await tokenStore.set(token);
+              // Better Auth refetches the session off the same response; that
+              // request can leave before the token is stored. Ask again now.
+              onToken();
             },
           }),
     },
@@ -86,7 +90,7 @@ async function call(client: Client, path: string, init: { method: 'GET' | 'POST'
  * Every call resolves to an `AuthResult`; none throws on an auth failure.
  */
 export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticator }: CreateAuthOptions) {
-  const client = buildClient(baseURL, tokenStore, appOrigin);
+  const client = buildClient(baseURL, tokenStore, appOrigin, () => client.$store.notify('$sessionSignal'));
 
   /** Native passkey sign-in: options from the server, the platform sheet, then verification. */
   async function nativePasskeySignIn(authenticator: PasskeyAuthenticator): Promise<AuthResult> {

@@ -48,15 +48,21 @@ export interface MergeTransport {
 }
 
 /**
- * Statuses worth another try with the same Idempotency-Key: no reply at all,
- * timeouts, rate limits and gateway faults. A plain 500 is not retried: the
- * contract's merge is one transaction that adds quantities, so a fault after
- * commit followed by a retry would add the lines twice unless the server
- * honours the key (open item for W4a in docs/evidence/W4/REVIEW.md).
+ * Statuses retried in the same run: refusals the server sends before it
+ * applies anything (request timeout, too early, rate limited, unavailable).
+ * The contract's merge is one transaction that adds quantities, so a reply
+ * that may come after a commit (no reply at all, a timeout here, 500, 502,
+ * 504) is never retried blind: a lost reply after commit would add the lines
+ * twice. Those end the run as `failed`; the guest bag stays, and the next
+ * sign-in or app start posts it again with the same Idempotency-Key, which is
+ * safe once the server dedupes on it (open item for W4a, docs/evidence/W4/REVIEW.md).
  */
 function isRetryable(status: number): boolean {
-  return status === 0 || status === 408 || status === 425 || status === 429 || status === 502 || status === 503 || status === 504;
+  return status === 408 || status === 425 || status === 429 || status === 503;
 }
+
+/** No reply within this long is treated as a lost reply. */
+const REQUEST_TIMEOUT_MS = 15_000;
 
 /** Retry-After in seconds, capped so a bad header cannot park the client. */
 function retryAfterMs(response: Response): number | undefined {
@@ -94,7 +100,8 @@ export function bagFromReply(body: unknown): BagLineInput[] {
 }
 
 /** FNV-1a 32-bit, hex. Not a security hash: it only has to tell two bags apart. */
-function fnv1a(text: string): string {
+export function bagFingerprint(lines: readonly MergeLine[]): string {
+  const text = JSON.stringify(lines);
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) {
     hash ^= text.charCodeAt(i);
@@ -103,14 +110,24 @@ function fnv1a(text: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
+/** The merge the device owes the server: one Idempotency-Key per guest bag. */
+export interface PendingMerge {
+  readonly key: string;
+  readonly userId: string;
+  readonly fingerprint: string;
+}
+
 /**
- * The Idempotency-Key for one person's merge of one bag. It is derived, not
- * random, so a retry, a reload or a second tab sends the same key for the
- * same bag and the server applies the merge once. A changed bag gets a new
- * key and merges its new lines.
+ * The Idempotency-Key for this sign-in's merge. A random key is minted for a
+ * guest bag and kept (in the bag store) until the merge succeeds, so a retry
+ * after a lost reply, a reload or the next app start sends the same key for
+ * the same lines. A different person, or a bag whose lines changed, gets a
+ * new key: the server must never answer it with an earlier merge's reply.
  */
-export function mergeKey(userId: string, lines: readonly MergeLine[]): string {
-  return `bag-merge-${fnv1a(userId)}-${fnv1a(JSON.stringify(lines))}`;
+export function pendingMergeFor(userId: string, lines: readonly MergeLine[], previous: PendingMerge | null, mint: () => string): PendingMerge {
+  const fingerprint = bagFingerprint(lines);
+  if (previous && previous.userId === userId && previous.fingerprint === fingerprint) return previous;
+  return { key: `bag-merge-${mint()}`, userId, fingerprint };
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -133,6 +150,7 @@ export async function mergeGuestBag(lines: readonly MergeLine[], key: string, tr
       const extra = (await transport.headers?.()) ?? {};
       const response = await transport.fetch(transport.url, {
         method: 'POST',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         headers: { 'content-type': 'application/json', 'idempotency-key': key, ...extra },
         body,
         ...(transport.credentials === undefined ? {} : { credentials: transport.credentials }),
@@ -142,10 +160,11 @@ export async function mergeGuestBag(lines: readonly MergeLine[], key: string, tr
         const reply: unknown = await response.json().catch(() => null);
         return { kind: 'merged', attempts: attempt, bag: bagFromReply(reply) };
       }
-      if (!isRetryable(status)) return { kind: 'failed', attempts: attempt, status, retryable: false };
+      if (!isRetryable(status)) return { kind: 'failed', attempts: attempt, status, retryable: status === 0 || status >= 500 };
       delay = retryAfterMs(response) ?? delay;
     } catch {
-      status = 0;
+      // No reply (network drop or timeout): the server may have committed.
+      return { kind: 'failed', attempts: attempt, status: 0, retryable: true };
     }
     if (attempt < maxAttempts) await sleep(delay);
   }
@@ -153,23 +172,17 @@ export async function mergeGuestBag(lines: readonly MergeLine[], key: string, tr
 }
 
 /**
- * One merge per person per bag, however many times the session hook fires.
- * A second call with the same person and lines while the first is in flight
- * gets the same promise; a failure frees the key so the next sign-in or app
- * start tries again.
+ * Collapses calls for the same key while one is in flight (the session hook
+ * can fire twice for one sign-in). Once it settles the key is forgotten, so a
+ * later sign-in with a new guest bag always posts.
  */
 export function createGuestBagMerger(transport: () => MergeTransport) {
   const inFlight = new Map<string, Promise<MergeOutcome>>();
-  return function mergeOnce(userId: string, lines: readonly BagLineInput[]): Promise<MergeOutcome> | undefined {
-    const clean = mergeLines(lines);
-    if (clean.length === 0) return undefined;
-    const key = mergeKey(userId, clean);
+  return function mergeOnce(lines: readonly MergeLine[], key: string): Promise<MergeOutcome> | undefined {
+    if (lines.length === 0) return undefined;
     const running = inFlight.get(key);
     if (running) return running;
-    const started = mergeGuestBag(clean, key, transport()).then((outcome) => {
-      if (outcome.kind !== 'merged') inFlight.delete(key);
-      return outcome;
-    });
+    const started = mergeGuestBag(lines, key, transport()).finally(() => inFlight.delete(key));
     inFlight.set(key, started);
     return started;
   };

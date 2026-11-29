@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { PendingMerge } from '../account/guest-bag-merge.ts';
 import { MAX_QUANTITY, lineKey, type BagLineInput } from './quote.ts';
 
 interface BagState {
@@ -14,6 +15,9 @@ interface BagState {
    * merge endpoint, so the same lines are never added twice.
    */
   readonly owner: string | null;
+  /** A merge started but not confirmed: its Idempotency-Key, kept across reloads. */
+  readonly pendingMerge: PendingMerge | null;
+  setPendingMerge: (pending: PendingMerge | null) => void;
   /** After a merge: the lines become the account bag the server answered with. */
   adoptAccountBag: (owner: string, lines: readonly BagLineInput[]) => void;
   /** Empties the bag and makes it a guest bag again (sign-out). */
@@ -38,8 +42,10 @@ export const useBagStore = create<BagState>()(
     (set) => ({
       lines: [],
       owner: null,
-      adoptAccountBag: (owner, lines) => set({ owner, lines: [...lines] }),
-      clear: () => set({ lines: [], owner: null }),
+      pendingMerge: null,
+      setPendingMerge: (pendingMerge) => set({ pendingMerge }),
+      adoptAccountBag: (owner, lines) => set({ owner, lines: [...lines], pendingMerge: null }),
+      clear: () => set({ lines: [], owner: null, pendingMerge: null }),
       add: (slug, material) =>
         set((s) => {
           const key = lineKey(slug, material);

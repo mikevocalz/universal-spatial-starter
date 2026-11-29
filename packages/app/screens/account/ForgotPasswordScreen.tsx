@@ -1,12 +1,12 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AUTH_SCREENS, appURL } from '@acme/auth';
 import { Banner, ErrorMessage, TextField } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth, authOrigin } from '../../account/auth-client';
 import { authErrorMessage, forgotPasswordCopy } from '../../copy/account';
 import { emailFieldError } from './form-checks';
-import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
+import { ActionButton, AuthPage, AuthSection, LiveStatus, TextLink, type FieldHandle } from './parts';
 
 /**
  * "Forgot your password?". The sent state reads the same whether or not the
@@ -19,13 +19,17 @@ export function ForgotPasswordScreen() {
   const [formError, setFormError] = useState<string | undefined>();
   const [sentTo, setSentTo] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
+  const emailRef = useRef<FieldHandle>(null);
 
   const onSubmit = async () => {
     if (busy) return;
     const problem = emailFieldError(email);
     setFieldError(problem);
     setFormError(undefined);
-    if (problem) return;
+    if (problem) {
+      emailRef.current?.focus();
+      return;
+    }
     setBusy(true);
     const address = email.trim();
     const result = await auth().requestPasswordReset(address, appURL(authOrigin(), AUTH_SCREENS.resetPassword));
@@ -36,15 +40,13 @@ export function ForgotPasswordScreen() {
 
   return (
     <AuthPage title={forgotPasswordCopy.title}>
-      {sentTo ? (
-        <AuthSection id="forgot-password-sent" heading={forgotPasswordCopy.sentHeading}>
-          <Banner tone="success" title={forgotPasswordCopy.sentBody(sentTo)} />
-          <TextLink href={AUTH_SCREENS.signIn}>{forgotPasswordCopy.backToSignIn}</TextLink>
-        </AuthSection>
-      ) : (
-        <AuthSection id="forgot-password" heading={forgotPasswordCopy.heading} body={forgotPasswordCopy.body}>
+      {/* One section whose live region stays mounted, so the sent message is announced. */}
+      <AuthSection id="forgot-password" heading={sentTo ? forgotPasswordCopy.sentHeading : forgotPasswordCopy.heading} body={sentTo ? undefined : forgotPasswordCopy.body}>
+        <LiveStatus>{sentTo ? <Banner tone="success" title={forgotPasswordCopy.sentBody(sentTo)} /> : null}</LiveStatus>
+        {sentTo ? null : (
           <View className="gap-5">
             <TextField
+              ref={emailRef}
               surface="raised"
               label={forgotPasswordCopy.emailLabel}
               value={email}
@@ -60,9 +62,9 @@ export function ForgotPasswordScreen() {
             <ErrorMessage message={formError} />
             <ActionButton title={busy ? forgotPasswordCopy.submitting : forgotPasswordCopy.submit} fullWidth loading={busy} onPress={() => void onSubmit()} />
           </View>
-          <TextLink href={AUTH_SCREENS.signIn}>{forgotPasswordCopy.backToSignIn}</TextLink>
-        </AuthSection>
-      )}
+        )}
+        <TextLink href={AUTH_SCREENS.signIn}>{forgotPasswordCopy.backToSignIn}</TextLink>
+      </AuthSection>
     </AuthPage>
   );
 }

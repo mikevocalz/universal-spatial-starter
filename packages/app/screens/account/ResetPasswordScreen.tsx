@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, PASSWORD_MIN_LENGTH } from '@acme/auth';
 import { Banner, ErrorMessage, TextField } from '@acme/ui';
@@ -7,7 +8,7 @@ import { View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { authErrorCopy, authErrorMessage, resetPasswordCopy } from '../../copy/account';
 import { newPasswordFieldError } from './form-checks';
-import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
+import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
 
 /**
  * Where the reset mail lands: Better Auth redirects here with `?token=`, or
@@ -16,19 +17,31 @@ import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
  */
 export function ResetPasswordScreen() {
   const params = useSearchParams();
-  const token = params?.get('token') ?? '';
+  const tokenParam = params?.get('token') ?? '';
   const linkError = params?.get('error');
+  // Web: read the token once, then take it out of the address bar and history,
+  // so it does not linger in the URL or leave in a Referer.
+  const [token, setToken] = useState(tokenParam);
+  if (tokenParam !== '' && tokenParam !== token) setToken(tokenParam);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || tokenParam === '' || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('token');
+    window.history.replaceState(window.history.state, '', url.toString());
+  }, [tokenParam]);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<{ password?: string; confirm?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const passwordRef = useRef<FieldHandle>(null);
+  const confirmRef = useRef<FieldHandle>(null);
 
   const onSubmit = async () => {
     if (busy) return;
     const next = { password: newPasswordFieldError(password), confirm: confirm !== password ? resetPasswordCopy.mismatch : undefined };
     setErrors(next);
-    if (next.password || next.confirm) return;
+    if (focusFirstInvalid([[next.password, passwordRef], [next.confirm, confirmRef]])) return;
     setBusy(true);
     const result = await auth().resetPassword(password, token);
     setBusy(false);
@@ -62,6 +75,7 @@ export function ResetPasswordScreen() {
       <AuthSection id="reset-password" heading={resetPasswordCopy.heading}>
         <View className="gap-5">
           <TextField
+            ref={passwordRef}
             surface="raised"
             label={resetPasswordCopy.passwordLabel}
             hint={resetPasswordCopy.passwordHint(PASSWORD_MIN_LENGTH)}
@@ -75,6 +89,7 @@ export function ResetPasswordScreen() {
             returnKeyType="next"
           />
           <TextField
+            ref={confirmRef}
             surface="raised"
             label={resetPasswordCopy.confirmLabel}
             value={confirm}

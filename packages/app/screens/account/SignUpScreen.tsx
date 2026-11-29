@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'solito/navigation';
 import { AUTH_SCREENS, PASSWORD_MIN_LENGTH, appURL } from '@acme/auth';
 import { ErrorMessage, TextField } from '@acme/ui';
@@ -7,7 +7,7 @@ import { View } from '@acme/ui/tw';
 import { auth, authOrigin } from '../../account/auth-client';
 import { authErrorMessage, fieldCopy, signUpCopy } from '../../copy/account';
 import { emailFieldError, newPasswordFieldError } from './form-checks';
-import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
+import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
 
 /**
  * Email sign-up: name, address, password. The verification link returns to
@@ -21,6 +21,9 @@ export function SignUpScreen() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
+  const nameRef = useRef<FieldHandle>(null);
+  const emailRef = useRef<FieldHandle>(null);
+  const passwordRef = useRef<FieldHandle>(null);
 
   const onSubmit = async () => {
     if (busy) return;
@@ -30,7 +33,7 @@ export function SignUpScreen() {
       password: newPasswordFieldError(password),
     };
     setErrors(next);
-    if (next.name || next.email || next.password) return;
+    if (focusFirstInvalid([[next.name, nameRef], [next.email, emailRef], [next.password, passwordRef]])) return;
     setBusy(true);
     const address = email.trim();
     const result = await auth().signUp({
@@ -52,6 +55,7 @@ export function SignUpScreen() {
       <AuthSection id="sign-up" heading={signUpCopy.heading} body={signUpCopy.body}>
         <View className="gap-5">
           <TextField
+            ref={nameRef}
             surface="raised"
             label={signUpCopy.nameLabel}
             hint={signUpCopy.nameHint}
@@ -63,6 +67,7 @@ export function SignUpScreen() {
             returnKeyType="next"
           />
           <TextField
+            ref={emailRef}
             surface="raised"
             label={signUpCopy.emailLabel}
             value={email}
@@ -75,6 +80,7 @@ export function SignUpScreen() {
             returnKeyType="next"
           />
           <TextField
+            ref={passwordRef}
             surface="raised"
             label={signUpCopy.passwordLabel}
             hint={signUpCopy.passwordHint(PASSWORD_MIN_LENGTH)}

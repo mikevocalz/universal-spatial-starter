@@ -49,7 +49,8 @@ export function TextLink({ href, children, prefix }: { href: string; children: s
     <View className="flex-row flex-wrap items-center gap-x-2">
       {prefix ? <Text className="font-sans text-base text-text-muted">{prefix}</Text> : null}
       <Link href={href}>
-        <View className="min-h-11 justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        {/* The anchor takes focus, so the ring is drawn from inside it (in-focus-visible). */}
+        <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
           <Text className="font-sans text-base font-semibold text-text underline">{children}</Text>
         </View>
       </Link>
@@ -60,7 +61,9 @@ export function TextLink({ href, children, prefix }: { href: string; children: s
 /** Quiet placeholder blocks in the page's own tokens while the session is read. */
 export function SessionSkeleton({ label }: { label: string }) {
   return (
-    <View role="status" aria-label={label} aria-busy className="gap-4 border-t border-border pt-8">
+    <View role="status" aria-label={label} className="gap-4 border-t border-border pt-8">
+      {/* A text node, so screen readers announce the status itself, not only its label. */}
+      {Platform.OS === 'web' ? <Text className="sr-only">{label}</Text> : null}
       <View className="h-8 w-2/3 bg-surface-sunken" />
       <View className="h-4 w-full bg-surface-sunken" />
       <View className="h-4 w-5/6 bg-surface-sunken" />
@@ -106,7 +109,9 @@ export function ActionButton({
       onPress={off ? undefined : onPress}
       aria-disabled={off}
       aria-busy={loading}
-      accessibilityState={{ disabled: off }}
+      // Web: no `disabled` attribute while busy or after a one-shot action, so
+      // keyboard focus stays on the button instead of dropping to the page.
+      {...(Platform.OS === 'web' ? {} : { accessibilityState: { disabled: off } })}
       className={`${ACTION_BASE} ${face} ${fullWidth ? 'w-full' : 'self-start'} ${off && !loading ? 'opacity-60' : ''}`}
       outerClassName={fullWidth ? 'w-full' : 'self-start'}
     >
@@ -114,4 +119,26 @@ export function ActionButton({
       <Text className={`font-sans text-base font-semibold ${label}`}>{title}</Text>
     </PressScale>
   );
+}
+
+/**
+ * A live region that stays mounted, so a message put into it is announced
+ * (a region inserted together with its text often is not).
+ */
+export function LiveStatus({ children }: { children?: ReactNode }) {
+  return (
+    <View aria-live="polite" aria-atomic className="gap-3">
+      {children}
+    </View>
+  );
+}
+
+/** A focus handle for a kit TextField (`ref`), so a form can move to its first invalid field. */
+export type FieldHandle = { focus: () => void } | null;
+
+/** Focuses the first field whose check failed. Returns whether any did. */
+export function focusFirstInvalid(checks: readonly (readonly [string | undefined, { current: FieldHandle }])[]): boolean {
+  const first = checks.find(([problem]) => problem !== undefined);
+  first?.[1].current?.focus();
+  return first !== undefined;
 }

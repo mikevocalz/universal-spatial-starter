@@ -6,7 +6,7 @@ import { Banner, ErrorMessage } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth, authOrigin } from '../../account/auth-client';
 import { authErrorMessage, verifyEmailCopy } from '../../copy/account';
-import { ActionButton, AuthPage, AuthSection, TextLink } from './parts';
+import { ActionButton, AuthPage, AuthSection, LiveStatus, TextLink } from './parts';
 
 /** After sign-up, or a sign-in refused for an unconfirmed address: where the link went, and a way to send it again. */
 export function VerifyEmailScreen() {
@@ -23,12 +23,12 @@ export function VerifyEmailScreen() {
   return (
     <AuthPage title={verifyEmailCopy.title}>
       <AuthSection id="verify-email" heading={verifyEmailCopy.heading} body={email === '' ? verifyEmailCopy.bodyNoEmail : verifyEmailCopy.body(email)}>
-        {state === 'sent' ? <Banner tone="success" title={verifyEmailCopy.resent} /> : null}
+        <LiveStatus>{state === 'sent' ? <Banner tone="success" title={verifyEmailCopy.resent} /> : null}</LiveStatus>
         <ErrorMessage message={typeof state === 'object' ? authErrorMessage(state) : undefined} />
         <View className="gap-3">
-          {email === '' || state === 'sent' ? null : (
+          {email === '' ? null : (
             <View className="self-start">
-              <ActionButton look="secondary" title={verifyEmailCopy.resend} loading={state === 'sending'} onPress={() => void onResend()} />
+              <ActionButton look="secondary" title={verifyEmailCopy.resend} loading={state === 'sending'} disabled={state === 'sent'} onPress={() => void onResend()} />
             </View>
           )}
           <TextLink href={AUTH_SCREENS.signIn}>{verifyEmailCopy.signIn}</TextLink>
