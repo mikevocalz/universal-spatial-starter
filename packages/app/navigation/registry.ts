@@ -127,7 +127,7 @@ export const NAV_REGISTRY = [
   { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'] },
   { id: 'checkout', contentGlobal: 'checkout', path: '/checkout', status: 'live', surfaces: ['stack'], label: 'Checkout', apps: BOTH },
   { id: 'checkout-confirm', contentGlobal: 'order-confirmation', path: '/checkout/confirm-order', status: 'live', surfaces: ['stack'], label: 'Order placed', apps: BOTH },
-  { id: 'order', contentGlobal: 'order-detail', path: '/orders/[id]', status: 'planned', surfaces: ['stack'], label: 'Order', apps: BOTH },
+  { id: 'order', contentGlobal: 'order-detail', path: '/orders/[id]', status: 'live', surfaces: ['stack'], label: 'Order details', apps: BOTH, auth: 'signed-in' },
   { id: 'find-order', contentGlobal: 'find-order', path: '/find-order', status: 'planned', surfaces: ['stack'], label: 'Find an order', apps: BOTH, auth: 'signed-out' },
   { id: 'consultation', contentGlobal: 'consultation-detail', path: '/consultations/[id]', status: 'planned', surfaces: ['stack'], label: 'Consultation', apps: BOTH, auth: 'signed-in' },
   { id: 'consultation-call', contentGlobal: 'video-call', path: '/consultations/[id]/call', status: 'live', surfaces: ['stack'], label: 'Video call', apps: BOTH, auth: 'signed-in' },

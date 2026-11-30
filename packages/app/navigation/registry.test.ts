@@ -35,7 +35,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/account/membership', '/account/membership/plans',
     '/account/privacy',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
-    '/checkout', '/checkout/confirm-order', '/consultations/[id]/call',
+    '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
   assert.equal(labs.length, 8);
