@@ -11,6 +11,7 @@ import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { imageRef, productView, type ImageRef, type ProductView, type Surface } from '../content/model.ts';
 import type { Money } from './money.ts';
 import { MATERIALS } from './materials.ts';
+import { starterCatalogPhotos } from './starter-catalog-photos.ts';
 
 export interface OptionValueView {
   /** The value as Medusa stores it, e.g. `ivory-boucle`. */
@@ -138,11 +139,14 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
     };
   });
 
+  const content = fromPayload ? { ...fromPayload, title: fromPayload.title || product.title, designNote: fromPayload.designNote || (product.description ?? '') } : medusaOnlyContent(product);
+  const webFallback = surface === 'web' && content.gallery.length === 0 ? starterCatalogPhotos(product.handle, content.title) : [];
+
   const prices = variants.flatMap((v) => (v.price ? [v.price] : []));
   return {
     id: product.id,
     contentSource: fromPayload ? 'payload' : 'medusa',
-    content: fromPayload ? { ...fromPayload, title: fromPayload.title || product.title, designNote: fromPayload.designNote || (product.description ?? '') } : medusaOnlyContent(product),
+    content: webFallback.length ? { ...content, gallery: webFallback } : content,
     options,
     variants,
     priceFrom: prices.length ? prices.reduce((low, p) => (p.amount < low.amount ? p : low)) : null,

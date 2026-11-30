@@ -84,3 +84,11 @@ export const selectPicker = /*#__PURE__*/ tv({
   },
   defaultVariants: { tone: 'orange', rounded: false },
 });
+
+/** Semantic field chrome shares the same kit picker and accessibility behavior. */
+export const semanticSelect = {
+  label: 'font-sans text-sm font-semibold text-text',
+  control: 'min-h-12 w-full border border-border-strong bg-surface-raised px-4 py-3 font-sans text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50',
+  hint: 'font-sans text-sm text-text-muted',
+  error: 'font-sans text-sm text-danger',
+} as const;

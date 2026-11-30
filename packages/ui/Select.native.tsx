@@ -4,8 +4,9 @@ import { Select as PrimitiveSelect, Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD } from './cards/neon-field';
 import { resolveControlTone } from './preset/tones';
-import { selectField } from './select-look';
+import { selectField, semanticSelect } from './select-look';
 import type { SelectProps } from './Select.types';
+import { VisualSelect } from './VisualSelect';
 
 /**
  * Native Select: the OS picker (a menu on both platforms) inside the neon
@@ -13,18 +14,22 @@ import type { SelectProps } from './Select.types';
  * chevron or dropdown panel here; the web fork draws the kit dropdown.
  */
 export function Select({
-  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, preset, options, children, ...selectProps
+  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, preset, skin, options, children, value, onValueChange, ...selectProps
 }: SelectProps) {
+  if (options?.some((option) => option.preview)) return <VisualSelect label={label} value={value} options={options} onValueChange={onValueChange} disabled={disabled} />;
+  const semantic = skin === 'semantic';
   const toneName = resolveControlTone(tone, preset);
   const s = selectField({ error: !!error, disabled, tone: toneName });
   return (
-    <View className={s.root({ className: containerClassName })}>
-      <Label className={s.label()}>{label}</Label>
+    <View className={semantic ? `gap-2 ${containerClassName ?? ''}` : s.root({ className: containerClassName })}>
+      <Label className={semantic ? semanticSelect.label : s.label()}>{label}</Label>
       <View className="relative w-full">
         <PrimitiveSelect
           aria-label={label}
           disabled={disabled}
-          className={s.select({ className: `${rounded ? 'rounded-soft' : ''} ${className ?? ''}` })}
+          value={value}
+          onValueChange={onValueChange}
+          className={semantic ? `${semanticSelect.control} ${className ?? ''}` : s.select({ className: `${rounded ? 'rounded-soft' : ''} ${className ?? ''}` })}
           {...selectProps}
         >
           {options?.map((o) => (
@@ -34,9 +39,9 @@ export function Select({
         </PrimitiveSelect>
       </View>
       {error ? (
-        <Text role="alert" className={s.message()}>{error}</Text>
+        <Text role="alert" className={semantic ? semanticSelect.error : s.message()}>{error}</Text>
       ) : hint ? (
-        <Text className={NEON_FIELD.hint}>{hint}</Text>
+        <Text className={semantic ? semanticSelect.hint : NEON_FIELD.hint}>{hint}</Text>
       ) : null}
     </View>
   );

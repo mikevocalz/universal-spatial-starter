@@ -7,6 +7,8 @@ export interface SelectOption {
   value: string;
   label?: string;
   disabled?: boolean;
+  /** Optional decorative content for the kit’s visual option picker. */
+  preview?: ReactNode;
 }
 
 export interface SelectProps extends ComponentProps<typeof PrimitiveSelect> {
@@ -23,6 +25,8 @@ export interface SelectProps extends ComponentProps<typeof PrimitiveSelect> {
   variant?: 'default' | 'neon';
   /** Colour family for the nameplate and well border. Overrides `preset`. */
   tone?: ControlTone;
+  /** Use the app's semantic surfaces without replacing the platform picker. */
+  skin?: 'kit' | 'semantic';
   /** Theme by preset. Default Amber (orange). */
   preset?: Preset;
   /** Opt-in rounded corners (rounded-soft) on the well and the open list. Default false: square. */

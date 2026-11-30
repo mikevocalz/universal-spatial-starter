@@ -35,7 +35,7 @@ export function ShowroomScreen() {
       {load.state === 'ready' ? (
         <View role="list" className="gap-10 md:flex-row md:flex-wrap">
           {load.value.map((room) => (
-            <RoomCard key={room.slug} room={room} />
+            <RoomCard key={room.slug} room={room} featured={Platform.OS === 'web' && load.value.length === 1} />
           ))}
         </View>
       ) : (
@@ -48,18 +48,29 @@ export function ShowroomScreen() {
   );
 }
 
-function RoomCard({ room }: { room: ShowroomRoom }) {
+function RoomCard({ room, featured }: { room: ShowroomRoom; featured: boolean }) {
   const headingId = `showroom-${room.slug}`;
   return (
-    <View role="listitem" className="w-full md:min-w-0 md:max-w-xl md:flex-1 md:basis-[40%]">
+    <View role="listitem" className={featured ? "w-full" : "w-full md:min-w-0 md:max-w-xl md:flex-1 md:basis-[40%]"}>
       <Link href={`/showroom/${encodeURIComponent(room.slug)}`} aria-label={showroomCopy.roomLink(room.title)}>
-        <Section aria-labelledby={headingId} className="gap-3 in-focus-visible:outline-2 in-focus-visible:outline-offset-4 in-focus-visible:outline-focus">
-          {room.hero ? <Photo image={photoSource(room.hero)} alt={room.hero.alt} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 48rem) 45vw, 100vw" /> : <View className="aspect-[3/2] w-full bg-surface-sunken" />}
-          <H2 id={headingId} className="my-0 font-display text-2xl font-semibold text-text">{room.title}</H2>
-          <P className="my-0 font-sans text-base text-text-muted">{room.summary}</P>
-          <View className="flex-row items-center justify-between gap-4">
-            <Text className="font-sans text-sm text-text-muted">{showroomCopy.pieceCount(room.pieces.length)}</Text>
-            <Text className="font-sans text-sm font-semibold text-accent underline">{showroomCopy.openTour}</Text>
+        <Section aria-labelledby={headingId} className={`gap-3 in-focus-visible:outline-2 in-focus-visible:outline-offset-4 in-focus-visible:outline-focus ${featured ? "bg-surface-sunken md:flex-row md:items-center md:gap-8" : ""}`}>
+          <View className={featured ? "w-full md:w-[62%]" : "w-full"}>
+            {room.hero ? (
+              <Photo
+                image={photoSource(room.hero)}
+                alt={room.hero.alt}
+                className="aspect-[3/2] w-full bg-surface-sunken"
+                sizes={featured ? "(min-width: 48rem) 58vw, 100vw" : "(min-width: 48rem) 45vw, 100vw"}
+              />
+            ) : <View className="aspect-[3/2] w-full bg-surface-sunken" />}
+          </View>
+          <View className={featured ? "min-w-0 flex-1 gap-3 px-4 pb-6 md:pr-8 md:pb-0" : "gap-3"}>
+            <H2 id={headingId} className="my-0 font-display text-2xl font-semibold text-text">{room.title}</H2>
+            <P className="my-0 font-sans text-base text-text-muted">{room.summary}</P>
+            <View className="flex-row items-center justify-between gap-4">
+              <Text className="font-sans text-sm text-text-muted">{showroomCopy.pieceCount(room.pieces.length)}</Text>
+              <Text className="font-sans text-sm font-semibold text-accent underline">{showroomCopy.openTour}</Text>
+            </View>
           </View>
         </Section>
       </Link>

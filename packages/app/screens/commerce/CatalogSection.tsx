@@ -5,7 +5,7 @@ import { Link } from 'solito/link';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { Photo } from '@acme/ui/Photo';
-import { H2, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
+import { H1, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
 import { photoSource } from '../../content/PageSections';
 import { commerceClient } from '../../storefront/bag';
 import { formatMoney } from '../../storefront/money';
@@ -38,7 +38,18 @@ function CatalogCard({ product }: { product: StoreProductWithContent }) {
     <View role="listitem" className="w-full md:w-[47%] xl:w-[30%]">
       <Link href={`/products/${encodeURIComponent(product.handle)}`}>
         <View className="gap-2">
-          {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 48rem) 45vw, 95vw" /> : <View className="aspect-[4/5] w-full bg-surface-sunken" />}
+          {image ? (
+            <Photo
+              image={photoSource(image)}
+              alt={image.alt}
+              className="aspect-[4/5] w-full bg-surface-sunken"
+              sizes="(min-width: 80rem) 30vw, (min-width: 48rem) 45vw, 95vw"
+            />
+          ) : (
+            <View className="min-h-24 w-full items-center justify-center bg-surface-sunken md:aspect-[4/5]">
+              <Text className="font-sans text-sm text-text-muted">No photo available</Text>
+            </View>
+          )}
           <Text className="font-display text-lg font-semibold text-text">{content.title}</Text>
           {priceFrom ? <Text className="font-sans text-base tabular-nums text-text-muted">From {formatMoney(priceFrom)}</Text> : null}
         </View>
@@ -47,7 +58,7 @@ function CatalogCard({ product }: { product: StoreProductWithContent }) {
   );
 }
 
-export function CatalogSection({ title = 'Shop the collection' }: { title?: string }) {
+export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   const [draft, setDraft] = useState('');
   const [request, setRequest] = useState<Request>({ filters: INITIAL_FILTERS, offset: 0 });
   const [page, setPage] = useState<PageState>(INITIAL_PAGE);
@@ -88,8 +99,8 @@ export function CatalogSection({ title = 'Shop the collection' }: { title?: stri
   }
 
   return (
-    <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 py-12 md:px-10">
-      <H2 id="catalog-title" className="my-0 font-display text-3xl font-semibold text-text">{title}</H2>
+    <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
+      {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
       <View className="flex-row items-center gap-3">
         <TextInput
           aria-label="Search furniture"
