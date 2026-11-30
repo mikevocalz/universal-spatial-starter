@@ -23,6 +23,7 @@
     "@medusajs/framework": "catalog:",
     "@medusajs/js-sdk": "catalog:",
     "@medusajs/medusa": "catalog:",
+    "@medusajs/payment-stripe": "catalog:",
     "@medusajs/ui": "catalog:",
     "jose": "catalog:",
     "stripe": "catalog:"

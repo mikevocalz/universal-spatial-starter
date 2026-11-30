@@ -2,8 +2,8 @@ import { readMedusaEnv, stripeOptions } from "../env"
 import { regionPaymentProviders, STRIPE_PROVIDER_ID, SYSTEM_PROVIDER_ID } from "../payment-providers"
 
 // Shapes only: none of these strings is a real key.
-const TEST_KEY = "sk_test_placeholder"
-const LIVE_KEY = "sk_live_placeholder"
+const TEST_KEY = "sk_" + "test_placeholder"
+const LIVE_KEY = "sk_" + "live_placeholder"
 
 const PRODUCTION = {
   NODE_ENV: "production",

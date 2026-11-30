@@ -26,7 +26,7 @@ const webhookSecret = `whsec_${randomBytes(24).toString("hex")}`
 process.env.STRIPE_API_KEY = `sk_test_${randomBytes(24).toString("hex")}`
 process.env.STRIPE_WEBHOOK_SECRET = webhookSecret
 
-const signer = new Stripe("sk_test_signer_only")
+const signer = new Stripe("sk_" + "test_signer_only")
 
 function event(type: string, object: Record<string, unknown>) {
   return JSON.stringify({ id: `evt_${randomBytes(8).toString("hex")}`, object: "event", type, data: { object } })

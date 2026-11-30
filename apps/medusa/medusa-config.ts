@@ -91,7 +91,10 @@ module.exports = defineConfig({
       resolve: "@medusajs/medusa/payment",
       options: {
         providers: [
-          ...(stripe ? [{ resolve: "@medusajs/medusa/payment-stripe", id: "stripe", options: stripe }] : []),
+          // The stock Stripe provider, reusing Better Auth's Stripe customer
+          // (src/modules/stripe). Still pp_stripe_stripe, and still only with
+          // STRIPE_API_KEY, whose live-key refusal is in src/env.ts.
+          ...(stripe ? [{ resolve: "./src/modules/stripe", id: "stripe", options: stripe }] : []),
           ...declineProvider,
         ],
       },
