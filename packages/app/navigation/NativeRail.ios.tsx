@@ -1,10 +1,11 @@
 import { requireNativeView } from 'expo';
+import { Host } from '@acme/ui/native';
 import type { ComponentType } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { NativeNavProps } from './native-nav.types';
 import { railNativeProps } from './native-nav-records';
 
-type RailViewProps = ReturnType<typeof railNativeProps> & { readonly style?: StyleProp<ViewStyle> };
+type RailViewProps = ReturnType<typeof railNativeProps>;
 
 /** `RailView` in apps/mobile/modules/native-navigation/ios/Rail/RailView.swift. */
 const RailView: ComponentType<RailViewProps> = requireNativeView('NativeNavigation', 'RailView');
@@ -17,5 +18,9 @@ const RailView: ComponentType<RailViewProps> = requireNativeView('NativeNavigati
  */
 export function NativeRail({ style, tint, ...props }: NativeNavProps & { readonly style?: StyleProp<ViewStyle>; readonly tint: string }) {
   if (!props.rail) return null;
-  return <RailView {...railNativeProps(props, tint)} style={style} />;
+  return (
+    <Host style={style}>
+      <RailView {...railNativeProps(props, tint)} />
+    </Host>
+  );
 }

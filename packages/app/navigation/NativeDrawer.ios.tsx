@@ -1,13 +1,11 @@
 import { requireNativeView } from 'expo';
+import { Host } from '@acme/ui/native';
 import type { ComponentType } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { NativeNavProps } from './native-nav.types';
 import { drawerNativeProps } from './native-nav-records';
 
-type DrawerViewProps = ReturnType<typeof drawerNativeProps> & {
-  readonly style?: StyleProp<ViewStyle>;
-  readonly pointerEvents?: 'auto' | 'none';
-};
+type DrawerViewProps = ReturnType<typeof drawerNativeProps>;
 
 /** `DrawerView` in apps/mobile/modules/native-navigation/ios/Drawer/DrawerView.swift. */
 const DrawerView: ComponentType<DrawerViewProps> = requireNativeView('NativeNavigation', 'DrawerView');
@@ -19,5 +17,9 @@ const DrawerView: ComponentType<DrawerViewProps> = requireNativeView('NativeNavi
  * colours the selected row (`nativeNavTint` in native-nav.ts).
  */
 export function NativeDrawer({ style, tint, ...props }: NativeNavProps & { readonly style?: StyleProp<ViewStyle>; readonly tint: string }) {
-  return <DrawerView {...drawerNativeProps(props, tint)} pointerEvents={props.menuOpen ? 'auto' : 'none'} style={style} />;
+  return (
+    <Host pointerEvents={props.menuOpen ? 'auto' : 'none'} style={style}>
+      <DrawerView {...drawerNativeProps(props, tint)} />
+    </Host>
+  );
 }
