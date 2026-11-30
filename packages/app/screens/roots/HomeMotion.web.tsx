@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
-import { compileMotion } from 'kinetrell/core';
+import { compileMotion, defineMotion } from 'kinetrell/core';
+import { kineticMotion } from '@acme/theme';
 import { createGsapTimeline } from 'kinetrell/web/gsap';
 import { useBrowserReducedMotion } from 'kinetrell/web/react';
-import { bentoRevealMotion, bentoTarget, compiledSwatchCrossfade, ImageReveal } from '@acme/ui/motion-recipes';
+import { bentoRevealMotion, bentoTarget, compiledSwatchCrossfade } from '@acme/ui/motion-recipes';
 import { View } from '@acme/ui/tw';
 import { homeBentoTargets } from './home-motion-targets';
 
@@ -58,8 +59,27 @@ export function HomeBentoMotion({ children }: { children: ReactNode }) {
   return <MotionView ref={section as Ref<never>} className="block" dataSet={{ atelierMotion: 'bento' }}>{children}</MotionView>;
 }
 
+// The lead photograph is never covered or hidden while the animation loads.
+const editorialSettle = compileMotion(defineMotion({
+  id: 'atelier-editorial-settle',
+  initial: { photo: { scale: kineticMotion.scale.imageSettle } },
+  tracks: [{ target: 'photo', to: { scale: 1 }, durationMs: kineticMotion.duration.narrative, ease: kineticMotion.ease.enter }],
+}));
+
 export function HomeEditorialMotion({ children, className }: { children: ReactNode; className: string }) {
-  return <ImageReveal className={className}>{children}</ImageReveal>;
+  const image = useRef<HTMLDivElement>(null);
+  const reduced = useBrowserReducedMotion('system');
+  useEffect(() => {
+    if (!image.current || reduced) return;
+    const timeline = createGsapTimeline(editorialSettle, { photo: image.current }, { paused: true });
+    timeline.play();
+    return () => timeline.revert();
+  }, [reduced]);
+  return (
+    <MotionView className={`relative overflow-hidden ${className}`} dataSet={{ atelierMotion: 'editorial-photo' }}>
+      <View ref={image as Ref<never>} className="absolute inset-0">{children}</View>
+    </MotionView>
+  );
 }
 
 /** The existing short swatch recipe runs only after a user changes the material filter. */
