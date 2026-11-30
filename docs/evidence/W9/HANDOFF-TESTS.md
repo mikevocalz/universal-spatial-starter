@@ -22,7 +22,7 @@ Owner order, 2026-11-30: no tests and no device runs in W9. This file lists the 
 | P8 | Free cap still answers `feature: unlimited-rooms` on the second room | same | NOT VERIFIED |
 | P9 | `POST /payload-api/room-projects/:id/export` signed out: 401; another customer's room: 404; owner with `{}`: 200 `image/png`, 1600×1067, pHYs 150 DPI | same | NOT VERIFIED |
 | P10 | Same endpoint `{ resolution: 'high' }`: Free 403 `entitlement_required`; Studio+ 200, 4800×3200, pHYs 300 DPI; `{ resolution: 'huge' }`: 400 | same | NOT VERIFIED |
-| P11 | A designer reads a shared room's export (standard): 200; an unshared one: 404 | same | NOT VERIFIED |
+| P11 | A designer reads a shared room's export (standard): 200; an unshared one: 404 | same | PASSED locally on isolated Postgres, including revoked sharing; regression in `packages/payload/src/__tests__/integration.test.ts` |
 | P12 | `POST /payload-api/exports/piece` signed out 401; unpublished product 404; material the product does not offer 400; `high` Free 403, Studio+ 200 | same | NOT VERIFIED |
 | P13 | `mediaBytes` ignores `http://`, relative and redirecting URLs and files over 12 MiB (stub `fetch`) | same | NOT VERIFIED |
 | P14 | `GET /payload-api/showroom-rooms/presentation/:slug`: standard room 200 for anyone; premium room 401 signed out, 403 Free, 200 Studio+ with `Cache-Control: private, no-store`; draft room 404 | same | NOT VERIFIED |

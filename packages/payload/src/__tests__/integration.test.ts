@@ -1133,6 +1133,17 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(denied.status, 403);
       assert.deepEqual(await denied.json(), { error: 'entitlement_required', entitlement: 'studio_plus' });
       assert.equal((await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: paid.jar })).status, 404, "another user's project");
+      const designer = await customer('rooms-export-designer@example.com');
+      await payload.update({ collection: 'users', id: designer.id, data: { role: 'designer' }, overrideAccess: true });
+      const roomUrl = `/payload-api/room-projects/${projectId}`;
+      const designerExport = () => call(`${roomUrl}/export`, { method: 'POST', jar: designer.jar });
+      assert.equal((await designerExport()).status, 404);
+      assert.equal((await call(roomUrl, { method: 'PATCH', jar: free.jar, body: { sharedWithDesigner: true } })).status, 200);
+      const sharedExport = await designerExport();
+      assert.equal(sharedExport.status, 200);
+      assert.equal(sharedExport.headers.get('content-type'), 'image/png');
+      assert.equal((await call(roomUrl, { method: 'PATCH', jar: free.jar, body: { sharedWithDesigner: false } })).status, 200);
+      assert.equal((await designerExport()).status, 404);
       const paidProject = await payload.find({ collection: 'room-projects', where: { owner: { equals: paid.id } }, limit: 1, overrideAccess: true, depth: 0 });
       const high = await call(`/payload-api/room-projects/${paidProject.docs[0]!.id}/export`, { method: 'POST', jar: paid.jar, body: { resolution: 'high' } });
       assert.equal(high.status, 200, await high.clone().text().catch(() => ''));
