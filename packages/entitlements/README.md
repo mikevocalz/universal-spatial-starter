@@ -35,7 +35,7 @@ The store shows CustomerInfo only while the server has not answered (or is not w
 
 Optional provider callbacks; this package imports no analytics or error SDK.
 
-- `onEvent(name, props)`: `paywall_viewed`, `premium_feature_selected`, `subscription_checkout_started`, `subscription_restored`. Client hints only: a subscription is counted from the RevenueCat webhook on the server, never from these.
+- `onEvent(name, props)`: `paywall_viewed` (`placement`), `premium_feature_selected` (`feature`, `gated`) and `subscription_checkout_started` (`plan_id`, `store`, optional `placement`), in the names and shapes of the `@acme/analytics` registry ([events.ts](../analytics/src/core/events.ts)), so the app can pass them to `capture` unchanged. A checkout on a surface that sells nothing (headsets, no key) emits nothing. Client hints only: a subscription, and a restore, is counted from the RevenueCat webhook on the server (`subscription_restored` is server-only), never from these. [analytics-events.test.ts](src/analytics-events.test.ts) checks every emission against the registry. No app passes `onEvent` yet, so nothing reaches PostHog from here today.
 - `onError(domain, error)`: `purchase.revenuecat` and `entitlements.sync`. The error is rebuilt as `billing <code>` with no cause, so no receipt, app user id, SDK payload or card detail leaves the package. 5xx, network failures and malformed bodies are errors; a 404 from the server check is not.
 - `warn(message)`: development notes that are not errors, once per message (the 404 while the endpoint is not deployed).
 

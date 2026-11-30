@@ -24,7 +24,7 @@ Setup for every row: `pnpm --filter @acme/payload seed:content`, the web server 
 | A second room on a Free account: the start buttons are replaced by the Studio+ panel; a direct POST answers 403 `entitlement_required` | web, iOS, Android | NOT VERIFIED |
 | Fine 15° turn shows the Studio+ link on Free; a PATCH with `rotationDeg: 15` answers 400 | web, iOS, Android | NOT VERIFIED |
 | Share with a designer: a `designer` account sees the room in admin only while it is shared | web (admin-vite) | NOT VERIFIED |
-| "Add this room to bag" adds one line per piece and material, and the bag count follows | web, iOS, Android | NOT VERIFIED |
+| Once M6 installs its bag sink: "Add this room to bag" adds one line per piece and material, and the bag count follows; before that the button is absent | web, iOS, Android | NOT VERIFIED |
 | Showroom lists published rooms in `order`; a room shows its hero, tour stops alternating sides, and each piece in 3D | web, iOS, Android | NOT VERIFIED |
 | Showroom "In 3D" on Quest: pieces stand on the floor at true size on an arc in front; nothing moves; exit returns to the 2D screen | Meta Quest 3, Quest 2 | NOT VERIFIED |
 | 60 fps: floor plan drag with 20 pieces, configurator orbit, AR placement (see PERF.md) | iPhone, Android mid-range, Quest 2 | NOT VERIFIED |

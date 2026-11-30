@@ -10,7 +10,7 @@ import { contentOrigin } from '../content/origin';
 import type { ProductView } from '../content/model';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
 import { useLoad } from '../content/use-load';
-import { addLinesToBag } from '../spaces/bag-handoff';
+import { addPieceToBag, useRoomBagAvailable } from '../spaces/bag-handoff';
 import { ARGate, TrackingHint, primaryAction, secondaryAction, useARPhase } from './gate.native';
 
 type Notice = { readonly tone: 'ok' | 'problem'; readonly text: string } | null;
@@ -62,11 +62,12 @@ function Controls({ product, materialKey, materialName, store, stage, ask }: {
     }
   };
 
+  const bagAvailable = useRoomBagAvailable();
   const addToBag = async () => {
     if (!materialKey) return;
     ui.setState({ busy: true, notice: null });
     try {
-      const outcome = await addLinesToBag([{ productId: product.id, handle: product.handle, materialKey, quantity: 1 }]);
+      const outcome = await addPieceToBag({ productId: product.id, handle: product.handle, materialKey, quantity: 1 });
       const refused = outcome.refused[0];
       ui.setState({ busy: false, notice: outcome.added > 0 ? { tone: 'ok', text: arCopy.added(product.title) } : { tone: 'problem', text: refused?.reason ?? arCopy.addFailed } });
     } catch {
@@ -88,9 +89,11 @@ function Controls({ product, materialKey, materialName, store, stage, ask }: {
           </Text>
         ) : null}
         <View className="flex-row flex-wrap gap-3">
-          <Pressable role="button" disabled={busy || !materialKey} onPress={() => void addToBag()} className={`${primaryAction} ${busy || !materialKey ? 'opacity-50' : ''}`}>
-            <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.addToBag}</Text>
-          </Pressable>
+          {bagAvailable ? (
+            <Pressable role="button" disabled={busy || !materialKey} onPress={() => void addToBag()} className={`${primaryAction} ${busy || !materialKey ? 'opacity-50' : ''}`}>
+              <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.addToBag}</Text>
+            </Pressable>
+          ) : null}
           <Pressable role="button" disabled={busy || !placed} onPress={() => void snapshot()} className={`${secondaryAction} ${busy || !placed ? 'opacity-50' : ''}`}>
             <Text className="font-sans text-base font-semibold text-text">{arCopy.snapshot}</Text>
           </Pressable>

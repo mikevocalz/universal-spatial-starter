@@ -82,10 +82,11 @@ export const NAV_REGISTRY = [
   { id: 'notifications', contentGlobal: 'notifications', path: '/notifications', status: 'live', surfaces: ['action'], label: 'Notifications', icon: 'Bell', apps: BOTH, auth: 'signed-in' },
 
   // Drawer: shopping services.
-  { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Wishlist', icon: 'Heart', apps: BOTH },
-  { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },
-  { id: 'order-tracking', contentGlobal: 'delivery-tracking', path: '/orders/[id]/tracking', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Track delivery', icon: 'Truck', apps: BOTH },
-  { id: 'returns', contentGlobal: 'returns', path: '/returns', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Returns and exchanges', shortLabel: 'Returns', icon: 'Undo2', apps: BOTH, auth: 'signed-in' },
+  { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Wishlist', icon: 'Heart', apps: BOTH },
+  { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },
+  // M5: a drawer row needs a fixed path; /track lists the deliveries of every order still on its way.
+  { id: 'order-tracking', contentGlobal: 'delivery-tracking', path: '/track', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Track delivery', icon: 'Truck', apps: BOTH, auth: 'signed-in' },
+  { id: 'returns', contentGlobal: 'returns', path: '/returns', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Returns and exchanges', shortLabel: 'Returns', icon: 'Undo2', apps: BOTH, auth: 'signed-in' },
   { id: 'samples', contentGlobal: 'material-samples', path: '/samples', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Material samples', shortLabel: 'Samples', icon: 'Palette', apps: BOTH },
   { id: 'recently-viewed', contentGlobal: 'recently-viewed', path: '/recently-viewed', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Recently viewed', icon: 'Eye', apps: BOTH },
 
@@ -124,8 +125,8 @@ export const NAV_REGISTRY = [
   { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
   { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH },
   { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'] },
-  { id: 'checkout', contentGlobal: 'checkout', path: '/checkout', status: 'planned', surfaces: ['stack'], label: 'Checkout', apps: BOTH },
-  { id: 'checkout-confirm', contentGlobal: 'order-confirmation', path: '/checkout/confirm-order', status: 'planned', surfaces: ['stack'], label: 'Confirm order', apps: BOTH },
+  { id: 'checkout', contentGlobal: 'checkout', path: '/checkout', status: 'live', surfaces: ['stack'], label: 'Checkout', apps: BOTH },
+  { id: 'checkout-confirm', contentGlobal: 'order-confirmation', path: '/checkout/confirm-order', status: 'live', surfaces: ['stack'], label: 'Order placed', apps: BOTH },
   { id: 'order', contentGlobal: 'order-detail', path: '/orders/[id]', status: 'planned', surfaces: ['stack'], label: 'Order', apps: BOTH },
   { id: 'find-order', contentGlobal: 'find-order', path: '/find-order', status: 'planned', surfaces: ['stack'], label: 'Find an order', apps: BOTH, auth: 'signed-out' },
   { id: 'consultation', contentGlobal: 'consultation-detail', path: '/consultations/[id]', status: 'planned', surfaces: ['stack'], label: 'Consultation', apps: BOTH, auth: 'signed-in' },

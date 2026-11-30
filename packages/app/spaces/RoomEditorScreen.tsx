@@ -12,11 +12,11 @@ import { contentOrigin } from '../content/origin';
 import { spacesCopy } from '../copy/spaces';
 import { entryPath } from '../navigation/registry';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../screens/account/parts';
-import { addLinesToBag } from './bag-handoff';
+import { addRoomToBag, useRoomBagAvailable } from './bag-handoff';
 import { createEditorStore, editor, sizeProblems, type EditorState } from './editor-store';
 import { FloorPlan } from './FloorPlan';
 import { fetchPlaceable, type PlaceableLoad } from './placeable';
-import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, roomBagLines, type MeasuredWith, type Placement, type RoomSize } from './room';
+import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, type MeasuredWith, type Placement, type RoomSize } from './room';
 import { roomsChanged } from './rooms-changed';
 import { deleteRoom, getRoom, saveRoom, type RoomsFailure } from './rooms-client';
 
@@ -336,6 +336,7 @@ function RoomActions({ store }: { store: Editor }) {
   const bagNote = useStore(local, (s) => s.bagNote);
   const deleteError = useStore(local, (s) => s.deleteError);
   const sizeOk = sizeProblems(draft).length === 0;
+  const bagAvailable = useRoomBagAvailable();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -344,14 +345,15 @@ function RoomActions({ store }: { store: Editor }) {
     };
   }, []);
 
-  const onSave = async () => {
-    if (store.getState().save.kind === 'saving' || !editor.commitSize(store)) return;
+  /** Saves the room; answers its id once the server holds this version, else null. */
+  const onSave = async (): Promise<string | null> => {
+    if (store.getState().save.kind === 'saving' || !editor.commitSize(store)) return null;
     const { project: sent, version } = store.getState();
     store.setState({ save: { kind: 'saving' } });
     const result = await saveRoom(entitlementsTransport(), sent);
     if (!result.ok) {
       store.setState({ save: { kind: 'failed', reason: result.failure === 'not-found' ? 'server' : result.failure, message: result.message } });
-      return;
+      return null;
     }
     editor.saved(store, result.value, version);
     roomsChanged();
@@ -360,6 +362,7 @@ function RoomActions({ store }: { store: Editor }) {
       handedOver.set(result.value.id, store);
       router.replace(`/spaces/${result.value.id}`);
     }
+    return result.value.id;
   };
 
   const onBag = async () => {
@@ -368,9 +371,13 @@ function RoomActions({ store }: { store: Editor }) {
     if (placements.length === 0) return local.setState({ bagNote: spacesCopy.bagEmptyRoom });
     if (placements.some((p) => p.materialKey === '')) return local.setState({ bagNote: spacesCopy.noMaterial });
     local.setState({ bagNote: null });
+    // The bag adds the room the server holds, so unsaved changes are saved first.
+    const { dirty: unsaved, project } = store.getState();
+    const roomId = unsaved || project.id === null ? await onSave() : project.id;
+    if (!roomId) return;
     store.setState({ bag: { kind: 'adding' } });
     try {
-      const outcome = await addLinesToBag(roomBagLines(placements));
+      const outcome = await addRoomToBag(roomId);
       store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.refused.length } });
     } catch {
       store.setState({ bag: { kind: 'idle' } });
@@ -397,7 +404,7 @@ function RoomActions({ store }: { store: Editor }) {
     <Section aria-label={spacesCopy.save} className={BOX}>
       <View className="gap-3">
         <ActionButton fullWidth title={save.kind === 'saving' ? spacesCopy.saving : spacesCopy.save} loading={save.kind === 'saving'} disabled={!sizeOk || (!dirty && projectId !== null)} onPress={() => void onSave()} />
-        <ActionButton fullWidth look="secondary" title={bag.kind === 'adding' ? spacesCopy.addingToBag : spacesCopy.addRoomToBag} loading={bag.kind === 'adding'} onPress={() => void onBag()} />
+        {bagAvailable ? <ActionButton fullWidth look="secondary" title={bag.kind === 'adding' ? spacesCopy.addingToBag : spacesCopy.addRoomToBag} loading={bag.kind === 'adding'} onPress={() => void onBag()} /> : null}
       </View>
       <LiveStatus>
         {saveText ? <Text className="font-sans text-sm text-text-muted">{saveText}</Text> : null}

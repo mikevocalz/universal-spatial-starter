@@ -19,13 +19,17 @@ The server allows one room per Free account (`FREE_ROOM_PROJECTS`), counted in `
 
 Free rooms turn pieces in 90° steps; Studio+ adds 15° steps (`advanced-editor` in `packages/billing/src/plans.ts`). The client hides the fine turn behind `PremiumGate`; the server rejects a placement whose rotation is not a whole step for that account, so a bypassed gate saves nothing. Shopping is never gated: "Add this room to bag" and the AR "Add to bag" work on every account.
 
-## D4. Add to bag goes through one sink M6 replaces
+## D4. Bag calls go through one sink that M6 installs
 
-`@acme/commerce` reached main with #63 as a provider contract: lines are `{ variantId, quantity }` on a cart the app already holds. There is no single add-to-bag call yet; PR #75 (M5) builds the bag store on top of it, and M6 maps a material choice to a variant. `packages/app/spaces/bag-handoff.ts` defines `RoomBagSink { add(lines) }` and `addLinesToBag(lines)`. The default sink writes main's bag store, which holds piece and material only and is priced on the server (law 9). M6 installs the Medusa cart with `setRoomBagSink(...)`; the editor, the configurator and the AR screen keep calling `addLinesToBag`. No M5 file is touched.
+After #75 (M5) the bag is a Medusa cart of variants (`packages/app/storefront/bag.ts`). Turning a room, or a material choice, into variants is the material mapping the M6 lane owns (`feat/m6-spatial-hookup`), with `addRoomToBag(roomId)` in `@acme/commerce`. That function is not on main yet, so W7 calls it through `packages/app/spaces/bag-handoff.ts`:
+
+- `RoomBagSink { addRoom(roomId), addPiece(line) }`, installed once with `setRoomBagSink({ addRoom: addRoomToBag, addPiece })`.
+- The room editor saves unsaved changes first, then calls `addRoomToBag(roomId)` with the saved room's id. The configurator and AR call `addPieceToBag` with one piece in the chosen material.
+- Until a sink is installed, `useRoomBagAvailable()` is false and the three bag buttons are not rendered. The configurator links back to the product page, whose M5 buy box adds to the bag. Before M5 merged, the sink wrote main's old local bag; that store is now labs-only, so an add there would never reach the shopper's bag.
 
 ## D5. Product-page links live in `ModelStage`, not `ProductScreen`
 
-`ProductScreen.tsx` is in PR #75. The "Choose materials in 3D" and "View in your room" links render inside `content/ModelStage.tsx`, which shows only when a product has an approved model, and only when the current route is `/products/<handle>` (`content/product-route.ts`). After #75 merges, the links can move into the buy box in one edit.
+`ProductScreen.tsx` was in PR #75 while W7 was built. The "Choose materials in 3D" and "View in your room" links render inside `content/ModelStage.tsx`, which shows only when a product has an approved model, and only when the current route is `/products/<handle>` (`content/product-route.ts`). After #75 merges, the links can move into the buy box in one edit.
 
 ## D6. The floor plan is Skia, its input is plain RN
 

@@ -1,7 +1,7 @@
 import { sql } from '@payloadcms/db-postgres';
 import type { PayloadRequest } from 'payload';
 
-/** The slice of the Postgres adapter this module reads (as in bags/lock.ts). */
+/** The slice of the Postgres adapter this module reads (as in wishlists/lock.ts). */
 interface PostgresSessions {
   sessions?: Record<string | number, { db?: { execute: (query: unknown) => Promise<unknown> } } | undefined>;
 }

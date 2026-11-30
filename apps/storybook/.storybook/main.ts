@@ -27,12 +27,12 @@ const config: StorybookConfig = {
     '../../../packages/ui/*.stories.@(ts|tsx)',
     '../../../packages/ui/primitives/*.stories.@(ts|tsx)',
     '../../../packages/ui/motion-recipes/*.stories.@(ts|tsx)',
-    // packages/app has no stories yet, and Storybook warns on every pattern
-    // that matches nothing. Re-add this line when the first feature story
-    // lands (features live at packages/app/features/<name>/, so the glob
-    // needs the feature-name level — the old `app/*/components/*` pattern
-    // resolved to packages/app/features/components/ and never matched):
-    //   '../../../packages/app/features/*/**/*.stories.@(ts|tsx)',
+    // The M5 commerce screens' render tests (packages/app/screens/__fixtures__
+    // holds their typed Medusa fixtures). Storybook warns on every pattern
+    // that matches nothing, so add a glob only with its first story; feature
+    // stories would need '../../../packages/app/features/*/**/*.stories.@(ts|tsx)'.
+    '../../../packages/app/screens/roots/*.stories.@(ts|tsx)',
+    '../../../packages/app/screens/commerce/*.stories.@(ts|tsx)',
   ],
   viteFinal: async (viteConfig) => {
     // TypeGPU's 'use gpu' functions are compiled to WGSL by unplugin-typegpu
@@ -115,6 +115,12 @@ const config: StorybookConfig = {
           find: /^react-native\/(?:Libraries\/Image|src\/private\/assets)\/AssetRegistry(?:\.js)?$/,
           replacement: resolve(here, '../node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
         },
+        // solito's web router reads Next's App Router through next/navigation,
+        // which throws outside a Next app. In this graph only solito imports
+        // it (the packages/app screen stories), so it gets an inert router
+        // (next-navigation.ts). An alias, unlike a plugin, also reaches the
+        // dependency optimizer that pre-bundles solito.
+        { find: /^next\/navigation$/, replacement: resolve(here, 'next-navigation.ts') },
         {
           find: /^react-native$/,
           replacement: resolve(here, '../node_modules/react-native-web/dist/index.js'),

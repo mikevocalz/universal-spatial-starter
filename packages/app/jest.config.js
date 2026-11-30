@@ -1,0 +1,55 @@
+// Native render tests (`pnpm test:native`): the commerce screens under
+// jest-expo's iOS preset, rendered with @testing-library/react-native.
+// Only `*.native.test.tsx` runs here; `node --test` keeps the `*.test.ts` files.
+const { realpathSync } = require('node:fs');
+const { createRequire } = require('node:module');
+const { join } = require('node:path');
+const preset = require('jest-expo/ios/jest-preset');
+
+// Kinetrell (through @acme/ui's text effects) exports ESM only, under the
+// `import` condition jest's CommonJS resolver does not use. Map its subpaths
+// to the .mjs files Metro picks, and run those through the same Babel transform.
+const kinetrell = realpathSync(join(__dirname, '../ui/node_modules/kinetrell'));
+// Keyboard Controller ships its own jest mock; resolved through @acme/ui, which depends on it.
+const keyboardControllerMock = createRequire(join(__dirname, '../ui/package.json')).resolve('react-native-keyboard-controller/jest');
+const [babelJest, babelOptions] = preset.transform['\\.[jt]sx?$'];
+const babelTransform = [babelJest, { ...babelOptions, plugins: [join(__dirname, 'jest.dynamic-import.js')] }];
+
+// pnpm's isolated layout puts every package under node_modules/.pnpm/<name>@<v>/node_modules/<name>,
+// so the preset's allowlist must also cover the packages these screens pull in that ship
+// untranspiled source or ESM: Uniwind (its `react-native` entry is src/index.ts), solito,
+// zustand's ESM middleware, and the Medusa SDK the bag store loads.
+const TRANSPILE = ['uniwind', 'solito', 'zustand', '@medusajs', 'better-auth', '@better-auth', 'nanostores', '@better-fetch', 'kinetrell', 'lucide-react-native', '@tanstack', 'tailwind-variants', 'tailwind-merge', '@legendapp', 'sonner-native', 'three', 'typegpu', '@typegpu', 'unplugin-typegpu', 'react-native-keyboard-controller'];
+
+// Native-only packages @acme/ui's barrel imports and no commerce screen renders;
+// each throws at import time without its native binding (see the mock's header).
+const NATIVE_ONLY = [
+  '@expo/ui',
+  'react-native-skia',
+  '@shopify/react-native-skia',
+  'react-native-webgpu',
+  'react-native-audio-api',
+  'react-native-graph',
+  'expo-paste-input',
+  'expo-drag-drop-content-view',
+];
+
+module.exports = {
+  ...preset,
+  displayName: 'native',
+  resolver: join(__dirname, 'jest.resolver.js'),
+  testMatch: ['<rootDir>/**/*.native.test.tsx'],
+  moduleNameMapper: {
+    ...preset.moduleNameMapper,
+    ...Object.fromEntries(NATIVE_ONLY.map((name) => [`^${name}(/.*)?$`, '<rootDir>/screens/__native_tests__/mocks/native-views.tsx'])),
+    '^react-native-keyboard-controller$': keyboardControllerMock,
+    '^kinetrell$': `${kinetrell}/dist/index.mjs`,
+    '^kinetrell/(core|native)$': `${kinetrell}/dist/$1/index.mjs`,
+    '^kinetrell/(.+)$': `${kinetrell}/dist/$1.mjs`,
+  },
+  transform: { ...preset.transform, '\\.[jt]sx?$': babelTransform, '\\.mjs$': babelTransform },
+  setupFilesAfterEnv: ['<rootDir>/screens/__native_tests__/setup.ts'],
+  transformIgnorePatterns: preset.transformIgnorePatterns.map((pattern) =>
+    pattern.replace('(?!(.pnpm|', `(?!(.pnpm|${TRANSPILE.join('|')}|`),
+  ),
+};

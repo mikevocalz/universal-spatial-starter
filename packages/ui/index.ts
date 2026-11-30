@@ -12,7 +12,10 @@ export { LinkButton, type LinkButtonProps, type LinkButtonVariant } from './Link
 export { IconButton, type IconButtonProps } from './IconButton';
 export { Card, type CardProps } from './Card';
 export { Badge, type BadgeProps } from './Badge';
-export { Avatar, AVATAR_GRADIENTS, type AvatarProps, type AvatarGradient, type AvatarGradientPreset, type AvatarVariant } from './Avatar';
+export { Avatar, type AvatarProps } from './Avatar';
+// From the module that defines them: './Avatar' resolves to Avatar.web.tsx or
+// Avatar.native.tsx in a bundler, and neither fork re-exports these.
+export { AVATAR_GRADIENTS, type AvatarGradient, type AvatarGradientPreset, type AvatarVariant } from './avatar-look';
 export { Image, type ImageProps } from './Image';
 export { NightScope, NIGHT_SCHEME } from './NightScope';
 

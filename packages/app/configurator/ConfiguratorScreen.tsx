@@ -8,7 +8,8 @@ import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
-import { ThreeCanvas, type ThreeBackend } from '@acme/ui/three';
+import type { ThreeBackend } from '@acme/ui/three';
+import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { ModelStage } from '../content/ModelStage';
 import { fetchProduct } from '../content/load';
@@ -18,10 +19,9 @@ import { photoSource } from '../content/PageSections';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
 import { useLoad } from '../content/use-load';
 import { configuratorCopy as copy } from '../copy/configurator';
-import { addLinesToBag, type RoomBagOutcome } from '../spaces/bag-handoff';
+import { addPieceToBag, useRoomBagAvailable, type RoomBagOutcome } from '../spaces/bag-handoff';
 import type { ConfiguratorParams, ConfiguratorStatus, SlotTexture } from './configurator-scene';
 
-const loadScene = () => import('./configurator-scene').then((m) => m.setup);
 
 const reading = 'font-sans text-text';
 const cta =
@@ -83,11 +83,12 @@ function Configurator({ product }: { product: ProductView & { model: NonNullable
     [product.model, slots, scheme, store],
   );
 
+  const bagAvailable = useRoomBagAvailable();
   const addToBag = async () => {
     if (!picked || store.getState().adding) return;
     store.setState({ adding: true, outcome: null });
     try {
-      const result = await addLinesToBag([{ productId: product.id, handle: product.handle, materialKey: picked.key, quantity: 1 }]);
+      const result = await addPieceToBag({ productId: product.id, handle: product.handle, materialKey: picked.key, quantity: 1 });
       store.setState({ adding: false, outcome: result });
     } catch {
       // The sink is the network cart once M6 installs it; a failed add says so and leaves the button usable.
@@ -122,12 +123,7 @@ function Configurator({ product }: { product: ProductView & { model: NonNullable
             viroFallback(copy.noWebGpuBody)
           ) : (
             <View aria-busy={status === 'loading'} className="aspect-square w-full bg-surface-sunken md:aspect-[4/3]">
-              <ThreeCanvas
-                load={loadScene}
-                params={params}
-                accessibilityLabel={copy.canvasLabel(product.title, picked?.name ?? product.title)}
-                onBackendChange={onBackendChange}
-              />
+              <ConfiguratorCanvas params={params} label={copy.canvasLabel(product.title, picked?.name ?? product.title)} onBackendChange={onBackendChange} />
               {status === 'loading' ? (
                 <View className="pointer-events-none absolute inset-0 items-center justify-center">
                   <Text className={`${reading} text-base text-text-muted`}>{copy.modelLoading}</Text>
@@ -171,9 +167,15 @@ function Configurator({ product }: { product: ProductView & { model: NonNullable
           ) : null}
 
           <View className="gap-3 border-t border-border pt-6">
-            <Pressable role="button" aria-disabled={!picked || adding} onPress={() => void addToBag()} className={cta}>
-              <Text className="font-sans text-base font-semibold text-on-cta">{adding ? copy.adding : copy.addToBag}</Text>
-            </Pressable>
+            {bagAvailable ? (
+              <Pressable role="button" aria-disabled={!picked || adding} onPress={() => void addToBag()} className={cta}>
+                <Text className="font-sans text-base font-semibold text-on-cta">{adding ? copy.adding : copy.addToBag}</Text>
+              </Pressable>
+            ) : (
+              <Link href={`/products/${product.handle}`}>
+                <Text className="font-sans text-base font-semibold text-accent underline">{copy.backToProduct}</Text>
+              </Link>
+            )}
             {outcome ? (
               <View aria-live="polite" className="gap-2">
                 {outcome.added > 0 ? <Text className={`${reading} text-base`}>{copy.added(outcome.added)}</Text> : null}

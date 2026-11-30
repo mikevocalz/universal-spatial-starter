@@ -1,12 +1,15 @@
-// "Add this room to bag" and the AR screen's "Add to bag" both end here.
+// "Add this room to bag", and "Add to bag" on the configurator and AR
+// screens, end here.
 //
-// main has no @acme/commerce yet: PR #75 (M5) is building it, and the M6
-// lane wires a room's lines into the Medusa cart. Until then the sink is the
-// bag store main ships (storefront/bag-store.ts), which holds piece and
-// material only and is priced on the server (law 9). M6 replaces the sink
-// with one call: `setRoomBagSink(medusaSink)`. Neither screen changes.
-import { useBagStore } from '../storefront/bag-store.ts';
-import { MAX_QUANTITY } from '../storefront/quote.ts';
+// M5 (#75) made the bag a Medusa cart of variants (storefront/bag.ts). A
+// room or a material choice becomes variants only through the material
+// mapping the M6 lane owns, together with `addRoomToBag(roomId)` in
+// @acme/commerce. Until M6 installs its sink at app start, there is none:
+// the screens hide their bag buttons rather than report an add the bag
+// never shows. M6's install is one call:
+//
+//   setRoomBagSink({ addRoom: addRoomToBag, addPiece: ... });
+import { create } from 'zustand';
 import type { RoomBagLine } from './room.ts';
 
 export interface RoomBagOutcome {
@@ -16,36 +19,35 @@ export interface RoomBagOutcome {
   readonly refused: readonly { readonly line: RoomBagLine; readonly reason: string }[];
 }
 
-/** What a bag implementation provides. Sends choices, never prices. */
+/** What the commerce lane provides. Sends ids and choices, never prices (law 9). */
 export interface RoomBagSink {
-  add(lines: readonly RoomBagLine[]): Promise<RoomBagOutcome>;
+  /** A saved room, every piece in its chosen material: `addRoomToBag(roomId)` in @acme/commerce. */
+  addRoom(roomId: string): Promise<RoomBagOutcome>;
+  /** One piece in one material, from the configurator or AR. */
+  addPiece(line: RoomBagLine): Promise<RoomBagOutcome>;
 }
 
-/** main's bag store: one `add` per piece, capped by the store's own per-line limit. */
-export const localBagSink: RoomBagSink = {
-  add(lines) {
-    const held = (handle: string, material: string) =>
-      useBagStore.getState().lines.find((l) => l.slug === handle && l.material === material)?.quantity ?? 0;
-    let added = 0;
-    const refused: { line: RoomBagLine; reason: string }[] = [];
-    for (const line of lines) {
-      const before = held(line.handle, line.materialKey);
-      for (let i = 0; i < line.quantity; i++) useBagStore.getState().add(line.handle, line.materialKey);
-      const gained = held(line.handle, line.materialKey) - before;
-      added += gained;
-      if (gained < line.quantity) refused.push({ line, reason: `The bag holds at most ${MAX_QUANTITY} of one piece in one material.` });
-    }
-    return Promise.resolve({ added, refused });
-  },
-};
+const useSink = create<{ readonly sink: RoomBagSink | null }>(() => ({ sink: null }));
 
-let sink: RoomBagSink = localBagSink;
-
-/** M6 installs the Medusa cart here, once, at app start. */
-export function setRoomBagSink(next: RoomBagSink): void {
-  sink = next;
+export function setRoomBagSink(sink: RoomBagSink | null): void {
+  useSink.setState({ sink });
 }
 
-export function addLinesToBag(lines: readonly RoomBagLine[]): Promise<RoomBagOutcome> {
-  return sink.add(lines);
+/** Whether a bag can take rooms and pieces on this build. */
+export function useRoomBagAvailable(): boolean {
+  return useSink((s) => s.sink !== null);
+}
+
+function current(): RoomBagSink {
+  const { sink } = useSink.getState();
+  if (!sink) throw new Error('No room bag sink is installed.');
+  return sink;
+}
+
+export function addRoomToBag(roomId: string): Promise<RoomBagOutcome> {
+  return current().addRoom(roomId);
+}
+
+export function addPieceToBag(line: RoomBagLine): Promise<RoomBagOutcome> {
+  return current().addPiece(line);
 }

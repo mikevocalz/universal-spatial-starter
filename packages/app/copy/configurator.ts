@@ -17,7 +17,7 @@ export const configuratorCopy = {
   modelLoading: 'Loading the 3D model',
   modelFailedHeading: 'The 3D model did not load here',
   modelFailedBody: 'This device shows the model without material changes. Material previews run on the web and on phones with WebGPU.',
-  noWebGpuBody: 'This device cannot draw material previews. The model below shows the piece in its standard finish; choose your material and it is the one delivered.',
+  noWebGpuBody: 'Material previews run in the browser. Here the model shows in its standard finish; the material you choose is the one delivered, and “View in your room” places it at full size.',
   addToBag: 'Add to bag',
   adding: 'Adding',
   added: (count: number) => (count === 1 ? 'Added to your bag.' : `${count} added to your bag.`),

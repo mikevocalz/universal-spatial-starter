@@ -133,6 +133,7 @@ const nextConfig: NextConfig = {
     '@acme/ui',
     '@acme/app',
     '@acme/auth',
+    '@acme/commerce',
     '@acme/camera',
     '@acme/assets',
     '@acme/billing',

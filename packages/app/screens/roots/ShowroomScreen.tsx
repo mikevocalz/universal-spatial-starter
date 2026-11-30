@@ -50,7 +50,7 @@ export function ShowroomScreen() {
 function RoomCard({ room }: { room: ShowroomRoom }) {
   const headingId = `showroom-${room.slug}`;
   return (
-    <View role="listitem" className="md:w-[calc(50%-1.25rem)]">
+    <View role="listitem" className="md:min-w-0 md:flex-1 md:basis-[40%]">
       <Link href={`/showroom/${room.slug}`}>
         <Section aria-labelledby={headingId} className="gap-3 in-focus-visible:outline-2 in-focus-visible:outline-offset-4 in-focus-visible:outline-focus">
           {room.hero ? <Photo image={photoSource(room.hero)} alt={room.hero.alt} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 48rem) 45vw, 100vw" /> : <View className="aspect-[3/2] w-full bg-surface-sunken" />}

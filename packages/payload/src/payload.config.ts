@@ -17,7 +17,6 @@ import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
-import { Bags } from './collections/Bags.ts';
 import { Entitlements } from './collections/Entitlements.ts';
 import { Materials } from './collections/Materials.ts';
 import { Media } from './collections/Media.ts';
@@ -32,7 +31,9 @@ import { SpatialModels } from './collections/SpatialModels.ts';
 import { SubscriptionProjections } from './collections/SubscriptionProjections.ts';
 import { Users } from './collections/Users.ts';
 import { WebhookEvents } from './collections/WebhookEvents.ts';
+import { Wishlists } from './collections/Wishlists.ts';
 import { readServerEnv } from './env.ts';
+import { reportError } from './hooks.ts';
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
@@ -97,7 +98,7 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
-  collections: [Users, ServiceAccounts, Media, Bags, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels, RoomProjects, MembershipPlans, SubscriptionProjections, Entitlements, AnalyticsConsent, WebhookEvents, AuditLogs, ShowroomRooms],
+  collections: [Users, ServiceAccounts, Media, Wishlists, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels, RoomProjects, MembershipPlans, SubscriptionProjections, Entitlements, AnalyticsConsent, WebhookEvents, AuditLogs, ShowroomRooms],
   endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
@@ -149,11 +150,12 @@ export default buildConfig({
       // webhook handler writes webhook-events rows through this instance.
       // Its schema adds only `user.stripeCustomerId`, which Users.ts carries
       // (src/__tests__/stripe.test.ts checks), so the generated collections
-      // above do not depend on it.
+      // above do not depend on it. Its webhook failures go to Sentry under
+      // `webhooks`, like RevenueCat's (hooks.ts).
       createAuth: (payload) =>
         betterAuth({
           ...betterAuthOptions,
-          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv)],
+          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv, { onError: reportError })],
           database: payloadAdapter({ payloadClient: payload }),
         }),
     }),
