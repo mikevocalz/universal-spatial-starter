@@ -2,8 +2,9 @@
 import { useColorScheme, type GestureResponderEvent } from 'react-native';
 import { semantic } from '@acme/theme';
 import { useInstanceStore, useLayoutSize, useStore } from '@acme/ui';
-import { FloorPlanCanvas, type FloorPlanColors, type FloorPlanPiece } from '@acme/ui/floor-plan';
+import { FloorPlanCanvas, type FloorPlanColors, type FloorPlanLight, type FloorPlanPiece } from '@acme/ui/floor-plan';
 import { View } from '@acme/ui/tw';
+import { lightRig, planShadow, rgbHex, type LightingSetting } from '../lighting/model';
 import { boxOf, overlapping, rotatedExtent, type RoomProject } from './room';
 
 /** Theme colours are `#rrggbb` (packages/theme/tokens.ts); the alpha byte is appended. */
@@ -21,6 +22,19 @@ function planColors(scheme: 'light' | 'dark'): FloorPlanColors {
     selected: withAlpha(semantic.cta[scheme], 0.22),
     selectedStroke: semantic.accent[scheme],
     clash: semantic.danger[scheme],
+  };
+}
+
+/** The Studio+ light simulation in the plan's terms: a daylight wash from the window wall, the lamps' tint, and soft shadows. */
+function planLight(setting: LightingSetting, scheme: 'light' | 'dark'): FloorPlanLight {
+  const rig = lightRig(setting);
+  const shadow = planShadow(rig);
+  return {
+    shadowX: shadow.dx,
+    shadowY: shadow.dy,
+    shadowColor: withAlpha(scheme === 'dark' ? '#000000' : '#1c1a17', shadow.opacity),
+    wash: withAlpha(rgbHex(rig.sun.color), 0.1 + 0.18 * rig.sun.elevation),
+    tint: withAlpha(rgbHex(rig.fill.sky), scheme === 'dark' ? 0.08 : 0.06),
   };
 }
 
@@ -47,8 +61,11 @@ export function FloorPlan({
   label,
   onSelect,
   onMove,
+  lighting = null,
 }: {
   project: RoomProject;
+  /** Studio+ light simulation; null draws the plain plan. */
+  lighting?: LightingSetting | null;
   selected: string | null;
   label: string;
   onSelect: (key: string | null) => void;
@@ -131,7 +148,7 @@ export function FloorPlan({
           // Touch scrolling stops only while a piece is held, so the page still scrolls over empty floor.
           className={drag ? 'touch-none select-none' : 'select-none'}
         >
-          <FloorPlanCanvas roomWidthMm={size.widthMm} roomDepthMm={size.depthMm} pieces={pieces} width={width} colors={planColors(scheme)} />
+          <FloorPlanCanvas roomWidthMm={size.widthMm} roomDepthMm={size.depthMm} pieces={pieces} width={width} colors={planColors(scheme)} light={lighting ? planLight(lighting, scheme) : null} />
         </View>
       ) : (
         <View className="aspect-[4/3] w-full bg-surface-sunken" />

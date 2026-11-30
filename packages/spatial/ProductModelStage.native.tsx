@@ -1,18 +1,22 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Text, View } from '@acme/ui/tw';
-import { ProductModelScene, type ProductModelSource } from './ProductModelScene';
+import { useInstanceStore } from '@acme/ui';
+import { ProductModelScene, type ProductModelSource, type ViroLighting } from './ProductModelScene';
 import { Viro3DSceneNavigator } from './viro';
 import { isViroAvailable } from './viro-availability';
 
 /** The product's approved model on Viro, the scene the web page draws too. */
-export function ProductModelStage({ model, label, unavailable }: { model: ProductModelSource; label: string; unavailable?: string }) {
+export function ProductModelStage({ model, label, unavailable, lighting = null }: { model: ProductModelSource; label: string; unavailable?: string; lighting?: ViroLighting | null }) {
+  // Lighting changes flow through the store; the scene itself is built once per model.
+  const lightingStore = useInstanceStore<{ lighting: ViroLighting | null }>(() => ({ lighting }));
+  useEffect(() => lightingStore.setState({ lighting }), [lightingStore, lighting]);
   // A new URL is a new scene: a swapped model never shows the old file.
   const scene = useMemo(() => {
-    const Scene = () => <ProductModelScene model={model} />;
+    const Scene = () => <ProductModelScene model={model} lighting={lightingStore} />;
     return Scene;
-  }, [model]);
+  }, [model, lightingStore]);
   if (!isViroAvailable()) {
     return (
       <View className="aspect-square w-full items-center justify-center bg-surface-sunken p-6">

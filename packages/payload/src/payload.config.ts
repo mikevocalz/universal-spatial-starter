@@ -22,6 +22,7 @@ import { AuditLogs } from './collections/AuditLogs.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
 import { Conversations } from './collections/Conversations.ts';
 import { Entitlements } from './collections/Entitlements.ts';
+import { pieceExportEndpoint } from './exports/endpoints.ts';
 import { Materials } from './collections/Materials.ts';
 import { Media } from './collections/Media.ts';
 import { MembershipPlans } from './collections/MembershipPlans.ts';
@@ -132,7 +133,8 @@ export default buildConfig({
     ConsultationSlots,
     PushTokens,
   ],
-  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint],
+  // W9: the configured-piece design export (packages/payload/src/exports).
+  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.

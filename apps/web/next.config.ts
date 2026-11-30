@@ -128,7 +128,16 @@ const nextConfig: NextConfig = {
     'drizzle-orm',
     'pg',
     'resend',
+    // W9 design exports: CanvasKit loads canvaskit.wasm from beside its own
+    // canvaskit.js, so it must run from node_modules, not a route chunk.
+    'canvaskit-wasm',
   ],
+  // The export renderer reads the wasm and the Archivo face from disk at
+  // request time (packages/payload/src/exports/canvaskit.ts); tracing cannot
+  // see those reads, so the files are named here for the payload-api route.
+  outputFileTracingIncludes: {
+    '/payload-api/[...slug]': ['../../node_modules/canvaskit-wasm/bin/canvaskit.wasm', '../../packages/assets/fonts/Archivo-Variable.ttf'],
+  },
   transpilePackages: [
     '@acme/ui',
     '@acme/app',

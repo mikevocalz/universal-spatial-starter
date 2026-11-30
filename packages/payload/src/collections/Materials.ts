@@ -7,7 +7,7 @@ import { anyone, CONTENT_EDITORS, hasRole } from '../access/helpers.ts';
 export const Materials: CollectionConfig = {
   slug: 'materials',
   labels: { singular: 'Material', plural: 'Materials' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'family', 'updatedAt'], group: 'Catalog' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'family', 'premium', 'updatedAt'], group: 'Catalog' },
   versions: false,
   access: {
     read: anyone,
@@ -46,6 +46,16 @@ export const Materials: CollectionConfig = {
       admin: { description: 'A seamless 1:1 tile. Teak and outdoor weave have no tile yet; the swatch chip shows the name until one is uploaded.' },
     },
     { name: 'care', type: 'textarea', maxLength: 600 },
+    {
+      // W9: a Studio+ finish. Anyone may preview it and buy a piece in it;
+      // saving it into a room project needs Studio+ (RoomProjects checkRoom).
+      name: 'premium',
+      label: 'Studio+ finish',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: { position: 'sidebar', description: 'Customers without Studio+ can preview this finish and buy it, but not save it to a room.' },
+    },
   ],
   timestamps: true,
 };

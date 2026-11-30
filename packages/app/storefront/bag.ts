@@ -41,6 +41,29 @@ export const bagStore = createBagStore({ client: commerceClient, rooms, storage 
 export function addRoomToBag(roomId: string): ReturnType<BagState['addRoomToBag']> {
   return bagStore.getState().addRoomToBag(roomId);
 }
+/**
+ * "Add this room to bag" for a room the server would not save as it is (a
+ * Studio+ finish or setting on a Free account, W9). Reads the pieces'
+ * products from the public catalogue, never the membership, so buying them
+ * stays open to everyone; Medusa prices and checks stock as for a saved room.
+ */
+export async function addUnsavedRoomToBag(origin: string, pieces: readonly { readonly productId: string; readonly materialKey: string }[]): ReturnType<BagState['addRoomToBag']> {
+  const ids = [...new Set(pieces.map((p) => p.productId).filter((id) => /^\d+$/.test(id)))];
+  if (ids.length === 0) return { ok: false, reason: 'Nothing in this room can be bought yet.', skipped: [] };
+  let docs: unknown[];
+  try {
+    const query = `where[id][in]=${ids.join(',')}&depth=1&limit=${ids.length}&draft=false&select[title]=true&select[variants]=true`;
+    const response = await fetch(`${origin.replace(/\/$/, '')}/payload-api/products?${query}`, { headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error(String(response.status));
+    const body = (await response.json()) as { docs?: unknown };
+    docs = Array.isArray(body.docs) ? body.docs : [];
+  } catch {
+    return { ok: false, reason: 'The shop did not answer. Try again.', skipped: [] };
+  }
+  const byId = new Map(docs.flatMap((doc) => (typeof doc === 'object' && doc !== null && 'id' in doc ? [[String((doc as { id: unknown }).id), doc] as const] : [])));
+  const placements = pieces.map((p) => ({ product: byId.get(p.productId) ?? null, materialKey: p.materialKey }));
+  return bagStore.getState().addRoomDocToBag({ placements });
+}
 export const checkoutStore = createCheckoutStore({ client: commerceClient, bag: bagStore, storage });
 
 let restored: Promise<void> | null = null;

@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { Text, View } from '@acme/ui/tw';
+import type { ViroLightingValues } from '../lighting/model';
 import type { ApprovedModel } from './model';
 import { contentCopy } from './copy';
 import { useProductRouteHandle } from './product-route';
@@ -17,13 +18,14 @@ const ACTION =
 /**
  * An approved model in the inline viewer. On a product page it also links
  * to that piece's configurator and, on phones, to AR placement (W7).
+ * `lighting` is the Studio+ simulation (W9); leave it out for the studio light.
  */
-export function ModelStage({ model, title }: { model: ApprovedModel; title: string }) {
+export function ModelStage({ model, title, lighting = null }: { model: ApprovedModel; title: string; lighting?: ViroLightingValues | null }) {
   const handle = useProductRouteHandle();
   return (
     <View className="gap-3">
       <Suspense fallback={<View aria-busy className="aspect-square w-full bg-surface-sunken md:aspect-[4/3]" />}>
-        <ProductModelStage model={model} label={contentCopy.modelLabel(title)} unavailable={contentCopy.modelUnavailable} />
+        <ProductModelStage model={model} label={contentCopy.modelLabel(title)} unavailable={contentCopy.modelUnavailable} lighting={lighting} />
       </Suspense>
       {handle ? (
         <View className="flex-row flex-wrap gap-3">

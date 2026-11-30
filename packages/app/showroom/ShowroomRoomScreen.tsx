@@ -1,9 +1,12 @@
 'use client';
 import { Link } from 'solito/link';
+import { useRouter } from 'solito/navigation';
+import { PremiumGate } from '@acme/entitlements/react';
 import { canEnterShowroom, ShowroomImmersive } from '@acme/spatial/showroom';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, H3, Main, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, H3, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
 import { ModelStage } from '../content/ModelStage';
 import { photoSource } from '../content/PageSections';
@@ -11,8 +14,8 @@ import { LoadFailed, PageSkeleton } from '../content/states';
 import { useLoad } from '../content/use-load';
 import { showroomCopy } from '../copy/showroom';
 import { entryPath } from '../navigation/registry';
-import { ActionButton } from '../screens/account/parts';
-import { fetchShowroomRoom, type ShowroomPiece, type ShowroomRoom } from './model';
+import { ActionButton, LiveStatus } from '../screens/account/parts';
+import { fetchPresentation, fetchShowroomRoom, type PresentationFailure, type PresentedPiece, type ShowroomPiece, type ShowroomRoom } from './model';
 
 const LINK =
   'min-h-12 items-center justify-center border-2 border-text-muted bg-surface-raised px-5 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus';
@@ -51,11 +54,21 @@ function Missing() {
 }
 
 function RoomBody({ room }: { room: ShowroomRoom }) {
-  const immersive = useInstanceStore(() => ({ open: false }));
-  const open = useStore(immersive, (s) => s.open);
-  const inThreeD = room.pieces.flatMap((p) => (p.model ? [{ key: p.handle, model: p.model, widthM: p.widthM }] : []));
+  const immersive = useInstanceStore<{ pieces: readonly PresentedPiece[] | null; opening: boolean; failure: PresentationFailure | null }>(() => ({ pieces: null, opening: false, failure: null }));
+  const pieces = useStore(immersive, (s) => s.pieces);
+  const opening = useStore(immersive, (s) => s.opening);
+  const failure = useStore(immersive, (s) => s.failure);
+  const inThreeD = room.pieces.some((p) => p.model !== null);
 
-  if (open) return <View className="h-full min-h-screen w-full"><ShowroomImmersive pieces={inThreeD} onExit={() => immersive.setState({ open: false })} /></View>;
+  // The pieces come from the presentation endpoint, which checks Studio+ for a premium room on the server.
+  const enter = async () => {
+    if (immersive.getState().opening) return;
+    immersive.setState({ opening: true, failure: null });
+    const result = await fetchPresentation(entitlementsTransport(), room.slug);
+    immersive.setState(result.ok ? { opening: false, pieces: result.pieces } : { opening: false, failure: result.failure });
+  };
+
+  if (pieces) return <View className="h-full min-h-screen w-full"><ShowroomImmersive pieces={pieces} onExit={() => immersive.setState({ pieces: null })} /></View>;
 
   return (
     <Main className="w-full max-w-content-wide gap-14 self-center px-4 pb-24 pt-8 md:px-10">
@@ -65,10 +78,21 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
           <H1 className="my-0 font-display text-4xl font-bold leading-none text-text md:text-5xl">{room.title}</H1>
           <P className="my-0 font-sans text-lg leading-relaxed text-text">{room.summary}</P>
         </View>
-        {canEnterShowroom() && inThreeD.length > 0 ? (
+        {room.premium ? (
+          <View className="gap-1">
+            <Text className="font-sans text-sm font-semibold text-accent">{showroomCopy.premiumBadge}</Text>
+            <Text className="font-sans text-sm text-text-muted">{showroomCopy.premiumNote}</Text>
+          </View>
+        ) : null}
+        {canEnterShowroom() && inThreeD ? (
           <View className="gap-2">
-            <ActionButton title={showroomCopy.inThreeD} onPress={() => immersive.setState({ open: true })} />
+            {room.premium ? (
+              <PremiumEnter opening={opening} onEnter={() => void enter()} />
+            ) : (
+              <ActionButton title={opening ? showroomCopy.opening : showroomCopy.inThreeD} loading={opening} onPress={() => void enter()} />
+            )}
             <Text className="font-sans text-sm text-text-muted">{showroomCopy.headsetNote}</Text>
+            <LiveStatus>{failure ? <Text className="font-sans text-sm text-danger">{showroomCopy.openFailed[failure]}</Text> : null}</LiveStatus>
           </View>
         ) : null}
       </View>
@@ -102,6 +126,26 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
         </Section>
       ) : null}
     </Main>
+  );
+}
+
+/** The way into a Studio+ presentation: the button for members, the paywall for everyone else. */
+function PremiumEnter({ opening, onEnter }: { opening: boolean; onEnter: () => void }) {
+  const router = useRouter();
+  return (
+    <PremiumGate
+      entitlement="studio_plus"
+      feature="xr-presentations"
+      onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
+      pending={<Text className="font-sans text-sm text-text-muted">{showroomCopy.checking}</Text>}
+      locked={({ verifying, openPaywall }) => (
+        <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-12 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <Text className="font-sans text-base font-semibold text-accent underline">{verifying ? showroomCopy.checking : showroomCopy.premiumLocked}</Text>
+        </Pressable>
+      )}
+    >
+      <ActionButton title={opening ? showroomCopy.opening : showroomCopy.inThreeD} loading={opening} onPress={onEnter} />
+    </PremiumGate>
   );
 }
 

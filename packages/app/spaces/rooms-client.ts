@@ -10,8 +10,12 @@ export interface RoomsTransport {
   readonly headers?: () => Promise<Record<string, string>>;
 }
 
-/** Why a call failed, in the terms the screens act on. */
-export type RoomsFailure = 'signed-out' | 'limit' | 'not-found' | 'invalid' | 'offline' | 'server';
+/**
+ * Why a call failed, in the terms the screens act on. `limit` is the Free
+ * room cap; `premium-materials` and `lighting` are the other Studio+ features
+ * a save can need (the server's 403 names the feature, W9).
+ */
+export type RoomsFailure = 'signed-out' | 'limit' | 'premium-materials' | 'lighting' | 'not-found' | 'invalid' | 'offline' | 'server';
 
 export type RoomsResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly failure: RoomsFailure; readonly message?: string };
 
@@ -27,10 +31,13 @@ async function call(transport: RoomsTransport, path: string, init: RequestInit =
   }
   const body: unknown = await response.json().catch(() => null);
   if (response.ok) return { ok: true, value: body };
-  const data = typeof body === 'object' && body !== null ? (body as { errors?: { message?: string; data?: { error?: string } }[]; error?: string }) : {};
+  const data = typeof body === 'object' && body !== null ? (body as { errors?: { message?: string; data?: { error?: string; feature?: string } }[]; error?: string; feature?: string }) : {};
   const first = data.errors?.[0];
   if (response.status === 401) return { ok: false, failure: 'signed-out' };
-  if (response.status === 403 && (first?.data?.error === 'entitlement_required' || data.error === 'entitlement_required')) return { ok: false, failure: 'limit' };
+  if (response.status === 403 && (first?.data?.error === 'entitlement_required' || data.error === 'entitlement_required')) {
+    const feature = first?.data?.feature ?? data.feature;
+    return { ok: false, failure: feature === 'premium-materials' || feature === 'lighting' ? feature : 'limit' };
+  }
   if (response.status === 403) return { ok: false, failure: 'signed-out' };
   if (response.status === 404) return { ok: false, failure: 'not-found' };
   if (response.status === 400) return { ok: false, failure: 'invalid', message: first?.message };

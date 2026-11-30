@@ -2,7 +2,7 @@
 import '../rn-globals-shim';
 
 import { useMemo } from 'react';
-import { Canvas, Group, Path, Rect, Skia } from 'react-native-skia';
+import { BlurMask, Canvas, Group, LinearGradient, Path, Rect, Skia, vec } from 'react-native-skia';
 import type { FloorPlanCanvasProps } from './types';
 
 /** Grid lines every `gridMm`, as one path so the grid is a single draw. */
@@ -19,7 +19,7 @@ function gridPath(widthMm: number, depthMm: number, gridMm: number, scale: numbe
  * accent; pieces that overlap another are outlined in the danger colour.
  * Drawing only: the caller owns touch and keyboard input.
  */
-export default function FloorPlanCanvas({ roomWidthMm, roomDepthMm, gridMm = 500, pieces, width, colors }: FloorPlanCanvasProps) {
+export default function FloorPlanCanvas({ roomWidthMm, roomDepthMm, gridMm = 500, pieces, width, colors, light = null }: FloorPlanCanvasProps) {
   const scale = width / roomWidthMm;
   const height = roomDepthMm * scale;
   const grid = useMemo(() => gridPath(roomWidthMm, roomDepthMm, gridMm, scale), [roomWidthMm, roomDepthMm, gridMm, scale]);
@@ -28,6 +28,29 @@ export default function FloorPlanCanvas({ roomWidthMm, roomDepthMm, gridMm = 500
     <Canvas style={{ width, height }}>
       <Rect x={0} y={0} width={width} height={height} color={colors.floor} />
       <Path path={grid} style="stroke" strokeWidth={1} color={colors.grid} />
+      {light ? (
+        <>
+          {/* Daylight from the window wall (the bottom edge), fading toward the back wall. */}
+          <Rect x={0} y={0} width={width} height={height}>
+            <LinearGradient start={vec(0, height)} end={vec(0, 0)} colors={[light.wash, `${light.wash.slice(0, 7)}00`]} />
+          </Rect>
+          <Rect x={0} y={0} width={width} height={height} color={light.tint} />
+          {pieces.map((p) => {
+            const w = p.widthMm * scale;
+            const d = p.depthMm * scale;
+            const h = p.heightMm ?? 800;
+            const cx = (p.xMm + light.shadowX * h) * scale;
+            const cy = (p.yMm + light.shadowY * h) * scale;
+            return (
+              <Group key={`shadow-${p.key}`} origin={{ x: cx, y: cy }} transform={[{ rotate: (p.rotationDeg * Math.PI) / 180 }]}>
+                <Rect x={cx - w / 2} y={cy - d / 2} width={w} height={d} color={light.shadowColor}>
+                  <BlurMask blur={Math.max(2, 60 * scale)} style="normal" />
+                </Rect>
+              </Group>
+            );
+          })}
+        </>
+      ) : null}
       {pieces.map((p) => {
         const w = p.widthMm * scale;
         const d = p.depthMm * scale;

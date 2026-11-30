@@ -219,6 +219,10 @@ catalog:
   # can break the API, so it stays pinned exactly. Web only; see
   # docs/SKIA_WASM.md for the version policy.
   skia-wasm: 0.1.0
+  # Server-side raster for Studio+ design exports (packages/payload/src/exports):
+  # CanvasKit's CPU surface draws the floor plan and the piece sheet in Node.
+  # React Native Skia 3.13.1 still resolves its own 0.41.1 for the browser.
+  canvaskit-wasm: 0.42.0
   react-native-webgpu: 0.26.0
   typegpu: 0.12.12
   # three.js on its WebGPU renderer (WebGL2 backend as the web fallback),

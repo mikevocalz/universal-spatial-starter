@@ -1,4 +1,4 @@
-import { APIError, type Access, type CollectionBeforeChangeHook, type CollectionConfig, type Endpoint, type FieldAccess, type PayloadRequest, type Where } from 'payload';
+import { APIError, type Access, type CollectionBeforeChangeHook, type CollectionConfig, type FieldAccess, type PayloadRequest, type Where } from 'payload';
 import { adminOnlyFieldAccess, anyOf, documentOwner, hasRole, isSignedIn } from '../access/helpers.ts';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import {
@@ -6,23 +6,74 @@ import {
   DEFAULT_ROOM_MM,
   FREE_ROOM_PROJECTS,
   FREE_ROTATION_STEP,
+  LIGHTING_FIRST_HOUR,
+  LIGHTING_LAST_HOUR,
+  LIGHTING_PRESETS,
   MAX_PLACEMENTS,
+  lightingHourProblem,
   ROOM_MAX_HEIGHT_MM,
   placementProblems,
   roomSideProblem,
   type PlacementInput,
 } from '../rooms/rules.ts';
 import { holdsEntitlement } from '../entitlements/read.ts';
-import { requireEntitlement } from '../entitlements/require.ts';
+import { roomExportEndpoint } from '../exports/endpoints.ts';
 import { lockKey } from '../webhooks/lock.ts';
 
 export const ROOM_PROJECTS_SLUG = 'room-projects';
 
-/** The error a create beyond the Free cap answers (403, the entitlement contract's body). */
+/** The Studio+ features a room save can need (packages/billing plans feature ids). */
+export type RoomFeature = 'unlimited-rooms' | 'premium-materials' | 'lighting';
+
+/**
+ * The error a save that needs Studio+ answers (403, the entitlement
+ * contract's body plus the feature, so the app can say which one).
+ */
 export class EntitlementRequiredError extends APIError {
-  constructor() {
-    super('entitlement_required: studio_plus', 403, { error: 'entitlement_required', entitlement: 'studio_plus' }, true);
+  constructor(feature: RoomFeature = 'unlimited-rooms') {
+    super(`entitlement_required: studio_plus (${feature})`, 403, { error: 'entitlement_required', entitlement: 'studio_plus', feature }, true);
   }
+}
+
+/** Keys among `keys` that name a Studio+ finish (materials.premium). */
+async function premiumKeys(req: PayloadRequest, keys: readonly string[]): Promise<Set<string>> {
+  if (keys.length === 0) return new Set();
+  const found = await req.payload.find({
+    collection: 'materials' as never,
+    where: { and: [{ key: { in: [...keys] } }, { premium: { equals: true } }] } as Where,
+    limit: keys.length,
+    pagination: false,
+    overrideAccess: true,
+    req,
+    select: { key: true } as never,
+  });
+  return new Set((found.docs as unknown as { key?: unknown }[]).flatMap((d) => (typeof d.key === 'string' ? [d.key] : [])));
+}
+
+const pieceKey = (p: PlacementInput) => `${String(ownerOf(p.product))}:${String(p.materialKey)}`;
+
+/**
+ * Studio+ finishes this save adds. A piece already saved in a premium finish
+ * keeps it after a membership ends: only new product-and-finish pairs count,
+ * so a lapsed member can still rename, move or share the room.
+ */
+async function addedPremium(req: PayloadRequest, placements: readonly PlacementInput[], before: readonly PlacementInput[]): Promise<boolean> {
+  const kept = new Set(before.map(pieceKey));
+  const added = placements.filter((p) => !kept.has(pieceKey(p)) && typeof p.materialKey === 'string');
+  if (added.length === 0) return false;
+  const premium = await premiumKeys(req, [...new Set(added.map((p) => p.materialKey as string))]);
+  return added.some((p) => premium.has(p.materialKey as string));
+}
+
+interface Lighting {
+  readonly preset?: unknown;
+  readonly hour?: unknown;
+}
+const lightingOf = (value: unknown): Lighting | null => (typeof value === 'object' && value !== null ? (value as Lighting) : null);
+/** Lighting is on when a preset is set; off is the Free default. */
+const lightingKey = (value: unknown) => {
+  const l = lightingOf(value);
+  return typeof l?.preset === 'string' && l.preset !== '' ? `${l.preset}@${String(l.hour ?? '')}` : '';
 }
 
 function ownerOf(value: unknown): number | string | undefined {
@@ -36,23 +87,6 @@ const ownerOrAdminField: FieldAccess = ({ req, doc }) => {
   if (readRole(req.user) === 'admin') return true;
   const me = readUserId(req.user);
   return me !== undefined && doc !== undefined && String(ownerOf((doc as { owner?: unknown }).owner)) === String(me);
-};
-
-/**
- * `POST /payload-api/room-projects/:id/export`: checks the gate and answers
- * 501 for an entitled owner. Export itself is later work (#64).
- */
-export const roomProjectExportEndpoint: Endpoint = {
-  path: '/:id/export',
-  method: 'post',
-  handler: async (req) => {
-    const denied = await requireEntitlement(req, 'studio_plus');
-    if (denied !== null) return denied;
-    const id = req.routeParams?.id;
-    const project = typeof id === 'string' || typeof id === 'number' ? await req.payload.findByID({ collection: 'room-projects', id, depth: 0, user: req.user, overrideAccess: false, disableErrors: true, req }) : null;
-    if (project === null || project === undefined) return Response.json({ error: 'not_found' }, { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
-    return Response.json({ error: 'not_implemented' }, { status: 501, headers: { 'Cache-Control': 'private, no-store' } });
-  },
 };
 
 /** Designers and sales reps read a room only once its owner shares it with them. */
@@ -108,7 +142,17 @@ const checkRoom: CollectionBeforeChangeHook = async ({ data, originalDoc, req, o
     // `initTransaction`), so two creates at once cannot both pass a count of zero.
     await lockKey(req, `atelier:room-projects:${String(owner)}`);
     const { totalDocs } = await req.payload.count({ collection: ROOM_PROJECTS_SLUG as never, where: { owner: { equals: owner } }, overrideAccess: true, req });
-    if (totalDocs >= FREE_ROOM_PROJECTS && !studioPlus) throw new EntitlementRequiredError();
+    if (totalDocs >= FREE_ROOM_PROJECTS && !studioPlus) throw new EntitlementRequiredError('unlimited-rooms');
+  }
+
+  // Studio+ finishes (`premium-materials`): previewing is open, saving a new one into a room is not.
+  const before = (Array.isArray(originalDoc?.placements) ? originalDoc.placements : []) as PlacementInput[];
+  if (!studioPlus && Array.isArray(data.placements) && (await addedPremium(req, data.placements as PlacementInput[], before))) throw new EntitlementRequiredError('premium-materials');
+
+  // Lighting simulation (`lighting`): a Free save may turn it off or leave it as it was, never set a new one.
+  if (!studioPlus && data.lighting !== undefined) {
+    const next = lightingKey(data.lighting);
+    if (next !== '' && next !== lightingKey(originalDoc?.lighting)) throw new EntitlementRequiredError('lighting');
   }
 
   // A PATCH that changes only the size is checked against the stored pieces too.
@@ -142,7 +186,7 @@ export const RoomProjects: CollectionConfig = {
     update: anyOf(hasRole(['admin']), documentOwner('owner')),
     delete: anyOf(hasRole(['admin']), documentOwner('owner')),
   },
-  endpoints: [roomProjectExportEndpoint],
+  endpoints: [roomExportEndpoint],
   hooks: {
     beforeValidate: [
       // A non-admin always creates for themselves, whatever the body says.
@@ -205,6 +249,21 @@ export const RoomProjects: CollectionConfig = {
             { name: 'rotationDeg', type: 'number', required: true, defaultValue: 0 },
           ],
         },
+      ],
+    },
+    {
+      // W9 lighting simulation: the light the room view draws. Empty preset is
+      // the Free default (no simulated light); setting one needs Studio+.
+      name: 'lighting',
+      type: 'group',
+      admin: { description: 'The simulated light for this room: a colour preset and the hour of day.' },
+      fields: [
+        {
+          name: 'preset',
+          type: 'select',
+          options: LIGHTING_PRESETS.map((value) => ({ label: `${value[0]!.toUpperCase()}${value.slice(1)}`, value })),
+        },
+        { name: 'hour', type: 'number', min: LIGHTING_FIRST_HOUR, max: LIGHTING_LAST_HOUR, validate: (value: unknown) => lightingHourProblem(value) },
       ],
     },
     { name: 'sharedWithDesigner', label: 'Shared with a designer', type: 'checkbox', defaultValue: false, index: true },

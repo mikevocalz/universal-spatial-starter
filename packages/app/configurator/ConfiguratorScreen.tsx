@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo } from 'react';
 // eslint-disable-next-line no-restricted-imports
 import { Image, Platform, useColorScheme } from 'react-native';
 import { Link } from 'solito/link';
+import { useRouter } from 'solito/navigation';
+import { PremiumGate } from '@acme/entitlements/react';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
@@ -12,11 +14,18 @@ import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { entitlementsTransport } from '../account/auth-client';
 import { ModelStage } from '../content/ModelStage';
 import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
 import { photoSource } from '../content/PageSections';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
 import { configuratorCopy as copy } from '../copy/configurator';
+import { lightingCopy } from '../copy/lighting';
+import { exportPiece } from '../exports/client';
+import { ExportPanel } from '../exports/ExportPanel';
+import { LightingControls } from '../lighting/LightingControls';
+import { lightRig, viroLighting, type LightingSetting } from '../lighting/model';
+import { entryPath } from '../navigation/registry';
 import { bagStore, useBag } from '../storefront/bag';
 import { initialChoice, rememberChoice, variantLabel } from '../storefront/picked-variant';
 import { variantFor, variantOptionsFor, type ProductDetail } from '../storefront/product-detail';
@@ -47,17 +56,27 @@ interface ConfiguratorState {
   /** null until ThreeCanvas reports; `none` when no backend runs here. */
   backend: ThreeBackend | 'none' | null;
   added: boolean;
+  /** Studio+ light simulation; null is the studio light. Only the gated controls set it. */
+  lighting: LightingSetting | null;
 }
 
 type ModelProduct = ProductView & { model: NonNullable<ProductView['model']> };
 
 function Configurator({ detail, product }: { detail: ProductDetail; product: ModelProduct }) {
   // Starts from the fabric the product page picked (M6 selectionStore).
-  const store = useInstanceStore<ConfiguratorState>(() => ({ chosen: initialChoice(detail), status: 'loading', backend: null, added: false }));
+  const store = useInstanceStore<ConfiguratorState>(() => ({ chosen: initialChoice(detail), status: 'loading', backend: null, added: false, lighting: null }));
   const chosen = useStore(store, (s) => s.chosen);
   const status = useStore(store, (s) => s.status);
   const backend = useStore(store, (s) => s.backend);
   const added = useStore(store, (s) => s.added);
+  const lighting = useStore(store, (s) => s.lighting);
+  const router = useRouter();
+  const rig = useMemo(() => (lighting ? lightRig(lighting) : null), [lighting]);
+  const viroLight = useMemo(() => (rig ? viroLighting(rig) : null), [rig]);
+  /** Studio+ finishes by key (W9): open to preview and to buy, never gated here. */
+  const premiumKeys = useMemo(() => new Set(product.materials.filter((m) => m.premium).map((m) => m.key)), [product.materials]);
+  const pickedMaterialKey = useMemo(() => Object.values(chosen).find((value) => product.materials.some((m) => m.key === value)) ?? null, [chosen, product.materials]);
+  const pickedPremium = pickedMaterialKey !== null && premiumKeys.has(pickedMaterialKey);
   const busy = useBag((s) => s.busy);
   const bagError = useBag((s) => s.error);
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -83,9 +102,10 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
       background: semantic['surface-sunken'][scheme],
       sky: atelier.linen,
       ground: atelier.well,
+      lighting: rig,
       onStatus: (next) => store.setState({ status: next }),
     }),
-    [product.model, slots, scheme, store],
+    [product.model, slots, scheme, store, rig],
   );
 
   const addToBag = async () => {
@@ -98,7 +118,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
 
   const viroFallback = (body: string) => (
     <View className="gap-3">
-      <ModelStage model={product.model} title={product.title} />
+      <ModelStage model={product.model} title={product.title} lighting={viroLight} />
       <P className={`${reading} my-0 text-base text-text-muted`}>{body}</P>
     </View>
   );
@@ -156,6 +176,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
                           <View className={`h-10 w-10 bg-surface-sunken ${selected ? 'border-2 border-accent' : ''}`} />
                         )}
                         <Text className={`${reading} flex-1 text-base ${selected ? 'font-semibold' : ''}`}>{v.label}</Text>
+                        {premiumKeys.has(v.value) ? <Text className="font-sans text-sm font-semibold text-accent">{copy.premiumFinish}</Text> : null}
                       </Pressable>
                     );
                   })}
@@ -168,6 +189,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
               {pickedHasTile || product.materialMappings.length === 0 ? copy.materialPicked(pickedName) : copy.noSwatch}
             </Text>
           ) : null}
+          {pickedPremium ? <Text className={`${reading} text-sm text-text-muted`}>{copy.premiumPreview}</Text> : null}
 
           <View className="gap-3 border-t border-border pt-6">
             <Pressable role="button" aria-disabled={!variant?.available || busy} aria-busy={busy} onPress={() => void addToBag()} className={`${cta} ${!variant?.available ? 'opacity-60' : ''}`}>
@@ -193,6 +215,30 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
               </Link>
             ) : null}
           </View>
+
+          <Section aria-labelledby="configurator-lighting" className="gap-3 border-t border-border pt-6">
+            <H2 id="configurator-lighting" className="my-0 font-display text-xl font-semibold text-text">{lightingCopy.heading}</H2>
+            <P className={`${reading} my-0 text-base text-text-muted`}>{lightingCopy.intro}</P>
+            <PremiumGate
+              entitlement="studio_plus"
+              feature="lighting"
+              onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
+              pending={<Text className={`${reading} text-sm text-text-muted`}>{lightingCopy.checking}</Text>}
+              locked={({ verifying, openPaywall }) => (
+                <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
+                </Pressable>
+              )}
+            >
+              <LightingControls value={lighting} onChange={(next) => store.setState({ lighting: next })} />
+            </PremiumGate>
+          </Section>
+
+          <Section aria-labelledby="configurator-export" className="gap-3 border-t border-border pt-6">
+            <H2 id="configurator-export" className="my-0 font-display text-xl font-semibold text-text">{copy.exportHeading}</H2>
+            <P className={`${reading} my-0 text-base text-text-muted`}>{copy.exportIntro}</P>
+            <ExportPanel run={(resolution) => exportPiece(entitlementsTransport(), product.id, pickedMaterialKey, resolution)} />
+          </Section>
         </Section>
       </View>
     </Main>

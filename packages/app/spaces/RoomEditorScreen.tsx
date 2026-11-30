@@ -12,7 +12,11 @@ import { contentOrigin } from '../content/origin';
 import { spacesCopy } from '../copy/spaces';
 import { entryPath } from '../navigation/registry';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../screens/account/parts';
-import { addRoomToBag } from '../storefront/bag';
+import { lightingCopy } from '../copy/lighting';
+import { exportRoom } from '../exports/client';
+import { ExportPanel } from '../exports/ExportPanel';
+import { LightingControls } from '../lighting/LightingControls';
+import { addRoomToBag, addUnsavedRoomToBag } from '../storefront/bag';
 import { createEditorStore, editor, sizeProblems, type EditorState } from './editor-store';
 import { FloorPlan } from './FloorPlan';
 import { fetchPlaceable, type PlaceableLoad } from './placeable';
@@ -146,6 +150,7 @@ function RoomEditor({ store }: { store: Editor }) {
               label={spacesCopy.planLabel(project.name, project.size.widthMm, project.size.depthMm, project.placements.length)}
               onSelect={(key) => editor.select(store, key)}
               onMove={(key, x, y) => editor.moveTo(store, key, x, y)}
+              lighting={project.lighting}
             />
             <Text className="font-sans text-sm text-text-muted">{project.placements.length === 0 ? spacesCopy.planEmpty : spacesCopy.planHint}</Text>
           </Section>
@@ -154,6 +159,8 @@ function RoomEditor({ store }: { store: Editor }) {
         <View className="gap-8 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1">
           <RoomDetails store={store} />
           <RoomActions store={store} />
+          <RoomLightingSection store={store} />
+          <RoomExport store={store} />
         </View>
       </View>
     </>
@@ -208,7 +215,9 @@ function PieceList({ store, clashes }: { store: Editor; clashes: ReadonlySet<str
 
 function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Placement; selected: boolean; clash: boolean }) {
   const router = useRouter();
-  const options = piece.materials.map((m) => ({ value: m.key, label: m.name }));
+  // Studio+ finishes are listed for everyone; saving one into a room needs Studio+ (checked on the server).
+  const options = piece.materials.map((m) => ({ value: m.key, label: m.premium ? spacesCopy.premiumOption(m.name) : m.name }));
+  const premiumPicked = piece.materials.some((m) => m.key === piece.materialKey && m.premium);
   /** Runs an edit, then says where the piece is now. */
   const act = (run: () => void) => {
     run();
@@ -225,6 +234,7 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
       {selected ? (
         <View className="gap-3">
           {options.length > 0 ? <Select label={spacesCopy.materialLabel} options={options} value={piece.materialKey} onValueChange={(value: string) => editor.setMaterial(store, piece.key, value)} /> : null}
+          {premiumPicked ? <Text className="font-sans text-sm text-text-muted">{spacesCopy.premiumPicked}</Text> : null}
           <View className="flex-row flex-wrap gap-2">
             <Small label={spacesCopy.moveLeft} onPress={() => act(() => editor.nudge(store, piece.key, -NUDGE_MM, 0))} />
             <Small label={spacesCopy.moveRight} onPress={() => act(() => editor.nudge(store, piece.key, NUDGE_MM, 0))} />
@@ -373,7 +383,19 @@ function RoomActions({ store }: { store: Editor }) {
     // The bag adds the room the server holds, so unsaved changes are saved first.
     const { dirty: unsaved, project } = store.getState();
     const roomId = unsaved || project.id === null ? await onSave() : project.id;
-    if (!roomId) return;
+    if (!roomId) {
+      // A save refused for a Studio+ finish or setting must not keep the pieces out of the bag.
+      const refused = store.getState().save;
+      if (refused.kind !== 'failed' || (refused.reason !== 'premium-materials' && refused.reason !== 'lighting')) return;
+      store.setState({ bag: { kind: 'adding' } });
+      const outcome = await addUnsavedRoomToBag(contentOrigin(), store.getState().project.placements);
+      if (outcome.ok) store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.skipped.length } });
+      else {
+        store.setState({ bag: { kind: 'idle' } });
+        local.setState({ bagNote: outcome.reason });
+      }
+      return;
+    }
     store.setState({ bag: { kind: 'adding' } });
     try {
       // M6: the saved room's pieces, each in its material's Medusa variant, as cart lines in one action.
@@ -422,7 +444,7 @@ function RoomActions({ store }: { store: Editor }) {
             action={
               save.reason === 'signed-out' ? (
                 <Link href={entryPath('sign-in')}><Text className="font-sans text-base font-semibold text-text underline">{spacesCopy.signIn}</Text></Link>
-              ) : save.reason === 'limit' ? (
+              ) : save.reason === 'limit' || save.reason === 'premium-materials' || save.reason === 'lighting' ? (
                 <Link href={entryPath('account-membership-plans')}><Text className="font-sans text-base font-semibold text-text underline">{spacesCopy.limitAction}</Text></Link>
               ) : undefined
             }
@@ -452,6 +474,46 @@ function RoomActions({ store }: { store: Editor }) {
           {deleteError ? <Text className="font-sans text-sm text-danger">{deleteError}</Text> : null}
         </>
       ) : null}
+    </Section>
+  );
+}
+
+function RoomLightingSection({ store }: { store: Editor }) {
+  const router = useRouter();
+  const lighting = useStore(store, (s) => s.project.lighting);
+  return (
+    <Section aria-labelledby="room-lighting" className={BOX}>
+      <H2 id="room-lighting" className="my-0 font-display text-xl font-semibold text-text">{lightingCopy.heading}</H2>
+      <P className="my-0 font-sans text-base text-text-muted">{spacesCopy.lightingIntro}</P>
+      <PremiumGate
+        entitlement="studio_plus"
+        feature="lighting"
+        onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
+        pending={<Text className="font-sans text-sm text-text-muted">{lightingCopy.checking}</Text>}
+        locked={({ verifying, openPaywall }) => (
+          <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
+          </Pressable>
+        )}
+      >
+        <LightingControls value={lighting} onChange={(next) => editor.setLighting(store, next)} />
+      </PremiumGate>
+    </Section>
+  );
+}
+
+function RoomExport({ store }: { store: Editor }) {
+  const projectId = useStore(store, (s) => s.project.id);
+  const dirty = useStore(store, (s) => s.dirty);
+  return (
+    <Section aria-labelledby="room-export" className={BOX}>
+      <H2 id="room-export" className="my-0 font-display text-xl font-semibold text-text">{spacesCopy.exportHeading}</H2>
+      <P className="my-0 font-sans text-base text-text-muted">{spacesCopy.exportIntro}</P>
+      <ExportPanel
+        disabled={projectId === null}
+        note={projectId === null || dirty ? spacesCopy.exportUnsaved : undefined}
+        run={(resolution) => exportRoom(entitlementsTransport(), projectId ?? '', resolution)}
+      />
     </Section>
   );
 }

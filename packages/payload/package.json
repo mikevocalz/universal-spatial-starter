@@ -28,6 +28,7 @@
   "dependencies": {
     "@acme/assets": "workspace:*",
     "@acme/observability": "workspace:*",
+    "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
     "@better-auth/passkey": "catalog:",
     "@better-auth/stripe": "catalog:",
@@ -39,6 +40,7 @@
     "@vercel/functions": "catalog:",
     "better-auth": "catalog:",
     "better-call": "catalog:",
+    "canvaskit-wasm": "catalog:",
     "drizzle-orm": "catalog:",
     "expo-server-sdk": "catalog:",
     "payload": "catalog:",

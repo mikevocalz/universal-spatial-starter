@@ -48,3 +48,16 @@ export function placementProblems(room: { widthMm: number; depthMm: number }, pl
   if (!isWhole(rotationDeg) || rotationDeg < 0 || rotationDeg >= 360 || rotationDeg % step !== 0) problems.push(`Turn pieces in ${step}° steps.`);
   return problems;
 }
+
+/** Lighting presets a Studio+ room can be lit with (packages/app/lighting/model.ts holds the colours). */
+export const LIGHTING_PRESETS = ['warm', 'neutral', 'cool'] as const;
+export type LightingPreset = (typeof LIGHTING_PRESETS)[number];
+/** The simulated day runs from sunrise to dusk, in whole hours. */
+export const LIGHTING_FIRST_HOUR = 6;
+export const LIGHTING_LAST_HOUR = 20;
+
+export function lightingHourProblem(value: unknown): string | true {
+  if (value === null || value === undefined) return true;
+  if (!isWhole(value) || value < LIGHTING_FIRST_HOUR || value > LIGHTING_LAST_HOUR) return `Pick an hour from ${LIGHTING_FIRST_HOUR} to ${LIGHTING_LAST_HOUR}.`;
+  return true;
+}
