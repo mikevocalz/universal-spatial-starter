@@ -2,6 +2,8 @@
 // under a NEXT_PUBLIC_ or EXPO_PUBLIC_ name; the storefronts only ever get a
 // publishable key (pk_...), which Medusa designs to be public.
 
+import { isPoolerUrl } from "./infra/postgres/config"
+
 const DEV_SECRET = "supersecret"
 
 export type MedusaEnv = {
@@ -9,7 +11,16 @@ export type MedusaEnv = {
   /** Production, or any process pointed at a database that is not on this machine. */
   strict: boolean
   databaseUrl: string | undefined
-  redisUrl: string | undefined
+  /** Neon's unpooled host, for the one LISTEN connection per process (ADR 0013). */
+  directDatabaseUrl: string | undefined
+  /** Medusa's own knex pool, per process. */
+  dbPoolMax: number
+  /** The infrastructure modules' shared pool (events, workflows, jobs, caches), per process. */
+  infraPoolMax: number
+  /** Lifetime of the JWTs Medusa signs at sign-in (staff; customers' follow Better Auth's). */
+  jwtExpiresIn: string
+  /** How long a worker may go silent before pg-boss hands its job to another (minimum 10). */
+  jobHeartbeatSeconds: number
   jwtSecret: string
   cookieSecret: string
   storeCors: string
@@ -34,10 +45,27 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"])
 export function isLocalDatabase(url: string | undefined): boolean {
   if (!url) return true
   try {
-    return LOCAL_HOSTS.has(new URL(url).hostname)
+    const parsed = new URL(url)
+    // node-postgres lets ?host= (and libpq ?hostaddr=) override the URL's
+    // host, so a URL that carries one is not taken as local, whatever it says.
+    if (["host", "hostaddr"].some((name) => parsed.searchParams.has(name))) return false
+    return LOCAL_HOSTS.has(parsed.hostname)
   } catch {
     return false
   }
+}
+
+/** Production, or a process pointed at a database that is not on this machine. */
+export function isStrictEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV === "production" || !isLocalDatabase(env.DATABASE_URL?.trim() || undefined)
+}
+
+function positiveInt(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
+  const raw = env[name]?.trim()
+  if (!raw) return fallback
+  const value = Number(raw)
+  if (!Number.isInteger(value) || value < 1) throw new Error(`${name} must be a positive integer.`)
+  return value
 }
 
 function required(env: NodeJS.ProcessEnv, name: string, problems: string[]): string | undefined {
@@ -61,7 +89,13 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     production,
     strict,
     databaseUrl,
-    redisUrl: env.REDIS_URL?.trim() || undefined,
+    directDatabaseUrl: env.DATABASE_URL_UNPOOLED?.trim() || undefined,
+    dbPoolMax: positiveInt(env, "MEDUSA_DB_POOL_MAX", 10),
+    infraPoolMax: positiveInt(env, "MEDUSA_INFRA_POOL_MAX", 8),
+    // Shorter than Medusa's 1-day default: a staff bearer token cannot be
+    // revoked before it expires (docs/evidence/NOREDIS/DECISIONS.md N7).
+    jwtExpiresIn: env.MEDUSA_JWT_EXPIRES_IN?.trim() || "8h",
+    jobHeartbeatSeconds: Math.max(10, positiveInt(env, "MEDUSA_JOB_HEARTBEAT_SECONDS", 30)),
     jwtSecret: env.JWT_SECRET?.trim() || DEV_SECRET,
     cookieSecret: env.COOKIE_SECRET?.trim() || DEV_SECRET,
     // Development origins: apps/web (3000), Expo web (8081), the Medusa admin
@@ -90,12 +124,14 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
   }
 
   if (strict) {
-    // docs/adr/0012-medusa-backend.md: production runs on its own Neon
-    // database, with Redis, real secrets and explicit CORS origins. A
-    // non-production process against a remote database gets the same secret
-    // and CORS rules, so a missing NODE_ENV never means forgeable JWTs.
+    // docs/adr/0012-medusa-backend.md and 0013-medusa-on-postgres-only.md:
+    // production runs on its own Neon database and nothing else (no Redis),
+    // with real secrets and explicit CORS origins. A non-production process
+    // against a remote database gets the same secret and CORS rules, so a
+    // missing NODE_ENV never means forgeable JWTs.
     if (production) required(env, "DATABASE_URL", missing)
-    if (production) required(env, "REDIS_URL", missing)
+    // LISTEN cannot run through Neon's pooler (PgBouncer, transaction mode).
+    if (databaseUrl && isPoolerUrl(databaseUrl)) required(env, "DATABASE_URL_UNPOOLED", missing)
     required(env, "JWT_SECRET", missing)
     required(env, "COOKIE_SECRET", missing)
     required(env, "STORE_CORS", missing)
@@ -105,6 +141,10 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     // back to the localhost defaults.
     required(env, "BETTER_AUTH_JWKS_URL", missing)
     required(env, "BETTER_AUTH_ISSUER", missing)
+    // The probe's routes take no authentication (src/infra-probe/enabled.ts).
+    if (env.MEDUSA_INFRA_PROBE === "true") {
+      throw new Error("MEDUSA_INFRA_PROBE is a test fixture and must not be set in production or against a remote database.")
+    }
     const where = production ? "Medusa production" : "Medusa against a remote database"
     if (missing.length) throw new Error(`${where} is missing: ${missing.join(", ")}.`)
     if (result.jwtSecret === DEV_SECRET || result.cookieSecret === DEV_SECRET) {

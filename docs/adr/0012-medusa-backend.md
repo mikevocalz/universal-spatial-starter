@@ -6,6 +6,8 @@ Date: 2026-11-29
 
 Accepted. Built in M0 (ATELIER prompt 3). Decisions 2 and 5 in [`docs/evidence/P3-0/DECISIONS.md`](../evidence/P3-0/DECISIONS.md) set the version and the hosting.
 
+Decision 3 (Redis in production) is superseded by [ADR 0013](0013-medusa-on-postgres-only.md): Medusa runs on Postgres only, with no Redis in any environment. The rest of this record stands.
+
 ## Context
 
 Prompt 3 moves commerce to Medusa: products, prices, stock, carts, orders and payments (prompt 3 section 1). Payload keeps content and identity. Medusa 2.23.1 runs on Postgres alone in development, with in-memory stand-ins for its infrastructure modules. Its deployment guide lists what production adds ([deployment guide](https://docs.medusajs.com/learn/deployment/general); [AUDIT.md section 6](../evidence/P3-0/AUDIT.md)):
@@ -27,7 +29,7 @@ Prompt 3 moves commerce to Medusa: products, prices, stock, carts, orders and pa
    - In production it is a separate database in the same Neon project as Payload, on the pooled host, with migrations run over the direct host.
    - The schema changes only through `medusa db:migrate`.
    - The variable is server-only, and no `NEXT_PUBLIC_` or `EXPO_PUBLIC_` name may hold it. The storefronts get publishable keys (`pk_…`), which Medusa designs to be public.
-3. **Redis in production.**
+3. **Redis in production.** *Superseded by ADR 0013.*
    - When `REDIS_URL` is set, `medusa-config.ts` sets `projectConfig.redisUrl` and registers the Redis event bus, the workflow engine, locking (`locking-redis`) and caching (`caching-redis`).
    - Production refuses to start without `REDIS_URL` (`apps/medusa/src/env.ts`).
    - Development and the integration tests run on the in-memory defaults.
@@ -56,11 +58,11 @@ Prompt 3 moves commerce to Medusa: products, prices, stock, carts, orders and pa
 
 - **Medusa Cloud.** Cloud manages the database and Redis and asks projects not to set `databaseUrl` or `redisUrl`. Prompt 3 puts the database on Neon next to Payload's, and the rest of the stack is self-hosted. Rejected for now (decision 5). It stays the path if the owner moves hosting.
 - **One `shared` process in production.** It is simpler, but subscribers, the M1 sync and nightly jobs would share CPU with checkout requests, and the admin build would ship on the instance that runs jobs. Rejected.
-- **Running without Redis in production.** Medusa would keep sessions, locks and workflow state in one process's memory, so a restart drops them and a second instance cannot share them. Rejected.
+- **Running without Redis in production.** With Medusa's in-memory defaults, sessions, locks and workflow state would live in one process's memory, so a restart drops them and a second instance cannot share them. Rejected here; ADR 0013 removes Redis by moving that state to Postgres instead.
 
 ## Consequences
 
-- Production Medusa needs a Redis host: owner action O4 in [DECISIONS.md](../evidence/P3-0/DECISIONS.md).
-- PASS: local boot with Redis connected all four modules and the session store, with the Store API answering. CI boots the same configuration against `redis:8` and `postgres:18` services (the `medusa` job in `.github/workflows/ci.yml`).
+- ~~Production Medusa needs a Redis host: owner action O4 in [DECISIONS.md](../evidence/P3-0/DECISIONS.md).~~ Withdrawn by ADR 0013.
+- Historical (M0): a local boot with Redis connected all four modules and the session store. Since ADR 0013 the CI `medusa` job has a `postgres:18` service only.
 - NOT VERIFIED: the split `server` and `worker` deployment, and S3. Neither has run outside a single development process.
 - Stripe stays NOT VERIFIED until the owner sets a test key (owner action O1).

@@ -46,3 +46,22 @@ export const address = (postal_code: string, city = "New York", province = "us-n
   postal_code,
   country_code: "us",
 })
+
+/**
+ * Waits until the Postgres event bus has no event left to deliver
+ * (docs/adr/0013-medusa-on-postgres-only.md). Events are pg-boss jobs that a
+ * worker polls for, so "nothing changed for a moment" is not "every
+ * subscriber has run"; an empty queue is.
+ */
+export async function eventQueueDrained(container: { resolve: (key: string) => unknown }, timeoutMs = 120_000): Promise<void> {
+  const knex = container.resolve("__pg_connection__") as { raw(sql: string): Promise<{ rows: { n: number }[] }> }
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    const { rows } = await knex.raw(
+      "select count(*)::int as n from medusa_jobs.job where name = 'medusa-events' and state in ('created', 'retry', 'active')"
+    )
+    if (!rows[0]?.n) return
+    if (Date.now() > deadline) throw new Error(`events still queued after ${timeoutMs} ms: ${rows[0].n}`)
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+}

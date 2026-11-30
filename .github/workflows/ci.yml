@@ -66,11 +66,15 @@ jobs:
       - run: pnpm verify:nitro-pods
       - run: pnpm turbo build typecheck lint
 
-  # apps/medusa (M0, docs/adr/0012-medusa-backend.md): boots Medusa against a
-  # throwaway Postgres and runs its suite. @medusajs/test-utils creates and
-  # drops a database per test file from DB_HOST/DB_PORT/DB_USERNAME/DB_PASSWORD
-  # (dist/database.js). Then the production build, and a real boot: migrate,
-  # seed twice, start, and probe /health, the admin and the Store API.
+  # apps/medusa (M0, docs/adr/0012-medusa-backend.md; Postgres only since
+  # docs/adr/0013-medusa-on-postgres-only.md): Postgres is the only service.
+  # There is no Redis service, and the first step proves nothing answers on
+  # Redis's port. @medusajs/test-utils creates and drops a database per test
+  # file from DB_HOST/DB_PORT/DB_USERNAME/DB_PASSWORD (dist/database.js). The
+  # infrastructure suite (integration-tests/infra) then runs two servers and a
+  # worker as real processes and kills and restarts them. Then the production
+  # build, and a real boot: migrate, seed twice, start, and probe /health, the
+  # admin and the Store API.
   medusa:
     runs-on: ubuntu-24.04
     services:
@@ -87,16 +91,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-      # The boot step runs on Redis, as production does (src/env.ts requires it there).
-      redis:
-        image: redis:8
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       MEDUSA_DISABLE_TELEMETRY: "true"
     steps:
@@ -106,10 +100,21 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - name: No Redis anywhere in this job
+        run: |
+          if (exec 3<>/dev/tcp/127.0.0.1/6379) 2>/dev/null; then echo "::error::something answers on 6379"; exit 1; fi
+          if env | grep -qiE '^(REDIS|CACHE_REDIS)_'; then echo "::error::a Redis variable is set"; exit 1; fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter medusa typecheck
       - run: pnpm --filter medusa lint
       - run: pnpm --filter medusa test
+        env:
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          DB_USERNAME: medusa
+          DB_PASSWORD: medusa
+      # The nine production checks of docs/evidence/NOREDIS/VERIFICATION.md.
+      - run: pnpm --filter medusa test:infra
         env:
           DB_HOST: localhost
           DB_PORT: "5432"
@@ -120,7 +125,6 @@ jobs:
         working-directory: apps/medusa
         env:
           DATABASE_URL: postgresql://medusa:medusa@localhost:5432/medusa_ci
-          REDIS_URL: redis://localhost:6379
         run: |
           pnpm db:migrate
           # Logs go to RUNNER_TEMP: `medusa develop` watches the app directory
@@ -132,7 +136,13 @@ jobs:
           pnpm dev > "$RUNNER_TEMP/medusa.log" 2>&1 &
           for i in $(seq 1 90); do curl -sf localhost:9000/health > /dev/null && break; sleep 2; done
           curl -sf localhost:9000/health
-          grep -q "Connection to Redis in module 'event-bus-redis' established" "$RUNNER_TEMP/medusa.log"
+          # The seed's events went through pg-boss in Postgres and the worker handled them.
+          for i in $(seq 1 30); do
+            n=$(psql -tA "$DATABASE_URL" -c "select count(*) from medusa_jobs.job where name = 'medusa-events' and state <> 'completed'")
+            [ "$n" = "0" ] && break; sleep 2
+          done
+          test "$(psql -tA "$DATABASE_URL" -c "select count(*) from medusa_jobs.job where name = 'medusa-events' and state = 'completed'")" -gt 0
+          test "$(psql -tA "$DATABASE_URL" -c "select count(*) from medusa_jobs.job where name = 'medusa-events' and state <> 'completed'")" = 0
           curl -sf -o /dev/null localhost:9000/app
           key=$(grep -o 'pk_[0-9a-f]*' "$RUNNER_TEMP/seed-1.log" | head -1)
           curl -sf -H "x-publishable-api-key: $key" "localhost:9000/store/regions?fields=name,currency_code" | tee "$RUNNER_TEMP/regions.json"

@@ -4,16 +4,19 @@
 //
 //   1. retries RevenueCat webhook rows that failed or stuck in `received`,
 //      by reading their users' subscribers again (RevenueCat has no event
-//      lookup, so the row's `subject` names the users)
+//      lookup, so the row's `subject` names the users). A row it processes
+//      sends the server event kept on it, after the commit, like the webhook
 //   2. re-syncs users whose projection says active but whose period has
 //      passed (a late or lost EXPIRATION), and users not synced for
-//      `staleAfterHours`
+//      `staleAfterHours`, looking only at the environments it updates
+//      (production, and sandbox only where sandbox is allowed)
 import { commitTransaction, createPayloadRequest, initTransaction, killTransaction, type Payload } from 'payload';
 import { ACTIVE_STATES, type EntitlementState } from '../entitlements/state.ts';
 import { reconcileWebhookEvents, type ReconcileReport, type ProcessorHooks } from '../webhooks/processor.ts';
 import type { FetchLike } from './rest.ts';
-import { restReader, syncHandler } from './webhook.ts';
-import { syncUser } from './sync.ts';
+import { parsePendingServerEvent } from './events.ts';
+import { emitAfterCommit, restReader, syncHandler } from './webhook.ts';
+import { syncedEnvironments, syncUser, type SyncResult } from './sync.ts';
 import type { WebhookEnvironment } from '../webhooks/types.ts';
 
 export interface RevenueCatReconcileOptions {
@@ -59,21 +62,38 @@ export async function reconcileRevenueCat(payload: Payload, options: RevenueCatR
         ...(row.occurredAt ? { occurredAt: new Date(row.occurredAt) } : {}),
         ...(row.subject ? { subject: row.subject } : {}),
       };
+      // Only a row that says sandbox is skipped; `unknown` (a TRANSFER that
+      // did not say) syncs, and the sync reads each environment itself.
       if (environment === 'sandbox' && !options.allowSandbox) return { event, handler: async () => 'skipped' };
       const users = usersOf(row.subject).sort((a, b) => a - b);
       const occurredAt = row.occurredAt ? new Date(row.occurredAt) : new Date(now());
-      return { event, handler: syncHandler(users, read, { id: eventId, occurredAt }, options.allowSandbox, []) };
+      const results: SyncResult[] = [];
+      const pending = parsePendingServerEvent(row.serverEvent);
+      return {
+        event,
+        handler: syncHandler(users, read, { id: eventId, occurredAt }, options.allowSandbox, results),
+        onProcessed: () => emitAfterCommit(pending, results, eventId, occurredAt),
+      };
     },
   });
 
   const at = now();
   const activeStates = [...ACTIVE_STATES] as EntitlementState[];
+  // Only rows this run updates: syncUser leaves sandbox rows alone where
+  // sandbox is not allowed, so their syncedAt never moves, and oldest-first
+  // they would fill every batch ahead of production users.
+  const environments = syncedEnvironments(options.allowSandbox);
   const due = await payload.find({
     collection: 'subscription-projections',
     where: {
-      or: [
-        { and: [{ state: { in: activeStates } }, { periodEndsAt: { less_than: new Date(at).toISOString() } }] },
-        { syncedAt: { less_than: new Date(at - (options.staleAfterHours ?? 24) * 3_600_000).toISOString() } },
+      and: [
+        { environment: { in: environments } },
+        {
+          or: [
+            { and: [{ state: { in: activeStates } }, { periodEndsAt: { less_than: new Date(at).toISOString() } }] },
+            { syncedAt: { less_than: new Date(at - (options.staleAfterHours ?? 24) * 3_600_000).toISOString() } },
+          ],
+        },
       ],
     },
     sort: 'syncedAt',

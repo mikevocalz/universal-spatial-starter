@@ -5,16 +5,27 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { productIdsFor, productMatches, STUDIO_PLUS } from '../entitlements/plans.ts';
-import { deriveProjection, effective, ENTITLEMENT_STATES, RC_ENVIRONMENTS, stateOf, STORES, toStore, viewAt, type Projection, type RcSubscriber, type RcSubscription } from '../entitlements/state.ts';
+import { accessEndsAt, better, deriveProjection, effective, ENTITLEMENT_STATES, RC_ENVIRONMENTS, stateOf, STORES, toStore, viewAt, type Projection, type RcSubscriber, type RcSubscription } from '../entitlements/state.ts';
 import { viewOf } from '../entitlements/read.ts';
 import { configureServerHooks, emitServerEvent } from '../hooks.ts';
 import { authHeaderMatches } from '../revenuecat/auth.ts';
 import { readRevenueCatEnv } from '../revenuecat/env.ts';
 import { EVENTS, isEventName } from '@acme/analytics';
 import { ENTITLEMENT_STATES as CLIENT_STATES, ENTITLEMENT_STORES as CLIENT_STORES } from '@acme/entitlements/contract';
-import { parseRcWebhook, primaryUserId, SERVER_EVENTS, serverEventFor, serverEventName, toUserId, userIdsOf, type RcEvent } from '../revenuecat/events.ts';
+import {
+  parsePendingServerEvent,
+  parseRcWebhook,
+  pendingServerEvent,
+  primaryUserId,
+  SERVER_EVENTS,
+  serverEventFor,
+  serverEventName,
+  toUserId,
+  userIdsOf,
+  type RcEvent,
+} from '../revenuecat/events.ts';
 import { fetchSubscriber, REVENUECAT_API } from '../revenuecat/rest.ts';
-import { subjectOf } from '../revenuecat/webhook.ts';
+import { subjectOf, toVerified } from '../revenuecat/webhook.ts';
 
 const NOW = Date.parse('2026-12-01T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -85,6 +96,65 @@ describe('entitlement state', () => {
     );
     assert.equal(p.store, 'play_store');
     assert.equal(p.periodEndsAt, at(100));
+  });
+
+  it('ranks overlapping purchases by when access ends, grace included', () => {
+    // Apple in billing grace through next week; Google cancelled, paid through tomorrow.
+    const apple = sub({ expires_date: at(-1), grace_period_expires_date: at(7), billing_issues_detected_at: at(-2) });
+    const google = sub({ store: 'play_store', expires_date: at(1), unsubscribe_detected_at: at(-3) });
+    for (const subscriptions of [{ [APPLE]: apple, [GOOGLE]: google }, { [GOOGLE]: google, [APPLE]: apple }]) {
+      const p = deriveProjection(subscriber(subscriptions), 'studio_plus', 'production', NOW);
+      assert.equal(p.store, 'app_store');
+      assert.equal(p.state, 'grace_period');
+      assert.equal(p.gracePeriodEndsAt, at(7));
+      assert.equal(accessEndsAt(p), Date.parse(at(7)));
+    }
+    // The paid period alone still decides when there is no grace.
+    const later = deriveProjection(subscriber({ [APPLE]: sub({ expires_date: at(1) }), [GOOGLE]: sub({ store: 'play_store', expires_date: at(3) }) }), 'studio_plus', 'production', NOW);
+    assert.equal(later.store, 'play_store');
+
+    // effective() ranks environments the same way: two days on, the paid row
+    // has lapsed and the one in grace still holds access.
+    const inGrace = deriveProjection(subscriber({ [APPLE]: apple }), 'studio_plus', 'production', NOW);
+    const paid = deriveProjection(subscriber({ [GOOGLE]: { ...google, is_sandbox: true } }), 'studio_plus', 'sandbox', NOW);
+    for (const rows of [[inGrace, paid], [paid, inGrace]]) {
+      assert.equal(effective(rows, 'studio_plus', true, NOW).environment, 'production');
+      const later2 = effective(rows, 'studio_plus', true, NOW + 2 * DAY);
+      assert.equal(later2.environment, 'production');
+      assert.equal(later2.state, 'grace_period');
+    }
+  });
+
+  it('breaks ties as before: active first, lifetime last of all, then the first candidate', () => {
+    const row = (overrides: Partial<Projection>): Projection => ({
+      entitlementId: 'studio_plus',
+      environment: 'production',
+      state: 'active',
+      store: 'app_store',
+      productId: APPLE,
+      periodEndsAt: at(5),
+      gracePeriodEndsAt: null,
+      willRenew: true,
+      billingIssueDetectedAt: null,
+      ...overrides,
+    });
+    // The same access end, one from the paid period and one from grace: the first wins, either way round.
+    const paid = row({});
+    const grace = row({ state: 'billing_issue', store: 'play_store', periodEndsAt: at(2), gracePeriodEndsAt: at(5) });
+    assert.equal(accessEndsAt(paid), accessEndsAt(grace));
+    assert.equal(better(paid, grace), paid);
+    assert.equal(better(grace, paid), grace);
+    // A grace end before the period end never shortens access.
+    assert.equal(accessEndsAt(row({ gracePeriodEndsAt: at(1) })), Date.parse(at(5)));
+    // Active beats inactive whatever the dates.
+    const refunded = row({ state: 'expired', periodEndsAt: at(300), gracePeriodEndsAt: at(310), willRenew: false });
+    assert.equal(better(refunded, paid), paid);
+    // A lifetime grant beats any dated access; none loses to everything.
+    const lifetime = row({ periodEndsAt: null, willRenew: false });
+    assert.equal(better(row({ periodEndsAt: at(1), gracePeriodEndsAt: at(400) }), lifetime), lifetime);
+    const nothing = row({ state: 'none', store: null, productId: null, periodEndsAt: null, willRenew: false });
+    assert.equal(accessEndsAt(nothing), -1);
+    assert.equal(better(nothing, row({ state: 'expired', periodEndsAt: at(-30), willRenew: false })).state, 'expired');
   });
 
   it("ends a non-renewing purchase where RevenueCat's entitlement ends it, never as a lifetime grant", () => {
@@ -161,6 +231,34 @@ describe('RevenueCat events', () => {
     assert.equal(parseRcWebhook(rcBody({ id: '' })).ok, false);
     assert.equal(parseRcWebhook(rcBody({ environment: 'STAGING' })).ok, false);
     assert.equal(parseRcWebhook(rcBody({ event_timestamp_ms: 'yesterday' })).ok, false);
+    assert.equal(parseRcWebhook(rcBody({ environment: undefined })).ok, false, 'only a TRANSFER may leave environment out');
+    assert.equal(parseRcWebhook(rcBody({ type: 'TRANSFER', environment: 'STAGING' })).ok, false);
+  });
+
+  it('accepts a TRANSFER that does not say its environment, and stores it as unknown', () => {
+    // RevenueCat documents `environment` as sometimes missing on TRANSFER.
+    for (const environment of [undefined, null]) {
+      const e = parsed({ type: 'TRANSFER', environment, store: 'APP_STORE', app_user_id: undefined, transferred_from: ['17'], transferred_to: ['23'] });
+      assert.equal(e.environment, null);
+      const verified = toVerified(e, '{}');
+      assert.equal(verified.environment, 'unknown');
+      assert.equal(verified.subject, '17,23');
+      assert.deepEqual(verified.serverEvent, { name: 'subscription_restored', properties: { plan_id: 'studio_plus', store: 'app_store', provider: 'revenuecat' }, distinctId: '23' });
+    }
+    assert.equal(toVerified(parsed({ environment: 'SANDBOX' }), '{}').environment, 'sandbox');
+  });
+
+  it('keeps a pending server event that reads back unchanged, and refuses anything else', () => {
+    const pending = pendingServerEvent(parsed({ type: 'CANCELLATION', cancel_reason: 'CUSTOMER_SUPPORT', store: 'PLAY_STORE', price: 79.99, product_id: 'atelier_studio_plus' }));
+    assert.deepEqual(pending, { name: 'subscription_cancelled', properties: { plan_id: 'studio_plus', store: 'play_store', provider: 'revenuecat', reason: 'refund' }, distinctId: '17' });
+    assert.ok(!JSON.stringify(pending).includes('79.99') && !JSON.stringify(pending).includes('atelier_studio_plus'));
+    assert.deepEqual(parsePendingServerEvent(JSON.parse(JSON.stringify(pending))), pending);
+    assert.equal(pendingServerEvent(parsed({ type: 'BILLING_ISSUE' })), null);
+    assert.equal(pendingServerEvent(parsed({ app_user_id: '$RCAnonymousID:00aa11bb' })), null);
+    const good = { name: 'subscription_renewed', properties: { plan_id: 'studio_plus' }, distinctId: '17' };
+    for (const bad of [null, [], 'x', { ...good, name: 'purchase_refunded' }, { ...good, distinctId: 'someone@example.com' }, { ...good, properties: { price: '79.99' } }, { ...good, properties: { plan_id: 7 } }]) {
+      assert.equal(parsePendingServerEvent(bad), null, JSON.stringify(bad));
+    }
   });
 
   it('keeps only ids it uses, never prices or attributes', () => {

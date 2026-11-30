@@ -65,6 +65,11 @@ function expiresAtOf(p: Projection): string | null {
   return new Date(Math.max(end, grace)).toISOString();
 }
 
+/** The environments a sync writes: production, and sandbox only where it is allowed. */
+export function syncedEnvironments(allowSandbox: boolean): RcEnvironment[] {
+  return allowSandbox ? ['production', 'sandbox'] : ['production'];
+}
+
 /** Syncs one user. Returns `undefined` when the user does not exist here. */
 export async function syncUser(req: PayloadRequest, input: SyncInput): Promise<SyncResult | undefined> {
   const { userId, event, allowSandbox } = input;
@@ -76,7 +81,7 @@ export async function syncUser(req: PayloadRequest, input: SyncInput): Promise<S
   const subscriber = await input.load();
   const now = (input.now ?? Date.now)();
 
-  const environments: RcEnvironment[] = allowSandbox ? ['production', 'sandbox'] : ['production'];
+  const environments = syncedEnvironments(allowSandbox);
   const existing = await req.payload.find({
     collection: 'subscription-projections',
     where: { user: { equals: userId } },
