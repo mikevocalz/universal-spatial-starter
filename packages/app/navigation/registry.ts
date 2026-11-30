@@ -67,6 +67,7 @@ export const NAV_REGISTRY = [
   { id: 'labs-hybrid', contentGlobal: 'labs-hybrid', path: '/hybrid', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Hybrid', icon: 'Layers', apps: BOTH, flag: 'labs' },
   { id: 'labs-game', contentGlobal: 'labs-game', path: '/game', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Game', icon: 'Gamepad2', apps: BOTH, flag: 'labs' },
   { id: 'labs-immersive', contentGlobal: 'labs-immersive', path: '/immersive', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Immersive', shortLabel: '3D', icon: 'Navigation', apps: BOTH, flag: 'labs' },
+  { id: 'labs-web-showcase', contentGlobal: 'labs-web-showcase', path: '/labs', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Showcase', icon: 'Star', apps: ['web'], flag: 'labs' },
 
   // W1 design directions: three looks on the home, product and bag screens (docs/design/DIRECTIONS.md). Web only, removed once the chosen direction ships.
   { id: 'labs-directions-home', contentGlobal: 'labs-directions-home', path: '/labs/directions/[direction]', status: 'live', surfaces: ['stack'], label: 'Direction: home', apps: ['web'], flag: 'labs' },
@@ -279,6 +280,7 @@ export function nativeRootScreens(): readonly { readonly name: string; readonly 
 }
 
 /** The route path of a registry entry, for links that name their target by id. */
+export function entryPath<Id extends NavEntryId>(id: Id): Extract<(typeof NAV_REGISTRY)[number], { id: Id }>['path'];
 export function entryPath(id: NavEntryId): string {
   const entry = NAV_REGISTRY.find((e) => e.id === id);
   if (!entry) throw new Error(`unknown navigation entry ${id}`);

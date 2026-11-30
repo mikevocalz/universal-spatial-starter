@@ -21,7 +21,7 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
         assert.deepEqual(ids(model.actions), ['search']);
         const drawerIds = model.drawer.flatMap((section) => ids(section.entries));
         const services = session ? ['orders', 'order-tracking', 'returns', 'consultations', 'account', 'inbox'] : ['account', 'inbox'];
-        assert.deepEqual(drawerIds, production ? services : [...services, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
+        assert.deepEqual(drawerIds, production ? services : [...services, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive', ...(app === 'web' ? ['labs-web-showcase'] : [])]);
         for (const id of drawerIds) assert.ok(!PRIMARY.includes(id), `the drawer repeats ${id}`);
       }
     }
@@ -70,7 +70,8 @@ test('the tab bar and the rail are never on screen together', () => {
     for (const hasNativeHost of [false, true]) {
       for (const hasDrawerEntries of [false, true]) {
         const surfaces = shellSurfaces({ placement, platform, hasNativeHost, hasDrawerEntries });
-        assert.notEqual(surfaces.tabBar, surfaces.rail, `${name}: exactly one primary surface`);
+        if (platform === 'web') assert.deepEqual(surfaces, { tabBar: false, rail: false, menu: hasDrawerEntries ? 'header' : null });
+        else assert.notEqual(surfaces.tabBar, surfaces.rail, `${name}: exactly one primary surface`);
         if (surfaces.menu === 'rail') assert.ok(surfaces.rail, `${name}: menu in a rail that is not shown`);
       }
     }
@@ -86,9 +87,9 @@ test('surfaces per fixture, with the platform hosts installed', () => {
     tablet: { tabBar: false, menu: 'rail' },
     'tablet split-screen': { tabBar: false, menu: 'rail' },
     headset: { tabBar: false, menu: 'header' },
-    'web 320': { tabBar: true, menu: 'header' },
-    'web 768': { tabBar: true, menu: 'header' },
-    'web 1440': { tabBar: false, menu: 'rail' },
+    'web 320': { tabBar: false, menu: 'header' },
+    'web 768': { tabBar: false, menu: 'header' },
+    'web 1440': { tabBar: false, menu: 'header' },
   };
   for (const [name, platform, placement] of FIXTURES) {
     const { tabBar, menu } = shellSurfaces({ placement, platform, hasNativeHost: true, hasDrawerEntries: true });

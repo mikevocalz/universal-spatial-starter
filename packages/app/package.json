@@ -59,6 +59,7 @@
     "./copy/notifications": "./copy/notifications.ts",
     "./copy/navigation": "./copy/navigation.ts",
     "./navigation/shell-model": "./navigation/shell-model.ts",
+    "./navigation/web-site-model": "./navigation/web-site-model.ts",
     "./navigation/shell-store": "./navigation/shell-store.ts",
     "./screens/shell/NativeShell": "./screens/shell/NativeShell.tsx",
     "./storefront/copy/home": "./storefront/copy/home.ts",
