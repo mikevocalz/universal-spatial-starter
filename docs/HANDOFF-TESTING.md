@@ -697,8 +697,8 @@ These are recorded as not done. A test that hits one is not a new bug; note the 
 | --- | --- | --- |
 | M5 F13 | Fold `@acme/commerce/storefront` into #63's `CommerceProvider` | Two Medusa adapters; the guest status read in 2.2 |
 | M5 F4 | Guest order lookup and guest returns | A guest's confirmation does not survive a reload (M5 DECISIONS 13); guests get 401 on order routes by design |
-| M5 F5 | Order detail route `/orders/[id]` | Orders list without a detail page |
-| M5 F6 | Catalog listings with search, filters and sort on Medusa | The Shop tab renders the Payload home page, not a catalog |
+| M5 F5 | Order detail route `/orders/[id]` | Implemented locally on web and mobile. The signed-in order list opens a private detail view with items, total, delivery, and returns; native screen and Medusa ownership tests passed. |
+| M5 F6 | Catalog listings with search, filters and sort on Medusa | Implemented and verified in the local Chromium storefront and against Medusa. |
 | M5 F7 | Revalidation on inventory changes | Cached web pages show stale stock until the browser read |
 | M5 F8 | Apple Pay and Google Pay in PaymentSheet | Not offered |
 | M5 F10, M4 F7 | Per-IP rate limits at the edge for `/api/revalidate`, cart updates and slot holds | No 429s from these routes |
@@ -719,7 +719,7 @@ These are recorded as not done. A test that hits one is not a new bug; note the 
 | W7 D4 | AR does not retexture by fabric | M6 D3 fails as built; the fabric shows as text |
 | W7 open | Focus after removing or adding a piece; arrow keys in the configurator's material radio group; `ModelStage` links move to the buy box | Keyboard and screen-reader rows on those spots may fail |
 | W7 REVIEW | `touch-action` read at touchstart | The first drag on a phone browser may scroll the page |
-| W8 known limits | Messages with identical `createdAt` milliseconds can be skipped by a stream cursor; web prerenders id 0 for `/inbox/[id]` and `/consultations/[id]/call` ("not available"); `maxDuration = 300` may not be honoured by the host | Rare missing message until reload; id 0 pages |
+| W8 known limits | Same-millisecond replay is fixed locally. Web prerenders a non-user id 0 shell for `/inbox/[id]` and `/consultations/[id]/call`; the server checks ownership for real ids. `maxDuration = 300` may not be honoured by the host. | Hosted call/stream duration still needs a hosted test. |
 | W4 | `migrate:down` of the initial migration fails; Android passkey origin | W4-4, W4-5 |
 | W3 | "Close" and "Drag handle" are English literals | i18n checks will flag them |
 | M6 | `expo export --platform web` fails in `skia-wasm` | CI8 |
@@ -734,3 +734,4 @@ The older tables above are historical. The ATELIER branch was exercised locally 
 - Studio+ access and expiry, room count and finish limits, and standard and high-resolution export were exercised against local Postgres. Catalog fallback and inventory behavior were also tested against Medusa rather than inferred from fixture screenshots.
 - The Postgres-only Medusa infrastructure suite passed 17/17. Real provider and device gates are separate: Stripe test-mode cards/wallets and RevenueCat sandbox purchase/restore, provider-backed calls/uploads/sign-in/email, and the physical AR and device flows in the individual handoffs are not signed off. Native render tests do not substitute for a built simulator or physical device run. The feature follow-ups in section 6 are not implicitly closed by this pass.
 - W8 Inbox pagination and reconnect replay now preserve messages that share a timestamp. A real Postgres regression verified 55 messages with identical timestamps can be paged in both directions without skips. The iOS camera purpose string now explains AR placement and measuring in source; the native permission alert was not run.
+- M5 F5: `315f33a3` adds the signed-in order detail screen to both web and mobile. Forty route bindings and all 29 navigation checks passed; the native account/commerce suite passed 10/10, including signed-out, owner, and unavailable cases. The newly added local web route returned 200. This is not the deferred guest lookup or guest return feature.
