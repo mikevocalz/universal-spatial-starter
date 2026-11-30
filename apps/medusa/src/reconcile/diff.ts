@@ -26,7 +26,7 @@ export type ReconcileFinding =
       medusa_id: string
       payload_id: string
       handle: string
-      /** In Medusa, absent from the Payload document. */
+      /** In Medusa, absent from the Payload document. Lists in this finding stop at 50 entries. */
       missing_variant_ids: string[]
       /** In the Payload document, absent from Medusa (or with no Medusa id: listed as null). */
       extra_variant_ids: (string | null)[]
@@ -44,6 +44,12 @@ export type ReconcileCounts = {
 
 const byKey = (a: string, b: string) => a.localeCompare(b)
 
+/** Per-finding caps, so a stored report row stays small whatever editors type into Payload. */
+const MAX_TEXT = 200
+const MAX_IDS = 50
+const clip = (text: string) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}…` : text)
+const clipOrNull = (text: string | null) => (text === null ? null : clip(text))
+
 /**
  * Compares the two catalogs. The variant title Payload stores is the one the
  * sync writes (`variant.title ?? variant.id`, steps/sync-payload-documents.ts),
@@ -57,9 +63,9 @@ export function diffCatalog(medusa: MedusaCatalogProduct[], payload: PayloadCata
 
   for (const doc of payload) {
     if (!doc.medusaId) {
-      orphans.push({ kind: "orphaned_in_payload", payload_id: doc.id, medusa_id: null, handle: doc.handle })
+      orphans.push({ kind: "orphaned_in_payload", payload_id: clip(doc.id), medusa_id: null, handle: clipOrNull(doc.handle) })
     } else if (!medusaIds.has(doc.medusaId)) {
-      orphans.push({ kind: "orphaned_in_payload", payload_id: doc.id, medusa_id: doc.medusaId, handle: doc.handle })
+      orphans.push({ kind: "orphaned_in_payload", payload_id: clip(doc.id), medusa_id: clip(doc.medusaId), handle: clipOrNull(doc.handle) })
     } else {
       docsByMedusaId.set(doc.medusaId, doc)
     }
@@ -98,9 +104,12 @@ export function diffCatalog(medusa: MedusaCatalogProduct[], payload: PayloadCata
         medusa_id: product.id,
         payload_id: doc.id,
         handle: product.handle,
-        missing_variant_ids: missingVariants.sort(byKey),
-        extra_variant_ids: extra.sort((a, b) => byKey(a ?? "", b ?? "")),
-        title_mismatches: titles.sort((a, b) => byKey(a.variant_id, b.variant_id)),
+        missing_variant_ids: missingVariants.sort(byKey).slice(0, MAX_IDS),
+        extra_variant_ids: extra.sort((a, b) => byKey(a ?? "", b ?? "")).slice(0, MAX_IDS).map(clipOrNull),
+        title_mismatches: titles
+          .sort((a, b) => byKey(a.variant_id, b.variant_id))
+          .slice(0, MAX_IDS)
+          .map((t) => ({ ...t, medusa_title: clip(t.medusa_title), payload_title: clipOrNull(t.payload_title) })),
       })
     }
   }

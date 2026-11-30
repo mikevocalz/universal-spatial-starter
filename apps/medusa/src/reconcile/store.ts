@@ -7,8 +7,8 @@ import type { ReconcileCounts, ReconcileFinding } from "./diff"
 // migration script src/migration-scripts/payload-reconcile-report.ts creates.
 // Reads and writes go through Medusa's knex connection
 // (ContainerRegistrationKeys.PG_CONNECTION) with bound parameters only.
-// A table instead of a custom module keeps medusa-config.ts untouched while
-// the Postgres-only infrastructure work (#73) owns it.
+// A table instead of a custom module: no module registration, no
+// medusa-config.ts change, and the report is plain rows an operator can query.
 
 export const REPORT_TABLE = "payload_reconcile_report"
 

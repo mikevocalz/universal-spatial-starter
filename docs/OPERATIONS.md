@@ -14,7 +14,7 @@ Nothing here has been run against a deployed environment yet. Commands follow th
 | Medusa worker | The same build, `MEDUSA_WORKER_MODE=worker`, `MEDUSA_DISABLE_ADMIN=true` | The same Node host, second process | Medusa's database | Payload REST as a service account (product sync and the nightly reconcile), Stripe |
 | Native apps | `apps/mobile` | App Store, Google Play, Quest and PICO stores (EAS) | None | The storefront origin (`EXPO_PUBLIC_APP_URL`) for sign-in and content, Medusa store API |
 
-Medusa runs its event bus, workflow engine, locking and cache on its own Postgres database. There is no Redis, Valkey or Upstash in this stack. That change is [#73](https://github.com/mikevocalz/universal-spatial-starter/pull/73); until it merges, `main` still carries the older Redis option in `medusa-config.ts`, and production should wait for #73.
+There is no Redis, Valkey or Upstash in this stack. Medusa keeps its event bus (pg-boss), workflow engine, locking and cache in its own Postgres database ([ADR 0013](adr/0013-medusa-on-postgres-only.md)); connection counts, queues and their recovery are in the [Medusa on Postgres runbook](runbooks/medusa-postgres.md).
 
 Data ownership is the one in [ADR 0012](adr/0012-medusa-backend.md): Medusa owns products, prices, stock, carts, orders and payments; Payload owns copy, photographs, materials and 3D models, keyed by `medusaId`. The sync only ever writes Medusa's facts into Payload, never the other way.
 
@@ -50,7 +50,9 @@ curl -H "Authorization: Bearer <admin token>" "$MEDUSA_BACKEND_URL/admin/payload
 curl -H "Authorization: Bearer <admin token>" "$MEDUSA_BACKEND_URL/admin/payload/reconcile/<report id>"
 ```
 
-A report stores up to 1,000 findings (`truncated` is true past that; the counts are always complete). Reports older than 90 days are pruned when a new one is written. Only report rows are pruned; the job never touches a product, variant or document.
+One run happens at a time: the run takes a Locking Module lock for up to 30 minutes, and a second run (another worker, or `pnpm --filter medusa reconcile` during the nightly run) skips without writing. The lock is the Postgres locking provider's (`src/modules/locking-postgres`), so it holds across every Medusa process. Each run needs `pnpm --filter medusa db:migrate` to have created the table; without it the job logs that it could not store its report.
+
+A report stores up to 1,000 findings (`truncated` is true past that; the counts are always complete), and each finding lists at most 50 variant ids. Error text is stored with credentials in URLs and Authorization values redacted. Reports older than 90 days are pruned when a new one is written. Only report rows are pruned; the job never touches a product, variant or document.
 
 ## Variables and secrets
 
@@ -59,12 +61,13 @@ Every variable, with its default, is in the templates: [`.env.example`](../.env.
 | Secret | Held by | Where to set it | Rotating it |
 | --- | --- | --- | --- |
 | Payload `DATABASE_URL` (Neon pooled string) | `apps/web`, `apps/admin-vite` | Vercel, both projects, marked Sensitive | Reset the Neon role password, update both projects, redeploy |
-| Medusa `DATABASE_URL` (Neon pooled string, Medusa's database) | Medusa server and worker | The Node host's secret store | Reset the role password, update both processes together |
+| Medusa `DATABASE_URL` and `DATABASE_URL_UNPOOLED` (Neon pooled and direct strings, Medusa's database) | Medusa server and worker | The Node host's secret store | Reset the role password, update both processes together |
 | `PAYLOAD_SECRET` | `apps/web`, `apps/admin-vite` | Vercel | Signs Payload's own tokens; changing it signs out Payload admin sessions |
 | `BETTER_AUTH_SECRET` | `apps/web`, `apps/admin-vite` | Vercel | Changing it ends every customer session |
 | `JWT_SECRET`, `COOKIE_SECRET` | Medusa server and worker | Node host | Changing them signs out Medusa Admin staff |
 | `PAYLOAD_API_KEY` (a Payload service account's key) | Medusa worker and server | Node host | Payload admin → Settings → Service accounts: issue a new key, set it on Medusa, restart both processes, then revoke the old one |
-| `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET` | Medusa | Node host | Roll the key in the Stripe dashboard; a new webhook endpoint gets a new `whsec_` secret |
+| `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET` | Medusa (payments) | Node host | Roll the key in the Stripe dashboard; a new webhook endpoint gets a new `whsec_` secret |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOKS_SIGNING_SECRET` | `apps/web`, `apps/admin-vite` (Stripe customers, [ADR 0015](adr/0015-commerce-and-stripe-boundary.md)) | Vercel | The same Stripe account as Medusa's key, but its own key and its own endpoint secret |
 | `REVENUECAT_SECRET_API_KEY`, `REVENUECAT_WEBHOOK_AUTH_HEADER` (planned; no code reads them yet) | `apps/web` | Vercel | See [RevenueCat setup](billing/revenuecat.md) |
 | `BUNNY_STORAGE_PASSWORD`, `RESEND_API_KEY`, Apple and Google client secrets | `apps/web`, `apps/admin-vite` | Vercel | In each provider's dashboard |
 | `SENTRY_AUTH_TOKEN` | Builds only | Vercel and EAS secrets | [Sentry setup](observability/sentry.md) |

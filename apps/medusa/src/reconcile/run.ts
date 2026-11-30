@@ -17,7 +17,7 @@ import { type ReconcileState, saveReport } from "./store"
 const PAGE = 200
 /** One run at a time across every Medusa process (Locking Module `acquire`, @medusajs/locking dist/services/locking-module.d.ts). */
 const LOCK_KEY = "payload-reconcile"
-const LOCK_TIMEOUT_SECONDS = 600
+const LOCK_TIMEOUT_SECONDS = 1800
 
 type ProductDoc = PayloadCollectionItem & {
   handle?: string | null
@@ -50,6 +50,15 @@ async function payloadCatalog(payload: PayloadModuleService): Promise<PayloadCat
     medusaId: doc.medusaId ?? null,
     variants: (doc.variants ?? []).map((row) => ({ medusaId: row.medusaId ?? null, title: row.title ?? null })),
   }))
+}
+
+/**
+ * The stored error is shown to admins. PayloadRequestError messages carry no
+ * credentials (modules/payload/service.ts), but a database or fetch error
+ * could carry a URL with a password or an Authorization value.
+ */
+export function redact(message: string): string {
+  return message.replace(/(Bearer|API-Key)\s+\S+/gi, "$1 [redacted]").replace(/\/\/[^/@\s]+@/g, "//[redacted]@")
 }
 
 export type ReconcileOutcome = { id: string; state: ReconcileState } | { id: null; state: "skipped" }
@@ -99,9 +108,15 @@ async function reconcileOnce(container: MedusaContainer, now: () => Date): Promi
     else logger.info(line)
     return { id, state }
   } catch (error) {
-    const message = (error as Error).message
+    const message = redact((error as Error).message ?? String(error)).slice(0, 2000)
     logger.error(`payload-reconcile: the run stopped: ${message}`)
-    const id = await saveReport(container, { state: "failed", started_at, finished_at: now().toISOString(), ...empty, findings: [], error: message.slice(0, 2000) })
-    return { id, state: "failed" }
+    try {
+      const id = await saveReport(container, { state: "failed", started_at, finished_at: now().toISOString(), ...empty, findings: [], error: message })
+      return { id, state: "failed" }
+    } catch (saveError) {
+      // Usually the table is missing: `pnpm --filter medusa db:migrate` has not run.
+      logger.error(`payload-reconcile: could not store the failed report: ${redact((saveError as Error).message)}`)
+      throw saveError
+    }
   }
 }
