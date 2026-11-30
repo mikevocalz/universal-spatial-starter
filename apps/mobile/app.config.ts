@@ -60,7 +60,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     // microphone is for video consultations (W8) only; Camera Lab never records.
     infoPlist: {
       NSCameraUsageDescription:
-        'ATELIER uses the camera for video consultations with our designers, and Camera Lab uses it to find a keyboard in view. Camera Lab frames are analyzed on this device and never saved.',
+        'ATELIER uses the camera to measure your room, preview furniture in your space, and join video consultations with designers. Camera Lab uses it to find a keyboard and analyzes frames on this device without saving them.',
       NSMicrophoneUsageDescription: 'ATELIER uses the microphone so your designer can hear you during a video consultation.',
     },
   },

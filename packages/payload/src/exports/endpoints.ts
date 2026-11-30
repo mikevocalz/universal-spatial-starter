@@ -118,7 +118,7 @@ function cdnHost(): string | null {
  * never decoded. Anything that fails leaves the image out rather than failing
  * the export.
  */
-async function mediaBytes(media: unknown): Promise<Uint8Array | null> {
+export async function mediaBytes(media: unknown): Promise<Uint8Array | null> {
   const raw = isDoc(media) ? text(media.url) : '';
   let url: URL;
   try {

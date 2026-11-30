@@ -861,7 +861,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
         events.filter((e) => e.eventId === refund.event.id).map((e) => [e.name, e.props.reason]),
         [['subscription_cancelled', 'refund']],
       );
-      const exported = await call('/payload-api/room-projects/1/export', { method: 'POST', jar });
+      const exported = await call('/payload-api/room-projects/1/export', { method: 'POST', jar, body: { resolution: 'high' } });
       assert.equal(exported.status, 403);
       const revoked = await payload.find({ collection: 'audit-logs', where: { action: { equals: 'entitlements.revoked' } }, overrideAccess: true, depth: 0 });
       assert.ok(revoked.docs.length >= 1);
@@ -1104,6 +1104,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       const free = await customer('rooms-free@example.com');
       const created = await call('/payload-api/room-projects', { jar: free.jar, body: { name: 'Living room' } });
       assert.equal(created.status, 201);
+      assert.equal((await payload.count({ collection: 'room-projects', where: { owner: { equals: free.id } }, overrideAccess: true })).totalDocs, 1, 'the room is stored under its actual owner');
       const second = await call('/payload-api/room-projects', { jar: free.jar, body: { name: 'Bedroom' } });
       assert.equal(second.status, 403);
       assert.match(await second.text(), /entitlement_required/);
@@ -1123,12 +1124,22 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(typeof sneakyDoc.owner === 'object' ? (sneakyDoc.owner as { id: number }).id : sneakyDoc.owner, paid.id);
 
       const projectId = ((await created.json()) as { doc: { id: number } }).doc.id;
-      const denied = await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: free.jar });
+      const standard = await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: free.jar });
+      assert.equal(standard.status, 200, await standard.clone().text().catch(() => ''));
+      assert.equal(standard.headers.get('content-type'), 'image/png');
+      const standardPng = Buffer.from(await standard.arrayBuffer());
+      assert.deepEqual([standardPng.readUInt32BE(16), standardPng.readUInt32BE(20)], [1600, 1067]);
+      const denied = await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: free.jar, body: { resolution: 'high' } });
       assert.equal(denied.status, 403);
       assert.deepEqual(await denied.json(), { error: 'entitlement_required', entitlement: 'studio_plus' });
       assert.equal((await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: paid.jar })).status, 404, "another user's project");
       const paidProject = await payload.find({ collection: 'room-projects', where: { owner: { equals: paid.id } }, limit: 1, overrideAccess: true, depth: 0 });
-      assert.equal((await call(`/payload-api/room-projects/${paidProject.docs[0]!.id}/export`, { method: 'POST', jar: paid.jar })).status, 501);
+      const high = await call(`/payload-api/room-projects/${paidProject.docs[0]!.id}/export`, { method: 'POST', jar: paid.jar, body: { resolution: 'high' } });
+      assert.equal(high.status, 200, await high.clone().text().catch(() => ''));
+      assert.equal(high.headers.get('content-type'), 'image/png');
+      const highPng = Buffer.from(await high.arrayBuffer());
+      assert.deepEqual([highPng.readUInt32BE(16), highPng.readUInt32BE(20)], [4800, 3200]);
+      assert.equal((await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST', jar: free.jar, body: { resolution: 'huge' } })).status, 400);
       assert.equal((await call(`/payload-api/room-projects/${projectId}/export`, { method: 'POST' })).status, 401);
     });
 
@@ -1149,6 +1160,58 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       const patched = await call(`/payload-api/entitlements/${row!.id}`, { method: 'PATCH', jar: owner.jar, body: { expiresAt: day(9999) } });
       assert.equal(patched.status, 403);
       assert.equal((await me(other.jar)).body.entitlements.studio_plus!.active, false);
+    });
+
+    it('gates new premium room finishes and lighting without removing a lapsed owner’s existing piece', async () => {
+      const free = await customer('rooms-studio-free@example.com');
+      const paid = await customer('rooms-studio-paid@example.com');
+      const standard = await payload.create({ collection: 'materials', data: { name: 'Oak', key: 'fixture-standard-oak', family: 'wood' }, overrideAccess: true });
+      const premium = await payload.create({ collection: 'materials', data: { name: 'Walnut', key: 'fixture-premium-walnut', family: 'wood', premium: true }, overrideAccess: true });
+      const productFor = (suffix: string) => payload.create({
+        collection: 'products',
+        data: { title: `Studio chair ${suffix}`, handle: `studio-fixture-chair-${suffix}`, medusaId: `prod_studio_fixture_${suffix}`, category: 'living', designNote: 'A test fixture for a small wood chair.', materials: [standard.id, premium.id], dimensionsMm: { width: 600, depth: 700, height: 800 }, _status: 'published' },
+        overrideAccess: true,
+      });
+      const [chair, otherChair] = [await productFor('first'), await productFor('second')];
+      const piece = { product: chair.id, materialKey: standard.key, xMm: 1000, yMm: 1000, rotationDeg: 0 };
+      const premiumPiece = { ...piece, materialKey: premium.key };
+      const room = (jar: Jar, placements: unknown[]) => call('/payload-api/room-projects', { jar, body: { name: 'Studio fixture', widthMm: 4200, depthMm: 3600, heightMm: 2700, placements } });
+      const createFree = await room(free.jar, [piece]);
+      assert.equal(createFree.status, 201, await createFree.clone().text());
+      const freePath = `/payload-api/room-projects/${((await createFree.json()) as { doc: { id: number } }).doc.id}`;
+      const update = (path: string, jar: Jar, body: unknown) => call(path, { method: 'PATCH', jar, body });
+      const denied = async (response: Response, feature: 'premium-materials' | 'lighting') => {
+        assert.equal(response.status, 403, await response.clone().text());
+        const body = await response.json() as { errors: { data?: unknown }[] };
+        assert.deepEqual(body.errors[0]?.data, { error: 'entitlement_required', entitlement: 'studio_plus', feature });
+      };
+      await denied(await update(freePath, free.jar, { placements: [premiumPiece] }), 'premium-materials');
+      const untouched = await (await call(freePath, { jar: free.jar })).json() as { placements: { materialKey: string }[] };
+      assert.equal(untouched.placements[0]?.materialKey, standard.key);
+      await denied(await update(freePath, free.jar, { lighting: { preset: 'warm', hour: 17 } }), 'lighting');
+      assert.equal((await update(freePath, free.jar, { lighting: { preset: null, hour: null } })).status, 200);
+
+      setSubscription(paid.id, { expires_date: day(30) });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', paid.id));
+      const exportPiece = (jar: Jar | undefined, body: unknown) => call('/payload-api/exports/piece', { jar, body });
+      assert.equal((await exportPiece(undefined, { product: chair.id })).status, 401);
+      assert.equal((await exportPiece(free.jar, { product: chair.id, materialKey: 'not-offered' })).status, 400);
+      assert.equal((await exportPiece(free.jar, { product: chair.id, resolution: 'high' })).status, 403);
+      const pieceHigh = await exportPiece(paid.jar, { product: chair.id, materialKey: premium.key, resolution: 'high' });
+      assert.equal(pieceHigh.status, 200);
+      assert.equal(pieceHigh.headers.get('content-type'), 'image/png');
+      const piecePng = Buffer.from(await pieceHigh.arrayBuffer());
+      assert.deepEqual([piecePng.readUInt32BE(16), piecePng.readUInt32BE(20)], [4800, 3200]);
+      const createPaid = await room(paid.jar, [premiumPiece]);
+      assert.equal(createPaid.status, 201, await createPaid.clone().text());
+      const paidPath = `/payload-api/room-projects/${((await createPaid.json()) as { doc: { id: number } }).doc.id}`;
+      for (const hour of [5, 21, 12.5]) assert.equal((await update(paidPath, paid.jar, { lighting: { preset: 'warm', hour } })).status, 400);
+      assert.equal((await update(paidPath, paid.jar, { lighting: { preset: 'warm', hour: 17 } })).status, 200);
+      setSubscription(paid.id, null);
+      await rcWebhook(rcEvent('EXPIRATION', paid.id));
+      assert.equal((await update(paidPath, paid.jar, { name: 'Moved chair', placements: [{ ...premiumPiece, xMm: 1100 }] })).status, 200);
+      await denied(await update(paidPath, paid.jar, { placements: [premiumPiece, { ...premiumPiece, xMm: 2000 }] }), 'premium-materials');
+      await denied(await update(paidPath, paid.jar, { placements: [{ ...premiumPiece, product: otherChair.id }] }), 'premium-materials');
     });
 
     it('keeps analytics consent off by default and always on the caller', async () => {

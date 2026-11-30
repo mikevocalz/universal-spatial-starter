@@ -265,16 +265,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "payload"."consultation_slots_rels" CASCADE;
   DROP TABLE "payload"."push_tokens" CASCADE;
   DROP TABLE "payload"."push_tokens_rels" CASCADE;
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_conversations_fk";
-  
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_messages_fk";
-  
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_quotes_fk";
-  
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_consultation_slots_fk";
-  
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_push_tokens_fk";
-  
+  -- The CASCADE drops above already remove the document-lock FKs.
   DROP INDEX "payload"."payload_locked_documents_rels_conversations_id_idx";
   DROP INDEX "payload"."payload_locked_documents_rels_messages_id_idx";
   DROP INDEX "payload"."payload_locked_documents_rels_quotes_id_idx";

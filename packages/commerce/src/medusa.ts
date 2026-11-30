@@ -10,7 +10,8 @@
 //   fulfillment.listCartOptions                  shipping options for the cart
 //   payment.initiatePaymentSession               Medusa creates the PaymentIntent
 //   cart.complete                                Medusa authorizes and creates the order
-//   order.retrieve                               order and payment status
+//   order.retrieve                               signed-in order lookup
+//   client.fetch('/store/carts/:id/checkout-status') checkout-only payment status
 //   client.fetch('/store/returns')               return request (no SDK method in 2.23.1)
 //   client.fetch('/store/carts/:id/delivery-slots') and '/delivery-slot'
 //                                                white-glove slots and holds
@@ -87,6 +88,7 @@ const PRODUCT_FIELDS = 'id,handle,title,description,thumbnail,*variants,*variant
 const CART_FIELDS =
   'id,currency_code,region_id,email,completed_at,subtotal,item_subtotal,discount_total,shipping_total,tax_total,total,*items,*shipping_methods,shipping_address.id';
 const ORDER_FIELDS = 'id,display_id,status,payment_status,total,currency_code';
+type ReceiptOrder = Pick<HttpTypes.StoreOrder, 'id' | 'display_id' | 'status' | 'payment_status' | 'total' | 'currency_code'>;
 
 /** Reads `status` and `message` off whatever the SDK threw. */
 function toCommerceError(error: unknown, what: string): CommerceError {
@@ -193,6 +195,14 @@ export function createMedusaCommerce(options: MedusaCommerceOptions, sdkFactory:
     } catch (error) {
       throw toCommerceError(error, what);
     }
+  };
+
+  const readCheckoutReceipt = async (cartId: string, orderId: string): Promise<ReceiptOrder> => {
+    const { order } = await call('Retrieve checkout receipt', (c, h) =>
+      c.client.fetch<{ order: ReceiptOrder }>(`/store/carts/${encodeURIComponent(cartId)}/checkout-status`, { headers: h }),
+    );
+    if (order.id !== orderId) throw new CommerceError('not_found', 'Checkout receipt not found.', { status: 404 });
+    return order;
   };
 
   const shippingOptionsFor = async (cartId: string): Promise<ShippingOption[]> => {
@@ -341,14 +351,10 @@ export function createMedusaCommerce(options: MedusaCommerceOptions, sdkFactory:
       const result = await call('Complete cart', (c, h) => c.store.cart.complete(cartId, { fields: ORDER_FIELDS }, h));
       if (result.type === 'order') {
         const { order } = result;
-        // The complete route reads the new order with a plain query, which
-        // leaves out the computed `payment_status` (store/carts/[id]/complete/
-        // route.ts in 2.23.1). The order route computes it, so read it there;
-        // if that read fails, the order exists and the poll reads it next.
-        const settledOrder = await call('Retrieve order', (c, h) => c.store.order.retrieve(order.id, { fields: ORDER_FIELDS }, h)).then(
-          (r) => r.order,
-          () => order,
-        );
+        // Medusa's complete route omits the computed payment status. Keep
+        // polling it with the original cart instead of opening the protected
+        // order-detail route to guests. Never infer payment from order creation.
+        const settledOrder = await readCheckoutReceipt(cartId, order.id).catch(() => order);
         return {
           orderId: settledOrder.id,
           displayId: settledOrder.display_id === undefined || settledOrder.display_id === null ? null : String(settledOrder.display_id),
@@ -371,9 +377,12 @@ export function createMedusaCommerce(options: MedusaCommerceOptions, sdkFactory:
       };
     },
 
-    async getOrderStatus(orderId: string): Promise<OrderStatus> {
+    async getOrderStatus(orderId: string, checkoutCartId?: string): Promise<OrderStatus> {
       assertId(orderId, 'orderId');
-      const { order } = await call('Retrieve order', (c, h) => c.store.order.retrieve(orderId, { fields: ORDER_FIELDS }, h));
+      if (checkoutCartId !== undefined) assertId(checkoutCartId, 'cartId');
+      const order = checkoutCartId === undefined
+        ? (await call('Retrieve order', (c, h) => c.store.order.retrieve(orderId, { fields: ORDER_FIELDS }, h))).order
+        : await readCheckoutReceipt(checkoutCartId, orderId);
       return {
         orderId: order.id,
         displayId: order.display_id === undefined || order.display_id === null ? null : String(order.display_id),

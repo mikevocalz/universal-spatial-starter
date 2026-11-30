@@ -20,8 +20,8 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
         assert.deepEqual(ids(model.rail), ids(model.tabs), 'rail and tabs list the same destinations');
         assert.deepEqual(ids(model.actions), session ? ['search', 'bag', 'notifications'] : ['search', 'bag']);
         const drawerIds = model.drawer.flatMap((section) => ids(section.entries));
-        const shopping = session ? ['wishlist', 'orders', 'order-tracking', 'returns'] : ['wishlist'];
-        assert.deepEqual(drawerIds, production ? shopping : [...shopping, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
+        const services = session ? ['wishlist', 'orders', 'order-tracking', 'returns', 'consultations'] : ['wishlist'];
+        assert.deepEqual(drawerIds, production ? services : [...services, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
         for (const id of drawerIds) assert.ok(!PRIMARY.includes(id), `the drawer repeats ${id}`);
       }
     }

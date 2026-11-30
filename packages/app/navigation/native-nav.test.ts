@@ -30,8 +30,9 @@ test('planned entries are dropped even when a host is handed the raw registry', 
 
 test('drawer sections keep registry order and drop groups with no live item', () => {
   const sections = toNativeNavSections(drawerSections(context));
-  assert.deepEqual(sections.map((section) => section.id), ['labs']);
-  assert.deepEqual(sections[0]?.items.map((item) => item.id), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
+  assert.deepEqual(sections.map((section) => section.id), ['shopping', 'labs']);
+  assert.deepEqual(sections[0]?.items.map((item) => item.id), ['wishlist']);
+  assert.deepEqual(sections[1]?.items.map((item) => item.id), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
   const planned = { id: 'shopping' as const, label: 'Shopping services', entries: [entry({ id: 'wishlist', path: '/wishlist', status: 'planned' })] };
   assert.deepEqual(toNativeNavSections([planned]), []);
 });

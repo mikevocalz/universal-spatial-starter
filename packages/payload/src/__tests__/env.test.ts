@@ -64,11 +64,16 @@ describe('publicLeaks', () => {
   });
 
   it('catches any public name that reads like a secret', () => {
-    assert.deepEqual(publicLeaks({ NEXT_PUBLIC_GOOGLE_CLIENT_SECRET: 'x', EXPO_PUBLIC_APPLE_PRIVATE_KEY: 'x', NEXT_PUBLIC_POSTGRES_HOST: 'x', EXPO_PUBLIC_MAPBOX_TOKEN: 'pk' }), [
+    assert.deepEqual(publicLeaks({ NEXT_PUBLIC_GOOGLE_CLIENT_SECRET: 'x', EXPO_PUBLIC_APPLE_PRIVATE_KEY: 'x', NEXT_PUBLIC_POSTGRES_HOST: 'x' }), [
       'EXPO_PUBLIC_APPLE_PRIVATE_KEY',
       'NEXT_PUBLIC_GOOGLE_CLIENT_SECRET',
       'NEXT_PUBLIC_POSTGRES_HOST',
     ]);
+  });
+
+  it('allows the intentional Mapbox public token, never its secret token', () => {
+    assert.deepEqual(publicLeaks({ EXPO_PUBLIC_MAPBOX_TOKEN: ['pk', 'publicPayload', 'publicSignature'].join('.') }), []);
+    assert.deepEqual(publicLeaks({ EXPO_PUBLIC_MAPBOX_TOKEN: ['sk', 'privatePayload', 'privateSignature'].join('.') }), ['EXPO_PUBLIC_MAPBOX_TOKEN']);
   });
 
   it('catches a connection string under any public name', () => {

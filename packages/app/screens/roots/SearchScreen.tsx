@@ -1,7 +1,11 @@
 'use client';
-import { searchCopy } from '../../copy/search';
-import { RootEmptyState } from './RootEmptyState';
+import { ScrollView } from '@acme/ui/tw';
+import { CatalogSection } from '../commerce/CatalogSection';
 
 export function SearchScreen() {
-  return <RootEmptyState id="search" copy={searchCopy} exit="shop" />;
+  return (
+    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
+      <CatalogSection title="Find furniture" />
+    </ScrollView>
+  );
 }

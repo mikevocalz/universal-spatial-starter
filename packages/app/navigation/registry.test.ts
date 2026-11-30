@@ -22,17 +22,20 @@ test('the shipped registry is well formed', () => {
   assert.deepEqual(registryProblems(), []);
 });
 
-test('live routes: the starter labs, the W1 direction renders, the five tab roots, the three header actions, the account sign-in screens, membership, Analytics and privacy and the product page', () => {
+test('live routes cover the ATELIER storefront, rooms, design services and account', () => {
   const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
     '/shop', '/spaces', '/showroom', '/inbox', '/account',
     '/search', '/bag', '/notifications',
+    '/wishlist', '/orders', '/track', '/returns', '/consultations',
+    '/spaces/[id]', '/spaces/measure', '/showroom/[slug]', '/inbox/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
     '/account/membership', '/account/membership/plans',
     '/account/privacy',
-    '/products/[slug]',
+    '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
+    '/checkout', '/checkout/confirm-order', '/consultations/[id]/call',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
   assert.equal(labs.length, 8);
@@ -44,7 +47,10 @@ test('live routes: the starter labs, the W1 direction renders, the five tab root
     assert.deepEqual(entry.surfaces, ['stack']);
     assert.deepEqual(entry.apps, ['web']);
   }
-  for (const entry of live.filter((e) => !e.flag)) assert.deepEqual(entry.apps, ['mobile', 'web'], entry.id);
+  for (const entry of live.filter((e) => !e.flag)) {
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar';
+    assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : ['mobile', 'web'], entry.id);
+  }
 });
 
 test('tab entries carry no gate, because native tabs are static', () => {
@@ -67,10 +73,10 @@ test('every live route names the Payload global that will hold its copy', () => 
 test('labs is on in development and off in production', () => {
   assert.equal(featureFlags({ production: false }).labs, true);
   assert.equal(featureFlags({ production: true }).labs, false);
-  assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
-  assert.deepEqual(navigationFor('drawer', prod), []);
+  assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive', 'wishlist']);
+  assert.deepEqual(ids(navigationFor('drawer', prod)), ['wishlist']);
   assert.deepEqual(ids(navigationFor('tab', prod)), ['shop', 'spaces', 'showroom', 'inbox', 'account']);
-  assert.deepEqual(drawerSections(prod), []);
+  assert.deepEqual(drawerSections(prod).map((section) => [section.id, ids(section.entries)]), [['shopping', ['wishlist']]]);
 });
 
 test('planned routes reach no nav surface, whatever the flags or session', () => {

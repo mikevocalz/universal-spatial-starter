@@ -54,12 +54,23 @@ const pieceKey = (p: PlacementInput) => `${String(ownerOf(p.product))}:${String(
 
 /**
  * Studio+ finishes this save adds. A piece already saved in a premium finish
- * keeps it after a membership ends: only new product-and-finish pairs count,
- * so a lapsed member can still rename, move or share the room.
+ * keeps it after a membership ends: the saved quantity of each product and
+ * finish survives, not extra copies. A lapsed member can still rename, move
+ * or share the room.
  */
 async function addedPremium(req: PayloadRequest, placements: readonly PlacementInput[], before: readonly PlacementInput[]): Promise<boolean> {
-  const kept = new Set(before.map(pieceKey));
-  const added = placements.filter((p) => !kept.has(pieceKey(p)) && typeof p.materialKey === 'string');
+  const kept = new Map<string, number>();
+  for (const placement of before) {
+    const key = pieceKey(placement);
+    kept.set(key, (kept.get(key) ?? 0) + 1);
+  }
+  const added = placements.filter((placement) => {
+    const key = pieceKey(placement);
+    const remaining = kept.get(key) ?? 0;
+    if (remaining === 0) return typeof placement.materialKey === 'string';
+    kept.set(key, remaining - 1);
+    return false;
+  });
   if (added.length === 0) return false;
   const premium = await premiumKeys(req, [...new Set(added.map((p) => p.materialKey as string))]);
   return added.some((p) => premium.has(p.materialKey as string));
@@ -134,7 +145,10 @@ async function catalogProblems(req: PayloadRequest, placements: readonly Placeme
 
 const checkRoom: CollectionBeforeChangeHook = async ({ data, originalDoc, req, operation }) => {
   const admin = readRole(req.user) === 'admin';
-  const owner = roomOwner(data, originalDoc as Record<string, unknown> | undefined, req, admin);
+  // Payload v4 passes an empty originalDoc even on create, and a duplicate's
+  // source is not a previously owned room. Only an update uses old fields.
+  const previous = operation === 'update' ? originalDoc : undefined;
+  const owner = roomOwner(data, previous as Record<string, unknown> | undefined, req, admin);
   const studioPlus = admin || (owner !== undefined && (await holdsEntitlement(req, owner, 'studio_plus')));
 
   if (operation === 'create' && owner !== undefined && !admin) {
@@ -146,14 +160,14 @@ const checkRoom: CollectionBeforeChangeHook = async ({ data, originalDoc, req, o
   }
 
   // Studio+ finishes (`premium-materials`): previewing is open, saving a new one into a room is not.
-  const before = (Array.isArray(originalDoc?.placements) ? originalDoc.placements : []) as PlacementInput[];
+  const before = (Array.isArray(previous?.placements) ? previous.placements : []) as PlacementInput[];
   if (!studioPlus && Array.isArray(data.placements) && (await addedPremium(req, data.placements as PlacementInput[], before))) throw new EntitlementRequiredError('premium-materials');
 
   // Lighting simulation (`lighting`): a Free save may turn it off or leave it as it was, never set a new one.
   if (data.lighting !== undefined && data.lighting !== null && (typeof data.lighting !== 'object' || Array.isArray(data.lighting))) throw new APIError('Lighting must be a preset and an hour.', 400, undefined, true);
   if (!studioPlus && data.lighting) {
     // Judged on the stored value merged with this change, so a partial PATCH ({ hour }) counts too.
-    const before = lightingOf(originalDoc?.lighting);
+    const before = lightingOf(previous?.lighting);
     const merged = { ...(before ?? {}), ...(data.lighting as Lighting) };
     if (merged.preset !== undefined && merged.preset !== null && typeof merged.preset !== 'string') throw new APIError('Lighting must be a preset and an hour.', 400, undefined, true);
     const next = lightingKey(merged);
@@ -161,18 +175,18 @@ const checkRoom: CollectionBeforeChangeHook = async ({ data, originalDoc, req, o
   }
 
   // A PATCH that changes only the size is checked against the stored pieces too.
-  const room = { widthMm: Number(data.widthMm ?? originalDoc?.widthMm), depthMm: Number(data.depthMm ?? originalDoc?.depthMm) };
+  const room = { widthMm: Number(data.widthMm ?? previous?.widthMm), depthMm: Number(data.depthMm ?? previous?.depthMm) };
   const step = studioPlus ? ADVANCED_ROTATION_STEP : FREE_ROTATION_STEP;
-  const source = Array.isArray(data.placements) ? data.placements : Array.isArray(originalDoc?.placements) ? originalDoc.placements : [];
+  const source = Array.isArray(data.placements) ? data.placements : before;
   const placements = source as PlacementInput[];
   const problems = [...new Set(placements.flatMap((placement) => placementProblems(room, placement, step)))];
   if (Array.isArray(data.placements)) problems.push(...new Set(await catalogProblems(req, placements)));
   if (problems.length > 0) throw new APIError(problems.join(' '), 400, { problems }, true);
 
   // The share time is the server's: set when sharing turns on, cleared when it turns off.
-  const shared = data.sharedWithDesigner ?? originalDoc?.sharedWithDesigner;
+  const shared = data.sharedWithDesigner ?? previous?.sharedWithDesigner;
   if (shared !== true) data.sharedAt = null;
-  else data.sharedAt = originalDoc?.sharedWithDesigner === true ? (originalDoc.sharedAt ?? null) : new Date().toISOString();
+  else data.sharedAt = previous?.sharedWithDesigner === true ? (previous.sharedAt ?? null) : new Date().toISOString();
   return data;
 };
 

@@ -108,6 +108,12 @@ test('medusa: completion maps "requires more" and authorization failures, and or
   fake.settle(quote.cartId, 'succeeded');
   const order = await provider.completeCheckout(quote.cartId);
   assert.equal(order.state, 'paid');
+  assert.ok(fake.calls.some((call) => call.method === `fetch GET /store/carts/${quote.cartId}/checkout-status`));
+  assert.ok(!fake.calls.some((call) => call.method === 'order.retrieve'), 'checkout never uses the signed-in order route');
+  assert.deepEqual({ ...await provider.getOrderStatus(order.orderId!, quote.cartId), cartId: quote.cartId }, order);
+  await assert.rejects(provider.getOrderStatus('order_other', quote.cartId), { code: 'not_found' });
+  const otherCart = await provider.createCart();
+  await assert.rejects(provider.getOrderStatus(order.orderId!, otherCart.cartId), { code: 'not_found' });
   for (const [status, state] of [
     ['captured', 'paid'],
     // Authorized in full, captured in part (a split shipment): paid.

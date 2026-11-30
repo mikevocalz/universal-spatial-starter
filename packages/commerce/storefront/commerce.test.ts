@@ -61,6 +61,24 @@ function keys(value: unknown, out = new Set<string>()): Set<string> {
 const MONEY_KEYS = ['price', 'amount', 'unit_price', 'total', 'subtotal', 'discount_total', 'tax_total', 'calculated_price'];
 
 describe('createCommerceClient', () => {
+  it('sends catalog search, sort and category before paging', async () => {
+    reply = (request) => request.path === '/store/product-categories'
+      ? { product_categories: [{ id: 'pcat_living', name: 'Living' }] }
+      : { products: [{ id: 'prod_1', handle: 'arc-sofa' }, { id: 'prod_2', handle: 'arc-chair' }], count: 15 };
+    const api = client();
+    assert.deepEqual(await api.products.categories(), [{ id: 'pcat_living', name: 'Living' }]);
+    assert.equal((await api.products.list({ query: '  Arc  ', categoryId: 'pcat_living', order: 'name-desc', offset: 12 })).nextOffset, 14);
+    const read = calls.find((c) => c.path === '/store/products')!;
+    assert.equal(read.query.get('q'), 'Arc');
+    assert.ok(read.query.toString().includes('pcat_living'));
+    assert.equal(read.query.get('order'), '-title');
+    assert.equal(read.query.get('offset'), '12');
+    assert.equal(read.query.get('region_id'), 'reg_us');
+    assert.equal(read.headers.get('x-publishable-api-key'), 'pk_web');
+    reply = () => ({ products: [], count: 15 });
+    assert.equal((await api.products.list({ offset: 15 })).nextOffset, null);
+  });
+
   it('asks for the Payload content, the region price and the stock on a product read', async () => {
     reply = () => ({ products: [{ id: 'prod_1', handle: 'arc-sofa' }] });
     const product = await client().products.byHandle('arc-sofa');
@@ -111,6 +129,22 @@ describe('createCommerceClient', () => {
 });
 
 describe('createBagStore', () => {
+  it('adds two room pieces as one variant line and reports a missing piece', async () => {
+    reply = (request) => request.path.endsWith('/room-lines') ? { cart: cartWith([line('oak', 2)]) } : { cart: cartWith([]) };
+    const api = client();
+    const bag = createBagStore({ client: async () => api, storage: memoryStorage() });
+    const product = { title: 'Oak chair', variants: [{ medusaId: 'variant_oak', optionValues: [{ value: 'oak' }] }] };
+    const result = await bag.getState().addRoomDocToBag({
+      placements: [{ product, materialKey: 'oak' }, { product: { ...product }, materialKey: 'oak' }, { product: null, materialKey: 'oak' }],
+    });
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.skipped, [{ title: 'A piece', reason: 'This piece is no longer in the shop.' }]);
+    const requests = calls.filter((request) => request.path.endsWith('/room-lines'));
+    assert.equal(requests.length, 1);
+    assert.deepEqual(requests[0]?.body, { items: [{ variant_id: 'variant_oak', quantity: 2 }] });
+    assert.equal(bag.getState().count, 2);
+  });
+
   it('creates the cart on the first add and keeps only its id, count and owner on the device', async () => {
     reply = (call) => (call.method === 'POST' && call.path === '/store/carts' ? { cart: cartWith([]) } : { cart: cartWith([line('a', 2)]) });
     const storage = memoryStorage();

@@ -724,3 +724,13 @@ These are recorded as not done. A test that hits one is not a new bug; note the 
 | W3 | "Close" and "Drag handle" are English literals | i18n checks will flag them |
 | M6 | `expo export --platform web` fails in `skia-wasm` | CI8 |
 | M6 D2 | With several options per product, the first variant carrying the material wins | Multi-option products may pick an unexpected variant for a room line |
+
+## Nov. 30 local follow-through
+
+The older tables above are historical. The ATELIER branch was exercised locally with Node 24.22.3, pnpm 12.22.0, and isolated Postgres 18 test databases, without Redis. No production systems, credentials, or paid builds were used.
+
+- Chromium: loaded the seeded catalog, searched for Arc Modular Sofa, used category and sorting controls, opened the product, added it to the bag, and completed a guest checkout and confirmation with Medusa's test provider. The order is synthetic and no payment was charged. The local Mac preview is `http://127.0.0.1:3300/shop` while its development services are running.
+- The guest receipt uses the completed cart to fetch a reduced confirmation. Full order reads, tracking, and returns remain account-owner-only. This is not the deferred order lookup by email and order number, or a durable guest receipt after reload.
+- Studio+ access and expiry, room count and finish limits, and standard and high-resolution export were exercised against local Postgres. Catalog fallback and inventory behavior were also tested against Medusa rather than inferred from fixture screenshots.
+- The Postgres-only Medusa infrastructure suite passed 17/17. Real provider and device gates are separate: Stripe test-mode cards/wallets and RevenueCat sandbox purchase/restore, provider-backed calls/uploads/sign-in/email, and the physical AR and device flows in the individual handoffs are not signed off. Native render tests do not substitute for a built simulator or physical device run. The feature follow-ups in section 6 are not implicitly closed by this pass.
+- W8 Inbox pagination and reconnect replay now preserve messages that share a timestamp. A real Postgres regression verified 55 messages with identical timestamps can be paged in both directions without skips. The iOS camera purpose string now explains AR placement and measuring in source; the native permission alert was not run.

@@ -49,7 +49,7 @@ export function withDpi(png: Uint8Array, dpi: number): Uint8Array {
 
 /** A file name a download keeps: lowercase words joined by hyphens. */
 export function exportFileName(name: string, resolution: ExportResolution): string {
-  const base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'atelier';
+  const base = name.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '') || 'atelier';
   return `${base}-${resolution === 'high' ? 'hires' : 'standard'}.png`;
 }
 

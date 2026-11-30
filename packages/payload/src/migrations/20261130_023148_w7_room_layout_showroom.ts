@@ -166,8 +166,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "payload"."_showroom_rooms_v_version_tour" CASCADE;
   DROP TABLE "payload"."_showroom_rooms_v" CASCADE;
   DROP TABLE "payload"."_showroom_rooms_v_rels" CASCADE;
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_showroom_rooms_fk";
-  
+  -- Dropping showroom_rooms CASCADE already removes the document-lock FK.
   DROP INDEX "payload"."room_projects_shared_with_designer_idx";
   DROP INDEX "payload"."payload_locked_documents_rels_showroom_rooms_id_idx";
   ALTER TABLE "payload"."room_projects" DROP COLUMN "width_mm";
