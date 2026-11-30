@@ -86,6 +86,7 @@ export class PgListener {
   }
 
   private async connect(reconnect = false): Promise<void> {
+    if (this.client) return
     const client = new Client({
       connectionString: this.url,
       application_name: this.applicationName,
@@ -130,9 +131,14 @@ export class PgListener {
     if (this.heartbeat) clearInterval(this.heartbeat)
     client.end().catch(() => undefined)
     this.logger.warn(`[pg-infra] LISTEN connection lost${error instanceof Error ? `: ${error.message}` : ""}; reconnecting`)
+    // Retries go through the same guard as ensureConnected(), so a NOTIFY
+    // that reconnected first is reused and no second session is opened.
     const retry = () => {
-      if (this.closed) return
-      this.connect(true).catch((err) => {
+      if (this.closed || this.client) return
+      this.connecting ??= this.connect(true).finally(() => {
+        this.connecting = undefined
+      })
+      this.connecting.catch((err) => {
         this.backoffMs = Math.min(this.backoffMs * 2, MAX_BACKOFF_MS)
         this.logger.warn(`[pg-infra] LISTEN reconnect failed (${err instanceof Error ? err.message : err}); next try in ${this.backoffMs} ms`)
         setTimeout(retry, this.backoffMs).unref()

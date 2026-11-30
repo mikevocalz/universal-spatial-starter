@@ -218,29 +218,40 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
   }
 
   async releaseGroupedEvents(eventGroupId: string): Promise<void> {
-    // Taking the rows and deleting them is one statement, so two releases of
-    // the same group (a retried workflow step) cannot both publish it.
-    const rows = await this.infra_.query<{ event: string; seq: string }>(
-      `delete from ${INFRA_SCHEMA}.event_group where group_id = $1 and expires_at > now() returning event, seq`,
-      [eventGroupId]
-    )
-    const events = rows
-      .sort((a, b) => Number(a.seq) - Number(b.seq))
-      .map((row) => JSON.parse(row.event) as StagedEvent)
-      .filter((event) => event && event.data)
+    const boss = await this.queues()
+    // The staged rows are deleted and their jobs inserted in one
+    // transaction: a crash between the two cannot lose the group, and two
+    // releases of the same group (a retried workflow step) cannot both
+    // publish it, because the second finds the rows gone or waits on their locks.
+    const events = await this.infra_.transaction(async (client) => {
+      const { rows } = await client.query<{ event: string; seq: string }>(
+        `delete from ${INFRA_SCHEMA}.event_group where group_id = $1 and expires_at > now() returning event, seq`,
+        [eventGroupId]
+      )
+      const staged = rows
+        .sort((a, b) => Number(a.seq) - Number(b.seq))
+        .map((row) => JSON.parse(row.event) as StagedEvent)
+        .filter((event) => event && event.data)
+      const withSubscribers = staged
+        .filter((event) => this.hasSubscribers(event.name))
+        .map((event) => ({
+          ...event,
+          data: { ...event.data, metadata: this.withPublishedAtMetadata(event.data.metadata) },
+        }))
+      const db = { executeSql: (text: string, values?: unknown[]) => client.query(text, values as unknown[]) }
+      for (const { data, opts } of withSubscribers) {
+        const send = this.toSendOptions(opts, data.attempts)
+        if (opts.jobId) send.id = jobUuid(`event:${opts.jobId}`)
+        await boss.send(this.queueName_, data, { ...send, db })
+      }
+      return staged
+    })
     for (const event of events) {
       void this.callInterceptors(
         { name: event.name, data: event.data.data, metadata: event.data.metadata },
         { isGrouped: true, eventGroupId }
       )
     }
-    const withSubscribers = events
-      .filter((event) => this.hasSubscribers(event.name))
-      .map((event) => ({
-        ...event,
-        data: { ...event.data, metadata: this.withPublishedAtMetadata(event.data.metadata) },
-      }))
-    await this.addJobs(withSubscribers)
   }
 
   async clearGroupedEvents(eventGroupId: string, { eventNames }: { eventNames?: string[] } = {}): Promise<void> {
