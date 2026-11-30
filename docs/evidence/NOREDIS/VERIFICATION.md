@@ -2,19 +2,19 @@
 
 The nine production checks for [ADR 0013](../../adr/0013-medusa-on-postgres-only.md). Every one is an integration test in `apps/medusa/integration-tests/infra/postgres-only.spec.ts`, run by `pnpm --filter medusa test:infra` and by the CI `medusa` job against a `postgres:18` service with no Redis service. The suite starts three real `medusa start` processes on one fresh database: servers A and B (`MEDUSA_WORKER_MODE=server`) and worker W (`worker`), and kills them with SIGKILL where a test says so.
 
-Results below are from the CI run on the PR's final head and from the local gate run (Postgres 18 on port 54329, nothing listening on 6379). See the PR for the run links.
+Results below are from CI run [46330828933](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46330828933) on `2fdee84` (`test:infra`: 17 passed, 17 total; `test`: 123 passed, 123 total), and from the local gate run on the same commit (Postgres 18 on port 54329, nothing listening on 6379, the same counts). Later commits on the PR change only documents; the PR's checks show CI on its final head.
 
 | # | Check | Test (`describe › it`) | Result |
 | --- | --- | --- | --- |
-| 1 | Concurrent checkout and inventory protection | `1. concurrent checkout and inventory protection › sells the last unit exactly once when six carts complete at once across two servers` | RESULT_1 |
-| 2 | Payment and webhook idempotency | `2. payment and webhook idempotency › completes the cart once for a signed Stripe webhook and changes nothing when it is replayed` | RESULT_2 |
-| 3 | Persistent event delivery | `3. persistent event delivery › delivers an event emitted while no worker runs, once one starts` and `› redelivers an event whose worker was killed while handling it` | RESULT_3 |
-| 4 | A failed workflow recovers and compensates | `4. a failed workflow recovers and compensates › resumes a workflow after its processes were killed, through its persisted retry job` and `› compensates a workflow whose process was killed mid-step, leaving no half state` | RESULT_4 |
-| 5 | Background job retries | `5. background job retries › retries a failing subscriber with backoff, then dead-letters the event`; scheduled jobs (M4's included) in `5b. scheduled jobs › …` | RESULT_5 |
-| 6 | Multi-instance | `6. multi-instance … › runs one lock holder at a time across both servers`, `› finishes a workflow on the worker and tells the server that started it`, `› shares cache entries and their invalidation between the servers`; events emitted on A and B and handled on W in items 3 and 8 | RESULT_6 |
-| 7 | Restart recovery | `7. restart recovery › frees an execute() lock the moment its holder dies`, `› lets another owner take an acquire() lock once its dead holder's expiry passes`, `› keeps cache entries across a restart`; plus the restarts inside items 3, 4, 5b and 9 | RESULT_7 |
-| 8 | Connection pooling | `8. connection pooling › stays within the configured pools under load` (300 concurrent requests, `pg_stat_activity` sampled every 100 ms, bound `3 × (4 + 3 + 1)`) | RESULT_8 |
-| 9 | Auth and session persistence | `9. auth and session persistence › keeps a staff token valid across a server restart and on the other server` | RESULT_9 |
+| 1 | Concurrent checkout and inventory protection | `1. concurrent checkout and inventory protection › sells the last unit exactly once when six carts complete at once across two servers` | PASS |
+| 2 | Payment and webhook idempotency | `2. payment and webhook idempotency › completes the cart once for a signed Stripe webhook and changes nothing when it is replayed` | PASS |
+| 3 | Persistent event delivery | `3. persistent event delivery › delivers an event emitted while no worker runs, once one starts` and `› redelivers an event whose worker was killed while handling it` | PASS |
+| 4 | A failed workflow recovers and compensates | `4. a failed workflow recovers and compensates › resumes a workflow after its processes were killed, through its persisted retry job` and `› compensates a workflow whose process was killed mid-step, leaving no half state` | PASS |
+| 5 | Background job retries | `5. background job retries › retries a failing subscriber with backoff, then dead-letters the event`; scheduled jobs (M4's included) in `5b. scheduled jobs › …` | PASS |
+| 6 | Multi-instance | `6. multi-instance … › runs one lock holder at a time across both servers`, `› finishes a workflow on the worker and tells the server that started it`, `› shares cache entries and their invalidation between the servers`; events emitted on A and B and handled on W in items 3 and 8 | PASS |
+| 7 | Restart recovery | `7. restart recovery › frees an execute() lock the moment its holder dies`, `› lets another owner take an acquire() lock once its dead holder's expiry passes`, `› keeps cache entries across a restart`; plus the restarts inside items 3, 4, 5b and 9 | PASS |
+| 8 | Connection pooling | `8. connection pooling › stays within the configured pools under load` (300 concurrent requests, `pg_stat_activity` sampled every 100 ms, bound `3 × (4 + 3 + 1)`) | PASS |
+| 9 | Auth and session persistence | `9. auth and session persistence › keeps a staff token valid across a server restart and on the other server` | PASS |
 
 ## What each test proves, and what it does not
 
