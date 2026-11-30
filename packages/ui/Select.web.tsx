@@ -5,6 +5,7 @@ import { View } from './tw';
 import { Select as PrimitiveSelect, Label } from './html';
 import { Text } from './Text';
 import { NeonChevron } from './neon/NeonChevron';
+import { SelectIndicator } from './SelectIndicator';
 import { NEON_FIELD } from './cards/neon-field';
 import { resolveControlTone } from './preset/tones';
 import { collectOptions, selectField, selectPicker, semanticSelect } from './select-look';
@@ -53,10 +54,11 @@ export function Select({
           value={controlled ? current : undefined}
           defaultValue={controlled ? undefined : current}
           onValueChange={onValueChange}
-          className={semantic ? twMerge('appearance-auto', semanticSelect.control, className) : twMerge(
+          className={semantic ? twMerge(semanticSelect.control, className, 'appearance-none pr-14') : twMerge(
             s.select({ className: rounded ? 'rounded-soft' : '' }),
             selectPicker({ tone: toneName, rounded }),
             className,
+            'pr-16',
           )}
         >
           {unmatched ? <option value={current} disabled hidden /> : null}
@@ -64,7 +66,9 @@ export function Select({
             <option key={`${o.value}-${i}`} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</option>
           ))}
         </PrimitiveSelect>
-        {semantic ? null : <NeonChevron tone={toneName} disabled={disabled} className={`pointer-events-none ${s.chevron()}`} />}
+        <SelectIndicator disabled={disabled}>
+          {semantic ? null : <NeonChevron tone={toneName} disabled={disabled} />}
+        </SelectIndicator>
       </View>
       {error ? (
         <Text id={messageId} role="alert" className={semantic ? semanticSelect.error : s.message()}>{error}</Text>

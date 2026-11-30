@@ -10,7 +10,6 @@ export const selectField = /*#__PURE__*/ tv({
     root: NEON_FIELD.root,
     label: NEON_FIELD.label,
     select: `${NEON_FIELD.input} cursor-pointer appearance-none pr-14`,
-    chevron: 'absolute right-2 top-1/2 -translate-y-1/2',
     message: NEON_FIELD.message,
   },
   variants: {
