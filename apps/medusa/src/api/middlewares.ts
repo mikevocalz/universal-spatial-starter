@@ -36,6 +36,11 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"])],
     },
     {
+      matcher: "/store/identity/orders/:id/status",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer"])],

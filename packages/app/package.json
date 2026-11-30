@@ -75,6 +75,7 @@
     "@acme/assets": "workspace:*",
     "@acme/auth": "workspace:*",
     "@acme/camera": "workspace:*",
+    "@acme/commerce": "workspace:*",
     "@acme/observability": "workspace:*",
     "@acme/spatial": "workspace:*",
     "@acme/theme": "workspace:*",

@@ -46,14 +46,14 @@ export const Users: CollectionConfig = {
   // customer id after Medusa confirms the token is this user's.
   endpoints: [medusaLinkEndpoint()],
   hooks: {
-    // The foreign keys on bags, sessions, accounts and passkeys are NOT NULL
-    // with ON DELETE SET NULL (Payload's default for a required
+    // The foreign keys on wishlists, sessions, accounts and passkeys are NOT
+    // NULL with ON DELETE SET NULL (Payload's default for a required
     // relationship), so deleting a user who still owns rows would fail.
     // Their rows go first, in the same transaction.
     beforeDelete: [
       async ({ id, req }) => {
         for (const [collection, field] of [
-          ['bags', 'customer'],
+          ['wishlists', 'customer'],
           ['sessions', 'user'],
           ['accounts', 'user'],
           ['passkeys', 'user'],

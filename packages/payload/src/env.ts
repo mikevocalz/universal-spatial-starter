@@ -30,6 +30,32 @@ export function readBunnyEnv(env: Env): BunnyEnv | undefined {
   return { storageZone, storagePassword, storageRegion: clean(env.BUNNY_STORAGE_REGION), cdnUrl };
 }
 
+/** The storefront's cache revalidation route and the secret it checks. */
+export interface RevalidateEnv {
+  url: string;
+  secret: string;
+}
+
+/**
+ * Both values when `STOREFRONT_REVALIDATE_URL` and `REVALIDATE_SECRET` are
+ * set, otherwise `undefined` (nothing is revalidated). Throws on a URL that is
+ * not http(s), or not https in production, since the secret travels with it.
+ */
+export function readRevalidateEnv(env: Env): RevalidateEnv | undefined {
+  const raw = clean(env.STOREFRONT_REVALIDATE_URL);
+  const secret = clean(env.REVALIDATE_SECRET);
+  if (raw === undefined || secret === undefined) return undefined;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error('STOREFRONT_REVALIDATE_URL must be an absolute http(s) URL.');
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('STOREFRONT_REVALIDATE_URL must be an absolute http(s) URL.');
+  if (env.NODE_ENV === 'production' && url.protocol !== 'https:') throw new Error('STOREFRONT_REVALIDATE_URL must use https in production.');
+  return { url: url.toString(), secret };
+}
+
 /**
  * Public-prefix names a bundler inlines into client code. A database URL or a
  * server secret under one of these would ship to every browser and phone.
@@ -37,7 +63,7 @@ export function readBunnyEnv(env: Env): BunnyEnv | undefined {
 const PUBLIC_PREFIXES = ['NEXT_PUBLIC_', 'EXPO_PUBLIC_'] as const;
 
 /** Server-only names that must never appear under a public prefix. */
-const SERVER_ONLY = ['DATABASE_URL', 'PAYLOAD_SECRET', 'BETTER_AUTH_SECRET', 'BUNNY_STORAGE_PASSWORD', 'RESEND_API_KEY'] as const;
+const SERVER_ONLY = ['DATABASE_URL', 'PAYLOAD_SECRET', 'BETTER_AUTH_SECRET', 'BUNNY_STORAGE_PASSWORD', 'RESEND_API_KEY', 'REVALIDATE_SECRET'] as const;
 
 /** Name parts that mark a value as a secret whatever service it belongs to. */
 const SECRET_NAME = /SECRET|PASSWORD|PRIVATE_KEY|DATABASE|POSTGRES/;
@@ -78,6 +104,7 @@ export interface ServerEnv {
   /** Schema push is development-only and opt-in; production runs migrations. */
   push: boolean;
   bunny: BunnyEnv | undefined;
+  revalidate: RevalidateEnv | undefined;
 }
 
 /**
@@ -97,6 +124,8 @@ export function readServerEnv(env: Env): ServerEnv {
   const payloadSecret = clean(env.PAYLOAD_SECRET);
   const push = env.PAYLOAD_PUSH === 'true';
   const bunny = readBunnyEnv(env);
+  // Read here so a malformed URL stops the start instead of failing every save.
+  const revalidate = readRevalidateEnv(env);
 
   if (isProduction) {
     const missing: string[] = [];
@@ -113,5 +142,6 @@ export function readServerEnv(env: Env): ServerEnv {
     payloadSecret: payloadSecret ?? fallbackSecret(env.NODE_ENV),
     push,
     bunny,
+    revalidate,
   };
 }

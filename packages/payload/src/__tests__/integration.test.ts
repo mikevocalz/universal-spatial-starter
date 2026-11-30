@@ -1,4 +1,4 @@
-// Payload, Better Auth and the bag endpoints against a real Postgres. Runs
+// Payload, Better Auth and the wishlist endpoints against a real Postgres. Runs
 // when ATELIER_TEST_DATABASE_URL names a database this test may wipe (its
 // "payload" schema is dropped first); skips otherwise. CI provides one as a
 // service container; locally, point it at a scratch database, never Neon
@@ -179,18 +179,18 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
 
   it('refuses a cross-site write to Payload REST that rides the session cookie', async () => {
     const { jar } = await signUp('csrf@example.com');
-    const fromElsewhere = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 1 }] }, headers: { origin: 'https://evil.example' } });
+    const fromElsewhere = await call('/payload-api/wishlists/toggle', { jar, body: { productId: 'prod_01CSRF', saved: true }, headers: { origin: 'https://evil.example' } });
     assert.equal(fromElsewhere.status, 403);
     const headers = new Headers({ 'content-type': 'application/json', 'sec-fetch-site': 'cross-site', cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') });
-    const noOrigin = await handlePayloadRequest(new Request(`${ORIGIN}/payload-api/bags/merge`, { method: 'POST', headers, body: JSON.stringify({ items: [] }) }));
+    const noOrigin = await handlePayloadRequest(new Request(`${ORIGIN}/payload-api/wishlists/toggle`, { method: 'POST', headers, body: JSON.stringify({ productId: 'prod_01CSRF', saved: true }) }));
     assert.equal(noOrigin.status, 403);
-    const mine = (await (await call('/payload-api/bags/mine', { jar })).json()) as { bag: { id: number | null } };
-    assert.equal(mine.bag.id, null);
+    const mine = (await (await call('/payload-api/wishlists/mine', { jar })).json()) as { wishlist: { productIds: string[] } };
+    assert.deepEqual(mine.wishlist.productIds, []);
   });
 
-  it('deletes a user who still has a session and a bag', async () => {
+  it('deletes a user who still has a session and a wishlist', async () => {
     const { jar } = await signUp('leaving@example.com');
-    await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 1 }] } });
+    assert.equal((await call('/payload-api/wishlists/toggle', { jar, body: { productId: 'prod_01LEAVING', saved: true } })).status, 200);
     const user = await payload.find({ collection: 'users', where: { email: { equals: 'leaving@example.com' } }, overrideAccess: true });
     await payload.delete({ collection: 'users', id: user.docs[0]!.id, overrideAccess: true });
     const left = await payload.find({ collection: 'sessions', where: { user: { equals: user.docs[0]!.id } }, overrideAccess: true });
@@ -356,60 +356,62 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(response.status, 401);
   });
 
-  it('merges a guest bag into the signed-in customer bag in one call', async () => {
-    const { jar } = await signUp('bag@example.com');
-    const empty = await call('/payload-api/bags/mine', { jar });
+  it('saves and removes products in the signed-in customer wishlist', async () => {
+    const { jar } = await signUp('wishlist@example.com');
+    const empty = await call('/payload-api/wishlists/mine', { jar });
     assert.equal(empty.status, 200);
-    assert.deepEqual(((await empty.json()) as { bag: unknown }).bag, { id: null, items: [] });
+    assert.deepEqual(await empty.json(), { wishlist: { productIds: [] } });
 
-    const first = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'sofa', variantId: 'oat', quantity: 1 }, { productId: 'lamp', quantity: 2 }] } });
-    assert.equal(first.status, 200);
-    assert.equal(((await first.json()) as { merged: number }).merged, 2);
+    for (const productId of ['prod_01SOFA', 'prod_01LAMP']) {
+      assert.equal((await call('/payload-api/wishlists/toggle', { jar, body: { productId, saved: true } })).status, 200);
+    }
+    // Saving again changes nothing.
+    const again = await call('/payload-api/wishlists/toggle', { jar, body: { productId: 'prod_01SOFA', saved: true } });
+    assert.deepEqual(await again.json(), { wishlist: { productIds: ['prod_01SOFA', 'prod_01LAMP'] } });
+    const removed = await call('/payload-api/wishlists/toggle', { jar, body: { productId: 'prod_01SOFA', saved: false } });
+    assert.deepEqual(await removed.json(), { wishlist: { productIds: ['prod_01LAMP'] } });
 
-    const second = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'sofa', variantId: 'oat', quantity: 3 }] } });
-    const body = (await second.json()) as { bag: { items: { productId: string; variantId?: string; quantity: number }[] }; merged: number };
-    assert.equal(body.merged, 1);
-    assert.deepEqual(body.bag.items, [
-      { productId: 'sofa', variantId: 'oat', quantity: 4 },
-      { productId: 'lamp', quantity: 2 },
-    ]);
-
-    const bags = await payload.find({ collection: 'bags', overrideAccess: true, where: { 'customer.email': { equals: 'bag@example.com' } } });
-    assert.equal(bags.totalDocs, 1);
+    const mine = await call('/payload-api/wishlists/mine', { jar });
+    assert.match(mine.headers.get('cache-control') ?? '', /^private, no-store\b/);
+    assert.deepEqual(await mine.json(), { wishlist: { productIds: ['prod_01LAMP'] } });
+    const rows = await payload.find({ collection: 'wishlists', overrideAccess: true, where: { 'customer.email': { equals: 'wishlist@example.com' } } });
+    assert.equal(rows.totalDocs, 1);
   });
 
-  it('keeps one bag per customer under concurrent merges, losing no lines', async () => {
-    const { jar } = await signUp('race@example.com');
-    const results = await Promise.all(
-      Array.from({ length: 6 }, (_, i) => call('/payload-api/bags/merge', { jar, body: { items: [{ productId: `p${i}`, quantity: 1 }] } })),
-    );
+  it('keeps one wishlist per customer under concurrent toggles, losing no product', async () => {
+    const { jar } = await signUp('wishlist-race@example.com');
+    const ids = Array.from({ length: 6 }, (_, i) => `prod_01RACE${i}`);
+    const results = await Promise.all(ids.map((productId) => call('/payload-api/wishlists/toggle', { jar, body: { productId, saved: true } })));
     assert.deepEqual(results.map((r) => r.status), [200, 200, 200, 200, 200, 200]);
-    const mine = (await (await call('/payload-api/bags/mine', { jar })).json()) as { bag: { items: { productId: string }[] } };
-    assert.deepEqual(mine.bag.items.map((line) => line.productId).sort(), ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']);
+    const mine = (await (await call('/payload-api/wishlists/mine', { jar })).json()) as { wishlist: { productIds: string[] } };
+    assert.deepEqual(mine.wishlist.productIds.sort(), ids);
+    const rows = await payload.find({ collection: 'wishlists', overrideAccess: true, where: { 'customer.email': { equals: 'wishlist-race@example.com' } } });
+    assert.equal(rows.totalDocs, 1);
   });
 
-  it('refuses a merge without a session or with a bad body', async () => {
-    assert.equal((await call('/payload-api/bags/merge', { body: { items: [] } })).status, 401);
-    const { jar } = await signUp('badbody@example.com');
-    const bad = await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 0 }] } });
-    assert.equal(bad.status, 400);
-    const huge = await call('/payload-api/bags/merge', { jar, body: { items: [], pad: 'x'.repeat(70_000) } });
+  it('refuses a toggle without a session or with a bad body', async () => {
+    assert.equal((await call('/payload-api/wishlists/mine')).status, 401);
+    assert.equal((await call('/payload-api/wishlists/toggle', { body: { productId: 'prod_01X', saved: true } })).status, 401);
+    const { jar } = await signUp('wishlist-badbody@example.com');
+    assert.equal((await call('/payload-api/wishlists/toggle', { jar, body: { productId: 'variant_01X', saved: true } })).status, 400);
+    assert.equal((await call('/payload-api/wishlists/toggle', { jar, body: { productId: 'prod_01X', saved: 'yes' } })).status, 400);
+    const huge = await call('/payload-api/wishlists/toggle', { jar, body: { productId: 'prod_01X', saved: true, pad: 'x'.repeat(5_000) } });
     assert.equal(huge.status, 413);
   });
 
-  it("refuses a customer's direct REST write to their own bag", async () => {
-    const { jar } = await signUp('patcher@example.com');
-    const merged = (await (await call('/payload-api/bags/merge', { jar, body: { items: [{ productId: 'p', quantity: 1 }] } })).json()) as { bag: { id: number } };
-    const patch = await call(`/payload-api/bags/${merged.bag.id}`, { jar, method: 'PATCH', body: { items: [] } });
-    assert.equal(patch.status, 403);
-  });
+  it("keeps a wishlist's REST routes to its owner", async () => {
+    const a = await signUp('wishlist-a@example.com');
+    const b = await signUp('wishlist-b@example.com');
+    await call('/payload-api/wishlists/toggle', { jar: a.jar, body: { productId: 'prod_01SECRET', saved: true } });
+    const row = (await payload.find({ collection: 'wishlists', overrideAccess: true, where: { 'customer.email': { equals: 'wishlist-a@example.com' } } })).docs[0]!;
 
-  it("never shows one customer another customer's bag over REST", async () => {
-    const a = await signUp('owner-a@example.com');
-    const b = await signUp('owner-b@example.com');
-    await call('/payload-api/bags/merge', { jar: a.jar, body: { items: [{ productId: 'secret', quantity: 1 }] } });
-    const list = (await (await call('/payload-api/bags', { jar: b.jar })).json()) as { docs: { items: { productId: string }[] }[] };
-    assert.ok(list.docs.every((doc) => doc.items.every((line) => line.productId !== 'secret')));
+    assert.equal((await call(`/payload-api/wishlists/${row.id}`, { jar: a.jar })).status, 200);
+    assert.equal((await call(`/payload-api/wishlists/${row.id}`, { jar: b.jar })).status, 404);
+    assert.equal((await call(`/payload-api/wishlists/${row.id}`)).status, 403);
+    const list = (await (await call('/payload-api/wishlists', { jar: b.jar })).json()) as { docs: unknown[] };
+    assert.deepEqual(list.docs, []);
+    // The owner has no direct write either: toggles hold the per-customer lock.
+    assert.equal((await call(`/payload-api/wishlists/${row.id}`, { jar: a.jar, method: 'PATCH', body: { items: [] } })).status, 403);
   });
 
   it('refuses REST user creation to anyone but an admin', async () => {

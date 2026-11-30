@@ -1,0 +1,179 @@
+// The client and the two stores against a recorded Store API: what each call
+// sends, what the device keeps, and how refusals land. The same code runs
+// against a real Medusa and Payload in
+// apps/medusa/integration-tests/http/storefront.spec.ts.
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import type { StateStorage } from 'zustand/middleware';
+import { createBagStore } from './bag-store.ts';
+import { createCheckoutStore } from './checkout-store.ts';
+import { createCommerceClient } from './client.ts';
+
+type Call = { method: string; path: string; query: URLSearchParams; headers: Headers; body: Record<string, unknown> | undefined };
+
+const REGION = { id: 'reg_us', currency_code: 'usd', countries: [{ iso_2: 'us' }] };
+const line = (id: string, quantity: number) => ({ id, variant_id: `variant_${id}`, quantity, unit_price: 1250 });
+const cartWith = (items: ReturnType<typeof line>[], extra: Record<string, unknown> = {}) => ({ id: 'cart_1', region_id: REGION.id, items, promotions: [], total: 0, ...extra });
+
+let calls: Call[] = [];
+let reply: (call: Call) => unknown;
+const realFetch = globalThis.fetch;
+
+beforeEach(() => {
+  calls = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const call: Call = {
+      method: init?.method ?? 'GET',
+      path: url.pathname,
+      query: url.searchParams,
+      headers: new Headers(init?.headers),
+      body: typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : undefined,
+    };
+    calls.push(call);
+    if (call.path === '/store/regions') return Response.json({ regions: [REGION] });
+    const body = reply(call);
+    if (body instanceof Response) return body;
+    return Response.json(body);
+  }) as typeof fetch;
+});
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+function memoryStorage(): StateStorage & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
+}
+
+const client = (token: string | null = null) => createCommerceClient({ baseUrl: 'https://commerce.test/', publishableKey: 'pk_web', customerToken: async () => token });
+
+/** Every key in a JSON body, at any depth. */
+function keys(value: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) value.forEach((v) => keys(v, out));
+  else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) (out.add(k), keys(v, out));
+  return out;
+}
+const MONEY_KEYS = ['price', 'amount', 'unit_price', 'total', 'subtotal', 'discount_total', 'tax_total', 'calculated_price'];
+
+describe('createCommerceClient', () => {
+  it('asks for the Payload content, the region price and the stock on a product read', async () => {
+    reply = () => ({ products: [{ id: 'prod_1', handle: 'arc-sofa' }] });
+    const product = await client().products.byHandle('arc-sofa');
+    assert.equal(product?.id, 'prod_1');
+    const read = calls.find((c) => c.path === '/store/products')!;
+    assert.equal(read.query.get('handle'), 'arc-sofa');
+    assert.equal(read.query.get('region_id'), 'reg_us');
+    const fields = read.query.get('fields')!.split(',');
+    for (const field of ['*payload_product', '*variants.calculated_price', '+variants.inventory_quantity']) assert.ok(fields.includes(field), field);
+    assert.equal(read.headers.get('x-publishable-api-key'), 'pk_web');
+  });
+
+  it('sends the signed-in customer token, and nothing for a guest', async () => {
+    reply = () => ({ cart: cartWith([]) });
+    await client('medusa-token').cart.retrieve('cart_1');
+    await client().cart.retrieve('cart_1');
+    const [signedIn, guest] = calls.filter((c) => c.path === '/store/carts/cart_1');
+    assert.equal(signedIn!.headers.get('authorization'), 'Bearer medusa-token');
+    assert.equal(guest!.headers.get('authorization'), null);
+  });
+
+  it('never sends a price, a total or a discount', async () => {
+    reply = (call) => {
+      if (call.path.endsWith('/delivery-slot')) return { hold: { id: 'b1', slot_id: 's', date: '2026-12-01', window: '8-12', expires_at: '2026-12-01T00:00:00Z' } };
+      if (call.path === '/store/shipping-options') return { shipping_options: [{ id: 'so_return' }] };
+      if (call.path === '/store/returns') return { return: { id: 'ret_1' } };
+      if (call.path === '/store/payment-collections') return { payment_collection: { id: 'pc_1' } };
+      if (call.path.endsWith('/payment-sessions')) return { payment_collection: { id: 'pc_1', payment_sessions: [] } };
+      return { cart: cartWith([line('a', 1)]) };
+    };
+    const api = client();
+    await api.cart.create();
+    await api.cart.addLine('cart_1', 'variant_a', 2);
+    await api.cart.setQuantity('cart_1', 'a', 3);
+    await api.cart.applyPromotion('cart_1', 'WELCOME10');
+    await api.cart.setAddress('cart_1', 'ada@atelier.test', { first_name: 'Ada', last_name: 'Guest', address_1: '1 Main Street', city: 'New York', province: 'us-ny', postal_code: '10001', country_code: 'us' });
+    await api.cart.chooseShipping('cart_1', 'so_parcel');
+    await api.cart.holdSlot('cart_1', 'dwin_1@2026-12-01');
+    await api.cart.startPayment(cartWith([line('a', 1)]) as never, 'pp_system_default');
+    await api.orders.requestReturn({ id: 'order_1', cart: { id: 'cart_1' } } as never, [{ id: 'item_1', quantity: 1 }]);
+    const sent = calls.filter((c) => c.body !== undefined);
+    assert.ok(sent.length >= 9);
+    for (const call of sent) {
+      const found = MONEY_KEYS.filter((k) => keys(call.body).has(k));
+      assert.deepEqual(found, [], `${call.method} ${call.path} sent ${found.join(', ')}`);
+    }
+  });
+});
+
+describe('createBagStore', () => {
+  it('creates the cart on the first add and keeps only its id, count and owner on the device', async () => {
+    reply = (call) => (call.method === 'POST' && call.path === '/store/carts' ? { cart: cartWith([]) } : { cart: cartWith([line('a', 2)]) });
+    const storage = memoryStorage();
+    const bag = createBagStore({ client: async () => client(), storage });
+    assert.equal(await bag.getState().add('variant_a', 2), true);
+    assert.equal(bag.getState().count, 2);
+    const kept = JSON.parse(storage.data.get('atelier-bag')!) as { state: Record<string, unknown> };
+    assert.deepEqual(kept.state, { cartId: 'cart_1', count: 2, owner: null });
+  });
+
+  it('comes back to the same bag after a relaunch, and forgets one that was ordered', async () => {
+    const storage = memoryStorage();
+    storage.setItem('atelier-bag', JSON.stringify({ state: { cartId: 'cart_1', count: 3, owner: null }, version: 1 }));
+    reply = () => ({ cart: cartWith([line('a', 3)]) });
+    const bag = createBagStore({ client: async () => client(), storage });
+    await bag.persist.rehydrate();
+    assert.equal(bag.getState().count, 3, 'the badge has a count before the cart loads');
+    await bag.getState().load();
+    assert.equal(bag.getState().cart?.id, 'cart_1');
+
+    reply = () => ({ cart: cartWith([line('a', 3)], { completed_at: '2026-11-29T10:00:00Z' }) });
+    await bag.getState().load();
+    assert.equal(bag.getState().cartId, null);
+    assert.equal(bag.getState().count, 0);
+  });
+
+  it('forgets a cart Medusa no longer has, but keeps the bag when Medusa is unreachable', async () => {
+    const storage = memoryStorage();
+    const bag = createBagStore({ client: async () => client(), storage });
+    bag.setState({ cartId: 'cart_1', count: 1 });
+    reply = () => new Response(JSON.stringify({ message: 'down' }), { status: 503 });
+    await bag.getState().load();
+    assert.equal(bag.getState().cartId, 'cart_1');
+    assert.equal(bag.getState().status, 'error');
+    reply = () => new Response(JSON.stringify({ type: 'not_found', message: 'Cart id not found' }), { status: 404 });
+    await bag.getState().load();
+    assert.equal(bag.getState().cartId, null);
+  });
+
+  it('says a code was refused when Medusa leaves it off the cart', async () => {
+    reply = () => ({ cart: cartWith([line('a', 1)]) });
+    const bag = createBagStore({ client: async () => client(), storage: memoryStorage() });
+    bag.setState({ cartId: 'cart_1' });
+    assert.equal(await bag.getState().applyPromotion('NOPE'), false);
+    assert.equal(bag.getState().error?.kind, 'refused');
+    reply = () => ({ cart: cartWith([line('a', 1)], { promotions: [{ code: 'WELCOME10' }] }) });
+    assert.equal(await bag.getState().applyPromotion(' welcome10 '), true);
+    assert.equal(bag.getState().error, null);
+  });
+});
+
+describe('createCheckoutStore', () => {
+  it('keeps the bag when Medusa refuses the order, and forgets it once the order is placed', async () => {
+    const storage = memoryStorage();
+    const bag = createBagStore({ client: async () => client(), storage });
+    const checkout = createCheckoutStore({ client: async () => client(), bag, storage });
+    bag.setState({ cartId: 'cart_1', count: 1, cart: cartWith([line('a', 1)]) as never });
+
+    reply = () => ({ type: 'cart', cart: cartWith([line('a', 1)]), error: { message: 'Payment authorization failed' } });
+    assert.equal(await checkout.getState().place(), false);
+    assert.equal(checkout.getState().error?.message, 'Payment authorization failed');
+    assert.equal(bag.getState().cartId, 'cart_1');
+
+    reply = () => ({ type: 'order', order: { id: 'order_1', display_id: 7 } });
+    assert.equal(await checkout.getState().place(), true);
+    assert.equal(checkout.getState().step, 'done');
+    assert.equal(bag.getState().cartId, null);
+    assert.deepEqual((JSON.parse(storage.data.get('atelier-checkout')!) as { state: unknown }).state, { orderId: 'order_1' });
+  });
+});

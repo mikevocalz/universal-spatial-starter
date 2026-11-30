@@ -329,6 +329,15 @@ catalog:
   # Medusa's UI kit and JS SDK, at the versions @medusajs/dashboard 2.23.1 pins.
   "@medusajs/js-sdk": 2.23.1
   "@medusajs/ui": 4.3.1
+  # M5: the types @medusajs/js-sdk 2.23.1 is written against (its own
+  # devDependency), so packages/commerce can name HttpTypes.
+  "@medusajs/types": 2.23.1
+  # M5 checkout. Web: Stripe's Payment Element (react-stripe-js 7.1.0 peers
+  # @stripe/stripe-js >=10.3.0 <11). Native: PaymentSheet at the version
+  # Expo SDK 58's bundledNativeModules.json names (docs/DEPENDENCIES-HELD.md).
+  "@stripe/stripe-js": 10.4.0
+  "@stripe/react-stripe-js": 7.1.0
+  "@stripe/stripe-react-native": 0.81.0
   # Jest is what @medusajs/test-utils' medusaIntegrationTestRunner runs under;
   # @swc/jest compiles the TypeScript specs, as in the Medusa starter.
   jest: 30.5.2

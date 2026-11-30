@@ -7,15 +7,15 @@ interface PostgresSessions {
 }
 
 /**
- * Takes a transaction-scoped Postgres advisory lock on one user's bag. The
- * lock is released when the request's transaction commits or rolls back.
+ * Takes a transaction-scoped Postgres advisory lock on one user's wishlist.
+ * The lock is released when the request's transaction commits or rolls back.
  * Throws when `req` has no open transaction: without one the lock would be
  * released at once and protect nothing.
  */
-export async function lockBag(req: PayloadRequest, customer: number | string): Promise<void> {
+export async function lockWishlist(req: PayloadRequest, customer: number | string): Promise<void> {
   const transactionID = await req.transactionID;
   const db = req.payload.db as unknown as PostgresSessions;
   const session = transactionID === undefined ? undefined : db.sessions?.[transactionID]?.db;
-  if (session === undefined) throw new Error('lockBag needs an open transaction on req.');
-  await session.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`atelier:bag:${String(customer)}`}))`);
+  if (session === undefined) throw new Error('lockWishlist needs an open transaction on req.');
+  await session.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`atelier:wishlist:${String(customer)}`}))`);
 }

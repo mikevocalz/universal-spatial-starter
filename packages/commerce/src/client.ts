@@ -1,0 +1,243 @@
+// The one Medusa client web and native share (Prompt 3, M5). It wraps
+// @medusajs/js-sdk 2.23.1 (`Medusa`, dist/index.d.ts) and only ever sends
+// choices: a variant and a quantity, an address, an option id, a slot id, a
+// promotion code, a payment provider. Prices, totals, tax, discounts and stock
+// come back from Medusa (law 3); nothing here computes or sends one.
+import Medusa, { FetchError } from '@medusajs/js-sdk';
+import type {
+  CompleteResult,
+  DeliverySlots,
+  HeldSlot,
+  StoreAddress,
+  StoreCart,
+  StoreOrder,
+  StorePaymentCollection,
+  StoreProductWithContent,
+  StoreRegion,
+  StoreReturn,
+  StoreShippingOption,
+} from './types.ts';
+
+/**
+ * Store API `fields` for a product page: the Payload document through the
+ * `payload_product` link (allowed by apps/medusa/src/api/middlewares.ts),
+ * each variant's price for the region and its stock in the key's sales
+ * channel. `+`/`*` add to Medusa's defaults instead of replacing them.
+ */
+export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options.values,*payload_product';
+/** A product card: enough for a wishlist row. */
+export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
+/** Orders with what tracking and returns read: fulfilments and per-item return counts. */
+export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
+
+export interface CommerceConfig {
+  /** Medusa's origin, e.g. https://commerce.atelier.example. Public. */
+  readonly baseUrl: string;
+  /** The channel's publishable key (pk_…). Public by design: it names a sales channel, it grants nothing. */
+  readonly publishableKey: string;
+  /** The signed-in customer's Medusa token (packages/auth `createCommerceSession().token`), or null for a guest. */
+  readonly customerToken?: () => Promise<string | null>;
+}
+
+export type CommerceErrorKind = 'not-found' | 'refused' | 'conflict' | 'unavailable';
+
+/** A failed Store API call, with Medusa's message when it sent one a shopper can read. */
+export class CommerceError extends Error {
+  readonly kind: CommerceErrorKind;
+  readonly status: number | undefined;
+  constructor(kind: CommerceErrorKind, message: string, status?: number) {
+    super(message);
+    this.name = 'CommerceError';
+    this.kind = kind;
+    this.status = status;
+  }
+}
+
+export function toCommerceError(error: unknown): CommerceError {
+  if (error instanceof CommerceError) return error;
+  if (error instanceof FetchError) {
+    const status = error.status;
+    const kind: CommerceErrorKind = status === 404 ? 'not-found' : status === 409 ? 'conflict' : status !== undefined && status >= 400 && status < 500 ? 'refused' : 'unavailable';
+    return new CommerceError(kind, error.message, status);
+  }
+  return new CommerceError('unavailable', error instanceof Error ? error.message : String(error));
+}
+
+async function call<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    throw toCommerceError(error);
+  }
+}
+
+export function createCommerceClient(config: CommerceConfig) {
+  const sdk = new Medusa({
+    baseUrl: config.baseUrl.replace(/\/$/, ''),
+    publishableKey: config.publishableKey,
+    // The customer token is minted per request by packages/auth and never
+    // written to storage by the SDK.
+    auth: { type: 'jwt', jwtTokenStorageMethod: 'nostore', fetchCredentials: 'omit' },
+  });
+
+  async function headers(): Promise<Record<string, string>> {
+    const token = (await config.customerToken?.()) ?? null;
+    return token ? { authorization: `Bearer ${token}` } : {};
+  }
+
+  let region: Promise<StoreRegion> | null = null;
+  /** The region that prices the bag: the one covering the US (apps/medusa/src/scripts/seed.ts `STORE.region`). */
+  function usRegion(): Promise<StoreRegion> {
+    region ??= call(async () => {
+      const { regions } = await sdk.store.region.list({ fields: 'id,currency_code,*countries' } as never);
+      const found = regions.find((r) => r.countries?.some((c) => c.iso_2 === 'us'));
+      if (!found) throw new CommerceError('unavailable', 'No region covers the United States.');
+      return found;
+    }).catch((error: unknown) => {
+      region = null;
+      throw error;
+    });
+    return region;
+  }
+
+  const products = {
+    /** One published product by handle, with its Payload content and per-variant price and stock. */
+    async byHandle(handle: string): Promise<StoreProductWithContent | null> {
+      const { id: region_id } = await usRegion();
+      return call(async () => {
+        const { products: found } = await sdk.store.product.list({ handle, region_id, fields: PRODUCT_FIELDS, limit: 1 });
+        return (found[0] as StoreProductWithContent | undefined) ?? null;
+      });
+    },
+    /** Products by Medusa id, for the wishlist. Ids Medusa no longer sells are simply absent. */
+    async byIds(ids: readonly string[]): Promise<StoreProductWithContent[]> {
+      if (ids.length === 0) return [];
+      const { id: region_id } = await usRegion();
+      return call(async () => {
+        const { products: found } = await sdk.store.product.list({ id: [...ids], region_id, fields: CARD_FIELDS, limit: ids.length });
+        return found as StoreProductWithContent[];
+      });
+    },
+  };
+
+  const cart = {
+    async retrieve(id: string): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.retrieve(id, {}, await headers())).cart);
+    },
+    async create(): Promise<StoreCart> {
+      const { id: region_id } = await usRegion();
+      return call(async () => (await sdk.store.cart.create({ region_id }, {}, await headers())).cart);
+    },
+    async addLine(cartId: string, variantId: string, quantity: number): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.createLineItem(cartId, { variant_id: variantId, quantity }, {}, await headers())).cart);
+    },
+    async setQuantity(cartId: string, lineId: string, quantity: number): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, {}, await headers())).cart);
+    },
+    async removeLine(cartId: string, lineId: string): Promise<StoreCart> {
+      return call(async () => {
+        const reply = await sdk.store.cart.deleteLineItem(cartId, lineId, {}, await headers());
+        if (!reply.parent) throw new CommerceError('unavailable', 'The bag did not come back after removing the line.');
+        return reply.parent;
+      });
+    },
+    async applyPromotion(cartId: string, code: string): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.addPromotions(cartId, { promo_codes: [code] }, {}, await headers())).cart);
+    },
+    async removePromotion(cartId: string, code: string): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.removePromotions(cartId, { promo_codes: [code] }, {}, await headers())).cart);
+    },
+    /** Contact and delivery address. The billing address is the delivery address. */
+    async setAddress(cartId: string, email: string, address: StoreAddress): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.update(cartId, { email, shipping_address: address, billing_address: address }, {}, await headers())).cart);
+    },
+    async shippingOptions(cartId: string): Promise<StoreShippingOption[]> {
+      return call(async () => (await sdk.store.fulfillment.listCartOptions({ cart_id: cartId }, await headers())).shipping_options);
+    },
+    async chooseShipping(cartId: string, optionId: string): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.addShippingMethod(cartId, { option_id: optionId }, {}, await headers())).cart);
+    },
+    async deliverySlots(cartId: string): Promise<DeliverySlots> {
+      return call(async () => sdk.client.fetch<DeliverySlots>(`/store/carts/${encodeURIComponent(cartId)}/delivery-slots`, { headers: await headers() }));
+    },
+    async holdSlot(cartId: string, slotId: string): Promise<HeldSlot> {
+      return call(async () => {
+        const reply = await sdk.client.fetch<{ hold: HeldSlot }>(`/store/carts/${encodeURIComponent(cartId)}/delivery-slot`, {
+          method: 'POST',
+          body: { slot_id: slotId },
+          headers: await headers(),
+        });
+        return reply.hold;
+      });
+    },
+    /** The payment providers the cart's region offers, by id. */
+    async paymentProviders(regionId: string): Promise<string[]> {
+      return call(async () => (await sdk.store.payment.listPaymentProviders({ region_id: regionId }, await headers())).payment_providers.map((p) => p.id));
+    },
+    /**
+     * Opens a payment session for the bag's total with one provider. For
+     * Stripe, the session's `data.client_secret` is what Stripe's Payment
+     * Element and PaymentSheet confirm.
+     */
+    async startPayment(current: StoreCart, providerId: string): Promise<StorePaymentCollection> {
+      return call(async () => (await sdk.store.payment.initiatePaymentSession(current, { provider_id: providerId }, {}, await headers())).payment_collection);
+    },
+    /** Places the order. A refusal (declined payment, a slot that lapsed, stock gone) comes back as `type: 'cart'`. */
+    async complete(cartId: string): Promise<CompleteResult> {
+      return call(async () => (await sdk.store.cart.complete(cartId, {}, await headers())) as CompleteResult);
+    },
+  };
+
+  const orders = {
+    /** The signed-in customer's orders, newest first. */
+    async list(): Promise<StoreOrder[]> {
+      return call(async () => (await sdk.store.order.list({ fields: ORDER_FIELDS, order: '-created_at', limit: 50 } as never, await headers())).orders);
+    },
+    async retrieve(id: string): Promise<StoreOrder> {
+      return call(async () => (await sdk.store.order.retrieve(id, { fields: ORDER_FIELDS }, await headers())).order);
+    },
+    /** Deliveries with tracking numbers, returns and exchanges on one of the customer's orders (apps/medusa/src/api/store/identity/orders/[id]/status). */
+    async status(orderId: string): Promise<OrderStatus> {
+      return call(async () => sdk.client.fetch<OrderStatus>(`/store/identity/orders/${encodeURIComponent(orderId)}/status`, { headers: await headers() }));
+    },
+    /** Requests a return of delivered items, sent back by the region's return option. */
+    async requestReturn(order: StoreOrder & { cart?: { id: string } | null }, items: readonly { id: string; quantity: number }[]): Promise<StoreReturn> {
+      return call(async () => {
+        const cartId = order.cart?.id;
+        if (!cartId) throw new CommerceError('refused', 'This order has no return options.');
+        const { shipping_options } = await sdk.store.fulfillment.listCartOptions({ cart_id: cartId, is_return: true } as never, await headers());
+        const option = shipping_options[0];
+        if (!option) throw new CommerceError('refused', 'This order has no return options.');
+        const reply = await sdk.client.fetch<{ return: StoreReturn }>('/store/returns', {
+          method: 'POST',
+          body: { order_id: order.id, items: items.map(({ id, quantity }) => ({ id, quantity })), return_shipping: { option_id: option.id } },
+          headers: await headers(),
+        });
+        return reply.return;
+      });
+    },
+  };
+
+  return { sdk, region: usRegion, products, cart, orders };
+}
+
+/** GET /store/identity/orders/:id/status. */
+export interface OrderStatus {
+  readonly fulfillments: readonly {
+    readonly id: string;
+    readonly created_at: string;
+    readonly shipped_at: string | null;
+    readonly delivered_at: string | null;
+    readonly canceled_at: string | null;
+    readonly tracking: readonly { readonly number: string; readonly url: string | null }[];
+  }[];
+  readonly returns: readonly { readonly id: string; readonly status: string; readonly created_at: string; readonly items: readonly { readonly item_id: string; readonly quantity: number }[] }[];
+  readonly exchanges: readonly {
+    readonly id: string;
+    readonly created_at: string;
+    readonly canceled_at: string | null;
+    readonly additional_items: readonly { readonly title: string; readonly quantity: number }[];
+  }[];
+}
+
+export type CommerceClient = ReturnType<typeof createCommerceClient>;

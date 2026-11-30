@@ -15,7 +15,6 @@ import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
-import { Bags } from './collections/Bags.ts';
 import { Materials } from './collections/Materials.ts';
 import { Media } from './collections/Media.ts';
 import { Pages } from './collections/Pages.ts';
@@ -24,6 +23,7 @@ import { Products } from './collections/Products.ts';
 import { ServiceAccounts } from './collections/ServiceAccounts.ts';
 import { SpatialModels } from './collections/SpatialModels.ts';
 import { Users } from './collections/Users.ts';
+import { Wishlists } from './collections/Wishlists.ts';
 import { readServerEnv } from './env.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -72,7 +72,7 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
-  collections: [Users, ServiceAccounts, Media, Bags, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels],
+  collections: [Users, ServiceAccounts, Media, Wishlists, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.
