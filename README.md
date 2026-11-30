@@ -28,7 +28,7 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 | W4b: `@acme/auth` and the account screens (sign in, sign up, forgot and reset password, verify email) on web and native | Built, with the guest bag merged on sign-in |
 | W4c: the Payload admin (`apps/admin-vite`), opt-in staff two-factor, `seed:admin` | Built |
 | W5: products, options, materials, pages and 3D models in Payload; the Shop home and product pages read them | Built, with `seed:content` |
-| M0 to M3: Medusa (`apps/medusa`), the Medusa to Payload product sync, one sign-in, the two admins linked | Built. See [ADR 0012](docs/adr/0012-medusa-backend.md) and the [merchant guide](docs/MERCHANT-GUIDE.md) |
+| M0 to M4: Medusa (`apps/medusa`), the Medusa to Payload product sync, one sign-in, the two admins linked, and the commerce setup (parcel and white-glove delivery slots, Stripe Tax, promotions, returns, quotes, material samples) | Built. See [ADR 0012](docs/adr/0012-medusa-backend.md) and the [merchant guide](docs/MERCHANT-GUIDE.md) |
 | Sentry crash reporting, tracing and release monitoring (`packages/observability`) on web, server and native | Built. See [docs/observability/sentry.md](docs/observability/sentry.md) |
 | Stripe checkout (#63), Studio+ with RevenueCat (#64, #70), PostHog (#69) | Planned, in open pull requests |
 

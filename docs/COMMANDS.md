@@ -61,8 +61,8 @@ Every Medusa command reads `apps/medusa/.env` (copy [`apps/medusa/.env.example`]
 | Command | What it does |
 | --- | --- |
 | `pnpm --filter medusa db:migrate` | Runs Medusa's migrations (`medusa db:migrate`) |
-| `pnpm --filter medusa seed` | Sets up the store: the US region, the web and app sales channels with a publishable key each, a stock location with a parcel shipping option, and the US tax region. Running it again changes nothing |
-| `pnpm --filter medusa seed:catalog` | Creates the 50 ATELIER products, with variants, prices and stock, from `packages/assets/seed/products.json`. Run it after `seed`. Products that exist are left alone |
+| `pnpm --filter medusa seed` | Sets up the store: the US region, the web and app sales channels with a publishable key each, a stock location with parcel, white-glove and return shipping options, the US tax region (Stripe Tax, or Medusa's system provider locally) and the New York City white-glove delivery zone. Running it again changes nothing |
+| `pnpm --filter medusa seed:catalog` | Creates the 50 ATELIER products, with variants, prices and stock, from `packages/assets/seed/products.json`, then the Material samples product. Run it after `seed`. Products that exist are left alone |
 | `pnpm --filter medusa build` · `pnpm --filter medusa start` | Production build into `.medusa/`, and the production server |
 
 ## Quality gates

@@ -17,6 +17,7 @@ The Shop home and product pages read from `/payload-api`, so they show their ret
 | Payload admin (`apps/admin-vite`), staff two-factor (opt-in), `seed:admin` | Built (W4c) | [ADR 0005](adr/0005-admin-topology.md), [W4 decisions](evidence/W4/DECISIONS.md) C3, C4 |
 | Products, options, materials, pages and 3D models in Payload; `seed:content` | Built (W5) | [W5 decisions](evidence/W5/DECISIONS.md) |
 | Medusa backend, Medusa to Payload product sync, one sign-in across both, the two admins linked | Built (M0 to M3) | [ADR 0012](adr/0012-medusa-backend.md), [M1](evidence/M1/DECISIONS.md), [M2](evidence/M2/DECISIONS.md), [M3](evidence/M3/DECISIONS.md) |
+| Commerce setup in Medusa: parcel and white-glove shipping with delivery slots, Stripe Tax (Medusa's system provider locally), promotions, returns and exchanges, quotes as draft orders, material samples | Built (M4). The Stripe Tax leg and a real Stripe webhook are not verified yet | [M4 decisions](evidence/M4/DECISIONS.md), [M4 evidence](evidence/M4/README.md) |
 | Media bytes in Bunny Storage and CDN | Built. Required in production | [ADR 0011](adr/0011-neon-and-bunny-media.md) |
 | Sentry on the web server (`packages/observability`) | Built | [ADR 0017](adr/0017-sentry-observability.md), [Sentry setup](observability/sentry.md) |
 | Stripe checkout, Studio+ (RevenueCat), PostHog | In open pull requests, not on main yet | [ADR 0008](adr/0008-tax-and-shipping.md), [DECISIONS.md](evidence/PR0/DECISIONS.md) #8 |
@@ -56,8 +57,8 @@ Medusa is optional for content and sign-in work. It reads its own `apps/medusa/.
 docker exec atelier-pg createdb -U user medusa   # the database apps/medusa/.env.example names
 cp apps/medusa/.env.example apps/medusa/.env
 pnpm --filter medusa db:migrate
-pnpm --filter medusa seed                  # store, region and sales channel
-pnpm --filter medusa seed:catalog          # the 50 ATELIER products
+pnpm --filter medusa seed                  # store, region, channels, shipping, tax, delivery zone
+pnpm --filter medusa seed:catalog          # the 50 ATELIER products and material samples
 pnpm --filter medusa dev                   # http://localhost:9000, Medusa Admin at /app
 ```
 
