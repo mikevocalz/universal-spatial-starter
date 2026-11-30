@@ -25,4 +25,18 @@ export const showroomCopy = {
   missingHeading: 'This room is not on show',
   missingBody: 'It may have closed. The other rooms are in the Showroom.',
   backToShowroom: 'Back to the Showroom',
+
+  // W9 Studio+: premium immersive presentations.
+  premiumBadge: 'Studio+ presentation',
+  premiumNote: 'Every piece in this room is in the shop for everyone. Stepping into the room in 3D is part of Studio+.',
+  premiumLocked: 'Step into this room with Studio+',
+  checking: 'Checking your membership',
+  opening: 'Opening the room',
+  openFailed: {
+    'signed-out': 'Sign in to step into this room.',
+    entitlement: 'This presentation is part of Studio+.',
+    'not-found': 'This room is not on show any more.',
+    offline: 'You are offline. Try again when you are connected.',
+    server: 'The room did not open. Try again.',
+  },
 } as const;

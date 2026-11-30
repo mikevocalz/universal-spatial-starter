@@ -36,6 +36,13 @@ export interface BagState {
    * in one action. Needs `rooms` in the store options.
    */
   addRoomToBag(roomId: string): Promise<RoomBagResult>;
+  /**
+   * The same, for a room the customer has not saved: a document shaped like
+   * a saved room (placements with populated products). The room editor uses
+   * it when a save is refused for a Studio+ feature, so shopping never waits
+   * on a membership (W9).
+   */
+  addRoomDocToBag(room: unknown): Promise<RoomBagResult>;
   setQuantity(lineId: string, quantity: number): Promise<boolean>;
   remove(lineId: string): Promise<boolean>;
   applyPromotion(code: string): Promise<boolean>;
@@ -74,6 +81,14 @@ export function createBagStore({ client, rooms, storage, name = 'atelier-bag' }:
           set({ busy: false, error: toCommerceError(error) });
           return false;
         };
+        /** Sends a resolved room's lines to Medusa in one request. */
+        async function addResolved({ lines, skipped }: ReturnType<typeof resolveRoom>): Promise<RoomBagResult> {
+          if (lines.length === 0) return { ok: false, reason: 'Nothing in this room can be bought yet.', skipped };
+          const before = get().count;
+          const ok = await change((api, cartId) => api.cart.addLines(cartId, lines), true);
+          if (!ok) return { ok: false, reason: get().error?.message ?? 'The bag did not take the room.', skipped };
+          return { ok: true, added: get().count - before, skipped };
+        }
         /** Runs one change against the current cart, creating the cart first when there is none. */
         async function change(run: (api: CommerceClient, cartId: string) => Promise<StoreCart>, create = false): Promise<boolean> {
           // One change at a time: two in flight would each settle their own cart
@@ -126,18 +141,17 @@ export function createBagStore({ client, rooms, storage, name = 'atelier-bag' }:
           async addRoomToBag(roomId) {
             if (get().busy) return { ok: false, reason: 'The bag is still saving your last change.', skipped: [] };
             if (!rooms) return { ok: false, reason: 'Rooms are not available here.', skipped: [] };
-            let resolved: ReturnType<typeof resolveRoom>;
+            let room: unknown;
             try {
-              resolved = resolveRoom(await (await rooms()).read(roomId));
+              room = await (await rooms()).read(roomId);
             } catch (error) {
               return { ok: false, reason: error instanceof RoomReadError ? error.message : 'The room could not be loaded.', skipped: [] };
             }
-            const { lines, skipped } = resolved;
-            if (lines.length === 0) return { ok: false, reason: 'Nothing in this room can be bought yet.', skipped };
-            const before = get().count;
-            const ok = await change((api, cartId) => api.cart.addLines(cartId, lines), true);
-            if (!ok) return { ok: false, reason: get().error?.message ?? 'The bag did not take the room.', skipped };
-            return { ok: true, added: get().count - before, skipped };
+            return addResolved(resolveRoom(room));
+          },
+          addRoomDocToBag(room) {
+            if (get().busy) return Promise.resolve({ ok: false, reason: 'The bag is still saving your last change.', skipped: [] });
+            return addResolved(resolveRoom(room));
           },
           setQuantity: (lineId, quantity) =>
             change((api, cartId) => api.cart.setQuantity(cartId, lineId, Math.min(MAX_LINE_QUANTITY, Math.max(1, Math.trunc(quantity))))),

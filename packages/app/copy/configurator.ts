@@ -26,4 +26,10 @@ export const configuratorCopy = {
   viewBag: 'View bag',
   viewInRoom: 'View in your room',
   backToProduct: 'Back to the product',
+
+  // W9 Studio+: premium finishes and design exports (lighting is copy/lighting.ts, download states copy/exports.ts).
+  premiumFinish: 'Studio+ finish',
+  premiumPreview: 'Preview it here and buy the piece in it. Saving this finish to a room needs Studio+.',
+  exportHeading: 'Design sheet',
+  exportIntro: 'A sheet with the photograph, the finish you chose and the measurements, ready to print or send.',
 } as const;

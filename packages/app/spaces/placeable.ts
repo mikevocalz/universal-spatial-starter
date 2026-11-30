@@ -3,13 +3,20 @@
 // (content/load.ts). Prices are not read here; the bag prices on the server.
 import type { Footprint } from './room.ts';
 
+/** One finish a product offers. `premium` is a Studio+ finish (W9): saving it to a room needs Studio+. */
+export interface MaterialOption {
+  readonly key: string;
+  readonly name: string;
+  readonly premium: boolean;
+}
+
 export interface PlaceableProduct {
   readonly id: string;
   readonly handle: string;
   readonly title: string;
   readonly collection: string;
   readonly footprint: Footprint;
-  readonly materials: readonly { readonly key: string; readonly name: string }[];
+  readonly materials: readonly MaterialOption[];
 }
 
 type Doc = Record<string, unknown>;
@@ -17,8 +24,8 @@ const isDoc = (value: unknown): value is Doc => typeof value === 'object' && val
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 
 /** Materials a populated product offers. Unpopulated ids (depth too low) carry no name, so they are left out. */
-export function materialOptions(value: unknown): { key: string; name: string }[] {
-  return (Array.isArray(value) ? value : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name) })).filter((m) => m.key && m.name);
+export function materialOptions(value: unknown): MaterialOption[] {
+  return (Array.isArray(value) ? value : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name), premium: m.premium === true })).filter((m) => m.key && m.name);
 }
 
 export function placeableProduct(doc: unknown): PlaceableProduct | null {

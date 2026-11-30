@@ -11,6 +11,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { ThreeFrame, ThreeSetup } from '@acme/ui/three';
 import type * as ThreeWebGpu from 'three/webgpu';
+import type { LightRig } from '../lighting/model';
 
 export type ConfiguratorStatus = 'loading' | 'ready' | 'failed';
 
@@ -30,12 +31,20 @@ export interface ConfiguratorParams {
   readonly background: string;
   readonly sky: string;
   readonly ground: string;
+  /** Studio+ lighting simulation; null is the studio light every customer sees. */
+  readonly lighting: LightRig | null;
   readonly onStatus: (status: ConfiguratorStatus) => void;
 }
 
 /** Swatch tiles are 1024 px seamless squares; repeat a few across a sofa-sized surface. */
 const TILE_REPEAT = 3;
 const PITCH_MIN = -0.05;
+/** The default studio light: hemisphere fill and one key, in three's physical units. */
+const STUDIO_FILL = 1.4;
+const STUDIO_KEY = 2.2;
+/** Lit by the simulation, the sun at full strength is a little brighter than the studio key. */
+const SUN_KEY = 2.8;
+const LAMP_FILL = 1.6;
 const PITCH_MAX = 0.9;
 
 type Material = ThreeWebGpu.Material & { map?: ThreeWebGpu.Texture | null; name: string };
@@ -59,10 +68,11 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
   scene.background = new THREE.Color(initial.background);
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 100);
 
-  const fill = new THREE.HemisphereLight(initial.sky, initial.ground, 1.4);
-  const key = new THREE.DirectionalLight(initial.sky, 2.2);
+  const fill = new THREE.HemisphereLight(initial.sky, initial.ground, STUDIO_FILL);
+  const key = new THREE.DirectionalLight(initial.sky, STUDIO_KEY);
   key.position.set(-2.5, 4, 3);
-  scene.add(fill, key);
+  // The key aims at the model's centre once it loads (`target` below).
+  scene.add(fill, key, key.target);
 
   const pivot = new THREE.Group();
   scene.add(pivot);
@@ -80,6 +90,35 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
   const ownMaps = new Map<Material, ThreeWebGpu.Texture | null>();
   const tiles = new Map<string, Promise<ThreeWebGpu.Texture>>();
   let applied = '';
+
+  // What was last applied; the screen memoizes the rig, so identity says whether it changed.
+  let lit: { rig: LightRig | null; sky: string; ground: string } | null = null;
+  /** Applies the rig, or puts the studio light back. Runs only when the rig or the theme changes. */
+  const light = (params: ConfiguratorParams) => {
+    const rig = params.lighting;
+    if (lit && lit.rig === rig && lit.sky === params.sky && lit.ground === params.ground) return;
+    lit = { rig, sky: params.sky, ground: params.ground };
+    if (!rig) {
+      fill.color.set(params.sky);
+      fill.groundColor.set(params.ground);
+      fill.intensity = STUDIO_FILL;
+      key.color.set(params.sky);
+      key.intensity = STUDIO_KEY;
+      key.position.set(target.x - 2.5, target.y + 4, target.z + 3);
+    } else {
+      fill.color.setRGB(...rig.fill.sky, THREE.SRGBColorSpace);
+      fill.groundColor.setRGB(...rig.fill.ground, THREE.SRGBColorSpace);
+      fill.intensity = LAMP_FILL * rig.fill.strength;
+      key.color.setRGB(...rig.sun.color, THREE.SRGBColorSpace);
+      key.intensity = SUN_KEY * rig.sun.strength;
+      // The light sits back along its direction, aimed at the model.
+      const [dx, dy, dz] = rig.sun.direction;
+      const reach = Math.max(radius, 0.5) * 6;
+      key.position.set(target.x - dx * reach, target.y - dy * reach, target.z - dz * reach);
+    }
+    key.target.position.copy(target);
+    invalidate();
+  };
 
   const place = () => {
     const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15;
@@ -165,6 +204,8 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
       box.getCenter(target);
       radius = Math.max(size.length() / 2, 0.1);
       place();
+      lit = null;
+      light(latest);
       retexture(latest.slots);
       latest.onStatus('ready');
       invalidate();
@@ -196,6 +237,7 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
         drag = null;
       }
       (scene.background as ThreeWebGpu.Color).set(params.background);
+      light(params);
       retexture(params.slots);
     },
     dispose: () => {

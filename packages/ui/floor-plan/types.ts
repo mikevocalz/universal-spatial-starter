@@ -8,6 +8,25 @@ export interface FloorPlanPiece {
   readonly rotationDeg: number;
   readonly state: 'idle' | 'selected';
   readonly clash: boolean;
+  /** The piece's height, for the length of its shadow under simulated light. Default 800. */
+  readonly heightMm?: number;
+}
+
+/**
+ * Simulated light on the plan (Studio+ lighting, W9). The window is the
+ * plan's front wall (the bottom edge); daylight washes in from it and every
+ * piece throws a soft shadow.
+ */
+export interface FloorPlanLight {
+  /** Shadow offset per millimetre of a piece's height, on the plan's x and y. */
+  readonly shadowX: number;
+  readonly shadowY: number;
+  /** `#rrggbbaa`: the shadow's colour and strength. */
+  readonly shadowColor: string;
+  /** `#rrggbbaa`: the daylight at the window wall, fading toward the back wall. */
+  readonly wash: string;
+  /** `#rrggbbaa`: the lamps' tint over the whole floor. */
+  readonly tint: string;
 }
 
 /** Resolved colours for the current scheme (Skia takes colour strings, not classes). */
@@ -30,4 +49,6 @@ export interface FloorPlanCanvasProps {
   /** Drawn width in layout px; the height follows the room's proportions. */
   readonly width: number;
   readonly colors: FloorPlanColors;
+  /** Simulated light; leave out for the plain plan. */
+  readonly light?: FloorPlanLight | null;
 }

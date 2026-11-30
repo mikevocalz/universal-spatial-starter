@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import type { StoreApi } from 'zustand/vanilla';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { isViroAvailable } from './viro-availability';
 import { Viro3DObject, ViroAmbientLight, ViroAnimations, ViroDirectionalLight, ViroNode, ViroScene } from './viro';
@@ -12,6 +13,27 @@ export interface ProductModelSource {
   readonly position: readonly [number, number, number];
   readonly rotation: readonly [number, number, number];
 }
+
+/**
+ * A simulated light for the scene (Studio+ lighting, packages/app/lighting).
+ * Intensities are Viro's: a directional light defaults to 1000.
+ */
+export interface ViroLighting {
+  readonly ambientColor: string;
+  readonly ambientIntensity: number;
+  readonly sunColor: string;
+  readonly sunIntensity: number;
+  readonly sunDirection: readonly [number, number, number];
+}
+
+/** The studio light every customer sees, as the scene drew it before W9. */
+export const STUDIO_LIGHTING: ViroLighting = { ambientColor: '#ffffff', ambientIntensity: 250, sunColor: '#ffffff', sunIntensity: 1000, sunDirection: [-0.4, -1, -0.6] };
+
+/**
+ * Lighting reaches the scene through a store, not props: a scene navigator
+ * reads its initial scene once, so a prop change would never arrive.
+ */
+export type LightingStore = StoreApi<{ lighting: ViroLighting | null }>;
 
 let registered = false;
 function registerTurntable() {
@@ -28,9 +50,11 @@ function registerTurntable() {
  * 2.9 m sofa reads as 2.9 m. The same scene runs on the Viro Web Renderer and
  * on phones; AR placement (W7) reuses the source and scale.
  */
-export function ProductModelScene({ model }: { model: ProductModelSource }) {
+export function ProductModelScene({ model, lighting: lightingStore }: { model: ProductModelSource; lighting?: LightingStore }) {
   const store = useInstanceStore(() => ({ ready: false }));
   const ready = useStore(store, (state) => state.ready);
+  const fallback = useInstanceStore<{ lighting: ViroLighting | null }>(() => ({ lighting: null }));
+  const light = useStore(lightingStore ?? fallback, (state) => state.lighting) ?? STUDIO_LIGHTING;
   useEffect(() => {
     if (!isViroAvailable()) return;
     registerTurntable();
@@ -40,8 +64,8 @@ export function ProductModelScene({ model }: { model: ProductModelSource }) {
   const [x, y, z] = model.position;
   return (
     <ViroScene>
-      <ViroAmbientLight color="#ffffff" intensity={250} />
-      <ViroDirectionalLight color="#ffffff" direction={[-0.4, -1, -0.6]} />
+      <ViroAmbientLight color={light.ambientColor} intensity={light.ambientIntensity} />
+      <ViroDirectionalLight color={light.sunColor} intensity={light.sunIntensity} direction={light.sunDirection as [number, number, number]} />
       <ViroNode position={[0, -0.6, -3.5]} animation={{ name: 'productTurntable', run: true, loop: true }}>
         <Viro3DObject
           source={{ uri: model.url }}

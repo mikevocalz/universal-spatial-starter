@@ -88,6 +88,8 @@ export const spacesCopy = {
   saveFailed: {
     'signed-out': 'Your session ended. Sign in again to save this room.',
     limit: 'A free account keeps one room. Studio+ keeps as many as you like.',
+    'premium-materials': 'A Studio+ finish can be previewed and bought, but saving it to a room needs Studio+. Pick another finish to save, or add the room to your bag as it is.',
+    lighting: 'Saving a lighting setting needs Studio+. Turn the lighting back to studio light to save.',
     invalid: 'The room could not be saved as it is.',
     offline: 'You are offline. The room stays on this screen until you save again.',
     server: 'The room could not be saved. Try again.',
@@ -112,4 +114,12 @@ export const spacesCopy = {
   notFoundHeading: 'This room is not here',
   notFoundBody: 'It may have been deleted, or it belongs to another account.',
   backToSpaces: 'Back to Spaces',
+
+  // W9 Studio+
+  premiumOption: (name: string) => `${name} (Studio+ finish)`,
+  premiumPicked: 'A Studio+ finish. You can buy the piece in it from the bag; saving it in this room needs Studio+.',
+  lightingIntro: 'Light the plan by time of day: daylight from the window wall at the front of the plan, and soft shadows under every piece.',
+  exportHeading: 'Download the plan',
+  exportIntro: 'A printable sheet: the plan to scale, every piece numbered with its finish, and the room’s measurements.',
+  exportUnsaved: 'Save the room first: the download shows the room as it was last saved.',
 } as const;

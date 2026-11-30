@@ -128,6 +128,7 @@
     "expo-constants": "catalog:",
     "expo-crypto": "catalog:",
     "expo-device": "catalog:",
+    "expo-file-system": "catalog:",
     "expo-notifications": "catalog:",
     "expo-router": "catalog:",
     "expo-secure-store": "catalog:",

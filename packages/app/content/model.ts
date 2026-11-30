@@ -78,7 +78,8 @@ export interface ProductView {
   readonly care: string;
   readonly dimensionsMm: { readonly width: number; readonly depth: number; readonly height: number } | null;
   readonly gallery: readonly ImageRef[];
-  readonly materials: readonly { readonly key: string; readonly name: string; readonly swatch: ImageRef | null }[];
+  /** `premium` marks a Studio+ finish (W9): open to preview and to buy, saved to a room only with Studio+. */
+  readonly materials: readonly { readonly key: string; readonly name: string; readonly swatch: ImageRef | null; readonly premium: boolean }[];
   readonly model: ApprovedModel | null;
   readonly materialMappings: readonly MaterialMapping[];
   readonly arPlacement: 'floor' | 'wall';
@@ -245,7 +246,7 @@ export function productView(product: unknown, surface: Surface): ProductView | n
     care: text(product.care),
     dimensionsMm,
     gallery: docs(product.gallery).map((row) => imageRef(row.image)).filter((image): image is ImageRef => image !== null),
-    materials: (Array.isArray(product.materials) ? product.materials : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name), swatch: imageRef(m.swatch) })).filter((m) => m.key && m.name),
+    materials: (Array.isArray(product.materials) ? product.materials : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name), swatch: imageRef(m.swatch), premium: m.premium === true })).filter((m) => m.key && m.name),
     model: approvedModel(product.spatialModel),
     materialMappings: materialMappings(product.materialMappings),
     arPlacement: product.arPlacement === 'wall' ? 'wall' : 'floor',

@@ -14,6 +14,7 @@ import {
   sideProblem,
   snapRotation,
   type Placement,
+  type RoomLighting,
   type RoomProject,
   type RoomSize,
 } from './room.ts';
@@ -22,7 +23,7 @@ export type SaveState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'saving' }
   | { readonly kind: 'saved'; readonly at: string }
-  | { readonly kind: 'failed'; readonly reason: 'signed-out' | 'limit' | 'invalid' | 'offline' | 'server'; readonly message?: string };
+  | { readonly kind: 'failed'; readonly reason: 'signed-out' | 'limit' | 'premium-materials' | 'lighting' | 'invalid' | 'offline' | 'server'; readonly message?: string };
 
 export type BagState = { readonly kind: 'idle' } | { readonly kind: 'adding' } | { readonly kind: 'done'; readonly added: number; readonly refused: number };
 
@@ -91,13 +92,17 @@ export const editor = {
   setShared(store: Store, sharedWithDesigner: boolean) {
     edit(store, (p) => ({ ...p, sharedWithDesigner }));
   },
+  /** The room's simulated light (Studio+); null turns it off. */
+  setLighting(store: Store, lighting: RoomLighting | null) {
+    edit(store, (p) => ({ ...p, lighting }));
+  },
   select(store: Store, key: string | null) {
     store.setState({ selected: key });
   },
   openPicker(store: Store, open: boolean) {
     store.setState({ pickerOpen: open });
   },
-  /** Adds a piece in its first material at the next free drop point. False when the room is full. */
+  /** Adds a piece in its first standard material (a Studio+ finish only when it has nothing else) at the next free drop point. False when the room is full. */
   add(store: Store, product: PlaceableProduct): boolean {
     const { project } = store.getState();
     if (project.placements.length >= MAX_PLACEMENTS) return false;
@@ -108,7 +113,7 @@ export const editor = {
       productId: product.id,
       handle: product.handle,
       title: product.title,
-      materialKey: product.materials[0]?.key ?? '',
+      materialKey: (product.materials.find((m) => !m.premium) ?? product.materials[0])?.key ?? '',
       materials: product.materials,
       footprint: product.footprint,
       rotationDeg: 0,

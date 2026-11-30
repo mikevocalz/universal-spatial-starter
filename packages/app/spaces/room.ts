@@ -35,12 +35,18 @@ export interface Placement {
   readonly handle: string;
   readonly title: string;
   readonly materialKey: string;
-  /** The product's material options, for the editor's picker. Read from the product, never stored. */
-  readonly materials: readonly { readonly key: string; readonly name: string }[];
+  /** The product's material options, for the editor's picker. Read from the product, never stored. `premium` is a Studio+ finish. */
+  readonly materials: readonly { readonly key: string; readonly name: string; readonly premium?: boolean }[];
   readonly footprint: Footprint;
   readonly xMm: number;
   readonly yMm: number;
   readonly rotationDeg: number;
+}
+
+/** The room's simulated light (Studio+); null is off, the Free default. Matches packages/app/lighting LightingSetting. */
+export interface RoomLighting {
+  readonly preset: 'warm' | 'neutral' | 'cool';
+  readonly hour: number;
 }
 
 export interface RoomProject {
@@ -52,13 +58,14 @@ export interface RoomProject {
   readonly measuredWith: MeasuredWith;
   readonly placements: readonly Placement[];
   readonly sharedWithDesigner: boolean;
+  readonly lighting: RoomLighting | null;
   readonly updatedAt: string | null;
 }
 
 export const DEFAULT_ROOM: RoomSize = { widthMm: 4200, depthMm: 3600, heightMm: 2700 };
 
 export function emptyProject(name: string, size: RoomSize = DEFAULT_ROOM, measuredWith: MeasuredWith = 'manual'): RoomProject {
-  return { id: null, name, notes: '', size, measuredWith, placements: [], sharedWithDesigner: false, updatedAt: null };
+  return { id: null, name, notes: '', size, measuredWith, placements: [], sharedWithDesigner: false, lighting: null, updatedAt: null };
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -174,6 +181,8 @@ export function toPayload(project: RoomProject) {
     heightMm: project.size.heightMm,
     measuredWith: project.measuredWith,
     sharedWithDesigner: project.sharedWithDesigner,
+    // Off is sent as an empty preset, so a Free save can turn it off and the server sees no new setting.
+    lighting: project.lighting ? { preset: project.lighting.preset, hour: project.lighting.hour } : { preset: null, hour: null },
     placements: project.placements.map((p) => ({
       product: /^\d+$/.test(p.productId) ? Number(p.productId) : p.productId,
       materialKey: p.materialKey,
@@ -210,7 +219,7 @@ export function fromPayload(doc: unknown): RoomProject | null {
       handle: text(product.handle),
       title: text(product.title),
       materialKey: text(row.materialKey),
-      materials: (Array.isArray(product.materials) ? product.materials : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name) })).filter((m) => m.key !== '' && m.name !== ''),
+      materials: (Array.isArray(product.materials) ? product.materials : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name), premium: m.premium === true })).filter((m) => m.key !== '' && m.name !== ''),
       footprint: { widthMm: num(dims.width, 1000), depthMm: num(dims.depth, 1000) },
       xMm: num(row.xMm, size.widthMm / 2),
       yMm: num(row.yMm, size.depthMm / 2),
@@ -225,8 +234,17 @@ export function fromPayload(doc: unknown): RoomProject | null {
     measuredWith: doc.measuredWith === 'ar-plane' ? 'ar-plane' : 'manual',
     placements,
     sharedWithDesigner: doc.sharedWithDesigner === true,
+    lighting: roomLighting(doc.lighting),
     updatedAt: text(doc.updatedAt) || null,
   };
+}
+
+function roomLighting(value: unknown): RoomLighting | null {
+  if (!isDoc(value)) return null;
+  const preset = value.preset;
+  if (preset !== 'warm' && preset !== 'neutral' && preset !== 'cool') return null;
+  const hour = typeof value.hour === 'number' && Number.isInteger(value.hour) && value.hour >= 6 && value.hour <= 20 ? value.hour : 14;
+  return { preset, hour };
 }
 
 /** A short line for the room list: "13′ 9″ × 11′ 10″, 5 pieces". */
