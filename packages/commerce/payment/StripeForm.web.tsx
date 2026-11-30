@@ -67,8 +67,10 @@ function PayForm({ returnUrl, onSubmitted, onFailed, scheme = 'light' }: StripeP
 }
 
 export function StripeForm(props: StripePaymentProps & { readonly publishableKey: string }) {
+  // Elements options are fixed once mounted, so a new payment session gets a
+  // new Elements instance (and a fresh form) rather than confirming the old one.
   return (
-    <Elements stripe={stripeFor(props.publishableKey)} options={{ clientSecret: props.session.clientSecret, appearance: webAppearance(props.scheme ?? 'light') }}>
+    <Elements key={props.session.clientSecret} stripe={stripeFor(props.publishableKey)} options={{ clientSecret: props.session.clientSecret, appearance: webAppearance(props.scheme ?? 'light') }}>
       <PayForm {...props} />
     </Elements>
   );
