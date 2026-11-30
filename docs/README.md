@@ -22,6 +22,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | [Operations](OPERATIONS.md) | Deploy topology, secrets per service, backups of both Neon databases, the nightly reconcile, and runbooks for sync, webhook and sign-in failures |
 | [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |
 | [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |
+| [Testing handoff](HANDOFF-TESTING.md) | Every deferred ATELIER test and device check, the known failures on `main`, and the owner actions that block them |
 | [Upgrading](UPGRADING.md) | Pulling starter releases into your project and moving dependencies forward |
 | [Release readiness](release/README.md) | The deploy checklist, test strategy, provider test mode and rebranding for Sentry, PostHog, RevenueCat and Stripe |
 
