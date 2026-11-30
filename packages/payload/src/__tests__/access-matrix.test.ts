@@ -11,7 +11,7 @@ import { loadConfig } from './load-config.ts';
 type Who = 'anonymous' | Role | 'service-account';
 type Op = 'create' | 'read' | 'update' | 'delete';
 /** What one access result means for the caller. */
-type Grant = 'all' | 'none' | 'own' | 'published' | 'approved';
+type Grant = 'all' | 'none' | 'own' | 'own-or-shared' | 'published' | 'approved';
 
 const WHO: readonly Who[] = ['anonymous', ...ROLES, 'service-account'];
 const OPS: readonly Op[] = ['create', 'read', 'update', 'delete'];
@@ -60,10 +60,11 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
   'webhook-events': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
   'audit-logs': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
   // A customer's own projects; the Free cap is a beforeChange hook, tested
-  // against Postgres. Designers and sales reps read them to help.
+  // against Postgres. Designers and sales reps read a room once its owner
+  // shares it (W7, docs/evidence/W7/DECISIONS.md D1).
   'room-projects': {
     create: allFor([...ROLES], 'none'),
-    read: allFor(['admin', 'designer', 'sales-rep'], 'own'),
+    read: { ...allFor(['admin'], 'own'), designer: 'own-or-shared', 'sales-rep': 'own-or-shared' },
     update: allFor(['admin'], 'own'),
     delete: allFor(['admin'], 'own'),
   },
@@ -95,6 +96,13 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'published', 'published', 'all'),
     update: allFor(['admin', 'merchandiser'], 'none', 'none', 'all'),
     delete: syncOnly,
+  },
+  // W7 curated Showroom rooms: drafted like pages; designers also edit them.
+  'showroom-rooms': {
+    create: allFor(['admin', 'merchandiser', 'designer'], 'none'),
+    read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'published', 'published'),
+    update: allFor(['admin', 'merchandiser', 'designer'], 'none'),
+    delete: adminOnly,
   },
   'product-options': { create: syncOnly, read: every('all'), update: syncOnly, delete: syncOnly },
   'option-values': { create: syncOnly, read: every('all'), update: syncOnly, delete: syncOnly },
@@ -166,6 +174,7 @@ function grantOf(result: unknown, slug: string, op: Op, who: Who): Grant {
   if (result === false || result === undefined || result === null) return 'none';
   const query = JSON.stringify(result);
   if (slug in OWN_QUERY && query === JSON.stringify(OWN_QUERY[slug])) return 'own';
+  if (slug === 'room-projects' && query === JSON.stringify({ or: [OWN_QUERY[slug], { sharedWithDesigner: { equals: true } }] })) return 'own-or-shared';
   if (who === 'service-account' && slug === 'payload-preferences' && query === JSON.stringify(SERVICE_ACCOUNT_OWN_PREFERENCES)) return 'own';
   if (query === JSON.stringify({ _status: { equals: 'published' } })) return 'published';
   if (query === JSON.stringify({ status: { equals: 'approved' } })) return 'approved';
@@ -204,7 +213,7 @@ describe('access matrix', () => {
   it('keeps version history of drafted collections to staff', async () => {
     const staffOnly = { anonymous: 'none', customer: 'none', 'sales-rep': 'all', designer: 'all', merchandiser: 'all', ops: 'all', admin: 'all', 'service-account': 'none' };
     const drafted = config.collections.filter((c) => c.versions && typeof c.versions === 'object' && c.versions.drafts);
-    assert.deepEqual(drafted.map((c) => c.slug).sort(), ['pages', 'products']);
+    assert.deepEqual(drafted.map((c) => c.slug).sort(), ['pages', 'products', 'showroom-rooms']);
     for (const collection of drafted) {
       const readVersions = collection.access.readVersions as Access;
       const actual: Record<string, Grant> = {};

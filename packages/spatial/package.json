@@ -18,6 +18,11 @@
       "react-native": "./ProductModelStage.native.tsx",
       "default": "./ProductModelStage.web.tsx"
     },
+    "./ar": "./ar/index.ts",
+    "./showroom": {
+      "react-native": "./showroom/ShowroomImmersive.native.tsx",
+      "default": "./showroom/ShowroomImmersive.web.tsx"
+    },
     "./xr-host": {
       "react-native": "./xr-host.native.ts",
       "default": "./xr-host.web.ts"

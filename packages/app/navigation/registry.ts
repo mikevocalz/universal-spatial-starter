@@ -102,8 +102,10 @@ export const NAV_REGISTRY = [
   { id: 'settings', contentGlobal: 'settings', path: '/settings', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Settings', icon: 'Settings', apps: BOTH },
 
   // Pushed screens.
-  { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'planned', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in' },
-  { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'planned', surfaces: ['stack'], label: 'Showroom room', apps: BOTH },
+  { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'live', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in' },
+  // Room capture (docs/adr/0007): measure a room's floor with AR planes. Phones only.
+  { id: 'spaces-measure', contentGlobal: 'room-measure', path: '/spaces/measure', status: 'live', surfaces: ['stack'], label: 'Measure a room', apps: ['mobile'], auth: 'signed-in' },
+  { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'live', surfaces: ['stack'], label: 'Showroom room', apps: BOTH },
   { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'live', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in' },
   // Account and sign-in (W4b). They live in the Account tab's stack, so a
   // sign-in started from the tab comes back to it.
@@ -121,8 +123,8 @@ export const NAV_REGISTRY = [
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
   { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'planned', surfaces: ['stack'], label: 'Collection', apps: BOTH },
   { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
-  { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'planned', surfaces: ['stack'], label: 'Configure', apps: BOTH },
-  { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'planned', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'] },
+  { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH },
+  { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'] },
   { id: 'checkout', contentGlobal: 'checkout', path: '/checkout', status: 'live', surfaces: ['stack'], label: 'Checkout', apps: BOTH },
   { id: 'checkout-confirm', contentGlobal: 'order-confirmation', path: '/checkout/confirm-order', status: 'live', surfaces: ['stack'], label: 'Order placed', apps: BOTH },
   { id: 'order', contentGlobal: 'order-detail', path: '/orders/[id]', status: 'planned', surfaces: ['stack'], label: 'Order', apps: BOTH },

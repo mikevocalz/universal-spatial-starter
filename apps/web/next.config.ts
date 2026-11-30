@@ -164,6 +164,12 @@ const nextConfig: NextConfig = {
       path: { browser: './lib/skia-empty.ts' },
       os: { browser: './lib/skia-empty.ts' },
       'react-native/Libraries/Image/AssetRegistry': 'react-native-web/dist/modules/AssetRegistry',
+      // The RN 0.87+ name for the same registry, which Skia's web platform
+      // module requires first (react-native-skia lib/module/Platform/
+      // Platform.web.js, `requireAssetRegistry`). The Spaces floor plan is
+      // the first web route to draw Skia; without this Turbopack parses RN's
+      // Flow source and the build fails.
+      'react-native/asset-registry': 'react-native-web/dist/modules/AssetRegistry',
       'react-native': 'react-native-web',
       // RNGH's compiled ESM uses explicit .js imports, which bypass platform
       // extension selection and pull native Fabric specs into Turbopack.

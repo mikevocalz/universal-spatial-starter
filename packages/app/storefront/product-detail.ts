@@ -67,6 +67,8 @@ function medusaOnlyContent(product: StoreProductWithContent): ProductView {
   const thumbnail = images.length === 0 ? imageRef({ url: product.thumbnail ?? '', alt: product.title }) : null;
   const { width, length, height } = product;
   return {
+    // No Payload document: no content id and no 3D slot mapping.
+    id: '',
     handle: product.handle,
     title: product.title,
     collection: product.collection?.title ?? '',
@@ -75,6 +77,7 @@ function medusaOnlyContent(product: StoreProductWithContent): ProductView {
     dimensionsMm: typeof width === 'number' && typeof length === 'number' && typeof height === 'number' ? { width, depth: length, height } : null,
     gallery: thumbnail ? [thumbnail] : images,
     materials: [],
+    materialMappings: [],
     model: null,
     arPlacement: 'floor',
     sections: [],

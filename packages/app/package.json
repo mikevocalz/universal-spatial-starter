@@ -70,6 +70,19 @@
       "default": "./screens/RecoveryScreen.web.tsx"
     },
     "./copy/recovery": "./copy/recovery.ts",
+    "./configurator/ConfiguratorScreen": "./configurator/ConfiguratorScreen.tsx",
+    "./copy/configurator": "./copy/configurator.ts",
+    "./ar/ProductARScreen": {
+      "react-native": "./ar/ProductARScreen.native.tsx",
+      "default": "./ar/ProductARScreen.tsx"
+    },
+    "./spaces/measure/MeasureRoomScreen": {
+      "react-native": "./spaces/measure/MeasureRoomScreen.native.tsx",
+      "default": "./spaces/measure/MeasureRoomScreen.tsx"
+    },
+    "./copy/ar": "./copy/ar.ts",
+    "./spaces/RoomEditorScreen": "./spaces/RoomEditorScreen.tsx",
+    "./showroom/ShowroomRoomScreen": "./showroom/ShowroomRoomScreen.tsx",
     "./screens/inbox/ConversationScreen": "./screens/inbox/ConversationScreen.tsx",
     "./screens/inbox/ConsultationsScreen": "./screens/inbox/ConsultationsScreen.tsx",
     "./screens/inbox/CallScreen": "./screens/inbox/CallScreen.tsx",
@@ -123,6 +136,7 @@
     "react-native-passkey": "catalog:",
     "react-native-safe-area-context": "catalog:",
     "solito": "catalog:",
+    "three": "catalog:",
     "zustand": "catalog:"
   },
   "devDependencies": {
@@ -136,6 +150,7 @@
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@types/three": "catalog:",
     "babel-preset-expo": "catalog:",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",

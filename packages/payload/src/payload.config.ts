@@ -33,6 +33,7 @@ import { PushTokens } from './collections/PushTokens.ts';
 import { Quotes } from './collections/Quotes.ts';
 import { RoomProjects } from './collections/RoomProjects.ts';
 import { ServiceAccounts } from './collections/ServiceAccounts.ts';
+import { ShowroomRooms } from './collections/ShowroomRooms.ts';
 import { SpatialModels } from './collections/SpatialModels.ts';
 import { SubscriptionProjections } from './collections/SubscriptionProjections.ts';
 import { Users } from './collections/Users.ts';
@@ -122,6 +123,8 @@ export default buildConfig({
     AnalyticsConsent,
     WebhookEvents,
     AuditLogs,
+    // W7: curated showroom galleries.
+    ShowroomRooms,
     // W8: the Inbox and video consultations (docs/adr/0006-messaging-transport.md).
     Conversations,
     Messages,
