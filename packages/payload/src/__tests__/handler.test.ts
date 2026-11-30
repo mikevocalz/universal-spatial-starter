@@ -9,24 +9,24 @@ const req = (method: string, path: string, headers: Record<string, string> = {})
 
 describe('crossSiteWrite', () => {
   it('lets reads and Better Auth routes through', () => {
-    assert.equal(crossSiteWrite(req('GET', '/payload-api/bags/mine', { origin: 'https://evil.example' }), OPTIONS), false);
+    assert.equal(crossSiteWrite(req('GET', '/payload-api/wishlists/mine', { origin: 'https://evil.example' }), OPTIONS), false);
     assert.equal(crossSiteWrite(req('POST', '/payload-api/auth/sign-in/email', { origin: 'https://appleid.apple.com' }), OPTIONS), false);
   });
 
   it('refuses a write from an origin it does not trust', () => {
-    assert.equal(crossSiteWrite(req('POST', '/payload-api/bags/merge', { origin: 'https://evil.example' }), OPTIONS), true);
+    assert.equal(crossSiteWrite(req('POST', '/payload-api/wishlists/toggle', { origin: 'https://evil.example' }), OPTIONS), true);
     assert.equal(crossSiteWrite(req('PATCH', '/payload-api/users/1', { origin: 'https://evil.example' }), OPTIONS), true);
   });
 
   it('lets the storefront and the native app write', () => {
-    assert.equal(crossSiteWrite(req('POST', '/payload-api/bags/merge', { origin: 'http://localhost:3000' }), OPTIONS), false);
-    assert.equal(crossSiteWrite(req('POST', '/payload-api/bags/merge', { origin: 'spatialstarter://' }), OPTIONS), false);
+    assert.equal(crossSiteWrite(req('POST', '/payload-api/wishlists/toggle', { origin: 'http://localhost:3000' }), OPTIONS), false);
+    assert.equal(crossSiteWrite(req('POST', '/payload-api/wishlists/toggle', { origin: 'spatialstarter://' }), OPTIONS), false);
   });
 
   it('judges a write with no Origin by bearer token and Sec-Fetch-Site', () => {
-    assert.equal(crossSiteWrite(req('POST', '/payload-api/bags/merge', { authorization: 'Bearer abc' }), OPTIONS), false);
-    assert.equal(crossSiteWrite(req('POST', '/payload-api/bags/merge', { 'sec-fetch-site': 'cross-site' }), OPTIONS), true);
-    assert.equal(crossSiteWrite(req('POST', '/payload-api/bags/merge', { 'sec-fetch-site': 'same-origin' }), OPTIONS), false);
+    assert.equal(crossSiteWrite(req('POST', '/payload-api/wishlists/toggle', { authorization: 'Bearer abc' }), OPTIONS), false);
+    assert.equal(crossSiteWrite(req('POST', '/payload-api/wishlists/toggle', { 'sec-fetch-site': 'cross-site' }), OPTIONS), true);
+    assert.equal(crossSiteWrite(req('POST', '/payload-api/wishlists/toggle', { 'sec-fetch-site': 'same-origin' }), OPTIONS), false);
   });
 });
 

@@ -93,3 +93,20 @@ Accessibility: the prompt is a labelled region (`aria-labelledby` its heading) d
 
 - `swatchNote` and `countMany` are functions; translators need the whole sentence with a placeholder, which W5's localized globals provide.
 - "ZIP code" is US-only, matching decision 6 (one US market).
+
+## Checkout, orders and wishlist (M5)
+
+The strings are in `packages/app/storefront/copy/checkout.ts` (`checkoutCopy`), `orders.ts` (`ordersCopy`), `wishlist.ts` (`wishlistCopy`) and the updated `bag.ts`. Amounts, order numbers, dates and statuses are Medusa's data and never appear in these files.
+
+| Field | Copy | Why |
+| --- | --- | --- |
+| `bagCopy.emptyBody` | Pieces you add stay in your bag on this device, and in your account once you sign in. | The bag is now a Medusa cart kept across visits, not a tab-session bag |
+| `bagCopy.changeFailed` | That change did not go through. Your bag is as it was. | A failed change keeps the last cart on screen; the sentence says nothing was lost |
+| `checkoutCopy.whiteGloveSlotsBody(minutes)` | We hold the window for <minutes> minutes while you pay. | The hold length comes from the zone row (M4 decision 3) |
+| `checkoutCopy.whiteGloveUnavailable(reason)` | <Medusa's reason> Parcel delivery reaches you anywhere in the contiguous US. | Medusa's sentence first, then the way on |
+| `checkoutCopy.paymentFailed` | The payment did not go through. Nothing was charged. Check the card details or use another card. | Stripe and Medusa errors are not shown raw; a declined authorisation never charges |
+| `checkoutCopy.paymentCancelled` | Payment was not completed. Your bag and delivery window are kept. | PaymentSheet closed by the shopper is not an error |
+| `checkoutCopy.testPaymentNote` | This development build has no Stripe key, so the order is placed with Medusa's test payment. | The test button never appears without saying why |
+| `ordersCopy.returnRequested` | Return requested. We email a prepaid label to send it back. | The seeded return option is a prepaid carrier label (M4 decision 5) |
+| `ordersCopy.exchangeNote` | To exchange a piece for another material, ask customer care; the exchange then shows here. | Exchanges are created by staff (M5 decision 14) |
+| `wishlistCopy.signInToSave` | Sign in to save pieces | Wishlists belong to an account; no guest wishlist is offered |

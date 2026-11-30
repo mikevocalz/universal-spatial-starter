@@ -25,8 +25,8 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * Refuses a cross-site write to Payload's own REST routes. Better Auth's
  * routes under `authPath` check origins themselves; Payload's CSRF list only
  * guards its own token cookie, which ATELIER never issues, so writes that
- * ride the Better Auth cookie (`POST /bags/merge`, `PATCH /users/:id`) would
- * otherwise rely on `SameSite=Lax` alone. A request with no Origin passes
+ * ride the Better Auth cookie (`POST /wishlists/toggle`, `PATCH /users/:id`)
+ * would otherwise rely on `SameSite=Lax` alone. A request with no Origin passes
  * only when it carries a bearer token (the native app) or is not marked
  * cross-site by the browser.
  */

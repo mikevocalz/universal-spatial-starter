@@ -46,7 +46,7 @@ export const Users: CollectionConfig = {
   // customer id after Medusa confirms the token is this user's.
   endpoints: [medusaLinkEndpoint()],
   hooks: {
-    // The foreign keys on bags, room projects, billing rows, consent, sessions,
+    // The foreign keys on wishlists, room projects, billing rows, consent, sessions,
     // accounts and passkeys are NOT NULL
     // with ON DELETE SET NULL (Payload's default for a required
     // relationship), so deleting a user who still owns rows would fail.
@@ -54,7 +54,7 @@ export const Users: CollectionConfig = {
     beforeDelete: [
       async ({ id, req }) => {
         for (const [collection, field] of [
-          ['bags', 'customer'],
+          ['wishlists', 'customer'],
           ['room-projects', 'owner'],
           ['subscription-projections', 'user'],
           ['entitlements', 'user'],

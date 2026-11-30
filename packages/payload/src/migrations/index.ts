@@ -6,6 +6,7 @@ import * as migration_20261129_221608_medusa_customer_link from './20261129_2216
 import * as migration_20261129_230636_commerce_stripe from './20261129_230636_commerce_stripe.ts';
 import * as migration_20261129_231639_entitlements_sync from './20261129_231639_entitlements_sync.ts';
 import * as migration_20261130_013435_webhook_events_transfer_server_event from './20261130_013435_webhook_events_transfer_server_event.ts';
+import * as migration_20261130_020000_m5_wishlists_drop_bags from './20261130_020000_m5_wishlists_drop_bags.ts';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261130_013435_webhook_events_transfer_server_event.up,
     down: migration_20261130_013435_webhook_events_transfer_server_event.down,
     name: '20261130_013435_webhook_events_transfer_server_event',
+  },
+  {
+    up: migration_20261130_020000_m5_wishlists_drop_bags.up,
+    down: migration_20261130_020000_m5_wishlists_drop_bags.down,
+    name: '20261130_020000_m5_wishlists_drop_bags',
   },
 ];

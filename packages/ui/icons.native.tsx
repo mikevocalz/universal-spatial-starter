@@ -87,6 +87,7 @@ import MoreHorizontalIcon from 'lucide-react-native/icons/ellipsis';
 import PaperclipIcon from 'lucide-react-native/icons/paperclip';
 import VideoIcon from 'lucide-react-native/icons/video';
 import Undo2Icon from 'lucide-react-native/icons/undo-2';
+import TruckIcon from 'lucide-react-native/icons/truck';
 import Redo2Icon from 'lucide-react-native/icons/redo-2';
 import SquareCodeIcon from 'lucide-react-native/icons/square-code';
 import AlignLeftIcon from 'lucide-react-native/icons/text-align-start';
@@ -191,6 +192,7 @@ export const MoreHorizontal = /*#__PURE__*/ icon(MoreHorizontalIcon as React.Com
 export const Paperclip = /*#__PURE__*/ icon(PaperclipIcon as React.ComponentType<object>, 'Paperclip');
 export const Video = /*#__PURE__*/ icon(VideoIcon as React.ComponentType<object>, 'Video');
 export const Undo2 = /*#__PURE__*/ icon(Undo2Icon as React.ComponentType<object>, 'Undo2');
+export const Truck = /*#__PURE__*/ icon(TruckIcon as React.ComponentType<object>, 'Truck');
 export const Redo2 = /*#__PURE__*/ icon(Redo2Icon as React.ComponentType<object>, 'Redo2');
 export const SquareCode = /*#__PURE__*/ icon(SquareCodeIcon as React.ComponentType<object>, 'SquareCode');
 export const AlignLeft = /*#__PURE__*/ icon(AlignLeftIcon as React.ComponentType<object>, 'AlignLeft');

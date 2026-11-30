@@ -398,7 +398,7 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
       assert.equal((await sync('/payload-api/users')).status, 403);
       assert.equal((await sync('/payload-api/service-accounts')).status, 403);
       assert.equal((await sync('/payload-api/pages', { body: { title: 'x', slug: 'x' } })).status, 403);
-      assert.equal((await sync('/payload-api/bags')).status, 403);
+      assert.equal((await sync('/payload-api/wishlists')).status, 403);
       // A wrong key is no account at all.
       assert.equal((await call('/payload-api/products?draft=true', { body: { medusaId: 'p', title: 'p', handle: 'p' }, apiKey: 'wrong-key' })).status, 403);
     });
@@ -424,11 +424,14 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
   it('rolls the M1 and W5 migrations down and up again', async () => {
     const { migrations } = await import('../migrations/index.ts');
     const w5 = migrations.find((m) => m.name.endsWith('_storefront_content'))!;
-    // M1 builds on W5's tables, so it goes down first and up last.
+    // M1 builds on W5's tables, and M5 brings back the bags_rels table M1's
+    // down() alters, so the order down is M5, M1, W5, and up the reverse.
     const m1 = migrations.find((m) => m.name.endsWith('_service_accounts_and_product_sync'))!;
+    const m5 = migrations.find((m) => m.name.endsWith('_m5_wishlists_drop_bags'))!;
     const drizzle = (payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: unknown[] }> } }).drizzle;
     const { sql } = await import('@payloadcms/db-postgres');
     const table = async (name: string) => ((await drizzle.execute(sql.raw(`SELECT to_regclass('payload.${name}') AS t`))).rows[0] as { t: unknown }).t;
+    await m5.down({ db: drizzle, payload, req: {} } as never);
     await m1.down({ db: drizzle, payload, req: {} } as never);
     assert.equal(await table('product_options'), null);
     assert.equal(await table('service_accounts'), null);
@@ -440,5 +443,7 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     await m1.up({ db: drizzle, payload, req: {} } as never);
     assert.equal(await table('product_options'), 'payload.product_options');
     assert.equal(await table('service_accounts'), 'payload.service_accounts');
+    await m5.up({ db: drizzle, payload, req: {} } as never);
+    assert.equal(await table('wishlists'), 'payload.wishlists');
   });
 });

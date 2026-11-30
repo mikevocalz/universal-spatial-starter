@@ -9,7 +9,6 @@
     "./access": "./src/access/helpers.ts",
     "./roles": "./src/access/roles.ts",
     "./env": "./src/env.ts",
-    "./bags": "./src/bags/merge.ts",
     "./staged-upload": "./src/storage/stagedUpload.ts",
     "./handler": "./src/handler.ts",
     "./entitlements": "./src/entitlements/require.ts"

@@ -4,7 +4,9 @@ import { isServiceAccountUser, STAFF_ROLES, userHasRole } from '../access/roles.
 import { PRODUCT_BLOCKS } from '../blocks/index.ts';
 import { scaleMismatches } from '../models/glb.ts';
 import { kebabSlug } from '../fields/slug.ts';
+import { readRevalidateEnv } from '../env.ts';
 import { commerceEndpoint, readMedusaStoreEnv } from '../medusa/commerce.ts';
+import { revalidateProductHooks } from '../storefront/revalidate.ts';
 
 // A product's content: the words, pictures, 3D model and page blocks a
 // customer reads. Price and stock are Medusa's (ATELIER Prompt 3, section 1,
@@ -88,6 +90,8 @@ function syncOwned(field: Field): Field {
   } as Field;
 }
 
+const revalidate = revalidateProductHooks(() => readRevalidateEnv(process.env));
+
 export const Products: CollectionConfig = {
   slug: 'products',
   labels: { singular: 'Product', plural: 'Products' },
@@ -98,7 +102,7 @@ export const Products: CollectionConfig = {
     description: 'Words, photographs, the 3D model and page blocks. Price, variants and stock live in Medusa.',
   },
   versions: { drafts: { autosave: { interval: 800 }, schedulePublish: true }, maxPerDoc: 50 },
-  hooks: { beforeChange: [keepSyncOwned] },
+  hooks: { beforeChange: [keepSyncOwned], afterChange: [revalidate.afterChange], afterDelete: [revalidate.afterDelete] },
   // GET /payload-api/products/:id/commerce, for the Medusa panel below.
   endpoints: [commerceEndpoint(() => readMedusaStoreEnv(process.env))],
   access: {

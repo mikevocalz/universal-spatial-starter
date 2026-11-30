@@ -6,7 +6,7 @@ import { auth } from './auth-client';
 import { billingIdentity } from './billing-identity.ts';
 import { posthogIdentity, revenueCatIdentity, sentryIdentity } from './identity-sinks.ts';
 import { createIdentityRelay, identityFromSession, type IdentitySink } from './session-identity.ts';
-import { useGuestBagMergeOnSignIn } from './use-guest-bag-merge';
+import { useBagSignIn } from './bag-sign-in';
 
 /** Every provider that follows the signed-in user. Add a provider's sink here. */
 const IDENTITY_SINKS: readonly IdentitySink[] = [
@@ -26,12 +26,12 @@ export function useSessionIdentity(): void {
 
 /**
  * Everything that follows the session, as one element the shell mounts once:
- * the guest bag merge and the provider identities. On web it loads from its
+ * the bag hand-over at sign-in and the provider identities. On web it loads from its
  * own chunk on the client only, so no route's first load pays for the auth
  * client and the server render never reads the session.
  */
 export function SessionEffects(): null {
-  useGuestBagMergeOnSignIn();
+  useBagSignIn();
   useSessionIdentity();
   return null;
 }
