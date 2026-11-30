@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fetchHome, hasShowroomAction } from './home-model.ts';
+import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMaterial } from './home-model.ts';
 
 const origin = 'https://atelier.test/';
 const card = (handle: string, title: string) => ({ handle, title, collection: 'Soft Forms' });
@@ -65,4 +65,13 @@ describe('Atelier editorial Home', () => {
     assert.equal(hasShowroomAction(result.value.page), false);
     assert.equal(result.value.incompleteFeaturedProducts, false);
   });
+});
+
+
+it('offers only real, pictured finishes and filters the authored pieces without inventing stock or prices', () => {
+  const sofa = { handle: 'sofa', materialValues: ['sage-wool', 'ivory-boucle', 'not-a-fabric'] };
+  const chair = { handle: 'chair', materialValues: ['sage-wool'] };
+  assert.deepEqual(availableHomeMaterials([sofa, chair]).map(({ id }) => id), ['ivory-boucle', 'sage-wool']);
+  assert.deepEqual([sofa, chair].filter((offer) => matchesHomeMaterial(offer, 'ivory-boucle')).map(({ handle }) => handle), ['sofa']);
+  assert.equal(matchesHomeMaterial(chair, null), true);
 });

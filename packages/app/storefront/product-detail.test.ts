@@ -70,7 +70,8 @@ describe('productDetail', () => {
     assert.deepEqual(detail.content.dimensionsMm, { width: 2400, depth: 980, height: 720 });
     assert.deepEqual(detail.content.sections, []);
     assert.equal(detail.options[0]!.title, 'Material');
-    assert.deepEqual(detail.options[0]!.values.map((v) => v.label), ['ivory-boucle', 'sage-wool']);
+    assert.deepEqual(detail.options[0]!.values.map((v) => v.label), ['Ivory bouclé', 'Sage wool']);
+    assert.deepEqual(detail.options[0]!.values[0]!.swatch, { kind: 'bundled', key: 'swatches/ivory-boucle', alt: '' });
     assert.equal(detail.variants[1]!.price?.amount, 329550, 'price and stock do not depend on Payload');
   });
 

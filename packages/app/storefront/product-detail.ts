@@ -10,6 +10,7 @@ import { readMaterialMappings, type MaterialMapping } from '@acme/commerce/store
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { imageRef, productView, type ImageRef, type ProductView, type Surface } from '../content/model.ts';
 import type { Money } from './money.ts';
+import { MATERIALS } from './materials.ts';
 
 export interface OptionValueView {
   /** The value as Medusa stores it, e.g. `ivory-boucle`. */
@@ -111,7 +112,15 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
   const options: OptionView[] = (product.options ?? []).map((option) => ({
     id: option.id,
     title: titles.get(option.id) ?? option.title,
-    values: (option.values ?? []).map(({ value }) => ({ value, label: labels.get(value)?.label ?? value, swatch: labels.get(value)?.swatch ?? null })),
+    values: (option.values ?? []).map(({ value }) => {
+      const authored = labels.get(value);
+      const bundled = MATERIALS.find((material) => material.id === value);
+      return {
+        value,
+        label: authored?.label ?? bundled?.name ?? value,
+        swatch: authored?.swatch ?? (bundled ? imageRef({ starterAsset: `swatches/${bundled.id}` }) : null),
+      };
+    }),
   }));
 
   const variants: VariantView[] = (product.variants ?? []).map((variant) => {
