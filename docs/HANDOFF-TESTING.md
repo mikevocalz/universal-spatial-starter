@@ -443,9 +443,15 @@ Source: `docs/evidence/W8/HANDOFF-TESTS.md`. No tests were written; every item i
 
 ### 3.9 W9: Studio+ remainder
 
-W9 is being built on `feat/w9-studio-plus`. When this page was written neither that branch nor `docs/evidence/W9/` was on `origin`. Its tests and device checks will be in `docs/evidence/W9/HANDOFF-TESTS.md` once it merges (not a link yet: the file does not exist on `main`); read that file and add its rows here.
+W9 merged as #86 (`f36d861`). It adds the lighting simulation, standard and high-resolution design exports, the `materials.premium` and `showroom-rooms.premium` flags, and the premium presentation endpoint. Its 30 deferred items are in [evidence/W9/HANDOFF-TESTS.md](evidence/W9/HANDOFF-TESTS.md), and its device checks are in [evidence/W9/DEVICES.md](evidence/W9/DEVICES.md). All of them are NOT VERIFIED.
 
-What exists already: #64 (entitlements and RevenueCat sync) and #70 (billing). `@acme/billing` 22/22 and `@acme/entitlements` 52/52 passed in CI on `2502aeb`; the RevenueCat webhook, idempotency and reconcile tests live in the Payload integration test, which has not run in CI since #80 (2.7). The done-when (master prompt W9) is a device item: section 4.8.
+| Group | Ids | What they prove | Command |
+| --- | --- | --- | --- |
+| Payload integration | P1 to P17 | Server gates: premium finish 403 for Free (grandfathered after a lapse), lighting 403 for Free, room cap, export auth and 150 vs 300 DPI, piece export, premium presentation 401/403, migration up/down and no drift | `ATELIER_TEST_DATABASE_URL=… pnpm --filter @acme/payload test` |
+| Unit | U1 to U8 | Lighting model, room serialisation, error mapping, `addRoomDocToBag`, pHYs DPI chunk, plan and piece renders | `pnpm --filter @acme/app test`, `pnpm --filter @acme/payload test` |
+| End to end and deploy | E-rows | Free vs Studio+ in the configurator and room editor, export downloads, the Vercel function trace includes `canvaskit.wasm` and `Archivo-Variable.ttf` | See the file |
+
+Already on main before W9: #64 (entitlements and RevenueCat sync) and #70 (billing). `@acme/billing` 22/22 and `@acme/entitlements` 52/52 passed in CI on `2502aeb`. The RevenueCat webhook, idempotency and reconcile tests live in the Payload integration test, which has not run in CI since #80 (see 2.7). The W9 done-when is a device item (section 4.8).
 
 ### 3.10 CI items
 
