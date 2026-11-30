@@ -1,6 +1,7 @@
 'use client';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
+import { useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { PressAction } from './parts';
@@ -29,20 +30,30 @@ export default function StripeElement(props: PaymentFormProps) {
 function ConfirmForm({ onConfirmed, onFailed, busy }: PaymentFormProps) {
   const stripe = useStripe();
   const elements = useElements();
+  // Stripe's confirmation runs before the store is busy; this keeps a second click out meanwhile.
+  const submitting = useInstanceStore(() => ({ on: false }));
+  const confirming = useStore(submitting, (s) => s.on);
   const pay = async () => {
-    if (!stripe || !elements || busy) return;
-    const { error } = await stripe.confirmPayment({
-      elements,
-      redirect: 'if_required',
-      confirmParams: { return_url: `${window.location.origin}/checkout/confirm-order` },
-    });
-    if (error) onFailed(error.type === 'card_error' || error.type === 'validation_error' ? (error.message ?? checkoutCopy.paymentFailed) : checkoutCopy.paymentFailed);
-    else await onConfirmed();
+    if (!stripe || !elements || busy || submitting.getState().on) return;
+    submitting.setState({ on: true });
+    try {
+      const { error } = await stripe.confirmPayment({
+        elements,
+        redirect: 'if_required',
+        confirmParams: { return_url: `${window.location.origin}/checkout/confirm-order` },
+      });
+      if (error) onFailed(error.type === 'card_error' || error.type === 'validation_error' ? (error.message ?? checkoutCopy.paymentFailed) : checkoutCopy.paymentFailed);
+      else await onConfirmed();
+    } catch {
+      onFailed(checkoutCopy.paymentFailed);
+    } finally {
+      submitting.setState({ on: false });
+    }
   };
   return (
     <View className="gap-4">
       <PaymentElement />
-      <PressAction label={busy ? checkoutCopy.placing : checkoutCopy.payWithCard} busy={busy || !stripe} onPress={() => void pay()} />
+      <PressAction label={busy || confirming ? checkoutCopy.placing : checkoutCopy.payWithCard} busy={busy || confirming || !stripe} onPress={() => void pay()} />
     </View>
   );
 }

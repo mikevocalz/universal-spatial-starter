@@ -55,6 +55,8 @@ export function revalidateRequest(env: RevalidateEnv, tags: readonly string[]): 
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-revalidate-secret': env.secret },
       body: JSON.stringify({ tags }),
+      // The secret is a custom header; a redirect to another origin would carry it there.
+      redirect: 'error',
       signal: AbortSignal.timeout(REVALIDATE_TIMEOUT_MS),
     },
   };

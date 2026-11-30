@@ -63,16 +63,17 @@ export function StateBlock({ id, heading, body, action, href, onPress }: { id: s
 }
 
 /** A filled action that is a button, not a link. */
-export function PressAction({ label, onPress, busy = false, look = 'primary' }: { label: string; onPress: () => void; busy?: boolean; look?: 'primary' | 'secondary' }) {
+export function PressAction({ label, onPress, busy = false, disabled = false, look = 'primary' }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean; look?: 'primary' | 'secondary' }) {
+  const off = busy || disabled;
   const face = look === 'primary' ? 'bg-cta' : 'border-2 border-text-muted bg-surface-raised';
   const text = look === 'primary' ? 'text-on-cta' : 'text-text';
   return (
     <Pressable
       role="button"
-      aria-disabled={busy}
+      aria-disabled={off}
       aria-busy={busy}
-      onPress={busy ? undefined : onPress}
-      className={`min-h-12 items-center justify-center self-start px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${face} ${busy ? 'opacity-60' : ''}`}
+      onPress={off ? undefined : onPress}
+      className={`min-h-12 items-center justify-center self-start px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${face} ${off ? 'opacity-60' : ''}`}
     >
       <Text className={`font-sans text-base font-semibold ${text}`}>{label}</Text>
     </Pressable>
@@ -107,11 +108,11 @@ export function LineThumbnail({ handle, alt }: { handle: string | null | undefin
   return <Photo image={imageByKey(key)} alt={alt} className="h-24 w-20 bg-surface-sunken" sizes="80px" />;
 }
 
-/** "Nov 29, 2026" in the reader's locale. */
-export const formatDate = (iso: string | Date | null | undefined): string => {
+/** "Nov 29, 2026". `calendarDay` for a date with no time (a delivery day), read in UTC so it never shifts a day. */
+export const formatDate = (iso: string | Date | null | undefined, calendarDay = false): string => {
   if (!iso) return '';
   const date = typeof iso === 'string' ? new Date(iso) : iso;
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', ...(calendarDay ? { timeZone: 'UTC' } : {}) });
 };
 
 /** Loading placeholder blocks in the page's own tokens. */

@@ -16,7 +16,11 @@ export function revalidateTarget(env: NodeJS.ProcessEnv = process.env): Revalida
   const secret = env.REVALIDATE_SECRET?.trim()
   if (!url || !secret) return null
   const parsed = new URL(url)
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("STOREFRONT_REVALIDATE_URL must be an http(s) URL.")
+  const production = env.NODE_ENV === "production"
+  if (parsed.protocol !== "https:" && (production || parsed.protocol !== "http:")) {
+    throw new Error(production ? "STOREFRONT_REVALIDATE_URL must be https in production." : "STOREFRONT_REVALIDATE_URL must be an http(s) URL.")
+  }
+  if (production && secret.length < 32) throw new Error("REVALIDATE_SECRET must be at least 32 characters in production.")
   return { url: parsed.toString(), secret }
 }
 
@@ -34,6 +38,8 @@ export async function revalidateStorefront(
       method: "POST",
       headers: { "content-type": "application/json", "x-revalidate-secret": target.secret },
       body: JSON.stringify({ tags }),
+      // The secret is a custom header; a redirect to another origin would carry it there.
+      redirect: "error",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!response.ok) logger?.warn(`storefront: revalidate answered ${response.status}`)

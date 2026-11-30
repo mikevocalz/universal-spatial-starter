@@ -24,21 +24,18 @@ const SYSTEM_PROVIDER_ID = 'pp_system_default';
  * the summary shows the cart Medusa answers with.
  */
 export function CheckoutScreen() {
-  const router = useRouter();
   const cart = useBag((s) => s.cart);
-  const cartId = useBag((s) => s.cartId);
   const status = useBag((s) => s.status);
+  // A new visit starts at the address. Run before the first paint, so a step
+  // left at `done` by the last order never shows.
+  useInstanceStore(() => {
+    if (checkoutStore.getState().step === 'done') checkoutStore.getState().reset();
+    return {};
+  });
   const step = useCheckout((s) => s.step);
 
-  useEffect(() => {
-    if (step === 'done') router.replace(entryPath('checkout-confirm'));
-  }, [step, router]);
-  // A new visit starts at the address, with the last order forgotten.
-  useEffect(() => {
-    if (checkoutStore.getState().step === 'done') checkoutStore.getState().reset();
-  }, []);
-
-  if (!cart && cartId && status !== 'error') {
+  // `idle` is before the device's cart id is read: not yet "empty".
+  if (!cart && (status === 'idle' || status === 'loading')) {
     return (
       <CommercePage title={checkoutCopy.title}>
         <LinesSkeleton label={checkoutCopy.title} />
@@ -103,16 +100,17 @@ const EditLink = ({ to }: { to: Exclude<CheckoutStep, 'done'> }) => (
   </Pressable>
 );
 
-const FIELDS: readonly { key: keyof AddressForm; label: string; type?: 'email' | 'zip' | 'phone' }[] = [
-  { key: 'email', label: checkoutCopy.email, type: 'email' },
-  { key: 'firstName', label: checkoutCopy.firstName },
-  { key: 'lastName', label: checkoutCopy.lastName },
-  { key: 'address1', label: checkoutCopy.address1 },
-  { key: 'address2', label: checkoutCopy.address2 },
-  { key: 'city', label: checkoutCopy.city },
-  { key: 'state', label: checkoutCopy.state },
-  { key: 'postcode', label: checkoutCopy.postcode, type: 'zip' },
-  { key: 'phone', label: checkoutCopy.phone, type: 'phone' },
+/** Each field with its autofill purpose (WCAG 1.3.5): `autoComplete` on web and Android, `textContentType` on iOS. */
+const FIELDS: readonly { key: keyof AddressForm; label: string; type?: 'email' | 'zip' | 'phone'; autoComplete: string; textContentType: string }[] = [
+  { key: 'email', label: checkoutCopy.email, type: 'email', autoComplete: 'email', textContentType: 'emailAddress' },
+  { key: 'firstName', label: checkoutCopy.firstName, autoComplete: 'given-name', textContentType: 'givenName' },
+  { key: 'lastName', label: checkoutCopy.lastName, autoComplete: 'family-name', textContentType: 'familyName' },
+  { key: 'address1', label: checkoutCopy.address1, autoComplete: 'address-line1', textContentType: 'streetAddressLine1' },
+  { key: 'address2', label: checkoutCopy.address2, autoComplete: 'address-line2', textContentType: 'streetAddressLine2' },
+  { key: 'city', label: checkoutCopy.city, autoComplete: 'address-level2', textContentType: 'addressCity' },
+  { key: 'state', label: checkoutCopy.state, autoComplete: 'address-level1', textContentType: 'addressState' },
+  { key: 'postcode', label: checkoutCopy.postcode, type: 'zip', autoComplete: 'postal-code', textContentType: 'postalCode' },
+  { key: 'phone', label: checkoutCopy.phone, type: 'phone', autoComplete: 'tel', textContentType: 'telephoneNumber' },
 ];
 
 function AddressBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
@@ -168,9 +166,12 @@ function AddressBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
             error={problems[f.key]}
             autoCapitalize={f.type === 'email' || f.key === 'state' ? (f.key === 'state' ? 'characters' : 'none') : 'words'}
             autoCorrect={false}
-            {...(f.type === 'email' ? { keyboardType: 'email-address', textContentType: 'emailAddress' } : {})}
-            {...(f.type === 'zip' ? { keyboardType: 'number-pad', textContentType: 'postalCode', maxLength: 5 } : {})}
-            {...(f.type === 'phone' ? { keyboardType: 'phone-pad', textContentType: 'telephoneNumber' } : {})}
+            autoComplete={f.autoComplete as never}
+            textContentType={f.textContentType as never}
+            {...(f.type === 'email' ? { keyboardType: 'email-address' } : {})}
+            {...(f.type === 'zip' ? { keyboardType: 'number-pad', maxLength: 5 } : {})}
+            {...(f.type === 'phone' ? { keyboardType: 'phone-pad' } : {})}
+            {...(f.key === 'state' ? { maxLength: 2 } : {})}
           />
         ))}
         <Text className="font-sans text-sm text-text-muted">{checkoutCopy.usOnly}</Text>
@@ -194,7 +195,7 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
       <Block id="checkout-delivery" heading={checkoutCopy.deliveryHeading} aside={<EditLink to="delivery" />}>
         <Text className="font-sans text-base text-text-muted">
           {chosen?.name}
-          {hold ? ` · ${checkoutCopy.slotHeld(`${formatDate(`${hold.date}T12:00:00Z`)}, ${hold.window}`)}` : ''}
+          {hold ? ` · ${checkoutCopy.slotHeld(`${formatDate(`${hold.date}T12:00:00Z`, true)}, ${hold.window}`)}` : ''}
         </Text>
       </Block>
     );
@@ -247,7 +248,7 @@ function SlotPicker({ slots, minutes, heldId }: { slots: readonly DeliverySlot[]
       <Text className="font-display text-lg font-semibold text-text">{checkoutCopy.whiteGloveSlotsHeading}</Text>
       <Text className="font-sans text-base text-text-muted">{checkoutCopy.whiteGloveSlotsBody(minutes)}</Text>
       {days.map((date) => (
-        <View key={date} role="radiogroup" aria-label={formatDate(`${date}T12:00:00Z`)} className="gap-2">
+        <View key={date} role="radiogroup" aria-label={formatDate(`${date}T12:00:00Z`, true)} className="gap-2">
           <Text className="font-sans text-sm font-semibold text-text">{new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })}</Text>
           <View className="flex-row flex-wrap gap-2">
             {slots
@@ -282,15 +283,22 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
   const busy = useBag((s) => s.busy);
   const error = useBag((s) => s.error);
   const applied = (cart.promotions ?? []).filter((p) => p.code && !p.is_automatic);
+  // A new total needs a new payment session: the open one was for the old amount.
+  const refreshPayment = () => {
+    if (checkoutStore.getState().step === 'payment') checkoutStore.setState({ payment: null });
+  };
   const apply = async () => {
-    if (await bagStore.getState().applyPromotion(code)) form.setState({ code: '' });
+    if (await bagStore.getState().applyPromotion(code)) {
+      form.setState({ code: '' });
+      refreshPayment();
+    }
   };
   return (
     <Block id="checkout-promo" heading={checkoutCopy.promoHeading}>
       {applied.map((p) => (
         <View key={p.id} className="flex-row items-center justify-between gap-4">
           <Text className="font-sans text-base text-text">{checkoutCopy.promoApplied(p.code!)}</Text>
-          <Pressable role="button" onPress={() => void bagStore.getState().removePromotion(p.code!)} className="min-h-11 justify-center px-1 focus-visible:outline-2 focus-visible:outline-focus">
+          <Pressable role="button" onPress={() => void bagStore.getState().removePromotion(p.code!).then((ok) => ok && refreshPayment())} className="min-h-11 justify-center px-1 focus-visible:outline-2 focus-visible:outline-focus">
             <Text className="font-sans text-base text-text underline">{checkoutCopy.promoRemove(p.code!)}</Text>
           </Pressable>
         </View>
@@ -308,14 +316,25 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
             onSubmitEditing={() => void apply()}
           />
         </View>
-        <PressAction label={checkoutCopy.promoApply} look="secondary" busy={busy || code.trim() === ''} onPress={() => void apply()} />
+        <PressAction label={checkoutCopy.promoApply} look="secondary" busy={busy} disabled={code.trim() === ''} onPress={() => void apply()} />
       </View>
       <ErrorMessage message={error?.kind === 'refused' && code ? error.message : undefined} />
     </Block>
   );
 }
 
+/** Places the order and, once Medusa has it, opens the confirmation. */
+function usePlaceOrder(): () => Promise<void> {
+  const router = useRouter();
+  return async () => {
+    if (await checkoutStore.getState().place()) router.replace(entryPath('checkout-confirm'));
+  };
+}
+
 function PaymentBlock({ step }: { step: CheckoutStep }) {
+  const paid = useCheckout((s) => s.paid);
+  const error = useCheckout((s) => s.error);
+  const place = usePlaceOrder();
   const providers = useCheckout((s) => s.providers);
   const payment = useCheckout((s) => s.payment);
   const busy = useCheckout((s) => s.busy);
@@ -329,20 +348,28 @@ function PaymentBlock({ step }: { step: CheckoutStep }) {
   }, [open, stripe, payment?.providerId]);
 
   if (!open) return <Block id="checkout-payment" heading={checkoutCopy.paymentHeading} />;
-  const place = async () => {
-    await checkoutStore.getState().place();
-  };
   return (
     <Block id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe ? checkoutCopy.paymentBody : undefined}>
-      {stripe && payment?.clientSecret ? (
+      {paid ? (
+        // Stripe has the payment; only placing the order is left to retry.
+        <View className="gap-3">
+          <Text className="font-sans text-base text-text">{checkoutCopy.paidNotPlaced}</Text>
+          <PressAction label={busy ? checkoutCopy.placing : checkoutCopy.placeOrder} busy={busy} onPress={() => void place()} />
+        </View>
+      ) : stripe && payment?.clientSecret ? (
         <PaymentForm
           key={payment.clientSecret}
           clientSecret={payment.clientSecret}
           publishableKey={key}
           busy={busy}
-          onConfirmed={place}
+          onConfirmed={async () => {
+            checkoutStore.getState().markPaid();
+            await place();
+          }}
           onFailed={(message) => checkoutStore.getState().fail(message)}
         />
+      ) : stripe && error && !busy ? (
+        <PressAction label={checkoutCopy.retryPayment} onPress={() => void checkoutStore.getState().startPayment(STRIPE_PROVIDER_ID)} />
       ) : stripe ? (
         <Text className="font-sans text-base text-text-muted">{checkoutCopy.paymentLoading}</Text>
       ) : test ? (

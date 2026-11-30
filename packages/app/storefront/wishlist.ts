@@ -19,6 +19,9 @@ interface WishlistState {
 
 export const wishlistStore = createStore<WishlistState>(() => ({ productIds: [], status: 'idle', pending: [] }));
 
+/** Sign-out or a different person: nothing of the last person's list stays in memory. */
+export const resetWishlist = (): void => wishlistStore.setState({ productIds: [], status: 'idle', pending: [] });
+
 async function call(path: 'mine' | 'toggle', body?: unknown): Promise<Response> {
   return fetch(`${authOrigin()}${PAYLOAD_API_PATH}/wishlists/${path}`, {
     method: body === undefined ? 'GET' : 'POST',

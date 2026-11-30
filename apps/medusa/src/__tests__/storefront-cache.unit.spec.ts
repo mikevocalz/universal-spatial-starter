@@ -9,6 +9,8 @@ describe("storefront cache revalidation", () => {
       secret: "s",
     })
     expect(() => revalidateTarget({ STOREFRONT_REVALIDATE_URL: "file:///etc/passwd", REVALIDATE_SECRET: "s" })).toThrow(/http/)
+    expect(() => revalidateTarget({ NODE_ENV: "production", STOREFRONT_REVALIDATE_URL: "http://atelier.test/api/revalidate", REVALIDATE_SECRET: "x".repeat(40) })).toThrow(/https/)
+    expect(() => revalidateTarget({ NODE_ENV: "production", STOREFRONT_REVALIDATE_URL: "https://atelier.test/api/revalidate", REVALIDATE_SECRET: "short" })).toThrow(/32/)
   })
 
   it("tags each product page once, plus the product list", () => {
@@ -23,6 +25,7 @@ describe("storefront cache revalidation", () => {
     expect(seen[0]!.url).toBe(target.url)
     expect(new Headers(seen[0]!.init.headers).get("x-revalidate-secret")).toBe("s3cret")
     expect(JSON.parse(String(seen[0]!.init.body))).toEqual({ tags: ["product:arc-sofa"] })
+    expect(seen[0]!.init.redirect).toBe("error")
 
     const warnings: string[] = []
     const down = (async () => {

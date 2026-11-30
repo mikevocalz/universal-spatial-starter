@@ -48,14 +48,17 @@ export function OrdersScreen({ mode }: { mode: OrdersMode }) {
   const attempt = useStore(store, (s) => s.attempt);
   const title = mode === 'orders' ? ordersCopy.ordersTitle : mode === 'track' ? ordersCopy.trackTitle : ordersCopy.returnsTitle;
 
+  const userId = session.user?.id ?? null;
   useEffect(() => {
-    if (!signedIn) return;
+    store.setState({ rows: null, failed: false });
+    if (!userId) return;
     let live = true;
     void (async () => {
       try {
         const api = await commerceClient();
         const orders = (await api.orders.list()).filter((o) => inMode(mode, o));
-        const statuses = mode === 'orders' ? orders.map(() => null) : await Promise.all(orders.map((o) => api.orders.status(o.id)));
+        // One order whose status fails to load still lists, without its deliveries or returns.
+        const statuses = mode === 'orders' ? orders.map(() => null) : (await Promise.allSettled(orders.map((o) => api.orders.status(o.id)))).map((r) => (r.status === 'fulfilled' ? r.value : null));
         if (live) store.setState({ rows: orders.map((order, i) => ({ order, status: statuses[i] ?? null })), failed: false });
       } catch {
         if (live) store.setState({ failed: true });
@@ -64,7 +67,7 @@ export function OrdersScreen({ mode }: { mode: OrdersMode }) {
     return () => {
       live = false;
     };
-  }, [signedIn, mode, attempt, store]);
+  }, [userId, mode, attempt, store]);
 
   if (session.isPending) return <CommercePage title={title}><LinesSkeleton label={ordersCopy.loading} /></CommercePage>;
   if (!signedIn) {
@@ -171,7 +174,7 @@ function Shipments({ status }: { status: OrderStatus }) {
             {f.delivered_at ? ordersCopy.shipmentDelivered(formatDate(f.delivered_at)) : f.shipped_at ? ordersCopy.shipmentShipped(formatDate(f.shipped_at)) : ordersCopy.shipmentPacked}
           </Text>
           {f.tracking.map((t) =>
-            t.url ? (
+            t.url && /^https:\/\//i.test(t.url) ? (
               <Pressable key={t.number} role="link" aria-label={ordersCopy.trackingLink(t.number)} onPress={() => void Linking.openURL(t.url!)} className="min-h-11 justify-center self-start">
                 <Text className="font-sans text-base text-text underline">{ordersCopy.trackingNumber(t.number)}</Text>
               </Pressable>

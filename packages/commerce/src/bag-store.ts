@@ -63,6 +63,9 @@ export function createBagStore({ client, storage, name = 'atelier-bag' }: BagSto
         };
         /** Runs one change against the current cart, creating the cart first when there is none. */
         async function change(run: (api: CommerceClient, cartId: string) => Promise<StoreCart>, create = false): Promise<boolean> {
+          // One change at a time: two in flight would each settle their own cart
+          // (the last reply wins), and two first adds would each create a cart.
+          if (get().busy) return false;
           set({ busy: true, error: null });
           try {
             const api = await client();

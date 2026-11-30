@@ -2,37 +2,44 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
+import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
-import { bagStore, checkoutStore, hydrateBag, useCheckout } from '../../storefront/bag';
+import { bagStore, checkoutStore, restoreBag, restoreCheckout, useCheckout } from '../../storefront/bag';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { ACTION, Amount, Block, CommercePage, LinesSkeleton, StateBlock, SummaryRow } from './parts';
 
 /**
  * After the order: its number, where the confirmation went, what was bought
  * and Medusa's totals. The order id is kept on the device, so a reload shows
- * the same order. On web, a payment method that left the page for the bank
- * (3-D Secure) comes back here with `redirect_status=succeeded`, and the
- * cart is completed now.
+ * the same order for a signed-in customer (Medusa answers a stored id only to
+ * the customer who placed it). On web, a payment method that left the page
+ * for the bank (3-D Secure) comes back here with `redirect_status=succeeded`,
+ * and the cart is completed now.
  */
 export function ConfirmationScreen() {
   const order = useCheckout((s) => s.order);
-  const orderId = useCheckout((s) => s.orderId);
   const busy = useCheckout((s) => s.busy);
+  const error = useCheckout((s) => s.error);
+  const ready = useInstanceStore(() => ({ done: false }));
+  const settled = useStore(ready, (s) => s.done);
 
   useEffect(() => {
-    void Promise.resolve(checkoutStore.persist.rehydrate()).then(async () => {
+    void restoreCheckout().then(async () => {
       const returned = Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('redirect_status') === 'succeeded';
-      if (returned && !checkoutStore.getState().orderId) {
-        await hydrateBag();
+      if (returned && !checkoutStore.getState().order) {
+        // The stored cart id, not a fresh cart read: a cart Medusa already completed would be forgotten by a read.
+        await restoreBag();
         if (bagStore.getState().cartId) await checkoutStore.getState().place();
-        return;
+      } else {
+        await checkoutStore.getState().loadOrder();
+        if (!checkoutStore.getState().order) checkoutStore.setState({ orderId: null, error: null });
       }
-      await checkoutStore.getState().loadOrder();
+      ready.setState({ done: true });
     });
-  }, []);
+  }, [ready]);
 
-  if (!order && (busy || orderId)) {
+  if (!order && (busy || !settled)) {
     return (
       <CommercePage title={checkoutCopy.confirmedTitle}>
         <LinesSkeleton label={checkoutCopy.placing} />
@@ -42,6 +49,7 @@ export function ConfirmationScreen() {
   if (!order) {
     return (
       <CommercePage title={checkoutCopy.confirmedTitle}>
+        {error ? <ErrorMessage message={checkoutCopy.paymentReturnFailed} /> : null}
         <StateBlock id="confirm-missing" heading={checkoutCopy.confirmMissingHeading} body={checkoutCopy.confirmMissingBody} action={checkoutCopy.confirmedOrders} href={entryPath('orders')} />
       </CommercePage>
     );

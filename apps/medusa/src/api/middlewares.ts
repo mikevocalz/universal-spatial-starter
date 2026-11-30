@@ -36,7 +36,12 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"])],
     },
-    // M5: a return is requested by the customer who placed the order.
+    // M5: an order is read, and a return requested, only by the customer who placed it.
+    {
+      matcher: "/store/orders/:id",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner("params")],
+    },
     {
       matcher: "/store/returns",
       method: ["POST"],

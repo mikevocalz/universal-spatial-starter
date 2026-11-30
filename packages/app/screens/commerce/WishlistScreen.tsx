@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import type { StoreProductWithContent } from '@acme/commerce/types';
 import { useInstanceStore, useStore } from '@acme/ui';
@@ -26,14 +27,17 @@ export function WishlistScreen() {
   const signedIn = session.user !== null;
   const ids = useWishlist((s) => s.productIds);
   const status = useWishlist((s) => s.status);
-  const store = useInstanceStore<{ products: readonly StoreProductWithContent[] | null; failed: boolean }>(() => ({ products: null, failed: false }));
+  const store = useInstanceStore<{ products: readonly StoreProductWithContent[] | null; failed: boolean; attempt: number }>(() => ({ products: null, failed: false, attempt: 0 }));
   const products = useStore(store, (s) => s.products);
   const failed = useStore(store, (s) => s.failed);
+  const attempt = useStore(store, (s) => s.attempt);
   const key = ids.join(',');
 
+  const userId = session.user?.id ?? null;
   useEffect(() => {
-    if (signedIn) void loadWishlist();
-  }, [signedIn]);
+    store.setState({ products: null, failed: false });
+    if (userId) void loadWishlist();
+  }, [userId, store]);
   useEffect(() => {
     if (status !== 'ready') return;
     let live = true;
@@ -48,7 +52,7 @@ export function WishlistScreen() {
     return () => {
       live = false;
     };
-  }, [status, key, store]);
+  }, [status, key, attempt, store]);
 
   const title = wishlistCopy.title;
   if (session.isPending) return <CommercePage title={title}><LinesSkeleton label={wishlistCopy.loading} /></CommercePage>;
@@ -62,7 +66,10 @@ export function WishlistScreen() {
   if ((status === 'error' || failed) && !products) {
     return (
       <CommercePage title={title}>
-        <StateBlock id="wishlist-failed" heading={wishlistCopy.loadFailedHeading} body={wishlistCopy.loadFailedBody} action={wishlistCopy.retry} onPress={() => void loadWishlist()} />
+        <StateBlock id="wishlist-failed" heading={wishlistCopy.loadFailedHeading} body={wishlistCopy.loadFailedBody} action={wishlistCopy.retry} onPress={() => {
+            store.setState((s) => ({ failed: false, attempt: s.attempt + 1 }));
+            void loadWishlist();
+          }} />
       </CommercePage>
     );
   }
@@ -87,7 +94,7 @@ export function WishlistScreen() {
 }
 
 function WishlistCard({ id, product }: { id: string; product: StoreProductWithContent | null }) {
-  const detail = product ? productDetail(product, 'web') : null;
+  const detail = product ? productDetail(product, Platform.OS === 'web' ? 'web' : 'app') : null;
   const image = detail?.content.gallery[0] ?? (product?.thumbnail ? imageRef({ url: product.thumbnail, alt: product.title }) : null);
   const name = detail?.content.title ?? wishlistCopy.noLongerSold;
   return (

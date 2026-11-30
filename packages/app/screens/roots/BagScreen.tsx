@@ -22,7 +22,8 @@ export function BagScreen() {
   const cartId = useBag((s) => s.cartId);
   const items = cart?.items ?? [];
 
-  if (!cart && cartId && status !== 'error') {
+  // `idle` is before the device's cart id is read: not yet "empty".
+  if (!cart && (status === 'idle' || (cartId && status !== 'error'))) {
     return (
       <CommercePage title={bagCopy.heading}>
         <LinesSkeleton label={bagCopy.loading} />

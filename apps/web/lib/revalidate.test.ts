@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTags, secretMatches } from './revalidate.ts';
+import { isProductHandle, parseTags, secretMatches } from './revalidate.ts';
 
 describe('revalidate route checks', () => {
   it('needs the shared secret, and refuses when none is configured', () => {
@@ -12,9 +12,16 @@ describe('revalidate route checks', () => {
 
   it('takes product and listing tags only', () => {
     assert.deepEqual(parseTags({ tags: ['product:arc-sofa', 'products', 'products'] }), ['product:arc-sofa', 'products']);
+    assert.deepEqual(parseTags({ tags: ['product:Arc_Sofa.2', 'products'] }), ['product:Arc_Sofa.2', 'products']);
+    assert.deepEqual(parseTags({ tags: ['product:../x', 'products'] }), ['products'], 'one bad tag does not drop the listing');
     assert.equal(parseTags({ tags: ['layout'] }), null);
-    assert.equal(parseTags({ tags: ['product:../x'] }), null);
     assert.equal(parseTags({ tags: [] }), null);
     assert.equal(parseTags({}), null);
+  });
+
+  it('builds product pages only for handle-shaped slugs', () => {
+    assert.equal(isProductHandle('arc-sofa'), true);
+    assert.equal(isProductHandle('../etc'), false);
+    assert.equal(isProductHandle('x'.repeat(201)), false);
   });
 });

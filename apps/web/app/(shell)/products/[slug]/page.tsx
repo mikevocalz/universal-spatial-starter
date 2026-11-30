@@ -3,6 +3,7 @@ import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 import type { Load } from '@acme/app/content/load';
 import { ProductScreen } from '@acme/app/screens/roots/ProductScreen';
 import { productDetail, type ProductDetail } from '@acme/app/storefront/product-detail';
+import { isProductHandle } from '../../../../lib/revalidate.ts';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -33,8 +34,13 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
   try {
     const { createCommerceClient } = await import('@acme/commerce/client');
     const product = await createCommerceClient({ baseUrl, publishableKey }).products.byHandle(handle);
+    if (!product) {
+      // Not sold (yet): a short life, so a product published later is not stuck behind a missed revalidation.
+      cacheLife('minutes');
+      return { state: 'missing' };
+    }
     cacheLife('max');
-    return product ? { state: 'ready', value: productDetail(product, 'web') } : { state: 'missing' };
+    return { state: 'ready', value: productDetail(product, 'web') };
   } catch {
     cacheLife('hours');
     return undefined;
@@ -43,13 +49,15 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
 
 export default async function Page({ params }: Params) {
   const { slug } = await params;
+  // A path that cannot be a handle never reaches Medusa or the cache.
+  const initial = isProductHandle(slug) ? await cachedProduct(slug) : { state: 'missing' as const };
   // Keyed so moving between two products starts a fresh read.
-  return <ProductScreen key={slug} handle={slug} initial={await cachedProduct(slug)} />;
+  return <ProductScreen key={slug} handle={slug} initial={initial} />;
 }
 
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params;
-  const cached = await cachedProduct(slug);
+  const cached = isProductHandle(slug) ? await cachedProduct(slug) : undefined;
   if (cached?.state === 'ready') return { title: cached.value.content.title, description: cached.value.content.designNote };
   const seed = SEED_PRODUCTS.find((product) => product.slug === slug);
   return seed ? { title: seed.title, description: seed.designNote } : {};

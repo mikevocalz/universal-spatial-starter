@@ -6,12 +6,15 @@ import { parseTags, secretMatches } from '../../../lib/revalidate.ts';
 // the cached page stale and rebuilds it on the next visit, so a call that
 // lands before Payload's transaction commits still ends with fresh content
 // (next/dist/docs/01-app/03-api-reference/04-functions/revalidateTag.md).
+const MAX_BODY_BYTES = 4096;
+
 export async function POST(request: Request): Promise<Response> {
   if (!secretMatches(request.headers.get('x-revalidate-secret'), process.env.REVALIDATE_SECRET)) {
     return Response.json({ message: 'Not allowed.' }, { status: 401 });
   }
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return Response.json({ message: 'Body too large.' }, { status: 413 });
   const text = await request.text();
-  if (text.length > 4096) return Response.json({ message: 'Body too large.' }, { status: 413 });
+  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) return Response.json({ message: 'Body too large.' }, { status: 413 });
   let body: unknown;
   try {
     body = JSON.parse(text);

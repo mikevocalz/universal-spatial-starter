@@ -29,8 +29,15 @@ type Quantity = { quantity?: unknown; raw_quantity?: { value?: unknown } | null 
 /** Order quantities are big numbers (@medusajs/order dist/models/return-item.js); the raw value is selected with them. */
 const quantity = (row: Quantity): number => Number(row.raw_quantity?.value ?? row.quantity ?? 0)
 
-/** A tracking link only when it is http(s): the storefront renders it as a link. */
-const safeUrl = (value: string | null | undefined): string | null => (value && /^https?:\/\//i.test(value) ? value : null)
+/** A tracking link only when it is a well-formed https URL of sane length: the storefront opens it. */
+function safeUrl(value: string | null | undefined): string | null {
+  if (!value || value.length > 2048) return null
+  try {
+    return new URL(value).protocol === "https:" ? value : null
+  } catch {
+    return null
+  }
+}
 
 export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

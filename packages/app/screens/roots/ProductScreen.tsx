@@ -200,6 +200,7 @@ function WishlistToggle({ productId }: { productId: string }) {
   useEffect(() => {
     if (signedIn) void loadWishlist();
   }, [signedIn]);
+  if (session.isPending) return null;
   if (!signedIn) {
     return (
       <Link href={entryPath('sign-in')}>
@@ -211,8 +212,8 @@ function WishlistToggle({ productId }: { productId: string }) {
   }
   return (
     <Pressable
-      role="button"
-      aria-pressed={saved}
+      role="switch"
+      aria-checked={saved}
       aria-busy={pending}
       onPress={() => void setSaved(productId, !saved)}
       className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-focus"

@@ -60,6 +60,8 @@ export const checkoutCopy = {
   placing: 'Placing your order',
   placeOrder: 'Place order',
   paymentFailed: 'The payment did not go through. Nothing was charged. Check the card details or use another card.',
+  paidNotPlaced: 'Your payment is authorised, but the order was not placed. Place it again; you will not be charged twice.',
+  retryPayment: 'Open the payment form again',
   paymentCancelled: 'Payment was not completed. Your bag and delivery window are kept.',
 
   emptyHeading: 'Your bag is empty',
@@ -74,6 +76,7 @@ export const checkoutCopy = {
   confirmedItems: 'In this order',
   confirmedOrders: 'See your orders',
   confirmedShop: 'Back to the shop',
+  paymentReturnFailed: 'The order was not placed after your bank confirmed the payment. Your bag is kept; open checkout to try again, or ask customer care.',
   confirmMissingHeading: 'No recent order on this device',
   confirmMissingBody: 'Orders placed while signed in are listed under My orders.',
 } as const;

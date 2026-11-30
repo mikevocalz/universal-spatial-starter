@@ -7,8 +7,9 @@ import type { CommerceClient } from '@acme/commerce/client';
 import { commerceConfig, commerceStorage } from './commerce-env';
 
 // One bag and one checkout per app, shared by every screen and the global
-// action's count. The Medusa SDK loads on the first bag or product read, so a
-// route that only shows the count never downloads it.
+// action's count. The Medusa SDK loads on the first bag or product read; the
+// count in the global action is read from the device, so a route that only
+// shows it never downloads the SDK or calls Medusa.
 
 let signedIn = false;
 let client: Promise<CommerceClient> | null = null;
@@ -32,13 +33,21 @@ const storage = commerceStorage();
 export const bagStore = createBagStore({ client: commerceClient, storage });
 export const checkoutStore = createCheckoutStore({ client: commerceClient, bag: bagStore, storage });
 
+let restored: Promise<void> | null = null;
+/** Reads the stored cart id and count back from the device. Once per app start; no network. */
+export function restoreBag(): Promise<void> {
+  restored ??= Promise.resolve(bagStore.persist.rehydrate());
+  return restored;
+}
+
 let hydrated: Promise<void> | null = null;
-/** Reads the stored cart id back, then the cart from Medusa. Once per app start. */
+/** The stored cart id, then the cart from Medusa. Once per app start. */
 export function hydrateBag(): Promise<void> {
-  hydrated ??= Promise.resolve(bagStore.persist.rehydrate()).then(() => bagStore.getState().load());
+  hydrated ??= restoreBag().then(() => bagStore.getState().load());
   return hydrated;
 }
 
+/** For the bag, checkout and product screens: loads the cart from Medusa. */
 export function useBag<T>(selector: (state: BagState) => T): T {
   useEffect(() => {
     void hydrateBag();
@@ -46,12 +55,26 @@ export function useBag<T>(selector: (state: BagState) => T): T {
   return useStore(bagStore, selector);
 }
 
-/** Pieces in the bag, for the global action. The stored count shows before the cart loads. */
-export const useBagCount = (): number => useBag((s) => s.count);
+/**
+ * Pieces in the bag, for the global action on every route: the count kept on
+ * the device, with no Medusa call. The bag screens refresh it from the cart.
+ */
+export function useBagCount(): number {
+  useEffect(() => {
+    void restoreBag();
+  }, []);
+  return useStore(bagStore, (s) => s.count);
+}
+
+let checkoutRestored: Promise<void> | null = null;
+export function restoreCheckout(): Promise<void> {
+  checkoutRestored ??= Promise.resolve(checkoutStore.persist.rehydrate());
+  return checkoutRestored;
+}
 
 export function useCheckout<T>(selector: (state: CheckoutState) => T): T {
   useEffect(() => {
-    void checkoutStore.persist.rehydrate();
+    void restoreCheckout();
   }, []);
   return useStore(checkoutStore, selector);
 }
