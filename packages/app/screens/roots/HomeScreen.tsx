@@ -15,6 +15,7 @@ import { productDetail } from '../../storefront/product-detail';
 import { LoadFailed, PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { commerceClient } from '../../storefront/bag';
+import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMaterial, type HomeView } from './home-model';
 
 const action = 'min-h-12 justify-center self-start border border-border px-6 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -42,7 +43,13 @@ function MaterialIndex({ home }: { home: HomeView }) {
 
   return (
     <View className="w-full">
-      {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none" sizes="100vw" priority /> : null}
+      {image ? (
+        Platform.OS === 'web' ? (
+          <HomeEditorialMotion className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none">
+            <Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" priority />
+          </HomeEditorialMotion>
+        ) : <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none" sizes="100vw" priority />
+      ) : null}
       <Section aria-labelledby="atelier-editorial-title" className={`relative mx-4 gap-6 border-t border-border bg-surface-raised px-4 pb-8 pt-6 md:mx-10 md:px-9 md:pt-9 ${image ? '-mt-20 sm:-mt-24' : 'mt-6'}`}>
         <View className="gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <View className="gap-3">
@@ -75,27 +82,33 @@ function MaterialIndex({ home }: { home: HomeView }) {
             </H2>
             {active ? <Pressable role="button" onPress={() => setSelected(null)} className="min-h-11 justify-center"><Text className="font-sans text-base text-accent underline">{homeCopy.materialsClear}</Text></Pressable> : null}
           </View>
-          <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
-            {cards.map((product) => {
-              const price = home.offers.get(product.handle)?.priceFrom;
-              return (
-                <View key={product.handle} className="sm:w-1/2 sm:px-3 xl:w-1/3">
-                  <Link href={`/products/${encodeURIComponent(product.handle)}`}>
-                    <View className="group gap-3">
-                      {product.image ? <Photo image={photoSource(product.image)} alt={product.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" /> : null}
-                      <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>
-                      <View className="flex-row flex-wrap justify-between gap-2">
-                        <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
-                        {price ? <Text className="font-sans text-sm tabular-nums text-text">{homeCopy.fromPrefix} {formatMoney(price)}</Text> : null}
+          <HomeMaterialMotion selection={active?.id ?? null}>
+            <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
+              {cards.map((product) => {
+                const price = home.offers.get(product.handle)?.priceFrom;
+                return (
+                  <View key={product.handle} className="sm:w-1/2 sm:px-3 xl:w-1/3">
+                    <Link href={`/products/${encodeURIComponent(product.handle)}`}>
+                      <View className="group gap-3">
+                        {product.image ? <Photo image={photoSource(product.image)} alt={product.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" /> : null}
+                        <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>
+                        <View className="flex-row flex-wrap justify-between gap-2">
+                          <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
+                          {price ? <Text className="font-sans text-sm tabular-nums text-text">{homeCopy.fromPrefix} {formatMoney(price)}</Text> : null}
+                        </View>
                       </View>
-                    </View>
-                  </Link>
-                </View>
-              );
-            })}
-          </View>
+                    </Link>
+                  </View>
+                );
+              })}
+            </View>
+          </HomeMaterialMotion>
         </Section>
-        <SectionList sections={home.page.sections.filter((section) => section.key !== featured.key)} />
+        {home.page.sections.filter((section) => section.key !== featured.key).map((section) => (
+          section.kind === 'bento' && section.register === 'B1'
+            ? <HomeBentoMotion key={section.key}><SectionList sections={[section]} /></HomeBentoMotion>
+            : <SectionList key={section.key} sections={[section]} />
+        ))}
       </View>
     </View>
   );

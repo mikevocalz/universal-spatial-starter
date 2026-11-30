@@ -80,3 +80,10 @@
     opacity: 0;
   }
 }
+
+/* The storefront scrolls as a website. Standalone labs keep their own viewport contract. */
+body:has(.atelier-website) {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow: visible !important;
+}
