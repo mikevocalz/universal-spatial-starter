@@ -248,7 +248,14 @@ medusaIntegrationTestRunner({
         })
         await expect(api.get(receiptPath, { headers: { "x-publishable-api-key": seeded.publishableKeys.app } })).rejects.toMatchObject({ response: { status: 404 } })
         expect(d.bag.getState().cartId).toBeNull()
-        expect(JSON.parse(d.storage.data.get("atelier-checkout")!).state).toEqual({ orderId: order.id })
+        expect(JSON.parse(d.storage.data.get("atelier-checkout")!).state).toEqual({ orderId: order.id, receiptCartId: cartId })
+
+        // The opaque completed cart ID restores only the reduced receipt after a fresh launch.
+        const restoredCheckout = createCheckoutStore({ client: async () => d.client, bag: relaunched, storage: d.storage })
+        await restoredCheckout.persist.rehydrate()
+        expect(restoredCheckout.getState().order).toBeNull()
+        await restoredCheckout.getState().loadOrder()
+        expect(restoredCheckout.getState().order).toEqual(receipt.data.order)
       })
 
       it("applies a promotion code and refuses one that does not exist", async () => {
