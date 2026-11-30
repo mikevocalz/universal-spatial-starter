@@ -9,7 +9,7 @@ Stripe calls ATELIER at two endpoints, each with its own signing secret ([ADR 00
 
 The Payload endpoint records every event in the `webhook-events` collection: `processed`, `skipped` (a duplicate, or a payment event sent to the wrong endpoint, counted as misrouted on the admin Overview) or `failed` with attempts and a scrubbed error. A duplicate is answered as one and changes nothing. Medusa's handler is built for Stripe's retries too (Prompt 3, law 4; the duplicate and replayed-event drills are in [the M7 test handoff](../evidence/M7/HANDOFF-TESTS.md)). The fix for a missed event is to resend it.
 
-RevenueCat's webhook for Studio+ is planned; `REVENUECAT_WEBHOOK_AUTH_HEADER` is read but no endpoint takes events yet ([RevenueCat setup](../billing/revenuecat.md), section 6).
+RevenueCat's webhook for Studio+ is `POST <storefront origin>/payload-api/webhooks/revenuecat`, checked against `REVENUECAT_WEBHOOK_AUTH_HEADER`. It records events in the same `webhook-events` collection, and each one triggers a read of the subscriber from RevenueCat with `REVENUECAT_SECRET_API_KEY` ([Webhooks](../billing/webhooks.md), [ADR 0016](../adr/0016-entitlements-and-billing-sync.md)). A failed row is retried by `pnpm --filter @acme/payload reconcile:entitlements`.
 
 ## Signs
 
@@ -17,6 +17,7 @@ RevenueCat's webhook for Studio+ is planned; `REVENUECAT_WEBHOOK_AUTH_HEADER` is
 - The Stripe dashboard (Developers → Webhooks → the endpoint) lists failed deliveries.
 - Medusa logs a signature error from the payment webhook subscriber.
 - The Payload admin Overview shows failed or misrouted webhook events, or a customer's Stripe customer id is missing after a `customer.*` event.
+- Where Sentry is configured, a failed Payload webhook (Stripe customers or RevenueCat) appears under the `webhooks` domain with the provider, event type and event id ([hooks.ts](../../packages/payload/src/hooks.ts)).
 
 ## Check, in order
 
