@@ -32,18 +32,18 @@ export class PostgresCachingProvider implements ICachingProviderService {
 
   async get({ key, tags }: { key?: string; tags?: string[] }): Promise<any> {
     if (key) {
-      const [row] = await this.infra.query<{ data: unknown }>(
+      const [row] = await this.infra.query<{ data: string }>(
         `select data from ${INFRA_SCHEMA}.caching_entry where key = $1 and expires_at > now()`,
         [this.hasher(key)]
       )
-      return row?.data ?? null
+      return row ? JSON.parse(row.data) : null
     }
     if (tags?.length) {
-      const rows = await this.infra.query<{ data: unknown }>(
+      const rows = await this.infra.query<{ data: string }>(
         `select data from ${INFRA_SCHEMA}.caching_entry where tags && $1::text[] and expires_at > now()`,
         [tags.map((tag) => this.hasher(tag))]
       )
-      return rows.map((row) => row.data)
+      return rows.map((row) => JSON.parse(row.data))
     }
     return null
   }
@@ -63,7 +63,7 @@ export class PostgresCachingProvider implements ICachingProviderService {
   }): Promise<void> {
     await this.infra.query(
       `insert into ${INFRA_SCHEMA}.caching_entry (key, data, tags, auto_invalidate, expires_at)
-       values ($1, $2::jsonb, $3::text[], $4, now() + make_interval(secs => $5))
+       values ($1, $2, $3::text[], $4, now() + make_interval(secs => $5))
        on conflict (key) do update set data = excluded.data, tags = excluded.tags,
          auto_invalidate = excluded.auto_invalidate, expires_at = excluded.expires_at`,
       [

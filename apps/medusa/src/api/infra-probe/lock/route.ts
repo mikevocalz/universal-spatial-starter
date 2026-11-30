@@ -8,7 +8,12 @@ type Body = { op: "execute" | "acquire" | "release"; key: string; ownerId?: stri
 // Test fixture (src/infra-probe/enabled.ts): the Locking Module from this process.
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   if (!infraProbeEnabled()) return res.sendStatus(404)
-  const { op, key, ownerId, expire, holdMs = 0, timeout } = req.body as Body
+  const body = req.body as Body
+  const { op, key, ownerId } = body
+  // Bounded, so the fixture cannot pin a connection for long.
+  const holdMs = Math.min(Math.max(Number(body.holdMs) || 0, 0), 180_000)
+  const expire = body.expire === undefined ? undefined : Math.min(Math.max(Number(body.expire) || 1, 1), 600)
+  const timeout = body.timeout === undefined ? undefined : Math.min(Math.max(Number(body.timeout) || 1, 1), 300)
   const locking = req.scope.resolve(Modules.LOCKING)
   try {
     if (op === "execute") {

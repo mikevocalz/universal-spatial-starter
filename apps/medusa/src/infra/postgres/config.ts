@@ -28,7 +28,7 @@ export type ResolvedPgInfraConfig = {
 
 export const INFRA_SCHEMA = "medusa_infra"
 export const JOBS_SCHEMA = "medusa_jobs"
-export const DEFAULT_POOL_MAX = 5
+export const DEFAULT_POOL_MAX = 8
 
 type ConfigModuleLike = { projectConfig?: { databaseUrl?: string } }
 

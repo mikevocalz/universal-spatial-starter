@@ -16,7 +16,9 @@ type Body = {
 // key-value cache module from this process.
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   if (!infraProbeEnabled()) return res.sendStatus(404)
-  const { module, op, key, tags, data, ttl } = req.body as Body
+  const body = req.body as Body
+  const { module, op, key, tags, data } = body
+  const ttl = body.ttl === undefined ? undefined : Math.min(Math.max(Number(body.ttl) || 1, 1), 3600)
   if (module === "cache") {
     const cache = req.scope.resolve(Modules.CACHE)
     if (op === "set") await cache.set(key!, data, ttl)

@@ -2,12 +2,11 @@
 // integration-tests/infra (ADR 0013). Off unless MEDUSA_INFRA_PROBE=true,
 // and never on in production or against a remote database, whatever the
 // variable says: the probe's routes take no authentication.
-import { isLocalDatabase } from "../env"
+import { isStrictEnv } from "../env"
 
 export function infraProbeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   if (env.MEDUSA_INFRA_PROBE !== "true") return false
-  if (env.NODE_ENV === "production") return false
-  return isLocalDatabase(env.DATABASE_URL?.trim() || undefined)
+  return !isStrictEnv(env)
 }
 
 /** Where the probe writes what happened; integration-tests/infra/harness.ts creates it. */

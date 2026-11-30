@@ -51,6 +51,9 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
   // Lifecycle hooks Medusa calls on the module service (as in the Redis bus).
   __hooks = {
     onApplicationStart: async () => {
+      // Every process sweeps expired infrastructure rows, so a stopped worker
+      // does not let the tables grow (runtime.ts startSweeper).
+      this.infra_.startSweeper()
       if (!this.isWorkerMode) return
       await this.startWorker()
     },
@@ -85,12 +88,14 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
   protected queues(): Promise<PgBoss> {
     this.queuesReady_ ??= (async () => {
       const boss = await this.infra_.boss()
-      await boss.createQueue(this.deadLetterQueueName, { retentionSeconds: 30 * 24 * 3600 })
+      // Event payloads can hold reset and invite tokens, so failed ones are
+      // kept a week, long enough to inspect and redrive.
+      await boss.createQueue(this.deadLetterQueueName, { retentionSeconds: 7 * 24 * 3600, deleteAfterSeconds: 7 * 24 * 3600 })
       await boss.createQueue(this.queueName_, {
         deadLetter: this.deadLetterQueueName,
         heartbeatSeconds: Math.max(10, this.options_.heartbeatSeconds ?? 30),
         expireInSeconds: 3600,
-        deleteAfterSeconds: 24 * 3600,
+        deleteAfterSeconds: 3600,
       })
       return boss
     })()
@@ -166,7 +171,8 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
       ...message,
       metadata: this.withCreatedAtMetadata(message.metadata),
     }))
-    const { groupedEventsTTL = 600, ...emitOptions } = options as EmitJobOptions
+    const { groupedEventsTTL: rawTtl = 600, ...emitOptions } = options as EmitJobOptions
+    const groupedEventsTTL = Math.min(Math.max(Number(rawTtl) || 600, 1), 7 * 24 * 3600)
 
     const direct = messages.filter((message) => !isPresent(message.metadata?.eventGroupId))
     const grouped = new Map<string, Message[]>()
@@ -197,28 +203,29 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
     const values: unknown[] = []
     const rows = events.map((event, i) => {
       values.push(groupId, JSON.stringify(event), ttlSeconds)
-      return `($${i * 3 + 1}, $${i * 3 + 2}::jsonb, now() + ($${i * 3 + 3} || ' seconds')::interval)`
+      return `($${i * 3 + 1}, $${i * 3 + 2}, now() + make_interval(secs => $${i * 3 + 3}))`
     })
     await this.infra_.query(`insert into ${INFRA_SCHEMA}.event_group (group_id, event, expires_at) values ${rows.join(", ")}`, values)
   }
 
   protected async getGroupedEvents(groupId: string): Promise<StagedEvent[]> {
-    const rows = await this.infra_.query<{ event: StagedEvent }>(
+    const rows = await this.infra_.query<{ event: string }>(
       `select event from ${INFRA_SCHEMA}.event_group where group_id = $1 and expires_at > now() order by seq`,
       [groupId]
     )
-    return rows.map((row) => row.event)
+    return rows.map((row) => JSON.parse(row.event) as StagedEvent)
   }
 
   async releaseGroupedEvents(eventGroupId: string): Promise<void> {
     // Taking the rows and deleting them is one statement, so two releases of
     // the same group (a retried workflow step) cannot both publish it.
-    const rows = await this.infra_.query<{ event: StagedEvent }>(
-      `delete from ${INFRA_SCHEMA}.event_group where group_id = $1 returning event, seq`,
+    const rows = await this.infra_.query<{ event: string; seq: string }>(
+      `delete from ${INFRA_SCHEMA}.event_group where group_id = $1 and expires_at > now() returning event, seq`,
       [eventGroupId]
     )
     const events = rows
-      .map((row) => row.event as StagedEvent & { seq?: number })
+      .sort((a, b) => Number(a.seq) - Number(b.seq))
+      .map((row) => JSON.parse(row.event) as StagedEvent)
       .filter((event) => event && event.data)
     for (const event of events) {
       void this.callInterceptors(
@@ -239,7 +246,7 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
     if (!eventGroupId) return
     if (eventNames?.length) {
       await this.infra_.query(
-        `delete from ${INFRA_SCHEMA}.event_group where group_id = $1 and event->>'name' = any($2::text[])`,
+        `delete from ${INFRA_SCHEMA}.event_group where group_id = $1 and (event::jsonb)->>'name' = any($2::text[])`,
         [eventGroupId, eventNames]
       )
       return
@@ -249,13 +256,12 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
 
   protected async startWorker(): Promise<void> {
     const boss = await this.queues()
-    this.infra_.startSweeper()
     this.workerId_ = await boss.work<EventJobData>(
       this.queueName_,
       {
         perJobResults: true,
         batchSize: 1,
-        localConcurrency: Math.max(1, this.options_.concurrency ?? 4),
+        localConcurrency: Math.max(1, this.options_.concurrency ?? 2),
         pollingIntervalSeconds: Math.max(0.5, this.options_.pollingIntervalSeconds ?? 0.5),
       },
       async (jobs: Job<EventJobData>[]): Promise<JobResult[]> => {

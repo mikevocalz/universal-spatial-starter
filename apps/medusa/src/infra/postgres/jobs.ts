@@ -21,12 +21,15 @@ export async function sendKeyed(
   options: SendOptions = {}
 ): Promise<string | null> {
   const id = jobUuid(key)
-  const sent = await boss.send(queue, data, { ...options, id })
-  if (sent) return sent
-  const [existing] = await boss.findJobs(queue, { id })
-  if (existing && FINISHED.has(existing.state)) {
-    await boss.deleteJob(queue, id)
-    return boss.send(queue, data, { ...options, id })
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const sent = await boss.send(queue, data, { ...options, id })
+    if (sent) return sent
+    const [existing] = await boss.findJobs(queue, { id })
+    // Pending or running: the job is already there, as BullMQ would say.
+    if (existing && !FINISHED.has(existing.state)) return null
+    // Finished: forget it and send again. Gone (maintenance deleted it
+    // between the two calls): send again.
+    if (existing) await boss.deleteJob(queue, id)
   }
   return null
 }

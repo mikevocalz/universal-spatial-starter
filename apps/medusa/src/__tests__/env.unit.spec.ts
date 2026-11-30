@@ -1,4 +1,4 @@
-import { readMedusaEnv, stripeOptions } from "../env"
+import { isLocalDatabase, readMedusaEnv, stripeOptions } from "../env"
 import { regionPaymentProviders, STRIPE_PROVIDER_ID, SYSTEM_PROVIDER_ID } from "../payment-providers"
 
 // Shapes only: none of these strings is a real key.
@@ -66,7 +66,7 @@ describe("readMedusaEnv", () => {
     expect(env.workerMode).toBe("shared")
     expect(env.directDatabaseUrl).toBeUndefined()
     expect(env.dbPoolMax).toBe(10)
-    expect(env.infraPoolMax).toBe(5)
+    expect(env.infraPoolMax).toBe(8)
     expect(env.storeCors).toContain("http://localhost:3000")
   })
 
@@ -111,6 +111,20 @@ describe("readMedusaEnv", () => {
   it("reads the pool sizes and rejects nonsense", () => {
     expect(readMedusaEnv({ MEDUSA_DB_POOL_MAX: "4", MEDUSA_INFRA_POOL_MAX: "2" })).toMatchObject({ dbPoolMax: 4, infraPoolMax: 2 })
     expect(() => readMedusaEnv({ MEDUSA_INFRA_POOL_MAX: "0" })).toThrow(/MEDUSA_INFRA_POOL_MAX/)
+  })
+
+  it("refuses the infrastructure probe in production", () => {
+    expect(() => readMedusaEnv({ ...PRODUCTION, MEDUSA_INFRA_PROBE: "true" })).toThrow(/MEDUSA_INFRA_PROBE/)
+  })
+
+  it("expires staff tokens after 8 hours unless told otherwise", () => {
+    expect(readMedusaEnv({}).jwtExpiresIn).toBe("8h")
+    expect(readMedusaEnv({ MEDUSA_JWT_EXPIRES_IN: "1h" }).jwtExpiresIn).toBe("1h")
+  })
+
+  it("does not take a URL whose ?host= points elsewhere as local", () => {
+    expect(isLocalDatabase("postgresql://u@localhost/db?host=db.example.com")).toBe(false)
+    expect(isLocalDatabase("postgresql://u@localhost:5432/db")).toBe(true)
   })
 
   it("rejects an unknown worker mode", () => {

@@ -9,6 +9,17 @@ const INLINE_LIMIT = 7000
 
 type Envelope = { c: string; m?: string; r?: string }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function isEnvelope(value: unknown): value is Envelope {
+  if (!value || typeof value !== "object") return false
+  const { c, m, r } = value as Record<string, unknown>
+  if (typeof c !== "string") return false
+  if (m !== undefined && typeof m !== "string") return false
+  if (r !== undefined && !(typeof r === "string" && UUID.test(r))) return false
+  return m !== undefined || r !== undefined
+}
+
 /**
  * Cross-instance workflow notifications over LISTEN/NOTIFY.
  *
@@ -38,16 +49,21 @@ export class PgWorkflowPubSub extends EventEmitter {
   }
 
   private readonly onNotification = (payload: string) => {
-    void this.dispatch(payload)
+    // A malformed payload or a failed lookup must never reject unhandled:
+    // Node ends the process on an unhandled rejection.
+    this.dispatch(payload).catch((error: Error) => console.warn(`[workflow-engine-postgres] notification dropped: ${error.message}`))
   }
 
   private async dispatch(payload: string): Promise<void> {
-    let envelope: Envelope
+    if (payload.length > 8000) return
+    let parsed: unknown
     try {
-      envelope = JSON.parse(payload) as Envelope
+      parsed = JSON.parse(payload)
     } catch {
       return
     }
+    if (!isEnvelope(parsed)) return
+    const envelope = parsed
     if (!this.channels.has(envelope.c)) return
     let message = envelope.m
     if (message === undefined && envelope.r) {

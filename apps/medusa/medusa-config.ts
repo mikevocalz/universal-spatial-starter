@@ -78,6 +78,7 @@ module.exports = defineConfig({
       adminCors: env.adminCors,
       authCors: env.authCors,
       jwtSecret: env.jwtSecret,
+      jwtExpiresIn: env.jwtExpiresIn,
       cookieSecret: env.cookieSecret,
       // One identity (prompt 3 M2): customers sign in only through Better
       // Auth, staff only through Medusa's own invite-only emailpass accounts

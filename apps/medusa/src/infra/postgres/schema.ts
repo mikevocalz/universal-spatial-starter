@@ -33,6 +33,7 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       -- The 2-second save lease of the Redis engine (SET key:lock NX EX 2).
       create table if not exists ${S}.workflow_lease (
         key text primary key,
+        owner uuid not null,
         expires_at timestamptz not null
       );
 
@@ -49,7 +50,8 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       create table if not exists ${S}.event_group (
         group_id text not null,
         seq bigint generated always as identity,
-        event jsonb not null,
+        -- text, not jsonb: event data is user input, and jsonb rejects NUL characters.
+        event text not null,
         expires_at timestamptz not null,
         primary key (group_id, seq)
       );
@@ -77,7 +79,7 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       -- Medusa's key-value cache module (Modules.CACHE, ICacheService).
       create table if not exists ${S}.cache_entry (
         key text primary key,
-        value jsonb not null,
+        value text not null,
         expires_at timestamptz
       );
       create index if not exists cache_entry_expires_at_idx
@@ -86,13 +88,21 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       -- Entries of the Caching module's Postgres provider (Modules.CACHING).
       create table if not exists ${S}.caching_entry (
         key text primary key,
-        data jsonb not null,
+        data text not null,
         tags text[] not null default '{}',
         auto_invalidate boolean not null default true,
         expires_at timestamptz not null
       );
       create index if not exists caching_entry_tags_idx on ${S}.caching_entry using gin (tags);
       create index if not exists caching_entry_expires_at_idx on ${S}.caching_entry (expires_at);
+
+      -- These tables take an insert and a delete per workflow save or cache
+      -- write; vacuum them sooner than the 20% default.
+      alter table ${S}.workflow_lease set (autovacuum_vacuum_scale_factor = 0.02);
+      alter table ${S}.workflow_checkpoint set (autovacuum_vacuum_scale_factor = 0.02);
+      alter table ${S}.event_delivery set (autovacuum_vacuum_scale_factor = 0.02);
+      alter table ${S}.cache_entry set (autovacuum_vacuum_scale_factor = 0.02);
+      alter table ${S}.caching_entry set (autovacuum_vacuum_scale_factor = 0.02);
     `,
   },
 ]

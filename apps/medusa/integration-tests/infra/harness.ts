@@ -60,7 +60,7 @@ export function clusterEnv(database: string): NodeJS.ProcessEnv {
     MEDUSA_INFRA_PROBE: "true",
     // Small pools, so several processes fit a CI Postgres and the bound is easy to check.
     MEDUSA_DB_POOL_MAX: "4",
-    MEDUSA_INFRA_POOL_MAX: "3",
+    MEDUSA_INFRA_POOL_MAX: "4",
     // pg-boss's minimum: a killed worker's job moves on after this long.
     MEDUSA_JOB_HEARTBEAT_SECONDS: "10",
     LOG_LEVEL: "info",

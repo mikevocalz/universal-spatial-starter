@@ -1,7 +1,7 @@
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 
-import { isLocalDatabase } from "../env"
+import { isStrictEnv } from "../env"
 
 /**
  * Refuses POST /auth/session, which turns a token into a cookie session,
@@ -14,7 +14,7 @@ import { isLocalDatabase } from "../env"
  * built with ADMIN_AUTH_TYPE=jwt (medusa-config.ts).
  */
 export function refuseProcessMemorySessions(env: NodeJS.ProcessEnv = process.env) {
-  const strict = env.NODE_ENV === "production" || !isLocalDatabase(env.DATABASE_URL?.trim() || undefined)
+  const strict = isStrictEnv(env)
   return (_req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) => {
     if (!strict) return next()
     next(

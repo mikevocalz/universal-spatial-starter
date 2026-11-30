@@ -32,19 +32,19 @@ export default class PostgresCacheService implements ICacheService {
   }
 
   async get<T>(key: string): Promise<T | null> {
-    const [row] = await this.infra.query<{ value: { v: T } }>(
+    const [row] = await this.infra.query<{ value: string }>(
       `select value from ${INFRA_SCHEMA}.cache_entry where key = $1 and (expires_at is null or expires_at > now())`,
       [key]
     )
-    return row ? row.value.v : null
+    return row ? (JSON.parse(row.value) as { v: T }).v : null
   }
 
   async set(key: string, data: unknown, ttl: number = this.ttl): Promise<void> {
     if (ttl === 0) return
     await this.infra.query(
-      `insert into ${INFRA_SCHEMA}.cache_entry (key, value, expires_at) values ($1, $2::jsonb, now() + make_interval(secs => $3))
+      `insert into ${INFRA_SCHEMA}.cache_entry (key, value, expires_at) values ($1, $2, now() + make_interval(secs => $3))
        on conflict (key) do update set value = excluded.value, expires_at = excluded.expires_at`,
-      // Wrapped so null, numbers and strings round-trip through jsonb as themselves.
+      // Wrapped so null, numbers and strings round-trip as themselves.
       [key, JSON.stringify({ v: data ?? null }), ttl]
     )
   }

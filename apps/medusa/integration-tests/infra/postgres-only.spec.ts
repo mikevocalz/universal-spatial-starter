@@ -406,8 +406,8 @@ describe("7. restart recovery", () => {
 
 describe("8. connection pooling", () => {
   it("stays within the configured pools under load", async () => {
-    // Per process: MEDUSA_DB_POOL_MAX (4) + MEDUSA_INFRA_POOL_MAX (3) + 1 LISTEN connection.
-    const bound = 3 * (4 + 3 + 1)
+    // Per process: MEDUSA_DB_POOL_MAX (4) + MEDUSA_INFRA_POOL_MAX (4) + 1 LISTEN connection.
+    const bound = 3 * (4 + 4 + 1)
     let peak = 0
     let sampling = true
     const sampler = (async () => {

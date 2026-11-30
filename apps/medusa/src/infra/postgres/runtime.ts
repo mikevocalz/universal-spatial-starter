@@ -15,6 +15,7 @@ export type InfraLogger = {
 }
 
 const SWEEP_MS = 5 * 60_000
+const SWEEP_LOCK = 7_301_014
 
 /**
  * The Postgres resources one Medusa process shares between its
@@ -133,7 +134,15 @@ export class PgInfra {
         schedule: false,
         instanceName: process.env.MEDUSA_WORKER_MODE || "shared",
       })
-      boss.on("error", (error: Error) => this.logger.error(`[pg-infra] pg-boss: ${error.message}`, error))
+      // While the database restarts every poll fails the same way; log each
+      // distinct message at most once a minute.
+      const lastLogged = new Map<string, number>()
+      boss.on("error", (error: Error) => {
+        const now = Date.now()
+        if ((lastLogged.get(error.message) ?? 0) > now - 60_000) return
+        lastLogged.set(error.message, now)
+        this.logger.error(`[pg-infra] pg-boss: ${error.message}`, error)
+      })
       await boss.start()
       return boss
     })()
@@ -143,22 +152,40 @@ export class PgInfra {
     return this.boss_
   }
 
-  /** Deletes expired rows of the medusa_infra tables. Idempotent, so every worker may run it. */
+  /**
+   * Deletes expired rows of the medusa_infra tables every 5 minutes. Every
+   * process starts it; a transaction-level try-lock lets one run at a time
+   * across all of them, and each table is cleared in batches.
+   */
   startSweeper(): void {
     if (this.sweeper) return
+    const S = INFRA_SCHEMA
+    const targets: [string, string][] = [
+      ["workflow_checkpoint", "expires_at < now()"],
+      ["workflow_lease", "expires_at < now()"],
+      ["event_group", "expires_at < now()"],
+      // pg-boss retries an event within hours; two days is ample.
+      ["event_delivery", "delivered_at < now() - interval '2 days'"],
+      ["notification_payload", "created_at < now() - interval '10 minutes'"],
+      ["cache_entry", "expires_at < now()"],
+      ["caching_entry", "expires_at < now()"],
+    ]
     const sweep = async () => {
-      const S = INFRA_SCHEMA
-      const statements = [
-        `delete from ${S}.workflow_checkpoint where expires_at < now()`,
-        `delete from ${S}.workflow_lease where expires_at < now()`,
-        `delete from ${S}.event_group where expires_at < now()`,
-        `delete from ${S}.event_delivery where delivered_at < now() - interval '15 days'`,
-        `delete from ${S}.notification_payload where created_at < now() - interval '10 minutes'`,
-        `delete from ${S}.cache_entry where expires_at < now()`,
-        `delete from ${S}.caching_entry where expires_at < now()`,
-      ]
-      for (const sql of statements) {
-        await this.pool.query(sql).catch((error: Error) => this.logger.warn(`[pg-infra] sweep failed: ${error.message}`))
+      try {
+        await this.transaction(async (client) => {
+          const { rows } = await client.query<{ ok: boolean }>("select pg_try_advisory_xact_lock($1) as ok", [SWEEP_LOCK])
+          if (!rows[0]?.ok) return
+          for (const [table, condition] of targets) {
+            for (let i = 0; i < 100; i++) {
+              const res = await client.query(
+                `delete from ${S}.${table} where ctid in (select ctid from ${S}.${table} where ${condition} limit 5000)`
+              )
+              if ((res.rowCount ?? 0) < 5000) break
+            }
+          }
+        })
+      } catch (error) {
+        this.logger.warn(`[pg-infra] sweep failed: ${(error as Error).message}`)
       }
     }
     this.sweeper = setInterval(() => void sweep(), SWEEP_MS)

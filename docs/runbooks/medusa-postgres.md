@@ -7,10 +7,10 @@ How the Postgres-only Medusa ([ADR 0013](../adr/0013-medusa-on-postgres-only.md)
 | Connection | Setting | Default | URL |
 | --- | --- | --- | --- |
 | Medusa's own knex pool (every module's queries) | `MEDUSA_DB_POOL_MAX` | 10 | `DATABASE_URL` (pooled) |
-| Infrastructure pool: event bus, workflow storage, pg-boss, caches | `MEDUSA_INFRA_POOL_MAX` | 5 | `DATABASE_URL` (pooled) |
+| Infrastructure pool: event bus, workflow storage, pg-boss, caches | `MEDUSA_INFRA_POOL_MAX` | 8 | `DATABASE_URL` (pooled) |
 | LISTEN/NOTIFY for workflow notifications | one per process | 1 | `DATABASE_URL_UNPOOLED` (direct) |
 
-So one process opens at most `MEDUSA_DB_POOL_MAX + MEDUSA_INFRA_POOL_MAX + 1` connections, 16 with the defaults. Verification item 8 holds three processes to `3 × (4 + 3 + 1)` under 300 concurrent requests and checks `pg_stat_activity`.
+So one process opens at most `MEDUSA_DB_POOL_MAX + MEDUSA_INFRA_POOL_MAX + 1` connections, 19 with the defaults. The infrastructure pool serves at most 6 job handlers at once (2 per queue) plus the sweeper and polling, which is why it defaults to 8. Verification item 8 holds three processes to `3 × (4 + 4 + 1)` under 300 concurrent requests and checks `pg_stat_activity`.
 
 ### Against Neon
 
@@ -21,9 +21,9 @@ Neon's pooler is PgBouncer in transaction mode. It accepts 10,000 client connect
 
 | Deployment | Pooled peak (defaults) | Direct | Smallest compute that fits |
 | --- | --- | --- | --- |
-| 1 server + 1 worker | 30 | 2 | 0.25 CU (pool size 100) |
-| 3 servers + 1 worker | 60 | 4 | 0.25 CU |
-| 6 servers + 2 workers | 120 | 8 | 0.5 CU (pool size 202) |
+| 1 server + 1 worker | 36 | 2 | 0.25 CU (pool size 100) |
+| 3 servers + 1 worker | 72 | 4 | 0.25 CU |
+| 6 servers + 2 workers | 144 | 8 | 0.5 CU (pool size 202) |
 
 Payload runs in the same Neon project but on its own database, so it gets its own pooler pool (per role and database) and shares only `max_connections`.
 
@@ -31,12 +31,14 @@ Payload runs in the same Neon project but on its own database, so it gets its ow
 
 PgBouncer in transaction mode hands the server connection back after each transaction, so a LISTEN would be lost. Neon lists LISTEN and NOTIFY among the statements its pooler does not support. `src/env.ts` refuses to start production when `DATABASE_URL` is a `-pooler` host and `DATABASE_URL_UNPOOLED` is unset; `src/infra/postgres/config.ts` refuses the same in strict mode. Locks are transaction-scoped (`pg_advisory_xact_lock`) and schema migrations take a transaction-level advisory lock, so both work through the pooler.
 
+Polling: each queue is polled every 0.5 s by every worker process (pg-boss's LISTEN wakeups are not used; follow-up F3). That keeps a Neon compute from scaling to zero while a worker runs; budget for an always-on compute.
+
 ## Queues (pg-boss, schema `medusa_jobs`)
 
 | Queue | What | Retries | After the last attempt |
 | --- | --- | --- | --- |
 | `medusa-events` | One job per event with subscribers | Medusa's `attempts` (default 3 here) with exponential backoff from 2 s, plus one retry kept for a dead worker | Moved to `medusa-events-failed` |
-| `medusa-events-failed` | Dead-lettered events, kept 30 days | none | stays for inspection |
+| `medusa-events-failed` | Dead-lettered events, kept 7 days (payloads can hold reset and invite tokens) | none | stays for inspection |
 | `medusa-workflows` | Workflow step retries, step and transaction timeouts | 2, backoff from 1 s | `failed` |
 | `medusa-workflows-jobs` | Scheduled workflows (`src/jobs`) | none: the next run is queued before each run starts | `failed` |
 
@@ -63,11 +65,11 @@ where name = 'medusa-workflows' and state in ('created', 'retry') order by start
 | `workflow_lease` | 2-second save leases | at expiry |
 | `workflow_schedule` | Registered scheduled workflows | when Medusa removes the schedule |
 | `event_group` | Events staged by a running workflow | on release or clear, or after 10 minutes |
-| `event_delivery` | Subscribers that already handled an event | after 15 days |
+| `event_delivery` | Subscribers that already handled an event | after 2 days |
 | `notification_payload` | NOTIFY payloads over 7000 bytes | after 10 minutes |
 | `cache_entry`, `caching_entry` | Cache entries | at their TTL |
 
-Each worker sweeps expired rows every 5 minutes. Medusa's own `workflow_execution` (history) and `locking` tables stay in `public`.
+Every process sweeps expired rows every 5 minutes, one at a time across processes (a transaction-level try-lock), in batches of 5,000. Medusa's own `workflow_execution` (history) and `locking` tables stay in `public`.
 
 ## Deploys
 

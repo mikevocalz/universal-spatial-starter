@@ -17,6 +17,8 @@ export type MedusaEnv = {
   dbPoolMax: number
   /** The infrastructure modules' shared pool (events, workflows, jobs, caches), per process. */
   infraPoolMax: number
+  /** Lifetime of the JWTs Medusa signs at sign-in (staff; customers' follow Better Auth's). */
+  jwtExpiresIn: string
   /** How long a worker may go silent before pg-boss hands its job to another (minimum 10). */
   jobHeartbeatSeconds: number
   jwtSecret: string
@@ -43,10 +45,19 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"])
 export function isLocalDatabase(url: string | undefined): boolean {
   if (!url) return true
   try {
-    return LOCAL_HOSTS.has(new URL(url).hostname)
+    const parsed = new URL(url)
+    // node-postgres lets ?host= (and libpq ?hostaddr=) override the URL's
+    // host, so a URL that carries one is not taken as local, whatever it says.
+    if (["host", "hostaddr"].some((name) => parsed.searchParams.has(name))) return false
+    return LOCAL_HOSTS.has(parsed.hostname)
   } catch {
     return false
   }
+}
+
+/** Production, or a process pointed at a database that is not on this machine. */
+export function isStrictEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV === "production" || !isLocalDatabase(env.DATABASE_URL?.trim() || undefined)
 }
 
 function positiveInt(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
@@ -80,7 +91,10 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     databaseUrl,
     directDatabaseUrl: env.DATABASE_URL_UNPOOLED?.trim() || undefined,
     dbPoolMax: positiveInt(env, "MEDUSA_DB_POOL_MAX", 10),
-    infraPoolMax: positiveInt(env, "MEDUSA_INFRA_POOL_MAX", 5),
+    infraPoolMax: positiveInt(env, "MEDUSA_INFRA_POOL_MAX", 8),
+    // Shorter than Medusa's 1-day default: a staff bearer token cannot be
+    // revoked before it expires (docs/evidence/NOREDIS/DECISIONS.md N7).
+    jwtExpiresIn: env.MEDUSA_JWT_EXPIRES_IN?.trim() || "8h",
     jobHeartbeatSeconds: Math.max(10, positiveInt(env, "MEDUSA_JOB_HEARTBEAT_SECONDS", 30)),
     jwtSecret: env.JWT_SECRET?.trim() || DEV_SECRET,
     cookieSecret: env.COOKIE_SECRET?.trim() || DEV_SECRET,
@@ -127,6 +141,10 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     // back to the localhost defaults.
     required(env, "BETTER_AUTH_JWKS_URL", missing)
     required(env, "BETTER_AUTH_ISSUER", missing)
+    // The probe's routes take no authentication (src/infra-probe/enabled.ts).
+    if (env.MEDUSA_INFRA_PROBE === "true") {
+      throw new Error("MEDUSA_INFRA_PROBE is a test fixture and must not be set in production or against a remote database.")
+    }
     const where = production ? "Medusa production" : "Medusa against a remote database"
     if (missing.length) throw new Error(`${where} is missing: ${missing.join(", ")}.`)
     if (result.jwtSecret === DEV_SECRET || result.cookieSecret === DEV_SECRET) {

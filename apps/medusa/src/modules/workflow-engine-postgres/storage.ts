@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto"
+import { createHash, randomUUID } from "node:crypto"
 
 import { raw } from "@medusajs/framework/mikro-orm/core"
 import {
@@ -183,13 +183,13 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
     const allowedJobs = new Set<string>([JobType.RETRY, JobType.STEP_TIMEOUT, JobType.TRANSACTION_TIMEOUT])
     const work = {
       batchSize: 1,
-      localConcurrency: Math.max(1, this.options_.concurrency ?? 4),
+      localConcurrency: Math.max(1, this.options_.concurrency ?? 2),
       pollingIntervalSeconds: Math.max(0.5, this.options_.pollingIntervalSeconds ?? 0.5),
     }
     this.workerIds_.push(
       await boss.work<TransactionJobData & { type: JobType }>(this.queueName, work, async (jobs) => {
         for (const job of jobs) {
-          this.logger_.debug?.(`executing job ${job.data.type} from queue ${this.queueName} with the following data: ${JSON.stringify(job.data)}`)
+          this.logger_.debug?.(`executing job ${job.data.type} for ${job.data.workflowId} from queue ${this.queueName}`)
           if (!allowedJobs.has(job.data.type)) continue
           try {
             await this.executeTransaction(job.data.workflowId, job.data.transactionId, job.data.transactionMetadata)
@@ -357,9 +357,10 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
     const { retentionTime } = (options ?? {}) as { retentionTime?: number }
     let lockAcquired = false
     let storedData: TransactionCheckpoint | undefined
+    const leaseOwner = randomUUID()
 
     if (data.flow._v) {
-      lockAcquired = await this.acquireLease(key)
+      lockAcquired = await this.acquireLease(key, leaseOwner)
       if (!lockAcquired) throw new Error("Lock not acquired")
     }
 
@@ -417,23 +418,23 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
       }
       return data
     } finally {
-      if (lockAcquired) await this.releaseLease(key)
+      if (lockAcquired) await this.releaseLease(key, leaseOwner)
     }
   }
 
-  /** SET key:lock 1 EX 2 NX: taken if absent or expired. */
-  private async acquireLease(key: string): Promise<boolean> {
+  /** SET key:lock 1 EX 2 NX: taken if absent or expired. The owner token keeps a late release from freeing someone else's lease. */
+  private async acquireLease(key: string, owner: string): Promise<boolean> {
     const rows = await this.infra_.query(
-      `insert into ${INFRA_SCHEMA}.workflow_lease as l (key, expires_at) values ($1, now() + make_interval(secs => $2))
-       on conflict (key) do update set expires_at = excluded.expires_at where l.expires_at <= now()
+      `insert into ${INFRA_SCHEMA}.workflow_lease as l (key, owner, expires_at) values ($1, $3, now() + make_interval(secs => $2))
+       on conflict (key) do update set owner = excluded.owner, expires_at = excluded.expires_at where l.expires_at <= now()
        returning key`,
-      [key, LEASE_SECONDS]
+      [key, LEASE_SECONDS, owner]
     )
     return rows.length > 0
   }
 
-  private async releaseLease(key: string): Promise<void> {
-    await this.infra_.query(`delete from ${INFRA_SCHEMA}.workflow_lease where key = $1`, [key])
+  private async releaseLease(key: string, owner: string): Promise<void> {
+    await this.infra_.query(`delete from ${INFRA_SCHEMA}.workflow_lease where key = $1 and owner = $2`, [key, owner])
   }
 
   private async preventRaceConditionExecutionIfNecessary({
@@ -570,11 +571,21 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
     const boss = await this.queues()
     // Same job id, same row: re-registering replaces the options, as
     // upsertJobScheduler does for the same key.
+    // Every worker boot registers every schedule again. The count of runs
+    // left only resets when the options change, so a job limited to N runs
+    // does not start over at each deploy.
     await this.infra_.query(
-      `insert into ${INFRA_SCHEMA}.workflow_schedule (job_id, options, remaining) values ($1, $2, $3)
-       on conflict (job_id) do update set options = excluded.options, remaining = excluded.remaining, updated_at = now()`,
+      `insert into ${INFRA_SCHEMA}.workflow_schedule as s (job_id, options, remaining) values ($1, $2, $3)
+       on conflict (job_id) do update set options = excluded.options,
+         remaining = case when s.options = excluded.options then s.remaining else excluded.remaining end,
+         updated_at = now()`,
       [jobId, JSON.stringify(schedulerOptions), schedulerOptions.numberOfExecutions ?? null]
     )
+    const [row] = await this.infra_.query<{ remaining: number | null }>(
+      `select remaining from ${INFRA_SCHEMA}.workflow_schedule where job_id = $1`,
+      [jobId]
+    )
+    if (row && row.remaining !== null && row.remaining <= 0) return
     await this.enqueueScheduleRun(boss, jobId, schedulerOptions)
   }
 
@@ -587,6 +598,7 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
     )
     // Removed, or re-registered with other options (that registration queued its own run).
     if (!row || optionsHash(row.options) !== hash) return
+    let exhausted = false
     if (row.remaining !== null) {
       const left = await this.infra_.query<{ remaining: number }>(
         `update ${INFRA_SCHEMA}.workflow_schedule set remaining = remaining - 1, updated_at = now()
@@ -594,11 +606,11 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
         [jobId]
       )
       if (!left.length) return
+      exhausted = left[0]!.remaining <= 0
     }
     // Queue the next run first, so a crash in this one cannot end the schedule.
     const boss = await this.queues()
     const due = new Date(scheduledFor).getTime()
-    const exhausted = row.remaining !== null && row.remaining - 1 <= 0
     if (!exhausted) await this.enqueueScheduleRun(boss, jobId, row.options, Math.max(due, Date.now()))
     await this.executeScheduledJob(jobId, new Date(scheduledFor))
   }
