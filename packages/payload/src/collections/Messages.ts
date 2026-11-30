@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { isAdmin } from '../access/helpers.ts';
-import { MAX_MESSAGE_LENGTH, MAX_REF_LENGTH } from '../inbox/limits.ts';
+import { MAX_MESSAGE_LENGTH } from '../inbox/limits.ts';
 import { announceMessage } from '../inbox/notify.ts';
 
 // One message in a conversation (W8). REST reads are admin-only: participants
@@ -44,15 +44,8 @@ export const Messages: CollectionConfig = {
     { name: 'body', type: 'textarea', maxLength: MAX_MESSAGE_LENGTH },
     { name: 'product', type: 'relationship', relationTo: 'products' },
     { name: 'quote', type: 'relationship', relationTo: 'quotes' },
-    // Rooms are W7's room projects. Until they are a Payload collection the
-    // card carries the project's id and title as the sender typed them.
-    {
-      name: 'room',
-      type: 'group',
-      fields: [
-        { name: 'ref', type: 'text', maxLength: MAX_REF_LENGTH },
-        { name: 'title', type: 'text', maxLength: 160 },
-      ],
-    },
+    // A W7 room project (collections/RoomProjects.ts). Only one the thread's
+    // customer owns can be shared (inbox/endpoints.ts).
+    { name: 'roomProject', type: 'relationship', relationTo: 'room-projects' },
   ],
 };

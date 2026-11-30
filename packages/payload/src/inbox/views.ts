@@ -26,9 +26,15 @@ export interface QuoteView {
   currencyCode: string;
   total: number;
   lines: QuoteLineView[];
-  room: { ref: string; title: string } | null;
+  room: RoomView | null;
   orderId: string | null;
   expiresAt: string | null;
+}
+
+/** A W7 room project as a card shows it. */
+export interface RoomView {
+  id: string;
+  title: string;
 }
 
 export interface MessageView {
@@ -38,7 +44,7 @@ export interface MessageView {
   createdAt: string;
   author: PersonView | null;
   product: { id: string; title: string; slug: string | null } | null;
-  room: { ref: string; title: string } | null;
+  room: RoomView | null;
   quote: QuoteView | null;
 }
 
@@ -89,9 +95,17 @@ export function personView(people: Map<string, Doc>, value: unknown): PersonView
   return { id: String(id), name: displayName(user, side === 'staff' ? 'ATELIER advisor' : 'Customer'), side };
 }
 
-export function quoteView(doc: Doc): QuoteView {
+/** Room project names by id, in one query. */
+async function loadRooms(req: PayloadRequest, ids: Iterable<unknown>): Promise<Map<string, RoomView>> {
+  const wanted = [...new Set([...ids].map(relId).filter((id): id is number | string => id !== undefined).map(String))];
+  if (wanted.length === 0) return new Map();
+  const found = await req.payload.find({ collection: 'room-projects', where: { id: { in: wanted } }, limit: wanted.length, depth: 0, overrideAccess: true, req });
+  return new Map((found.docs as unknown as Doc[]).map((doc) => [String(doc.id), { id: String(doc.id), title: str(doc.name) ?? 'Room project' }]));
+}
+
+function quoteView(doc: Doc, rooms: Map<string, RoomView>): QuoteView {
   const lines = Array.isArray(doc.lines) ? (doc.lines as Doc[]) : [];
-  const room = doc.room as Doc | undefined;
+  const roomId = relId(doc.roomProject);
   return {
     id: String(doc.id),
     title: str(doc.title) ?? 'Quote',
@@ -104,10 +118,19 @@ export function quoteView(doc: Doc): QuoteView {
       quantity: typeof line.quantity === 'number' ? line.quantity : 1,
       unitPrice: typeof line.unitPrice === 'number' ? line.unitPrice : 0,
     })),
-    room: str(room?.ref) ? { ref: str(room?.ref)!, title: str(room?.title) ?? 'Room project' } : null,
+    room: roomId === undefined ? null : (rooms.get(String(roomId)) ?? null),
     orderId: str(doc.medusaOrderId),
     expiresAt: str(doc.expiresAt),
   };
+}
+
+/** Quotes as clients see them, with their room projects' names. */
+export async function quoteViews(req: PayloadRequest, docs: Doc[]): Promise<QuoteView[]> {
+  const rooms = await loadRooms(
+    req,
+    docs.map((doc) => doc.roomProject),
+  );
+  return docs.map((doc) => quoteView(doc, rooms));
 }
 
 /**
@@ -132,10 +155,11 @@ export async function messageViews(req: PayloadRequest, docs: Doc[]): Promise<Me
   ]);
   const productById = new Map(products.map((doc) => [String(doc.id), doc]));
   const quoteById = new Map(quotes.map((doc) => [String(doc.id), doc]));
+  const rooms = await loadRooms(req, [...docs.map((doc) => doc.roomProject), ...quotes.map((doc) => doc.roomProject)]);
   return docs.map((doc) => {
     const product = productById.get(String(relId(doc.product)));
     const quote = quoteById.get(String(relId(doc.quote)));
-    const room = doc.room as Doc | undefined;
+    const roomId = relId(doc.roomProject);
     return {
       id: String(doc.id),
       kind: (str(doc.kind) ?? 'text') as MessageView['kind'],
@@ -143,8 +167,8 @@ export async function messageViews(req: PayloadRequest, docs: Doc[]): Promise<Me
       createdAt: str(doc.createdAt) ?? new Date(0).toISOString(),
       author: personView(people, doc.author),
       product: product ? { id: String(product.id), title: str(product.title) ?? 'Product', slug: str(product.slug) } : null,
-      room: str(room?.ref) ? { ref: str(room?.ref)!, title: str(room?.title) ?? 'Room project' } : null,
-      quote: quote ? quoteView(quote) : null,
+      room: roomId === undefined ? null : (rooms.get(String(roomId)) ?? null),
+      quote: quote ? quoteView(quote, rooms) : null,
     };
   });
 }

@@ -58,15 +58,9 @@ export const Quotes: CollectionConfig = {
         { name: 'unitPrice', type: 'number', required: true, min: 0 },
       ],
     },
-    // The room project the proposal was built from, when there was one.
-    {
-      name: 'room',
-      type: 'group',
-      fields: [
-        { name: 'ref', type: 'text', maxLength: MAX_REF_LENGTH },
-        { name: 'title', type: 'text', maxLength: 160 },
-      ],
-    },
+    // The room project the proposal was built from, when there was one: the
+    // thread customer's own (collections/RoomProjects.ts).
+    { name: 'roomProject', type: 'relationship', relationTo: 'room-projects' },
     { name: 'acceptedAt', type: 'date', admin: { readOnly: true } },
     // After this the customer can no longer accept; prices and stock move.
     { name: 'expiresAt', type: 'date', required: true, index: true, admin: { readOnly: true } },

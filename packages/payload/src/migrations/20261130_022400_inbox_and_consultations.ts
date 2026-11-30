@@ -41,8 +41,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"body" varchar,
   	"product_id" integer,
   	"quote_id" integer,
-  	"room_ref" varchar,
-  	"room_title" varchar,
+  	"room_project_id" integer,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -78,8 +77,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"medusa_order_id" varchar,
   	"currency_code" varchar NOT NULL,
   	"total" numeric NOT NULL,
-  	"room_ref" varchar,
-  	"room_title" varchar,
+  	"room_project_id" integer,
   	"accepted_at" timestamp(3) with time zone,
   	"expires_at" timestamp(3) with time zone NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -153,6 +151,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload"."messages" ADD CONSTRAINT "messages_author_id_users_id_fk" FOREIGN KEY ("author_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."messages" ADD CONSTRAINT "messages_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "payload"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."messages" ADD CONSTRAINT "messages_quote_id_quotes_id_fk" FOREIGN KEY ("quote_id") REFERENCES "payload"."quotes"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payload"."messages" ADD CONSTRAINT "messages_room_project_id_room_projects_id_fk" FOREIGN KEY ("room_project_id") REFERENCES "payload"."room_projects"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."messages_rels" ADD CONSTRAINT "messages_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."messages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."messages_rels" ADD CONSTRAINT "messages_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."messages_rels" ADD CONSTRAINT "messages_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
@@ -160,6 +159,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload"."quotes" ADD CONSTRAINT "quotes_conversation_id_conversations_id_fk" FOREIGN KEY ("conversation_id") REFERENCES "payload"."conversations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."quotes" ADD CONSTRAINT "quotes_customer_id_users_id_fk" FOREIGN KEY ("customer_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."quotes" ADD CONSTRAINT "quotes_staff_id_users_id_fk" FOREIGN KEY ("staff_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payload"."quotes" ADD CONSTRAINT "quotes_room_project_id_room_projects_id_fk" FOREIGN KEY ("room_project_id") REFERENCES "payload"."room_projects"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."quotes_rels" ADD CONSTRAINT "quotes_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."quotes"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."quotes_rels" ADD CONSTRAINT "quotes_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."quotes_rels" ADD CONSTRAINT "quotes_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
@@ -187,6 +187,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "messages_author_idx" ON "payload"."messages" USING btree ("author_id");
   CREATE INDEX "messages_product_idx" ON "payload"."messages" USING btree ("product_id");
   CREATE INDEX "messages_quote_idx" ON "payload"."messages" USING btree ("quote_id");
+  CREATE INDEX "messages_room_project_idx" ON "payload"."messages" USING btree ("room_project_id");
   CREATE INDEX "messages_updated_at_idx" ON "payload"."messages" USING btree ("updated_at");
   CREATE INDEX "messages_created_at_idx" ON "payload"."messages" USING btree ("created_at");
   CREATE INDEX "messages_rels_order_idx" ON "payload"."messages_rels" USING btree ("order");
@@ -200,6 +201,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "quotes_customer_idx" ON "payload"."quotes" USING btree ("customer_id");
   CREATE INDEX "quotes_staff_idx" ON "payload"."quotes" USING btree ("staff_id");
   CREATE UNIQUE INDEX "quotes_medusa_draft_order_id_idx" ON "payload"."quotes" USING btree ("medusa_draft_order_id");
+  CREATE INDEX "quotes_room_project_idx" ON "payload"."quotes" USING btree ("room_project_id");
   CREATE INDEX "quotes_expires_at_idx" ON "payload"."quotes" USING btree ("expires_at");
   CREATE INDEX "quotes_updated_at_idx" ON "payload"."quotes" USING btree ("updated_at");
   CREATE INDEX "quotes_created_at_idx" ON "payload"."quotes" USING btree ("created_at");

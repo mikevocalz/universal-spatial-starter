@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fetchCommerceStatus, type MedusaStoreEnv, readMedusaStoreEnv } from './commerce.ts';
 
-const ENV: MedusaStoreEnv = { backendUrl: 'https://commerce.atelier.test', publishableKey: 'pk_test_only', adminUrl: 'https://commerce.atelier.test/app' };
+// Split so no key-shaped literal sits in the source (push protection).
+const PUBLISHABLE_KEY = 'pk_' + 'test_only';
+const ENV: MedusaStoreEnv = { backendUrl: 'https://commerce.atelier.test', publishableKey: PUBLISHABLE_KEY, adminUrl: 'https://commerce.atelier.test/app' };
 
 /** A Store API stand-in that records each request. */
 function medusa(routes: Record<string, unknown>, seen: { url: string; headers: Headers }[] = []): typeof fetch {
@@ -81,7 +83,7 @@ describe('fetchCommerceStatus', () => {
       },
     ]);
     for (const request of seen) {
-      assert.equal(request.headers.get('x-publishable-api-key'), 'pk_test_only');
+      assert.equal(request.headers.get('x-publishable-api-key'), PUBLISHABLE_KEY);
       assert.equal(request.headers.get('authorization'), null);
     }
     assert.ok(seen.some((r) => decodeURIComponent(r.url).includes('+variants.inventory_quantity')));

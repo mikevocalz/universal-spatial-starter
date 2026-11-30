@@ -177,9 +177,9 @@ Fired from: Checkout (planned).
 
 ### `purchase_completed`
 
-Source: **server**. An order was paid. Sent only by the server from a verified Stripe webhook; revenue in minor units.
+Source: **server**. An order was paid. Sent only by the server, from Medusa after its Stripe provider verified the payment; revenue in minor units.
 
-Fired from: Server: Stripe webhook handler (billing PR).
+Fired from: Server: Medusa order events (not wired yet; ADR 0015).
 
 | Property | Required | Type |
 | --- | --- | --- |
@@ -192,9 +192,9 @@ Fired from: Server: Stripe webhook handler (billing PR).
 
 ### `purchase_refunded`
 
-Source: **server**. An order was refunded in full or in part. Server only, from a verified Stripe webhook.
+Source: **server**. An order was refunded in full or in part. Server only, from Medusa after its Stripe provider verified the refund.
 
-Fired from: Server: Stripe webhook handler (billing PR).
+Fired from: Server: Medusa refund events (not wired yet; ADR 0015).
 
 | Property | Required | Type |
 | --- | --- | --- |
@@ -277,7 +277,7 @@ Fired from: Paywall (billing PR).
 
 Source: **server**. A Studio+ subscription became active. Server only, from a verified RevenueCat webhook.
 
-Fired from: Server: RevenueCat webhook handler (billing PR).
+Fired from: Server: Payload RevenueCat webhook, onServerEvent (not wired to PostHog yet; ADR 0016).
 
 | Property | Required | Type |
 | --- | --- | --- |
@@ -293,7 +293,7 @@ Fired from: Server: RevenueCat webhook handler (billing PR).
 
 Source: **server**. A Studio+ subscription renewed. Server only.
 
-Fired from: Server: RevenueCat webhook handler (billing PR).
+Fired from: Server: Payload RevenueCat webhook, onServerEvent (not wired to PostHog yet; ADR 0016).
 
 | Property | Required | Type |
 | --- | --- | --- |
@@ -306,9 +306,9 @@ Fired from: Server: RevenueCat webhook handler (billing PR).
 
 ### `subscription_cancelled`
 
-Source: **server**. Auto-renew was turned off or the subscription was cancelled. Server only.
+Source: **server**. Auto-renew was turned off or the subscription was cancelled; a refund is reason refund. Server only.
 
-Fired from: Server: RevenueCat webhook handler (billing PR).
+Fired from: Server: Payload RevenueCat webhook, onServerEvent (not wired to PostHog yet; ADR 0016).
 
 | Property | Required | Type |
 | --- | --- | --- |
@@ -321,7 +321,7 @@ Fired from: Server: RevenueCat webhook handler (billing PR).
 
 Source: **server**. A Studio+ subscription lapsed. Server only.
 
-Fired from: Server: RevenueCat webhook handler (billing PR).
+Fired from: Server: Payload RevenueCat webhook, onServerEvent (not wired to PostHog yet; ADR 0016).
 
 | Property | Required | Type |
 | --- | --- | --- |
@@ -334,7 +334,7 @@ Fired from: Server: RevenueCat webhook handler (billing PR).
 
 Source: **server**. A purchase was restored to this account. Server only.
 
-Fired from: Server: RevenueCat webhook handler (billing PR).
+Fired from: Server: Payload RevenueCat webhook, onServerEvent (not wired to PostHog yet; ADR 0016).
 
 | Property | Required | Type |
 | --- | --- | --- |

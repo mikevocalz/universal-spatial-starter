@@ -30,8 +30,9 @@ export interface Quote {
   readonly expiresAt: string | null;
 }
 
+/** A W7 room project, by id and name. */
 export interface RoomRef {
-  readonly ref: string;
+  readonly id: string;
   readonly title: string;
 }
 

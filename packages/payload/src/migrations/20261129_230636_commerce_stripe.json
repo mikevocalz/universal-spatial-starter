@@ -58,6 +58,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "stripe_customer_id": {
+          "name": "stripe_customer_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -109,6 +115,21 @@
           "columns": [
             {
               "expression": "medusa_customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_stripe_customer_id_idx": {
+          "name": "users_stripe_customer_id_idx",
+          "columns": [
+            {
+              "expression": "stripe_customer_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -8796,8 +8817,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "payload.conversations": {
-      "name": "conversations",
+    "payload.webhook_events": {
+      "name": "webhook_events",
       "schema": "payload",
       "columns": {
         "id": {
@@ -8806,63 +8827,75 @@
           "primaryKey": true,
           "notNull": true
         },
-        "subject": {
-          "name": "subject",
+        "provider": {
+          "name": "provider",
+          "type": "enum_webhook_events_provider",
+          "typeSchema": "payload",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_id": {
+          "name": "event_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
-        "topic": {
-          "name": "topic",
-          "type": "enum_conversations_topic",
-          "typeSchema": "payload",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'sales'"
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "integer",
+        "type": {
+          "name": "type",
+          "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
-        "staff_id": {
-          "name": "staff_id",
-          "type": "integer",
+        "environment": {
+          "name": "environment",
+          "type": "enum_webhook_events_environment",
+          "typeSchema": "payload",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "status": {
           "name": "status",
-          "type": "enum_conversations_status",
+          "type": "enum_webhook_events_status",
           "typeSchema": "payload",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'open'"
+          "notNull": true
         },
-        "last_message_at": {
-          "name": "last_message_at",
+        "attempts": {
+          "name": "attempts",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "occurred_at": {
+          "name": "occurred_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "last_message_preview": {
-          "name": "last_message_preview",
+        "received_at": {
+          "name": "received_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "processed_at": {
+          "name": "processed_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_error": {
+          "name": "last_error",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "customer_read_at": {
-          "name": "customer_read_at",
-          "type": "timestamp(3) with time zone",
+        "payload_hash": {
+          "name": "payload_hash",
+          "type": "varchar",
           "primaryKey": false,
-          "notNull": false
-        },
-        "staff_read_at": {
-          "name": "staff_read_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "updated_at": {
           "name": "updated_at",
@@ -8880,11 +8913,11 @@
         }
       },
       "indexes": {
-        "conversations_customer_idx": {
-          "name": "conversations_customer_idx",
+        "webhook_events_provider_idx": {
+          "name": "webhook_events_provider_idx",
           "columns": [
             {
-              "expression": "customer_id",
+              "expression": "provider",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -8895,11 +8928,11 @@
           "method": "btree",
           "with": {}
         },
-        "conversations_staff_idx": {
-          "name": "conversations_staff_idx",
+        "webhook_events_type_idx": {
+          "name": "webhook_events_type_idx",
           "columns": [
             {
-              "expression": "staff_id",
+              "expression": "type",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -8910,11 +8943,11 @@
           "method": "btree",
           "with": {}
         },
-        "conversations_last_message_at_idx": {
-          "name": "conversations_last_message_at_idx",
+        "webhook_events_status_idx": {
+          "name": "webhook_events_status_idx",
           "columns": [
             {
-              "expression": "last_message_at",
+              "expression": "status",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -8925,8 +8958,23 @@
           "method": "btree",
           "with": {}
         },
-        "conversations_updated_at_idx": {
-          "name": "conversations_updated_at_idx",
+        "webhook_events_received_at_idx": {
+          "name": "webhook_events_received_at_idx",
+          "columns": [
+            {
+              "expression": "received_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "webhook_events_updated_at_idx": {
+          "name": "webhook_events_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -8940,8 +8988,8 @@
           "method": "btree",
           "with": {}
         },
-        "conversations_created_at_idx": {
-          "name": "conversations_created_at_idx",
+        "webhook_events_created_at_idx": {
+          "name": "webhook_events_created_at_idx",
           "columns": [
             {
               "expression": "created_at",
@@ -8954,874 +9002,18 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        }
-      },
-      "foreignKeys": {
-        "conversations_customer_id_users_id_fk": {
-          "name": "conversations_customer_id_users_id_fk",
-          "tableFrom": "conversations",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
         },
-        "conversations_staff_id_users_id_fk": {
-          "name": "conversations_staff_id_users_id_fk",
-          "tableFrom": "conversations",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "payload.conversations_rels": {
-      "name": "conversations_rels",
-      "schema": "payload",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "users_id": {
-          "name": "users_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "service_accounts_id": {
-          "name": "service_accounts_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "conversations_rels_order_idx": {
-          "name": "conversations_rels_order_idx",
+        "provider_eventId_idx": {
+          "name": "provider_eventId_idx",
           "columns": [
             {
-              "expression": "order",
+              "expression": "provider",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "conversations_rels_parent_idx": {
-          "name": "conversations_rels_parent_idx",
-          "columns": [
+            },
             {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "conversations_rels_path_idx": {
-          "name": "conversations_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "conversations_rels_users_id_idx": {
-          "name": "conversations_rels_users_id_idx",
-          "columns": [
-            {
-              "expression": "users_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "conversations_rels_service_accounts_id_idx": {
-          "name": "conversations_rels_service_accounts_id_idx",
-          "columns": [
-            {
-              "expression": "service_accounts_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "conversations_rels_parent_fk": {
-          "name": "conversations_rels_parent_fk",
-          "tableFrom": "conversations_rels",
-          "tableTo": "conversations",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "conversations_rels_users_fk": {
-          "name": "conversations_rels_users_fk",
-          "tableFrom": "conversations_rels",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "users_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "conversations_rels_service_accounts_fk": {
-          "name": "conversations_rels_service_accounts_fk",
-          "tableFrom": "conversations_rels",
-          "tableTo": "service_accounts",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "service_accounts_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "payload.messages": {
-      "name": "messages",
-      "schema": "payload",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "conversation_id": {
-          "name": "conversation_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "author_id": {
-          "name": "author_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "enum_messages_kind",
-          "typeSchema": "payload",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'text'"
-        },
-        "body": {
-          "name": "body",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "product_id": {
-          "name": "product_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quote_id": {
-          "name": "quote_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "room_ref": {
-          "name": "room_ref",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "room_title": {
-          "name": "room_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "messages_conversation_idx": {
-          "name": "messages_conversation_idx",
-          "columns": [
-            {
-              "expression": "conversation_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_author_idx": {
-          "name": "messages_author_idx",
-          "columns": [
-            {
-              "expression": "author_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_product_idx": {
-          "name": "messages_product_idx",
-          "columns": [
-            {
-              "expression": "product_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_quote_idx": {
-          "name": "messages_quote_idx",
-          "columns": [
-            {
-              "expression": "quote_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_updated_at_idx": {
-          "name": "messages_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_created_at_idx": {
-          "name": "messages_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "messages_conversation_id_conversations_id_fk": {
-          "name": "messages_conversation_id_conversations_id_fk",
-          "tableFrom": "messages",
-          "tableTo": "conversations",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "conversation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "messages_author_id_users_id_fk": {
-          "name": "messages_author_id_users_id_fk",
-          "tableFrom": "messages",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "author_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "messages_product_id_products_id_fk": {
-          "name": "messages_product_id_products_id_fk",
-          "tableFrom": "messages",
-          "tableTo": "products",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "product_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "messages_quote_id_quotes_id_fk": {
-          "name": "messages_quote_id_quotes_id_fk",
-          "tableFrom": "messages",
-          "tableTo": "quotes",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "quote_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "payload.messages_rels": {
-      "name": "messages_rels",
-      "schema": "payload",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "users_id": {
-          "name": "users_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "service_accounts_id": {
-          "name": "service_accounts_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "messages_rels_order_idx": {
-          "name": "messages_rels_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_rels_parent_idx": {
-          "name": "messages_rels_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_rels_path_idx": {
-          "name": "messages_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_rels_users_id_idx": {
-          "name": "messages_rels_users_id_idx",
-          "columns": [
-            {
-              "expression": "users_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "messages_rels_service_accounts_id_idx": {
-          "name": "messages_rels_service_accounts_id_idx",
-          "columns": [
-            {
-              "expression": "service_accounts_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "messages_rels_parent_fk": {
-          "name": "messages_rels_parent_fk",
-          "tableFrom": "messages_rels",
-          "tableTo": "messages",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "messages_rels_users_fk": {
-          "name": "messages_rels_users_fk",
-          "tableFrom": "messages_rels",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "users_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "messages_rels_service_accounts_fk": {
-          "name": "messages_rels_service_accounts_fk",
-          "tableFrom": "messages_rels",
-          "tableTo": "service_accounts",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "service_accounts_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "payload.quotes_lines": {
-      "name": "quotes_lines",
-      "schema": "payload",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "varchar",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "variant_id": {
-          "name": "variant_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quantity": {
-          "name": "quantity",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "unit_price": {
-          "name": "unit_price",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "quotes_lines_order_idx": {
-          "name": "quotes_lines_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_lines_parent_id_idx": {
-          "name": "quotes_lines_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "quotes_lines_parent_id_fk": {
-          "name": "quotes_lines_parent_id_fk",
-          "tableFrom": "quotes_lines",
-          "tableTo": "quotes",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "payload.quotes": {
-      "name": "quotes",
-      "schema": "payload",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "note": {
-          "name": "note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "conversation_id": {
-          "name": "conversation_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "staff_id": {
-          "name": "staff_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "enum_quotes_status",
-          "typeSchema": "payload",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'sent'"
-        },
-        "medusa_draft_order_id": {
-          "name": "medusa_draft_order_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "medusa_order_id": {
-          "name": "medusa_order_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "currency_code": {
-          "name": "currency_code",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "total": {
-          "name": "total",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "room_ref": {
-          "name": "room_ref",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "room_title": {
-          "name": "room_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "accepted_at": {
-          "name": "accepted_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "quotes_conversation_idx": {
-          "name": "quotes_conversation_idx",
-          "columns": [
-            {
-              "expression": "conversation_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_customer_idx": {
-          "name": "quotes_customer_idx",
-          "columns": [
-            {
-              "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_staff_idx": {
-          "name": "quotes_staff_idx",
-          "columns": [
-            {
-              "expression": "staff_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_medusa_draft_order_id_idx": {
-          "name": "quotes_medusa_draft_order_id_idx",
-          "columns": [
-            {
-              "expression": "medusa_draft_order_id",
+              "expression": "event_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -9831,105 +9023,17 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "quotes_expires_at_idx": {
-          "name": "quotes_expires_at_idx",
-          "columns": [
-            {
-              "expression": "expires_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_updated_at_idx": {
-          "name": "quotes_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_created_at_idx": {
-          "name": "quotes_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
-      "foreignKeys": {
-        "quotes_conversation_id_conversations_id_fk": {
-          "name": "quotes_conversation_id_conversations_id_fk",
-          "tableFrom": "quotes",
-          "tableTo": "conversations",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "conversation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "quotes_customer_id_users_id_fk": {
-          "name": "quotes_customer_id_users_id_fk",
-          "tableFrom": "quotes",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "quotes_staff_id_users_id_fk": {
-          "name": "quotes_staff_id_users_id_fk",
-          "tableFrom": "quotes",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "payload.quotes_rels": {
-      "name": "quotes_rels",
+    "payload.webhook_events_rels": {
+      "name": "webhook_events_rels",
       "schema": "payload",
       "columns": {
         "id": {
@@ -9970,8 +9074,8 @@
         }
       },
       "indexes": {
-        "quotes_rels_order_idx": {
-          "name": "quotes_rels_order_idx",
+        "webhook_events_rels_order_idx": {
+          "name": "webhook_events_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -9985,8 +9089,8 @@
           "method": "btree",
           "with": {}
         },
-        "quotes_rels_parent_idx": {
-          "name": "quotes_rels_parent_idx",
+        "webhook_events_rels_parent_idx": {
+          "name": "webhook_events_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -10000,8 +9104,8 @@
           "method": "btree",
           "with": {}
         },
-        "quotes_rels_path_idx": {
-          "name": "quotes_rels_path_idx",
+        "webhook_events_rels_path_idx": {
+          "name": "webhook_events_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -10015,8 +9119,8 @@
           "method": "btree",
           "with": {}
         },
-        "quotes_rels_users_id_idx": {
-          "name": "quotes_rels_users_id_idx",
+        "webhook_events_rels_users_id_idx": {
+          "name": "webhook_events_rels_users_id_idx",
           "columns": [
             {
               "expression": "users_id",
@@ -10030,8 +9134,8 @@
           "method": "btree",
           "with": {}
         },
-        "quotes_rels_service_accounts_id_idx": {
-          "name": "quotes_rels_service_accounts_id_idx",
+        "webhook_events_rels_service_accounts_id_idx": {
+          "name": "webhook_events_rels_service_accounts_id_idx",
           "columns": [
             {
               "expression": "service_accounts_id",
@@ -10047,10 +9151,10 @@
         }
       },
       "foreignKeys": {
-        "quotes_rels_parent_fk": {
-          "name": "quotes_rels_parent_fk",
-          "tableFrom": "quotes_rels",
-          "tableTo": "quotes",
+        "webhook_events_rels_parent_fk": {
+          "name": "webhook_events_rels_parent_fk",
+          "tableFrom": "webhook_events_rels",
+          "tableTo": "webhook_events",
           "schemaTo": "payload",
           "columnsFrom": [
             "parent_id"
@@ -10061,9 +9165,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "quotes_rels_users_fk": {
-          "name": "quotes_rels_users_fk",
-          "tableFrom": "quotes_rels",
+        "webhook_events_rels_users_fk": {
+          "name": "webhook_events_rels_users_fk",
+          "tableFrom": "webhook_events_rels",
           "tableTo": "users",
           "schemaTo": "payload",
           "columnsFrom": [
@@ -10075,9 +9179,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "quotes_rels_service_accounts_fk": {
-          "name": "quotes_rels_service_accounts_fk",
-          "tableFrom": "quotes_rels",
+        "webhook_events_rels_service_accounts_fk": {
+          "name": "webhook_events_rels_service_accounts_fk",
+          "tableFrom": "webhook_events_rels",
           "tableTo": "service_accounts",
           "schemaTo": "payload",
           "columnsFrom": [
@@ -10096,8 +9200,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "payload.consultation_slots": {
-      "name": "consultation_slots",
+    "payload.audit_logs": {
+      "name": "audit_logs",
       "schema": "payload",
       "columns": {
         "id": {
@@ -10106,425 +9210,52 @@
           "primaryKey": true,
           "notNull": true
         },
-        "staff_id": {
-          "name": "staff_id",
+        "actor_id": {
+          "name": "actor_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
-        },
-        "starts_at": {
-          "name": "starts_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "ends_at": {
-          "name": "ends_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "note": {
-          "name": "note",
-          "type": "varchar",
-          "primaryKey": false,
           "notNull": false
         },
-        "customer_note": {
-          "name": "customer_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "enum_consultation_slots_status",
+        "actor_type": {
+          "name": "actor_type",
+          "type": "enum_audit_logs_actor_type",
           "typeSchema": "payload",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'open'"
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "conversation_id": {
-          "name": "conversation_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fishjam_room_id": {
-          "name": "fishjam_room_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_peer_id": {
-          "name": "customer_peer_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "staff_peer_id": {
-          "name": "staff_peer_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "consultation_slots_staff_idx": {
-          "name": "consultation_slots_staff_idx",
-          "columns": [
-            {
-              "expression": "staff_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_starts_at_idx": {
-          "name": "consultation_slots_starts_at_idx",
-          "columns": [
-            {
-              "expression": "starts_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_customer_idx": {
-          "name": "consultation_slots_customer_idx",
-          "columns": [
-            {
-              "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_conversation_idx": {
-          "name": "consultation_slots_conversation_idx",
-          "columns": [
-            {
-              "expression": "conversation_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_updated_at_idx": {
-          "name": "consultation_slots_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_created_at_idx": {
-          "name": "consultation_slots_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "consultation_slots_staff_id_users_id_fk": {
-          "name": "consultation_slots_staff_id_users_id_fk",
-          "tableFrom": "consultation_slots",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "consultation_slots_customer_id_users_id_fk": {
-          "name": "consultation_slots_customer_id_users_id_fk",
-          "tableFrom": "consultation_slots",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "consultation_slots_conversation_id_conversations_id_fk": {
-          "name": "consultation_slots_conversation_id_conversations_id_fk",
-          "tableFrom": "consultation_slots",
-          "tableTo": "conversations",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "conversation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "payload.consultation_slots_rels": {
-      "name": "consultation_slots_rels",
-      "schema": "payload",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
           "notNull": true
         },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
+        "action": {
+          "name": "action",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
-        "users_id": {
-          "name": "users_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "service_accounts_id": {
-          "name": "service_accounts_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "consultation_slots_rels_order_idx": {
-          "name": "consultation_slots_rels_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_rels_parent_idx": {
-          "name": "consultation_slots_rels_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_rels_path_idx": {
-          "name": "consultation_slots_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_rels_users_id_idx": {
-          "name": "consultation_slots_rels_users_id_idx",
-          "columns": [
-            {
-              "expression": "users_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "consultation_slots_rels_service_accounts_id_idx": {
-          "name": "consultation_slots_rels_service_accounts_id_idx",
-          "columns": [
-            {
-              "expression": "service_accounts_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "consultation_slots_rels_parent_fk": {
-          "name": "consultation_slots_rels_parent_fk",
-          "tableFrom": "consultation_slots_rels",
-          "tableTo": "consultation_slots",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "consultation_slots_rels_users_fk": {
-          "name": "consultation_slots_rels_users_fk",
-          "tableFrom": "consultation_slots_rels",
-          "tableTo": "users",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "users_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "consultation_slots_rels_service_accounts_fk": {
-          "name": "consultation_slots_rels_service_accounts_fk",
-          "tableFrom": "consultation_slots_rels",
-          "tableTo": "service_accounts",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "service_accounts_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "payload.push_tokens": {
-      "name": "push_tokens",
-      "schema": "payload",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "token": {
-          "name": "token",
+        "subject_type": {
+          "name": "subject_type",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
-        "platform": {
-          "name": "platform",
-          "type": "enum_push_tokens_platform",
-          "typeSchema": "payload",
+        "subject_id": {
+          "name": "subject_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "before": {
+          "name": "before",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "after": {
+          "name": "after",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
@@ -10544,11 +9275,11 @@
         }
       },
       "indexes": {
-        "push_tokens_user_idx": {
-          "name": "push_tokens_user_idx",
+        "audit_logs_actor_idx": {
+          "name": "audit_logs_actor_idx",
           "columns": [
             {
-              "expression": "user_id",
+              "expression": "actor_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -10559,23 +9290,38 @@
           "method": "btree",
           "with": {}
         },
-        "push_tokens_token_idx": {
-          "name": "push_tokens_token_idx",
+        "audit_logs_action_idx": {
+          "name": "audit_logs_action_idx",
           "columns": [
             {
-              "expression": "token",
+              "expression": "action",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
-          "isUnique": true,
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
         },
-        "push_tokens_updated_at_idx": {
-          "name": "push_tokens_updated_at_idx",
+        "audit_logs_subject_id_idx": {
+          "name": "audit_logs_subject_id_idx",
+          "columns": [
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "audit_logs_updated_at_idx": {
+          "name": "audit_logs_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -10589,8 +9335,8 @@
           "method": "btree",
           "with": {}
         },
-        "push_tokens_created_at_idx": {
-          "name": "push_tokens_created_at_idx",
+        "audit_logs_created_at_idx": {
+          "name": "audit_logs_created_at_idx",
           "columns": [
             {
               "expression": "created_at",
@@ -10606,13 +9352,13 @@
         }
       },
       "foreignKeys": {
-        "push_tokens_user_id_users_id_fk": {
-          "name": "push_tokens_user_id_users_id_fk",
-          "tableFrom": "push_tokens",
+        "audit_logs_actor_id_users_id_fk": {
+          "name": "audit_logs_actor_id_users_id_fk",
+          "tableFrom": "audit_logs",
           "tableTo": "users",
           "schemaTo": "payload",
           "columnsFrom": [
-            "user_id"
+            "actor_id"
           ],
           "columnsTo": [
             "id"
@@ -10627,8 +9373,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "payload.push_tokens_rels": {
-      "name": "push_tokens_rels",
+    "payload.audit_logs_rels": {
+      "name": "audit_logs_rels",
       "schema": "payload",
       "columns": {
         "id": {
@@ -10669,8 +9415,8 @@
         }
       },
       "indexes": {
-        "push_tokens_rels_order_idx": {
-          "name": "push_tokens_rels_order_idx",
+        "audit_logs_rels_order_idx": {
+          "name": "audit_logs_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -10684,8 +9430,8 @@
           "method": "btree",
           "with": {}
         },
-        "push_tokens_rels_parent_idx": {
-          "name": "push_tokens_rels_parent_idx",
+        "audit_logs_rels_parent_idx": {
+          "name": "audit_logs_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -10699,8 +9445,8 @@
           "method": "btree",
           "with": {}
         },
-        "push_tokens_rels_path_idx": {
-          "name": "push_tokens_rels_path_idx",
+        "audit_logs_rels_path_idx": {
+          "name": "audit_logs_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -10714,8 +9460,8 @@
           "method": "btree",
           "with": {}
         },
-        "push_tokens_rels_users_id_idx": {
-          "name": "push_tokens_rels_users_id_idx",
+        "audit_logs_rels_users_id_idx": {
+          "name": "audit_logs_rels_users_id_idx",
           "columns": [
             {
               "expression": "users_id",
@@ -10729,8 +9475,8 @@
           "method": "btree",
           "with": {}
         },
-        "push_tokens_rels_service_accounts_id_idx": {
-          "name": "push_tokens_rels_service_accounts_id_idx",
+        "audit_logs_rels_service_accounts_id_idx": {
+          "name": "audit_logs_rels_service_accounts_id_idx",
           "columns": [
             {
               "expression": "service_accounts_id",
@@ -10746,10 +9492,10 @@
         }
       },
       "foreignKeys": {
-        "push_tokens_rels_parent_fk": {
-          "name": "push_tokens_rels_parent_fk",
-          "tableFrom": "push_tokens_rels",
-          "tableTo": "push_tokens",
+        "audit_logs_rels_parent_fk": {
+          "name": "audit_logs_rels_parent_fk",
+          "tableFrom": "audit_logs_rels",
+          "tableTo": "audit_logs",
           "schemaTo": "payload",
           "columnsFrom": [
             "parent_id"
@@ -10760,9 +9506,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "push_tokens_rels_users_fk": {
-          "name": "push_tokens_rels_users_fk",
-          "tableFrom": "push_tokens_rels",
+        "audit_logs_rels_users_fk": {
+          "name": "audit_logs_rels_users_fk",
+          "tableFrom": "audit_logs_rels",
           "tableTo": "users",
           "schemaTo": "payload",
           "columnsFrom": [
@@ -10774,9 +9520,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "push_tokens_rels_service_accounts_fk": {
-          "name": "push_tokens_rels_service_accounts_fk",
-          "tableFrom": "push_tokens_rels",
+        "audit_logs_rels_service_accounts_fk": {
+          "name": "audit_logs_rels_service_accounts_fk",
+          "tableFrom": "audit_logs_rels",
           "tableTo": "service_accounts",
           "schemaTo": "payload",
           "columnsFrom": [
@@ -12328,32 +11074,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "conversations_id": {
-          "name": "conversations_id",
+        "webhook_events_id": {
+          "name": "webhook_events_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "messages_id": {
-          "name": "messages_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quotes_id": {
-          "name": "quotes_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "consultation_slots_id": {
-          "name": "consultation_slots_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "push_tokens_id": {
-          "name": "push_tokens_id",
+        "audit_logs_id": {
+          "name": "audit_logs_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -12597,11 +11325,11 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_conversations_id_idx": {
-          "name": "payload_locked_documents_rels_conversations_id_idx",
+        "payload_locked_documents_rels_webhook_events_id_idx": {
+          "name": "payload_locked_documents_rels_webhook_events_id_idx",
           "columns": [
             {
-              "expression": "conversations_id",
+              "expression": "webhook_events_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12612,56 +11340,11 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_messages_id_idx": {
-          "name": "payload_locked_documents_rels_messages_id_idx",
+        "payload_locked_documents_rels_audit_logs_id_idx": {
+          "name": "payload_locked_documents_rels_audit_logs_id_idx",
           "columns": [
             {
-              "expression": "messages_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_quotes_id_idx": {
-          "name": "payload_locked_documents_rels_quotes_id_idx",
-          "columns": [
-            {
-              "expression": "quotes_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_consultation_slots_id_idx": {
-          "name": "payload_locked_documents_rels_consultation_slots_id_idx",
-          "columns": [
-            {
-              "expression": "consultation_slots_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_push_tokens_id_idx": {
-          "name": "payload_locked_documents_rels_push_tokens_id_idx",
-          "columns": [
-            {
-              "expression": "push_tokens_id",
+              "expression": "audit_logs_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12933,13 +11616,13 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_conversations_fk": {
-          "name": "payload_locked_documents_rels_conversations_fk",
+        "payload_locked_documents_rels_webhook_events_fk": {
+          "name": "payload_locked_documents_rels_webhook_events_fk",
           "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "conversations",
+          "tableTo": "webhook_events",
           "schemaTo": "payload",
           "columnsFrom": [
-            "conversations_id"
+            "webhook_events_id"
           ],
           "columnsTo": [
             "id"
@@ -12947,55 +11630,13 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_messages_fk": {
-          "name": "payload_locked_documents_rels_messages_fk",
+        "payload_locked_documents_rels_audit_logs_fk": {
+          "name": "payload_locked_documents_rels_audit_logs_fk",
           "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "messages",
+          "tableTo": "audit_logs",
           "schemaTo": "payload",
           "columnsFrom": [
-            "messages_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_quotes_fk": {
-          "name": "payload_locked_documents_rels_quotes_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "quotes",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "quotes_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_consultation_slots_fk": {
-          "name": "payload_locked_documents_rels_consultation_slots_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "consultation_slots",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "consultation_slots_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_push_tokens_fk": {
-          "name": "payload_locked_documents_rels_push_tokens_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "push_tokens",
-          "schemaTo": "payload",
-          "columnsFrom": [
-            "push_tokens_id"
+            "audit_logs_id"
           ],
           "columnsTo": [
             "id"
@@ -13738,57 +12379,41 @@
         "cc0"
       ]
     },
-    "payload.enum_conversations_topic": {
-      "name": "enum_conversations_topic",
+    "payload.enum_webhook_events_provider": {
+      "name": "enum_webhook_events_provider",
       "schema": "payload",
       "values": [
-        "sales",
-        "design"
+        "stripe",
+        "revenuecat"
       ]
     },
-    "payload.enum_conversations_status": {
-      "name": "enum_conversations_status",
+    "payload.enum_webhook_events_environment": {
+      "name": "enum_webhook_events_environment",
       "schema": "payload",
       "values": [
-        "open",
-        "closed"
+        "test",
+        "live",
+        "sandbox",
+        "production"
       ]
     },
-    "payload.enum_messages_kind": {
-      "name": "enum_messages_kind",
+    "payload.enum_webhook_events_status": {
+      "name": "enum_webhook_events_status",
       "schema": "payload",
       "values": [
-        "text",
-        "product",
-        "room",
-        "quote",
-        "system"
+        "received",
+        "processed",
+        "skipped",
+        "failed"
       ]
     },
-    "payload.enum_quotes_status": {
-      "name": "enum_quotes_status",
+    "payload.enum_audit_logs_actor_type": {
+      "name": "enum_audit_logs_actor_type",
       "schema": "payload",
       "values": [
-        "sent",
-        "accepted",
-        "withdrawn"
-      ]
-    },
-    "payload.enum_consultation_slots_status": {
-      "name": "enum_consultation_slots_status",
-      "schema": "payload",
-      "values": [
-        "open",
-        "booked",
-        "cancelled"
-      ]
-    },
-    "payload.enum_push_tokens_platform": {
-      "name": "enum_push_tokens_platform",
-      "schema": "payload",
-      "values": [
-        "ios",
-        "android"
+        "user",
+        "system",
+        "webhook"
       ]
     },
     "payload.enum_payload_jobs_log_task_slug": {
@@ -13836,6 +12461,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "de301ab5-9bbd-4bd0-8ffd-d77a3e87a7cd",
+  "id": "6958b5fa-d297-4987-973a-03ea24e4926d",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

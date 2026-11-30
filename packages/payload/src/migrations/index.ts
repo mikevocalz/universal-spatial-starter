@@ -3,7 +3,10 @@ import * as migration_20261129_175334_two_factor from './20261129_175334_two_fac
 import * as migration_20261129_191019_storefront_content from './20261129_191019_storefront_content.ts';
 import * as migration_20261129_210657_service_accounts_and_product_sync from './20261129_210657_service_accounts_and_product_sync.ts';
 import * as migration_20261129_221608_medusa_customer_link from './20261129_221608_medusa_customer_link.ts';
-import * as migration_20261130_020220_inbox_and_consultations from './20261130_020220_inbox_and_consultations.ts';
+import * as migration_20261129_230636_commerce_stripe from './20261129_230636_commerce_stripe.ts';
+import * as migration_20261129_231639_entitlements_sync from './20261129_231639_entitlements_sync.ts';
+import * as migration_20261130_013435_webhook_events_transfer_server_event from './20261130_013435_webhook_events_transfer_server_event.ts';
+import * as migration_20261130_022400_inbox_and_consultations from './20261130_022400_inbox_and_consultations.ts';
 
 export const migrations = [
   {
@@ -32,8 +35,23 @@ export const migrations = [
     name: '20261129_221608_medusa_customer_link',
   },
   {
-    up: migration_20261130_020220_inbox_and_consultations.up,
-    down: migration_20261130_020220_inbox_and_consultations.down,
-    name: '20261130_020220_inbox_and_consultations',
+    up: migration_20261129_230636_commerce_stripe.up,
+    down: migration_20261129_230636_commerce_stripe.down,
+    name: '20261129_230636_commerce_stripe',
+  },
+  {
+    up: migration_20261129_231639_entitlements_sync.up,
+    down: migration_20261129_231639_entitlements_sync.down,
+    name: '20261129_231639_entitlements_sync',
+  },
+  {
+    up: migration_20261130_013435_webhook_events_transfer_server_event.up,
+    down: migration_20261130_013435_webhook_events_transfer_server_event.down,
+    name: '20261130_013435_webhook_events_transfer_server_event',
+  },
+  {
+    up: migration_20261130_022400_inbox_and_consultations.up,
+    down: migration_20261130_022400_inbox_and_consultations.down,
+    name: '20261130_022400_inbox_and_consultations',
   },
 ];

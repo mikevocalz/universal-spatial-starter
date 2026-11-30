@@ -10,7 +10,8 @@
   "exports": {
     ".": "./index.ts",
     "./react": "./react.tsx",
-    "./provider": "./src/provider.tsx"
+    "./provider": "./src/provider.tsx",
+    "./contract": "./src/contract.ts"
   },
   "scripts": {
     "lint": "eslint",
@@ -22,6 +23,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
+    "@acme/analytics": "workspace:*",
     "@acme/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

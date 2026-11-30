@@ -1,6 +1,6 @@
 # Testing, release quality and design review
 
-[Docs index](README.md) · [Platforms](PLATFORMS.md) · [Camera & XR](CAMERA_AND_XR.md)
+[Docs index](README.md) · [Platforms](PLATFORMS.md) · [Camera & XR](CAMERA_AND_XR.md) · [Release readiness](release/README.md)
 
 > **Release rule:** Passing TypeScript is necessary, never sufficient. A platform is not certified until its native build and required hardware-dependent behaviors are validated. This documentation is a checklist, not a report claiming tests already ran.
 
@@ -26,7 +26,7 @@ Run `pnpm check` before you push. It does not cover the native, Nitro pod or bun
 CI (`.github/workflows/ci.yml`) runs five jobs on every pull request and on pushes to `main`:
 
 - **`ci`**: with a `postgres:18` service. It fails on committed `.env` files, installs with `pnpm install --frozen-lockfile`, installs Playwright Chromium, then runs `pnpm --filter web --filter @acme/ui --filter @acme/theme --filter @acme/assets --filter @acme/app --filter @acme/payload test` (with `ATELIER_TEST_DATABASE_URL` pointing at the service), an Android `expo prebuild`, `pnpm spatial:verify-android`, `pnpm spatial:verify-typegpu`, `pnpm verify:routes`, `pnpm verify:rive`, `pnpm verify:nitro-pods` and `pnpm turbo build typecheck lint`, which builds, typechecks and lints every app, admin-vite and Medusa included.
-- **`medusa`**: with `postgres:18` and `redis:8` services. `pnpm --filter medusa typecheck`, `lint`, `test` (with the `DB_*` variables, so the integration suite runs) and `build`, then a real boot: `db:migrate`, `seed` twice (the second run must create nothing), `medusa develop` on Redis, and probes of `/health`, the admin at `/app` and the Store API's regions.
+- **`medusa`**: with a `postgres:18` service and no Redis (the first step checks that nothing answers on 6379). `pnpm --filter medusa typecheck`, `lint`, `test` (with the `DB_*` variables, so the integration suite runs), `test:infra` (two servers and a worker as real processes, killed and restarted: the nine checks in [NOREDIS/VERIFICATION.md](evidence/NOREDIS/VERIFICATION.md)) and `build`, then a real boot: `db:migrate`, `seed` twice (the second run must create nothing), `medusa develop`, a check that every seeded event went through the Postgres queue, and probes of `/health`, the admin at `/app` and the Store API's regions.
 - **`swift-native-navigation`**: `swift test --package-path apps/mobile/modules/native-navigation`, the Apple rail's layout math, with no Xcode or simulator.
 - **`bundle-size-native`**: for iOS and Android, `npx expo export` in Hermes bytecode and in minified JS, then `pnpm verify:pico-graph` on each platform's bundle.
 - **`bundle-size`**: the web and Storybook production builds, then `docs/perf/scripts/check-budgets.py` against `docs/perf/budgets.json` and a search for the tree-shaking probe literals. See `docs/perf/BUNDLE-BASELINE.md`.

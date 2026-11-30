@@ -344,16 +344,16 @@ test('signed out: purchase, restore and the native paywall need a Better Auth ac
   }
 });
 
-test('restore reports what it found as a client hint', async () => {
-  const events: [string, unknown][] = [];
+test('restore emits no client event: subscription_restored is the server\'s, from the webhook', async () => {
+  const events: string[] = [];
   const store = createEntitlementsStore({
     createAdapter: async () => fakeAdapter('app_store', async () => ({ kind: 'cancelled' })),
-    onEvent: (name, props) => events.push([name, props.active]),
+    onEvent: (name) => events.push(name),
     appUserId: 'user_1',
   });
   await store.getState().restore();
   assert.equal(store.getState().restorePhase, 'nothing_found');
-  assert.deepEqual(events, [['subscription_restored', false]]);
+  assert.deepEqual(events, []);
 });
 
 test('manage opens Customer Center natively, and managementURL where it cannot open or on the web', async () => {

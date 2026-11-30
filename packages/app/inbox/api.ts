@@ -63,14 +63,14 @@ export function fetchMessages(id: string, cursor?: { after?: string; before?: st
   return call<{ messages: Message[]; hasMore: boolean }>('GET', `/conversations/${encodeURIComponent(id)}/messages${suffix}`);
 }
 
-export type Outgoing = { body: string } | { body?: string; product: string } | { body?: string; room: RoomRef };
+export type Outgoing = { body: string } | { body?: string; product: string } | { body?: string; room: string };
 
 export const sendMessage = (id: string, message: Outgoing) =>
   call<{ message: Message }>('POST', `/conversations/${encodeURIComponent(id)}/messages`, message).then((data) => data.message);
 
 export const markRead = (id: string) => call<{ readAt: string }>('POST', `/conversations/${encodeURIComponent(id)}/read`, {});
 
-export const buildQuote = (input: { conversationId: string; title: string; note?: string; items: { variantId: string; quantity: number }[]; room?: RoomRef }) =>
+export const buildQuote = (input: { conversationId: string; title: string; note?: string; items: { variantId: string; quantity: number }[]; room?: string }) =>
   call<{ quote: Quote; message: Message }>('POST', '/quotes/build', input);
 
 export const acceptQuote = (id: string) => call<{ quote: Quote }>('POST', `/quotes/${encodeURIComponent(id)}/accept`, {}).then((data) => data.quote);
@@ -96,6 +96,13 @@ export async function searchCatalog(term: string): Promise<CatalogProduct[]> {
   if (term.trim() !== '') query.set('where[title][like]', term.trim());
   const data = await call<{ docs: { id: number | string; title: string; variants?: { title: string; medusaId: string }[] | null }[] }>('GET', `/products?${query.toString()}`);
   return data.docs.map((doc) => ({ id: String(doc.id), title: doc.title, variants: (doc.variants ?? []).map((variant) => ({ title: variant.title, medusaId: variant.medusaId })) }));
+}
+
+/** The thread customer's room projects, newest first, for the room share and the quote's "built from". */
+export async function listCustomerRooms(customerId: string): Promise<RoomRef[]> {
+  const query = new URLSearchParams({ limit: '20', depth: '0', sort: '-updatedAt', 'select[name]': 'true', 'where[owner][equals]': customerId });
+  const data = await call<{ docs: { id: number | string; name: string }[] }>('GET', `/room-projects?${query.toString()}`);
+  return data.docs.map((doc) => ({ id: String(doc.id), title: doc.name }));
 }
 
 /** Registers this device's Expo push token for the signed-in user. */

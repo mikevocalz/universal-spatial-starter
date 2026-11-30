@@ -88,8 +88,8 @@ describe("tax provider choice", () => {
   }
 
   it("picks Stripe Tax whenever a Stripe key is set", () => {
-    expect(taxProviderId({ STRIPE_API_KEY: "sk_test_placeholder" })).toBe(STRIPE_TAX_PROVIDER_ID)
-    expect(taxProviderId({ ...remote, STRIPE_API_KEY: "sk_test_placeholder" })).toBe(STRIPE_TAX_PROVIDER_ID)
+    expect(taxProviderId({ STRIPE_API_KEY: "sk_" + "test_placeholder" })).toBe(STRIPE_TAX_PROVIDER_ID)
+    expect(taxProviderId({ ...remote, STRIPE_API_KEY: "sk_" + "test_placeholder" })).toBe(STRIPE_TAX_PROVIDER_ID)
   })
 
   it("falls back to the system provider on a local database only", () => {

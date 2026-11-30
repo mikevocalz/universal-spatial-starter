@@ -8,7 +8,7 @@ import type { Endpoint, PayloadRequest, Where } from 'payload';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import { relId, sameId, sideOf } from './access.ts';
 import { ago, fail, inTransaction, json, overLimit, readBody, routeId, text } from './http.ts';
-import { ADVISOR_ROLES, ASSIGN_ROLES, MAX_MESSAGES_PER_MINUTE, MAX_OPEN_THREADS_PER_CUSTOMER, MAX_THREADS_STARTED_PER_HOUR, MAX_MESSAGE_LENGTH, MAX_REF_LENGTH, MAX_SUBJECT_LENGTH, MESSAGE_PAGE_SIZE, PREVIEW_LENGTH, TOPIC_ROLE, TOPICS, type Topic } from './limits.ts';
+import { ADVISOR_ROLES, ASSIGN_ROLES, MAX_MESSAGES_PER_MINUTE, MAX_OPEN_THREADS_PER_CUSTOMER, MAX_THREADS_STARTED_PER_HOUR, MAX_MESSAGE_LENGTH, MAX_SUBJECT_LENGTH, MESSAGE_PAGE_SIZE, PREVIEW_LENGTH, TOPIC_ROLE, TOPICS, type Topic } from './limits.ts';
 import { pushToUser } from './push.ts';
 import { conversationViews, messageViews } from './views.ts';
 
@@ -38,7 +38,7 @@ function preview(body: string): string {
 export async function writeMessage(
   req: PayloadRequest,
   thread: Doc,
-  data: { author?: number | string; authorSide?: 'customer' | 'staff'; kind: string; body?: string; product?: number | string; quote?: number | string; room?: { ref: string; title: string } },
+  data: { author?: number | string; authorSide?: 'customer' | 'staff'; kind: string; body?: string; product?: number | string; quote?: number | string; roomProject?: number | string },
 ): Promise<Doc> {
   const message = (await req.payload.create({
     collection: 'messages',
@@ -49,7 +49,7 @@ export async function writeMessage(
       body: data.body,
       product: data.product as number | undefined,
       quote: data.quote as number | undefined,
-      room: data.room,
+      roomProject: data.roomProject as number | undefined,
     },
     depth: 0,
     overrideAccess: true,
@@ -229,11 +229,23 @@ const messagesEndpoint: Endpoint = {
   },
 };
 
-const ROOM_REF = /^[A-Za-z0-9_-]{1,128}$/;
+/**
+ * The id of a room project the sender may share into this thread, or
+ * `undefined`. It is read as the sender (a customer reads their own, an
+ * advisor any), and it must belong to the thread's customer: the thread is
+ * theirs, so nobody else's room is put in front of them.
+ */
+export async function shareableRoom(req: PayloadRequest, value: unknown, customer: unknown): Promise<number | string | undefined> {
+  const id = typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
+  if (id === undefined || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) return undefined;
+  const room = (await req.payload.findByID({ collection: 'room-projects', id, depth: 0, overrideAccess: false, user: req.user, req }).catch(() => null)) as Doc | null;
+  if (!room || !sameId(relId(room.owner), relId(customer))) return undefined;
+  return room.id as number | string;
+}
 
 /**
  * `POST /conversations/:id/messages` with one of
- * `{ body }`, `{ body?, product: id }` or `{ body?, room: { ref, title } }`.
+ * `{ body }`, `{ body?, product: id }` or `{ body?, room: roomProjectId }`.
  * Quote cards are written by POST /quotes/build, never here.
  */
 const postMessageEndpoint: Endpoint = {
@@ -251,7 +263,7 @@ const postMessageEndpoint: Endpoint = {
 
     let kind = 'text';
     let product: number | string | undefined;
-    let room: { ref: string; title: string } | undefined;
+    let roomProject: number | string | undefined;
     if (value.product !== undefined) {
       const productId = typeof value.product === 'string' || typeof value.product === 'number' ? String(value.product) : '';
       // Read as the sender, so a customer can share only what they can see.
@@ -260,12 +272,9 @@ const postMessageEndpoint: Endpoint = {
       kind = 'product';
       product = found.id;
     } else if (value.room !== undefined) {
-      const raw = value.room as Record<string, unknown> | null;
-      const ref = typeof raw?.ref === 'string' && ROOM_REF.test(raw.ref) ? raw.ref : undefined;
-      const title = text(raw?.title, 160);
-      if (ref === undefined || ref.length > MAX_REF_LENGTH || title === undefined) return fail(400, 'A room card needs the project id and title.');
+      roomProject = await shareableRoom(req, value.room, thread.doc.customer);
+      if (roomProject === undefined) return fail(400, 'That room project is not available in this conversation.');
       kind = 'room';
-      room = { ref, title };
     } else if (body === undefined) {
       return fail(400, 'Write a message first.');
     }
@@ -273,7 +282,7 @@ const postMessageEndpoint: Endpoint = {
     const me = readUserId(req.user)!;
     const limited = await overLimit(req, 'messages', { and: [{ author: { equals: me } }, { createdAt: { greater_than: ago(60_000) } }] }, MAX_MESSAGES_PER_MINUTE, 'You are sending messages quickly. Wait a moment and send again.');
     if (limited) return limited;
-    const message = await inTransaction(req, () => writeMessage(req, thread.doc, { author: me, authorSide: thread.side, kind, body, product, room }));
+    const message = await inTransaction(req, () => writeMessage(req, thread.doc, { author: me, authorSide: thread.side, kind, body, product, roomProject }));
     pushToOtherSide(req, thread.doc, thread.side);
     const [view] = await messageViews(req, [message]);
     return json({ message: view }, 201);

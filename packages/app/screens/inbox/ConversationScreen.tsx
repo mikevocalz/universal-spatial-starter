@@ -4,13 +4,12 @@ import { Link } from 'solito/link';
 import { ErrorMessage, TextField, Textarea } from '@acme/ui';
 import { H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { threadCopy } from '../../copy/inbox';
-import { acceptQuote, buildQuote, fetchConversation, InboxError, markRead, searchCatalog, sendMessage, withdrawQuote, type Outgoing } from '../../inbox/api';
+import { acceptQuote, buildQuote, fetchConversation, InboxError, listCustomerRooms, markRead, searchCatalog, sendMessage, withdrawQuote, type Outgoing } from '../../inbox/api';
 import type { CatalogProduct, Conversation, Message, Quote, RoomRef } from '../../inbox/types';
 import { useConversation } from '../../inbox/use-conversation';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
-import { formatMoney, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
+import { ChoiceChip, ChoiceGroup, formatMoney, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
 
-const ROOM_REF = /^[A-Za-z0-9_-]{1,128}$/;
 const message = (error: unknown) => (error instanceof InboxError ? error.message : String(error));
 
 function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' | 'staff'; onChanged: (quote: Quote) => void }) {
@@ -116,7 +115,6 @@ function MessageItem({ item, mine, side, onQuoteChanged }: { item: Message; mine
           <View className="w-full gap-1 border-2 border-border bg-surface-raised p-4">
             <Text className="font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">{threadCopy.roomCard}</Text>
             <Text className="font-display text-lg font-semibold text-text">{item.room.title}</Text>
-            <Text className="font-mono text-sm text-text-muted">{item.room.ref}</Text>
           </View>
         ) : null}
         {item.quote ? (
@@ -168,14 +166,43 @@ function ProductSearch({ onPick, pickLabel }: { onPick: (product: CatalogProduct
   );
 }
 
+/** The thread customer's room projects as a single choice; `none` adds a "None" option. */
+function RoomPicker({ customerId, label, selected, onSelect, none }: { customerId: string; label: string; selected: string | undefined; onSelect: (id: string | undefined) => void; none?: string }) {
+  const [rooms, setRooms] = useState<RoomRef[] | undefined>();
+  const [error, setError] = useState<string | undefined>();
+  useEffect(() => {
+    let live = true;
+    listCustomerRooms(customerId)
+      .then((found) => {
+        if (live) setRooms(found);
+      })
+      .catch((caught: unknown) => {
+        if (live) setError(message(caught));
+      });
+    return () => {
+      live = false;
+    };
+  }, [customerId]);
+  if (error) return <ErrorMessage message={error} />;
+  if (rooms === undefined) return <SessionSkeleton label={threadCopy.roomsLoading} />;
+  if (rooms.length === 0) return <Text className="font-sans text-base text-text-muted">{threadCopy.noRooms}</Text>;
+  return (
+    <ChoiceGroup label={label}>
+      {none ? <ChoiceChip label={none} selected={selected === undefined} onPress={() => onSelect(undefined)} /> : null}
+      {rooms.map((room) => (
+        <ChoiceChip key={room.id} label={room.title} selected={selected === room.id} onPress={() => onSelect(room.id)} />
+      ))}
+    </ChoiceGroup>
+  );
+}
+
 type Line = { variantId: string; title: string; quantity: number };
 
 /** The advisor's proposal builder: catalog lines, a title, a note and an optional room. Medusa prices it. */
-function QuoteBuilder({ conversationId, onSent, onCancel }: { conversationId: string; onSent: (message: Message) => void; onCancel: () => void }) {
+function QuoteBuilder({ conversationId, customerId, onSent, onCancel }: { conversationId: string; customerId: string; onSent: (message: Message) => void; onCancel: () => void }) {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
-  const [roomRef, setRoomRef] = useState('');
-  const [roomTitle, setRoomTitle] = useState('');
+  const [room, setRoom] = useState<string | undefined>();
   const [lines, setLines] = useState<Line[]>([]);
   const [picked, setPicked] = useState<CatalogProduct | undefined>();
   const [quantity, setQuantity] = useState('1');
@@ -197,8 +224,6 @@ function QuoteBuilder({ conversationId, onSent, onCancel }: { conversationId: st
     if (busy) return;
     if (title.trim() === '') return setError(threadCopy.quoteTitleRequired);
     if (lines.length === 0) return setError(threadCopy.quoteNoLines);
-    const room: RoomRef | undefined = roomRef.trim() || roomTitle.trim() ? { ref: roomRef.trim(), title: roomTitle.trim() } : undefined;
-    if (room && (!ROOM_REF.test(room.ref) || room.title === '')) return setError(threadCopy.roomRequired);
     setBusy(true);
     setError(undefined);
     try {
@@ -252,15 +277,7 @@ function QuoteBuilder({ conversationId, onSent, onCancel }: { conversationId: st
         <ProductSearch pickLabel={threadCopy.addLine} onPick={setPicked} />
       )}
       <Textarea label={threadCopy.quoteNoteLabel} value={note} onChangeText={setNote} maxLength={2000} numberOfLines={3} />
-      <Text className="font-sans text-sm font-semibold text-text">{threadCopy.quoteRoomLabel}</Text>
-      <View className="gap-3 md:flex-row">
-        <View className="md:flex-1">
-          <TextField surface="raised" label={threadCopy.roomRefLabel} value={roomRef} onChangeText={setRoomRef} autoCapitalize="none" />
-        </View>
-        <View className="md:flex-1">
-          <TextField surface="raised" label={threadCopy.roomTitleLabel} value={roomTitle} onChangeText={setRoomTitle} />
-        </View>
-      </View>
+      <RoomPicker customerId={customerId} label={threadCopy.quoteRoomLabel} selected={room} onSelect={setRoom} none={threadCopy.noRoom} />
       <LiveStatus>
         <ErrorMessage message={error} />
       </LiveStatus>
@@ -286,8 +303,6 @@ export function ConversationScreen({ id }: { id: string }) {
   const thread = useConversation(id, signedIn);
   const [draft, setDraft] = useState('');
   const [panel, setPanel] = useState<Panel>('none');
-  const [roomRef, setRoomRef] = useState('');
-  const [roomTitle, setRoomTitle] = useState('');
   const [sendError, setSendError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
 
@@ -317,8 +332,6 @@ export function ConversationScreen({ id }: { id: string }) {
         thread.add([await sendMessage(id, outgoing)]);
         setDraft('');
         setPanel('none');
-        setRoomRef('');
-        setRoomTitle('');
       } catch (caught) {
         setSendError(message(caught));
       } finally {
@@ -378,21 +391,12 @@ export function ConversationScreen({ id }: { id: string }) {
         <Section aria-label={threadCopy.composerLabel} className="gap-4 border-t border-border pt-6">
           {panel === 'product' ? <ProductSearch pickLabel={threadCopy.share} onPick={(product) => void post({ body: draft.trim() || undefined, product: product.id })} /> : null}
           {panel === 'room' ? (
-            <View className="gap-3">
-              <TextField surface="raised" label={threadCopy.roomRefLabel} value={roomRef} onChangeText={setRoomRef} autoCapitalize="none" />
-              <TextField surface="raised" label={threadCopy.roomTitleLabel} value={roomTitle} onChangeText={setRoomTitle} />
-              <ActionButton
-                title={threadCopy.share}
-                onPress={() => {
-                  if (!ROOM_REF.test(roomRef.trim()) || roomTitle.trim() === '') return setSendError(threadCopy.roomRequired);
-                  void post({ body: draft.trim() || undefined, room: { ref: roomRef.trim(), title: roomTitle.trim() } });
-                }}
-              />
-            </View>
+            <RoomPicker customerId={conversation.customer.id} label={threadCopy.shareRoom} selected={undefined} onSelect={(room) => room && void post({ body: draft.trim() || undefined, room })} />
           ) : null}
           {panel === 'quote' ? (
             <QuoteBuilder
               conversationId={id}
+              customerId={conversation.customer.id}
               onSent={(sent) => {
                 thread.add([sent]);
                 setPanel('none');

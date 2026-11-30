@@ -17,27 +17,42 @@ import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
+import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
+import { AuditLogs } from './collections/AuditLogs.ts';
 import { Bags } from './collections/Bags.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
 import { Conversations } from './collections/Conversations.ts';
+import { Entitlements } from './collections/Entitlements.ts';
 import { Materials } from './collections/Materials.ts';
 import { Media } from './collections/Media.ts';
+import { MembershipPlans } from './collections/MembershipPlans.ts';
 import { Messages } from './collections/Messages.ts';
 import { Pages } from './collections/Pages.ts';
 import { OptionValues, ProductOptions } from './collections/ProductOptions.ts';
 import { Products } from './collections/Products.ts';
 import { PushTokens } from './collections/PushTokens.ts';
 import { Quotes } from './collections/Quotes.ts';
+import { RoomProjects } from './collections/RoomProjects.ts';
 import { ServiceAccounts } from './collections/ServiceAccounts.ts';
 import { SpatialModels } from './collections/SpatialModels.ts';
+import { SubscriptionProjections } from './collections/SubscriptionProjections.ts';
 import { Users } from './collections/Users.ts';
+import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { readServerEnv } from './env.ts';
+import { reportError } from './hooks.ts';
+import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
+import { stripeCustomerEndpoint } from './stripe/customer.ts';
+import { readStripeEnv } from './stripe/env.ts';
+import { stripeAuthPlugins } from './stripe/plugin.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 // Throws before anything connects when production is missing Bunny, the
 // database URL or the Payload secret, or when a server-only value sits under
 // a NEXT_PUBLIC_ or EXPO_PUBLIC_ name.
 const env = readServerEnv(process.env);
+// Stripe stays off, with an explicit state on the admin Health view, until
+// both its values are set; a live key without STRIPE_ALLOW_LIVE_MODE is refused.
+const stripeEnv = readStripeEnv(process.env);
 
 export default buildConfig({
   admin: {
@@ -66,6 +81,16 @@ export default buildConfig({
         },
       },
     },
+    dashboard: {
+      widgets: [
+        { slug: 'atelier-overview', label: 'Overview', Component: '/admin/OverviewWidget.tsx#OverviewWidget', minWidth: 'medium' },
+        { slug: 'atelier-health', label: 'Health', Component: '/admin/HealthWidget.tsx#HealthWidget', minWidth: 'medium' },
+      ],
+      defaultLayout: [
+        { widgetSlug: 'atelier-overview', width: 'full' },
+        { widgetSlug: 'atelier-health', width: 'full' },
+      ],
+    },
   },
   routes: {
     api: PAYLOAD_API_ROUTE,
@@ -90,6 +115,13 @@ export default buildConfig({
     OptionValues,
     Materials,
     SpatialModels,
+    RoomProjects,
+    MembershipPlans,
+    SubscriptionProjections,
+    Entitlements,
+    AnalyticsConsent,
+    WebhookEvents,
+    AuditLogs,
     // W8: the Inbox and video consultations (docs/adr/0006-messaging-transport.md).
     Conversations,
     Messages,
@@ -97,6 +129,7 @@ export default buildConfig({
     ConsultationSlots,
     PushTokens,
   ],
+  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.
@@ -143,9 +176,16 @@ export default buildConfig({
         enableManagementUI: true,
         betterAuthOptions,
       },
+      // The Stripe plugin is built here, per Payload instance, so its
+      // webhook handler writes webhook-events rows through this instance.
+      // Its schema adds only `user.stripeCustomerId`, which Users.ts carries
+      // (src/__tests__/stripe.test.ts checks), so the generated collections
+      // above do not depend on it. Its webhook failures go to Sentry under
+      // `webhooks`, like RevenueCat's (hooks.ts).
       createAuth: (payload) =>
         betterAuth({
           ...betterAuthOptions,
+          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv, { onError: reportError })],
           database: payloadAdapter({ payloadClient: payload }),
         }),
     }),

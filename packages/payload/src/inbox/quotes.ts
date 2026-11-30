@@ -7,17 +7,16 @@
 import type { Endpoint, PayloadRequest } from 'payload';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import { relId, sameId } from './access.ts';
-import { loadThread, pushToOtherSide, writeMessage } from './endpoints.ts';
+import { loadThread, pushToOtherSide, shareableRoom, writeMessage } from './endpoints.ts';
 import { ago, fail, inTransaction, json, lockKey, overLimit, readBody, routeId, text } from './http.ts';
-import { MAX_QUOTE_LINES, MAX_QUOTE_QUANTITY, MAX_QUOTES_PER_HOUR, MAX_REF_LENGTH, QUOTE_ROLES, QUOTE_VALID_DAYS } from './limits.ts';
+import { MAX_QUOTE_LINES, MAX_QUOTE_QUANTITY, MAX_QUOTES_PER_HOUR, QUOTE_ROLES, QUOTE_VALID_DAYS } from './limits.ts';
 import { convertDraftOrder, createDraftOrder, deleteDraftOrder, MedusaAdminError, readMedusaAdminEnv, retrieveDraftOrder, retrieveOrder, type MedusaAdminEnv } from './medusa-admin.ts';
-import { messageViews, quoteView } from './views.ts';
+import { messageViews, quoteViews } from './views.ts';
 
 type Doc = Record<string, unknown>;
 
 const NOT_CONFIGURED = 'Quotes are not set up on this server yet (MEDUSA_BACKEND_URL and MEDUSA_ADMIN_API_KEY).';
 const VARIANT_ID = /^[A-Za-z0-9_]{1,128}$/;
-const ROOM_REF = /^[A-Za-z0-9_-]{1,128}$/;
 
 function medusaEnv(): MedusaAdminEnv | undefined {
   return readMedusaAdminEnv(process.env);
@@ -53,7 +52,7 @@ function parseItems(value: unknown): { ok: true; items: { variantId: string; qua
 
 /**
  * `POST /quotes/build`
- * `{ conversationId, title, note?, items: [{ variantId, quantity }], room?: { ref, title } }`.
+ * `{ conversationId, title, note?, items: [{ variantId, quantity }], room?: roomProjectId }`.
  * Only the thread's advisor (or an admin), and only with variants from the
  * Payload catalog, so a quote never names a product the store does not sell.
  */
@@ -75,13 +74,10 @@ const buildEndpoint: Endpoint = {
     if (value.note !== undefined && value.note !== '' && note === undefined) return fail(400, 'The note is at most 2000 characters.');
     const items = parseItems(value.items);
     if (!items.ok) return fail(400, items.message);
-    let room: { ref: string; title: string } | undefined;
+    let roomProject: number | string | undefined;
     if (value.room !== undefined && value.room !== null) {
-      const raw = value.room as Record<string, unknown>;
-      const ref = typeof raw.ref === 'string' && ROOM_REF.test(raw.ref) && raw.ref.length <= MAX_REF_LENGTH ? raw.ref : undefined;
-      const roomTitle = text(raw.title, 160);
-      if (ref === undefined || roomTitle === undefined) return fail(400, 'A room needs its project id and title.');
-      room = { ref, title: roomTitle };
+      roomProject = await shareableRoom(req, value.room, thread.doc.customer);
+      if (roomProject === undefined) return fail(400, 'That room project is not the customer’s.');
     }
 
     const known = await req.payload.find({
@@ -129,7 +125,7 @@ const buildEndpoint: Endpoint = {
             currencyCode: draft.currency_code,
             total: draft.total,
             lines: draft.items.map((item) => ({ title: item.title, variantId: item.variant_id ?? undefined, quantity: item.quantity, unitPrice: item.unit_price })),
-            room,
+            roomProject: roomProject as number | undefined,
             expiresAt: new Date(Date.now() + QUOTE_VALID_DAYS * 24 * 60 * 60_000).toISOString(),
           },
           depth: 0,
@@ -146,7 +142,8 @@ const buildEndpoint: Endpoint = {
     }
     pushToOtherSide(req, thread.doc, 'staff');
     const [message] = await messageViews(req, [created.message]);
-    return json({ quote: quoteView(created.quote), message }, 201);
+    const [quote] = await quoteViews(req, [created.quote]);
+    return json({ quote, message }, 201);
   },
 };
 
@@ -221,7 +218,8 @@ const acceptEndpoint: Endpoint = {
     });
     if (outcome.kind === 'refused') return outcome.response;
     if (outcome.kind === 'accepted') pushToOtherSide(req, outcome.thread, 'customer');
-    return json({ quote: quoteView(outcome.quote) });
+    const [quote] = await quoteViews(req, [outcome.quote]);
+    return json({ quote });
   },
 };
 
@@ -250,7 +248,8 @@ const withdrawEndpoint: Endpoint = {
         req.payload.logger.warn({ err: error }, `inbox: draft order ${String(outcome.quote.medusaDraftOrderId)} was not removed`),
       );
     }
-    return json({ quote: quoteView(outcome.quote) });
+    const [quote] = await quoteViews(req, [outcome.quote]);
+    return json({ quote });
   },
 };
 
