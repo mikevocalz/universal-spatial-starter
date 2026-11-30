@@ -50,13 +50,16 @@ export function ShowroomScreen() {
 function RoomCard({ room }: { room: ShowroomRoom }) {
   const headingId = `showroom-${room.slug}`;
   return (
-    <View role="listitem" className="md:min-w-0 md:flex-1 md:basis-[40%]">
-      <Link href={`/showroom/${room.slug}`}>
+    <View role="listitem" className="w-full md:min-w-0 md:max-w-xl md:flex-1 md:basis-[40%]">
+      <Link href={`/showroom/${encodeURIComponent(room.slug)}`} aria-label={showroomCopy.roomLink(room.title)}>
         <Section aria-labelledby={headingId} className="gap-3 in-focus-visible:outline-2 in-focus-visible:outline-offset-4 in-focus-visible:outline-focus">
           {room.hero ? <Photo image={photoSource(room.hero)} alt={room.hero.alt} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 48rem) 45vw, 100vw" /> : <View className="aspect-[3/2] w-full bg-surface-sunken" />}
           <H2 id={headingId} className="my-0 font-display text-2xl font-semibold text-text">{room.title}</H2>
           <P className="my-0 font-sans text-base text-text-muted">{room.summary}</P>
-          <Text className="font-sans text-sm text-text-muted">{showroomCopy.pieceCount(room.pieces.length)}</Text>
+          <View className="flex-row items-center justify-between gap-4">
+            <Text className="font-sans text-sm text-text-muted">{showroomCopy.pieceCount(room.pieces.length)}</Text>
+            <Text className="font-sans text-sm font-semibold text-accent underline">{showroomCopy.openTour}</Text>
+          </View>
         </Section>
       </Link>
     </View>

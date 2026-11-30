@@ -35,11 +35,28 @@ const action =
 function ProductBody({ detail }: { detail: ProductDetail }) {
   const product = detail.content;
   const [lead, ...rest] = product.gallery;
+  const buy = useInstanceStore<BuyState>(() => ({ chosen: defaultChoice(detail), added: false }));
+  const chosen = useStore(buy, (state) => state.chosen);
+  const selectedSwatch = detail.options.flatMap((option) =>
+    option.values.filter((value) => value.value === chosen[option.id] && value.swatch),
+  )[0];
   return (
     <Main>
       <View className="gap-10 lg:flex-row lg:items-start">
         <View className="gap-6 lg:basis-7/12">
-          {lead ? <Photo image={photoSource(lead)} alt={lead.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority /> : null}
+          {lead ? (
+            <View className="relative gap-3">
+              <View className="relative">
+                <Photo image={photoSource(lead)} alt={lead.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority />
+                {selectedSwatch?.swatch ? (
+                  <View className="absolute bottom-4 right-4 w-24 border border-border bg-bg p-1 md:w-32">
+                    <Photo image={photoSource(selectedSwatch.swatch)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="128px" />
+                  </View>
+                ) : null}
+              </View>
+              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label)}</Text> : null}
+            </View>
+          ) : null}
           {product.model ? (
             <Section aria-labelledby="product-model" className="gap-3">
               <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
@@ -54,7 +71,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
         <Section aria-labelledby="product-title" className="gap-6 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1">
           {product.collection ? <Text className={`${reading} text-sm text-text-muted`}>{product.collection}</Text> : null}
           <H1 id="product-title" className={`${display} my-0 text-4xl font-bold leading-none md:text-5xl`}>{product.title}</H1>
-          <BuyBox detail={detail} />
+          <BuyBox detail={detail} store={buy} />
           <P className={`${reading} my-0 text-lg leading-relaxed`}>{product.designNote}</P>
 
           {product.dimensionsMm ? (
@@ -89,8 +106,7 @@ function Main({ children }: { children: React.ReactNode }) {
 type BuyState = { chosen: Record<string, string>; added: boolean };
 
 /** Options, price, stock and the one filled button on the page. */
-function BuyBox({ detail }: { detail: ProductDetail }) {
-  const store = useInstanceStore<BuyState>(() => ({ chosen: defaultChoice(detail), added: false }));
+function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<typeof useInstanceStore<BuyState>> }) {
   const chosen = useStore(store, (s) => s.chosen);
   const added = useStore(store, (s) => s.added);
   const busy = useBag((s) => s.busy);

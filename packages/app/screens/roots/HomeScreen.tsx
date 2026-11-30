@@ -1,14 +1,21 @@
 'use client';
 
+import { useState } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { H1, P, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { contentOrigin } from '../../content/origin';
-import { PageSections } from '../../content/PageSections';
+import { PageSections, SectionList, photoSource } from '../../content/PageSections';
+import { swatchImage } from '@acme/assets/images';
+import { Photo } from '@acme/ui/Photo';
+import { homeCopy } from '../../storefront/copy/home';
+import { type MaterialId } from '../../storefront/materials';
+import { formatMoney } from '../../storefront/money';
+import { productDetail } from '../../storefront/product-detail';
 import { LoadFailed, PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { commerceClient } from '../../storefront/bag';
-import { fetchHome, hasShowroomAction } from './home-model';
+import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMaterial, type HomeView } from './home-model';
 
 const action = 'min-h-12 justify-center self-start border border-border px-6 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
@@ -22,17 +29,98 @@ function HomeLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+/** The selected Index direction, populated by the published storefront rather than the labs fixture. */
+function MaterialIndex({ home }: { home: HomeView }) {
+  const [selected, setSelected] = useState<MaterialId | null>(null);
+  const featured = home.page.sections.find((section) => section.kind === 'productRail');
+  const hero = home.page.hero;
+  if (!featured || !hero) return <PageSections page={home.page} />;
+  const materials = availableHomeMaterials(featured.products.flatMap(({ handle }) => home.offers.get(handle) ?? []));
+  const active = materials.find((material) => material.id === selected);
+  const cards = featured.products.filter(({ handle }) => matchesHomeMaterial(home.offers.get(handle), active?.id ?? null));
+  const image = hero.impact !== 'low' && hero.image ? hero.image : null;
+
+  return (
+    <View className="w-full">
+      {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none" sizes="100vw" priority /> : null}
+      <Section aria-labelledby="atelier-editorial-title" className={`relative mx-4 gap-6 border-t border-border bg-surface-raised px-4 pb-8 pt-6 md:mx-10 md:px-9 md:pt-9 ${image ? '-mt-20 sm:-mt-24' : 'mt-6'}`}>
+        <View className="gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <View className="gap-3">
+            {materials.length ? <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">{homeCopy.materialsHeading}</Text> : null}
+            <H1 id="atelier-editorial-title" className="my-0 max-w-[14ch] font-display text-4xl font-bold leading-none text-text md:text-7xl">{hero.heading}</H1>
+          </View>
+          <View className="max-w-content-narrow gap-3 lg:pb-1">
+            {hero.body ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted md:text-lg">{hero.body}</P> : null}
+            {hero.action ? <HomeLink href={hero.action.href} label={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
+          </View>
+        </View>
+        {materials.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator contentContainerClassName="gap-3" aria-label={homeCopy.materialsHeading}>
+            {materials.map(({ id, name }) => (
+              <Pressable key={id} role="button" aria-label={name} accessibilityState={{ selected: active?.id === id }}
+                onPress={() => setSelected(active?.id === id ? null : id)}
+                className={`w-28 shrink-0 gap-2 border-2 p-1 focus-visible:outline-2 focus-visible:outline-focus ${active?.id === id ? 'border-accent bg-bg' : 'border-transparent hover:bg-surface-sunken'}`}>
+                <Photo image={swatchImage(id)} alt="" className="aspect-[4/3] w-full bg-surface-sunken" sizes="112px" />
+                <Text className={`font-sans text-sm text-text ${active?.id === id ? 'font-semibold' : ''}`}>{name}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
+      </Section>
+      <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
+        <Section aria-labelledby="atelier-featured-heading" className="gap-6">
+          <View className="flex-row flex-wrap items-baseline justify-between gap-3 border-t border-border pt-5">
+            <H2 id="atelier-featured-heading" aria-live="polite" className="my-0 font-display text-2xl font-semibold text-text">
+              {active ? `${homeCopy.materialsShowing} ${active.name.toLowerCase()}` : featured.heading}
+            </H2>
+            {active ? <Pressable role="button" onPress={() => setSelected(null)} className="min-h-11 justify-center"><Text className="font-sans text-base text-accent underline">{homeCopy.materialsClear}</Text></Pressable> : null}
+          </View>
+          <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
+            {cards.map((product) => {
+              const price = home.offers.get(product.handle)?.priceFrom;
+              return (
+                <View key={product.handle} className="sm:w-1/2 sm:px-3 xl:w-1/3">
+                  <Link href={`/products/${encodeURIComponent(product.handle)}`}>
+                    <View className="group gap-3">
+                      {product.image ? <Photo image={photoSource(product.image)} alt={product.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" /> : null}
+                      <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>
+                      <View className="flex-row flex-wrap justify-between gap-2">
+                        <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
+                        {price ? <Text className="font-sans text-sm tabular-nums text-text">{homeCopy.fromPrefix} {formatMoney(price)}</Text> : null}
+                      </View>
+                    </View>
+                  </Link>
+                </View>
+              );
+            })}
+          </View>
+        </Section>
+        <SectionList sections={home.page.sections.filter((section) => section.key !== featured.key)} />
+      </View>
+    </View>
+  );
+}
+
 /** The Atelier storefront's editorial landing page, not the Showcase or the Shop catalog. */
 export function HomeScreen() {
   const { load, retry } = useLoad(undefined, () => fetchHome(
     contentOrigin(),
     Platform.OS === 'web' ? 'web' : 'app',
-    async (handle) => (await commerceClient()).products.byHandle(handle),
+    async (handle) => {
+      const product = await (await commerceClient()).products.byHandle(handle);
+      if (!product) return null;
+      const detail = productDetail(product, Platform.OS === 'web' ? 'web' : 'app');
+      return {
+        handle: product.handle,
+        materialValues: detail.variants.flatMap(({ options }) => Object.values(options)),
+        priceFrom: detail.priceFrom,
+      };
+    },
   ));
   const home = load.state === 'ready' ? load.value : null;
   return (
     <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
-      {home ? <PageSections page={home.page} /> : null}
+      {home ? <MaterialIndex home={home} /> : null}
       {load.state === 'loading' ? <PageSkeleton /> : null}
       {load.state === 'error' ? <LoadFailed onRetry={retry} /> : null}
       <View className="w-full max-w-content-wide gap-4 self-center px-4 pb-24 pt-8 md:px-10">

@@ -11,6 +11,7 @@ export const showroomCopy = {
   emptyAction: 'Browse the shop',
 
   intro: 'Rooms our designers have set with the collection. Walk through each one, then see any piece in 3D or in your own room.',
+  openTour: 'Open room tour',
   roomLink: (title: string) => `Open ${title}`,
   pieceCount: (n: number) => (n === 1 ? '1 piece' : `${n} pieces`),
   tourHeading: 'Room tour',

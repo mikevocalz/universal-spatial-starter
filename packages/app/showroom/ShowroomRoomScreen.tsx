@@ -5,7 +5,7 @@ import { PremiumGate } from '@acme/entitlements/react';
 import { canEnterShowroom, ShowroomImmersive } from '@acme/spatial/showroom';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, H3, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, H3, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
 import { ModelStage } from '../content/ModelStage';
@@ -71,7 +71,7 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
   if (pieces) return <View className="h-full min-h-screen w-full"><ShowroomImmersive pieces={pieces} onExit={() => immersive.setState({ pieces: null })} /></View>;
 
   return (
-    <Main className="w-full max-w-content-wide gap-14 self-center px-4 pb-24 pt-8 md:px-10">
+    <View className="w-full max-w-content-wide gap-14 self-center px-4 pb-24 pt-8 md:px-10">
       <View className="gap-6">
         {room.hero ? <Photo image={photoSource(room.hero)} alt={room.hero.alt} className="aspect-[3/2] w-full bg-surface-sunken md:aspect-[21/9]" sizes="100vw" priority /> : null}
         <View className="max-w-content-measure gap-3">
@@ -125,7 +125,7 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
           </View>
         </Section>
       ) : null}
-    </Main>
+    </View>
   );
 }
 
