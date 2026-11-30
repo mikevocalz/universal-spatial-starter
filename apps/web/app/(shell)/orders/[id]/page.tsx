@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { OrdersScreen } from '@acme/app/screens/commerce/OrdersScreen';
 import { ordersCopy } from '@acme/app/storefront/copy/orders';
 
@@ -9,7 +10,13 @@ export function generateStaticParams() {
 
 export const metadata: Metadata = { title: ordersCopy.detailTitle, robots: { index: false, follow: false } };
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+type Params = { params: Promise<{ id: string }> };
+
+export default function Page({ params }: Params) {
+  return <Suspense fallback={<p role="status" className="px-4 py-8 text-text-muted">{ordersCopy.loading}</p>}><OrderRoute params={params} /></Suspense>;
+}
+
+async function OrderRoute({ params }: Params) {
   const { id } = await params;
   return <OrdersScreen key={id} mode="detail" orderId={id} />;
 }
