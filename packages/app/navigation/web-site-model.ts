@@ -21,6 +21,5 @@ export function webSiteModel(context: NavContext, registry: readonly NavEntry[] 
       { title: 'ATELIER Studio', entries: entries('spaces', 'account-membership-plans', 'consultations') },
       { title: 'Customer services', entries: services },
     ],
-    labs: entries('labs-web-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive'),
   };
 }

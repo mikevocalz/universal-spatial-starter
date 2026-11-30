@@ -65,7 +65,7 @@ function SiteFooter({ model }: { model: WebSiteModel }) {
         </View>
         <View className="flex-row flex-wrap justify-between gap-3 border-t border-border pt-5">
           <Text className="font-sans text-xs text-text-muted">ATELIER Studio+</Text>
-          {model.labs.length > 0 ? <Link href={model.labs[0]!.path} className={`font-sans text-xs text-text-muted underline underline-offset-4 ${focus}`}>Starter labs</Link> : null}
+          <Link href="#atelier-top" className={`font-sans text-xs text-text-muted underline underline-offset-4 ${focus}`}>Back to top</Link>
         </View>
       </View>
     </Footer>
@@ -89,7 +89,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const current = selectedEntryId(pathname, [...model.primary, ...model.utilities]);
 
   return (
-    <View className="atelier-website min-h-dvh w-full bg-bg">
+    <View id="atelier-top" className="atelier-website min-h-dvh w-full bg-bg">
       {onClient ? <Suspense fallback={null}><SessionEffects /></Suspense> : null}
       <Link href="#main" className="absolute left-3 top-2 z-50 -translate-y-24 bg-cta px-4 py-3 text-on-cta focus:translate-y-0">{navigationCopy.skipToContent}</Link>
       <Header className="border-b border-border bg-bg">
