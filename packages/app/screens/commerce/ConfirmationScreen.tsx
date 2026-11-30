@@ -40,14 +40,14 @@ export function ConfirmationScreen() {
 
   if (!order && (busy || !settled)) {
     return (
-      <CommercePage title={checkoutCopy.confirmedTitle}>
+      <CommercePage title={checkoutCopy.confirmStatusTitle}>
         <LinesSkeleton label={checkoutCopy.placing} />
       </CommercePage>
     );
   }
   if (!order) {
     return (
-      <CommercePage title={checkoutCopy.confirmedTitle}>
+      <CommercePage title={checkoutCopy.confirmStatusTitle}>
         {error ? <ErrorMessage message={checkoutCopy.paymentReturnFailed} /> : null}
         <StateBlock id="confirm-missing" heading={checkoutCopy.confirmMissingHeading} body={checkoutCopy.confirmMissingBody} action={checkoutCopy.confirmedOrders} href={entryPath('orders')} />
       </CommercePage>

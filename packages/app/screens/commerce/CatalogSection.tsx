@@ -4,7 +4,9 @@ import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
+import { Select } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
+import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
 import { photoSource } from '../../content/PageSections';
 import { commerceClient } from '../../storefront/bag';
@@ -23,9 +25,9 @@ type PageState = { readonly products: readonly StoreProductWithContent[]; readon
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
 
-function Choice({ title, active, onPress }: { title: string; active: boolean; onPress: () => void }) {
+function Choice({ title, active, onPress }: { title: string; active?: boolean; onPress: () => void }) {
   return (
-    <Pressable role="button" accessibilityState={{ selected: active }} onPress={onPress} className={`${CONTROL} ${active ? 'bg-text' : 'bg-bg'}`}>
+    <Pressable role="button" aria-pressed={active} onPress={onPress} className={`${CONTROL} ${active ? 'bg-text' : 'bg-bg'}`}>
       <Text className={`font-sans text-sm font-semibold ${active ? 'text-bg' : 'text-text'}`}>{title}</Text>
     </Pressable>
   );
@@ -35,16 +37,18 @@ function CatalogCard({ product }: { product: StoreProductWithContent }) {
   const { content, priceFrom } = productDetail(product, Platform.OS === 'web' ? 'web' : 'app');
   const image = content.gallery[0];
   return (
-    <View role="listitem" className="w-full md:w-[47%] xl:w-[30%]">
-      <Link href={`/products/${encodeURIComponent(product.handle)}`}>
+    <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : "w-full md:w-[47%] xl:w-[30%]"}>
+      <Link href={`/products/${encodeURIComponent(product.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
         <View className="gap-2">
           {image ? (
-            <Photo
-              image={photoSource(image)}
-              alt={image.alt}
-              className="aspect-[4/5] w-full bg-surface-sunken"
-              sizes="(min-width: 80rem) 30vw, (min-width: 48rem) 45vw, 95vw"
-            />
+            <StorefrontMediaMotion mode="card">
+              <Photo
+                image={photoSource(image)}
+                alt={image.alt}
+                className="aspect-[4/5] w-full bg-surface-sunken"
+                sizes="(min-width: 80rem) 30vw, (min-width: 36rem) 45vw, 95vw"
+              />
+            </StorefrontMediaMotion>
           ) : (
             <View className="min-h-24 w-full items-center justify-center bg-surface-sunken md:aspect-[4/5]">
               <Text className="font-sans text-sm text-text-muted">No photo available</Text>
@@ -117,17 +121,25 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
           <Text className="font-sans text-sm font-semibold text-on-cta">Search</Text>
         </Pressable>
       </View>
-      {categories.length > 0 ? (
-        <View accessibilityLabel="Filter by category" className="flex-row flex-wrap gap-2">
-          <Choice title="All furniture" active={!filters.categoryId} onPress={() => apply({ categoryId: '' })} />
-          {categories.map(({ id, name }) => <Choice key={id} title={name} active={filters.categoryId === id} onPress={() => apply({ categoryId: id })} />)}
+      <View className="gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+        {categories.length > 0 ? (
+          <View accessibilityLabel="Filter by category" className="min-w-0 flex-row flex-wrap gap-2 lg:flex-1">
+            <Choice title="All furniture" active={!filters.categoryId} onPress={() => apply({ categoryId: '' })} />
+            {categories.map(({ id, name }) => <Choice key={id} title={name} active={filters.categoryId === id} onPress={() => apply({ categoryId: id })} />)}
+          </View>
+        ) : null}
+        <View className="w-full max-w-44 lg:shrink-0">
+          <Select skin="semantic" label="Sort by" value={filters.order}
+            options={SORTS.map(({ id, title }) => ({ value: id, label: title }))}
+            onValueChange={(value) => {
+              const sort = SORTS.find(({ id }) => id === value);
+              if (sort && sort.id !== filters.order) apply({ order: sort.id });
+            }}
+          />
         </View>
-      ) : null}
-      <View accessibilityLabel="Sort products" className="flex-row flex-wrap gap-2">
-        {SORTS.map(({ id, title }) => <Choice key={id} title={title} active={filters.order === id} onPress={() => apply({ order: id })} />)}
       </View>
       {page.products.length > 0 ? (
-        <View role="list" aria-label="Furniture" className="gap-6 md:flex-row md:flex-wrap">
+        <View role="list" aria-label="Furniture" className={Platform.OS === 'web' ? "grid grid-cols-1 gap-x-6 gap-y-10 min-[36rem]:grid-cols-2 xl:grid-cols-3" : "gap-8 md:flex-row md:flex-wrap"}>
           {page.products.map((product) => <CatalogCard key={product.id} product={product} />)}
         </View>
       ) : null}

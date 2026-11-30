@@ -7,8 +7,10 @@ import { useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, H3, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../screens/StorefrontPage';
+import { StorefrontMediaMotion } from '../screens/StorefrontMediaMotion';
 import { entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
+import type { ImageRef } from '../content/model';
 import { ModelStage } from '../content/ModelStage';
 import { photoSource } from '../content/PageSections';
 import { LoadFailed, PageSkeleton } from '../content/states';
@@ -54,6 +56,8 @@ function Missing() {
   );
 }
 
+const photoKey = (photo: ImageRef | null) => photo?.kind === 'remote' ? photo.url : photo?.key;
+
 function RoomBody({ room }: { room: ShowroomRoom }) {
   const immersive = useInstanceStore<{ pieces: readonly PresentedPiece[] | null; opening: boolean; failure: PresentationFailure | null }>(() => ({ pieces: null, opening: false, failure: null }));
   const pieces = useStore(immersive, (s) => s.pieces);
@@ -74,11 +78,15 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
   return (
     <View className="w-full max-w-content-wide gap-14 self-center px-4 pb-24 pt-8 md:px-10">
       <View className="gap-6">
-        {room.hero ? <Photo image={photoSource(room.hero)} alt={room.hero.alt} className="aspect-[3/2] w-full bg-surface-sunken md:aspect-[21/9]" sizes="100vw" priority /> : null}
         <View className="max-w-content-measure gap-3">
           <H1 className="my-0 font-display text-4xl font-bold leading-none text-text md:text-5xl">{room.title}</H1>
           <P className="my-0 font-sans text-lg leading-relaxed text-text">{room.summary}</P>
         </View>
+        {room.hero ? (
+          <StorefrontMediaMotion mode="editorial">
+            <Photo image={photoSource(room.hero)} alt={room.hero.alt} className="aspect-[3/2] w-full bg-surface-sunken md:aspect-[21/9]" sizes="100vw" priority />
+          </StorefrontMediaMotion>
+        ) : null}
         {room.premium ? (
           <View className="gap-1">
             <Text className="font-sans text-sm font-semibold text-accent">{showroomCopy.premiumBadge}</Text>
@@ -102,16 +110,27 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
         <Section aria-labelledby="showroom-tour" className="gap-8">
           <H2 id="showroom-tour" className="my-0 font-display text-2xl font-semibold text-text">{showroomCopy.tourHeading}</H2>
           <View role="list" className="gap-12">
-            {room.tour.map((stop, i) => (
-              <View role="listitem" key={stop.key} className={`gap-5 md:items-center ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-                <Photo image={photoSource(stop.image)} alt={stop.image.alt} className="aspect-[4/3] w-full bg-surface-sunken md:basis-7/12" sizes="(min-width: 48rem) 55vw, 100vw" />
-                <View className="gap-2 md:flex-1">
-                  <Text className="font-sans text-sm tabular-nums text-text-muted">{showroomCopy.tourStop(i + 1, room.tour.length)}</Text>
-                  <H3 className="my-0 font-display text-xl font-semibold text-text">{stop.heading}</H3>
-                  <P className="my-0 font-sans text-base leading-relaxed text-text">{stop.body}</P>
+            {room.tour.map((stop, i) => {
+              // CMS sometimes reuses the cover on the first stop. Keep the authored
+              // text but don't show the identical photograph twice back-to-back.
+              const hasDistinctPhoto = photoKey(stop.image) !== photoKey(i === 0 ? room.hero : room.tour[i - 1]?.image ?? null);
+              return (
+                <View role="listitem" key={stop.key} className={`gap-5 ${hasDistinctPhoto
+                  ? i % 2 === 0 ? 'md:flex-row md:items-center' : 'md:flex-row-reverse md:items-center'
+                  : 'max-w-content-measure border-l border-border-strong pl-4'}`}>
+                  {hasDistinctPhoto ? (
+                    <StorefrontMediaMotion mode="editorial" className="w-full md:basis-7/12">
+                      <Photo image={photoSource(stop.image)} alt={stop.image.alt} className="aspect-[4/3] w-full bg-surface-sunken" sizes="(min-width: 48rem) 55vw, 100vw" />
+                    </StorefrontMediaMotion>
+                  ) : null}
+                  <View className="gap-2 md:flex-1">
+                    <Text className="font-sans text-sm tabular-nums text-text-muted">{showroomCopy.tourStop(i + 1, room.tour.length)}</Text>
+                    <H3 className="my-0 font-display text-xl font-semibold text-text">{stop.heading}</H3>
+                    <P className="my-0 font-sans text-base leading-relaxed text-text">{stop.body}</P>
+                  </View>
                 </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
         </Section>
       ) : null}

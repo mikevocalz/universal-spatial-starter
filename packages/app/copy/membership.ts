@@ -164,8 +164,7 @@ export const membershipCopy = {
   legal: {
     terms: 'Terms of use',
     privacy: 'Privacy policy',
-    /** Shown beside the links until the real documents exist. */
-    placeholderNote: 'Placeholder links: final terms and privacy policy pending legal review.',
+    enrollmentUnavailable: 'New web subscriptions are not available yet.',
   },
 
   paywallFeatureLead: (feature: string) => `${feature} is part of Studio+.`,

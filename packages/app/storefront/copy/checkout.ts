@@ -77,6 +77,7 @@ export const checkoutCopy = {
   confirmedOrders: 'See your orders',
   confirmedShop: 'Back to the shop',
   paymentReturnFailed: 'The order was not placed after your bank confirmed the payment. Your bag is kept; open checkout to try again, or ask customer care.',
+  confirmStatusTitle: 'Order confirmation',
   confirmMissingHeading: 'No recent order on this device',
   confirmMissingBody: 'Orders placed while signed in are listed under My orders.',
 } as const;

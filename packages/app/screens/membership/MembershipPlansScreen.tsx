@@ -8,7 +8,7 @@ import { useEntitlement, useEntitlementsStore, useMembership } from '@acme/entit
 import { membershipCopy as copy } from '../../copy/membership';
 import { entryPath } from '../../navigation/registry';
 import { useMembershipSignIn } from '../../providers/membership';
-import { ActionButton, ActionLink, LegalLinks, LiveNote, Notice, PLAN, PlanComparison, RestoreNote, storeKindForSurface } from './parts';
+import { ActionButton, ActionLink, LegalLinks, LiveNote, membershipLegalReady, Notice, PLAN, PlanComparison, RestoreNote, storeKindForSurface } from './parts';
 
 function failureCopy(code: BillingErrorCode | null): string {
   const f = copy.purchase.failed;
@@ -63,7 +63,8 @@ export function MembershipPlansScreen() {
   const price = pkg?.priceString ?? null;
   const feature = PLAN.features.find((f) => f.id === paywallContext?.featureId);
   const busy = purchasePhase === 'purchasing' || purchasePhase === 'confirming';
-  const canBuy = !!capabilities?.purchase && offeringPhase === 'ready' && !!pkg && !view.active;
+  const enrollmentAvailable = Platform.OS !== 'web' || membershipLegalReady;
+  const canBuy = enrollmentAvailable && !!capabilities?.purchase && offeringPhase === 'ready' && !!pkg && !view.active;
   // Paid but not yet confirmed by the server. Shown whatever the SDK's hint says,
   // so an active-looking CustomerInfo never hides the wait or its retry.
   const verifyingNotice =
@@ -109,7 +110,9 @@ export function MembershipPlansScreen() {
                 <Text className="font-sans text-base text-text-secondary">{price ? copy.annualOnly : offeringPhase === 'loading' || offeringPhase === 'idle' ? '' : copy.priceUnavailable}</Text>
               </View>
 
-              {signedIn ? (
+              {!enrollmentAvailable ? (
+                <P className="my-0 font-sans text-base text-text-secondary">{copy.legal.enrollmentUnavailable}</P>
+              ) : signedIn ? (
                 <>
                   <ActionButton
                     label={price ? copy.actions.join(price) : copy.actions.joinNoPrice}

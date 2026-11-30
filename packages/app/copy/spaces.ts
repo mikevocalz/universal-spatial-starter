@@ -10,6 +10,7 @@ const pieces = (n: number) => (n === 1 ? '1 piece' : `${n} pieces`);
 
 export const spacesCopy = {
   title: 'Spaces',
+  webTitle: 'Studio',
   emptyHeading: 'No rooms yet',
   emptyBody: 'A space is a room you are furnishing: its measurements, the pieces placed in it and the materials chosen. Rooms you save are kept here.',
   emptyAction: 'Browse the shop',

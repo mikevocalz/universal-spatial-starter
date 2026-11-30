@@ -16,3 +16,5 @@ The browser is a website, not the native application framed by a browser. This s
 - Home's editorial image and material tray lead directly into the asymmetric, photo-led B1 collection. The product shelf follows it; picking a fabric takes the browser to matching pieces. B1, its photos and product routes come from published content.
 - Kinetrell owns the GSAP reveals and lazily connects Lenis on desktop for wheel smoothing. Touch, keyboard, system reduced motion and failed imports keep usable native scrolling. Modals can still lock and release the document.
 - Run `node tooling/verification/atelier-document-scroll.cjs` and `node tooling/verification/atelier-website-smoke.cjs` against the seeded local store. The first uses actual wheel and touch inputs, not just programmatic scroll targets.
+
+- Catalog imagery responds to pointer and keyboard intent, gallery changes settle without hiding the image, and Showroom photography settles in view through the same Kinetrell/GSAP path. Document position and content visibility are independent of motion. Run `node tooling/verification/atelier-kinetrell.cjs` and see the [route and component audit](ATELIER-WEB-AUDIT.md).

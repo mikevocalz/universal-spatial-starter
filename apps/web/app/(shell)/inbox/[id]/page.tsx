@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { threadCopy } from '@acme/app/copy/inbox';
 import { ConversationScreen } from '@acme/app/screens/inbox/ConversationScreen';
@@ -16,7 +17,11 @@ export function generateStaticParams() {
 // Private to its two participants: never indexed, read in the browser with the session.
 export const metadata: Metadata = { title: threadCopy.title, robots: { index: false, follow: false } };
 
-export default async function Page({ params }: Params) {
+export default function Page({ params }: Params) {
+  return <Suspense><RouteContent params={params} /></Suspense>;
+}
+
+async function RouteContent({ params }: Params) {
   const { id } = await params;
   return <ConversationScreen key={id} id={id} />;
 }

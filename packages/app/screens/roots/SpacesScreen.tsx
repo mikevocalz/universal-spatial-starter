@@ -32,7 +32,7 @@ export function SpacesScreen() {
   const session = auth().useSession();
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{spacesCopy.title}</H1> : null}
+      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{spacesCopy.webTitle}</H1> : null}
       {session.isPending ? <SessionSkeleton label={spacesCopy.loading} /> : session.user ? <RoomList /> : <SignedOut />}
     </StorefrontPage>
   );

@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { showroomCopy } from '@acme/app/copy/showroom';
 import { ShowroomRoomScreen } from '@acme/app/showroom/ShowroomRoomScreen';
@@ -12,7 +13,11 @@ export function generateStaticParams() {
   return [{ slug: 'index' }];
 }
 
-export default async function Page({ params }: Params) {
+export default function Page({ params }: Params) {
+  return <Suspense><RouteContent params={params} /></Suspense>;
+}
+
+async function RouteContent({ params }: Params) {
   const { slug } = await params;
   return <ShowroomRoomScreen key={slug} slug={slug} />;
 }

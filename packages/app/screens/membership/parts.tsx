@@ -16,7 +16,7 @@ import { BusySpinner } from './busy-spinner';
 
 /**
  * Terms of use and privacy policy for the Studio+ purchase screens. Null until
- * legal publishes them; the screen then shows a marked placeholder. The App
+ * legal publishes them; web enrollment stays unavailable until both are real. The App
  * Store requires both to work before submission (docs/billing/revenuecat.md).
  */
 export const MEMBERSHIP_LEGAL: { readonly termsUrl: string | null; readonly privacyUrl: string | null } = {
@@ -205,29 +205,20 @@ export function PlanComparison({ plan = PLAN, lead }: { plan?: PlanConfig; lead?
   );
 }
 
+export const membershipLegalReady = Boolean(MEMBERSHIP_LEGAL.termsUrl && MEMBERSHIP_LEGAL.privacyUrl);
+
 export function LegalLinks() {
   const items = [
     { key: 'terms', label: copy.legal.terms, url: MEMBERSHIP_LEGAL.termsUrl },
     { key: 'privacy', label: copy.legal.privacy, url: MEMBERSHIP_LEGAL.privacyUrl },
   ];
-  const placeholder = items.some((item) => !item.url);
   return (
-    <View className="gap-2">
-      <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
-        {items.map((item) =>
-          item.url ? (
-            <Pressable key={item.key} role="link" onPress={() => void openExternal(item.url!)} className={QUIET}>
-              <Text className="font-sans text-sm text-text underline">{item.label}</Text>
-            </Pressable>
-          ) : (
-            <Text key={item.key} className="font-sans text-sm text-text-secondary">{item.label}</Text>
-          ),
-        )}
-        {placeholder ? (
-          <Text className="border border-border px-2 py-0.5 font-sans text-xs uppercase tracking-wide text-text-secondary">Placeholder</Text>
-        ) : null}
-      </View>
-      {placeholder ? <Text className="font-sans text-sm text-text-muted">{copy.legal.placeholderNote}</Text> : null}
+    <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+      {items.map(({ key, label, url }) => url ? (
+        <Pressable key={key} role="link" onPress={() => void openExternal(url)} className={QUIET}>
+          <Text className="font-sans text-sm text-text underline">{label}</Text>
+        </Pressable>
+      ) : null)}
     </View>
   );
 }
