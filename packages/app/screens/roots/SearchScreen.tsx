@@ -1,5 +1,4 @@
 'use client';
-import { ScrollView } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { CatalogSection } from '../commerce/CatalogSection';
 
