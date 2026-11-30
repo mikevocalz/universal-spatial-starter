@@ -120,6 +120,27 @@ const POSTHOG_RN_CLIENT = path.join(
 );
 require.resolve(POSTHOG_RN_CLIENT);
 
+/**
+ * react-native-purchases imports RevenueCat's browser mode statically
+ * (src/purchases.ts imports ./browser/nativeModule). It runs only in Expo Go
+ * and on the web (https://www.revenuecat.com/docs/getting-started/installation/expo)
+ * and brings @revenuecat/purchases-js-hybrid-mappings and
+ * @revenuecat/purchases-js (about 1 MB) with it. This app runs on development
+ * builds only (README.md: not Expo Go), so ios and android resolve that module,
+ * and the hybrid mappings for any other importer, to a stub whose calls throw.
+ * Web keeps the real packages.
+ */
+const REVENUECAT_BROWSER_MODE_STUB = path.join(
+  __dirname,
+  "stubs/revenuecat-browser-mode.js",
+);
+const REVENUECAT_BROWSER_MODULE_ORIGIN =
+  /[\\/]node_modules[\\/]react-native-purchases[\\/](src|dist)[\\/]purchases\.(ts|js)$/;
+const isRevenueCatBrowserMode = (context, moduleName) =>
+  moduleName === "@revenuecat/purchases-js-hybrid-mappings" ||
+  (moduleName === "./browser/nativeModule" &&
+    REVENUECAT_BROWSER_MODULE_ORIGIN.test(context.originModulePath));
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const vendored = VENDORED_NAVIGATION[moduleName];
   if (vendored) {
@@ -130,6 +151,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   }
   if (moduleName === "posthog-react-native" && platform !== "web") {
     return { type: "sourceFile", filePath: POSTHOG_RN_CLIENT };
+  }
+  if (
+    (platform === "ios" || platform === "android") &&
+    isRevenueCatBrowserMode(context, moduleName)
+  ) {
+    return { type: "sourceFile", filePath: REVENUECAT_BROWSER_MODE_STUB };
   }
   if (sentryResolveRequest) {
     return sentryResolveRequest(context, moduleName, platform);

@@ -43,3 +43,15 @@ export function posthogIdentity(target: PostHogIdentityTarget): IdentitySink {
     if (userId !== null) target.identify(userId);
   };
 }
+
+/**
+ * RevenueCat: the Better Auth user id becomes the App User ID, so a
+ * purchase follows the account across devices and the server's webhook can
+ * match it (docs/adr/0014). The id goes to the billing identity holder; the
+ * entitlements store turns each change into `logIn(id)` or `logOut()` once
+ * billing has started. A switch from one account to another is a single
+ * `logIn` of the new id, which RevenueCat treats as a switch.
+ */
+export function revenueCatIdentity(setAppUserId: (userId: string | null) => void): IdentitySink {
+  return ({ userId }) => setAppUserId(userId);
+}

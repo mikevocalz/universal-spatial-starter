@@ -12,6 +12,7 @@ import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client'
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
+import { membershipEntryCopy } from '../../copy/membership-entry';
 import { entryPath } from '../../navigation/registry';
 import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
 
@@ -45,23 +46,37 @@ export function AccountScreen() {
       ) : (
         <SignedOut />
       )}
-      <PrivacyRow />
+      <AccountRows />
     </AuthPage>
   );
 }
 
-const PRIVACY_ROW =
+const ROW =
   'min-h-14 justify-center gap-0.5 border border-border bg-surface-raised px-4 py-3 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus';
 
-/** Shown signed in and signed out: the consent choice is stored on this device, not on the account. */
-function PrivacyRow() {
+/** A plain link row under the account sections, shown signed in and signed out. */
+function AccountRow({ href, label, note }: { href: string; label: string; note: string }) {
   return (
-    <Link href={entryPath('account-privacy')}>
-      <View className={PRIVACY_ROW}>
-        <Text className="font-sans text-base font-semibold text-text">{accountCopy.privacyRow}</Text>
-        <Text className="font-sans text-sm text-text-muted">{accountCopy.privacyRowNote}</Text>
+    <Link href={href}>
+      <View className={ROW}>
+        <Text className="font-sans text-base font-semibold text-text">{label}</Text>
+        <Text className="font-sans text-sm text-text-muted">{note}</Text>
       </View>
     </Link>
+  );
+}
+
+/**
+ * Membership is a plain link: reading the membership here would start the
+ * billing SDK on every visit to the Account tab. Analytics and privacy works
+ * without an account: the consent choice is stored on this device.
+ */
+function AccountRows() {
+  return (
+    <View className="gap-3">
+      <AccountRow href={entryPath('account-membership')} label={membershipEntryCopy.rowLabel} note={membershipEntryCopy.planName} />
+      <AccountRow href={entryPath('account-privacy')} label={accountCopy.privacyRow} note={accountCopy.privacyRowNote} />
+    </View>
   );
 }
 

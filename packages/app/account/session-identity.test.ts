@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { registerObservabilitySink, resetObservabilityHubForTests, setObservabilityUser } from '@acme/observability/hub';
-import { posthogIdentity, sentryIdentity } from './identity-sinks.ts';
+import { createBillingIdentity } from './billing-identity.ts';
+import { posthogIdentity, revenueCatIdentity, sentryIdentity } from './identity-sinks.ts';
 import { createIdentityRelay, identityFromSession, type IdentityChange } from './session-identity.ts';
 
 const user = (id: string) => ({ user: { id }, isPending: false, error: null });
@@ -110,4 +111,30 @@ test('PostHog: a pending or failed read never resets; only the first confirmed s
   relay.publish(identityFromSession(signedOut));
   relay.publish(identityFromSession({ user: null, isPending: false, error: new Error('offline') }));
   assert.deepEqual(calls, ['resetIfIdentified']);
+});
+
+test('RevenueCat: the billing holder starts unknown, then follows sign-in, sign-out and an account switch, once per change', () => {
+  const holder = createBillingIdentity();
+  let notified = 0;
+  const unsubscribe = holder.subscribe(() => {
+    notified += 1;
+  });
+  const relay = createIdentityRelay([revenueCatIdentity(holder.set)]);
+  const seen: (string | null | undefined)[] = [holder.get()];
+  relay.publish(null);
+  seen.push(holder.get());
+  relay.publish('usr_1');
+  seen.push(holder.get());
+  relay.publish(undefined); // a refetch that failed is not a sign-out
+  seen.push(holder.get());
+  relay.publish('usr_2');
+  seen.push(holder.get());
+  relay.publish(null);
+  seen.push(holder.get());
+  // undefined until the first confirmed read, so the store can tell "signed out" from "not known yet".
+  assert.deepEqual(seen, [undefined, null, 'usr_1', 'usr_1', 'usr_2', null]);
+  assert.equal(notified, 4);
+  unsubscribe();
+  relay.publish('usr_3');
+  assert.equal(notified, 4);
 });
