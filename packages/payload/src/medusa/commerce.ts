@@ -139,6 +139,31 @@ export async function fetchCommerceStatus(env: MedusaStoreEnv, medusaId: string,
   return { state: 'live', medusa_admin_url, variants, checked_at: new Date().toISOString() };
 }
 
+/** Width, length and height as Medusa holds them for a product (ATELIER stores millimetres). */
+export type MedusaDimensions = { width: number | null; length: number | null; height: number | null };
+
+const SCALE_TIMEOUT_MS = 3_000;
+const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+/**
+ * The product's dimensions in Medusa, for the scale check (Prompt 3, M6).
+ * Product-level values win; a product without them takes its first variant
+ * that has all three. Undefined when Medusa does not sell the product to the
+ * web channel. Throws {@link MedusaUnavailableError} when Medusa is down.
+ */
+export async function fetchMedusaDimensions(env: MedusaStoreEnv, medusaId: string, fetchImpl: typeof fetch = fetch): Promise<MedusaDimensions | undefined> {
+  const fields = encodeURIComponent('id,width,length,height,variants.id,variants.width,variants.length,variants.height');
+  const timed: typeof fetch = (input, init) => fetchImpl(input, { ...init, signal: AbortSignal.timeout(SCALE_TIMEOUT_MS) });
+  type Dims = { width?: unknown; length?: unknown; height?: unknown };
+  const body = await storeGet<{ product: Dims & { variants?: Dims[] | null } }>(env, `/store/products/${encodeURIComponent(medusaId)}?fields=${fields}`, timed);
+  if (!body) return undefined;
+  const read = (d: Dims): MedusaDimensions => ({ width: num(d.width), length: num(d.length), height: num(d.height) });
+  const complete = (d: MedusaDimensions) => d.width !== null && d.length !== null && d.height !== null;
+  const own = read(body.product);
+  if (complete(own)) return own;
+  return (body.product.variants ?? []).map(read).find(complete) ?? own;
+}
+
 /** The endpoint, mounted on the products collection. Staff only; customers never see stock. */
 export function commerceEndpoint(readEnv: () => MedusaStoreEnv | undefined, fetchImpl: typeof fetch = fetch): Endpoint {
   return {
