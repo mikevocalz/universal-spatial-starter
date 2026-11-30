@@ -5,7 +5,7 @@ import { PRODUCT_BLOCKS } from '../blocks/index.ts';
 import { scaleMismatches } from '../models/glb.ts';
 import { kebabSlug } from '../fields/slug.ts';
 import { readRevalidateEnv } from '../env.ts';
-import { commerceEndpoint, readMedusaStoreEnv } from '../medusa/commerce.ts';
+import { commerceEndpoint, fetchMedusaDimensions, MedusaUnavailableError, readMedusaStoreEnv } from '../medusa/commerce.ts';
 import { revalidateProductHooks } from '../storefront/revalidate.ts';
 
 // A product's content: the words, pictures, 3D model and page blocks a
@@ -41,16 +41,43 @@ async function modelFacts(req: Parameters<FieldHook>[0]['req'], value: unknown):
   return cache.get(key) ?? null;
 }
 
-/** The scale check, shown on the edit screen: the model against the declared dimensions. */
+/**
+ * The scale check, shown on the edit screen (Prompt 3, M6): the model's
+ * bounding box at its scale against the width, length and height Medusa
+ * holds for the product. Medusa owns the product's physical facts, so the
+ * Payload `dimensionsMm` group is used only when Medusa is not connected,
+ * and the message says which source it checked.
+ */
 const modelFit: FieldHook = async ({ findMany, req, siblingData }) => {
   // Staff only (it describes models still in review), and lists skip it: one
-  // model read per row is not worth a column.
+  // model read and one Medusa read per row is not worth a column.
   if (findMany || !userHasRole(req.user, STAFF_ROLES)) return undefined;
   const model = await modelFacts(req, siblingData.spatialModel);
   const bounds = model?.boundsMm;
   if (!model || !bounds || typeof bounds.width !== 'number' || typeof bounds.height !== 'number' || typeof bounds.depth !== 'number') return undefined;
-  const problems = scaleMismatches({ width: bounds.width, height: bounds.height, depth: bounds.depth }, model.scale ?? 1, siblingData.dimensionsMm ?? {});
-  return problems.length === 0 ? 'The model matches the declared dimensions within 2%.' : `Check the model's scale before approving: ${problems.join('; ')}.`;
+  const box = { width: bounds.width, height: bounds.height, depth: bounds.depth };
+  const scale = model.scale ?? 1;
+
+  const env = readMedusaStoreEnv(process.env);
+  const medusaId = typeof siblingData.medusaId === 'string' ? siblingData.medusaId : '';
+  if (env && medusaId) {
+    try {
+      const dims = await fetchMedusaDimensions(env, medusaId);
+      if (!dims) return 'Medusa does not sell this product to the web channel yet, so its dimensions cannot be read. Publish it in Medusa to check the model.';
+      if (dims.width === null || dims.length === null || dims.height === null) {
+        return 'Medusa has no width, length and height for this product, so the model cannot be checked. Add them in Medusa Admin.';
+      }
+      const problems = scaleMismatches(box, scale, { width: dims.width, depth: dims.length, height: dims.height }).map((p) => p.replace('on the product', 'in Medusa'));
+      return problems.length === 0 ? 'The model matches the dimensions in Medusa within 2%.' : `Check the model's scale before approving: ${problems.join('; ')}.`;
+    } catch (error) {
+      if (!(error instanceof MedusaUnavailableError)) throw error;
+      req.payload.logger.warn(`medusa: scale check for ${medusaId}: ${error.message}`);
+      return 'Medusa did not answer, so the model could not be checked against its dimensions. Reload the page in a minute.';
+    }
+  }
+  const problems = scaleMismatches(box, scale, siblingData.dimensionsMm ?? {});
+  const source = 'Medusa is not connected, so this checks the dimensions entered here.';
+  return problems.length === 0 ? `${source} The model matches them within 2%.` : `${source} Check the model's scale before approving: ${problems.join('; ')}.`;
 };
 
 /** A mapping's slot must be one the assigned model has. */
@@ -63,6 +90,30 @@ const slotInModel: Validate = async (value, { req, data }) => {
 };
 
 /** The fields Medusa owns, written only by the sync's service account. */
+/**
+ * A mapping's option value must be a Medusa option value id (`optval_…`) on
+ * this product, as the sync copied it into `option-values`. The mapping
+ * screen (admin/OptionValueSelect.tsx) offers only those; this check holds
+ * for API writes too.
+ */
+const optionValueOnProduct: Validate = async (value, { req, data }) => {
+  if (typeof value !== 'string' || value === '') return 'Pick the Medusa option value this row applies to.';
+  const options = ((data as { options?: unknown[] }).options ?? []).map(idOf).filter((id): id is number | string => id !== undefined);
+  if (options.length === 0) return 'This product has no options from Medusa yet. Run the Medusa sync, then map its values.';
+  const found = await req.payload
+    .find({
+      collection: 'option-values' as never,
+      where: { and: [{ medusaId: { equals: value } }, { option: { in: options } }] } as never,
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+      req,
+      select: { medusaId: true } as never,
+    })
+    .catch(() => null);
+  return found && found.docs.length > 0 ? true : `"${value}" is not one of this product's option values in Medusa. Pick one from the list.`;
+};
+
 const SYNC_OWNED = ['medusaId', 'handle', 'options', 'variants'] as const;
 
 /**
@@ -227,9 +278,20 @@ export const Products: CollectionConfig = {
     {
       name: 'materialMappings',
       type: 'array',
-      admin: { description: 'For each material option, the model material it retextures and the swatch it uses.' },
+      admin: { description: 'For each Medusa option value, the model material it retextures and the swatch it uses. The configurator and AR apply the row for the variant the shopper picks.' },
       fields: [
-        { name: 'optionValue', type: 'text', required: true, maxLength: 60, admin: { description: 'The material option value, for example ivory-boucle.' } },
+        {
+          name: 'optionValue',
+          label: 'Medusa option value',
+          type: 'text',
+          required: true,
+          maxLength: 60,
+          validate: optionValueOnProduct,
+          admin: {
+            description: "The Medusa option value this row applies to, by its Medusa id. The list shows this product's values as the last sync copied them.",
+            components: { Field: './admin/OptionValueSelect.tsx#OptionValueSelect' },
+          },
+        },
         { name: 'material', type: 'relationship', relationTo: 'materials', required: true },
         { name: 'slot', type: 'text', required: true, maxLength: 128, validate: slotInModel },
       ],

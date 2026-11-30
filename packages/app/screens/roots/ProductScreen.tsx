@@ -11,6 +11,7 @@ import type { Load } from '../../content/load';
 import { photoSource, SectionList } from '../../content/PageSections';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../../content/states';
 import { entryPath } from '../../navigation/registry';
+import { selectionStore } from '@acme/commerce/storefront/selection-store';
 import { bagStore, useBag } from '../../storefront/bag';
 import { productCopy } from '../../storefront/copy/product';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
@@ -99,6 +100,12 @@ function BuyBox({ detail }: { detail: ProductDetail }) {
   useEffect(() => {
     bagStore.getState().clearError();
   }, []);
+  // The configurator and AR placement read this pick (M6), so a fabric chosen
+  // here is the one they retexture with, and the one their bag button adds.
+  const handle = detail.content.handle;
+  useEffect(() => {
+    if (variant) selectionStore.getState().select(handle, { variantId: variant.id, options: variant.options, optionValueIds: variant.optionValueIds });
+  }, [handle, variant]);
 
   const add = async () => {
     if (!variant?.available || busy) return;

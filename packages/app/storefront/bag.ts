@@ -30,7 +30,17 @@ export function setCommerceSignedIn(value: boolean): void {
 }
 
 const storage = commerceStorage();
-export const bagStore = createBagStore({ client: commerceClient, storage });
+/** Saved rooms, read from Payload as the signed-in person, for "Add this room to bag" (M6). Loaded on first use. */
+const rooms = async () => {
+  const [{ payloadRoomSource }, { entitlementsTransport }] = await Promise.all([import('@acme/commerce/storefront/room-bag'), import('../account/auth-client')]);
+  return payloadRoomSource(entitlementsTransport());
+};
+export const bagStore = createBagStore({ client: commerceClient, rooms, storage });
+
+/** "Add this room to bag": every placed piece as Medusa cart lines in one action. The Spaces screens (W7) call this. */
+export function addRoomToBag(roomId: string): ReturnType<BagState['addRoomToBag']> {
+  return bagStore.getState().addRoomToBag(roomId);
+}
 export const checkoutStore = createCheckoutStore({ client: commerceClient, bag: bagStore, storage });
 
 let restored: Promise<void> | null = null;

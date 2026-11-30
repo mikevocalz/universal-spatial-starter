@@ -6,6 +6,7 @@
 // no published Payload document, or Payload did not answer
 // (apps/medusa/src/modules/payload/service.ts `list`); the page then falls
 // back to Medusa's own title, description and images.
+import { readMaterialMappings, type MaterialMapping } from '@acme/commerce/storefront/spatial';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { imageRef, productView, type ImageRef, type ProductView, type Surface } from '../content/model.ts';
 import type { Money } from './money.ts';
@@ -29,6 +30,8 @@ export interface VariantView {
   readonly title: string;
   /** Option id to value. */
   readonly options: Readonly<Record<string, string>>;
+  /** The variant's Medusa option value ids (`optval_…`), which material mappings name. */
+  readonly optionValueIds: readonly string[];
   /** Medusa's price for the region, or null when the variant has none there. */
   readonly price: Money | null;
   /** Units Medusa can sell; null when Medusa does not track the variant's stock. */
@@ -45,6 +48,8 @@ export interface ProductDetail {
   readonly variants: readonly VariantView[];
   /** The lowest variant price, for "From". */
   readonly priceFrom: Money | null;
+  /** Payload's retexture table: which model material each Medusa option value changes (M6). */
+  readonly materialMappings: readonly MaterialMapping[];
 }
 
 type Doc = Record<string, unknown>;
@@ -114,6 +119,7 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
       id: variant.id,
       title: variant.title ?? '',
       options: Object.fromEntries((variant.options ?? []).flatMap((o) => (o.option_id ? [[o.option_id, o.value]] : []))),
+      optionValueIds: (variant.options ?? []).flatMap((o) => (o.id ? [o.id] : [])),
       price,
       stock,
       available: price !== null && (stock === null || stock > 0),
@@ -128,6 +134,7 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
     options,
     variants,
     priceFrom: prices.length ? prices.reduce((low, p) => (p.amount < low.amount ? p : low)) : null,
+    materialMappings: readMaterialMappings(doc),
   };
 }
 
@@ -140,4 +147,10 @@ export function variantFor(detail: ProductDetail, chosen: Readonly<Record<string
 export function defaultChoice(detail: ProductDetail): Record<string, string> {
   const variant = detail.variants.find((v) => v.available) ?? detail.variants[0];
   return variant ? { ...variant.options } : {};
+}
+
+/** The chosen variant as the 3D views match it against `materialMappings`. */
+export function variantOptionsFor(variant: VariantView | null): { options: { id: string; value: string }[] } | null {
+  if (!variant) return null;
+  return { options: [...variant.optionValueIds.map((id) => ({ id, value: '' })), ...Object.values(variant.options).map((value) => ({ id: '', value }))] };
 }

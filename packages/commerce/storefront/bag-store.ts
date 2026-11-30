@@ -7,6 +7,7 @@ import { createStore } from 'zustand/vanilla';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { CommerceClient } from './client.ts';
 import { CommerceError, toCommerceError } from './errors.ts';
+import { resolveRoom, RoomReadError, type RoomLineProblem, type RoomSource } from './room-bag.ts';
 import type { StoreCart } from './types.ts';
 
 /** The most of one piece a bag line takes; Medusa checks stock on top of it. */
@@ -30,6 +31,11 @@ export interface BagState {
   /** Reads the stored cart back from Medusa. A cart Medusa no longer has, or one already ordered, is forgotten. */
   load(): Promise<void>;
   add(variantId: string, quantity?: number): Promise<boolean>;
+  /**
+   * "Add this room to bag": every piece placed in a saved room, as cart lines
+   * in one action. Needs `rooms` in the store options.
+   */
+  addRoomToBag(roomId: string): Promise<RoomBagResult>;
   setQuantity(lineId: string, quantity: number): Promise<boolean>;
   remove(lineId: string): Promise<boolean>;
   applyPromotion(code: string): Promise<boolean>;
@@ -45,14 +51,21 @@ export interface BagState {
 
 export const countPieces = (cart: Pick<StoreCart, 'items'> | null): number => (cart?.items ?? []).reduce((n, item) => n + item.quantity, 0);
 
+/** What "Add this room to bag" did. */
+export type RoomBagResult =
+  | { readonly ok: true; readonly added: number; readonly skipped: readonly RoomLineProblem[] }
+  | { readonly ok: false; readonly reason: string; readonly skipped: readonly RoomLineProblem[] };
+
 export interface BagStoreOptions {
   readonly client: () => Promise<CommerceClient>;
+  /** Where saved rooms are read from, for `addRoomToBag`. */
+  readonly rooms?: () => Promise<RoomSource>;
   readonly storage: StateStorage;
   /** Storage key. */
   readonly name?: string;
 }
 
-export function createBagStore({ client, storage, name = 'atelier-bag' }: BagStoreOptions) {
+export function createBagStore({ client, rooms, storage, name = 'atelier-bag' }: BagStoreOptions) {
   return createStore<BagState>()(
     persist(
       (set, get) => {
@@ -110,6 +123,22 @@ export function createBagStore({ client, storage, name = 'atelier-bag' }: BagSto
           },
 
           add: (variantId, quantity = 1) => change((api, cartId) => api.cart.addLine(cartId, variantId, Math.min(MAX_LINE_QUANTITY, Math.max(1, quantity))), true),
+          async addRoomToBag(roomId) {
+            if (get().busy) return { ok: false, reason: 'The bag is still saving your last change.', skipped: [] };
+            if (!rooms) return { ok: false, reason: 'Rooms are not available here.', skipped: [] };
+            let resolved: ReturnType<typeof resolveRoom>;
+            try {
+              resolved = resolveRoom(await (await rooms()).read(roomId));
+            } catch (error) {
+              return { ok: false, reason: error instanceof RoomReadError ? error.message : 'The room could not be loaded.', skipped: [] };
+            }
+            const { lines, skipped } = resolved;
+            if (lines.length === 0) return { ok: false, reason: 'Nothing in this room can be bought yet.', skipped };
+            const before = get().count;
+            const ok = await change((api, cartId) => api.cart.addLines(cartId, lines), true);
+            if (!ok) return { ok: false, reason: get().error?.message ?? 'The bag did not take the room.', skipped };
+            return { ok: true, added: get().count - before, skipped };
+          },
           setQuantity: (lineId, quantity) =>
             change((api, cartId) => api.cart.setQuantity(cartId, lineId, Math.min(MAX_LINE_QUANTITY, Math.max(1, Math.trunc(quantity))))),
           remove: (lineId) => change((api, cartId) => api.cart.removeLine(cartId, lineId)),
