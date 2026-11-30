@@ -77,7 +77,7 @@ describe('ProductScreen (native)', () => {
     expect(screen.getByText('$3,295')).toBeOnTheScreen();
   });
 
-  // Fails today (see the note above): passes once ProductScreen's effect stops returning clearError's result.
+  // ProductScreen's mount effect once returned the store's persist promise as its cleanup, which threw here.
   it('unmounts without throwing when the bag store persists to SecureStore', async () => {
     bagStore.setState({ clearError });
     await renderScreen(<ProductScreen handle="arc-sofa" initial={ready()} />);
