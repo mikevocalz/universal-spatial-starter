@@ -914,6 +914,83 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal((await webhookRow(transfer.event.id))?.subject, [a.id, b.id].sort((x, y) => x - y).join(','));
     });
 
+    it('syncs both accounts on a TRANSFER that does not say its environment, even where sandbox is not allowed', async () => {
+      const a = await customer('rc-transfer-noenv-a@example.com');
+      const b = await customer('rc-transfer-noenv-b@example.com');
+      setSubscription(a.id, { expires_date: day(200) });
+      await rcWebhook(rcEvent('INITIAL_PURCHASE', a.id));
+      setSubscription(a.id, null);
+      setSubscription(b.id, { expires_date: day(200) });
+      process.env.REVENUECAT_ALLOW_SANDBOX = 'false';
+      try {
+        // RevenueCat documents `environment` as sometimes missing on TRANSFER.
+        const transfer = rcEvent('TRANSFER', null, { environment: undefined, transferred_from: [String(a.id)], transferred_to: [String(b.id)], entitlement_ids: undefined });
+        assert.ok(!('environment' in JSON.parse(JSON.stringify(transfer)).event));
+        const response = await rcWebhook(transfer);
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), { status: 'processed' });
+        assert.equal((await entitlement(a.id))?.active, false);
+        assert.equal((await entitlement(b.id))?.active, true);
+        assert.equal((await projection(b.id))?.state, 'active', 'the sync takes the environment from the subscriber');
+        const row = await webhookRow(transfer.event.id);
+        assert.equal(row?.environment, 'unknown');
+        assert.equal(row?.status, 'processed');
+        assert.deepEqual(
+          events.filter((e) => e.eventId === transfer.event.id).map((e) => [e.name, e.distinctId]),
+          [['subscription_restored', String(b.id)]],
+        );
+
+        // The same TRANSFER failing first is retried by reconcile, which does
+        // not skip `unknown` the way it skips sandbox.
+        const c = await customer('rc-transfer-noenv-c@example.com');
+        setSubscription(b.id, null);
+        setSubscription(c.id, { expires_date: day(200) });
+        rc.failing = true;
+        const lost = rcEvent('TRANSFER', null, { environment: undefined, transferred_from: [String(b.id)], transferred_to: [String(c.id)], entitlement_ids: undefined });
+        assert.equal((await rcWebhook(lost)).status, 503);
+        rc.failing = false;
+        assert.equal((await webhookRow(lost.event.id))?.environment, 'unknown');
+        await payload.db.updateMany({ collection: 'webhook-events', where: { eventId: { equals: lost.event.id } }, data: { updatedAt: new Date(Date.now() - 3_600_000).toISOString() } } as never);
+        const { reconcileRevenueCat } = await import('../revenuecat/reconcile.ts');
+        await reconcileRevenueCat(payload, { secretApiKey: FAKE_RC_KEY, allowSandbox: false });
+        assert.equal((await webhookRow(lost.event.id))?.status, 'processed');
+        assert.equal((await entitlement(b.id))?.active, false);
+        assert.equal((await entitlement(c.id))?.active, true);
+      } finally {
+        delete process.env.REVENUECAT_ALLOW_SANDBOX;
+      }
+    });
+
+    it('sends the server event of a failed event once, from the reconcile run that processes it, and never on a later delivery', async () => {
+      const { id } = await customer('rc-reconcile-event@example.com');
+      setSubscription(id, { expires_date: day(100) });
+      rc.failing = true;
+      const lost = rcEvent('INITIAL_PURCHASE', id, { store: 'PLAY_STORE', product_id: 'atelier_studio_plus' });
+      assert.equal((await rcWebhook(lost)).status, 503);
+      rc.failing = false;
+      const sent = () => events.filter((e) => e.eventId === lost.event.id);
+      assert.equal(sent().length, 0, 'nothing is sent for a failed event');
+      const row = await webhookRow(lost.event.id);
+      assert.deepEqual(row?.serverEvent, { name: 'subscription_activated', properties: { plan_id: 'studio_plus', store: 'play_store', provider: 'revenuecat', period: 'annual' }, distinctId: String(id) });
+      assert.ok(!JSON.stringify(row?.serverEvent).includes('79.99') && !JSON.stringify(row?.serverEvent).includes('atelier_studio_plus'));
+
+      await payload.db.updateMany({ collection: 'webhook-events', where: { eventId: { equals: lost.event.id } }, data: { updatedAt: new Date(Date.now() - 3_600_000).toISOString() } } as never);
+      const { reconcileRevenueCat } = await import('../revenuecat/reconcile.ts');
+      await reconcileRevenueCat(payload, { secretApiKey: FAKE_RC_KEY, allowSandbox: true });
+      assert.equal((await webhookRow(lost.event.id))?.status, 'processed');
+      assert.equal((await entitlement(id))?.active, true);
+      assert.deepEqual(
+        sent().map((e) => [e.name, e.distinctId, e.timestamp.getTime(), e.props]),
+        [['subscription_activated', String(id), lost.event.event_timestamp_ms, { plan_id: 'studio_plus', store: 'play_store', provider: 'revenuecat', period: 'annual' }]],
+      );
+
+      // RevenueCat delivers it again, and reconcile runs again: both are duplicates.
+      const again = await rcWebhook(lost);
+      assert.deepEqual(await again.json(), { status: 'duplicate' });
+      await reconcileRevenueCat(payload, { secretApiKey: FAKE_RC_KEY, allowSandbox: true });
+      assert.equal(sent().length, 1);
+    });
+
     it('records a sandbox event as skipped on a server that does not allow sandbox, and ignores sandbox rows there', async () => {
       const { jar, id } = await customer('rc-sandbox@example.com');
       rc.subscribers.set(String(id), {

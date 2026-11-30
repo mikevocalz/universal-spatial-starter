@@ -28,7 +28,12 @@ export const RC_EVENT_TYPES = [
 export interface RcEvent {
   readonly id: string;
   readonly type: string;
-  readonly environment: RcEnvironment;
+  /**
+   * `null` only on a TRANSFER that does not say: RevenueCat documents
+   * `environment` as sometimes missing there. The sync reads each environment
+   * from the subscriber, so access never depends on it.
+   */
+  readonly environment: RcEnvironment | null;
   readonly occurredAt: Date;
   readonly appUserIds: readonly string[];
   readonly transferredFrom: readonly string[];
@@ -67,7 +72,8 @@ export function parseRcWebhook(body: unknown): ParseResult {
   const type = str(e.type);
   if (id === null || type === null) return { ok: false, reason: 'event needs an id and a type' };
   const env = e.environment;
-  if (env !== 'SANDBOX' && env !== 'PRODUCTION') return { ok: false, reason: 'environment must be SANDBOX or PRODUCTION' };
+  const unsaid = env === undefined || env === null;
+  if (!(unsaid && type === 'TRANSFER') && env !== 'SANDBOX' && env !== 'PRODUCTION') return { ok: false, reason: 'environment must be SANDBOX or PRODUCTION' };
   const ms = e.event_timestamp_ms;
   if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return { ok: false, reason: 'event_timestamp_ms must be a positive number' };
   const appUserIds = [str(e.app_user_id), str(e.original_app_user_id), ...strings(e.aliases)].filter((v): v is string => v !== null);
@@ -76,7 +82,7 @@ export function parseRcWebhook(body: unknown): ParseResult {
     event: {
       id,
       type,
-      environment: env === 'SANDBOX' ? 'sandbox' : 'production',
+      environment: env === 'SANDBOX' ? 'sandbox' : env === 'PRODUCTION' ? 'production' : null,
       occurredAt: new Date(ms),
       appUserIds: [...new Set(appUserIds)],
       transferredFrom: strings(e.transferred_from),
@@ -207,4 +213,38 @@ export function primaryUserId(event: RcEvent): number | undefined {
     if (user !== undefined) return user;
   }
   return undefined;
+}
+
+/**
+ * The server event a webhook row keeps for later: what serverEventFor gives,
+ * and whose it is (the primary user). Registry properties only, so it never
+ * holds a price, an email, a store product id or the body.
+ */
+export interface PendingServerEvent {
+  readonly name: ServerEventName;
+  readonly properties: ServerEventProps;
+  readonly distinctId: string;
+}
+
+export function pendingServerEvent(event: RcEvent): PendingServerEvent | null {
+  const serverEvent = serverEventFor(event);
+  const userId = primaryUserId(event);
+  return serverEvent === null || userId === undefined ? null : { ...serverEvent, distinctId: String(userId) };
+}
+
+const PENDING_KEYS = new Set(['plan_id', 'store', 'provider', 'period', 'reason']);
+
+/** Reads a stored PendingServerEvent back, or `null` for anything else. */
+export function parsePendingServerEvent(value: unknown): PendingServerEvent | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  if (!(SERVER_EVENTS as readonly unknown[]).includes(v.name)) return null;
+  if (typeof v.distinctId !== 'string' || toUserId(v.distinctId) === undefined) return null;
+  if (typeof v.properties !== 'object' || v.properties === null || Array.isArray(v.properties)) return null;
+  const properties: Record<string, string> = {};
+  for (const [key, prop] of Object.entries(v.properties as Record<string, unknown>)) {
+    if (!PENDING_KEYS.has(key) || typeof prop !== 'string' || prop.length === 0 || prop.length > 64) return null;
+    properties[key] = prop;
+  }
+  return { name: v.name as ServerEventName, properties, distinctId: v.distinctId };
 }

@@ -12,7 +12,8 @@
 //      from RevenueCat's REST API (a 5 s limit per read), so a slow read can
 //      never land after a newer one for the same user
 //   7. server events are emitted only after that commit, with the RevenueCat
-//      event id as eventId, so a retry never double-counts
+//      event id as eventId, by the run that processed the event (this
+//      handler, or reconcile for a failed row), so a retry never double-counts
 //   8. any failure answers 503 and RevenueCat retries; reconcile also retries
 import type { Endpoint, PayloadRequest } from 'payload';
 import { emitServerEvent, reportError } from '../hooks.ts';
@@ -21,7 +22,7 @@ import { readJsonBody } from '../webhooks/body.ts';
 import { processWebhookEvent, type EventHandler, type VerifiedEvent } from '../webhooks/processor.ts';
 import { authHeaderMatches } from './auth.ts';
 import { readRevenueCatEnv } from './env.ts';
-import { parseRcWebhook, primaryUserId, serverEventFor, userIdsOf, type RcEvent } from './events.ts';
+import { parseRcWebhook, pendingServerEvent, userIdsOf, type PendingServerEvent, type RcEvent } from './events.ts';
 import { fetchSubscriber, type FetchLike } from './rest.ts';
 import { syncUser, type SyncResult } from './sync.ts';
 import type { RcSubscriber } from '../entitlements/state.ts';
@@ -44,11 +45,22 @@ export function toVerified(event: RcEvent, bodyText: string): VerifiedEvent {
     provider: 'revenuecat',
     eventId: event.id,
     type: event.type,
-    environment: event.environment,
+    environment: event.environment ?? 'unknown',
     occurredAt: event.occurredAt,
     payloadHash: payloadHash(bodyText),
     ...(subject === undefined ? {} : { subject }),
+    serverEvent: pendingServerEvent(event),
   };
+}
+
+/**
+ * Sends an event's server event after its commit, when the primary user's
+ * sync produced a result. Only the run that processed the event calls this
+ * (the webhook, or reconcile for a row that failed), so it is sent once.
+ */
+export function emitAfterCommit(pending: PendingServerEvent | null, results: readonly SyncResult[], eventId: string, occurredAt: Date): void {
+  if (pending === null || !results.some((r) => String(r.userId) === pending.distinctId)) return;
+  emitServerEvent({ ...pending, eventId, timestamp: occurredAt });
 }
 
 /** Users the event names that exist here, in ascending id order (the lock order). */
@@ -120,13 +132,7 @@ export const revenueCatWebhookEndpoint: Endpoint = {
     const handler = syncHandler(users, restReader(env.secretApiKey), { id: event.id, occurredAt: event.occurredAt }, env.allowSandbox, results);
     const outcome = await processWebhookEvent(req.payload, verified, handler, hooks);
     if (outcome.outcome === 'failed') return json({ error: 'retry' }, 503);
-    if (outcome.outcome === 'processed') {
-      const serverEvent = serverEventFor(event);
-      const userId = primaryUserId(event);
-      if (serverEvent !== null && userId !== undefined && results.some((r) => r.userId === userId)) {
-        emitServerEvent({ ...serverEvent, distinctId: String(userId), eventId: event.id, timestamp: event.occurredAt });
-      }
-    }
+    if (outcome.outcome === 'processed') emitAfterCommit(pendingServerEvent(event), results, event.id, event.occurredAt);
     return json({ status: outcome.outcome });
   },
 };

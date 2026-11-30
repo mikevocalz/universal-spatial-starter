@@ -12,9 +12,20 @@ import { authHeaderMatches } from '../revenuecat/auth.ts';
 import { readRevenueCatEnv } from '../revenuecat/env.ts';
 import { EVENTS, isEventName } from '@acme/analytics';
 import { ENTITLEMENT_STATES as CLIENT_STATES, ENTITLEMENT_STORES as CLIENT_STORES } from '@acme/entitlements/contract';
-import { parseRcWebhook, primaryUserId, SERVER_EVENTS, serverEventFor, serverEventName, toUserId, userIdsOf, type RcEvent } from '../revenuecat/events.ts';
+import {
+  parsePendingServerEvent,
+  parseRcWebhook,
+  pendingServerEvent,
+  primaryUserId,
+  SERVER_EVENTS,
+  serverEventFor,
+  serverEventName,
+  toUserId,
+  userIdsOf,
+  type RcEvent,
+} from '../revenuecat/events.ts';
 import { fetchSubscriber, REVENUECAT_API } from '../revenuecat/rest.ts';
-import { subjectOf } from '../revenuecat/webhook.ts';
+import { subjectOf, toVerified } from '../revenuecat/webhook.ts';
 
 const NOW = Date.parse('2026-12-01T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -161,6 +172,34 @@ describe('RevenueCat events', () => {
     assert.equal(parseRcWebhook(rcBody({ id: '' })).ok, false);
     assert.equal(parseRcWebhook(rcBody({ environment: 'STAGING' })).ok, false);
     assert.equal(parseRcWebhook(rcBody({ event_timestamp_ms: 'yesterday' })).ok, false);
+    assert.equal(parseRcWebhook(rcBody({ environment: undefined })).ok, false, 'only a TRANSFER may leave environment out');
+    assert.equal(parseRcWebhook(rcBody({ type: 'TRANSFER', environment: 'STAGING' })).ok, false);
+  });
+
+  it('accepts a TRANSFER that does not say its environment, and stores it as unknown', () => {
+    // RevenueCat documents `environment` as sometimes missing on TRANSFER.
+    for (const environment of [undefined, null]) {
+      const e = parsed({ type: 'TRANSFER', environment, store: 'APP_STORE', app_user_id: undefined, transferred_from: ['17'], transferred_to: ['23'] });
+      assert.equal(e.environment, null);
+      const verified = toVerified(e, '{}');
+      assert.equal(verified.environment, 'unknown');
+      assert.equal(verified.subject, '17,23');
+      assert.deepEqual(verified.serverEvent, { name: 'subscription_restored', properties: { plan_id: 'studio_plus', store: 'app_store', provider: 'revenuecat' }, distinctId: '23' });
+    }
+    assert.equal(toVerified(parsed({ environment: 'SANDBOX' }), '{}').environment, 'sandbox');
+  });
+
+  it('keeps a pending server event that reads back unchanged, and refuses anything else', () => {
+    const pending = pendingServerEvent(parsed({ type: 'CANCELLATION', cancel_reason: 'CUSTOMER_SUPPORT', store: 'PLAY_STORE', price: 79.99, product_id: 'atelier_studio_plus' }));
+    assert.deepEqual(pending, { name: 'subscription_cancelled', properties: { plan_id: 'studio_plus', store: 'play_store', provider: 'revenuecat', reason: 'refund' }, distinctId: '17' });
+    assert.ok(!JSON.stringify(pending).includes('79.99') && !JSON.stringify(pending).includes('atelier_studio_plus'));
+    assert.deepEqual(parsePendingServerEvent(JSON.parse(JSON.stringify(pending))), pending);
+    assert.equal(pendingServerEvent(parsed({ type: 'BILLING_ISSUE' })), null);
+    assert.equal(pendingServerEvent(parsed({ app_user_id: '$RCAnonymousID:00aa11bb' })), null);
+    const good = { name: 'subscription_renewed', properties: { plan_id: 'studio_plus' }, distinctId: '17' };
+    for (const bad of [null, [], 'x', { ...good, name: 'purchase_refunded' }, { ...good, distinctId: 'someone@example.com' }, { ...good, properties: { price: '79.99' } }, { ...good, properties: { plan_id: 7 } }]) {
+      assert.equal(parsePendingServerEvent(bad), null, JSON.stringify(bad));
+    }
   });
 
   it('keeps only ids it uses, never prices or attributes', () => {
