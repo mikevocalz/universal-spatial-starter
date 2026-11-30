@@ -1054,6 +1054,42 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal((await entitlement(other))?.active, true);
     });
 
+    it('re-syncs production users first where sandbox is off, never crowded out by stale sandbox rows', async () => {
+      const sandboxUsers: number[] = [];
+      for (const n of [1, 2, 3]) {
+        const { id } = await customer(`rc-stale-sandbox-${n}@example.com`);
+        rc.subscribers.set(String(id), {
+          entitlements: { studio_plus: { product_identifier: ANNUAL, expires_date: day(30) } },
+          subscriptions: { [ANNUAL]: { store: 'app_store', is_sandbox: true, expires_date: day(30) } },
+        });
+        assert.equal((await rcWebhook(rcEvent('INITIAL_PURCHASE', id, { environment: 'SANDBOX' }))).status, 200);
+        assert.equal((await projection(id, 'sandbox'))?.state, 'active');
+        sandboxUsers.push(id);
+      }
+      const { id: target } = await customer('rc-stale-production@example.com');
+      setSubscription(target, { expires_date: day(30) });
+      assert.equal((await rcWebhook(rcEvent('INITIAL_PURCHASE', target))).status, 200);
+
+      // Every row is stale; the sandbox ones are the oldest, so oldest-first
+      // they would fill a batch of three on their own.
+      const stamp = (userId: number, environment: string, at: string) =>
+        payload.db.updateMany({ collection: 'subscription-projections', where: { and: [{ user: { equals: userId } }, { environment: { equals: environment } }] }, data: { syncedAt: at } } as never);
+      for (const [i, id] of sandboxUsers.entries()) await stamp(id, 'sandbox', `2000-01-0${i + 1}T00:00:00.000Z`);
+      await stamp(target, 'production', '2000-02-01T00:00:00.000Z');
+
+      const { reconcileRevenueCat } = await import('../revenuecat/reconcile.ts');
+      const report = await reconcileRevenueCat(payload, { secretApiKey: FAKE_RC_KEY, allowSandbox: false, limit: 3 });
+      assert.equal(report.usersFailed, 0);
+      assert.ok(Date.parse(String((await projection(target))?.syncedAt)) > Date.parse('2026-01-01T00:00:00.000Z'), 'the production user was re-synced');
+      for (const [i, id] of sandboxUsers.entries()) {
+        assert.equal((await projection(id, 'sandbox'))?.syncedAt, `2000-01-0${i + 1}T00:00:00.000Z`, 'sandbox rows are left alone with sandbox off');
+      }
+
+      // With sandbox allowed, the same run picks the sandbox rows up too.
+      await reconcileRevenueCat(payload, { secretApiKey: FAKE_RC_KEY, allowSandbox: true, limit: 3 });
+      for (const id of sandboxUsers) assert.ok(Date.parse(String((await projection(id, 'sandbox'))?.syncedAt)) > Date.parse('2026-01-01T00:00:00.000Z'));
+    });
+
     it('skips events for anonymous or unknown app users, and the TEST event', async () => {
       for (const body of [rcEvent('INITIAL_PURCHASE', '$RCAnonymousID:00aa11bb'), rcEvent('INITIAL_PURCHASE', 999_999), rcEvent('TEST', null)]) {
         const response = await rcWebhook(body);

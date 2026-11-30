@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { productIdsFor, productMatches, STUDIO_PLUS } from '../entitlements/plans.ts';
-import { deriveProjection, effective, ENTITLEMENT_STATES, RC_ENVIRONMENTS, stateOf, STORES, toStore, viewAt, type Projection, type RcSubscriber, type RcSubscription } from '../entitlements/state.ts';
+import { accessEndsAt, better, deriveProjection, effective, ENTITLEMENT_STATES, RC_ENVIRONMENTS, stateOf, STORES, toStore, viewAt, type Projection, type RcSubscriber, type RcSubscription } from '../entitlements/state.ts';
 import { viewOf } from '../entitlements/read.ts';
 import { configureServerHooks, emitServerEvent } from '../hooks.ts';
 import { authHeaderMatches } from '../revenuecat/auth.ts';
@@ -96,6 +96,65 @@ describe('entitlement state', () => {
     );
     assert.equal(p.store, 'play_store');
     assert.equal(p.periodEndsAt, at(100));
+  });
+
+  it('ranks overlapping purchases by when access ends, grace included', () => {
+    // Apple in billing grace through next week; Google cancelled, paid through tomorrow.
+    const apple = sub({ expires_date: at(-1), grace_period_expires_date: at(7), billing_issues_detected_at: at(-2) });
+    const google = sub({ store: 'play_store', expires_date: at(1), unsubscribe_detected_at: at(-3) });
+    for (const subscriptions of [{ [APPLE]: apple, [GOOGLE]: google }, { [GOOGLE]: google, [APPLE]: apple }]) {
+      const p = deriveProjection(subscriber(subscriptions), 'studio_plus', 'production', NOW);
+      assert.equal(p.store, 'app_store');
+      assert.equal(p.state, 'grace_period');
+      assert.equal(p.gracePeriodEndsAt, at(7));
+      assert.equal(accessEndsAt(p), Date.parse(at(7)));
+    }
+    // The paid period alone still decides when there is no grace.
+    const later = deriveProjection(subscriber({ [APPLE]: sub({ expires_date: at(1) }), [GOOGLE]: sub({ store: 'play_store', expires_date: at(3) }) }), 'studio_plus', 'production', NOW);
+    assert.equal(later.store, 'play_store');
+
+    // effective() ranks environments the same way: two days on, the paid row
+    // has lapsed and the one in grace still holds access.
+    const inGrace = deriveProjection(subscriber({ [APPLE]: apple }), 'studio_plus', 'production', NOW);
+    const paid = deriveProjection(subscriber({ [GOOGLE]: { ...google, is_sandbox: true } }), 'studio_plus', 'sandbox', NOW);
+    for (const rows of [[inGrace, paid], [paid, inGrace]]) {
+      assert.equal(effective(rows, 'studio_plus', true, NOW).environment, 'production');
+      const later2 = effective(rows, 'studio_plus', true, NOW + 2 * DAY);
+      assert.equal(later2.environment, 'production');
+      assert.equal(later2.state, 'grace_period');
+    }
+  });
+
+  it('breaks ties as before: active first, lifetime last of all, then the first candidate', () => {
+    const row = (overrides: Partial<Projection>): Projection => ({
+      entitlementId: 'studio_plus',
+      environment: 'production',
+      state: 'active',
+      store: 'app_store',
+      productId: APPLE,
+      periodEndsAt: at(5),
+      gracePeriodEndsAt: null,
+      willRenew: true,
+      billingIssueDetectedAt: null,
+      ...overrides,
+    });
+    // The same access end, one from the paid period and one from grace: the first wins, either way round.
+    const paid = row({});
+    const grace = row({ state: 'billing_issue', store: 'play_store', periodEndsAt: at(2), gracePeriodEndsAt: at(5) });
+    assert.equal(accessEndsAt(paid), accessEndsAt(grace));
+    assert.equal(better(paid, grace), paid);
+    assert.equal(better(grace, paid), grace);
+    // A grace end before the period end never shortens access.
+    assert.equal(accessEndsAt(row({ gracePeriodEndsAt: at(1) })), Date.parse(at(5)));
+    // Active beats inactive whatever the dates.
+    const refunded = row({ state: 'expired', periodEndsAt: at(300), gracePeriodEndsAt: at(310), willRenew: false });
+    assert.equal(better(refunded, paid), paid);
+    // A lifetime grant beats any dated access; none loses to everything.
+    const lifetime = row({ periodEndsAt: null, willRenew: false });
+    assert.equal(better(row({ periodEndsAt: at(1), gracePeriodEndsAt: at(400) }), lifetime), lifetime);
+    const nothing = row({ state: 'none', store: null, productId: null, periodEndsAt: null, willRenew: false });
+    assert.equal(accessEndsAt(nothing), -1);
+    assert.equal(better(nothing, row({ state: 'expired', periodEndsAt: at(-30), willRenew: false })).state, 'expired');
   });
 
   it("ends a non-renewing purchase where RevenueCat's entitlement ends it, never as a lifetime grant", () => {

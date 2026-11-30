@@ -8,14 +8,15 @@
 //      sends the server event kept on it, after the commit, like the webhook
 //   2. re-syncs users whose projection says active but whose period has
 //      passed (a late or lost EXPIRATION), and users not synced for
-//      `staleAfterHours`
+//      `staleAfterHours`, looking only at the environments it updates
+//      (production, and sandbox only where sandbox is allowed)
 import { commitTransaction, createPayloadRequest, initTransaction, killTransaction, type Payload } from 'payload';
 import { ACTIVE_STATES, type EntitlementState } from '../entitlements/state.ts';
 import { reconcileWebhookEvents, type ReconcileReport, type ProcessorHooks } from '../webhooks/processor.ts';
 import type { FetchLike } from './rest.ts';
 import { parsePendingServerEvent } from './events.ts';
 import { emitAfterCommit, restReader, syncHandler } from './webhook.ts';
-import { syncUser, type SyncResult } from './sync.ts';
+import { syncedEnvironments, syncUser, type SyncResult } from './sync.ts';
 import type { WebhookEnvironment } from '../webhooks/types.ts';
 
 export interface RevenueCatReconcileOptions {
@@ -78,12 +79,21 @@ export async function reconcileRevenueCat(payload: Payload, options: RevenueCatR
 
   const at = now();
   const activeStates = [...ACTIVE_STATES] as EntitlementState[];
+  // Only rows this run updates: syncUser leaves sandbox rows alone where
+  // sandbox is not allowed, so their syncedAt never moves, and oldest-first
+  // they would fill every batch ahead of production users.
+  const environments = syncedEnvironments(options.allowSandbox);
   const due = await payload.find({
     collection: 'subscription-projections',
     where: {
-      or: [
-        { and: [{ state: { in: activeStates } }, { periodEndsAt: { less_than: new Date(at).toISOString() } }] },
-        { syncedAt: { less_than: new Date(at - (options.staleAfterHours ?? 24) * 3_600_000).toISOString() } },
+      and: [
+        { environment: { in: environments } },
+        {
+          or: [
+            { and: [{ state: { in: activeStates } }, { periodEndsAt: { less_than: new Date(at).toISOString() } }] },
+            { syncedAt: { less_than: new Date(at - (options.staleAfterHours ?? 24) * 3_600_000).toISOString() } },
+          ],
+        },
       ],
     },
     sort: 'syncedAt',

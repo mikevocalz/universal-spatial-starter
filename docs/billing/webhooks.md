@@ -54,7 +54,7 @@ Every event type is accepted. The body only says which users changed: the server
 
 `reconcileWebhookEvents(payload, { provider, refetch })` retries rows that are `failed`, or stuck in `received` after a crash, by fetching each event again from the provider. No body was stored, so the provider's copy is the only source. Stripe keeps events for 30 days; an event it no longer has is counted as `gone`.
 
-For RevenueCat, `pnpm --filter @acme/payload reconcile:entitlements` runs it with the users stored in each row's `subject` (RevenueCat has no event lookup), sends the row's `serverEvent` for a row it processes, skips only rows that say `sandbox` where sandbox is not allowed, then re-syncs users whose paid period has passed or who have not been synced for 24 hours. It prints counts only and exits 1 if anything failed.
+For RevenueCat, `pnpm --filter @acme/payload reconcile:entitlements` runs it with the users stored in each row's `subject` (RevenueCat has no event lookup), sends the row's `serverEvent` for a row it processes, skips only rows that say `sandbox` where sandbox is not allowed, then re-syncs users whose paid period has passed or who have not been synced for 24 hours, in production and, only where sandbox is allowed, in sandbox. It prints counts only and exits 1 if anything failed.
 
 Nothing in this repo schedules either. Run them from a cron job you schedule, for example every 15 minutes:
 

@@ -106,13 +106,27 @@ export function stateOf(sub: RcSubscription, now: number): EntitlementState {
   return 'expired';
 }
 
-/** Orders candidates: active before inactive, then the later end (lifetime last of all = best). */
-function rank(p: Projection): [number, number] {
-  const active = ACTIVE_STATES.has(p.state) ? 1 : 0;
-  const end = p.periodEndsAt === null ? (p.state === 'none' ? -1 : Number.MAX_SAFE_INTEGER) : Date.parse(p.periodEndsAt);
-  return [active, end];
+/**
+ * When the access a projection gives ends: its paid period, or its grace
+ * period when that ends later (the same end viewAt holds an active row to).
+ * A lifetime grant never ends; `none` ends before anything.
+ */
+export function accessEndsAt(p: Projection): number {
+  if (p.periodEndsAt === null) return p.state === 'none' ? -1 : Number.MAX_SAFE_INTEGER;
+  const end = Date.parse(p.periodEndsAt);
+  const grace = p.gracePeriodEndsAt === null ? undefined : Date.parse(p.gracePeriodEndsAt);
+  return grace !== undefined && grace > end ? grace : end;
 }
 
+/**
+ * Orders candidates: active before inactive, then the later access end, so a
+ * subscription in grace through next week beats one paid through tomorrow.
+ */
+function rank(p: Projection): [number, number] {
+  return [ACTIVE_STATES.has(p.state) ? 1 : 0, accessEndsAt(p)];
+}
+
+/** The better of two candidates; on a tie, `a`. deriveProjection and effective both rank with it. */
 export function better(a: Projection, b: Projection): Projection {
   const [aa, ae] = rank(a);
   const [ba, be] = rank(b);
