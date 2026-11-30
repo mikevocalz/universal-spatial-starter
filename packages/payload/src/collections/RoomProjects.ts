@@ -18,8 +18,6 @@ import { lockKey } from '../webhooks/lock.ts';
 
 export const ROOM_PROJECTS_SLUG = 'room-projects';
 
-export { FREE_ROOM_PROJECTS };
-
 /** The error a create beyond the Free cap answers (403, the entitlement contract's body). */
 export class EntitlementRequiredError extends APIError {
   constructor() {
