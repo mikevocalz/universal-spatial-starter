@@ -5,24 +5,30 @@ import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
 import { useStore as useZustand } from 'zustand';
 import { ARStage, ProductARScene, createProductARStore, requestPhotoSave, type ARStageHandle, type ProductARStore } from '@acme/spatial/ar';
 import { arCopy } from '../copy/ar';
-import { fetchProduct } from '../content/load';
-import { contentOrigin } from '../content/origin';
 import type { ProductView } from '../content/model';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
-import { useLoad } from '../content/use-load';
-import { addPieceToBag, useRoomBagAvailable } from '../spaces/bag-handoff';
+import { bagStore } from '../storefront/bag';
+import { initialChoice, rememberChoice, variantLabel } from '../storefront/picked-variant';
+import { variantFor, type ProductDetail, type VariantView } from '../storefront/product-detail';
+import { useProduct } from '../storefront/use-product';
 import { ARGate, TrackingHint, primaryAction, secondaryAction, useARPhase } from './gate.native';
 
 type Notice = { readonly tone: 'ok' | 'problem'; readonly text: string } | null;
 
-function chosenMaterial(product: ProductView, requested: string | undefined) {
-  return product.materials.find((m) => m.key === requested) ?? product.materials[0] ?? null;
+/**
+ * The variant to place: the one named by `?material=` (an option value or its
+ * `optval_` id), else the product page's pick (M6 selectionStore), else the
+ * page's default.
+ */
+function chosenVariant(detail: ProductDetail, requested: string | undefined): VariantView | null {
+  const named = requested ? detail.variants.find((v) => v.optionValueIds.includes(requested) || Object.values(v.options).includes(requested)) : undefined;
+  return named ?? variantFor(detail, initialChoice(detail));
 }
 
-function Controls({ product, materialKey, materialName, store, stage, ask }: {
+function Controls({ product, variant, materialName, store, stage, ask }: {
   ask: <T>(prompt: () => Promise<T>) => Promise<T>;
   product: ProductView;
-  materialKey: string | null;
+  variant: VariantView | null;
   materialName: string | null;
   store: ProductARStore;
   stage: RefObject<ARStageHandle | null>;
@@ -62,17 +68,13 @@ function Controls({ product, materialKey, materialName, store, stage, ask }: {
     }
   };
 
-  const bagAvailable = useRoomBagAvailable();
+  const canAdd = variant?.available === true;
   const addToBag = async () => {
-    if (!materialKey) return;
+    if (!variant?.available || ui.getState().busy) return;
     ui.setState({ busy: true, notice: null });
-    try {
-      const outcome = await addPieceToBag({ productId: product.id, handle: product.handle, materialKey, quantity: 1 });
-      const refused = outcome.refused[0];
-      ui.setState({ busy: false, notice: outcome.added > 0 ? { tone: 'ok', text: arCopy.added(product.title) } : { tone: 'problem', text: refused?.reason ?? arCopy.addFailed } });
-    } catch {
-      ui.setState({ busy: false, notice: { tone: 'problem', text: arCopy.addFailed } });
-    }
+    const ok = await bagStore.getState().add(variant.id, 1);
+    const reason = bagStore.getState().error?.message;
+    ui.setState({ busy: false, notice: ok ? { tone: 'ok', text: arCopy.added(product.title) } : { tone: 'problem', text: reason ?? arCopy.addFailed } });
   };
 
   return (
@@ -89,11 +91,9 @@ function Controls({ product, materialKey, materialName, store, stage, ask }: {
           </Text>
         ) : null}
         <View className="flex-row flex-wrap gap-3">
-          {bagAvailable ? (
-            <Pressable role="button" disabled={busy || !materialKey} onPress={() => void addToBag()} className={`${primaryAction} ${busy || !materialKey ? 'opacity-50' : ''}`}>
-              <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.addToBag}</Text>
-            </Pressable>
-          ) : null}
+          <Pressable role="button" disabled={busy || !canAdd} onPress={() => void addToBag()} className={`${primaryAction} ${busy || !canAdd ? 'opacity-50' : ''}`}>
+            <Text className="font-sans text-base font-semibold text-on-cta">{arCopy.addToBag}</Text>
+          </Pressable>
           <Pressable role="button" disabled={busy || !placed} onPress={() => void snapshot()} className={`${secondaryAction} ${busy || !placed ? 'opacity-50' : ''}`}>
             <Text className="font-sans text-base font-semibold text-text">{arCopy.snapshot}</Text>
           </Pressable>
@@ -106,10 +106,14 @@ function Controls({ product, materialKey, materialName, store, stage, ask }: {
   );
 }
 
-function PlaceProduct({ product, material }: { product: ProductView; material?: string }) {
+function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: string }) {
+  const product = detail.content;
   const { phase, allow, resume, ask } = useARPhase();
   const stage = useRef<ARStageHandle | null>(null);
   const store = useInstanceStore(() => ({ ar: createProductARStore() })).getState().ar;
+  // Read once: the piece placed keeps the fabric it arrived in for the session.
+  const variant = useInstanceStore(() => ({ v: chosenVariant(detail, material) })).getState().v;
+  useEffect(() => rememberChoice(product.handle, variant), [product.handle, variant]);
   // A resumed session starts clean: the old anchors died with the camera.
   useEffect(() => {
     if (phase !== 'running') return;
@@ -139,11 +143,10 @@ function PlaceProduct({ product, material }: { product: ProductView; material?: 
       />
     );
   }
-  const chosen = chosenMaterial(product, material);
   return (
     <View className="flex-1 bg-surface-sunken">
       <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: product.model, surface: product.arPlacement, store }} />
-      <Controls product={product} materialKey={chosen?.key ?? null} materialName={chosen?.name ?? null} store={store} stage={stage} ask={ask} />
+      <Controls product={product} variant={variant} materialName={variantLabel(detail, variant)} store={store} stage={stage} ask={ask} />
     </View>
   );
 }
@@ -153,8 +156,8 @@ function PlaceProduct({ product, material }: { product: ProductView; material?: 
  * or wall the camera finds, in the material the product page had chosen.
  */
 export function ProductARScreen({ handle, material }: { handle: string; material?: string }) {
-  const { load, retry } = useLoad(undefined, () => fetchProduct(contentOrigin(), handle, 'app'));
-  if (load.state === 'ready') return <PlaceProduct product={load.value} material={material} />;
+  const { load, retry } = useProduct(handle);
+  if (load.state === 'ready') return <PlaceProduct detail={load.value} material={material} />;
   if (load.state === 'missing') return <ProductMissing />;
   if (load.state === 'error') return <LoadFailed onRetry={retry} />;
   return <PageSkeleton />;

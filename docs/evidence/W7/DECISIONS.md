@@ -19,13 +19,15 @@ The server allows one room per Free account (`FREE_ROOM_PROJECTS`), counted in `
 
 Free rooms turn pieces in 90° steps; Studio+ adds 15° steps (`advanced-editor` in `packages/billing/src/plans.ts`). The client hides the fine turn behind `PremiumGate`; the server rejects a placement whose rotation is not a whole step for that account, so a bypassed gate saves nothing. Shopping is never gated: "Add this room to bag" and the AR "Add to bag" work on every account.
 
-## D4. Bag calls go through one sink that M6 installs
+## D4. Bag calls use M6's variants directly
 
-After #75 (M5) the bag is a Medusa cart of variants (`packages/app/storefront/bag.ts`). Turning a room, or a material choice, into variants is the material mapping the M6 lane owns (`feat/m6-spatial-hookup`), with `addRoomToBag(roomId)` in `@acme/commerce`. That function is not on main yet, so W7 calls it through `packages/app/spaces/bag-handoff.ts`:
+The first W7 push called the bag through a sink (`packages/app/spaces/bag-handoff.ts`) because M6 (#81) was not on main, and hid the three bag buttons until one was installed. With #81 merged the sink is gone and the buttons show again:
 
-- `RoomBagSink { addRoom(roomId), addPiece(line) }`, installed once with `setRoomBagSink({ addRoom: addRoomToBag, addPiece })`.
-- The room editor saves unsaved changes first, then calls `addRoomToBag(roomId)` with the saved room's id. The configurator and AR call `addPieceToBag` with one piece in the chosen material.
-- Until a sink is installed, `useRoomBagAvailable()` is false and the three bag buttons are not rendered. The configurator links back to the product page, whose M5 buy box adds to the bag. Before M5 merged, the sink wrote main's old local bag; that store is now labs-only, so an add there would never reach the shopper's bag.
+- The room editor saves unsaved changes first, then calls `addRoomToBag(roomId)` from `packages/app/storefront/bag.ts`. Its result is shown as is: pieces added, pieces skipped (no Medusa product, or a material with no variant), or the reason nothing was added.
+- The configurator and AR read the product through `useProduct(handle)` (Medusa, with the Payload content and mapping rows on it). Their picker is the product's Medusa options, and their "Add to bag" is `bagStore.add(variantId, 1)`, the same call as the product page's buy box.
+- Retexturing uses `slotTexturesForVariant` from `@acme/commerce/storefront/spatial`, so mapping rows saved with `optval_` ids match, and rows that still hold the option value match too.
+- The starting fabric is the product page's pick in `selectionStore` (`packages/app/storefront/picked-variant.ts`). A pick made in the configurator or AR is written back, so the product page shows it on return.
+- The AR scene draws the approved model in its own finish; it does not retexture by fabric yet. The fabric is shown as text and is the variant the bag adds. NOT VERIFIED on a device.
 
 ## D5. Product-page links live in `ModelStage`, not `ProductScreen`
 

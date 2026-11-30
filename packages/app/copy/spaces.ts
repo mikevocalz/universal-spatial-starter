@@ -97,7 +97,7 @@ export const spacesCopy = {
   addRoomToBag: 'Add this room to bag',
   addingToBag: 'Adding',
   addedToBag: (n: number) => `${pieces(n)} added to your bag.`,
-  bagRefused: (n: number) => `${n === 1 ? 'One line' : `${n} lines`} could not be added in full.`,
+  bagRefused: (n: number) => `${n === 1 ? 'One piece' : `${n} pieces`} could not be added.`,
   bagEmptyRoom: 'Add a piece before adding the room to your bag.',
   noMaterial: 'Pick a material for every piece first.',
   bagFailed: 'The bag did not answer. Try again.',

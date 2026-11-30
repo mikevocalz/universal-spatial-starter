@@ -12,7 +12,7 @@ import { contentOrigin } from '../content/origin';
 import { spacesCopy } from '../copy/spaces';
 import { entryPath } from '../navigation/registry';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../screens/account/parts';
-import { addRoomToBag, useRoomBagAvailable } from './bag-handoff';
+import { addRoomToBag } from '../storefront/bag';
 import { createEditorStore, editor, sizeProblems, type EditorState } from './editor-store';
 import { FloorPlan } from './FloorPlan';
 import { fetchPlaceable, type PlaceableLoad } from './placeable';
@@ -336,7 +336,6 @@ function RoomActions({ store }: { store: Editor }) {
   const bagNote = useStore(local, (s) => s.bagNote);
   const deleteError = useStore(local, (s) => s.deleteError);
   const sizeOk = sizeProblems(draft).length === 0;
-  const bagAvailable = useRoomBagAvailable();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -377,8 +376,13 @@ function RoomActions({ store }: { store: Editor }) {
     if (!roomId) return;
     store.setState({ bag: { kind: 'adding' } });
     try {
+      // M6: the saved room's pieces, each in its material's Medusa variant, as cart lines in one action.
       const outcome = await addRoomToBag(roomId);
-      store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.refused.length } });
+      if (outcome.ok) store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.skipped.length } });
+      else {
+        store.setState({ bag: { kind: 'idle' } });
+        local.setState({ bagNote: outcome.reason });
+      }
     } catch {
       store.setState({ bag: { kind: 'idle' } });
       local.setState({ bagNote: spacesCopy.bagFailed });
@@ -404,7 +408,7 @@ function RoomActions({ store }: { store: Editor }) {
     <Section aria-label={spacesCopy.save} className={BOX}>
       <View className="gap-3">
         <ActionButton fullWidth title={save.kind === 'saving' ? spacesCopy.saving : spacesCopy.save} loading={save.kind === 'saving'} disabled={!sizeOk || (!dirty && projectId !== null)} onPress={() => void onSave()} />
-        {bagAvailable ? <ActionButton fullWidth look="secondary" title={bag.kind === 'adding' ? spacesCopy.addingToBag : spacesCopy.addRoomToBag} loading={bag.kind === 'adding'} onPress={() => void onBag()} /> : null}
+        <ActionButton fullWidth look="secondary" title={bag.kind === 'adding' ? spacesCopy.addingToBag : spacesCopy.addRoomToBag} loading={bag.kind === 'adding'} onPress={() => void onBag()} />
       </View>
       <LiveStatus>
         {saveText ? <Text className="font-sans text-sm text-text-muted">{saveText}</Text> : null}
