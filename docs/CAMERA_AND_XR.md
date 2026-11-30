@@ -1,6 +1,6 @@
 # Camera Lab and real-world object detection
 
-> **Status:** implementation specification; not a claim that the native adapters have been built or tested on hardware. Camera Lab is launched by the **raised center Scan button**; it is a modal experience, **not a sixth route**. No simulated, stock, prerecorded, screen-captured passthrough or phone-relayed camera feed is accepted as XR detection input.
+> **Status:** Camera Lab is built in `@acme/camera` (`CameraLab`). Every native target, headsets included, uses VisionCamera v5 frames and an EfficientDet-Lite0 model through `react-native-fast-tflite` ([ADR 0001](adr/0001-camera-lab-detector.md)). Native detection is NOT VERIFIED on any device yet. The visionOS reference-object path, the PICO camera extension and the portable perception API below are not built. The web build has no camera. Camera Lab opens from the **"Scan with Camera Lab" action on `/native`**; it is a modal experience, **not a route of its own**. No simulated, stock, prerecorded, screen-captured passthrough or phone-relayed camera feed is accepted as XR detection input.
 
 [Back to the docs](README.md) · [Main README](../README.md)
 
@@ -22,7 +22,7 @@ Sources:
 
 ## Product interaction
 
-1. Tap the **raised Scan camera action** in the compact mobile dock, or open the same Scan tool from a native/spatial toolbar on larger or headset displays. One accessible semantic action, not separate fake UX features.
+1. Press **Scan with Camera Lab** on the Native lab (`/native`). It is one accessible semantic action on every native display size, not separate fake UX features.
 2. Show a just-in-time explanation and request the appropriate camera/world-sensing permission.
 3. Start an **actual authorized sensing session**, and display the *real supported output*: camera preview with bounding boxes for pixel-level detection; anchored Rive/Viro artwork for ARKit object tracking.
 4. Detect a small target set; the reference demo is **a physical keyboard**. The raw-frame classifier may recognize keyboards generically, whereas visionOS recognizes a *particular trained reference keyboard*—never imply these two are identical AI capabilities.
@@ -42,13 +42,15 @@ No Rive UI animation should run its own object classifier. Rive is presentation;
 | **Apple Vision Pro** | **ARKit `ObjectTrackingProvider` using trained `.referenceobject` assets** | **Real-world `ObjectAnchor` ID, pose and tracking updates** | World Sensing authorization + Full Space + `isSupported` |
 | Vision Pro enterprise-only raw camera | `CameraFrameProvider` with enterprise main-camera entitlement | Stereo frames | Enterprise approval/license/entitlement; **not required for ARKit object tracking** |
 
+Built today: every native target takes the phone row's path (VisionCamera plus the on-device detector). If VisionCamera reports no usable camera, the overlay shows "No camera available". The other rows are targets, not built adapters.
+
 A supported native **object-tracking backend is not a fallback** for a raw-frame backend. These are first-class perception capabilities with different input/outputs. If a specific app workflow *requires* raw image pixels, fail that requirement on a device that only exposes object anchors rather than pretending otherwise.
 
 ## Detection model strategy
 
 ### A. Frame-based generic category detection
 
-- Start with **EfficientDet-Lite0** (LiteRT) or another validated lightweight detector with a documented model license, exact runtime format and checksum.
+- The shipped detector is **EfficientDet-Lite0** (LiteRT), the TF Hub detection-metadata build, vendored as `packages/camera/assets/efficientdet_lite0.bin`. Its license, sha256 and tensor signature are in `packages/camera/assets/MODEL.md`. Swap it only for another validated lightweight detector with a documented model license, exact runtime format and checksum.
 - **v5 alternative (ADR-gated):** ReactVision's `ViroObjectDetector` (YOLOE via ONNX Runtime, companion package `@reactvision/react-viro-onnx`, ViroReact ≥ 2.57.0 — https://github.com/reactvision/viro/releases/tag/v2.57.0) is acceptable **only** when the Camera Lab overlay is hosted inside a `ViroARSceneNavigator` that already owns the camera: it shares that feed rather than opening its own, reports label/confidence/normalized box plus a `screenBoundingBox` in dp, and at that release its 3D `worldPosition` raycast is iOS-only. Verify the installed version's signatures; record the choice, model license and checksum in an ADR (pack §45).
 - The capture layer on phones/Android XR is **VisionCamera v5** (Nitro rewrite). Apply Margelo's `react-native-vision-camera` skill; any v4-era pattern in generated code is a finding.
 - Use a native inference pipeline (TFLite / platform acceleration as supported) from real VisionCamera camera frames. Run independently of the React render loop; cap inference rate and account for rotation, color format, cropping and preview/analysis coordinate transforms.

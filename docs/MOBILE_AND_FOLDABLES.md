@@ -1,24 +1,16 @@
 # Mobile, iPhone Duo concepts, Android dual-screen and foldables
 
-> **Status:** porting/design requirements based on the existing [Moyo Learn AdaptivePanes implementation](https://github.com/mikevocalz/moyolearn/tree/main/packages/ui/adaptive-panes). An “iPhone Duo” layout is a **future hardware/design target**, not a claim of a generally available Apple dual-screen device or public hinge API.
+> **Status:** the [Moyo Learn AdaptivePanes implementation](https://github.com/mikevocalz/moyolearn/tree/main/packages/ui/adaptive-panes) is ported to `packages/ui/adaptive-panes` (see its [README](../packages/ui/adaptive-panes/README.md)), with the navigation placement policy in `packages/ui/adaptive-navigation.ts` and the `ReservedRegions` module in `apps/mobile/modules/reserved-regions`. Device behaviour is NOT VERIFIED ([W2 device checks](evidence/W2/DEVICES.md)). An “iPhone Duo” layout is a **future hardware/design target**, not a claim of a generally available Apple dual-screen device or public hinge API.
 
 [Docs index](README.md) · [Components](COMPONENTS.md) · [Camera](CAMERA_AND_XR.md)
 
-## Compact-phone signature: raised center camera action
+## Compact phone: native tabs and Camera Lab
 
-A polished bottom navigation dock has two logical destinations per side of a **raised center Scan action**. This is a real camera tool, not an extra route:
+An ordinary phone gets native bottom tabs with five destinations: Shop, Spaces, Showroom, Inbox and Account (`packages/app/navigation/registry.ts`). Native tabs cannot host a raised center button, so there is no camera action in the tab bar. Camera Lab opens from the **Scan with Camera Lab** action on the Native lab (`/native`).
 
-```text
-       ┌──────┐
-       │  ◉   │       Raised camera button (~72dp design target)
-┌──────┴──────┴─────────┐
-│ Home  Native   Game  XR│  Dock shape adapts to safe areas and orientation
-└───────────────────────┘
-```
+**Behavior:** the action opens `CameraLab` from `@acme/camera`, a full-screen modal. It requests camera permission just in time, shows the real preview with boxes from the on-device detector, and tears the session down on close. See [Camera](CAMERA_AND_XR.md).
 
-**Behavior:** camera launches an accessible full-screen/modal `CameraLabOverlay`, requests permissions just-in-time, renders authorized real imagery/object anchors and an on-device detector, then tears down the session on close. Use native touch target hit boxes even if the visual circle floats above the dock; account for the home indicator, keyboard and Android gesture inset. A quick haptic, brief Kinetrell elevation, and Rive scan-confirmation are optional feedback. The Scan command must be available through a keyboard/toolbar action too.
-
-**Do not** let a dock appear over camera preview controls if it obstructs Stop, permissions or detection guidance. When camera is open, navigation is disabled or routed through a clear Close/Back interaction; cleanup comes first.
+**Do not** let navigation chrome cover camera preview controls if it obstructs Close, permissions or detection guidance. While Camera Lab is open, leave through its Close button or Android Back; cleanup comes first.
 
 ## Width classes and pane policies
 
@@ -26,7 +18,7 @@ Adapt Moyo's five width classes as design policy, not device-brand inference:
 
 | Width class | Minimum dp | Standard layout | Game layout |
 | --- | ---: | --- | --- |
-| `compact` | 0 | One visible pane; bottom dock | Full-width stage + drawer/sheet controls/HUD |
+| `compact` | 0 | One visible pane; bottom tabs | Full-width stage + drawer/sheet controls/HUD |
 | `medium` | 600 | Detail + narrow rail where room allows | Stage + optional controls rail |
 | `expanded` | 840 | List/detail; contextual inspector | Stage + controls or HUD, inspector overlay |
 | `large` | 1200 | Wider list/detail and inspector | Stage + two companion panels if space allows |
@@ -36,7 +28,7 @@ Window **height** matters too: short landscape and tabletop conditions may requi
 
 ## Right rail and inspector
 
-For Android, port the existing Moyo rule: a true phone-width compact window (~under 480dp) uses the bottom dock; a wide dual-screen panel can keep a physical **right-side navigation rail**. Medium/large windows use a rail; extraLarge gets labeled/expanded rail. For ordinary iPads use a logical leading sidebar. An Apple hardware-reserved control column, if actually exposed by a supported OS/device, can take precedence while retaining its physical side.
+`resolveAdaptiveNavigationPlacement` (`packages/ui/adaptive-navigation.ts`) decides placement by device family on native, not by window width. Ordinary phones keep bottom tabs, even in landscape. Every native foldable (closed cover and tabletop included), tablet and headset keeps a physical **right-side navigation rail**, also in RTL. On a native foldable the menu button sits at the foot of the rail. Web has no device family, so it follows width: bottom tabs below the expanded class (840 px), a right rail from there. An Apple hardware-reserved control column, if actually exposed by a supported OS/device, can take precedence while retaining its physical side.
 
 `AdaptivePanes.Inspector` is a **trailing overlay** when narrow, not a fake fourth tiled column. It opens from the logical trailing edge, respecting RTL; on a separating vertical hinge it is capped to the trailingmost usable display region. Preserve mounted interactive state when hiding, while stopping/pause-rendering expensive GPU surfaces appropriately. Expose an inspector toggle in navigation and a keyboard shortcut on desktop/tablet.
 

@@ -1,6 +1,6 @@
 # Kinetrell motion language
 
-> **Integration specification.** The starter should reuse the APIs in [Kinetrell](https://github.com/mikevocalz/Kinetrell); examples below are based on the current repository. This is not proof that the fork or all five animations are already implemented.
+> **Integration guide.** The starter uses [Kinetrell](https://github.com/mikevocalz/Kinetrell), pinned in the `pnpm-workspace.yaml` catalog to commit `189aab30399fe896875e342921df86da18685837`. App code imports `kinetrell/core`, `kinetrell/native`, `kinetrell/web/react`, `kinetrell/web/gsap`, `kinetrell/web/lenis` and `kinetrell/web/gsap-lenis`. The examples below show the API shape; the motion that ships is in [motion/GRAMMAR.md](motion/GRAMMAR.md).
 
 [Documentation index](README.md) · [Motion grammar](motion/GRAMMAR.md) · [Rive](RIVE.md) · [Testing](TESTING.md)
 
@@ -74,7 +74,9 @@ export function AnimatedWebPane() {
 }
 ```
 
-## Five-screen choreography
+## Lab screen choreography
+
+Design guidance for the five starter labs.
 
 | Screen | Primary motion | Secondary motion | Never do |
 | --- | --- | --- | --- |
@@ -84,16 +86,18 @@ export function AnimatedWebPane() {
 | **04 Game** | Start / pause / completion overlays and game HUD entry | Short result reveal; Rive gameplay animation internal | Animate state by setting React state 60 times/second |
 | **05 Immersive** | Native tool/HUD transitions, user-invoked spatial chrome | Native/non-immersive responsive transition | Per-frame resizing/re-anchoring Meta system windows |
 
-## Motion tokens (proposed design defaults)
+## Motion tokens
+
+Recipe tokens are `kineticMotion` in `packages/theme/tokens.ts`; the kit's own timings are `kitMotion` in `packages/theme/kit-motion.ts`. The recipe durations:
 
 | Token | Value | Intended use |
 | --- | --- | --- |
-| `micro` | 120–180 ms | Press, hover, focus feedback |
-| `standard` | 240–360 ms | Card, sheet, inspector, dock interaction |
-| `narrative` | 420–650 ms | Screen-scale first entrance |
-| `overshoot` | Subtle and bounded | Raised scan camera action, noncritical emphasis |
+| `duration.micro` | 160 ms | Count bump, the last beat of the bag token |
+| `duration.quick` | 240 ms | Swatch crossfade, disclosure, drawer scrim |
+| `duration.standard` | 320 ms | Shared element flight, drawer panel, bag travel, bento module |
+| `duration.narrative` | 560 ms | Image reveal, the one slow beat on a screen |
 
-Defaults are **design targets**, not animation-framework guarantees. Test physically before freezing values.
+Eases, stagger, distances and scales, and what uses each, are listed in [motion/GRAMMAR.md](motion/GRAMMAR.md#tokens). `grammar.test.ts` and `kit-grammar.test.ts` fail when a track's duration is not a token.
 
 ## Native gestures, scroll and interruption
 
@@ -117,6 +121,6 @@ Honor the OS reduced-motion setting by default (`reducedMotion: 'system'`); deco
 - Record native gesture-interruption/cleanup evidence on Android and iOS devices; no claim of FPS from unit tests.
 - Browser-verify SSR hydration, one owned Lenis/GSAP ticker, scroll interruption, reduced-motion, and layout shifts.
 - Capture p50/p95/p99 frame time and memory for 20/100/300-target scenes, and content-heavy navigation/inspector transitions on real hardware.
-- Include animation screenshots/video in each PR and test **all five** demo routes.
+- Include animation screenshots/video in each PR and test **all five** lab routes.
 
 Sources: [Kinetrell README](https://github.com/mikevocalz/Kinetrell) · [Capabilities](https://github.com/mikevocalz/Kinetrell/blob/main/docs/capabilities.md) · [Performance](https://github.com/mikevocalz/Kinetrell/blob/main/docs/performance.md).
