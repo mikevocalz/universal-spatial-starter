@@ -4,6 +4,7 @@
  * reads. The input types are structural slices, so this module imports no SDK
  * and runs under `node --test`.
  */
+import type { PlanPackageConfig } from './plans.ts';
 import type { BillingCustomerInfo, BillingEntitlement, BillingOffering, BillingPackage, EntitlementPeriodType, StoreName } from './types.ts';
 
 type DateLike = string | number | Date | null | undefined;
@@ -128,11 +129,16 @@ export function normalizePackage(pkg: SdkPackageLike): BillingPackage {
   };
 }
 
-/**
- * Keeps the packages this build's plan config knows, in config order, so a
- * dashboard change cannot put an unreviewed product in front of customers.
- */
-export function pickPackages(offeringId: string, packages: readonly BillingPackage[], knownIds: readonly string[]): BillingOffering {
-  const byId = new Map(packages.map((p) => [p.id, p]));
-  return { id: offeringId, packages: knownIds.flatMap((id) => byId.get(id) ?? []) };
+/** Match the displayed renewal period as well as the RevenueCat package ID. */
+export function matchesPlanPackage(pkg: BillingPackage, expected: Pick<PlanPackageConfig, 'id' | 'period'>): boolean {
+  return pkg.id === expected.id && pkg.period === expected.period;
+}
+
+/** Use configured cadence and ordering, never whichever package happens to come first. */
+export function pickPackages(
+  offeringId: string,
+  packages: readonly BillingPackage[],
+  expected: readonly Pick<PlanPackageConfig, 'id' | 'period'>[],
+): BillingOffering {
+  return { id: offeringId, packages: expected.flatMap((config) => packages.find((pkg) => matchesPlanPackage(pkg, config)) ?? []) };
 }

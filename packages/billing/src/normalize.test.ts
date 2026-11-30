@@ -43,10 +43,15 @@ test('only https management links pass', () => {
   assert.equal(safeManagementUrl('https://billing.revenuecat.com/portal'), 'https://billing.revenuecat.com/portal');
 });
 
-test('keeps only packages the plan config knows, in config order', () => {
-  const pkg = (id: string) => ({ id, productId: id, priceString: '$1', currencyCode: 'USD', period: 'P1Y', title: id });
-  const offering = pickPackages('studio_plus_default', [pkg('$rc_monthly'), pkg('surprise'), pkg('$rc_annual')], ['$rc_annual', '$rc_monthly']);
-  assert.deepEqual(offering.packages.map((p) => p.id), ['$rc_annual', '$rc_monthly']);
+test('selects the configured annual package even when listed second', () => {
+  const pkg = (id: string, period: string | null) => ({ id, productId: id, priceString: '$1', currencyCode: 'USD', period, title: id });
+  const expected = [{ id: '$rc_annual', period: 'P1Y' }] as const;
+  const monthly = pkg('$rc_monthly', 'P1M');
+  const annual = pkg('$rc_annual', 'P1Y');
+  assert.deepEqual(pickPackages('studio_plus_default', [monthly, annual], expected).packages, [annual]);
+  assert.deepEqual(pickPackages('studio_plus_default', [monthly], expected).packages, []);
+  assert.deepEqual(pickPackages('studio_plus_default', [pkg('$rc_annual', 'P1M')], expected).packages, []);
+  assert.deepEqual(pickPackages('studio_plus_default', [pkg('$rc_annual', null)], expected).packages, []);
 });
 
 test('maps both SDK error shapes to the same codes', () => {

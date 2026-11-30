@@ -9,7 +9,7 @@ Local seeded Next.js storefront, Chromium at 390×844 and 1440×960. The sweep c
 - **Showroom:** title and room summary come before the lead image. An identical cover reused on the first tour stop no longer repeats immediately; the authored stop text remains.
 - **Common surfaces:** the analytics consent dock uses the shared semantic kit, stays in page flow and preserves replay masking. Studio and Saved match their navigation labels; signed-out Inbox and conversation have clear headings and a consistent primary action.
 - **Checkout:** a direct visit without a receipt no longer says “Order placed.”
-- **Studio+:** removed placeholder legal links. New web enrollment stays unavailable until both real, approved URLs are configured; this is not a claim that billing was tested or enabled.
+- **Studio+:** removed placeholder legal links. New web enrollment stays unavailable until both real, approved URLs are configured. The custom plan screen and direct purchase adapters now require the configured annual package ID and cadence; missing or different periods are rejected. The hosted native paywall, its actual legal links and store listing metadata still need independent verification. No purchase was made.
 - **Routing:** moved asynchronous parameter reads under Suspense for the eight affected route families. Targeted Chromium recheck rendered the affected sample URLs without the earlier Next URL-data errors. No production build or deployment was performed.
 
 ## Component coverage

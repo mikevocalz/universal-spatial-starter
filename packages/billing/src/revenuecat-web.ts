@@ -9,7 +9,7 @@
  */
 import type { CustomerInfo, Offering, Package, Purchases as PurchasesInstance } from '@revenuecat/purchases-js';
 import { isUserCancellation, toBillingError } from './errors.ts';
-import { normalizeCustomerInfo, normalizePackage, pickPackages, type SdkPackageLike } from './normalize.ts';
+import { matchesPlanPackage, normalizeCustomerInfo, normalizePackage, pickPackages, type SdkPackageLike } from './normalize.ts';
 import type { PlanConfig } from './plans.ts';
 import { capabilitiesFor } from './surface.ts';
 import { BillingError, type BillingAdapter, type BillingStatus, type CustomerInfoListener } from './types.ts';
@@ -143,7 +143,7 @@ export function createRevenueCatWebAdapter({ apiKey, plan }: { apiKey: string; p
         return pickPackages(
           current.identifier,
           current.availablePackages.map((p) => normalizePackage(asSdkPackage(p))),
-          plan.packages.map((p) => p.id),
+          plan.packages,
         );
       } catch (error) {
         throw toBillingError(error);
@@ -153,7 +153,10 @@ export function createRevenueCatWebAdapter({ apiKey, plan }: { apiKey: string; p
       const purchases = await ready();
       const current = offering ?? (await loadOffering(purchases));
       const rcPackage = current?.availablePackages.find((p) => p.identifier === packageId);
-      if (!rcPackage || !plan.packages.some((p) => p.id === packageId)) throw new BillingError('not_supported', `Package ${packageId} is not in offering ${plan.offeringId}`);
+      const expected = plan.packages.find((p) => p.id === packageId);
+      if (!rcPackage || !expected || !matchesPlanPackage(normalizePackage(asSdkPackage(rcPackage)), expected)) {
+        throw new BillingError('not_supported', `Package ${packageId} does not match the configured plan in ${plan.offeringId}`);
+      }
       try {
         const { customerInfo } = await purchases.purchase({ rcPackage });
         return { kind: 'purchased', customerInfo: emit(customerInfo) };

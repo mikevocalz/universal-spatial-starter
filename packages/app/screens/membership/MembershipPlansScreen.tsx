@@ -59,7 +59,8 @@ export function MembershipPlansScreen() {
   const surface = capabilities?.surface;
   const headset = surface === 'xr_account_only';
   const unconfigured = billingStatus === 'unconfigured' || billingStatus === 'error' || surface === 'none';
-  const pkg = offering?.packages.find((p) => p.id === PLAN.packages[0]?.id) ?? offering?.packages[0] ?? null;
+  const annual = PLAN.packages.find((p) => p.period === 'P1Y');
+  const pkg = annual ? offering?.packages.find((p) => p.id === annual.id && p.period === annual.period) ?? null : null;
   const price = pkg?.priceString ?? null;
   const feature = PLAN.features.find((f) => f.id === paywallContext?.featureId);
   const busy = purchasePhase === 'purchasing' || purchasePhase === 'confirming';
