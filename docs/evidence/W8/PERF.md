@@ -5,7 +5,7 @@
 | Command | Result |
 | --- | --- |
 | `pnpm verify:routes` | PASS: 28 live routes match on mobile and web, including `/inbox/[id]`, `/consultations`, `/consultations/[id]/call` |
-| `pnpm turbo build typecheck lint` (CI's `ci` job step) | PASS: 41 of 41 tasks, exit 0; includes the Next production build of apps/web |
+| `pnpm turbo build typecheck lint` (CI's `ci` job step) | PASS: 43 of 43 tasks (after merging main through #75 and #77), exit 0; includes the Next production build of apps/web |
 | `npx expo export --platform ios` (apps/mobile) | PASS, exit 0 |
 | `npx expo export --platform android` (apps/mobile) | PASS, exit 0 |
 
