@@ -12,6 +12,7 @@
     "doctor": "node tooling/doctor.mjs",
     "env:init": "node tooling/env-init.mjs",
     "dev": "turbo dev",
+    "dev:stack": "turbo run dev --filter=web --filter=admin-vite --filter=medusa --filter=mobile",
     "dev:web": "pnpm --filter web dev",
     "dev:mobile": "pnpm --filter mobile dev",
     "dev:storybook": "pnpm --filter storybook dev",

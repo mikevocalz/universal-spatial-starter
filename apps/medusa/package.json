@@ -9,6 +9,7 @@
     "build": "medusa build",
     "start": "medusa start",
     "db:migrate": "medusa db:migrate",
+    "reconcile": "medusa exec ./src/scripts/reconcile-payload.ts",
     "seed": "medusa exec ./src/scripts/seed.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/admin",
     "lint": "eslint",

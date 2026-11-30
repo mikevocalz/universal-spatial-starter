@@ -61,11 +61,43 @@ pnpm dev:mobile      # Metro only, once a development build is installed
 
 The full walkthrough is in [Getting started](docs/GETTING_STARTED.md).
 
+## Run the whole stack locally
+
+`pnpm dev:stack` starts Medusa, the storefront with Payload and Better Auth, the Payload admin and the Expo dev server together, in one Turborepo session:
+
+| Process | URL |
+| --- | --- |
+| Storefront (`apps/web`) and the Payload API | http://localhost:3000, API at `/payload-api` |
+| Payload admin (`apps/admin-vite`) | http://localhost:5174/admin |
+| Medusa and Medusa Admin (`apps/medusa`) | http://localhost:9000, admin at `/app` |
+| Expo dev server (`apps/mobile`) | Metro on :8081. Open the development build on a simulator or phone (`pnpm ios` or `pnpm android` once) |
+
+It needs Postgres with two databases, one for Payload and one for Medusa. Set them up once:
+
+```bash
+docker run -d --name atelier-pg -p 5432:5432 \
+  -e POSTGRES_USER=user -e POSTGRES_PASSWORD=pass -e POSTGRES_DB=starter postgres:18
+docker exec atelier-pg createdb -U user medusa
+pnpm env:init                                    # .env.local, pointing at the starter database
+cp apps/medusa/.env.example apps/medusa/.env     # pointing at the medusa database
+pnpm db:migrate && pnpm --filter medusa db:migrate
+pnpm --filter medusa seed && pnpm --filter medusa seed:catalog
+```
+
+Then every day:
+
+```bash
+pnpm dev:stack
+```
+
+To have Medusa's products appear in Payload, give Medusa a Payload service account key (`PAYLOAD_SERVER_URL`, `PAYLOAD_API_KEY` in `apps/medusa/.env`) and run `pnpm seed --target payload` once; the steps are in [Backend](docs/BACKEND.md). Running, backing up and fixing the deployed stack is in [Operations](docs/OPERATIONS.md).
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Every app in watch mode through Turborepo, the admin and Medusa included |
+| `pnpm dev:stack` | Medusa, the storefront with Payload, the Payload admin and the Expo dev server, without Storybook |
 | `pnpm dev:web` · `pnpm dev:mobile` · `pnpm dev:storybook` | One app |
 | `pnpm ios` · `pnpm android` · `pnpm android:quest` · `pnpm android:pico` | Build and run a native development build |
 | `pnpm build` · `pnpm build:web` | Production build of everything, or of the web app |
@@ -136,6 +168,7 @@ Rename the app, swap the palette and copy, replace the catalog and drop the plat
 | [Customizing](docs/CUSTOMIZING.md) | [Platforms](docs/PLATFORMS.md) | [Testing](docs/TESTING.md) |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Rive](docs/RIVE.md) · [Motion](docs/KINETRELL_MOTION.md) · [Camera and XR](docs/CAMERA_AND_XR.md) | [Upgrading](docs/UPGRADING.md) |
 |  |  | [Merchant guide](docs/MERCHANT-GUIDE.md) |
+|  |  | [Operations](docs/OPERATIONS.md) |
 
 Decisions are recorded as [ADRs](docs/adr/). Contribution rules: [CONTRIBUTING.md](CONTRIBUTING.md). Instructions for coding agents: [AGENTS.md](AGENTS.md).
 
