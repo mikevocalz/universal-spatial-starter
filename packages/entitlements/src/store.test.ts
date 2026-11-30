@@ -40,16 +40,19 @@ function check(active: boolean): EntitlementCheck {
 function fakeAdapter(
   surface: BillingSurface,
   purchase: () => Promise<PurchaseOutcome>,
-  { identified = null }: { identified?: string | null } = {},
-): BillingAdapter & { loggedIn: string[]; loggedOut: () => number; calls: string[] } {
+  { identified = null, failLogIns = 0 }: { identified?: string | null; failLogIns?: number } = {},
+): BillingAdapter & { loggedIn: string[]; loggedOut: () => number; calls: string[]; purchasedAs: (string | null)[] } {
   let info = emptyInfo;
   const loggedIn: string[] = [];
   const calls: string[] = [];
   // Like the native SDK, configure({ appUserID: null }) keeps an id cached from an earlier run.
   let current: string | null = identified;
   let loggedOut = 0;
+  let logInFailures = failLogIns;
+  const purchasedAs: (string | null)[] = [];
   return {
     loggedIn,
+    purchasedAs,
     calls,
     loggedOut: () => loggedOut,
     capabilities: capabilitiesFor(surface),
@@ -60,6 +63,10 @@ function fakeAdapter(
     },
     logIn: async (id) => {
       loggedIn.push(id);
+      if (logInFailures > 0) {
+        logInFailures -= 1;
+        throw new BillingError('network', 'logIn failed');
+      }
       current = id;
       return info;
     },
@@ -71,6 +78,7 @@ function fakeAdapter(
     getOfferings: async () => ({ id: 'studio_plus_default', packages: [{ id: '$rc_annual', productId: 'atelier_studio_plus_annual', priceString: '$79.99', currencyCode: 'USD', period: 'P1Y', title: 'Studio+' }] }),
     purchasePackage: async () => {
       calls.push('purchasePackage');
+      purchasedAs.push(current);
       const outcome = await purchase();
       if (outcome.kind === 'purchased') info = outcome.customerInfo;
       return outcome;
@@ -408,4 +416,43 @@ test('headsets: status only, so the paywall falls back to the plans screen', asy
   assert.equal(await store.getState().presentPaywall({ featureId: 'lighting', source: 'premium_gate' }), false);
   await store.getState().loadOffering();
   assert.equal(store.getState().offeringPhase, 'unavailable');
+});
+
+test('a failed logIn on an account switch blocks purchase, restore and the paywall until a logIn succeeds', async () => {
+  const adapter = fakeAdapter('app_store', async () => ({ kind: 'cancelled' }), { failLogIns: 2 });
+  const store = createEntitlementsStore({ createAdapter: async () => adapter, appUserId: 'user_a' });
+  await store.getState().start();
+  // The switch's logIn fails: the SDK still follows user_a.
+  await store.getState().setAppUserId('user_b');
+  assert.equal(store.getState().signedIn, true);
+  // The purchase retries logIn once, that fails too, and nothing reaches checkout.
+  await store.getState().purchase('$rc_annual');
+  assert.deepEqual(adapter.purchasedAs, []);
+  assert.equal(store.getState().purchasePhase, 'failed');
+  assert.equal(store.getState().purchaseError, 'network');
+  // The next attempt's logIn succeeds, so checkout runs as user_b, never user_a.
+  await store.getState().purchase('$rc_annual');
+  assert.deepEqual(adapter.purchasedAs, ['user_b']);
+  assert.deepEqual(adapter.loggedIn, ['user_b', 'user_b', 'user_b']);
+});
+
+test('a failed logIn also blocks restore and the paywall', async () => {
+  const adapter = fakeAdapter('app_store', async () => ({ kind: 'cancelled' }), { failLogIns: 3 });
+  const store = createEntitlementsStore({ createAdapter: async () => adapter, appUserId: 'user_a' });
+  await store.getState().start();
+  await store.getState().setAppUserId('user_b');
+  await store.getState().restore();
+  assert.equal(store.getState().restorePhase, 'failed');
+  assert.equal(await store.getState().presentPaywall({ source: 'membership', featureId: null }), false);
+  assert.deepEqual(adapter.calls, []);
+});
+
+test('a purchase started during an account switch waits for it and runs as the new account', async () => {
+  const adapter = fakeAdapter('app_store', async () => ({ kind: 'cancelled' }));
+  const store = createEntitlementsStore({ createAdapter: async () => adapter, appUserId: 'user_a' });
+  await store.getState().start();
+  const switching = store.getState().setAppUserId('user_b');
+  const buying = store.getState().purchase('$rc_annual');
+  await Promise.all([switching, buying]);
+  assert.deepEqual(adapter.purchasedAs, ['user_b']);
 });
