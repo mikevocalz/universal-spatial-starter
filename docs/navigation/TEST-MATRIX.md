@@ -7,13 +7,15 @@
 | iPad portrait, landscape, split | automated: tablet policy keeps app-owned rail and puts Menu at its foot; Swift layout tests | NOT VERIFIED: rendered rail spacing, focus, Liquid Glass/reduced transparency |
 | Android foldables: Galaxy Z Fold, Pixel Fold, Surface Duo; cover, inner and intermediate postures | automated: closed/partially open/open layout cases preserve right rail; native symbol inventory | NOT VERIFIED: named emulators/hardware, predictive Back, TalkBack and state retention |
 | Android tablets, portrait/landscape/compact | automated: persistent rail, foot menu and app-theme config introspection | NOT VERIFIED: on-screen Material 3, 20/40 spacing and input |
-| Mobile and desktop web; 840 px transition | automated + local browser: route parity, mobile Home, the 839/840 cutoff and one desktop rail, 20/40 CSS px spacing, seven direct routes, first-visit consent with no hydration error | NOT VERIFIED on physical mobile or against production |
+| Mobile and desktop web | local browser: correct website masthead, footer and document scroll at five widths; no web rail or tab bar; keyboard menu, B1 Kinetrell reveal and room detail | NOT VERIFIED on physical mobile or against production |
 | Every device | automated coverage checks the branch passes typed navigation, path parity and layout where runs are recorded | NOT VERIFIED: performance measurements, full accessibility, cross-posture continuation, sensitive journeys and signed payments |
 
 Before release, capture an identified build, OS, posture, screen, and command/result on [W2's device checklist](../evidence/W2/DEVICES.md). Do not use the earlier handoff's iPhone screenshot as proof of this change or of system navigation. No performance number is inferred from source.
 
-## November 30, 2026 run
+## Earlier November 30, 2026 navigation run (web rail superseded)
 
 - **Exact code draft:** route files and registry agree (40 live/18 planned); 75 Node tests; 21 native Jest tests; no emit for mobile, web, app, and UI. The Swift navigation CI check passed independently.
 - **Local browser:** Chromium on the ATELIER local stack, 390/839/840/1440 CSS px. Verified one primary surface at each width, five canonical destinations, published Home products, Showroom link, Account/Inbox drawer links, measured 20/40 CSS px at 1440, and seven direct routes without a page error. In a fresh context the consent dock rendered after the shell hydrated. The local stack has existing handoff commits; this is not a production or physical device check.
-- Reproduce with a locally seeded web/Payload and Medusa stack: `node tooling/verification/atelier-navigation-web.cjs`. This script never submits payment.
+- Reproduce with a locally seeded web/Payload and Medusa stack: `node tooling/verification/atelier-website-smoke.cjs`. This script never submits payment.
+
+The [browser storefront contract](../design/ATELIER-WEBSITE.md) records the newer browser behavior and evidence.

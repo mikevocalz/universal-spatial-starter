@@ -6,7 +6,7 @@
 - [Customize the starter](../CUSTOMIZING.md)
 - [Implementation and references](../evidence/atelier-navigation/IMPLEMENTATION.md)
 
-**automated:** the product's public Home, Shop, Studio, Saved and Bag use the same typed registry on web and native. Published editorial content belongs to Home; Medusa continues to own catalog price and stock. Existing Account, Inbox and Showroom routes still resolve. This change does not replace checkout, account, membership, or provider configuration.
+**Automated:** Web and native share real routes but not chrome. The website uses [a storefront masthead and footer](../design/ATELIER-WEBSITE.md); native maintains its five destinations. Published editorial content belongs to Home; Medusa continues to own catalog price and stock. Existing Account, Inbox and Showroom routes still resolve. This change does not replace checkout, account, membership, or provider configuration.
 
 **NOT VERIFIED:** the device, accessibility, performance and system iPhone Duo gates are still open. See the linked test matrix rather than inferring device coverage from a typecheck.
 
