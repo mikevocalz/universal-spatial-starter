@@ -78,7 +78,8 @@
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test '**/*.test.ts'"
+    "test": "node --test '**/*.test.ts' && pnpm run test:native",
+    "test:native": "jest --config jest.config.js"
   },
   "dependencies": {
     "@acme/assets": "workspace:*",
@@ -108,13 +109,23 @@
   "devDependencies": {
     "@acme/config": "workspace:*",
     "@expo/dom-webview": "catalog:",
+    "@react-native/jest-preset": "catalog:",
     "@react-native/metro-config": "catalog:",
+    "@react-navigation/native": "catalog:",
+    "@storybook/react-vite": "catalog:",
+    "@testing-library/react-native": "catalog:",
+    "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "babel-preset-expo": "catalog:",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
+    "jest": "catalog:",
+    "jest-expo": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
+    "storybook": "catalog:",
+    "test-renderer": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {

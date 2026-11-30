@@ -1,5 +1,13 @@
 import type { Preview } from '@storybook/react-vite';
+import { sb } from 'storybook/test';
 import '../globals.css';
+
+// The packages/app commerce stories set the signed-in person per story
+// (packages/app/screens/__fixtures__/story-env.ts); the real client reads it
+// from Better Auth over the network. `spy` keeps the real exports for any
+// story that does not override them. The web build of the module is the one
+// the screens resolve (WEB_EXTENSIONS in main.ts).
+sb.mock(import('../../../packages/app/account/auth-client.web.ts'), { spy: true });
 
 const preview: Preview = {
   initialGlobals: { theme: 'dark', motion: 'full' },

@@ -96,7 +96,9 @@ function BuyBox({ detail }: { detail: ProductDetail }) {
   const error = useBag((s) => s.error);
   const variant = variantFor(detail, chosen);
   // An error from a change made elsewhere (the bag screen) is not this page's.
-  useEffect(() => bagStore.getState().clearError(), []);
+  useEffect(() => {
+    bagStore.getState().clearError();
+  }, []);
 
   const add = async () => {
     if (!variant?.available || busy) return;
