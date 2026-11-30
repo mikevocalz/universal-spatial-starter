@@ -118,6 +118,11 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
   let starting: Promise<void> | null = null;
   let unsubscribe: (() => void) | null = null;
   let appUserId: string | null | undefined = options.appUserId;
+  // The account the billing SDK is known to follow: set only once configure or
+  // logIn has succeeded for it, so a failed or unfinished switch never matches.
+  let identifiedAs: string | null | undefined;
+  // The SDK step of the latest account switch, which billing actions wait for.
+  let identitySwitch: Promise<void> = Promise.resolve();
   let serverRequest = 0;
   const warned = new Set<string>();
 
@@ -160,10 +165,33 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
       if (adapter.isAnonymous()) return;
       try {
         await adapter.logOut();
+        identifiedAs = null;
         set({ customerInfo: await adapter.getCustomerInfo() });
       } catch (error) {
         emitError('entitlements.sync', error);
       }
+    };
+
+    /**
+     * True only when the SDK follows the account that is signed in now. Waits for
+     * a switch in flight, retries a logIn that failed earlier, and stays false if
+     * that fails too, so a purchase or restore can never land on the previous
+     * account or an anonymous id.
+     */
+    const ensureIdentified = async (): Promise<boolean> => {
+      await identitySwitch;
+      const want = appUserId;
+      if (typeof want !== 'string' || !adapter || adapter.status !== 'ready' || !adapter.capabilities.customerInfo) return false;
+      if (identifiedAs === want) return true;
+      try {
+        const info = await adapter.logIn(want);
+        identifiedAs = want;
+        if (appUserId === want) set({ customerInfo: info });
+      } catch (error) {
+        emitError('entitlements.sync', error);
+        return false;
+      }
+      return appUserId === want;
     };
 
     const syncAfterPurchase = async () => {
@@ -194,8 +222,11 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
           try {
             adapter = await options.createAdapter();
             set({ capabilities: adapter.capabilities });
-            await adapter.configure({ appUserId });
+            const configuredAs = appUserId;
+            await adapter.configure({ appUserId: configuredAs });
             set({ billingStatus: adapter.status });
+            // configure with an id identifies the SDK as that account.
+            if (adapter.status === 'ready' && typeof configuredAs === 'string') identifiedAs = configuredAs;
             if (adapter.status !== 'ready') {
               set({ offeringPhase: adapter.capabilities.purchase ? 'unavailable' : 'idle' });
             } else if (adapter.capabilities.customerInfo) {
@@ -218,17 +249,25 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
         // An answer still in flight is for the previous account: drop it.
         serverRequest += 1;
         set({ signedIn: typeof next === 'string', server: null, serverPhase: options.fetchServer ? 'loading' : 'not_wired' });
-        await get().start();
-        if (next === null) await logOutIfIdentified();
-        else if (adapter?.status === 'ready' && adapter.capabilities.customerInfo) {
-          try {
-            const info = await adapter.logIn(next);
-            // A newer switch has taken over; its own logIn sets the customer.
-            if (appUserId === next) set({ customerInfo: info });
-          } catch (error) {
-            emitError('entitlements.sync', error);
+        const previous = identitySwitch;
+        const sdkStep = (async () => {
+          await previous;
+          await get().start();
+          if (next === null) await logOutIfIdentified();
+          else if (adapter?.status === 'ready' && adapter.capabilities.customerInfo) {
+            try {
+              const info = await adapter.logIn(next);
+              identifiedAs = next;
+              // A newer switch has taken over; its own logIn sets the customer.
+              if (appUserId === next) set({ customerInfo: info });
+            } catch (error) {
+              // identifiedAs keeps the old account, so billing stays blocked until a logIn succeeds.
+              emitError('entitlements.sync', error);
+            }
           }
-        }
+        })();
+        identitySwitch = sdkStep.catch(() => {});
+        await sdkStep;
         if (appUserId === next) await get().refreshServer();
       },
 
@@ -282,6 +321,7 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
         if (!signedIn()) return;
         await get().start();
         if (!signedIn() || !adapter || get().purchasePhase === 'purchasing' || get().purchasePhase === 'confirming') return;
+        if (!(await ensureIdentified())) return set({ purchasePhase: 'failed', purchaseError: 'network' });
         set({ purchasePhase: 'purchasing', purchaseError: null });
         emitEvent('subscription_checkout_started', { entitlement: plan.entitlementId, package: packageId, surface: surface(), context: get().paywallContext?.featureId ?? null });
         try {
@@ -300,6 +340,7 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
         if (!signedIn()) return;
         await get().start();
         if (!signedIn() || !adapter) return;
+        if (!(await ensureIdentified())) return set({ restorePhase: 'failed', restoreError: 'network' });
         set({ restorePhase: 'restoring', restoreError: null });
         try {
           const info = await adapter.restore();
@@ -320,6 +361,7 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
         if (!signedIn()) return false;
         await get().start();
         if (!signedIn() || !adapter || adapter.status !== 'ready' || !adapter.capabilities.paywall) return false;
+        if (!(await ensureIdentified())) return false;
         get().reportPaywallViewed(context.source);
         try {
           const outcome = await adapter.presentPaywall();

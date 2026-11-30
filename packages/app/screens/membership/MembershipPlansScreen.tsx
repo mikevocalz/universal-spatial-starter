@@ -63,6 +63,18 @@ export function MembershipPlansScreen() {
   const feature = PLAN.features.find((f) => f.id === paywallContext?.featureId);
   const busy = purchasePhase === 'purchasing' || purchasePhase === 'confirming';
   const canBuy = !!capabilities?.purchase && offeringPhase === 'ready' && !!pkg && !view.active;
+  // Paid but not yet confirmed by the server. Shown whatever the SDK's hint says,
+  // so an active-looking CustomerInfo never hides the wait or its retry.
+  const verifyingNotice =
+    purchasePhase === 'verifying' ? (
+      <Notice
+        tone="info"
+        title={copy.purchase.verifying.heading}
+        description={copy.purchase.verifying.body}
+        live="alert"
+        action={<ActionButton variant="secondary" label={copy.actions.checkAgain} onPress={() => void refreshServer()} />}
+      />
+    ) : null;
 
   return (
     <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
@@ -79,7 +91,7 @@ export function MembershipPlansScreen() {
 
           {view.active || view.state === 'billing_issue' ? (
             <>
-              <P className="my-0 font-sans text-lg text-text-secondary">{view.active ? copy.status.active.heading : copy.status.billing_issue.heading}</P>
+              {verifyingNotice ?? <P className="my-0 font-sans text-lg text-text-secondary">{view.active ? copy.status.active.heading : copy.status.billing_issue.heading}</P>}
               <ActionLink href={entryPath('account-membership')} label={copy.actions.backToMembership} variant="secondary" />
             </>
           ) : unconfigured ? (
@@ -120,15 +132,7 @@ export function MembershipPlansScreen() {
                 </View>
               )}
 
-              {purchasePhase === 'verifying' ? (
-                <Notice
-                  tone="info"
-                  title={copy.purchase.verifying.heading}
-                  description={copy.purchase.verifying.body}
-                  live="alert"
-                  action={<ActionButton variant="secondary" label={copy.actions.checkAgain} onPress={() => void refreshServer()} />}
-                />
-              ) : null}
+              {verifyingNotice}
               {purchasePhase === 'pending' ? <Notice tone="info" title={copy.purchase.pending.heading} description={copy.purchase.pending.body} live="alert" /> : null}
               {purchasePhase === 'cancelled' ? <LiveNote>{copy.purchase.cancelled}</LiveNote> : null}
               {purchasePhase === 'failed' ? <Notice tone="danger" title={copy.purchase.failed.heading} description={failureCopy(purchaseError)} live="alert" /> : null}
