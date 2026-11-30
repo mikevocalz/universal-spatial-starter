@@ -12,6 +12,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Alert, Button, Container, Heading, Skeleton, StatusBadge, Text, toast } from "@medusajs/ui"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { ReconcileReportPanel } from "../../../components/reconcile-report"
 import { errorText, sdk } from "../../../lib/sdk"
 import type { SyncRun, SyncStatusResponse } from "../../../lib/types"
 
@@ -139,51 +140,54 @@ const PayloadSettingsPage = () => {
   const running = status?.last_run?.state === "running"
 
   return (
-    <Container className="divide-y p-0">
-      <div className="flex items-start justify-between gap-x-4 px-6 py-4">
-        <div className="flex flex-col gap-y-1">
-          <Heading level="h2">Payload</Heading>
-          <Text size="small" className="text-ui-fg-subtle">
-            Product words, photographs and 3D models live in Payload. Medusa sends every product there on its own after each change. Sync now
-            checks every product at once, for example after Payload was down.
-          </Text>
+    <div className="flex flex-col gap-y-3">
+      <Container className="divide-y p-0">
+        <div className="flex items-start justify-between gap-x-4 px-6 py-4">
+          <div className="flex flex-col gap-y-1">
+            <Heading level="h2">Payload</Heading>
+            <Text size="small" className="text-ui-fg-subtle">
+              Product words, photographs and 3D models live in Payload. Medusa sends every product there on its own after each change. Sync now
+              checks every product at once, for example after Payload was down.
+            </Text>
+          </div>
+          <Button size="small" variant="secondary" className="shrink-0" onClick={() => void start()} isLoading={starting} disabled={!status?.configured || running || starting}>
+            {running ? "Syncing…" : "Sync now"}
+          </Button>
         </div>
-        <Button size="small" variant="secondary" className="shrink-0" onClick={() => void start()} isLoading={starting} disabled={!status?.configured || running || starting}>
-          {running ? "Syncing…" : "Sync now"}
-        </Button>
-      </div>
 
-      {loadError ? (
-        <div className="px-6 py-4">
-          <Alert variant="error" dismissible={false}>
-            Couldn&apos;t load the last sync: {loadError}{" "}
-            <button type="button" className="text-ui-fg-interactive underline" onClick={() => void watch()}>
-              Try again
-            </button>
-          </Alert>
-        </div>
-      ) : status === null ? (
-        <div className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Loading the last sync">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-      ) : !status.configured ? (
-        <div className="px-6 py-4">
-          <Alert variant="warning">
-            Payload is not connected, so products are not being sent there. Your developer sets PAYLOAD_SERVER_URL and PAYLOAD_API_KEY on the Medusa
-            server.
-          </Alert>
-        </div>
-      ) : status.last_run === null ? (
-        <div className="px-6 py-4">
-          <Text size="small" className="text-ui-fg-subtle">
-            No full sync has run yet. Products still reach Payload one by one as you change them.
-          </Text>
-        </div>
-      ) : (
-        <LastRun run={status.last_run} />
-      )}
-    </Container>
+        {loadError ? (
+          <div className="px-6 py-4">
+            <Alert variant="error" dismissible={false}>
+              Couldn&apos;t load the last sync: {loadError}{" "}
+              <button type="button" className="text-ui-fg-interactive underline" onClick={() => void watch()}>
+                Try again
+              </button>
+            </Alert>
+          </div>
+        ) : status === null ? (
+          <div className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Loading the last sync">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : !status.configured ? (
+          <div className="px-6 py-4">
+            <Alert variant="warning">
+              Payload is not connected, so products are not being sent there. Your developer sets PAYLOAD_SERVER_URL and PAYLOAD_API_KEY on the Medusa
+              server.
+            </Alert>
+          </div>
+        ) : status.last_run === null ? (
+          <div className="px-6 py-4">
+            <Text size="small" className="text-ui-fg-subtle">
+              No full sync has run yet. Products still reach Payload one by one as you change them.
+            </Text>
+          </div>
+        ) : (
+          <LastRun run={status.last_run} />
+        )}
+      </Container>
+      <ReconcileReportPanel />
+    </div>
   )
 }
 
