@@ -18,11 +18,21 @@ The reviewer also flagged the docs index row that said "a Node host and Redis fo
 
 ## Gates
 
-Typecheck, lint and the Medusa build, run on this branch with `TURBO_FORCE=true`. Results are in the PR body and below once the run finishes.
+Run locally on this branch after `git merge origin/main` (#63, #73), with `TURBO_FORCE=true`, Node 24.22.3, pnpm 12.22.0.
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Typecheck | `pnpm typecheck` | see below |
-| Lint | `pnpm lint` | see below |
-| Medusa build | `pnpm --filter medusa build` | see below |
+| Install | `pnpm install --frozen-lockfile` | PASS |
+| Typecheck | `pnpm typecheck` | PASS, 19 of 19 tasks |
+| Lint | `pnpm lint` | PASS, 19 of 19 tasks |
+| Medusa build | `pnpm --filter medusa build` | PASS (exit 0). The first attempt failed before compiling because this machine's SWC binding cache sat under a shared-writable volume; rerun with `SWC_NATIVE_BINDING_CACHE` set to a user-owned directory |
 | Tests | not run (owner instruction); see HANDOFF-TESTS.md | NOT VERIFIED |
+
+## CI (PR #76, run 46335581070)
+
+| Job | Result |
+| --- | --- |
+| ci, bundle-size, bundle-size-native (ios, android), swift-native-navigation | PASS |
+| medusa: install, typecheck, lint | PASS |
+| medusa: `pnpm --filter medusa test` | FAIL on both attempts, in `integration-tests/http/commerce.spec.ts` only: 3 of 137 tests on the first run (promotions, inventory, returns), 2 of 137 on the rerun (two inventory tests). Each failure is an unhandled `pg` error, "terminating connection due to administrator command" or "Connection terminated unexpectedly", while test databases are dropped under live pg-boss connections. A different set fails each run, and no test touches the reconcile. Not chased, per the owner instruction; listed in HANDOFF-TESTS.md |
+| medusa: `test:infra`, build, boot | Skipped by CI after the test step failed. The build passed locally (above) |

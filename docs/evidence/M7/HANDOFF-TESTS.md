@@ -55,6 +55,12 @@ Add `apps/medusa/integration-tests/http/reconcile.spec.ts` on `medusaIntegration
 | M4 | The runbooks' commands (`curl $PAYLOAD_SERVER_URL/auth/ok`, `curl $BETTER_AUTH_JWKS_URL`, `pg_dump`, `pg_restore`) on a staging environment | Each does what the runbook says | NOT VERIFIED |
 | M5 | Neon point-in-time restore of a staging branch, then a reconcile | Drift report matches the restored moment; a full sync clears it | NOT VERIFIED |
 
+## Existing suite: CI failure seen on this PR
+
+| # | Item | Status |
+| --- | --- | --- |
+| C1 | `integration-tests/http/commerce.spec.ts` failed twice in CI on PR #76 with unhandled `pg` connection-terminated errors (different tests each run: promotions, inventory, returns). Check whether it also flakes on `main` after #73, and whether the reconcile's migration script or job changes anything there. Command: `DB_HOST=... pnpm --filter medusa test -- integration-tests/http/commerce.spec.ts`, several times | NOT VERIFIED |
+
 ## Failure drills (Prompt 3, section 8)
 
 | # | Drill | Status |
