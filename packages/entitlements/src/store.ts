@@ -8,15 +8,23 @@ import {
   type BillingErrorCode,
   type BillingOffering,
   type BillingStatus,
+  type BillingSurface,
   type PlanConfig,
 } from '@acme/billing';
 import type { EntitlementCheck } from './contract.ts';
 import type { ServerEntitlementResult } from './server-client.ts';
 import { accessFor, chooseEntitlementView, type EntitlementAccess, type EntitlementView } from './state.ts';
 
-/** Product events the provider reports. Names match the analytics plan; the app forwards them. */
-export type EntitlementsEventName = 'paywall_viewed' | 'premium_feature_selected' | 'subscription_checkout_started' | 'subscription_restored';
-export type EntitlementsEventProps = Readonly<Record<string, string | number | boolean | null>>;
+/**
+ * Product events the provider reports, in the @acme/analytics registry's
+ * names and property shapes (packages/analytics/src/core/events.ts), so the
+ * app can forward them to `capture` as they are. Client events only: a
+ * restore, like an activation, is counted by the server from the RevenueCat
+ * webhook (`subscription_restored` is server-only), so the store emits none
+ * for it. store.test.ts checks every emission against the registry.
+ */
+export type EntitlementsEventName = 'paywall_viewed' | 'premium_feature_selected' | 'subscription_checkout_started';
+export type EntitlementsEventProps = Readonly<Record<string, string | number | boolean>>;
 export type EntitlementsErrorDomain = 'purchase.revenuecat' | 'entitlements.sync';
 
 export interface EntitlementsCallbacks {
@@ -111,6 +119,20 @@ function sanitized(error: unknown): Error {
 }
 
 const codeOf = (error: unknown): BillingErrorCode => (error instanceof BillingError ? error.code : 'unknown');
+
+/** The registry's `store` for a surface that can sell, or null (headsets and unconfigured builds sell nothing). */
+function analyticsStore(surface: BillingSurface | 'none'): 'app_store' | 'play_store' | 'web' | null {
+  switch (surface) {
+    case 'app_store':
+      return 'app_store';
+    case 'play_store':
+      return 'play_store';
+    case 'web_billing':
+      return 'web';
+    default:
+      return null;
+  }
+}
 
 export function createEntitlementsStore(options: CreateEntitlementsStoreOptions): EntitlementsStore {
   const plan = options.plan ?? STUDIO_PLUS;
@@ -323,7 +345,11 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
         if (!signedIn() || !adapter || get().purchasePhase === 'purchasing' || get().purchasePhase === 'confirming') return;
         if (!(await ensureIdentified())) return set({ purchasePhase: 'failed', purchaseError: 'network' });
         set({ purchasePhase: 'purchasing', purchaseError: null });
-        emitEvent('subscription_checkout_started', { entitlement: plan.entitlementId, package: packageId, surface: surface(), context: get().paywallContext?.featureId ?? null });
+        const checkoutStore = analyticsStore(surface());
+        const placement = get().paywallContext?.source;
+        if (checkoutStore !== null) {
+          emitEvent('subscription_checkout_started', { plan_id: plan.entitlementId, store: checkoutStore, ...(placement ? { placement } : {}) });
+        }
         try {
           const outcome = await adapter.purchasePackage(packageId);
           if (outcome.kind === 'cancelled') return set({ purchasePhase: 'cancelled' });
@@ -348,7 +374,6 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
           await get().refreshServer();
           const active = get().view().active;
           set({ restorePhase: active ? 'restored' : 'nothing_found' });
-          emitEvent('subscription_restored', { entitlement: plan.entitlementId, active, surface: surface() });
         } catch (error) {
           set({ restorePhase: 'failed', restoreError: codeOf(error) });
           emitError('purchase.revenuecat', error);
@@ -369,7 +394,6 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
           if (outcome === 'purchased' || outcome === 'restored') {
             set({ customerInfo: await adapter.getCustomerInfo() });
             await syncAfterPurchase();
-            if (outcome === 'restored') emitEvent('subscription_restored', { entitlement: plan.entitlementId, active: get().view().active, surface: surface() });
           }
           return true;
         } catch (error) {
@@ -383,11 +407,12 @@ export function createEntitlementsStore(options: CreateEntitlementsStoreOptions)
       },
 
       reportFeatureSelected(featureId) {
-        emitEvent('premium_feature_selected', { entitlement: plan.entitlementId, feature: featureId, active: get().view().active });
+        // `gated`: the feature did not open for this person (only the server grants once it is wired).
+        emitEvent('premium_feature_selected', { feature: featureId, gated: get().access() !== 'granted' });
       },
 
       reportPaywallViewed(source) {
-        emitEvent('paywall_viewed', { entitlement: plan.entitlementId, source, feature: get().paywallContext?.featureId ?? null, surface: surface() });
+        emitEvent('paywall_viewed', { placement: source });
       },
 
       async manage() {
