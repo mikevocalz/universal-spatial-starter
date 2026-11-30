@@ -6,7 +6,10 @@ import { FloorPlanCanvas, type FloorPlanColors, type FloorPlanPiece } from '@acm
 import { View } from '@acme/ui/tw';
 import { boxOf, overlapping, rotatedExtent, type RoomProject } from './room';
 
+/** Theme colours are `#rrggbb` (packages/theme/tokens.ts); the alpha byte is appended. */
 const withAlpha = (hex: string, alpha: number) => `${hex.slice(0, 7)}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
+/** Extra reach around each footprint, in layout px, so a small piece is still easy to pick up. */
+const HIT_SLOP_PX = 12;
 
 function planColors(scheme: 'light' | 'dark'): FloorPlanColors {
   return {
@@ -63,10 +66,11 @@ export function FloorPlan({
   const toMm = (event: GestureResponderEvent) => ({ x: event.nativeEvent.locationX / scale, y: event.nativeEvent.locationY / scale });
 
   const hit = (x: number, y: number) => {
+    const slop = HIT_SLOP_PX / scale;
     // Topmost first: later pieces draw over earlier ones.
     for (let i = placements.length - 1; i >= 0; i--) {
       const box = boxOf(placements[i]!);
-      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return placements[i]!;
+      if (x >= box.left - slop && x <= box.right + slop && y >= box.top - slop && y <= box.bottom + slop) return placements[i]!;
     }
     return null;
   };
@@ -124,7 +128,8 @@ export function FloorPlan({
           onResponderMove={onMoveTouch}
           onResponderRelease={onRelease}
           onResponderTerminate={onRelease}
-          className="touch-none select-none"
+          // Touch scrolling stops only while a piece is held, so the page still scrolls over empty floor.
+          className={drag ? 'touch-none select-none' : 'select-none'}
         >
           <FloorPlanCanvas roomWidthMm={size.widthMm} roomDepthMm={size.depthMm} pieces={pieces} width={width} colors={planColors(scheme)} />
         </View>

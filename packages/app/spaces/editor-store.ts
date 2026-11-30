@@ -42,18 +42,22 @@ export interface EditorState {
   readonly save: SaveState;
   readonly bag: BagState;
   readonly pickerOpen: boolean;
+  /** Bumped by every edit, size text included; a save compares it to tell whether the customer kept editing. */
+  readonly version: number;
+  /** The last move, turn, add or removal, for the screen reader live region. */
+  readonly announcement: string;
 }
 
 const draftOf = (size: RoomSize): SizeDraft => ({ widthMm: formatFeetInches(size.widthMm), depthMm: formatFeetInches(size.depthMm), heightMm: formatFeetInches(size.heightMm) });
 
 export function createEditorStore(project: RoomProject): StoreApi<EditorState> {
-  return createStore<EditorState>(() => ({ project, sizeDraft: draftOf(project.size), selected: null, dirty: false, save: { kind: 'idle' }, bag: { kind: 'idle' }, pickerOpen: false }));
+  return createStore<EditorState>(() => ({ project, sizeDraft: draftOf(project.size), selected: null, dirty: false, save: { kind: 'idle' }, bag: { kind: 'idle' }, pickerOpen: false, version: 0, announcement: '' }));
 }
 
 type Store = StoreApi<EditorState>;
 
 const edit = (store: Store, fn: (project: RoomProject) => RoomProject) =>
-  store.setState((s) => ({ project: fn(s.project), dirty: true, save: s.save.kind === 'saving' ? s.save : { kind: 'idle' }, bag: { kind: 'idle' } }));
+  store.setState((s) => ({ project: fn(s.project), dirty: true, version: s.version + 1, save: s.save.kind === 'saving' ? s.save : { kind: 'idle' }, bag: { kind: 'idle' } }));
 
 const editPiece = (store: Store, key: string, fn: (p: Placement, project: RoomProject) => Placement) =>
   edit(store, (project) => ({ ...project, placements: project.placements.map((p) => (p.key === key ? fn(p, project) : p)) }));
@@ -68,13 +72,21 @@ export const editor = {
   setNotes(store: Store, notes: string) {
     edit(store, (p) => ({ ...p, notes }));
   },
-  /** Applies the size fields once all three are valid; until then only the text changes. */
+  /** Records the size text as typed. Nothing moves until the field is left (`commitSize`), so a half-typed length never shrinks the room. */
   setSizeDraft(store: Store, patch: Partial<SizeDraft>) {
-    const draft = { ...store.getState().sizeDraft, ...patch };
-    store.setState({ sizeDraft: draft });
-    if (sizeProblems(draft).length > 0) return;
+    store.setState((s) => ({ sizeDraft: { ...s.sizeDraft, ...patch }, version: s.version + 1, dirty: true }));
+  },
+  /** Applies the size fields once all three are valid, refitting pieces inside the new walls. */
+  commitSize(store: Store): boolean {
+    const draft = store.getState().sizeDraft;
+    if (sizeProblems(draft).length > 0) return false;
     const size = { widthMm: parseFeetInches(draft.widthMm)!, depthMm: parseFeetInches(draft.depthMm)!, heightMm: parseFeetInches(draft.heightMm)! };
-    edit(store, (p) => refit(p, size));
+    const current = store.getState().project.size;
+    if (size.widthMm !== current.widthMm || size.depthMm !== current.depthMm || size.heightMm !== current.heightMm) edit(store, (p) => refit(p, size));
+    return true;
+  },
+  announce(store: Store, announcement: string) {
+    store.setState({ announcement });
   },
   setShared(store: Store, sharedWithDesigner: boolean) {
     edit(store, (p) => ({ ...p, sharedWithDesigner }));
@@ -128,14 +140,25 @@ export const editor = {
   setMaterial(store: Store, key: string, materialKey: string) {
     editPiece(store, key, (p) => ({ ...p, materialKey }));
   },
-  /** After a save: the server's copy becomes the room, unless the customer kept editing meanwhile. */
-  saved(store: Store, project: RoomProject, editedDuringSave: boolean) {
-    store.setState((s) => ({
-      project: editedDuringSave ? { ...s.project, id: project.id, updatedAt: project.updatedAt } : project,
-      sizeDraft: editedDuringSave ? s.sizeDraft : draftOf(project.size),
-      dirty: editedDuringSave,
-      save: { kind: 'saved', at: project.updatedAt ?? new Date().toISOString() },
-    }));
+  /**
+   * After a save: the server's copy becomes the room, unless the customer
+   * kept editing meanwhile (`sentVersion` is the version the save carried).
+   * The server gives placements new row ids; the selection follows its
+   * piece by position, which the server keeps.
+   */
+  saved(store: Store, project: RoomProject, sentVersion: number) {
+    store.setState((s) => {
+      const editedDuringSave = s.version !== sentVersion;
+      if (editedDuringSave) return { project: { ...s.project, id: project.id, updatedAt: project.updatedAt }, dirty: true, save: { kind: 'saved', at: project.updatedAt ?? '' } };
+      const index = s.project.placements.findIndex((p) => p.key === s.selected);
+      return {
+        project,
+        sizeDraft: draftOf(project.size),
+        selected: index >= 0 ? (project.placements[index]?.key ?? null) : null,
+        dirty: false,
+        save: { kind: 'saved', at: project.updatedAt ?? '' },
+      };
+    });
   },
 };
 

@@ -22,6 +22,7 @@ export const configuratorCopy = {
   adding: 'Adding',
   added: (count: number) => (count === 1 ? 'Added to your bag.' : `${count} added to your bag.`),
   refused: (reason: string) => `Not added: ${reason}`,
+  addFailed: 'The bag did not answer. Try again.',
   viewBag: 'View bag',
   viewInRoom: 'View in your room',
   backToProduct: 'Back to the product',

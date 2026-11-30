@@ -17,32 +17,66 @@ export const secondaryAction =
 /**
  * The AR session's life on a phone screen: support check, the camera primer
  * before the system prompt (viroreact-comfort-safety-privacy §6.2), and a
- * pause whenever the app leaves the foreground, which unmounts the AR view
- * and so turns the camera off. Coming back needs a tap on Resume; the
+ * pause whenever the app goes to the background, which unmounts the AR view
+ * and so turns the camera off. System permission prompts do not count. Coming back needs a tap on Resume; the
  * session never restarts behind the customer's back.
  */
 export function useARPhase() {
-  const store = useInstanceStore<{ phase: ARPhase }>(() => ({ phase: 'checking' }));
+  const store = useInstanceStore<{ phase: ARPhase; asking: boolean }>(() => ({ phase: 'checking', asking: false }));
   const phase = useStore(store, (s) => s.phase);
+
+  /** Applies a result only while the app is in front, so the camera never starts behind the customer's back. */
+  const settle = (next: ARPhase) => store.setState({ phase: next === 'running' && AppState.currentState !== 'active' ? 'paused' : next });
+
+  /** System prompts (camera, photos) move iOS to `inactive` and Android to `background`; those are not the customer leaving. */
+  const ask = async <T,>(prompt: () => Promise<T>): Promise<T> => {
+    store.setState({ asking: true });
+    try {
+      return await prompt();
+    } finally {
+      store.setState({ asking: false });
+    }
+  };
 
   useEffect(() => {
     let live = true;
     void (async () => {
-      const next: ARPhase = !(await arSupported()) ? 'unsupported' : (await cameraGranted()) ? 'running' : 'primer';
-      if (live) store.setState({ phase: next });
+      try {
+        const next: ARPhase = !(await arSupported()) ? 'unsupported' : (await cameraGranted()) ? 'running' : 'primer';
+        if (live) settle(next);
+      } catch {
+        if (live) settle('unsupported');
+      }
     })();
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active' && store.getState().phase === 'running') store.setState({ phase: 'paused' });
+      const { phase: current, asking } = store.getState();
+      if (asking) return;
+      // `inactive` alone (Control Center, a notification pulled down) keeps the session; leaving for the background ends it.
+      if (state === 'background' && current === 'running') store.setState({ phase: 'paused' });
     });
     return () => {
       live = false;
       subscription.remove();
     };
+    // settle reads only the store and AppState.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
 
-  const allow = async () => store.setState({ phase: (await requestCamera()) ? 'running' : 'denied' });
-  const resume = async () => store.setState({ phase: (await cameraGranted()) ? 'running' : 'denied' });
-  return { phase, allow, resume };
+  const allow = async () => {
+    try {
+      settle((await ask(requestCamera)) ? 'running' : 'denied');
+    } catch {
+      settle('denied');
+    }
+  };
+  const resume = async () => {
+    try {
+      settle((await cameraGranted()) ? 'running' : 'denied');
+    } catch {
+      settle('denied');
+    }
+  };
+  return { phase, allow, resume, ask };
 }
 
 function Panel({ heading, body, children }: { heading: string; body: string; children?: ReactNode }) {

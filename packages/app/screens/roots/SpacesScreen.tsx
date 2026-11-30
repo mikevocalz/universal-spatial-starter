@@ -10,6 +10,7 @@ import { auth, entitlementsTransport } from '../../account/auth-client';
 import { spacesCopy } from '../../copy/spaces';
 import { entryPath } from '../../navigation/registry';
 import { roomSummary, type RoomProject } from '../../spaces/room';
+import { useRoomsChanged } from '../../spaces/rooms-changed';
 import { listRooms, type RoomsFailure } from '../../spaces/rooms-client';
 import { ActionButton, SessionSkeleton } from '../account/parts';
 
@@ -54,6 +55,7 @@ function RoomList() {
   const store = useInstanceStore<{ load: ListLoad; attempt: number }>(() => ({ load: { state: 'loading' }, attempt: 0 }));
   const load = useStore(store, (s) => s.load);
   const attempt = useStore(store, (s) => s.attempt);
+  const changed = useRoomsChanged((s) => s.version);
 
   useEffect(() => {
     let active = true;
@@ -64,7 +66,7 @@ function RoomList() {
     return () => {
       active = false;
     };
-  }, [store, attempt]);
+  }, [store, attempt, changed]);
 
   if (load.state === 'loading') return <SessionSkeleton label={spacesCopy.loading} />;
   if (load.state === 'failed') {
@@ -120,6 +122,7 @@ function StartRoom({ hasRoom }: { hasRoom: boolean }) {
       entitlement="studio_plus"
       feature="unlimited-rooms"
       onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
+      pending={<Text className="font-sans text-base text-text-muted">{spacesCopy.limitChecking}</Text>}
       locked={({ verifying, openPaywall }) => (
         <Section aria-labelledby="spaces-limit" className="max-w-content-measure gap-3 border-t border-border pt-8">
           <H2 id="spaces-limit" className="my-0 font-display text-xl font-semibold text-text">{verifying ? spacesCopy.limitChecking : spacesCopy.limitHeading}</H2>

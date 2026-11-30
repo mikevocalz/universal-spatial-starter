@@ -19,7 +19,8 @@ function chosenMaterial(product: ProductView, requested: string | undefined) {
   return product.materials.find((m) => m.key === requested) ?? product.materials[0] ?? null;
 }
 
-function Controls({ product, materialKey, materialName, store, stage }: {
+function Controls({ product, materialKey, materialName, store, stage, ask }: {
+  ask: <T>(prompt: () => Promise<T>) => Promise<T>;
   product: ProductView;
   materialKey: string | null;
   materialName: string | null;
@@ -47,13 +48,18 @@ function Controls({ product, materialKey, materialName, store, stage }: {
             : arCopy.placedHint;
 
   const snapshot = async () => {
+    if (ui.getState().busy) return;
     ui.setState({ busy: true, notice: null });
-    if (!(await requestPhotoSave())) {
-      ui.setState({ busy: false, notice: { tone: 'problem', text: arCopy.photosDenied } });
-      return;
+    try {
+      if (!(await ask(requestPhotoSave))) {
+        ui.setState({ busy: false, notice: { tone: 'problem', text: arCopy.photosDenied } });
+        return;
+      }
+      const saved = (await stage.current?.snapshot(`atelier-${product.handle}-${Date.now()}`)) === true;
+      ui.setState({ busy: false, notice: saved ? { tone: 'ok', text: arCopy.snapshotSaved } : { tone: 'problem', text: arCopy.snapshotFailed } });
+    } catch {
+      ui.setState({ busy: false, notice: { tone: 'problem', text: arCopy.snapshotFailed } });
     }
-    const saved = (await stage.current?.snapshot(`atelier-${product.handle}-${Date.now()}`)) === true;
-    ui.setState({ busy: false, notice: saved ? { tone: 'ok', text: arCopy.snapshotSaved } : { tone: 'problem', text: arCopy.snapshotFailed } });
   };
 
   const addToBag = async () => {
@@ -98,7 +104,7 @@ function Controls({ product, materialKey, materialName, store, stage }: {
 }
 
 function PlaceProduct({ product, material }: { product: ProductView; material?: string }) {
-  const { phase, allow, resume } = useARPhase();
+  const { phase, allow, resume, ask } = useARPhase();
   const stage = useRef<ARStageHandle | null>(null);
   const store = useInstanceStore(() => ({ ar: createProductARStore() })).getState().ar;
   // A resumed session starts clean: the old anchors died with the camera.
@@ -134,7 +140,7 @@ function PlaceProduct({ product, material }: { product: ProductView; material?: 
   return (
     <View className="flex-1 bg-surface-sunken">
       <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: product.model, surface: product.arPlacement, store }} />
-      <Controls product={product} materialKey={chosen?.key ?? null} materialName={chosen?.name ?? null} store={store} stage={stage} />
+      <Controls product={product} materialKey={chosen?.key ?? null} materialName={chosen?.name ?? null} store={store} stage={stage} ask={ask} />
     </View>
   );
 }

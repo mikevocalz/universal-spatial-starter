@@ -1,5 +1,5 @@
 'use client';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 // Image is used only for its static resolveAssetSource (a Metro asset id to a URI), never rendered.
 // eslint-disable-next-line no-restricted-imports
 import { Image, Platform, useColorScheme } from 'react-native';
@@ -86,9 +86,16 @@ function Configurator({ product }: { product: ProductView & { model: NonNullable
   const addToBag = async () => {
     if (!picked || store.getState().adding) return;
     store.setState({ adding: true, outcome: null });
-    const result = await addLinesToBag([{ productId: product.id, handle: product.handle, materialKey: picked.key, quantity: 1 }]);
-    store.setState({ adding: false, outcome: result });
+    try {
+      const result = await addLinesToBag([{ productId: product.id, handle: product.handle, materialKey: picked.key, quantity: 1 }]);
+      store.setState({ adding: false, outcome: result });
+    } catch {
+      // The sink is the network cart once M6 installs it; a failed add says so and leaves the button usable.
+      const line = { productId: product.id, handle: product.handle, materialKey: picked.key, quantity: 1 };
+      store.setState({ adding: false, outcome: { added: 0, refused: [{ line, reason: copy.addFailed }] } });
+    }
   };
+  const onBackendChange = useCallback((next: ThreeBackend | null) => store.setState({ backend: next ?? 'none' }), [store]);
 
   const viroFallback = (body: string) => (
     <View className="gap-3">
@@ -119,7 +126,7 @@ function Configurator({ product }: { product: ProductView & { model: NonNullable
                 load={loadScene}
                 params={params}
                 accessibilityLabel={copy.canvasLabel(product.title, picked?.name ?? product.title)}
-                onBackendChange={(next) => store.setState({ backend: next ?? 'none' })}
+                onBackendChange={onBackendChange}
               />
               {status === 'loading' ? (
                 <View className="pointer-events-none absolute inset-0 items-center justify-center">

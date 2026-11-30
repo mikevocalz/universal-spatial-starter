@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
@@ -16,10 +16,14 @@ import { addLinesToBag } from './bag-handoff';
 import { createEditorStore, editor, sizeProblems, type EditorState } from './editor-store';
 import { FloorPlan } from './FloorPlan';
 import { fetchPlaceable, type PlaceableLoad } from './placeable';
-import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, roomBagLines, type MeasuredWith, type Placement, type RoomProject, type RoomSize } from './room';
+import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, roomBagLines, type MeasuredWith, type Placement, type RoomSize } from './room';
+import { roomsChanged } from './rooms-changed';
 import { deleteRoom, getRoom, saveRoom, type RoomsFailure } from './rooms-client';
 
 type Editor = StoreApi<EditorState>;
+
+/** Editors handed from /spaces/new to /spaces/<id> after their first save, so the route change does not reload the room. */
+const handedOver = new Map<string, Editor>();
 type RoomLoad = { readonly state: 'loading' } | { readonly state: 'ready'; readonly store: Editor } | { readonly state: 'failed'; readonly failure: RoomsFailure };
 
 /** What `/spaces/new` starts from: the AR measure screen hands over width, depth and height. */
@@ -49,6 +53,16 @@ export function RoomEditorScreen({ id, seed }: { id: string; seed?: NewRoomSeed 
 
   useEffect(() => {
     if (!signedIn) return;
+    // A session refresh signs the screen out and back in; the open room and its unsaved edits stay.
+    const current = loader.getState().load;
+    if (current.state === 'ready' && (id === 'new' || current.store.getState().project.id === id)) return;
+    // The first save of a new room moves to /spaces/<id>; the editor that saved it carries on.
+    const carried = handedOver.get(id);
+    if (carried) {
+      handedOver.delete(id);
+      loader.setState({ load: { state: 'ready', store: carried } });
+      return;
+    }
     if (id === 'new') {
       const base = emptyProject(spacesCopy.nameDefault);
       const size = {
@@ -157,9 +171,9 @@ function RoomDetails({ store }: { store: Editor }) {
       <H2 id="room-size" className="my-0 font-display text-xl font-semibold text-text">{spacesCopy.sizeHeading}</H2>
       {project.measuredWith === 'ar-plane' ? <Text className="font-sans text-sm text-text-muted">{spacesCopy.measuredWithAr}</Text> : null}
       <View className="gap-4 sm:flex-row">
-        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.widthLabel} hint={spacesCopy.lengthHint} value={draft.widthMm} error={errorFor('widthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { widthMm: text })} />
-        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.depthLabel} value={draft.depthMm} error={errorFor('depthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { depthMm: text })} />
-        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.heightLabel} value={draft.heightMm} error={errorFor('heightMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { heightMm: text })} />
+        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.widthLabel} hint={spacesCopy.lengthHint} value={draft.widthMm} error={errorFor('widthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { widthMm: text })} onBlur={() => editor.commitSize(store)} />
+        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.depthLabel} value={draft.depthMm} error={errorFor('depthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { depthMm: text })} onBlur={() => editor.commitSize(store)} />
+        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.heightLabel} value={draft.heightMm} error={errorFor('heightMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { heightMm: text })} onBlur={() => editor.commitSize(store)} />
       </View>
       <Textarea label={spacesCopy.notesLabel} maxLength={2000} value={project.notes} onChangeText={(text: string) => editor.setNotes(store, text)} />
       <View className="gap-1">
@@ -174,6 +188,7 @@ function PieceList({ store, clashes }: { store: Editor; clashes: ReadonlySet<str
   const placements = useStore(store, (s) => s.project.placements);
   const selected = useStore(store, (s) => s.selected);
   const pickerOpen = useStore(store, (s) => s.pickerOpen);
+  const announcement = useStore(store, (s) => s.announcement);
   return (
     <Section aria-labelledby="room-pieces" className={BOX}>
       <View className="flex-row flex-wrap items-center justify-between gap-3">
@@ -181,6 +196,7 @@ function PieceList({ store, clashes }: { store: Editor; clashes: ReadonlySet<str
         <ActionButton look="secondary" title={pickerOpen ? spacesCopy.pickerClose : spacesCopy.addPiece} onPress={() => editor.openPicker(store, !pickerOpen)} />
       </View>
       {pickerOpen ? <Picker store={store} /> : null}
+      <LiveStatus>{announcement ? <Text className="sr-only">{announcement}</Text> : null}</LiveStatus>
       <View role="list" className="gap-3">
         {placements.map((piece) => (
           <PieceRow key={piece.key} store={store} piece={piece} selected={piece.key === selected} clash={clashes.has(piece.key)} />
@@ -193,9 +209,15 @@ function PieceList({ store, clashes }: { store: Editor; clashes: ReadonlySet<str
 function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Placement; selected: boolean; clash: boolean }) {
   const router = useRouter();
   const options = piece.materials.map((m) => ({ value: m.key, label: m.name }));
+  /** Runs an edit, then says where the piece is now. */
+  const act = (run: () => void) => {
+    run();
+    const moved = store.getState().project.placements.find((p) => p.key === piece.key);
+    if (moved) editor.announce(store, `${moved.title}: ${spacesCopy.position(moved.xMm, moved.yMm, moved.rotationDeg)}`);
+  };
   return (
     <View role="listitem" className={`gap-3 border px-4 py-3 ${selected ? 'border-accent bg-surface-raised' : 'border-border bg-surface'}`}>
-      <Pressable role="button" aria-pressed={selected} aria-label={spacesCopy.select(piece.title)} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 justify-center gap-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <Pressable role="button" aria-pressed={selected} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 justify-center gap-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         <Text className="font-display text-lg font-semibold text-text">{piece.title}</Text>
         <Text className="font-sans text-sm tabular-nums text-text-muted">{spacesCopy.position(piece.xMm, piece.yMm, piece.rotationDeg)}</Text>
         {clash ? <Text className="font-sans text-sm font-semibold text-danger">{spacesCopy.overlaps}</Text> : null}
@@ -204,17 +226,18 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
         <View className="gap-3">
           {options.length > 0 ? <Select label={spacesCopy.materialLabel} options={options} value={piece.materialKey} onValueChange={(value: string) => editor.setMaterial(store, piece.key, value)} /> : null}
           <View className="flex-row flex-wrap gap-2">
-            <Small label={spacesCopy.moveLeft} onPress={() => editor.nudge(store, piece.key, -NUDGE_MM, 0)} />
-            <Small label={spacesCopy.moveRight} onPress={() => editor.nudge(store, piece.key, NUDGE_MM, 0)} />
-            <Small label={spacesCopy.moveUp} onPress={() => editor.nudge(store, piece.key, 0, -NUDGE_MM)} />
-            <Small label={spacesCopy.moveDown} onPress={() => editor.nudge(store, piece.key, 0, NUDGE_MM)} />
-            <Small label={spacesCopy.turnLeft} onPress={() => editor.rotate(store, piece.key, -FREE_ROTATION_STEP)} />
-            <Small label={spacesCopy.turnRight} onPress={() => editor.rotate(store, piece.key, FREE_ROTATION_STEP)} />
+            <Small label={spacesCopy.moveLeft} onPress={() => act(() => editor.nudge(store, piece.key, -NUDGE_MM, 0))} />
+            <Small label={spacesCopy.moveRight} onPress={() => act(() => editor.nudge(store, piece.key, NUDGE_MM, 0))} />
+            <Small label={spacesCopy.moveUp} onPress={() => act(() => editor.nudge(store, piece.key, 0, -NUDGE_MM))} />
+            <Small label={spacesCopy.moveDown} onPress={() => act(() => editor.nudge(store, piece.key, 0, NUDGE_MM))} />
+            <Small label={spacesCopy.turnLeft} onPress={() => act(() => editor.rotate(store, piece.key, -FREE_ROTATION_STEP))} />
+            <Small label={spacesCopy.turnRight} onPress={() => act(() => editor.rotate(store, piece.key, FREE_ROTATION_STEP))} />
           </View>
           <PremiumGate
             entitlement="studio_plus"
             feature="advanced-editor"
             onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
+            pending={<Text className="font-sans text-sm text-text-muted">{spacesCopy.fineChecking}</Text>}
             locked={({ verifying, openPaywall }) => (
               <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                 <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? spacesCopy.fineChecking : spacesCopy.fineLocked}</Text>
@@ -222,11 +245,17 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
             )}
           >
             <View className="flex-row flex-wrap gap-2">
-              <Small label={spacesCopy.turnFineLeft} onPress={() => editor.rotate(store, piece.key, -ADVANCED_ROTATION_STEP, ADVANCED_ROTATION_STEP)} />
-              <Small label={spacesCopy.turnFineRight} onPress={() => editor.rotate(store, piece.key, ADVANCED_ROTATION_STEP, ADVANCED_ROTATION_STEP)} />
+              <Small label={spacesCopy.turnFineLeft} onPress={() => act(() => editor.rotate(store, piece.key, -ADVANCED_ROTATION_STEP, ADVANCED_ROTATION_STEP))} />
+              <Small label={spacesCopy.turnFineRight} onPress={() => act(() => editor.rotate(store, piece.key, ADVANCED_ROTATION_STEP, ADVANCED_ROTATION_STEP))} />
             </View>
           </PremiumGate>
-          <Small label={spacesCopy.remove} onPress={() => editor.remove(store, piece.key)} />
+          <Small
+            label={spacesCopy.remove}
+            onPress={() => {
+              editor.remove(store, piece.key);
+              editor.announce(store, spacesCopy.removed(piece.title));
+            }}
+          />
         </View>
       ) : null}
     </View>
@@ -258,7 +287,7 @@ function Picker({ store }: { store: Editor }) {
   }, [local, attempt]);
 
   return (
-    <View aria-label={spacesCopy.pickerHeading} className="gap-3 border border-border bg-surface-raised p-4">
+    <View role="group" aria-label={spacesCopy.pickerHeading} className="gap-3 border border-border bg-surface-raised p-4">
       <Text className="font-display text-base font-semibold text-text">{spacesCopy.pickerHeading}</Text>
       {full ? <Banner tone="info" title={spacesCopy.pickerFull} /> : null}
       {load.state === 'loading' ? <Text aria-busy className="font-sans text-sm text-text-muted">{spacesCopy.pickerLoading}</Text> : null}
@@ -276,7 +305,8 @@ function Picker({ store }: { store: Editor }) {
               <Pressable
                 role="button"
                 onPress={() => {
-                  if (!editor.add(store, product)) local.setState({ full: true });
+                  if (editor.add(store, product)) editor.announce(store, spacesCopy.added(product.title));
+                  else local.setState({ full: true });
                 }}
                 className="min-h-12 flex-row items-center justify-between gap-3 border border-border bg-surface px-3 py-2 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
@@ -296,7 +326,7 @@ function Picker({ store }: { store: Editor }) {
 
 function RoomActions({ store }: { store: Editor }) {
   const router = useRouter();
-  const project = useStore(store, (s) => s.project);
+  const projectId = useStore(store, (s) => s.project.id);
   const dirty = useStore(store, (s) => s.dirty);
   const save = useStore(store, (s) => s.save);
   const bag = useStore(store, (s) => s.bag);
@@ -306,28 +336,46 @@ function RoomActions({ store }: { store: Editor }) {
   const bagNote = useStore(local, (s) => s.bagNote);
   const deleteError = useStore(local, (s) => s.deleteError);
   const sizeOk = sizeProblems(draft).length === 0;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const onSave = async () => {
-    if (!sizeOk) return;
-    const sent: RoomProject = store.getState().project;
+    if (store.getState().save.kind === 'saving' || !editor.commitSize(store)) return;
+    const { project: sent, version } = store.getState();
     store.setState({ save: { kind: 'saving' } });
     const result = await saveRoom(entitlementsTransport(), sent);
     if (!result.ok) {
       store.setState({ save: { kind: 'failed', reason: result.failure === 'not-found' ? 'server' : result.failure, message: result.message } });
       return;
     }
-    editor.saved(store, result.value, store.getState().project !== sent);
-    if (sent.id === null && result.value.id) router.replace(`/spaces/${result.value.id}`);
+    editor.saved(store, result.value, version);
+    roomsChanged();
+    // Only while this editor is still on screen: leaving mid-save must not pull the customer back.
+    if (sent.id === null && result.value.id && mounted.current) {
+      handedOver.set(result.value.id, store);
+      router.replace(`/spaces/${result.value.id}`);
+    }
   };
 
   const onBag = async () => {
+    if (store.getState().bag.kind === 'adding') return;
     const { placements } = store.getState().project;
     if (placements.length === 0) return local.setState({ bagNote: spacesCopy.bagEmptyRoom });
     if (placements.some((p) => p.materialKey === '')) return local.setState({ bagNote: spacesCopy.noMaterial });
     local.setState({ bagNote: null });
     store.setState({ bag: { kind: 'adding' } });
-    const outcome = await addLinesToBag(roomBagLines(placements));
-    store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.refused.length } });
+    try {
+      const outcome = await addLinesToBag(roomBagLines(placements));
+      store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.refused.length } });
+    } catch {
+      store.setState({ bag: { kind: 'idle' } });
+      local.setState({ bagNote: spacesCopy.bagFailed });
+    }
   };
 
   const onDelete = async () => {
@@ -339,6 +387,7 @@ function RoomActions({ store }: { store: Editor }) {
       throw new Error(spacesCopy.deleteFailed);
     }
     local.setState({ confirm: false });
+    roomsChanged();
     router.replace(entryPath('spaces'));
   };
 
@@ -347,7 +396,7 @@ function RoomActions({ store }: { store: Editor }) {
   return (
     <Section aria-label={spacesCopy.save} className={BOX}>
       <View className="gap-3">
-        <ActionButton fullWidth title={save.kind === 'saving' ? spacesCopy.saving : spacesCopy.save} loading={save.kind === 'saving'} disabled={!sizeOk || (!dirty && project.id !== null)} onPress={() => void onSave()} />
+        <ActionButton fullWidth title={save.kind === 'saving' ? spacesCopy.saving : spacesCopy.save} loading={save.kind === 'saving'} disabled={!sizeOk || (!dirty && projectId !== null)} onPress={() => void onSave()} />
         <ActionButton fullWidth look="secondary" title={bag.kind === 'adding' ? spacesCopy.addingToBag : spacesCopy.addRoomToBag} loading={bag.kind === 'adding'} onPress={() => void onBag()} />
       </View>
       <LiveStatus>
@@ -377,7 +426,7 @@ function RoomActions({ store }: { store: Editor }) {
           </View>
         ) : null}
       </LiveStatus>
-      {project.id ? (
+      {projectId ? (
         <>
           <ActionButton look="secondary" title={spacesCopy.deleteRoom} onPress={() => local.setState({ confirm: true, deleteError: null })} />
           <ConfirmDestructive

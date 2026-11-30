@@ -72,6 +72,8 @@ export const spacesCopy = {
   fineLocked: 'Turn in 15° steps with Studio+',
   fineChecking: 'Checking your membership',
   remove: 'Remove',
+  removed: (title: string) => `${title} removed from the room.`,
+  added: (title: string) => `${title} added to the room.`,
   position: (x: number, y: number, r: number) => `Centre ${ft(x)} from the left wall and ${ft(y)} from the back wall, turned ${r}°`,
   overlaps: 'Overlaps another piece',
 
@@ -98,6 +100,7 @@ export const spacesCopy = {
   bagRefused: (n: number) => `${n === 1 ? 'One line' : `${n} lines`} could not be added in full.`,
   bagEmptyRoom: 'Add a piece before adding the room to your bag.',
   noMaterial: 'Pick a material for every piece first.',
+  bagFailed: 'The bag did not answer. Try again.',
   viewBag: 'View bag',
 
   deleteRoom: 'Delete room',
