@@ -157,7 +157,7 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
     },
   })
 
-  // Tax region: Stripe Tax when STRIPE_API_KEY is set, Medusa's system
+  // Tax region: Stripe Tax when configured, Medusa's system
   // provider in local development and tests (src/tax-providers.ts).
   const taxProvider = taxProviderId()
   const taxRegion = (await taxService.listTaxRegions({ country_code: "us" })).find((r) => !r.parent_id)

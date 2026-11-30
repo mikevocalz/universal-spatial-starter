@@ -1,7 +1,7 @@
 import type Stripe from "stripe"
 
 import { calculationParams, combinedRate, taxLinesFromCalculation, toMinorUnits } from "../modules/stripe-tax/calculation"
-import { SYSTEM_TAX_PROVIDER_ID, STRIPE_TAX_PROVIDER_ID, taxProviderId } from "../tax-providers"
+import { SYSTEM_TAX_PROVIDER_ID, STRIPE_TAX_PROVIDER_ID, stripeTaxOptions, taxProviderId } from "../tax-providers"
 
 // The Stripe leg itself is NOT VERIFIED: no Stripe key is used here. These
 // specs pin the mapping to and from the Tax Calculations API shapes in
@@ -90,6 +90,23 @@ describe("tax provider choice", () => {
   it("picks Stripe Tax whenever a Stripe key is set", () => {
     expect(taxProviderId({ STRIPE_API_KEY: "sk_" + "test_placeholder" })).toBe(STRIPE_TAX_PROVIDER_ID)
     expect(taxProviderId({ ...remote, STRIPE_API_KEY: "sk_" + "test_placeholder" })).toBe(STRIPE_TAX_PROVIDER_ID)
+  })
+
+  it("allows a loopback database to test cards without activating Stripe Tax", () => {
+    const env = {
+      DATABASE_URL: "postgres://atelier@localhost/medusa",
+      STRIPE_API_KEY: "sk_" + "test_placeholder",
+      MEDUSA_STRIPE_TAX_LOCAL_FALLBACK: "true",
+    }
+    expect(stripeTaxOptions(env)).toBeUndefined()
+    expect(taxProviderId(env)).toBe(SYSTEM_TAX_PROVIDER_ID)
+  })
+
+  it("rejects the local tax fallback on hosted data, production, or a live Stripe key", () => {
+    const fallback = { MEDUSA_STRIPE_TAX_LOCAL_FALLBACK: "true", STRIPE_API_KEY: "sk_" + "test_placeholder" }
+    expect(() => stripeTaxOptions({ ...fallback, ...remote })).toThrow(/must not be used/)
+    expect(() => stripeTaxOptions({ ...fallback, NODE_ENV: "production" })).toThrow(/must not be used/)
+    expect(() => stripeTaxOptions({ ...fallback, STRIPE_API_KEY: "sk_" + "live_placeholder", STRIPE_LIVE_MODE: "true" })).toThrow(/must not be used/)
   })
 
   it("falls back to the system provider on a local database only", () => {
