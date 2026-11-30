@@ -24,7 +24,8 @@
     "@medusajs/js-sdk": "catalog:",
     "@medusajs/medusa": "catalog:",
     "@medusajs/ui": "catalog:",
-    "jose": "catalog:"
+    "jose": "catalog:",
+    "stripe": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",
