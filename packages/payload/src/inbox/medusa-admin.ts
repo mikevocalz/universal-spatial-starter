@@ -34,11 +34,12 @@ export function readMedusaAdminEnv(env: Env): MedusaAdminEnv | undefined {
 
 /** Medusa could not be reached, or refused the call. `status` is Medusa's, when it answered. */
 export class MedusaAdminError extends Error {
-  constructor(
-    message: string,
-    readonly status?: number,
-  ) {
+  // A plain field, not a parameter property: Node strips types only.
+  readonly status: number | undefined;
+
+  constructor(message: string, status?: number) {
     super(message);
+    this.status = status;
   }
 }
 

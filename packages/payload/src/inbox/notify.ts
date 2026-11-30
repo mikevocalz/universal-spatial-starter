@@ -66,7 +66,13 @@ class InboxListener {
   private connecting: Promise<boolean> | undefined;
   private readonly listeners = new Map<string, Set<Listener>>();
 
-  constructor(private readonly payload: Payload) {}
+  // A plain field, not a parameter property: Node runs this file with type
+  // stripping only, which refuses parameter properties.
+  private readonly payload: Payload;
+
+  constructor(payload: Payload) {
+    this.payload = payload;
+  }
 
   /** Calls `listener` whenever conversation `id` gets a message. Returns the unsubscribe function. */
   subscribe(id: string, listener: Listener): () => void {

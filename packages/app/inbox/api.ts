@@ -10,11 +10,12 @@ import type { CatalogProduct, Conversation, Message, Quote, Role, RoomRef, Slot,
 
 /** A refused or failed Inbox call. `status` 0 means the network failed before an answer. */
 export class InboxError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
+  // A plain field, not a parameter property: Node strips types only.
+  readonly status: number;
+
+  constructor(message: string, status: number) {
     super(message);
+    this.status = status;
     this.name = 'InboxError';
   }
 }
