@@ -1,4 +1,5 @@
 'use client';
+import { analytics } from '@acme/analytics/client';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { useBagStore } from '../../../storefront/bag-store';
 import type { Product } from '../../../storefront/catalog';
@@ -13,7 +14,10 @@ export function useProductChoice(product: Product) {
   return {
     material,
     added,
-    select: (id: MaterialId) => store.setState({ material: id, added: false }),
+    select: (id: MaterialId) => {
+      store.setState({ material: id, added: false });
+      analytics.capture('product_variant_selected', { product_slug: product.slug, variant_type: 'material', variant_id: id });
+    },
     addToBag: () => {
       if (!material) return;
       add(product.slug, material);

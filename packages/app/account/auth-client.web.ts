@@ -24,3 +24,16 @@ export function auth(): Auth {
 export function isPasskeySupported(): boolean {
   return typeof globalThis.PublicKeyCredential !== 'undefined';
 }
+
+
+/** What `fetchServerEntitlement` needs to reach GET /payload-api/entitlements/me as the signed-in person. */
+export interface EntitlementsTransport {
+  readonly baseUrl: string;
+  readonly credentials: RequestCredentials;
+  readonly headers?: () => Promise<Record<string, string>>;
+}
+
+/** Same origin; the browser sends the first-party session cookie. */
+export function entitlementsTransport(): EntitlementsTransport {
+  return { baseUrl: authOrigin(), credentials: 'include' };
+}

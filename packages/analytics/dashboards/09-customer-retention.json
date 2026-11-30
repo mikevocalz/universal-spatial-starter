@@ -1,0 +1,118 @@
+{
+  "name": "Customer retention",
+  "description": "Whether people come back: to the app, to buy again and to their room projects. Tiles built on server-verified events are trustworthy only when the backend sends them with POSTHOG_SERVER_KEY to a separate PostHog project.",
+  "tiles": [
+    {
+      "name": "Weekly return",
+      "description": "People seen in a week who come back in later weeks.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "RetentionQuery",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "retentionFilter": {
+            "targetEntity": {
+              "id": "$pageview",
+              "name": "$pageview",
+              "type": "events"
+            },
+            "returningEntity": {
+              "id": "$pageview",
+              "name": "$pageview",
+              "type": "events"
+            },
+            "period": "Week",
+            "totalIntervals": 8,
+            "retentionType": "retention_recurring"
+          }
+        }
+      }
+    },
+    {
+      "name": "Weekly return (native)",
+      "description": "The same for app screen views.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "RetentionQuery",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "retentionFilter": {
+            "targetEntity": {
+              "id": "$screen",
+              "name": "$screen",
+              "type": "events"
+            },
+            "returningEntity": {
+              "id": "$screen",
+              "name": "$screen",
+              "type": "events"
+            },
+            "period": "Week",
+            "totalIntervals": 8,
+            "retentionType": "retention_recurring"
+          }
+        }
+      }
+    },
+    {
+      "name": "Repeat purchase",
+      "description": "Customers whose first order is followed by another, by month. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "RetentionQuery",
+          "dateRange": {
+            "date_from": "-365d"
+          },
+          "retentionFilter": {
+            "targetEntity": {
+              "id": "purchase_completed",
+              "name": "purchase_completed",
+              "type": "events"
+            },
+            "returningEntity": {
+              "id": "purchase_completed",
+              "name": "purchase_completed",
+              "type": "events"
+            },
+            "period": "Month",
+            "totalIntervals": 12,
+            "retentionType": "retention_first_time"
+          }
+        }
+      }
+    },
+    {
+      "name": "Room project return",
+      "description": "People who create a room project and save it again in later weeks.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "RetentionQuery",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "retentionFilter": {
+            "targetEntity": {
+              "id": "room_project_created",
+              "name": "room_project_created",
+              "type": "events"
+            },
+            "returningEntity": {
+              "id": "room_project_saved",
+              "name": "room_project_saved",
+              "type": "events"
+            },
+            "period": "Week",
+            "totalIntervals": 8,
+            "retentionType": "retention_first_time"
+          }
+        }
+      }
+    }
+  ]
+}

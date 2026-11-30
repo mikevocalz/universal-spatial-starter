@@ -5,6 +5,7 @@ import { I18nManager } from 'react-native';
 import { usePathname, useRouter } from 'solito/navigation';
 import { useAdaptiveNavigationPlacement } from '@acme/ui';
 import { View } from '@acme/ui/tw';
+import { ConsentSlot } from '../consent/ConsentSlot';
 import { nativeNavigation } from '../../navigation/NativeNavigation';
 import { entryPath, featureFlags, type NavContext, type NavEntryId } from '../../navigation/registry';
 import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces } from '../../navigation/shell-model';
@@ -68,7 +69,9 @@ export function NativeShell({ children }: { children: ReactNode }) {
     <View style={{ direction: 'ltr' }} className="min-h-0 flex-1 flex-row bg-bg">
       <SessionEffects />
       <View style={{ direction: I18nManager.isRTL ? 'rtl' : 'ltr' }} className="min-h-0 min-w-0 flex-1">
-        {children}
+        <View className="min-h-0 flex-1">{children}</View>
+        {/* Docked under the navigator (and its tab bar), so it covers nothing. */}
+        <ConsentSlot hidden={pathname === entryPath('account-privacy')} />
       </View>
       {Host ? (
         <Host

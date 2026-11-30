@@ -65,6 +65,26 @@ Source: `packages/app/copy/account.ts`, one object per screen (`accountCopy`, `s
 
 The other fields follow the same voice; the file is the source of truth.
 
+## Analytics and privacy (`privacyCopy`, `accountCopy.privacyRow`)
+
+Module: `packages/app/copy/privacy.ts`; W5 moves it to the `account-privacy` global. The lists are a promise: they must match what `packages/analytics` sends (registry, sanitizer, SDK options). References: [consent.md](mobbin/consent.md).
+
+| Field | Copy | Why |
+| --- | --- | --- |
+| `promptHeading` | Share usage data? | A question with two answers, not a notice to dismiss |
+| `promptBody` | It tells us which screens and pieces people look at, so we can fix what is slow or confusing. Nothing is sent unless you say yes. | What it is for, then the default, in two sentences |
+| `promptDecline` / `promptAccept` | Don't share / Share usage data | Each says what happens; same control, same weight. Not "Accept" / "Decline" |
+| `promptMore` | See what's collected | Opens You > Analytics and privacy |
+| `privacyRow` / `privacyRowNote` | Analytics and privacy / Choose whether usage data is shared, and see what it covers. | The row under You |
+| `intro` | Usage data is off until you turn it on, and you can turn it off at any time. It goes to PostHog, our analytics provider. | Names the processor |
+| `toggle` | Share usage data | Positive wording: on means sharing |
+| `stateOn` / `stateOff` | On. Usage data from this device is sent to PostHog. / Off. Nothing is sent from this device. | The state in words, not only the switch position |
+| `stateStarting` / `stateUnavailable` | Checking your choice / Analytics is not set up in this build, so nothing is sent whatever you choose. | |
+| `collectedHeading` / `neverHeading` | What's collected when it's on / Never collected | |
+| `replayHeading` / `replayBody` | Session recordings / On the web, with usage data on, we may record how pages are used … The app does not record sessions. | Says where recording stops, including this screen |
+
+Accessibility: the prompt is a labelled region (`aria-labelledby` its heading) docked in the page column, not a dialog: no focus move, no trap, nothing covered. Buttons are at least 44 px tall, side by side and equally wide on phones. The settings state line is `role="status"`; lists are `role="list"`.
+
 ## Removed on purpose
 
 "Talk to a designer" and "Book a consultation" were drafted and cut: the consultations route is still `planned` in the navigation registry, and a link to it would be a dead button (law 8). They return when W8 ships consultations.

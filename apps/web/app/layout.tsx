@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnalyticsHost } from './analytics';
 import { Document } from './Document';
 import './rn-globals';
 
@@ -16,6 +17,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <Document>
       {children}
+      {/* Page views, the consent prompt and consent-gated PostHog, all loaded after hydration. */}
+      <AnalyticsHost />
     </Document>
   );
 }

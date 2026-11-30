@@ -1,4 +1,4 @@
-import type { AuthenticatedMedusaRequest, MedusaNextFunction, MedusaResponse } from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 
 /**
@@ -12,7 +12,9 @@ import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/util
  * answers 404, the same as one that does not exist.
  */
 export function requireOrderOwner(from: "body" | "params" = "body") {
-  return async (req: AuthenticatedMedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) => {
+  return async (request: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) => {
+    // `authenticate` ran first, so the request carries the customer.
+    const req = request as AuthenticatedMedusaRequest
     const orderId = from === "params" ? req.params.id : (req.body as { order_id?: unknown } | undefined)?.order_id
     if (typeof orderId !== "string" || !orderId) return next(new MedusaError(MedusaError.Types.INVALID_DATA, "order_id is required."))
     const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

@@ -1,0 +1,177 @@
+{
+  "name": "Executive overview",
+  "description": "The handful of numbers the business is run on: active people, revenue, orders, Studio+ starts and the shopping funnel. Tiles built on server-verified events are trustworthy only when the backend sends them with POSTHOG_SERVER_KEY to a separate PostHog project.",
+  "tiles": [
+    {
+      "name": "Weekly active people",
+      "description": "Distinct people with any event, per week.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": null,
+              "name": "All events",
+              "math": "weekly_active"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Revenue (minor units)",
+      "description": "Sum of revenue_minor on server-verified purchase_completed. Break down by currency before adding across currencies. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "sum",
+              "math_property": "revenue_minor"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Orders",
+      "description": "Server-verified purchase_completed events. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Studio+ activations",
+      "description": "Server-verified subscription_activated, trials included. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscription_activated",
+              "name": "subscription_activated",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Product to purchase",
+      "description": "Product view, bag add, checkout, paid order, within 14 days. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them. It joins app events with server events, which a separate server project does not hold, so read it as indicative.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "product_viewed",
+              "name": "product_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "cart_item_added",
+              "name": "cart_item_added",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "checkout_started",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Spatial sessions",
+      "description": "People starting a 3D, AR or immersive session.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "spatial_session_started",
+              "name": "spatial_session_started",
+              "math": "dau"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    }
+  ]
+}

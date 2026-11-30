@@ -134,6 +134,8 @@ const nextConfig: NextConfig = {
     '@acme/commerce',
     '@acme/camera',
     '@acme/assets',
+    '@acme/billing',
+    '@acme/entitlements',
     '@expo/html-elements',
     'expo-paste-input',
     'expo-drag-drop-content-view',

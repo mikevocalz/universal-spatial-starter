@@ -1,0 +1,59 @@
+{
+  "name": "@acme/analytics",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.ts",
+    "./client": {
+      "react-native": "./src/client/client.native.tsx",
+      "default": "./src/client/client.web.tsx"
+    },
+    "./client/runtime": "./src/client/runtime.web.tsx",
+    "./server": "./src/server/server.ts"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts' 'scripts/**/*.test.ts'",
+    "docs:events": "node scripts/events-doc.ts --write",
+    "dashboards:provision": "node scripts/provision-dashboards.ts"
+  },
+  "dependencies": {
+    "@acme/observability": "workspace:*",
+    "expo-application": "catalog:",
+    "expo-device": "catalog:",
+    "expo-file-system": "catalog:",
+    "expo-localization": "catalog:",
+    "posthog-js": "catalog:",
+    "posthog-node": "catalog:",
+    "posthog-react-native": "catalog:"
+  },
+  "devDependencies": {
+    "@acme/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-expo": "catalog:",
+    "expo-router": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "type": "module",
+  "peerDependencies": {
+    "expo-router": "*",
+    "next": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-router": { "optional": true },
+    "next": { "optional": true },
+    "react-native": { "optional": true }
+  }
+}

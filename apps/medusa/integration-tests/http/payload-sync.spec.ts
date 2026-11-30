@@ -24,11 +24,11 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { syncAllProductsToPayload } from "../../src/payload-sync"
 import { readCatalog, seedCatalog } from "../../src/scripts/seed-catalog"
 import { seedStore } from "../../src/scripts/seed"
-import { eventually, PayloadHarness } from "../payload/harness"
+import { eventually, HARNESS_PORT_RANGES, PayloadHarness } from "../payload/harness"
 
 jest.setTimeout(600 * 1000)
 
-const payload = new PayloadHarness(41000 + (process.pid % 2000) * 2)
+const payload = new PayloadHarness(HARNESS_PORT_RANGES.payloadSync + (process.pid % 2000) * 2)
 // Read by medusa-config.ts when the runner boots Medusa.
 process.env.PAYLOAD_SERVER_URL = payload.serverUrl
 process.env.PAYLOAD_API_KEY = payload.apiKey

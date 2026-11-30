@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { APP_ORIGIN, NATIVE_TOKEN_KEY, createAuth, type Auth, type SessionTokenStore } from '@acme/auth';
+import type { EntitlementsTransport } from './auth-client.web';
 import { nativePasskeyAuthenticator, nativePasskeyAvailable } from './native-passkey';
 
 let cached: Auth | undefined;
@@ -36,4 +37,10 @@ export function auth(): Auth {
 
 export function isPasskeySupported(): boolean {
   return nativePasskeyAvailable();
+}
+
+
+/** The entitlements check from native: the bearer token and app origin, no cookies (CONTRACT.md, "Sessions"). */
+export function entitlementsTransport(): EntitlementsTransport {
+  return { baseUrl: authOrigin(), credentials: 'omit', headers: () => auth().sessionHeaders() };
 }
