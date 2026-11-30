@@ -293,13 +293,12 @@ catalog:
   "@tanstack/react-table": 9.3.1
   "@legendapp/list": 3.9.2
   zustand: 5.1.0
-  # RevenueCat (docs/adr/0014). Not in Expo's bundledNativeModules, so npm
-  # latest on 2026-11-29: react-native-purchases(-ui) 12.0.0 peers
-  # react-native >=0.88.0 and ships a podspec plus an experimental
-  # Package.swift; the -ui pin must equal the core pin (exact peer).
+  # RevenueCat (docs/adr/0014). Expo Router still uses CocoaPods in this app.
+  # Native SDK 12 is SwiftPM-only; keep the newest compatible 11.x pair
+  # until the Expo dependencies support a verified SwiftPM migration.
   # purchases-js has no peers; it is loaded lazily on web.
-  react-native-purchases: 12.0.0
-  react-native-purchases-ui: 12.0.0
+  react-native-purchases: 11.1.0
+  react-native-purchases-ui: 11.1.0
   "@revenuecat/purchases-js": 1.79.0
 
   # Payload v4 and auth (W4, docs/adr/0010-payload-and-auth-versions.md).
