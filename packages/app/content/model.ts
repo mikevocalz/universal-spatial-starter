@@ -57,7 +57,20 @@ export interface PageView {
   readonly sections: readonly Section[];
 }
 
+/** One row of `products.materialMappings`: the model material a material option retextures, and the tile it uses. */
+export interface MaterialMapping {
+  readonly optionValue: string;
+  readonly slot: string;
+  readonly materialName: string;
+  /** The seamless swatch tile on the CDN, or null while the material has none uploaded. */
+  readonly swatchUrl: string | null;
+  /** The same tile as the app draws it: the bundled copy when the seed carries one. */
+  readonly swatch: ImageRef | null;
+}
+
 export interface ProductView {
+  /** Payload product id. */
+  readonly id: string;
   readonly handle: string;
   readonly title: string;
   readonly collection: string;
@@ -67,6 +80,7 @@ export interface ProductView {
   readonly gallery: readonly ImageRef[];
   readonly materials: readonly { readonly key: string; readonly name: string; readonly swatch: ImageRef | null }[];
   readonly model: ApprovedModel | null;
+  readonly materialMappings: readonly MaterialMapping[];
   readonly arPlacement: 'floor' | 'wall';
   readonly sections: readonly Section[];
 }
@@ -200,11 +214,30 @@ export function pageView(page: unknown, surface: Surface): PageView | null {
   return { title: text(page.title), hero: hero(page.hero), sections: sections(page.layout, surface) };
 }
 
+/**
+ * The configurator's retexture table. A row whose material is still an id
+ * (unpopulated) or has no slot is dropped; a material without an uploaded
+ * swatch keeps its row with `swatchUrl: null`, and the model shows its own
+ * texture for that slot.
+ */
+function materialMappings(value: unknown): MaterialMapping[] {
+  return docs(value).flatMap((row) => {
+    const material = isDoc(row.material) ? row.material : null;
+    const optionValue = text(row.optionValue);
+    const slot = text(row.slot);
+    if (!material || !optionValue || !slot) return [];
+    const media = isDoc(material.swatch) ? material.swatch : null;
+    const url = text(media?.url);
+    return [{ optionValue, slot, materialName: text(material.name), swatchUrl: /^https:\/\//.test(url) ? url : null, swatch: imageRef(media) }];
+  });
+}
+
 export function productView(product: unknown, surface: Surface): ProductView | null {
   if (!isDoc(product) || !text(product.handle)) return null;
   const d = isDoc(product.dimensionsMm) ? product.dimensionsMm : null;
   const dimensionsMm = d && typeof d.width === 'number' && typeof d.depth === 'number' && typeof d.height === 'number' ? { width: d.width, depth: d.depth, height: d.height } : null;
   return {
+    id: idText(product.id),
     handle: text(product.handle),
     title: text(product.title),
     collection: text(product.collection),
@@ -214,6 +247,7 @@ export function productView(product: unknown, surface: Surface): ProductView | n
     gallery: docs(product.gallery).map((row) => imageRef(row.image)).filter((image): image is ImageRef => image !== null),
     materials: (Array.isArray(product.materials) ? product.materials : []).filter(isDoc).map((m) => ({ key: text(m.key), name: text(m.name), swatch: imageRef(m.swatch) })).filter((m) => m.key && m.name),
     model: approvedModel(product.spatialModel),
+    materialMappings: materialMappings(product.materialMappings),
     arPlacement: product.arPlacement === 'wall' ? 'wall' : 'floor',
     sections: sections(product.layout, surface),
   };

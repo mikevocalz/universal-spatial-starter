@@ -1,0 +1,136 @@
+'use client';
+import { useColorScheme, type GestureResponderEvent } from 'react-native';
+import { semantic } from '@acme/theme';
+import { useInstanceStore, useLayoutSize, useStore } from '@acme/ui';
+import { FloorPlanCanvas, type FloorPlanColors, type FloorPlanPiece } from '@acme/ui/floor-plan';
+import { View } from '@acme/ui/tw';
+import { boxOf, overlapping, rotatedExtent, type RoomProject } from './room';
+
+const withAlpha = (hex: string, alpha: number) => `${hex.slice(0, 7)}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
+
+function planColors(scheme: 'light' | 'dark'): FloorPlanColors {
+  return {
+    floor: semantic['surface-raised'][scheme],
+    grid: semantic.border[scheme],
+    wall: semantic.text[scheme],
+    piece: semantic['surface-sunken'][scheme],
+    pieceStroke: semantic['border-strong'][scheme],
+    selected: withAlpha(semantic.cta[scheme], 0.22),
+    selectedStroke: semantic.accent[scheme],
+    clash: semantic.danger[scheme],
+  };
+}
+
+interface Drag {
+  readonly key: string;
+  /** Finger offset from the piece's centre, mm, so the piece does not jump under the finger. */
+  readonly grabXMm: number;
+  readonly grabYMm: number;
+  /** Where the dragged centre is now; committed on release. */
+  readonly xMm: number;
+  readonly yMm: number;
+}
+
+/**
+ * The room's floor plan: tap a piece to select it, drag it to move it. The
+ * drag shows on the plan only and is committed once, on release, so a drag
+ * is one edit rather than sixty. Pieces are also listed and moved with
+ * buttons next to the plan (RoomEditorScreen), which is the path for
+ * keyboard and screen-reader users; the plan itself is one labelled image.
+ */
+export function FloorPlan({
+  project,
+  selected,
+  label,
+  onSelect,
+  onMove,
+}: {
+  project: RoomProject;
+  selected: string | null;
+  label: string;
+  onSelect: (key: string | null) => void;
+  onMove: (key: string, xMm: number, yMm: number) => void;
+}) {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const { size: layout, onLayout } = useLayoutSize({ width: 0, height: 0 });
+  const dragStore = useInstanceStore<{ drag: Drag | null }>(() => ({ drag: null }));
+  const drag = useStore(dragStore, (s) => s.drag);
+  const { size, placements } = project;
+  const width = layout.width;
+  const scale = width > 0 ? width / size.widthMm : 0;
+  const clashes = overlapping(placements);
+
+  const toMm = (event: GestureResponderEvent) => ({ x: event.nativeEvent.locationX / scale, y: event.nativeEvent.locationY / scale });
+
+  const hit = (x: number, y: number) => {
+    // Topmost first: later pieces draw over earlier ones.
+    for (let i = placements.length - 1; i >= 0; i--) {
+      const box = boxOf(placements[i]!);
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return placements[i]!;
+    }
+    return null;
+  };
+
+  const onGrant = (event: GestureResponderEvent) => {
+    if (scale <= 0) return;
+    const at = toMm(event);
+    const piece = hit(at.x, at.y);
+    onSelect(piece?.key ?? null);
+    dragStore.setState({ drag: piece ? { key: piece.key, grabXMm: at.x - piece.xMm, grabYMm: at.y - piece.yMm, xMm: piece.xMm, yMm: piece.yMm } : null });
+  };
+  const onMoveTouch = (event: GestureResponderEvent) => {
+    const current = dragStore.getState().drag;
+    if (!current || scale <= 0) return;
+    const at = toMm(event);
+    const piece = placements.find((p) => p.key === current.key);
+    if (!piece) return;
+    const extent = rotatedExtent(piece.footprint, piece.rotationDeg);
+    const xMm = Math.min(size.widthMm - extent.widthMm / 2, Math.max(extent.widthMm / 2, at.x - current.grabXMm));
+    const yMm = Math.min(size.depthMm - extent.depthMm / 2, Math.max(extent.depthMm / 2, at.y - current.grabYMm));
+    dragStore.setState({ drag: { ...current, xMm, yMm } });
+  };
+  const onRelease = () => {
+    const current = dragStore.getState().drag;
+    dragStore.setState({ drag: null });
+    const piece = current && placements.find((p) => p.key === current.key);
+    if (current && piece && (piece.xMm !== current.xMm || piece.yMm !== current.yMm)) onMove(current.key, current.xMm, current.yMm);
+  };
+
+  const pieces: FloorPlanPiece[] = placements.map((p) => {
+    const moving = drag?.key === p.key;
+    return {
+      key: p.key,
+      xMm: moving ? drag.xMm : p.xMm,
+      yMm: moving ? drag.yMm : p.yMm,
+      widthMm: p.footprint.widthMm,
+      depthMm: p.footprint.depthMm,
+      rotationDeg: p.rotationDeg,
+      state: p.key === selected ? 'selected' : 'idle',
+      clash: clashes.has(p.key),
+    };
+  });
+
+  return (
+    <View onLayout={onLayout} className="w-full">
+      {width > 0 ? (
+        <View
+          role="img"
+          aria-label={label}
+          onStartShouldSetResponder={() => true}
+          onMoveShouldSetResponder={() => dragStore.getState().drag !== null}
+          // A drag on the plan must not scroll the page under it.
+          onResponderTerminationRequest={() => dragStore.getState().drag === null}
+          onResponderGrant={onGrant}
+          onResponderMove={onMoveTouch}
+          onResponderRelease={onRelease}
+          onResponderTerminate={onRelease}
+          className="touch-none select-none"
+        >
+          <FloorPlanCanvas roomWidthMm={size.widthMm} roomDepthMm={size.depthMm} pieces={pieces} width={width} colors={planColors(scheme)} />
+        </View>
+      ) : (
+        <View className="aspect-[4/3] w-full bg-surface-sunken" />
+      )}
+    </View>
+  );
+}

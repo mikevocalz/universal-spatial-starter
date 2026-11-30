@@ -21,7 +21,9 @@ import { Media } from './collections/Media.ts';
 import { Pages } from './collections/Pages.ts';
 import { OptionValues, ProductOptions } from './collections/ProductOptions.ts';
 import { Products } from './collections/Products.ts';
+import { RoomProjects } from './collections/RoomProjects.ts';
 import { ServiceAccounts } from './collections/ServiceAccounts.ts';
+import { ShowroomRooms } from './collections/ShowroomRooms.ts';
 import { SpatialModels } from './collections/SpatialModels.ts';
 import { Users } from './collections/Users.ts';
 import { readServerEnv } from './env.ts';
@@ -72,7 +74,7 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
-  collections: [Users, ServiceAccounts, Media, Bags, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels],
+  collections: [Users, ServiceAccounts, Media, Bags, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels, RoomProjects, ShowroomRooms],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.

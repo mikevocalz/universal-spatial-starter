@@ -14,6 +14,8 @@ export const contentCopy = {
   productMissingBody: 'It may have been renamed or retired. The shop lists every piece on sale.',
   backToShop: 'Back to the shop',
   modelHeading: 'In three dimensions',
+  configure: 'Choose materials in 3D',
+  viewInRoom: 'View in your room',
   dimensionsLabel: 'Dimensions',
   materialsLabel: 'Materials',
   careLabel: 'Care',
