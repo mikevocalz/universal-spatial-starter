@@ -8,6 +8,7 @@ import * as migration_20261129_231639_entitlements_sync from './20261129_231639_
 import * as migration_20261130_013435_webhook_events_transfer_server_event from './20261130_013435_webhook_events_transfer_server_event.ts';
 import * as migration_20261130_020000_m5_wishlists_drop_bags from './20261130_020000_m5_wishlists_drop_bags.ts';
 import * as migration_20261130_023148_w7_room_layout_showroom from './20261130_023148_w7_room_layout_showroom.ts';
+import * as migration_20261130_023531_inbox_and_consultations from './20261130_023531_inbox_and_consultations.ts';
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261130_023148_w7_room_layout_showroom.up,
     down: migration_20261130_023148_w7_room_layout_showroom.down,
     name: '20261130_023148_w7_room_layout_showroom',
+  },
+  {
+    up: migration_20261130_023531_inbox_and_consultations.up,
+    down: migration_20261130_023531_inbox_and_consultations.down,
+    name: '20261130_023531_inbox_and_consultations',
   },
 ];

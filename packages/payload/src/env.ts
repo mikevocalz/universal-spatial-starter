@@ -74,10 +74,16 @@ const SERVER_ONLY = [
   'REVENUECAT_SECRET_API_KEY',
   'REVENUECAT_WEBHOOK_AUTH_HEADER',
   'REVALIDATE_SECRET',
+  // W8: the Medusa admin key behind quotes, Fishjam's management token, Expo's push token.
+  'MEDUSA_ADMIN_API_KEY',
+  'FISHJAM_MANAGEMENT_TOKEN',
+  'EXPO_ACCESS_TOKEN',
 ] as const;
 
 /** Name parts that mark a value as a secret whatever service it belongs to. */
-const SECRET_NAME = /SECRET|PASSWORD|PRIVATE_KEY|DATABASE|POSTGRES/;
+// TOKEN is included (Fishjam's management token, Expo's access token). API_KEY
+// is not: RevenueCat's and ReactVision's public SDK keys are EXPO_PUBLIC_ by design.
+const SECRET_NAME = /SECRET|PASSWORD|PRIVATE_KEY|DATABASE|POSTGRES|TOKEN/;
 
 /**
  * Environment names that expose a server-only value to client code: any

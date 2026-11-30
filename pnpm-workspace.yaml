@@ -143,6 +143,19 @@ catalog:
   "@sentry/react-native": 8.28.1
   # posthog-react-native's optional Expo peers (device and locale super-properties).
   expo-device: 58.0.5
+  # Inbox push (docs/adr/0006, W8): expo-notifications is SDK 58's bundled
+  # version; expo-server-sdk sends from Payload.
+  expo-notifications: 58.1.10
+  expo-server-sdk: 8.0.0
+  # Fishjam video consultations (W8). The server SDK mints peer tokens in
+  # Payload; the React and React Native clients join the room.
+  "@fishjam-cloud/js-server-sdk": 0.32.2
+  "@fishjam-cloud/react-client": 0.31.2
+  "@fishjam-cloud/react-native-client": 0.31.2
+  "@fishjam-cloud/react-native-webrtc": 0.31.2
+  # Held at 1.11.0, not npm latest 2.1.0: @fishjam-cloud/react-native-client
+  # 0.31.2 declares it as an exact peer (docs/evidence/W8/REVIEW.md).
+  react-native-get-random-values: 1.11.0
   expo-localization: 58.0.5
   "@expo/dom-webview": 58.0.2
   expo-font: 58.0.12

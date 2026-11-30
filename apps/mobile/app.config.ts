@@ -56,11 +56,12 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     // Camera Lab (@acme/camera). VisionCamera v5 ships no config plugin; its
     // Expo setup is this usage string plus the Android CAMERA permission,
     // which the @reactvision/react-viro plugin below already writes for AR
-    // mode (declaring it again here duplicates the manifest element). No
-    // microphone: Camera Lab never records.
+    // mode (declaring it again here duplicates the manifest element). The
+    // microphone is for video consultations (W8) only; Camera Lab never records.
     infoPlist: {
       NSCameraUsageDescription:
-        'Camera Lab uses the camera to find a keyboard in view. Frames are analyzed on this device and never saved.',
+        'ATELIER uses the camera for video consultations with our designers, and Camera Lab uses it to find a keyboard in view. Camera Lab frames are analyzed on this device and never saved.',
+      NSMicrophoneUsageDescription: 'ATELIER uses the microphone so your designer can hear you during a video consultation.',
     },
   },
   android: {
@@ -135,6 +136,10 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     'expo-apple-authentication',
     'expo-web-browser',
     'expo-secure-store',
+    // Inbox (W8): Expo push for new messages, and Fishjam's WebRTC client for
+    // video consultations (camera, microphone and audio permissions).
+    'expo-notifications',
+    '@fishjam-cloud/react-native-client',
     // Pods the Nitro V1 podspecs need that CocoaPods trunk does not serve
     // (SimdUTF, RiveRuntime 6.31.0). See plugins/withNitroV1Pods.js.
     './plugins/withNitroV1Pods',

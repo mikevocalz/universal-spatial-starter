@@ -13,6 +13,7 @@
     "copy/**/*",
     "configurator/**/*",
     "content/**/*",
+    "inbox/**/*",
     "account/**/*",
     "game/**/*",
     "navigation/**/*",
