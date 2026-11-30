@@ -25,6 +25,8 @@ export function roomSideProblem(value: unknown, max = ROOM_MAX_MM): string | tru
 }
 
 export interface PlacementInput {
+  readonly product?: unknown;
+  readonly materialKey?: unknown;
   readonly xMm?: unknown;
   readonly yMm?: unknown;
   readonly rotationDeg?: unknown;

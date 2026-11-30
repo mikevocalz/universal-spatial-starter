@@ -16,6 +16,7 @@ Run everything from the repository root. Root scripts wrap Turborepo or `pnpm --
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Every app's `dev` task through Turborepo: web, Metro, Storybook, the admin and Medusa. Medusa needs `apps/medusa/.env` and its database, so without them use the one-app commands, or `pnpm turbo dev --filter='!medusa'` |
+| `pnpm dev:stack` | The full local stack in one session: Medusa on :9000, the storefront and Payload on :3000, the Payload admin on :5174 and Metro on :8081. Needs both databases and `apps/medusa/.env` ([README](../README.md#run-the-whole-stack-locally)) |
 | `pnpm dev:web` | Next.js dev server on http://localhost:3000, with Payload and Better Auth at `/payload-api` |
 | `pnpm dev:mobile` | Metro for an installed development build (checks the Viro fork first) |
 | `pnpm dev:storybook` | Storybook on http://localhost:6006 |
@@ -63,6 +64,7 @@ Every Medusa command reads `apps/medusa/.env` (copy [`apps/medusa/.env.example`]
 | `pnpm --filter medusa db:migrate` | Runs Medusa's migrations (`medusa db:migrate`) |
 | `pnpm --filter medusa seed` | Sets up the store: the US region, the web and app sales channels with a publishable key each, a stock location with parcel, white-glove and return shipping options, the US tax region (Stripe Tax, or Medusa's system provider locally) and the New York City white-glove delivery zone. Running it again changes nothing |
 | `pnpm --filter medusa seed:catalog` | Creates the 50 ATELIER products, with variants, prices and stock, from `packages/assets/seed/products.json`, then the Material samples product. Run it after `seed`. Products that exist are left alone |
+| `pnpm --filter medusa reconcile` | Runs the nightly Medusa to Payload reconcile now and stores its report (read-only; see [Operations](OPERATIONS.md#the-nightly-reconcile-report)) |
 | `pnpm --filter medusa build` · `pnpm --filter medusa start` | Production build into `.medusa/`, and the production server |
 
 ## Quality gates

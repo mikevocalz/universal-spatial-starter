@@ -59,6 +59,11 @@ export function RoomEditorScreen({ id, seed }: { id: string; seed?: NewRoomSeed 
       loader.setState({ load: { state: 'ready', store: createEditorStore({ ...base, size, measuredWith: seed?.measuredWith ?? 'manual' }) } });
       return;
     }
+    // Room ids are Postgres serials; anything else is not a room, and never reaches the URL.
+    if (!/^\d+$/.test(id)) {
+      loader.setState({ load: { state: 'failed', failure: 'not-found' } });
+      return;
+    }
     let active = true;
     loader.setState({ load: { state: 'loading' } });
     void getRoom(entitlementsTransport(), id).then((result) => {

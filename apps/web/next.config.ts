@@ -123,6 +123,8 @@ const nextConfig: NextConfig = {
     '@delmaredigital/payload-better-auth',
     'better-auth',
     '@better-auth/passkey',
+    '@better-auth/stripe',
+    'stripe',
     'drizzle-orm',
     'pg',
     'resend',

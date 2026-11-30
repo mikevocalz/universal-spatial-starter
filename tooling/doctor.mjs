@@ -38,9 +38,14 @@ check(
 const installed = existsSync(join(workspaceRoot, 'node_modules', '.modules.yaml'));
 check('Dependencies', installed, installed ? 'installed' : 'not installed; run `pnpm install`');
 
-const viro = join(workspaceRoot, 'node_modules', '@reactvision', 'react-viro', 'package.json');
+// pnpm 12 installs with the isolated linker (pnpm-workspace.yaml has no
+// nodeLinker, and .npmrc no longer sets it), so the fork sits in the app that
+// depends on it; a hoisted install puts it at the root.
+const viro = [join(workspaceRoot, 'apps', 'mobile'), workspaceRoot]
+  .map((dir) => join(dir, 'node_modules', '@reactvision', 'react-viro', 'package.json'))
+  .find((file) => existsSync(file));
 if (installed) {
-  const version = existsSync(viro) ? JSON.parse(readFileSync(viro, 'utf8')).version : null;
+  const version = viro ? JSON.parse(readFileSync(viro, 'utf8')).version : null;
   check('Viro fork', Boolean(version?.includes('moyo')), version ?? 'missing; run `pnpm install`');
 }
 

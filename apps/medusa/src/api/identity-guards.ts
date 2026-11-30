@@ -4,7 +4,7 @@
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 
-import { BETTER_AUTH_USER_KEY } from "../identity/session"
+import { IDENTITY_METADATA_KEYS } from "../identity/session"
 import { BETTER_AUTH_PROVIDER } from "../modules/better-auth/service"
 
 const refused = () => new MedusaError(MedusaError.Types.UNAUTHORIZED, "Authentication failed")
@@ -66,13 +66,18 @@ export function refuseCustomerSignUp() {
     next(new MedusaError(MedusaError.Types.NOT_ALLOWED, "Sign in with your ATELIER account to create a store account."))
 }
 
-/** A customer may edit their own metadata, but not the key that names their Better Auth user. */
+/**
+ * A customer may edit their own metadata, but not the keys sign-in owns: the
+ * one that names their Better Auth user, and the one that names the Stripe
+ * customer their payments reuse (src/modules/stripe). Either, written by a
+ * customer, could point their account at someone else's.
+ */
 export function protectIdentityMetadata() {
   return (req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) => {
     const metadata = (req.body as { metadata?: unknown } | undefined)?.metadata
-    if (metadata && typeof metadata === "object" && Object.prototype.hasOwnProperty.call(metadata, BETTER_AUTH_USER_KEY)) {
-      return next(new MedusaError(MedusaError.Types.NOT_ALLOWED, `metadata.${BETTER_AUTH_USER_KEY} is set by sign-in.`))
-    }
+    if (!metadata || typeof metadata !== "object") return next()
+    const key = IDENTITY_METADATA_KEYS.find((k) => Object.prototype.hasOwnProperty.call(metadata, k))
+    if (key) return next(new MedusaError(MedusaError.Types.NOT_ALLOWED, `metadata.${key} is set by sign-in.`))
     next()
   }
 }

@@ -136,14 +136,22 @@ const plugins = [
       // The subject is the user id; only the email, name and role ride along,
       // so a verifier never sees more of the account than it needs. Medusa
       // copies email and name onto its customer at each sign-in (prompt 3 M2,
-      // apps/medusa/src/identity/session.ts).
-      definePayload: ({ user }) => ({
-        email: user.email,
-        // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
-        email_verified: user.emailVerified === true,
-        name: typeof user.name === 'string' ? user.name : '',
-        role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
-      }),
+      // apps/medusa/src/identity/session.ts). `stripe_customer_id` rides along
+      // once the user has one, and the same exchange copies it into the Medusa
+      // customer's metadata, so Medusa's Stripe provider reuses that customer
+      // instead of creating a second (docs/adr/0015-commerce-and-stripe-boundary.md).
+      // A customer id is an identifier, not a credential.
+      definePayload: ({ user }) => {
+        const stripeCustomerId = (user as { stripeCustomerId?: unknown }).stripeCustomerId;
+        return {
+          email: user.email,
+          // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
+          email_verified: user.emailVerified === true,
+          name: typeof user.name === 'string' ? user.name : '',
+          role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
+          ...(typeof stripeCustomerId === 'string' && stripeCustomerId !== '' ? { stripe_customer_id: stripeCustomerId } : {}),
+        };
+      },
     },
     // No `set-auth-jwt` header on ordinary session calls; a client that needs
     // a JWT asks `/token` for one.

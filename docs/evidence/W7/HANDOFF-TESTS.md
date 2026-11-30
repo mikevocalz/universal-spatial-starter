@@ -28,7 +28,7 @@ Run everything from the repo root after `pnpm install --frozen-lockfile`. Payloa
 | I4 | same | PATCH with `rotationDeg: 15` answers 400 for a Free account; `xMm` past the width answers 400 | same | NOT VERIFIED |
 | I5 | same | `showroom-rooms`: anonymous reads see published rooms only; a `customer` cannot create; a `designer` can | same | NOT VERIFIED |
 | I6 | `packages/payload/src/__tests__/access-matrix.test.ts` | Add rows for `room-projects` and `showroom-rooms` if the matrix enumerates every collection (it may already fail on them in CI) | `pnpm --filter @acme/payload test` | NOT VERIFIED |
-| I7 | migration | `pnpm db:migrate` on an empty database, then `pnpm db:migrate:status` shows `20261130_012943_w7_room_projects_showroom` applied, then `down` drops both collections' tables | `DATABASE_URL=… pnpm --filter @acme/payload migrate` | NOT VERIFIED (it was applied once on a scratch database while generating it; up only, no down) |
+| I7 | migration | `pnpm db:migrate` on an empty database, then `pnpm db:migrate:status` shows `20261130_020041_w7_room_projects_showroom` applied, then `down` drops both collections' tables | `DATABASE_URL=… pnpm --filter @acme/payload migrate` | NOT VERIFIED (it was applied once on a scratch database while generating it; up only, no down) |
 
 ## Browser checks (Playwright or argent on Chromium)
 

@@ -9,7 +9,7 @@ The W7 brief assumed `room-projects` was on main from #64 or #70. It is not: #70
 - Same slug, same `owner`, `name` and `notes` fields, the same "a non-admin always creates for themselves" hook and the same 403 body (`entitlement_required`, `studio_plus`) as #64's file, so the two merge as one collection.
 - W7 adds the room itself: `widthMm`, `depthMm`, `heightMm`, `measuredWith`, `placements[]` (product relationship, `materialKey`, `xMm`, `yMm`, `rotationDeg`), `sharedWithDesigner`, `sharedAt`.
 - One access change from #64: designers and sales reps read a room only once its owner shares it (`sharedWithDesigner = true`). #64 let them read every room, which no customer agreed to.
-- Migration `20261130_012943_w7_room_projects_showroom` creates `room_projects`. #64's `20261129_203747_entitlements_sync` creates it too. Whichever PR merges second drops its own `room_projects` statements and regenerates its migration against the merged config; the other tables in #64's migration are untouched.
+- Migration `20261130_020041_w7_room_projects_showroom` (regenerated after #63 merged, so its snapshot includes #63's tables) creates `room_projects`. #64's `20261129_203747_entitlements_sync` creates it too. Whichever PR merges second drops its own `room_projects` statements and regenerates its migration against the merged config; the other tables in #64's migration are untouched.
 
 ## D2. The Free cap is enforced now; Studio+ lifts it when #64 lands
 
@@ -21,7 +21,7 @@ Free rooms turn pieces in 90° steps; Studio+ adds 15° steps (`advanced-editor`
 
 ## D4. Add to bag goes through one sink M6 replaces
 
-`@acme/commerce` is not on main (PR #75, M5, is building it). `packages/app/spaces/bag-handoff.ts` defines `RoomBagSink { add(lines) }` and `addLinesToBag(lines)`. The default sink writes main's bag store, which holds piece and material only and is priced on the server (law 9). M6 installs the Medusa cart with `setRoomBagSink(...)`; the editor, the configurator and the AR screen keep calling `addLinesToBag`. No M5 file is touched.
+`@acme/commerce` reached main with #63 as a provider contract: lines are `{ variantId, quantity }` on a cart the app already holds. There is no single add-to-bag call yet; PR #75 (M5) builds the bag store on top of it, and M6 maps a material choice to a variant. `packages/app/spaces/bag-handoff.ts` defines `RoomBagSink { add(lines) }` and `addLinesToBag(lines)`. The default sink writes main's bag store, which holds piece and material only and is priced on the server (law 9). M6 installs the Medusa cart with `setRoomBagSink(...)`; the editor, the configurator and the AR screen keep calling `addLinesToBag`. No M5 file is touched.
 
 ## D5. Product-page links live in `ModelStage`, not `ProductScreen`
 

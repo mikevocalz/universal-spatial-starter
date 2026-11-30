@@ -34,8 +34,11 @@ describe("identity guards", () => {
     expect(run(refuseCustomerSignUp(), {})).toBeDefined()
   })
 
-  it("protects only the Better Auth key in customer metadata", () => {
+  it("protects the Better Auth and Stripe customer keys in customer metadata, and nothing else", () => {
     expect(run(protectIdentityMetadata(), { body: { metadata: { better_auth_user_id: "1" } } })).toBeDefined()
+    // A customer pointing their payments at someone else's Stripe customer.
+    expect(run(protectIdentityMetadata(), { body: { metadata: { stripe_customer_id: "cus_someoneElse" } } })).toBeDefined()
+    expect(run(protectIdentityMetadata(), { body: { metadata: { stripe_customer_id: "" } } })).toBeDefined()
     expect(run(protectIdentityMetadata(), { body: { metadata: { favourite: "oak" } } })).toBeUndefined()
     expect(run(protectIdentityMetadata(), { body: { first_name: "Ada" } })).toBeUndefined()
   })

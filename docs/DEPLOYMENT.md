@@ -1,6 +1,6 @@
 # Deployment
 
-The web storefront and the Payload admin ship to Vercel as two projects, the native app to the App Store, Google Play and the headset stores through EAS, and Medusa to a Node host of your choice with Redis. All of them follow the same three environments: development, staging and production ([Environments](ENVIRONMENT.md)). Nothing in this repo has been deployed to these hosts yet; the steps below follow the config in the repo and the hosts' docs.
+The web storefront and the Payload admin ship to Vercel as two projects, the native app to the App Store, Google Play and the headset stores through EAS, and Medusa to a Node host of your choice, with Postgres as its only service. All of them follow the same three environments: development, staging and production ([Environments](ENVIRONMENT.md)). Nothing in this repo has been deployed to these hosts yet; the steps below follow the config in the repo and the hosts' docs.
 
 | Environment | Web and admin | Native | Medusa |
 | --- | --- | --- | --- |
@@ -101,25 +101,26 @@ One known limit: a 3D model over 4.5 MB fails to upload through the admin's stoc
 
 ## Medusa
 
-[`apps/medusa`](../apps/medusa) is a long-running Node server, not a Vercel function, so it needs a Node host. [ADR 0012](adr/0012-medusa-backend.md) sets what production needs:
+[`apps/medusa`](../apps/medusa) is a long-running Node server, not a Vercel function, so it needs a Node host. [ADR 0012](adr/0012-medusa-backend.md) and [ADR 0013](adr/0013-medusa-on-postgres-only.md) set what production needs:
 
-- **Its own database.** A separate database in the same Neon project as Payload, never Payload's. The app uses the pooled host; migrations use the direct host.
-- **Redis.** Production refuses to start without `REDIS_URL`. Medusa moves its event bus, workflow engine, locking, caching and sessions to it.
+- **Its own database, and nothing else.** A separate database in the same Neon project as Payload, never Payload's. `DATABASE_URL` is the pooled host; `DATABASE_URL_UNPOOLED` is the direct host, used for migrations and for the one LISTEN/NOTIFY connection each process keeps. The event bus, workflow engine, locking and caches all live in this database; there is no Redis. Pool sizes and recovery: [runbook](runbooks/medusa-postgres.md).
 - **Two processes from one build.** One instance with `MEDUSA_WORKER_MODE=server` serves the API and Medusa Admin. One with `MEDUSA_WORKER_MODE=worker` (and `MEDUSA_DISABLE_ADMIN=true`) runs the subscribers, jobs and the Payload sync. Deploy both together.
 - **Secrets and origins.** Production refuses to start without `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS` and `AUTH_CORS`, and without `BETTER_AUTH_JWKS_URL` and `BETTER_AUTH_ISSUER`, which let it trust storefront sign-ins (the audience defaults to the issuer). Set `MEDUSA_BACKEND_URL` to the server's public URL for the admin build, `PAYLOAD_SERVER_URL` and `PAYLOAD_API_KEY` (a Payload service account) for the product sync, and `PAYLOAD_ADMIN_URL` (the admin project's `/admin`) so the product widget in Medusa Admin links to the right host. Every variable is listed in [`apps/medusa/.env.example`](../apps/medusa/.env.example).
 
-`pnpm --filter medusa build` writes the production build to `apps/medusa/.medusa/`, and the app's `start` script runs `medusa start`. Run `pnpm --filter medusa db:migrate` over the direct host before a release; no deployment runs it. How to install and start the build on your host is in Medusa's [deployment guide](https://docs.medusajs.com/learn/deployment/general) and [worker mode](https://docs.medusajs.com/learn/production/worker-mode) pages. The split server and worker deployment has not been run outside a single development process.
+`pnpm --filter medusa build` writes the production build to `apps/medusa/.medusa/`, and the app's `start` script runs `medusa start`. Run `pnpm --filter medusa db:migrate` over the direct host before a release; no deployment runs it. When a release adds a payment provider, start one instance before the others (see the runbook). How to install and start the build on your host is in Medusa's [deployment guide](https://docs.medusajs.com/learn/deployment/general) and [worker mode](https://docs.medusajs.com/learn/production/worker-mode) pages. The split server and worker deployment runs in CI as real processes (`pnpm --filter medusa test:infra`); it has not run on a hosted environment.
 
 ## Checklist before production
 
 - [ ] `pnpm check` and `pnpm build` pass, and CI is green on the release commit.
 - [ ] `ATELIER_LABS` is unset in Vercel Production.
-- [ ] Production has its own Neon branch for Payload and its own Medusa database and Redis.
+- [ ] Production has its own Neon branch for Payload and its own Medusa database, with `DATABASE_URL_UNPOOLED` set.
 - [ ] `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `JWT_SECRET` and `COOKIE_SECRET` are unique to production.
 - [ ] `pnpm db:migrate:status` shows every Payload migration applied on the production branch, and `pnpm --filter medusa db:migrate` has run on Medusa's production database.
 - [ ] `ADMIN_URL` is the production admin's origin, and Medusa's CORS lists name the production origins.
 - [ ] Production has its own Sentry DSNs and `SENTRY_AUTH_TOKEN` ([Sentry setup](observability/sentry.md)).
 - [ ] Once Stripe, RevenueCat and PostHog land (open pull requests), production uses live Stripe keys, the production RevenueCat keys and its own PostHog project.
 - [ ] The app identity in `app.config.ts` is yours, not the starter's.
+
+Once it is live, [Operations](OPERATIONS.md) has the topology, the secrets each service holds, database backups and the failure runbooks.
 
 [Back to the docs index](README.md)
