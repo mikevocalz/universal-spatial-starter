@@ -9,7 +9,7 @@
 import Purchases, { LOG_LEVEL, type CustomerInfo, type PurchasesOffering, type PurchasesPackage } from 'react-native-purchases';
 import RevenueCatUI, { PAYWALL_RESULT } from 'react-native-purchases-ui';
 import { isUserCancellation, toBillingError } from './errors.ts';
-import { normalizeCustomerInfo, normalizePackage, pickPackages, safeManagementUrl } from './normalize.ts';
+import { matchesPlanPackage, normalizeCustomerInfo, normalizePackage, pickPackages, safeManagementUrl } from './normalize.ts';
 import type { PlanConfig } from './plans.ts';
 import { capabilitiesFor } from './surface.ts';
 import {
@@ -72,7 +72,10 @@ export function createRevenueCatNativeAdapter({
   const findPackage = async (packageId: string): Promise<PurchasesPackage> => {
     const offering = nativeOffering ?? (await loadOffering());
     const pkg = offering?.availablePackages.find((p) => p.identifier === packageId);
-    if (!pkg || !plan.packages.some((p) => p.id === packageId)) throw new BillingError('not_supported', `Package ${packageId} is not in offering ${plan.offeringId}`);
+    const expected = plan.packages.find((p) => p.id === packageId);
+    if (!pkg || !expected || !matchesPlanPackage(normalizePackage(pkg), expected)) {
+      throw new BillingError('not_supported', `Package ${packageId} does not match the configured plan in ${plan.offeringId}`);
+    }
     return pkg;
   };
 
@@ -133,7 +136,7 @@ export function createRevenueCatNativeAdapter({
         return pickPackages(
           offering.identifier,
           offering.availablePackages.map(normalizePackage),
-          plan.packages.map((p) => p.id),
+          plan.packages,
         );
       } catch (error) {
         throw toBillingError(error);
