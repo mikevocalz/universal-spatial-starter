@@ -8,11 +8,25 @@ const base=process.env.ATELIER_TEST_ORIGIN ?? 'http://127.0.0.1:3000';
   p.on('response',r=>{if(r.url().includes('/_next/image')&&r.status()>=400)failedImages.push(r.url());});
   await p.goto(base+'/shop'); await p.getByRole('button',{name:"Don't share"}).click({timeout:4500}).catch(()=>{});
   const main=p.locator('#main');
-  const photos=main.locator('a[href^="/products/"] img');
-  await photos.first().waitFor({timeout:15000});
-  await photos.first().scrollIntoViewIfNeeded();
-  await p.waitForFunction(()=>[...document.querySelectorAll('#main a[href^="/products/"] img')].some(i=>i.naturalWidth>0));
-  assert.ok(await photos.count()>=10,'pictures on the initial Shop page');
+  const cards = main.getByRole('list', {name:'Furniture'}).getByRole('listitem');
+  await p.waitForFunction(() => document.querySelectorAll('#main [role="listitem"]').length >= 12);
+  await main.getByRole('button', {name:'Show more furniture'}).click();
+  await p.waitForFunction(() => document.querySelectorAll('#main [role="listitem"]').length >= 24);
+  for (const card of (await cards.all()).slice(0,24)) {
+    const link = card.locator('a[href^="/products/"]');
+    const handle = (await link.getAttribute('href')).split('/').at(-1);
+    const photo = link.locator('img');
+    if (handle === 'material-samples') {
+      assert.equal(await photo.count(),0,'do not use another product’s image for the material samples');
+      await link.getByText('No photo available').waitFor();
+      continue;
+    }
+    assert.equal(await photo.count(),1,handle + ': expected exactly one catalog photograph');
+    await photo.scrollIntoViewIfNeeded();
+    const element = await photo.elementHandle();
+    await p.waitForFunction((img) => img.complete && img.naturalWidth > 0, element);
+    await element.dispose();
+  }
   await main.getByRole('link',{name:/Basalt Fire Table/}).first().click();
   await p.waitForURL('**/products/basalt-fire-table',{waitUntil:'domcontentloaded'});
   await main.getByRole('heading',{name:'Basalt Fire Table',level:1}).waitFor();
@@ -42,5 +56,5 @@ const base=process.env.ATELIER_TEST_ORIGIN ?? 'http://127.0.0.1:3000';
   await p.setViewportSize({width:1440,height:960});
   await p.evaluate(()=>scrollTo(0,0));
   assert.deepEqual(errors,[]); assert.deepEqual(failedImages,[]);
-  console.log('PASS: at least ten first-page Shop photos, clicked Basalt has real detail photography, Arc starts with a readable mobile title, shared select changes the active finish, and photo 2 opens the real room view.');
+  console.log('PASS: every actual photo in the first two Shop pages decodes, clicked Basalt has real detail photography, Arc starts with a readable mobile title, shared select changes the active finish, and photo 2 opens the real room view.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
