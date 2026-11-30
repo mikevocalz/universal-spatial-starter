@@ -10,7 +10,7 @@
 
 ## Bundle budgets
 
-CI run [46356355903](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46356355903) on `ca0fc0b` failed the budget guard on 18 targets. `docs/perf/budgets.json` now carries CI's own numbers for each (the `basis` entry says why):
+CI run [46356355903](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46356355903) on `ca0fc0b` failed the budget guard on 18 targets. After merging main (#84, #85), run [46358928313](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46358928313) left only iOS Hermes 84 B over (#85's `InboxError` change), and both Hermes budgets were set to that run's numbers. `docs/perf/budgets.json` now carries CI's own numbers for each (the `basis` entry says why):
 
 | Target | Before | CI measured | Cause |
 | --- | ---: | ---: | --- |
@@ -19,8 +19,8 @@ CI run [46356355903](https://github.com/mikevocalz/universal-spatial-starter/act
 | web /spaces/[id] | 355,424 | 361,625 | Room lighting controls, the floor-plan light, the plan export |
 | web /showroom, /spaces | 218,030; 312,222 | 218,979; 313,025 | Shared showroom and spaces modules |
 | ten other web routes | | +312 B each | Shared-chunk growth |
-| ios Hermes | 8,719,084 | 8,754,592 | Lighting model and controls, export client and panel, expo-file-system's `File` and `Directory` in shared app code |
-| android Hermes | 9,003,948 | 9,039,800 | Same |
+| ios Hermes | 8,719,084 | 8,754,676 (after merging main) | Lighting model and controls, export client and panel, expo-file-system's `File` and `Directory` in shared app code |
+| android Hermes | 9,003,948 | 9,039,908 (after merging main) | Same |
 
 The web routes above load the configurator's three.js scene and CanvasKit only as before: lighting adds no new 3D or raster dependency to any client bundle. `canvaskit-wasm` 0.42.0 is server-only (`serverExternalPackages`).
 
