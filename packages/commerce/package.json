@@ -16,7 +16,10 @@
     "./storefront/client": "./storefront/client.ts",
     "./storefront/bag-store": "./storefront/bag-store.ts",
     "./storefront/checkout-store": "./storefront/checkout-store.ts",
-    "./storefront/types": "./storefront/types.ts"
+    "./storefront/types": "./storefront/types.ts",
+    "./storefront/spatial": "./storefront/spatial.ts",
+    "./storefront/selection-store": "./storefront/selection-store.ts",
+    "./storefront/room-bag": "./storefront/room-bag.ts"
   },
   "scripts": {
     "lint": "eslint",

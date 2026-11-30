@@ -110,6 +110,21 @@ export function createCommerceClient(config: CommerceConfig) {
     async addLine(cartId: string, variantId: string, quantity: number): Promise<StoreCart> {
       return call(async () => (await sdk.store.cart.createLineItem(cartId, { variant_id: variantId, quantity }, {}, await headers())).cart);
     },
+    /**
+     * Several lines in one request and one add-to-cart workflow
+     * (apps/medusa/src/api/store/carts/[id]/room-lines/route.ts): every line
+     * lands, or none does and the error says why.
+     */
+    async addLines(cartId: string, lines: readonly { readonly variantId: string; readonly quantity: number }[]): Promise<StoreCart> {
+      return call(async () => {
+        const reply = await sdk.client.fetch<{ cart: StoreCart }>(`/store/carts/${encodeURIComponent(cartId)}/room-lines`, {
+          method: 'POST',
+          body: { items: lines.map(({ variantId, quantity }) => ({ variant_id: variantId, quantity })) },
+          headers: await headers(),
+        });
+        return reply.cart;
+      });
+    },
     async setQuantity(cartId: string, lineId: string, quantity: number): Promise<StoreCart> {
       return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, {}, await headers())).cart);
     },

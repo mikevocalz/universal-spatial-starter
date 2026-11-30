@@ -56,6 +56,13 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"])],
     },
     {
+      // "Add this room to bag" (src/api/store/carts/[id]/room-lines): a guest
+      // calls it with no token; a signed-in customer's token proves their cart.
+      matcher: "/store/carts/:id/room-lines",
+      method: ["POST"],
+      middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer"])],
