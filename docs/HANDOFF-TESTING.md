@@ -178,14 +178,14 @@ Four places in `.github/workflows/ci.yml` let a failing test pass the job (owner
 
 Then confirm a deliberate failure turns the job red (break one assertion on a scratch branch, push, see the job fail, revert). Also NOREDIS F5: add `permissions: contents: read` at the top of `ci.yml`.
 
-### 2.6 The Medusa specs that start Payload fail on main (found in CI logs)
+### 2.6 The Medusa specs that start Payload failed on main (fixed in #85)
 
 | | |
 | --- | --- |
 | Symptom | `pnpm --filter medusa test` on `2502aeb`: `Tests: 18 failed, 131 passed, 149 total`; `storefront.spec.ts`, `payload-sync.spec.ts` and `merchant-walkthrough.spec.ts` fail in every test. Each failure is `Payload exited during start` from `integration-tests/payload/harness.ts:93`, caused by `SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript parameter property is not supported in strip-only mode` at `packages/payload/src/inbox/notify.ts:69` (`constructor(private readonly payload: Payload) {}`) |
 | Status | FAIL on `8099258` (W8, #80, run 46350770161) and `2502aeb` (run 46352935256). The same step passed 149/149 on `500b70b` (M6, #81, run 46348991986) and `88f8e99` (#83, run 46347901799) |
 | Cause | W8 added a class with a parameter property. Node runs `.ts` files with type stripping only, which cannot erase parameter properties. Typecheck and the web build pass because they go through `tsc` and the bundler |
-| Fix (code, not done here) | Declare the field and assign it in the constructor body. Then search the repo for other parameter properties and `enum`s in files Node loads directly |
+| Fix | FIXED in #85: `InboxListener` (`packages/payload/src/inbox/notify.ts`), `MedusaAdminError` (`packages/payload/src/inbox/medusa-admin.ts`) and `InboxError` (`packages/app/inbox/api.ts`) now declare the field and assign it in the constructor. Every `.ts` file under `packages/` and `apps/web` passes `module.stripTypeScriptTypes`. On #85's head `2d8b96d`, `medusa test` is 148 passed, 1 failed (the guest order read, 2.2) and `test:infra` 17/17 |
 | Also suspected | `@acme/payload`'s own tests (`node --test`) load the same config, so T3, T4 and every Payload integration test probably fail the same way. NOT VERIFIED: they have not run in CI since #80 (2.7) |
 | Reproduce | `cd apps/medusa && DB_HOST=localhost DB_PORT=54329 DB_USERNAME=atelier PAYLOAD_SYNC_TEST_DATABASE=atelier_m5_sync_test TEST_TYPE=integration:http node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --forceExit integration-tests/http/payload-sync.spec.ts` |
 
