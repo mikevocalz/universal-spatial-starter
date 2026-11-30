@@ -4,14 +4,13 @@
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { Platform } from 'react-native';
-import { resolveAppEnv } from './app-env.ts';
+import { getAppEnv } from './runtime-env.native.ts';
 import type { RuntimeInfo } from './runtime.types.ts';
 
 export type { RuntimeInfo, RuntimePlatform } from './runtime.types.ts';
 
 export function getRuntimeInfo(): RuntimeInfo {
-  const extra = (Constants.expoConfig?.extra ?? {}) as { appEnv?: string };
-  const appEnv = resolveAppEnv([extra.appEnv, process.env.EXPO_PUBLIC_APP_ENV], __DEV__ ? 'development' : 'production');
+  const appEnv = getAppEnv();
   const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '0.0.0';
   const build = Application.nativeBuildVersion ?? null;
   const bundleId = Application.applicationId ?? 'atelier-mobile';

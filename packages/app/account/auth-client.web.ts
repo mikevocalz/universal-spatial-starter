@@ -30,3 +30,15 @@ export function isPasskeySupported(): boolean {
 export function bagMergeTransport(): MergeTransport {
   return { url: `${authOrigin()}${BAG_MERGE_PATH}`, fetch: (url, init) => fetch(url, init), credentials: 'include' };
 }
+
+/** What `fetchServerEntitlement` needs to reach GET /payload-api/entitlements/me as the signed-in person. */
+export interface EntitlementsTransport {
+  readonly baseUrl: string;
+  readonly credentials: RequestCredentials;
+  readonly headers?: () => Promise<Record<string, string>>;
+}
+
+/** Same origin; the browser sends the first-party session cookie. */
+export function entitlementsTransport(): EntitlementsTransport {
+  return { baseUrl: authOrigin(), credentials: 'include' };
+}

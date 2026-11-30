@@ -12,10 +12,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@acme/analytics": "workspace:*",
     "@acme/app": "workspace:*",
     "@acme/assets": "workspace:*",
     "@acme/auth": "workspace:*",
+    "@acme/billing": "workspace:*",
     "@acme/camera": "workspace:*",
+    "@acme/entitlements": "workspace:*",
     "@acme/observability": "workspace:*",
     "@acme/payload": "workspace:*",
     "@acme/spatial": "workspace:*",

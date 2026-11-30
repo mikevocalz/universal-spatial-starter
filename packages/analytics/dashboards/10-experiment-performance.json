@@ -1,0 +1,302 @@
+{
+  "name": "Experiment performance",
+  "description": "Exposure to each experiment and a conversion read by variant. Significance lives in PostHog Experiments; these tiles are a quick look.",
+  "tiles": [
+    {
+      "name": "Product recommendation layout: exposure by variant",
+      "description": "People exposed to product_recommendation_layout, by variant ($feature_flag_called).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$feature_flag_called",
+              "name": "$feature_flag_called",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature_flag_response",
+            "breakdown_type": "event"
+          },
+          "properties": [
+            {
+              "key": "$feature_flag",
+              "value": "product_recommendation_layout",
+              "operator": "exact",
+              "type": "event"
+            }
+          ],
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Homepage hero design: exposure by variant",
+      "description": "People exposed to homepage_hero_design, by variant ($feature_flag_called).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$feature_flag_called",
+              "name": "$feature_flag_called",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature_flag_response",
+            "breakdown_type": "event"
+          },
+          "properties": [
+            {
+              "key": "$feature_flag",
+              "value": "homepage_hero_design",
+              "operator": "exact",
+              "type": "event"
+            }
+          ],
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Studio+ paywall presentation: exposure by variant",
+      "description": "People exposed to studio_plus_paywall_presentation, by variant ($feature_flag_called).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$feature_flag_called",
+              "name": "$feature_flag_called",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature_flag_response",
+            "breakdown_type": "event"
+          },
+          "properties": [
+            {
+              "key": "$feature_flag",
+              "value": "studio_plus_paywall_presentation",
+              "operator": "exact",
+              "type": "event"
+            }
+          ],
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Onboarding experience: exposure by variant",
+      "description": "People exposed to onboarding_experience, by variant ($feature_flag_called).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$feature_flag_called",
+              "name": "$feature_flag_called",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature_flag_response",
+            "breakdown_type": "event"
+          },
+          "properties": [
+            {
+              "key": "$feature_flag",
+              "value": "onboarding_experience",
+              "operator": "exact",
+              "type": "event"
+            }
+          ],
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Product detail layout: exposure by variant",
+      "description": "People exposed to product_detail_layout, by variant ($feature_flag_called).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$feature_flag_called",
+              "name": "$feature_flag_called",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature_flag_response",
+            "breakdown_type": "event"
+          },
+          "properties": [
+            {
+              "key": "$feature_flag",
+              "value": "product_detail_layout",
+              "operator": "exact",
+              "type": "event"
+            }
+          ],
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Room planner discovery: exposure by variant",
+      "description": "People exposed to room_planner_discovery, by variant ($feature_flag_called).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$feature_flag_called",
+              "name": "$feature_flag_called",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature_flag_response",
+            "breakdown_type": "event"
+          },
+          "properties": [
+            {
+              "key": "$feature_flag",
+              "value": "room_planner_discovery",
+              "operator": "exact",
+              "type": "event"
+            }
+          ],
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Product detail layout: product to bag by variant",
+      "description": "Product view to bag add within a day, by the variant registered on the events.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "product_viewed",
+              "name": "product_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "cart_item_added",
+              "name": "cart_item_added",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature/product_detail_layout",
+            "breakdown_type": "event"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 1,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Studio+ paywall presentation: paywall to checkout by variant",
+      "description": "Paywall view to subscription checkout within a day, by variant.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "paywall_viewed",
+              "name": "paywall_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscription_checkout_started",
+              "name": "subscription_checkout_started",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$feature/studio_plus_paywall_presentation",
+            "breakdown_type": "event"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 1,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    }
+  ]
+}

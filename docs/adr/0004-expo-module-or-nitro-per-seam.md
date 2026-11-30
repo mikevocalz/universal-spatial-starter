@@ -27,7 +27,8 @@ What the repo has today:
 | Reserved regions and hinge | Expo Module, kept | Already one; W0c renames it. Async events at posture change need no synchronous JSI call. |
 | Camera frames for room capture | No new seam: the existing VisionCamera Nitro fork and `packages/camera/native-session.tsx` | AUDIT.md:1303, :1328. |
 | AR placement and plane measuring | No new seam: the vendored Viro 3.3.0-moyo.1 | `ViroARPlane`, `ViroARPlaneSelector` and `ViroARScene.performARHitTestWithPoint` are in its typings ([ADR 0007](0007-room-capture-v1.md)). |
-| Video calls, subscriptions, payments | No seam of ours: vendor modules used as shipped | Fishjam, RevenueCat and Stripe ship their own native code and config plugins (AUDIT.md:1405-1407). |
+| Video calls, payments | No seam of ours: vendor modules used as shipped | Fishjam and Stripe ship their own native code and config plugins (AUDIT.md:1405-1407). |
+| Subscriptions | No native seam of ours; a TypeScript `BillingAdapter` in `@acme/billing` (ADR 0014) | `react-native-purchases` 12.0.0 and `-ui` 12.0.0 need no config plugin on Expo SDK 58 (https://www.revenuecat.com/docs/getting-started/installation/expo.md). They peer `react-native >=0.88.0`, register legacy `NativeModules` (no codegen spec) and run on the New Architecture through the interop layer. iOS links the `RNPurchases` pod (PurchasesHybridCommon 21.0.0); its experimental SwiftPM manifest needs RN 0.88+. Expo Go runs RevenueCat's Preview API mode, so real purchases need a development build. |
 | Crash reporting and tracing | No seam of ours: `@sentry/react-native` used as shipped | Sentry ships its own native SDKs, Expo config plugin and Metro config ([ADR 0017](0017-sentry-observability.md)). |
 | Any future native code with a C++ core, or a synchronous or zero-copy JS call (for example a mesh or GLB processing step) | Nitro HybridObject | Law 4 and lane E2. Nitrogen output is committed before any Swift or Kotlin. |
 

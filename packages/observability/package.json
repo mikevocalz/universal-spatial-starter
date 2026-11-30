@@ -8,6 +8,10 @@
   "sideEffects": false,
   "exports": {
     ".": "./index.ts",
+    "./app-env": {
+      "react-native": "./src/runtime-env.native.ts",
+      "default": "./src/runtime-env.ts"
+    },
     "./runtime": {
       "react-native": "./src/runtime.native.ts",
       "default": "./src/runtime.ts"

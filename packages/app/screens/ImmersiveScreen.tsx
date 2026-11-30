@@ -4,6 +4,7 @@ import { ForkSpatialLayout, getSpatialForkCapabilities, SpatialViroExperience } 
 import { useLayoutSize } from '@acme/ui';
 import { SkiaWasmCanvas, orbitScene } from '@acme/ui/skia-wasm';
 import { Text, View } from '@acme/ui/tw';
+import { analytics } from '@acme/analytics/client';
 import { useOrbitStore } from '../state';
 import { ActionButton, Panel, ScreenFrame } from './parts';
 
@@ -33,7 +34,15 @@ export function ImmersiveScreen({ enterImmersive }: ImmersiveScreenProps = {}) {
       <ActionButton
         label={open ? 'Close Orbit Lab' : 'Open Orbit Lab'}
         onPress={async () => {
-          if (!open && enterImmersive && (await enterImmersive())) return;
+          if (!open && enterImmersive && (await enterImmersive())) {
+            analytics.capture('immersive_showroom_entered');
+            analytics.capture('spatial_session_started', { mode: 'immersive' });
+            return;
+          }
+          if (!open) {
+            analytics.capture('spatial_session_started', { mode: 'orbit_lab' });
+            analytics.capture('product_3d_viewed', { renderer: 'viro' });
+          }
           setOpen(!open);
         }}
       />
