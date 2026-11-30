@@ -126,6 +126,7 @@ Run Payload migrations over Neon's **direct** host (not `-pooler`), as [.env.exa
 | 5 | `20261129_221608_medusa_customer_link` | #67 |
 | 6 | `20261129_230636_commerce_stripe` | #63: `users.stripeCustomerId`, `webhook-events`, `audit-logs` |
 | 7 | `20261129_231639_entitlements_sync` | #64: billing collections, `room-projects`, `analytics-consent`; seeds `membership-plans` with Studio+ |
+| 8 | `20261130_013435_webhook_events_transfer_server_event` | #64: an `unknown` webhook environment (a RevenueCat `TRANSFER` may arrive without one) and the `server_event` column |
 
 Order of the whole rollout:
 
@@ -133,7 +134,7 @@ Order of the whole rollout:
 2. [ ] Deploy `apps/web` and `apps/admin-vite`. Check `GET {BETTER_AUTH_URL}/payload-api/auth/ok` answers `{ "ok": true }`.
 3. [ ] First admin, once: `ADMIN_SEED_PASSWORD=... pnpm --filter @acme/payload seed:admin --email <address>`, then unset the variable.
 4. [ ] In the Payload admin, Settings, Service accounts: enable an API key for Medusa's sync. Put it in `PAYLOAD_API_KEY` on Medusa.
-5. [ ] `pnpm --filter medusa db:migrate` against Medusa's own database ([Medusa db commands](https://docs.medusajs.com/resources/medusa-cli/commands/db)). This repo has no custom Medusa migration files; the command runs Medusa's module and link migrations.
+5. [ ] `pnpm --filter medusa db:migrate` against Medusa's own database ([Medusa db commands](https://docs.medusajs.com/resources/medusa-cli/commands/db)). This repo has no custom Medusa migration files; the command runs Medusa's module and link migrations. The Postgres infrastructure from #73 creates and upgrades its own `medusa_infra` schema when Medusa starts, and pg-boss does the same for `medusa_jobs` ([ADR 0013](../adr/0013-medusa-on-postgres-only.md)).
 6. [ ] `pnpm --filter medusa seed`. It is idempotent and prints the two publishable keys. Outside local development it needs `STRIPE_API_KEY`.
 7. [ ] `pnpm --filter medusa seed:catalog`, then `pnpm --filter @acme/payload seed:content`.
 8. [ ] Deploy Medusa (server and worker). Check `GET {MEDUSA_BACKEND_URL}/health`.
