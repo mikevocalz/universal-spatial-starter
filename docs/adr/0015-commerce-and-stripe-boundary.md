@@ -97,6 +97,7 @@ Both keys must belong to the same Stripe account and the same mode. Decision 1 h
 
 - `apps/medusa` still needs its Stripe key and webhook secret (owner actions O1 and O2), Stripe tax registrations (M4 O1), and real delivery prices in Medusa Admin (M4 O3). The Stripe Tax provider and the parcel, white-glove and return options came with M4 (#72).
 - A white-glove checkout holds a delivery slot through `@acme/commerce` (`getDeliverySlots`, `holdDeliverySlot`) before payment; a parcel checkout needs none.
+- `@acme/analytics` (#69) defines `purchase_completed` and `purchase_refunded` as server events from verified payment webhooks. Those webhooks reach Medusa, not Payload (decision 2), so the events belong in Medusa's order and refund handling, which does not send them yet. Payload's webhook processor sends no analytics.
 - Stripe needs two webhook endpoints in test mode, each with its own secret. Neither is created by this repo.
 - `STRIPE_SECRET_KEY` is server-only and `packages/payload/src/env.ts` refuses it under a public name.
 - PASS: `@acme/commerce`'s Medusa adapter against a booted `apps/medusa` with no Stripe key: catalog in minor units, sales-channel scoping by publishable key, cart, line changes, an out-of-stock refusal, the server quote with shipping and tax, and a completed order read back as `paid` on the system provider (`packages/commerce/src/__tests__/medusa.live.test.ts`, run by the `medusa` CI job). The Stripe session itself stays NOT VERIFIED until O1.
