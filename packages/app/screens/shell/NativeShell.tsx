@@ -11,7 +11,7 @@ import { entryPath, featureFlags, type NavContext, type NavEntryId } from '../..
 import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
 import { SessionEffects } from '../../account/session-effects';
-import { useBagCount } from '../../storefront/bag-count';
+import { useBagCount } from '../../storefront/bag';
 
 const NAV_CONTEXT: NavContext = {
   app: 'mobile',

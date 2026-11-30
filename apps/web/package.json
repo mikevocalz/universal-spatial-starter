@@ -18,6 +18,7 @@
     "@acme/auth": "workspace:*",
     "@acme/billing": "workspace:*",
     "@acme/camera": "workspace:*",
+    "@acme/commerce": "workspace:*",
     "@acme/entitlements": "workspace:*",
     "@acme/observability": "workspace:*",
     "@acme/payload": "workspace:*",

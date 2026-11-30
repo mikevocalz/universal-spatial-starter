@@ -1,7 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
-import { APP_ORIGIN, BAG_MERGE_PATH, NATIVE_TOKEN_KEY, createAuth, type Auth, type SessionTokenStore } from '@acme/auth';
+import { APP_ORIGIN, NATIVE_TOKEN_KEY, createAuth, type Auth, type SessionTokenStore } from '@acme/auth';
 import type { EntitlementsTransport } from './auth-client.web';
-import type { MergeTransport } from './guest-bag-merge';
 import { nativePasskeyAuthenticator, nativePasskeyAvailable } from './native-passkey';
 
 let cached: Auth | undefined;
@@ -40,15 +39,6 @@ export function isPasskeySupported(): boolean {
   return nativePasskeyAvailable();
 }
 
-/** The guest bag merge from native: the bearer token and app origin go in by hand. */
-export function bagMergeTransport(): MergeTransport {
-  return {
-    url: `${authOrigin()}${BAG_MERGE_PATH}`,
-    fetch: (url, init) => fetch(url, init),
-    credentials: 'omit',
-    headers: () => auth().sessionHeaders(),
-  };
-}
 
 /** The entitlements check from native: the bearer token and app origin, no cookies (CONTRACT.md, "Sessions"). */
 export function entitlementsTransport(): EntitlementsTransport {

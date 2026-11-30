@@ -1,8 +1,8 @@
 // The Medusa Admin calls behind Inbox quotes (W8). Quotes are Medusa draft
 // orders, as M4 decided (docs/evidence/M4/DECISIONS.md, row 10): the core
-// routes POST /admin/draft-orders and POST /admin/draft-orders/:id/convert-to-order
-// that apps/medusa/integration-tests/http/commerce.spec.ts ("quotes")
-// exercises. Nothing here prices anything; Medusa does.
+// POST /admin/draft-orders route that apps/medusa/integration-tests/http/commerce.spec.ts
+// ("quotes") exercises, read back and removed with GET and DELETE
+// /admin/draft-orders/:id. Nothing here prices anything; Medusa does.
 //
 // Auth is a Medusa secret API key sent as HTTP Basic, the scheme Medusa's
 // API key guide documents (https://docs.medusajs.com/resources/commerce-modules/api-key/concepts,
@@ -111,34 +111,6 @@ export async function createDraftOrder(
 export async function retrieveDraftOrder(env: MedusaAdminEnv, id: string, fetchImpl: typeof fetch = fetch): Promise<DraftOrder> {
   const { draft_order } = await call<{ draft_order: DraftOrder }>(env, 'GET', `/admin/draft-orders/${encodeURIComponent(id)}?fields=${encodeURIComponent(DRAFT_FIELDS)}`, undefined, fetchImpl);
   return draft_order;
-}
-
-/** Turns the draft into an order (M4's convert-to-order). The order keeps the draft's id. */
-export async function convertDraftOrder(env: MedusaAdminEnv, id: string, fetchImpl: typeof fetch = fetch): Promise<{ id: string; display_id: number | null }> {
-  const { order } = await call<{ order: { id: string; display_id?: number | null } }>(env, 'POST', `/admin/draft-orders/${encodeURIComponent(id)}/convert-to-order`, {}, fetchImpl);
-  return { id: order.id, display_id: order.display_id ?? null };
-}
-
-/**
- * The order a converted draft became, or `undefined` when there is none.
- * Medusa keeps the draft's id for the order (M4's quotes test: `order.id ===
- * draft.id`), so an accept that converted but failed to record it can be
- * recovered by id.
- */
-export async function retrieveOrder(env: MedusaAdminEnv, id: string, fetchImpl: typeof fetch = fetch): Promise<{ id: string; display_id: number | null; customer_id: string | null } | undefined> {
-  try {
-    const { order } = await call<{ order: { id: string; display_id?: number | null; customer_id?: string | null } }>(
-      env,
-      'GET',
-      `/admin/orders/${encodeURIComponent(id)}?fields=${encodeURIComponent('id,display_id,customer_id')}`,
-      undefined,
-      fetchImpl,
-    );
-    return { id: order.id, display_id: order.display_id ?? null, customer_id: order.customer_id ?? null };
-  } catch (error) {
-    if (error instanceof MedusaAdminError && error.status === 404) return undefined;
-    throw error;
-  }
 }
 
 /** Removes a draft that will never be accepted. Best effort: a failure is reported to the caller to log. */

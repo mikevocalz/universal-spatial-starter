@@ -19,7 +19,6 @@ import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
-import { Bags } from './collections/Bags.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
 import { Conversations } from './collections/Conversations.ts';
 import { Entitlements } from './collections/Entitlements.ts';
@@ -38,6 +37,7 @@ import { SpatialModels } from './collections/SpatialModels.ts';
 import { SubscriptionProjections } from './collections/SubscriptionProjections.ts';
 import { Users } from './collections/Users.ts';
 import { WebhookEvents } from './collections/WebhookEvents.ts';
+import { Wishlists } from './collections/Wishlists.ts';
 import { readServerEnv } from './env.ts';
 import { reportError } from './hooks.ts';
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
@@ -108,7 +108,7 @@ export default buildConfig({
     Users,
     ServiceAccounts,
     Media,
-    Bags,
+    Wishlists,
     Pages,
     Products,
     ProductOptions,

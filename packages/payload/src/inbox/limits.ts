@@ -13,8 +13,8 @@ export const MESSAGE_PAGE_SIZE = 50;
 export const MAX_INBOX_BODY_BYTES = 32 * 1024;
 /** Lines on one quote. */
 export const MAX_QUOTE_LINES = 40;
-/** Units of one variant on a quote line. */
-export const MAX_QUOTE_QUANTITY = 50;
+/** Units of one variant on a quote line: the bag's own line limit (@acme/commerce/storefront/bag-store, MAX_LINE_QUANTITY). */
+export const MAX_QUOTE_QUANTITY = 8;
 /** Longest opaque id accepted from a client (Medusa variant ids, room ids). */
 export const MAX_REF_LENGTH = 128;
 /** Consultation length bounds, in minutes. */

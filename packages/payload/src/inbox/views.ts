@@ -14,6 +14,8 @@ export interface PersonView {
 
 export interface QuoteLineView {
   title: string;
+  /** The Medusa variant, for adding the line to the bag. */
+  variantId: string | null;
   quantity: number;
   unitPrice: number;
 }
@@ -27,7 +29,6 @@ export interface QuoteView {
   total: number;
   lines: QuoteLineView[];
   room: RoomView | null;
-  orderId: string | null;
   expiresAt: string | null;
 }
 
@@ -115,11 +116,11 @@ function quoteView(doc: Doc, rooms: Map<string, RoomView>): QuoteView {
     total: typeof doc.total === 'number' ? doc.total : 0,
     lines: lines.map((line) => ({
       title: str(line.title) ?? '',
+      variantId: str(line.variantId),
       quantity: typeof line.quantity === 'number' ? line.quantity : 1,
       unitPrice: typeof line.unitPrice === 'number' ? line.unitPrice : 0,
     })),
     room: roomId === undefined ? null : (rooms.get(String(roomId)) ?? null),
-    orderId: str(doc.medusaOrderId),
     expiresAt: str(doc.expiresAt),
   };
 }

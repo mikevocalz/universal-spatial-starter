@@ -1,16 +1,17 @@
 // Quote endpoints (W8), mounted on the quotes collection:
 //   POST /quotes/build         an advisor builds a proposal in a thread
-//   POST /quotes/:id/accept    the customer turns it into an order
+//   POST /quotes/:id/accept    the customer accepts it into their bag
 //   POST /quotes/:id/withdraw  the advisor takes it back
-// The proposal is a Medusa draft order (medusa-admin.ts); acceptance is M4's
-// convert-to-order. Payload records who may accept and posts the card.
+// The proposal is a Medusa draft order (medusa-admin.ts), priced by Medusa;
+// acceptance puts its lines in the customer's Medusa bag (M5), and the order
+// comes from checkout. Payload records who may accept and posts the card.
 import type { Endpoint, PayloadRequest } from 'payload';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import { relId, sameId } from './access.ts';
 import { loadThread, pushToOtherSide, shareableRoom, writeMessage } from './endpoints.ts';
 import { ago, fail, inTransaction, json, lockKey, overLimit, readBody, routeId, text } from './http.ts';
 import { MAX_QUOTE_LINES, MAX_QUOTE_QUANTITY, MAX_QUOTES_PER_HOUR, QUOTE_ROLES, QUOTE_VALID_DAYS } from './limits.ts';
-import { convertDraftOrder, createDraftOrder, deleteDraftOrder, MedusaAdminError, readMedusaAdminEnv, retrieveDraftOrder, retrieveOrder, type MedusaAdminEnv } from './medusa-admin.ts';
+import { createDraftOrder, deleteDraftOrder, MedusaAdminError, readMedusaAdminEnv, retrieveDraftOrder, type MedusaAdminEnv } from './medusa-admin.ts';
 import { messageViews, quoteViews } from './views.ts';
 
 type Doc = Record<string, unknown>;
@@ -159,11 +160,13 @@ async function loadQuote(req: PayloadRequest, side: 'customer' | 'staff'): Promi
 }
 
 /**
- * `POST /quotes/:id/accept`: the quote's customer accepts it, and Medusa
- * converts the draft into an order (M4's convert-to-order). Locked per quote,
- * so a double tap converts once. Idempotent: when an earlier accept converted
- * the draft but failed before recording it, the next accept finds the order
- * Medusa made and records that instead of failing (security review M2).
+ * `POST /quotes/:id/accept`: the quote's customer accepts it into their bag.
+ * The server checks that the draft order is still theirs, priced as sent and
+ * in date, records the acceptance and removes the draft; the client then
+ * adds the lines to the Medusa bag (`@acme/commerce/storefront/bag-store`),
+ * and the order comes from the normal checkout, with payment and delivery.
+ * Locked per quote; a second accept answers the accepted quote again, so the
+ * client can re-add lines that failed to reach the bag.
  */
 const acceptEndpoint: Endpoint = {
   path: '/:id/accept',
@@ -175,49 +178,32 @@ const acceptEndpoint: Endpoint = {
     if (env === undefined) return fail(503, NOT_CONFIGURED);
     const me = readUserId(req.user)!;
     const user = (await req.payload.findByID({ collection: 'users', id: me, depth: 0, overrideAccess: true, req })) as unknown as Doc;
-    const changed = fail(409, 'This quote changed in the store. Ask your advisor for a new one.');
 
     const outcome = await inTransaction(req, async () => {
       await lockKey(req, `quote:${String(loaded.doc.id)}`);
       const quote = (await req.payload.findByID({ collection: 'quotes', id: loaded.doc.id as number, depth: 0, overrideAccess: true, req })) as unknown as Doc;
       if (quote.status === 'accepted') return { kind: 'done' as const, quote };
       if (quote.status !== 'sent') return { kind: 'refused' as const, response: fail(409, 'This quote was withdrawn.') };
-      const draftId = String(quote.medusaDraftOrderId);
-      let order: { id: string; display_id: number | null };
+      if (new Date(String(quote.expiresAt)).getTime() < Date.now()) return { kind: 'refused' as const, response: fail(409, 'This quote has expired. Ask your advisor for a new one.') };
       try {
-        const draft = await retrieveDraftOrder(env, draftId).catch((error: unknown) => {
-          if (error instanceof MedusaAdminError && error.status === 404) return undefined;
-          throw error;
-        });
-        if (draft === undefined || draft.status !== 'draft') {
-          // Converted already, by an accept that did not get to record it.
-          const existing = await retrieveOrder(env, draftId);
-          if (!existing || existing.customer_id !== user.medusaCustomerId) return { kind: 'refused' as const, response: changed };
-          order = existing;
-        } else {
-          // The draft must still be this customer's, priced as sent, and in date.
-          if (draft.customer_id !== user.medusaCustomerId) return { kind: 'refused' as const, response: changed };
-          if (draft.total !== quote.total) return { kind: 'refused' as const, response: fail(409, 'The price on this quote changed. Ask your advisor to send it again.') };
-          if (new Date(String(quote.expiresAt)).getTime() < Date.now()) return { kind: 'refused' as const, response: fail(409, 'This quote has expired. Ask your advisor for a new one.') };
-          order = await convertDraftOrder(env, draftId);
-        }
+        const draft = await retrieveDraftOrder(env, String(quote.medusaDraftOrderId));
+        if (draft.status !== 'draft' || draft.customer_id !== user.medusaCustomerId) return { kind: 'refused' as const, response: fail(409, 'This quote changed in the store. Ask your advisor for a new one.') };
+        if (draft.total !== quote.total) return { kind: 'refused' as const, response: fail(409, 'The price on this quote changed. Ask your advisor to send it again.') };
       } catch (error) {
         return { kind: 'refused' as const, response: medusaFailure(req, error, `accept quote ${String(quote.id)}`, 'customer') };
       }
-      const updated = (await req.payload.update({
-        collection: 'quotes',
-        id: quote.id as number,
-        data: { status: 'accepted', medusaOrderId: order.id, acceptedAt: new Date().toISOString() },
-        depth: 0,
-        overrideAccess: true,
-        req,
-      })) as unknown as Doc;
+      const updated = (await req.payload.update({ collection: 'quotes', id: quote.id as number, data: { status: 'accepted', acceptedAt: new Date().toISOString() }, depth: 0, overrideAccess: true, req })) as unknown as Doc;
       const thread = (await req.payload.findByID({ collection: 'conversations', id: relId(quote.conversation)!, depth: 0, overrideAccess: true, req })) as unknown as Doc;
-      await writeMessage(req, thread, { kind: 'system', body: `Quote accepted: ${String(quote.title)}. Order ${order.display_id ?? order.id} is placed.` });
+      await writeMessage(req, thread, { kind: 'system', body: `Quote accepted into the bag: ${String(quote.title)}.` });
       return { kind: 'accepted' as const, quote: updated, thread };
     });
     if (outcome.kind === 'refused') return outcome.response;
-    if (outcome.kind === 'accepted') pushToOtherSide(req, outcome.thread, 'customer');
+    if (outcome.kind === 'accepted') {
+      pushToOtherSide(req, outcome.thread, 'customer');
+      // The order now comes from checkout; the draft would only sit in Medusa Admin.
+      const draftId = String(outcome.quote.medusaDraftOrderId);
+      await deleteDraftOrder(env, draftId).catch((error: unknown) => req.payload.logger.warn({ err: error }, `inbox: draft order ${draftId} was not removed`));
+    }
     const [quote] = await quoteViews(req, [outcome.quote]);
     return json({ quote });
   },
@@ -234,7 +220,7 @@ const withdrawEndpoint: Endpoint = {
     const outcome = await inTransaction(req, async () => {
       await lockKey(req, `quote:${String(loaded.doc.id)}`);
       const quote = (await req.payload.findByID({ collection: 'quotes', id: loaded.doc.id as number, depth: 0, overrideAccess: true, req })) as unknown as Doc;
-      if (quote.status === 'accepted') return { ok: false as const, response: fail(409, 'An accepted quote is an order; cancel the order in Medusa instead.') };
+      if (quote.status === 'accepted') return { ok: false as const, response: fail(409, 'The customer has accepted this quote into their bag.') };
       if (quote.status === 'withdrawn') return { ok: true as const, quote };
       const updated = (await req.payload.update({ collection: 'quotes', id: quote.id as number, data: { status: 'withdrawn' }, depth: 0, overrideAccess: true, req })) as unknown as Doc;
       const thread = (await req.payload.findByID({ collection: 'conversations', id: relId(quote.conversation)!, depth: 0, overrideAccess: true, req })) as unknown as Doc;

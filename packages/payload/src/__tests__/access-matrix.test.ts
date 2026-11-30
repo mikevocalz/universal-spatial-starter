@@ -47,10 +47,10 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     update: allFor(['admin', 'merchandiser', 'designer'], 'none'),
     delete: allFor(['admin', 'merchandiser'], 'none'),
   },
-  bags: {
+  wishlists: {
     create: adminOnly,
     read: allFor(['admin', 'ops', 'sales-rep'], 'own'),
-    // Customers write through /bags/merge, which holds the per-customer lock.
+    // Customers write through /wishlists/toggle, which holds the per-customer lock.
     update: adminOnly,
     delete: adminOnly,
   },
@@ -144,12 +144,12 @@ function userFor(who: Who): Record<string, unknown> | null {
 
 /**
  * The query that means "only the caller's own documents", per collection.
- * A query that scopes on the wrong field (a bag filtered by `id`, a user by
+ * A query that scopes on the wrong field (a wishlist filtered by `id`, a user by
  * `customer`) is not "own" and fails the test.
  */
 const OWN_QUERY: Readonly<Record<string, unknown>> = {
   users: { id: { equals: USER_ID } },
-  bags: { customer: { equals: USER_ID } },
+  wishlists: { customer: { equals: USER_ID } },
   'room-projects': { owner: { equals: USER_ID } },
   'subscription-projections': { user: { equals: USER_ID } },
   entitlements: { user: { equals: USER_ID } },
@@ -284,9 +284,9 @@ describe('access matrix', () => {
     assert.deepEqual(offenders, []);
   });
 
-  it('keeps a bag from being handed to another customer', async () => {
-    const bags = config.collections.find((c) => c.slug === 'bags')!;
-    const customer = bags.flattenedFields.find((f) => f.name === 'customer');
+  it('keeps a wishlist from being handed to another customer', async () => {
+    const wishlists = config.collections.find((c) => c.slug === 'wishlists')!;
+    const customer = wishlists.flattenedFields.find((f) => f.name === 'customer');
     assert.ok(customer && 'access' in customer && customer.access);
     for (const who of WHO) {
       assert.equal(await customer.access.update?.({ req: { user: userFor(who) } } as never), who === 'admin', `update as ${who}`);

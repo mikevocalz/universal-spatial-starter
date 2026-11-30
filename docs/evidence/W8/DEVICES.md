@@ -11,7 +11,7 @@ Owner rule for this workstream: no simulators, emulators or physical devices unt
 | Push notification for a new message with the app in the background, and tap-to-open | iPhone, Android (physical; simulators have no push token) | NOT VERIFIED (deferred) |
 | Book a slot, join the Fishjam call, both sides see and hear each other | iPhone + web, Android + web, iPhone + Android | NOT VERIFIED (deferred) |
 | Camera and microphone permission prompts and the denial message | iPhone, Android, web | NOT VERIFIED (deferred) |
-| Quote accepted in the thread becomes a Medusa order | Any client against a running Medusa | NOT VERIFIED (deferred) |
+| Quote accepted in the thread lands in the bag, and checkout turns it into a Medusa order | Any client against a running Medusa and Stripe test mode | NOT VERIFIED (deferred) |
 | VoiceOver, TalkBack, keyboard-only web, 200% text, reduced motion | All | NOT VERIFIED (deferred) |
 | Foldable folded and open, tablet | Android | NOT VERIFIED (deferred) |
 

@@ -4,10 +4,10 @@ Owner override, 2026-11-29: no test suites were written or run in W8. This file 
 
 ## Setup the tests need
 
-- Postgres for Payload: `DATABASE_URL=postgresql://atelier@localhost:54329/atelier_w8_payload_test`, migrated with `pnpm db:migrate` (W8 migration `20261130_020220_inbox_and_consultations`).
+- Postgres for Payload: `DATABASE_URL=postgresql://atelier@localhost:54329/atelier_w8_payload_test`, migrated with `pnpm db:migrate` (W8 migration `20261130_023531_inbox_and_consultations`).
 - The harness the existing Payload integration tests use: `packages/payload/src/__tests__/load-config.ts` and `integration.test.ts`, run with `pnpm --filter @acme/payload test`.
 - Users of each role: seed with `packages/payload/src/seed/staff.ts` plus two customers.
-- For quotes: a Medusa from `apps/medusa` with `seed.ts` run, a secret API key (`MEDUSA_ADMIN_API_KEY`) and a customer linked through M2 (`users.medusaCustomerId`). Without a real Medusa, stub `fetch` in `medusa-admin.ts` calls.
+- For quotes: a Medusa from `apps/medusa` with `seed.ts` run (and the M5 storefront env for the bag), a secret API key (`MEDUSA_ADMIN_API_KEY`) and a customer linked through M2 (`users.medusaCustomerId`). Without a real Medusa, stub `fetch` in `medusa-admin.ts` calls.
 - For calls: a Fishjam sandbox app (`FISHJAM_ID`, `FISHJAM_MANAGEMENT_TOKEN`), or a stubbed `@fishjam-cloud/js-server-sdk`.
 
 ## Payload integration tests (`packages/payload/src/__tests__/inbox.integration.test.ts`, to write)
@@ -27,7 +27,7 @@ Access (the hard rules):
 Conversations and transport:
 
 10. `POST /conversations/start` as a customer with `topic: design` assigns the designer with the fewest open threads.
-11. `POST /conversations/:id/messages` rejects a body over 4000 characters (400), a body over 32 KiB (413), a product the customer cannot read (400), and a malformed room ref (400).
+11. `POST /conversations/:id/messages` rejects a body over 4000 characters (400), a body over 32 KiB (413), a product the customer cannot read (400), and a room project the thread's customer does not own (400); the 21st message in a minute answers 429.
 12. A message written by one participant arrives on the other participant's open stream within 1 second (LISTEN/NOTIFY), and within 30 seconds when the LISTEN connection is down (poll backstop).
 13. A stream opened with `?after=<iso>` replays every message after the cursor, then stays open; it closes itself with `event: reconnect` after 4 minutes.
 14. A message inserted in a transaction that rolls back never reaches a stream.
@@ -35,8 +35,8 @@ Conversations and transport:
 Quotes:
 
 15. `POST /quotes/build` as the assigned designer creates a Medusa draft order for the customer's `medusaCustomerId` and posts a quote card; as a customer answers 403; as an unassigned designer answers 403; with a variant not in Payload's catalog answers 400; for a customer with no Medusa link answers 409.
-16. `POST /quotes/:id/accept` as the quote's customer converts the draft (`convert-to-order`) and records `medusaOrderId`; a second accept answers 200 with the same order and converts nothing; another customer answers 404; a withdrawn quote answers 409; a draft whose total changed answers 409.
-17. Two concurrent accepts convert once (the advisory lock).
+16. `POST /quotes/:id/accept` as the quote's customer records the acceptance and deletes the draft; a second accept answers 200 with the same quote; another customer answers 404; a withdrawn quote, an expired quote and a draft whose total changed answer 409. After accept, the client's `bagStore.add` puts every line in the Medusa cart.
+17. Two concurrent accepts record one acceptance and one system message (the advisory lock).
 18. A failed Payload write after the draft is created deletes the draft order.
 
 Consultations:
@@ -61,7 +61,7 @@ Env guard:
 
 ## Device scenarios (see DEVICES.md)
 
-27. iPhone customer and web designer: start a design conversation, share a product and a room, the designer builds a quote, the customer accepts it, the order appears in Medusa Admin.
+27. iPhone customer and web designer: start a design conversation, share a product and a room project, the designer builds a quote, the customer accepts it, the lines appear in the bag, checkout places the order, and it appears in Medusa Admin.
 28. Designer offers a slot on web; customer books it on Android; both join 10 minutes before; video and audio both ways; camera and mute toggles; leave and rejoin.
 29. With the iPhone app in the background, a designer's message raises a push; tapping it opens the thread.
 30. Airplane mode on during an open thread, then off: the thread shows "Reconnecting…", then the messages sent meanwhile.

@@ -12,6 +12,8 @@ export interface Person {
 
 export interface QuoteLine {
   readonly title: string;
+  /** The Medusa variant the bag adds. */
+  readonly variantId: string | null;
   readonly quantity: number;
   readonly unitPrice: number;
 }
@@ -25,7 +27,6 @@ export interface Quote {
   readonly total: number;
   readonly lines: readonly QuoteLine[];
   readonly room: RoomRef | null;
-  readonly orderId: string | null;
   /** After this the customer can no longer accept. */
   readonly expiresAt: string | null;
 }

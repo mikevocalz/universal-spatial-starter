@@ -12,20 +12,52 @@ import { ChoiceChip, ChoiceGroup, formatMoney, formatWhen, InboxPage, isAdvisor,
 
 const message = (error: unknown) => (error instanceof InboxError ? error.message : String(error));
 
+/**
+ * Puts a quote's lines in the customer's Medusa bag (M5's bag store). True
+ * when every line made it.
+ */
+async function addQuoteToBag(quote: Quote): Promise<boolean> {
+  const { bagStore, hydrateBag } = await import('../../storefront/bag');
+  await hydrateBag();
+  let ok = true;
+  for (const line of quote.lines) {
+    if (!line.variantId) continue;
+    if (!(await bagStore.getState().add(line.variantId, line.quantity))) ok = false;
+  }
+  return ok;
+}
+
 function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' | 'staff'; onChanged: (quote: Quote) => void }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState<'accept' | 'withdraw' | undefined>();
   const [error, setError] = useState<string | undefined>();
+  const [bagFailed, setBagFailed] = useState(false);
   const total = formatMoney(quote.total, quote.currencyCode);
   const status = side === 'customer' ? threadCopy.quoteStatus[quote.status] : threadCopy.quoteStatusStaff[quote.status];
 
-  const act = async (kind: 'accept' | 'withdraw') => {
+  // Accept first, so an expired or changed quote never reaches the bag; then add the lines.
+  const accept = async () => {
     if (busy) return;
-    setBusy(kind);
+    setBusy('accept');
     setError(undefined);
     try {
-      onChanged(kind === 'accept' ? await acceptQuote(quote.id) : await withdrawQuote(quote.id));
+      const accepted = quote.status === 'accepted' ? quote : await acceptQuote(quote.id);
+      onChanged(accepted);
       setConfirming(false);
+      setBagFailed(!(await addQuoteToBag(accepted)));
+    } catch (caught) {
+      setError(message(caught));
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  const withdraw = async () => {
+    if (busy) return;
+    setBusy('withdraw');
+    setError(undefined);
+    try {
+      onChanged(await withdrawQuote(quote.id));
     } catch (caught) {
       setError(message(caught));
     } finally {
@@ -55,19 +87,18 @@ function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' 
         <Text className="font-sans text-base font-semibold text-text">{threadCopy.total}</Text>
         <Text className="font-display text-xl font-bold tabular-nums text-text">{total}</Text>
       </View>
-      {quote.orderId ? <Text className="font-sans text-sm text-text-muted">{threadCopy.orderPlaced(quote.orderId)}</Text> : null}
       {quote.status === 'sent' && quote.expiresAt ? (
         <Text className="font-sans text-sm text-text-muted">{threadCopy.validUntil(new Date(quote.expiresAt).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }))}</Text>
       ) : null}
       <LiveStatus>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error ?? (bagFailed ? threadCopy.bagFailed : undefined)} />
         {confirming ? <P className="my-0 font-sans text-base text-text">{threadCopy.confirmAccept(total)}</P> : null}
       </LiveStatus>
       {quote.status === 'sent' && side === 'customer' ? (
         <View className="flex-row flex-wrap gap-3">
           {confirming ? (
             <>
-              <ActionButton title={busy === 'accept' ? threadCopy.accepting : threadCopy.confirm} loading={busy === 'accept'} onPress={() => void act('accept')} />
+              <ActionButton title={busy === 'accept' ? threadCopy.accepting : threadCopy.confirm} loading={busy === 'accept'} onPress={() => void accept()} />
               <ActionButton title={threadCopy.cancel} look="secondary" onPress={() => setConfirming(false)} />
             </>
           ) : (
@@ -75,8 +106,18 @@ function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' 
           )}
         </View>
       ) : null}
+      {quote.status === 'accepted' && side === 'customer' ? (
+        <View className="flex-row flex-wrap items-center gap-4">
+          {bagFailed ? <ActionButton title={busy === 'accept' ? threadCopy.accepting : threadCopy.retryBag} loading={busy === 'accept'} onPress={() => void accept()} /> : null}
+          <Link href="/bag">
+            <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-focus">
+              <Text className="font-sans text-base font-semibold text-text underline">{threadCopy.goToBag}</Text>
+            </View>
+          </Link>
+        </View>
+      ) : null}
       {quote.status === 'sent' && side === 'staff' ? (
-        <ActionButton title={busy === 'withdraw' ? threadCopy.withdrawing : threadCopy.withdraw} look="secondary" loading={busy === 'withdraw'} onPress={() => void act('withdraw')} />
+        <ActionButton title={busy === 'withdraw' ? threadCopy.withdrawing : threadCopy.withdraw} look="secondary" loading={busy === 'withdraw'} onPress={() => void withdraw()} />
       ) : null}
     </View>
   );

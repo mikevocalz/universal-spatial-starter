@@ -12,7 +12,11 @@
     "./payment": {
       "react-native": "./payment/StripePayment.native.tsx",
       "default": "./payment/StripePayment.web.tsx"
-    }
+    },
+    "./storefront/client": "./storefront/client.ts",
+    "./storefront/bag-store": "./storefront/bag-store.ts",
+    "./storefront/checkout-store": "./storefront/checkout-store.ts",
+    "./storefront/types": "./storefront/types.ts"
   },
   "scripts": {
     "lint": "eslint",
@@ -23,7 +27,8 @@
     "@acme/theme": "workspace:*",
     "@medusajs/js-sdk": "catalog:",
     "@stripe/react-stripe-js": "catalog:",
-    "@stripe/stripe-js": "catalog:"
+    "@stripe/stripe-js": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

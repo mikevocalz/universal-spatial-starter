@@ -6,6 +6,7 @@ import {
   refuseCustomerSignUp,
   refuseCustomerTokenRenewal,
 } from "./identity-guards"
+import { requireOrderOwner } from "./return-guard"
 import { refuseProcessMemorySessions } from "./session-guard"
 import { systemPaymentGuard } from "./system-payment-guard"
 
@@ -35,6 +36,22 @@ export default defineMiddlewares({
     { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectIdentityMetadata()] },
     {
       matcher: "/store/identity/me",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    // M5: an order is read, and a return requested, only by the customer who placed it.
+    {
+      matcher: "/store/orders/:id",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner("params")],
+    },
+    {
+      matcher: "/store/returns",
+      method: ["POST"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner()],
+    },
+    {
+      matcher: "/store/identity/orders/:id/status",
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"])],
     },

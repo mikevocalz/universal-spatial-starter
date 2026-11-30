@@ -385,6 +385,14 @@ catalog:
   "@types/jest": 30.0.0
   "@swc/core": 1.16.22
   "@swc/jest": 0.2.39
+  # Native render tests for packages/app (`pnpm --filter @acme/app test:native`).
+  # jest-expo at the version SDK 58's bundledNativeModules.json names (~58.0.16),
+  # with its required peer @react-native/jest-preset at the RN 0.88.1 lane.
+  jest-expo: 58.0.16
+  "@react-native/jest-preset": 0.88.1
+  # RNTL 14 renders through test-renderer (its peer), not react-test-renderer.
+  "@testing-library/react-native": 14.1.0
+  test-renderer: 1.3.1
   # The Medusa CLI loads medusa-config.ts and src/ through ts-node with its
   # SWC transpiler (`"ts-node": { "swc": true }` in apps/medusa/tsconfig.json).
   ts-node: 10.9.2

@@ -6,9 +6,10 @@ import { quoteEndpoints } from '../inbox/quotes.ts';
 
 // A proposal an advisor sends in a conversation (W8). The priced document is a
 // Medusa draft order, the same one M4 uses for quotes
-// (docs/evidence/M4/DECISIONS.md, row 10): Medusa owns prices, totals and the
-// order the quote becomes. This row keeps the thread link, who may accept it,
-// and a snapshot of the lines for the card.
+// (docs/evidence/M4/DECISIONS.md, row 10): Medusa owns prices and totals.
+// Accepting puts the lines in the customer's Medusa bag (M5), and the order
+// comes from checkout. This row keeps the thread link, who may accept it, and
+// a snapshot of the lines for the card and the bag.
 export const Quotes: CollectionConfig = {
   slug: 'quotes',
   admin: {
@@ -43,7 +44,6 @@ export const Quotes: CollectionConfig = {
     },
     // Read-only for everyone: set by the endpoints after Medusa answers.
     { name: 'medusaDraftOrderId', type: 'text', required: true, unique: true, maxLength: 64, access: { update: () => false } },
-    { name: 'medusaOrderId', type: 'text', maxLength: 64, access: { update: () => false } },
     { name: 'currencyCode', type: 'text', required: true, maxLength: 3 },
     /** Medusa's total in the currency's main unit (Medusa v2 amounts). */
     { name: 'total', type: 'number', required: true, min: 0 },
