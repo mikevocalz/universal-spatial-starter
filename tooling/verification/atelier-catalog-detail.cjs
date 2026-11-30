@@ -33,6 +33,7 @@ const base=process.env.ATELIER_TEST_ORIGIN ?? 'http://127.0.0.1:3000';
   const gallery=main.getByRole('region',{name:'Product photography'});
   const galleryY=await gallery.evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(titleY<galleryY);
+  await list.getByRole('option',{name:'Terracotta velvet',exact:true}).click({trial:true});
   await list.getByRole('option',{name:'Sage wool',exact:true}).click();
   await gallery.getByText(/^Sage wool sample\./).waitFor();
   assert.match(await chooser.getAttribute('aria-label'),/Sage wool/);
