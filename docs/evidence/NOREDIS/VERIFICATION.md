@@ -2,9 +2,9 @@
 
 The nine production checks for [ADR 0013](../../adr/0013-medusa-on-postgres-only.md). Every one is an integration test in `apps/medusa/integration-tests/infra/postgres-only.spec.ts`, run by `pnpm --filter medusa test:infra` and by the CI `medusa` job against a `postgres:18` service with no Redis service. The suite starts three real `medusa start` processes on one fresh database: servers A and B (`MEDUSA_WORKER_MODE=server`) and worker W (`worker`), and kills them with SIGKILL where a test says so.
 
-Results below are from CI run [46330828933](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46330828933) on `2fdee84` (`test:infra`: 17 passed, 17 total; `test`: 123 passed, 123 total), and from the local gate run on the same commit (Postgres 18 on port 54329, nothing listening on 6379, the same counts). Later commits on the PR change only documents; the PR's checks show CI on its final head.
+Results below are from CI run [46330828933](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46330828933) on `2fdee84` (`test:infra`: 17 passed, 17 total; `test`: 123 passed, 123 total), and from the local gate run on the same commit (Postgres 18 on port 54329, nothing listening on 6379, the same counts). Commits after `2fdee84` changed code: the review fixes and the Codex fixes in `fe91b8a`. The owner then stopped all testing for this lane, so every PASS below is for `2fdee84`, and every item is NOT VERIFIED on the final head. [HANDOFF-TESTS.md](HANDOFF-TESTS.md) lists the commands to rerun.
 
-| # | Check | Test (`describe › it`) | Result |
+| # | Check | Test (`describe › it`) | Result on `2fdee84` |
 | --- | --- | --- | --- |
 | 1 | Concurrent checkout and inventory protection | `1. concurrent checkout and inventory protection › sells the last unit exactly once when six carts complete at once across two servers` | PASS |
 | 2 | Payment and webhook idempotency | `2. payment and webhook idempotency › completes the cart once for a signed Stripe webhook and changes nothing when it is replayed` | PASS |
