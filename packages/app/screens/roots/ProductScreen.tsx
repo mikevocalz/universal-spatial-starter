@@ -1,7 +1,8 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
+import { ErrorMessage, Select, useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
@@ -9,6 +10,7 @@ import { auth } from '../../account/auth-client';
 import { ModelStage } from '../../content/ModelStage';
 import { contentCopy } from '../../content/copy';
 import type { Load } from '../../content/load';
+import type { ImageRef } from '../../content/model';
 import { photoSource, SectionList } from '../../content/PageSections';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../../content/states';
 import { entryPath } from '../../navigation/registry';
@@ -41,6 +43,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
   const selectedSwatch = detail.options.flatMap((option) =>
     option.values.filter((value) => value.value === chosen[option.id] && value.swatch),
   )[0];
+  if (Platform.OS === 'web') return <WebProductBody detail={detail} store={buy} swatch={selectedSwatch} />;
   return (
     <Main>
       <View className="gap-10 lg:flex-row lg:items-start">
@@ -97,6 +100,66 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
       </View>
       <SectionList sections={product.sections} />
     </Main>
+  );
+}
+
+function WebProductBody({ detail, store, swatch }: {
+  detail: ProductDetail;
+  store: ReturnType<typeof useInstanceStore<BuyState>>;
+  swatch?: { label: string; swatch: ImageRef | null };
+}) {
+  const product = detail.content;
+  const [index, setIndex] = useState(0);
+  const image = product.gallery[index] ?? product.gallery[0];
+  return (
+    <View className="mx-auto w-full max-w-[88rem] gap-10 px-4 pb-20 pt-5 md:gap-14 md:px-10 md:pt-8">
+      <Link href={entryPath('shop')} className="self-start py-2 font-sans text-sm text-text-muted underline decoration-border-strong underline-offset-4 hover:text-text">
+        {productCopy.backToShop}
+      </Link>
+      <View className="grid w-full min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
+        <Section aria-labelledby="product-title" className="min-w-0 gap-3 lg:col-start-2 lg:row-start-1">
+          {product.collection ? <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">{product.collection}</Text> : null}
+          <H1 id="product-title" className="my-0 font-display text-4xl font-bold leading-none text-text md:text-5xl">{product.title}</H1>
+        </Section>
+        <Section aria-label={productCopy.galleryLabel} className="min-w-0 gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          {image ? (
+            <View className="relative bg-surface-sunken">
+              <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
+              {index === 0 && swatch?.swatch ? (
+                <View className="absolute bottom-4 right-4 w-20 border border-border bg-surface-raised p-1 md:w-28">
+                  <Photo image={photoSource(swatch.swatch)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="112px" />
+                </View>
+              ) : null}
+            </View>
+          ) : <View className="min-h-48 justify-center bg-surface-sunken px-6"><P className="my-0 text-text-muted">{productCopy.galleryUnavailable}</P></View>}
+          {product.gallery.length > 1 ? (
+            <View className="flex-row flex-wrap gap-3">
+              {product.gallery.map((photo, photoIndex) => (
+                <Pressable key={photoIndex} aria-label={productCopy.galleryPhoto(photoIndex + 1)} aria-pressed={photoIndex === index} onPress={() => setIndex(photoIndex)}
+                  className={`w-16 border p-1 focus-visible:outline-2 focus-visible:outline-focus md:w-20 ${photoIndex === index ? 'border-accent' : 'border-border'}`}>
+                  <Photo image={photoSource(photo)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="80px" />
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+          {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label)}</P> : null}
+        </Section>
+        <Section aria-label={productCopy.purchaseLabel} className="min-w-0 gap-7 border-t border-border pt-5 lg:col-start-2 lg:row-start-2">
+          <BuyBox detail={detail} store={store} />
+          {product.designNote ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted">{product.designNote}</P> : null}
+          <View className="gap-5 border-t border-border pt-6">
+            {product.dimensionsMm ? <View className="gap-1"><Text className="font-sans text-sm font-semibold text-text">{contentCopy.dimensionsLabel}</Text><Text className="font-sans text-base text-text-muted">{formatDimensions(product.dimensionsMm)}</Text></View> : null}
+            {product.care ? <View className="gap-1"><Text className="font-sans text-sm font-semibold text-text">{contentCopy.careLabel}</Text><Text className="font-sans text-base text-text-muted">{product.care}</Text></View> : null}
+            <View className="gap-1"><Text className="font-sans text-sm font-semibold text-text">{productCopy.deliveryLabel}</Text><Text className="font-sans text-base text-text-muted">{productCopy.deliveryBody}</Text></View>
+          </View>
+        </Section>
+      </View>
+      {product.model ? <Section aria-labelledby="product-model" className="gap-3">
+        <H2 id="product-model" className={`${display} my-0 text-2xl font-semibold`}>{contentCopy.modelHeading}</H2>
+        <ModelStage model={product.model} title={product.title} />
+      </Section> : null}
+      <SectionList sections={product.sections} />
+    </View>
   );
 }
 
@@ -187,34 +250,19 @@ function StockLine({ variant }: { variant: VariantView | null }) {
   return <Text className={`${reading} text-base text-text-muted`}>{text}</Text>;
 }
 
-/** One 56pt row per value: the swatch photograph when Payload has one, the name, and "Selected" on the chosen row. */
 function OptionPicker({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
-  const labelId = `option-${option.id}`;
   return (
-    <View className="gap-2">
-      <Text nativeID={labelId} id={labelId} className={`${reading} text-sm font-semibold`}>
-        {option.title}
-      </Text>
-      <View role="radiogroup" aria-labelledby={labelId} className="border-t border-border">
-        {option.values.map((v) => {
-          const selected = v.value === value;
-          return (
-            <Pressable
-              key={v.value}
-              role="radio"
-              aria-checked={selected}
-              aria-label={v.label}
-              onPress={() => onChange(v.value)}
-              className={`min-h-14 flex-row items-center gap-4 border-b px-1 focus-visible:outline-2 focus-visible:outline-focus ${selected ? 'border-b-2 border-accent-ink' : 'border-border'}`}
-            >
-              {v.swatch ? <Photo image={photoSource(v.swatch)} alt="" className="h-10 w-10 bg-surface-sunken" sizes="40px" /> : <View className="h-10 w-10 bg-surface-sunken" />}
-              <Text className={`${reading} flex-1 text-base ${selected ? 'font-semibold' : ''}`}>{v.label}</Text>
-              {selected ? <Text className={`${reading} text-sm text-text-muted`}>{productCopy.materialSelected}</Text> : null}
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
+    <Select
+      skin="semantic"
+      label={option.title}
+      value={value}
+      options={option.values.map(({ value: item, label, swatch }) => ({
+        value: item,
+        label,
+        preview: swatch ? <Photo image={photoSource(swatch)} alt="" className="h-full w-full bg-surface-sunken" sizes="40px" /> : null,
+      }))}
+      onValueChange={onChange}
+    />
   );
 }
 

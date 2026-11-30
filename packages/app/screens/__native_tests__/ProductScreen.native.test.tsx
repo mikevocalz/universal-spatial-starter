@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { bagStore } from '../../storefront/bag';
 import { productCopy } from '../../storefront/copy/product';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
@@ -9,9 +9,12 @@ import { ProductScreen } from '../roots/ProductScreen';
 import { renderScreen } from './render';
 
 jest.mock('../../account/auth-client', () => jest.requireActual('./session').authClientMock);
+jest.mock('../../../ui/ResponsiveDialog', () => ({
+  ResponsiveDialog: ({ open, children }: { open: boolean; children: React.ReactNode }) => open ? children : null,
+}));
 
 const ready = (payload: Record<string, unknown> | null = { ...ARC_PAYLOAD_DOC }) =>
-  ({ state: 'ready', value: productDetail(productFixture(payload), 'web') }) as const;
+  ({ state: 'ready', value: productDetail(productFixture(payload), 'app') }) as const;
 
 /** useProduct re-reads from Medusa on mount; offline, that read fails and the page keeps `initial`. */
 async function settled() {
@@ -43,9 +46,8 @@ describe('ProductScreen (native)', () => {
     expect(screen.getByText(ARC_PAYLOAD_DOC.designNote)).toBeOnTheScreen();
     // Payload names the option and its values; Medusa stores `opt_material` / `ivory-boucle`.
     expect(screen.getByText('Upholstery')).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Ivory bouclé' })).not.toBeChecked();
     // Ivory is sold out, so the page opens on sage wool: $3,295, four in stock.
-    expect(screen.getByRole('radio', { name: 'Sage wool' })).toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Upholstery, Sage wool' })).toBeOnTheScreen();
     expect(screen.getByText('$3,295')).toBeOnTheScreen();
     expect(screen.getByText(productCopy.inStock(4))).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: productCopy.addToBag })).toBeEnabled();
@@ -56,10 +58,10 @@ describe('ProductScreen (native)', () => {
     await renderScreen(<ProductScreen handle="arc-sofa" initial={ready()} />);
     await settled();
 
-    const user = userEvent.setup();
-    await user.press(screen.getByRole('radio', { name: 'Ivory bouclé' }));
+    await fireEvent.press(screen.getByRole('combobox', { name: 'Upholstery, Sage wool' }));
+    await fireEvent.press(await screen.findByRole('option', { name: 'Ivory bouclé' }));
 
-    expect(screen.getByRole('radio', { name: 'Ivory bouclé' })).toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Upholstery, Ivory bouclé' })).toBeOnTheScreen();
     expect(screen.getByText(productCopy.soldOut)).toBeOnTheScreen();
     expect(screen.getByText('$3,495')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: productCopy.addToBag })).toBeDisabled();
@@ -72,8 +74,7 @@ describe('ProductScreen (native)', () => {
     expect(screen.getByRole('header', { name: 'Arc Modular Sofa (Medusa)' })).toBeOnTheScreen();
     expect(screen.getByText('Medusa description')).toBeOnTheScreen();
     expect(screen.getByText('Material')).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'sage-wool' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'ivory-boucle' })).toBeOnTheScreen();
+    expect(screen.getByRole('combobox', { name: 'Material, Sage wool' })).toBeOnTheScreen();
     expect(screen.getByText('$3,295')).toBeOnTheScreen();
   });
 

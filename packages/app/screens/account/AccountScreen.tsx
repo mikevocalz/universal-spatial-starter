@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
 import { semantic } from '@acme/theme';
 import { KeyRound, Mail } from '@acme/ui/icons';
 import { Link } from 'solito/link';
@@ -14,6 +13,7 @@ import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
 import { membershipEntryCopy } from '../../copy/membership-entry';
 import { entryPath } from '../../navigation/registry';
+import { useEffectiveScheme } from '../../providers/effective-scheme';
 import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
 
 /**
@@ -90,7 +90,7 @@ function SignedOut() {
   const [error, setError] = useState<string | undefined>(returnedWithError ? accountCopy.providerFailed : undefined);
   const passkey = isPasskeySupported();
   // The Apple face is the inverse of the page (bg-text), so its mark takes the page colour.
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const scheme = useEffectiveScheme();
 
   const onPasskey = useCallback(async () => {
     setBusy('passkey');

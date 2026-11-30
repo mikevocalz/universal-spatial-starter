@@ -1,11 +1,12 @@
 'use client';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Platform, useColorScheme } from 'react-native';
+import { ActivityIndicator, Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { useSensitiveScreen } from '@acme/analytics/client';
 import { KeyboardAwareScroll, PressScale } from '@acme/ui';
 import { semantic } from '@acme/theme';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { useEffectiveScheme } from '../../providers/effective-scheme';
 
 /**
  * The frame every account and sign-in screen shares. Native shows the title
@@ -103,7 +104,7 @@ export function ActionButton({
   disabled?: boolean;
   fullWidth?: boolean;
 }) {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const scheme = useEffectiveScheme();
   const off = loading || disabled;
   const face = look === 'primary' ? 'bg-cta active:bg-cta-pressed' : 'border-2 border-text-muted bg-surface-raised';
   const label = look === 'primary' ? 'text-on-cta' : 'text-text';

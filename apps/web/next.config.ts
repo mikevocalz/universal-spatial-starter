@@ -136,6 +136,7 @@ const nextConfig: NextConfig = {
   // request time (packages/payload/src/exports/canvaskit.ts); tracing cannot
   // see those reads, so the files are named here for the payload-api route.
   outputFileTracingIncludes: {
+    '/api/catalog-photos/*': ['../../packages/assets/seed/media/products/*.jpg'],
     '/payload-api/[...slug]': ['../../node_modules/canvaskit-wasm/bin/canvaskit.wasm', '../../packages/assets/fonts/Archivo-Variable.ttf'],
   },
   transpilePackages: [
