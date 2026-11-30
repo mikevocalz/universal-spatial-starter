@@ -384,15 +384,22 @@ function RoomActions({ store }: { store: Editor }) {
     const { dirty: unsaved, project } = store.getState();
     const roomId = unsaved || project.id === null ? await onSave() : project.id;
     if (!roomId) {
-      // A save refused for a Studio+ finish or setting must not keep the pieces out of the bag.
+      // A save refused for a membership reason (the Free room cap, a Studio+ finish or
+      // setting) or an ended session must not keep the pieces out of the bag: the
+      // catalogue read is public and the bag works for guests.
       const refused = store.getState().save;
-      if (refused.kind !== 'failed' || (refused.reason !== 'premium-materials' && refused.reason !== 'lighting')) return;
+      if (refused.kind !== 'failed' || !['limit', 'premium-materials', 'lighting', 'signed-out'].includes(refused.reason)) return;
       store.setState({ bag: { kind: 'adding' } });
-      const outcome = await addUnsavedRoomToBag(contentOrigin(), store.getState().project.placements);
-      if (outcome.ok) store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.skipped.length } });
-      else {
+      try {
+        const outcome = await addUnsavedRoomToBag(contentOrigin(), store.getState().project.placements);
+        if (outcome.ok) store.setState({ bag: { kind: 'done', added: outcome.added, refused: outcome.skipped.length } });
+        else {
+          store.setState({ bag: { kind: 'idle' } });
+          local.setState({ bagNote: outcome.reason });
+        }
+      } catch {
         store.setState({ bag: { kind: 'idle' } });
-        local.setState({ bagNote: outcome.reason });
+        local.setState({ bagNote: spacesCopy.bagFailed });
       }
       return;
     }

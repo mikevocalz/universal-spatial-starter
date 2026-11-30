@@ -65,7 +65,7 @@ export function ProductModelScene({ model, lighting: lightingStore }: { model: P
   return (
     <ViroScene>
       <ViroAmbientLight color={light.ambientColor} intensity={light.ambientIntensity} />
-      <ViroDirectionalLight color={light.sunColor} intensity={light.sunIntensity} direction={[...light.sunDirection]} />
+      <ViroDirectionalLight color={light.sunColor} intensity={light.sunIntensity} direction={light.sunDirection as [number, number, number]} />
       <ViroNode position={[0, -0.6, -3.5]} animation={{ name: 'productTurntable', run: true, loop: true }}>
         <Viro3DObject
           source={{ uri: model.url }}

@@ -18,7 +18,8 @@ const vector = (value: unknown): [number, number, number] => {
 
 /** A piece's approved model, as packages/app/content/model.ts `approvedModel` reads it. */
 function presentedPiece(value: unknown) {
-  if (!isDoc(value) || !text(value.handle)) return null;
+  // A product unpublished since the room was published is not presented.
+  if (!isDoc(value) || !text(value.handle) || value._status !== 'published') return null;
   const model = isDoc(value.spatialModel) ? value.spatialModel : null;
   const url = text(model?.url);
   if (!model || model.status !== 'approved' || !/^https:\/\//.test(url)) return null;
@@ -33,6 +34,9 @@ function presentedPiece(value: unknown) {
  * requireEntitlement; a standard room answers everyone. The room's page, its
  * tour and every piece's product page stay open to all, and so does buying
  * any of them: the gate covers stepping into the curated room on a headset.
+ * The pieces' models stay public on their product pages and the CDN, as every
+ * customer's 3D preview needs them; what this gates is the presentation, the
+ * curated room assembled for a headset (docs/evidence/W9/REVIEW.md).
  */
 export const showroomPresentationEndpoint: Endpoint = {
   path: '/presentation/:slug',
@@ -57,7 +61,7 @@ export const showroomPresentationEndpoint: Endpoint = {
       if (denied !== null) return denied;
     }
     const pieces = (Array.isArray(room.pieces) ? room.pieces : []).map(presentedPiece).filter((p) => p !== null);
-    return Response.json({ slug, title: text(room.title), premium, pieces }, { headers: premium ? PRIVATE_HEADERS : { 'Cache-Control': 'public, max-age=60' } });
+    return Response.json({ slug, title: text(room.title), premium, pieces }, { headers: premium ? PRIVATE_HEADERS : { 'Cache-Control': 'public, max-age=0, must-revalidate' } });
   },
 };
 

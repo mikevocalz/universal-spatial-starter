@@ -91,13 +91,13 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
   const tiles = new Map<string, Promise<ThreeWebGpu.Texture>>();
   let applied = '';
 
-  let lit = '';
-  /** Applies the rig, or puts the studio light back. Runs only when the rig changes. */
+  // What was last applied; the screen memoizes the rig, so identity says whether it changed.
+  let lit: { rig: LightRig | null; sky: string; ground: string } | null = null;
+  /** Applies the rig, or puts the studio light back. Runs only when the rig or the theme changes. */
   const light = (params: ConfiguratorParams) => {
     const rig = params.lighting;
-    const signature = rig ? JSON.stringify(rig) : `studio:${params.sky}:${params.ground}`;
-    if (signature === lit) return;
-    lit = signature;
+    if (lit && lit.rig === rig && lit.sky === params.sky && lit.ground === params.ground) return;
+    lit = { rig, sky: params.sky, ground: params.ground };
     if (!rig) {
       fill.color.set(params.sky);
       fill.groundColor.set(params.ground);
@@ -204,7 +204,7 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
       box.getCenter(target);
       radius = Math.max(size.length() / 2, 0.1);
       place();
-      lit = '';
+      lit = null;
       light(latest);
       retexture(latest.slots);
       latest.onStatus('ready');

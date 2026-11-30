@@ -9,8 +9,11 @@
 // and never touch the bag, checkout or Stripe.
 import type { Endpoint, PayloadRequest, Where } from 'payload';
 import { readUserId } from '../access/roles.ts';
+import { readBunnyEnv } from '../env.ts';
 import { PRIVATE_HEADERS, requireEntitlement, unauthenticated } from '../entitlements/require.ts';
 import { loadRaster } from './canvaskit.ts';
+import { encodedSize } from './image-size.ts';
+import { admit, type Admission } from './limits.ts';
 import { renderPieceSheet } from './piece-sheet.ts';
 import { exportFileName, pngResponse, readResolution, type ExportResolution } from './resolution.ts';
 import { renderRoomPlan, type PlanPiece } from './room-plan.ts';
@@ -30,6 +33,13 @@ function hourLabel(hour: number): string {
 async function gate(req: PayloadRequest, resolution: ExportResolution): Promise<Response | null> {
   if (readUserId(req.user) === undefined) return unauthenticated();
   return resolution === 'high' ? requireEntitlement(req, 'studio_plus') : null;
+}
+
+/** A render slot for this user, or the 429 to answer (limits.ts). */
+function slot(req: PayloadRequest, resolution: ExportResolution): Admission | Response {
+  const admission = admit(String(readUserId(req.user)), resolution);
+  if (admission !== null) return admission;
+  return Response.json({ error: 'too_many_exports' }, { status: 429, headers: { ...PRIVATE_HEADERS, 'Retry-After': '30' } });
 }
 
 export const roomExportEndpoint: Endpoint = {
@@ -67,36 +77,82 @@ export const roomExportEndpoint: Endpoint = {
     const hour = lighting?.hour;
     const lightingNote = preset && typeof hour === 'number' ? `${preset[0]!.toUpperCase()}${preset.slice(1)} light, ${hourLabel(hour)}` : null;
 
-    const raster = await loadRaster();
-    const name = text(room.name) || 'Room';
-    const png = renderRoomPlan(
-      raster,
-      { name, widthMm: num(room.widthMm, 4200), depthMm: num(room.depthMm, 3600), heightMm: num(room.heightMm, 2700), pieces, lightingNote, exportedAt: new Date() },
-      resolution,
-    );
-    return pngResponse(png, exportFileName(name, resolution));
+    const admission = slot(req, resolution);
+    if (admission instanceof Response) return admission;
+    try {
+      const raster = await loadRaster();
+      const name = text(room.name) || 'Room';
+      const png = renderRoomPlan(
+        raster,
+        { name, widthMm: num(room.widthMm, 4200), depthMm: num(room.depthMm, 3600), heightMm: num(room.heightMm, 2700), pieces, lightingNote, exportedAt: new Date() },
+        resolution,
+      );
+      return pngResponse(png, exportFileName(name, resolution));
+    } finally {
+      admission.release();
+    }
   },
 };
 
 /** The most an export reads for one image; a product photo is well under this. */
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+/** The largest image the sheet decodes: 36 megapixels, a 6000 × 6000 photograph. */
+const MAX_IMAGE_PIXELS = 36_000_000;
 const IMAGE_TIMEOUT_MS = 6000;
 
+/** The Bunny CDN's host, the only one media bytes are fetched from (docs/adr/0011). */
+function cdnHost(): string | null {
+  const cdn = readBunnyEnv(process.env)?.cdnUrl;
+  if (!cdn) return null;
+  try {
+    return new URL(cdn).host;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Reads a media file's bytes for the sheet. Only absolute https URLs stored
- * on a media document are fetched (the CDN, docs/adr/0010); redirects are not
- * followed. Anything that fails leaves the image out rather than failing the export.
+ * Reads a media file's bytes for the sheet. Only https URLs on the configured
+ * CDN host are fetched; redirects are not followed; the body is read in
+ * chunks and dropped past MAX_IMAGE_BYTES; an image over MAX_IMAGE_PIXELS is
+ * never decoded. Anything that fails leaves the image out rather than failing
+ * the export.
  */
 async function mediaBytes(media: unknown): Promise<Uint8Array | null> {
-  const url = isDoc(media) ? text(media.url) : '';
-  if (!/^https:\/\//.test(url)) return null;
+  const raw = isDoc(media) ? text(media.url) : '';
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  const host = cdnHost();
+  if (url.protocol !== 'https:' || host === null || url.host !== host) return null;
   try {
     const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS) });
-    if (!response.ok) return null;
-    const length = Number(response.headers.get('content-length') ?? '0');
-    if (length > MAX_IMAGE_BYTES) return null;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    return bytes.byteLength > MAX_IMAGE_BYTES ? null : bytes;
+    if (!response.ok || !response.body || !response.headers.get('content-type')?.startsWith('image/')) return null;
+    if (Number(response.headers.get('content-length') ?? '0') > MAX_IMAGE_BYTES) return null;
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    const reader = response.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_IMAGE_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let at = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, at);
+      at += chunk.byteLength;
+    }
+    const size = encodedSize(bytes);
+    return size !== null && size.width * size.height <= MAX_IMAGE_PIXELS ? bytes : null;
   } catch {
     return null;
   }
@@ -117,7 +173,7 @@ export const pieceExportEndpoint: Endpoint = {
     if (resolution !== 'standard' && resolution !== 'high') return json({ error: 'invalid_resolution' }, 400);
     const denied = await gate(req, resolution);
     if (denied !== null) return denied;
-    const productId = typeof b.product === 'number' || (typeof b.product === 'string' && /^\d+$/.test(b.product)) ? b.product : null;
+    const productId = (typeof b.product === 'number' && Number.isSafeInteger(b.product) && b.product > 0) || (typeof b.product === 'string' && /^\d{1,15}$/.test(b.product)) ? b.product : null;
     const materialKey = typeof b.materialKey === 'string' ? b.materialKey.slice(0, 60) : '';
     if (productId === null) return json({ error: 'invalid_product' }, 400);
 
@@ -138,6 +194,9 @@ export const pieceExportEndpoint: Endpoint = {
     const gallery = Array.isArray(product.gallery) ? product.gallery.filter(isDoc) : [];
     const dims = isDoc(product.dimensionsMm) ? product.dimensionsMm : null;
 
+    const admission = slot(req, resolution);
+    if (admission instanceof Response) return admission;
+    try {
     const [photo, swatch] = await Promise.all([mediaBytes(gallery[0]?.image), mediaBytes(material?.swatch)]);
     const raster = await loadRaster();
     const title = text(product.title) || 'Piece';
@@ -156,5 +215,8 @@ export const pieceExportEndpoint: Endpoint = {
       resolution,
     );
     return pngResponse(png, exportFileName(material ? `${title} ${text(material.name)}` : title, resolution));
+    } finally {
+      admission.release();
+    }
   },
 };

@@ -150,9 +150,14 @@ const checkRoom: CollectionBeforeChangeHook = async ({ data, originalDoc, req, o
   if (!studioPlus && Array.isArray(data.placements) && (await addedPremium(req, data.placements as PlacementInput[], before))) throw new EntitlementRequiredError('premium-materials');
 
   // Lighting simulation (`lighting`): a Free save may turn it off or leave it as it was, never set a new one.
-  if (!studioPlus && data.lighting !== undefined) {
-    const next = lightingKey(data.lighting);
-    if (next !== '' && next !== lightingKey(originalDoc?.lighting)) throw new EntitlementRequiredError('lighting');
+  if (data.lighting !== undefined && data.lighting !== null && (typeof data.lighting !== 'object' || Array.isArray(data.lighting))) throw new APIError('Lighting must be a preset and an hour.', 400, undefined, true);
+  if (!studioPlus && data.lighting) {
+    // Judged on the stored value merged with this change, so a partial PATCH ({ hour }) counts too.
+    const before = lightingOf(originalDoc?.lighting);
+    const merged = { ...(before ?? {}), ...(data.lighting as Lighting) };
+    if (merged.preset !== undefined && merged.preset !== null && typeof merged.preset !== 'string') throw new APIError('Lighting must be a preset and an hour.', 400, undefined, true);
+    const next = lightingKey(merged);
+    if (next !== '' && next !== lightingKey(before)) throw new EntitlementRequiredError('lighting');
   }
 
   // A PATCH that changes only the size is checked against the stored pieces too.

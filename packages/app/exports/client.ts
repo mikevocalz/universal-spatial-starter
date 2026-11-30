@@ -22,7 +22,12 @@ async function post(transport: EntitlementsTransport, path: string, body: unknow
     return { ok: false, failure: 'offline' };
   }
   if (response.ok && response.headers.get('content-type')?.startsWith('image/png')) {
-    return { ok: true, bytes: new Uint8Array(await response.arrayBuffer()), fileName: fileNameFrom(response.headers.get('content-disposition'), fallbackName) };
+    try {
+      return { ok: true, bytes: new Uint8Array(await response.arrayBuffer()), fileName: fileNameFrom(response.headers.get('content-disposition'), fallbackName) };
+    } catch {
+      // The connection dropped mid-body.
+      return { ok: false, failure: 'offline' };
+    }
   }
   if (response.status === 401) return { ok: false, failure: 'signed-out' };
   if (response.status === 403) return { ok: false, failure: 'entitlement' };

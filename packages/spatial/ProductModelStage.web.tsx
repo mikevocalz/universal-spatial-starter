@@ -20,7 +20,9 @@ const WebViro3DSceneNavigator = Viro3DSceneNavigator as unknown as ComponentType
 export function ProductModelStage({ model, label, lighting = null }: { model: ProductModelSource; label: string; unavailable?: string; lighting?: ViroLighting | null }) {
   // Lighting changes flow through the store; the scene itself is built once per model.
   const lightingStore = useInstanceStore<{ lighting: ViroLighting | null }>(() => ({ lighting }));
-  useEffect(() => lightingStore.setState({ lighting }), [lightingStore, lighting]);
+  useEffect(() => {
+    lightingStore.setState({ lighting });
+  }, [lightingStore, lighting]);
   // A new URL is a new scene: a swapped model never shows the old file.
   const scene = useMemo(() => {
     const Scene = () => <ProductModelScene model={model} lighting={lightingStore} />;

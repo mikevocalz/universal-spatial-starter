@@ -12,8 +12,10 @@ export async function saveExport(bytes: Uint8Array, fileName: string): Promise<b
     let folder: Directory;
     try {
       folder = await Directory.pickDirectoryAsync();
-    } catch {
-      return false;
+    } catch (error) {
+      // Closing the picker rejects with a cancel; anything else is a real failure.
+      if (error instanceof Error && /cancel/i.test(error.message)) return false;
+      throw error;
     }
     const file = folder.createFile(fileName.replace(/\.png$/, ''), 'image/png');
     await file.write(bytes);
@@ -22,7 +24,12 @@ export async function saveExport(bytes: Uint8Array, fileName: string): Promise<b
   const file = new File(Paths.cache, fileName);
   if (file.exists) file.delete();
   file.create();
-  await file.write(bytes);
-  const result = await Share.share({ url: file.uri });
-  return result.action === Share.sharedAction;
+  try {
+    await file.write(bytes);
+    const result = await Share.share({ url: file.uri });
+    return result.action === Share.sharedAction;
+  } finally {
+    // The share sheet has copied what it keeps; the cache copy goes.
+    if (file.exists) file.delete();
+  }
 }

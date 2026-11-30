@@ -15,6 +15,7 @@ export const exportsCopy = {
     'not-found': 'This is not available any more.',
     offline: 'You are offline. Try again when you are connected.',
     server: 'The file could not be made. Try again.',
+    save: 'The file was made but could not be saved on this device. Check its storage and try again.',
   },
   signIn: 'Sign in',
   unsaved: 'Save the room first: the download shows the room as it was last saved.',

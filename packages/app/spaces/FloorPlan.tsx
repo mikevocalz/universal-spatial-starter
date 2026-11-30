@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import { useColorScheme, type GestureResponderEvent } from 'react-native';
 import { semantic } from '@acme/theme';
 import { useInstanceStore, useLayoutSize, useStore } from '@acme/ui';
@@ -79,6 +80,7 @@ export function FloorPlan({
   const width = layout.width;
   const scale = width > 0 ? width / size.widthMm : 0;
   const clashes = overlapping(placements);
+  const light = useMemo(() => (lighting ? planLight(lighting, scheme) : null), [lighting, scheme]);
 
   const toMm = (event: GestureResponderEvent) => ({ x: event.nativeEvent.locationX / scale, y: event.nativeEvent.locationY / scale });
 
@@ -148,7 +150,7 @@ export function FloorPlan({
           // Touch scrolling stops only while a piece is held, so the page still scrolls over empty floor.
           className={drag ? 'touch-none select-none' : 'select-none'}
         >
-          <FloorPlanCanvas roomWidthMm={size.widthMm} roomDepthMm={size.depthMm} pieces={pieces} width={width} colors={planColors(scheme)} light={lighting ? planLight(lighting, scheme) : null} />
+          <FloorPlanCanvas roomWidthMm={size.widthMm} roomDepthMm={size.depthMm} pieces={pieces} width={width} colors={planColors(scheme)} light={light} />
         </View>
       ) : (
         <View className="aspect-[4/3] w-full bg-surface-sunken" />

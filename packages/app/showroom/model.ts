@@ -130,5 +130,7 @@ export async function fetchPresentation(transport: { readonly baseUrl: string; r
   if (response.status === 404) return { ok: false, failure: 'not-found' };
   if (!response.ok) return { ok: false, failure: 'server' };
   const body = (await response.json().catch(() => null)) as { pieces?: unknown } | null;
-  return { ok: true, pieces: (Array.isArray(body?.pieces) ? body.pieces : []).map(presentedPiece).filter((p): p is PresentedPiece => p !== null) };
+  const pieces = (Array.isArray(body?.pieces) ? body.pieces : []).map(presentedPiece).filter((p): p is PresentedPiece => p !== null);
+  // A room with no model left to place has nothing to step into.
+  return pieces.length > 0 ? { ok: true, pieces } : { ok: false, failure: 'not-found' };
 }

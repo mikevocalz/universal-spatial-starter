@@ -10,8 +10,10 @@ const off = 'border-border-strong bg-surface-raised hover:bg-surface-sunken';
 
 /**
  * The Studio+ light simulation's controls: a colour preset and the hour of
- * day, or studio light (off). Radio groups and buttons rather than a slider,
- * so keyboard and screen-reader users step through the same choices.
+ * day, or studio light (off). Toggle buttons (`aria-pressed`) in labelled
+ * groups rather than a slider: each is one Tab stop and one press, the same
+ * on web, VoiceOver and TalkBack, without a roving-focus radio pattern that
+ * React Native has no keyboard model for.
  */
 export function LightingControls({ value, onChange }: { value: LightingSetting | null; onChange: (next: LightingSetting | null) => void }) {
   if (!value) {
@@ -24,16 +26,19 @@ export function LightingControls({ value, onChange }: { value: LightingSetting |
       </View>
     );
   }
-  const setHour = (hour: number) => onChange({ ...value, hour: clampHour(hour) });
+  const setHour = (hour: number) => {
+    const next = clampHour(hour);
+    if (next !== value.hour) onChange({ ...value, hour: next });
+  };
   return (
     <View className="gap-5">
       <View className="gap-2">
         <Text className="font-sans text-sm font-semibold text-text">{copy.presetLabel}</Text>
-        <View role="radiogroup" aria-label={copy.presetLabel} className="flex-row flex-wrap gap-2">
+        <View role="group" aria-label={copy.presetLabel} className="flex-row flex-wrap gap-2">
           {LIGHTING_PRESETS.map((preset) => {
             const selected = value.preset === preset;
             return (
-              <Pressable key={preset} role="radio" aria-checked={selected} aria-label={`${copy.presets[preset]}, ${copy.presetHint[preset]}`} onPress={() => onChange({ ...value, preset })} className={`${CHIP} ${selected ? on : off}`}>
+              <Pressable key={preset} role="button" aria-pressed={selected} aria-label={`${copy.presets[preset]}, ${copy.presetHint[preset]}`} onPress={() => onChange({ ...value, preset })} className={`${CHIP} ${selected ? on : off}`}>
                 <Text className={`font-sans text-base text-text ${selected ? 'font-semibold' : ''}`}>{copy.presets[preset]}</Text>
               </Pressable>
             );
@@ -43,11 +48,11 @@ export function LightingControls({ value, onChange }: { value: LightingSetting |
       </View>
       <View className="gap-2">
         <Text className="font-sans text-sm font-semibold text-text">{copy.timeLabel}</Text>
-        <View role="radiogroup" aria-label={copy.timeLabel} className="flex-row flex-wrap gap-2">
+        <View role="group" aria-label={copy.timeLabel} className="flex-row flex-wrap gap-2">
           {copy.times.map((t) => {
             const selected = value.hour === t.hour;
             return (
-              <Pressable key={t.hour} role="radio" aria-checked={selected} onPress={() => setHour(t.hour)} className={`${CHIP} ${selected ? on : off}`}>
+              <Pressable key={t.hour} role="button" aria-pressed={selected} onPress={() => setHour(t.hour)} className={`${CHIP} ${selected ? on : off}`}>
                 <Text className={`font-sans text-base text-text ${selected ? 'font-semibold' : ''}`}>{t.label}</Text>
               </Pressable>
             );

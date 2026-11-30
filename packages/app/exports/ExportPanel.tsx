@@ -10,7 +10,7 @@ import { ActionButton, LiveStatus } from '../screens/account/parts';
 import type { ExportFailure, ExportResolution, ExportResult } from './client';
 import { saveExport } from './save';
 
-type Status = { readonly kind: 'idle' } | { readonly kind: 'working'; readonly resolution: ExportResolution } | { readonly kind: 'saved' } | { readonly kind: 'cancelled' } | { readonly kind: 'failed'; readonly failure: ExportFailure };
+type Status = { readonly kind: 'idle' } | { readonly kind: 'working'; readonly resolution: ExportResolution } | { readonly kind: 'saved' } | { readonly kind: 'cancelled' } | { readonly kind: 'failed'; readonly failure: ExportFailure | 'save' };
 
 /**
  * Standard and high-resolution downloads of a design. The standard one is
@@ -27,13 +27,18 @@ export function ExportPanel({ run, disabled = false, note }: { run: (resolution:
   const start = async (resolution: ExportResolution) => {
     if (store.getState().status.kind === 'working' || disabled) return;
     store.setState({ status: { kind: 'working', resolution } });
-    const result = await run(resolution);
+    let result: ExportResult;
+    try {
+      result = await run(resolution);
+    } catch {
+      return store.setState({ status: { kind: 'failed', failure: 'offline' } });
+    }
     if (!result.ok) return store.setState({ status: { kind: 'failed', failure: result.failure } });
     try {
       const kept = await saveExport(result.bytes, result.fileName);
       store.setState({ status: { kind: kept ? 'saved' : 'cancelled' } });
     } catch {
-      store.setState({ status: { kind: 'failed', failure: 'server' } });
+      store.setState({ status: { kind: 'failed', failure: 'save' } });
     }
   };
 
