@@ -1723,6 +1723,9 @@ importers:
         specifier: 'catalog:'
         version: 5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
     devDependencies:
+      '@acme/analytics':
+        specifier: workspace:*
+        version: link:../analytics
       '@acme/config':
         specifier: workspace:*
         version: link:../config
@@ -1824,6 +1827,9 @@ importers:
       '@acme/assets':
         specifier: workspace:*
         version: link:../assets
+      '@acme/observability':
+        specifier: workspace:*
+        version: link:../observability
       '@acme/ui':
         specifier: workspace:*
         version: link:../ui

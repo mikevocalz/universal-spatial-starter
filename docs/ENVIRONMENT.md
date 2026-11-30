@@ -107,7 +107,7 @@ Use a separate PostHog project and separate Sentry projects for production, so s
 | Payload | `PAYLOAD_SECRET`, `PAYLOAD_PUSH` | Secret optional. `PAYLOAD_PUSH=true` pushes schema without a migration | Secret required (`openssl rand -base64 32`). `PAYLOAD_PUSH=true` is refused |
 | Better Auth | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `AUTH_NATIVE_APP_ORIGIN`, `AUTH_REQUIRE_EMAIL_VERIFICATION` | Secret optional. URL defaults to `http://localhost:3000` | Secret required, URL must be https. `AUTH_NATIVE_APP_ORIGIN` defaults to `spatialstarter://` and must match the app scheme |
 | Admin | `ADMIN_URL`, `ADMIN_SEED_PASSWORD` | `ADMIN_URL` defaults to `http://localhost:5174`. Set `ADMIN_SEED_PASSWORD` only for one `seed:admin` run that creates an account | `ADMIN_URL` is `apps/admin-vite`'s public origin. Never leave `ADMIN_SEED_PASSWORD` set |
-| Medusa link | `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_ADMIN_URL`, `MEDUSA_REGION_ID` | Optional. Unset, the customer link answers 503 and the product's "Price and stock" panel says Medusa is not connected | Medusa's server origin and the web channel's `pk_` key, which is public by design. `@acme/commerce` reads the same names on the server; `MEDUSA_REGION_ID` picks the pricing region (empty is Medusa's default) |
+| Medusa link | `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_ADMIN_URL`, `MEDUSA_REGION_ID` | Optional. Unset, the customer link answers 503 and the product's "Price and stock" panel says Medusa is not connected | Medusa's server origin and the web channel's `pk_` key, which is public by design. `@acme/commerce` takes the same names on the server, with `MEDUSA_REGION_ID` for the pricing region (empty is Medusa's default), but nothing calls it yet, so `MEDUSA_REGION_ID` is not read today |
 | Email (Resend) | `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | Optional | A key per environment. [Resend API keys](https://resend.com/docs/dashboard/api-keys/introduction) |
 | Apple sign-in | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_IDENTIFIER` | Off until set | [Apple service ids](https://developer.apple.com/account/resources/identifiers/list/serviceId) |
 | Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID` | Off until set | [Google credentials](https://console.cloud.google.com/apis/credentials) |
@@ -123,12 +123,15 @@ Staging builds run with `NODE_ENV=production`, so staging gets the production ch
 
 The storefront's cart and checkout ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md), [packages/commerce/README.md](../packages/commerce/README.md)). All public by design. With no Medusa values, the in-memory demo store answers and the UI says it is a demo; with only one of the URL and key set, commerce reports an error instead of showing demo data.
 
+> [!NOTE]
+> Not read yet. `@acme/commerce` never reads `process.env`; the app passes its own literal reads in, and neither `apps/web` nor `apps/mobile` uses the package yet. Until a storefront change does, every variable in this table except `STRIPE_APPLE_MERCHANT_ID` has no effect ([deploy checklist 2.6](release/DEPLOY-CHECKLIST.md#26-storefront-commerce-clients-acmecommerce)).
+
 | Variable | Read by | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDUSA_REGION_ID` | Web | Medusa's origin (https, or http for a local backend), the web sales channel's `pk_` key, an optional region |
-| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDUSA_REGION_ID` | iOS, Android, Quest, PICO | The same, with the app sales channel's key |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Web (Payment Element) | `pk_test_` only. A `pk_live_` key is refused unless the app opts in with `allowLive`. [Stripe API keys](https://docs.stripe.com/keys) |
-| `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Native (PaymentSheet) | Same rule |
+| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDUSA_REGION_ID` | Web, once wired | Medusa's origin (https, or http for a local backend), the web sales channel's `pk_` key, an optional region |
+| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDUSA_REGION_ID` | iOS, Android, Quest, PICO, once wired | The same, with the app sales channel's key |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Web (Payment Element), once wired | `pk_test_` only. A `pk_live_` key is refused unless the app opts in with `allowLive`. [Stripe API keys](https://docs.stripe.com/keys) |
+| `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Native (PaymentSheet), once wired | Same rule |
 | `STRIPE_APPLE_MERCHANT_ID` | `apps/mobile/app.config.ts` at prebuild | Apple Pay merchant id registered in your Apple Developer account. Empty adds no Apple Pay entitlement. Never commit a real one. [Apple Pay with Stripe](https://docs.stripe.com/apple-pay?platform=react-native) |
 
 ## Subscriptions (`packages/billing`, `packages/entitlements`)
@@ -158,10 +161,12 @@ No code reads these yet. They are in the templates so each environment can be pr
 
 | Platform | Reads |
 | --- | --- |
-| Web (`apps/web`) | `NEXT_PUBLIC_*` (site URL, Medusa, Stripe, RevenueCat Web, PostHog, Sentry), `ATELIER_LABS`, the Sentry upload variables at build time, and every Payload and Better Auth variable, because it serves `/payload-api` |
-| iOS and Android apps (`apps/mobile`) | `EXPO_PUBLIC_*` (app URL, Google and passkey sign-in, Medusa, Stripe, RevenueCat, PostHog, Sentry, ReactVision), plus `STRIPE_APPLE_MERCHANT_ID` and the Sentry upload variables at build time. iOS uses the RevenueCat `appl_` key, Android the `goog_` key |
+| Web (`apps/web`) | `NEXT_PUBLIC_*` (site URL, RevenueCat Web, PostHog, Sentry; Medusa and Stripe once commerce is wired), `ATELIER_LABS`, the Sentry upload variables at build time, and every Payload and Better Auth variable, because it serves `/payload-api` |
+| iOS and Android apps (`apps/mobile`) | `EXPO_PUBLIC_*` (app URL, Google and passkey sign-in, RevenueCat, PostHog, Sentry, ReactVision; Medusa and Stripe once commerce is wired), plus `STRIPE_APPLE_MERCHANT_ID` and the Sentry upload variables at build time. iOS uses the RevenueCat `appl_` key, Android the `goog_` key |
 | Quest and PICO | The Android set, plus `EXPO_PUBLIC_META_QUEST_APP_ID` or `PICO_APP_ID` |
 | Admin (`apps/admin-vite`) | Every Payload and Better Auth variable, plus `ADMIN_URL` |
 | Medusa (`apps/medusa`) | Its own `apps/medusa/.env` |
+
+Per-environment values for each provider, and the provider steps of a release, are in the [deploy checklist](release/DEPLOY-CHECKLIST.md#2-environment-variables).
 
 [Back to the docs index](README.md)

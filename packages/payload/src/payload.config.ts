@@ -32,6 +32,7 @@ import { SubscriptionProjections } from './collections/SubscriptionProjections.t
 import { Users } from './collections/Users.ts';
 import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { readServerEnv } from './env.ts';
+import { reportError } from './hooks.ts';
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
@@ -148,11 +149,12 @@ export default buildConfig({
       // webhook handler writes webhook-events rows through this instance.
       // Its schema adds only `user.stripeCustomerId`, which Users.ts carries
       // (src/__tests__/stripe.test.ts checks), so the generated collections
-      // above do not depend on it.
+      // above do not depend on it. Its webhook failures go to Sentry under
+      // `webhooks`, like RevenueCat's (hooks.ts).
       createAuth: (payload) =>
         betterAuth({
           ...betterAuthOptions,
-          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv)],
+          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv, { onError: reportError })],
           database: payloadAdapter({ payloadClient: payload }),
         }),
     }),

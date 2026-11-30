@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@acme/assets": "workspace:*",
+    "@acme/observability": "workspace:*",
     "@acme/ui": "workspace:*",
     "@better-auth/passkey": "catalog:",
     "@better-auth/stripe": "catalog:",

@@ -23,6 +23,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
+    "@acme/analytics": "workspace:*",
     "@acme/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
