@@ -82,7 +82,7 @@ The admin's stock edit view sends the file in one request, so a model over 4.5 M
 `pnpm dev` starts every app, Medusa included, and Medusa needs `apps/medusa/.env` and its own database. Set them up from [Backend](BACKEND.md#run-it-locally), or leave Medusa out: `pnpm turbo dev --filter='!medusa'`.
 
 **"Medusa production is missing: …" or "Medusa against a remote database is missing: …".**
-`apps/medusa/src/env.ts` refuses to start in production, or against any database that is not on your machine, without `JWT_SECRET`, `COOKIE_SECRET`, the three CORS lists, `BETTER_AUTH_JWKS_URL` and `BETTER_AUTH_ISSUER` (and, in production, `DATABASE_URL` and `REDIS_URL`). Set the names the message lists in `apps/medusa/.env` or on the host. The same check refuses Medusa's development default secret.
+`apps/medusa/src/env.ts` refuses to start in production, or against any database that is not on your machine, without `JWT_SECRET`, `COOKIE_SECRET`, the three CORS lists, `BETTER_AUTH_JWKS_URL` and `BETTER_AUTH_ISSUER` (and, in production, `DATABASE_URL`, plus `DATABASE_URL_UNPOOLED` when `DATABASE_URL` is a Neon pooler host). Set the names the message lists in `apps/medusa/.env` or on the host. The same check refuses Medusa's development default secret.
 
 **Products made in Medusa never show up in Payload.**
 The sync needs `PAYLOAD_SERVER_URL` and `PAYLOAD_API_KEY` (a key from a Payload service account) in `apps/medusa/.env`. Settings > Payload in Medusa Admin shows the last sync and any product that failed, with the reason, and has a Sync now button ([merchant guide](MERCHANT-GUIDE.md)).

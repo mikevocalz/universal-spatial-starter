@@ -15,7 +15,7 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 - **A backend.** Payload v4 and Better Auth on Postgres for content and accounts, with the Payload admin in `apps/admin-vite`, and Medusa 2 for prices, stock, carts and orders on its own database. Medusa accepts Better Auth sign-ins through `@acme/auth`, so a customer has one account for both. See [Backend](docs/BACKEND.md).
 - **Seed data.** A 50-product ATELIER catalog with photography and materials, validated by `pnpm seed` and loaded into Payload and Medusa by their seed commands.
 - **Three environments.** `development`, `staging` and `production` env templates with every variable the stack needs, loaded by one script for both apps.
-- **Guard rails in CI.** Typecheck, lint, tests (Payload's on a real Postgres), route and Rive contract checks, Expo prebuild, a Medusa boot on Postgres and Redis, both production exports and bundle-size budgets on every PR.
+- **Guard rails in CI.** Typecheck, lint, tests (Payload's on a real Postgres), route and Rive contract checks, Expo prebuild, a Medusa boot on Postgres alone (no Redis), the multi-process Medusa infrastructure suite, both production exports and bundle-size budgets on every PR.
 
 ## Status
 
@@ -149,7 +149,7 @@ On Vercel and EAS, `APP_ENV` follows the deployment (Vercel Preview and the EAS 
 
 - **Web:** a [Vercel](https://vercel.com/docs/monorepos) project with root directory `apps/web`. Set the variables from `.env.production.example` in the project settings.
 - **Admin:** a second Vercel project with root directory `apps/admin-vite`; its `vercel.json` sets the install and build commands.
-- **Medusa:** a Node host with Postgres and Redis, run as a server and a worker ([ADR 0012](docs/adr/0012-medusa-backend.md)).
+- **Medusa:** a Node host and Postgres, nothing else, run as a server and a worker ([ADR 0012](docs/adr/0012-medusa-backend.md), [ADR 0013](docs/adr/0013-medusa-on-postgres-only.md)).
 - **Mobile:** [EAS Build](https://docs.expo.dev/build/introduction/) profiles `development`, `preview` (staging) and `production` in [`apps/mobile/eas.json`](apps/mobile/eas.json), then [EAS Submit](https://docs.expo.dev/submit/introduction/) for the stores.
 
 Step by step, with headset distribution and migrations: [Deployment](docs/DEPLOYMENT.md).
