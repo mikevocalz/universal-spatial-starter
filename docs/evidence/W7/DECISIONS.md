@@ -2,18 +2,18 @@
 
 Made under the product-decisions rule (decide, record, keep going). Each names what it changes for the lanes still open.
 
-## D1. `room-projects` ships here, with #64's field names
+## D1. `room-projects` is #64's collection, with the room added
 
-The W7 brief assumed `room-projects` was on main from #64 or #70. It is not: #70 (merged) added the client membership only, and `RoomProjects.ts` lives on PR #64 (`feat/entitlements-sync`), which is open and conflicts with main. Spaces needs the collection to save anything, so W7 adds it.
+#64 merged while W7 was open and brought `room-projects` (owner, name, notes, the Free cap and the export stub). W7 keeps all of it and adds the room itself: `widthMm`, `depthMm`, `heightMm` (with defaults, so a room created by name alone still saves), `measuredWith`, `placements[]` (product relationship, `materialKey`, `xMm`, `yMm`, `rotationDeg`), `sharedWithDesigner` and `sharedAt`. Migration `20261130_021456_w7_room_layout_showroom` adds those columns and the Showroom tables; it creates nothing #64 made.
 
-- Same slug, same `owner`, `name` and `notes` fields, the same "a non-admin always creates for themselves" hook and the same 403 body (`entitlement_required`, `studio_plus`) as #64's file, so the two merge as one collection.
-- W7 adds the room itself: `widthMm`, `depthMm`, `heightMm`, `measuredWith`, `placements[]` (product relationship, `materialKey`, `xMm`, `yMm`, `rotationDeg`), `sharedWithDesigner`, `sharedAt`.
-- One access change from #64: designers and sales reps read a room only once its owner shares it (`sharedWithDesigner = true`). #64 let them read every room, which no customer agreed to.
-- Migration `20261130_020041_w7_room_projects_showroom` (regenerated after #63 merged, so its snapshot includes #63's tables) creates `room_projects`. #64's `20261129_203747_entitlements_sync` creates it too. Whichever PR merges second drops its own `room_projects` statements and regenerates its migration against the merged config; the other tables in #64's migration are untouched.
+Two access changes from #64:
 
-## D2. The Free cap is enforced now; Studio+ lifts it when #64 lands
+- Designers and sales reps read a room only once its owner shares it (`sharedWithDesigner = true`). #64 let them read every room, which no customer agreed to. The `room-projects` row in `packages/payload/src/__tests__/access-matrix.test.ts` still expects #64's rule; updating it is HANDOFF-TESTS item I6.
+- The `owner` field reads for admins and the room's owner only, so staff reading a shared room cannot filter on the owner's account (REVIEW.md, M2).
 
-The server allows one room per account (`FREE_ROOM_PROJECTS`), checked in `beforeChange` under a per-owner advisory lock so two creates at once cannot both pass a count of zero. Main has no server-side entitlement store, so `rooms/studio-plus.ts` answers "no Studio+" for every account; that is the safe direction under ADR 0014 ("the server decides"). Merging #64 replaces that one function body with `holdsEntitlement(req, userId, 'studio_plus')`. Admins are exempt.
+## D2. Free cap and Studio+ come from #64's entitlement store
+
+The server allows one room per Free account (`FREE_ROOM_PROJECTS`), counted in `beforeChange` under #64's `lockKey` advisory lock. Studio+ is `holdsEntitlement(req, owner, 'studio_plus')` from #64, so the cap and the rotation step lift for members from the server's own records (ADR 0014). Admins are exempt.
 
 ## D3. The advanced editor is the 15° turn, and the server checks it
 

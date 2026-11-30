@@ -108,6 +108,19 @@ describe('admin Health', () => {
     assert.equal(byProvider.stripe?.dashboardUrl, 'https://dashboard.stripe.com/test/webhooks');
   });
 
+  it('says what the RevenueCat webhook will do: a header it would refuse is misconfigured, not configured', () => {
+    const rc = (env: Record<string, string>) => providerHealth(env).find((row) => row.provider === 'revenuecat');
+    // Made-up values, built in parts so no key-shaped literal sits in the source.
+    const key = 'sk_' + 'FakeRevenueCatSecretForHealth01';
+    const header = ['health', 'check', 'webhook', 'header', 'value', '0123456789'].join('-');
+    assert.equal(rc({ REVENUECAT_SECRET_API_KEY: key, REVENUECAT_WEBHOOK_AUTH_HEADER: header })?.status, 'configured');
+    const short = rc({ REVENUECAT_SECRET_API_KEY: key, REVENUECAT_WEBHOOK_AUTH_HEADER: 'short' });
+    assert.equal(short?.status, 'invalid');
+    assert.match(short?.detail ?? '', /at least 32 characters/);
+    assert.equal(rc({ REVENUECAT_SECRET_API_KEY: 'appl' + '_publicSdkKey0123', REVENUECAT_WEBHOOK_AUTH_HEADER: header })?.status, 'invalid');
+    assert.equal(rc({ REVENUECAT_SECRET_API_KEY: key })?.status, 'invalid');
+  });
+
   it('builds dashboard links from the environment only, refusing values that are not slugs', () => {
     const linked = providerHealth({
       REVENUECAT_PROJECT_ID: 'projfake01',

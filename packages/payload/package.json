@@ -11,7 +11,8 @@
     "./env": "./src/env.ts",
     "./bags": "./src/bags/merge.ts",
     "./staged-upload": "./src/storage/stagedUpload.ts",
-    "./handler": "./src/handler.ts"
+    "./handler": "./src/handler.ts",
+    "./entitlements": "./src/entitlements/require.ts"
   },
   "scripts": {
     "lint": "eslint",
@@ -22,7 +23,8 @@
     "migrate:status": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload migrate:status",
     "seed:admin": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/cli.ts",
     "seed:content": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/content-cli.ts",
-    "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types"
+    "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types",
+    "reconcile:entitlements": "node src/scripts/reconcile-entitlements.ts"
   },
   "dependencies": {
     "@acme/assets": "workspace:*",
@@ -44,8 +46,10 @@
     "stripe": "catalog:"
   },
   "devDependencies": {
+    "@acme/analytics": "workspace:*",
     "@acme/app": "workspace:*",
     "@acme/config": "workspace:*",
+    "@acme/entitlements": "workspace:*",
     "@better-auth/core": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

@@ -3,6 +3,7 @@ import type { Db } from "./pg-boss"
 import { Pool } from "pg"
 import type { PoolClient, QueryResultRow } from "pg"
 
+import { withPoolClient } from "./checkout"
 import { INFRA_SCHEMA, JOBS_SCHEMA, type ResolvedPgInfraConfig } from "./config"
 import { PgListener } from "./listener"
 import { migrateInfraSchema } from "./schema"
@@ -86,18 +87,17 @@ export class PgInfra {
 
   async transaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
     await this.ready()
-    const client = await this.pool.connect()
-    try {
-      await client.query("begin")
-      const result = await fn(client)
-      await client.query("commit")
-      return result
-    } catch (error) {
-      await client.query("rollback").catch(() => undefined)
-      throw error
-    } finally {
-      client.release()
-    }
+    return withPoolClient(this.pool, async (client) => {
+      try {
+        await client.query("begin")
+        const result = await fn(client)
+        await client.query("commit")
+        return result
+      } catch (error) {
+        await client.query("rollback").catch(() => undefined)
+        throw error
+      }
+    })
   }
 
   /** NOTIFY on the direct LISTEN connection (see PgListener.notify). */

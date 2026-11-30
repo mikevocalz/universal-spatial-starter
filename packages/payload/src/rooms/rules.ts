@@ -7,6 +7,9 @@ export const ROOM_MIN_MM = 1000;
 export const ROOM_MAX_MM = 30000;
 export const ROOM_MAX_HEIGHT_MM = 8000;
 
+/** A new room's size before the customer measures: a 13′ 9″ by 11′ 10″ living room, 8′ 10″ ceiling. */
+export const DEFAULT_ROOM_MM = { widthMm: 4200, depthMm: 3600, heightMm: 2700 } as const;
+
 /** Pieces in one room. Past this a floor plan stops being readable. */
 export const MAX_PLACEMENTS = 60;
 

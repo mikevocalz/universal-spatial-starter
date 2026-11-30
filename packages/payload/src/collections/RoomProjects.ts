@@ -1,9 +1,9 @@
-import { sql } from '@payloadcms/db-postgres';
-import { APIError, type Access, type CollectionBeforeChangeHook, type FieldAccess, type CollectionConfig, type PayloadRequest, type Where } from 'payload';
-import { adminOnlyFieldAccess, anyOf, documentOwner, hasRole } from '../access/helpers.ts';
+import { APIError, type Access, type CollectionBeforeChangeHook, type CollectionConfig, type Endpoint, type FieldAccess, type PayloadRequest, type Where } from 'payload';
+import { adminOnlyFieldAccess, anyOf, documentOwner, hasRole, isSignedIn } from '../access/helpers.ts';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import {
   ADVANCED_ROTATION_STEP,
+  DEFAULT_ROOM_MM,
   FREE_ROOM_PROJECTS,
   FREE_ROTATION_STEP,
   MAX_PLACEMENTS,
@@ -12,30 +12,19 @@ import {
   roomSideProblem,
   type PlacementInput,
 } from '../rooms/rules.ts';
-import { holdsStudioPlus } from '../rooms/studio-plus.ts';
+import { holdsEntitlement } from '../entitlements/read.ts';
+import { requireEntitlement } from '../entitlements/require.ts';
+import { lockKey } from '../webhooks/lock.ts';
 
 export const ROOM_PROJECTS_SLUG = 'room-projects';
 
-/** A create past the Free cap: 403 with the entitlement contract's body (packages/entitlements, ENTITLEMENTS-CONTRACT). */
-export class RoomLimitError extends APIError {
+export { FREE_ROOM_PROJECTS };
+
+/** The error a create beyond the Free cap answers (403, the entitlement contract's body). */
+export class EntitlementRequiredError extends APIError {
   constructor() {
-    super('entitlement_required: studio_plus', 403, { error: 'entitlement_required', entitlement: 'studio_plus', feature: 'unlimited-rooms' }, true);
+    super('entitlement_required: studio_plus', 403, { error: 'entitlement_required', entitlement: 'studio_plus' }, true);
   }
-}
-
-interface PostgresSessions {
-  sessions?: Record<string | number, { db?: { execute: (query: unknown) => Promise<unknown> } } | undefined>;
-}
-
-/**
- * Serialises creates per owner (as bags/lock.ts does per bag), so two at once cannot both pass a count of zero.
- * The create operation has already opened the transaction (payload/dist/collections/operations/create.js:46, `initTransaction`).
- */
-async function lockOwner(req: PayloadRequest, owner: number | string): Promise<void> {
-  const transactionID = await req.transactionID;
-  const session = transactionID === undefined ? undefined : (req.payload.db as unknown as PostgresSessions).sessions?.[transactionID]?.db;
-  if (session === undefined) throw new Error('room-projects needs an open transaction to count an owner’s rooms.');
-  await session.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`atelier:room-projects:${String(owner)}`}))`);
 }
 
 function ownerOf(value: unknown): number | string | undefined {
@@ -49,6 +38,23 @@ const ownerOrAdminField: FieldAccess = ({ req, doc }) => {
   if (readRole(req.user) === 'admin') return true;
   const me = readUserId(req.user);
   return me !== undefined && doc !== undefined && String(ownerOf((doc as { owner?: unknown }).owner)) === String(me);
+};
+
+/**
+ * `POST /payload-api/room-projects/:id/export`: checks the gate and answers
+ * 501 for an entitled owner. Export itself is later work (#64).
+ */
+export const roomProjectExportEndpoint: Endpoint = {
+  path: '/:id/export',
+  method: 'post',
+  handler: async (req) => {
+    const denied = await requireEntitlement(req, 'studio_plus');
+    if (denied !== null) return denied;
+    const id = req.routeParams?.id;
+    const project = typeof id === 'string' || typeof id === 'number' ? await req.payload.findByID({ collection: 'room-projects', id, depth: 0, user: req.user, overrideAccess: false, disableErrors: true, req }) : null;
+    if (project === null || project === undefined) return Response.json({ error: 'not_found' }, { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+    return Response.json({ error: 'not_implemented' }, { status: 501, headers: { 'Cache-Control': 'private, no-store' } });
+  },
 };
 
 /** Designers and sales reps read a room only once its owner shares it with them. */
@@ -97,12 +103,14 @@ async function catalogProblems(req: PayloadRequest, placements: readonly Placeme
 const checkRoom: CollectionBeforeChangeHook = async ({ data, originalDoc, req, operation }) => {
   const admin = readRole(req.user) === 'admin';
   const owner = roomOwner(data, originalDoc as Record<string, unknown> | undefined, req, admin);
-  const studioPlus = admin || (owner !== undefined && (await holdsStudioPlus(req, owner)));
+  const studioPlus = admin || (owner !== undefined && (await holdsEntitlement(req, owner, 'studio_plus')));
 
   if (operation === 'create' && owner !== undefined && !admin) {
-    await lockOwner(req, owner);
+    // Inside the create's transaction (payload/dist/collections/operations/create.js:46,
+    // `initTransaction`), so two creates at once cannot both pass a count of zero.
+    await lockKey(req, `atelier:room-projects:${String(owner)}`);
     const { totalDocs } = await req.payload.count({ collection: ROOM_PROJECTS_SLUG as never, where: { owner: { equals: owner } }, overrideAccess: true, req });
-    if (totalDocs >= FREE_ROOM_PROJECTS && !studioPlus) throw new RoomLimitError();
+    if (totalDocs >= FREE_ROOM_PROJECTS && !studioPlus) throw new EntitlementRequiredError();
   }
 
   // A PATCH that changes only the size is checked against the stored pieces too.
@@ -131,11 +139,12 @@ export const RoomProjects: CollectionConfig = {
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'owner', 'sharedWithDesigner', 'updatedAt'], group: 'Customers' },
   versions: false,
   access: {
-    create: ({ req }) => readUserId(req.user) !== undefined,
+    create: isSignedIn,
     read: anyOf(hasRole(['admin']), documentOwner('owner'), sharedWithStaff),
     update: anyOf(hasRole(['admin']), documentOwner('owner')),
     delete: anyOf(hasRole(['admin']), documentOwner('owner')),
   },
+  endpoints: [roomProjectExportEndpoint],
   hooks: {
     beforeValidate: [
       // A non-admin always creates for themselves, whatever the body says.
@@ -166,9 +175,9 @@ export const RoomProjects: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'widthMm', label: 'Width (mm)', type: 'number', required: true, validate: (value: unknown) => roomSideProblem(value) },
-        { name: 'depthMm', label: 'Depth (mm)', type: 'number', required: true, validate: (value: unknown) => roomSideProblem(value) },
-        { name: 'heightMm', label: 'Ceiling height (mm)', type: 'number', required: true, validate: (value: unknown) => roomSideProblem(value, ROOM_MAX_HEIGHT_MM) },
+        { name: 'widthMm', defaultValue: DEFAULT_ROOM_MM.widthMm, label: 'Width (mm)', type: 'number', required: true, validate: (value: unknown) => roomSideProblem(value) },
+        { name: 'depthMm', defaultValue: DEFAULT_ROOM_MM.depthMm, label: 'Depth (mm)', type: 'number', required: true, validate: (value: unknown) => roomSideProblem(value) },
+        { name: 'heightMm', defaultValue: DEFAULT_ROOM_MM.heightMm, label: 'Ceiling height (mm)', type: 'number', required: true, validate: (value: unknown) => roomSideProblem(value, ROOM_MAX_HEIGHT_MM) },
       ],
     },
     {

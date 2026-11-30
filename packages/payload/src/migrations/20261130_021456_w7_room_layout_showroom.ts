@@ -1,4 +1,4 @@
-// W7: room projects (Spaces) and curated Showroom rooms (collections/RoomProjects.ts, ShowroomRooms.ts).
+// W7: a room's measurements, placements and sharing on room-projects (from #64), and curated Showroom rooms.
 import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
@@ -15,30 +15,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"x_mm" numeric NOT NULL,
   	"y_mm" numeric NOT NULL,
   	"rotation_deg" numeric DEFAULT 0 NOT NULL
-  );
-  
-  CREATE TABLE "payload"."room_projects" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"owner_id" integer NOT NULL,
-  	"name" varchar NOT NULL,
-  	"notes" varchar,
-  	"width_mm" numeric NOT NULL,
-  	"depth_mm" numeric NOT NULL,
-  	"height_mm" numeric NOT NULL,
-  	"measured_with" "payload"."enum_room_projects_measured_with" DEFAULT 'manual' NOT NULL,
-  	"shared_with_designer" boolean DEFAULT false,
-  	"shared_at" timestamp(3) with time zone,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "payload"."room_projects_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" integer NOT NULL,
-  	"path" varchar NOT NULL,
-  	"users_id" integer,
-  	"service_accounts_id" integer
   );
   
   CREATE TABLE "payload"."showroom_rooms_tour" (
@@ -109,14 +85,15 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"service_accounts_id" integer
   );
   
-  ALTER TABLE "payload"."payload_locked_documents_rels" ADD COLUMN "room_projects_id" integer;
+  ALTER TABLE "payload"."room_projects" ADD COLUMN "width_mm" numeric DEFAULT 4200 NOT NULL;
+  ALTER TABLE "payload"."room_projects" ADD COLUMN "depth_mm" numeric DEFAULT 3600 NOT NULL;
+  ALTER TABLE "payload"."room_projects" ADD COLUMN "height_mm" numeric DEFAULT 2700 NOT NULL;
+  ALTER TABLE "payload"."room_projects" ADD COLUMN "measured_with" "payload"."enum_room_projects_measured_with" DEFAULT 'manual' NOT NULL;
+  ALTER TABLE "payload"."room_projects" ADD COLUMN "shared_with_designer" boolean DEFAULT false;
+  ALTER TABLE "payload"."room_projects" ADD COLUMN "shared_at" timestamp(3) with time zone;
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD COLUMN "showroom_rooms_id" integer;
   ALTER TABLE "payload"."room_projects_placements" ADD CONSTRAINT "room_projects_placements_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "payload"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."room_projects_placements" ADD CONSTRAINT "room_projects_placements_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."room_projects"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload"."room_projects" ADD CONSTRAINT "room_projects_owner_id_users_id_fk" FOREIGN KEY ("owner_id") REFERENCES "payload"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "payload"."room_projects_rels" ADD CONSTRAINT "room_projects_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."room_projects"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload"."room_projects_rels" ADD CONSTRAINT "room_projects_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "payload"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload"."room_projects_rels" ADD CONSTRAINT "room_projects_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "payload"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."showroom_rooms_tour" ADD CONSTRAINT "showroom_rooms_tour_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."showroom_rooms_tour" ADD CONSTRAINT "showroom_rooms_tour_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."showroom_rooms"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."showroom_rooms" ADD CONSTRAINT "showroom_rooms_hero_id_media_id_fk" FOREIGN KEY ("hero_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
@@ -135,15 +112,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "room_projects_placements_order_idx" ON "payload"."room_projects_placements" USING btree ("_order");
   CREATE INDEX "room_projects_placements_parent_id_idx" ON "payload"."room_projects_placements" USING btree ("_parent_id");
   CREATE INDEX "room_projects_placements_product_idx" ON "payload"."room_projects_placements" USING btree ("product_id");
-  CREATE INDEX "room_projects_owner_idx" ON "payload"."room_projects" USING btree ("owner_id");
-  CREATE INDEX "room_projects_shared_with_designer_idx" ON "payload"."room_projects" USING btree ("shared_with_designer");
-  CREATE INDEX "room_projects_updated_at_idx" ON "payload"."room_projects" USING btree ("updated_at");
-  CREATE INDEX "room_projects_created_at_idx" ON "payload"."room_projects" USING btree ("created_at");
-  CREATE INDEX "room_projects_rels_order_idx" ON "payload"."room_projects_rels" USING btree ("order");
-  CREATE INDEX "room_projects_rels_parent_idx" ON "payload"."room_projects_rels" USING btree ("parent_id");
-  CREATE INDEX "room_projects_rels_path_idx" ON "payload"."room_projects_rels" USING btree ("path");
-  CREATE INDEX "room_projects_rels_users_id_idx" ON "payload"."room_projects_rels" USING btree ("users_id");
-  CREATE INDEX "room_projects_rels_service_accounts_id_idx" ON "payload"."room_projects_rels" USING btree ("service_accounts_id");
   CREATE INDEX "showroom_rooms_tour_order_idx" ON "payload"."showroom_rooms_tour" USING btree ("_order");
   CREATE INDEX "showroom_rooms_tour_parent_id_idx" ON "payload"."showroom_rooms_tour" USING btree ("_parent_id");
   CREATE INDEX "showroom_rooms_tour_image_idx" ON "payload"."showroom_rooms_tour" USING btree ("image_id");
@@ -177,17 +145,14 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_showroom_rooms_v_rels_products_id_idx" ON "payload"."_showroom_rooms_v_rels" USING btree ("products_id");
   CREATE INDEX "_showroom_rooms_v_rels_users_id_idx" ON "payload"."_showroom_rooms_v_rels" USING btree ("users_id");
   CREATE INDEX "_showroom_rooms_v_rels_service_accounts_id_idx" ON "payload"."_showroom_rooms_v_rels" USING btree ("service_accounts_id");
-  ALTER TABLE "payload"."payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_room_projects_fk" FOREIGN KEY ("room_projects_id") REFERENCES "payload"."room_projects"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_showroom_rooms_fk" FOREIGN KEY ("showroom_rooms_id") REFERENCES "payload"."showroom_rooms"("id") ON DELETE cascade ON UPDATE no action;
-  CREATE INDEX "payload_locked_documents_rels_room_projects_id_idx" ON "payload"."payload_locked_documents_rels" USING btree ("room_projects_id");
+  CREATE INDEX "room_projects_shared_with_designer_idx" ON "payload"."room_projects" USING btree ("shared_with_designer");
   CREATE INDEX "payload_locked_documents_rels_showroom_rooms_id_idx" ON "payload"."payload_locked_documents_rels" USING btree ("showroom_rooms_id");`)
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    ALTER TABLE "payload"."room_projects_placements" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "payload"."room_projects" DISABLE ROW LEVEL SECURITY;
-  ALTER TABLE "payload"."room_projects_rels" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "payload"."showroom_rooms_tour" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "payload"."showroom_rooms" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "payload"."showroom_rooms_rels" DISABLE ROW LEVEL SECURITY;
@@ -195,21 +160,22 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   ALTER TABLE "payload"."_showroom_rooms_v" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "payload"."_showroom_rooms_v_rels" DISABLE ROW LEVEL SECURITY;
   DROP TABLE "payload"."room_projects_placements" CASCADE;
-  DROP TABLE "payload"."room_projects" CASCADE;
-  DROP TABLE "payload"."room_projects_rels" CASCADE;
   DROP TABLE "payload"."showroom_rooms_tour" CASCADE;
   DROP TABLE "payload"."showroom_rooms" CASCADE;
   DROP TABLE "payload"."showroom_rooms_rels" CASCADE;
   DROP TABLE "payload"."_showroom_rooms_v_version_tour" CASCADE;
   DROP TABLE "payload"."_showroom_rooms_v" CASCADE;
   DROP TABLE "payload"."_showroom_rooms_v_rels" CASCADE;
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_room_projects_fk";
-  
   ALTER TABLE "payload"."payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_showroom_rooms_fk";
   
-  DROP INDEX "payload"."payload_locked_documents_rels_room_projects_id_idx";
+  DROP INDEX "payload"."room_projects_shared_with_designer_idx";
   DROP INDEX "payload"."payload_locked_documents_rels_showroom_rooms_id_idx";
-  ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "room_projects_id";
+  ALTER TABLE "payload"."room_projects" DROP COLUMN "width_mm";
+  ALTER TABLE "payload"."room_projects" DROP COLUMN "depth_mm";
+  ALTER TABLE "payload"."room_projects" DROP COLUMN "height_mm";
+  ALTER TABLE "payload"."room_projects" DROP COLUMN "measured_with";
+  ALTER TABLE "payload"."room_projects" DROP COLUMN "shared_with_designer";
+  ALTER TABLE "payload"."room_projects" DROP COLUMN "shared_at";
   ALTER TABLE "payload"."payload_locked_documents_rels" DROP COLUMN "showroom_rooms_id";
   DROP TYPE "payload"."enum_room_projects_measured_with";
   DROP TYPE "payload"."enum_showroom_rooms_status";

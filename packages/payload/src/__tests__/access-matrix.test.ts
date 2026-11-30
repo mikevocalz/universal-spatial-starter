@@ -59,6 +59,28 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
   // for everyone else, admins included.
   'webhook-events': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
   'audit-logs': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
+  // A customer's own projects; the Free cap is a beforeChange hook, tested
+  // against Postgres. Designers and sales reps read them to help.
+  'room-projects': {
+    create: allFor([...ROLES], 'none'),
+    read: allFor(['admin', 'designer', 'sales-rep'], 'own'),
+    update: allFor(['admin'], 'own'),
+    delete: allFor(['admin'], 'own'),
+  },
+  // Display configuration for the paywall: public to read, admin to change.
+  'membership-plans': { create: adminOnly, read: every('all'), update: adminOnly, delete: adminOnly },
+  // Written by the RevenueCat sync through the Local API; owners read their
+  // own rows, admin and ops all; only admins edit.
+  'subscription-projections': { create: adminOnly, read: allFor(['admin', 'ops'], 'own'), update: adminOnly, delete: adminOnly },
+  entitlements: { create: adminOnly, read: allFor(['admin', 'ops'], 'own'), update: adminOnly, delete: adminOnly },
+  // The user's own choice: they create (always for themselves, by hook),
+  // read, change and delete their row.
+  'analytics-consent': {
+    create: allFor([...ROLES], 'none'),
+    read: allFor(['admin', 'ops'], 'own'),
+    update: allFor(['admin'], 'own'),
+    delete: allFor(['admin'], 'own'),
+  },
   // W5 storefront content. Staff read drafts; everyone else reads what is published.
   pages: {
     create: allFor(['admin', 'merchandiser'], 'none'),
@@ -128,6 +150,10 @@ function userFor(who: Who): Record<string, unknown> | null {
 const OWN_QUERY: Readonly<Record<string, unknown>> = {
   users: { id: { equals: USER_ID } },
   bags: { customer: { equals: USER_ID } },
+  'room-projects': { owner: { equals: USER_ID } },
+  'subscription-projections': { user: { equals: USER_ID } },
+  entitlements: { user: { equals: USER_ID } },
+  'analytics-consent': { user: { equals: USER_ID } },
   'payload-preferences': { and: [{ 'user.value': { equals: USER_ID } }, { 'user.relationTo': { equals: 'users' } }] },
 };
 
