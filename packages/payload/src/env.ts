@@ -37,10 +37,22 @@ export function readBunnyEnv(env: Env): BunnyEnv | undefined {
 const PUBLIC_PREFIXES = ['NEXT_PUBLIC_', 'EXPO_PUBLIC_'] as const;
 
 /** Server-only names that must never appear under a public prefix. */
-const SERVER_ONLY = ['DATABASE_URL', 'PAYLOAD_SECRET', 'BETTER_AUTH_SECRET', 'BUNNY_STORAGE_PASSWORD', 'RESEND_API_KEY'] as const;
+const SERVER_ONLY = [
+  'DATABASE_URL',
+  'PAYLOAD_SECRET',
+  'BETTER_AUTH_SECRET',
+  'BUNNY_STORAGE_PASSWORD',
+  'RESEND_API_KEY',
+  // W8: the Medusa admin key behind quotes, Fishjam's management token, Expo's push token.
+  'MEDUSA_ADMIN_API_KEY',
+  'FISHJAM_MANAGEMENT_TOKEN',
+  'EXPO_ACCESS_TOKEN',
+] as const;
 
 /** Name parts that mark a value as a secret whatever service it belongs to. */
-const SECRET_NAME = /SECRET|PASSWORD|PRIVATE_KEY|DATABASE|POSTGRES/;
+// TOKEN is included (Fishjam's management token, Expo's access token). API_KEY
+// is not: RevenueCat's and ReactVision's public SDK keys are EXPO_PUBLIC_ by design.
+const SECRET_NAME = /SECRET|PASSWORD|PRIVATE_KEY|DATABASE|POSTGRES|TOKEN/;
 
 /**
  * Environment names that expose a server-only value to client code: any

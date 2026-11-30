@@ -42,3 +42,8 @@ export interface EntitlementsTransport {
 export function entitlementsTransport(): EntitlementsTransport {
   return { baseUrl: authOrigin(), credentials: 'include' };
 }
+
+/** Payload's REST API from web (the Inbox, W8): same origin, the browser sends the session cookie. */
+export function payloadTransport(): EntitlementsTransport {
+  return { baseUrl: authOrigin(), credentials: 'include' };
+}

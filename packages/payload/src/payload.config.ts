@@ -3,7 +3,9 @@
 // on Payload through @delmaredigital/payload-better-auth, Bunny for media
 // bytes (docs/adr/0011-neon-and-bunny-media.md). W5 added the storefront
 // content collections (pages, products, materials, 3D models). M1 added the
-// Medusa sync's service account and the option collections it fills.
+// Medusa sync's service account and the option collections it fills. W8
+// added the Inbox: conversations, messages, quotes, consultation slots and
+// push tokens.
 // apps/admin-vite renders the admin from this config.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,11 +18,16 @@ import { STAFF_ROLES } from './access/roles.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { Bags } from './collections/Bags.ts';
+import { ConsultationSlots } from './collections/ConsultationSlots.ts';
+import { Conversations } from './collections/Conversations.ts';
 import { Materials } from './collections/Materials.ts';
 import { Media } from './collections/Media.ts';
+import { Messages } from './collections/Messages.ts';
 import { Pages } from './collections/Pages.ts';
 import { OptionValues, ProductOptions } from './collections/ProductOptions.ts';
 import { Products } from './collections/Products.ts';
+import { PushTokens } from './collections/PushTokens.ts';
+import { Quotes } from './collections/Quotes.ts';
 import { ServiceAccounts } from './collections/ServiceAccounts.ts';
 import { SpatialModels } from './collections/SpatialModels.ts';
 import { Users } from './collections/Users.ts';
@@ -72,7 +79,24 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
-  collections: [Users, ServiceAccounts, Media, Bags, Pages, Products, ProductOptions, OptionValues, Materials, SpatialModels],
+  collections: [
+    Users,
+    ServiceAccounts,
+    Media,
+    Bags,
+    Pages,
+    Products,
+    ProductOptions,
+    OptionValues,
+    Materials,
+    SpatialModels,
+    // W8: the Inbox and video consultations (docs/adr/0006-messaging-transport.md).
+    Conversations,
+    Messages,
+    Quotes,
+    ConsultationSlots,
+    PushTokens,
+  ],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.

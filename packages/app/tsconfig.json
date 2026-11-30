@@ -7,6 +7,7 @@
   },
   "include": [
     "content/**/*",
+    "inbox/**/*",
     "account/**/*",
     "game/**/*",
     "navigation/**/*",

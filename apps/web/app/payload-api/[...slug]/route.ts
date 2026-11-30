@@ -11,3 +11,9 @@ async function handler(request: Request): Promise<Response> {
 }
 
 export { handler as DELETE, handler as GET, handler as OPTIONS, handler as PATCH, handler as POST, handler as PUT };
+
+// The Inbox stream (GET /payload-api/conversations/:id/stream) stays open up
+// to four minutes before it asks the client to reconnect
+// (packages/payload/src/inbox/stream.ts, STREAM_LIFETIME_MS). Hosts that read
+// this cap a function's run time; it is set above the stream's own limit.
+export const maxDuration = 300;

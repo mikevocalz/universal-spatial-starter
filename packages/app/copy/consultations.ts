@@ -1,0 +1,57 @@
+/** Consultations and video-call copy (W8). */
+
+export const consultationsCopy = {
+  title: 'Consultations',
+  intro: 'Book a video call with a designer or a sales advisor. The call opens here ten minutes before it starts, and the conversation stays in your Inbox afterwards.',
+  loading: 'Loading consultations',
+  signedOutHeading: 'Sign in to book a consultation',
+  signIn: 'Sign in',
+
+  mineHeading: 'Your consultations',
+  mineEmpty: 'Nothing booked yet.',
+  withPerson: (name: string) => `With ${name}`,
+  openSlotStaff: 'Open, not booked yet',
+  join: 'Join call',
+  joinOpensAt: (time: string) => `Opens at ${time}`,
+  cancel: 'Cancel',
+  confirmCancel: 'Cancel this consultation? The other person is told in your conversation.',
+  keep: 'Keep it',
+  cancelling: 'Cancelling…',
+  openThread: 'Open conversation',
+
+  bookHeading: 'Book a time',
+  topicLabel: 'Talk to',
+  topics: { design: 'A designer', sales: 'Sales' },
+  noSlots: 'No open times in the next weeks. Send us a message and we will find one.',
+  book: 'Book',
+  booking: 'Booking…',
+  booked: 'Booked. It is in your consultations above.',
+
+  offerHeading: 'Offer a time',
+  dateLabel: 'Date (YYYY-MM-DD)',
+  timeLabel: 'Start time (HH:MM, your time zone)',
+  durationLabel: 'Length',
+  durations: [30, 45, 60] as const,
+  minutes: (n: number) => `${n} min`,
+  noteLabel: 'Note (optional)',
+  offer: 'Offer this time',
+  offering: 'Saving…',
+  invalidTime: 'Use a date like 2026-12-04 and a time like 14:30, in the future.',
+  offered: 'Added. Customers can book it now.',
+} as const;
+
+export const callCopy = {
+  title: 'Video call',
+  connecting: 'Connecting…',
+  waiting: 'Waiting for the other person to join',
+  you: 'You',
+  cameraOn: 'Turn camera off',
+  cameraOff: 'Turn camera on',
+  micOn: 'Mute',
+  micOff: 'Unmute',
+  leave: 'Leave call',
+  left: 'You left the call.',
+  rejoin: 'Rejoin',
+  back: 'Back to consultations',
+  permission: 'Allow camera and microphone access to join the call.',
+} as const;

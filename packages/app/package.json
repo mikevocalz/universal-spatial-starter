@@ -70,7 +70,11 @@
       "react-native": "./screens/RecoveryScreen.native.tsx",
       "default": "./screens/RecoveryScreen.web.tsx"
     },
-    "./copy/recovery": "./copy/recovery.ts"
+    "./copy/recovery": "./copy/recovery.ts",
+    "./screens/inbox/ConversationScreen": "./screens/inbox/ConversationScreen.tsx",
+    "./screens/inbox/ConsultationsScreen": "./screens/inbox/ConsultationsScreen.tsx",
+    "./screens/inbox/CallScreen": "./screens/inbox/CallScreen.tsx",
+    "./copy/consultations": "./copy/consultations.ts"
   },
   "sideEffects": false,
   "scripts": {
@@ -89,10 +93,15 @@
     "@acme/spatial": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
+    "@fishjam-cloud/react-client": "catalog:",
+    "@fishjam-cloud/react-native-client": "catalog:",
     "expo": "catalog:",
     "expo-apple-authentication": "catalog:",
     "expo-auth-session": "catalog:",
+    "expo-constants": "catalog:",
     "expo-crypto": "catalog:",
+    "expo-device": "catalog:",
+    "expo-notifications": "catalog:",
     "expo-router": "catalog:",
     "expo-secure-store": "catalog:",
     "expo-web-browser": "catalog:",

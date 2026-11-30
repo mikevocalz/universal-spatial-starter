@@ -1,0 +1,102 @@
+/**
+ * Calls to the Inbox endpoints under /payload-api (W8). Web sends the session
+ * cookie; native sends the bearer token (account/auth-client*.ts,
+ * payloadTransport). Every function throws an {@link InboxError} with the
+ * server's message on a non-2xx answer.
+ */
+import { PAYLOAD_API_PATH } from '@acme/auth';
+import { payloadTransport } from '../account/auth-client';
+import type { CatalogProduct, Conversation, Message, Quote, Role, RoomRef, Slot, Topic } from './types';
+
+/** A refused or failed Inbox call. `status` 0 means the network failed before an answer. */
+export class InboxError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'InboxError';
+  }
+}
+
+const NETWORK_MESSAGE = 'We could not reach ATELIER. Check your connection and try again.';
+
+async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  const transport = payloadTransport();
+  const headers: Record<string, string> = { accept: 'application/json', ...(transport.headers ? await transport.headers() : {}) };
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  let response: Response;
+  try {
+    response = await fetch(`${transport.baseUrl}${PAYLOAD_API_PATH}${path}`, {
+      method,
+      headers,
+      credentials: transport.credentials,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new InboxError(NETWORK_MESSAGE, 0);
+  }
+  const data = (await response.json().catch(() => ({}))) as { errors?: { message?: string }[] } & T;
+  if (!response.ok) throw new InboxError(data.errors?.[0]?.message ?? `Something went wrong (${response.status}).`, response.status);
+  return data;
+}
+
+/** The signed-in person's role, or `undefined` when signed out. */
+export async function fetchMyRole(): Promise<Role | undefined> {
+  const data = await call<{ user?: { role?: Role } | null }>('GET', '/users/me');
+  return data.user?.role ?? undefined;
+}
+
+export const listConversations = () => call<{ conversations: Conversation[] }>('GET', '/conversations/inbox').then((data) => data.conversations);
+
+export const fetchConversation = (id: string) =>
+  call<{ conversation: Conversation }>('GET', `/conversations/${encodeURIComponent(id)}/summary`).then((data) => data.conversation);
+
+export const startConversation = (input: { topic: Topic; subject: string; body: string; customerId?: string }) =>
+  call<{ conversation: Conversation }>('POST', '/conversations/start', input).then((data) => data.conversation);
+
+export function fetchMessages(id: string, cursor?: { after?: string; before?: string }) {
+  const query = new URLSearchParams();
+  if (cursor?.after) query.set('after', cursor.after);
+  if (cursor?.before) query.set('before', cursor.before);
+  const suffix = query.size > 0 ? `?${query.toString()}` : '';
+  return call<{ messages: Message[]; hasMore: boolean }>('GET', `/conversations/${encodeURIComponent(id)}/messages${suffix}`);
+}
+
+export type Outgoing = { body: string } | { body?: string; product: string } | { body?: string; room: RoomRef };
+
+export const sendMessage = (id: string, message: Outgoing) =>
+  call<{ message: Message }>('POST', `/conversations/${encodeURIComponent(id)}/messages`, message).then((data) => data.message);
+
+export const markRead = (id: string) => call<{ readAt: string }>('POST', `/conversations/${encodeURIComponent(id)}/read`, {});
+
+export const buildQuote = (input: { conversationId: string; title: string; note?: string; items: { variantId: string; quantity: number }[]; room?: RoomRef }) =>
+  call<{ quote: Quote; message: Message }>('POST', '/quotes/build', input);
+
+export const acceptQuote = (id: string) => call<{ quote: Quote }>('POST', `/quotes/${encodeURIComponent(id)}/accept`, {}).then((data) => data.quote);
+
+export const withdrawQuote = (id: string) => call<{ quote: Quote }>('POST', `/quotes/${encodeURIComponent(id)}/withdraw`, {}).then((data) => data.quote);
+
+export const listOpenSlots = (topic?: Topic) => call<{ slots: Slot[] }>('GET', `/consultation-slots/open${topic ? `?topic=${topic}` : ''}`).then((data) => data.slots);
+
+export const listMySlots = () => call<{ slots: Slot[] }>('GET', '/consultation-slots/mine').then((data) => data.slots);
+
+export const bookSlot = (id: string, note?: string) => call<{ slot: Slot }>('POST', `/consultation-slots/${encodeURIComponent(id)}/book`, note ? { note } : {}).then((data) => data.slot);
+
+export const cancelSlot = (id: string) => call<{ slot: Slot }>('POST', `/consultation-slots/${encodeURIComponent(id)}/cancel`, {}).then((data) => data.slot);
+
+/** An advisor offers a time. Goes through the collection's own create, which forces the advisor to the caller. */
+export const offerSlot = (input: { startsAt: string; endsAt: string; note?: string }) => call<{ doc: { id: number | string } }>('POST', '/consultation-slots', input);
+
+export const joinCall = (id: string) => call<{ fishjamId: string; peerToken: string }>('POST', `/consultation-slots/${encodeURIComponent(id)}/join`, {});
+
+/** Published products with their Medusa variants, for the share and quote pickers. */
+export async function searchCatalog(term: string): Promise<CatalogProduct[]> {
+  const query = new URLSearchParams({ limit: '12', depth: '0', 'select[title]': 'true', 'select[variants]': 'true' });
+  if (term.trim() !== '') query.set('where[title][like]', term.trim());
+  const data = await call<{ docs: { id: number | string; title: string; variants?: { title: string; medusaId: string }[] | null }[] }>('GET', `/products?${query.toString()}`);
+  return data.docs.map((doc) => ({ id: String(doc.id), title: doc.title, variants: (doc.variants ?? []).map((variant) => ({ title: variant.title, medusaId: variant.medusaId })) }));
+}
+
+/** Registers this device's Expo push token for the signed-in user. */
+export const registerPushToken = (token: string, platform: 'ios' | 'android') => call<{ ok: true }>('POST', '/push-tokens/register', { token, platform });
