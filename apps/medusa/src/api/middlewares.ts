@@ -6,6 +6,7 @@ import {
   refuseCustomerSignUp,
   refuseCustomerTokenRenewal,
 } from "./identity-guards"
+import { refuseProcessMemorySessions } from "./session-guard"
 import { systemPaymentGuard } from "./system-payment-guard"
 
 // Matchers use the path syntax of Medusa's own route middlewares
@@ -27,6 +28,8 @@ export default defineMiddlewares({
     { matcher: "/auth/:actor_type/better-auth{*splat}", middlewares: [closeGenericProviderRoute()] },
     { matcher: "/auth/:actor_type/:auth_provider{/*splat}", middlewares: [closeGenericProviderRoute()] },
     { matcher: "/auth/session", method: ["POST"], middlewares: [refuseCustomerTokenRenewal()] },
+    // No cookie sessions outside local development (ADR 0013; src/api/session-guard.ts).
+    { matcher: "/auth/session", method: ["POST"], middlewares: [refuseProcessMemorySessions()] },
     { matcher: "/auth/token/refresh", method: ["POST"], middlewares: [refuseCustomerTokenRenewal()] },
     { matcher: "/store/customers", method: ["POST"], middlewares: [refuseCustomerSignUp()] },
     { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectIdentityMetadata()] },

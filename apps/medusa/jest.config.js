@@ -11,7 +11,12 @@ module.exports = {
   moduleFileExtensions: ["js", "ts", "json"],
   modulePathIgnorePatterns: ["dist/", "<rootDir>/.medusa/"],
   setupFiles: ["./integration-tests/setup.js"],
-  testMatch: process.env.TEST_TYPE === "unit"
-    ? ["**/src/**/__tests__/*.unit.spec.[jt]s"]
-    : ["**/src/**/__tests__/*.unit.spec.[jt]s", "**/integration-tests/http/*.spec.[jt]s"],
+  // integration:infra is its own run (`pnpm test:infra`): it starts real
+  // Medusa processes, so it never shares a jest process with the in-process suites.
+  testMatch:
+    process.env.TEST_TYPE === "unit"
+      ? ["**/src/**/__tests__/*.unit.spec.[jt]s"]
+      : process.env.TEST_TYPE === "integration:infra"
+        ? ["**/integration-tests/infra/*.spec.[jt]s"]
+        : ["**/src/**/__tests__/*.unit.spec.[jt]s", "**/integration-tests/http/*.spec.[jt]s"],
 }
