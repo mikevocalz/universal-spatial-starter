@@ -132,7 +132,7 @@ The storefront's cart and checkout ([ADR 0015](adr/0015-commerce-and-stripe-boun
 
 ## Medusa (`apps/medusa/.env`)
 
-Medusa keeps its own file and its own database. [`apps/medusa/.env.example`](../apps/medusa/.env.example) lists every variable with its default: `DATABASE_URL` (a database that is never Payload's), `REDIS_URL`, `JWT_SECRET` and `COOKIE_SECRET` (required in production), the CORS origins, `MEDUSA_WORKER_MODE`, the Better Auth JWKS settings that let Medusa trust a storefront sign-in, Stripe (`STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`; test keys only unless `STRIPE_LIVE_MODE=true`), and the Payload sync key. [ADR 0012](adr/0012-medusa-backend.md) explains each.
+Medusa keeps its own file and its own database. [`apps/medusa/.env.example`](../apps/medusa/.env.example) lists every variable with its default: `DATABASE_URL` (a database that is never Payload's) and `DATABASE_URL_UNPOOLED` (its direct host), the pool sizes, `JWT_SECRET` and `COOKIE_SECRET` (required in production), the CORS origins, `MEDUSA_WORKER_MODE`, the Better Auth JWKS settings that let Medusa trust a storefront sign-in, Stripe (`STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`; test keys only unless `STRIPE_LIVE_MODE=true`), and the Payload sync key. [ADR 0012](adr/0012-medusa-backend.md) and [ADR 0013](adr/0013-medusa-on-postgres-only.md) explain each. There is no Redis variable.
 
 ## Planned for later waves
 

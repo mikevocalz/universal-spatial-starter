@@ -126,18 +126,18 @@ Source for this section: docs: https://docs.medusajs.com/resources/integrations/
 | Need | What Medusa expects | Source | M0 |
 | --- | --- | --- | --- |
 | Postgres | `projectConfig.databaseUrl` | docs: https://docs.medusajs.com/learn/configurations/medusa-config | `DATABASE_URL`, server-only, Medusa's own database |
-| Redis session store | `projectConfig.redisUrl`; without it sessions are in memory | docs: https://docs.medusajs.com/learn/configurations/medusa-config#redisurl | Wired from `REDIS_URL` |
-| Event bus | `@medusajs/medusa/event-bus-redis`, `options.redisUrl` | docs: https://docs.medusajs.com/resources/infrastructure-modules/event/redis | Wired when `REDIS_URL` is set |
-| Workflow engine | `@medusajs/medusa/workflow-engine-redis`, `options.redis.redisUrl` | docs: https://docs.medusajs.com/resources/infrastructure-modules/workflow-engine/redis; src: `@medusajs/workflow-engine-redis/dist/loaders/redis.js:13, :26` | Wired |
-| Locking | `@medusajs/medusa/locking` with the `locking-redis` provider | docs: https://docs.medusajs.com/resources/infrastructure-modules/locking/redis | Wired |
-| Caching | `@medusajs/medusa/caching` with the `caching-redis` provider | docs: https://docs.medusajs.com/resources/infrastructure-modules/caching/providers/redis | Wired |
+| Session store | `projectConfig.redisUrl` or `sessionOptions.dynamodbOptions`; without either, sessions are in process memory (`@medusajs/framework` `dist/http/express-loader.js`) | docs: https://docs.medusajs.com/learn/configurations/medusa-config#redisurl | No cookie sessions; bearer JWTs only (ADR 0013, NOREDIS decision N7) |
+| Event bus | Redis or in-memory module | docs: https://docs.medusajs.com/resources/infrastructure-modules/event | `src/modules/event-bus-postgres` on pg-boss (ADR 0013) |
+| Workflow engine | Redis or in-memory module | docs: https://docs.medusajs.com/resources/infrastructure-modules/workflow-engine | `src/modules/workflow-engine-postgres`: Medusa's orchestrator on Postgres storage (ADR 0013) |
+| Locking | `@medusajs/medusa/locking` with a provider; Medusa ships `locking-postgres` | docs: https://docs.medusajs.com/resources/infrastructure-modules/locking/postgres | Official Postgres provider, subclassed (`src/modules/locking-postgres`) |
+| Caching | `@medusajs/medusa/caching` with a provider | docs: https://docs.medusajs.com/resources/infrastructure-modules/caching | `src/modules/caching-postgres` (ADR 0013) |
 | Worker mode | `projectConfig.workerMode`: `shared`, `server` or `worker` | docs: https://docs.medusajs.com/learn/production/worker-mode | `MEDUSA_WORKER_MODE` |
 | Admin hosting | `admin.disable`, `admin.backendUrl` | docs: https://docs.medusajs.com/learn/configurations/medusa-config#disable | `MEDUSA_DISABLE_ADMIN`, `MEDUSA_BACKEND_URL`; the worker never builds the admin |
 | File storage | S3 file provider (`@medusajs/medusa/file-s3`); the local provider is for development only | docs: https://docs.medusajs.com/resources/infrastructure-modules/file/s3 | Not wired: follow-up F3 |
 | Secrets and CORS | `JWT_SECRET` and `COOKIE_SECRET` are required in production; `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | docs: https://docs.medusajs.com/learn/deployment/general | `src/env.ts` refuses to start production without them |
 
 - The deployment guide also asks for at least 2 GB of RAM, a `predeploy: medusa db:migrate` step and a `/health` check (docs: https://docs.medusajs.com/learn/deployment/general).
-- PASS: a local boot with `REDIS_URL` set connected all five Redis-backed parts: event bus, workflow engine and its pub/sub, locking, and cache (`/Volumes/QNX/tmp/m0-dev-redis.log`). CI repeats that boot against a `redis:8` service.
+- Historical (M0): a local boot with `REDIS_URL` set connected all five Redis-backed parts (`/Volumes/QNX/tmp/m0-dev-redis.log`). [ADR 0013](../../adr/0013-medusa-on-postgres-only.md) replaced every one of them with a Postgres module; the evidence is in [NOREDIS/VERIFICATION.md](../NOREDIS/VERIFICATION.md).
 
 ## 7. Capability check
 
