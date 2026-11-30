@@ -44,3 +44,8 @@ export function isPasskeySupported(): boolean {
 export function entitlementsTransport(): EntitlementsTransport {
   return { baseUrl: authOrigin(), credentials: 'omit', headers: () => auth().sessionHeaders() };
 }
+
+/** Payload's REST API from native (the Inbox, W8): the bearer token and app origin, no cookies. */
+export function payloadTransport(): EntitlementsTransport {
+  return { baseUrl: authOrigin(), credentials: 'omit', headers: () => auth().sessionHeaders() };
+}

@@ -4,7 +4,7 @@ import { Suspense, lazy, useEffect, useState, useSyncExternalStore, type Compone
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { breakpoints } from '@acme/theme';
-import { Bell, Box, Compass, Gamepad2, Heart, Layers, LayoutGrid, Menu, MessageCircle, Navigation, Package, Pin, PinOff, Search, ShoppingBag, Sofa, Star, Truck, Undo2, User, X } from '@acme/ui/icons';
+import { Bell, Box, Compass, Gamepad2, Heart, Layers, LayoutGrid, Menu, MessageCircle, Navigation, Package, Pin, PinOff, Search, ShoppingBag, Sofa, Star, Truck, Undo2, User, Video, X } from '@acme/ui/icons';
 import { H2, H3, Header, Main, Nav, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import type { LiveNavIcon, NavEntry } from '../../navigation/registry';
@@ -21,7 +21,7 @@ interface IconProps {
 type IconComponent = ComponentType<IconProps>;
 
 /** Every icon a live entry names; a newly live entry fails typecheck here until its glyph is mapped. */
-const ICONS: Record<LiveNavIcon, IconComponent> = { Star, Box, Layers, Gamepad2, Navigation, Sofa, LayoutGrid, Compass, MessageCircle, User, Search, ShoppingBag, Bell, Heart, Package, Truck, Undo2 };
+const ICONS: Record<LiveNavIcon, IconComponent> = { Star, Box, Layers, Gamepad2, Navigation, Sofa, LayoutGrid, Compass, MessageCircle, User, Search, ShoppingBag, Bell, Heart, Package, Truck, Undo2, Video };
 
 /** A registry entry's glyph. The lookup reads a module-level map, so each icon component keeps one identity. */
 function NavIcon({ entry, ...props }: IconProps & { entry: NavEntry }) {
