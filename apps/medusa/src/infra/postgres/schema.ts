@@ -1,5 +1,6 @@
 import type { Pool } from "pg"
 
+import { withPoolClient } from "./checkout"
 import { INFRA_SCHEMA } from "./config"
 
 // Tables for the Postgres infrastructure modules, in their own schema so
@@ -117,32 +118,31 @@ const MIGRATION_LOCK = 7_301_013
  * PgBouncer's transaction mode.
  */
 export async function migrateInfraSchema(pool: Pool): Promise<number[]> {
-  const client = await pool.connect()
-  const applied: number[] = []
-  try {
-    await client.query("begin")
-    await client.query("select pg_advisory_xact_lock($1)", [MIGRATION_LOCK])
-    await client.query(`create schema if not exists ${S}`)
-    await client.query(
-      `create table if not exists ${S}.schema_version (version integer primary key, name text not null, applied_at timestamptz not null default now())`
-    )
-    const { rows } = await client.query<{ version: number }>(`select version from ${S}.schema_version`)
-    const done = new Set(rows.map((row) => row.version))
-    for (const migration of MIGRATIONS) {
-      if (done.has(migration.version)) continue
-      await client.query(migration.sql)
-      await client.query(`insert into ${S}.schema_version (version, name) values ($1, $2)`, [
-        migration.version,
-        migration.name,
-      ])
-      applied.push(migration.version)
+  return withPoolClient(pool, async (client) => {
+    const applied: number[] = []
+    try {
+      await client.query("begin")
+      await client.query("select pg_advisory_xact_lock($1)", [MIGRATION_LOCK])
+      await client.query(`create schema if not exists ${S}`)
+      await client.query(
+        `create table if not exists ${S}.schema_version (version integer primary key, name text not null, applied_at timestamptz not null default now())`
+      )
+      const { rows } = await client.query<{ version: number }>(`select version from ${S}.schema_version`)
+      const done = new Set(rows.map((row) => row.version))
+      for (const migration of MIGRATIONS) {
+        if (done.has(migration.version)) continue
+        await client.query(migration.sql)
+        await client.query(`insert into ${S}.schema_version (version, name) values ($1, $2)`, [
+          migration.version,
+          migration.name,
+        ])
+        applied.push(migration.version)
+      }
+      await client.query("commit")
+      return applied
+    } catch (error) {
+      await client.query("rollback").catch(() => undefined)
+      throw error
     }
-    await client.query("commit")
-    return applied
-  } catch (error) {
-    await client.query("rollback").catch(() => undefined)
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
