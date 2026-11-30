@@ -20,6 +20,7 @@ export type { SafeProperties, SafeValue } from './src/core/sanitize.ts';
 export { CONSENT_STORAGE_KEY, isConsentState, mayTrack } from './src/core/consent.ts';
 export type { ConsentState } from './src/core/consent.ts';
 export { SENSITIVE_ROUTES, sensitiveReason } from './src/core/sensitive.ts';
+export { REPLAY_BLOCK, REPLAY_BLOCK_SELECTOR, REPLAY_MASK, REPLAY_MASK_SELECTOR } from './src/core/replay-markers.ts';
 export type { SensitiveReason, SensitiveRoutePath } from './src/core/sensitive.ts';
 export { DEFAULT_HOST, resolveAnalyticsConfig } from './src/core/config.ts';
 export type { AnalyticsConfig, AnalyticsEnv } from './src/core/config.ts';

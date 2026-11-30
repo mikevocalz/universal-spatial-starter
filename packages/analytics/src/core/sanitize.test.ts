@@ -56,6 +56,18 @@ test('search queries are dropped past the cap or when they hold contact data', (
   assert.deepEqual(sanitizeProperties({ q: 'sofa for ada@example.com' }), {});
 });
 
+test('a phone number inside other text is caught', () => {
+  assert.deepEqual(sanitizeProperties({ query: 'sofa call +1 (212) 555-0199' }), {});
+  assert.deepEqual(sanitizeProperties({ note: 'ring me on 020 7946 0958 after six' }), {});
+  assert.equal(isSensitiveText('+44 20 7946 0958'), true);
+});
+
+test('dates, times, prices and ids are not read as phone numbers', () => {
+  for (const text of ['2026-11-30 00:06:43', '2026-11-30T00:06:43Z', 'order_123456789', 'linen-2026', '1,299.00', 'oak bench 180 x 90']) {
+    assert.equal(isSensitiveText(text), false, text);
+  }
+});
+
 test('other text is capped', () => {
   const out = sanitizeProperties({ placement: 'p'.repeat(TEXT_MAX + 50) });
   assert.equal((out.placement as string).length, TEXT_MAX);
