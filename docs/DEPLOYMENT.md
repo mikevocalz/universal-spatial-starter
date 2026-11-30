@@ -121,4 +121,6 @@ One known limit: a 3D model over 4.5 MB fails to upload through the admin's stoc
 - [ ] Once Stripe, RevenueCat and PostHog land (open pull requests), production uses live Stripe keys, the production RevenueCat keys and its own PostHog project.
 - [ ] The app identity in `app.config.ts` is yours, not the starter's.
 
+Once it is live, [Operations](OPERATIONS.md) has the topology, the secrets each service holds, database backups and the failure runbooks.
+
 [Back to the docs index](README.md)

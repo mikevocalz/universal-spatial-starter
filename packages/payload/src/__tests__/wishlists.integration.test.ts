@@ -7,7 +7,7 @@ import type { Payload } from 'payload';
 import { applyTestEnv } from './load-config.ts';
 
 const databaseUrl = process.env.ATELIER_TEST_DATABASE_URL;
-const MIGRATION = '20261130_000224_m5_wishlists_drop_bags';
+const MIGRATION = '20261130_020000_m5_wishlists_drop_bags';
 
 /** The test drops the "payload" schema, so it refuses any database that is not a local one named *_test. */
 function assertThrowaway(url: string): void {

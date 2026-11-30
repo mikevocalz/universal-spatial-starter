@@ -20,7 +20,8 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
         assert.deepEqual(ids(model.rail), ids(model.tabs), 'rail and tabs list the same destinations');
         assert.deepEqual(ids(model.actions), session ? ['search', 'bag', 'notifications'] : ['search', 'bag']);
         const drawerIds = model.drawer.flatMap((section) => ids(section.entries));
-        assert.deepEqual(drawerIds, production ? [] : ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
+        const shopping = session ? ['wishlist', 'orders', 'order-tracking', 'returns'] : ['wishlist'];
+        assert.deepEqual(drawerIds, production ? shopping : [...shopping, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
         for (const id of drawerIds) assert.ok(!PRIMARY.includes(id), `the drawer repeats ${id}`);
       }
     }
@@ -41,7 +42,7 @@ test('a registry edit reaches every surface with no shell change', () => {
 test('native hosts get symbols for every rail and drawer item', () => {
   const native = nativeNavModel(shellModel(dev));
   assert.deepEqual(native.items.map((item) => item.symbol), [NAV_SYMBOLS.Sofa, NAV_SYMBOLS.LayoutGrid, NAV_SYMBOLS.Compass, NAV_SYMBOLS.MessageCircle, NAV_SYMBOLS.User]);
-  assert.deepEqual(native.drawerSections.map((section) => section.id), ['labs']);
+  assert.deepEqual(native.drawerSections.map((section) => section.id), ['shopping', 'labs']);
   for (const entry of NAV_REGISTRY as readonly NavEntry[]) {
     if (entry.surfaces.some((surface) => surface !== 'stack')) assert.ok(entry.icon && entry.icon in NAV_SYMBOLS, `${entry.id}: ${entry.icon} has no platform symbol`);
   }
@@ -118,7 +119,7 @@ test('the selected destination follows the path, nested routes included', () => 
   assert.equal(selectedEntryId('/', entries), 'labs-showcase');
   assert.equal(selectedEntryId('/', primary), null);
   assert.equal(selectedEntryId('/shopping', primary), null);
-  assert.equal(selectedEntryId('/orders/7/tracking', entries), 'order-tracking');
+  assert.equal(selectedEntryId('/track', entries), 'order-tracking');
 });
 
 test('rail spacing is the navigation spec', () => {
