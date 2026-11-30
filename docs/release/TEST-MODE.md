@@ -1,10 +1,8 @@
 # Test mode
 
-[Release index](README.md) · [Deploy checklist](DEPLOY-CHECKLIST.md) · [Testing strategy](TESTING-STRATEGY.md) · [Rebranding](REBRANDING.md)
+[Release index](README.md) · [Deploy checklist](DEPLOY-CHECKLIST.md) · [Testing strategy](TESTING-STRATEGY.md) · [Rebranding](REBRANDING.md) · [Environments](../ENVIRONMENT.md)
 
-How to exercise each provider without real money and without production data. Every key below is a test or sandbox key. Values are shapes like `sk_test_...`; never paste a real key into a doc, an issue or a chat.
-
-Rows tagged **#63** or **#64** need `feat/commerce-stripe` or `feat/entitlements-sync`.
+How to exercise each provider without real money and without production data. Every provider is off until its key is set and runs in test or sandbox mode once it is; the live switches are owner-only ([deploy checklist, section 7](DEPLOY-CHECKLIST.md#7-test-to-live-owner-only)). Every key below is a test or sandbox key; the local files to put them in are in [docs/ENVIRONMENT.md](../ENVIRONMENT.md) (`pnpm env:init` writes `.env.local`). Values are shapes like `sk_test_...`; never paste a real key into a doc, an issue or a chat.
 
 ## Local ports
 
@@ -16,7 +14,7 @@ Rows tagged **#63** or **#64** need `feat/commerce-stripe` or `feat/entitlements
 
 ## Stripe
 
-One Stripe account in test mode serves both integrations. Medusa takes payments; Payload and Better Auth keep the Stripe customer in step with the user. Each has its own webhook endpoint and its own signing secret ([ADR 0015](../adr/0015-commerce-and-stripe-boundary.md), #63).
+One Stripe account in test mode serves both integrations. Medusa takes payments; Payload and Better Auth keep the Stripe customer in step with the user. Each has its own webhook endpoint and its own signing secret ([ADR 0015](../adr/0015-commerce-and-stripe-boundary.md)).
 
 ### Keys
 
@@ -24,8 +22,8 @@ One Stripe account in test mode serves both integrations. Medusa takes payments;
 | --- | --- | --- |
 | `STRIPE_API_KEY` | `sk_test_...` or `rk_test_...` | `apps/medusa/.env` |
 | `STRIPE_WEBHOOK_SECRET` | the `whsec_...` printed by the Medusa `stripe listen` below | `apps/medusa/.env` |
-| `STRIPE_SECRET_KEY` | the same account's `sk_test_...` or `rk_test_...` | root `.env` (#63) |
-| `STRIPE_WEBHOOKS_SIGNING_SECRET` | the `whsec_...` printed by the Payload `stripe listen` below | root `.env` (#63) |
+| `STRIPE_SECRET_KEY` | the same account's `sk_test_...` or `rk_test_...` | root `.env.local` |
+| `STRIPE_WEBHOOKS_SIGNING_SECRET` | the `whsec_...` printed by the Payload `stripe listen` below | root `.env.local` |
 
 Leave `STRIPE_LIVE_MODE` and `STRIPE_ALLOW_LIVE_MODE` unset. Both readers refuse a live key without them ([apps/medusa/src/env.ts](../../apps/medusa/src/env.ts), [stripe/env.ts](../../packages/payload/src/stripe/env.ts)). Key types: [Stripe API keys](https://docs.stripe.com/keys).
 
@@ -41,7 +39,7 @@ stripe listen \
   --events payment_intent.created,payment_intent.processing,payment_intent.requires_action,payment_intent.amount_capturable_updated,payment_intent.partially_funded,payment_intent.succeeded,payment_intent.payment_failed,payment_intent.canceled
 ```
 
-Payload and Better Auth (customers, #63):
+Payload and Better Auth (customers):
 
 ```sh
 stripe listen \
@@ -68,7 +66,7 @@ Checkout authorises only (`capture: false` in `stripeOptions`), so a good card l
 
 ### Without Stripe
 
-With no `STRIPE_API_KEY`, a local Medusa offers only the system provider `pp_system_default`, which needs no card. It is allowed only against a local database ([payment-providers.ts](../../apps/medusa/src/payment-providers.ts)). With no Medusa link at all, `@acme/commerce` runs its in-memory demo store and reports `{ status: 'unconfigured', mode: 'demo' }` (#63).
+With no `STRIPE_API_KEY`, a local Medusa offers only the system provider `pp_system_default`, which needs no card. It is allowed only against a local database ([payment-providers.ts](../../apps/medusa/src/payment-providers.ts)). With no Medusa link at all, `@acme/commerce` runs its in-memory demo store and reports `{ status: 'unconfigured', mode: 'demo' }`. No app uses `@acme/commerce` yet, so there is no storefront screen to pay from: a Stripe test payment needs a client of Medusa's [Store API](https://docs.medusajs.com/api/store) that opens a `pp_stripe_stripe` payment session ([deploy checklist 2.6](DEPLOY-CHECKLIST.md#26-storefront-commerce-clients-acmecommerce)).
 
 ## RevenueCat
 
@@ -101,7 +99,7 @@ Add the tester's Google account as a license tester in Play Console ([license te
 
 Connect a Stripe test account (or a claimable sandbox) to RevenueCat Web Billing, create the web product `atelier_studio_plus_annual`, and use the `rcb_sb_` key. Stripe test cards work at the checkout. A yearly product renews every 60 minutes, up to six times. Do not share sandbox purchase links ([Web Billing testing](https://www.revenuecat.com/docs/web/web-billing/testing), [Web Billing products](https://www.revenuecat.com/docs/web/web-billing/product-setup)).
 
-### Server side (#64)
+### Server side
 
 To see sandbox purchases reach Payload locally, expose `localhost:3000` with a tunnel, point the RevenueCat webhook at `{tunnel}/payload-api/webhooks/revenuecat` with the Authorization header set to `REVENUECAT_WEBHOOK_AUTH_HEADER`, and set `REVENUECAT_SECRET_API_KEY` to a v1 `sk_...` key ([RevenueCat webhooks](https://www.revenuecat.com/docs/integrations/webhooks)). Sandbox events count locally. On any `NODE_ENV=production` server, Vercel Preview included, they count only with `REVENUECAT_ALLOW_SANDBOX=true` ([revenuecat/env.ts](../../packages/payload/src/revenuecat/env.ts)). Steps and response codes: [docs/billing/webhooks.md](../billing/webhooks.md).
 
@@ -127,7 +125,7 @@ Without a DSN, observability is off and reports `unconfigured`. Details: [docs/o
 
 ## Reading the status of each provider
 
-### Admin Health view (#63)
+### Admin Health view
 
 Sign in to the Payload admin. The dashboard has a **Health** widget with one row per provider ([HealthWidget.tsx](../../packages/payload/src/admin/HealthWidget.tsx), [providers.ts](../../packages/payload/src/admin/providers.ts)).
 
@@ -141,7 +139,7 @@ Sign in to the Payload admin. The dashboard has a **Health** widget with one row
 | --- | --- |
 | Stripe (customers) | `test mode` or `live mode` |
 | Medusa (catalog, carts, orders, payments) | Storefront calls go to Medusa; otherwise the in-memory demo store |
-| RevenueCat | Webhook and REST key set, and whether sandbox events are allowed or ignored (#64) |
+| RevenueCat | Webhook and REST key set, and whether sandbox events are allowed or ignored |
 | Sentry | A DSN is set |
 | PostHog | A project key is set |
 
@@ -151,7 +149,7 @@ To check that services answer:
 
 - Payload and Better Auth: `GET http://localhost:3000/payload-api/auth/ok` returns `{ "ok": true }`.
 - Medusa: `GET http://localhost:9000/health`.
-- Webhooks (#63, #64): the admin Overview counts `webhook-events` rows by state.
+- Webhooks: the admin Overview counts `webhook-events` rows by state. A failed webhook also reaches Sentry under the `webhooks` domain when the web server has a DSN ([deploy checklist](DEPLOY-CHECKLIST.md#webhook-failures-in-sentry)).
 
 ### Client status values
 
@@ -162,6 +160,6 @@ The apps report each provider's state with these values. None of them claims a p
 | `@acme/observability` | `unconfigured`, `loading`, `ready`, `error` | [hub-state.ts](../../packages/observability/src/hub-state.ts) |
 | `@acme/analytics` | `unconfigured`, `awaiting-consent`, `opted-out`, `loading`, `ready`, `error` | [types.ts](../../packages/analytics/src/core/types.ts) |
 | `@acme/billing` | `unconfigured`, `configuring`, `ready`, `error` | [types.ts](../../packages/billing/src/types.ts) |
-| `@acme/commerce` (#63) | `unconfigured` with mode `demo`, or `error` with mode `medusa` when the config is invalid; `ready` once Medusa is wired | [create.ts](../../packages/commerce/src/create.ts) |
+| `@acme/commerce` | `unconfigured` with mode `demo`; `error` with mode `medusa` when the config is invalid; `ready` with mode `medusa` when both Medusa values are set. No app shows it yet | [create.ts](../../packages/commerce/src/create.ts) |
 
 `ready` means the SDK started with the key it was given. It says nothing about the account behind the key.

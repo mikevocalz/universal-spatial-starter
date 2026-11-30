@@ -8,7 +8,7 @@ The web storefront and the Payload admin ship to Vercel as two projects, the nat
 | staging | Vercel Preview (every branch and PR) | EAS `preview` profile, internal distribution | A staging server and worker |
 | production | Vercel Production (`main`) | EAS `production` profile, store submission | A production server and worker |
 
-Run `pnpm check` and `pnpm build` locally before your first deploy. CI runs the same gates on every PR.
+Run `pnpm check` and `pnpm build` locally before your first deploy. CI runs the same gates on every PR. The provider steps (Sentry, PostHog, RevenueCat, Stripe) are in the [deploy checklist](release/DEPLOY-CHECKLIST.md).
 
 ## Web on Vercel
 
@@ -119,7 +119,7 @@ One known limit: a 3D model over 4.5 MB fails to upload through the admin's stoc
 - [ ] `pnpm db:migrate:status` shows every Payload migration applied on the production branch, and `pnpm --filter medusa db:migrate` has run on Medusa's production database.
 - [ ] `ADMIN_URL` is the production admin's origin, and Medusa's CORS lists name the production origins.
 - [ ] Production has its own Sentry DSNs and `SENTRY_AUTH_TOKEN` ([Sentry setup](observability/sentry.md)).
-- [ ] Once Stripe, RevenueCat and PostHog land (open pull requests), production uses live Stripe keys, the production RevenueCat keys and its own PostHog project.
+- [ ] Stripe, RevenueCat, PostHog and Sentry are in, and every one runs in test or sandbox mode by default. Work through the [deploy checklist](release/DEPLOY-CHECKLIST.md) for their per-environment values, migrations, webhooks, Sentry uploads and store products. Production gets its own PostHog project and Sentry DSNs and leaves `REVENUECAT_ALLOW_SANDBOX` unset; live Stripe and RevenueCat Web keys are the owner's switch alone ([section 7](release/DEPLOY-CHECKLIST.md#7-test-to-live-owner-only)).
 - [ ] The app identity in `app.config.ts` is yours, not the starter's.
 
 [Back to the docs index](README.md)

@@ -2,7 +2,7 @@
 
 [Release index](README.md) · [Deploy checklist](DEPLOY-CHECKLIST.md) · [Testing strategy](TESTING-STRATEGY.md) · [Test mode](TEST-MODE.md)
 
-The starter ships as **ATELIER**, a demo furniture store with a **Studio+** membership. This page lists where each piece of that identity lives, so you can replace it with your own. Rows tagged **#63** or **#64** are on `feat/commerce-stripe` or `feat/entitlements-sync`.
+The starter ships as **ATELIER**, a demo furniture store with a **Studio+** membership. This page lists where each piece of that identity lives, so you can replace it with your own.
 
 Do the rebrand before the first deploy if you can. Store product ids, bundle ids and Payload enum values are hard or impossible to change once they are live.
 
@@ -70,8 +70,8 @@ These ids must match in code, in App Store Connect, in Play Console and in Reven
 
 | Id | Value | Code |
 | --- | --- | --- |
-| Plan name | `Studio+` | [billing/src/plans.ts](../../packages/billing/src/plans.ts); `ATELIER STUDIO+` in [entitlements/plans.ts](../../packages/payload/src/entitlements/plans.ts) (#64) |
-| Entitlement | `studio_plus` | both plan files; `ENTITLEMENT_IDS` (#64); `requireEntitlement(req, 'studio_plus')` in `RoomProjects.ts` (#64) |
+| Plan name | `Studio+` | [billing/src/plans.ts](../../packages/billing/src/plans.ts); `ATELIER STUDIO+` in [entitlements/plans.ts](../../packages/payload/src/entitlements/plans.ts) |
+| Entitlement | `studio_plus` | both plan files; `ENTITLEMENT_IDS`; `requireEntitlement(req, 'studio_plus')` in `RoomProjects.ts` |
 | Offering | `studio_plus_default` | both plan files |
 | Package | `$rc_annual` | [billing/src/plans.ts](../../packages/billing/src/plans.ts) |
 | App Store product | `atelier_studio_plus_annual` | both plan files |
@@ -79,7 +79,7 @@ These ids must match in code, in App Store Connect, in Play Console and in Reven
 | Web Billing product | `atelier_studio_plus_annual` | [billing/src/plans.ts](../../packages/billing/src/plans.ts) |
 | Paywall experiment | `studio_plus_paywall_presentation` | [experiments.ts](../../packages/experimentation/src/experiments.ts), [dashboard 10](../../packages/analytics/dashboards/10-experiment-performance.json) |
 
-The entitlement id is also a Postgres enum value. Migration `20261129_231639_entitlements_sync` (#64) creates `enum_membership_plans_entitlement_id`, `enum_subscription_projections_entitlement_id` and `enum_entitlements_entitlement_id` with `studio_plus`, and seeds `membership-plans` from `PLAN_SEEDS`.
+The entitlement id is also a Postgres enum value. Migration `20261129_231639_entitlements_sync` creates `enum_membership_plans_entitlement_id`, `enum_subscription_projections_entitlement_id` and `enum_entitlements_entitlement_id` with `studio_plus`, and seeds `membership-plans` from `PLAN_SEEDS`.
 
 - Before that migration has run anywhere you keep: edit the ids, then regenerate the migration with `pnpm --filter @acme/payload migrate:create`.
 - After it has run: add a new migration that adds the enum value and moves the rows. Do not edit a migration that has already run.
