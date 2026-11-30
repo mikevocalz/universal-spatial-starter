@@ -27,7 +27,7 @@ Run everything from the repo root after `pnpm install --frozen-lockfile`. Payloa
 | I3 | same | A body with `owner` set to someone else is created for the caller; an admin may set any owner | same | NOT VERIFIED |
 | I4 | same | PATCH with `rotationDeg: 15` answers 400 for a Free account; `xMm` past the width answers 400 | same | NOT VERIFIED |
 | I5 | same | `showroom-rooms`: anonymous reads see published rooms only; a `customer` cannot create; a `designer` can | same | NOT VERIFIED |
-| I6 | `packages/payload/src/__tests__/access-matrix.test.ts` | Change the `room-projects` read row: designers and sales reps get the `{ sharedWithDesigner: { equals: true } }` query, not `all` (DECISIONS.md D1); add a `showroom-rooms` row (staff or published) | `pnpm --filter @acme/payload test` | NOT VERIFIED |
+| I6 | `packages/payload/src/__tests__/access-matrix.test.ts` | `room-projects` read: designers and sales reps get their own rooms or `{ sharedWithDesigner: { equals: true } }` (DECISIONS.md D1); `showroom-rooms` row (staff or published, designers edit); `showroom-rooms` is in the drafted list | `node --test src/__tests__/access-matrix.test.ts` in `packages/payload` | PASS (local, 128 of 128, 2026-11-29) |
 | I7 | migration | `pnpm db:migrate` on an empty database, then `pnpm db:migrate:status` shows `20261130_021456_w7_room_layout_showroom` applied, then `down` drops both collections' tables | `DATABASE_URL=… pnpm --filter @acme/payload migrate` | NOT VERIFIED (it was applied once on a scratch database while generating it; up only, no down) |
 
 ## Browser checks (Playwright or argent on Chromium)

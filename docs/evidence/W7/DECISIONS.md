@@ -8,7 +8,7 @@ Made under the product-decisions rule (decide, record, keep going). Each names w
 
 Two access changes from #64:
 
-- Designers and sales reps read a room only once its owner shares it (`sharedWithDesigner = true`). #64 let them read every room, which no customer agreed to. The `room-projects` row in `packages/payload/src/__tests__/access-matrix.test.ts` still expects #64's rule; updating it is HANDOFF-TESTS item I6.
+- Designers and sales reps read a room only once its owner shares it (`sharedWithDesigner = true`). #64 let them read every room, which no customer agreed to. The `room-projects` row in `packages/payload/src/__tests__/access-matrix.test.ts` now expects this rule (HANDOFF-TESTS I6).
 - The `owner` field reads for admins and the room's owner only, so staff reading a shared room cannot filter on the owner's account (REVIEW.md, M2).
 
 ## D2. Free cap and Studio+ come from #64's entitlement store
