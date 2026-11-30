@@ -51,7 +51,10 @@ const BEARER = /\b(bearer|basic)\s+[\w.~+/=-]{8,}/i;
 const SECRET_PREFIX = /\b(sk|rk|pk)_(live|test)_\w{8,}|\bwhsec_\w{8,}|\bphx_\w{8,}|\bsk_\w{16,}/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OPAQUE = /^[A-Za-z0-9_+/=-]{32,}$/;
-const PHONE_SHAPE = /^\+?[\d\s().-]{9,}$/;
+// A run of digits and phone punctuation, anywhere in the text. The lookarounds
+// keep it from starting inside a word (an id like order_123456789) or joining
+// the digits of a time (12:30), so dates and ids aren't read as numbers.
+const PHONE_RUN = /(?<![\w:])\+?\d[\d\s().-]{7,}\d(?![\w:])/g;
 
 function normalizeKey(key: string): string {
   return key.replace(/^\$+/, '').replace(/[-\s]/g, '_').toLowerCase();
@@ -74,6 +77,15 @@ function luhn(digits: string): boolean {
   return sum % 10 === 0;
 }
 
+/** True when any part of the text reads as a phone number: 9 to 15 digits, as E.164 allows. */
+function hasPhoneNumber(text: string): boolean {
+  for (const run of text.match(PHONE_RUN) ?? []) {
+    const digits = run.replace(/\D/g, '').length;
+    if (digits >= 9 && digits <= 15) return true;
+  }
+  return false;
+}
+
 function hasCardNumber(text: string): boolean {
   for (const run of text.match(/\d[\d -]{11,22}\d/g) ?? []) {
     const digits = run.replace(/\D/g, '');
@@ -86,10 +98,8 @@ function hasCardNumber(text: string): boolean {
 export function isSensitiveText(text: string): boolean {
   if (EMAIL.test(text) || JWT.test(text) || BEARER.test(text) || SECRET_PREFIX.test(text)) return true;
   if (hasCardNumber(text)) return true;
+  if (hasPhoneNumber(text)) return true;
   const trimmed = text.trim();
-  // E.164 numbers have at most 15 digits.
-  const phoneDigits = trimmed.replace(/\D/g, '').length;
-  if (PHONE_SHAPE.test(trimmed) && phoneDigits >= 9 && phoneDigits <= 15) return true;
   if (!UUID.test(trimmed) && OPAQUE.test(trimmed) && /\d/.test(trimmed) && /[A-Za-z]/.test(trimmed)) return true;
   return false;
 }
