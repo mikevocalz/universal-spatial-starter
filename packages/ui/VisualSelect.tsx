@@ -82,7 +82,7 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
   );
 
   return (
-    <View ref={host as Ref<never>} className={open && web ? "relative z-40 gap-2" : "relative gap-2"}>
+    <View ref={host as Ref<never>} className="gap-2">
       <Text className={semanticSelect.label}>{label}</Text>
       <Pressable role="combobox" aria-label={`${label}, ${selected?.label ?? value ?? 'choose an option'}`}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={web && open ? id : undefined} aria-disabled={disabled}
@@ -92,7 +92,7 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
         <Text className="min-w-0 flex-1 font-sans text-base text-text">{selected?.label ?? value ?? 'Choose an option'}</Text>
         <ChevronDown size={18} className="mr-1 shrink-0 text-text-muted" aria-hidden />
       </Pressable>
-      {open && web ? <View className="absolute inset-x-0 top-full z-40 max-h-72 overflow-y-auto border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View> : null}
+      {open && web ? <View className="max-h-72 overflow-y-auto border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View> : null}
       {open && !web ? (
         <ResponsiveDialog open={open} title={label} onClose={() => setOpen(false)}>
           <ScrollView className="max-h-80" keyboardShouldPersistTaps="handled">{rows}</ScrollView>
