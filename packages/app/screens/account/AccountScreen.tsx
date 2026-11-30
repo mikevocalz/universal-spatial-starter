@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { semantic } from '@acme/theme';
 import { KeyRound, Mail } from '@acme/ui/icons';
+import { Link } from 'solito/link';
 import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, appURL, type AuthError, type SessionUser } from '@acme/auth';
 import { AppleMark, AuthProviderButton, Banner, ErrorMessage, GoogleMark } from '@acme/ui';
@@ -11,6 +12,7 @@ import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client'
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
+import { entryPath } from '../../navigation/registry';
 import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
 
 /**
@@ -43,7 +45,23 @@ export function AccountScreen() {
       ) : (
         <SignedOut />
       )}
+      <PrivacyRow />
     </AuthPage>
+  );
+}
+
+const PRIVACY_ROW =
+  'min-h-14 justify-center gap-0.5 border border-border bg-surface-raised px-4 py-3 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus';
+
+/** Shown signed in and signed out: the consent choice is stored on this device, not on the account. */
+function PrivacyRow() {
+  return (
+    <Link href={entryPath('account-privacy')}>
+      <View className={PRIVACY_ROW}>
+        <Text className="font-sans text-base font-semibold text-text">{accountCopy.privacyRow}</Text>
+        <Text className="font-sans text-sm text-text-muted">{accountCopy.privacyRowNote}</Text>
+      </View>
+    </Link>
   );
 }
 

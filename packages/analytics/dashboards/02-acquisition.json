@@ -1,0 +1,159 @@
+{
+  "name": "Acquisition",
+  "description": "Where new visitors come from, from the campaign parameters captured on the landing page view.",
+  "tiles": [
+    {
+      "name": "Landing page views by utm_source",
+      "description": "Web page views that carried campaign parameters, by source.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$pageview",
+              "name": "$pageview",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "utm_source",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Landing page views by utm_campaign",
+      "description": "The same, by campaign.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$pageview",
+              "name": "$pageview",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "utm_campaign",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Visitors by referring domain",
+      "description": "Web visitors by the referring site PostHog records.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$pageview",
+              "name": "$pageview",
+              "math": "dau"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$referring_domain",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsTable"
+          }
+        }
+      }
+    },
+    {
+      "name": "App installs",
+      "description": "First launches on iOS and Android (posthog-react-native app lifecycle event).",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "Application Installed",
+              "name": "Application Installed",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$os",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Landing to product view by source",
+      "description": "Share of visitors who view a product within 7 days, by utm_source.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$pageview",
+              "name": "$pageview",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "product_viewed",
+              "name": "product_viewed",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "utm_source",
+            "breakdown_type": "event"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 7,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    }
+  ]
+}

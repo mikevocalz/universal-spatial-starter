@@ -1,6 +1,8 @@
 'use client';
 
 import { Platform } from 'react-native';
+import { useSensitiveScreen } from '@acme/analytics/client';
+import { REPLAY_MASK } from '@acme/analytics';
 import { CameraLab } from '@acme/camera';
 import { BottomSheet, useLayoutSize } from '@acme/ui';
 import { resolveWorkspaceLayout } from './workspace-layout';
@@ -31,6 +33,8 @@ export function NativeScreen() {
   const selected = SURFACES.find((s) => s.id === selectedId) ?? null;
   const cameraOpen = useCameraLabStore((s) => s.open);
   const setCameraOpen = useCameraLabStore((s) => s.setOpen);
+  // Session replay pauses while the camera is up (camera frames are never recorded).
+  useSensitiveScreen(cameraOpen);
 
   const list = (
     <Panel label="Surfaces" className="flex-1">
@@ -41,8 +45,9 @@ export function NativeScreen() {
         aria-label="Search surfaces"
         className="min-h-12 border border-ink-600 bg-ink-950 px-4 text-base text-silver-50 placeholder:text-silver-500 focus:border-royal-400"
       />
+      {/* The empty state repeats what the visitor typed, so session replay masks it. */}
       {rows.length === 0 ? (
-        <Text className="text-base text-silver-300">No surface matches {`"${query}"`}. Clear the search to see all nine.</Text>
+        <Text {...REPLAY_MASK} className="text-base text-silver-300">No surface matches {`"${query}"`}. Clear the search to see all nine.</Text>
       ) : (
         <View role="list" className="gap-1">
           {rows.map((s) => (

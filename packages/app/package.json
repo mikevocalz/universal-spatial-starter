@@ -48,6 +48,8 @@
     "./copy/showroom": "./copy/showroom.ts",
     "./copy/inbox": "./copy/inbox.ts",
     "./copy/account": "./copy/account.ts",
+    "./copy/privacy": "./copy/privacy.ts",
+    "./screens/account/PrivacyScreen": "./screens/account/PrivacyScreen.tsx",
     "./copy/search": "./copy/search.ts",
     "./copy/notifications": "./copy/notifications.ts",
     "./copy/navigation": "./copy/navigation.ts",
@@ -72,6 +74,7 @@
     "test": "node --test '**/*.test.ts'"
   },
   "dependencies": {
+    "@acme/analytics": "workspace:*",
     "@acme/assets": "workspace:*",
     "@acme/auth": "workspace:*",
     "@acme/camera": "workspace:*",

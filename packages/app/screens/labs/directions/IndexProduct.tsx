@@ -1,5 +1,7 @@
 'use client';
+import { useEffect } from 'react';
 import { Link } from 'solito/link';
+import { analytics } from '@acme/analytics/client';
 import { productImage, swatchImage } from '@acme/assets/images';
 import { Photo } from '@acme/ui/Photo';
 import { H1, Main, P, Pressable, Section, Text, View } from '@acme/ui/tw';
@@ -13,6 +15,10 @@ import { Masthead, action, type, wide } from './index-parts';
 export function IndexProduct({ product, base }: { product: Product; base: string }) {
   const links = directionLinks(base);
   const choice = useProductChoice(product);
+  const { slug, priceFrom } = product;
+  useEffect(() => {
+    analytics.capture('product_viewed', { product_slug: slug, price_from_minor: priceFrom.amount, currency: priceFrom.currency });
+  }, [slug, priceFrom.amount, priceFrom.currency]);
   const selected = product.materials.find((m) => m.id === choice.material);
   return (
     <View className="min-h-screen w-full bg-bg">

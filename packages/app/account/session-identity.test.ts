@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { registerObservabilitySink, resetObservabilityHubForTests, setObservabilityUser } from '@acme/observability/hub';
-import { sentryIdentity } from './identity-sinks.ts';
+import { posthogIdentity, sentryIdentity } from './identity-sinks.ts';
 import { createIdentityRelay, identityFromSession, type IdentityChange } from './session-identity.ts';
 
 const user = (id: string) => ({ user: { id }, isPending: false, error: null });
@@ -70,4 +70,44 @@ test('Sentry: the hub gets the id on sign-in and null on sign-out, replayed to a
   relay.publish('usr_2');
   assert.deepEqual(users, ['usr_1', null, 'usr_2']);
   resetObservabilityHubForTests();
+});
+
+function posthogTarget(calls: string[]) {
+  return posthogIdentity({
+    identify: (id) => calls.push(`identify ${id}`),
+    reset: () => calls.push('reset'),
+    resetIfIdentified: () => calls.push('resetIfIdentified'),
+  });
+}
+
+test('PostHog: identify on sign-in, reset on sign-out, reset before switching accounts', () => {
+  const calls: string[] = [];
+  const relay = createIdentityRelay([posthogTarget(calls)]);
+  // App start signed out: only the stale-identity check, never an unconditional reset.
+  relay.publish(null);
+  assert.deepEqual(calls.splice(0), ['resetIfIdentified']);
+  relay.publish('usr_1');
+  relay.publish(null);
+  relay.publish('usr_2');
+  relay.publish('usr_3');
+  assert.deepEqual(calls, ['identify usr_1', 'reset', 'identify usr_2', 'reset', 'identify usr_3']);
+});
+
+test('PostHog: a session restored at app start identifies without a reset', () => {
+  const calls: string[] = [];
+  const relay = createIdentityRelay([posthogTarget(calls)]);
+  relay.publish(undefined);
+  relay.publish('usr_1');
+  assert.deepEqual(calls, ['identify usr_1']);
+});
+
+test('PostHog: a pending or failed read never resets; only the first confirmed sign-out checks for a stale identity', () => {
+  const calls: string[] = [];
+  const relay = createIdentityRelay([posthogTarget(calls)]);
+  relay.publish(identityFromSession({ user: null, isPending: true, error: null }));
+  relay.publish(identityFromSession({ user: null, isPending: false, error: new Error('offline') }));
+  assert.deepEqual(calls, []);
+  relay.publish(identityFromSession(signedOut));
+  relay.publish(identityFromSession({ user: null, isPending: false, error: new Error('offline') }));
+  assert.deepEqual(calls, ['resetIfIdentified']);
 });
