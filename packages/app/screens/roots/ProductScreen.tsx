@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { ErrorMessage, Select, useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
+import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { auth } from '../../account/auth-client';
@@ -124,7 +125,9 @@ function WebProductBody({ detail, store, swatch }: {
         <Section aria-label={productCopy.galleryLabel} className="min-w-0 gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {image ? (
             <View className="relative bg-surface-sunken">
-              <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
+              <StorefrontMediaMotion mode="gallery" revision={index}>
+                <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
+              </StorefrontMediaMotion>
               {index === 0 && swatch?.swatch ? (
                 <View className="absolute bottom-4 right-4 w-20 border border-border bg-surface-raised p-1 md:w-28">
                   <Photo image={photoSource(swatch.swatch)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="112px" />

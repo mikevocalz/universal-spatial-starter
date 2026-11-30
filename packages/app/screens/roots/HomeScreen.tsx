@@ -68,7 +68,7 @@ function MaterialIndex({ home }: { home: HomeView }) {
         {materials.length ? (
           <ScrollView horizontal className="min-w-0 max-w-full" showsHorizontalScrollIndicator contentContainerClassName="gap-3" aria-label={homeCopy.materialsHeading}>
             {materials.map(({ id, name }) => (
-              <Pressable key={id} role="button" aria-label={name} accessibilityState={{ selected: active?.id === id }}
+              <Pressable key={id} role="button" aria-label={name} aria-pressed={active?.id === id}
                 onPress={() => {
                   setSelected(active?.id === id ? null : id);
                   if (web) document.getElementById('atelier-featured-heading')?.scrollIntoView({ block: 'start' });

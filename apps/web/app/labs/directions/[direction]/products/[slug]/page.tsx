@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LEAD_SLUGS, productBySlug } from '@acme/app/storefront/catalog';
@@ -14,7 +15,11 @@ export async function generateMetadata({ params }: { params: Promise<{ direction
   return product ? { title: product.title, description: product.designNote } : {};
 }
 
-export default async function Page({ params }: { params: Promise<{ direction: string; slug: string }> }) {
+export default function Page({ params }: { params: Promise<{ direction: string; slug: string }> }) {
+  return <Suspense><RouteContent params={params} /></Suspense>;
+}
+
+async function RouteContent({ params }: { params: Promise<{ direction: string; slug: string }> }) {
   const { direction, slug } = await params;
   const product = productBySlug(slug);
   if (!isDirection(direction) || !product) notFound();

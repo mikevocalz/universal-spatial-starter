@@ -6,6 +6,7 @@ import { analytics } from '@acme/analytics/client';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
+import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { contentOrigin } from '../../content/origin';
 import { photoSource } from '../../content/PageSections';
 import { LoadFailed } from '../../content/states';
@@ -54,7 +55,7 @@ function RoomCard({ room, featured }: { room: ShowroomRoom; featured: boolean })
     <View role="listitem" className={featured ? "w-full" : "w-full md:min-w-0 md:max-w-xl md:flex-1 md:basis-[40%]"}>
       <Link href={`/showroom/${encodeURIComponent(room.slug)}`} aria-label={showroomCopy.roomLink(room.title)}>
         <Section aria-labelledby={headingId} className={`gap-3 in-focus-visible:outline-2 in-focus-visible:outline-offset-4 in-focus-visible:outline-focus ${featured ? "bg-surface-sunken md:flex-row md:items-center md:gap-8" : ""}`}>
-          <View className={featured ? "w-full md:w-[62%]" : "w-full"}>
+          <StorefrontMediaMotion mode={featured ? "editorial" : "card"} className={featured ? "w-full md:w-[62%]" : "w-full"}>
             {room.hero ? (
               <Photo
                 image={photoSource(room.hero)}
@@ -63,7 +64,7 @@ function RoomCard({ room, featured }: { room: ShowroomRoom; featured: boolean })
                 sizes={featured ? "(min-width: 48rem) 58vw, 100vw" : "(min-width: 48rem) 45vw, 100vw"}
               />
             ) : <View className="aspect-[3/2] w-full bg-surface-sunken" />}
-          </View>
+          </StorefrontMediaMotion>
           <View className={featured ? "min-w-0 flex-1 gap-3 px-4 pb-6 md:pr-8 md:pb-0" : "gap-3"}>
             <H2 id={headingId} className="my-0 font-display text-2xl font-semibold text-text">{room.title}</H2>
             <P className="my-0 font-sans text-base text-text-muted">{room.summary}</P>
