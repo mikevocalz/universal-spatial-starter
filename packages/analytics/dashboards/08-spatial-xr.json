@@ -1,0 +1,183 @@
+{
+  "name": "Spatial and XR engagement",
+  "description": "Use of the 3D viewers, AR placement, immersive showrooms and XR presentations.",
+  "tiles": [
+    {
+      "name": "Spatial sessions by mode",
+      "description": "Orbit Lab, immersive, AR and VR sessions.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "spatial_session_started",
+              "name": "spatial_session_started",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "mode",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "3D views by renderer",
+      "description": "product_3d_viewed by renderer.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "product_3d_viewed",
+              "name": "product_3d_viewed",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "renderer",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "AR preview completion",
+      "description": "AR previews started and completed within a day.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "ar_preview_started",
+              "name": "ar_preview_started",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "ar_preview_completed",
+              "name": "ar_preview_completed",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 1,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Immersive showroom entries by headset",
+      "description": "immersive_showroom_entered by headset.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "immersive_showroom_entered",
+              "name": "immersive_showroom_entered",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "headset",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Room previews and XR presentations",
+      "description": "room_preview_completed and xr_presentation_started.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "room_preview_completed",
+              "name": "room_preview_completed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "xr_presentation_started",
+              "name": "xr_presentation_started",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Median 3D view time",
+      "description": "Median duration_ms on product_3d_viewed.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "product_3d_viewed",
+              "name": "product_3d_viewed",
+              "math": "median",
+              "math_property": "duration_ms"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    }
+  ]
+}

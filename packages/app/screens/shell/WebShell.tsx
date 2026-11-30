@@ -271,6 +271,9 @@ export function WebShell({ model, children }: { model: ShellModel; children: Rea
         <Main id="main" tabIndex={-1} className="min-h-0 flex-1 outline-none">
           {children}
         </Main>
+        {/* The consent prompt docks here, between the page and the tab bar, so it covers neither. apps/web/app/consent-docked.tsx
+            portals into this id; a literal, so the lazy prompt chunk shares no module with the shell (consent-dock.test.ts). */}
+        <View id="consent-dock" className="shrink-0" />
         <Nav
           aria-label={navigationCopy.primaryNav}
           data-shell="tabs"

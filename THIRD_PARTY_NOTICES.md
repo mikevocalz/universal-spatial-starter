@@ -4,7 +4,7 @@ The starter's own code is MIT (see `LICENSE`). These files in the repository com
 
 | What | Where | License | License text |
 | --- | --- | --- | --- |
-| Archivo Black font | `packages/assets/fonts/ArchivoBlack-Regular.*` | SIL Open Font License 1.1 | `packages/assets/fonts/OFL-archivoblack.txt` |
+| Archivo and Archivo Expanded fonts | `packages/assets/fonts/Archivo-Variable.*`, `packages/assets/fonts/ArchivoExpanded-Variable.*` | SIL Open Font License 1.1 | `packages/assets/fonts/OFL-archivo.txt` |
 | Space Grotesk font, also embedded in `game-hud.riv`, `game-controls.riv` and `pulse-catch.riv` | `packages/assets/fonts/SpaceGrotesk-Variable.*` | SIL Open Font License 1.1 | `packages/assets/fonts/OFL-spacegrotesk.txt` |
 | EfficientDet-Lite0 detection model (TensorFlow) | `packages/camera/assets/efficientdet_lite0.bin` | Apache License 2.0 | `packages/camera/assets/LICENSE-APACHE-2.0.txt`; source and checksum in `packages/camera/assets/MODEL.md` |
 | ReactVision Viro 3.3.0, mikevocalz fork build | `vendor/reactvision-react-viro-3.3.0-moyo.3.tgz` | MIT | `LICENSE` inside the tarball |

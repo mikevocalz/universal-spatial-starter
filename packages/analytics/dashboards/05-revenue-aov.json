@@ -1,0 +1,147 @@
+{
+  "name": "Revenue and average order value",
+  "description": "Server-verified revenue, orders, refunds and order value. Amounts are minor units of the order currency. Tiles built on server-verified events are trustworthy only when the backend sends them with POSTHOG_SERVER_KEY to a separate PostHog project.",
+  "tiles": [
+    {
+      "name": "Revenue by currency",
+      "description": "Sum of revenue_minor, per currency. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "sum",
+              "math_property": "revenue_minor"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "breakdownFilter": {
+            "breakdown": "currency",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Average order value",
+      "description": "Revenue divided by orders (A / B), minor units. Read per currency. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "sum",
+              "math_property": "revenue_minor"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph",
+            "formula": "A / B"
+          }
+        }
+      }
+    },
+    {
+      "name": "Median order value",
+      "description": "Median revenue_minor per order. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "median",
+              "math_property": "revenue_minor"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Refunds",
+      "description": "Sum of refund_minor on purchase_refunded. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "purchase_refunded",
+              "name": "purchase_refunded",
+              "math": "sum",
+              "math_property": "refund_minor"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Items per order",
+      "description": "Average item_count on purchase_completed. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "avg",
+              "math_property": "item_count"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    }
+  ]
+}

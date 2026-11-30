@@ -17,6 +17,10 @@
     "./product-model": {
       "react-native": "./ProductModelStage.native.tsx",
       "default": "./ProductModelStage.web.tsx"
+    },
+    "./xr-host": {
+      "react-native": "./xr-host.native.ts",
+      "default": "./xr-host.web.ts"
     }
   },
   "scripts": {

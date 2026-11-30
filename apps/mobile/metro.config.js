@@ -98,6 +98,49 @@ const CULORI_CJS = require.resolve("culori/require", {
 // replaces it otherwise).
 const sentryResolveRequest = config.resolver.resolveRequest;
 
+/**
+ * posthog-react-native's package entry (dist/index.js) also requires its
+ * provider, hooks, error boundary, mask view and the full surveys UI, none of
+ * which packages/analytics uses: it only constructs the `PostHog` client
+ * (packages/analytics/src/client/load-native.ts). Metro does not tree-shake
+ * CommonJS, so native bundles resolve the package straight to the client
+ * module the entry re-exports it from. The package's exports map lists only
+ * `.`, `./metro` and `./expo`, so the file is resolved by path, from the
+ * package that depends on it. Measured saving: docs/analytics/posthog.md,
+ * "Bundle cost". Check the path still exists when upgrading the SDK; the
+ * resolve below fails the build if it moves.
+ */
+const POSTHOG_RN_CLIENT = path.join(
+  path.dirname(
+    require.resolve("posthog-react-native", {
+      paths: [path.join(__dirname, "../../packages/analytics")],
+    }),
+  ),
+  "posthog-rn.js",
+);
+require.resolve(POSTHOG_RN_CLIENT);
+
+/**
+ * react-native-purchases imports RevenueCat's browser mode statically
+ * (src/purchases.ts imports ./browser/nativeModule). It runs only in Expo Go
+ * and on the web (https://www.revenuecat.com/docs/getting-started/installation/expo)
+ * and brings @revenuecat/purchases-js-hybrid-mappings and
+ * @revenuecat/purchases-js (about 1 MB) with it. This app runs on development
+ * builds only (README.md: not Expo Go), so ios and android resolve that module,
+ * and the hybrid mappings for any other importer, to a stub whose calls throw.
+ * Web keeps the real packages.
+ */
+const REVENUECAT_BROWSER_MODE_STUB = path.join(
+  __dirname,
+  "stubs/revenuecat-browser-mode.js",
+);
+const REVENUECAT_BROWSER_MODULE_ORIGIN =
+  /[\\/]node_modules[\\/]react-native-purchases[\\/](src|dist)[\\/]purchases\.(ts|js)$/;
+const isRevenueCatBrowserMode = (context, moduleName) =>
+  moduleName === "@revenuecat/purchases-js-hybrid-mappings" ||
+  (moduleName === "./browser/nativeModule" &&
+    REVENUECAT_BROWSER_MODULE_ORIGIN.test(context.originModulePath));
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const vendored = VENDORED_NAVIGATION[moduleName];
   if (vendored) {
@@ -105,6 +148,15 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   }
   if (moduleName === "culori" && platform !== "web") {
     return { type: "sourceFile", filePath: CULORI_CJS };
+  }
+  if (moduleName === "posthog-react-native" && platform !== "web") {
+    return { type: "sourceFile", filePath: POSTHOG_RN_CLIENT };
+  }
+  if (
+    (platform === "ios" || platform === "android") &&
+    isRevenueCatBrowserMode(context, moduleName)
+  ) {
+    return { type: "sourceFile", filePath: REVENUECAT_BROWSER_MODE_STUB };
   }
   if (sentryResolveRequest) {
     return sentryResolveRequest(context, moduleName, platform);

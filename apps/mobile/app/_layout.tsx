@@ -2,6 +2,7 @@ import { Stack, useSegments, type ErrorBoundaryProps } from "expo-router";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { AnalyticsRoot } from "@acme/analytics/client";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
@@ -11,6 +12,7 @@ import { SafeAreaProvider } from "@acme/app/providers/safe-area";
 import { RecoveryScreen } from "@acme/app/screens/RecoveryScreen";
 import { setObservabilityRoute } from "@acme/observability";
 import { initSentry, wrapRoot, wrapRouteErrorBoundary } from "@acme/observability/sentry/expo";
+import { MembershipProvider } from "@acme/app/providers/membership";
 import { semantic } from "@acme/theme";
 import "../global.css";
 
@@ -61,16 +63,20 @@ function RootLayout() {
   return (
     <GestureRoot className="flex-1">
       <StatusBar style="auto" />
+      {/* Screen views and consent-gated PostHog loading; renders nothing. */}
+      <AnalyticsRoot />
       <KeyboardProvider>
         <SafeAreaProvider>
-          <NativeShell>
-            <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              {PUSHED.map((screen) => (
-                <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title }} />
-              ))}
-            </Stack>
-          </NativeShell>
+          <MembershipProvider>
+            <NativeShell>
+              <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                {PUSHED.map((screen) => (
+                  <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title }} />
+                ))}
+              </Stack>
+            </NativeShell>
+          </MembershipProvider>
         </SafeAreaProvider>
       </KeyboardProvider>
     </GestureRoot>

@@ -1,0 +1,183 @@
+{
+  "name": "Shopping and checkout conversion",
+  "description": "From product view to paid order, and where people drop out of checkout. Tiles built on server-verified events are trustworthy only when the backend sends them with POSTHOG_SERVER_KEY to a separate PostHog project.",
+  "tiles": [
+    {
+      "name": "Product to paid order",
+      "description": "Ordered funnel within 14 days. The last step is the server-verified order. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them. It joins app events with server events, which a separate server project does not hold, so read it as indicative.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "product_viewed",
+              "name": "product_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "cart_item_added",
+              "name": "cart_item_added",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "checkout_started",
+              "name": "checkout_started",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "purchase_completed",
+              "name": "purchase_completed",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 14,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Search to bag",
+      "description": "Searches that lead to a product view and a bag add within a day.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "product_searched",
+              "name": "product_searched",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "product_viewed",
+              "name": "product_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "cart_item_added",
+              "name": "cart_item_added",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 1,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Checkout abandonment by step",
+      "description": "checkout_abandoned by the last step reached.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "checkout_abandoned",
+              "name": "checkout_abandoned",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "step",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Bag adds and removals",
+      "description": "cart_item_added against cart_item_removed.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "cart_item_added",
+              "name": "cart_item_added",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "cart_item_removed",
+              "name": "cart_item_removed",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "AR preview to bag",
+      "description": "People who place a piece in their room and then add it to the bag.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "ar_preview_completed",
+              "name": "ar_preview_completed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "cart_item_added",
+              "name": "cart_item_added",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 7,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    }
+  ]
+}
