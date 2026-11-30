@@ -30,6 +30,17 @@ export interface VerifiedEvent {
   readonly occurredAt?: Date | undefined;
   /** {@link import('./hash.ts').payloadHash} of the delivered body. */
   readonly payloadHash: string;
+  /**
+   * The id of what the event is about, when reconcile needs it to fetch the
+   * state again (RevenueCat: the user id; RevenueCat has no event lookup).
+   */
+  readonly subject?: string | undefined;
+  /**
+   * The analytics event to send once this event is processed, kept on the
+   * row so reconcile can send it too (RevenueCat: a PendingServerEvent from
+   * src/revenuecat/events.ts). Registry properties and a user id only.
+   */
+  readonly serverEvent?: object | null | undefined;
 }
 
 /** What a handler did with the event. */
@@ -94,6 +105,8 @@ export async function processWebhookEvent(payload: Payload, event: VerifiedEvent
       environment: event.environment,
       payloadHash: event.payloadHash,
       ...(event.occurredAt === undefined ? {} : { occurredAt: event.occurredAt.toISOString() }),
+      ...(event.subject === undefined ? {} : { subject: event.subject }),
+      ...(event.serverEvent == null ? {} : { serverEvent: event.serverEvent }),
     };
     const row =
       existing === undefined
@@ -153,6 +166,8 @@ async function recordFailure(payload: Payload, event: VerifiedEvent, message: st
           environment: event.environment,
           payloadHash: event.payloadHash,
           ...(event.occurredAt === undefined ? {} : { occurredAt: event.occurredAt.toISOString() }),
+          ...(event.subject === undefined ? {} : { subject: event.subject }),
+          ...(event.serverEvent == null ? {} : { serverEvent: event.serverEvent }),
           status: 'failed',
           receivedAt: new Date().toISOString(),
           attempts: 1,
@@ -180,8 +195,27 @@ async function recordFailure(payload: Payload, event: VerifiedEvent, message: st
   }
 }
 
-/** Fetches a provider's event again by id, verified by the provider's API. `null` when the provider no longer has it. */
-export type EventRefetcher = (eventId: string) => Promise<{ event: VerifiedEvent; handler: EventHandler } | null>;
+/** The stored row reconcile hands a refetcher. */
+export interface StoredEvent {
+  readonly eventId: string;
+  readonly type: string;
+  readonly environment: string;
+  readonly subject?: string | null;
+  readonly occurredAt?: string | null;
+  readonly payloadHash: string;
+  readonly serverEvent?: unknown;
+}
+
+/** Fetches a provider's event (or its subject's state) again, verified by the provider's API. `null` when the provider no longer has it. */
+export type EventRefetcher = (
+  eventId: string,
+  row: StoredEvent,
+) => Promise<{
+  event: VerifiedEvent;
+  handler: EventHandler;
+  /** Runs after the commit, only when this run processed the event (never on a duplicate). */
+  onProcessed?: () => void;
+} | null>;
 
 export interface ReconcileOptions {
   readonly provider: WebhookProvider;
@@ -231,7 +265,7 @@ export async function reconcileWebhookEvents(payload: Payload, options: Reconcil
   let failed = 0;
   let gone = 0;
   for (const row of rows.docs) {
-    const fetched = await options.refetch(row.eventId).catch(() => undefined);
+    const fetched = await options.refetch(String(row.eventId), row as unknown as StoredEvent).catch(() => undefined);
     if (fetched === null) {
       gone += 1;
       continue;
@@ -243,6 +277,7 @@ export async function reconcileWebhookEvents(payload: Payload, options: Reconcil
     const result = await processWebhookEvent(payload, fetched.event, fetched.handler, options.hooks);
     if (result.outcome === 'failed') failed += 1;
     else processed += 1;
+    if (result.outcome === 'processed') fetched.onProcessed?.();
   }
   return { examined: rows.docs.length, processed, failed, gone };
 }
