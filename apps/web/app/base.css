@@ -1,6 +1,18 @@
 /* Rules both stylesheets need: the starter's globals.css and the storefront's
    labs/storefront.css import this after Tailwind. */
 
+/* Storefront pages use document scroll. Only isolated full-viewport previews
+   retain the old app canvas. Do not put overflow-hidden on the body's shared
+   Tailwind class list: its important utility beats the route override. */
+body:not(:has(.atelier-website)) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html:has(.atelier-website) {
+  scroll-padding-top: 0;
+}
+
 /* Token-driven scrollbar — token-driven, no plugin */
 html {
   scrollbar-color: var(--color-royal-600) transparent;

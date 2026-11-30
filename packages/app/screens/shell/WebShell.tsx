@@ -11,6 +11,7 @@ import { selectedEntryId } from '../../navigation/shell-model';
 import type { WebSiteModel } from '../../navigation/web-site-model';
 import { useShellStore } from '../../navigation/shell-store';
 import { useBagCount } from '../../storefront/bag';
+import { WebsiteSmoothScroll } from './WebsiteSmoothScroll';
 
 const width = 'mx-auto w-full max-w-[96rem]';
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -90,6 +91,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
 
   return (
     <View id="atelier-top" className="atelier-website min-h-dvh w-full bg-bg">
+      <WebsiteSmoothScroll />
       {onClient ? <Suspense fallback={null}><SessionEffects /></Suspense> : null}
       <Link href="#main" className="absolute left-3 top-2 z-50 -translate-y-24 bg-cta px-4 py-3 text-on-cta focus:translate-y-0">{navigationCopy.skipToContent}</Link>
       <Header className="border-b border-border bg-bg">
@@ -111,7 +113,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
           </Nav>
         </View>
       </Header>
-      <Main id="main" tabIndex={-1} className="min-h-[55svh] w-full grow outline-none">{children}</Main>
+      <Main id="main" tabIndex={-1} className="min-h-[calc(100svh-5rem)] w-full grow outline-none md:min-h-[calc(100svh-6rem)]">{children}</Main>
       {/* Keep the lazy consent dock out of the route and start it only after this shell hydrates. */}
       <View id="consent-dock" ref={markConsentDock} className="shrink-0" />
       <SiteFooter model={model} />

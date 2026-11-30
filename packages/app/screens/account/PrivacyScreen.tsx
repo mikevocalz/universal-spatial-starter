@@ -3,7 +3,8 @@ import { Suspense, lazy } from 'react';
 import { Platform } from 'react-native';
 import { useAnalyticsConsent, useAnalyticsStatus, useSensitiveScreen } from '@acme/analytics/client';
 import { REPLAY_BLOCK } from '@acme/analytics';
-import { H1, H2, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import { privacyCopy } from '../../copy/privacy';
 
 const ConsentSwitch = lazy(() => import('./ConsentSwitch'));
@@ -47,7 +48,7 @@ export function PrivacyScreen() {
   const on = consent === 'granted';
   const unavailable = status === 'unconfigured' || status === 'error';
   return (
-    <ScrollView
+    <StorefrontPage
       className="flex-1 bg-bg"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerClassName="w-full max-w-content-measure gap-8 self-center px-4 pb-24 pt-8 md:px-10"
@@ -71,6 +72,6 @@ export function PrivacyScreen() {
         </H2>
         <P className="my-0 font-sans text-base text-text">{privacyCopy.replayBody}</P>
       </Section>
-    </ScrollView>
+    </StorefrontPage>
   );
 }

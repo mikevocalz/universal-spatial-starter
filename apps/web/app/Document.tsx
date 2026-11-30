@@ -16,7 +16,7 @@ export function Document({ children }: Props) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex h-dvh flex-col overflow-hidden font-sans">
+      <body className="flex min-h-dvh flex-col font-sans">
         {children}
       </body>
     </html>

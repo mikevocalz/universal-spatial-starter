@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import { contentOrigin } from '../../content/origin';
 import { PageSections, SectionList, photoSource } from '../../content/PageSections';
 import { swatchImage } from '@acme/assets/images';
@@ -20,11 +21,11 @@ import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMateri
 
 const action = 'min-h-12 justify-center self-start border border-border px-6 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
-function HomeLink({ href, label }: { href: string; label: string }) {
+function HomeLink({ href, label, featured = false }: { href: string; label: string; featured?: boolean }) {
   return (
     <Link href={href}>
-      <View className={action}>
-        <Text className="font-sans text-base font-semibold text-text">{label}</Text>
+      <View className={featured ? `${action} bg-cta hover:bg-cta/90` : action}>
+        <Text className={`font-sans text-base font-semibold ${featured ? 'text-on-cta' : 'text-text'}`}>{label}</Text>
       </View>
     </Link>
   );
@@ -33,6 +34,7 @@ function HomeLink({ href, label }: { href: string; label: string }) {
 /** The selected Index direction, populated by the published storefront rather than the labs fixture. */
 function MaterialIndex({ home }: { home: HomeView }) {
   const [selected, setSelected] = useState<MaterialId | null>(null);
+  const web = Platform.OS === 'web';
   const featured = home.page.sections.find((section) => section.kind === 'productRail');
   const hero = home.page.hero;
   if (!featured || !hero) return <PageSections page={home.page} />;
@@ -40,32 +42,37 @@ function MaterialIndex({ home }: { home: HomeView }) {
   const active = materials.find((material) => material.id === selected);
   const cards = featured.products.filter(({ handle }) => matchesHomeMaterial(home.offers.get(handle), active?.id ?? null));
   const image = hero.impact !== 'low' && hero.image ? hero.image : null;
+  const afterHero = home.page.sections.filter((section) => section.key !== featured.key);
+  const collection = web ? afterHero.find((section) => section.kind === 'bento' && section.register === 'B1') : undefined;
 
   return (
     <View className="w-full">
       {image ? (
-        Platform.OS === 'web' ? (
-          <HomeEditorialMotion className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none">
+        web ? (
+          <HomeEditorialMotion className="aspect-[6/5] max-h-[34rem] w-full bg-surface-sunken sm:aspect-[21/9]">
             <Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" priority />
           </HomeEditorialMotion>
         ) : <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none" sizes="100vw" priority />
       ) : null}
-      <Section aria-labelledby="atelier-editorial-title" className={`relative mx-4 gap-6 border-t border-border bg-surface-raised px-4 pb-8 pt-6 md:mx-10 md:px-9 md:pt-9 ${image ? '-mt-20 sm:-mt-24' : 'mt-6'}`}>
-        <View className="gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-          <View className="gap-3">
+      <Section aria-labelledby="atelier-editorial-title" className={`relative z-10 mx-4 min-w-0 gap-6 border-t border-border bg-surface-raised px-4 pb-8 pt-6 md:mx-10 md:px-9 md:pt-9 ${image ? '-mt-16 sm:-mt-24' : 'mt-6'}`}>
+        <View className={web ? 'min-w-0 gap-4 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-6' : 'gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10'}>
+          <View className="min-w-0 gap-3">
             {materials.length ? <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">{homeCopy.materialsHeading}</Text> : null}
-            <H1 id="atelier-editorial-title" className="my-0 max-w-[14ch] font-display text-4xl font-bold leading-none text-text md:text-7xl">{hero.heading}</H1>
+            <H1 id="atelier-editorial-title" className="my-0 max-w-[14ch] font-display text-4xl font-bold leading-none text-text md:text-5xl xl:text-7xl">{hero.heading}</H1>
           </View>
-          <View className="max-w-content-narrow gap-3 lg:pb-1">
+          <View className="min-w-0 max-w-content-narrow gap-3 lg:pb-1">
             {hero.body ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted md:text-lg">{hero.body}</P> : null}
-            {hero.action ? <HomeLink href={hero.action.href} label={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
+            {hero.action ? <HomeLink featured={web} href={hero.action.href} label={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
           </View>
         </View>
         {materials.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator contentContainerClassName="gap-3" aria-label={homeCopy.materialsHeading}>
+          <ScrollView horizontal className="min-w-0 max-w-full" showsHorizontalScrollIndicator contentContainerClassName="gap-3" aria-label={homeCopy.materialsHeading}>
             {materials.map(({ id, name }) => (
               <Pressable key={id} role="button" aria-label={name} accessibilityState={{ selected: active?.id === id }}
-                onPress={() => setSelected(active?.id === id ? null : id)}
+                onPress={() => {
+                  setSelected(active?.id === id ? null : id);
+                  if (web) document.getElementById('atelier-featured-heading')?.scrollIntoView({ block: 'start' });
+                }}
                 className={`w-28 shrink-0 gap-2 border-2 p-1 focus-visible:outline-2 focus-visible:outline-focus ${active?.id === id ? 'border-accent bg-bg' : 'border-transparent hover:bg-surface-sunken'}`}>
                 <Photo image={swatchImage(id)} alt="" className="aspect-[4/3] w-full bg-surface-sunken" sizes="112px" />
                 <Text className={`font-sans text-sm text-text ${active?.id === id ? 'font-semibold' : ''}`}>{name}</Text>
@@ -75,6 +82,9 @@ function MaterialIndex({ home }: { home: HomeView }) {
         ) : null}
       </Section>
       <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
+        {collection ? (
+          <HomeBentoMotion><SectionList sections={[collection]} /></HomeBentoMotion>
+        ) : null}
         <Section aria-labelledby="atelier-featured-heading" className="gap-6">
           <View className="flex-row flex-wrap items-baseline justify-between gap-3 border-t border-border pt-5">
             <H2 id="atelier-featured-heading" aria-live="polite" className="my-0 font-display text-2xl font-semibold text-text">
@@ -104,7 +114,7 @@ function MaterialIndex({ home }: { home: HomeView }) {
             </View>
           </HomeMaterialMotion>
         </Section>
-        {home.page.sections.filter((section) => section.key !== featured.key).map((section) => (
+        {afterHero.filter((section) => section.key !== collection?.key).map((section) => (
           section.kind === 'bento' && section.register === 'B1'
             ? <HomeBentoMotion key={section.key}><SectionList sections={[section]} /></HomeBentoMotion>
             : <SectionList key={section.key} sections={[section]} />
@@ -132,7 +142,7 @@ export function HomeScreen() {
   ));
   const home = load.state === 'ready' ? load.value : null;
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
       {home ? <MaterialIndex home={home} /> : null}
       {load.state === 'loading' ? <PageSkeleton /> : null}
       {load.state === 'error' ? <LoadFailed onRetry={retry} /> : null}
@@ -156,6 +166,6 @@ export function HomeScreen() {
           {home && hasShowroomAction(home.page) ? null : <HomeLink href="/showroom" label="Visit the showroom" />}
         </View>
       </View>
-    </ScrollView>
+    </StorefrontPage>
   );
 }

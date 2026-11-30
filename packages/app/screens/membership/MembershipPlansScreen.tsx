@@ -1,7 +1,8 @@
 'use client';
 import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
-import { H1, H2, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import type { BillingErrorCode } from '@acme/billing';
 import { useEntitlement, useEntitlementsStore, useMembership } from '@acme/entitlements/react';
 import { membershipCopy as copy } from '../../copy/membership';
@@ -77,7 +78,7 @@ export function MembershipPlansScreen() {
     ) : null;
 
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{PLAN.name}</H1> : null}
 
       {purchasePhase === 'confirmed' ? (
@@ -156,6 +157,6 @@ export function MembershipPlansScreen() {
       )}
 
       <PlanComparison />
-    </ScrollView>
+    </StorefrontPage>
   );
 }

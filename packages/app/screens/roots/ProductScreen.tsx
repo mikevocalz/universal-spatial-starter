@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { Link } from 'solito/link';
 import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import { auth } from '../../account/auth-client';
 import { ModelStage } from '../../content/ModelStage';
 import { contentCopy } from '../../content/copy';
@@ -251,8 +252,8 @@ function WishlistToggle({ productId }: { productId: string }) {
 export function ProductScreen({ handle, initial }: { handle: string; initial?: Load<ProductDetail> }) {
   const { load, retry } = useProduct(handle, initial);
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
       {load.state === 'ready' ? <ProductBody detail={load.value} /> : load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
-    </ScrollView>
+    </StorefrontPage>
   );
 }
