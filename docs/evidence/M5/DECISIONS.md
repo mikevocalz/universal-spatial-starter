@@ -40,4 +40,6 @@ Cut to ship the done-when list; each is logged in the PR body too.
 | F8 | Apple Pay and Google Pay in PaymentSheet (owner registration first). |
 | F10 | Per-IP rate limits at the edge for `/api/revalidate`, cart updates and slot holds (REVIEW S7, M4 F7). |
 | F11 | Focus management in checkout (move focus to the next open block and to errors) and roving focus in the radio groups (REVIEW R8). |
+| F12 | Bring `/bag` and `/products/[slug]` back toward their W5 sizes (PERF.md). |
+| F13 | Fold `@acme/commerce/storefront` into main's `CommerceProvider` (#63): one Medusa adapter, one `CommerceError`, and main's `StripePayment` in place of the M5 payment forms. |
 | F9 | Re-run the W1 critique (`atelier-designer-pro`) on the new screens and the capture matrix (DEVICES.md). |

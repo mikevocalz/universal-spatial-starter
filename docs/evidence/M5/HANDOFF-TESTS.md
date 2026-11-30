@@ -19,6 +19,14 @@ Run from the clone root after `source /Volumes/QNX/work/atelier-w3-env.sh` (or y
 | T9 | NOT VERIFIED. Medusa unit spec for the revalidate sender (https and secret length in production, `redirect: 'error'`) | `cd apps/medusa && TEST_TYPE=unit node --experimental-vm-modules node_modules/jest/bin/jest.js src/__tests__/storefront-cache.unit.spec.ts` | Passed with T1 |
 | T10 | NOT VERIFIED. CI on the PR's final head: the `ci` and `medusa` jobs run the suites above | `gh pr checks 75` | Not chased (owner override) |
 
+## Introduced by merging main (#63, #73) after the suites last ran
+
+| # | Item | Command or check |
+| --- | --- | --- |
+| M1 | NOT VERIFIED. The M5 Payload migration now runs after main's `20261129_230636_commerce_stripe`; its `.json` snapshot was generated before that migration, so `migrate:create` may propose the commerce tables again. Re-run T3, then `pnpm --filter @acme/payload migrate:create check` on a migrated test database and confirm it reports no changes | T3, then `migrate:create` |
+| M2 | NOT VERIFIED. `packages/commerce` now holds main's provider (`src/`, `payment/`) and the M5 storefront client (`storefront/`); both test sets run under `node --test '**/*.test.ts'` | `pnpm --filter @acme/commerce test` |
+| M3 | NOT VERIFIED. T1 under #73's Postgres-only infrastructure modules (event bus, workflow engine, locking) instead of the in-memory defaults the suite last ran on | T1 |
+
 ## Builds not run
 
 | # | Item | Command |
