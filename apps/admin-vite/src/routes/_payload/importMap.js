@@ -10,6 +10,8 @@ import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@
 import { RootThemeSync as RootThemeSync_2fd873128db650fcd2b9ac8c85454556 } from '../../../../../packages/payload/src/admin/RootThemeSync.ts'
 import { ResetPasswordView as ResetPasswordView_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { LoginViewWrapperWithPasskey as LoginViewWrapperWithPasskey_32122ff130abf1886fc6ac22c8c20952 } from '@delmaredigital/payload-better-auth/components/login-passkey'
+import { OverviewWidget as OverviewWidget_e29d4807d15325ea4b608bc6ebda933d } from '../../../../../packages/payload/src/admin/OverviewWidget.tsx'
+import { HealthWidget as HealthWidget_2886af9744c80d3124b64612ba8d455c } from '../../../../../packages/payload/src/admin/HealthWidget.tsx'
 import { WelcomeWidget as WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { CollectionCards as CollectionCards_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { CollectionQueryWidget as CollectionQueryWidget_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
@@ -34,6 +36,8 @@ export const importMap = {
   "./admin/RootThemeSync.ts#RootThemeSync": RootThemeSync_2fd873128db650fcd2b9ac8c85454556,
   "@delmaredigital/payload-better-auth/components#ResetPasswordView": ResetPasswordView_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/login-passkey#LoginViewWrapperWithPasskey": LoginViewWrapperWithPasskey_32122ff130abf1886fc6ac22c8c20952,
+  "/admin/OverviewWidget.tsx#OverviewWidget": OverviewWidget_e29d4807d15325ea4b608bc6ebda933d,
+  "/admin/HealthWidget.tsx#HealthWidget": HealthWidget_2886af9744c80d3124b64612ba8d455c,
   "@payloadcms/ui/rsc#WelcomeWidget": WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionCards": CollectionCards_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionQueryWidget": CollectionQueryWidget_ab83ff7e88da8d3530831f296ec4756a,

@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Fail on committed .env files
         run: |
-          if git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -v '\.env\.example$'; then
+          if git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -v -E '\.env(\.[a-z]+)?\.example$'; then
             echo '::error::.env files must never be committed'; exit 1
           fi
       - uses: pnpm/action-setup@v6
@@ -137,6 +137,15 @@ jobs:
           key=$(grep -o 'pk_[0-9a-f]*' "$RUNNER_TEMP/seed-1.log" | head -1)
           curl -sf -H "x-publishable-api-key: $key" "localhost:9000/store/regions?fields=name,currency_code" | tee "$RUNNER_TEMP/regions.json"
           grep -q '"currency_code":"usd"' "$RUNNER_TEMP/regions.json"
+          # @acme/commerce's Medusa adapter against this server: catalog,
+          # cart, server quote and a completed order on the system provider.
+          # No STRIPE_API_KEY is set here, so nothing reaches Stripe.
+          ATELIER_MEDUSA_TEST_ADMIN_EMAIL=ci-admin@atelier.test
+          ATELIER_MEDUSA_TEST_ADMIN_PASSWORD=$(openssl rand -hex 24)
+          export ATELIER_MEDUSA_TEST_ADMIN_EMAIL ATELIER_MEDUSA_TEST_ADMIN_PASSWORD
+          pnpm exec medusa user -e "$ATELIER_MEDUSA_TEST_ADMIN_EMAIL" -p "$ATELIER_MEDUSA_TEST_ADMIN_PASSWORD" < /dev/null > "$RUNNER_TEMP/medusa-user.log" 2>&1 \
+            || { tail -n 50 "$RUNNER_TEMP/medusa-user.log"; exit 1; }
+          ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/commerce/src/__tests__/medusa.live.test.ts
       - if: ${{ failure() }}
         run: tail -n 200 "$RUNNER_TEMP/medusa.log" || true
 

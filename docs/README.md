@@ -1,42 +1,69 @@
-# Documentation map
+# Docs
 
-This documentation is written in **user journey order**, not in dependency order. Start with the intent, then read the component contract, then inspect the implementation adapters. Every page distinguishes **implemented in the source fork**, **to build**, and **requires device verification**.
+Read the first section and you can run, change and ship the starter. The rest explains how it is built, one subject per page.
 
-## Learning path
+## Start here
 
-1. **[Architecture](ARCHITECTURE.md):** Three independent questions—what is the layout, what renders inside each panel, and who hosts the panel?
-2. **[Layouts](LAYOUT_SYSTEM.md):** Standard (`master/content/inspector`) and Game (`controls/stage/HUD`) are semantically different. Both survive phone/dual-screen/spatial changes.
-3. **[Components](COMPONENTS.md):** A stable React-facing API using Margelo's `api-design` criteria. Props describe requirements and preferences; resolved state is reported.
-4. **[Kinetrell Motion](KINETRELL_MOTION.md):** Why motion contracts, native Reanimated and browser GSAP/Lenis are coordinated instead of competing. The shipped grammar, tokens and recipes are in [motion/GRAMMAR.md](motion/GRAMMAR.md).
-5. **[Rive](RIVE.md):** Why a Rive artboard is an interactive renderer, not automatically a native semantic control or an engine panel.
-6. **[Camera & XR](CAMERA_AND_XR.md):** Center scan button, frame-based inference **and** native visionOS ARKit reference-object tracking, lifecycle, no simulated XR input.
-7. **[Mobile & Foldables](MOBILE_AND_FOLDABLES.md):** Moyo-inspired rail, split panes, inspector, reserved regions and iPhone Duo treatment.
-8. **[Platforms](PLATFORMS.md):** What each native adapter must prove, instead of hardcoded universal claims.
-9. **[Testing](TESTING.md):** Device test evidence and release gates.
-10. **[Release readiness](release/README.md):** Deploy checklist, test strategy, provider test mode and rebranding.
+| Page | Read it when |
+| --- | --- |
+| [Getting started](GETTING_STARTED.md) | You have a fresh clone and want the apps running |
+| [Commands](COMMANDS.md) | You want to know what a script does, or which one to run |
+| [Monorepo map](MONOREPO.md) | You need to know which package owns something, or where new code goes |
+| [Environments](ENVIRONMENT.md) | You are setting variables for development, staging or production |
+| [Customizing](CUSTOMIZING.md) | You are turning the starter into your own product |
+| [Troubleshooting](TROUBLESHOOTING.md) | Something fails and you want the cause and the fix |
 
-## Five demo routes, no sixth route
+## Ship
 
-| Route | Main lesson | Supporting lesson |
+| Page | What it covers |
+| --- | --- |
+| [Deployment](DEPLOYMENT.md) | Vercel for the web and the admin, EAS for the stores and headsets, a Node host and Redis for Medusa, the release checklist |
+| [Backend](BACKEND.md) | Payload and Better Auth (content, accounts, the admin) and Medusa (prices, stock, orders) on their own Postgres databases: running them, migrations, the sync and the seed data |
+| [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |
+| [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |
+| [Upgrading](UPGRADING.md) | Pulling starter releases into your project and moving dependencies forward |
+| [Release readiness](release/README.md) | The deploy checklist, test strategy, provider test mode and rebranding for Sentry, PostHog, RevenueCat and Stripe |
+
+## How it is built
+
+1. **[Architecture](ARCHITECTURE.md):** three separate questions. What is the layout, what renders inside each panel, and who hosts the panel?
+2. **[Layouts](LAYOUT_SYSTEM.md):** the Standard layout (navigation, content, inspector) and the Game layout (controls, stage, HUD), and how both survive phone, foldable and spatial changes.
+3. **[Responsive shell](RESPONSIVE-SHELL.md):** tabs, rail and drawer across window sizes.
+4. **[Components](COMPONENTS.md):** the React-facing API of the shared components.
+5. **[Design system](DESIGN_SYSTEM.md):** tokens, theming and the generated CSS. Design records are in [design/](design/).
+6. **[Motion](KINETRELL_MOTION.md):** how Kinetrell, Reanimated and the web motion recipes divide the work. The grammar and tokens are in [motion/GRAMMAR.md](motion/GRAMMAR.md).
+7. **[Rive](RIVE.md):** Rive artboards as interactive renderers, and the contract that `pnpm verify:rive` checks.
+8. **[Skia on the web](SKIA_WASM.md):** how the Skia wasm runtime is loaded.
+9. **[Camera and XR](CAMERA_AND_XR.md):** Camera Lab, on-device detection, and XR sensing on each headset.
+10. **[Mobile and foldables](MOBILE_AND_FOLDABLES.md):** rail, split panes, inspector and reserved regions.
+11. **[Platforms](PLATFORMS.md):** what each platform adapter must prove, and what has been checked on hardware.
+
+## What the app shows
+
+ATELIER, the furniture storefront, is the product: Shop, Spaces, Showroom, Inbox and Account, plus Search, Bag, Notifications, the product pages and the account screens (sign in, sign up, verify email, forgot and reset password). Five starter labs sit beside it and teach one technique each:
+
+| Lab | Route | What it teaches |
 | --- | --- | --- |
-| `/` | Composition showcase | Theme / capability diagnostics |
-| `/native` | Native standard workspace | Rail, list-detail and inspector |
-| `/hybrid` | Native side panels + Rive center | Typed Rive events |
-| `/game` | Distinct Game Layout | 30-second playable loop |
-| `/immersive` | World engine vs OS windows | Viro/Three.js with Rive HUD |
+| Showcase | `/` under labs | Composition, theme and capability diagnostics |
+| Native | `/native` | Native rail, list-detail and inspector. Camera Lab opens from its "Scan with Camera Lab" button |
+| Hybrid | `/hybrid` | Native side panels around a Rive center, with typed Rive events |
+| Game | `/game` | The Game layout and a short playable loop |
+| Immersive | `/immersive` | A Viro or three.js world with a Rive HUD |
 
-The **Camera Lab** opens as a modal/full-screen overlay from the raised camera affordance on the phone dock. It is not a route and does not add a sixth demonstration screen. On XR it opens a real sensing tool bound to the supported native camera **or** reference-object tracking API.
+Labs are on in development and off in production unless `ATELIER_LABS=1`. The web app also has three design-direction routes under `/labs/directions/`. The full list, including the routes still `planned`, is [`packages/app/navigation/registry.ts`](../packages/app/navigation/registry.ts).
 
-## Agent program
+## Records
 
-The coding-agent program lives at the bundle root: [`prompts/MASTER_PROMPT_V5.md`](../../prompts/MASTER_PROMPT_V5.md) (the one prompt to start from), [`prompts/ROSTER.md`](../../prompts/ROSTER.md) (creator/spec-author-tier lanes E1–E20, D1–D10), [`prompts/SKILLS.md`](../../prompts/SKILLS.md) (every named skill with required outputs, per-screen design sequence, Mobbin protocol, skill → PR matrix) and [`prompts/SUBAGENTS.md`](../../prompts/SUBAGENTS.md) (orchestrator, workers, reviewers, wave DAG, handoff contract). Every page below is an input to those lanes.
+- [Architecture decisions](adr/): one dated ADR per decision. Each records what was true when it was written; where a newer page differs, the newer page wins.
+- [Dependencies held back](DEPENDENCIES-HELD.md), and the [source provenance](SOURCE_PROVENANCE.md) of every image and model.
+- [Performance budgets and baselines](perf/), and device and CI [evidence](evidence/) per workstream.
+- The coding-agent program: [MASTER_PROMPT_V5.md](spec/prompts/MASTER_PROMPT_V5.md) (the prompt to start from), [ROSTER.md](spec/prompts/ROSTER.md), [SUBAGENTS.md](spec/prompts/SUBAGENTS.md) and [SKILLS.md](spec/prompts/SKILLS.md). Earlier spec versions are in [spec/archive](spec/archive/).
 
 ## Reading rules
 
-- `Snippet — proposed` means API shape, **not** a shipping npm symbol.
-- `Device verified` requires log, video/screenshot evidence, exact device/OS, build and permission states.
-- Official sources outrank docs when APIs change; update both implementation and docs in the same PR.
-- Never call a passthrough compositing layer a raw frame source.
-- No storyboard screenshot or status badge may imply functionality that has not been run.
+- "Snippet: proposed" marks an API shape, not a shipping symbol.
+- "Device verified" needs evidence: logs, a video or screenshot, the exact device and OS, the build and the permission state.
+- Official sources outrank these docs when an API changes. Update the code and the doc in the same PR.
+- No screenshot or status badge may imply that something works when it has not been run.
 
-[Return to README](../README.md)
+[Back to the README](../README.md)

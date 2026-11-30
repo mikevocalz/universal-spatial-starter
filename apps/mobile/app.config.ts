@@ -1,11 +1,13 @@
 import type { ExpoConfig } from 'expo/config';
-import { loadProjectEnv } from '@expo/env';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { palette } from '@acme/theme';
+import { loadEnv } from '../../tooling/env.mjs';
 
 const appDir = dirname(fileURLToPath(import.meta.url));
-loadProjectEnv(join(appDir, '../..'), { silent: true, force: true });
+// Root .env files for APP_ENV (development, staging or production). See
+// tooling/env.mjs and docs/ENVIRONMENT.md.
+loadEnv({ root: join(appDir, '../..') });
 
 // development | staging | production, the same vocabulary as tooling and the
 // web app. Explicit APP_ENV wins; otherwise the EAS build profile decides.
@@ -113,6 +115,21 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     ],
     'expo-image',
     'react-native-webgpu',
+    // Stripe PaymentSheet for physical-goods checkout (docs/adr/0015). Apple
+    // Pay needs a merchant id registered in the owner's Apple Developer
+    // account; with STRIPE_APPLE_MERCHANT_ID unset (the default) the plugin
+    // adds no Apple Pay entitlement. Never commit a real id here: set it in
+    // the build environment, e.g. merchant.com.example.atelier as a shape.
+    // disableSPM keeps the Stripe iOS SDK on CocoaPods: the app links static
+    // pods, and the plugin's Swift Package path needs dynamic frameworks.
+    [
+      '@stripe/stripe-react-native',
+      {
+        merchantIdentifier: process.env.STRIPE_APPLE_MERCHANT_ID ?? '',
+        enableGooglePay: true,
+        disableSPM: true,
+      },
+    ],
     // Native sign-in (W4b): the Apple sheet, the system browser for Google,
     // and the Keychain / Keystore for the session cookie.
     'expo-apple-authentication',

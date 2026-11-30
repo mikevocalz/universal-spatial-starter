@@ -1,7 +1,7 @@
 import { betterAuthStrategy } from '@delmaredigital/payload-better-auth';
 import type { Access, CollectionConfig } from 'payload';
 import { adminOnlyFieldAccess, anyOf, hasRole, isAdmin } from '../access/helpers.ts';
-import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES } from '../access/roles.ts';
+import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES, userHasRole } from '../access/roles.ts';
 import { medusaLinkEndpoint } from '../commerce/link.ts';
 
 // Better Auth owns sign-in. This collection is Better Auth's `user` model,
@@ -46,7 +46,8 @@ export const Users: CollectionConfig = {
   // customer id after Medusa confirms the token is this user's.
   endpoints: [medusaLinkEndpoint()],
   hooks: {
-    // The foreign keys on bags, sessions, accounts and passkeys are NOT NULL
+    // The foreign keys on bags, room projects, billing rows, consent, sessions,
+    // accounts and passkeys are NOT NULL
     // with ON DELETE SET NULL (Payload's default for a required
     // relationship), so deleting a user who still owns rows would fail.
     // Their rows go first, in the same transaction.
@@ -54,6 +55,10 @@ export const Users: CollectionConfig = {
       async ({ id, req }) => {
         for (const [collection, field] of [
           ['bags', 'customer'],
+          ['room-projects', 'owner'],
+          ['subscription-projections', 'user'],
+          ['entitlements', 'user'],
+          ['analytics-consent', 'user'],
           ['sessions', 'user'],
           ['accounts', 'user'],
           ['passkeys', 'user'],
@@ -103,6 +108,24 @@ export const Users: CollectionConfig = {
       maxLength: 64,
       access: { create: () => false, update: () => false },
       admin: { readOnly: true, position: 'sidebar' },
+    },
+    // The Better Auth Stripe plugin's one user field (@better-auth/stripe
+    // schema `user.stripeCustomerId`, `input: false`). Written by the plugin
+    // at sign-up, by POST /payload-api/stripe/customer, and cleared by a
+    // `customer.deleted` webhook; never over REST, admins included, so the
+    // link to a Stripe customer cannot be pointed at someone else's.
+    {
+      name: 'stripeCustomerId',
+      type: 'text',
+      unique: true,
+      index: true,
+      maxLength: 255,
+      access: {
+        create: () => false,
+        update: () => false,
+        read: ({ req, doc }) => userHasRole(req.user, ['admin', 'ops']) || (doc !== undefined && readUserId(req.user) === doc.id),
+      },
+      admin: { position: 'sidebar', readOnly: true },
     },
   ],
 };

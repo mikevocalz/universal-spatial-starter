@@ -11,7 +11,7 @@ import type { AnalyticsDriver } from '../core/types.ts';
 import { superProperties } from '../core/super-properties.ts';
 
 /** CSS selectors replay never records: our sensitive markers, video and camera canvases. */
-export const REPLAY_BLOCK_SELECTOR = '[data-ph-no-capture], .ph-no-capture, video, canvas[data-camera]';
+import { REPLAY_BLOCK_SELECTOR, REPLAY_MASK_SELECTOR } from '../core/replay-markers.ts';
 
 type Configured = Extract<AnalyticsConfig, { status: 'configured' }>;
 
@@ -49,7 +49,7 @@ export function loadWebEngine(config: Configured, warn: (message: string) => voi
     disable_session_recording: true,
     session_recording: {
       maskAllInputs: true,
-      maskTextSelector: '[data-ph-mask], .ph-mask',
+      maskTextSelector: REPLAY_MASK_SELECTOR,
       blockSelector: REPLAY_BLOCK_SELECTOR,
       recordHeaders: false,
       recordBody: false,

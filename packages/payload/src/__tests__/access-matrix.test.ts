@@ -54,6 +54,33 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     update: adminOnly,
     delete: adminOnly,
   },
+  // Written only by the webhook processor and src/audit/log.ts through the
+  // Local API. Read by admin and ops, the staff who run payments; immutable
+  // for everyone else, admins included.
+  'webhook-events': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
+  'audit-logs': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
+  // A customer's own projects; the Free cap is a beforeChange hook, tested
+  // against Postgres. Designers and sales reps read them to help.
+  'room-projects': {
+    create: allFor([...ROLES], 'none'),
+    read: allFor(['admin', 'designer', 'sales-rep'], 'own'),
+    update: allFor(['admin'], 'own'),
+    delete: allFor(['admin'], 'own'),
+  },
+  // Display configuration for the paywall: public to read, admin to change.
+  'membership-plans': { create: adminOnly, read: every('all'), update: adminOnly, delete: adminOnly },
+  // Written by the RevenueCat sync through the Local API; owners read their
+  // own rows, admin and ops all; only admins edit.
+  'subscription-projections': { create: adminOnly, read: allFor(['admin', 'ops'], 'own'), update: adminOnly, delete: adminOnly },
+  entitlements: { create: adminOnly, read: allFor(['admin', 'ops'], 'own'), update: adminOnly, delete: adminOnly },
+  // The user's own choice: they create (always for themselves, by hook),
+  // read, change and delete their row.
+  'analytics-consent': {
+    create: allFor([...ROLES], 'none'),
+    read: allFor(['admin', 'ops'], 'own'),
+    update: allFor(['admin'], 'own'),
+    delete: allFor(['admin'], 'own'),
+  },
   // W5 storefront content. Staff read drafts; everyone else reads what is published.
   pages: {
     create: allFor(['admin', 'merchandiser'], 'none'),
@@ -123,6 +150,10 @@ function userFor(who: Who): Record<string, unknown> | null {
 const OWN_QUERY: Readonly<Record<string, unknown>> = {
   users: { id: { equals: USER_ID } },
   bags: { customer: { equals: USER_ID } },
+  'room-projects': { owner: { equals: USER_ID } },
+  'subscription-projections': { user: { equals: USER_ID } },
+  entitlements: { user: { equals: USER_ID } },
+  'analytics-consent': { user: { equals: USER_ID } },
   'payload-preferences': { and: [{ 'user.value': { equals: USER_ID } }, { 'user.relationTo': { equals: 'users' } }] },
 };
 
@@ -207,6 +238,22 @@ describe('access matrix', () => {
       const req = { user: userFor(who) };
       assert.equal(await role.access.create?.({ req } as never), who === 'admin', `create as ${who}`);
       assert.equal(await role.access.update?.({ req } as never), who === 'admin', `update as ${who}`);
+    }
+  });
+
+  it('keeps stripeCustomerId out of every REST write, and readable by its owner, admin and ops only', async () => {
+    const users = config.collections.find((c) => c.slug === 'users')!;
+    const field = users.flattenedFields.find((f) => f.name === 'stripeCustomerId');
+    assert.ok(field && 'access' in field && field.access);
+    for (const who of WHO) {
+      const req = { user: userFor(who) };
+      assert.equal(await field.access.create?.({ req } as never), false, `create as ${who}`);
+      assert.equal(await field.access.update?.({ req } as never), false, `update as ${who}`);
+      const own: unknown = await field.access.read?.({ req, doc: { id: USER_ID } } as never);
+      const other: unknown = await field.access.read?.({ req, doc: { id: USER_ID + 1 } } as never);
+      // A service account's id is a row in service-accounts, so it never owns a user (access/roles.ts readUserId).
+      assert.equal(own, who !== 'anonymous' && who !== 'service-account', `read own as ${who}`);
+      assert.equal(other, who === 'admin' || who === 'ops', `read another's as ${who}`);
     }
   });
 

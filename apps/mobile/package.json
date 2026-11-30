@@ -38,6 +38,7 @@
     "@reactvision/react-viro": "catalog:",
     "@rive-app/react-native": "catalog:",
     "@sentry/react-native": "catalog:",
+    "@stripe/stripe-react-native": "catalog:",
     "expo": "catalog:",
     "expo-apple-authentication": "catalog:",
     "expo-application": "catalog:",

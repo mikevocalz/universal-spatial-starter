@@ -1,6 +1,6 @@
 // Everything in the adaptive-panes surface except the host component itself:
 // types, stores, the fold planner, navigation placement and the pane chrome.
-// apps/mobile re-exports this beside its own platform-specific `SplitView`.
+// An app that mounts its own platform-specific `SplitView` re-exports this beside it.
 export type {
   AdaptivePanesProps,
   AdaptivePanesProps as SplitViewProps,

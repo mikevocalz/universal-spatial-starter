@@ -1,6 +1,7 @@
 'use client';
 import { Link } from 'solito/link';
 import { useAnalyticsConsent, useSensitiveScreen } from '@acme/analytics/client';
+import { REPLAY_BLOCK } from '@acme/analytics';
 import { useSafeInsets } from '@acme/ui';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { privacyCopy } from '../../copy/privacy';
@@ -27,7 +28,7 @@ export default function ConsentPrompt() {
   return (
     <Section
       aria-labelledby={HEADING_ID}
-      data-ph-no-capture
+      {...REPLAY_BLOCK}
       style={{ paddingBottom: bottom + 12 }}
       className="w-full shrink-0 border-t border-border bg-surface-raised px-4 pt-3 pb-3 md:px-6"
     >
