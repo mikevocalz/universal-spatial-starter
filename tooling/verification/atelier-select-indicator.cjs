@@ -20,8 +20,8 @@ async function expectIndicator(control, label) {
   });
   assert.ok(position, label + ': shared arrow is present');
   assert.equal(position.duplicates, 0, label + ': one arrow');
-  assert.ok(position.right >= 19 && position.right <= 21, label + ': 20px right inset');
-  assert.ok(Math.abs(position.center) < 1, label + ': vertically centered');
+  assert.ok(position.right >= 19 && position.right <= 21, label + ': 20px right inset (received ' + position.right + ')');
+  assert.ok(Math.abs(position.center) < 1, label + ': vertically centered (received ' + position.center + ')');
   assert.equal(position.pointerEvents, 'none', label + ': arrow does not intercept pointer input');
   assert.ok(position.padding >= 56, label + ': text has room before arrow');
   return position;
@@ -36,6 +36,7 @@ async function expectIndicator(control, label) {
       await page.getByRole('button', { name: "Don't share" }).click({timeout: 4200}).catch(() => {});
       const sort = page.getByRole('combobox', { name: 'Sort by' });
       await sort.waitFor();
+      await page.getByRole('link', { name: 'Basalt Fire Table', exact: true }).waitFor();
       const plain = await expectIndicator(sort, width + ' sort');
       assert.equal(plain.appearance, 'none');
       await sort.selectOption('name-asc');

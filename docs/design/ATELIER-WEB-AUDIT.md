@@ -12,6 +12,9 @@ Local seeded Next.js storefront, Chromium at 390×844 and 1440×960. The sweep c
 - **Studio+:** removed placeholder legal links. New web enrollment stays unavailable until both real, approved URLs are configured. The custom plan screen and direct purchase adapters now require the configured annual package ID and cadence; missing or different periods are rejected. The hosted native paywall, its actual legal links and store listing metadata still need independent verification. No purchase was made.
 - **Routing:** moved asynchronous parameter reads under Suspense for the eight affected route families. Targeted Chromium recheck rendered the affected sample URLs without the earlier Next URL-data errors. No production build or deployment was performed.
 
+## Bundle follow-up
+Kinetrell's GSAP media recipes now load on first hover/focus, a gallery change, or when editorial imagery enters view. Shop and Search also use the text-only shared Select entry, retaining the same arrow and native browser select without importing the rich picker. Local production builds with the repository's gzip measure show Shop at 251,134 bytes and Search at 251,151 (about 79.6 KB smaller than the local motion-only build). Showroom and its room detail are 216,871 and 247,902 bytes respectively, both within their local budgets. Shop, Search, Home, and the product paths are not within budget yet; the native bundles were not rebuilt here. The browser motion and dropdown checks passed without weakening the limits.
+
 ## Component coverage
 | Surface | Active components traced | Verification limit |
 |---|---|---|

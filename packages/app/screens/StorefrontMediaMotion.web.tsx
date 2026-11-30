@@ -1,34 +1,24 @@
 'use client';
 
 import { useEffect, useRef, type ComponentProps, type ComponentType, type Ref } from 'react';
-import { kineticMotion } from '@acme/theme';
 import { View } from '@acme/ui/tw';
-import { compileMotion, defineMotion } from 'kinetrell/core';
-import { createGsapTimeline } from 'kinetrell/web/gsap';
-import { useBrowserReducedMotion } from 'kinetrell/web/react';
 import type { StorefrontMediaMotionProps } from './StorefrontMediaMotion.types';
+import type { makeMediaTimeline } from './storefront-media-kinetrell.web';
+
+type Runtime = typeof import('./storefront-media-kinetrell.web');
+let runtime: Promise<Runtime> | undefined;
+
+function loadMotion() {
+  runtime ??= import('./storefront-media-kinetrell.web').catch((error: unknown) => {
+    runtime = undefined;
+    throw error;
+  });
+  return runtime;
+}
 
 const MotionView: ComponentType<ComponentProps<typeof View> & {
   dataSet?: { atelierMedia: StorefrontMediaMotionProps['mode'] };
 }> = View;
-
-const editorial = compileMotion(defineMotion({
-  id: 'atelier-editorial-frame',
-  initial: { image: { scale: kineticMotion.scale.imageSettle } },
-  tracks: [{ target: 'image', to: { scale: 1 }, durationMs: kineticMotion.duration.narrative, ease: kineticMotion.ease.enter }],
-}));
-
-const gallery = compileMotion(defineMotion({
-  id: 'atelier-gallery-frame',
-  initial: { image: { scale: kineticMotion.scale.imageSettle } },
-  tracks: [{ target: 'image', to: { scale: 1 }, durationMs: kineticMotion.duration.standard, ease: kineticMotion.ease.settle }],
-}));
-
-const card = compileMotion(defineMotion({
-  id: 'atelier-catalog-frame',
-  initial: { image: { scale: 1 } },
-  tracks: [{ target: 'image', to: { scale: kineticMotion.scale.imageSettle }, durationMs: kineticMotion.duration.standard, ease: kineticMotion.ease.enter }],
-}));
 
 /** The approved picture stays visible before hydration, during motion, and on reduced motion. */
 export function StorefrontMediaMotion({ children, className, mode, revision }: StorefrontMediaMotionProps) {
@@ -36,46 +26,63 @@ export function StorefrontMediaMotion({ children, className, mode, revision }: S
   const image = useRef<HTMLElement>(null);
   const lastRevision = useRef(revision);
   const hasSettled = useRef(false);
-  const reduced = useBrowserReducedMotion('system');
 
   useEffect(() => {
     const lens = image.current;
     const container = frame.current;
     const changed = lastRevision.current !== revision;
     lastRevision.current = revision;
-    if (!lens || !container || reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let timeline: ReturnType<typeof createGsapTimeline> | undefined;
-    const cleanup = () => { timeline?.revert(); timeline = undefined; };
+    if (!lens || !container) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let disposed = false;
+    let request = 0;
+    let timeline: ReturnType<typeof makeMediaTimeline> | undefined;
+    const reset = () => { request += 1; timeline?.revert(); timeline = undefined; };
+    const onPreference = () => { if (preference.matches) reset(); };
+    preference.addEventListener('change', onPreference);
+    const cleanup = () => {
+      disposed = true;
+      preference.removeEventListener('change', onPreference);
+      reset();
+    };
+    const play = (stillRelevant: () => boolean = () => true) => {
+      if (disposed || preference.matches) return;
+      const wanted = ++request;
+      void loadMotion().then(({ makeMediaTimeline: create }) => {
+        if (disposed || request !== wanted || preference.matches || !stillRelevant()) return;
+        timeline ??= create(mode, lens);
+        timeline.play();
+      }).catch(() => { /* Photography and interaction don't depend on animation. */ });
+    };
 
     if (mode === 'gallery') {
-      if (changed) {
-        timeline = createGsapTimeline(gallery, { image: lens }, { paused: true });
-        timeline.play();
-      }
+      if (changed) play();
       return cleanup;
     }
     if (mode === 'editorial') {
-      if (hasSettled.current || typeof IntersectionObserver === 'undefined') return;
+      if (preference.matches || hasSettled.current || typeof IntersectionObserver === 'undefined') return cleanup;
       const observer = new IntersectionObserver((entries) => {
-        if (hasSettled.current || !entries.some((entry) => entry.isIntersecting)) return;
+        if (hasSettled.current || preference.matches || !entries.some((entry) => entry.isIntersecting)) return;
         hasSettled.current = true;
         observer.disconnect();
-        timeline = createGsapTimeline(editorial, { image: lens }, { paused: true });
-        timeline.play();
+        play();
       }, { threshold: 0.16 });
       observer.observe(container);
       return () => { observer.disconnect(); cleanup(); };
     }
 
     const link = container.closest('a');
-    if (!link) return;
+    if (!link) return cleanup;
     let hovered = false;
     let focused = false;
     const sync = () => {
       if (hovered || focused) {
-        timeline ??= createGsapTimeline(card, { image: lens }, { paused: true });
-        timeline.play();
-      } else timeline?.reverse();
+        if (timeline) timeline.play();
+        else play(() => hovered || focused);
+      } else {
+        request += 1;
+        timeline?.reverse();
+      }
     };
     const enter = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
@@ -96,7 +103,7 @@ export function StorefrontMediaMotion({ children, className, mode, revision }: S
       link.removeEventListener('blur', blur);
       cleanup();
     };
-  }, [mode, reduced, revision]);
+  }, [mode, revision]);
 
   return (
     <MotionView ref={frame as Ref<never>} dataSet={{ atelierMedia: mode }} className={`overflow-hidden ${className ?? ''}`}>
