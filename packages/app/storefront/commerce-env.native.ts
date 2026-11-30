@@ -4,7 +4,7 @@ import type { StateStorage } from 'zustand/middleware';
 /** The app's view of Medusa: public values only (apps/mobile/.env.example). The key names the app sales channel. */
 export function commerceConfig() {
   return {
-    baseUrl: process.env.EXPO_PUBLIC_MEDUSA_URL ?? 'http://localhost:9000',
+    baseUrl: process.env.EXPO_PUBLIC_MEDUSA_BACKEND_URL ?? 'http://localhost:9000',
     publishableKey: process.env.EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
   };
 }

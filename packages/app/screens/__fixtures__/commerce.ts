@@ -1,7 +1,7 @@
 // Typed Medusa fixtures for the commerce screens' render tests: the Storybook
 // stories (web, packages/app/screens/**/*.stories.tsx) and the jest-expo
 // tests (native, packages/app/screens/__native_tests__). Every object is the
-// storefront's real type from @acme/commerce/types, so a Medusa type change
+// storefront's real type from @acme/commerce/storefront/types, so a Medusa type change
 // that the screens would feel breaks these fixtures at typecheck.
 //
 // Amounts are Medusa v2's: the currency's main unit (3495 is $3,495).
@@ -12,7 +12,7 @@ import type {
   StoreOrder,
   StoreProductWithContent,
   StoreShippingOption,
-} from '@acme/commerce/types';
+} from '@acme/commerce/storefront/types';
 
 type StoreOrderLineItem = NonNullable<StoreOrder['items']>[number];
 type StoreProductVariant = NonNullable<StoreProductWithContent['variants']>[number];

@@ -1,8 +1,8 @@
 'use client';
 import { useEffect } from 'react';
 import { Linking } from 'react-native';
-import type { OrderStatus } from '@acme/commerce/client';
-import type { StoreOrder } from '@acme/commerce/types';
+import type { OrderStatus } from '@acme/commerce/storefront/client';
+import type { StoreOrder } from '@acme/commerce/storefront/types';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';

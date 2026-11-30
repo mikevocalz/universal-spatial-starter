@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
-import { STRIPE_PROVIDER_ID, isWhiteGlove, type CheckoutStep } from '@acme/commerce/checkout-store';
-import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/types';
+import { STRIPE_PROVIDER_ID, isWhiteGlove, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
+import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/storefront/types';
 import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';

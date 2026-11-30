@@ -324,6 +324,15 @@ catalog:
   # 0.45.4 is newer (docs/DEPENDENCIES-HELD.md).
   drizzle-orm: 0.45.2
   resend: 6.41.0
+  # Stripe customer association only, never subscriptions
+  # (docs/adr/0015-commerce-and-stripe-boundary.md). Same 1.7.29 line as
+  # better-auth, as the 1.7 upgrade guide asks; it peers stripe ^18 to ^23.
+  "@better-auth/stripe": 1.7.29
+  # Stripe's Node SDK, one entry for Payload's Stripe customer code and for
+  # apps/medusa's Stripe Tax provider and webhook test payloads (M4). Same
+  # major as @medusajs/payment-stripe 2.23.1 (stripe ^23.1.0), so pnpm
+  # installs one copy.
+  stripe: 23.2.0
   "@vercel/functions": 3.12.0
   # product analytics, flags and experiments (docs/adr/0013). One SDK per
   # runtime behind @acme/analytics; posthog-js is imported lazily after consent.
@@ -343,20 +352,20 @@ catalog:
   "@medusajs/dashboard": 2.23.1
   "@medusajs/framework": 2.23.1
   "@medusajs/medusa": 2.23.1
+  # The stock Stripe provider apps/medusa/src/modules/stripe extends; already
+  # installed under @medusajs/medusa, declared so the subclass can import it.
+  "@medusajs/payment-stripe": 2.23.1
   "@medusajs/test-utils": 2.23.1
   # Admin extensions (M3): the settings page and the product widget use
   # Medusa's UI kit and JS SDK, at the versions @medusajs/dashboard 2.23.1 pins.
   "@medusajs/js-sdk": 2.23.1
   "@medusajs/ui": 4.3.1
-  # M5: the types @medusajs/js-sdk 2.23.1 is written against (its own
-  # devDependency), so packages/commerce can name HttpTypes.
-  "@medusajs/types": 2.23.1
-  # M5 checkout. Web: Stripe's Payment Element (react-stripe-js 7.1.0 peers
-  # @stripe/stripe-js >=10.3.0 <11). Native: PaymentSheet at the version
-  # Expo SDK 58's bundledNativeModules.json names (docs/DEPENDENCIES-HELD.md).
-  "@stripe/stripe-js": 10.4.0
-  "@stripe/react-stripe-js": 7.1.0
-  "@stripe/stripe-react-native": 0.81.0
+  # The Postgres infrastructure modules (docs/adr/0013-medusa-on-postgres-only.md)
+  # reuse Medusa's own workflow-engine service and orchestrator classes and
+  # subclass the official Postgres locking provider, so both are direct
+  # dependencies. Nothing from either opens a Redis connection.
+  "@medusajs/locking-postgres": 2.23.1
+  "@medusajs/workflow-engine-redis": 2.23.1
   # Jest is what @medusajs/test-utils' medusaIntegrationTestRunner runs under;
   # @swc/jest compiles the TypeScript specs, as in the Medusa starter.
   jest: 30.5.2
@@ -374,14 +383,27 @@ catalog:
   # The Medusa CLI loads medusa-config.ts and src/ through ts-node with its
   # SWC transpiler (`"ts-node": { "swc": true }` in apps/medusa/tsconfig.json).
   ts-node: 10.9.2
-  # Stripe's Node SDK for the Stripe Tax provider (apps/medusa/src/modules/stripe-tax)
-  # and for signing webhook test payloads. Same major as @medusajs/payment-stripe
-  # 2.23.1 (stripe ^23.1.0), so pnpm installs one copy.
-  stripe: 23.2.0
+  # Commerce (packages/commerce, ADR 0015). Medusa owns catalog, carts,
+  # orders and PaymentIntents; the storefront talks to its Store API through
+  # the official SDK (@medusajs/js-sdk, above). @medusajs/types is the SDK's
+  # own type source (its declarations import it), so it moves with the SDK at
+  # one version.
+  "@medusajs/types": 2.23.1
+  # Client payment UI fed by Medusa's Stripe payment session. The web pair
+  # loads on the checkout route only. @stripe/stripe-react-native is the
+  # version Expo SDK 58 names (bundledNativeModules.json); newer releases are
+  # held in docs/DEPENDENCIES-HELD.md.
+  "@stripe/stripe-js": 10.4.0
+  "@stripe/react-stripe-js": 7.1.0
+  "@stripe/stripe-react-native": 0.81.0
   # M2: the Better Auth auth provider verifies EdDSA JWTs against the JWKS
   # (apps/medusa/src/modules/better-auth). Better Auth's own jwt plugin
   # depends on jose 6.
   jose: 6.2.18
+  # Durable jobs for the event bus and the workflow engine (ADR 0013).
+  pg-boss: 12.40.0
+  cron-parser: 5.10.7
+  "@types/pg": 8.23.1
 
   storybook: 10.6.9
   rollup-plugin-visualizer: 7.3.0

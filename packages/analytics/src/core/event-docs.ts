@@ -25,11 +25,16 @@ export const EVENT_DOCS: Record<EventName, { readonly description: string; reado
   cart_item_removed: { description: 'A piece was removed from the bag.', firedFrom: 'Bag (wired with the commerce PR)' },
   checkout_started: { description: 'Checkout opened with the bag contents.', firedFrom: 'Checkout (planned)' },
   checkout_abandoned: { description: 'Checkout was left before payment, with the last step reached.', firedFrom: 'Checkout (planned)' },
+  // Stripe's payment webhooks go to Medusa, not Payload (docs/adr/0015), so
+  // these come from Medusa's order events once they are wired.
   purchase_completed: {
-    description: 'An order was paid. Sent only by the server from a verified Stripe webhook; revenue in minor units.',
-    firedFrom: 'Server: Stripe webhook handler (billing PR)',
+    description: 'An order was paid. Sent only by the server, from Medusa after its Stripe provider verified the payment; revenue in minor units.',
+    firedFrom: 'Server: Medusa order events (not wired yet; ADR 0015)',
   },
-  purchase_refunded: { description: 'An order was refunded in full or in part. Server only, from a verified Stripe webhook.', firedFrom: 'Server: Stripe webhook handler (billing PR)' },
+  purchase_refunded: {
+    description: 'An order was refunded in full or in part. Server only, from Medusa after its Stripe provider verified the refund.',
+    firedFrom: 'Server: Medusa refund events (not wired yet; ADR 0015)',
+  },
   room_project_created: { description: 'A room project was started.', firedFrom: 'Room planner (planned: /spaces/[id])' },
   room_project_saved: { description: 'A room project was saved.', firedFrom: 'Room planner (planned)' },
   room_design_exported: { description: 'A room design was exported or shared.', firedFrom: 'Room planner (planned)' },

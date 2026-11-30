@@ -1,6 +1,6 @@
 'use client';
 import { Link } from 'solito/link';
-import type { StoreCart, StoreCartLineItem } from '@acme/commerce/types';
+import type { StoreCart, StoreCartLineItem } from '@acme/commerce/storefront/types';
 import { ErrorMessage } from '@acme/ui';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';

@@ -9,6 +9,12 @@ import { createRequire } from "node:module"
 const require = createRequire(import.meta.url)
 const jest = require.resolve("jest/bin/jest")
 const integration = Boolean(process.env.DB_HOST)
+// `pnpm test:infra`: the multi-process Postgres infrastructure suite (integration-tests/infra).
+const infra = process.argv.includes("--infra")
+if (infra && !integration) {
+  console.error("apps/medusa: the infrastructure suite needs a Postgres server; set DB_HOST (and DB_PORT, DB_USERNAME, DB_PASSWORD).")
+  process.exit(1)
+}
 
 if (!integration) {
   console.log("apps/medusa: DB_HOST is not set, so only the unit specs run. Set DB_HOST (and DB_PORT, DB_USERNAME, DB_PASSWORD) to run the checkout suite.")
@@ -16,6 +22,6 @@ if (!integration) {
 
 const result = spawnSync(process.execPath, ["--experimental-vm-modules", jest, "--runInBand", "--forceExit", "--silent"], {
   stdio: "inherit",
-  env: { ...process.env, TEST_TYPE: integration ? "integration:http" : "unit", MEDUSA_DISABLE_TELEMETRY: "true" },
+  env: { ...process.env, TEST_TYPE: infra ? "integration:infra" : integration ? "integration:http" : "unit", MEDUSA_DISABLE_TELEMETRY: "true" },
 })
 process.exit(result.status ?? 1)

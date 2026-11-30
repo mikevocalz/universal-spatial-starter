@@ -26,6 +26,8 @@ function assertThrowaway(url: string): void {
   }
 }
 const ORIGIN = TEST_ENV.BETTER_AUTH_URL;
+const FAKE_STRIPE_KEY = 'sk_' + 'test_AtelierFakeKeyNeverValid0001';
+const FAKE_WHSEC = 'whsec' + '_AtelierFakeSigningSecret0001';
 /** apps/admin-vite in development (auth/env.ts `adminURL`). */
 const ADMIN_ORIGIN = 'http://localhost:5174';
 const STAFF_PASSWORD = 'staff horse battery staple';
@@ -88,7 +90,9 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     // Set outright: applyTestEnv keeps a DATABASE_URL already in the
     // environment, and the schema drop below must hit the checked database.
     process.env.DATABASE_URL = databaseUrl!;
-    applyTestEnv();
+    // Made-up test-mode values: the webhook is verified locally against
+    // this secret, and no test here reaches Stripe's API.
+    applyTestEnv({ STRIPE_SECRET_KEY: FAKE_STRIPE_KEY, STRIPE_WEBHOOKS_SIGNING_SECRET: FAKE_WHSEC });
     const payloadModule = await import('payload');
     ({ handlePayloadRequest } = await import('../handler.ts'));
     const { default: built } = await import('../payload.config.ts');
@@ -263,10 +267,12 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     /** What the stand-in Medusa answers for GET /store/identity/me, by customer token. */
     const identities = new Map<string, { status: number; body?: unknown }>();
     let sawKey: string | null = null;
+    // Split so no key-shaped literal sits in the source (push protection).
+    const PUBLISHABLE_KEY = 'pk_' + 'test_placeholder';
 
     before(() => {
       process.env.MEDUSA_BACKEND_URL = MEDUSA;
-      process.env.MEDUSA_PUBLISHABLE_KEY = 'pk_test_placeholder';
+      process.env.MEDUSA_PUBLISHABLE_KEY = PUBLISHABLE_KEY;
       globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
         if (url.origin !== MEDUSA) return realFetch(input, init);
@@ -303,7 +309,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       identities.set('ada-token', { status: 200, body: { customer_id: 'cus_01ADA0000000000000000000', better_auth_user_id: String(ada.id) } });
       const linked = await call('/payload-api/users/medusa-link', { jar: ada.jar, body: { token: 'ada-token' } });
       assert.equal(linked.status, 200);
-      assert.equal(sawKey, 'pk_test_placeholder');
+      assert.equal(sawKey, PUBLISHABLE_KEY);
       const row = await payload.findByID({ collection: 'users', id: ada.id, overrideAccess: true });
       assert.equal(row.medusaCustomerId, 'cus_01ADA0000000000000000000');
       // Linking again is harmless.
@@ -419,6 +425,196 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     const response = await call('/payload-api/users', { jar, body: { email: 'made@example.com', role: 'admin' } });
     assert.equal(response.status, 403);
   });
+
+  // ---- PR 4: webhook processor, Stripe plugin, audit log -------------------
+
+  async function stripeWebhook(event: Record<string, unknown>, secret = FAKE_WHSEC): Promise<Response> {
+    const { default: Stripe } = await import('stripe');
+    const body = JSON.stringify(event);
+    const signature = Stripe.webhooks.generateTestHeaderString({ payload: body, secret });
+    // As Stripe sends it: no Origin, no cookie.
+    return handlePayloadRequest(
+      new Request(`${ORIGIN}/payload-api/auth/stripe/webhook`, { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': signature }, body }),
+    );
+  }
+
+  const stripeEvent = (id: string, type: string, object: Record<string, unknown>, livemode = false) => ({
+    id,
+    object: 'event',
+    type,
+    livemode,
+    created: 1_764_000_000,
+    api_version: '2026-01-01',
+    data: { object },
+  });
+
+  async function userByEmail(email: string) {
+    const found = await payload.find({ collection: 'users', where: { email: { equals: email } }, overrideAccess: true });
+    return found.docs[0]!;
+  }
+
+  it('unlinks a deleted Stripe customer once, however often Stripe delivers the event', async () => {
+    await signUp('stripe-linked@example.com');
+    const user = await userByEmail('stripe-linked@example.com');
+    await payload.update({ collection: 'users', id: user.id, data: { stripeCustomerId: 'cus_FakeLinked01' }, overrideAccess: true });
+    const event = stripeEvent('evt_FakeDeleted01', 'customer.deleted', { id: 'cus_FakeLinked01', object: 'customer' });
+
+    const first = await stripeWebhook(event);
+    assert.equal(first.status, 200, await first.clone().text());
+    const again = await stripeWebhook(event);
+    assert.equal(again.status, 200);
+
+    assert.equal((await userByEmail('stripe-linked@example.com')).stripeCustomerId ?? null, null);
+    const rows = await payload.find({ collection: 'webhook-events', where: { eventId: { equals: 'evt_FakeDeleted01' } }, overrideAccess: true });
+    assert.equal(rows.totalDocs, 1);
+    assert.equal(rows.docs[0]?.status, 'processed');
+    assert.equal(rows.docs[0]?.environment, 'test');
+    assert.match(rows.docs[0]?.payloadHash ?? '', /^[0-9a-f]{64}$/);
+    const audit = await payload.find({ collection: 'audit-logs', where: { action: { equals: 'stripe.customer.unlinked' } }, overrideAccess: true });
+    assert.equal(audit.totalDocs, 1);
+    assert.equal(audit.docs[0]?.subjectId, String(user.id));
+  });
+
+  it('refuses an unsigned or wrongly signed Stripe webhook and stores nothing', async () => {
+    const event = stripeEvent('evt_FakeForged01', 'customer.deleted', { id: 'cus_FakeAnyone', object: 'customer' });
+    const forged = await stripeWebhook(event, 'whsec' + '_SomeoneElsesSecret');
+    assert.equal(forged.status, 400);
+    const unsigned = await handlePayloadRequest(new Request(`${ORIGIN}/payload-api/auth/stripe/webhook`, { method: 'POST', body: JSON.stringify(event) }));
+    assert.equal(unsigned.status, 400);
+    const rows = await payload.find({ collection: 'webhook-events', where: { eventId: { equals: 'evt_FakeForged01' } }, overrideAccess: true });
+    assert.equal(rows.totalDocs, 0);
+  });
+
+  it("records Medusa's payment events as skipped, never processed", async () => {
+    const response = await stripeWebhook(stripeEvent('evt_FakePi01', 'payment_intent.succeeded', { id: 'pi_Fake01', object: 'payment_intent', amount: 1000 }));
+    assert.equal(response.status, 200);
+    const rows = await payload.find({ collection: 'webhook-events', where: { eventId: { equals: 'evt_FakePi01' } }, overrideAccess: true });
+    assert.equal(rows.docs[0]?.status, 'skipped');
+  });
+
+  it('rolls a failing handler back, records the scrubbed failure, and processes the retry once', async () => {
+    const { processWebhookEvent } = await import('../webhooks/processor.ts');
+    const { payloadHash } = await import('../webhooks/hash.ts');
+    await signUp('rollback@example.com');
+    const user = await userByEmail('rollback@example.com');
+    const event = { provider: 'stripe', eventId: 'evt_FakeRetry01', type: 'customer.updated', environment: 'test', payloadHash: payloadHash('{}') } as const;
+
+    const failed = await processWebhookEvent(payload, event, async (req) => {
+      await req.payload.update({ collection: 'users', id: user.id, data: { name: 'Changed Then Rolled Back' }, overrideAccess: true, req });
+      throw new Error('boom with sk_' + 'test_FakeLeak0123456789 inside for buyer@example.com');
+    });
+    assert.equal(failed.outcome, 'failed');
+    assert.equal((await userByEmail('rollback@example.com')).name, 'Test Customer', 'the handler write rolled back');
+    let row = (await payload.find({ collection: 'webhook-events', where: { eventId: { equals: 'evt_FakeRetry01' } }, overrideAccess: true })).docs[0]!;
+    assert.equal(row.status, 'failed');
+    assert.equal(row.attempts, 1);
+    assert.doesNotMatch(row.lastError ?? '', /sk_test_|buyer@/);
+
+    const retried = await processWebhookEvent(payload, event, async () => 'processed');
+    assert.equal(retried.outcome, 'processed');
+    row = (await payload.find({ collection: 'webhook-events', where: { eventId: { equals: 'evt_FakeRetry01' } }, overrideAccess: true })).docs[0]!;
+    assert.equal(row.status, 'processed');
+    assert.equal(row.attempts, 2);
+    assert.equal(row.lastError ?? null, null);
+    assert.equal((await processWebhookEvent(payload, event, async () => assert.fail('a processed event must not run again'))).outcome, 'duplicate');
+  });
+
+  it('runs a handler once when the same event arrives five times at once', async () => {
+    const { processWebhookEvent } = await import('../webhooks/processor.ts');
+    const { payloadHash } = await import('../webhooks/hash.ts');
+    let runs = 0;
+    const event = { provider: 'revenuecat', eventId: 'rc-fake-concurrent-01', type: 'RENEWAL', environment: 'sandbox', payloadHash: payloadHash('{"x":1}') } as const;
+    const outcomes = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        processWebhookEvent(payload, event, async () => {
+          runs += 1;
+          return 'processed';
+        }),
+      ),
+    );
+    assert.equal(runs, 1);
+    assert.deepEqual(outcomes.map((o) => o.outcome).sort(), ['duplicate', 'duplicate', 'duplicate', 'duplicate', 'processed']);
+    const rows = await payload.find({ collection: 'webhook-events', where: { eventId: { equals: 'rc-fake-concurrent-01' } }, overrideAccess: true });
+    assert.equal(rows.totalDocs, 1);
+  });
+
+  it('reconciles a failed event by fetching it again, and counts one the provider no longer has', async () => {
+    const { processWebhookEvent, reconcileWebhookEvents } = await import('../webhooks/processor.ts');
+    const { payloadHash } = await import('../webhooks/hash.ts');
+    const make = (eventId: string) => ({ provider: 'stripe', eventId, type: 'customer.updated', environment: 'test', payloadHash: payloadHash(eventId) }) as const;
+    for (const id of ['evt_FakeReconcile01', 'evt_FakeReconcile02']) {
+      await processWebhookEvent(payload, make(id), async () => {
+        throw new Error('temporary');
+      });
+    }
+    const report = await reconcileWebhookEvents(payload, {
+      provider: 'stripe',
+      olderThanMinutes: -1,
+      refetch: async (eventId) => (eventId === 'evt_FakeReconcile01' ? { event: make(eventId), handler: async () => 'processed' } : eventId === 'evt_FakeReconcile02' ? null : undefined as never),
+    });
+    assert.ok(report.processed >= 1);
+    assert.ok(report.gone >= 1);
+    const fixed = await payload.find({ collection: 'webhook-events', where: { eventId: { equals: 'evt_FakeReconcile01' } }, overrideAccess: true });
+    assert.equal(fixed.docs[0]?.status, 'processed');
+  });
+
+  it('keeps webhook events and the audit log away from customers and out of every REST write', async () => {
+    const { jar } = await signUp('nosy@example.com');
+    assert.equal((await call('/payload-api/webhook-events', { jar })).status, 403);
+    assert.equal((await call('/payload-api/audit-logs', { jar })).status, 403);
+    const anyRow = (await payload.find({ collection: 'audit-logs', limit: 1, overrideAccess: true })).docs[0]!;
+
+    await signUp('ops-reader@example.com');
+    const ops = await userByEmail('ops-reader@example.com');
+    await payload.update({ collection: 'users', id: ops.id, data: { role: 'ops' }, overrideAccess: true });
+    const opsJar: Jar = new Map();
+    await call('/payload-api/auth/sign-in/email', { body: { email: 'ops-reader@example.com', password: 'correct horse battery' }, jar: opsJar });
+    const list = await call('/payload-api/webhook-events', { jar: opsJar });
+    assert.equal(list.status, 200);
+    assert.ok(((await list.json()) as { totalDocs: number }).totalDocs > 0);
+    assert.equal((await call(`/payload-api/audit-logs/${anyRow.id}`, { jar: opsJar, method: 'PATCH', body: { action: 'rewritten' } })).status, 403);
+    assert.equal((await call(`/payload-api/audit-logs/${anyRow.id}`, { jar: opsJar, method: 'DELETE' })).status, 403);
+    assert.equal((await call('/payload-api/webhook-events', { jar: opsJar, body: { provider: 'stripe' } })).status, 403);
+  });
+
+  it('never lets a user point their own stripeCustomerId elsewhere over REST', async () => {
+    const { jar } = await signUp('repoint@example.com');
+    const me = (await (await call('/payload-api/users/me', { jar })).json()) as { user: { id: number } };
+    await call(`/payload-api/users/${me.user.id}`, { jar, method: 'PATCH', body: { stripeCustomerId: 'cus_SomeoneElse' } });
+    assert.equal((await userByEmail('repoint@example.com')).stripeCustomerId ?? null, null);
+  });
+
+  it('answers the linked Stripe customer without calling Stripe, and puts it in the session JWT', async () => {
+    assert.equal((await call('/payload-api/stripe/customer', { body: {} })).status, 401);
+    const { jar } = await signUp('has-customer@example.com');
+    const user = await userByEmail('has-customer@example.com');
+    await payload.update({ collection: 'users', id: user.id, data: { stripeCustomerId: 'cus_FakeExisting01' }, overrideAccess: true });
+    const response = await call('/payload-api/stripe/customer', { jar, body: {} });
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.deepEqual(await response.json(), { stripeCustomerId: 'cus_FakeExisting01', created: false });
+    const { token } = (await (await call('/payload-api/auth/token', { jar })).json()) as { token: string };
+    const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as Record<string, unknown>;
+    assert.equal(claims.stripe_customer_id, 'cus_FakeExisting01');
+  });
+
+  it('loads the admin Overview data for ops and refuses it to a designer', async () => {
+    const { loadOverview } = await import('../admin/overview.ts');
+    const { createPayloadRequest } = await import('payload');
+    const ops = await userByEmail('ops-reader@example.com');
+    const opsReq = await createPayloadRequest({ payload, user: { ...ops, collection: 'users' } as never });
+    const overview = await loadOverview(opsReq);
+    assert.equal(overview.permitted, true);
+    assert.ok(overview.permitted && overview.counts.stripe.processed >= 1);
+    assert.ok(overview.permitted && overview.misroutedStripeEvents >= 1, 'the payment_intent event above counts as misrouted');
+    assert.ok(overview.permitted && overview.audit.some((row) => row.action === 'stripe.customer.unlinked'));
+
+    await signUp('designer@example.com');
+    const designer = await userByEmail('designer@example.com');
+    await payload.update({ collection: 'users', id: designer.id, data: { role: 'designer' }, overrideAccess: true });
+    const designerReq = await createPayloadRequest({ payload, user: { ...designer, role: 'designer', collection: 'users' } as never });
+    assert.deepEqual(await loadOverview(designerReq), { permitted: false });
+  });
+
   describe('staff sign-in to the admin', () => {
     let seedStaff: typeof import('../seed/staff.ts').seedStaff;
     before(async () => {

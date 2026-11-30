@@ -63,7 +63,18 @@ export function readRevalidateEnv(env: Env): RevalidateEnv | undefined {
 const PUBLIC_PREFIXES = ['NEXT_PUBLIC_', 'EXPO_PUBLIC_'] as const;
 
 /** Server-only names that must never appear under a public prefix. */
-const SERVER_ONLY = ['DATABASE_URL', 'PAYLOAD_SECRET', 'BETTER_AUTH_SECRET', 'BUNNY_STORAGE_PASSWORD', 'RESEND_API_KEY', 'REVALIDATE_SECRET'] as const;
+const SERVER_ONLY = [
+  'DATABASE_URL',
+  'PAYLOAD_SECRET',
+  'BETTER_AUTH_SECRET',
+  'BUNNY_STORAGE_PASSWORD',
+  'RESEND_API_KEY',
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOKS_SIGNING_SECRET',
+  'REVENUECAT_SECRET_API_KEY',
+  'REVENUECAT_WEBHOOK_AUTH_HEADER',
+  'REVALIDATE_SECRET',
+] as const;
 
 /** Name parts that mark a value as a secret whatever service it belongs to. */
 const SECRET_NAME = /SECRET|PASSWORD|PRIVATE_KEY|DATABASE|POSTGRES/;

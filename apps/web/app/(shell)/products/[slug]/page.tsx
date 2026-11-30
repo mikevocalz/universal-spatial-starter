@@ -25,14 +25,14 @@ export function generateStaticParams() {
 async function cachedProduct(handle: string): Promise<Load<ProductDetail> | undefined> {
   'use cache';
   cacheTag(`product:${handle}`, 'products');
-  const baseUrl = process.env.MEDUSA_BACKEND_URL ?? process.env.NEXT_PUBLIC_MEDUSA_URL;
+  const baseUrl = process.env.MEDUSA_BACKEND_URL ?? process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL;
   const publishableKey = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
   if (!baseUrl || !publishableKey) {
     cacheLife('hours');
     return undefined;
   }
   try {
-    const { createCommerceClient } = await import('@acme/commerce/client');
+    const { createCommerceClient } = await import('@acme/commerce/storefront/client');
     const product = await createCommerceClient({ baseUrl, publishableKey }).products.byHandle(handle);
     if (!product) {
       // Not sold (yet): a short life, so a product published later is not stuck behind a missed revalidation.

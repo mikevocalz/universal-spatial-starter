@@ -1,9 +1,9 @@
 'use client';
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
-import { createBagStore, type BagState } from '@acme/commerce/bag-store';
-import { createCheckoutStore, type CheckoutState } from '@acme/commerce/checkout-store';
-import type { CommerceClient } from '@acme/commerce/client';
+import { createBagStore, type BagState } from '@acme/commerce/storefront/bag-store';
+import { createCheckoutStore, type CheckoutState } from '@acme/commerce/storefront/checkout-store';
+import type { CommerceClient } from '@acme/commerce/storefront/client';
 import { commerceConfig, commerceStorage } from './commerce-env';
 
 // One bag and one checkout per app, shared by every screen and the global
@@ -15,7 +15,7 @@ let signedIn = false;
 let client: Promise<CommerceClient> | null = null;
 
 export function commerceClient(): Promise<CommerceClient> {
-  client ??= import('@acme/commerce/client').then(({ createCommerceClient }) =>
+  client ??= import('@acme/commerce/storefront/client').then(({ createCommerceClient }) =>
     createCommerceClient({
       ...commerceConfig(),
       customerToken: async () => (signedIn ? (await import('./commerce-session')).customerToken() : null),

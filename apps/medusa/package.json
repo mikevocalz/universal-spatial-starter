@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/admin && tsc --noEmit -p integration-tests/tsconfig.storefront.json",
     "lint": "eslint",
     "test": "node scripts/test.mjs",
-    "seed:catalog": "medusa exec ./src/scripts/seed-catalog.ts"
+    "seed:catalog": "medusa exec ./src/scripts/seed-catalog.ts",
+    "test:infra": "node scripts/test.mjs --infra"
   },
   "dependencies": {
     "@medusajs/admin-sdk": "catalog:",
@@ -22,9 +23,15 @@
     "@medusajs/dashboard": "catalog:",
     "@medusajs/framework": "catalog:",
     "@medusajs/js-sdk": "catalog:",
+    "@medusajs/locking-postgres": "catalog:",
     "@medusajs/medusa": "catalog:",
+    "@medusajs/payment-stripe": "catalog:",
     "@medusajs/ui": "catalog:",
+    "@medusajs/workflow-engine-redis": "catalog:",
+    "cron-parser": "catalog:",
     "jose": "catalog:",
+    "pg": "catalog:",
+    "pg-boss": "catalog:",
     "stripe": "catalog:"
   },
   "devDependencies": {
@@ -34,11 +41,11 @@
     "@swc/jest": "catalog:",
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "eslint": "catalog:",
     "jest": "catalog:",
-    "pg": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "ts-node": "catalog:",

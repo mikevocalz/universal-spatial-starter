@@ -3,7 +3,7 @@
 // apps/medusa/integration-tests/http/storefront.spec.ts.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { StoreProductWithContent } from '@acme/commerce/types';
+import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { defaultChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
 
 const media = (key: string, alt: string) => ({ id: 1, alt, starterAsset: key, url: '' });

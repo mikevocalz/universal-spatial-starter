@@ -6,6 +6,8 @@ Date: 2026-11-28
 
 Accepted. Owner decisions 6 and 7 in `docs/evidence/PR0/DECISIONS.md:12-13`.
 
+**Note, 2026-11-29:** tax and shipping move to the commerce backend. Medusa owns shipping options, rates and Stripe Tax, so decisions 1, 2 and 4 are superseded by [ADR 0015](0015-commerce-and-stripe-boundary.md): no Payload shipping-methods collection and no Payload tax hook will be built. Decision 3 (integer minor units, computed on the server) and the contiguous-US scope still hold, now enforced in Medusa.
+
 ## Context
 
 ATELIER sells physical furniture in the US only, in USD (decision 6). Law 9: prices are integer minor units with a currency code, and totals, tax, discounts and stock are computed on the server; the client never sends a price.

@@ -7,7 +7,7 @@ import type { StateStorage } from 'zustand/middleware';
  */
 export function commerceConfig() {
   return {
-    baseUrl: process.env.NEXT_PUBLIC_MEDUSA_URL ?? 'http://localhost:9000',
+    baseUrl: process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ?? 'http://localhost:9000',
     publishableKey: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
   };
 }

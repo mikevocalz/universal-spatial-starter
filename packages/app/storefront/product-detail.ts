@@ -6,7 +6,7 @@
 // no published Payload document, or Payload did not answer
 // (apps/medusa/src/modules/payload/service.ts `list`); the page then falls
 // back to Medusa's own title, description and images.
-import type { StoreProductWithContent } from '@acme/commerce/types';
+import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { imageRef, productView, type ImageRef, type ProductView, type Surface } from '../content/model.ts';
 import type { Money } from './money.ts';
 

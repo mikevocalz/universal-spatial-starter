@@ -177,9 +177,9 @@ Fired from: Checkout (planned).
 
 ### `purchase_completed`
 
-Source: **server**. An order was paid. Sent only by the server from a verified Stripe webhook; revenue in minor units.
+Source: **server**. An order was paid. Sent only by the server, from Medusa after its Stripe provider verified the payment; revenue in minor units.
 
-Fired from: Server: Stripe webhook handler (billing PR).
+Fired from: Server: Medusa order events (not wired yet; ADR 0015).
 
 | Property | Required | Type |
 | --- | --- | --- |
@@ -192,9 +192,9 @@ Fired from: Server: Stripe webhook handler (billing PR).
 
 ### `purchase_refunded`
 
-Source: **server**. An order was refunded in full or in part. Server only, from a verified Stripe webhook.
+Source: **server**. An order was refunded in full or in part. Server only, from Medusa after its Stripe provider verified the refund.
 
-Fired from: Server: Stripe webhook handler (billing PR).
+Fired from: Server: Medusa refund events (not wired yet; ADR 0015).
 
 | Property | Required | Type |
 | --- | --- | --- |

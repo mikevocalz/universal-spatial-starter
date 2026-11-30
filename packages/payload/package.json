@@ -27,6 +27,7 @@
     "@acme/assets": "workspace:*",
     "@acme/ui": "workspace:*",
     "@better-auth/passkey": "catalog:",
+    "@better-auth/stripe": "catalog:",
     "@delmaredigital/payload-better-auth": "catalog:",
     "@payloadcms/db-postgres": "catalog:",
     "@payloadcms/plugin-seo": "catalog:",
@@ -38,7 +39,8 @@
     "payload": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "resend": "catalog:"
+    "resend": "catalog:",
+    "stripe": "catalog:"
   },
   "devDependencies": {
     "@acme/app": "workspace:*",

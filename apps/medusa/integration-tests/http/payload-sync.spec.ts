@@ -24,6 +24,7 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { syncAllProductsToPayload } from "../../src/payload-sync"
 import { readCatalog, seedCatalog } from "../../src/scripts/seed-catalog"
 import { seedStore } from "../../src/scripts/seed"
+import { eventQueueDrained } from "../helpers"
 import { eventually, HARNESS_PORT_RANGES, PayloadHarness } from "../payload/harness"
 
 jest.setTimeout(600 * 1000)
@@ -45,12 +46,17 @@ async function snapshot(): Promise<string> {
   return rows.flat().sort().join("\n")
 }
 
+// Set per test: waits until every queued event has been delivered.
+let drained: () => Promise<void> = async () => undefined
+
 /** Waits until Payload stops changing (the subscribers have finished). */
 async function settled(): Promise<string> {
+  await drained()
   let previous = await snapshot()
   for (;;) {
     await new Promise((r) => setTimeout(r, 1500))
     const next = await snapshot()
+    await drained()
     if (next === previous) return next
     previous = next
   }
@@ -71,6 +77,7 @@ medusaIntegrationTestRunner({
       await payload.kill()
       await payload.start({ fresh: true })
       await seedStore(getContainer())
+      drained = () => eventQueueDrained(getContainer())
     })
 
     /** Medusa's view of a product: its variants and option values, as Payload should mirror them. */

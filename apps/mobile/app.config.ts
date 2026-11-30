@@ -77,10 +77,6 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   },
   plugins: [
     'expo-router',
-    // M5 checkout: Stripe's PaymentSheet. STRIPE_MERCHANT_IDENTIFIER (merchant.…) adds
-    // the Apple Pay entitlement once the owner registers one; unset, no entitlement
-    // is written. Google Pay stays off until the owner enables it in Stripe.
-    ['@stripe/stripe-react-native', { merchantIdentifier: process.env.STRIPE_MERCHANT_IDENTIFIER ?? '', enableGooglePay: false }],
     // Sentry (docs/observability/sentry.md): native SDK setup, and the debug
     // symbol and source map upload steps in the Xcode and Gradle builds.
     // Org and project come from the environment; the auth token is never
@@ -119,6 +115,21 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     ],
     'expo-image',
     'react-native-webgpu',
+    // Stripe PaymentSheet for physical-goods checkout (docs/adr/0015). Apple
+    // Pay needs a merchant id registered in the owner's Apple Developer
+    // account; with STRIPE_APPLE_MERCHANT_ID unset (the default) the plugin
+    // adds no Apple Pay entitlement. Never commit a real id here: set it in
+    // the build environment, e.g. merchant.com.example.atelier as a shape.
+    // disableSPM keeps the Stripe iOS SDK on CocoaPods: the app links static
+    // pods, and the plugin's Swift Package path needs dynamic frameworks.
+    [
+      '@stripe/stripe-react-native',
+      {
+        merchantIdentifier: process.env.STRIPE_APPLE_MERCHANT_ID ?? '',
+        enableGooglePay: true,
+        disableSPM: true,
+      },
+    ],
     // Native sign-in (W4b): the Apple sheet, the system browser for Google,
     // and the Keychain / Keystore for the session cookie.
     'expo-apple-authentication',

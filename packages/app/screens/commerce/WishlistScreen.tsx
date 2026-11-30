@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import type { StoreProductWithContent } from '@acme/commerce/types';
+import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
 import { Pressable, Text, View } from '@acme/ui/tw';

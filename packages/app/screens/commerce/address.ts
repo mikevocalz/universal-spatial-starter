@@ -1,4 +1,4 @@
-import type { StoreAddress } from '@acme/commerce/types';
+import type { StoreAddress } from '@acme/commerce/storefront/types';
 import { checkoutCopy } from '../../storefront/copy/checkout.ts';
 
 export interface AddressForm {

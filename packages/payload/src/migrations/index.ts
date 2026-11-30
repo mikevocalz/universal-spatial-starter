@@ -3,6 +3,7 @@ import * as migration_20261129_175334_two_factor from './20261129_175334_two_fac
 import * as migration_20261129_191019_storefront_content from './20261129_191019_storefront_content.ts';
 import * as migration_20261129_210657_service_accounts_and_product_sync from './20261129_210657_service_accounts_and_product_sync.ts';
 import * as migration_20261129_221608_medusa_customer_link from './20261129_221608_medusa_customer_link.ts';
+import * as migration_20261129_230636_commerce_stripe from './20261129_230636_commerce_stripe.ts';
 import * as migration_20261130_000224_m5_wishlists_drop_bags from './20261130_000224_m5_wishlists_drop_bags.ts';
 
 export const migrations = [
@@ -30,6 +31,11 @@ export const migrations = [
     up: migration_20261129_221608_medusa_customer_link.up,
     down: migration_20261129_221608_medusa_customer_link.down,
     name: '20261129_221608_medusa_customer_link',
+  },
+  {
+    up: migration_20261129_230636_commerce_stripe.up,
+    down: migration_20261129_230636_commerce_stripe.down,
+    name: '20261129_230636_commerce_stripe',
   },
   {
     up: migration_20261130_000224_m5_wishlists_drop_bags.up,
