@@ -5,7 +5,7 @@
  * `SplitView`, `SplitView.Column` (up to two), `SplitView.Inspector`.
  *
  * Android and web render this. iOS keeps expo-router's UISplitViewController
- * wrapper; apps/mobile chooses per platform (see README, "Platforms").
+ * wrapper; the app that mounts it chooses per platform (see README, "Platforms").
  *
  * It lays out the authored column children plus one detail pane: columns are
  * ordinary JSX, and the detail comes from the `detail` prop (apps/mobile

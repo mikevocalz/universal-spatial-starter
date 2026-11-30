@@ -1,0 +1,165 @@
+{
+  "name": "Subscription retention and churn",
+  "description": "Renewals, cancellations and expiries, and how long Studio+ members stay. Tiles built on server-verified events are trustworthy only when the backend sends them with POSTHOG_SERVER_KEY to a separate PostHog project.",
+  "tiles": [
+    {
+      "name": "Renewals, cancellations and expiries",
+      "description": "Server-verified lifecycle events per week. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscription_renewed",
+              "name": "subscription_renewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscription_cancelled",
+              "name": "subscription_cancelled",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscription_expired",
+              "name": "subscription_expired",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscription_restored",
+              "name": "subscription_restored",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Renewal retention",
+      "description": "Members activated in a month who renew in later months. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "RetentionQuery",
+          "dateRange": {
+            "date_from": "-365d"
+          },
+          "retentionFilter": {
+            "targetEntity": {
+              "id": "subscription_activated",
+              "name": "subscription_activated",
+              "type": "events"
+            },
+            "returningEntity": {
+              "id": "subscription_renewed",
+              "name": "subscription_renewed",
+              "type": "events"
+            },
+            "period": "Month",
+            "totalIntervals": 12,
+            "retentionType": "retention_first_time"
+          }
+        }
+      }
+    },
+    {
+      "name": "Cancellations by reason",
+      "description": "subscription_cancelled by reason. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscription_cancelled",
+              "name": "subscription_cancelled",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "breakdownFilter": {
+            "breakdown": "reason",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsPie"
+          }
+        }
+      }
+    },
+    {
+      "name": "Expiries by reason",
+      "description": "subscription_expired by reason, billing errors included. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscription_expired",
+              "name": "subscription_expired",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-180d"
+          },
+          "breakdownFilter": {
+            "breakdown": "reason",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsPie"
+          }
+        }
+      }
+    },
+    {
+      "name": "Renewal revenue",
+      "description": "Sum of revenue_minor on subscription_renewed, by currency. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscription_renewed",
+              "name": "subscription_renewed",
+              "math": "sum",
+              "math_property": "revenue_minor"
+            }
+          ],
+          "interval": "month",
+          "dateRange": {
+            "date_from": "-365d"
+          },
+          "breakdownFilter": {
+            "breakdown": "currency",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    }
+  ]
+}

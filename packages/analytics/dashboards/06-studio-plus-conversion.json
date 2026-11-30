@@ -1,0 +1,161 @@
+{
+  "name": "Studio+ subscription conversion",
+  "description": "From paywall to an active Studio+ membership, by placement and store. Tiles built on server-verified events are trustworthy only when the backend sends them with POSTHOG_SERVER_KEY to a separate PostHog project.",
+  "tiles": [
+    {
+      "name": "Paywall to activation",
+      "description": "Paywall view, subscription checkout, server-verified activation, within 7 days. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them. It joins app events with server events, which a separate server project does not hold, so read it as indicative.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "FunnelsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "paywall_viewed",
+              "name": "paywall_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscription_checkout_started",
+              "name": "subscription_checkout_started",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "subscription_activated",
+              "name": "subscription_activated",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "funnelsFilter": {
+            "funnelWindowInterval": 7,
+            "funnelWindowIntervalUnit": "day",
+            "funnelVizType": "steps",
+            "funnelOrderType": "ordered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Paywall views by placement",
+      "description": "Where people meet the paywall.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "paywall_viewed",
+              "name": "paywall_viewed",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "placement",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    },
+    {
+      "name": "Activations by store",
+      "description": "App Store, Google Play and web activations. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscription_activated",
+              "name": "subscription_activated",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "breakdownFilter": {
+            "breakdown": "store",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Activations by period",
+      "description": "Annual against monthly plans. Trustworthy only when server events are sent with POSTHOG_SERVER_KEY to a separate project; with the shared public key anyone can forge them.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "subscription_activated",
+              "name": "subscription_activated",
+              "math": "total"
+            }
+          ],
+          "interval": "week",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "breakdownFilter": {
+            "breakdown": "period",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Premium features chosen",
+      "description": "premium_feature_selected by feature.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "premium_feature_selected",
+              "name": "premium_feature_selected",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "feature",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsTable"
+          }
+        }
+      }
+    }
+  ]
+}

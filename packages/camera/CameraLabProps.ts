@@ -1,6 +1,6 @@
 /**
- * Props for {@link CameraLab}, the full-screen Camera Lab overlay opened by
- * the raised Scan button.
+ * Props for {@link CameraLab}, the full-screen Camera Lab overlay. It opens
+ * from the "Scan with Camera Lab" button on the Native lab.
  */
 export interface CameraLabProps {
   /** Overlay visibility. The camera session exists only while open is true. */

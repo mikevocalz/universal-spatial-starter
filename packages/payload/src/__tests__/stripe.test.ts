@@ -141,16 +141,18 @@ describe('admin Health', () => {
     assert.equal(hostile.find((r) => r.provider === 'medusa')?.dashboardUrl, null);
   });
 
-  it('checks POSTHOG_SERVER_KEY, and reports a shared key when only the public key is set', () => {
+  it('checks POSTHOG_SERVER_KEY, reports a shared key with only the web key, and nothing with only the app key', () => {
     const posthog = (env: Record<string, string>) => providerHealth(env).find((r) => r.provider === 'posthog');
     const server = posthog({ POSTHOG_SERVER_KEY: 'fake-server-key' });
     assert.equal(server?.status, 'configured');
     assert.equal(server?.detail, 'POSTHOG_SERVER_KEY is set.');
-    for (const name of ['NEXT_PUBLIC_POSTHOG_KEY', 'EXPO_PUBLIC_POSTHOG_KEY']) {
-      const shared = posthog({ [name]: 'fake-public-key' });
-      assert.equal(shared?.status, 'configured', name);
-      assert.match(shared?.detail ?? '', /^Shared key\b/, name);
-    }
+    const shared = posthog({ NEXT_PUBLIC_POSTHOG_KEY: 'fake-public-key' });
+    assert.equal(shared?.status, 'configured');
+    assert.match(shared?.detail ?? '', /^Shared key\b/);
+    // The server never falls back to the Expo key, so it alone sends nothing.
+    const appOnly = posthog({ EXPO_PUBLIC_POSTHOG_KEY: 'fake-public-key' });
+    assert.equal(appOnly?.status, 'unconfigured');
+    assert.match(appOnly?.detail ?? '', /^Only the app key/);
     assert.match(posthog({ POSTHOG_SERVER_KEY: 'fake-server-key', NEXT_PUBLIC_POSTHOG_KEY: 'fake-public-key' })?.detail ?? '', /^POSTHOG_SERVER_KEY/);
     // A name no code reads does not count.
     assert.equal(posthog({ POSTHOG_API_KEY: 'fake-key' })?.status, 'unconfigured');

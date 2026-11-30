@@ -22,7 +22,7 @@ test('the shipped registry is well formed', () => {
   assert.deepEqual(registryProblems(), []);
 });
 
-test('live routes: the starter labs, the W1 direction renders, the five tab roots, the three header actions, the account sign-in screens and the product page', () => {
+test('live routes: the starter labs, the W1 direction renders, the five tab roots, the three header actions, the account sign-in screens, membership, Analytics and privacy and the product page', () => {
   const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive',
@@ -30,6 +30,8 @@ test('live routes: the starter labs, the W1 direction renders, the five tab root
     '/shop', '/spaces', '/showroom', '/inbox', '/account',
     '/search', '/bag', '/notifications',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
+    '/account/membership', '/account/membership/plans',
+    '/account/privacy',
     '/products/[slug]',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
@@ -145,13 +147,16 @@ test('registryProblems catches malformed entries', () => {
   }
 });
 
-test('the sign-in screens sit in the Account tab stack, not the root stack', () => {
+test('the sign-in and account screens sit in the Account tab stack, not the root stack', () => {
   assert.deepEqual(tabStackScreens('account'), [
     { name: 'sign-in', title: 'Sign in' },
     { name: 'sign-up', title: 'Create an account' },
     { name: 'verify-email', title: 'Check your email' },
     { name: 'forgot-password', title: 'Reset password' },
     { name: 'reset-password', title: 'New password' },
+    { name: 'membership', title: 'Membership' },
+    { name: 'membership/plans', title: 'Studio+' },
+    { name: 'privacy', title: 'Analytics and privacy' },
   ]);
   assert.equal(isInTabStack('/account/sign-in'), true);
   assert.equal(isInTabStack('/account'), false);

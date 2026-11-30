@@ -1,0 +1,173 @@
+{
+  "name": "Engagement",
+  "description": "How much people use the app: active people, the screens and pages they open, and the discovery actions they take.",
+  "tiles": [
+    {
+      "name": "Daily, weekly and monthly active people",
+      "description": "Distinct people with any event.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": null,
+              "name": "All events",
+              "math": "dau"
+            },
+            {
+              "kind": "EventsNode",
+              "event": null,
+              "name": "All events",
+              "math": "weekly_active"
+            },
+            {
+              "kind": "EventsNode",
+              "event": null,
+              "name": "All events",
+              "math": "monthly_active"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-90d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Top native screens",
+      "description": "expo-router screen views by route name.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$screen",
+              "name": "$screen",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$screen_name",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsTable"
+          }
+        }
+      }
+    },
+    {
+      "name": "Top web pages",
+      "description": "App Router page views by path.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "$pageview",
+              "name": "$pageview",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "$pathname",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsTable"
+          }
+        }
+      }
+    },
+    {
+      "name": "Discovery actions",
+      "description": "Showroom and product views, searches and wishlist saves.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "showroom_viewed",
+              "name": "showroom_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "product_viewed",
+              "name": "product_viewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "product_searched",
+              "name": "product_searched",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "wishlist_item_added",
+              "name": "wishlist_item_added",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "trendsFilter": {
+            "display": "ActionsLineGraph"
+          }
+        }
+      }
+    },
+    {
+      "name": "Variant picks by type",
+      "description": "Material, size, finish and colour choices on products.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "product_variant_selected",
+              "name": "product_variant_selected",
+              "math": "total"
+            }
+          ],
+          "interval": "day",
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "breakdownFilter": {
+            "breakdown": "variant_type",
+            "breakdown_type": "event"
+          },
+          "trendsFilter": {
+            "display": "ActionsBar"
+          }
+        }
+      }
+    }
+  ]
+}

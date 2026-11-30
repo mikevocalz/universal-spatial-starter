@@ -52,6 +52,10 @@ export const accountCopy = {
   signOut: 'Sign out',
   signOutBody: 'Signing out empties the bag on this device. Your account keeps a copy.',
   signingOut: 'Signing out',
+
+  /** The row that opens Analytics and privacy (same words as its registry label and screen title). Works signed in or out. */
+  privacyRow: 'Analytics and privacy',
+  privacyRowNote: 'Choose whether usage data is shared, and see what it covers.',
 } as const;
 
 export const signInCopy = {

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-// Unknown paths land on Showcase; the starter has exactly five routes.
+// Unknown paths redirect to the root route.
 export default function NotFound() {
   redirect('/');
 }

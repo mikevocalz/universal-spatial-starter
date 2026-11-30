@@ -1,0 +1,159 @@
+# Environments and variables
+
+**Nothing is required to run the storefront.** The web app, the native app and Storybook all boot with an empty environment. The backend (Payload and Better Auth at `/payload-api`, the admin, and Medusa) needs a local Postgres; see [Backend](BACKEND.md). This page covers the three environments, where values live in each, and every variable the stack reads today or will read in later waves.
+
+## The three environments
+
+| `APP_ENV` | Used for | Web (Vercel) | Native (EAS) | Local file you fill in |
+| --- | --- | --- | --- | --- |
+| `development` (default) | Your machine | — | `development` profile | `.env.local` |
+| `staging` | Internal testing on real infrastructure | Preview deployments | `preview` profile (internal distribution) | `.env.staging.local` |
+| `production` | Customers | Production deployment | `production` profile (stores) | `.env.production.local` |
+
+Each environment has a committed template at the repository root with every variable and safe placeholder values:
+
+- [`.env.example`](../.env.example) (development)
+- [`.env.staging.example`](../.env.staging.example)
+- [`.env.production.example`](../.env.production.example)
+
+```bash
+pnpm env:init              # .env.example            → .env.local
+pnpm env:init staging      # .env.staging.example    → .env.staging.local
+pnpm env:init production   # .env.production.example → .env.production.local
+```
+
+`env:init` never overwrites a file you already have. The `.local` files are gitignored, and CI fails if any `.env` file other than a template is committed.
+
+> [!WARNING]
+> Staging and production secrets belong in the host, not in a file: [Vercel environment variables](https://vercel.com/docs/environment-variables) for the web, [EAS environment variables](https://docs.expo.dev/eas/environment-variables/) for native builds. Keep a local staging or production file only to build against that environment from your machine.
+
+## How values are loaded
+
+Both apps call [`tooling/env.mjs`](../tooling/env.mjs) before they start: `apps/web/scripts/next.mjs` before Next.js, and `apps/mobile/app.config.ts` when Expo reads the config. It picks the environment, then reads files from the **repository root**, first match wins:
+
+1. `.env.<APP_ENV>.local`
+2. `.env.<APP_ENV>`
+3. `.env.local` (development only)
+4. `.env`
+
+`apps/admin-vite` reads only the root `.env` and `.env.local` (Node's `--env-file-if-exists` in its `dev` and `preview` scripts), and `apps/medusa` reads its own `apps/medusa/.env`; on a host, both take their values from the host.
+
+A variable already set in the shell or by the host is never replaced, so `APP_ENV=staging FOO=bar pnpm build:web` and the values Vercel or EAS inject always win. Values are read literally; `$OTHER_VAR` is not expanded.
+
+When `APP_ENV` is not set, it follows the host: Vercel Production and the EAS `production` profile mean `production`; Vercel Preview and the EAS `preview` profile mean `staging`; anything else is `development`. `apps/mobile/eas.json` also sets `APP_ENV` and the matching EAS `environment` on each profile. On Vercel, setting `APP_ENV` explicitly for Preview and Production is optional but makes the choice visible.
+
+Turborepo passes `APP_ENV`, `VERCEL_ENV` and `EAS_BUILD_PROFILE` through to every task and includes them in its cache key (`globalEnv` in [`turbo.json`](../turbo.json)), so `pnpm build` infers the same environment as a direct app build. The root `.env*` files are build inputs, so changing one rebuilds too.
+
+> [!WARNING]
+> Anything prefixed `EXPO_PUBLIC_` or `NEXT_PUBLIC_` is inlined into the client bundle and readable by anyone who has the app. Never put a server secret behind those prefixes.
+
+## Variables the starter reads today
+
+### URLs and flags
+
+| Variable | Read in | What it does |
+| --- | --- | --- |
+| `APP_ENV` | `tooling/env.mjs` | `development`, `staging` or `production`. Picks the env files |
+| `ATELIER_LABS` | `apps/web/lib/labs.ts` | `1` keeps the Starter labs on in a production web build. Labs are always on in development |
+| `NEXT_PUBLIC_SITE_URL` | `packages/payload` (Better Auth) | The storefront's public URL. Better Auth trusts it as an origin |
+| `EXPO_PUBLIC_APP_URL` | Not read yet | The URL the native app links back to |
+
+### Spatial and headsets (`apps/mobile`)
+
+| Variable | Needed for | Notes |
+| --- | --- | --- |
+| `EXPO_PUBLIC_REACTVISION_API_KEY` | Viro rooms and replication (co-location) | Client-side project credential from [ReactVision](https://reactvision.xyz/), passed to the `@reactvision/react-viro` config plugin at prebuild. Every screen works without it |
+| `EXPO_PUBLIC_REACTVISION_PROJECT_ID` | Same | |
+| `EXPO_PUBLIC_REACTVISION_ENDPOINT` | Same | Defaults to `https://platform.reactvision.xyz` |
+| `EXPO_PUBLIC_META_QUEST_APP_ID` | Quest builds that use platform services | Falls back to `META_QUEST_APP_ID`. From the [Meta Horizon developer dashboard](https://developers.meta.com/horizon/manage/) |
+| `PICO_APP_ID` | **Any `picoDebug` build you install on a headset** | PICO OS shows an entitlement dialog and quits without a real id. The build itself succeeds without one, which is how CI builds it. From the [PICO developer platform](https://developer.picoxr.com/) |
+
+### Build and tooling
+
+| Variable | What it does | Read in |
+| --- | --- | --- |
+| `NEXT_DIST_DIR` | Writes a Next build somewhere other than `.next`, so a second build does not replace the one being served. Must stay inside `apps/web` | `apps/web/next.config.ts` |
+| `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH`, `EXPO_UNSTABLE_TREE_SHAKING` | Expo tree shaking for production bundles. Already `1` in `apps/mobile/metro.config.js`, `eas.json` and CI | `apps/mobile/metro.config.js` |
+| `RIVE_RUNTIME_IOS_VERSION` | Overrides the RiveRuntime pod version | `apps/mobile/plugins/withNitroV1Pods.js` |
+| `STORYBOOK_TREEMAP` | Path for a bundle treemap of the Storybook build | `apps/storybook/.storybook/main.ts` |
+| `EXPO_MODULES_SCAN_TIMEOUT_MS` | Raises the autolinking scan timeout on slow disks | `patches/expo-modules-autolinking@58.1.0.patch` |
+
+## Analytics and error monitoring
+
+The owner chose [PostHog](https://posthog.com/) for product analytics and [Sentry](https://sentry.io/) for error monitoring (2026-11-29). Sentry is built: `packages/observability` wires it into web, the web server and the native apps, and [docs/observability/sentry.md](observability/sentry.md) has the setup. PostHog is built in `packages/analytics` ([docs/analytics/posthog.md](analytics/posthog.md)). With no key or DSN set, both stay off. `APP_ENV` is the Sentry `environment` and picks the sampling defaults, so there is no separate variable for it.
+
+| Variable | Read by | Secret | Notes |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Web | No | Project API key (starts `phc_`). Host `https://us.i.posthog.com` or `https://eu.i.posthog.com`. [Next.js guide](https://posthog.com/docs/libraries/next-js) |
+| `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` | iOS, Android, Quest, PICO | No | Same project key. [React Native guide](https://posthog.com/docs/libraries/react-native) |
+| `POSTHOG_SERVER_KEY`, `POSTHOG_SERVER_HOST` | Server events (`@acme/analytics/server`: `purchase_*`, `subscription_*`) | Server-only | Key of a separate project only the backend writes to. Empty, the server falls back to `NEXT_PUBLIC_POSTHOG_KEY` and the admin Health view reports a shared key, since anyone holding the public key could send look-alike revenue events. [Node.js guide](https://posthog.com/docs/libraries/node) |
+| `POSTHOG_PROJECT_ID`, `POSTHOG_REGION` | Admin Health view (`packages/payload/src/admin/providers.ts`) | No | The numeric project id and `eu` for the EU cloud (empty is `us`). Only build the dashboard link |
+| `NEXT_PUBLIC_SENTRY_DSN` | Web (browser and server) | No | DSN of the `atelier-web` project. Without it, Sentry is left out of the web build. [Next.js guide](https://docs.sentry.io/platforms/javascript/guides/nextjs/) |
+| `EXPO_PUBLIC_SENTRY_DSN` | Native apps | No | DSN of the `atelier-mobile` project. [Expo guide](https://docs.sentry.io/platforms/react-native/manual-setup/expo/) |
+| `SENTRY_DSN` | Web server and edge | No | Optional. Falls back to `NEXT_PUBLIC_SENTRY_DSN` |
+| `SENTRY_ORG`, `SENTRY_PROJECT` | Builds (source-map and debug-file upload) | No | Org slug, and `atelier-web` on Vercel or `atelier-mobile` in EAS |
+| `SENTRY_AUTH_TOKEN` | Builds (source-map and debug-file upload) | **Yes** | Scopes `project:releases` and `org:read`. Set it in Vercel as Sensitive and as an EAS secret only. Without it, the upload step is skipped. [Auth tokens](https://docs.sentry.io/account/auth-tokens/) |
+| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`, `SENTRY_TRACES_SAMPLE_RATE`, `EXPO_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`, `EXPO_PUBLIC_SENTRY_PROFILES_SAMPLE_RATE` | Browser, web server, native | No | Optional, 0 to 1. Empty keeps the default: 1.0 in development, 0.5 in staging, 0.1 in production. [Sampling](../packages/observability/README.md#sampling) |
+
+Use a separate PostHog project and separate Sentry projects for production, so staging traffic never mixes with customer data.
+
+## Payload and Better Auth (built in W4a)
+
+[`packages/payload`](../packages/payload) reads these. Both `apps/web` (for the storefront) and `apps/admin-vite` (for the admin) serve its API at `/payload-api`, so both hosts need them. Every one is server-only unless its name starts with `EXPO_PUBLIC_`; [Backend](BACKEND.md) covers setup.
+
+| Group | Variables | Development | Staging and production |
+| --- | --- | --- | --- |
+| Database | `DATABASE_URL` | Local Postgres, already set in `.env.example` | The pooled string of that environment's [Neon branch](https://neon.com/docs/introduction/branching) (host ends in `-pooler`). Migrations use the direct string; see [Backend](BACKEND.md) |
+| Payload | `PAYLOAD_SECRET`, `PAYLOAD_PUSH` | Secret optional. `PAYLOAD_PUSH=true` pushes schema without a migration | Secret required (`openssl rand -base64 32`). `PAYLOAD_PUSH=true` is refused |
+| Better Auth | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `AUTH_NATIVE_APP_ORIGIN`, `AUTH_REQUIRE_EMAIL_VERIFICATION` | Secret optional. URL defaults to `http://localhost:3000` | Secret required, URL must be https. `AUTH_NATIVE_APP_ORIGIN` defaults to `spatialstarter://` and must match the app scheme |
+| Admin | `ADMIN_URL`, `ADMIN_SEED_PASSWORD` | `ADMIN_URL` defaults to `http://localhost:5174`. Set `ADMIN_SEED_PASSWORD` only for one `seed:admin` run that creates an account | `ADMIN_URL` is `apps/admin-vite`'s public origin. Never leave `ADMIN_SEED_PASSWORD` set |
+| Medusa link | `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_ADMIN_URL`, `MEDUSA_REGION_ID` | Optional. Unset, the customer link answers 503 and the product's "Price and stock" panel says Medusa is not connected | Medusa's server origin and the web channel's `pk_` key, which is public by design. `@acme/commerce` reads the same names on the server; `MEDUSA_REGION_ID` picks the pricing region (empty is Medusa's default) |
+| Email (Resend) | `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | Optional | A key per environment. [Resend API keys](https://resend.com/docs/dashboard/api-keys/introduction) |
+| Apple sign-in | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_IDENTIFIER` | Off until set | [Apple service ids](https://developer.apple.com/account/resources/identifiers/list/serviceId) |
+| Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID` | Off until set | [Google credentials](https://console.cloud.google.com/apis/credentials) |
+| Native sign-in (`apps/mobile`, public) | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_PASSKEY_RP_ID` | Empty hides the Google and passkey buttons on native | The same Google client ids as the server's. The passkey domain must serve `apple-app-site-association` and `assetlinks.json` for the app |
+| Stripe customers ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md)) | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOKS_SIGNING_SECRET`, `STRIPE_CREATE_CUSTOMER_ON_SIGN_UP`, `STRIPE_ALLOW_LIVE_MODE` | Optional; set the key and the signing secret together. Test-mode keys only (`sk_test_` or a restricted `rk_test_`); a live key keeps Stripe off | The same Stripe account and mode as Medusa's key. The signing secret is the one for `/payload-api/auth/stripe/webhook`, which takes `customer.*` events only. A live key needs `STRIPE_ALLOW_LIVE_MODE=true`. `STRIPE_CREATE_CUSTOMER_ON_SIGN_UP=true` creates the customer at sign-up instead of at the first checkout. [Stripe API keys](https://docs.stripe.com/keys), [webhooks](https://docs.stripe.com/webhooks) |
+| Admin Health links | `REVENUECAT_PROJECT_ID` (with the Sentry and PostHog ids above) | Optional | Only build the Health view's dashboard links; nothing else reads them |
+| Media (Bunny) | `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_PASSWORD`, `BUNNY_STORAGE_REGION`, `BUNNY_CDN_URL` | Off until set | Zone, password and CDN URL required; a zone per environment. [Bunny Storage API](https://docs.bunny.net/reference/storage-api) |
+
+Staging builds run with `NODE_ENV=production`, so staging gets the production checks. In production `ADMIN_URL` has no default. In every environment, Payload refuses to start if a server-only value sits under a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` name, and a test fails if any file names a public database variable.
+
+## Commerce (`packages/commerce`)
+
+The storefront's cart and checkout ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md), [packages/commerce/README.md](../packages/commerce/README.md)). All public by design. With no Medusa values, the in-memory demo store answers and the UI says it is a demo; with only one of the URL and key set, commerce reports an error instead of showing demo data.
+
+| Variable | Read by | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDUSA_REGION_ID` | Web | Medusa's origin (https, or http for a local backend), the web sales channel's `pk_` key, an optional region |
+| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDUSA_REGION_ID` | iOS, Android, Quest, PICO | The same, with the app sales channel's key |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Web (Payment Element) | `pk_test_` only. A `pk_live_` key is refused unless the app opts in with `allowLive`. [Stripe API keys](https://docs.stripe.com/keys) |
+| `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Native (PaymentSheet) | Same rule |
+| `STRIPE_APPLE_MERCHANT_ID` | `apps/mobile/app.config.ts` at prebuild | Apple Pay merchant id registered in your Apple Developer account. Empty adds no Apple Pay entitlement. Never commit a real one. [Apple Pay with Stripe](https://docs.stripe.com/apple-pay?platform=react-native) |
+
+## Medusa (`apps/medusa/.env`)
+
+Medusa keeps its own file and its own database. [`apps/medusa/.env.example`](../apps/medusa/.env.example) lists every variable with its default: `DATABASE_URL` (a database that is never Payload's), `REDIS_URL`, `JWT_SECRET` and `COOKIE_SECRET` (required in production), the CORS origins, `MEDUSA_WORKER_MODE`, the Better Auth JWKS settings that let Medusa trust a storefront sign-in, Stripe (`STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`; test keys only unless `STRIPE_LIVE_MODE=true`), and the Payload sync key. [ADR 0012](adr/0012-medusa-backend.md) explains each.
+
+## Planned for later waves
+
+No code reads these yet. They are in the templates so each environment can be provisioned ahead of time.
+
+| Group | Variables | Differs per environment | Where to get it |
+| --- | --- | --- | --- |
+| Subscriptions (RevenueCat) | `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` (starts `appl_`), `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` (starts `goog_`), `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` (Web Billing: sandbox key `rcb_sb_` outside production), `REVENUECAT_SECRET_API_KEY`, `REVENUECAT_WEBHOOK_AUTH_HEADER` | Web key and webhook | [RevenueCat API keys](https://www.revenuecat.com/docs/projects/authentication), [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk), [webhooks](https://www.revenuecat.com/docs/integrations/webhooks) |
+| Video calls (Fishjam) | `FISHJAM_ID`, `FISHJAM_MANAGEMENT_TOKEN` | Yes | [Fishjam docs](https://fishjam.swmansion.com/docs) |
+| Push (Expo) | `EXPO_ACCESS_TOKEN`, only if push security is on in your Expo account | No | [Sending notifications](https://docs.expo.dev/push-notifications/sending-notifications/) |
+
+RevenueCat sells the Studio+ subscription (DECISIONS.md #8) and Stripe sells the furniture; the two never share a checkout. The RevenueCat public keys are meant to ship in the client. Whether RevenueCat purchases work on the Quest and PICO builds, which have no Google Play billing, is not verified.
+
+### Per platform, in short
+
+| Platform | Reads |
+| --- | --- |
+| Web (`apps/web`) | `NEXT_PUBLIC_*` (site URL, Medusa, Stripe, RevenueCat Web, PostHog, Sentry), `ATELIER_LABS`, the Sentry upload variables at build time, and every Payload and Better Auth variable, because it serves `/payload-api` |
+| iOS and Android apps (`apps/mobile`) | `EXPO_PUBLIC_*` (app URL, Google and passkey sign-in, Medusa, Stripe, RevenueCat, PostHog, Sentry, ReactVision), plus `STRIPE_APPLE_MERCHANT_ID` and the Sentry upload variables at build time. iOS uses the RevenueCat `appl_` key, Android the `goog_` key |
+| Quest and PICO | The Android set, plus `EXPO_PUBLIC_META_QUEST_APP_ID` or `PICO_APP_ID` |
+| Admin (`apps/admin-vite`) | Every Payload and Better Auth variable, plus `ADMIN_URL` |
+| Medusa (`apps/medusa`) | Its own `apps/medusa/.env` |
+
+[Back to the docs index](README.md)
