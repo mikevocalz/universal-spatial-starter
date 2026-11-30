@@ -16,6 +16,7 @@ type InjectedDependencies = {
 type StagedEvent = { name: string; data: EventJobData; opts: EmitJobOptions }
 
 const DEFAULT_QUEUE = "medusa-events"
+const EVENT_BATCH = 4
 // Defaults where this bus departs from the Redis bus (attempts: 1 there):
 // a failing subscriber runs three times with exponential backoff, and an
 // event that still fails goes to the dead-letter queue instead of vanishing.
@@ -260,15 +261,19 @@ export default class PostgresEventBusService extends AbstractEventBusModuleServi
       this.queueName_,
       {
         perJobResults: true,
-        batchSize: 1,
-        localConcurrency: Math.max(1, this.options_.concurrency ?? 2),
+        // A worker waits a polling interval after a fetch that was not full,
+        // so one-job batches cap it at two events a second. Batches handled
+        // side by side, fetched back to back while they come back full, keep
+        // up with a catalog import's thousand events. The batch is also the
+        // number of subscribers running at once, and each may hold one of
+        // Medusa's pooled connections for a whole Locking Module execute(),
+        // so it stays well under MEDUSA_DB_POOL_MAX (BullMQ ran one at a time).
+        batchSize: Math.max(1, this.options_.concurrency ?? EVENT_BATCH),
+        burstWhenBatchFull: true,
+        localConcurrency: 1,
         pollingIntervalSeconds: Math.max(0.5, this.options_.pollingIntervalSeconds ?? 0.5),
       },
-      async (jobs: Job<EventJobData>[]): Promise<JobResult[]> => {
-        const results: JobResult[] = []
-        for (const job of jobs) results.push(await this.handle(job))
-        return results
-      }
+      async (jobs: Job<EventJobData>[]): Promise<JobResult[]> => Promise.all(jobs.map((job) => this.handle(job)))
     )
   }
 

@@ -22,7 +22,7 @@ export type EventBusPostgresOptions = PgInfraModuleOptions & {
   queueName?: string
   /** Defaults for every emitted event; an emit's own options win. */
   jobOptions?: EmitJobOptions
-  /** Events one worker process handles at once. */
+  /** Events one worker process handles at once (default 4; keep it below MEDUSA_DB_POOL_MAX). */
   concurrency?: number
   /** Seconds between polls when no job is waiting. pg-boss's minimum is 0.5. */
   pollingIntervalSeconds?: number

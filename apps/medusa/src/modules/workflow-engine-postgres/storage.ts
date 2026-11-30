@@ -16,9 +16,10 @@ import {
 import type { Logger, ModulesSdkTypes } from "@medusajs/framework/types"
 import { isDefined, isPresent, MedusaError, promiseAll, TransactionState, TransactionStepState } from "@medusajs/framework/utils"
 import { CronExpressionParser } from "cron-parser"
-import type { Job, PgBoss } from "../../infra/postgres/pg-boss"
+import type { Job, JobResult, PgBoss } from "../../infra/postgres/pg-boss"
 
 import { INFRA_SCHEMA } from "../../infra/postgres/config"
+import { jobUuid } from "../../infra/postgres/ids"
 import { removeKeyedIfPending, sendKeyed } from "../../infra/postgres/jobs"
 import type { PgInfra } from "../../infra/postgres/runtime"
 
@@ -181,28 +182,42 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
     if (!this.isWorkerMode_) return
     const boss = await this.queues()
     const allowedJobs = new Set<string>([JobType.RETRY, JobType.STEP_TIMEOUT, JobType.TRANSACTION_TIMEOUT])
+    // Batches handled side by side; see the event bus for why batch size 1
+    // is slow and why the batch stays small.
     const work = {
-      batchSize: 1,
-      localConcurrency: Math.max(1, this.options_.concurrency ?? 2),
+      batchSize: Math.max(1, this.options_.concurrency ?? 3),
+      burstWhenBatchFull: true,
+      localConcurrency: 1,
       pollingIntervalSeconds: Math.max(0.5, this.options_.pollingIntervalSeconds ?? 0.5),
     }
+    // Per-job results: one job that throws is retried alone, not with its batch.
+    const settle = async (job: { id: string }, run: () => Promise<void>): Promise<JobResult> => {
+      try {
+        await run()
+        return { id: job.id, status: "completed" }
+      } catch (error) {
+        if (SkipExecutionError.isSkipExecutionError(error as Error)) return { id: job.id, status: "completed" }
+        this.logger_.warn(`[workflow-engine-postgres] job ${job.id} failed: ${(error as Error).message}`)
+        return { id: job.id, status: "failed", output: { message: (error as Error).message } }
+      }
+    }
     this.workerIds_.push(
-      await boss.work<TransactionJobData & { type: JobType }>(this.queueName, work, async (jobs) => {
-        for (const job of jobs) {
-          this.logger_.debug?.(`executing job ${job.data.type} for ${job.data.workflowId} from queue ${this.queueName}`)
-          if (!allowedJobs.has(job.data.type)) continue
-          try {
-            await this.executeTransaction(job.data.workflowId, job.data.transactionId, job.data.transactionMetadata)
-          } catch (error) {
-            if (!SkipExecutionError.isSkipExecutionError(error as Error)) throw error
-          }
-        }
-      })
+      await boss.work<TransactionJobData & { type: JobType }>(this.queueName, { ...work, perJobResults: true }, async (jobs) =>
+        Promise.all(
+          jobs.map((job) =>
+            settle(job, async () => {
+              this.logger_.debug?.(`executing job ${job.data.type} for ${job.data.workflowId} from queue ${this.queueName}`)
+              if (!allowedJobs.has(job.data.type)) return
+              await this.executeTransaction(job.data.workflowId, job.data.transactionId, job.data.transactionMetadata)
+            })
+          )
+        )
+      )
     )
     this.workerIds_.push(
-      await boss.work<ScheduleJobData>(this.jobQueueName, work, async (jobs) => {
-        for (const job of jobs) await this.runScheduledJob(job)
-      })
+      await boss.work<ScheduleJobData>(this.jobQueueName, { ...work, perJobResults: true }, async (jobs) =>
+        Promise.all(jobs.map((job) => settle(job, () => this.runScheduledJob(job))))
+      )
     )
     this.infra_.startSweeper()
     this.cleaner_ = setInterval(() => {
@@ -556,9 +571,10 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
   private async enqueueScheduleRun(boss: PgBoss, jobId: string, options: SchedulerOptions, from = Date.now()) {
     const runAt = this.nextRunAt(options, from)
     const data: ScheduleJobData = { jobId, scheduledFor: new Date(runAt).toISOString(), optionsHash: optionsHash(options) }
-    // The key names the slot, so every instance that schedules the same job
-    // for the same moment queues it once.
-    await sendKeyed(boss, this.jobQueueName, `${JobType.SCHEDULE}:${jobId}:${runAt}`, data, { startAfter: new Date(runAt) })
+    // The id names the slot, so every instance that schedules the same job
+    // for the same moment queues it once, and a slot that already ran (a
+    // worker restarting inside it) is never queued again.
+    await boss.send(this.jobQueueName, data, { id: jobUuid(`${JobType.SCHEDULE}:${jobId}:${runAt}`), startAfter: new Date(runAt) })
   }
 
   async schedule(jobDefinition: string | { jobId: string }, schedulerOptions: SchedulerOptions): Promise<void> {

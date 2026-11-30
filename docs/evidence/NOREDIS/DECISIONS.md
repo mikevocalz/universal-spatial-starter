@@ -46,3 +46,5 @@ All were past pnpm's 24-hour release-age gate on 2026-11-29, so `docs/DEPENDENCI
 | F2 | Staff token revocation: a denylist of `auth_identity_id`s checked in an admin middleware. |
 | F3 | pg-boss LISTEN/NOTIFY wakeups through the existing listener (`IDatabase.listen`), if sub-second event latency is ever needed. |
 | F4 | A redrive command for `medusa-events-failed` (`boss.redrive`) in the runbook's tooling. |
+| F5 | `permissions: contents: read` at the top of `.github/workflows/ci.yml` (security review note). |
+| F6 | When a release adds a payment provider, Medusa's boot registers it and two instances booting together collide ("Payment provider with id … already exists"). Medusa's behaviour, with or without Redis; the runbook says to start one instance first. |

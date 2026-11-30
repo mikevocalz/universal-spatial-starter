@@ -10,7 +10,7 @@ How the Postgres-only Medusa ([ADR 0013](../adr/0013-medusa-on-postgres-only.md)
 | Infrastructure pool: event bus, workflow storage, pg-boss, caches | `MEDUSA_INFRA_POOL_MAX` | 8 | `DATABASE_URL` (pooled) |
 | LISTEN/NOTIFY for workflow notifications | one per process | 1 | `DATABASE_URL_UNPOOLED` (direct) |
 
-So one process opens at most `MEDUSA_DB_POOL_MAX + MEDUSA_INFRA_POOL_MAX + 1` connections, 19 with the defaults. The infrastructure pool serves at most 6 job handlers at once (2 per queue) plus the sweeper and polling, which is why it defaults to 8. Verification item 8 holds three processes to `3 × (4 + 4 + 1)` under 300 concurrent requests and checks `pg_stat_activity`.
+So one process opens at most `MEDUSA_DB_POOL_MAX + MEDUSA_INFRA_POOL_MAX + 1` connections, 19 with the defaults. One worker process runs at most 4 event subscribers and 3 jobs per workflow queue at once. A subscriber can hold one of Medusa's pooled connections for a whole Locking Module `execute()`, so those counts stay below `MEDUSA_DB_POOL_MAX`; raise them together, never one without the other. The infrastructure pool (8) covers the job bookkeeping, the sweeper and polling. Verification item 8 holds three processes to `3 × (4 + 4 + 1)` under 300 concurrent requests and checks `pg_stat_activity`.
 
 ### Against Neon
 

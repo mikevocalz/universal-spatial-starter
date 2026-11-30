@@ -314,12 +314,13 @@ describe("5b. scheduled jobs", () => {
     const ids = rows.map((r) => r.job_id)
     expect(ids).toEqual(expect.arrayContaining(["job-cancel-expired-authorizations", "job-release-expired-delivery-holds", "job-infra-probe-tick"]))
     for (const id of ["job-cancel-expired-authorizations", "job-release-expired-delivery-holds"]) {
-      const [next] = await sql<{ n: number }>(
+      // A run queued for its next slot (or running now, with the one after it queued).
+      const next = await sql<{ state: string; start_after: Date }>(
         cluster.database,
-        `select count(*)::int as n from medusa_jobs.job where name = 'medusa-workflows-jobs' and data->>'jobId' = $1 and state = 'created'`,
+        `select state, start_after from medusa_jobs.job where name = 'medusa-workflows-jobs' and data->>'jobId' = $1 and state in ('created', 'active')`,
         [id]
       )
-      expect(next!.n).toBe(1)
+      expect(next.filter((j) => j.state === "created")).toHaveLength(1)
     }
   })
 
