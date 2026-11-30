@@ -175,6 +175,21 @@ Exactly three. Each has its own secret. No other webhook is served for these pro
 
 Stripe webhook setup: [Stripe webhooks](https://docs.stripe.com/webhooks).
 
+### Webhook failures in Sentry
+
+A webhook that fails is rolled back, recorded as `failed` and answered with a 5xx, and both endpoints also report it to Sentry under the `webhooks` domain, with the provider, event type and event id as context and a scrubbed message (`sentryOnError` in [hooks.ts](../../packages/payload/src/hooks.ts)). It goes through `@acme/observability`'s hub, so it sends only where the web server started Sentry with a DSN; the admin and `reconcile:entitlements` do not start Sentry, so their failures are only in `webhook-events` and the script's output.
+
+- [ ] The money-path alert in [alerts.md](../observability/alerts.md) includes the `webhooks` domain.
+
+### Server events to PostHog (owner decision)
+
+The RevenueCat webhook builds a server event after each committed sync (`subscription_activated`, `subscription_renewed`, `subscription_cancelled`, `subscription_expired`, `subscription_restored`, already in the registry's shape) and hands it to `onServerEvent` in [hooks.ts](../../packages/payload/src/hooks.ts). Nothing wires that hook, so no billing event reaches PostHog, and dashboard 06's tiles built on `subscription_activated` stay empty ([dashboards.md](../analytics/dashboards.md)). This is left to the owner because it needs a consent decision:
+
+- PostHog may only receive an event for a person who consented (`mayTrack` in [consent.ts](../../packages/analytics/src/core/consent.ts)). The apps keep consent on the device today; nothing writes the `analytics-consent` collection on the server, so a server-side capture has no consent to read and would have to send nothing, or the apps would first have to sync the choice to the server.
+- The wiring, once consent is stored on the server: at server start, call `configureServerHooks({ ...DEFAULT_SERVER_HOOKS, onServerEvent })`, where `onServerEvent` reads the user's `analytics-consent` row and calls `createServerAnalytics().forUser(event.distinctId, { consent }).capture(event.name, event.properties, { eventId: event.eventId, timestamp: event.timestamp })` from `@acme/analytics/server` ([server.ts](../../packages/analytics/src/server/server.ts)). Keep `DEFAULT_SERVER_HOOKS` in the call, or Sentry reporting is replaced too.
+- [ ] Set `POSTHOG_SERVER_KEY` to a separate server-only project before wiring it; with the public key anyone could send look-alike revenue events.
+- [ ] Decide, record, then wire. Until then, subscription numbers come from RevenueCat's own charts ([RevenueCat charts](https://www.revenuecat.com/docs/dashboard-and-metrics/charts)).
+
 ## 5. Sentry source maps and native symbols
 
 Details are in [docs/observability/sentry.md](../observability/sentry.md), sections 1, 2 and 4.
