@@ -14,13 +14,15 @@ import '../globals.css';
  * The shell model is built here, on the server, and reaches WebShell as RSC
  * data, so the navigation registry stays out of the client bundle.
  */
-const model = shellModel({ app: 'web', flags: { labs: labsEnabled }, session: null });
+const context = { app: 'web' as const, flags: { labs: labsEnabled } };
+const model = shellModel({ ...context, session: null });
+const signedInModel = shellModel({ ...context, session: { roles: [] } });
 
 export default function ShellLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
       <NextTopLoader color="var(--color-accent)" height={3} showSpinner={false} />
-      <WebShell model={model}>{children}</WebShell>
+      <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
     </>
   );
 }

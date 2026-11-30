@@ -14,16 +14,23 @@ import { ConsentPrompt, PRIVACY_PATH } from './consent-prompt';
 
 export const CONSENT_DOCK_ID = 'consent-dock';
 
-const noSubscription = () => () => undefined;
+const READY_ATTRIBUTE = 'data-consent-dock-ready';
+const subscribe = (notify: () => void) => {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.body, { attributes: true, attributeFilter: [READY_ATTRIBUTE], childList: true, subtree: true });
+  return () => observer.disconnect();
+};
 // Read on every render, so a remounted shell (or a route without one: labs
 // directions, not-found) is picked up on the next navigation.
-const findDock = () => document.getElementById(CONSENT_DOCK_ID);
+// The root analytics chunk can mount before the nested shell hydrates. A
+// portal into the server DOM too early causes the shell to hydrate twice.
+const findDock = () => document.querySelector(`#${CONSENT_DOCK_ID}[${READY_ATTRIBUTE}]`);
 const noDock = () => null;
 
 export function ConsentDocked() {
   const visible = useConsentPromptVisible();
   const pathname = usePathname();
-  const dock = useSyncExternalStore(noSubscription, findDock, noDock);
+  const dock = useSyncExternalStore(subscribe, findDock, noDock);
   // The Analytics and privacy screen asks the same question in full.
   if (!visible || !dock || pathname === PRIVACY_PATH) return null;
   return createPortal(<ConsentPrompt />, dock);

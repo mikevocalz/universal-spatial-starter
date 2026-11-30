@@ -1,23 +1,18 @@
 'use client';
+
 import { Platform } from 'react-native';
-import { ScrollView } from '@acme/ui/tw';
-import { fetchPage, type Load } from '../../content/load';
-import { contentOrigin } from '../../content/origin';
-import type { PageView } from '../../content/model';
-import { PageSections } from '../../content/PageSections';
-import { LoadFailed, PageSkeleton } from '../../content/states';
-import { useLoad } from '../../content/use-load';
+import { H1, ScrollView, View } from '@acme/ui/tw';
 import { CatalogSection } from '../commerce/CatalogSection';
 
-/**
- * Payload's homepage supplies the editorial sections; Medusa's live
- * catalog stays available even before a merchant publishes the homepage.
- */
-export function ShopScreen({ initial }: { initial?: Load<PageView> }) {
-  const { load, retry } = useLoad(initial, () => fetchPage(contentOrigin(), 'home', Platform.OS === 'web' ? 'web' : 'app'));
+/** Shop is the browsable Medusa catalog. The Payload editorial page belongs to Home. */
+export function ShopScreen() {
   return (
     <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">
-      {load.state === 'ready' ? <PageSections page={load.value} /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : load.state === 'loading' ? <PageSkeleton /> : null}
+      {Platform.OS === 'web' ? (
+        <View className="w-full max-w-content-wide self-center px-4 pt-8 md:px-10">
+          <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">Shop</H1>
+        </View>
+      ) : null}
       <CatalogSection />
     </ScrollView>
   );

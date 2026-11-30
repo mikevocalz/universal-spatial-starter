@@ -14,6 +14,10 @@ test('the web prompt docks into the id WebShell renders', () => {
   const docked = read('../../../../apps/web/app/consent-docked.tsx');
   const id = /CONSENT_DOCK_ID = '([^']+)'/.exec(docked)?.[1];
   assert.equal(id, 'consent-dock');
+  assert.match(shell, /ref=\{markConsentDock\}/);
+  const marker = /READY_ATTRIBUTE = '([^']+)'/.exec(docked)?.[1];
+  assert.equal(marker, 'data-consent-dock-ready');
+  assert.ok(shell.includes(marker));
   assert.match(shell, new RegExp(`<View id="${id}"`));
 });
 

@@ -14,6 +14,7 @@
  * Imports nothing, so Node's test runner and the routes guard can load it.
  */
 export const NAV_SYMBOLS = {
+  Home: { sf: 'house', md: 'home' },
   Sofa: { sf: 'sofa', md: 'chair' },
   ShoppingBag: { sf: 'bag', md: 'shopping_bag' },
   LayoutGrid: { sf: 'square.grid.2x2', md: 'grid_view' },

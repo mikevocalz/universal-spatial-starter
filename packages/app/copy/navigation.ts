@@ -6,7 +6,7 @@
 
 export const navigationCopy = {
   brand: 'ATELIER',
-  brandLink: 'ATELIER, go to Shop',
+  brandLink: 'ATELIER, go to Home',
   skipToContent: 'Skip to content',
   primaryNav: 'Primary',
   actionsNav: 'Store',

@@ -6,7 +6,7 @@ No simulator, emulator, device or browser was run for W2a, W2b or W2c. Devices c
 | --- | --- | --- | --- |
 | Compact phone: NativeTabs with five triggers, header actions, menu button opening the native drawer | W2c, W2a, W2b | iPhone simulator, Android emulator | NOT VERIFIED |
 | Foldable folded and open: right rail, menu at the rail's foot, 20 / 40 spacing, no tab bar | W2c, W2a, W2b | Android foldable emulator, iOS foldable simulator | NOT VERIFIED |
-| Tablet and split-screen: right rail, menu in the header | W2c, W2a, W2b | iPad simulator, Android tablet emulator | NOT VERIFIED |
+| Tablet and split-screen: right rail, menu at the foot (ADR 0018) | W2c, W2a, W2b | iPad simulator, Android tablet emulator | NOT VERIFIED |
 | Left drawer: opens from the left, never covers or moves the rail, scrim stops at the rail | W2a, W2b, W2c (web) | All of the above, plus a browser at 320, 768 and 1440 px | NOT VERIFIED |
 | Web rail spacing in CSS px (`pt-5`, `pt-10`, 20 px above the safe bottom) | W2c | Browser captures at 1440 px | NOT VERIFIED |
 | Desktop web pin from `xl` | W2c | Browser at 1440 px | NOT VERIFIED |

@@ -1,63 +1,73 @@
-import { Platform, useColorScheme } from 'react-native';
+import { Platform } from 'react-native';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { navigationCopy } from '@acme/app/copy/navigation';
 import { isNavSymbolName } from '@acme/app/navigation/nav-symbols';
+import { featureFlags, nativeToolbarActions, type NativeToolbarScreen } from '@acme/app/navigation/registry';
 import { useShellStore } from '@acme/app/navigation/shell-store';
-import { NATIVE_SHELL_MODEL, useNativeShellSurfaces } from '@acme/app/screens/shell/NativeShell';
-import { useBagCount } from '@acme/app/storefront/bag';
-import { semantic } from '@acme/theme';
-import { useMaterialSymbolSources } from './material-symbols';
+import { useNativeShellSurfaces } from '@acme/app/screens/shell/NativeShell';
+import { materialToolbarSource } from './material-symbols';
 import { CHECKED_NAV_SYMBOLS } from './symbols';
 
-const ACTIONS = NATIVE_SHELL_MODEL.actions.map((entry) => {
-  if (!isNavSymbolName(entry.icon)) throw new Error(`${entry.id}: icon ${entry.icon} has no platform symbol`);
-  return { entry, symbol: CHECKED_NAV_SYMBOLS[entry.icon] };
-});
+const FLAGS = featureFlags({ production: process.env.NODE_ENV === 'production' });
 const MENU = CHECKED_NAV_SYMBOLS.Menu;
-const MATERIAL = [MENU.md, ...ACTIONS.map((action) => action.symbol.md)];
 
-function bagLabel(count: number) {
-  return count === 0 ? navigationCopy.bagEmpty : count === 1 ? navigationCopy.bagOne : navigationCopy.bagMany(count);
+type ToolbarIcon = (typeof CHECKED_NAV_SYMBOLS)[keyof typeof CHECKED_NAV_SYMBOLS];
+
+function toolbarIcon(symbol: ToolbarIcon) {
+  return Platform.OS === 'android' ? materialToolbarSource(symbol.md) : symbol.sf;
+}
+
+/** iOS uses SF Symbols; Android's native Compose toolbar uses image sources. */
+function ContextActions({ screen }: { screen: NativeToolbarScreen }) {
+  const router = useRouter();
+  const signedIn = useShellStore((state) => state.signedIn);
+  const actions = nativeToolbarActions(screen, {
+    flags: FLAGS,
+    session: signedIn ? { roles: [] } : null,
+  }).map((entry) => {
+    if (!isNavSymbolName(entry.icon)) throw new Error(`${entry.id}: icon ${entry.icon} has no platform symbol`);
+    return { entry, symbol: CHECKED_NAV_SYMBOLS[entry.icon] };
+  });
+  if (actions.length === 0) return null;
+
+  return (
+    <Stack.Toolbar placement="right">
+      {actions.map(({ entry, symbol }) => (
+        <Stack.Toolbar.Button
+          key={entry.id}
+          icon={toolbarIcon(symbol)}
+          accessibilityLabel={entry.label}
+          onPress={() => router.push(entry.path as Href)}
+        >
+          {entry.label}
+        </Stack.Toolbar.Button>
+      ))}
+    </Stack.Toolbar>
+  );
 }
 
 /**
- * Header items for a tab root: the menu button on the leading side when the
- * placement puts it in the header, and the store actions on the trailing
- * side, as native toolbar items (`Stack.Toolbar`,
- * expo-router/build/layouts/stack-utils/toolbar/StackToolbarClient.js). The
- * toolbar reads its direct children, so the buttons are written out here
- * rather than wrapped in components.
+ * Native header for tab roots. There is exactly one drawer trigger: the
+ * native rail host owns it when requested by policy; otherwise the stack
+ * header hosts it. Expo Router inspects each toolbar's direct children.
  */
-export function ShellHeader() {
-  const router = useRouter();
+export function ShellHeader({ screen }: { screen?: NativeToolbarScreen } = {}) {
   const { surfaces } = useNativeShellSurfaces();
   const setMenuOpen = useShellStore((s) => s.setMenuOpen);
-  const bagCount = useBagCount();
-  const tint = semantic.text[useColorScheme() === 'dark' ? 'dark' : 'light'];
-  const [menuImage, ...actionImages] = useMaterialSymbolSources(MATERIAL, tint);
-  const android = Platform.OS === 'android';
   return (
     <>
       {surfaces.menu === 'header' ? (
         <Stack.Toolbar placement="left">
-          <Stack.Toolbar.Button icon={android ? menuImage : MENU.sf} accessibilityLabel={navigationCopy.openMenu} onPress={() => setMenuOpen(true)} />
+          <Stack.Toolbar.Button
+            icon={toolbarIcon(MENU)}
+            accessibilityLabel={navigationCopy.openMenu}
+            onPress={() => setMenuOpen(true)}
+          >
+            {navigationCopy.openMenu}
+          </Stack.Toolbar.Button>
         </Stack.Toolbar>
       ) : null}
-      <Stack.Toolbar placement="right">
-        {ACTIONS.map(({ entry, symbol }, i) => {
-          const isBag = entry.id === 'bag';
-          return (
-            <Stack.Toolbar.Button
-              key={entry.id}
-              icon={android ? actionImages[i] : symbol.sf}
-              accessibilityLabel={isBag ? bagLabel(bagCount) : entry.label}
-              onPress={() => router.push(entry.path as Href)}
-            >
-              {isBag && bagCount > 0 ? <Stack.Toolbar.Badge>{String(bagCount)}</Stack.Toolbar.Badge> : null}
-            </Stack.Toolbar.Button>
-          );
-        })}
-      </Stack.Toolbar>
+      {screen ? <ContextActions screen={screen} /> : null}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { STAFF_ROLES } from '../access/roles.ts';
 
 // Storefront pages built from blocks (Payload's ecommerce template,
 // templates/ecommerce at 9402c41, src/collections/Pages). The `home` page is
-// the Shop tab on web and in the app. A page lists the surfaces it appears
+// Atelier Home on web and in the app. A page lists the surfaces it appears
 // on; each block renders on both unless its config marks it web only.
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -30,7 +30,7 @@ export const Pages: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 120 },
-    kebabSlug('slug', 'The page address. "home" is the Shop tab.'),
+    kebabSlug('slug', 'The page address. "home" is Atelier Home.'),
     {
       name: 'surface',
       type: 'select',

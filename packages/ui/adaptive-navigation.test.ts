@@ -12,7 +12,7 @@ const resolve = (patch: Partial<ResolveAdaptiveNavigationPlacementInput>) =>
 
 test('ordinary native phones keep bottom tabs in portrait and wide landscape', () => {
   for (const platform of ['ios', 'android'] as const) {
-    for (const sizeClass of ['compact', 'medium', 'expanded', 'large'] as const) {
+    for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
       assert.equal(resolve({ platform, sizeClass, isTablet: false, heightDp: 420 }).position, 'bottom');
     }
   }
@@ -20,7 +20,7 @@ test('ordinary native phones keep bottom tabs in portrait and wide landscape', (
 
 test('folded, unfolded and tabletop foldables retain a physical right rail including RTL', () => {
   for (const platform of ['ios', 'android'] as const) {
-    for (const sizeClass of ['compact', 'medium', 'expanded', 'large'] as const) {
+    for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
       for (const isRTL of [false, true]) {
         assert.equal(resolve({ platform, sizeClass, isFoldable: true, isTablet: false, isRTL, heightDp: 420 }).position, 'right');
       }
@@ -58,11 +58,13 @@ test('web: bottom tabs below the expanded class, the right rail from it, menu at
   }
 });
 
-test('native foldables always put the header menu in the rail; native phones and tablets keep it in the header', () => {
+test('native foldables and tablets put the menu at the rail foot; native phones and headsets keep it in the header', () => {
   for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
     assert.equal(resolve({ sizeClass, isFoldable: true, isTablet: false }).menuInRail, true);
     assert.equal(resolve({ platform: 'ios', sizeClass, hardwareEdge: { edge: 'right', width: 84 } }).menuInRail, true);
-    assert.equal(resolve({ sizeClass, isTablet: true }).menuInRail, false);
+    assert.equal(resolve({ sizeClass, isTablet: true }).menuInRail, true);
+    assert.equal(resolve({ platform: 'ios', sizeClass, isTablet: true }).menuInRail, true);
+    assert.equal(resolve({ platform: 'ios', sizeClass, isHeadset: true, isTablet: true }).menuInRail, false);
     assert.equal(resolve({ sizeClass, isTablet: false }).menuInRail, false);
   }
 });
@@ -76,9 +78,9 @@ test('posture fixtures: folded, open, tablet, split-screen, web 320 and 1440', (
   const fixtures: [string, AdaptiveNavigationPlacement, Pick<AdaptiveNavigationPlacement, 'position' | 'menuInRail'>][] = [
     ['foldable folded cover (Android, 360 wide)', at(360, { isFoldable: true, isTablet: false }), { position: 'right', menuInRail: true }],
     ['foldable open (Android, 841 wide, vertical hinge)', at(841, { isFoldable: true, isTablet: false, folds: [{ orientation: 'vertical', state: 'flat', posture: 'book', separating: true, x: 420, y: 0, width: 0, height: 900 }] }), { position: 'right', menuInRail: true }],
-    ['iPad full screen (1024 wide)', at(1024, { platform: 'ios', isTablet: true }), { position: 'right', menuInRail: false }],
-    ['iPad split-screen third (320 wide)', at(320, { platform: 'ios', isTablet: true }), { position: 'right', menuInRail: false }],
-    ['Android tablet split-screen half (600 wide)', at(600, { isTablet: true }), { position: 'right', menuInRail: false }],
+    ['iPad full screen (1024 wide)', at(1024, { platform: 'ios', isTablet: true }), { position: 'right', menuInRail: true }],
+    ['iPad split-screen third (320 wide)', at(320, { platform: 'ios', isTablet: true }), { position: 'right', menuInRail: true }],
+    ['Android tablet split-screen half (600 wide)', at(600, { isTablet: true }), { position: 'right', menuInRail: true }],
     ['phone in split-screen (Android, 412 wide)', at(412, { isTablet: false }), { position: 'bottom', menuInRail: false }],
     ['web 320', at(320, { platform: 'other' }), { position: 'bottom', menuInRail: false }],
     ['web 1440', at(1440, { platform: 'other' }), { position: 'right', menuInRail: true }],
@@ -96,4 +98,28 @@ test('web switches to the rail exactly at the expanded class boundary', () => {
 
 test('the CSS expanded breakpoint the web shell uses is the policy threshold', () => {
   assert.equal(breakpoints.expanded, `${widthClassMinDp.expanded / 16}rem`);
+});
+
+test('verified iOS foldable system tabs own placement without a second rail or reserved app width', () => {
+  for (const placement of ['right', 'bottom'] as const) {
+    assert.deepEqual(resolve({
+      platform: 'ios', isFoldable: true, isRTL: true, sizeClass: 'extraLarge',
+      hardwareEdge: { edge: 'right', width: 84 },
+      systemNativeTabs: { placement },
+    }), {
+      kind: 'apple-system-tabs', position: placement, rail: false, expanded: false,
+      hardwareWidth: 0, menuInRail: false,
+    });
+  }
+});
+
+test('iOS foldable system hand-off is opt-in and requires foldable evidence', () => {
+  const systemNativeTabs = { placement: 'bottom' } as const;
+  assert.equal(resolve({ platform: 'ios', isFoldable: true }).kind, 'rail-collapsed');
+  assert.equal(resolve({ platform: 'ios', isTablet: false, systemNativeTabs }).kind, 'bottom-compact');
+  assert.equal(resolve({ platform: 'ios', isTablet: true, systemNativeTabs }).kind, 'rail-collapsed');
+  assert.equal(resolve({ platform: 'ios', isHeadset: true, isFoldable: true, systemNativeTabs }).kind, 'rail-collapsed');
+  assert.equal(resolve({ platform: 'android', isFoldable: true, systemNativeTabs }).kind, 'rail-collapsed');
+  assert.equal(resolve({ platform: 'other', isFoldable: true, systemNativeTabs }).kind, 'bottom-compact');
+  assert.equal(resolve({ platform: 'ios', hardwareEdge: { edge: 'right', width: 84 }, systemNativeTabs }).kind, 'apple-system-tabs');
 });

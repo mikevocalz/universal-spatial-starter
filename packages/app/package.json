@@ -30,6 +30,7 @@
     "./screens/labs/directions/IndexBag": "./screens/labs/directions/IndexBag.tsx",
     "./storefront/copy/bag": "./storefront/copy/bag.ts",
     "./screens/shell/WebShell": "./screens/shell/WebShell.tsx",
+    "./screens/roots/HomeScreen": "./screens/roots/HomeScreen.tsx",
     "./screens/roots/ShopScreen": "./screens/roots/ShopScreen.tsx",
     "./screens/roots/SpacesScreen": "./screens/roots/SpacesScreen.tsx",
     "./screens/roots/ShowroomScreen": "./screens/roots/ShowroomScreen.tsx",

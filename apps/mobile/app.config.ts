@@ -78,6 +78,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   },
   plugins: [
     'expo-router',
+    './plugins/withAtelierMaterial3',
     // Sentry (docs/observability/sentry.md): native SDK setup, and the debug
     // symbol and source map upload steps in the Xcode and Gradle builds.
     // Org and project come from the environment; the auth token is never

@@ -11,6 +11,7 @@ export type AdaptiveNavigationKind =
   | 'bottom-medium'
   | 'rail-collapsed'
   | 'rail-expanded'
+  | 'apple-system-tabs'
   | 'apple-hardware-rail'
   | 'apple-sidebar';
 
@@ -28,13 +29,13 @@ export interface AdaptiveNavigationPlacement {
   kind: AdaptiveNavigationKind;
   /** Where the navigation sits. Rails use the physical right edge, including RTL. */
   position: 'top' | 'bottom' | 'left' | 'right';
-  /** True for any side placement (rail, sidebar, hardware column). */
+  /** True when the app owns a side rail, sidebar, or hardware column. */
   rail: boolean;
   /** True when the rail should show labels beside icons (extra-large). */
   expanded: boolean;
   /** Physical column width when Apple has reserved an outer-edge control column. */
   hardwareWidth: number;
-  /** True on a native foldable: the header menu button moves into the rail. */
+  /** True when the header menu button moves into the app-owned rail. */
   menuInRail: boolean;
 }
 
@@ -49,6 +50,8 @@ export interface ResolveAdaptiveNavigationPlacementInput {
   heightDp: number;
   folds: readonly FoldLayout[];
   hardwareEdge?: HardwareEdgeColumn | null;
+  /** Supply only after verifying the installed iOS NativeTabs owns this foldable placement. */
+  systemNativeTabs?: { placement: 'right' | 'bottom' };
   isRTL: boolean;
   /** Stable capabilities; folding/resizing must not turn these off. */
   isFoldable?: boolean;
@@ -60,8 +63,8 @@ export interface ResolveAdaptiveNavigationPlacementInput {
  * Native navigation follows device family, not fold posture or current window
  * width. Foldables (including closed covers), tablets and headsets keep a
  * physical right rail. Ordinary phones keep bottom tabs, even in landscape. On
- * a native foldable the header menu button always lives at the bottom of the
- * rail (PR #19).
+ * native tablets and foldables the header menu button lives at the foot of the
+ * app rail. Verified iOS foldable system placement can take ownership instead.
  *
  * Web has no device family to read, so it follows window width: bottom tabs
  * with the menu in the header below the expanded class (840 px), and from
@@ -70,7 +73,7 @@ export interface ResolveAdaptiveNavigationPlacementInput {
  * theme's `expanded` breakpoint, so server and client render one layout.
  */
 export function resolveAdaptiveNavigationPlacement({
-  platform, sizeClass, folds, hardwareEdge, isFoldable, isTablet, isHeadset,
+  platform, sizeClass, folds, hardwareEdge, systemNativeTabs, isFoldable, isTablet, isHeadset,
 }: ResolveAdaptiveNavigationPlacementInput): AdaptiveNavigationPlacement {
   if (platform === 'other') {
     const rail = WEB_RAIL_SIZE_CLASSES.includes(sizeClass);
@@ -84,6 +87,16 @@ export function resolveAdaptiveNavigationPlacement({
     };
   }
   const foldable = isFoldable || folds.length > 0 || Boolean(hardwareEdge?.width);
+  if (platform === 'ios' && !isHeadset && (isFoldable || Boolean(hardwareEdge?.width)) && systemNativeTabs) {
+    return {
+      kind: 'apple-system-tabs',
+      position: systemNativeTabs.placement,
+      rail: false,
+      expanded: false,
+      hardwareWidth: 0,
+      menuInRail: false,
+    };
+  }
   const hardwareWidth = platform === 'ios' && hardwareEdge?.edge === 'right'
     ? hardwareEdge.width : 0;
   const identifiedNativePhone = isTablet === false && !foldable && !isHeadset;
@@ -98,6 +111,6 @@ export function resolveAdaptiveNavigationPlacement({
     rail,
     expanded,
     hardwareWidth,
-    menuInRail: rail && foldable,
+    menuInRail: rail && (foldable || (!!isTablet && !isHeadset)),
   };
 }

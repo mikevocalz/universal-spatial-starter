@@ -6,6 +6,9 @@ interface ShellState {
   readonly menuOpen: boolean;
   /** Desktop web: the drawer stays open beside the content. Remembered per browser. */
   readonly pinned: boolean;
+  /** From the last confirmed auth response; never persisted. */
+  readonly signedIn: boolean;
+  setSignedIn: (signedIn: boolean) => void;
   setMenuOpen: (open: boolean) => void;
   setPinned: (pinned: boolean) => void;
 }
@@ -28,6 +31,8 @@ export const useShellStore = create<ShellState>()(
     (set) => ({
       menuOpen: false,
       pinned: false,
+      signedIn: false,
+      setSignedIn: (signedIn) => set({ signedIn }),
       setMenuOpen: (menuOpen) => set({ menuOpen }),
       setPinned: (pinned) => set({ pinned }),
     }),
