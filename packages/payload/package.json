@@ -46,8 +46,10 @@
     "stripe": "catalog:"
   },
   "devDependencies": {
+    "@acme/analytics": "workspace:*",
     "@acme/app": "workspace:*",
     "@acme/config": "workspace:*",
+    "@acme/entitlements": "workspace:*",
     "@better-auth/core": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

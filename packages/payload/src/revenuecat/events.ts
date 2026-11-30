@@ -1,8 +1,9 @@
 // RevenueCat webhook events: parsing, which users an event concerns, and the
 // server event (analytics) each lifecycle event maps to. The webhook body is
 // only a trigger: state is always read back from RevenueCat (./rest.ts).
-import { isEntitlementId, type EntitlementId } from '../entitlements/plans.ts';
-import type { RcEnvironment } from '../entitlements/state.ts';
+import { isEntitlementId, STUDIO_PLUS, type EntitlementId } from '../entitlements/plans.ts';
+import { toStore, type RcEnvironment } from '../entitlements/state.ts';
+import type { ServerEventProps } from '../hooks.ts';
 
 /** Every event type RevenueCat documents for webhooks (read 2026-11-29). */
 export const RC_EVENT_TYPES = [
@@ -33,6 +34,7 @@ export interface RcEvent {
   readonly transferredFrom: readonly string[];
   readonly transferredTo: readonly string[];
   readonly cancelReason: string | null;
+  readonly expirationReason: string | null;
   readonly productId: string | null;
   readonly store: string | null;
   readonly entitlementIds: readonly EntitlementId[];
@@ -80,6 +82,7 @@ export function parseRcWebhook(body: unknown): ParseResult {
       transferredFrom: strings(e.transferred_from),
       transferredTo: strings(e.transferred_to),
       cancelReason: str(e.cancel_reason),
+      expirationReason: str(e.expiration_reason),
       productId: str(e.product_id),
       store: str(e.store),
       entitlementIds: strings(e.entitlement_ids).filter(isEntitlementId),
@@ -102,14 +105,21 @@ export function userIdsOf(event: RcEvent): number[] {
   return [...new Set(ids.map(toUserId).filter((v): v is number => v !== undefined))];
 }
 
-export const SERVER_EVENTS = ['subscription_activated', 'subscription_renewed', 'subscription_cancelled', 'subscription_expired', 'subscription_restored', 'purchase_refunded'] as const;
+// Server events, in the shape of the analytics registry (@acme/analytics,
+// packages/analytics/src/core/events.ts), so whoever wires onServerEvent to
+// PostHog can send them as they are. A refund is `subscription_cancelled`
+// with reason `refund`: `purchase_refunded` belongs to physical orders, and
+// Studio+ and physical commerce never share an event (docs/adr/0014, W9).
+export const SERVER_EVENTS = ['subscription_activated', 'subscription_renewed', 'subscription_cancelled', 'subscription_expired', 'subscription_restored'] as const;
 export type ServerEventName = (typeof SERVER_EVENTS)[number];
 
-/**
- * The server event for a lifecycle event, or `null`. A refund arrives as
- * CANCELLATION with cancel_reason CUSTOMER_SUPPORT.
- */
-export function serverEventName(event: Pick<RcEvent, 'type' | 'cancelReason'>): ServerEventName | null {
+/** The registry's `store`: the two app stores, or the web (RevenueCat Web Billing and Stripe). */
+export type AnalyticsStore = 'app_store' | 'play_store' | 'web';
+/** The registry's `reason` on a cancellation or an expiry. */
+export type EndReason = 'customer' | 'billing_error' | 'refund' | 'developer' | 'other';
+
+/** The server event name for a lifecycle event, or `null`. */
+export function serverEventName(event: Pick<RcEvent, 'type'>): ServerEventName | null {
   switch (event.type) {
     case 'INITIAL_PURCHASE':
     case 'NON_RENEWING_PURCHASE':
@@ -117,7 +127,7 @@ export function serverEventName(event: Pick<RcEvent, 'type' | 'cancelReason'>): 
     case 'RENEWAL':
       return 'subscription_renewed';
     case 'CANCELLATION':
-      return event.cancelReason === 'CUSTOMER_SUPPORT' ? 'purchase_refunded' : 'subscription_cancelled';
+      return 'subscription_cancelled';
     case 'EXPIRATION':
       return 'subscription_expired';
     case 'UNCANCELLATION':
@@ -125,6 +135,67 @@ export function serverEventName(event: Pick<RcEvent, 'type' | 'cancelReason'>): 
       return 'subscription_restored';
     default:
       return null;
+  }
+}
+
+/** RevenueCat's store (`APP_STORE`, `PLAY_STORE`, ...) as the registry names it, or `null` for one it has no name for. */
+export function analyticsStore(store: string | null): AnalyticsStore | null {
+  switch (toStore(store?.toLowerCase())) {
+    case 'app_store':
+      return 'app_store';
+    case 'play_store':
+      return 'play_store';
+    case 'rc_billing':
+    case 'stripe':
+      return 'web';
+    default:
+      return null;
+  }
+}
+
+/**
+ * RevenueCat's cancel_reason or expiration_reason as the registry's reason. A
+ * refund arrives as CANCELLATION with cancel_reason CUSTOMER_SUPPORT.
+ */
+export function endReason(reason: string | null): EndReason | undefined {
+  switch (reason) {
+    case null:
+      return undefined;
+    case 'UNSUBSCRIBE':
+      return 'customer';
+    case 'BILLING_ERROR':
+      return 'billing_error';
+    case 'CUSTOMER_SUPPORT':
+      return 'refund';
+    case 'DEVELOPER_INITIATED':
+      return 'developer';
+    default:
+      return 'other';
+  }
+}
+
+/**
+ * The server event a lifecycle event maps to, with registry properties, or
+ * `null` when it maps to none or its store has no registry name (a
+ * promotional grant, Amazon, the Test Store). Properties never hold a price,
+ * an email or a store product id.
+ */
+export function serverEventFor(event: RcEvent): { readonly name: ServerEventName; readonly properties: ServerEventProps } | null {
+  const name = serverEventName(event);
+  const store = analyticsStore(event.store);
+  if (name === null || store === null) return null;
+  const base = { plan_id: event.entitlementIds[0] ?? STUDIO_PLUS.entitlementId, store, provider: 'revenuecat' } as const;
+  switch (name) {
+    case 'subscription_activated':
+    case 'subscription_renewed':
+      return { name, properties: { ...base, period: STUDIO_PLUS.billingPeriod } };
+    case 'subscription_cancelled':
+    case 'subscription_expired': {
+      const reason = endReason(name === 'subscription_cancelled' ? event.cancelReason : event.expirationReason);
+      return { name, properties: reason === undefined ? base : { ...base, reason } };
+    }
+    case 'subscription_restored':
+      return { name, properties: base };
   }
 }
 

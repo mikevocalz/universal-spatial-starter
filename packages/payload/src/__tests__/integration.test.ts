@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { createHmac, createPublicKey, verify } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import type { Payload, SanitizedConfig } from 'payload';
+import { parseEntitlementCheck } from '@acme/entitlements/contract';
 import { applyTestEnv, TEST_ENV } from './load-config.ts';
 
 const databaseUrl = process.env.ATELIER_TEST_DATABASE_URL;
@@ -627,7 +628,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       // test can make that read slow and let a later one overtake it.
       hold: undefined as { id: string; taken: () => void; until: Promise<void> } | undefined,
     };
-    const events: { name: string; props: Record<string, unknown>; eventId: string }[] = [];
+    const events: { name: string; props: Readonly<Record<string, unknown>>; eventId: string; distinctId: string; timestamp: Date }[] = [];
     let realFetch: typeof fetch;
     let restoreHooks: () => void;
     const T0 = Date.parse('2026-12-01T12:00:00.000Z');
@@ -655,7 +656,9 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
         return Response.json({ subscriber: snapshot });
       }) as typeof fetch;
       const { configureServerHooks } = await import('../hooks.ts');
-      const previous = configureServerHooks({ onServerEvent: (name, props, eventId) => events.push({ name, props, eventId }) });
+      const previous = configureServerHooks({
+        onServerEvent: ({ name, properties, eventId, distinctId, timestamp }) => events.push({ name, props: properties, eventId, distinctId, timestamp }),
+      });
       restoreHooks = () => configureServerHooks(previous);
     });
 
@@ -770,8 +773,10 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal((await webhookRow(body.event.id))?.subject, String(id));
       const activated = events.filter((e) => e.eventId === body.event.id);
       assert.deepEqual(activated.map((e) => e.name), ['subscription_activated']);
-      assert.equal(activated[0]!.props.userId, String(id));
-      assert.ok(!JSON.stringify(activated[0]!.props).includes('79.99'), 'no price in server events');
+      assert.equal(activated[0]!.distinctId, String(id));
+      assert.equal(activated[0]!.timestamp.getTime(), body.event.event_timestamp_ms);
+      assert.deepEqual(activated[0]!.props, { plan_id: 'studio_plus', store: 'app_store', provider: 'revenuecat', period: 'annual' });
+      assert.ok(!JSON.stringify(activated[0]!).includes('79.99'), 'no price in server events');
       const audit = await payload.find({ collection: 'audit-logs', where: { action: { equals: 'entitlements.granted' } }, overrideAccess: true, depth: 0 });
       assert.ok(audit.docs.some((row) => row.actorType === 'webhook'));
 
@@ -782,6 +787,8 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(view.userId, String(id));
       assert.ok(!Number.isNaN(Date.parse(view.checkedAt)));
       assert.deepEqual(Object.keys(view.entitlements), ['studio_plus']);
+      // The apps accept exactly this body (packages/entitlements/src/contract.ts).
+      assert.deepEqual(parseEntitlementCheck(view), view);
       assert.deepEqual(view.entitlements.studio_plus, {
         active: true,
         state: 'active',
@@ -801,6 +808,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       const { body } = await me(jar);
       assert.equal(body.entitlements.studio_plus!.state, 'none');
       assert.equal(body.entitlements.studio_plus!.active, false);
+      assert.deepEqual(parseEntitlementCheck(body), body);
     });
 
     it('walks every lifecycle state, and an older event arriving late never moves the markers back', async () => {
@@ -847,7 +855,10 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal((await rcWebhook(refund)).status, 200);
       assert.equal((await projection(id))?.state, 'expired');
       assert.equal((await entitlement(id))?.active, false);
-      assert.deepEqual(events.filter((e) => e.eventId === refund.event.id).map((e) => e.name), ['purchase_refunded']);
+      assert.deepEqual(
+        events.filter((e) => e.eventId === refund.event.id).map((e) => [e.name, e.props.reason]),
+        [['subscription_cancelled', 'refund']],
+      );
       const exported = await call('/payload-api/room-projects/1/export', { method: 'POST', jar });
       assert.equal(exported.status, 403);
       const revoked = await payload.find({ collection: 'audit-logs', where: { action: { equals: 'entitlements.revoked' } }, overrideAccess: true, depth: 0 });
@@ -899,7 +910,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal((await me(a.jar)).body.entitlements.studio_plus!.active, false);
       assert.equal((await me(b.jar)).body.entitlements.studio_plus!.active, true);
       const restored = events.filter((e) => e.eventId === transfer.event.id);
-      assert.deepEqual(restored.map((e) => [e.name, e.props.userId]), [['subscription_restored', String(b.id)]]);
+      assert.deepEqual(restored.map((e) => [e.name, e.distinctId]), [['subscription_restored', String(b.id)]]);
       assert.equal((await webhookRow(transfer.event.id))?.subject, [a.id, b.id].sort((x, y) => x - y).join(','));
     });
 

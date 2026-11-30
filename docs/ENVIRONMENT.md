@@ -113,6 +113,7 @@ Use a separate PostHog project and separate Sentry projects for production, so s
 | Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID` | Off until set | [Google credentials](https://console.cloud.google.com/apis/credentials) |
 | Native sign-in (`apps/mobile`, public) | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_PASSKEY_RP_ID` | Empty hides the Google and passkey buttons on native | The same Google client ids as the server's. The passkey domain must serve `apple-app-site-association` and `assetlinks.json` for the app |
 | Stripe customers ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md)) | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOKS_SIGNING_SECRET`, `STRIPE_CREATE_CUSTOMER_ON_SIGN_UP`, `STRIPE_ALLOW_LIVE_MODE` | Optional; set the key and the signing secret together. Test-mode keys only (`sk_test_` or a restricted `rk_test_`); a live key keeps Stripe off | The same Stripe account and mode as Medusa's key. The signing secret is the one for `/payload-api/auth/stripe/webhook`, which takes `customer.*` events only. A live key needs `STRIPE_ALLOW_LIVE_MODE=true`. `STRIPE_CREATE_CUSTOMER_ON_SIGN_UP=true` creates the customer at sign-up instead of at the first checkout. [Stripe API keys](https://docs.stripe.com/keys), [webhooks](https://docs.stripe.com/webhooks) |
+| RevenueCat ([ADR 0016](adr/0016-entitlements-and-billing-sync.md)) | `REVENUECAT_SECRET_API_KEY`, `REVENUECAT_WEBHOOK_AUTH_HEADER`, `REVENUECAT_ALLOW_SANDBOX` | Optional; set the key and the header together. Unset, the webhook answers 503 and every user reads `none`. Sandbox purchases count unless `NODE_ENV` is production | A v1 secret key (`sk_`) that reads subscribers back, and the exact `Authorization` value (32 characters or more) set on the webhook to `/payload-api/webhooks/revenuecat`. `REVENUECAT_ALLOW_SANDBOX` is `true` or `false`; empty is false under `NODE_ENV=production`, so staging sets `true` and production leaves it empty. [Secret API keys](https://www.revenuecat.com/docs/projects/authentication), [webhooks](https://www.revenuecat.com/docs/integrations/webhooks) |
 | Admin Health links | `REVENUECAT_PROJECT_ID` (with the Sentry and PostHog ids above) | Optional | Only build the Health view's dashboard links; nothing else reads them |
 | Media (Bunny) | `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_PASSWORD`, `BUNNY_STORAGE_REGION`, `BUNNY_CDN_URL` | Off until set | Zone, password and CDN URL required; a zone per environment. [Bunny Storage API](https://docs.bunny.net/reference/storage-api) |
 
@@ -130,6 +131,16 @@ The storefront's cart and checkout ([ADR 0015](adr/0015-commerce-and-stripe-boun
 | `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Native (PaymentSheet) | Same rule |
 | `STRIPE_APPLE_MERCHANT_ID` | `apps/mobile/app.config.ts` at prebuild | Apple Pay merchant id registered in your Apple Developer account. Empty adds no Apple Pay entitlement. Never commit a real one. [Apple Pay with Stripe](https://docs.stripe.com/apple-pay?platform=react-native) |
 
+## Subscriptions (`packages/billing`, `packages/entitlements`)
+
+Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs/billing/revenuecat.md](billing/revenuecat.md)); Stripe stays for physical goods only, and the two never share a checkout. The public SDK keys ship in the client. With no key, billing is unconfigured and every membership screen says so. Whether a user holds Studio+ is the server's answer (`GET /payload-api/entitlements/me`), from the RevenueCat variables in the Payload table above.
+
+| Variable | Read by | Notes |
+| --- | --- | --- |
+| `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` | iOS and iPadOS | App Store key, starts `appl_` |
+| `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | Android phones and tablets | Google Play key, starts `goog_`. Quest and PICO show membership status only and read no key |
+| `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` | Web (Web Billing) | Sandbox key `rcb_sb_` only, in every environment; a production `rcb_` key is refused (`packages/billing/src/key-policy.ts`). Test Store keys (`test_`) work in development only. Going live is section 7 of [docs/billing/revenuecat.md](billing/revenuecat.md). [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk) |
+
 ## Medusa (`apps/medusa/.env`)
 
 Medusa keeps its own file and its own database. [`apps/medusa/.env.example`](../apps/medusa/.env.example) lists every variable with its default: `DATABASE_URL` (a database that is never Payload's), `REDIS_URL`, `JWT_SECRET` and `COOKIE_SECRET` (required in production), the CORS origins, `MEDUSA_WORKER_MODE`, the Better Auth JWKS settings that let Medusa trust a storefront sign-in, Stripe (`STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`; test keys only unless `STRIPE_LIVE_MODE=true`), and the Payload sync key. [ADR 0012](adr/0012-medusa-backend.md) explains each.
@@ -140,11 +151,8 @@ No code reads these yet. They are in the templates so each environment can be pr
 
 | Group | Variables | Differs per environment | Where to get it |
 | --- | --- | --- | --- |
-| Subscriptions (RevenueCat) | `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY` (starts `appl_`), `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` (starts `goog_`), `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` (Web Billing: sandbox key `rcb_sb_` outside production), `REVENUECAT_SECRET_API_KEY`, `REVENUECAT_WEBHOOK_AUTH_HEADER` | Web key and webhook | [RevenueCat API keys](https://www.revenuecat.com/docs/projects/authentication), [Web SDK](https://www.revenuecat.com/docs/web/web-billing/web-sdk), [webhooks](https://www.revenuecat.com/docs/integrations/webhooks) |
 | Video calls (Fishjam) | `FISHJAM_ID`, `FISHJAM_MANAGEMENT_TOKEN` | Yes | [Fishjam docs](https://fishjam.swmansion.com/docs) |
 | Push (Expo) | `EXPO_ACCESS_TOKEN`, only if push security is on in your Expo account | No | [Sending notifications](https://docs.expo.dev/push-notifications/sending-notifications/) |
-
-RevenueCat sells the Studio+ subscription (DECISIONS.md #8) and Stripe sells the furniture; the two never share a checkout. The RevenueCat public keys are meant to ship in the client. Whether RevenueCat purchases work on the Quest and PICO builds, which have no Google Play billing, is not verified.
 
 ### Per platform, in short
 

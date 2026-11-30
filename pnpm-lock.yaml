@@ -1843,12 +1843,18 @@ importers:
         specifier: 'catalog:'
         version: 23.2.0(@types/node@26.6.11)
     devDependencies:
+      '@acme/analytics':
+        specifier: workspace:*
+        version: link:../analytics
       '@acme/app':
         specifier: workspace:*
         version: link:../app
       '@acme/config':
         specifier: workspace:*
         version: link:../config
+      '@acme/entitlements':
+        specifier: workspace:*
+        version: link:../entitlements
       '@better-auth/core':
         specifier: 'catalog:'
         version: 1.7.29(patch_hash=d30264139761c8c81f8e2f625f22da20d91ea3848487b43a90d36af491c26408)(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(patch_hash=9d920be425b0c5ebcf190283ff4820c9eba480e6aaceaa508fe88a4768d2a58b)(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)

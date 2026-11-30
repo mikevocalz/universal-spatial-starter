@@ -1,4 +1,4 @@
-// The server-side gate for premium APIs (ENTITLEMENTS-CONTRACT):
+// The server-side gate for premium APIs (packages/entitlements/src/contract.ts):
 //
 //   const denied = await requireEntitlement(req, 'studio_plus');
 //   if (denied) return denied;

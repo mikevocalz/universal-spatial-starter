@@ -4,7 +4,7 @@ Date: 2026-11-29
 
 ## Status
 
-Accepted. Builds on [ADR 0015](0015-commerce-and-stripe-boundary.md). The owner's decision: Studio+ is $79.99 a year, annual only, sold through RevenueCat, and RevenueCat is the only Studio+ purchase path, on web too. The HTTP shape is the shared contract with the client workstream (PR 3), `ENTITLEMENTS-CONTRACT.md`.
+Accepted. Builds on [ADR 0015](0015-commerce-and-stripe-boundary.md). The owner's decision: Studio+ is $79.99 a year, annual only, sold through RevenueCat, and RevenueCat is the only Studio+ purchase path, on web too. The HTTP shape is the shared contract with the client workstream (PR 3, ADR 0014), which lives in [`packages/entitlements/src/contract.ts`](../../packages/entitlements/src/contract.ts).
 
 ## Context
 
@@ -34,18 +34,17 @@ RevenueCat's webhook (read 2026-11-29) posts `{ api_version, event }` with an `A
 5. **Sandbox and production never mix.** Projections are kept per environment, and a sandbox purchase never writes a production row. A server ignores sandbox events and sandbox rows unless sandbox is allowed. `REVENUECAT_ALLOW_SANDBOX` decides when it is set. When it is unset, sandbox is allowed everywhere except under `NODE_ENV=production`. An ignored event is recorded as `skipped` and answered 200.
 6. **States** follow the contract: `active`, `grace_period`, `billing_issue`, `cancelled_active_until`, `expired`, `none`. The first four are active. A refund (`refunded_at`) is `expired` at once. No expiry means a lifetime or promotional grant. A row whose period and grace have both passed reads as `expired`, even before RevenueCat's `EXPIRATION` arrives.
 7. **Transfers and account switching.** A `TRANSFER` names both sides, and both are synced from RevenueCat's answer, so the sender loses and the receiver gains in one transaction.
-8. **Server events** go through the injected `onServerEvent(name, props, eventId)` hook, with the RevenueCat event id as `eventId`, and only after the transaction commits. The mapping:
+8. **Server events** go through the injected `onServerEvent(event)` hook (`packages/payload/src/hooks.ts`), only after the transaction commits. Each event is one of the analytics registry's server-only events (`packages/analytics/src/core/events.ts`, ADR 0013), with its properties already in the registry's shape. It carries the user id as `distinctId`, the RevenueCat event id as `eventId` and the event time as `timestamp`, so a wiring can pass it straight to `@acme/analytics/server` with the user's `analytics-consent`. Nothing calls `configureServerHooks` yet, so no event reaches PostHog today. The mapping:
 
    | RevenueCat event | Server event |
    | --- | --- |
    | `INITIAL_PURCHASE`, `NON_RENEWING_PURCHASE` | `subscription_activated` |
    | `RENEWAL` | `subscription_renewed` |
-   | `CANCELLATION` | `subscription_cancelled` |
-   | `CANCELLATION` with `CUSTOMER_SUPPORT` | `purchase_refunded` |
+   | `CANCELLATION` | `subscription_cancelled`; with `CUSTOMER_SUPPORT` (a refund) its `reason` is `refund` |
    | `EXPIRATION` | `subscription_expired` |
    | `UNCANCELLATION`, `TRANSFER` | `subscription_restored` |
 
-   Props hold the user id, entitlement, environment, store, product and event type. They never hold a price or an email.
+   Properties are `plan_id` (the entitlement, `studio_plus`), `store` (`app_store`, `play_store`, or `web` for RevenueCat Web Billing and Stripe), `provider` (`revenuecat`), `period` on activation and renewal, and `reason` on cancellation and expiry, from RevenueCat's `cancel_reason` or `expiration_reason`. They never hold a price, an email or a store product id. A store the registry has no name for (promotional grants, Amazon, the Test Store) sends no event. A refund is not `purchase_refunded`: that event is for physical orders, from Medusa (ADR 0015), and Studio+ and physical commerce never share an event.
 9. **The read API.** `GET /payload-api/entitlements/me` answers exactly the contract, from projections only. `requireEntitlement(req, 'studio_plus')` answers `null`, a 401 or a 403 `{ error: 'entitlement_required', entitlement }`. Feature flags are never an input. The room-project export stub uses it and answers 501 for an entitled owner.
 10. **Reconcile.** `pnpm --filter @acme/payload reconcile:entitlements` does two things:
     - it retries failed or stuck RevenueCat rows, using the users in the row's `subject` because RevenueCat has no event lookup;

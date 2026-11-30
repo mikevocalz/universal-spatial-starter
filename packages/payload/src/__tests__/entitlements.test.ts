@@ -5,12 +5,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { productIdsFor, productMatches, STUDIO_PLUS } from '../entitlements/plans.ts';
-import { deriveProjection, effective, stateOf, toStore, viewAt, type Projection, type RcSubscriber, type RcSubscription } from '../entitlements/state.ts';
+import { deriveProjection, effective, ENTITLEMENT_STATES, RC_ENVIRONMENTS, stateOf, STORES, toStore, viewAt, type Projection, type RcSubscriber, type RcSubscription } from '../entitlements/state.ts';
 import { viewOf } from '../entitlements/read.ts';
 import { configureServerHooks, emitServerEvent } from '../hooks.ts';
 import { authHeaderMatches } from '../revenuecat/auth.ts';
 import { readRevenueCatEnv } from '../revenuecat/env.ts';
-import { parseRcWebhook, primaryUserId, serverEventName, toUserId, userIdsOf, type RcEvent } from '../revenuecat/events.ts';
+import { EVENTS, isEventName } from '@acme/analytics';
+import { ENTITLEMENT_STATES as CLIENT_STATES, ENTITLEMENT_STORES as CLIENT_STORES } from '@acme/entitlements/contract';
+import { parseRcWebhook, primaryUserId, SERVER_EVENTS, serverEventFor, serverEventName, toUserId, userIdsOf, type RcEvent } from '../revenuecat/events.ts';
 import { fetchSubscriber, REVENUECAT_API } from '../revenuecat/rest.ts';
 import { subjectOf } from '../revenuecat/webhook.ts';
 
@@ -182,20 +184,83 @@ describe('RevenueCat events', () => {
     assert.equal(subjectOf(transfer), '17,23');
   });
 
-  it('maps lifecycle events to server events, a CUSTOMER_SUPPORT cancellation to a refund', () => {
-    const cases: [string, string | null, string | null][] = [
-      ['INITIAL_PURCHASE', null, 'subscription_activated'],
-      ['RENEWAL', null, 'subscription_renewed'],
-      ['CANCELLATION', 'UNSUBSCRIBE', 'subscription_cancelled'],
-      ['CANCELLATION', 'CUSTOMER_SUPPORT', 'purchase_refunded'],
-      ['EXPIRATION', null, 'subscription_expired'],
-      ['UNCANCELLATION', null, 'subscription_restored'],
-      ['TRANSFER', null, 'subscription_restored'],
-      ['BILLING_ISSUE', null, null],
-      ['PRODUCT_CHANGE', null, null],
-      ['TEST', null, null],
+  it('maps lifecycle events to server events', () => {
+    const cases: [string, string | null][] = [
+      ['INITIAL_PURCHASE', 'subscription_activated'],
+      ['NON_RENEWING_PURCHASE', 'subscription_activated'],
+      ['RENEWAL', 'subscription_renewed'],
+      ['CANCELLATION', 'subscription_cancelled'],
+      ['EXPIRATION', 'subscription_expired'],
+      ['UNCANCELLATION', 'subscription_restored'],
+      ['TRANSFER', 'subscription_restored'],
+      ['BILLING_ISSUE', null],
+      ['PRODUCT_CHANGE', null],
+      ['TEST', null],
     ];
-    for (const [type, cancelReason, name] of cases) assert.equal(serverEventName({ type, cancelReason }), name, `${type} ${cancelReason}`);
+    for (const [type, name] of cases) assert.equal(serverEventName({ type }), name, type);
+  });
+
+  // The analytics registry rejects an event that misses a required property
+  // or has a value outside its enum, so every event the webhook can emit is
+  // checked against it here, the way @acme/analytics/server checks it.
+  function assertInRegistry(name: string, properties: Readonly<Record<string, unknown>>): void {
+    assert.ok(isEventName(name), `${name} is in the analytics registry`);
+    const shape = EVENTS[name].properties as Readonly<Record<string, { kind: string; optional: boolean; values?: readonly string[]; max?: number }>>;
+    for (const key of Object.keys(properties)) assert.ok(key in shape, `${name}.${key} is a registry property`);
+    for (const [key, field] of Object.entries(shape)) {
+      const value = properties[key];
+      if (value === undefined) {
+        assert.ok(field.optional, `${name}.${key} is required`);
+        continue;
+      }
+      if (field.kind === 'enum') assert.ok(field.values!.includes(value as string), `${name}.${key}=${String(value)} is one of ${field.values!.join(', ')}`);
+      if (field.kind === 'string') assert.ok(typeof value === 'string' && value.length > 0 && value.length <= field.max!, `${name}.${key} is a short string`);
+    }
+  }
+
+  it('emits only registry events, in the registry shape, with no price, email or product id', () => {
+    const base: RcEvent = {
+      id: 'evt-unit-0003',
+      type: 'INITIAL_PURCHASE',
+      environment: 'production',
+      occurredAt: new Date(NOW),
+      appUserIds: ['17'],
+      transferredFrom: [],
+      transferredTo: [],
+      cancelReason: null,
+      expirationReason: null,
+      productId: APPLE,
+      store: 'APP_STORE',
+      entitlementIds: ['studio_plus'],
+    };
+    for (const name of SERVER_EVENTS) assert.ok(isEventName(name), name);
+    const types = ['INITIAL_PURCHASE', 'NON_RENEWING_PURCHASE', 'RENEWAL', 'CANCELLATION', 'EXPIRATION', 'UNCANCELLATION', 'TRANSFER'];
+    const reasons = [null, 'UNSUBSCRIBE', 'BILLING_ERROR', 'CUSTOMER_SUPPORT', 'DEVELOPER_INITIATED', 'PRICE_INCREASE', 'UNKNOWN', 'SUBSCRIPTION_PAUSED'];
+    for (const type of types)
+      for (const store of ['APP_STORE', 'MAC_APP_STORE', 'PLAY_STORE', 'RC_BILLING', 'STRIPE'])
+        for (const reason of reasons) {
+          const event = serverEventFor({ ...base, type, store, cancelReason: reason, expirationReason: reason });
+          assert.ok(event !== null, `${type} ${store}`);
+          assertInRegistry(event.name, event.properties);
+          const text = JSON.stringify(event.properties);
+          assert.ok(!text.includes(APPLE) && !text.includes('@') && !text.includes('79.99'), text);
+        }
+
+    assert.deepEqual(serverEventFor({ ...base, type: 'RENEWAL', store: 'PLAY_STORE' }), {
+      name: 'subscription_renewed',
+      properties: { plan_id: 'studio_plus', store: 'play_store', provider: 'revenuecat', period: 'annual' },
+    });
+    assert.deepEqual(serverEventFor({ ...base, type: 'INITIAL_PURCHASE', store: 'RC_BILLING' })?.properties.store, 'web');
+    // A refund is a cancellation with reason `refund`; purchase_refunded is for physical orders.
+    assert.deepEqual(serverEventFor({ ...base, type: 'CANCELLATION', cancelReason: 'CUSTOMER_SUPPORT' }), {
+      name: 'subscription_cancelled',
+      properties: { plan_id: 'studio_plus', store: 'app_store', provider: 'revenuecat', reason: 'refund' },
+    });
+    assert.equal(serverEventFor({ ...base, type: 'EXPIRATION', expirationReason: 'BILLING_ERROR' })?.properties.reason, 'billing_error');
+    assert.equal(serverEventFor({ ...base, type: 'CANCELLATION' })?.properties.reason, undefined);
+    // Stores the registry has no name for send nothing.
+    for (const store of ['PROMOTIONAL', 'AMAZON', 'TEST_STORE', null]) assert.equal(serverEventFor({ ...base, store }), null, String(store));
+    assert.equal(serverEventFor({ ...base, type: 'BILLING_ISSUE' }), null);
   });
 
   it('never lets a throwing onServerEvent reach the caller', () => {
@@ -205,7 +270,9 @@ describe('RevenueCat events', () => {
       },
     });
     try {
-      assert.doesNotThrow(() => emitServerEvent('subscription_renewed', { userId: '17' }, 'evt-unit-0002'));
+      assert.doesNotThrow(() =>
+        emitServerEvent({ name: 'subscription_renewed', distinctId: '17', properties: { plan_id: 'studio_plus' }, eventId: 'evt-unit-0002', timestamp: new Date(NOW) }),
+      );
     } finally {
       configureServerHooks(previous);
     }
@@ -260,5 +327,15 @@ describe('RevenueCat auth and env', () => {
       throw new TypeError('fetch failed');
     };
     await assert.rejects(fetchSubscriber('17', 'sk_unit', down), /did not answer/);
+  });
+});
+
+describe('the client contract', () => {
+  // packages/entitlements/src/contract.ts is what the apps parse; a state or
+  // store only one side knows makes the client reject the whole answer.
+  it('has the same states, stores and environments as the server', () => {
+    assert.deepEqual([...ENTITLEMENT_STATES], [...CLIENT_STATES]);
+    assert.deepEqual([...STORES], [...CLIENT_STORES]);
+    assert.deepEqual([...RC_ENVIRONMENTS], ['sandbox', 'production']);
   });
 });

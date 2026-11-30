@@ -1,7 +1,9 @@
-// `GET /payload-api/entitlements/me`, exactly as ENTITLEMENTS-CONTRACT.md
-// describes it. Mounted on the `entitlements` collection as `/me`: a root
-// endpoint at that path would lose to the collection's own `/:id` route. Answers from the server's projections only; the client's
-// RevenueCat SDK state is a hint the client shows while this loads.
+// `GET /payload-api/entitlements/me`, exactly as the client contract
+// (packages/entitlements/src/contract.ts) describes it. Mounted on the
+// `entitlements` collection as `/me`: a root endpoint at that path would lose
+// to the collection's own `/:id` route. Answers from the server's projections
+// only; the client's RevenueCat SDK state is a hint the client shows while
+// this loads.
 import type { Endpoint } from 'payload';
 import { readUserId } from '../access/roles.ts';
 import { entitlementsOf } from './read.ts';

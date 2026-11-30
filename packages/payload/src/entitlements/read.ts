@@ -51,7 +51,7 @@ export async function projectionsOf(req: PayloadRequest, userId: number | string
   return found.docs.map((doc) => fromDoc(doc as unknown as ProjectionDoc));
 }
 
-/** The body of `GET /payload-api/entitlements/me` for one entitlement (ENTITLEMENTS-CONTRACT). */
+/** The body of `GET /payload-api/entitlements/me` for one entitlement (packages/entitlements/src/contract.ts). */
 export interface EntitlementView {
   readonly active: boolean;
   readonly state: EntitlementState;

@@ -15,14 +15,13 @@
 //      event id as eventId, so a retry never double-counts
 //   8. any failure answers 503 and RevenueCat retries; reconcile also retries
 import type { Endpoint, PayloadRequest } from 'payload';
-import { STUDIO_PLUS } from '../entitlements/plans.ts';
 import { emitServerEvent, reportError } from '../hooks.ts';
 import { payloadHash } from '../webhooks/hash.ts';
 import { readJsonBody } from '../webhooks/body.ts';
 import { processWebhookEvent, type EventHandler, type VerifiedEvent } from '../webhooks/processor.ts';
 import { authHeaderMatches } from './auth.ts';
 import { readRevenueCatEnv } from './env.ts';
-import { parseRcWebhook, primaryUserId, serverEventName, userIdsOf, type RcEvent } from './events.ts';
+import { parseRcWebhook, primaryUserId, serverEventFor, userIdsOf, type RcEvent } from './events.ts';
 import { fetchSubscriber, type FetchLike } from './rest.ts';
 import { syncUser, type SyncResult } from './sync.ts';
 import type { RcSubscriber } from '../entitlements/state.ts';
@@ -122,21 +121,10 @@ export const revenueCatWebhookEndpoint: Endpoint = {
     const outcome = await processWebhookEvent(req.payload, verified, handler, hooks);
     if (outcome.outcome === 'failed') return json({ error: 'retry' }, 503);
     if (outcome.outcome === 'processed') {
-      const name = serverEventName(event);
+      const serverEvent = serverEventFor(event);
       const userId = primaryUserId(event);
-      if (name !== null && userId !== undefined && results.some((r) => r.userId === userId)) {
-        emitServerEvent(
-          name,
-          {
-            userId: String(userId),
-            entitlement: event.entitlementIds[0] ?? STUDIO_PLUS.entitlementId,
-            environment: event.environment,
-            store: event.store,
-            productId: event.productId,
-            rcEventType: event.type,
-          },
-          event.id,
-        );
+      if (serverEvent !== null && userId !== undefined && results.some((r) => r.userId === userId)) {
+        emitServerEvent({ ...serverEvent, distinctId: String(userId), eventId: event.id, timestamp: event.occurredAt });
       }
     }
     return json({ status: outcome.outcome });
