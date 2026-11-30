@@ -21,7 +21,7 @@ import { accessFor, chooseEntitlementView, type EntitlementAccess, type Entitlem
  * app can forward them to `capture` as they are. Client events only: a
  * restore, like an activation, is counted by the server from the RevenueCat
  * webhook (`subscription_restored` is server-only), so the store emits none
- * for it. store.test.ts checks every emission against the registry.
+ * for it. analytics-events.test.ts checks every emission against the registry.
  */
 export type EntitlementsEventName = 'paywall_viewed' | 'premium_feature_selected' | 'subscription_checkout_started';
 export type EntitlementsEventProps = Readonly<Record<string, string | number | boolean>>;
