@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { P } from '@acme/ui/tw';
 import { OrdersScreen } from '@acme/app/screens/commerce/OrdersScreen';
 import { ordersCopy } from '@acme/app/storefront/copy/orders';
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: ordersCopy.detailTitle, robots: { ind
 type Params = { params: Promise<{ id: string }> };
 
 export default function Page({ params }: Params) {
-  return <Suspense fallback={<p role="status" className="px-4 py-8 text-text-muted">{ordersCopy.loading}</p>}><OrderRoute params={params} /></Suspense>;
+  return <Suspense fallback={<P role="status" className="px-4 py-8 text-text-muted">{ordersCopy.loading}</P>}><OrderRoute params={params} /></Suspense>;
 }
 
 async function OrderRoute({ params }: Params) {
