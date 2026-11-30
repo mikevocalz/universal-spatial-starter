@@ -6,6 +6,7 @@ import {
   refuseCustomerSignUp,
   refuseCustomerTokenRenewal,
 } from "./identity-guards"
+import { requireOrderOwner } from "./return-guard"
 import { systemPaymentGuard } from "./system-payment-guard"
 
 // Matchers use the path syntax of Medusa's own route middlewares
@@ -34,6 +35,12 @@ export default defineMiddlewares({
       matcher: "/store/identity/me",
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"])],
+    },
+    // M5: a return is requested by the customer who placed the order.
+    {
+      matcher: "/store/returns",
+      method: ["POST"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner()],
     },
     {
       matcher: "/store/identity/orders/:id/status",

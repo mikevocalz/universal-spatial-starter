@@ -362,10 +362,15 @@ medusaIntegrationTestRunner({
         const afterExchange = await d.client.orders.status(placed.id)
         expect(afterExchange.exchanges.map((e) => [e.id, e.canceled_at, e.additional_items.map((i) => i.quantity)])).toEqual([[exchange.id, null, [1]]])
 
-        // Another customer cannot read this order's returns.
+        // A guest who knows the order id cannot request a return for it.
+        const anonymous = shopper()
+        await expect(anonymous.orders.requestReturn(shipped as never, [{ id: sageLine, quantity: 1 }])).rejects.toMatchObject({ kind: "refused", status: 401 })
+
+        // Another customer cannot read this order's returns, or request one.
         jwt = betterAuthToken("502", "grace@atelier.test")
         session.signOut()
         await expect(d.client.orders.status(placed.id)).rejects.toMatchObject({ kind: "not-found" })
+        await expect(d.client.orders.requestReturn(shipped as never, [{ id: sageLine, quantity: 1 }])).rejects.toMatchObject({ kind: "not-found" })
       })
     })
   },
