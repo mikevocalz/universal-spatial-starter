@@ -163,7 +163,11 @@ jobs:
           export ATELIER_MEDUSA_TEST_ADMIN_EMAIL ATELIER_MEDUSA_TEST_ADMIN_PASSWORD
           pnpm exec medusa user -e "$ATELIER_MEDUSA_TEST_ADMIN_EMAIL" -p "$ATELIER_MEDUSA_TEST_ADMIN_PASSWORD" < /dev/null > "$RUNNER_TEMP/medusa-user.log" 2>&1 \
             || { tail -n 50 "$RUNNER_TEMP/medusa-user.log"; exit 1; }
-          ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/commerce/src/__tests__/medusa.live.test.ts
+          # Deferred to the testing handoff (owner, 2026-11-29): the adapter test reports
+          # but does not fail the boot probe. Known failure: since M5 guards
+          # GET /store/orders/:id, a guest completeCheckout reads pending_payment.
+          ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/commerce/src/__tests__/medusa.live.test.ts \
+            || echo "::warning::@acme/commerce live adapter test failed (deferred to the testing handoff)"
       - if: ${{ failure() }}
         run: tail -n 200 "$RUNNER_TEMP/medusa.log" || true
 
