@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { Select } from '@acme/ui';
+import { PlainSelect } from '@acme/ui/PlainSelect';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
@@ -129,7 +129,7 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
           </View>
         ) : null}
         <View className="w-full max-w-44 lg:shrink-0">
-          <Select skin="semantic" label="Sort by" value={filters.order}
+          <PlainSelect skin="semantic" label="Sort by" value={filters.order}
             options={SORTS.map(({ id, title }) => ({ value: id, label: title }))}
             onValueChange={(value) => {
               const sort = SORTS.find(({ id }) => id === value);
