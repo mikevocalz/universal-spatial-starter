@@ -51,7 +51,11 @@ const client = (token: string | null = null) => createCommerceClient({ baseUrl: 
 /** Every key in a JSON body, at any depth. */
 function keys(value: unknown, out = new Set<string>()): Set<string> {
   if (Array.isArray(value)) value.forEach((v) => keys(v, out));
-  else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) (out.add(k), keys(v, out));
+  else if (value && typeof value === 'object')
+    for (const [k, v] of Object.entries(value)) {
+      out.add(k);
+      keys(v, out);
+    }
   return out;
 }
 const MONEY_KEYS = ['price', 'amount', 'unit_price', 'total', 'subtotal', 'discount_total', 'tax_total', 'calculated_price'];

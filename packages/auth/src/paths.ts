@@ -1,5 +1,5 @@
 /**
- * Payload's API route. Better Auth and the bag endpoints hang off it
+ * Payload's API route. Better Auth and the wishlist endpoints hang off it
  * (spec §W4, NYC-MON ADR 0001). Must match `routes.api` in W4a's
  * `packages/payload/src/payload.config.ts`.
  */
@@ -10,13 +10,6 @@ export const PAYLOAD_API_PATH = '/payload-api';
  * base path. Must match the server's `basePath`.
  */
 export const AUTH_BASE_PATH = `${PAYLOAD_API_PATH}/auth`;
-
-/**
- * The guest bag merge endpoint W4a serves (docs/evidence/W4/CONTRACT.md,
- * "Guest bag merge"). packages/app/account/guest-bag-merge.ts is written to
- * its request and reply shapes.
- */
-export const BAG_MERGE_PATH = `${PAYLOAD_API_PATH}/bags/merge`;
 
 /**
  * The native app's URL scheme (`scheme` in apps/mobile/app.config.ts). Native

@@ -5,7 +5,8 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { BagState } from './bag-store.ts';
-import { CommerceError, toCommerceError, type CommerceClient } from './client.ts';
+import type { CommerceClient } from './client.ts';
+import { CommerceError, toCommerceError } from './errors.ts';
 import type { DeliverySlots, HeldSlot, StoreAddress, StoreOrder, StoreShippingOption } from './types.ts';
 
 /** Medusa names payment providers pp_<identifier>_<id> (apps/medusa/src/payment-providers.ts). */
@@ -40,6 +41,8 @@ export interface CheckoutState {
   /** Completes the cart. Call after Stripe confirms the PaymentIntent, or at once for a provider with no card form. */
   place(): Promise<boolean>;
   loadOrder(): Promise<void>;
+  /** A payment form's own failure (a declined card in Stripe's sheet), shown like a Medusa refusal. */
+  fail(message: string): void;
   /** Back to an earlier step to change it. */
   edit(step: Exclude<CheckoutStep, 'done'>): void;
   reset(): void;
@@ -57,7 +60,7 @@ export const isWhiteGlove = (option: Pick<StoreShippingOption, 'type'> | null | 
 
 const EMPTY = { step: 'address', options: [], slots: null, hold: null, providers: [], payment: null, busy: false, error: null } as const;
 
-export function createCheckoutStore({ client, bag, storage, name = 'atelier-checkout' }: CheckoutStoreOptions): StoreApi<CheckoutState> {
+export function createCheckoutStore({ client, bag, storage, name = 'atelier-checkout' }: CheckoutStoreOptions) {
   return createStore<CheckoutState>()(
     persist(
       (set, get) => {
@@ -138,6 +141,7 @@ export function createCheckoutStore({ client, bag, storage, name = 'atelier-chec
             await step(async (api) => ({ order: await api.orders.retrieve(orderId) }));
           },
 
+          fail: (message) => set({ busy: false, error: new CommerceError('refused', message) }),
           edit: (target) => set({ step: target, payment: null, error: null }),
           reset: () => set({ ...EMPTY, order: null, orderId: null }),
         };

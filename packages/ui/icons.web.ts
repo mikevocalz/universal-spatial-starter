@@ -74,6 +74,7 @@ export {
   Paperclip,
   Video,
   Undo2,
+  Truck,
   Redo2,
   SquareCode,
   AlignLeft,

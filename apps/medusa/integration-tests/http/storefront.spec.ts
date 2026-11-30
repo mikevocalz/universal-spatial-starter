@@ -19,10 +19,9 @@ import { createServer, type Server } from "node:http"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import type { StateStorage } from "zustand/middleware"
 
 import { createCommerceSession } from "../../../../packages/auth/src/commerce.ts"
-import { createBagStore } from "../../../../packages/commerce/src/bag-store.ts"
+import { createBagStore, type BagStoreOptions } from "../../../../packages/commerce/src/bag-store.ts"
 import { createCheckoutStore } from "../../../../packages/commerce/src/checkout-store.ts"
 import { createCommerceClient, type CommerceClient } from "../../../../packages/commerce/src/client.ts"
 import { productDetail } from "../../../../packages/app/storefront/product-detail.ts"
@@ -53,9 +52,9 @@ function betterAuthToken(sub: string, email: string): string {
   return `${input}.${sign(null, Buffer.from(input), privateKey).toString("base64url")}`
 }
 
-function memoryStorage(): StateStorage & { data: Map<string, string> } {
+function memoryStorage(): BagStoreOptions["storage"] & { data: Map<string, string> } {
   const data = new Map<string, string>()
-  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) }
+  return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) }
 }
 
 const NYC = { ...address("10001"), province: "us-ny" }

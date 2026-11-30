@@ -3,9 +3,10 @@
 // count at first paint and a reload or relaunch finds the same bag; the cart
 // itself is always read back from Medusa. The id is a guest's credential for
 // their cart (M2 decision 11), so native storage is the keychain or keystore.
-import { createStore, type StoreApi } from 'zustand/vanilla';
+import { createStore } from 'zustand/vanilla';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import { CommerceError, toCommerceError, type CommerceClient } from './client.ts';
+import type { CommerceClient } from './client.ts';
+import { CommerceError, toCommerceError } from './errors.ts';
 import type { StoreCart } from './types.ts';
 
 /** The most of one piece a bag line takes; Medusa checks stock on top of it. */
@@ -51,7 +52,7 @@ export interface BagStoreOptions {
   readonly name?: string;
 }
 
-export function createBagStore({ client, storage, name = 'atelier-bag' }: BagStoreOptions): StoreApi<BagState> {
+export function createBagStore({ client, storage, name = 'atelier-bag' }: BagStoreOptions) {
   return createStore<BagState>()(
     persist(
       (set, get) => {

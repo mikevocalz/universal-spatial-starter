@@ -3,7 +3,8 @@
 // choices: a variant and a quantity, an address, an option id, a slot id, a
 // promotion code, a payment provider. Prices, totals, tax, discounts and stock
 // come back from Medusa (law 3); nothing here computes or sends one.
-import Medusa, { FetchError } from '@medusajs/js-sdk';
+import Medusa from '@medusajs/js-sdk';
+import { CommerceError, toCommerceError } from './errors.ts';
 import type {
   CompleteResult,
   DeliverySlots,
@@ -39,30 +40,6 @@ export interface CommerceConfig {
   readonly customerToken?: () => Promise<string | null>;
 }
 
-export type CommerceErrorKind = 'not-found' | 'refused' | 'conflict' | 'unavailable';
-
-/** A failed Store API call, with Medusa's message when it sent one a shopper can read. */
-export class CommerceError extends Error {
-  readonly kind: CommerceErrorKind;
-  readonly status: number | undefined;
-  constructor(kind: CommerceErrorKind, message: string, status?: number) {
-    super(message);
-    this.name = 'CommerceError';
-    this.kind = kind;
-    this.status = status;
-  }
-}
-
-export function toCommerceError(error: unknown): CommerceError {
-  if (error instanceof CommerceError) return error;
-  if (error instanceof FetchError) {
-    const status = error.status;
-    const kind: CommerceErrorKind = status === 404 ? 'not-found' : status === 409 ? 'conflict' : status !== undefined && status >= 400 && status < 500 ? 'refused' : 'unavailable';
-    return new CommerceError(kind, error.message, status);
-  }
-  return new CommerceError('unavailable', error instanceof Error ? error.message : String(error));
-}
-
 async function call<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -70,6 +47,8 @@ async function call<T>(run: () => Promise<T>): Promise<T> {
     throw toCommerceError(error);
   }
 }
+
+export { CommerceError, toCommerceError, type CommerceErrorKind } from './errors.ts';
 
 export function createCommerceClient(config: CommerceConfig) {
   const sdk = new Medusa({

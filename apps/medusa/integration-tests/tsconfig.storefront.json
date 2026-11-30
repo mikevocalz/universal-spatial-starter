@@ -1,0 +1,15 @@
+{
+  // storefront.spec.ts imports the storefront's own packages (packages/commerce,
+  // packages/auth, packages/app), which are ES modules that name their imports
+  // with `.ts`. The app's Node16 CommonJS settings refuse both, so the spec is
+  // checked here under bundler resolution, as jest's SWC transform runs it.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false
+  },
+  "include": ["http/storefront.spec.ts", "payload/pg.d.ts", "../.medusa/types/*"],
+  "exclude": []
+}

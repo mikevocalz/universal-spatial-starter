@@ -10,7 +10,7 @@
     "start": "medusa start",
     "db:migrate": "medusa db:migrate",
     "seed": "medusa exec ./src/scripts/seed.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/admin",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/admin && tsc --noEmit -p integration-tests/tsconfig.storefront.json",
     "lint": "eslint",
     "test": "node scripts/test.mjs",
     "seed:catalog": "medusa exec ./src/scripts/seed-catalog.ts"

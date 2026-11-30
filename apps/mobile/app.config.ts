@@ -75,6 +75,10 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   },
   plugins: [
     'expo-router',
+    // M5 checkout: Stripe's PaymentSheet. STRIPE_MERCHANT_IDENTIFIER (merchant.…) adds
+    // the Apple Pay entitlement once the owner registers one; unset, no entitlement
+    // is written. Google Pay stays off until the owner enables it in Stripe.
+    ['@stripe/stripe-react-native', { merchantIdentifier: process.env.STRIPE_MERCHANT_IDENTIFIER ?? '', enableGooglePay: false }],
     // Sentry (docs/observability/sentry.md): native SDK setup, and the debug
     // symbol and source map upload steps in the Xcode and Gradle builds.
     // Org and project come from the environment; the auth token is never

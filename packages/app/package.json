@@ -39,7 +39,6 @@
     "./screens/account/VerifyEmailScreen": "./screens/account/VerifyEmailScreen.tsx",
     "./screens/account/ForgotPasswordScreen": "./screens/account/ForgotPasswordScreen.tsx",
     "./screens/account/ResetPasswordScreen": "./screens/account/ResetPasswordScreen.tsx",
-    "./account/use-guest-bag-merge": "./account/use-guest-bag-merge.ts",
     "./screens/roots/SearchScreen": "./screens/roots/SearchScreen.tsx",
     "./screens/roots/NotificationsScreen": "./screens/roots/NotificationsScreen.tsx",
     "./screens/roots/BagScreen": "./screens/roots/BagScreen.tsx",
@@ -63,7 +62,17 @@
       "react-native": "./screens/RecoveryScreen.native.tsx",
       "default": "./screens/RecoveryScreen.web.tsx"
     },
-    "./copy/recovery": "./copy/recovery.ts"
+    "./copy/recovery": "./copy/recovery.ts",
+    "./storefront/bag": "./storefront/bag.ts",
+    "./storefront/copy/checkout": "./storefront/copy/checkout.ts",
+    "./storefront/copy/orders": "./storefront/copy/orders.ts",
+    "./storefront/copy/wishlist": "./storefront/copy/wishlist.ts",
+    "./storefront/copy/product": "./storefront/copy/product.ts",
+    "./screens/commerce/CheckoutScreen": "./screens/commerce/CheckoutScreen.tsx",
+    "./screens/commerce/ConfirmationScreen": "./screens/commerce/ConfirmationScreen.tsx",
+    "./screens/commerce/OrdersScreen": "./screens/commerce/OrdersScreen.tsx",
+    "./screens/commerce/WishlistScreen": "./screens/commerce/WishlistScreen.tsx",
+    "./storefront/product-detail": "./storefront/product-detail.ts"
   },
   "sideEffects": false,
   "scripts": {
@@ -80,6 +89,9 @@
     "@acme/spatial": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
+    "@stripe/react-stripe-js": "catalog:",
+    "@stripe/stripe-js": "catalog:",
+    "@stripe/stripe-react-native": "catalog:",
     "expo": "catalog:",
     "expo-apple-authentication": "catalog:",
     "expo-auth-session": "catalog:",

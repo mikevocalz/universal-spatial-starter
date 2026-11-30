@@ -1,6 +1,5 @@
 'use client';
-import { BAG_MERGE_PATH, createAuth, type Auth } from '@acme/auth';
-import type { MergeTransport } from './guest-bag-merge';
+import { createAuth, type Auth } from '@acme/auth';
 
 let cached: Auth | undefined;
 
@@ -24,9 +23,4 @@ export function auth(): Auth {
 /** WebAuthn is present in every evergreen browser; the check covers old ones and the server render. */
 export function isPasskeySupported(): boolean {
   return typeof globalThis.PublicKeyCredential !== 'undefined';
-}
-
-/** The guest bag merge goes to the same origin; the browser sends the session cookie. */
-export function bagMergeTransport(): MergeTransport {
-  return { url: `${authOrigin()}${BAG_MERGE_PATH}`, fetch: (url, init) => fetch(url, init), credentials: 'include' };
 }
