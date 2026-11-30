@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { Platform, type Role } from 'react-native';
 import { ResponsiveDialog } from './ResponsiveDialog';
-import { ChevronDown, Check } from './icons';
+import { Check } from './icons';
+import { SelectIndicator } from './SelectIndicator';
 import { Pressable, ScrollView, Text, View } from './tw';
 import type { SelectOption } from './Select.types';
 import { semanticSelect } from './select-look';
@@ -84,14 +85,16 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
   return (
     <View ref={host as Ref<never>} className="gap-2">
       <Text className={semanticSelect.label}>{label}</Text>
-      <Pressable role="combobox" aria-label={`${label}, ${selected?.label ?? value ?? 'choose an option'}`}
-        aria-haspopup="listbox" aria-expanded={open} aria-controls={web && open ? id : undefined} aria-disabled={disabled}
-        onPress={() => { if (!disabled) setOpen((current) => !current); }}
-        className={`${semanticSelect.control} flex-row items-center justify-between gap-4 pr-5 text-left`}>
-        {selected?.preview ? <View aria-hidden className="h-7 w-7 shrink-0 overflow-hidden border border-border">{selected.preview}</View> : null}
-        <Text className="min-w-0 flex-1 font-sans text-base text-text">{selected?.label ?? value ?? 'Choose an option'}</Text>
-        <ChevronDown size={18} className="mr-1 shrink-0 text-text-muted" aria-hidden />
-      </Pressable>
+      <View className="relative w-full">
+        <Pressable role="combobox" aria-label={`${label}, ${selected?.label ?? value ?? 'choose an option'}`}
+          aria-haspopup="listbox" aria-expanded={open} aria-controls={web && open ? id : undefined} aria-disabled={disabled}
+          onPress={() => { if (!disabled) setOpen((current) => !current); }}
+          className={`${semanticSelect.control} flex-row items-center justify-between gap-4 pr-14 text-left`}>
+          {selected?.preview ? <View aria-hidden className="h-7 w-7 shrink-0 overflow-hidden border border-border">{selected.preview}</View> : null}
+          <Text className="min-w-0 flex-1 font-sans text-base text-text">{selected?.label ?? value ?? 'Choose an option'}</Text>
+        </Pressable>
+        <SelectIndicator disabled={disabled} />
+      </View>
       {open && web ? <View className="max-h-72 overflow-y-auto border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View> : null}
       {open && !web ? (
         <ResponsiveDialog open={open} title={label} onClose={() => setOpen(false)}>
