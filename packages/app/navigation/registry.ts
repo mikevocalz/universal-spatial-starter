@@ -21,6 +21,8 @@ export type AppTarget = 'mobile' | 'web';
 export type RouteStatus = 'live' | 'planned';
 export type AuthGate = 'signed-in' | 'signed-out';
 
+export type NativeToolbarScreen = 'home';
+
 export interface NavEntry {
   readonly id: string;
   /** Route path; dynamic segments use the file-system spelling, e.g. `/products/[slug]`. */
@@ -34,6 +36,10 @@ export interface NavEntry {
   readonly contentGlobal: string;
   /** Tab-bar label when `label` is too long for a compact bar. */
   readonly shortLabel?: string;
+  /** Live badge source, shared by native and web navigation. */
+  readonly badge?: 'bagCount';
+  /** Context where this web action appears in a native toolbar. */
+  readonly nativeToolbar?: NativeToolbarScreen;
   /** Icon name from `@acme/ui/icons`; the shell maps it to a component. */
   readonly icon?: string;
   readonly apps: readonly AppTarget[];
@@ -67,22 +73,20 @@ export const NAV_REGISTRY = [
   { id: 'labs-directions-product', contentGlobal: 'labs-directions-product', path: '/labs/directions/[direction]/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction: product', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-bag', contentGlobal: 'labs-directions-bag', path: '/labs/directions/[direction]/bag', status: 'live', surfaces: ['stack'], label: 'Direction: bag', apps: ['web'], flag: 'labs' },
 
-  // Rail and tab bar: where you go. Native tabs are static (changing the
-  // visible set remounts the navigator, NativeBottomTabsNavigator.js:108-122),
-  // so these five carry no auth, role or flag gate; Inbox gates its content.
+  // Primary destinations share the same static order in tabs and the rail.
+  // Content may ask for sign-in, but the destinations themselves never hide.
+  { id: 'home', contentGlobal: 'home', path: '/home', status: 'live', surfaces: PRIMARY, label: 'Home', icon: 'Home', apps: BOTH },
   { id: 'shop', contentGlobal: 'shop-home', path: '/shop', status: 'live', surfaces: PRIMARY, label: 'Shop', icon: 'Sofa', apps: BOTH },
-  { id: 'spaces', contentGlobal: 'spaces', path: '/spaces', status: 'live', surfaces: PRIMARY, label: 'Spaces', icon: 'LayoutGrid', apps: BOTH },
-  { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: PRIMARY, label: 'Showroom', icon: 'Compass', apps: BOTH },
-  { id: 'inbox', contentGlobal: 'inbox', path: '/inbox', status: 'live', surfaces: PRIMARY, label: 'Inbox', icon: 'MessageCircle', apps: BOTH },
-  { id: 'account', contentGlobal: 'account', path: '/account', status: 'live', surfaces: PRIMARY, label: 'Account', icon: 'User', apps: BOTH },
+  { id: 'spaces', contentGlobal: 'spaces', path: '/spaces', status: 'live', surfaces: PRIMARY, label: 'Studio', icon: 'LayoutGrid', apps: BOTH },
+  { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: PRIMARY, label: 'Saved', icon: 'Heart', apps: BOTH },
+  { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: PRIMARY, label: 'Bag', icon: 'ShoppingBag', badge: 'bagCount', apps: BOTH },
 
   // Global actions.
-  { id: 'search', contentGlobal: 'search', path: '/search', status: 'live', surfaces: ['action'], label: 'Search', icon: 'Search', apps: BOTH },
-  { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: ['action'], label: 'Shopping bag', shortLabel: 'Bag', icon: 'ShoppingBag', apps: BOTH },
-  { id: 'notifications', contentGlobal: 'notifications', path: '/notifications', status: 'live', surfaces: ['action'], label: 'Notifications', icon: 'Bell', apps: BOTH, auth: 'signed-in' },
+  { id: 'search', contentGlobal: 'search', path: '/search', status: 'live', surfaces: ['action'], label: 'Search', icon: 'Search', nativeToolbar: 'home', apps: BOTH },
+  // Keep old links working; do not surface a button until there is a notification feed.
+  { id: 'notifications', contentGlobal: 'notifications', path: '/notifications', status: 'live', surfaces: ['stack'], label: 'Notifications', icon: 'Bell', apps: BOTH, auth: 'signed-in' },
 
   // Drawer: shopping services.
-  { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Wishlist', icon: 'Heart', apps: BOTH },
   { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },
   // M5: a drawer row needs a fixed path; /track lists the deliveries of every order still on its way.
   { id: 'order-tracking', contentGlobal: 'delivery-tracking', path: '/track', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Track delivery', icon: 'Truck', apps: BOTH, auth: 'signed-in' },
@@ -96,7 +100,9 @@ export const NAV_REGISTRY = [
   { id: 'stores', contentGlobal: 'store-locator', path: '/stores', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Store locator', shortLabel: 'Stores', icon: 'MapPin', apps: BOTH },
   { id: 'studio-plus', contentGlobal: 'studio-plus', path: '/studio-plus', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Studio+', icon: 'Sparkles', apps: BOTH },
 
-  // Drawer: customer services.
+  // Drawer: customer services. Account and Inbox gate their content, not their entry points.
+  { id: 'account', contentGlobal: 'account', path: '/account', status: 'live', surfaces: ['drawer'], group: 'customer', label: 'Account', icon: 'User', apps: BOTH },
+  { id: 'inbox', contentGlobal: 'inbox', path: '/inbox', status: 'live', surfaces: ['drawer'], group: 'customer', label: 'Inbox', icon: 'MessageCircle', apps: BOTH },
   { id: 'gift-cards', contentGlobal: 'gift-cards', path: '/gift-cards', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Gift cards', icon: 'Gift', apps: BOTH },
   { id: 'care', contentGlobal: 'customer-care', path: '/care', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Customer care', shortLabel: 'Care', icon: 'LifeBuoy', apps: BOTH },
   { id: 'settings', contentGlobal: 'settings', path: '/settings', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Settings', icon: 'Settings', apps: BOTH },
@@ -105,16 +111,17 @@ export const NAV_REGISTRY = [
   { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'live', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in' },
   // Room capture (docs/adr/0007): measure a room's floor with AR planes. Phones only.
   { id: 'spaces-measure', contentGlobal: 'room-measure', path: '/spaces/measure', status: 'live', surfaces: ['stack'], label: 'Measure a room', apps: ['mobile'], auth: 'signed-in' },
+  { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: ['stack'], label: 'Showroom', apps: BOTH },
   { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'live', surfaces: ['stack'], label: 'Showroom room', apps: BOTH },
   { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'live', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in' },
-  // Account and sign-in (W4b). They live in the Account tab's stack, so a
-  // sign-in started from the tab comes back to it.
+  // Account and sign-in (W4b). They share the Account stack so sign-in
+  // can dismiss back to its Account root.
   { id: 'sign-in', contentGlobal: 'sign-in', path: '/account/sign-in', status: 'live', surfaces: ['stack'], label: 'Sign in', apps: BOTH, auth: 'signed-out' },
   { id: 'sign-up', contentGlobal: 'sign-up', path: '/account/sign-up', status: 'live', surfaces: ['stack'], label: 'Create an account', apps: BOTH, auth: 'signed-out' },
   { id: 'verify-email', contentGlobal: 'verify-email', path: '/account/verify-email', status: 'live', surfaces: ['stack'], label: 'Check your email', apps: BOTH },
   { id: 'forgot-password', contentGlobal: 'forgot-password', path: '/account/forgot-password', status: 'live', surfaces: ['stack'], label: 'Reset password', apps: BOTH, auth: 'signed-out' },
   { id: 'reset-password', contentGlobal: 'reset-password', path: '/account/reset-password', status: 'live', surfaces: ['stack'], label: 'New password', apps: BOTH },
-  // Membership (docs/adr/0014): pushed inside the Account tab's stack.
+  // Membership (docs/adr/0014): pushed inside the Account stack.
   { id: 'account-membership', contentGlobal: 'membership', path: '/account/membership', status: 'live', surfaces: ['stack'], label: 'Membership', apps: BOTH },
   { id: 'account-membership-plans', contentGlobal: 'membership-plans', path: '/account/membership/plans', status: 'live', surfaces: ['stack'], label: 'Studio+', apps: BOTH },
   { id: 'account-addresses', contentGlobal: 'addresses', path: '/account/addresses', status: 'planned', surfaces: ['stack'], label: 'Addresses', apps: BOTH, roles: ['customer'] },
@@ -156,7 +163,7 @@ export interface NavContext {
   readonly session: { readonly roles: readonly Role[] } | null;
 }
 
-function visible(entry: NavEntry, context: NavContext): boolean {
+function entryVisible(entry: NavEntry, context: NavContext): boolean {
   if (entry.status !== 'live') return false;
   if (!entry.apps.includes(context.app)) return false;
   if (entry.flag && !context.flags[entry.flag]) return false;
@@ -175,7 +182,16 @@ export function navigationFor(
   context: NavContext,
   registry: readonly NavEntry[] = NAV_REGISTRY,
 ): readonly NavEntry[] {
-  return registry.filter((entry) => entry.surfaces.includes(surface) && visible(entry, context));
+  return registry.filter((entry) => entry.surfaces.includes(surface) && entryVisible(entry, context));
+}
+
+/** Enabled route actions for one native screen; web actions keep their existing surface. */
+export function nativeToolbarActions(
+  screen: NativeToolbarScreen,
+  context: Omit<NavContext, 'app'>,
+  registry: readonly NavEntry[] = NAV_REGISTRY,
+): readonly NavEntry[] {
+  return navigationFor('action', { ...context, app: 'mobile' }, registry).filter((entry) => entry.nativeToolbar === screen);
 }
 
 export interface DrawerSection {
@@ -229,21 +245,37 @@ export function registryProblems(registry: readonly NavEntry[] = NAV_REGISTRY): 
 }
 
 /**
- * Live stack screens that sit inside a tab's own stack (their path starts
- * with the tab's path), for that tab's navigator to register by file name.
+ * These non-tab namespaces have their own native Stack. Keep their routes
+ * nested so canonical deep links, back, and auth return continue to work.
  */
-export function tabStackScreens(tabId: NavEntryId, app: AppTarget = 'mobile'): readonly { readonly name: string; readonly title: string }[] {
-  const tab = NAV_REGISTRY.find((e) => e.id === tabId);
-  if (!tab) return [];
-  const prefix = `${tab.path}/`;
+const NATIVE_PUSHED_STACKS = ['account', 'inbox', 'showroom'] as const;
+
+/** Child screens a native stack layout registers by its relative name. */
+export function nestedStackScreens(stackId: NavEntryId, app: AppTarget = 'mobile'): readonly { readonly name: string; readonly title: string }[] {
+  const stack = NAV_REGISTRY.find((e) => e.id === stackId);
+  if (!stack) return [];
+  const prefix = `${stack.path}/`;
   return NAV_REGISTRY.filter(
     (e) => e.status === 'live' && e.path.startsWith(prefix) && (e.surfaces as readonly NavSurface[]).includes('stack') && (e.apps as readonly AppTarget[]).includes(app),
   ).map((e) => ({ name: e.path.slice(prefix.length), title: e.label }));
 }
 
-/** Whether a path belongs to a tab's own stack rather than the root stack. */
-export function isInTabStack(path: string): boolean {
-  return NAV_REGISTRY.some((e) => (e.surfaces as readonly NavSurface[]).includes('tab') && path.startsWith(`${e.path}/`));
+/** Root stack screens exclude tab routes and children handled by nested layouts. */
+export function nativeRootScreens(): readonly { readonly name: string; readonly title: string; readonly headerShown: boolean }[] {
+  const rootEntries = NAV_REGISTRY.filter((entry) => {
+    if (entry.status !== 'live' || !(entry.apps as readonly AppTarget[]).includes('mobile')) return false;
+    if ((entry.surfaces as readonly NavSurface[]).includes('tab')) return false;
+    return !NAV_REGISTRY.some((parent) =>
+      ((parent.surfaces as readonly NavSurface[]).includes('tab') ||
+        (NATIVE_PUSHED_STACKS as readonly NavEntryId[]).includes(parent.id)) &&
+      entry.path.startsWith(`${parent.path}/`),
+    );
+  });
+  return rootEntries.map((entry) => ({
+    name: entry.path === '/' ? 'index' : entry.path.slice(1),
+    title: entry.label,
+    headerShown: !(NATIVE_PUSHED_STACKS as readonly NavEntryId[]).includes(entry.id),
+  }));
 }
 
 /** The route path of a registry entry, for links that name their target by id. */
@@ -251,4 +283,9 @@ export function entryPath(id: NavEntryId): string {
   const entry = NAV_REGISTRY.find((e) => e.id === id);
   if (!entry) throw new Error(`unknown navigation entry ${id}`);
   return entry.path;
+}
+
+/** The display label of a destination. */
+export function entryLabel(id: NavEntryId): string {
+  return NAV_REGISTRY.find((entry) => entry.id === id)?.label ?? id;
 }

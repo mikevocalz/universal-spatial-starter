@@ -78,6 +78,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   },
   plugins: [
     'expo-router',
+    './plugins/withAtelierMaterial3',
     // Sentry (docs/observability/sentry.md): native SDK setup, and the debug
     // symbol and source map upload steps in the Xcode and Gradle builds.
     // Org and project come from the environment; the auth token is never
@@ -94,7 +95,8 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     ],
     // Quest and PICO run Android 12+; Skia v3 (Graphite) needs 26+, and Meta's
     // layout library and react-native-webgpu's AHardwareBuffer use need 29.
-    ['expo-build-properties', { android: { minSdkVersion: 29 } }],
+    // Expo SDK 58 core and the Swift navigation module require iOS 16.4.
+    ['expo-build-properties', { android: { minSdkVersion: 29 }, ios: { deploymentTarget: '16.4' } }],
     [
       'expo-splash-screen',
       {

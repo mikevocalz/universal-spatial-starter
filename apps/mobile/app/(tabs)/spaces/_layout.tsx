@@ -1,9 +1,8 @@
-import { spacesCopy } from '@acme/app/copy/spaces';
-import { tabStackScreens } from '@acme/app/navigation/registry';
+import { entryLabel, nestedStackScreens } from '@acme/app/navigation/registry';
 import { TabStack } from '../../../navigation/TabStack';
 
-const SCREENS = tabStackScreens('spaces');
+const SCREENS = nestedStackScreens('spaces');
 
 export default function SpacesStack() {
-  return <TabStack title={spacesCopy.title} screens={SCREENS} />;
+  return <TabStack title={entryLabel('spaces')} screens={SCREENS} />;
 }

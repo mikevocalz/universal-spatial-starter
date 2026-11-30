@@ -84,3 +84,9 @@ Run `pnpm check` and a full CI run after any of these.
 Fill in the providers you use in each environment file and remove the groups you don't. The variable list and where each value comes from: [Environments](ENVIRONMENT.md).
 
 [Back to the docs index](README.md)
+
+## Change the app's navigation
+
+Start with the [navigation decision](adr/0018-atelier-native-spatial-navigation.md) and [device matrix](navigation/TEST-MATRIX.md). Add or change destinations, drawer links, icons and the live Bag badge source in `packages/app/navigation/registry.ts`. Keep paths stable when only a label changes. If you change the destinations themselves, give each live path a corresponding Expo Router and Next route, declare a fixed native trigger at build time, and run `node tooling/verify-routes.mjs`. Do not build a conditional trigger list from a session or a resize event.
+
+The [three-destination buyer fixture](../packages/app/navigation/buyer-registry.test.ts) passes a different registry to the same shell model and the iOS and Android record mappers (**automated**); it does not ship another app or certify that app's device layout. For a new symbol, update the shared map and the Android vector resources together. Tailwind and Uniwind need no new config.

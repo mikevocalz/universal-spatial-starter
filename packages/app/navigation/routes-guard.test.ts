@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -91,4 +91,12 @@ test('nav may only render an entry on a surface it declares', () => {
 test('the repo route trees match the shipped registry', () => {
   const routesByApp = { mobile: expoRoutes(join(repo, 'apps/mobile/app')), web: nextRoutes(join(repo, 'apps/web/app')) };
   assert.deepEqual(routeProblems({ registry: NAV_REGISTRY, routesByApp }), []);
+});
+
+test('the Expo tabs group owns exactly the five static registry destinations', () => {
+  const tabs = join(repo, 'apps/mobile/app/(tabs)');
+  const nativeDestinations = readdirSync(tabs, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  const registryDestinations = NAV_REGISTRY.filter((entry) => entry.status === 'live' && (entry.surfaces as readonly string[]).includes('tab')).map((entry) => entry.path.slice(1)).sort();
+  assert.deepEqual(nativeDestinations, registryDestinations);
+  assert.deepEqual(expoRoutes(tabs).sort(), ['/bag', '/home', '/shop', '/spaces', '/spaces/[id]', '/spaces/measure', '/wishlist']);
 });

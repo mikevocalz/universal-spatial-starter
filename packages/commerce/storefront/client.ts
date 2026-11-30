@@ -31,6 +31,11 @@ export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price
 /** Orders with what tracking and returns read: fulfilments and per-item return counts. */
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
 
+export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
+export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
+const CATALOG_ORDER: Readonly<Record<CatalogOrder, string>> = { newest: '-created_at', 'name-asc': 'title', 'name-desc': '-title' };
+const CATALOG_PAGE_SIZE = 12;
+
 export interface CommerceConfig {
   /** Medusa's origin, e.g. https://commerce.atelier.example. Public. */
   readonly baseUrl: string;
@@ -80,6 +85,35 @@ export function createCommerceClient(config: CommerceConfig) {
   }
 
   const products = {
+    /** Published products for this key and region; filter and order before paging. */
+    async list({ query, categoryId, order = 'newest', offset = 0 }: CatalogFilters = {}) {
+      const { id: region_id } = await usRegion();
+      const q = query?.trim().slice(0, 120);
+      return call(async () => {
+        const reply = await sdk.store.product.list({
+          region_id,
+          fields: CARD_FIELDS,
+          order: CATALOG_ORDER[order],
+          limit: CATALOG_PAGE_SIZE,
+          offset,
+          ...(q ? { q } : {}),
+          ...(categoryId ? { category_id: [categoryId] } : {}),
+        });
+        return {
+          products: reply.products as StoreProductWithContent[],
+          nextOffset: offset + reply.products.length < reply.count && reply.products.length > 0 ? offset + reply.products.length : null,
+        };
+      });
+    },
+    /** Only Medusa's public categories, kept separate from Payload page copy. */
+    async categories(): Promise<{ id: string; name: string }[]> {
+      return call(async () => {
+        const reply = await sdk.client.fetch<{ product_categories: { id: string; name: string }[] }>(
+          '/store/product-categories?fields=id%2Cname&limit=100',
+        );
+        return reply.product_categories;
+      });
+    },
     /** One published product by handle, with its Payload content and per-variant price and stock. */
     async byHandle(handle: string): Promise<StoreProductWithContent | null> {
       const { id: region_id } = await usRegion();

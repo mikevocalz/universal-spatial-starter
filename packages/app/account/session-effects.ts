@@ -7,6 +7,7 @@ import { billingIdentity } from './billing-identity.ts';
 import { posthogIdentity, revenueCatIdentity, sentryIdentity } from './identity-sinks.ts';
 import { createIdentityRelay, identityFromSession, type IdentitySink } from './session-identity.ts';
 import { useBagSignIn } from './bag-sign-in';
+import { useShellStore } from '../navigation/shell-store';
 
 /** Every provider that follows the signed-in user. Add a provider's sink here. */
 const IDENTITY_SINKS: readonly IdentitySink[] = [
@@ -21,7 +22,10 @@ const relay = createIdentityRelay(IDENTITY_SINKS);
 export function useSessionIdentity(): void {
   const session = auth().useSession();
   const userId = identityFromSession(session);
-  useEffect(() => relay.publish(userId), [userId]);
+  useEffect(() => {
+    relay.publish(userId);
+    if (userId !== undefined) useShellStore.getState().setSignedIn(userId !== null);
+  }, [userId]);
 }
 
 /**

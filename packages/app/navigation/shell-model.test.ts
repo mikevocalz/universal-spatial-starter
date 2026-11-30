@@ -9,7 +9,7 @@ import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces, type ShellP
 
 const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
 const ids = (entries: readonly { id: string }[]) => entries.map((entry) => entry.id);
-const PRIMARY = ['shop', 'spaces', 'showroom', 'inbox', 'account'];
+const PRIMARY = ['home', 'shop', 'spaces', 'wishlist', 'bag'];
 
 test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
   for (const app of ['mobile', 'web'] as const) {
@@ -18,10 +18,10 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
         const model = shellModel({ app, flags: featureFlags({ production }), session });
         assert.deepEqual(ids(model.tabs), PRIMARY);
         assert.deepEqual(ids(model.rail), ids(model.tabs), 'rail and tabs list the same destinations');
-        assert.deepEqual(ids(model.actions), session ? ['search', 'bag', 'notifications'] : ['search', 'bag']);
+        assert.deepEqual(ids(model.actions), ['search']);
         const drawerIds = model.drawer.flatMap((section) => ids(section.entries));
-        const shopping = session ? ['wishlist', 'orders', 'order-tracking', 'returns'] : ['wishlist'];
-        assert.deepEqual(drawerIds, production ? shopping : [...shopping, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
+        const services = session ? ['orders', 'order-tracking', 'returns', 'consultations', 'account', 'inbox'] : ['account', 'inbox'];
+        assert.deepEqual(drawerIds, production ? services : [...services, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
         for (const id of drawerIds) assert.ok(!PRIMARY.includes(id), `the drawer repeats ${id}`);
       }
     }
@@ -29,20 +29,20 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
 });
 
 test('a registry edit reaches every surface with no shell change', () => {
-  const retitled = NAV_REGISTRY.map((entry): NavEntry => (entry.id === 'showroom' ? { ...entry, label: 'Gallery' } : entry));
-  const reordered = [...retitled.filter((entry) => entry.id === 'account'), ...retitled.filter((entry) => entry.id !== 'account')];
+  const retitled = NAV_REGISTRY.map((entry): NavEntry => (entry.id === 'spaces' ? { ...entry, label: 'Gallery' } : entry));
+  const reordered = [...retitled.filter((entry) => entry.id === 'bag'), ...retitled.filter((entry) => entry.id !== 'bag')];
   const model = shellModel(dev, reordered);
-  assert.deepEqual(ids(model.tabs), ['account', 'shop', 'spaces', 'showroom', 'inbox']);
-  assert.equal(model.rail.find((entry) => entry.id === 'showroom')?.label, 'Gallery');
+  assert.deepEqual(ids(model.tabs), ['bag', 'home', 'shop', 'spaces', 'wishlist']);
+  assert.equal(model.rail.find((entry) => entry.id === 'spaces')?.label, 'Gallery');
   const native = nativeNavModel(model);
   assert.deepEqual(ids(native.items), ids(model.rail));
-  assert.equal(native.items.find((item) => item.id === 'showroom')?.label, 'Gallery');
+  assert.equal(native.items.find((item) => item.id === 'spaces')?.label, 'Gallery');
 });
 
 test('native hosts get symbols for every rail and drawer item', () => {
   const native = nativeNavModel(shellModel(dev));
-  assert.deepEqual(native.items.map((item) => item.symbol), [NAV_SYMBOLS.Sofa, NAV_SYMBOLS.LayoutGrid, NAV_SYMBOLS.Compass, NAV_SYMBOLS.MessageCircle, NAV_SYMBOLS.User]);
-  assert.deepEqual(native.drawerSections.map((section) => section.id), ['shopping', 'labs']);
+  assert.deepEqual(native.items.map((item) => item.symbol), [NAV_SYMBOLS.Home, NAV_SYMBOLS.Sofa, NAV_SYMBOLS.LayoutGrid, NAV_SYMBOLS.Heart, NAV_SYMBOLS.ShoppingBag]);
+  assert.deepEqual(native.drawerSections.map((section) => section.id), ['customer', 'labs']);
   for (const entry of NAV_REGISTRY as readonly NavEntry[]) {
     if (entry.surfaces.some((surface) => surface !== 'stack')) assert.ok(entry.icon && entry.icon in NAV_SYMBOLS, `${entry.id}: ${entry.icon} has no platform symbol`);
   }
@@ -83,8 +83,8 @@ test('surfaces per fixture, with the platform hosts installed', () => {
     'phone landscape': { tabBar: true, menu: 'header' },
     'foldable folded': { tabBar: false, menu: 'rail' },
     'foldable open': { tabBar: false, menu: 'rail' },
-    tablet: { tabBar: false, menu: 'header' },
-    'tablet split-screen': { tabBar: false, menu: 'header' },
+    tablet: { tabBar: false, menu: 'rail' },
+    'tablet split-screen': { tabBar: false, menu: 'rail' },
     headset: { tabBar: false, menu: 'header' },
     'web 320': { tabBar: true, menu: 'header' },
     'web 768': { tabBar: true, menu: 'header' },
@@ -115,7 +115,11 @@ test('the selected destination follows the path, nested routes included', () => 
   assert.equal(selectedEntryId('/spaces/12', entries), 'spaces-detail');
   const primary = entries.filter((entry) => entry.surfaces.includes('rail'));
   assert.equal(selectedEntryId('/spaces/12', primary), 'spaces');
-  assert.equal(selectedEntryId('/inbox/thread-4', primary), 'inbox');
+  assert.equal(selectedEntryId('/inbox/thread-4', primary), null);
+  const drawer = entries.filter((entry) => entry.surfaces.includes('drawer'));
+  assert.equal(selectedEntryId('/inbox/thread-4', drawer), 'inbox');
+  assert.equal(selectedEntryId('/account/sign-in', drawer), 'account');
+  assert.equal(selectedEntryId('/home', primary), 'home');
   assert.equal(selectedEntryId('/', entries), 'labs-showcase');
   assert.equal(selectedEntryId('/', primary), null);
   assert.equal(selectedEntryId('/shopping', primary), null);

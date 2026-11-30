@@ -36,13 +36,14 @@ Read the first section and you can run, change and ship the starter. The rest ex
 6. **[Motion](KINETRELL_MOTION.md):** how Kinetrell, Reanimated and the web motion recipes divide the work. The grammar and tokens are in [motion/GRAMMAR.md](motion/GRAMMAR.md).
 7. **[Rive](RIVE.md):** Rive artboards as interactive renderers, and the contract that `pnpm verify:rive` checks.
 8. **[Skia on the web](SKIA_WASM.md):** how the Skia wasm runtime is loaded.
-9. **[Camera and XR](CAMERA_AND_XR.md):** Camera Lab, on-device detection, and XR sensing on each headset.
-10. **[Mobile and foldables](MOBILE_AND_FOLDABLES.md):** rail, split panes, inspector and reserved regions.
-11. **[Platforms](PLATFORMS.md):** what each platform adapter must prove, and what has been checked on hardware.
+9. **[ATELIER navigation](navigation/README.md):** device policy, native API compatibility and test evidence.
+10. **[Camera and XR](CAMERA_AND_XR.md):** Camera Lab, on-device detection, and XR sensing on each headset.
+11. **[Mobile and foldables](MOBILE_AND_FOLDABLES.md):** rail, split panes, inspector and reserved regions.
+12. **[Platforms](PLATFORMS.md):** what each platform adapter must prove, and what has been checked on hardware.
 
 ## What the app shows
 
-ATELIER, the furniture storefront, is the product: Shop, Spaces, Showroom, Inbox and Account, plus Search, Bag, Notifications, the product pages and the account screens (sign in, sign up, verify email, forgot and reset password). Five starter labs sit beside it and teach one technique each:
+ATELIER, the furniture storefront, is the product: Home, Shop, Studio, Saved and Bag, plus Showroom, Inbox, Account, product and account screens (sign in, sign up, verify email, forgot and reset password). Five starter labs sit beside it and teach one technique each:
 
 | Lab | Route | What it teaches |
 | --- | --- | --- |

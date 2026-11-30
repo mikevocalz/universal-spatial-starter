@@ -20,6 +20,7 @@ enum class MaterialSymbol(
   @param:DrawableRes val outlined: Int,
   @param:DrawableRes val filled: Int
 ) {
+  HOME("home", R.drawable.atelier_symbol_home, R.drawable.atelier_symbol_home_filled),
   CHAIR("chair", R.drawable.atelier_symbol_chair, R.drawable.atelier_symbol_chair_filled),
   SHOPPING_BAG("shopping_bag", R.drawable.atelier_symbol_shopping_bag, R.drawable.atelier_symbol_shopping_bag_filled),
   GRID_VIEW("grid_view", R.drawable.atelier_symbol_grid_view, R.drawable.atelier_symbol_grid_view_filled),

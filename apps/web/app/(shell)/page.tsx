@@ -1,3 +1,6 @@
+import { redirect } from 'next/navigation';
+import { entryPath } from '@acme/app/navigation/registry';
+import { labsEnabled } from '../../lib/labs';
 import { cacheLife } from 'next/cache';
 import { ShowcaseScreen } from '@acme/app/screens/ShowcaseScreen';
 import { SHOWCASE_DEMOS, type ShowcaseDemo } from '@acme/app/screens/showcase-demos';
@@ -11,5 +14,6 @@ async function loadDemos(): Promise<readonly ShowcaseDemo[]> {
 }
 
 export default async function Page() {
+  if (!labsEnabled) redirect(entryPath('home'));
   return <ShowcaseScreen demos={await loadDemos()} />;
 }

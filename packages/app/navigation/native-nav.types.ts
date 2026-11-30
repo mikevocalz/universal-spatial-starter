@@ -15,11 +15,11 @@
  * Imports types only, so Node's test runner can load it.
  */
 import type { ComponentType } from 'react';
-import type { DrawerGroup, NavEntryId } from './registry';
+import type { DrawerGroup } from './registry';
 import type { NavSymbol } from './nav-symbols';
 
 export interface NativeNavItem {
-  readonly id: NavEntryId;
+  readonly id: string;
   /** Full label: rail item, drawer row, accessibility name. */
   readonly label: string;
   /** Shorter label for a narrow rail; falls back to `label`. */
@@ -36,14 +36,14 @@ export interface NativeNavSection {
 }
 
 export interface NativeNavProps {
-  /** Rail destinations in registry order: Shop, Spaces, Showroom, Inbox, Account. */
+  /** Rail destinations in registry order. */
   readonly items: readonly NativeNavItem[];
   /** Drawer contents in group order; empty groups are already removed. */
   readonly drawerSections: readonly NativeNavSection[];
   /** The rail or drawer entry the current route belongs to; `null` on a route no surface lists. */
-  readonly selectedId: NavEntryId | null;
+  readonly selectedId: string | null;
   /** Badge counts by entry id. A missing id or 0 shows no badge. */
-  readonly badges: Readonly<Partial<Record<NavEntryId, number>>>;
+  readonly badges: Readonly<Partial<Record<string, number>>>;
   /** True while the drawer is open. The host opens and closes its drawer to match. */
   readonly menuOpen: boolean;
   /**
@@ -52,9 +52,8 @@ export interface NativeNavProps {
    */
   readonly rail: boolean;
   /**
-   * True on native foldables (PR #19): the menu button is the rail's last item,
-   * `RAIL_SPACING.menuBottom` above the bottom inset. False on tablets and
-   * headsets, whose menu button is in the screen header.
+   * True on application-managed foldable and tablet rails. The menu's
+   * bottom edge is `RAIL_SPACING.menuBottom` above the bottom inset.
    */
   readonly menuInRail: boolean;
   /** Extra-large windows: labels beside icons instead of under them. */
@@ -62,7 +61,7 @@ export interface NativeNavProps {
   /** Width of a hardware control column the rail must sit inside (Apple), else 0. */
   readonly hardwareWidth: number;
   /** A rail item or drawer row was pressed. The shell navigates and closes the drawer. */
-  readonly onSelect: (id: NavEntryId) => void;
+  readonly onSelect: (id: string) => void;
   /** The menu button in the rail was pressed. */
   readonly onMenuPress: () => void;
   /** The drawer was dismissed by its scrim, a swipe, Escape or system back. */
