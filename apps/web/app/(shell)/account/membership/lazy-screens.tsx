@@ -1,4 +1,5 @@
 'use client';
+import { View } from '@acme/ui/tw';
 import { lazy, Suspense } from 'react';
 
 /**
@@ -14,7 +15,7 @@ const MembershipPlansScreen = lazy(() =>
   import('@acme/app/screens/membership/MembershipPlansScreen').then((m) => ({ default: m.MembershipPlansScreen })),
 );
 
-const frame = <div className="min-h-dvh flex-1 bg-bg" aria-busy="true" />;
+const frame = <View className="min-h-[55svh] flex-1 bg-bg" aria-busy />;
 
 export function LazyMembershipScreen() {
   return (

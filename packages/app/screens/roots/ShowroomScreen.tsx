@@ -4,7 +4,8 @@ import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { analytics } from '@acme/analytics/client';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import { contentOrigin } from '../../content/origin';
 import { photoSource } from '../../content/PageSections';
 import { LoadFailed } from '../../content/states';
@@ -21,14 +22,14 @@ export function ShowroomScreen() {
   const { load, retry } = useLoad(undefined, () => fetchShowroom(contentOrigin()));
   if (load.state === 'error') {
     return (
-      <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
+      <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
         <LoadFailed onRetry={retry} />
-      </ScrollView>
+      </StorefrontPage>
     );
   }
   if (load.state === 'ready' && load.value.length === 0) return <RootEmptyState id="showroom" copy={showroomCopy} exit="shop" />;
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{showroomCopy.title}</H1> : null}
       <P className="my-0 max-w-content-measure font-sans text-lg text-text-muted">{showroomCopy.intro}</P>
       {load.state === 'ready' ? (
@@ -43,7 +44,7 @@ export function ShowroomScreen() {
           <View className="aspect-[3/2] w-full bg-surface-sunken md:flex-1" />
         </View>
       )}
-    </ScrollView>
+    </StorefrontPage>
   );
 }
 

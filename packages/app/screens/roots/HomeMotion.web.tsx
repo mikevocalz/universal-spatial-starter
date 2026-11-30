@@ -1,11 +1,17 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
 import { compileMotion } from 'kinetrell/core';
 import { createGsapTimeline } from 'kinetrell/web/gsap';
 import { useBrowserReducedMotion } from 'kinetrell/web/react';
 import { bentoRevealMotion, bentoTarget, compiledSwatchCrossfade, ImageReveal } from '@acme/ui/motion-recipes';
+import { View } from '@acme/ui/tw';
 import { homeBentoTargets } from './home-motion-targets';
+
+// React Native Web forwards dataSet to data-*; Expo's portable View type omits it.
+const MotionView: ComponentType<ComponentProps<typeof View> & {
+  dataSet?: { readonly atelierMotion: string };
+}> = View;
 
 /** BentoGrid keeps compact and desktop layouts in the DOM; never animate the hidden copy. */
 export function HomeBentoMotion({ children }: { children: ReactNode }) {
@@ -48,7 +54,8 @@ export function HomeBentoMotion({ children }: { children: ReactNode }) {
     };
   }, [reduced]);
 
-  return <div ref={section} data-atelier-motion="bento">{children}</div>;
+  // Expo's View prop types describe native refs; on web this resolves to its DOM element.
+  return <MotionView ref={section as Ref<never>} className="block" dataSet={{ atelierMotion: 'bento' }}>{children}</MotionView>;
 }
 
 export function HomeEditorialMotion({ children, className }: { children: ReactNode; className: string }) {
@@ -58,7 +65,7 @@ export function HomeEditorialMotion({ children, className }: { children: ReactNo
 /** The existing short swatch recipe runs only after a user changes the material filter. */
 export function HomeMaterialMotion({ children, selection }: { children: ReactNode; selection: string | null }) {
   const incoming = useRef<HTMLDivElement>(null);
-  const settled = useRef<HTMLSpanElement>(null);
+  const settled = useRef<HTMLDivElement>(null);
   const previous = useRef(selection);
   const reduced = useBrowserReducedMotion('system');
 
@@ -75,9 +82,9 @@ export function HomeMaterialMotion({ children, selection }: { children: ReactNod
   }, [reduced, selection]);
 
   return (
-    <div ref={incoming} data-atelier-motion="material-results">
-      <span ref={settled} hidden aria-hidden />
+    <MotionView ref={incoming as Ref<never>} className="block" dataSet={{ atelierMotion: 'material-results' }}>
+      <View ref={settled as Ref<never>} className="hidden" aria-hidden />
       {children}
-    </div>
+    </MotionView>
   );
 }

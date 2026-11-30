@@ -5,7 +5,8 @@
 // budget (docs/perf/budgets.json, ADR 0014).
 import { useState } from 'react';
 import { Platform } from 'react-native';
-import { H1, H2, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import type { EntitlementView } from '@acme/entitlements';
 import { useEntitlementAccess, useEntitlementsStore, useMembership } from '@acme/entitlements/react';
 import { formatMembershipDate, membershipCopy as copy } from '../../copy/membership';
@@ -84,7 +85,7 @@ export function MembershipScreen() {
   const plansHref = entryPath('account-membership-plans');
 
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{copy.title}</H1> : null}
 
       {view.state === 'billing_issue' || view.state === 'grace_period' ? (
@@ -143,6 +144,6 @@ export function MembershipScreen() {
       </Section>
 
       {!member && !unconfigured && !checking ? <PlanComparison /> : null}
-    </ScrollView>
+    </StorefrontPage>
   );
 }

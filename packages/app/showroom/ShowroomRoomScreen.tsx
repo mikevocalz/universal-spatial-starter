@@ -5,7 +5,8 @@ import { PremiumGate } from '@acme/entitlements/react';
 import { canEnterShowroom, ShowroomImmersive } from '@acme/spatial/showroom';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, H3, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, H3, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../screens/StorefrontPage';
 import { entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
 import { ModelStage } from '../content/ModelStage';
@@ -33,9 +34,9 @@ export function ShowroomRoomScreen({ slug }: { slug: string }) {
   else if (load.state === 'missing') body = <Missing />;
   else body = <PageSkeleton />;
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
       {body}
-    </ScrollView>
+    </StorefrontPage>
   );
 }
 
