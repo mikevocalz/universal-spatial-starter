@@ -1,123 +1,148 @@
-<div align="center">
+# Universal Spatial Starter
 
-# ◈ UNIVERSAL SPATIAL STARTER
+One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Quest, PICO and the web, with visionOS as a planned target. Expo and Next.js share every screen through a pnpm + Turborepo monorepo, and **ATELIER**, a furniture storefront, shows how a real product is built on it.
 
-### Five thoughtful screens. Two layout families. Any supported surface.
+[Get started](docs/GETTING_STARTED.md) · [Commands](docs/COMMANDS.md) · [Monorepo map](docs/MONOREPO.md) · [Environments](docs/ENVIRONMENT.md) · [All docs](docs/README.md)
 
-**Expo Universal UI · Rive · Kinetrell · Viro / Eskiu · Next.js 16.4 · VisionCamera 5**
+## What you get
 
-[Explore the five screens](#the-experience-at-a-glance) · [Read the docs](docs/README.md) · [Understand the architecture](docs/ARCHITECTURE.md) · [Camera Lab](docs/CAMERA_AND_XR.md)
+- **Two apps, one set of screens.** `apps/mobile` (Expo SDK 58, React Native 0.88, Expo Router) and `apps/web` (Next.js 16, Turbopack, React Compiler) render the same screens from `@acme/app`. Route files are thin.
+- **Native navigation that adapts.** Native tabs on compact phones, a native rail on tablets and unfolded foldables, a drawer for everything else. One [navigation registry](packages/app/navigation/registry.ts) drives every surface, and `pnpm verify:routes` keeps it honest.
+- **Headsets as build variants.** Quest and PICO are Android flavors of the same app (`pnpm android:quest`, `pnpm android:pico`). visionOS is designed for in [PLATFORMS.md](docs/PLATFORMS.md) but has no build target yet.
+- **Spatial and motion.** Rive panels and stages, a Viro 3D scene (vendored SDK 58 fork), Skia, WebGPU and three.js surfaces, and [Kinetrell](https://github.com/mikevocalz/Kinetrell) motion recipes that run on native and web.
+- **Camera Lab.** VisionCamera 5 with on-device EfficientDet-Lite0 detection on every native target. The web build has no camera.
+- **A design system.** Tokens in one file (`packages/theme/tokens.ts`), generated CSS for Uniwind and Tailwind 4, components with Storybook 10 stories, a11y checks and interaction tests.
+- **A backend.** Payload v4 and Better Auth on Postgres for content and accounts, with the Payload admin in `apps/admin-vite`, and Medusa 2 for prices, stock, carts and orders on its own database. Medusa accepts Better Auth sign-ins through `@acme/auth`, so a customer has one account for both. See [Backend](docs/BACKEND.md).
+- **Seed data.** A 50-product ATELIER catalog with photography and materials, validated by `pnpm seed` and loaded into Payload and Medusa by their seed commands.
+- **Three environments.** `development`, `staging` and `production` env templates with every variable the stack needs, loaded by one script for both apps.
+- **Guard rails in CI.** Typecheck, lint, tests (Payload's on a real Postgres), route and Rive contract checks, Expo prebuild, a Medusa boot on Postgres and Redis, both production exports and bundle-size budgets on every PR.
 
----
+## Status
 
-**Phone** · **iPad** · **Foldables / Duo** · **Web** · **Quest** · **PICO** · **visionOS** · **Android XR**
+| Area | State |
+| --- | --- |
+| Mobile and web apps, adaptive shell, ATELIER Shop, Spaces, Showroom, Inbox, Account, Search, Bag, Notifications, product pages | Built: 14 live storefront routes on both apps, plus 3 web-only design-direction routes |
+| Starter labs: Showcase, Native, Hybrid (Rive), Game, Immersive (Viro) | Built. On in development, off in production unless `ATELIER_LABS=1` |
+| Camera Lab, Rive, Viro, Quest and PICO variants | Built. Hardware checks are listed in [PLATFORMS.md](docs/PLATFORMS.md) |
+| W4a: Payload v4 and Better Auth on Postgres (Neon outside development) at `/payload-api` | Built: users, sign-in, media and the bag merge |
+| W4b: `@acme/auth` and the account screens (sign in, sign up, forgot and reset password, verify email) on web and native | Built, with the guest bag merged on sign-in |
+| W4c: the Payload admin (`apps/admin-vite`), opt-in staff two-factor, `seed:admin` | Built |
+| W5: products, options, materials, pages and 3D models in Payload; the Shop home and product pages read them | Built, with `seed:content` |
+| M0 to M4: Medusa (`apps/medusa`), the Medusa to Payload product sync, one sign-in, the two admins linked, and the commerce setup (parcel and white-glove delivery slots, Stripe Tax, promotions, returns, quotes, material samples) | Built. See [ADR 0012](docs/adr/0012-medusa-backend.md) and the [merchant guide](docs/MERCHANT-GUIDE.md) |
+| Sentry crash reporting, tracing and release monitoring (`packages/observability`) on web, server and native | Built. See [docs/observability/sentry.md](docs/observability/sentry.md) |
+| Stripe checkout (#63), Studio+ with RevenueCat (#64, #70), PostHog (#69) | Planned, in open pull requests |
 
-*Target platforms, not a claim that every backend or device has passed hardware verification.*
+The registry also lists 31 `planned` routes (orders, checkout, consultations and more). Nav surfaces never show a planned route.
 
-</div>
+## Quick start
 
-> [!IMPORTANT]
-> This is a **five-screen reference application**, not a showcase full of unfinished features. Native controls and spatial rendering are composable; **Game Layout is a distinct layout family**. Camera Lab is a **native-only modal opened by the raised central scan button**, not a sixth route. VisionCamera supplies the camera on every native target, headsets included. The web build has no camera and no Scan action. No simulated camera, prerecorded video, or substitute phone stream.
-
-## The experience at a glance
-
-| Route | Showcase concept | Surface composition | Mobile affordance |
-| --- | --- | --- | --- |
-| `/` | **01 · Showcase** — discover the system | Motion-led index of demos | Raised **Scan** action in central dock |
-| `/native` | **02 · Native Workspace** — productive multitasking | Native rail/list + content + inspector | List/detail transition and inspector sheet |
-| `/hybrid` | **03 · Hybrid Rive** — native + interactive art | Native controls + Rive center + native inspector | Immersive Rive stage within adaptive pane |
-| `/game` | **04 · Game Workspace** — a small playable loop | Controls + Rive game stage + HUD | Thumb-friendly game controls and session timer |
-| `/immersive` | **05 · Immersive Workspace** — engine-hosted space | Native utility panel + Viro/Three.js stage + Rive HUD | Safe 2D stage when not in XR; immersive renderer only when real |
-
-### Two layouts, unlimited combinations
-
-```mermaid
-flowchart TB
-  App[Five-screen starter]
-  Standard[StandardWorkspace: navigation / content / inspector]
-  Game[GameWorkspace: controls / stage / HUD]
-  App --> Standard
-  App --> Game
-  Standard --> UI[Expo UI native / web]
-  Standard --> Rive[Rive runtime]
-  Game --> UI
-  Game --> Rive
-  Game --> XR[Viro / Three.js]
-  UI --> Host[Adaptive / OS spatial / engine surface host]
-  Rive --> Host
-  XR --> Host
-```
-
-The **layout** defines meaning and behavior. The **renderer** chooses pixels and input. The **host** decides whether that content occupies an adaptive pane, a Meta spatial window, a native Apple window, or a Viro engine surface. One does not impersonate another.
-
-## Design principles
-
-**Art-directed, not overdecorated.** Responsive typography; warm near-black and mineral-white surfaces; deliberate ultramarine/cobalt accents; generous whitespace; strong hover/focus states; meaningful depth. Use custom original vector/3D artwork where needed. No copied game branding, stock-photo placeholder grids, UI kits for decoration, Tamagui or Bento dependency.
-
-**Motion you can understand.** [Kinetrell](docs/KINETRELL_MOTION.md) owns cross-platform entrances, reflow, navigation and scroll choreography. [Rive](docs/RIVE.md) owns authored artboard interactions and state machines. Viro/Eskiu own world-space transforms. Only one system owns any animated property at a time.
-
-**Native-first mobile.** Bottom navigation on compact phones, a **raised 72dp camera action** visually centered over the dock, trailing Inspector as a bottom sheet, RTL-safe navigation, hinge-aware Duo/foldable placement, tablet rail, reduced-motion-aware transitions. The camera opens the *Camera Lab* overlay: a VisionCamera preview with on-device keyboard detection. [Mobile design](docs/MOBILE_AND_FOLDABLES.md).
-
-**One camera path.** Phones, tablets, Quest, PICO and Vision Pro all run Camera Lab through VisionCamera with the same on-device detector. If VisionCamera reports no camera, the overlay says so; it never substitutes simulated frames. [XR camera requirements](docs/CAMERA_AND_XR.md).
-
-## Package architecture
-
-```text
-apps/
-  mobile/                    Expo Router 58, mobile + native XR variants
-  web/                       Next.js 16.4, React Server Components + Cache Components
-  storybook/                 Component stories and interaction coverage
-packages/
-  app/                       Shared screens, demo state and the navigation registry
-  ui/                        Universal controls, AdaptivePanes, inspector, camera dock
-  spatial/                   Shared contracts, capability negotiation, Rive/Viro hosts
-  motion/                    App-level Kinetrell recipes and tokens
-  camera/                    VisionCamera source, model pipeline, XR camera adapters
-  theme/                     Design tokens, type scale, illustration guidance
-  assets/                    Authorized sample assets + model manifest
-```
-
-> Repository structure above is the **target of the fork implementation**, not a claim that these folders already exist in NYC-Mon. Existing packages may be reorganized incrementally with compatibility exports. Preserve upstream attribution and third-party notices.
-
-## Quick start (after the fork is built)
+You need **Node 24.22.3** (see [`.nvmrc`](.nvmrc)) and **pnpm 12.22.0** through [Corepack](https://nodejs.org/api/corepack.html). Native builds also need [Xcode](https://developer.apple.com/xcode/) (iOS) or [Android Studio](https://developer.android.com/studio) (Android, Quest, PICO).
 
 ```bash
-corepack enable
-pnpm install --frozen-lockfile
-pnpm --filter mobile dev
-pnpm --filter web dev
-pnpm --filter storybook dev
+git clone https://github.com/mikevocalz/universal-spatial-starter.git
+cd universal-spatial-starter
+nvm use && corepack enable
+pnpm install
+pnpm doctor          # checks Node, pnpm, the install and your env files
+pnpm dev:web         # http://localhost:3000
 ```
 
-Use **Expo development builds** for VisionCamera, native Rive, native XR SDKs and bridge testing—not Expo Go. Android Quest/PICO flavors and device-only permission requirements are explained in [Platforms](docs/PLATFORMS.md). The five demo routes should boot without login, keys or a production backend. Camera Lab runs a bundled on-device detector through VisionCamera on every native target and asks for camera permission only when the overlay opens.
+No API keys are needed, and most screens run without a database. The Shop home, product pages, sign-in and the admin need Payload, which needs a local Postgres; Medusa is optional and has its own database. See [Backend](docs/BACKEND.md). When you want to set variables, `pnpm env:init` creates `.env.local` from the template.
 
-## Documentation
+Native apps run as [development builds](https://docs.expo.dev/develop/development-builds/introduction/), not in Expo Go:
 
-| Start here | You will learn |
+```bash
+pnpm ios             # iPhone or iPad simulator
+pnpm android         # Android phone, tablet or foldable
+pnpm android:quest   # Meta Quest (questDebug)
+pnpm android:pico    # PICO (picoDebug; set PICO_APP_ID first)
+pnpm dev:mobile      # Metro only, once a development build is installed
+```
+
+The full walkthrough is in [Getting started](docs/GETTING_STARTED.md).
+
+## Commands
+
+| Command | What it does |
 | --- | --- |
-| [Docs index](docs/README.md) | The learning path and decision map |
-| [Architecture](docs/ARCHITECTURE.md) | Ownership of the scene, native resources and platform hosts |
-| [Layout System](docs/LAYOUT_SYSTEM.md) | Standard vs Game, panel roles, capability negotiation |
-| [Components & API](docs/COMPONENTS.md) | Component contracts, examples, events, errors |
-| [Kinetrell Motion](docs/KINETRELL_MOTION.md) | Shared motion language, screen recipes, timing, accessibility |
-| [Rive Integration](docs/RIVE.md) | Native/web artboards, state machines, lifecycle, typed bindings |
-| [skia-wasm](docs/SKIA_WASM.md) | Experimental Skia Graphite on WebGPU for web, CanvasKit fallback, version policy |
-| [Camera & XR](docs/CAMERA_AND_XR.md) | VisionCamera 5, native ARKit object tracking, Lite0, permissions and real XR requirements |
-| [Mobile & Foldables](docs/MOBILE_AND_FOLDABLES.md) | Raised scan action, Duo, rail, inspector and hinge rules |
-| [Platforms](docs/PLATFORMS.md) | Platform-specific adapter contract and verification status |
-| [Testing & Release](docs/TESTING.md) | Device matrix, performance, a11y and CI gates |
-| [Contribution Guide](CONTRIBUTING.md) | Changes, API-design discipline, review and attribution |
+| `pnpm dev` | Every app in watch mode through Turborepo, the admin and Medusa included |
+| `pnpm dev:web` · `pnpm dev:mobile` · `pnpm dev:storybook` | One app |
+| `pnpm ios` · `pnpm android` · `pnpm android:quest` · `pnpm android:pico` | Build and run a native development build |
+| `pnpm build` · `pnpm build:web` | Production build of everything, or of the web app |
+| `pnpm start` | Serve the web production build |
+| `pnpm seed` · `pnpm seed --target payload` | Validate the ATELIER seed catalog, or validate it and load it into Payload |
+| `pnpm db:migrate` | Run pending Payload migrations |
+| `pnpm --filter admin-vite dev` · `pnpm --filter medusa dev` | The Payload admin on :5174, Medusa on :9000 |
+| `pnpm check` | Typecheck, lint, test, route and Rive guards: run it before you push |
+| `pnpm doctor` · `pnpm env:init` · `pnpm clean` | Check the setup, create env files, remove build output |
+| `pnpm gen domain <name>` · `pnpm gen component <Name>` | Scaffold a domain or a component |
+
+Every script, with flags and environment selection, is in [COMMANDS.md](docs/COMMANDS.md).
+
+## Layout
+
+```text
+apps/mobile       Expo app: phone, tablet, foldable, Quest, PICO
+apps/web          Next.js app: the ATELIER storefront on the web
+apps/storybook    Storybook 10: stories, a11y and interaction tests
+apps/admin-vite   The Payload admin (TanStack Start on Vite)
+apps/medusa       Medusa 2: prices, stock, carts, orders
+packages/app      Screens, navigation registry, storefront logic, content reads, copy
+packages/ui       Components, adaptive panes, motion recipes, icons
+packages/spatial  Rive and Viro hosts, spatial layouts
+packages/camera   Camera Lab
+packages/theme    Design tokens and generated CSS
+packages/assets   Fonts, images, Rive files, the seed catalog
+packages/auth     The one Better Auth client for web and native
+packages/observability  Sentry on web, server and native, with the scrubber
+packages/payload  Payload config, Better Auth, collections, migrations, seeds
+packages/config   Shared TypeScript, ESLint and Prettier presets
+tooling/          Scripts behind the root commands and CI guards
+```
+
+What each package exports and where new code goes: [Monorepo map](docs/MONOREPO.md).
+
+## Environments
+
+`APP_ENV` picks `development` (the default), `staging` or `production`. Both apps load the matching root env files through [`tooling/env.mjs`](tooling/env.mjs):
+
+```bash
+pnpm env:init staging              # creates .env.staging.local from .env.staging.example
+APP_ENV=staging pnpm build:web     # builds the web app against staging values
+```
+
+On Vercel and EAS, `APP_ENV` follows the deployment (Vercel Preview and the EAS `preview` profile are staging), and secrets live in the host's settings, not in files. Every variable, which app reads it and where to get it: [ENVIRONMENT.md](docs/ENVIRONMENT.md).
+
+## Deploy
+
+- **Web:** a [Vercel](https://vercel.com/docs/monorepos) project with root directory `apps/web`. Set the variables from `.env.production.example` in the project settings.
+- **Admin:** a second Vercel project with root directory `apps/admin-vite`; its `vercel.json` sets the install and build commands.
+- **Medusa:** a Node host with Postgres and Redis, run as a server and a worker ([ADR 0012](docs/adr/0012-medusa-backend.md)).
+- **Mobile:** [EAS Build](https://docs.expo.dev/build/introduction/) profiles `development`, `preview` (staging) and `production` in [`apps/mobile/eas.json`](apps/mobile/eas.json), then [EAS Submit](https://docs.expo.dev/submit/introduction/) for the stores.
+
+Step by step, with headset distribution and migrations: [Deployment](docs/DEPLOYMENT.md).
+
+## Make it yours
+
+Rename the app, swap the palette and copy, replace the catalog and drop the platforms you don't ship: [Customizing](docs/CUSTOMIZING.md). Pull later starter releases with [Upgrading](docs/UPGRADING.md). When something breaks: [Troubleshooting](docs/TROUBLESHOOTING.md).
+
+## Docs
+
+| Start here | Build | Ship |
+| --- | --- | --- |
+| [Getting started](docs/GETTING_STARTED.md) | [Architecture](docs/ARCHITECTURE.md) | [Environments](docs/ENVIRONMENT.md) |
+| [Commands](docs/COMMANDS.md) | [Components](docs/COMPONENTS.md) | [Deployment](docs/DEPLOYMENT.md) |
+| [Monorepo map](docs/MONOREPO.md) | [Design system](docs/DESIGN_SYSTEM.md) | [Backend](docs/BACKEND.md) |
+| [Customizing](docs/CUSTOMIZING.md) | [Platforms](docs/PLATFORMS.md) | [Testing](docs/TESTING.md) |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | [Rive](docs/RIVE.md) · [Motion](docs/KINETRELL_MOTION.md) · [Camera and XR](docs/CAMERA_AND_XR.md) | [Upgrading](docs/UPGRADING.md) |
+|  |  | [Merchant guide](docs/MERCHANT-GUIDE.md) |
+
+Decisions are recorded as [ADRs](docs/adr/). Contribution rules: [CONTRIBUTING.md](CONTRIBUTING.md). Instructions for coding agents: [AGENTS.md](AGENTS.md).
 
 ## Where this came from
 
-The reference fork is derived from [NYC-Mon](https://github.com/mikevocalz/nyc-mon), with shared XR architecture from [viro-external](https://github.com/mikevocalz/viro-external), Expo adaptive patterns adapted from [Moyo Learn](https://github.com/mikevocalz/moyolearn), and motion from [Kinetrell](https://github.com/mikevocalz/Kinetrell). No NYC-Mon story, characters, game assets, or private data belong in this starter.
-
-**Key references:** [Expo UI](https://docs.expo.dev/versions/latest/sdk/ui/universal/) · [Expo Server Components](https://docs.expo.dev/guides/server-components/) · [Next.js Cache Components](https://nextjs.org/docs/app/getting-started/cache-components) · [Meta Layout](https://developers.meta.com/vr/documentation/android-apps/meta-vr-layout-sdk/) · [VisionCamera](https://visioncamera.margelo.com/docs/frame-output) · [Rive](https://rive.app/docs/llms.txt) · [Margelo API design](https://github.com/margelo/react-native-skills/tree/main/skills/api-design)
+The starter is derived from [NYC-Mon](https://github.com/mikevocalz/nyc-mon), with shared XR architecture from [viro-external](https://github.com/mikevocalz/viro-external), Expo adaptive patterns from [Moyo Learn](https://github.com/mikevocalz/moyolearn), and motion from [Kinetrell](https://github.com/mikevocalz/Kinetrell). No NYC-Mon story, characters, game assets or private data are in this repo.
 
 ## License
 
 MIT. See [LICENSE](LICENSE). Fonts, the detection model and vendored Viro files keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
----
-
-<div align="center"><strong>Designed to be read, explored, tested, and forked.</strong><br/>A small reference app with serious engineering boundaries.</div>

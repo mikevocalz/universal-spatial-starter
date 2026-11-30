@@ -45,6 +45,6 @@ Rules these files follow:
 - No Luau. Unsigned scripts are rejected by the web runtime, and these files are built unsigned.
 - The art draws what the app tells it and keeps no state of its own. Pulse Catch scoring lives in `packages/app/game/pulse-catch.ts`. The only value going the other way is the `press` trigger on `game-controls`, and the app decides what a press means.
 - Palette: ink `#16130F`, mineral white `#F4F1EA`, cobalt `#0047FF`. No gradients, no glow.
-- Text uses Space Grotesk from `../../fonts/`, so a font change shows up in every artboard that has text.
+- Text uses Space Grotesk from `../fonts/` (`packages/assets/fonts`), so a font change shows up in every artboard that has text.
 
 `signal-studio`'s ring keyframes are linear in `t = ((frame - offset) mod period) / period`: diameter `28 + 312t`, opacity `0.95(1 - t)`. The comment at the top of its `scene.rml` repeats this, so new rings can be keyed by hand.

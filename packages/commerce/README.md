@@ -37,7 +37,7 @@ const commerce = createCommerce(
 
 ### New environment variables
 
-#67 added `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` to the root `.env.example` for Payload's server, under the same names and meaning as below; the others are not there yet (PR #60 owns the templates). The Medusa values come from `apps/medusa`:
+Every name below is in the three root templates (`.env.example`, `.env.staging.example`, `.env.production.example`) and in [docs/ENVIRONMENT.md](../../docs/ENVIRONMENT.md). `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` serve both Payload's customer link (#67) and this package on the server. The Medusa values come from `apps/medusa`:
 
 - `MEDUSA_BACKEND_URL` is the same public server URL that `apps/medusa/.env` names `MEDUSA_BACKEND_URL`; locally `http://localhost:9000`. Medusa's default `STORE_CORS` already allows apps/web on `:3000` and Expo web on `:8081`.
 - `MEDUSA_PUBLISHABLE_KEY` is one of the two keys `pnpm --filter medusa seed` creates and prints: "ATELIER Web storefront" for apps/web (`NEXT_PUBLIC_`), "ATELIER App" for apps/mobile (`EXPO_PUBLIC_`, AUDIT.md section 8). Each key scopes the catalog to its own sales channel.
