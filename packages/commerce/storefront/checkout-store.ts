@@ -5,7 +5,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { BagState } from './bag-store.ts';
-import type { CommerceClient } from './client.ts';
+import type { CheckoutReceipt, CommerceClient } from './client.ts';
 import { CommerceError, toCommerceError } from './errors.ts';
 import type { DeliverySlots, StoreAddress, StoreOrder, StoreShippingOption } from './types.ts';
 
@@ -41,9 +41,10 @@ export interface CheckoutState {
    * places the order.
    */
   readonly paid: boolean;
-  /** The placed order; its id is kept so the confirmation survives a reload. */
-  readonly order: StoreOrder | null;
+  /** Provider-confirmed order or the reduced guest checkout receipt after reload. */
+  readonly order: (CheckoutReceipt & Partial<StoreOrder>) | null;
   readonly orderId: string | null;
+  readonly receiptCartId: string | null;
   readonly busy: boolean;
   readonly error: CommerceError | null;
 
@@ -109,6 +110,7 @@ export function createCheckoutStore({ client, bag, storage, name = 'atelier-chec
           ...EMPTY,
           order: null,
           orderId: null,
+          receiptCartId: null,
 
           submitAddress: (email, address) =>
             step(async (api) => {
@@ -155,32 +157,44 @@ export function createCheckoutStore({ client, bag, storage, name = 'atelier-chec
 
           place: () =>
             step(async (api) => {
-              const result = await api.cart.complete(cartId());
+              const id = cartId();
+              const result = await api.cart.complete(id);
               if (result.type === 'cart') {
                 bag.getState().replace(result.cart);
                 throw new CommerceError('refused', result.error.message);
               }
               bag.getState().forget();
-              return { ...EMPTY, step: 'done', order: result.order, orderId: result.order.id };
+              return { ...EMPTY, step: 'done', order: result.order, orderId: result.order.id, receiptCartId: id };
             }),
 
           async loadOrder() {
-            const { orderId, order } = get();
+            const { orderId, order, receiptCartId } = get();
             if (!orderId || order?.id === orderId) return;
-            await step(async (api) => ({ order: await api.orders.retrieve(orderId) }));
+            await step(async (api) => {
+              try {
+                return { order: await api.orders.retrieve(orderId) };
+              } catch (error) {
+                const refusal = toCommerceError(error);
+                if (!receiptCartId || ![401, 403, 404].includes(refusal.status ?? 0)) throw refusal;
+                const receipt = await api.cart.checkoutReceipt(receiptCartId);
+                if (receipt.id !== orderId) throw new CommerceError('not-found', 'Checkout receipt does not match this order.');
+                return { step: 'done', order: receipt };
+              }
+            });
           },
 
           markPaid: () => set({ paid: true }),
           fail: (message) => set({ busy: false, error: new CommerceError('refused', message) }),
           edit: (target) => set({ step: target, payment: null, paid: false, error: null }),
-          reset: () => set({ ...EMPTY, order: null, orderId: null }),
+          reset: () => set({ ...EMPTY, order: null, orderId: null, receiptCartId: null }),
         };
       },
       {
         name,
         version: 1,
         storage: createJSONStorage(() => storage),
-        partialize: ({ orderId }) => ({ orderId }),
+        // Never persist the response, contact information, items or payment data.
+        partialize: ({ orderId, receiptCartId }) => ({ orderId, receiptCartId }),
         skipHydration: true,
       },
     ),

@@ -94,7 +94,8 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     ],
     // Quest and PICO run Android 12+; Skia v3 (Graphite) needs 26+, and Meta's
     // layout library and react-native-webgpu's AHardwareBuffer use need 29.
-    ['expo-build-properties', { android: { minSdkVersion: 29 } }],
+    // Expo SDK 58 core and the Swift navigation module require iOS 16.4.
+    ['expo-build-properties', { android: { minSdkVersion: 29 }, ios: { deploymentTarget: '16.4' } }],
     [
       'expo-splash-screen',
       {

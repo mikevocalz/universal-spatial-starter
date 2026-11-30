@@ -11,9 +11,9 @@ import { ACTION, Amount, Block, CommercePage, LinesSkeleton, StateBlock, Summary
 
 /**
  * After the order: its number, where the confirmation went, what was bought
- * and Medusa's totals. The order id is kept on the device, so a reload shows
- * the same order for a signed-in customer (Medusa answers a stored id only to
- * the customer who placed it). On web, a payment method that left the page
+ * and Medusa's totals. A reload gets the full order only for the signed-in
+ * owner; a completed guest cart can restore only a reduced receipt. On web,
+ * a payment method that left the page
  * for the bank (3-D Secure) comes back here with `redirect_status=succeeded`,
  * and the cart is completed now.
  */
@@ -33,7 +33,6 @@ export function ConfirmationScreen() {
         if (bagStore.getState().cartId) await checkoutStore.getState().place();
       } else {
         await checkoutStore.getState().loadOrder();
-        if (!checkoutStore.getState().order) checkoutStore.setState({ orderId: null, error: null });
       }
       ready.setState({ done: true });
     });
@@ -71,8 +70,8 @@ export function ConfirmationScreen() {
         </View>
         <View className="border-t border-border pt-2">
           {order.discount_total ? <SummaryRow label={checkoutCopy.discount} amount={order.discount_total} currency={c} negative /> : null}
-          <SummaryRow label={checkoutCopy.delivery} amount={order.shipping_total} currency={c} />
-          <SummaryRow label={checkoutCopy.tax} amount={order.tax_total} currency={c} />
+          {typeof order.shipping_total === 'number' ? <SummaryRow label={checkoutCopy.delivery} amount={order.shipping_total} currency={c} /> : null}
+          {typeof order.tax_total === 'number' ? <SummaryRow label={checkoutCopy.tax} amount={order.tax_total} currency={c} /> : null}
           <SummaryRow label={checkoutCopy.total} amount={order.total} currency={c} strong />
         </View>
         <View className="flex-row flex-wrap gap-4">

@@ -696,7 +696,7 @@ These are recorded as not done. A test that hits one is not a new bug; note the 
 | Id | Follow-up | What a tester sees |
 | --- | --- | --- |
 | M5 F13 | Fold `@acme/commerce/storefront` into #63's `CommerceProvider` | Two Medusa adapters; the guest status read in 2.2 |
-| M5 F4 | Guest order lookup and guest returns | A guest's confirmation does not survive a reload (M5 DECISIONS 13); guests get 401 on order routes by design |
+| M5 F4 | Guest order lookup and guest returns | The same device now restores the reduced guest receipt after reload. Looking up guest orders from a different device and requesting guest returns are still not implemented; full order routes remain signed-in only. |
 | M5 F5 | Order detail route `/orders/[id]` | Implemented locally on web and mobile. The signed-in order list opens a private detail view with items, total, delivery, and returns; native screen and Medusa ownership tests passed. |
 | M5 F6 | Catalog listings with search, filters and sort on Medusa | Implemented and verified in the local Chromium storefront and against Medusa. |
 | M5 F7 | Revalidation on inventory changes | Cached web pages show stale stock until the browser read |
@@ -730,7 +730,7 @@ These are recorded as not done. A test that hits one is not a new bug; note the 
 The older tables above are historical. The ATELIER branch was exercised locally with Node 24.22.3, pnpm 12.22.0, and isolated Postgres 18 test databases, without Redis. No production systems, credentials, or paid builds were used.
 
 - Chromium: loaded the seeded catalog, searched for Arc Modular Sofa, used category and sorting controls, opened the product, added it to the bag, and completed a guest checkout and confirmation with Medusa's test provider. The order is synthetic and no payment was charged. The local Mac preview is `http://127.0.0.1:3300/shop` while its development services are running.
-- The guest receipt uses the completed cart to fetch a reduced confirmation. Full order reads, tracking, and returns remain account-owner-only. This is not the deferred order lookup by email and order number, or a durable guest receipt after reload.
+- The guest receipt uses the completed cart to fetch a reduced confirmation. The same device retains only the opaque order/cart identifiers across reload; full order reads, tracking, and returns remain account-owner-only. This is not the deferred order lookup by email and order number or guest returns.
 - Studio+ access and expiry, room count and finish limits, and standard and high-resolution export were exercised against local Postgres. Catalog fallback and inventory behavior were also tested against Medusa rather than inferred from fixture screenshots.
 - The Postgres-only Medusa infrastructure suite passed 17/17. Real provider and device gates are separate: Stripe test-mode cards/wallets and RevenueCat sandbox purchase/restore, provider-backed calls/uploads/sign-in/email, and the physical AR and device flows in the individual handoffs are not signed off. Native render tests do not substitute for a built simulator or physical device run. The feature follow-ups in section 6 are not implicitly closed by this pass.
 - W8 Inbox pagination and reconnect replay now preserve messages that share a timestamp. A real Postgres regression verified 55 messages with identical timestamps can be paged in both directions without skips. The iOS camera purpose string now explains AR placement and measuring in source; the native permission alert was not run.

@@ -212,6 +212,38 @@ describe('createCheckoutStore', () => {
     assert.equal(await checkout.getState().place(), true);
     assert.equal(checkout.getState().step, 'done');
     assert.equal(bag.getState().cartId, null);
-    assert.deepEqual((JSON.parse(storage.data.get('atelier-checkout')!) as { state: unknown }).state, { orderId: 'order_1' });
+    assert.deepEqual((JSON.parse(storage.data.get('atelier-checkout')!) as { state: unknown }).state, { orderId: 'order_1', receiptCartId: 'cart_1' });
+  });
+
+  it('restores only the matched guest receipt after reload, without repeating checkout', async () => {
+    const storage = memoryStorage();
+    storage.setItem('atelier-checkout', JSON.stringify({ state: { orderId: 'order_1', receiptCartId: 'cart_1' }, version: 1 }));
+    reply = (request) => request.path.endsWith('/checkout-status')
+      ? { order: { id: 'order_1', display_id: 7, total: 250, currency_code: 'usd' } }
+      : new Response(JSON.stringify({ message: 'Sign-in required' }), { status: 401 });
+    const bag = createBagStore({ client: async () => client(), storage });
+    const restored = createCheckoutStore({ client: async () => client(), bag, storage });
+    await restored.persist.rehydrate();
+    await restored.getState().loadOrder();
+    assert.equal(restored.getState().order?.display_id, 7);
+    assert.deepEqual(calls.map((call) => [call.method, call.path]), [['GET', '/store/orders/order_1'], ['GET', '/store/carts/cart_1/checkout-status']]);
+    assert.deepEqual((JSON.parse(storage.data.get('atelier-checkout')!) as { state: unknown }).state, { orderId: 'order_1', receiptCartId: 'cart_1' });
+    restored.getState().reset();
+    assert.equal(restored.getState().receiptCartId, null);
+    assert.equal(restored.getState().order, null);
+  });
+
+  it('rejects a different order returned for a saved guest cart and leaves no visible details', async () => {
+    const storage = memoryStorage();
+    storage.setItem('atelier-checkout', JSON.stringify({ state: { orderId: 'order_1', receiptCartId: 'cart_1' }, version: 1 }));
+    reply = (request) => request.path.endsWith('/checkout-status')
+      ? { order: { id: 'order_other', display_id: 9 } }
+      : new Response(JSON.stringify({ message: 'Order not found' }), { status: 404 });
+    const bag = createBagStore({ client: async () => client(), storage });
+    const restored = createCheckoutStore({ client: async () => client(), bag, storage });
+    await restored.persist.rehydrate();
+    await restored.getState().loadOrder();
+    assert.equal(restored.getState().order, null);
+    assert.equal(restored.getState().error?.kind, 'not-found');
   });
 });

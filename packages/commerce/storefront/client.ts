@@ -30,6 +30,8 @@ export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_qu
 export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
 /** Orders with what tracking and returns read: fulfilments and per-item return counts. */
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
+/** A completed guest cart yields only this receipt, never full order data. */
+export type CheckoutReceipt = Pick<StoreOrder, 'id' | 'display_id' | 'status' | 'payment_status' | 'total' | 'currency_code'>;
 
 export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
 export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
@@ -213,6 +215,9 @@ export function createCommerceClient(config: CommerceConfig) {
     /** Places the order. A refusal (declined payment, a slot that lapsed, stock gone) comes back as `type: 'cart'`. */
     async complete(cartId: string): Promise<CompleteResult> {
       return call(async () => (await sdk.store.cart.complete(cartId, {}, await headers())) as CompleteResult);
+    },
+    async checkoutReceipt(cartId: string): Promise<CheckoutReceipt> {
+      return call(async () => (await sdk.client.fetch<{ order: CheckoutReceipt }>(`/store/carts/${encodeURIComponent(cartId)}/checkout-status`, { headers: await headers() })).order);
     },
   };
 
