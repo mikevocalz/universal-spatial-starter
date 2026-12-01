@@ -9,6 +9,12 @@
 // costs a build nothing; a host without a database fails that call, and the
 // caller falls back to the browser's REST read.
 
+/** True when this host can read Payload's database (the web server, not a static export). */
+export async function canReadPayload(): Promise<boolean> {
+  const { hasDatabase } = await import('../env.ts');
+  return hasDatabase(process.env);
+}
+
 /** The published page at `slug`, as REST returns it at depth 2, or null when none is published. */
 export async function publishedPage(slug: string): Promise<Record<string, unknown> | null> {
   const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('../payload.config.ts')]);

@@ -116,6 +116,11 @@ function fallbackSecret(nodeEnv: string | undefined): string {
 }
 
 /** What the Payload config reads from the environment. */
+/** True when this process has a database to read published content from (the web server's storefront reads). */
+export function hasDatabase(env: Env): boolean {
+  return clean(env.DATABASE_URL) !== undefined;
+}
+
 export interface ServerEnv {
   isProduction: boolean;
   /** The one server-only connection string: local Postgres in development, Neon everywhere else. */

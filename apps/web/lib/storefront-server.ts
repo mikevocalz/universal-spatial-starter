@@ -24,9 +24,9 @@ export async function serverCommerce() {
  * database in this build, or the database is down).
  */
 export async function serverPage(slug: string): Promise<Load<PageView>> {
-  if (!process.env.DATABASE_URL) return { state: 'error' };
   try {
-    const { publishedPage } = await import('@acme/payload/storefront-read');
+    const { canReadPayload, publishedPage } = await import('@acme/payload/storefront-read');
+    if (!(await canReadPayload())) return { state: 'error' };
     const doc = await publishedPage(slug);
     return pageLoad(doc ? { state: 'ready', value: doc } : { state: 'missing' }, 'web');
   } catch (error) {
