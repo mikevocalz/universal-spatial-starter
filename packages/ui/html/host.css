@@ -50,3 +50,30 @@
 .acme-admin .acme-diff-add { color:var(--color-success,var(--color-text-success,inherit)); }
 .acme-admin .acme-diff-remove { color:var(--color-danger,var(--color-text-danger,inherit)); }
 .acme-admin :is(textarea,input,select,button):focus-visible { outline:2px solid var(--color-focus,currentColor); outline-offset:2px; }
+
+/* DataTable host skin: same slot structure and TanStack behavior as the kit. */
+.acme-dt-root { position:relative; width:100%; min-width:0; overflow:hidden; gap:0; border:1px solid var(--acme-admin-border); border-radius:.375rem; background:var(--acme-admin-surface); }
+.acme-dt-root .acme-dt-scroll { overflow-x:auto; min-width:0; max-width:100%; }
+.acme-dt-root table { table-layout:auto; border-collapse:collapse; width:100%; }
+.acme-dt-root th, .acme-dt-root td { vertical-align:middle; padding:.625rem .75rem; text-align:start; }
+.acme-dt-root th { background:var(--color-surface-sunken,var(--theme-elevation-100,transparent)); color:var(--acme-admin-muted); font-size:.8125rem; }
+.acme-dt-root td { font-size:.875rem; color:inherit; }
+.acme-dt-root td.text-right { text-align:end; }
+.acme-dt-root .acme-dt-headButton, .acme-dt-root .acme-dt-detailsButton { display:inline-flex; align-items:center; gap:.375rem; min-height:44px; border:0; background:none; color:inherit; font:inherit; cursor:pointer; padding:0; text-align:start; }
+.acme-dt-root .acme-dt-sortGlyph { font-size:.65rem; }
+.acme-dt-root .acme-dt-rowSelected { background:var(--color-surface-sunken,var(--theme-elevation-100,transparent)); outline:2px solid var(--color-focus,currentColor); outline-offset:-2px; }
+.acme-dt-root .acme-dt-selectCell { width:3rem; text-align:center; }
+.acme-dt-root .acme-dt-checkbox { accent-color:var(--color-accent,var(--color-focus,currentColor)); width:1.125rem; height:1.125rem; }
+.acme-dt-root .acme-dt-titleBar { padding:.75rem; font-weight:600; }
+.acme-dt-root .acme-dt-titlePlate, .acme-dt-root .acme-dt-corner { display:none; }
+.acme-dt-root .acme-dt-pager { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; padding:.625rem .75rem; }
+.acme-dt-root .acme-dt-pager > :last-child { display:flex; gap:.5rem; }
+.acme-dt-root .acme-dt-pagerButton { min-height:44px; padding:0 .75rem; border:1px solid var(--acme-admin-border); border-radius:.25rem; background:var(--acme-admin-surface); color:inherit; cursor:pointer; }
+.acme-dt-root button:disabled { opacity:.55; cursor:not-allowed; }
+.acme-dt-root .acme-dt-record { display:grid; gap:.625rem; padding:.75rem; }
+.acme-dt-root .acme-dt-recordField { display:grid; gap:.125rem; }
+.acme-dt-root .acme-dt-recordLabel, .acme-dt-root .acme-dt-emptyText { color:var(--acme-admin-muted); font-size:.8125rem; }
+.acme-dt-root .acme-dt-recordCell { padding:0; }
+.acme-dt-root .acme-dt-empty { text-align:center; padding:1.5rem; }
+.acme-dt-root .acme-dt-skeleton { width:75%; height:.75rem; border-radius:.25rem; background:var(--acme-admin-border); }
+.acme-dt-root .acme-dt-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }

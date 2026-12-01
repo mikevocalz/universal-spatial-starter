@@ -46,7 +46,8 @@
     "./adaptive-navigation": "./adaptive-navigation.ts",
     "./html/host": "./html/host.web.tsx",
     "./admin/content": "./admin/content.web.tsx",
-    "./html/elements": "./html/elements.web.tsx"
+    "./html/elements": "./html/elements.web.tsx",
+    "./admin/table": "./DataTable.host.tsx"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",
