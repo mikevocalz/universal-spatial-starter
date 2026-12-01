@@ -287,7 +287,7 @@ catalog:
   tailwind-variants: 4.1.0
 
   # state / data
-  "@tanstack/react-virtual": 3.14.29
+  "@tanstack/react-virtual": 3.14.31
   "@tanstack/react-form": 1.33.6
   "@tanstack/react-pacer": 0.24.1
   "@tanstack/react-table": 9.3.1
