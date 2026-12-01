@@ -35,16 +35,24 @@ export interface SmoothScrollAreaProps {
   contentClassName?: string;
   /** Accessible name of the scroll region. */
   label: string;
+  /**
+   * `element` (default): the page scrolls inside this element, for shells that
+   * fix the body. `document`: the window scrolls and Lenis drives it
+   * (`createKinetrellLenis` with no wrapper is Lenis on the window); the
+   * element is a plain block, and ScrollTrigger and in-view observers use the
+   * viewport. Used by labs routes that render outside the app shell.
+   */
+  scroller?: 'element' | 'document';
 }
 
-export function SmoothScrollArea({ children, className, contentClassName, label }: SmoothScrollAreaProps) {
+export function SmoothScrollArea({ children, className, contentClassName, label, scroller = 'element' }: SmoothScrollAreaProps) {
   const wrapper = useRef<HTMLDivElement | null>(null);
   const content = useRef<HTMLDivElement | null>(null);
   const reduced = useBrowserReducedMotion('system');
 
   useEffect(() => {
     if (reduced || !wrapper.current || !content.current) return;
-    const nodes = { wrapper: wrapper.current, content: content.current };
+    const nodes = scroller === 'document' ? {} : { wrapper: wrapper.current, content: content.current };
     let stop: (() => void) | null = null;
     let cancelled = false;
     Promise.all([import('kinetrell/web/lenis'), import('kinetrell/web/gsap-lenis')])
@@ -70,11 +78,17 @@ export function SmoothScrollArea({ children, className, contentClassName, label 
       cancelled = true;
       stop?.();
     };
-  }, [reduced]);
+  }, [reduced, scroller]);
 
   return (
-    <SmoothScrollerContext value={wrapper}>
-      <div ref={wrapper} role="region" aria-label={label} tabIndex={0} className={`overflow-y-auto outline-none ${className ?? ''}`}>
+    <SmoothScrollerContext value={scroller === 'document' ? null : wrapper}>
+      <div
+        ref={wrapper}
+        role="region"
+        aria-label={label}
+        tabIndex={scroller === 'document' ? undefined : 0}
+        className={`${scroller === 'document' ? '' : 'overflow-y-auto outline-none'} ${className ?? ''}`}
+      >
         <div ref={content} className={contentClassName}>
           {children}
         </div>

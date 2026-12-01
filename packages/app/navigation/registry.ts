@@ -73,6 +73,10 @@ export const NAV_REGISTRY = [
   { id: 'labs-directions-home', contentGlobal: 'labs-directions-home', path: '/labs/directions/[direction]', status: 'live', surfaces: ['stack'], label: 'Direction: home', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-product', contentGlobal: 'labs-directions-product', path: '/labs/directions/[direction]/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction: product', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-bag', contentGlobal: 'labs-directions-bag', path: '/labs/directions/[direction]/bag', status: 'live', surfaces: ['stack'], label: 'Direction: bag', apps: ['web'], flag: 'labs' },
+  // Direction A, "Sample book" (docs/design/directions/a.md): its own static segment, so the three redesign directions do not share route files.
+  { id: 'labs-direction-a-home', contentGlobal: 'labs-direction-a-home', path: '/labs/directions/a', status: 'live', surfaces: ['stack'], label: 'Direction A: home', apps: ['web'], flag: 'labs' },
+  { id: 'labs-direction-a-product', contentGlobal: 'labs-direction-a-product', path: '/labs/directions/a/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction A: product', apps: ['web'], flag: 'labs' },
+  { id: 'labs-direction-a-collection', contentGlobal: 'labs-direction-a-collection', path: '/labs/directions/a/collections/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction A: collection', apps: ['web'], flag: 'labs' },
 
   // Primary destinations share the same static order in tabs and the rail.
   // Content may ask for sign-in, but the destinations themselves never hide.
