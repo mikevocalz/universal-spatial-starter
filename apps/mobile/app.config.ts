@@ -20,6 +20,10 @@ const appEnv =
       ? 'staging'
       : 'development');
 
+// Opt in only on the migration lane until the full native dependency graph is
+// validated. Normal builds must continue using CocoaPods in the meantime.
+const useSwiftPM = process.env.ATELIER_IOS_SPM === '1';
+
 // SDK 58 always runs the New Architecture and dropped `newArchEnabled` from
 // ExpoConfig, but @expo-pico/core's plugin still reads the key (and warns
 // without it), so it stays, typed as an extension.
@@ -36,7 +40,10 @@ if (process.env.EAS_BUILD_PROFILE === 'production' && !appUrl?.startsWith('https
   throw new Error('EXPO_PUBLIC_APP_URL must be an https:// origin for a production build (it carries sign-in credentials).');
 }
 
-const config: ExpoConfig & { newArchEnabled: true } = {
+const config: ExpoConfig & {
+  newArchEnabled: true;
+  experiments: NonNullable<ExpoConfig['experiments']> & { swiftPackageManager?: true };
+} = {
   name: 'Spatial Starter',
   slug: 'universal-spatial-starter',
   // `spatialstarter` stays first: expo-linking builds the app's own URLs from
@@ -123,14 +130,14 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     // account; with STRIPE_APPLE_MERCHANT_ID unset (the default) the plugin
     // adds no Apple Pay entitlement. Never commit a real id here: set it in
     // the build environment, e.g. merchant.com.example.atelier as a shape.
-    // disableSPM keeps the Stripe iOS SDK on CocoaPods: the app links static
-    // pods, and the plugin's Swift Package path needs dynamic frameworks.
+    // Keep Stripe's existing CocoaPods path on ordinary builds. The migration
+    // lane opts into its SPM path; framework/linkage compatibility is a build gate.
     [
       '@stripe/stripe-react-native',
       {
         merchantIdentifier: process.env.STRIPE_APPLE_MERCHANT_ID ?? '',
         enableGooglePay: true,
-        disableSPM: true,
+        disableSPM: !useSwiftPM,
       },
     ],
     // Native sign-in (W4b): the Apple sheet, the system browser for Google,
@@ -144,7 +151,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     '@fishjam-cloud/react-native-client',
     // Pods the Nitro V1 podspecs need that CocoaPods trunk does not serve
     // (SimdUTF, RiveRuntime 6.31.0). See plugins/withNitroV1Pods.js.
-    './plugins/withNitroV1Pods',
+    ...(useSwiftPM ? [] : ['./plugins/withNitroV1Pods']),
     // Adds the device flavors (mobile, quest) and the Quest manifest: VR
     // intent category, headtracking, hand tracking and supported devices.
     // Build with `pnpm --filter mobile android:quest` (questDebug).
@@ -236,6 +243,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
+    ...(useSwiftPM ? { swiftPackageManager: true as const } : {}),
   },
   runtimeVersion: { policy: 'appVersion' },
   extra: { appEnv },
