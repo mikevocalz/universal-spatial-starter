@@ -115,9 +115,11 @@ export function SkiaWasmCanvas<P>({
   const failed = status.state === 'fallback';
 
   // One session per canvas, device mode, setup and generation (a lost
-  // device bumps the generation).
+  // device bumps the generation). Layout may temporarily report zero during
+  // responsive reflow; it must never destroy an initialized GPU device.
+  // A zero-sized initial surface is deferred by resize() until layout returns.
   useEffect(() => {
-    if (failed || !canvas || !hasSize) return;
+    if (failed || !canvas) return;
     if (!hasWebGpu()) {
       fail('no-webgpu');
       return;
@@ -167,7 +169,7 @@ export function SkiaWasmCanvas<P>({
     };
     // fail and invalidate are stable per instance; size changes resize below, they do not rebuild.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvas, hasSize, failed, device, setup, generation, assetBase]);
+  }, [canvas, failed, device, setup, generation, assetBase]);
 
   // Resize to the laid-out size and the screen's pixel ratio, which changes
   // when the window moves to another monitor or the page is zoomed.
