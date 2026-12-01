@@ -1,5 +1,5 @@
 import type { BetterAuthPlugin } from 'better-auth';
-import { APIError, createAuthEndpoint, sessionMiddleware } from 'better-auth/api';
+import { APIError, createAuthEndpoint, sensitiveSessionMiddleware } from 'better-auth/api';
 import { z } from 'zod';
 import { validateSquareURL } from './oauth.ts';
 import { createSquareMerchantService, SquareAccessError, SquareGrantError, type SquareServiceOptions } from './service.ts';
@@ -50,7 +50,7 @@ export function squareMerchant(options: SquarePluginOptions) {
     ],
     endpoints: {
       squareConnect: createAuthEndpoint('/square/connect', {
-        method: 'POST', body: org.extend({ scopes }), use: [sessionMiddleware],
+        method: 'POST', body: org.extend({ scopes }), use: [sensitiveSessionMiddleware],
       }, async (ctx) => {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.body.organizationId };
         return ctx.json(await safe(() => service.begin(actor, ctx.body.scopes)));
@@ -58,7 +58,7 @@ export function squareMerchant(options: SquarePluginOptions) {
       squareCallback: createAuthEndpoint('/square/callback', {
         // Square sends a top-level GET to the pre-registered URL. The state,
         // session binding and one-use grant authorize this protocol callback.
-        method: 'GET', query: callbackQuery, use: [sessionMiddleware],
+        method: 'GET', query: callbackQuery, use: [sensitiveSessionMiddleware],
       }, async (ctx) => {
         let outcome: 'connected' | 'denied' | 'failed' = 'failed';
         try {
@@ -75,27 +75,27 @@ export function squareMerchant(options: SquarePluginOptions) {
         throw ctx.redirect(returnURL(outcome));
       }),
       squareStatus: createAuthEndpoint('/square/status', {
-        method: 'GET', query: org, use: [sessionMiddleware],
+        method: 'GET', query: org, use: [sensitiveSessionMiddleware],
       }, async (ctx) => {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
         ctx.setHeader('Cache-Control', 'no-store');
         return ctx.json(await safe(() => service.status(actor)));
       }),
       squareLocations: createAuthEndpoint('/square/locations', {
-        method: 'GET', query: org, use: [sessionMiddleware],
+        method: 'GET', query: org, use: [sensitiveSessionMiddleware],
       }, async (ctx) => {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
         ctx.setHeader('Cache-Control', 'no-store');
         return ctx.json(await safe(() => service.locations(actor)));
       }),
       squareRefresh: createAuthEndpoint('/square/refresh', {
-        method: 'POST', body: org, use: [sessionMiddleware],
+        method: 'POST', body: org, use: [sensitiveSessionMiddleware],
       }, async (ctx) => {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.body.organizationId };
         return ctx.json(await safe(() => service.refresh(actor)));
       }),
       squareDisconnect: createAuthEndpoint('/square/disconnect', {
-        method: 'POST', body: org, use: [sessionMiddleware],
+        method: 'POST', body: org, use: [sensitiveSessionMiddleware],
       }, async (ctx) => {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.body.organizationId };
         return ctx.json(await safe(() => service.disconnect(actor)));
