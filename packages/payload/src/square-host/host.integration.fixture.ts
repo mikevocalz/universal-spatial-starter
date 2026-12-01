@@ -155,6 +155,8 @@ try {
     assert.doesNotThrow(() => idlePool.emit('error', new Error('fixture idle failure')));
     assert.equal((await idlePool.query('SELECT 1 AS n')).rows[0]?.n, 1);
   } finally { await idleHost.close(); }
+  assert.ok(idlePool.listenerCount('error') > 0, 'pool must handle late socket errors after shutdown');
+  assert.doesNotThrow(() => idlePool.emit('error', new Error('fixture late socket failure')));
 
   console.log('Square host fixture assertions passed');
 } catch (error) {
