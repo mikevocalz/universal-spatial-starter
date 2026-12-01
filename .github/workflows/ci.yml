@@ -53,6 +53,8 @@ jobs:
           node tooling/verify-semantic-ui.mjs --strict
       # packages/theme's scheme-scope test renders in headless Chromium.
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Shared admin UI browser interactions
+        run: pnpm --filter storybook test ContentControls.stories DataTable.host.stories form.host.stories
       # Every workspace package with a test script, so a new package's tests run
       # without editing this list. Packages without one are skipped.
       # Run every selected suite even if another fails, and fail the job on any failure.
