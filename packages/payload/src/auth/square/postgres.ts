@@ -95,6 +95,7 @@ export function createSquarePostgresStore(
     );
   }
   return {
+    namespace,
     async begin(grant: PendingGrant) {
       await database.query('INSERT INTO square_oauth_grant (namespace,digest,organization_id,user_id,session_id,started_at,expires_at,scopes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
         [namespace, grant.digest, grant.organizationId, grant.userId, grant.sessionId, grant.startedAt, grant.expiresAt, grant.scopes]);
