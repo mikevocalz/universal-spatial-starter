@@ -33,6 +33,7 @@ export class SquareGrantError extends Error {
 export function createSquareMerchantService(options: SquareServiceOptions) {
   const { config, store } = options;
   validateSquareConfig(config);
+  if (store.namespace !== JSON.stringify([config.environment, config.clientId])) throw new Error('Square store application/environment mismatch');
   const clock = options.clock ?? (() => new Date());
   const request = options.request ?? fetch;
   async function authorize(actor: MerchantActor) {
@@ -122,7 +123,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     },
     async locations(actor: MerchantActor) {
       await authorize(actor);
-      const connection = await refresh(actor.organizationId);
+      const connection = await store.get(actor.organizationId);
       if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
         !connection.scopes.includes('MERCHANT_PROFILE_READ')) throw new Error('Square connection unavailable');
       await authorize(actor);
