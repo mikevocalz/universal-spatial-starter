@@ -50,6 +50,7 @@ try {
       if (path.startsWith('/skia-wasm/')) responses.set(path.split('/').at(-1), response.status());
     });
     page.on('pageerror', (error) => { errors.push(error.message); console.error(mode, error.stack ?? error.message); });
+    page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) console.log(mode, 'main frame navigated:', frame.url()); });
     page.on('requestfailed', (request) => console.log(mode, 'request failed', request.url(), request.failure()?.errorText));
     page.on('console', (message) => {
       const value = message.text();
@@ -59,6 +60,15 @@ try {
     if (mode === 'fallback') await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
     else await page.addInitScript(() => {
       // Trace genuine GPU lifetimes without altering requests, devices or rendering.
+      // Distinguish a route/React canvas replacement from a lost GPU device.
+      let previous = null;
+      new MutationObserver(() => {
+        const current = document.querySelector('canvas[data-renderer="skia-wasm"]');
+        if (current !== previous) {
+          console.warn('Skia canvas DOM changed:', previous ? 'old canvas' : 'none', current ? 'new canvas' : 'none', location.pathname);
+          previous = current;
+        }
+      }).observe(document, { subtree: true, childList: true });
       if (typeof GPUDevice !== 'undefined') {
         const destroy = GPUDevice.prototype.destroy;
         GPUDevice.prototype.destroy = function () {
