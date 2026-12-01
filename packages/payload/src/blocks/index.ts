@@ -10,7 +10,20 @@
 // Lookbook, Showroom teaser, Consultation call to action, Studio+ plans, Store
 // locator, FAQ), are follow-ups in docs/evidence/W5/INVENTORY.md.
 import type { Block, GroupField } from 'payload';
-import { BENTO_MAX_MODULES, BENTO_MIN_MODULES, BENTO_REGISTER, BENTO_SIZES, bentoProblems, bentoSpecFromRows, type BentoRegisterId, type BentoRow } from '@acme/ui/bento/rules';
+import {
+  BENTO_MAX_MODULES,
+  BENTO_MIN_MODULES,
+  BENTO_REGISTER,
+  BENTO_SIZES,
+  BENTO_SOURCES,
+  POSITIONED_SOURCES,
+  bentoProblems,
+  bentoSourceProblems,
+  bentoSpecFromRows,
+  type BentoRegisterId,
+  type BentoRow,
+  type BentoSourceRow,
+} from '@acme/ui/bento/rules';
 
 /** Where a block can render. `both` blocks have a renderer on web and in the app. */
 export type BlockSurfaces = 'both' | 'web';
@@ -73,7 +86,7 @@ export const BentoBlock: Block = {
       validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) => {
         const rows = Array.isArray(value) ? (value as BentoRow[]) : [];
         const register = typeof siblingData.register === 'string' ? siblingData.register : 'B1';
-        const problems = bentoProblems({ register: register as BentoRegisterId, modules: bentoSpecFromRows(rows) });
+        const problems = [...bentoProblems({ register: register as BentoRegisterId, modules: bentoSpecFromRows(rows) }), ...bentoSourceProblems(rows as BentoSourceRow[])];
         return problems.length === 0 ? true : `This bento does not fit the register: ${problems.join('; ')}.`;
       },
       fields: [
@@ -86,9 +99,47 @@ export const BentoBlock: Block = {
         },
         { name: 'size', type: 'select', required: true, options: Object.entries(BENTO_SIZES).map(([value, size]) => ({ value, label: size.label })) },
         { name: 'dominant', type: 'checkbox', defaultValue: false, admin: { description: 'Exactly one module leads the bento, and it must be the largest.' } },
+        {
+          name: 'compactOrder',
+          type: 'number',
+          min: 1,
+          max: BENTO_MAX_MODULES,
+          admin: { description: 'Position on a phone, from 1. Leave every row empty to use the row order; set one and set them all.' },
+        },
+        {
+          name: 'source',
+          type: 'select',
+          required: true,
+          defaultValue: 'editorial',
+          options: Object.entries(BENTO_SOURCES).map(([value, source]) => ({ value, label: source.label })),
+          admin: {
+            description:
+              'Editorial modules show this row. Any other source fills the module from the store when the page is drawn; the row keeps its title, the body shown while the source has nothing, and the action used until the source names its own page.',
+          },
+        },
+        {
+          name: 'sourcePosition',
+          type: 'number',
+          min: 1,
+          max: 24,
+          admin: { condition: (_: unknown, row: Record<string, unknown> | undefined) => POSITIONED_SOURCES.some((s) => s === row?.source), description: 'Which showroom room, counting from 1 in the merchandiser order.' },
+        },
+        {
+          name: 'product',
+          type: 'relationship',
+          relationTo: 'products',
+          admin: { condition: (_: unknown, row: Record<string, unknown> | undefined) => row?.source === 'product' },
+        },
         { name: 'title', type: 'text', required: true, maxLength: 80 },
         { name: 'body', type: 'textarea', maxLength: 280 },
-        { name: 'image', type: 'upload', relationTo: 'media', required: true },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { condition: (_: unknown, row: Record<string, unknown> | undefined) => !row?.source || row.source === 'editorial', description: 'Required for an editorial module.' },
+          validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) =>
+            (siblingData.source && siblingData.source !== 'editorial') || (value !== undefined && value !== null && value !== '') ? true : 'An editorial module needs a photograph.',
+        },
         linkFields('action', 'Action'),
       ],
     },

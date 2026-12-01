@@ -16,7 +16,7 @@ import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { entitlementsTransport } from '../account/auth-client';
 import { ModelStage } from '../content/ModelStage';
-import { photoSource } from '../content/PageSections';
+import { photoSource } from '../content/photo-source';
 import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
 import { configuratorCopy as copy } from '../copy/configurator';

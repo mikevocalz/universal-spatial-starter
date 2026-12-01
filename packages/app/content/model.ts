@@ -2,7 +2,7 @@
 // typed sections out. Web and the app render the same sections, so this
 // module decides what each surface shows and imports no React, no images and
 // nothing from Payload (the REST JSON and the Local API return one shape).
-import { bentoProblems, bentoSpecFromRows, type BentoModuleSpec, type BentoRegisterId } from '@acme/ui/bento/rules';
+import { bentoProblems, bentoSourceProblems, bentoSpecFromRows, isBentoSource, type BentoModuleSpec, type BentoRegisterId, type BentoSourceId } from '@acme/ui/bento/rules';
 import { isImageKey, type ImageKey } from '@acme/assets/images/keys';
 
 /** Where a section draws. The app never sees a web-only block. */
@@ -26,10 +26,24 @@ export interface ApprovedModel {
   readonly materialSlots: readonly string[];
 }
 
+/**
+ * What fills a module. `editorial` draws the row; any other source is read
+ * when the page is drawn (./bento-sources.ts). `position` is the showroom
+ * room counted from 1; `product` is the chosen product's card, when the row
+ * reads one.
+ */
+export interface BentoBinding {
+  readonly source: BentoSourceId;
+  readonly position: number | null;
+  readonly product: ProductCard | null;
+}
+
 export interface BentoModuleView extends BentoModuleSpec {
   readonly title: string;
+  /** For a bound module, the line shown while its source has nothing. */
   readonly body: string;
   readonly image: ImageRef | null;
+  readonly binding: BentoBinding;
 }
 
 export interface ProductCard {
@@ -142,10 +156,16 @@ function bentoSection(block: Doc, key: string): Section | null {
   const register = text(block.register) as BentoRegisterId;
   // The CMS validated this on save; a document that still breaks the register
   // (an older version, a hand edit) is left out rather than drawn wrong.
-  if (bentoProblems({ register, modules: specs }).length > 0) return null;
+  if (bentoProblems({ register, modules: specs }).length > 0 || bentoSourceProblems(rows).length > 0) return null;
   const modules = specs.map((spec, index) => {
     const row = rows[index]!;
-    return { ...spec, title: text(row.title), body: text(row.body), image: imageRef(row.image) };
+    const source = isBentoSource(row.source) ? row.source : 'editorial';
+    const binding: BentoBinding = {
+      source,
+      position: typeof row.sourcePosition === 'number' && Number.isInteger(row.sourcePosition) ? row.sourcePosition : null,
+      product: source === 'product' ? productCard(row.product) : null,
+    };
+    return { ...spec, title: text(row.title), body: text(row.body), image: source === 'editorial' ? imageRef(row.image) : null, binding };
   });
   return { kind: 'bento', key, register, heading: text(block.heading), modules };
 }

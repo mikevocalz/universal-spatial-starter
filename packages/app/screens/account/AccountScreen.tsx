@@ -15,6 +15,7 @@ import { membershipEntryCopy } from '../../copy/membership-entry';
 import { entryPath } from '../../navigation/registry';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
 import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
+import { RouteBento } from '../../content/RouteBento';
 
 /**
  * The Account tab. Signed out it is the sign-in chooser (passkey, Apple,
@@ -188,6 +189,8 @@ function SignedIn({ user }: { user: SessionUser }) {
         </View>
         {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
       </AuthSection>
+      {/* B6 (STORE-CONTRACT.md §5.3): drawn once the newest order loads; with no order it is left out. */}
+      <RouteBento slug="account" />
       <PasskeySection />
       <SignOutSection />
     </>

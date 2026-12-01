@@ -7,6 +7,7 @@ import { PremiumGate } from '@acme/entitlements/react';
 import { Badge, useInstanceStore, useStore } from '@acme/ui';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
+import { RouteBento } from '../../content/RouteBento';
 import { auth, entitlementsTransport } from '../../account/auth-client';
 import { spacesCopy } from '../../copy/spaces';
 import { entryPath } from '../../navigation/registry';
@@ -84,6 +85,8 @@ function RoomList() {
   const { rooms } = load;
   return (
     <>
+      {/* B4 (STORE-CONTRACT.md §5.1): signed in with at least one room, above the list. */}
+      {rooms.length > 0 ? <RouteBento slug="spaces" /> : null}
       <Section aria-labelledby="spaces-list" className="gap-4 border-t border-border pt-8">
         <H2 id="spaces-list" className="my-0 font-display text-2xl font-semibold text-text">{rooms.length > 0 ? spacesCopy.listHeading : spacesCopy.emptyHeading}</H2>
         {rooms.length === 0 ? <P className="my-0 max-w-content-measure font-sans text-lg text-text-muted">{spacesCopy.emptyBody}</P> : null}

@@ -8,7 +8,7 @@ import { PlainSelect } from '@acme/ui/PlainSelect';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
-import { photoSource } from '../../content/PageSections';
+import { photoSource } from '../../content/photo-source';
 import { commerceClient } from '../../storefront/bag';
 import { formatMoney } from '../../storefront/money';
 import { productDetail } from '../../storefront/product-detail';
