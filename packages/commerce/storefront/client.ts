@@ -38,6 +38,11 @@ export type CatalogFilters = { readonly query?: string; readonly categoryId?: st
 const CATALOG_ORDER: Readonly<Record<CatalogOrder, string>> = { newest: '-created_at', 'name-asc': 'title', 'name-desc': '-title' };
 const CATALOG_PAGE_SIZE = 12;
 
+export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
+export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
+const CATALOG_ORDER: Readonly<Record<CatalogOrder, string>> = { newest: '-created_at', 'name-asc': 'title', 'name-desc': '-title' };
+const CATALOG_PAGE_SIZE = 12;
+
 export interface CommerceConfig {
   /** Medusa's origin, e.g. https://commerce.atelier.example. Public. */
   readonly baseUrl: string;

@@ -1,0 +1,3 @@
+# Known limitations
+
+The [test matrix](TEST-MATRIX.md) is the record of unverified device rows. The installed Expo Router placement preference does not enforce the physical right edge on iPhone Duo. The SwiftUI fallback remains active rather than enabling a second rail or claiming the portrait exception. Android device proof requires a Gradle build with its dependencies and a named runtime. Planned drawer destinations stay hidden, and only wired toolbar actions are shown. Signed store transactions, native accessibility, fold-state continuity, accessibility and performance on real hardware must not be inferred from source.
