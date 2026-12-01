@@ -6,9 +6,9 @@ The web build draws the Immersive route's idle orbit stage with [skia-wasm](http
 
 skia-wasm is experimental. It is an independent project, not an official Skia package, and it is at 0.x: any minor release can change the API. Treat this integration as a working example, not a stable foundation.
 
-### 0.2.0 upgrade candidate (validation pending)
+### 0.2.0 upgrade
 
-The [0.2.0 release](https://github.com/wcandillon/skia-wasm/releases/tag/v0.2.0) links Skia with storage buffers and immediates. The intervening 0.1.1 release adds declarations for the Emscripten factory. The upstream tag retains the standalone package entry, module and WASM exports; the adapter keeps its existing device-ownership and fallback contract. These source-level findings are not runtime verification. No release-age exclusions are added: the npm audit records 0.2.0 published 2026-12-01 10:18:15 UTC, so installation is eligible no earlier than 2026-12-02 10:18:15 UTC, subject to fresh registry verification. The candidate must regenerate and commit its actual pnpm lockfile, then pass strict CI, registry audit and browser pixel/fallback verification before merging.
+The [0.2.0 release](https://github.com/wcandillon/skia-wasm/releases/tag/v0.2.0) links Skia with storage buffers and immediates. The intervening 0.1.1 release adds declarations for the Emscripten factory. The upstream tag retains the standalone package entry, module and WASM exports; the adapter keeps its existing device-ownership and fallback contract. The workspace grants a minimum-release-age exception to `skia-wasm@0.2.0` only. Other packages and future Skia versions still follow the normal policy. The upgrade verified the registry integrity, reproducible lockfile and frozen install.
 
 Previously documented 0.1.0 limitations (recheck before claiming new capabilities):
 
@@ -65,7 +65,13 @@ The browser imports `index.js` directly from that versioned public directory (us
   4. Rebuild the web app and check `/immersive` in a WebGPU browser and in one without WebGPU.
 - Move a CanvasKit-backed component to skia-wasm only after it renders the same in both. CanvasKit remains the web renderer for `react-native-skia`.
 
-## Verified on 0.1.0 (not 0.2.0)
+## Verified on 0.2.0
+
+- [Expo web export on Chromium](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46705053976) rendered 138 Skia orbit pixels with software WebGPU and served all three 0.2.0 runtime assets successfully.
+- The same test disabled WebGPU and rendered the fallback without requesting any Skia assets.
+- Physical GPUs and other browsers were not retested for 0.2.0.
+
+## Earlier 0.1.0 evidence
 
 - Chromium headless shell 159 on macOS (Apple Metal-3 adapter): the orbit draws on WebGPU at a 2× device pixel ratio.
 - With `navigator.gpu` removed, the view-drawn orbit shows instead.
