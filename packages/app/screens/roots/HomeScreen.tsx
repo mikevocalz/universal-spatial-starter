@@ -91,6 +91,11 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
     writeUrl(id);
   };
   const price = page.offer?.priceByMaterial?.[page.material.id] ?? page.offer?.priceFrom ?? null;
+  const clothOptions = pages.map((p) => ({
+    value: p.material.id,
+    label: p.material.name,
+    preview: <Photo image={swatchOf(p.material.id)} alt="" className="h-full w-full" sizes="36px" />,
+  }));
   return (
     <Section aria-labelledby="home-title" className="relative w-full md:min-h-[44rem] md:flex-row">
       <View className="relative w-full md:w-7/12">
@@ -109,17 +114,44 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
           }} />
           <Text className={`${spec} px-1 pt-2 text-xs`}>{fill(shared.photographedIn, { cloth: (pages.find((p) => p.material.id === page.offer?.photographedIn)?.material.name ?? page.material.name).toLowerCase() })}</Text>
         </View>
+
+        {/* On the phone the picker rides on the cloth plate itself, top
+            edge like a swatch-book tab: the cover thesis is "start with
+            the material", so the control stays in the first screen instead
+            of trailing the product pitch below the fold. A texture and its
+            name in the field, every cloth with its texture in the list
+            (critic: the bare swatch strip read as unfinished and cramped
+            on a phone). Desktop keeps it in the column, under the name. */}
+        <View className="absolute inset-x-4 top-4 z-30 md:hidden">
+          <Select
+            label={copy.railLabel}
+            value={page.material.id}
+            onValueChange={(value) => { if (isMaterialId(value)) choose(value); }}
+            options={clothOptions}
+          />
+        </View>
       </View>
 
-      <View className="z-10 w-full gap-6 px-4 pb-10 pt-24 md:w-5/12 md:justify-between md:py-10 md:pl-24 md:pr-10">
+      <View className="z-10 w-full gap-6 px-4 pb-10 pt-24 [container-type:inline-size] md:w-5/12 md:justify-between md:py-10 md:pl-24 md:pr-10">
         <View className="gap-4">
           <View className="flex-row flex-wrap gap-x-6 gap-y-1">
             <Text className={`${spec} text-xs`}>{family(page.material.family)}</Text>
             <Text className={`${spec} text-xs`}>{offeredOn(page.offeredOn)}</Text>
           </View>
-          <Text aria-live="polite" className={`${display} font-black leading-[0.92] ${displaySize(page.material.name, ['text-5xl md:text-6xl xl:text-7xl', 'text-4xl md:text-5xl xl:text-6xl', 'text-3xl md:text-4xl xl:text-4xl'])}`}>{page.material.name}</Text>
+          <Text aria-live="polite" className={`${display} font-black leading-[0.92] ${displaySize(page.material.name, ['text-[18cqw]', 'text-[12cqw]', 'text-[8.5cqw]'])}`}>{page.material.name}</Text>
           <H1 id="home-title" className={`${reading} my-0 max-w-[30ch] text-lg leading-snug md:text-xl`}>{hero?.heading || copy.coverHeading}</H1>
           {hero?.body ? <P className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-muted">{hero.body}</P> : null}
+        </View>
+
+        {/* The material choice, directly under the name it changes on
+            desktop; on the phone it rides on the plate itself (below). */}
+        <View className="relative z-20 hidden md:block">
+          <Select
+            label={copy.railLabel}
+            value={page.material.id}
+            onValueChange={(value) => { if (isMaterialId(value)) choose(value); }}
+            options={clothOptions}
+          />
         </View>
 
         <View className="gap-3 border-t border-border pt-4">
@@ -137,19 +169,6 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
           ) : null}
         </View>
 
-        {/* The material choice: a texture and its name in the field, every
-            cloth with its texture in the list (critic: the bare swatch strip
-            read as unfinished and cramped on a phone). */}
-        <Select
-          label={copy.railLabel}
-          value={page.material.id}
-          onValueChange={(value) => { if (isMaterialId(value)) choose(value); }}
-          options={pages.map((p) => ({
-            value: p.material.id,
-            label: p.material.name,
-            preview: <Photo image={swatchOf(p.material.id)} alt="" className="h-full w-full" sizes="36px" />,
-          }))}
-        />
       </View>
     </Section>
   );

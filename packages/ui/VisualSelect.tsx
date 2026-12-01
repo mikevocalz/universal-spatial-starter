@@ -97,8 +97,10 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
           <Text className="min-w-0 flex-1 font-sans text-base text-text">{selected?.label ?? value ?? 'Choose an option'}</Text>
         </Pressable>
         <SelectIndicator disabled={disabled} />
+        {open && web ? (
+          <View className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View>
+        ) : null}
       </View>
-      {open && web ? <View className="max-h-72 overflow-y-auto border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View> : null}
       {open && !web ? (
         <Suspense fallback={null}>
           <ResponsiveDialog open={open} title={label} onClose={() => setOpen(false)}>
