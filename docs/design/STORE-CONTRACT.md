@@ -53,10 +53,10 @@ Not yet shown, waiting on data: lead time per material and returns (BRIEF.md "Op
 | B1 | Shop home, after the six pieces | Arc Modular Sofa lifestyle (Soft Forms) | Shipped in the Index home (`EditorialB1`, W1 part 4) |
 | B2 | Collection landing | Collection hero with designer note | W5 |
 | B3 | Product page, below the buy box | View in your room | W7, once a model is approved |
-| B4 | `/spaces`, signed in, above the room list | The room you changed last, as its floor plan | Defined below |
-| B5 | `/showroom`, above the room list | The first room in the merchandiser's order | Defined below |
-| B6 | `/account`, signed in, above the details rows | Your current order and where it is | Defined below |
-| B7 | `/studio-plus`, under the opening statement | The room editor, the thing Studio+ unlocks | Defined below; waits on the route (§5.4) |
+| B4 | `/spaces`, signed in, above the room list | The room you changed last, as its floor plan | Built: Payload page "spaces" |
+| B5 | `/showroom`, above the room list | The first room in the merchandiser's order | Built: Payload page "showroom" |
+| B6 | `/account`, signed in, above the details rows | Your current order and where it is | Built: Payload page "account" |
+| B7 | `/studio-plus`, under the opening statement | The room editor, the thing Studio+ unlocks | Built (§5.4): Payload page "studio-plus" |
 
 B1 modules, desktop 12 columns, as built (`packages/app/screens/labs/directions/IndexHome.tsx:EditorialB1`). Every action opens a live product page; the collection, delivery and material pages are not built yet, so no module links to them.
 
@@ -78,9 +78,9 @@ Defined 2026-12-01 by the `bento` lane, for the critic to review before any is b
 
 How each fits direction A, "Sample book" (`docs/design/directions/a.md` in the direction A clone, captures under `docs/evidence/REDESIGN/directions/a/`): photographs and plan drawings bleed to the module edge on the hairline grid with 1px gaps; a white label card (title in Anybody expanded 700, one line in Anybody, the action as an underlined text link) crosses each module's lower edge; dates, sizes, counts and prices sit in the card as a Plex Mono spec line. No radius, no shadow, no filled button inside a bento; the page's one filled action stays outside it.
 
-Who fills what. Editorial modules are Bento block rows (`packages/payload/src/blocks/index.ts:BentoBlock`: `title`, `body`, `image`, `action`) on a `pages` doc named for the route. Personal and catalogue modules read the path named in the table. Hrefs with `[id]`, `[slug]` or `[handle]` are filled from that source. Every price goes through `formatMoney`; the Studio+ price is the store's `priceString`, never computed.
+Who fills what. Each route's bento is the first Bento block on the `pages` doc named for the route ("spaces", "showroom", "account", "studio-plus"), seeded by `packages/payload/src/seed/route-bentos.ts` and drawn by `packages/app/content/RouteBento.tsx`. Every row has a `source` (`BENTO_SOURCES` in `packages/ui/bento/rules.ts`). An `editorial` row draws its own `title`, `body` and `image` (required). Any other source fills the module from the read path in the tables below when the page is drawn (`packages/app/content/bento-sources.ts`); the row keeps the `title`, the `body` shown while the source has nothing, and the `action` used until the source names its own page (`/spaces/12`, `/showroom/the-terrace`, `/orders/order_…`). `showroom-room` and `showroom-piece` rows also set `sourcePosition`; a `product` row sets `product`. The block's save validation runs `bentoProblems` and `bentoSourceProblems`. Every price goes through `formatMoney`; the Studio+ price is the store's `priceString`, never computed.
 
-When a source is empty the bento is not drawn and the route's own list or empty state carries the page. A missing module would break the tiling, so there is no partial version.
+A bound module has six states: loading (a sunken block under its title), ready, empty (the row's title and body, no photograph), signed out (a personal source with no session: "Sign in to see yours." and a sign-in action), offline and error (one line and a retry). When the lead module's source is empty the bento is not drawn and the route's own list or empty state carries the page; a missing module would break the tiling, so there is no partial version. Any other empty module keeps its place and shows the row's words. Rows are in desktop order; each row's optional `compactOrder` sets its phone position, and the seeded pages use the compact orders in the tables below.
 
 #### 5.1 B4, Spaces
 
@@ -136,12 +136,12 @@ The visitor is deciding whether to join, so the lead shows what membership unloc
 | Export | 4 × 1 | `membership-plans.features` ("Room project export"); Bento block row image | Open your rooms → `/spaces` | 5 |
 | Step into a room | 8 × 1 | `fetchShowroom()`: first room with `showroom-rooms.premium` true; `hero`, `title` | Step into a room → `/showroom/[slug]` | 4 |
 
-`/studio-plus` has no route file: the registry lists it as `status: 'planned'` (`packages/app/navigation/registry.ts`, id `studio-plus`), and membership lives at `/account/membership` and `/account/membership/plans`. B7 is defined and waits on the route. It never goes on the plans page, which is a purchase flow.
+`/studio-plus` is a route in the registry (`status: 'live'`, drawer, Design services) on web and in the app (`packages/app/screens/membership/StudioPlusScreen.tsx`). It shows the opening statement from the page's hero, B7, the plan with the RevenueCat annual package's `priceString`, and the benefits list from the `membership-plans` record "studio-plus". Membership management stays at `/account/membership` and buying at `/account/membership/plans`, which a member's status screen and a purchase flow already own; B7 never goes on the plans page.
 
-#### 5.5 Open before building
+#### 5.5 Closed 2026-12-01
 
-- The Bento block stores only editorial rows (`title`, `body`, `image` required, `action`). B4, B5 and B6 lead with personal or catalogue data, so the block needs a way to bind a module to its source (for example a `source` select whose values are the read paths above, with `image` optional for bound modules). Until then those modules' order and size are editable in Payload but their content is not. Logged in `docs/evidence/REDESIGN/BLOCKERS-bento.md`.
-- No `pages` docs named "spaces", "showroom" or "studio-plus" are seeded yet.
+- Data-bound modules: the Bento block row `source`, `sourcePosition`, `product` and `compactOrder` fields, migration `packages/payload/src/migrations/20261201_120000_bento_sources.ts` (additive).
+- Seeded `pages` docs "spaces" (B4), "showroom" (B5), "account" (B6) and "studio-plus" (B7).
 
 ## 6. Signature moments
 

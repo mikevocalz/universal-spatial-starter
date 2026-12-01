@@ -26,7 +26,8 @@ module.exports = defineConfig([
   expoConfig,
   barrelRules({ packageDir: here, allow: routeModules }),
   {
-    ignores: ['dist/*', 'public/canvaskit/**', 'public/skia-wasm/**'],
+    // Vendored runtimes copied in by tooling/copy-*-web-assets.mjs, not source.
+    ignores: ['dist/*', 'public/canvaskit/**', 'public/skia-wasm/**', 'public/viro/**'],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],
