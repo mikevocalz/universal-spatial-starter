@@ -28,4 +28,13 @@ describe("Uber Direct quotes", () => {
     const adapter = createUberDirectQuoteAdapter({ customerId: "test-customer", getAccessToken: async () => "test", request })
     expect(await adapter({ pickup: address, dropoff: address })).toEqual(quote)
   })
+  it("rejects non-integer fees and loose expiry formats", async () => {
+    const respond = (body: object): typeof fetch => async () => Response.json(body)
+    const ok = { id: "q1", fee: 1000, currency: "usd", expires: quote.expiresAt, duration: 20 }
+    const address = { street_address: ["1 Test St"], city: "New York", state: "NY", zip_code: "10001", country: "US" }
+    for (const body of [{ ...ok, fee: 10.5 }, { ...ok, fee: -1 }, { ...ok, expires: "2026" }, { ...ok, currency: "dollars" }]) {
+      const adapter = createUberDirectQuoteAdapter({ customerId: "c", getAccessToken: async () => "t", request: respond(body) })
+      await expect(adapter({ pickup: address, dropoff: address })).rejects.toThrow("Invalid Uber Direct quote")
+    }
+  })
 })

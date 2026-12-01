@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | Codebase design | skills/mattpocock/engineering/codebase-design/SKILL.md | delivery-providers/quotes.ts and uber-direct.ts | Shared quote contract and test seam |
 | Domain modeling | skills/mattpocock/engineering/domain-modeling/SKILL.md | Quote vs booking vs fulfillment | Quote never dispatches or reserves |
-| Backend architecture | Installed Vercel create-a-backend skill | Provider workflow plan | Existing Postgres workflow/event infrastructure, no extra Redis |
+| Backend architecture | vercel:create-a-backend (agent plugin skill, not in skills/) | Provider workflow plan | Existing Postgres workflow/event infrastructure, no extra Redis |
 
 Official docs: https://docs.medusajs.com/resources/commerce-modules/fulfillment/fulfillment-provider ; https://developer.uber.com/docs/deliveries/get-started ; https://developer.uber.com/docs/deliveries/guides/authentication. Medusa Docs MCP integration guide required for full provider wiring: https://docs.medusajs.com/cloud/ai-toolkit/docs-mcp/integrate-providers (not available here).
 
