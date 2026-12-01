@@ -1,11 +1,12 @@
 import {
-  exchangeSquareCode, inspectSquareToken, listSquareLocations, newSquareState,
+  exchangeSquareCode, getSquareMerchant, inspectSquareToken, listSquareLocations, newSquareState,
   refreshSquareToken, resolveSquareScopes, revokeSquareMerchant, SquareProviderError,
   squareAuthorizationURL, squareStateDigest, validateSquareConfig, type SquareOAuthConfig,
 } from './oauth.ts';
 import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore } from './store.ts';
 
-export const REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+// Six-day target leaves a day of scheduling slack before Square's seven-day recommendation.
+export const REFRESH_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
 const REFRESH_BEFORE_EXPIRY_MS = 24 * 60 * 60 * 1000;
 export type SquareServiceOptions = {
   config: SquareOAuthConfig;
@@ -57,16 +58,22 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       if (current.scopes.some((scope) => !inspected.scopes.includes(scope))) throw new Error('Square refresh scope mismatch');
       const allowed = config.allowedScopes ?? ['MERCHANT_PROFILE_READ'];
       if (inspected.scopes.some((scope) => !allowed.includes(scope))) throw new Error('Unexpected Square scopes');
-      return { ...current, token, scopes: inspected.scopes, refreshedAt: clock(), expiresAt: new Date(inspected.expires_at) };
+      const refreshedAt = clock();
+      if (new Date(inspected.expires_at) <= refreshedAt) throw new Error('Square returned an expired access token');
+      return { ...current, token, scopes: inspected.scopes, refreshedAt, expiresAt: new Date(inspected.expires_at) };
     });
   }
   async function connectionStatus(connection: SquareConnection | null): Promise<SquarePublicStatus> {
     if (!connection) return { status: 'not_connected', scopes: [] };
     if (connection.state !== 'active') return publicStatus(connection, connection.state);
     if (!connection.token) return publicStatus(connection, 'unknown');
+    if (clock().getTime() - connection.refreshedAt.getTime() >= 8 * 24 * 60 * 60 * 1000) {
+      try { options.onRefreshFailure?.(connection.organizationId); } catch { /* host alerting is best-effort */ }
+    }
     if (connection.expiresAt <= clock()) return publicStatus(connection, 'expired');
     try {
       const inspected = await inspectSquareToken(config, connection.token, request);
+      if (new Date(inspected.expires_at) <= clock()) return publicStatus(connection, 'expired');
       const missing = connection.scopes.some((scope) => !inspected.scopes.includes(scope));
       const result = publicStatus(connection, missing ? 'reauthorization_required' : 'valid');
       return { ...result, scopes: inspected.scopes, expiresAt: inspected.expires_at };
@@ -99,6 +106,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     },
     async complete(grant: PendingGrant, code: string) {
       await authorize(grant);
+      if (grant.expiresAt <= clock()) throw new SquareGrantError();
       const token = await exchangeSquareCode(config, code, request);
       const inspected = await inspectSquareToken(config, token, request);
       if (grant.scopes.some((scope) => !inspected.scopes.includes(scope)) ||
@@ -129,6 +137,14 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       await authorize(actor);
       return listSquareLocations(config, connection.token.access_token, request);
     },
+    async merchant(actor: MerchantActor) {
+      await authorize(actor);
+      const connection = await store.get(actor.organizationId);
+      if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
+        !connection.scopes.includes('MERCHANT_PROFILE_READ')) throw new Error('Square connection unavailable');
+      await authorize(actor);
+      return getSquareMerchant(config, connection.token, request);
+    },
     async disconnect(actor: MerchantActor) {
       await authorize(actor);
       await store.mutate(actor.organizationId, async (current) => {
@@ -154,17 +170,27 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     async refreshDueConnections(limit = 100) {
       const now = clock();
       await store.purgeExpiredGrants(now);
-      const organizations = await store.listDue(now, new Date(now.getTime() - REFRESH_INTERVAL_MS),
-        new Date(now.getTime() + REFRESH_BEFORE_EXPIRY_MS), Math.max(1, Math.min(500, Math.floor(limit))));
-      let failed = 0;
-      for (const organizationId of organizations) {
-        try { await refresh(organizationId); }
-        catch {
-          failed++;
-          try { options.onRefreshFailure?.(organizationId); } catch { /* alerting must not interrupt other merchants */ }
+      const size = Number.isFinite(limit) ? Math.max(1, Math.min(500, Math.floor(limit))) : 100;
+      let examined = 0, failed = 0;
+      let cursor: string | undefined;
+      // Keyset scan: a failing seller cannot starve later sellers.
+      while (true) {
+        const organizations = await store.listDue(now, new Date(now.getTime() - REFRESH_INTERVAL_MS),
+          new Date(now.getTime() + REFRESH_BEFORE_EXPIRY_MS), size, cursor);
+        for (const organizationId of organizations) {
+          examined++;
+          try { await refresh(organizationId); }
+          catch {
+            failed++;
+            try { options.onRefreshFailure?.(organizationId); } catch { /* alerting must not interrupt other merchants */ }
+          }
         }
+        if (organizations.length < size) break;
+        const next = organizations.at(-1);
+        if (!next || (cursor !== undefined && next <= cursor)) throw new Error('Invalid Square store pagination');
+        cursor = next;
       }
-      return { examined: organizations.length, failed };
+      return { examined, failed };
     },
   };
 }
