@@ -16,7 +16,7 @@ The Dec 1, 2026 [registry candidate run 46589401846](https://github.com/mikevoca
 | `eslint-plugin-react-hooks` (under `eslint-config-expo` only) | 7.0.1 | 7.1.1 | Main's lockfile already resolved it to 7.0.1 for `eslint-config-expo`. W4c's new `apps/admin-vite` importer made pnpm re-resolve it to 7.1.1, whose `react-hooks/refs` rule reports 29 errors in `packages/ui` ("Cannot access refs during render": `adaptive-panes/AdaptivePanes.tsx`, `audio/AudioPlayer.native.tsx` and others). A scoped override (`eslint-config-expo>eslint-plugin-react-hooks: 7.0.1`) keeps main's resolution; `eslint-config-next` keeps 7.1.1. Moves when the UI lane clears those refs errors. | 2026-11-29 |
 | `drizzle-orm` | 0.45.2 | 0.45.4 | Added in W4 for `@delmaredigital/payload-better-auth` 0.40.0-next.2's Postgres adapter (`dist/adapter/atomic-postgres.js:1`). The plugin and `@payloadcms/drizzle` 4.0.0-beta.12 both depend on exactly 0.45.2, so they hand the adapter tables built by 0.45.2; declaring 0.45.4 would install a second copy that neither uses ([ADR 0010](adr/0010-payload-and-auth-versions.md) decision 4). Moves when `@payloadcms/drizzle` does. | 2026-11-29 |
 
-| `react-native-purchases` and `react-native-purchases-ui` | 11.1.0 | 12.0.0 | v12 uses SwiftPM-only iOS integration; the starter's production Expo iOS setup uses CocoaPods (including Nitro V1 podspec integration and Stripe's `disableSPM`). Keep both RevenueCat packages on the same compatible 11.x version until an isolated SwiftPM experiment proves native builds, purchases and restore. | 2026-12-01 (registry); native migration unverified |
+| `react-native-purchases` and `react-native-purchases-ui` | 11.1.0 | 12.0.0 | v12 uses SwiftPM-only iOS integration; the starter's production Expo iOS setup uses CocoaPods (including Nitro V1 podspec integration and Stripe's `disableSPM`). Keep both RevenueCat packages on the same compatible 11.x version until an isolated SwiftPM experiment proves native builds, purchases and restore. [RevenueCat's current migration guide](https://www.revenuecat.com/docs/sdk-guides/react-native-cocoapods-to-spm-migration) explicitly identifies Expo Router as lacking SPM support in SDK 58; the migration is not currently viable for this production Expo app. Existing CocoaPods releases remain available after trunk becomes read-only on 2026-12-02. The registry also reports `hotfix` 11.1.1 for both packages; evaluate that matched pair's publication age and pod compatibility independently of v12. | 2026-12-01 (registry); native migration unverified |
 | `react-native-get-random-values` | 1.11.0 | 2.1.0 | `@fishjam-cloud/react-native-client` 0.31.2 declares 1.11.0 as an exact peer; see `docs/evidence/W8/REVIEW.md`. Do not override the peer simply to bump the number. | 2026-12-01 (registry) |
 
 ## Expo SDK 58 pins
@@ -29,7 +29,7 @@ The Dec 1, 2026 [registry candidate run 46589401846](https://github.com/mikevoca
 | `react-native-reanimated` | 4.7.1 | 4.8.0 | `4.7.1`. 4.8.0 also peers `react-native-worklets "0.14.x"`, so it can only move with worklets. | 2026-11-28 |
 | `react-native-worklets` | 0.13.0 | 0.14.0 | `0.13.0` | 2026-11-28 |
 | `react-native-keyboard-controller` | 1.22.7 | 1.24.0 | `1.22.7` | 2026-11-28 |
-| `react-native-svg` | 15.16.0 | 15.16.1 | `15.16.0` | 2026-11-28 |
+| `react-native-svg` | 15.16.0 | 15.16.2 | `15.16.0`; Expo compatibility check passed in run 46593037761. | 2026-12-01 |
 | `@stripe/stripe-react-native` | 0.81.0 | 0.85.1 | `0.81.0`. Added in the commerce workstream for PaymentSheet ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md)); [ADR 0009](adr/0009-dependency-policy.md) keeps native modules on the SDK's pin. | 2026-11-29 |
 | `@sentry/react-native` | 8.28.1 | 8.37.0 | `~8.28.1` | 2026-11-29 |
 
@@ -39,9 +39,21 @@ pnpm refuses versions published less than 24 hours ago (`minimumReleaseAge`). Th
 
 Expired Lucide and TanStack Start holds are removed: 1.84.0 (both Lucide packages), 1.170.0 (TanStack Start), 3.14.29 (TanStack React Virtual), 0.5.40 (Vite RSC plugin) and pnpm 12.25.1 were resolved by the candidate run with the release-age and exotic-dependency policies retained.
 
+A subsequent registry candidate run [46593037480](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46593037480) reported the following newer versions. At the Dec 1 audit snapshot (07:08 UTC), each was still within the 24-hour gate; recheck at or after the timestamp below, not by bypassing pnpm's policy.
+
+| Package | Kept | Latest | Published (UTC) | Earliest eligible (UTC) |
+| --- | --- | --- | --- | --- |
+| `lucide-react` | 1.84.0 | 1.85.0 | 2026-12-01 06:14:13 | 2026-12-02 06:14:13 |
+| `lucide-react-native` | 1.84.0 | 1.85.0 | 2026-12-01 06:18:59 | 2026-12-02 06:18:59 |
+| `@tanstack/react-virtual` | 3.14.29 | 3.14.31 | 2026-11-30 12:16:22 | 2026-12-01 12:16:22 |
+| `@vitejs/plugin-rsc` | 0.5.40 | 0.5.41 | 2026-12-01 03:48:43 | 2026-12-02 03:48:43 |
+| `tailwind-merge` | 3.7.1 | 3.7.2 | 2026-11-30 23:17:09 | 2026-12-01 23:17:09 |
+
+The full registry audit [46593037761](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46593037761) reconciled 21 manifests, 723 declarations, 2,646 lock entries and 2,203 registry package names with no structural errors, but returned HTTP 429 for many dist-tag requests. It is **not** a successful complete freshness audit. The subsequent packument-based audit uses paced requests and coordinated rate-limit backoff; direct metadata captures publication times for every tag, including hotfixes and nightlies.
+
 ## Outstanding registry candidates (not approved holds)
 
-- `posthog-node` 6.2.0 → 6.2.1: direct registry freshness report identified this newer release. Publication time and normal policy/build validation still needed; not an approved stale pin.
+- `posthog-node` 6.2.0 → 6.2.1, `posthog-js` 1.455.4 → 1.456.2, `posthog-react-native` 4.87.3 → 4.88.2, `jose` 6.2.18 → 6.2.19, `@sentry/nextjs` 11.20.0 → 11.21.0, and `skia-wasm` 0.1.0 → 0.1.1: partial registry results identified these newer versions; exact publication times and normal policy/build validation still needed. Keep the Skia integration browser checks in the final combined review.
 - `react-native-audio-api` 1.1.0-nightly-80b51a1-20261128 → 1.1.0-nightly-c5cf7d7-20261201: deliberately pinned nightly lane; compare the stable and nightly tags separately and verify the recorder API before updating. Do not treat a moving nightly as a stable npm latest release.
 
 ## Not covered by `pnpm outdated`
