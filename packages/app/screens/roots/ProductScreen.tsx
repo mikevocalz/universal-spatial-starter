@@ -10,6 +10,7 @@ import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { auth } from '../../account/auth-client';
 import { ModelStage } from '../../content/ModelStage';
+import { useModelCloth } from '../../content/model-cloth';
 import { contentCopy } from '../../content/copy';
 import type { Load } from '../../content/load';
 import { photoSource, SectionList } from '../../content/PageSections';
@@ -67,7 +68,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
           {product.model ? (
             <Section aria-labelledby="product-model" className="gap-3">
               <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
-              <ModelStage model={product.model} title={product.title} />
+              <ProductModel detail={detail} chosen={chosen} />
             </Section>
           ) : null}
           {rest.map((image, i) => (
@@ -169,6 +170,13 @@ function WebProductBody({ detail, store, swatch }: {
       <SectionList sections={product.sections} />
     </View>
   );
+}
+
+/** The approved model in the native viewer, dressed in the cloth the buy box picked. */
+function ProductModel({ detail, chosen }: { detail: ProductDetail; chosen: Record<string, string> }) {
+  const product = detail.content;
+  const cloth = useModelCloth(product.materialMappings, variantFor(detail, chosen));
+  return product.model ? <ModelStage model={product.model} title={product.title} cloth={cloth} /> : null;
 }
 
 /**

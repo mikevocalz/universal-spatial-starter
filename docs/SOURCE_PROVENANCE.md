@@ -4,7 +4,7 @@
 | --- | --- |
 | Source repository | https://github.com/mikevocalz/nyc-mon |
 | Source commit | `b3e2446cf1e0cca71ca4365daee443455968ed37` (`main`, "feat(web): premium NYC-MON campaign site redesign (#8)") |
-| Viro tarball | `vendor/reactvision-react-viro-3.3.0-moyo.3.tgz`, sha256 `eb086e3efb05e64937109465052e5130b8cadf80b63487b9560947149e1610e6`, npm pack of `mikevocalz/viro` `4f7d5f6a8698` with the Android renderer from `mikevocalz/virocore` `bf8bd21969b0` (merged as `c1ec37fe7ced`, Quest hand joints), the iOS ViroKit (device and arm64 simulator slices) from `1bf22d494aef`, and the visionOS ViroKit carried over from moyo.2 |
+| Viro tarball | `vendor/reactvision-react-viro-3.3.0-moyo.4.tgz`, sha256 `23eff51a142a6ce72569fbbad3a3cbe3c39ba95817d28328cb019eb1feebe5c4`, npm pack of `mikevocalz/viro` `feat/material-blend` at `54067d3` (mikevocalz/viro#92, unmerged: main `4f7d5f6a8698` plus `Viro3DObject` `materialOverrides`, with the iOS bridge archive and the Android bridge AAR rebuilt there), with the Android renderer from `mikevocalz/virocore` `bf8bd21969b0` (merged as `c1ec37fe7ced`, Quest hand joints), the iOS ViroKit (device and arm64 simulator slices) from `1bf22d494aef`, and the visionOS ViroKit carried over from moyo.2 |
 | nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz`, sha256 `3ac3538aa4502b56c7d72593ba7fb6bd79d375f3718a938bc9fd06a0c2a9b64b`, npm pack of the release staging of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `7894142b2a08` |
 | License | MIT, `LICENSE` kept unchanged (copyright Gursel Cakar) |
 | Third-party notices | `packages/ui/THIRD-PARTY-NOTICES.md` kept unchanged (NeonBlade attribution) |

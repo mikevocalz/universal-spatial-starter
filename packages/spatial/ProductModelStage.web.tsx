@@ -5,6 +5,9 @@ import { View } from '@acme/ui/tw';
 import { useInstanceStore } from '@acme/ui';
 import { ProductModelScene, type ProductModelSource, type ViroLighting } from './ProductModelScene';
 import { Viro3DSceneNavigator } from './viro';
+import type { ViroCloth } from './viro-cloth';
+
+export type { ViroCloth, ViroClothSlot } from './viro-cloth';
 
 type WebNavigatorProps = {
   initialScene: { scene: ComponentType<any> };
@@ -16,8 +19,13 @@ type WebNavigatorProps = {
 const WebViro3DSceneNavigator = Viro3DSceneNavigator as unknown as ComponentType<WebNavigatorProps>;
 
 /** The product's approved model in the Viro Web Renderer, the same scene the app draws. */
-/** `unavailable` is the native fallback's text; the Viro Web Renderer is always present on web. */
-export function ProductModelStage({ model, label, lighting = null }: { model: ProductModelSource; label: string; unavailable?: string; lighting?: ViroLighting | null }) {
+/**
+ * `unavailable` is the native fallback's text; the Viro Web Renderer is always present on web.
+ * `cloth` is not drawn here: the Viro Web Renderer has no per-material merge
+ * (react-viro's `materialOverrides` is iOS and Android), and on web the
+ * configurator draws the cloth and its fade with three.js (ConfiguratorCanvas.web).
+ */
+export function ProductModelStage({ model, label, lighting = null }: { model: ProductModelSource; label: string; unavailable?: string; lighting?: ViroLighting | null; cloth?: ViroCloth | null }) {
   // Lighting changes flow through the store; the scene itself is built once per model.
   const lightingStore = useInstanceStore<{ lighting: ViroLighting | null }>(() => ({ lighting }));
   useEffect(() => {

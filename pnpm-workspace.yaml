@@ -34,12 +34,14 @@ overrides:
   # (docs/DEPENDENCIES-HELD.md). eslint-config-next keeps 7.1.1.
   "eslint-config-expo>eslint-plugin-react-hooks": 7.0.1
 
-# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.3.tgz
-# (sha256 eb086e3e...10e6): npm pack of github.com/mikevocalz/viro main at
-# 4f7d5f6a8698 (upstream v3.3.0 plus the nitro_canvas_lookup_v2 bridge, AppCompat in the
-# Android wrapper modules, arm64 iOS Simulator slices, and Quest hand joints for
-# onHandUpdate), with the Android renderer from mikevocalz/virocore bf8bd21969b0
-# (merged as c1ec37fe7ced) and the iOS ViroKit from 1bf22d494aef. The tarball also
+# @reactvision/react-viro is vendored at vendor/reactvision-react-viro-3.3.0-moyo.4.tgz
+# (sha256 23eff51a...e5c4): npm pack of github.com/mikevocalz/viro feat/material-blend
+# at 54067d3 (mikevocalz/viro#92, not merged yet: main 4f7d5f6a plus Viro3DObject
+# materialOverrides, which the product page and native configurator use to fade the
+# cloth on one glTF material). ViroKit, the Android renderer and the visionOS ViroKit
+# are the moyo.3 binaries: Android renderer from mikevocalz/virocore bf8bd21969b0
+# (merged as c1ec37fe7ced), iOS ViroKit from 1bf22d494aef. The bridge archives
+# (ViroReact.xcframework, react_viro AAR) are rebuilt on that branch. The tarball also
 # carries a visionOS ViroKit.xcframework that is gitignored upstream, so a git
 # URL would not reproduce it. Regenerate with npm pack (its prepare script runs
 # the build) in a clean checkout at that commit. Its peer range covers Expo 58
@@ -66,7 +68,7 @@ overrides:
 allowBuilds:
   # false: the vendored tarball ships the fork's committed dist/; there is no
   # build to run. Bump the tarball together with the catalog pin.
-  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz": false
+  "@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz": false
   "nitro-canvas-in-Vision@file:vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz": false
   # kinetrell ships source for git consumers; its `prepare` runs tsdown to
   # emit dist/ (the exports map only resolves against built files).
@@ -232,7 +234,7 @@ catalog:
   "@typegpu/gl": 0.12.11
 
   # spatial / XR / Rive
-  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz
+  "@reactvision/react-viro": file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz
   "@reactvision/viro-web-renderer": 1.4.0
   "@metavr/layout-compat": 1.1.0
   "@metavr/layout-window-compat": 1.1.0

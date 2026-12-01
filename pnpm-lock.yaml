@@ -282,8 +282,8 @@ catalogs:
       specifier: 7.5.2
       version: 7.5.2
     '@reactvision/react-viro':
-      specifier: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz
-      version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz
+      specifier: file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz
+      version: file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz
     '@reactvision/viro-web-renderer':
       specifier: 1.4.0
       version: 1.4.0
@@ -986,7 +986,7 @@ importers:
         version: 7.5.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@reactvision/react-viro':
         specifier: 'catalog:'
-        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(73b9df732e5cfde41dc685cca12339bc)
+        version: file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz(73b9df732e5cfde41dc685cca12339bc)
       '@rive-app/react-native':
         specifier: 'catalog:'
         version: https://codeload.github.com/mikevocalz/rive-react-native-nitro-v1/tar.gz/3edb33b456741d5984a5e66b281d0f96fb21c1d4(patch_hash=f2deb5c70cb19d9f6870a32fc0506ba921e277ce357ec77b56e2013130158438)(nitro-core@1.0.0-alpha.nightly.138.g43e09c161101)(react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101(patch_hash=544200ab6d30a4ec7bfc48bcadfe162623fb53b102f2b72b01e00f8ae43647cf)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -1318,7 +1318,7 @@ importers:
         version: 16.4.6
       '@reactvision/react-viro':
         specifier: 'catalog:'
-        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(73b9df732e5cfde41dc685cca12339bc)
+        version: file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz(73b9df732e5cfde41dc685cca12339bc)
       '@reactvision/viro-web-renderer':
         specifier: 'catalog:'
         version: 1.4.0
@@ -2061,7 +2061,7 @@ importers:
         version: link:../ui
       '@reactvision/react-viro':
         specifier: 'catalog:'
-        version: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(73b9df732e5cfde41dc685cca12339bc)
+        version: file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz(73b9df732e5cfde41dc685cca12339bc)
       '@reactvision/viro-web-renderer':
         specifier: 'catalog:'
         version: 1.4.0
@@ -7274,9 +7274,9 @@ packages:
     peerDependencies:
       react: 19.3.1
 
-  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz':
-    resolution: {integrity: sha512-OwUAjeo+VXruwH3zseEcCznYs9XoLRhgqhrskGep5Xr0YY+HrrJE1GcWF0V2Dgspmb7VS26awiOI6jf+i1Nzrw==, tarball: file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz}
-    version: 3.3.0-moyo.3
+  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz':
+    resolution: {integrity: sha512-ev+0UdIGWkxk68jUeNAOJyF+vkdjUYJ+e8kqw/4CnXj6e+CiRYLmMsuEDisRjcrTSQhfItD5UKynW1wYfLttLQ==, tarball: file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz}
+    version: 3.3.0-moyo.4
     engines: {react-native: '>=0.88.0 <0.89.0'}
     hasBin: true
     peerDependencies:
@@ -22282,7 +22282,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.3.tgz(73b9df732e5cfde41dc685cca12339bc)':
+  '@reactvision/react-viro@file:vendor/reactvision-react-viro-3.3.0-moyo.4.tgz(73b9df732e5cfde41dc685cca12339bc)':
     dependencies:
       '@babel/parser': 8.1.3
       react: 19.3.1
