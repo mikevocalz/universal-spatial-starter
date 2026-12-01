@@ -36,9 +36,9 @@ function fixture() {
       if (next) connections.set(id, next);
       return next ?? existing;
     },
-    async listDue(_now, refreshedBefore, expiresBefore, limit) {
+    async listDue(_now, refreshedBefore, expiresBefore, limit, afterOrganizationId) {
       return [...connections.values()].filter((x) => x.state === 'active' && (x.refreshedAt <= refreshedBefore || x.expiresAt <= expiresBefore))
-        .map((x) => x.organizationId).slice(0, limit);
+        .map((x) => x.organizationId).sort().filter((id) => afterOrganizationId === undefined || id > afterOrganizationId).slice(0, limit);
     },
     async purgeExpiredGrants(now) {
       for (const [key, grant] of pending) if (grant.expiresAt <= now) pending.delete(key);
@@ -76,6 +76,7 @@ function fixture() {
         scopes: ['MERCHANT_PROFILE_READ', 'ITEMS_READ'] });
     }
     if (url.pathname === '/oauth2/revoke') return Response.json({ success: true });
+    if (url.pathname === '/v2/merchants/me') return Response.json({ merchant: { id: token.merchant_id, country: 'US', business_name: 'Test Store' } });
     if (url.pathname === '/v2/locations') return Response.json({ locations: [{ id: 'L1', name: 'Harlem' }] });
     throw new Error('Unexpected API call');
   };
@@ -135,6 +136,7 @@ test('connection metadata never contains tokens; scopes gate server access', asy
   const status = await f.service.status(actor);
   assert.equal(status.status, 'valid');
   assert.doesNotMatch(JSON.stringify(status), /token-a|refresh-a/);
+  assert.equal((await f.service.merchant(actor)).business_name, 'Test Store');
   assert.deepEqual(await f.service.locations(actor), [{ id: 'L1', name: 'Harlem' }]);
   await assert.rejects(f.service.getAccessToken(actor.organizationId, ['PAYMENTS_WRITE']), /permission unavailable/);
   assert.equal(await f.service.getAccessToken(actor.organizationId, ['ITEMS_READ']), token.access_token);
