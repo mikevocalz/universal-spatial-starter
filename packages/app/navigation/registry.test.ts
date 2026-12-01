@@ -31,7 +31,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/labs/directions/a', '/labs/directions/a/products/[slug]', '/labs/directions/a/collections/[slug]', '/labs/states/[screen]/[state]',
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
     '/search', '/notifications',
-    '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
+    '/orders', '/track', '/returns', '/consultations', '/studio-plus', '/account', '/inbox',
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
     '/account/membership', '/account/membership/plans',
@@ -76,10 +76,10 @@ test('every live route names the Payload global that will hold its copy', () => 
 test('labs is on in development and off in production', () => {
   assert.equal(featureFlags({ production: false }).labs, true);
   assert.equal(featureFlags({ production: true }).labs, false);
-  assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive', 'account', 'inbox']);
-  assert.deepEqual(ids(navigationFor('drawer', prod)), ['account', 'inbox']);
+  assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive', 'studio-plus', 'account', 'inbox']);
+  assert.deepEqual(ids(navigationFor('drawer', prod)), ['studio-plus', 'account', 'inbox']);
   assert.deepEqual(ids(navigationFor('tab', prod)), ['home', 'shop', 'spaces', 'wishlist', 'bag']);
-  assert.deepEqual(drawerSections(prod).map((section) => [section.id, ids(section.entries)]), [['customer', ['account', 'inbox']]]);
+  assert.deepEqual(drawerSections(prod).map((section) => [section.id, ids(section.entries)]), [['design', ['studio-plus']], ['customer', ['account', 'inbox']]]);
 });
 
 test('planned routes reach no nav surface, whatever the flags or session', () => {

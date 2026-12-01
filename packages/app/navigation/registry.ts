@@ -110,7 +110,7 @@ export const NAV_REGISTRY = [
   { id: 'consultations', contentGlobal: 'consultations', path: '/consultations', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Consultations', icon: 'Video', apps: BOTH, auth: 'signed-in' },
   { id: 'quotes', contentGlobal: 'quotes', path: '/quotes', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'My quotes', shortLabel: 'Quotes', icon: 'FileText', apps: BOTH, roles: ['customer', 'designer', 'sales-rep'] },
   { id: 'stores', contentGlobal: 'store-locator', path: '/stores', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Store locator', shortLabel: 'Stores', icon: 'MapPin', apps: BOTH },
-  { id: 'studio-plus', contentGlobal: 'studio-plus', path: '/studio-plus', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Studio+', icon: 'Sparkles', apps: BOTH },
+  { id: 'studio-plus', contentGlobal: 'studio-plus', path: '/studio-plus', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Studio+', icon: 'Sparkles', apps: BOTH },
 
   // Drawer: customer services. Account and Inbox gate their content, not their entry points.
   { id: 'account', contentGlobal: 'account', path: '/account', status: 'live', surfaces: ['drawer'], group: 'customer', label: 'Account', icon: 'User', apps: BOTH },

@@ -20,7 +20,7 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
         assert.deepEqual(ids(model.rail), ids(model.tabs), 'rail and tabs list the same destinations');
         assert.deepEqual(ids(model.actions), ['search']);
         const drawerIds = model.drawer.flatMap((section) => ids(section.entries));
-        const services = session ? ['orders', 'order-tracking', 'returns', 'consultations', 'account', 'inbox'] : ['account', 'inbox'];
+        const services = session ? ['orders', 'order-tracking', 'returns', 'consultations', 'studio-plus', 'account', 'inbox'] : ['studio-plus', 'account', 'inbox'];
         assert.deepEqual(drawerIds, production ? services : [...services, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
         for (const id of drawerIds) assert.ok(!PRIMARY.includes(id), `the drawer repeats ${id}`);
       }
@@ -42,7 +42,7 @@ test('a registry edit reaches every surface with no shell change', () => {
 test('native hosts get symbols for every rail and drawer item', () => {
   const native = nativeNavModel(shellModel(dev));
   assert.deepEqual(native.items.map((item) => item.symbol), [NAV_SYMBOLS.Home, NAV_SYMBOLS.Sofa, NAV_SYMBOLS.LayoutGrid, NAV_SYMBOLS.Heart, NAV_SYMBOLS.ShoppingBag]);
-  assert.deepEqual(native.drawerSections.map((section) => section.id), ['customer', 'labs']);
+  assert.deepEqual(native.drawerSections.map((section) => section.id), ['design', 'customer', 'labs']);
   for (const entry of NAV_REGISTRY as readonly NavEntry[]) {
     if (entry.surfaces.some((surface) => surface !== 'stack')) assert.ok(entry.icon && entry.icon in NAV_SYMBOLS, `${entry.id}: ${entry.icon} has no platform symbol`);
   }

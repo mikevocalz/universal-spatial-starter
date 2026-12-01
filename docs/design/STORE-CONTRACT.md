@@ -53,7 +53,10 @@ Not yet shown, waiting on data: lead time per material and returns (BRIEF.md "Op
 | B1 | Shop home, after the six pieces | Arc Modular Sofa lifestyle (Soft Forms) | Shipped in the Index home (`EditorialB1`, W1 part 4) |
 | B2 | Collection landing | Collection hero with designer note | W5 |
 | B3 | Product page, below the buy box | View in your room | W7, once a model is approved |
-| B4–B7 | Spaces, Showroom, Account, Studio+ | As in the master prompt W1 | Their workstreams |
+| B4 | `/spaces`, signed in, above the room list | The room you changed last, as its floor plan | Built: Payload page "spaces" |
+| B5 | `/showroom`, above the room list | The first room in the merchandiser's order | Built: Payload page "showroom" |
+| B6 | `/account`, signed in, above the details rows | Your current order and where it is | Built: Payload page "account" |
+| B7 | `/studio-plus`, under the opening statement | The room editor, the thing Studio+ unlocks | Built (§5.4): Payload page "studio-plus" |
 
 B1 modules, desktop 12 columns, as built (`packages/app/screens/labs/directions/IndexHome.tsx:EditorialB1`). Every action opens a live product page; the collection, delivery and material pages are not built yet, so no module links to them.
 
@@ -68,6 +71,77 @@ B1 modules, desktop 12 columns, as built (`packages/app/screens/labs/directions/
 Layout model (`packages/ui/bento/rules.ts`): modules pack in order into bands on the 12-column grid; the first module sets the band's rows, later ones open a column or stack under the last at the same width, and a band closes at exactly 12 columns. B1 packs as [room 7×2 | bouclé 5×1 over daybed 5×1] then [walnut 4×1 | dining 8×1].
 
 Never bento: catalog grids, search, the bag, checkout, forms, chat, spec tables, long copy, navigation.
+
+### B4 to B7
+
+Defined 2026-12-01 by the `bento` lane, for the critic to review before any is built. The same four specs, with their sources, are `BENTO_DEFINITIONS` in `packages/ui/bento/rules.ts`; `packages/ui/bento/definitions.test.ts` runs each through `bentoProblems` and checks every span is a `BENTO_SIZES` entry an editor can pick. Each has five modules and packs as a two-row band (an 8 or 7 column lead beside a stacked pair) over a one-row band, the same skeleton as B1, so the register reads as one system across routes.
+
+How each fits direction A, "Sample book" (`docs/design/directions/a.md` in the direction A clone, captures under `docs/evidence/REDESIGN/directions/a/`): photographs and plan drawings bleed to the module edge on the hairline grid with 1px gaps; a white label card (title in Anybody expanded 700, one line in Anybody, the action as an underlined text link) crosses each module's lower edge; dates, sizes, counts and prices sit in the card as a Plex Mono spec line. No radius, no shadow, no filled button inside a bento; the page's one filled action stays outside it.
+
+Who fills what. Each route's bento is the first Bento block on the `pages` doc named for the route ("spaces", "showroom", "account", "studio-plus"), seeded by `packages/payload/src/seed/route-bentos.ts` and drawn by `packages/app/content/RouteBento.tsx`. Every row has a `source` (`BENTO_SOURCES` in `packages/ui/bento/rules.ts`). An `editorial` row draws its own `title`, `body` and `image` (required). Any other source fills the module from the read path in the tables below when the page is drawn (`packages/app/content/bento-sources.ts`); the row keeps the `title`, the `body` shown while the source has nothing, and the `action` used until the source names its own page (`/spaces/12`, `/showroom/the-terrace`, `/orders/order_…`). `showroom-room` and `showroom-piece` rows also set `sourcePosition`; a `product` row sets `product`. The block's save validation runs `bentoProblems` and `bentoSourceProblems`. Every price goes through `formatMoney`; the Studio+ price is the store's `priceString`, never computed.
+
+A bound module has six states: loading (a sunken block under its title), ready, empty (the row's title and body, no photograph), signed out (a personal source with no session: "Sign in to see yours." and a sign-in action), offline and error (one line and a retry). When the lead module's source is empty the bento is not drawn and the route's own list or empty state carries the page; a missing module would break the tiling, so there is no partial version. Any other empty module keeps its place and shows the row's words. Rows are in desktop order; each row's optional `compactOrder` sets its phone position, and the seeded pages use the compact orders in the tables below.
+
+#### 5.1 B4, Spaces
+
+A signed-in visitor comes back to Spaces to keep working on a room (IKEA Kreativ in `docs/design/mobbin/spaces.md`: plan view, name, date and count per room). Lead: the last room they changed.
+
+| Module | Span | Content and source | Action | Compact order |
+| --- | --- | --- | --- | --- |
+| Last room (dominant) | 8 × 2 | `listRooms()[0]` (`packages/app/spaces/rooms-client.ts`, sorted `-updatedAt`): name, `widthMm` × `depthMm`, placements drawn by `FloorPlan`, `updatedAt` | Open this room → `/spaces/[id]` | 1 |
+| New room | 4 × 1 | Bento block row on `pages` "spaces" | Start a room → `/spaces/new` | 3 |
+| Designer | 4 × 1 | `room-projects.sharedWithDesigner` on that room; next booked `startsAt` from `listMySlots()` (`packages/app/inbox/api.ts`) | Book a designer → `/consultations` | 4 |
+| A piece in the room | 4 × 1 | `room-projects.placements[0].product`: `products.gallery[0].image`, `title`; price from Medusa `products.byHandle` | See the piece → `/products/[handle]` | 2 |
+| Finished room | 8 × 1 | `fetchShowroom()[0]` (`packages/app/showroom/model.ts`): `showroom-rooms.hero`, `title` | Walk a finished room → `/showroom/[slug]` | 5 |
+
+Shown only when signed in with at least one room. The room list below stays ruled rows. Adding a whole room to the bag stays a button in the room editor (`RoomEditorScreen.tsx`, `addRoomToBag`), since a module action is a link.
+
+#### 5.2 B5, Showroom
+
+The visitor wants to see pieces in a finished room and then go to the piece (In Common With, catalogue, in `docs/design/mobbin/showroom.md`: the room in use with the packshot and price beside it). Lead: the first room by `showroom-rooms.order`.
+
+| Module | Span | Content and source | Action | Compact order |
+| --- | --- | --- | --- | --- |
+| Lead room (dominant) | 7 × 2 | `fetchShowroom()[0]`: `hero`, `title`, `summary` | Walk the room → `/showroom/[slug]` | 1 |
+| Its first piece | 5 × 1 | `showroom-rooms.pieces[0]` of that room: `products.gallery[0].image`, `title`; price from `products.byHandle` | See the piece → `/products/[handle]` | 2 |
+| Second room | 5 × 1 | `fetchShowroom()[1]`: `hero`, `title` | Walk the room → `/showroom/[slug]` | 3 |
+| Third room | 4 × 1 | `fetchShowroom()[2]`: `hero`, `title` | Walk the room → `/showroom/[slug]` | 5 |
+| Consultation | 8 × 1 | Bento block row on `pages` "showroom"; when signed in, the next open `startsAt` from `listOpenSlots()` | Book a consultation → `/consultations` | 4 |
+
+Shown with three or more published rooms. The full room list follows as ruled rows. The consultation module is Samara's "not near a showroom?" fallback in this store's terms.
+
+#### 5.3 B6, Account
+
+A signed-in buyer of a made-to-order piece opens Account to find out where the order is. `docs/design/mobbin/account.md` asks for a quiet ledger with no loyalty tiles, so B6 holds only what the buyer owns or has booked, and Studio+ is one plain module. Lead: the newest order.
+
+| Module | Span | Content and source | Action | Compact order |
+| --- | --- | --- | --- | --- |
+| Current order (dominant) | 8 × 2 | Medusa `orders.list()[0]` (`packages/commerce/storefront/client.ts`): `display_id`, `status`, `fulfillment_status`, `items[].thumbnail`, `total`; deliveries from `orders.status(id)` | See the order → `/orders/[id]` | 1 |
+| Consultation | 4 × 1 | `listMySlots()`: next `startsAt`, `endsAt` | See your consultations → `/consultations` | 2 |
+| Saved | 4 × 1 | `wishlists.items[].productId`; first packshot from Medusa `products.byIds` | See saved pieces → `/wishlist` | 3 |
+| Rooms | 6 × 1 | `listRooms()`: count and the newest name | Open your rooms → `/spaces` | 4 |
+| Studio+ | 6 × 1 | `useEntitlement('studio_plus')` (`packages/entitlements/src/hooks.ts`): `active`, `expiresAt`, `willRenew` | Manage Studio+ → `/account/membership` | 5 |
+
+Shown only when signed in with at least one order. Sign-in, sign-up and the details and address rows are forms and stay out of it.
+
+#### 5.4 B7, Studio+
+
+The visitor is deciding whether to join, so the lead shows what membership unlocks (A24's benefit index driving one large picture, `docs/design/mobbin/membership.md`). Lead: the room editor, the first paid benefit in `membership-plans.features`.
+
+| Module | Span | Content and source | Action | Compact order |
+| --- | --- | --- | --- | --- |
+| Room editor (dominant) | 8 × 2 | Bento block row on `pages` "studio-plus"; `membership-plans.features` ("Unlimited room projects") | Start a room → `/spaces/new` | 1 |
+| Join | 4 × 1 | `membership-plans.name`; price is `offering.packages[].priceString` from `useMembership` (`packages/entitlements`) | Join Studio+ → `/account/membership/plans` | 2 |
+| Lighting | 4 × 1 | Bento block row (the configurator's `lighting` gate) | Light a room by the hour → `/products/[handle]/configure` | 3 |
+| Export | 4 × 1 | `membership-plans.features` ("Room project export"); Bento block row image | Open your rooms → `/spaces` | 5 |
+| Step into a room | 8 × 1 | `fetchShowroom()`: first room with `showroom-rooms.premium` true; `hero`, `title` | Step into a room → `/showroom/[slug]` | 4 |
+
+`/studio-plus` is a route in the registry (`status: 'live'`, drawer, Design services) on web and in the app (`packages/app/screens/membership/StudioPlusScreen.tsx`). It shows the opening statement from the page's hero, B7, the plan with the RevenueCat annual package's `priceString`, and the benefits list from the `membership-plans` record "studio-plus". Membership management stays at `/account/membership` and buying at `/account/membership/plans`, which a member's status screen and a purchase flow already own; B7 never goes on the plans page.
+
+#### 5.5 Closed 2026-12-01
+
+- Data-bound modules: the Bento block row `source`, `sourcePosition`, `product` and `compactOrder` fields, migration `packages/payload/src/migrations/20261201_120000_bento_sources.ts` (additive).
+- Seeded `pages` docs "spaces" (B4), "showroom" (B5), "account" (B6) and "studio-plus" (B7).
 
 ## 6. Signature moments
 

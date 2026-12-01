@@ -14,6 +14,7 @@ import { useLoad } from '../../content/use-load';
 import { showroomCopy } from '../../copy/showroom';
 import { fetchShowroom, type ShowroomRoom } from '../../showroom/model';
 import { RootEmptyState } from './RootEmptyState';
+import { RouteBento } from '../../content/RouteBento';
 
 /** The Showroom tab: every published curated room, each opening its tour. */
 export function ShowroomScreen() {
@@ -33,6 +34,8 @@ export function ShowroomScreen() {
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{showroomCopy.title}</H1> : null}
       <P className="my-0 max-w-content-measure font-sans text-lg text-text-muted">{showroomCopy.intro}</P>
+      {/* B5 (STORE-CONTRACT.md §5.2): three or more published rooms, above the list. */}
+      {load.state === 'ready' && load.value.length >= 3 ? <RouteBento slug="showroom" /> : null}
       {load.state === 'ready' ? (
         <View role="list" className="gap-10 md:flex-row md:flex-wrap">
           {load.value.map((room) => (

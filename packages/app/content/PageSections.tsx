@@ -1,11 +1,11 @@
 'use client';
 import { Link } from 'solito/link';
-import { BentoGrid } from '@acme/ui/bento';
 import { ImageReveal, SharedElementSource } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import type { Hero, PageView, Section as PageSection } from './model';
 import { ModelStage } from './ModelStage';
+import { BentoSectionView } from './BentoSection';
 import { photoSource } from './photo-source';
 
 // Renders a Payload page on web (semantic HTML through react-native-web) and
@@ -57,29 +57,7 @@ function SectionView({ section }: { section: PageSection }) {
   const headingId = `section-${section.key}`;
   switch (section.kind) {
     case 'bento':
-      return (
-        <Section aria-labelledby={headingId} className="w-full gap-6">
-          <H2 id={headingId} className={`${display} my-0 border-t border-border pt-5 text-2xl font-semibold`}>{section.heading}</H2>
-          <BentoGrid
-            register={section.register}
-            aria-labelledby={headingId}
-            modules={section.modules.map((m) => ({
-              ...m,
-              content: (
-                <>
-                  {m.image ? (
-                    <Photo image={photoSource(m.image)} alt={m.image.alt} className={`w-full bg-surface-sunken ${m.dominant ? 'aspect-[3/2] md:aspect-auto md:flex-1' : 'aspect-[3/2] md:aspect-auto md:min-h-24 md:flex-1'}`} sizes={`(min-width: 48rem) ${Math.round((m.span.cols / 12) * 100)}vw, 100vw`} />
-                  ) : null}
-                  <View className="gap-1 px-5 pt-4">
-                    <Text className={`${display} text-lg font-semibold`}>{m.title}</Text>
-                    {m.body ? <Text className={`${reading} text-base leading-relaxed text-text-muted`}>{m.body}</Text> : null}
-                  </View>
-                </>
-              ),
-            }))}
-          />
-        </Section>
-      );
+      return <BentoSectionView section={section} />;
     case 'content':
       return (
         <Section aria-labelledby={section.heading ? headingId : undefined} className="max-w-content-measure gap-4">
