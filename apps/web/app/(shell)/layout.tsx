@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import NextTopLoader from 'nextjs-toploader';
 import { webSiteModel } from '@acme/app/navigation/web-site-model';
 import { WebShell } from '@acme/app/screens/shell/WebShell';
 import { labsEnabled } from '../../lib/labs';
+import { TopLoader } from './top-loader';
 import '../globals.css';
 
 /** Public storefront chrome; the native sibling keeps its own navigation. */
@@ -18,7 +18,7 @@ const signedInModel = webSiteModel({ ...context, session: { roles: [] } });
 export default function ShellLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <NextTopLoader color="var(--color-accent)" height={3} showSpinner={false} />
+      <TopLoader />
       <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
     </>
   );
