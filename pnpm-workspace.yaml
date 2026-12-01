@@ -287,7 +287,7 @@ catalog:
   tailwind-variants: 4.1.0
 
   # state / data
-  "@tanstack/react-virtual": 3.14.28
+  "@tanstack/react-virtual": 3.14.29
   "@tanstack/react-form": 1.33.6
   "@tanstack/react-pacer": 0.24.1
   "@tanstack/react-table": 9.3.1
@@ -313,7 +313,7 @@ catalog:
   "@payloadcms/tanstack-start": 4.0.0-beta.12
   "@tanstack/react-start": 1.170.0
   "@tanstack/react-router": 1.170.46
-  "@vitejs/plugin-rsc": 0.5.39
+  "@vitejs/plugin-rsc": 0.5.40
   nitro: 3.0.261103-rc
   # The adapter's @payloadcms/graphql peers graphql ^16.8.1; npm latest is 17.
   graphql: 16.15.0
