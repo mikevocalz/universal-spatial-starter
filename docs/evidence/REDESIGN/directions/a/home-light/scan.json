@@ -1,0 +1,93 @@
+[
+  {
+    "w": 320,
+    "fails": [],
+    "warns": [
+      "No action in the first 320×844 screen (outside the nav). The one action should be visible without scrolling."
+    ],
+    "facts": {
+      "fonts": {
+        "anybody": "68%",
+        "plexMono": "32%"
+      },
+      "sizes": [
+        36,
+        30,
+        24,
+        20,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": 16,
+      "hues": [],
+      "boxes": 41,
+      "cardGrids": 0,
+      "defaultIcons": 0
+    }
+  },
+  {
+    "w": 390,
+    "fails": [],
+    "warns": [
+      "No action in the first 390×844 screen (outside the nav). The one action should be visible without scrolling."
+    ],
+    "facts": {
+      "fonts": {
+        "anybody": "68%",
+        "plexMono": "32%"
+      },
+      "sizes": [
+        36,
+        30,
+        24,
+        20,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": 16,
+      "hues": [],
+      "boxes": 42,
+      "cardGrids": 0,
+      "defaultIcons": 0
+    }
+  },
+  {
+    "w": 1440,
+    "fails": [],
+    "warns": [
+      "Split hero: the headline sits on one side and the picture on the other, nothing overlapping or breaking the frame. This was every v1 hero. Lock type and image together, let an object cross the edge, or let the picture own the screen (finish.md §2)."
+    ],
+    "facts": {
+      "fonts": {
+        "anybody": "64%",
+        "plexMono": "36%"
+      },
+      "sizes": [
+        72,
+        48,
+        36,
+        30,
+        24,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": 16.8,
+      "heroLayering": {
+        "overlap": false,
+        "sideBySide": true,
+        "crossers": 0
+      },
+      "hues": [],
+      "boxes": 45,
+      "cardGrids": 0,
+      "defaultIcons": 0,
+      "focusStops": 37
+    }
+  }
+]

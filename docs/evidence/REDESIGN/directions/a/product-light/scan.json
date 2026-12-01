@@ -1,0 +1,82 @@
+[
+  {
+    "w": 320,
+    "fails": [],
+    "warns": [
+      "Control label wraps onto two lines: \"Terracotta velvet\". Give it room or shorten it (at 320px a tidy two-line wrap is acceptable; running off the screen is not)."
+    ],
+    "facts": {
+      "fonts": {
+        "anybody": "71%",
+        "plexMono": "29%"
+      },
+      "sizes": [
+        36,
+        20,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": 18,
+      "hues": [],
+      "boxes": 13,
+      "cardGrids": 0,
+      "defaultIcons": 0
+    }
+  },
+  {
+    "w": 390,
+    "fails": [],
+    "warns": [],
+    "facts": {
+      "fonts": {
+        "anybody": "71%",
+        "plexMono": "29%"
+      },
+      "sizes": [
+        36,
+        20,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": 18,
+      "hues": [],
+      "boxes": 13,
+      "cardGrids": 0,
+      "defaultIcons": 0
+    }
+  },
+  {
+    "w": 1440,
+    "fails": [],
+    "warns": [],
+    "facts": {
+      "fonts": {
+        "anybody": "66%",
+        "plexMono": "34%"
+      },
+      "sizes": [
+        60,
+        24,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": 18,
+      "heroLayering": {
+        "overlap": false,
+        "sideBySide": true,
+        "crossers": 3
+      },
+      "hues": [],
+      "boxes": 11,
+      "cardGrids": 0,
+      "defaultIcons": 0,
+      "focusStops": 9
+    }
+  }
+]
