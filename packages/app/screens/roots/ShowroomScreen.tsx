@@ -8,7 +8,7 @@ import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { contentOrigin } from '../../content/origin';
-import { photoSource } from '../../content/PageSections';
+import { photoSource } from '../../content/photo-source';
 import { LoadFailed } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { showroomCopy } from '../../copy/showroom';

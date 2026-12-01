@@ -1,29 +1,32 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { ErrorMessage, Select, useInstanceStore, useStore } from '@acme/ui';
+import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
+import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
-import { auth } from '../../account/auth-client';
 import { ModelStage } from '../../content/ModelStage';
 import { contentCopy } from '../../content/copy';
 import type { Load } from '../../content/load';
 import type { ImageRef } from '../../content/model';
-import { photoSource, SectionList } from '../../content/PageSections';
+import { SectionList } from '../../content/PageSections';
+import { photoSource } from '../../content/photo-source';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../../content/states';
 import { entryPath } from '../../navigation/registry';
 import { selectionStore } from '@acme/commerce/storefront/selection-store';
 import { bagStore, useBag } from '../../storefront/bag';
 import { productCopy } from '../../storefront/copy/product';
-import { wishlistCopy } from '../../storefront/copy/wishlist';
 import { formatDimensions } from '../../storefront/dimensions';
 import { formatMoney } from '../../storefront/money';
 import { defaultChoice, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
 import { useProduct } from '../../storefront/use-product';
-import { loadWishlist, setSaved, useWishlist } from '../../storefront/wishlist';
+
+// The Better Auth client and the wishlist store (about 40 kB gzip) load after
+// the buy box is on screen; the box keeps the row's height meanwhile.
+const WishlistToggle = lazy(() => import('./WishlistToggle').then((m) => ({ default: m.WishlistToggle })));
 
 const display = 'font-display text-text';
 const reading = 'font-sans text-text';
@@ -232,7 +235,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
           ) : null}
           <ErrorMessage message={error && !added ? (error.kind === 'refused' ? error.message : productCopy.addFailed) : undefined} />
         </View>
-        <WishlistToggle productId={detail.id} />
+        <Suspense fallback={<View aria-hidden className="min-h-11" />}><WishlistToggle productId={detail.id} /></Suspense>
       </View>
     </View>
   );
@@ -255,7 +258,7 @@ function StockLine({ variant }: { variant: VariantView | null }) {
 
 function OptionPicker({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
   return (
-    <Select
+    <SemanticSelect
       skin="semantic"
       label={option.title}
       value={value}
@@ -266,37 +269,6 @@ function OptionPicker({ option, value, onChange }: { option: OptionView; value: 
       }))}
       onValueChange={onChange}
     />
-  );
-}
-
-function WishlistToggle({ productId }: { productId: string }) {
-  const session = auth().useSession();
-  const signedIn = session.user !== null;
-  const saved = useWishlist((s) => s.productIds.includes(productId));
-  const pending = useWishlist((s) => s.pending.includes(productId));
-  useEffect(() => {
-    if (signedIn) void loadWishlist();
-  }, [signedIn]);
-  if (session.isPending) return null;
-  if (!signedIn) {
-    return (
-      <Link href={entryPath('sign-in')}>
-        <View className="min-h-11 justify-center">
-          <Text className={`${reading} text-base underline`}>{wishlistCopy.signInToSave}</Text>
-        </View>
-      </Link>
-    );
-  }
-  return (
-    <Pressable
-      role="switch"
-      aria-checked={saved}
-      aria-busy={pending}
-      onPress={() => void setSaved(productId, !saved)}
-      className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-focus"
-    >
-      <Text className={`${reading} text-base underline`}>{saved ? wishlistCopy.unsave : wishlistCopy.save}</Text>
-    </Pressable>
   );
 }
 

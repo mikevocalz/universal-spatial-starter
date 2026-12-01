@@ -7,7 +7,9 @@ import { NeonChevron } from './neon/NeonChevron';
 import { SelectIndicator } from './SelectIndicator';
 import { NEON_FIELD } from './cards/neon-field';
 import { resolveControlTone } from './preset/tones';
-import { collectOptions, selectField, selectPicker, semanticSelect } from './select-look';
+import { selectField, selectPicker } from './select-look';
+import { collectOptions } from './select-semantic';
+import { SemanticField } from './SemanticSelect.web';
 import type { SelectProps } from './Select.types';
 
 /**
@@ -19,11 +21,14 @@ import type { SelectProps } from './Select.types';
  *
  * A `value` with no `onValueChange` acts as the starting value.
  */
-export function PlainSelect({
-  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, preset, skin,
+export function PlainSelect(props: SelectProps) {
+  return props.skin === 'semantic' ? <SemanticField {...props} /> : <KitSelect {...props} />;
+}
+
+function KitSelect({
+  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, preset, skin: _skin,
   options, children, value, onValueChange, 'aria-label': ariaLabel, ...selectProps
 }: SelectProps) {
-  const semantic = skin === 'semantic';
   const toneName = resolveControlTone(tone, preset);
   const s = selectField({ error: !!error, disabled, tone: toneName });
   const items = collectOptions(options, children);
@@ -38,8 +43,8 @@ export function PlainSelect({
   const unmatched = !items.some((o) => o.value === current);
 
   return (
-    <View className={semantic ? `gap-2 ${containerClassName ?? ''}` : s.root({ className: containerClassName })}>
-      <Label htmlFor={id} className={semantic ? semanticSelect.label : s.label()}>{label}</Label>
+    <View className={s.root({ className: containerClassName })}>
+      <Label htmlFor={id} className={s.label()}>{label}</Label>
       <View className="relative w-full">
         <PrimitiveSelect
           {...selectProps}
@@ -51,7 +56,7 @@ export function PlainSelect({
           value={controlled ? current : undefined}
           defaultValue={controlled ? undefined : current}
           onValueChange={onValueChange}
-          className={semantic ? twMerge(semanticSelect.control, className, 'appearance-none pr-14') : twMerge(
+          className={twMerge(
             s.select({ className: rounded ? 'rounded-soft' : '' }),
             selectPicker({ tone: toneName, rounded }),
             className,
@@ -64,13 +69,13 @@ export function PlainSelect({
           ))}
         </PrimitiveSelect>
         <SelectIndicator disabled={disabled}>
-          {semantic ? null : <NeonChevron tone={toneName} disabled={disabled} />}
+          <NeonChevron tone={toneName} disabled={disabled} />
         </SelectIndicator>
       </View>
       {error ? (
-        <Text id={messageId} role="alert" className={semantic ? semanticSelect.error : s.message()}>{error}</Text>
+        <Text id={messageId} role="alert" className={s.message()}>{error}</Text>
       ) : hint ? (
-        <Text id={messageId} className={semantic ? semanticSelect.hint : NEON_FIELD.hint}>{hint}</Text>
+        <Text id={messageId} className={NEON_FIELD.hint}>{hint}</Text>
       ) : null}
     </View>
   );

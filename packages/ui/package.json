@@ -32,7 +32,15 @@
     "./motion-recipes": "./motion-recipes/index.ts",
     "./motion-recipes/web": "./motion-recipes/web.ts",
     "./Photo": "./Photo.tsx",
-    "./PlainSelect": "./PlainSelect.tsx",
+    "./PlainSelect": {
+      "react-native": "./PlainSelect.native.tsx",
+      "default": "./PlainSelect.web.tsx"
+    },
+    "./SemanticSelect": {
+      "react-native": "./SemanticSelect.native.tsx",
+      "default": "./SemanticSelect.web.tsx"
+    },
+    "./ConfirmDestructive": "./ConfirmDestructive.tsx",
     "./bento": "./bento/BentoGrid.tsx",
     "./bento/rules": "./bento/rules.ts",
     "./adaptive-navigation": "./adaptive-navigation.ts",
