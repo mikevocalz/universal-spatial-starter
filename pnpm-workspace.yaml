@@ -197,8 +197,8 @@ catalog:
   "@react-native/metro-config": 0.88.1
   "@react-navigation/native": 7.5.2
   solito: 5.0.0
-  lucide-react: 1.83.0
-  lucide-react-native: 1.83.0
+  lucide-react: 1.84.0
+  lucide-react-native: 1.84.0
   react-native-svg: 15.16.0
   react-native-pulsar: 1.7.0
   "@expo/html-elements": 58.0.3
@@ -311,9 +311,7 @@ catalog:
   # apps/admin-vite (W4c, docs/adr/0005-admin-topology.md). The adapter moves
   # with payload; its peers set the floor for the TanStack and Vite packages.
   "@payloadcms/tanstack-start": 4.0.0-beta.12
-  # 1.170.0 was published 2026-11-28 19:24 UTC, inside pnpm's 24-hour
-  # release-age window on 2026-11-29 (docs/DEPENDENCIES-HELD.md).
-  "@tanstack/react-start": 1.169.7
+  "@tanstack/react-start": 1.170.0
   "@tanstack/react-router": 1.170.46
   "@vitejs/plugin-rsc": 0.5.39
   nitro: 3.0.261103-rc
