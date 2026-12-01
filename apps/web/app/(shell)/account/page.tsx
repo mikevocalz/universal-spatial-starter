@@ -12,7 +12,7 @@ export default function Page() {
   return (
     <Suspense>
       <AccountScreen />
-      <SquareAccountEntry />
+      <SquareAccountEntryLazy />
     </Suspense>
   );
 }
