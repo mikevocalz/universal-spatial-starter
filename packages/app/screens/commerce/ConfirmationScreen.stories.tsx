@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { checkoutStore } from '../../storefront/bag';
+import { checkoutStore } from '../../storefront/checkout';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { orderFixture } from '../__fixtures__/commerce';
 import { commerceStoryEnv } from '../__fixtures__/story-env';

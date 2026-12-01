@@ -1,17 +1,14 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { Link } from 'solito/link';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { PlainSelect } from '@acme/ui/PlainSelect';
-import { Photo } from '@acme/ui/Photo';
-import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
+import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { H1, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
-import { photoSource } from '../../content/PageSections';
 import { commerceClient } from '../../storefront/bag';
-import { formatMoney } from '../../storefront/money';
-import { productDetail } from '../../storefront/product-detail';
+
+const loadGrid = () => import('./CatalogGrid');
+const CatalogGrid = lazy(() => loadGrid().then((m) => ({ default: m.CatalogGrid })));
 
 const SORTS: { id: CatalogOrder; title: string }[] = [
   { id: 'newest', title: 'Newest' },
@@ -33,35 +30,6 @@ function Choice({ title, active, onPress }: { title: string; active?: boolean; o
   );
 }
 
-function CatalogCard({ product }: { product: StoreProductWithContent }) {
-  const { content, priceFrom } = productDetail(product, Platform.OS === 'web' ? 'web' : 'app');
-  const image = content.gallery[0];
-  return (
-    <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : "w-full md:w-[47%] xl:w-[30%]"}>
-      <Link href={`/products/${encodeURIComponent(product.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
-        <View className="gap-2">
-          {image ? (
-            <StorefrontMediaMotion mode="card">
-              <Photo
-                image={photoSource(image)}
-                alt={image.alt}
-                className="aspect-[4/5] w-full bg-surface-sunken"
-                sizes="(min-width: 80rem) 30vw, (min-width: 36rem) 45vw, 95vw"
-              />
-            </StorefrontMediaMotion>
-          ) : (
-            <View className="min-h-24 w-full items-center justify-center bg-surface-sunken md:aspect-[4/5]">
-              <Text className="font-sans text-sm text-text-muted">No photo available</Text>
-            </View>
-          )}
-          <Text className="font-display text-lg font-semibold text-text">{content.title}</Text>
-          {priceFrom ? <Text className="font-sans text-base tabular-nums text-text-muted">From {formatMoney(priceFrom)}</Text> : null}
-        </View>
-      </Link>
-    </View>
-  );
-}
-
 export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   const [draft, setDraft] = useState('');
   const [request, setRequest] = useState<Request>({ filters: INITIAL_FILTERS, offset: 0 });
@@ -70,6 +38,8 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   const { filters } = request;
 
   useEffect(() => {
+    // Start the list's module with the first request instead of after it.
+    void loadGrid().catch(() => { /* The lazy import retries and reports its own failure. */ });
     let current = true;
     void commerceClient().then((client) => client.products.categories()).then(
       (next) => { if (current) setCategories(next); },
@@ -129,7 +99,7 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
           </View>
         ) : null}
         <View className="w-full max-w-44 lg:shrink-0">
-          <PlainSelect skin="semantic" label="Sort by" value={filters.order}
+          <SemanticSelect skin="semantic" label="Sort by" value={filters.order}
             options={SORTS.map(({ id, title }) => ({ value: id, label: title }))}
             onValueChange={(value) => {
               const sort = SORTS.find(({ id }) => id === value);
@@ -139,9 +109,7 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
         </View>
       </View>
       {page.products.length > 0 ? (
-        <View role="list" aria-label="Furniture" className={Platform.OS === 'web' ? "grid grid-cols-1 gap-x-6 gap-y-10 min-[36rem]:grid-cols-2 xl:grid-cols-3" : "gap-8 md:flex-row md:flex-wrap"}>
-          {page.products.map((product) => <CatalogCard key={product.id} product={product} />)}
-        </View>
+        <Suspense fallback={null}><CatalogGrid products={page.products} /></Suspense>
       ) : null}
       {page.status === 'loading' ? <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">Loading furniture…</P> : null}
       {page.status === 'ready' && page.products.length === 0 ? (
