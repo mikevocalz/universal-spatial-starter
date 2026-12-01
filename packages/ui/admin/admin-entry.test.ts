@@ -119,3 +119,28 @@ test('the walker does see Skia and three.js through the root barrel', () => {
   assert.ok(specifiers.some((specifier) => specifier.startsWith('react-native-skia')));
   assert.ok(specifiers.some((specifier) => specifier === 'three' || specifier.startsWith('three/')));
 });
+
+
+test('DOM host DataTable uses the common engine without RN, Expo or graphics', () => {
+  const graph = walk(resolve(uiRoot, 'DataTable.host.tsx'));
+  assert.ok([...graph.files].some((file) => file.endsWith('/data-table-core.tsx')));
+  assert.ok(graph.bare.has('@tanstack/react-table'));
+  assert.deepEqual(graph.forbidden, []);
+  assert.deepEqual([...graph.bare].filter((name) => /^(react-native(?:-web|-css)?|@expo\/)/.test(name)), []);
+  assert.deepEqual(graph.unresolved, []);
+});
+
+
+test('DOM host form uses shared TanStack bindings without a native runtime', () => {
+  const graph = walk(resolve(uiRoot, 'form.host.tsx'));
+  assert.ok([...graph.files].some(file => file.endsWith('/form-bindings.ts')));
+  assert.ok(graph.bare.has('@tanstack/react-form'));
+  assert.deepEqual(graph.forbidden, []);
+  assert.deepEqual([...graph.bare].filter(name => /^(react-native(?:-web|-css)?|@expo\/)/.test(name)), []);
+  assert.deepEqual(graph.unresolved, []);
+});
+
+test('externally controlled tables omit aria-sort instead of reporting unsorted headers', () => {
+  const source = readFileSync(resolve(uiRoot, 'data-table-core.tsx'), 'utf8');
+  assert.ok(source.includes('aria-sort={sortable ? ariaSort : undefined}'));
+});

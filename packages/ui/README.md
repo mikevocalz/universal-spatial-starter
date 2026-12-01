@@ -53,3 +53,7 @@ belongs to NeonBlade.
 
 The per-component list of ports and NeonBlade's MIT licence text are in
 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+
+## Semantic UI contract
+
+All application and composed UI JSX uses the existing kit and semantic primitives. Native Expo UI is wrapped inside platform forks. Browser-only Vite admin hosts use the narrow `@acme/ui/html/host` subpath until the full shared admin bundler integration is validated; no raw HTML outside the platform boundary. `Tooltip` uses Compose TooltipBox on Android, SwiftUI help popover on iOS and keyboard/hover help on web. Tooltips are noninteractive; use a popover for actions.

@@ -1,4 +1,5 @@
 'use client';
+import { NativeDialog as DomNativeDialog, View as DomView } from './html/elements.web';
 import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type SyntheticEvent } from 'react';
 import { tv } from 'tailwind-variants';
 import { DialogSurface } from './dialog-card';
@@ -16,7 +17,7 @@ export function DialogCard(props: DialogCardProps) {
 
 const dialog = /*#__PURE__*/ tv({
   slots: {
-    // The <dialog> fills the viewport and centres the card. UA dialog styles
+    // The <DomNativeDialog> fills the viewport and centres the card. UA dialog styles
     // (margin, max size, border, Canvas colours) are reset; the scrim below
     // stands in for ::backdrop so the overlay and blur props keep working.
     // `open:flex` only: a closed or not-yet-opened element keeps the UA
@@ -38,7 +39,7 @@ const dialog = /*#__PURE__*/ tv({
 });
 
 /**
- * The modal on web: a real `<dialog>` opened with `showModal()`. The browser
+ * The modal on web: a real `<DomNativeDialog>` opened with `showModal()`. The browser
  * puts it in the top layer, makes the rest of the page inert (so Tab stays
  * inside), and fires `cancel` on Escape. Focus returns to the opener on close.
  */
@@ -104,22 +105,22 @@ function OpenDialog({
   };
 
   return (
-    <dialog
+    <DomNativeDialog
       ref={ref}
       aria-label={cardProps.ariaLabel ?? cardProps.title}
       onCancel={onCancel}
       onClose={onDomClose}
       className={s.root()}
     >
-      <div aria-hidden className={s.scrim()} onPointerDown={onScrimDown} onClick={onScrim} />
-      <div className={s.frame()}>
+      <DomView aria-hidden className={s.scrim()} onPointerDown={onScrimDown} onClick={onScrim} />
+      <DomView className={s.frame()}>
         <DialogSurface
           {...cardProps}
           contained
           className={`pointer-events-auto ${className ?? ''}`}
           onClose={showCloseButton ? onClose : undefined}
         />
-      </div>
-    </dialog>
+      </DomView>
+    </DomNativeDialog>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
+import { Canvas as DomCanvas } from '../html/elements.web';
 
-import { createElement, useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 import { captureDomainError } from '@acme/observability';
@@ -250,14 +251,9 @@ export function SkiaWasmCanvas<P>({
     >
       {/* Until the first frame, the fallback holds the slot so nothing flashes empty. */}
       {status.state === 'pending' ? <View className="absolute inset-0">{fallback}</View> : null}
-      {createElement('canvas', {
-        // A new element per generation: a canvas configured for a lost device keeps it.
-        key: generation,
-        ref: attach,
-        'data-renderer': 'skia-wasm',
-        'data-status': status.state,
-        style: { display: 'block', width: '100%', height: '100%', opacity: status.state === 'running' ? 1 : 0 },
-      })}
+      {/* A new canvas is required for every device generation. */}
+      <DomCanvas key={generation} ref={attach} data-renderer="skia-wasm" data-status={status.state}
+        style={{ display: 'block', width: '100%', height: '100%', opacity: status.state === 'running' ? 1 : 0 }} />
     </View>
   );
 }

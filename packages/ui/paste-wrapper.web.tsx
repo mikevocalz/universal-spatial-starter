@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from './html/elements.web';
 /**
  * PLATFORM FORK — expo-paste-input's web build is a no-op stub (it drops
  * onPaste entirely), so the web fork implements the equivalent directly on the
@@ -37,8 +38,8 @@ export function PasteWrapper({ onPaste, children }: PasteWrapperProps) {
   // ClipboardEvent never arrives. A bare element with display: contents is the
   // only host that receives it without entering layout.
   return (
-    <div style={{ display: 'contents' }} onPaste={handlePaste}>
+    <DomView style={{ display: 'contents' }} onPaste={handlePaste}>
       {children}
-    </div>
+    </DomView>
   );
 }

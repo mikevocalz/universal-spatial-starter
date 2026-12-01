@@ -143,3 +143,6 @@ export { CalendarDatePicker, CalendarTimePicker, type CalendarDatePickerProps, t
 export { dayKey as calendarDayKey, localAppointmentStart } from './CalendarDatePicker.types';
 
 export { CalendarMonthGrid } from './CalendarMonthGrid';
+
+export { Tooltip } from './Tooltip';
+export type { TooltipProps } from './Tooltip.types';

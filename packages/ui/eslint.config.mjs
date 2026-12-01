@@ -78,6 +78,6 @@ export default [
       ],
     },
   },
-  semanticJsxConfig(['Menu.web.tsx', 'CalendarDatePicker.tsx', 'scheduling/AdminSchedule.tsx']),
+  semanticJsxConfig(['Menu.web.tsx', 'CalendarDatePicker.tsx', 'scheduling/AdminSchedule.tsx', 'PlainSelect.web.tsx', 'SemanticSelect.web.tsx', 'Select.native.tsx', 'Tooltip*.tsx', 'motion-recipes/KineticDrawer.web.tsx']),
   barrelRules({ packageDir: import.meta.dirname, grandfatheredBarrels, grandfatheredImports }),
 ];

@@ -3,6 +3,8 @@ import test from 'node:test';
 import { Fragment, createElement, type ReactNode } from 'react';
 import { appleDialogSurface, dialogActions } from './dialog-actions.ts';
 
+function CustomAction(): ReactNode { return null; }
+
 const dialogActionSpecs = (node: ReactNode) => dialogActions(node).specs;
 
 // Stand-in for the kit Button: the mapping only reads its props.
@@ -47,7 +49,7 @@ test('disabled and loading buttons are disabled', () => {
 test('an element that is not a kit Button makes the actions incomplete; text and null are ignored', () => {
   const mapped = dialogActions([createElement(Button, { key: 'a', title: 'OK' }), 'plain text', null]);
   assert.equal(mapped.complete, true);
-  const custom = dialogActions([createElement(Button, { key: 'a', title: 'OK' }), createElement('span', { key: 'b' })]);
+  const custom = dialogActions([createElement(Button, { key: 'a', title: 'OK' }), createElement(CustomAction, { key: 'b' })]);
   assert.equal(custom.complete, false);
   assert.deepEqual(custom.specs.map((s) => s.label), ['OK']);
   assert.equal(appleDialogSurface({ hasBody: false, actions: custom, compact: true }), 'sheet');
