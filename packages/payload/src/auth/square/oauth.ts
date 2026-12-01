@@ -73,7 +73,7 @@ export function squareAuthorizationURL(config: SquareOAuthConfig, state: string,
   url.search = new URLSearchParams({
     client_id: config.clientId,
     scope: resolveSquareScopes(config, scopes).join(' '),
-    session: 'false',
+    session: config.environment === 'sandbox' ? 'true' : 'false',
     state,
     redirect_uri: config.redirectUri,
   }).toString();
