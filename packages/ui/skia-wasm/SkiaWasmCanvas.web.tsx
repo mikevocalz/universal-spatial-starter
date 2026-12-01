@@ -1,6 +1,7 @@
 'use client';
 
 import { createElement, useCallback, useEffect, useRef } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 import { captureDomainError } from '@acme/observability';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
@@ -51,20 +52,24 @@ export function SkiaWasmCanvas<P>({
 }: SkiaWasmCanvasProps<P>) {
   const reducedMotion = useReducedMotion();
   const { size, onLayout } = useLayoutSize({ width: 0, height: 0 });
-  const store = useInstanceStore<{ status: SkiaWasmStatus; canvas: HTMLCanvasElement | null; generation: number; losses: number }>(() => ({
+  const store = useInstanceStore<{ status: SkiaWasmStatus; canvas: HTMLCanvasElement | null; generation: number; losses: number; layoutReady: boolean }>(() => ({
     status: { state: 'pending' },
     canvas: null,
     generation: 0,
     losses: 0,
+    layoutReady: false,
   }));
   const status = useStore(store, (s) => s.status);
   const canvas = useStore(store, (s) => s.canvas);
   const generation = useStore(store, (s) => s.generation);
   // Latch the first nonzero layout; later transient zero layouts do not
   // tear down the GPU session. Do not acquire a device for an unlaid-out route.
-  const layoutReady = useRef(false);
-  if (size.width > 0 && size.height > 0) layoutReady.current = true;
-  const ready = layoutReady.current;
+  const ready = useStore(store, (s) => s.layoutReady);
+  const measure = (event: LayoutChangeEvent) => {
+    onLayout(event);
+    const { width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0 && !store.getState().layoutReady) store.setState({ layoutReady: true });
+  };
   const runtime = useRef<Runtime<P>>(null);
   runtime.current ??= { session: null, scene: null, params, running: false, reducedMotion, time: 0, last: 0, queued: false };
 
@@ -133,7 +138,7 @@ export function SkiaWasmCanvas<P>({
     let disposed = false;
     let session: SkiaWasmSession | null = null;
     let scene: SkiaWasmScene<P> | null = null;
-    // Wait for the committed canvas to survive a paint before acquiring a
+    // Wait until the next animation frame before acquiring a
     // device. A route/layout commit can replace its DOM node before paint.
     const frame = requestAnimationFrame(() => {
       if (disposed || !canvas.isConnected) return;
@@ -181,11 +186,11 @@ export function SkiaWasmCanvas<P>({
         session?.dispose();
       }
     };
-    // fail and invalidate are stable per instance; size changes resize below, they do not rebuild.
+    // The keyed canvas ref changes on device loss. Depending on generation
+    // as well would initialize against the previous DOM node before its ref
+    // update, racing the replacement's own device acquisition. Size changes
+    // resize below, they do not rebuild the session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  // The keyed canvas ref changes on device loss. Depending on generation
-  // as well would initialize against the previous DOM node before its ref
-  // update, racing the replacement's own device acquisition.
   }, [canvas, failed, ready, device, setup, assetBase]);
 
   // Resize to the laid-out size and the screen's pixel ratio, which changes
@@ -238,7 +243,7 @@ export function SkiaWasmCanvas<P>({
   return (
     <View
       className={twMerge('absolute inset-0', className)}
-      onLayout={onLayout}
+      onLayout={measure}
       aria-hidden={accessibilityLabel ? undefined : true}
       aria-label={accessibilityLabel}
       role={accessibilityLabel ? 'img' : undefined}
