@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readRevalidateEnv } from '../env.ts';
-import { revalidateProductHooks, sendRevalidation, settledRevalidations, tagsForChange, tagsForDelete } from '../storefront/revalidate.ts';
+import { pageTagsForChange, pageTagsForDelete, revalidatePageHooks, revalidateProductHooks, sendRevalidation, settledRevalidations, tagsForChange, tagsForDelete } from '../storefront/revalidate.ts';
 
 const ENV = { url: 'https://shop.example.com/api/revalidate', secret: 'placeholder-revalidate-secret' };
 
@@ -93,6 +93,30 @@ describe('revalidateProductHooks', () => {
     await hooks.afterChange({ doc: published, previousDoc: published, req: req({ disableRevalidate: true }) } as never);
     await settledRevalidations();
     assert.equal(calls.length, 0);
+  });
+});
+
+describe('page tags', () => {
+  it('names the page by slug on publish, unpublish and slug change', () => {
+    assert.deepEqual(pageTagsForChange({ slug: 'home', _status: 'published' }, { slug: 'home', _status: 'draft' }), ['page:home']);
+    assert.deepEqual(pageTagsForChange({ slug: 'home', _status: 'draft' }, { slug: 'home', _status: 'published' }), ['page:home']);
+    assert.deepEqual(pageTagsForChange({ slug: 'collection-soft-forms', _status: 'published' }, { slug: 'soft-forms', _status: 'published' }), ['page:collection-soft-forms', 'page:soft-forms']);
+  });
+
+  it('skips drafts and slugless pages; deletes always count', () => {
+    assert.equal(pageTagsForChange({ slug: 'home', _status: 'draft' }, { slug: 'home', _status: 'draft' }), undefined);
+    assert.equal(pageTagsForChange({ _status: 'published' }, undefined), undefined);
+    assert.deepEqual(pageTagsForDelete({ slug: 'home', _status: 'draft' }), ['page:home']);
+  });
+
+  it('posts page:<slug> when a merchant publishes', async () => {
+    const { fetch, calls } = fakeFetch();
+    const hooks = revalidatePageHooks(() => ENV, fetch);
+    const doc = { id: 7, slug: 'home', _status: 'published' };
+    const req = { context: {}, payload: { logger: fakeLogger() } } as never;
+    assert.equal(await hooks.afterChange({ doc, previousDoc: { ...doc, _status: 'draft' }, req } as never), doc);
+    await settledRevalidations();
+    assert.deepEqual(JSON.parse(String(calls[0]?.init.body)), { tags: ['page:home'] });
   });
 });
 

@@ -16,10 +16,12 @@ import { BENTO_MAX_MODULES, BENTO_MIN_MODULES, BENTO_REGISTER, BENTO_SIZES, bent
 export type BlockSurfaces = 'both' | 'web';
 
 /**
- * A path in the store. A second leading slash is refused: `//host` is a
- * protocol-relative URL that would send the customer off the site.
+ * A path in the store, with an optional query of lowercase keys and values,
+ * such as `/products/arc-sofa?material=sage-wool` (a product page reads its
+ * material back from the URL). A second leading slash is refused: `//host` is
+ * a protocol-relative URL that would send the customer off the site.
  */
-export const STORE_PATH = /^\/(?!\/)[a-z0-9\-/]*$/;
+export const STORE_PATH = /^\/(?!\/)[a-z0-9\-/]*(\?[a-z0-9-]+=[a-z0-9-]*(&[a-z0-9-]+=[a-z0-9-]*)*)?$/;
 
 /** A link the storefront follows: an app path such as `/products/arc-sofa`. */
 export const linkFields = (name: string, label: string, required = true, admin?: GroupField['admin']): GroupField => ({
@@ -37,63 +39,89 @@ export const linkFields = (name: string, label: string, required = true, admin?:
       admin: { description: 'A path in the store, starting with /, for example /products/arc-sofa.' },
       validate: (value: unknown) => {
         if (value === undefined || value === null || value === '') return required ? 'Add a path.' : true;
-        return typeof value === 'string' && STORE_PATH.test(value) ? true : 'Use a store path that starts with /, in lowercase letters, numbers and hyphens.';
+        return typeof value === 'string' && STORE_PATH.test(value) ? true : 'Use a store path that starts with /, in lowercase letters, numbers and hyphens, for example /products/arc-sofa or /products/arc-sofa?material=sage-wool.';
       },
     },
   ],
 });
 
-export const BentoBlock: Block = {
-  slug: 'bento',
-  interfaceName: 'BentoBlock',
-  labels: { singular: 'Bento', plural: 'Bentos' },
-  custom: { surfaces: 'both' satisfies BlockSurfaces },
-  fields: [
-    {
-      name: 'register',
-      type: 'select',
-      required: true,
-      defaultValue: 'B1',
-      options: BENTO_REGISTER.map((id) => ({ label: id, value: id })),
-      admin: { description: 'The bento register this block follows (docs/design/STORE-CONTRACT.md §5).' },
-    },
-    { name: 'heading', type: 'text', required: true, maxLength: 80 },
-    {
-      name: 'modules',
-      type: 'array',
-      required: true,
-      minRows: BENTO_MIN_MODULES,
-      maxRows: BENTO_MAX_MODULES,
-      admin: {
-        description: 'Drag rows to reorder. Phones show the modules in this order; wider screens pack them into rows of 12 columns, so the sizes have to add up.',
-        initCollapsed: true,
+/**
+ * A Bento block limited to the registers a collection may hold. Pages take
+ * every register but B3; product pages take only B3, "View in your room",
+ * below the buy box (STORE-CONTRACT.md §5). The register check, the module
+ * rules and the 12-column packing all run on save through `bentoProblems`
+ * from packages/ui/bento/rules.ts, the same checks BentoGrid runs.
+ */
+export function bentoBlock({ registers, interfaceName, options = registers }: {
+  /** Registers this collection accepts on save. */
+  registers: readonly BentoRegisterId[];
+  interfaceName: string;
+  /** The select's stored values; wider than `registers` only to keep an existing enum. */
+  options?: readonly BentoRegisterId[];
+}): Block {
+  const allowed = new Set<string>(registers);
+  return {
+    slug: 'bento',
+    interfaceName,
+    labels: { singular: 'Bento', plural: 'Bentos' },
+    custom: { surfaces: 'both' satisfies BlockSurfaces },
+    fields: [
+      {
+        name: 'register',
+        type: 'select',
+        required: true,
+        defaultValue: registers[0],
+        options: options.map((id) => ({ label: id, value: id })),
+        admin: { description: 'The bento register this block follows (docs/design/STORE-CONTRACT.md §5).' },
+        validate: (value: unknown) => (typeof value === 'string' && allowed.has(value) ? true : `Use one of ${registers.join(', ')} here.`),
       },
-      // The register as a whole: one dominant module, asymmetric sizes, rows
-      // that tile the 12-column grid. The same checks BentoGrid runs.
-      validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) => {
-        const rows = Array.isArray(value) ? (value as BentoRow[]) : [];
-        const register = typeof siblingData.register === 'string' ? siblingData.register : 'B1';
-        const problems = bentoProblems({ register: register as BentoRegisterId, modules: bentoSpecFromRows(rows) });
-        return problems.length === 0 ? true : `This bento does not fit the register: ${problems.join('; ')}.`;
-      },
-      fields: [
-        {
-          name: 'moduleId',
-          type: 'text',
-          required: true,
-          maxLength: 40,
-          admin: { description: 'A short name for this module, unique in the bento, for example room or material.' },
+      { name: 'heading', type: 'text', required: true, maxLength: 80 },
+      {
+        name: 'modules',
+        type: 'array',
+        required: true,
+        minRows: BENTO_MIN_MODULES,
+        maxRows: BENTO_MAX_MODULES,
+        admin: {
+          description: 'Drag rows to reorder. Phones show the modules in this order; wider screens pack them into rows of 12 columns, so the sizes have to add up.',
+          initCollapsed: true,
         },
-        { name: 'size', type: 'select', required: true, options: Object.entries(BENTO_SIZES).map(([value, size]) => ({ value, label: size.label })) },
-        { name: 'dominant', type: 'checkbox', defaultValue: false, admin: { description: 'Exactly one module leads the bento, and it must be the largest.' } },
-        { name: 'title', type: 'text', required: true, maxLength: 80 },
-        { name: 'body', type: 'textarea', maxLength: 280 },
-        { name: 'image', type: 'upload', relationTo: 'media', required: true },
-        linkFields('action', 'Action'),
-      ],
-    },
-  ],
-};
+        // The register as a whole: one dominant module, asymmetric sizes, rows
+        // that tile the 12-column grid. The same checks BentoGrid runs.
+        validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) => {
+          const rows = Array.isArray(value) ? (value as BentoRow[]) : [];
+          const register = typeof siblingData.register === 'string' ? siblingData.register : registers[0]!;
+          const problems = bentoProblems({ register: register as BentoRegisterId, modules: bentoSpecFromRows(rows) });
+          return problems.length === 0 ? true : `This bento does not fit the register: ${problems.join('; ')}.`;
+        },
+        fields: [
+          {
+            name: 'moduleId',
+            type: 'text',
+            required: true,
+            maxLength: 40,
+            admin: { description: 'A short name for this module, unique in the bento, for example room or material.' },
+          },
+          { name: 'size', type: 'select', required: true, options: Object.entries(BENTO_SIZES).map(([value, size]) => ({ value, label: size.label })) },
+          { name: 'dominant', type: 'checkbox', defaultValue: false, admin: { description: 'Exactly one module leads the bento, and it must be the largest.' } },
+          { name: 'title', type: 'text', required: true, maxLength: 80 },
+          { name: 'body', type: 'textarea', maxLength: 280 },
+          { name: 'image', type: 'upload', relationTo: 'media', required: true },
+          linkFields('action', 'Action'),
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * Page bentos: B1 home, B2 collection landing, B4 to B7. The select keeps all
+ * seven values so the stored enum is unchanged; B3 is refused on save.
+ */
+export const BentoBlock: Block = bentoBlock({ registers: BENTO_REGISTER.filter((id) => id !== 'B3'), options: BENTO_REGISTER, interfaceName: 'BentoBlock' });
+
+/** Product bentos: B3 only, under the buy box. */
+export const ProductBentoBlock: Block = bentoBlock({ registers: ['B3'], interfaceName: 'ProductBentoBlock' });
 
 export const ContentBlock: Block = {
   slug: 'content',
@@ -157,7 +185,36 @@ export const ModelBlock: Block = {
   ],
 };
 
-export const PAGE_BLOCKS: Block[] = [BentoBlock, ContentBlock, MediaBlock, CallToActionBlock, ProductRailBlock, ModelBlock];
+/**
+ * The home material filter (STORE-CONTRACT.md §6, prompt §3.2): a row of
+ * material tiles that narrows the page's product rail to pieces offered in
+ * the picked material. Leave the materials empty to offer every material the
+ * rail's pieces come in; pick some to show only those, in the rail's order.
+ */
+export const MaterialRailBlock: Block = {
+  slug: 'materialRail',
+  interfaceName: 'MaterialRailBlock',
+  labels: { singular: 'Material rail', plural: 'Material rails' },
+  custom: { surfaces: 'both' satisfies BlockSurfaces },
+  fields: [
+    { name: 'heading', type: 'text', required: true, maxLength: 80 },
+    { name: 'body', type: 'textarea', maxLength: 280 },
+    {
+      name: 'materials',
+      type: 'relationship',
+      relationTo: 'materials',
+      hasMany: true,
+      maxRows: 12,
+      admin: { description: 'Optional. Empty offers every material the page’s product rail comes in.' },
+    },
+  ],
+};
 
-/** Product pages: everything but the bento (a page has at most two, and a product page carries none). */
-export const PRODUCT_BLOCKS: Block[] = [ContentBlock, MediaBlock, CallToActionBlock, ModelBlock];
+export const PAGE_BLOCKS: Block[] = [BentoBlock, ContentBlock, MediaBlock, CallToActionBlock, ProductRailBlock, ModelBlock, MaterialRailBlock];
+
+/**
+ * Product pages: the B3 bento ("View in your room") joins the blocks under
+ * the buy box (docs/evidence/REDESIGN/DECISIONS-platform.md P5). Before, a
+ * product page carried no bento at all.
+ */
+export const PRODUCT_BLOCKS: Block[] = [ContentBlock, MediaBlock, CallToActionBlock, ModelBlock, ProductBentoBlock];

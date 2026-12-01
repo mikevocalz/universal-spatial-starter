@@ -19,6 +19,11 @@ describe('revalidate route checks', () => {
     assert.equal(parseTags({}), null);
   });
 
+  it('takes page and collection tags', () => {
+    assert.deepEqual(parseTags({ tags: ['page:home', 'page:collection-soft-forms', 'collection:soft-forms', 'collections'] }), ['page:home', 'page:collection-soft-forms', 'collection:soft-forms', 'collections']);
+    assert.equal(parseTags({ tags: ['page:Home', 'page:../x', 'page:'] }), null);
+  });
+
   it('builds product pages only for handle-shaped slugs', () => {
     assert.equal(isProductHandle('arc-sofa'), true);
     assert.equal(isProductHandle('../etc'), false);

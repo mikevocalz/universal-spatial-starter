@@ -11,6 +11,7 @@ import type {
   HeldSlot,
   StoreAddress,
   StoreCart,
+  StoreCollection,
   StoreOrder,
   StorePaymentCollection,
   StoreProductWithContent,
@@ -37,6 +38,8 @@ export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
 export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
 const CATALOG_ORDER: Readonly<Record<CatalogOrder, string>> = { newest: '-created_at', 'name-asc': 'title', 'name-desc': '-title' };
 const CATALOG_PAGE_SIZE = 12;
+/** The most pieces a collection landing lists; the largest seeded collection has 14. */
+export const COLLECTION_PAGE_SIZE = 48;
 
 export interface CommerceConfig {
   /** Medusa's origin, e.g. https://commerce.atelier.example. Public. */
@@ -124,6 +127,19 @@ export function createCommerceClient(config: CommerceConfig) {
         return (found[0] as StoreProductWithContent | undefined) ?? null;
       });
     },
+    /**
+     * A collection's published pieces for this key and region, as cards with
+     * their Payload content and prices. The first page only: a collection
+     * landing shows at most {@link COLLECTION_PAGE_SIZE}, and `count` is the
+     * piece count Medusa reports for the whole collection.
+     */
+    async inCollection(collectionId: string): Promise<{ products: StoreProductWithContent[]; count: number }> {
+      const { id: region_id } = await usRegion();
+      return call(async () => {
+        const reply = await sdk.store.product.list({ region_id, collection_id: [collectionId], fields: CARD_FIELDS, order: 'title', limit: COLLECTION_PAGE_SIZE });
+        return { products: reply.products as StoreProductWithContent[], count: reply.count };
+      });
+    },
     /** Products by Medusa id, for the wishlist. Ids Medusa no longer sells are simply absent. */
     async byIds(ids: readonly string[]): Promise<StoreProductWithContent[]> {
       if (ids.length === 0) return [];
@@ -131,6 +147,16 @@ export function createCommerceClient(config: CommerceConfig) {
       return call(async () => {
         const { products: found } = await sdk.store.product.list({ id: [...ids], region_id, fields: CARD_FIELDS, limit: ids.length });
         return found as StoreProductWithContent[];
+      });
+    },
+  };
+
+  const collections = {
+    /** One Medusa product collection by handle, or null when none has it. */
+    async byHandle(handle: string): Promise<StoreCollection | null> {
+      return call(async () => {
+        const { collections: found } = await sdk.store.collection.list({ handle, fields: 'id,title,handle,metadata', limit: 1 });
+        return found[0] ?? null;
       });
     },
   };
@@ -251,7 +277,7 @@ export function createCommerceClient(config: CommerceConfig) {
     },
   };
 
-  return { sdk, region: usRegion, products, cart, orders };
+  return { sdk, region: usRegion, products, collections, cart, orders };
 }
 
 /** GET /store/identity/orders/:id/status. */

@@ -61,13 +61,18 @@ const PRIMARY = ['tab', 'rail'] as const;
 const STAFF = ['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'] as const;
 
 export const NAV_REGISTRY = [
-  // Starter labs: the five screens the starter shipped with (decision 2).
-  { id: 'labs-showcase', contentGlobal: 'labs-showcase', path: '/', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Showcase', shortLabel: 'Home', icon: 'Star', apps: BOTH, flag: 'labs' },
+  // The site root. On web it is the storefront home, the published Payload
+  // page `home` rendered on the server (docs/evidence/REDESIGN/DECISIONS-platform.md P1).
+  // The app keeps its own launcher: `/` opens the Home tab.
+  { id: 'storefront-root', contentGlobal: 'storefront-root', path: '/', status: 'live', surfaces: ['stack'], label: 'Home', apps: BOTH },
+
+  // Starter labs: the five screens the starter shipped with (decision 2). The
+  // Showcase left `/` for the storefront (PR0 decision 2, amended in P1).
+  { id: 'labs-showcase', contentGlobal: 'labs-showcase', path: '/labs/showcase', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Showcase', shortLabel: 'Home', icon: 'Star', apps: BOTH, flag: 'labs' },
   { id: 'labs-native', contentGlobal: 'labs-native', path: '/native', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Native', icon: 'Box', apps: BOTH, flag: 'labs' },
   { id: 'labs-hybrid', contentGlobal: 'labs-hybrid', path: '/hybrid', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Hybrid', icon: 'Layers', apps: BOTH, flag: 'labs' },
   { id: 'labs-game', contentGlobal: 'labs-game', path: '/game', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Game', icon: 'Gamepad2', apps: BOTH, flag: 'labs' },
   { id: 'labs-immersive', contentGlobal: 'labs-immersive', path: '/immersive', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Immersive', shortLabel: '3D', icon: 'Navigation', apps: BOTH, flag: 'labs' },
-  { id: 'labs-web-showcase', contentGlobal: 'labs-web-showcase', path: '/labs', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Showcase', icon: 'Star', apps: ['web'], flag: 'labs' },
 
   // W1 design directions: three looks on the home, product and bag screens (docs/design/DIRECTIONS.md). Web only, removed once the chosen direction ships.
   { id: 'labs-directions-home', contentGlobal: 'labs-directions-home', path: '/labs/directions/[direction]', status: 'live', surfaces: ['stack'], label: 'Direction: home', apps: ['web'], flag: 'labs' },
@@ -129,7 +134,7 @@ export const NAV_REGISTRY = [
   { id: 'account-privacy', contentGlobal: 'account-privacy', path: '/account/privacy', status: 'live', surfaces: ['stack'], label: 'Analytics and privacy', apps: BOTH },
   { id: 'account-settings', contentGlobal: 'account-settings', path: '/account/settings', status: 'planned', surfaces: ['stack'], label: 'Account settings', apps: BOTH, auth: 'signed-in' },
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
-  { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'planned', surfaces: ['stack'], label: 'Collection', apps: BOTH },
+  { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'live', surfaces: ['stack'], label: 'Collection', apps: BOTH },
   { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
   { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH },
   { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'] },

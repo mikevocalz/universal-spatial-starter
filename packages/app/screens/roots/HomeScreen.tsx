@@ -12,12 +12,12 @@ import { Photo } from '@acme/ui/Photo';
 import { homeCopy } from '../../storefront/copy/home';
 import { type MaterialId } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
-import { productDetail } from '../../storefront/product-detail';
 import { LoadFailed, PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { commerceClient } from '../../storefront/bag';
 import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
-import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMaterial, type HomeView } from './home-model';
+import { availableHomeMaterials, fetchHome, hasShowroomAction, homeOffer, matchesHomeMaterial, type HomeView } from './home-model';
+import type { Load } from '../../content/load';
 
 const action = 'min-h-12 justify-center self-start border border-border px-6 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
@@ -38,11 +38,18 @@ function MaterialIndex({ home }: { home: HomeView }) {
   const featured = home.page.sections.find((section) => section.kind === 'productRail');
   const hero = home.page.hero;
   if (!featured || !hero) return <PageSections page={home.page} />;
-  const materials = availableHomeMaterials(featured.products.flatMap(({ handle }) => home.offers.get(handle) ?? []));
+  // The merchant's material rail block, when the page has one, names the
+  // heading and may narrow the list; without it Home offers every material
+  // the featured pieces come in, under the seed copy.
+  const rail = home.page.sections.find((section) => section.kind === 'materialRail');
+  const picked = rail?.materials.length ? new Set(rail.materials.map(({ key }) => key)) : null;
+  const materials = availableHomeMaterials(featured.products.flatMap(({ handle }) => home.offers.get(handle) ?? []))
+    .filter(({ id }) => !picked || picked.has(id));
+  const materialsHeading = rail?.heading ?? homeCopy.materialsHeading;
   const active = materials.find((material) => material.id === selected);
   const cards = featured.products.filter(({ handle }) => matchesHomeMaterial(home.offers.get(handle), active?.id ?? null));
   const image = hero.impact !== 'low' && hero.image ? hero.image : null;
-  const afterHero = home.page.sections.filter((section) => section.key !== featured.key);
+  const afterHero = home.page.sections.filter((section) => section.key !== featured.key && section.key !== rail?.key);
   const collection = web ? afterHero.find((section) => section.kind === 'bento' && section.register === 'B1') : undefined;
 
   return (
@@ -57,16 +64,16 @@ function MaterialIndex({ home }: { home: HomeView }) {
       <Section aria-labelledby="atelier-editorial-title" className={`relative z-10 mx-4 min-w-0 gap-6 border-t border-border bg-surface-raised px-4 pb-8 pt-6 md:mx-10 md:px-9 md:pt-9 ${image ? '-mt-16 sm:-mt-24' : 'mt-6'}`}>
         <View className={web ? 'min-w-0 gap-4 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-6' : 'gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10'}>
           <View className="min-w-0 gap-3">
-            {materials.length ? <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">{homeCopy.materialsHeading}</Text> : null}
+            {materials.length ? <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">{materialsHeading}</Text> : null}
             <H1 id="atelier-editorial-title" className="my-0 max-w-[14ch] font-display text-4xl font-bold leading-none text-text md:text-5xl xl:text-7xl">{hero.heading}</H1>
           </View>
           <View className="min-w-0 max-w-content-narrow gap-3 lg:pb-1">
             {hero.body ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted md:text-lg">{hero.body}</P> : null}
-            {hero.action ? <HomeLink featured={web} href={hero.action.href} label={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
+            {hero.action ? <HomeLink featured={web} href={hero.action.href} label={hero.action.label} /> : null}
           </View>
         </View>
         {materials.length ? (
-          <ScrollView horizontal className="min-w-0 max-w-full" showsHorizontalScrollIndicator contentContainerClassName="gap-3" aria-label={homeCopy.materialsHeading}>
+          <ScrollView horizontal className="min-w-0 max-w-full" showsHorizontalScrollIndicator contentContainerClassName="gap-3" aria-label={materialsHeading}>
             {materials.map(({ id, name }) => (
               <Pressable key={id} role="button" aria-label={name} aria-pressed={active?.id === id}
                 onPress={() => {
@@ -125,21 +132,14 @@ function MaterialIndex({ home }: { home: HomeView }) {
 }
 
 /** The Atelier storefront's editorial landing page, not the Showcase or the Shop catalog. */
-export function HomeScreen() {
-  const { load, retry } = useLoad(undefined, () => fetchHome(
-    contentOrigin(),
-    Platform.OS === 'web' ? 'web' : 'app',
-    async (handle) => {
-      const product = await (await commerceClient()).products.byHandle(handle);
-      if (!product) return null;
-      const detail = productDetail(product, Platform.OS === 'web' ? 'web' : 'app');
-      return {
-        handle: product.handle,
-        materialValues: detail.variants.flatMap(({ options }) => Object.values(options)),
-        priceFrom: detail.priceFrom,
-      };
-    },
-  ));
+export function HomeScreen({ initial }: { initial?: Load<HomeView> } = {}) {
+  const surface = Platform.OS === 'web' ? 'web' : 'app';
+  // The web root passes the server's read (hero, pieces and prices in the
+  // HTML); the app, and a web build that could not reach Payload, read here.
+  const { load, retry } = useLoad(initial, () => fetchHome(contentOrigin(), surface, async (handle) => {
+    const product = await (await commerceClient()).products.byHandle(handle);
+    return product ? homeOffer(product, surface) : null;
+  }));
   const home = load.state === 'ready' ? load.value : null;
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled">

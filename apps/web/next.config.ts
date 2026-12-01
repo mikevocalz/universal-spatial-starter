@@ -102,6 +102,15 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  // The storefront home is `/` (docs/evidence/REDESIGN/DECISIONS-platform.md P1):
+  // `/home` answers 308 so old links and bookmarks land there, and the
+  // Showcase left `/labs` for `/labs/showcase` with the other labs screens.
+  async redirects() {
+    return [
+      { source: '/home', destination: '/', permanent: true },
+      { source: '/labs', destination: '/labs/showcase', permanent: false },
+    ]
+  },
   cacheComponents: true,
   partialPrefetching: true,
   // DO NOT add `experimental.scrollRestoration` here. It still exists in the

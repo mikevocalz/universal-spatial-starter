@@ -1,4 +1,4 @@
-import { productTags, revalidateStorefront, revalidateTarget } from "../storefront-cache"
+import { collectionTags, productTags, revalidateStorefront, revalidateTarget } from "../storefront-cache"
 
 describe("storefront cache revalidation", () => {
   it("does nothing until both the URL and the secret are set", () => {
@@ -15,6 +15,10 @@ describe("storefront cache revalidation", () => {
 
   it("tags each product page once, plus the product list", () => {
     expect(productTags(["arc-sofa", "arc-sofa", ""])).toEqual(["product:arc-sofa", "products"])
+  })
+
+  it("tags each collection landing once, plus every landing", () => {
+    expect(collectionTags(["soft-forms", "soft-forms", ""])).toEqual(["collection:soft-forms", "collections"])
   })
 
   it("posts the tags with the secret in a header, and swallows a storefront that is down", async () => {

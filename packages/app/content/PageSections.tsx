@@ -134,6 +134,22 @@ function SectionView({ section }: { section: PageSection }) {
           </View>
         </Section>
       );
+    case 'materialRail':
+      // Outside Home there is no product rail to filter, so the materials are listed, not pickable.
+      return (
+        <Section aria-labelledby={headingId} className="w-full gap-4">
+          <H2 id={headingId} className={`${display} my-0 border-t border-border pt-5 text-2xl font-semibold`}>{section.heading}</H2>
+          {section.body ? <P className={`${reading} my-0 max-w-content-measure text-lg leading-relaxed text-text-muted`}>{section.body}</P> : null}
+          <View className="flex-row flex-wrap gap-4">
+            {section.materials.map((material) => (
+              <View key={material.key} className="w-28 gap-2">
+                {material.swatch ? <Photo image={photoSource(material.swatch)} alt="" className="aspect-[4/3] w-full bg-surface-sunken" sizes="112px" /> : <View className="aspect-[4/3] w-full bg-surface-sunken" />}
+                <Text className={`${reading} text-sm`}>{material.name}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+      );
     case 'model':
       return (
         <Section aria-labelledby={section.heading ? headingId : undefined} className="w-full gap-4">

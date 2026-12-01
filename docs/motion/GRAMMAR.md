@@ -50,7 +50,7 @@ All in `packages/ui/motion-recipes/`, exported from `@acme/ui/motion-recipes` (b
 | Add to bag, travel to the count | `bagTravelMotion(from, to)`, `bagBumpMotion` | `BagTravel.native.tsx` | `BagTravel.web.tsx` | `AddToBagTravel` | "bag token travels centre to centre…", "bag bump…", `store.test.ts` "add to bag: …" (6) |
 | Drawer open and close (web) | `drawerMotion` | platform drawer (W2) | `KineticDrawer.web.tsx`: modal dialog, focus trap, Escape, focus return | `Drawer` | "drawer opens to a full scrim…" |
 | Expandable panels (web) | `disclosureMotion` | `@expo/ui` `Collapsible` (platform) | `Collapsible.web.tsx` through `presence.web.ts` | `ExpandablePanels` | "disclosure opens to its content height" |
-| Scroll-driven home hero (web) | `scrollHeroMotion` | none: native scroll stays native | `ScrollHero.web.tsx` in `SmoothScrollArea`; on `/` through `packages/app/screens/ShowcaseScroll.web.tsx` | `ScrollDrivenHero` | "scroll hero rests on its first frame…" |
+| Scroll-driven home hero (web) | `scrollHeroMotion` | none: native scroll stays native | `ScrollHero.web.tsx` in `SmoothScrollArea`; on the labs Showcase, `/labs/showcase`, through `packages/app/screens/ShowcaseScroll.web.tsx` (the Showcase left `/` for the storefront home, [DECISIONS-platform.md](../evidence/REDESIGN/DECISIONS-platform.md) P1) | `ScrollDrivenHero` | "scroll hero rests on its first frame…" |
 
 Each story is also driven in Chromium by `tooling/verify-motion-browser.mjs`, which checks that the recipe plays and lands (full motion) and lands without playing (reduced motion). Results: [docs/evidence/W1/MOTION-A11Y.md](../evidence/W1/MOTION-A11Y.md).
 
@@ -150,13 +150,13 @@ Since Kinetrell #31 the native playhead advances linearly. Before, `useMotion` m
 
 The app shell fixes the body (`h-dvh overflow-hidden`), so pages scroll inside an element, and Lenis gets that element as its `wrapper`; `ScrollHero` reads the same element from `SmoothScrollerContext` for ScrollTrigger's `scroller`.
 
-The proof is a browser run, not a unit test: `tooling/verify-motion-browser.mjs` instruments `requestAnimationFrame` before any page script, tags each callback with the loop it belongs to, and records which loop is running when Lenis writes the scroll position and when GSAP writes a transform. On `/` and on the Storybook hero, one loop does all of it. ScrollTrigger also keeps an empty keep-alive loop (`gsap/ScrollTrigger.js:61-62`, `_rafBugFix`) that does no work; the check identifies it and requires it to stay idle. Numbers and the loop origins: [MOTION-A11Y.md](../evidence/W1/MOTION-A11Y.md).
+The proof is a browser run, not a unit test: `tooling/verify-motion-browser.mjs` instruments `requestAnimationFrame` before any page script, tags each callback with the loop it belongs to, and records which loop is running when Lenis writes the scroll position and when GSAP writes a transform. On the Showcase (`/labs/showcase`, which was `/` until the storefront took the root) and on the Storybook hero, one loop does all of it. ScrollTrigger also keeps an empty keep-alive loop (`gsap/ScrollTrigger.js:61-62`, `_rafBugFix`) that does no work; the check identifies it and requires it to stay idle. Numbers and the loop origins: [MOTION-A11Y.md](../evidence/W1/MOTION-A11Y.md).
 
 What Lenis must not break, and how each is kept:
 
 | Concern | How | Checked |
 | --- | --- | --- |
-| Keyboard scrolling | the area is a focusable, labelled region; Lenis binds no keys, so arrows, Page Up/Down, Space, Home and End scroll it natively | Chromium, `/` and Storybook |
+| Keyboard scrolling | the area is a focusable, labelled region; Lenis binds no keys, so arrows, Page Up/Down, Space, Home and End scroll it natively | Chromium, `/labs/showcase` and Storybook |
 | Screen-reader scrolling | focus moves and `scrollIntoView` are native scrolls; Lenis follows the native scroll event and does not pull back | Chromium (focus and `scrollIntoView`, as AT drive them). VoiceOver and TalkBack themselves: NOT VERIFIED |
 | Anchor links | `anchors: false`: the browser's own jump, which also moves the focus navigation start point to the target | Chromium |
 | Nested scroll areas | `allowNestedScroll: true`: a scrollable child under the pointer scrolls itself | Chromium |

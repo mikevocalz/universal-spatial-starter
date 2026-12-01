@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { defaultChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
+import { choiceForMaterial, defaultChoice, materialOption, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
 
 const media = (key: string, alt: string) => ({ id: 1, alt, starterAsset: key, url: '' });
 
@@ -80,6 +80,15 @@ describe('productDetail', () => {
     assert.deepEqual(defaultChoice(detail), { opt_material: 'sage-wool' });
     assert.equal(variantFor(detail, { opt_material: 'ivory-boucle' })?.id, 'var_ivory');
     assert.equal(variantFor(detail, { opt_material: 'walnut' }), null);
+  });
+
+  it('reads a ?material= value back into a choice, and ignores one the product does not come in', () => {
+    const detail = productDetail(medusaProduct(PAYLOAD_DOC), 'web');
+    assert.equal(materialOption(detail)?.id, 'opt_material');
+    assert.deepEqual(choiceForMaterial(detail, 'ivory-boucle'), { opt_material: 'ivory-boucle' }, 'a sold-out material is still the one the link names');
+    assert.equal(choiceForMaterial(detail, 'walnut'), null);
+    assert.equal(choiceForMaterial(detail, ''), null);
+    assert.equal(choiceForMaterial(detail, null), null);
   });
 
   it('turns Medusa main-unit amounts into integer cents and refuses other currencies', () => {

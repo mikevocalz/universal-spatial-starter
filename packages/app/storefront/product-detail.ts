@@ -24,6 +24,8 @@ export interface OptionValueView {
 export interface OptionView {
   readonly id: string;
   readonly title: string;
+  /** Medusa's own title is "Material" (the seed's `MATERIAL_OPTION`); Payload may relabel it, e.g. "Upholstery". */
+  readonly isMaterial: boolean;
   readonly values: readonly OptionValueView[];
 }
 
@@ -113,6 +115,7 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
   const options: OptionView[] = (product.options ?? []).map((option) => ({
     id: option.id,
     title: titles.get(option.id) ?? option.title,
+    isMaterial: option.title.trim().toLowerCase() === MATERIAL_PARAM,
     values: (option.values ?? []).map(({ value }) => {
       const authored = labels.get(value);
       const bundled = MATERIALS.find((material) => material.id === value);
@@ -163,6 +166,28 @@ export function variantFor(detail: ProductDetail, chosen: Readonly<Record<string
 export function defaultChoice(detail: ProductDetail): Record<string, string> {
   const variant = detail.variants.find((v) => v.available) ?? detail.variants[0];
   return variant ? { ...variant.options } : {};
+}
+
+/** The query parameter a product page's material choice lives in: `/products/arc-sofa?material=sage-wool`. */
+export const MATERIAL_PARAM = 'material';
+
+/** The product's Material option (Medusa's seed names it "Material", apps/medusa/src/scripts/seed-catalog.ts `MATERIAL_OPTION`). */
+export function materialOption(detail: ProductDetail): OptionView | null {
+  return detail.options.find((option) => option.isMaterial) ?? null;
+}
+
+/**
+ * The choice a `?material=` value asks for: the first variant in that
+ * material that can be bought, else the first in it. Null when the value is
+ * not one of this product's materials, so a stale or hand-typed link falls
+ * back to the default choice instead of an impossible one.
+ */
+export function choiceForMaterial(detail: ProductDetail, material: string | null | undefined): Record<string, string> | null {
+  const option = materialOption(detail);
+  if (!option || !material || !option.values.some(({ value }) => value === material)) return null;
+  const variants = detail.variants.filter((variant) => variant.options[option.id] === material);
+  const variant = variants.find((v) => v.available) ?? variants[0];
+  return variant ? { ...variant.options } : { ...defaultChoice(detail), [option.id]: material };
 }
 
 /** The chosen variant as the 3D views match it against `materialMappings`. */

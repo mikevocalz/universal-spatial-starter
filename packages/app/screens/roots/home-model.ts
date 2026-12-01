@@ -2,6 +2,8 @@ import { fetchPage, type Load } from '../../content/load.ts';
 import type { PageView, Section, Surface } from '../../content/model.ts';
 import type { Money } from '../../storefront/money.ts';
 import { MATERIALS, type MaterialId } from '../../storefront/materials.ts';
+import { productDetail } from '../../storefront/product-detail.ts';
+import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 
 export type HomeOffer = {
   readonly handle: string;
@@ -42,7 +44,15 @@ export async function fetchHome(
   fetcher: typeof fetch = fetch,
 ): Promise<Load<HomeView>> {
   // Home is public even when the same browser is also signed into Payload Admin.
-  const load = await fetchPage(origin, 'home', surface, (input, init) => fetcher(input, { ...init, credentials: 'omit' }));
+  return resolveHome(await fetchPage(origin, 'home', surface, (input, init) => fetcher(input, { ...init, credentials: 'omit' })), findStoreProduct);
+}
+
+/**
+ * The home page from a page read that already happened: the browser's REST
+ * read above, or the web server's Local API read (apps/web/app/(shell)/page.tsx),
+ * which puts the hero and prices in the server HTML.
+ */
+export async function resolveHome(load: Load<PageView>, findStoreProduct: FindStoreProduct): Promise<Load<HomeView>> {
   if (load.state !== 'ready') return load;
   const handles = new Set(load.value.sections.flatMap((section) =>
     section.kind === 'productRail' ? section.products.map((product) => product.handle) : [],
@@ -65,5 +75,15 @@ export async function fetchHome(
   return {
     state: 'ready',
     value: { page: { ...load.value, sections }, offers, incompleteFeaturedProducts: results.some((result) => result.status === 'rejected') },
+  };
+}
+
+/** What Home needs from a Medusa product: the materials it comes in and its lowest price. */
+export function homeOffer(product: StoreProductWithContent, surface: Surface): HomeOffer {
+  const detail = productDetail(product, surface);
+  return {
+    handle: product.handle,
+    materialValues: detail.variants.flatMap(({ options }) => Object.values(options)),
+    priceFrom: detail.priceFrom,
   };
 }

@@ -1,7 +1,45 @@
-import { redirect } from 'next/navigation';
-import { entryPath } from '@acme/app/navigation/registry';
+import type { Metadata } from 'next';
+import { cacheLife, cacheTag } from 'next/cache';
+import { Suspense } from 'react';
+import type { Load } from '@acme/app/content/load';
+import { PageSkeleton } from '@acme/app/content/states';
+import { HomeScreen } from '@acme/app/screens/roots/HomeScreen';
+import { homeOffer, resolveHome, type HomeView } from '@acme/app/screens/roots/home-model';
+import { serverCommerce, serverPage } from '../../lib/storefront-server';
 
-/** The browser's root is the storefront in both development and production. */
+export const metadata: Metadata = { title: { absolute: 'ATELIER | Furniture & Interiors' } };
+
+/**
+ * The storefront home: the published Payload page `home`, its featured
+ * pieces resolved against Medusa, cached under `page:home` (Payload's pages
+ * hook) and `products` (Medusa's product subscriber), so a merchant's publish
+ * shows on the next visit without a rebuild. This replaces the browser-only
+ * read W5 D4 chose for this route (docs/evidence/W5/DECISIONS.md D4, amended
+ * in docs/evidence/REDESIGN/DECISIONS-platform.md P2): the hero, the piece
+ * names, prices and first photographs are in the server HTML. A read that
+ * fails (no database or Medusa at build time) is cached for minutes only, and
+ * the screen reads in the browser meanwhile.
+ */
+async function cachedHome(): Promise<Load<HomeView> | undefined> {
+  'use cache';
+  cacheTag('page:home', 'products');
+  const [page, commerce] = await Promise.all([serverPage('home'), serverCommerce()]);
+  if (page.state === 'error' || !commerce) {
+    cacheLife('minutes');
+    return undefined;
+  }
+  const home = await resolveHome(page, async (handle) => {
+    const product = await commerce.products.byHandle(handle);
+    return product ? homeOffer(product, 'web') : null;
+  });
+  cacheLife(home.state === 'ready' && !home.value.incompleteFeaturedProducts ? 'max' : 'minutes');
+  return home;
+}
+
 export default function Page() {
-  redirect(entryPath('home'));
+  return <Suspense fallback={<PageSkeleton />}><HomeRoute /></Suspense>;
+}
+
+async function HomeRoute() {
+  return <HomeScreen initial={await cachedHome()} />;
 }

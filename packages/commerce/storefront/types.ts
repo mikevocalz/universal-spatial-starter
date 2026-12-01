@@ -12,6 +12,7 @@ export type StoreCart = HttpTypes.StoreCart;
 export type StoreCartLineItem = HttpTypes.StoreCartLineItem;
 export type StoreOrder = HttpTypes.StoreOrder;
 export type StoreRegion = HttpTypes.StoreRegion;
+export type StoreCollection = HttpTypes.StoreCollection;
 export type StoreShippingOption = HttpTypes.StoreCartShippingOption;
 export type StorePaymentCollection = HttpTypes.StorePaymentCollection;
 export type StoreReturn = HttpTypes.StoreReturn;

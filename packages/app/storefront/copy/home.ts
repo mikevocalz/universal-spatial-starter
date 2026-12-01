@@ -9,8 +9,7 @@
 export const homeCopy = {
   heroHeading: 'Furniture made to stay',
   heroBody: 'Sofas, tables and lamps in oak, walnut, travertine and wool, built to order and delivered to the room.',
-  heroAction: 'Explore the Arc Modular Sofa',
-  previousSeedHeroAction: 'Shop the Soft Forms collection',
+  heroAction: 'Shop the Soft Forms collection',
   heroImageAlt: 'A limewashed living room in late-afternoon light, with the Arc Modular Sofa in ivory bouclé and a leather lounge chair',
   leadHeading: 'Six pieces to start with',
   leadAction: 'See the piece',

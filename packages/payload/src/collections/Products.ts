@@ -89,6 +89,23 @@ const slotInModel: Validate = async (value, { req, data }) => {
   return slots.includes(value) ? true : `The model has no material named "${value}". Its materials are: ${slots.join(', ') || 'none'}.`;
 };
 
+/**
+ * B3 is "View in your room" (STORE-CONTRACT.md §5): with no approved model
+ * there is no room view to offer, so the bento is refused until an admin or
+ * merchandiser approves the product's model in 3D models.
+ */
+const roomBentoNeedsModel: Validate = async (value, { req, data }) => {
+  const blocks = Array.isArray(value) ? (value as { blockType?: unknown }[]) : [];
+  if (!blocks.some((block) => block.blockType === 'bento')) return true;
+  const id = idOf((data as { spatialModel?: unknown }).spatialModel);
+  const model = id === undefined
+    ? null
+    : await req.payload.findByID({ collection: 'spatial-models' as never, id, depth: 0, overrideAccess: true, req, select: { status: true } as never }).catch(() => null);
+  return (model as { status?: unknown } | null)?.status === 'approved'
+    ? true
+    : 'A View in your room bento needs an approved 3D model. Assign the model, and ask an admin or merchandiser to approve it in 3D models.';
+};
+
 /** The fields Medusa owns, written only by the sync's service account. */
 /**
  * A mapping's option value must be a Medusa option value id (`optval_…`) on
@@ -296,7 +313,7 @@ export const Products: CollectionConfig = {
         { name: 'slot', type: 'text', required: true, maxLength: 128, validate: slotInModel },
       ],
     },
-    { name: 'layout', type: 'blocks', blocks: PRODUCT_BLOCKS, admin: { description: 'Sections under the buy box.' } },
+    { name: 'layout', type: 'blocks', blocks: PRODUCT_BLOCKS, validate: roomBentoNeedsModel, admin: { description: 'Sections under the buy box. A View in your room bento (B3) needs an approved 3D model.' } },
   ],
   timestamps: true,
 };
