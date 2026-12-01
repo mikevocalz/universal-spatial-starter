@@ -28,6 +28,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/labs/showcase', '/native', '/hybrid', '/game', '/immersive',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
+    '/labs/directions/a', '/labs/directions/a/products/[slug]', '/labs/directions/a/collections/[slug]',
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
     '/search', '/notifications',
     '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
@@ -40,7 +41,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
-  assert.equal(labs.length, 8);
+  assert.equal(labs.length, 11);
   for (const entry of labs.slice(0, 5)) {
     assert.equal(entry.group, 'labs');
     assert.deepEqual(entry.surfaces, ['drawer']);

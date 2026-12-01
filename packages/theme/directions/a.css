@@ -1,0 +1,71 @@
+/* GENERATED from directions/<id>.ts by directions/build.mjs. Do not edit by hand. */
+[data-direction='a'] {
+  --color-bg: light-dark(#F4F5F3, #18191A);
+  --color-surface: light-dark(#F4F5F3, #18191A);
+  --color-surface-raised: light-dark(#FFFFFF, #222326);
+  --color-surface-sunken: light-dark(#E6E8E4, #0F1011);
+  --color-text: light-dark(#111312, #EEEFEC);
+  --color-text-muted: light-dark(#555B55, #A5A9A2);
+  --color-text-secondary: light-dark(#3A3F3B, #C9CCC6);
+  --color-text-inverse: light-dark(#FFFFFF, #18191A);
+  --color-cta: light-dark(#78876B, #A3B394);
+  --color-cta-pressed: light-dark(#5D6D52, #B9C7AC);
+  --color-on-cta: light-dark(#111312, #18191A);
+  --color-accent: light-dark(#3F4C38, #B9C7AC);
+  --color-accent-pressed: light-dark(#111312, #EEEFEC);
+  --color-on-accent: light-dark(#FFFFFF, #18191A);
+  --color-primary: light-dark(#3F4C38, #A3B394);
+  --color-on-primary: light-dark(#FFFFFF, #18191A);
+  --color-structure: light-dark(#78876B, #A3B394);
+  --color-border: light-dark(#CDD1CA, #36383C);
+  --color-border-strong: light-dark(#555B55, #8C9089);
+  --color-focus: light-dark(#5D6D52, #B9C7AC);
+  --font-display: var(--font-anybody), 'Arial', sans-serif;
+  --font-sans: var(--font-anybody), 'Arial', sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'Menlo', monospace;
+}
+
+[data-direction='a'] .scheme-dark, [data-direction='a'].scheme-dark {
+  --color-bg: #18191A;
+  --color-surface: #18191A;
+  --color-surface-raised: #222326;
+  --color-surface-sunken: #0F1011;
+  --color-text: #EEEFEC;
+  --color-text-muted: #A5A9A2;
+  --color-text-secondary: #C9CCC6;
+  --color-text-inverse: #18191A;
+  --color-cta: #A3B394;
+  --color-cta-pressed: #B9C7AC;
+  --color-on-cta: #18191A;
+  --color-accent: #B9C7AC;
+  --color-accent-pressed: #EEEFEC;
+  --color-on-accent: #18191A;
+  --color-primary: #A3B394;
+  --color-on-primary: #18191A;
+  --color-structure: #A3B394;
+  --color-border: #36383C;
+  --color-border-strong: #8C9089;
+  --color-focus: #B9C7AC;
+}
+[data-direction='a'] .scheme-light, [data-direction='a'].scheme-light {
+  --color-bg: #F4F5F3;
+  --color-surface: #F4F5F3;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-sunken: #E6E8E4;
+  --color-text: #111312;
+  --color-text-muted: #555B55;
+  --color-text-secondary: #3A3F3B;
+  --color-text-inverse: #FFFFFF;
+  --color-cta: #78876B;
+  --color-cta-pressed: #5D6D52;
+  --color-on-cta: #111312;
+  --color-accent: #3F4C38;
+  --color-accent-pressed: #111312;
+  --color-on-accent: #FFFFFF;
+  --color-primary: #3F4C38;
+  --color-on-primary: #FFFFFF;
+  --color-structure: #78876B;
+  --color-border: #CDD1CA;
+  --color-border-strong: #555B55;
+  --color-focus: #5D6D52;
+}

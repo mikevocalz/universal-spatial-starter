@@ -1,0 +1,92 @@
+[
+  {
+    "w": 320,
+    "fails": [],
+    "warns": [
+      "No action in the first 320×844 screen (outside the nav). The one action should be visible without scrolling."
+    ],
+    "facts": {
+      "fonts": {
+        "anybody": "56%",
+        "plexMono": "44%"
+      },
+      "sizes": [
+        48,
+        30,
+        24,
+        20,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": null,
+      "hues": [],
+      "boxes": 19,
+      "cardGrids": 0,
+      "defaultIcons": 0
+    }
+  },
+  {
+    "w": 390,
+    "fails": [],
+    "warns": [
+      "No action in the first 390×844 screen (outside the nav). The one action should be visible without scrolling."
+    ],
+    "facts": {
+      "fonts": {
+        "anybody": "56%",
+        "plexMono": "44%"
+      },
+      "sizes": [
+        58.5,
+        30,
+        24,
+        20,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": null,
+      "hues": [],
+      "boxes": 30,
+      "cardGrids": 0,
+      "defaultIcons": 0
+    }
+  },
+  {
+    "w": 1440,
+    "fails": [],
+    "warns": [
+      "No action in the first 1440×900 screen (outside the nav). The one action should be visible without scrolling."
+    ],
+    "facts": {
+      "fonts": {
+        "anybody": "56%",
+        "plexMono": "44%"
+      },
+      "sizes": [
+        216,
+        48,
+        30,
+        24,
+        18,
+        16,
+        14,
+        12
+      ],
+      "body": null,
+      "heroLayering": {
+        "overlap": true,
+        "sideBySide": false,
+        "crossers": 0
+      },
+      "hues": [],
+      "boxes": 30,
+      "cardGrids": 0,
+      "defaultIcons": 0,
+      "focusStops": 26
+    }
+  }
+]

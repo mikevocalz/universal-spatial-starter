@@ -15,7 +15,8 @@
     "./switch": {
       "react-native": "./switch.native.ts",
       "default": "./switch.ts"
-    }
+    },
+    "./directions/*.css": "./directions/*.css"
   },
   "scripts": {
     "lint": "eslint",

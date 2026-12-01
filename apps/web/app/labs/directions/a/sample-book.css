@@ -1,0 +1,17 @@
+/* Direction A's stylesheet: the storefront's Tailwind build plus the
+   direction's theme variant (packages/theme/directions/a.css), scanning only
+   the screens this route renders. */
+@import 'tailwindcss' important;
+@import '@acme/theme/theme.css';
+@import '@acme/theme/directions/a.css';
+@import '../../../base.css';
+
+@source '../../../../../../packages/app/screens/labs/directions/a';
+@source '../../../../../../packages/app/storefront';
+@source '../../../../../../packages/ui/Photo.tsx';
+@source '../../../../../../packages/ui/tw.tsx';
+@source '../../../../../../packages/ui/motion-recipes';
+@source '../../../../../../packages/ui/html';
+@source '../../../../../../packages/ui/ErrorMessage.tsx';
+@source '../../../Document.tsx';
+@source '.';
