@@ -18,6 +18,7 @@ const platformSource = join(root, 'components/Utilities/ViroPlatform.ts');
 const openXRSource = join(root, 'components/Utilities/VRModuleOpenXR.ts');
 const metaTargetingSource = join(root, 'plugins/metaTargeting.ts');
 const canvasContractSource = join(root, 'components/CanvasPanel/nitroCanvas.ts');
+const object3DSource = join(root, 'components/Viro3DObject.tsx');
 
 const platformBody = existsSync(platformSource)
   ? readFileSync(platformSource, 'utf8')
@@ -87,6 +88,13 @@ const hasCanvasLookupV2 =
   existsSync(canvasContractSource) &&
   readFileSync(canvasContractSource, 'utf8').includes('nitro_canvas_lookup_v2');
 
+// The product page and the native configurator fade cloth on one glTF material
+// (packages/spatial/viro-cloth.ts); forks older than 3.3.0-moyo.4 have no
+// per-material override and would recolour the whole model.
+const hasMaterialOverrides =
+  existsSync(object3DSource) &&
+  readFileSync(object3DSource, 'utf8').includes('materialOverrides');
+
 const expoPeers = String(pkg.peerDependencies?.expo ?? '');
 const rnPeers = String(pkg.peerDependencies?.['react-native'] ?? '');
 const sdk58PeerLane =
@@ -102,7 +110,8 @@ const forkCompatible =
   hasOpenXRBridge &&
   hasOpenXRCapabilityProbe &&
   hasMetaVrGlassesTargeting &&
-  hasCanvasLookupV2;
+  hasCanvasLookupV2 &&
+  hasMaterialOverrides;
 
 if (!forkCompatible) {
   console.error(`
@@ -134,6 +143,7 @@ Required fork capabilities:
   VRModuleOpenXR
   typed OpenXR runtime capability probe
   nitro_canvas_lookup_v2 canvas bridge (3.3.0-moyo.0 or later)
+  Viro3DObject materialOverrides (3.3.0-moyo.4 or later)
 `);
   process.exit(1);
 }

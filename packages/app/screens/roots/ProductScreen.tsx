@@ -9,6 +9,7 @@ import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { ModelStage } from '../../content/ModelStage';
+import { useModelCloth } from '../../content/model-cloth';
 import type { Load } from '../../content/load';
 import { SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
@@ -274,6 +275,13 @@ function BeforeYouBuy({ detail, cloth }: { detail: ProductDetail; cloth: Materia
   );
 }
 
+/** The approved model in the native viewer, dressed in the cloth the buy box picked. */
+function ProductModel({ detail, chosen }: { detail: ProductDetail; chosen: Record<string, string> }) {
+  const product = detail.content;
+  const cloth = useModelCloth(product.materialMappings, variantFor(detail, chosen));
+  return product.model ? <ModelStage model={product.model} title={product.title} cloth={cloth} /> : null;
+}
+
 /**
  * A product's page. Payload supplies what the customer reads and sees; Medusa
  * what they pay and what is left (storefront/product-detail.ts). The buy box
@@ -318,7 +326,7 @@ function ProductBody({ detail, material }: { detail: ProductDetail; material?: M
       {product.model ? (
         <Section aria-labelledby="product-model" className="w-full max-w-content-wide gap-3 self-center px-4 pt-20 md:px-10">
           <H2 id="product-model" className={`${display} my-0 text-2xl font-black`}>{product.title}</H2>
-          <ModelStage model={product.model} title={product.title} />
+          <ProductModel detail={detail} chosen={chosen} />
         </Section>
       ) : null}
 

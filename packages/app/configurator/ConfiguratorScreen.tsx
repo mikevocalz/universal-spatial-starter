@@ -1,11 +1,8 @@
 'use client';
 import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
-// Image is used only for its static resolveAssetSource (a Metro asset id to a URI), never rendered.
-// eslint-disable-next-line no-restricted-imports
-import { Image, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
-import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
@@ -15,8 +12,9 @@ import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { ModelStage } from '../content/ModelStage';
+import { tileUrl } from '../content/model-cloth';
 import { photoSource } from '../content/photo-source';
-import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
+import type { ProductView } from '../content/model';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
 import { configuratorCopy as copy } from '../copy/configurator';
 import { lightRig, viroLighting, type LightingSetting } from '../lighting/model';
@@ -38,16 +36,6 @@ const cta =
   'min-h-12 items-center justify-center self-start bg-cta px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const quiet =
   'min-h-12 items-center justify-center self-start border border-border-strong px-7 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
-/** A tile's address for the scene to fetch: the CDN file, else the bundled copy's URL on this platform. */
-function tileUrl(mapping: MaterialMapping): string | null {
-  if (mapping.swatchUrl) return mapping.swatchUrl;
-  const ref: ImageRef | null = mapping.swatch;
-  if (ref?.kind !== 'bundled') return null;
-  const src = imageByKey(ref.key).src;
-  // Native: a Metro asset id, resolved to the packager or embedded file URI.
-  return typeof src === 'number' ? (Image.resolveAssetSource(src)?.uri ?? null) : src.src;
-}
 
 interface ConfiguratorState {
   /** Option id to value, as the product page's buy box holds it. */
@@ -125,9 +113,15 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
   };
   const onBackendChange = useCallback((next: ThreeBackend | null) => store.setState({ backend: next ?? 'none' }), [store]);
 
+  // The Viro viewer (native, and web without WebGPU) reports its cloth through the same
+  // `onCloth` and fades by the same `mix`; the three.js scene is not mounted beside it.
+  const viroCloth = useMemo(
+    () => ({ slots, mix: cloth.mix, clothKey: shownCloth, onCloth: (next: string) => store.setState({ shownCloth: next }) }),
+    [slots, cloth.mix, shownCloth, store],
+  );
   const viroFallback = (body: string) => (
     <View className="gap-3">
-      <ModelStage model={product.model} title={product.title} lighting={viroLight} />
+      <ModelStage model={product.model} title={product.title} lighting={viroLight} cloth={viroCloth} />
       <P className={`${reading} my-0 text-base text-text-muted`}>{body}</P>
     </View>
   );

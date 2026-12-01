@@ -5,6 +5,7 @@ import type { StoreApi } from 'zustand/vanilla';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { isViroAvailable } from './viro-availability';
 import { Viro3DObject, ViroAmbientLight, ViroAnimations, ViroDirectionalLight, ViroNode, ViroScene } from './viro';
+import { useClothOverrides, type ClothStore } from './viro-cloth';
 
 /** An approved product model as the storefront reads it (packages/app/content/model.ts, ApprovedModel). */
 export interface ProductModelSource {
@@ -48,13 +49,17 @@ function registerTurntable() {
  * One product model on a slow turntable, in front of the viewer at true
  * size: the GLB is in metres and `scale` is the merchant's correction, so a
  * 2.9 m sofa reads as 2.9 m. The same scene runs on the Viro Web Renderer and
- * on phones; AR placement (W7) reuses the source and scale.
+ * on phones; AR placement (W7) reuses the source and scale. On phones
+ * `cloth` dresses the model's named materials and fades between picks
+ * (viro-cloth.ts); only the native stage passes it.
  */
-export function ProductModelScene({ model, lighting: lightingStore }: { model: ProductModelSource; lighting?: LightingStore }) {
+export function ProductModelScene({ model, lighting: lightingStore, cloth }: { model: ProductModelSource; lighting?: LightingStore; cloth?: ClothStore }) {
   const store = useInstanceStore(() => ({ ready: false }));
   const ready = useStore(store, (state) => state.ready);
   const fallback = useInstanceStore<{ lighting: ViroLighting | null }>(() => ({ lighting: null }));
   const light = useStore(lightingStore ?? fallback, (state) => state.lighting) ?? STUDIO_LIGHTING;
+  // The picked cloth on the model's named materials (react-viro materialOverrides, iOS and Android).
+  const materialOverrides = useClothOverrides(cloth);
   useEffect(() => {
     if (!isViroAvailable()) return;
     registerTurntable();
@@ -73,6 +78,7 @@ export function ProductModelScene({ model, lighting: lightingStore }: { model: P
           position={[x, y, z]}
           rotation={[...model.rotation]}
           scale={[model.scale, model.scale, model.scale]}
+          materialOverrides={materialOverrides}
         />
       </ViroNode>
     </ViroScene>
