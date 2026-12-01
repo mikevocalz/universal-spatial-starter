@@ -6,10 +6,11 @@ import {
   NAV_REGISTRY,
   drawerSections,
   featureFlags,
-  isInTabStack,
+  nativeRootScreens,
+  nativeToolbarActions,
   navigationFor,
   registryProblems,
-  tabStackScreens,
+  nestedStackScreens,
   type NavContext,
   type NavEntry,
 } from './registry.ts';
@@ -22,17 +23,20 @@ test('the shipped registry is well formed', () => {
   assert.deepEqual(registryProblems(), []);
 });
 
-test('live routes: the starter labs, the W1 direction renders, the five tab roots, the three header actions, the account sign-in screens, membership, Analytics and privacy and the product page', () => {
+test('live routes cover the ATELIER storefront, rooms, design services and account', () => {
   const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
-    '/shop', '/spaces', '/showroom', '/inbox', '/account',
-    '/search', '/bag', '/notifications',
+    '/home', '/shop', '/spaces', '/wishlist', '/bag',
+    '/search', '/notifications',
+    '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
+    '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
     '/account/membership', '/account/membership/plans',
     '/account/privacy',
-    '/products/[slug]',
+    '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
+    '/checkout', '/checkout/confirm-order', '/consultations/[id]/call',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
   assert.equal(labs.length, 8);
@@ -44,7 +48,10 @@ test('live routes: the starter labs, the W1 direction renders, the five tab root
     assert.deepEqual(entry.surfaces, ['stack']);
     assert.deepEqual(entry.apps, ['web']);
   }
-  for (const entry of live.filter((e) => !e.flag)) assert.deepEqual(entry.apps, ['mobile', 'web'], entry.id);
+  for (const entry of live.filter((e) => !e.flag)) {
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar';
+    assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : ['mobile', 'web'], entry.id);
+  }
 });
 
 test('tab entries carry no gate, because native tabs are static', () => {
@@ -67,10 +74,10 @@ test('every live route names the Payload global that will hold its copy', () => 
 test('labs is on in development and off in production', () => {
   assert.equal(featureFlags({ production: false }).labs, true);
   assert.equal(featureFlags({ production: true }).labs, false);
-  assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
-  assert.deepEqual(navigationFor('drawer', prod), []);
-  assert.deepEqual(ids(navigationFor('tab', prod)), ['shop', 'spaces', 'showroom', 'inbox', 'account']);
-  assert.deepEqual(drawerSections(prod), []);
+  assert.deepEqual(ids(navigationFor('drawer', dev)), ['labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive', 'account', 'inbox']);
+  assert.deepEqual(ids(navigationFor('drawer', prod)), ['account', 'inbox']);
+  assert.deepEqual(ids(navigationFor('tab', prod)), ['home', 'shop', 'spaces', 'wishlist', 'bag']);
+  assert.deepEqual(drawerSections(prod).map((section) => [section.id, ids(section.entries)]), [['customer', ['account', 'inbox']]]);
 });
 
 test('planned routes reach no nav surface, whatever the flags or session', () => {
@@ -87,14 +94,14 @@ test('planned routes reach no nav surface, whatever the flags or session', () =>
 
 test('the spec destinations are listed on the right surfaces, in order', () => {
   const on = (surface: string) => NAV_REGISTRY.filter((entry) => (entry.surfaces as readonly string[]).includes(surface)).map((entry) => entry.label);
-  assert.deepEqual(on('rail'), ['Shop', 'Spaces', 'Showroom', 'Inbox', 'Account']);
+  assert.deepEqual(on('rail'), ['Home', 'Shop', 'Studio', 'Saved', 'Bag']);
   assert.deepEqual(on('tab'), on('rail'));
-  assert.ok(on('tab').length <= MAX_TABS);
-  assert.deepEqual(on('action'), ['Search', 'Shopping bag', 'Notifications']);
+  assert.equal(on('tab').length, MAX_TABS);
+  assert.deepEqual(on('action'), ['Search']);
   const group = (id: string) => NAV_REGISTRY.filter((entry) => 'group' in entry && entry.group === id).map((entry) => entry.label);
-  assert.deepEqual(group('shopping'), ['Wishlist', 'My orders', 'Track delivery', 'Returns and exchanges', 'Material samples', 'Recently viewed']);
+  assert.deepEqual(group('shopping'), ['My orders', 'Track delivery', 'Returns and exchanges', 'Material samples', 'Recently viewed']);
   assert.deepEqual(group('design'), ['Consultations', 'My quotes', 'Store locator', 'Studio+']);
-  assert.deepEqual(group('customer'), ['Gift cards', 'Customer care', 'Settings']);
+  assert.deepEqual(group('customer'), ['Account', 'Inbox', 'Gift cards', 'Customer care', 'Settings']);
   assert.deepEqual(DRAWER_GROUPS.map((g) => g.id), ['shopping', 'design', 'customer', 'labs']);
 });
 
@@ -147,8 +154,8 @@ test('registryProblems catches malformed entries', () => {
   }
 });
 
-test('the sign-in and account screens sit in the Account tab stack, not the root stack', () => {
-  assert.deepEqual(tabStackScreens('account'), [
+test('the sign-in and account screens stay in the pushed Account stack, not the tab or root stack', () => {
+  assert.deepEqual(nestedStackScreens('account'), [
     { name: 'sign-in', title: 'Sign in' },
     { name: 'sign-up', title: 'Create an account' },
     { name: 'verify-email', title: 'Check your email' },
@@ -158,8 +165,22 @@ test('the sign-in and account screens sit in the Account tab stack, not the root
     { name: 'membership/plans', title: 'Studio+' },
     { name: 'privacy', title: 'Analytics and privacy' },
   ]);
-  assert.equal(isInTabStack('/account/sign-in'), true);
-  assert.equal(isInTabStack('/account'), false);
-  assert.equal(isInTabStack('/bag'), false);
-  assert.deepEqual(tabStackScreens('shop'), []);
+  assert.deepEqual(nestedStackScreens('shop'), []);
+  assert.deepEqual(nestedStackScreens('inbox'), [{ name: '[id]', title: 'Conversation' }]);
+  assert.deepEqual(nestedStackScreens('showroom'), [{ name: '[slug]', title: 'Showroom room' }]);
+  assert.deepEqual(nestedStackScreens('spaces'), [
+    { name: '[id]', title: 'Room project' },
+    { name: 'measure', title: 'Measure a room' },
+  ]);
+  const root = nativeRootScreens();
+  assert.deepEqual(root.filter((screen) => !screen.headerShown).map((screen) => screen.name), ['account', 'inbox', 'showroom']);
+  assert.ok(root.every((screen) => !/^(home|shop|spaces|wishlist|bag)(?:\/|$)|^(account|inbox|showroom)\//.test(screen.name)));
+});
+
+test('native Home actions are real routes, with no Bag or Notifications action', () => {
+  for (const session of [null, { roles: [] }]) {
+    assert.deepEqual(ids(nativeToolbarActions('home', { flags: prod.flags, session })), ['search']);
+  }
+  // Preserve existing links until Notifications has a real feed to open.
+  assert.ok(nativeRootScreens().some((route) => route.name === 'notifications'));
 });

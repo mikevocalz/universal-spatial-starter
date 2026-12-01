@@ -4,11 +4,11 @@ import { Suspense, lazy, useEffect, useState, useSyncExternalStore, type Compone
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { breakpoints } from '@acme/theme';
-import { Bell, Box, Compass, Gamepad2, Heart, Layers, LayoutGrid, Menu, MessageCircle, Navigation, Package, Pin, PinOff, Search, ShoppingBag, Sofa, Star, Truck, Undo2, User, Video, X } from '@acme/ui/icons';
+import { Bell, Box, Gamepad2, Heart, Home, Layers, LayoutGrid, Menu, MessageCircle, Navigation, Package, Pin, PinOff, Search, ShoppingBag, Sofa, Star, Truck, Undo2, User, Video, X } from '@acme/ui/icons';
 import { H2, H3, Header, Main, Nav, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import type { LiveNavIcon, NavEntry } from '../../navigation/registry';
-import { selectedEntryId, type ShellModel } from '../../navigation/shell-model';
+import { navigationBadges, selectedEntryId, type ShellModel } from '../../navigation/shell-model';
 import { useShellStore } from '../../navigation/shell-store';
 import { useBagCount } from '../../storefront/bag';
 
@@ -21,7 +21,7 @@ interface IconProps {
 type IconComponent = ComponentType<IconProps>;
 
 /** Every icon a live entry names; a newly live entry fails typecheck here until its glyph is mapped. */
-const ICONS: Record<LiveNavIcon, IconComponent> = { Star, Box, Layers, Gamepad2, Navigation, Sofa, LayoutGrid, Compass, MessageCircle, User, Search, ShoppingBag, Bell, Heart, Package, Truck, Undo2, Video };
+const ICONS: Record<LiveNavIcon, IconComponent> = { Star, Box, Layers, Gamepad2, Navigation, Sofa, LayoutGrid, Home, MessageCircle, User, Search, ShoppingBag, Bell, Heart, Package, Truck, Undo2, Video };
 
 /** A registry entry's glyph. The lookup reads a module-level map, so each icon component keeps one identity. */
 function NavIcon({ entry, ...props }: IconProps & { entry: NavEntry }) {
@@ -31,6 +31,10 @@ function NavIcon({ entry, ...props }: IconProps & { entry: NavEntry }) {
 
 type Model = ShellModel;
 const everyEntry = (model: Model) => [...model.rail, ...model.actions, ...model.drawer.flatMap((section) => section.entries)];
+function markConsentDock(node: unknown) {
+  if (node instanceof HTMLElement) node.setAttribute('data-consent-dock-ready', 'true');
+}
+
 const MENU_ID = 'site-menu';
 
 /**
@@ -74,17 +78,10 @@ function bagLabel(count: number) {
 }
 
 function HeaderAction({ entry }: { entry: NavEntry }) {
-  const count = useBagCount();
-  const isBag = entry.id === 'bag';
   return (
     <Link href={entry.path}>
-      <View aria-label={isBag ? bagLabel(count) : entry.label} className={`relative ${ICON_LINK}`}>
+      <View aria-label={entry.label} className={`relative ${ICON_LINK}`}>
         <NavIcon entry={entry} size={22} strokeWidth={1.75} className="text-text" />
-        {isBag && count > 0 ? (
-          <View aria-hidden className="absolute right-1 top-1 h-5 min-w-5 items-center justify-center bg-cta px-1">
-            <Text className="font-sans text-xs font-semibold tabular-nums text-on-cta">{count}</Text>
-          </View>
-        ) : null}
       </View>
     </Link>
   );
@@ -106,12 +103,17 @@ function MenuButton({ expanded, pinnedVisible, onPress }: { expanded: boolean; p
 }
 
 /** One rail or tab destination: icon over label, the selected one marked for sight and for assistive tech. */
-function Destination({ entry, selected, layout }: { entry: NavEntry; selected: boolean; layout: 'rail' | 'tab' }) {
+function Destination({ entry, selected, layout, count }: { entry: NavEntry; selected: boolean; layout: 'rail' | 'tab'; count?: number }) {
   return (
-    <Link href={entry.path} aria-current={selected ? 'page' : undefined}>
+    <Link href={entry.path} aria-current={selected ? 'page' : undefined} aria-label={entry.badge === 'bagCount' ? bagLabel(count ?? 0) : undefined}>
       <View className={`items-center justify-center gap-1 ${layout === 'rail' ? 'min-h-14 w-full py-1' : 'min-h-14 flex-1'} ${LINK_RING}`}>
-        <View className={`h-8 w-14 items-center justify-center ${selected ? 'bg-cta/15' : ''}`}>
+        <View className={`relative h-8 w-14 items-center justify-center ${selected ? 'bg-cta/15' : ''}`}>
           <NavIcon entry={entry} size={22} strokeWidth={selected ? 2.25 : 1.75} className={selected ? 'text-accent' : 'text-text-muted'} />
+          {count ? (
+            <View aria-hidden className="absolute right-0 top-0 min-h-4 min-w-4 items-center justify-center bg-cta px-1">
+              <Text className="font-sans text-xs font-semibold tabular-nums text-on-cta">{count}</Text>
+            </View>
+          ) : null}
         </View>
         <Text numberOfLines={1} className={`font-sans text-xs ${selected ? 'font-semibold text-text' : 'text-text-muted'}`}>
           {layout === 'tab' ? (entry.shortLabel ?? entry.label) : entry.label}
@@ -203,7 +205,11 @@ const useOnClient = () => useSyncExternalStore(subscribeNothing, () => true, () 
  * there keeps the navigation registry out of the browser: the client gets the
  * entries this shell shows, as RSC data.
  */
-export function WebShell({ model, children }: { model: ShellModel; children: ReactNode }) {
+export function WebShell({ model: anonymous, signedInModel, children }: { model: ShellModel; signedInModel?: ShellModel; children: ReactNode }) {
+  const signedIn = useShellStore((s) => s.signedIn);
+  const model = signedIn ? signedInModel ?? anonymous : anonymous;
+  const bagCount = useBagCount();
+  const badges = navigationBadges(model.tabs, { bagCount });
   const hasDrawer = model.drawer.length > 0;
   const pathname = usePathname() ?? '/';
   const menuOpen = useShellStore((s) => s.menuOpen);
@@ -256,7 +262,7 @@ export function WebShell({ model, children }: { model: ShellModel; children: Rea
                 <MenuButton expanded={menuExpanded} pinnedVisible={pinnedVisible} onPress={onMenuPress} />
               </View>
             ) : null}
-            <Link href="/shop">
+            <Link href="/home">
               <View aria-label={navigationCopy.brandLink} className={`min-h-11 justify-center px-2 ${LINK_RING}`}>
                 <Text className="font-display text-xl font-bold text-text">{navigationCopy.brand}</Text>
               </View>
@@ -273,31 +279,31 @@ export function WebShell({ model, children }: { model: ShellModel; children: Rea
         </Main>
         {/* The consent prompt docks here, between the page and the tab bar, so it covers neither. apps/web/app/consent-docked.tsx
             portals into this id; a literal, so the lazy prompt chunk shares no module with the shell (consent-dock.test.ts). */}
-        <View id="consent-dock" className="shrink-0" />
+        <View id="consent-dock" ref={markConsentDock} className="shrink-0" />
         <Nav
           aria-label={navigationCopy.primaryNav}
-          data-shell="tabs"
+          {...({ dataSet: { shell: 'tabs' } } as object)}
           className="shrink-0 flex-row border-t border-border bg-surface-raised pb-[env(safe-area-inset-bottom)] expanded:hidden"
         >
           {model.tabs.map((entry) => (
-            <Destination key={entry.id} entry={entry} selected={entry.id === selectedId} layout="tab" />
+            <Destination key={entry.id} entry={entry} selected={entry.id === selectedId} count={badges[entry.id]} layout="tab" />
           ))}
         </Nav>
       </View>
       <Nav
         aria-label={navigationCopy.primaryNav}
-        data-shell="rail"
+        {...({ dataSet: { shell: 'rail' } } as object)}
         className="hidden h-full w-20 shrink-0 flex-col border-l border-border bg-surface-raised pt-5 expanded:flex"
       >
         <View className="min-h-0 flex-1 overflow-y-auto">
-          <View data-shell="rail-primary" className="mt-auto w-full gap-2 px-1">
+          <View {...({ dataSet: { shell: 'rail-primary' } } as object)} className="mt-auto w-full gap-2 px-1">
             {model.rail.map((entry) => (
-              <Destination key={entry.id} entry={entry} selected={entry.id === selectedId} layout="rail" />
+              <Destination key={entry.id} entry={entry} selected={entry.id === selectedId} count={badges[entry.id]} layout="rail" />
             ))}
           </View>
         </View>
         {hasDrawer ? (
-          <View data-shell="rail-menu" className="shrink-0 items-center pb-[calc(var(--spacing)*5+env(safe-area-inset-bottom))] pt-10">
+          <View {...({ dataSet: { shell: 'rail-menu' } } as object)} className="shrink-0 items-center pb-[calc(var(--spacing)*5+env(safe-area-inset-bottom))] pt-10">
             <MenuButton expanded={menuExpanded} pinnedVisible={pinnedVisible} onPress={onMenuPress} />
           </View>
         ) : (

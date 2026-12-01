@@ -1,7 +1,6 @@
-import { useColorScheme, useWindowDimensions } from 'react-native';
+import { useColorScheme } from 'react-native';
 import { navChrome } from '@acme/theme';
 import { useSafeInsets } from '@acme/ui';
-import { View } from '@acme/ui/tw';
 import { nativeNavTint } from './native-nav';
 import type { NativeNavigationHost, NativeNavProps } from './native-nav.types';
 import { NativeDrawer } from './NativeDrawer.ios';
@@ -17,24 +16,23 @@ const EXPANDED_RAIL_WIDTH = Number.parseFloat(navChrome.railExpanded);
  * added again; elsewhere the rail grows by the trailing inset and the SwiftUI
  * view pads it once (RailColumn.swift).
  *
- * The drawer hangs off the column's left edge and spans the rest of the
- * window, so it opens from the left over the content and never over the rail.
+ * The drawer is a sibling overlay over the content column only, so the drawer
+ * can receive touches across that column without covering the rail.
  *
  * Both take the ATELIER tint for the scheme on screen, so the selected item
  * matches the kit controls (KitHost.ios.tsx) instead of the system accent.
  */
 function Navigation(props: NativeNavProps) {
-  const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeInsets();
   const tint = nativeNavTint(useColorScheme() === 'dark' ? 'dark' : 'light');
   const railWidth = props.rail
     ? props.hardwareWidth || (props.expanded ? EXPANDED_RAIL_WIDTH : RAIL_WIDTH) + insets.right
     : 0;
   return (
-    <View style={{ width: railWidth, direction: 'ltr' }} className="relative h-full shrink-0">
-      <NativeRail {...props} tint={tint} style={{ flex: 1 }} />
-      <NativeDrawer {...props} tint={tint} style={{ position: 'absolute', top: 0, bottom: 0, right: '100%', width: Math.max(windowWidth - railWidth, 0) }} />
-    </View>
+    <>
+      <NativeRail {...props} tint={tint} style={{ width: railWidth, alignSelf: 'stretch', flexShrink: 0 }} />
+      <NativeDrawer {...props} tint={tint} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: railWidth, zIndex: 1 }} />
+    </>
   );
 }
 

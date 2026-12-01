@@ -7,11 +7,10 @@
  *
  * Imports types and constants only, so Node's test runner can load it.
  */
-import type { NavEntryId } from './registry.ts';
 import { RAIL_SPACING, type NativeNavItem, type NativeNavProps, type NativeNavSection } from './native-nav.types.ts';
 
 export interface NativeNavItemRecord {
-  readonly id: NavEntryId;
+  readonly id: string;
   readonly label: string;
   readonly shortLabel?: string;
   /** SF Symbol name. */
@@ -60,7 +59,7 @@ export interface NativeSelectEvent {
  * given are dropped rather than cast, so a stale native event cannot navigate
  * to an entry the current context hides.
  */
-export function selectedId(event: NativeSelectEvent, known: readonly NativeNavItem[]): NavEntryId | null {
+export function selectedId(event: NativeSelectEvent, known: readonly NativeNavItem[]): string | null {
   return known.find((item) => item.id === event.nativeEvent.id)?.id ?? null;
 }
 

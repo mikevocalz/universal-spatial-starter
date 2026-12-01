@@ -5,7 +5,7 @@
  */
 import { MATERIAL_ROLES, SWIFTUI_COLORS, roleHex } from '@acme/theme';
 import { NAV_SYMBOLS, isNavSymbolName } from './nav-symbols.ts';
-import type { DrawerSection, NavEntry, NavEntryId } from './registry.ts';
+import type { DrawerSection, NavEntry } from './registry.ts';
 import type { NativeNavItem, NativeNavProps, NativeNavSection } from './native-nav.types.ts';
 
 /**
@@ -19,7 +19,7 @@ export function toNativeNavItems(entries: readonly NavEntry[]): NativeNavItem[] 
     .filter((entry) => entry.status === 'live')
     .map((entry) => {
       if (!isNavSymbolName(entry.icon)) throw new Error(`Navigation entry "${entry.id}" has no symbol for icon "${entry.icon ?? ''}"`);
-      const item: NativeNavItem = { id: entry.id as NavEntryId, label: entry.label, symbol: NAV_SYMBOLS[entry.icon] };
+      const item: NativeNavItem = { id: entry.id, label: entry.label, symbol: NAV_SYMBOLS[entry.icon] };
       return entry.shortLabel ? { ...item, shortLabel: entry.shortLabel } : item;
     });
 }
@@ -32,10 +32,10 @@ export function toNativeNavSections(sections: readonly DrawerSection[]): NativeN
 }
 
 /** The id of the entry whose route contains `pathname`, longest match first. */
-export function selectedNavId(entries: readonly Pick<NavEntry, 'id' | 'path'>[], pathname: string): NavEntryId | null {
+export function selectedNavId(entries: readonly Pick<NavEntry, 'id' | 'path'>[], pathname: string): string | null {
   const matches = entries.filter((entry) => (entry.path === '/' ? pathname === '/' : pathname === entry.path || pathname.startsWith(`${entry.path}/`)));
   matches.sort((a, b) => b.path.length - a.path.length);
-  return (matches[0]?.id as NavEntryId | undefined) ?? null;
+  return matches[0]?.id ?? null;
 }
 
 /** What the Android host sends per item: the item with its Material Symbol name, its badge and the badge's spoken form. */

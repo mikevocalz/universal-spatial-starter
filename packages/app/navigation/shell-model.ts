@@ -15,15 +15,14 @@ import {
   type DrawerSection,
   type NavContext,
   type NavEntry,
-  type NavEntryId,
 } from './registry.ts';
 
 export interface ShellModel {
   /** NativeTabs triggers and web bottom tabs. */
   readonly tabs: readonly NavEntry[];
-  /** Rail destinations; the same five as the tabs. */
+  /** Rail destinations, in the same order as tabs. */
   readonly rail: readonly NavEntry[];
-  /** Header actions: search, bag, notifications (when signed in). */
+  /** Header actions: search and notifications (when signed in). */
   readonly actions: readonly NavEntry[];
   /** Drawer groups, empty ones removed. */
   readonly drawer: readonly DrawerSection[];
@@ -81,7 +80,7 @@ export function shellSurfaces({
  * entry path that prefixes it (`/spaces/12` selects Spaces). `/` only matches
  * itself. Dynamic segments match any one segment.
  */
-export function selectedEntryId(pathname: string, entries: readonly NavEntry[]): NavEntryId | null {
+export function selectedEntryId(pathname: string, entries: readonly NavEntry[]): string | null {
   const parts = trimmed(pathname).split('/');
   let best: NavEntry | null = null;
   let bestLength = -1;
@@ -94,7 +93,7 @@ export function selectedEntryId(pathname: string, entries: readonly NavEntry[]):
       bestLength = pattern.length;
     }
   }
-  return (best?.id as NavEntryId | undefined) ?? null;
+  return best?.id ?? null;
 }
 
 const trimmed = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
@@ -102,7 +101,7 @@ const trimmed = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : 
 function toNativeItem(entry: NavEntry): NativeNavItem {
   if (!isNavSymbolName(entry.icon)) throw new Error(`${entry.id}: icon ${entry.icon} has no entry in NAV_SYMBOLS`);
   return {
-    id: entry.id as NavEntryId,
+    id: entry.id,
     label: entry.label,
     ...(entry.shortLabel ? { shortLabel: entry.shortLabel } : {}),
     symbol: NAV_SYMBOLS[entry.icon],
@@ -115,4 +114,18 @@ export function nativeNavModel(model: ShellModel): { items: readonly NativeNavIt
     items: model.rail.map(toNativeItem),
     drawerSections: model.drawer.map((section) => ({ id: section.id, label: section.label, items: section.entries.map(toNativeItem) })),
   };
+}
+
+/** Positive counts by configured entry ID, independent of the buyer's route names. */
+export function navigationBadges(
+  entries: readonly NavEntry[],
+  values: Readonly<Partial<Record<NonNullable<NavEntry['badge']>, number>>>,
+): Readonly<Partial<Record<string, number>>> {
+  const badges: Partial<Record<string, number>> = Object.create(null);
+  for (const { id, badge } of entries) {
+    if (!badge) continue;
+    const count = values[badge];
+    if (typeof count === 'number' && Number.isFinite(count) && count >= 1) badges[id] = Math.floor(count);
+  }
+  return badges;
 }

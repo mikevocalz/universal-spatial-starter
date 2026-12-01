@@ -6,7 +6,7 @@ import { AnalyticsRoot } from "@acme/analytics/client";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
-import { NAV_REGISTRY, isInTabStack } from "@acme/app/navigation/registry";
+import { nativeRootScreens } from "@acme/app/navigation/registry";
 import { NativeShell } from "@acme/app/screens/shell/NativeShell";
 import { SafeAreaProvider } from "@acme/app/providers/safe-area";
 import { RecoveryScreen } from "@acme/app/screens/RecoveryScreen";
@@ -27,18 +27,7 @@ const GestureRoot = withUniwind(GestureHandlerRootView);
 /** The tabs sit under every other screen, so a deep link to a pushed screen still has a way back. */
 export const unstable_settings = { initialRouteName: "(tabs)" };
 
-/**
- * Screens pushed over the tabs (header actions and labs), titled from the
- * registry. Screens under a tab's path (the account sign-in screens) belong
- * to that tab's own stack and are registered there.
- */
-const PUSHED = NAV_REGISTRY.filter(
-  (entry) =>
-    entry.status === "live" &&
-    (entry.apps as readonly string[]).includes("mobile") &&
-    !(entry.surfaces as readonly string[]).includes("tab") &&
-    !isInTabStack(entry.path),
-).map((entry) => ({ name: entry.path === "/" ? "index" : entry.path.slice(1), title: entry.label }));
+const PUSHED = nativeRootScreens();
 
 /**
  * Shown in place of a route that threw while rendering. Sentry's wrapper
@@ -72,7 +61,7 @@ function RootLayout() {
               <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 {PUSHED.map((screen) => (
-                  <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title }} />
+                  <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title, headerShown: screen.headerShown }} />
                 ))}
               </Stack>
             </NativeShell>
