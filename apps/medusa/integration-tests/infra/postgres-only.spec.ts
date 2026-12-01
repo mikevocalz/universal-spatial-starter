@@ -169,7 +169,12 @@ describe("2. payment and webhook idempotency", () => {
       order: await sql(cluster.database, `select status, version, updated_at from "order" where id = $1`, [order]),
       session: await sql(cluster.database, `select status, authorized_at from payment_session where id = $1`, [sessionId]),
     })
-    const before = await snapshot()
+    // The asynchronous workflow creates the order link before the payment is
+    // persisted. Wait for both records before snapshotting the original delivery.
+    const before = await until("the payment from the original webhook", async () => {
+      const state = await snapshot()
+      return state.payments.length ? state : undefined
+    }, 90_000)
     expect(before.orders).toBe(1)
     expect(before.payments).toHaveLength(1)
 
