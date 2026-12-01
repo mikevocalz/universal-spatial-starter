@@ -5,7 +5,7 @@ import { Input, View } from '@acme/ui/html/host';
 
 /** Single-value text fields only. Keep Payload's field state, validation and access control. */
 export function SemanticTextField({ field, path, readOnly, validate, inputRef }: TextFieldClientProps) {
-  const { value, setValue, showError, errorMessage, disabled, path: currentPath, customComponents } = useField<string>({ potentiallyStalePath: path, validate });
+  const { value, setValue, showError, errorMessage, disabled, path: currentPath, customComponents } = useField<string>({ potentiallyStalePath: path, validate: validate ? (next, context) => validate(next, { ...field, ...context } as Parameters<NonNullable<TextFieldClientProps['validate']>>[1]) : undefined });
   const actualPath = currentPath || path;
   const id = 'field-' + actualPath.replace(/\./g, '__');
   const locked = Boolean(readOnly || field.admin?.readOnly || disabled);

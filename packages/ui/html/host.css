@@ -42,3 +42,11 @@
 .acme-admin .acme-fieldset { min-width:0; margin:0; border:1px solid var(--acme-admin-border); border-radius:.375rem; padding:.75rem; display:grid; gap:.75rem; }
 .acme-admin .acme-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
 .acme-admin .acme-code { min-height:12rem; padding:.75rem; font-family:ui-monospace,monospace; font-size:.875rem; resize:vertical; }
+
+.acme-admin .acme-content-list { display:grid; gap:.5rem; padding:0; list-style:none; margin:0; }
+.acme-admin .acme-content-row { padding:.75rem; border:1px solid var(--acme-admin-border); border-radius:.375rem; }
+.acme-admin .acme-drag-handle { cursor:grab; flex:1; }
+.acme-admin .acme-diff { font-family:ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.acme-admin .acme-diff-add { color:var(--color-success,var(--color-text-success,inherit)); }
+.acme-admin .acme-diff-remove { color:var(--color-danger,var(--color-text-danger,inherit)); }
+.acme-admin :is(textarea,input,select,button):focus-visible { outline:2px solid var(--color-focus,currentColor); outline-offset:2px; }

@@ -12,8 +12,8 @@ export function DateRangePicker({ value, onChange, minimumDate, maximumDate, dis
 }) {
   return <Fieldset className="acme-admin acme-fieldset" disabled={disabled}>
     <Legend>Date range</Legend>
-    <CalendarDatePicker label="Start date" value={value.start} minimumDate={minimumDate} maximumDate={value.end || maximumDate} onChange={(start) => onChange({ ...value, start })} />
-    <CalendarDatePicker label="End date" value={value.end} minimumDate={value.start || minimumDate} maximumDate={maximumDate} onChange={(end) => onChange({ ...value, end })} />
+    <CalendarDatePicker label="Start date" value={value.start} minimumDate={minimumDate} maximumDate={value.end && maximumDate ? (value.end < maximumDate ? value.end : maximumDate) : value.end || maximumDate} onChange={(start) => onChange({ ...value, start })} />
+    <CalendarDatePicker label="End date" value={value.end} minimumDate={value.start && minimumDate ? (value.start > minimumDate ? value.start : minimumDate) : value.start || minimumDate} maximumDate={maximumDate} onChange={(end) => onChange({ ...value, end })} />
   </Fieldset>;
 }
 
