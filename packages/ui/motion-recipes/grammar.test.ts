@@ -13,6 +13,7 @@ import {
   drawerMotion,
   imageRevealMotion,
   materialBlendMotion,
+  mediaFrameMotion,
   pageMotionLimits,
   pageMotionProblems,
   reducedRest,
@@ -47,6 +48,9 @@ test('every duration in the grammar is a kinetic token', () => {
     drawerMotion,
     disclosureMotion,
     scrollHeroMotion,
+    mediaFrameMotion.editorial,
+    mediaFrameMotion.gallery,
+    mediaFrameMotion.card,
   ];
   for (const motion of all) {
     for (const track of motion.tracks) assert.ok(tokens.has(track.durationMs), `${motion.id}: ${track.durationMs}ms is not a token`);
@@ -151,3 +155,12 @@ test('pinned scroll on a page totals at most 2.5 viewport heights', () => {
   assert.match(problem ?? '', /pinned scroll runs 3 viewport heights/);
 });
 
+
+test('media frames settle the photograph to rest, and a card pushes in and back', () => {
+  assert.deepEqual(start(mediaFrameMotion.editorial).image, { scale: kineticMotion.scale.imageSettle });
+  assert.deepEqual(end(mediaFrameMotion.editorial).image, { scale: 1 });
+  assert.deepEqual(end(mediaFrameMotion.gallery).image, { scale: 1 });
+  assert.deepEqual(start(mediaFrameMotion.card).image, { scale: 1 });
+  assert.deepEqual(end(mediaFrameMotion.card).image, { scale: kineticMotion.scale.imageSettle });
+  for (const id of ['media-editorial', 'media-gallery', 'media-card'] as const) assert.equal(reducedRest[id], 'finish');
+});

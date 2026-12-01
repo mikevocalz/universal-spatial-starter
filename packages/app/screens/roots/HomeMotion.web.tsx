@@ -1,11 +1,9 @@
 'use client';
 
 import { useEffect, useRef, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
-import { compileMotion, defineMotion } from 'kinetrell/core';
-import { kineticMotion } from '@acme/theme';
 import { createGsapTimeline } from 'kinetrell/web/gsap';
 import { useBrowserReducedMotion } from 'kinetrell/web/react';
-import { compiledSwatchCrossfade } from '@acme/ui/motion-recipes';
+import { compiledMediaEditorial, compiledSwatchCrossfade } from '@acme/ui/motion-recipes';
 import { View } from '@acme/ui/tw';
 
 // React Native Web forwards dataSet to data-*; Expo's portable View type omits it.
@@ -14,18 +12,12 @@ const MotionView: ComponentType<ComponentProps<typeof View> & {
 }> = View;
 
 // The lead photograph is never covered or hidden while the animation loads.
-const editorialSettle = compileMotion(defineMotion({
-  id: 'atelier-editorial-settle',
-  initial: { photo: { scale: kineticMotion.scale.imageSettle } },
-  tracks: [{ target: 'photo', to: { scale: 1 }, durationMs: kineticMotion.duration.narrative, ease: kineticMotion.ease.enter }],
-}));
-
 export function HomeEditorialMotion({ children, className }: { children: ReactNode; className: string }) {
   const image = useRef<HTMLDivElement>(null);
   const reduced = useBrowserReducedMotion('system');
   useEffect(() => {
     if (!image.current || reduced) return;
-    const timeline = createGsapTimeline(editorialSettle, { photo: image.current }, { paused: true });
+    const timeline = createGsapTimeline(compiledMediaEditorial, { image: image.current }, { paused: true });
     timeline.play();
     return () => timeline.revert();
   }, [reduced]);

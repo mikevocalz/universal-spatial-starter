@@ -95,6 +95,34 @@ export const imageRevealMotion = /*#__PURE__*/ defineMotion({
 });
 
 /**
+ * Storefront photograph frames, played on the picture inside a clipped frame
+ * (target `image`). `editorial`: a lead or editorial photograph settles from
+ * slightly large as it arrives (the home's editorial photograph plays it on
+ * load as the page's one entrance). `gallery`: the product page's main photo
+ * settles when the shopper picks another view. `card`: a catalog card's photo
+ * pushes in on hover or keyboard focus and plays back on leave.
+ */
+export const mediaFrameMotion = {
+  editorial: /*#__PURE__*/ defineMotion({
+    id: 'media-editorial',
+    initial: { image: { scale: k.scale.imageSettle } },
+    tracks: [{ target: 'image', to: { scale: 1 }, durationMs: k.duration.narrative, ease: k.ease.enter }],
+  }),
+  gallery: /*#__PURE__*/ defineMotion({
+    id: 'media-gallery',
+    initial: { image: { scale: k.scale.imageSettle } },
+    tracks: [{ target: 'image', to: { scale: 1 }, durationMs: k.duration.standard, ease: k.ease.settle }],
+  }),
+  card: /*#__PURE__*/ defineMotion({
+    id: 'media-card',
+    initial: { image: { scale: 1 } },
+    tracks: [{ target: 'image', to: { scale: k.scale.imageSettle }, durationMs: k.duration.standard, ease: k.ease.enter }],
+  }),
+} as const;
+
+export type MediaFrame = keyof typeof mediaFrameMotion;
+
+/**
  * The newly chosen swatch's photo fading in over the previous one. `settled`
  * is the layer underneath (or the only layer at rest): it holds full opacity
  * so a layer can change role without remounting its image.
@@ -249,6 +277,9 @@ export const reducedRest = {
   'image-reveal': 'finish',
   'swatch-crossfade': 'finish',
   'material-blend': 'finish',
+  'media-editorial': 'finish',
+  'media-gallery': 'finish',
+  'media-card': 'finish',
   'bag-travel': 'finish',
   'bag-bump': 'finish',
   drawer: 'finish',
@@ -267,3 +298,6 @@ export const compiledBagBump = /*#__PURE__*/ compileMotion(bagBumpMotion);
 export const compiledDrawer = /*#__PURE__*/ compileMotion(drawerMotion);
 export const compiledDisclosure = /*#__PURE__*/ compileMotion(disclosureMotion);
 export const compiledScrollHero = /*#__PURE__*/ compileMotion(scrollHeroMotion);
+export const compiledMediaEditorial = /*#__PURE__*/ compileMotion(mediaFrameMotion.editorial);
+export const compiledMediaGallery = /*#__PURE__*/ compileMotion(mediaFrameMotion.gallery);
+export const compiledMediaCard = /*#__PURE__*/ compileMotion(mediaFrameMotion.card);
