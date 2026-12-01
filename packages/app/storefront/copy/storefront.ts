@@ -133,6 +133,7 @@ export const storefrontCopySeed = {
     emptyHeading: 'Your bag is empty',
     emptyBody: 'Pieces you add stay in your bag on this device, and in your account once you sign in.',
     emptyAction: 'Choose a material to start',
+    continueAction: 'Back to the materials',
     loadFailedHeading: 'Your bag did not load',
     loadFailedBody: 'Your pieces are still in it. Check your connection and try again.',
     changeFailed: 'That change did not go through. Your bag is as it was.',

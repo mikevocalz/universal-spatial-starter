@@ -6,7 +6,7 @@ import { Link } from 'solito/link';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { ImageReveal, SharedElementSource, SwatchCrossfade } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
-import { H1, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import type { Load } from '../../content/load';
 import type { ProductCard } from '../../content/model';
@@ -39,10 +39,15 @@ type HomeStore = ReturnType<typeof useInstanceStore<{ material: MaterialId | nul
  * offered in it (its photograph then shows another cloth, and says so).
  */
 function bookPages(home: HomeView, materials: readonly Material[], pieces: readonly ProductCard[]): Page[] {
+  const used = new Map<string, number>();
   return materials.flatMap((material) => {
     const offered = pieces.filter((p) => home.offers.get(p.handle)?.materialValues?.includes(material.id));
-    const piece = offered.find((p) => home.offers.get(p.handle)?.photographedIn === material.id) ?? offered[0];
-    return piece ? [{ material, piece, offer: home.offers.get(piece.handle), offeredOn: offered.length }] : [];
+    // Photographed in it first; otherwise the piece the book has shown least, so the rows do not all answer with one sofa.
+    const piece = offered.find((p) => home.offers.get(p.handle)?.photographedIn === material.id)
+      ?? [...offered].sort((a, b) => (used.get(a.handle) ?? 0) - (used.get(b.handle) ?? 0))[0];
+    if (!piece) return [];
+    used.set(piece.handle, (used.get(piece.handle) ?? 0) + 1);
+    return [{ material, piece, offer: home.offers.get(piece.handle), offeredOn: offered.length }];
   });
 }
 
@@ -134,18 +139,16 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
         </View>
 
         {/* The index tabs: every material the featured pieces come in. */}
-        <View role="radiogroup" aria-label={copy.railLabel}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 md:mx-0" contentContainerClassName="gap-1 px-4 md:flex-wrap md:px-0">
-            {pages.map((p) => {
-              const on = p.material.id === page.material.id;
-              return (
-                <Pressable key={p.material.id} role="radio" aria-checked={on} aria-label={p.material.name} onPress={() => choose(p.material.id)}
-                  className={`size-12 shrink-0 overflow-hidden border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-text' : 'border-transparent'}`}>
-                  <Photo image={swatchOf(p.material.id)} alt="" className="h-full w-full" sizes="48px" />
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+        <View role="radiogroup" aria-label={copy.railLabel} className="flex-row flex-wrap gap-1">
+          {pages.map((p) => {
+            const on = p.material.id === page.material.id;
+            return (
+              <Pressable key={p.material.id} role="radio" aria-checked={on} aria-label={p.material.name} onPress={() => choose(p.material.id)}
+                className={`size-12 overflow-hidden border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-text' : 'border-transparent'}`}>
+                <Photo image={swatchOf(p.material.id)} alt="" className="h-full w-full" sizes="48px" />
+              </Pressable>
+            );
+          })}
         </View>
       </View>
     </Section>
@@ -212,7 +215,7 @@ function Book({ pages, store }: { pages: readonly Page[]; store: HomeStore }) {
             const on = p.material.id === page.material.id;
             return (
               <View key={p.material.id} {...({ dataSet: { row: p.material.id } } as object)} className={`border-t border-border lg:min-h-[22vh] lg:pl-[30%] ${on ? 'bg-surface-raised' : ''}`}>
-                <Pressable onPress={() => onRow(p.material.id)} className="gap-4 py-6 lg:flex-row lg:items-baseline lg:gap-8 lg:pl-[8%] lg:pr-4">
+                <Pressable onPress={() => onRow(p.material.id)} className="gap-4 py-6 lg:flex-row lg:items-baseline lg:gap-8 lg:pl-[14%] lg:pr-4">
                   {on ? <View className="w-full max-w-sm lg:hidden">{plate(p, '80vw')}</View> : null}
                   <View className="min-w-0 flex-1 gap-2">
                     <Text className={`${display} text-3xl font-black leading-none md:text-4xl`}>{p.material.name}</Text>

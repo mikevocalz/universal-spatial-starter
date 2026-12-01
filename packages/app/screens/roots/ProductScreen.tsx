@@ -14,7 +14,7 @@ import { SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
 import { entryPath } from '../../navigation/registry';
 import { selectionStore } from '@acme/commerce/storefront/selection-store';
-import { BookSkeleton, display, filled, isMaterialId, materialOf, Packshot, Price, reading, spec, SpecRow, StorefrontState, swatchOf, textLink, useFamily, useOnline } from '../../storefront/book/parts';
+import { BookSkeleton, display, displaySize, filled, isMaterialId, materialOf, Packshot, Price, reading, spec, SpecRow, StorefrontState, swatchOf, textLink, useFamily, useOnline } from '../../storefront/book/parts';
 import { bagStore, useBag } from '../../storefront/bag';
 import { collectionHandle } from '../../storefront/collection';
 import { formatDimensions } from '../../storefront/dimensions';
@@ -85,11 +85,11 @@ function Plate({ detail, cloth, photographedIn }: { detail: ProductDetail; cloth
         {cloth ? (
           <SwatchCrossfade
             swatchKey={cloth}
-            className="aspect-square w-full lg:aspect-[6/5]"
+            className="aspect-square w-full lg:aspect-[4/5]"
             renderSwatch={(key) => <Photo image={swatchOf(key as MaterialId)} alt="" className="h-full w-full bg-surface-sunken" sizes="(min-width: 64rem) 58vw, 100vw" priority />}
           />
         ) : (
-          <View className="aspect-square w-full bg-surface-sunken lg:aspect-[6/5]" />
+          <View className="aspect-square w-full bg-surface-sunken lg:aspect-[4/5]" />
         )}
         <View className="absolute bottom-0 right-4 w-[58%] bg-surface-raised p-1.5 md:right-10 md:w-[46%] md:p-2 lg:right-0 lg:w-[44%]">
           <SharedElementTarget id={handle} className="w-full">
@@ -295,18 +295,18 @@ function ProductBody({ detail, material }: { detail: ProductDetail; material?: M
 
   return (
     <View className="w-full pb-24">
-      <View className="w-full max-w-content-wide gap-10 self-center px-4 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-16 lg:pt-10">
+      <View className="w-full gap-10 px-4 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-16 lg:pt-0">
         <View className={`lg:w-7/12 ${web ? 'lg:sticky lg:top-6' : ''}`}>
           <Plate detail={detail} cloth={cloth} photographedIn={photographedIn} />
         </View>
-        <Section aria-labelledby="product-title" className="min-w-0 gap-6 lg:flex-1">
+        <Section aria-labelledby="product-title" className="min-w-0 gap-6 lg:flex-1 lg:pt-10">
           <View className="gap-2">
             {product.collection ? (
               <Link href={`/collections/${collectionHandle(product.collection)}`}>
                 <View className={textLink}><Text className={`${spec} text-sm underline`}>{product.collection}</Text></View>
               </Link>
             ) : null}
-            <H1 id="product-title" className={`${display} my-0 text-4xl font-black leading-[0.95] md:text-6xl`}>{product.title}</H1>
+            <H1 id="product-title" className={`${display} my-0 font-black leading-[0.95] ${displaySize(product.title, ['text-5xl md:text-6xl', 'text-4xl md:text-5xl', 'text-3xl md:text-4xl'])}`}>{product.title}</H1>
             {product.dimensionsMm ? <Text className={`${spec} text-sm`}>{formatDimensions(product.dimensionsMm)}</Text> : null}
           </View>
           {product.designNote ? <P className={`${reading} my-0 max-w-content-measure text-lg leading-relaxed`}>{product.designNote}</P> : null}

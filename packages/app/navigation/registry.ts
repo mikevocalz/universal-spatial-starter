@@ -82,6 +82,8 @@ export const NAV_REGISTRY = [
   { id: 'labs-direction-a-home', contentGlobal: 'labs-direction-a-home', path: '/labs/directions/a', status: 'live', surfaces: ['stack'], label: 'Direction A: home', apps: ['web'], flag: 'labs' },
   { id: 'labs-direction-a-product', contentGlobal: 'labs-direction-a-product', path: '/labs/directions/a/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction A: product', apps: ['web'], flag: 'labs' },
   { id: 'labs-direction-a-collection', contentGlobal: 'labs-direction-a-collection', path: '/labs/directions/a/collections/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction A: collection', apps: ['web'], flag: 'labs' },
+  // The storefront's designed states on the production screens, for review and capture.
+  { id: 'labs-storefront-states', contentGlobal: 'labs-storefront-states', path: '/labs/states/[screen]/[state]', status: 'live', surfaces: ['stack'], label: 'Storefront states', apps: ['web'], flag: 'labs' },
 
   // Primary destinations share the same static order in tabs and the rail.
   // Content may ask for sign-in, but the destinations themselves never hide.

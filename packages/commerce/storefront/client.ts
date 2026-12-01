@@ -30,6 +30,8 @@ import type {
 export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options.values,*payload_product';
 /** A product card: enough for a wishlist row. */
 export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
+/** A cart with each line's own total, which the bag shows per line (Medusa leaves line totals out by default). */
+export const CART_FIELDS = '+items.total,+items.subtotal';
 /** Orders with what tracking and returns read: fulfilments and per-item return counts. */
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
 /** A completed guest cart yields only this receipt, never full order data. */
@@ -170,14 +172,14 @@ export function createCommerceClient(config: CommerceConfig) {
 
   const cart = {
     async retrieve(id: string): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.retrieve(id, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.retrieve(id, { fields: CART_FIELDS }, await headers())).cart);
     },
     async create(): Promise<StoreCart> {
       const { id: region_id } = await usRegion();
-      return call(async () => (await sdk.store.cart.create({ region_id }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.create({ region_id }, { fields: CART_FIELDS }, await headers())).cart);
     },
     async addLine(cartId: string, variantId: string, quantity: number): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.createLineItem(cartId, { variant_id: variantId, quantity }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.createLineItem(cartId, { variant_id: variantId, quantity }, { fields: CART_FIELDS }, await headers())).cart);
     },
     /**
      * Several lines in one request and one add-to-cart workflow
@@ -195,11 +197,11 @@ export function createCommerceClient(config: CommerceConfig) {
       });
     },
     async setQuantity(cartId: string, lineId: string, quantity: number): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, { fields: CART_FIELDS }, await headers())).cart);
     },
     async removeLine(cartId: string, lineId: string): Promise<StoreCart> {
       return call(async () => {
-        const reply = await sdk.store.cart.deleteLineItem(cartId, lineId, {}, await headers());
+        const reply = await sdk.store.cart.deleteLineItem(cartId, lineId, { fields: CART_FIELDS }, await headers());
         if (!reply.parent) throw new CommerceError('unavailable', 'The bag did not come back after removing the line.');
         return reply.parent;
       });

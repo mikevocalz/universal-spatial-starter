@@ -41,8 +41,8 @@ export const collectionSeedCopy = {
     heading: 'Inside Soft Forms',
     room: { title: 'The Arc Modular Sofa', body: 'Three low sculpted sections in a gentle arc, on a slim recessed oak plinth.', action: 'See the Arc Modular Sofa' },
     swivel: { title: 'Solace Swivel Chair', body: 'A rounded barrel chair on a low brushed-brass plinth.', alt: 'The Solace Swivel Chair in a sunlit corner', action: 'See the Solace Swivel Chair' },
-    packshot: { title: 'Arc Modular Sofa', body: 'Five cloths to choose from on the product page.', alt: 'The Arc Modular Sofa on a warm off-white backdrop', action: 'Choose the cloth' },
-    cloth: { title: 'Ivory bouclé', body: 'Ten of the eleven Soft Forms pieces come in it.', alt: 'Ivory bouclé, close up', action: 'See the cloths on the Arc sofa' },
+    cloth: { title: 'Ivory bouclé', body: 'Ten of the eleven Soft Forms pieces come in it.', alt: 'Ivory bouclé, close up', action: 'See the pieces in ivory bouclé' },
+    sage: { title: 'Sage wool', body: 'The one green cloth in the store. Nine Soft Forms pieces are made in it.', alt: 'Sage wool, close up', action: 'See the pieces in sage wool' },
   },
 } as const;
 

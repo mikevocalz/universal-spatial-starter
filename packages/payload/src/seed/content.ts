@@ -324,8 +324,9 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
           modules: [
             { moduleId: 'room', size: '7x2', dominant: true, title: b2.room.title, body: b2.room.body, image: await bundled('products/arc-sofa-lifestyle', collectionSeedCopy['soft-forms'].heroAlt), action: { label: b2.room.action, href: '/products/arc-sofa' } },
             { moduleId: 'swivel', size: '5x1', title: b2.swivel.title, body: b2.swivel.body, image: await bundled('products/solace-swivel-chair-lifestyle', b2.swivel.alt), action: { label: b2.swivel.action, href: '/products/solace-swivel-chair' } },
-            { moduleId: 'packshot', size: '5x1', title: b2.packshot.title, body: b2.packshot.body, image: await bundled('products/arc-sofa-packshot', b2.packshot.alt), action: { label: b2.packshot.action, href: '/products/arc-sofa?material=ivory-boucle' } },
-            { moduleId: 'cloth', size: '12x1', title: b2.cloth.title, body: b2.cloth.body, image: await bundled('swatches/ivory-boucle', 'Ivory bouclé swatch'), action: { label: b2.cloth.action, href: '/products/arc-sofa' } },
+            // Every module opens a different place (critic round 1, line 10): the cloth narrows this collection.
+            { moduleId: 'cloth', size: '5x1', title: b2.cloth.title, body: b2.cloth.body, image: await bundled('swatches/ivory-boucle', 'Ivory bouclé swatch'), action: { label: b2.cloth.action, href: '/collections/soft-forms?material=ivory-boucle' } },
+            { moduleId: 'sage', size: '12x1', title: b2.sage.title, body: b2.sage.body, image: await bundled('swatches/sage-wool', b2.sage.alt), action: { label: b2.sage.action, href: '/collections/soft-forms?material=sage-wool' } },
           ],
         }]
       : [{ blockType: 'cta', heading: homeCopy.serviceHeading, body: homeCopy.serviceBody, action: { label: 'Visit the showroom', href: '/showroom' } }];

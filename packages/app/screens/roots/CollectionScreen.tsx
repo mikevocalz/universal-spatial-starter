@@ -5,13 +5,13 @@ import { Link } from 'solito/link';
 import { useInstanceStore, useStore } from '@acme/ui';
 import { SharedElementSource } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { fetchPage } from '../../content/load';
 import { contentOrigin } from '../../content/origin';
 import { SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
-import { BookHeading, BookSkeleton, ClothChips, display, isMaterialId, materialOf, Packshot, Price, reading, spec, StorefrontState, swatchOf, useOnline } from '../../storefront/book/parts';
+import { BookHeading, BookSkeleton, ClothChips, display, displaySize, isMaterialId, materialOf, Packshot, Price, reading, spec, StorefrontState, swatchOf, useOnline } from '../../storefront/book/parts';
 import { commerceClient } from '../../storefront/bag';
 import { readCollection, type CollectionLoad, type CollectionPiece, type CollectionView } from '../../storefront/collection';
 import { formatDimensions } from '../../storefront/dimensions';
@@ -96,7 +96,7 @@ function Hero({ collection, materials }: { collection: CollectionView; materials
           <Text className={`${spec} text-xs`}>{plural(collection.pieceCount, copy.pieceCountOne, copy.pieceCountMany)}</Text>
           {materials ? <Text className={`${spec} text-xs`}>{plural(materials, copy.materialCountOne, copy.materialCountMany)}</Text> : null}
         </View>
-        <H1 id="collection-title" className={`${display} my-0 text-4xl font-black leading-[0.95] md:text-6xl`}>{collection.title}</H1>
+        <H1 id="collection-title" className={`${display} my-0 font-black leading-[0.95] ${displaySize(collection.title, ['text-5xl md:text-6xl', 'text-4xl md:text-6xl', 'text-3xl md:text-5xl'])}`}>{collection.title}</H1>
         {hero?.note ? <P className={`${reading} my-0 max-w-content-measure text-base leading-relaxed md:text-lg`}>{hero.note}</P> : null}
       </View>
     </View>
@@ -107,8 +107,7 @@ function ClothFilter({ cloths, value, onChange }: { cloths: readonly MaterialId[
   const copy = useCopy('collection');
   const tab = (on: boolean) => `min-h-12 shrink-0 flex-row items-center gap-2 border p-1 pr-3 focus-visible:outline-2 focus-visible:outline-focus ${on ? 'border-text bg-surface-raised' : 'border-border hover:bg-surface-raised'}`;
   return (
-    <View role="radiogroup" aria-label={copy.filterLabel}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 md:mx-0" contentContainerClassName="gap-2 px-4 md:px-0">
+    <View role="radiogroup" aria-label={copy.filterLabel} className="flex-row flex-wrap gap-2">
         <Pressable role="radio" aria-checked={value === null} onPress={() => onChange(null)} className={tab(value === null)}>
           <Text className={`${reading} pl-2 text-sm ${value === null ? 'font-bold' : ''}`}>{copy.filterAll}</Text>
         </Pressable>
@@ -118,7 +117,6 @@ function ClothFilter({ cloths, value, onChange }: { cloths: readonly MaterialId[
             <Text className={`${reading} text-sm ${value === id ? 'font-bold' : ''}`}>{materialOf(id)?.name}</Text>
           </Pressable>
         ))}
-      </ScrollView>
     </View>
   );
 }

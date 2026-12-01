@@ -8,7 +8,7 @@ import { Photo } from '@acme/ui/Photo';
 import { H1, H2, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { entryPath } from '../../navigation/registry';
-import { BookSkeleton, display, filled, isMaterialId, materialOf, reading, spec, StateNotice, swatchOf, textLink, useOnline } from '../../storefront/book/parts';
+import { BookSkeleton, display, filled, isMaterialId, materialOf, plain, reading, spec, StateNotice, swatchOf, textLink, useOnline } from '../../storefront/book/parts';
 import { bagStore, useBag } from '../../storefront/bag';
 import { MATERIALS, type MaterialId } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
@@ -28,8 +28,8 @@ import { useCopy } from '../../storefront/storefront-copy';
 /** The cloth a line was bought in: Medusa's option values first, then the variant title. */
 export function clothOfLine(item: Pick<StoreCartLineItem, 'variant_title'> & { variant?: { options?: { value?: string | null }[] | null } | null }): MaterialId | null {
   for (const option of item.variant?.options ?? []) if (isMaterialId(option.value)) return option.value;
-  const title = (item.variant_title ?? '').toLowerCase();
-  return MATERIALS.find((m) => title.includes(m.name.toLowerCase()) || title.includes(m.id))?.id ?? null;
+  const title = plain(item.variant_title ?? '');
+  return MATERIALS.find((m) => title.includes(plain(m.name)) || title.includes(m.id))?.id ?? null;
 }
 
 function Amount({ amount, currency, className }: { amount: number | null | undefined; currency: string | null | undefined; className?: string }) {
@@ -202,7 +202,7 @@ export function BagScreen() {
             </View>
             <View aria-live="polite">{busy ? <Text className="font-sans text-sm text-text-muted">{copy.updating}</Text> : null}</View>
             <ErrorMessage message={error ? (error.kind === 'refused' ? error.message : copy.changeFailed) : undefined} />
-            <Link href="/"><View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{copy.emptyAction}</Text></View></Link>
+            <Link href="/"><View className={textLink}><Text className="font-sans text-base font-semibold text-accent underline">{copy.continueAction}</Text></View></Link>
           </View>
           <Summary cart={cart} offline={offline} blocked={blocked} />
         </View>

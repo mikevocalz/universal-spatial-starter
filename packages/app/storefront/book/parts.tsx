@@ -33,6 +33,19 @@ export const ruled =
 /** A text link that still meets the 44pt target. */
 export const textLink = 'min-h-11 justify-center py-2.5';
 
+/**
+ * A display size that keeps the longest word of a name on one line: the
+ * expanded face is wide, so a long word steps the size down instead of
+ * breaking mid-word.
+ */
+export function displaySize(name: string, steps: readonly [string, string, string]) {
+  const longest = Math.max(...name.split(/\s+/).map((word) => word.length));
+  return longest <= 6 ? steps[0] : longest <= 9 ? steps[1] : steps[2];
+}
+
+/** Lower case with accents removed, so "Ivory boucle" from Medusa matches "Ivory bouclé". */
+export const plain = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export const isMaterialId = (value: string | null | undefined): value is MaterialId => MATERIALS.some((m) => m.id === value);
 export const materialOf = (id: string | null | undefined): Material | undefined => MATERIALS.find((m) => m.id === id);
 export const swatchOf = (id: MaterialId) => swatchImage(id);
