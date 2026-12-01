@@ -79,7 +79,7 @@ export async function pollOrderStatus(provider: CommerceProvider, cartId: string
   for (;;) {
     options.signal?.throwIfAborted();
     try {
-      last = last?.orderId ? await provider.getOrderStatus(last.orderId) : await provider.completeCheckout(cartId);
+      last = last?.orderId ? await provider.getOrderStatus(last.orderId, cartId) : await provider.completeCheckout(cartId);
       options.onUpdate?.(last);
       if (settled(last)) return { status: last, timedOut: false };
     } catch (error) {

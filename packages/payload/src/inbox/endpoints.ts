@@ -7,6 +7,7 @@ import { waitUntil } from '@vercel/functions';
 import type { Endpoint, PayloadRequest, Where } from 'payload';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import { relId, sameId, sideOf } from './access.ts';
+import { messageCursorFilter, parseMessageCursor, type MessageCursor } from './cursor.ts';
 import { ago, fail, inTransaction, json, overLimit, readBody, routeId, text } from './http.ts';
 import { ADVISOR_ROLES, ASSIGN_ROLES, MAX_MESSAGES_PER_MINUTE, MAX_OPEN_THREADS_PER_CUSTOMER, MAX_THREADS_STARTED_PER_HOUR, MAX_MESSAGE_LENGTH, MAX_SUBJECT_LENGTH, MESSAGE_PAGE_SIZE, PREVIEW_LENGTH, TOPIC_ROLE, TOPICS, type Topic } from './limits.ts';
 import { pushToUser } from './push.ts';
@@ -188,26 +189,19 @@ const threadEndpoint: Endpoint = {
   },
 };
 
-function isoParam(value: unknown): string | undefined {
-  if (typeof value !== 'string' || value.length > 40) return undefined;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
-
 /**
- * Up to {@link MESSAGE_PAGE_SIZE} messages, oldest first. `?after=<iso>`
- * returns the ones written since (the stream's re-read); `?before=<iso>`
- * pages back through history.
+ * Up to {@link MESSAGE_PAGE_SIZE} messages, oldest first. Timestamp + row ID
+ * gives forward replay and history the same stable order when times tie.
  */
-export async function readMessages(req: PayloadRequest, conversationId: unknown, options: { after?: string; before?: string }): Promise<Doc[]> {
+export async function readMessages(req: PayloadRequest, conversationId: unknown, options: { after?: MessageCursor; before?: MessageCursor }): Promise<Doc[]> {
   const and: Where[] = [{ conversation: { equals: conversationId } }];
-  if (options.after) and.push({ createdAt: { greater_than: options.after } });
-  if (options.before) and.push({ createdAt: { less_than: options.before } });
+  if (options.after) and.push(messageCursorFilter(options.after, 'after'));
+  if (options.before) and.push(messageCursorFilter(options.before, 'before'));
   const found = await req.payload.find({
     collection: 'messages',
     where: { and },
     // Forward from a cursor reads oldest first; history and the first page read newest first.
-    sort: options.after ? 'createdAt' : '-createdAt',
+    sort: options.after ? ['createdAt', 'id'] : ['-createdAt', '-id'],
     limit: MESSAGE_PAGE_SIZE,
     depth: 0,
     overrideAccess: true,
@@ -222,10 +216,11 @@ const messagesEndpoint: Endpoint = {
   path: '/:id/messages',
   method: 'get',
   handler: async (req) => {
+    const readStartedAt = new Date(Date.now() - 1).toISOString();
     const thread = await loadThread(req, routeId(req));
     if (!thread.ok) return thread.response;
-    const docs = await readMessages(req, thread.doc.id, { after: isoParam(req.query?.after), before: isoParam(req.query?.before) });
-    return json({ messages: await messageViews(req, docs), hasMore: docs.length === MESSAGE_PAGE_SIZE });
+    const docs = await readMessages(req, thread.doc.id, { after: parseMessageCursor(req.query?.after), before: parseMessageCursor(req.query?.before) });
+    return json({ messages: await messageViews(req, docs), hasMore: docs.length === MESSAGE_PAGE_SIZE, readStartedAt });
   },
 };
 

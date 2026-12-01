@@ -156,6 +156,21 @@ medusaIntegrationTestRunner({
     })
 
     describe("product page", () => {
+      it("browses and searches the live catalog by category in the key's channel", async () => {
+        const { product_category: living } = (await api.post("/admin/product-categories", { name: "Living", is_active: true, is_internal: false }, admin)).data
+        const { product_category: office } = (await api.post("/admin/product-categories", { name: "Office", is_active: true, is_internal: false }, admin)).data
+        await api.post(`/admin/products/${product.id}`, { categories: [{ id: living.id }] }, admin)
+        const client = shopper()
+        expect(await client.products.categories()).toEqual(expect.arrayContaining([{ id: living.id, name: "Living" }, { id: office.id, name: "Office" }]))
+        const results = await client.products.list({ query: "  Arc Modular  ", categoryId: living.id, order: "name-asc" })
+        expect(results.products.map((p) => p.id)).toEqual([product.id])
+        expect(results.nextOffset).toBeNull()
+        expect((await client.products.list({ query: "Arc Modular", categoryId: office.id, order: "name-desc" })).products).toEqual([])
+        expect((await client.products.list({ query: "No Result Expected" })).products).toEqual([])
+        const appClient = createCommerceClient({ baseUrl: baseUrl(), publishableKey: seeded.publishableKeys.app })
+        expect((await appClient.products.list({ query: "Arc Modular" })).products).toEqual([])
+      })
+
       it("falls back to Medusa's fields until Payload publishes content, then takes Payload's", async () => {
         const client = shopper()
         // The sync creates the Payload document as a draft: no published content yet.
@@ -200,7 +215,7 @@ medusaIntegrationTestRunner({
         try {
           const down = productDetail((await client.products.byHandle(product.handle))!, "app")
           expect(down.contentSource).toBe("medusa")
-          expect(down.variants[0]!.available).toBe(true)
+          expect(sell(down)).toEqual(sell(before))
         } finally {
           payload.setMode({ kind: "pass" })
         }
@@ -211,6 +226,10 @@ medusaIntegrationTestRunner({
       it("buys with a bag kept on the device, and the device forgets the bag once ordered", async () => {
         const d = device()
         expect(await d.bag.getState().add(ivory, 2)).toBe(true)
+        const cartId = d.bag.getState().cartId!
+        const receiptPath = `/store/carts/${cartId}/checkout-status`
+        const web = { headers: { "x-publishable-api-key": seeded.publishableKeys.web } }
+        await expect(api.get(receiptPath, web)).rejects.toMatchObject({ response: { status: 404 } })
         expect(JSON.parse(d.storage.data.get("atelier-bag")!).state).toEqual({ cartId: d.bag.getState().cartId, count: 2, owner: null })
 
         // A relaunch: a new store over the same storage finds the same bag.
@@ -222,8 +241,21 @@ medusaIntegrationTestRunner({
         expect(await checkoutWith(d, seeded.shippingOptionId)).toBe(true)
         const order = d.checkout.getState().order!
         expect(order.total).toBe(6990)
+        const receipt = await rawApi.get(receiptPath, web)
+        expect(receipt.headers["cache-control"]).toBe("private, no-store")
+        expect(receipt.data).toEqual({
+          order: { id: order.id, display_id: expect.any(Number), status: expect.any(String), payment_status: "authorized", total: 6990, currency_code: "usd" },
+        })
+        await expect(api.get(receiptPath, { headers: { "x-publishable-api-key": seeded.publishableKeys.app } })).rejects.toMatchObject({ response: { status: 404 } })
         expect(d.bag.getState().cartId).toBeNull()
-        expect(JSON.parse(d.storage.data.get("atelier-checkout")!).state).toEqual({ orderId: order.id })
+        expect(JSON.parse(d.storage.data.get("atelier-checkout")!).state).toEqual({ orderId: order.id, receiptCartId: cartId })
+
+        // The opaque completed cart ID restores only the reduced receipt after a fresh launch.
+        const restoredCheckout = createCheckoutStore({ client: async () => d.client, bag: relaunched, storage: d.storage })
+        await restoredCheckout.persist.rehydrate()
+        expect(restoredCheckout.getState().order).toBeNull()
+        await restoredCheckout.getState().loadOrder()
+        expect(restoredCheckout.getState().order).toEqual(receipt.data.order)
       })
 
       it("applies a promotion code and refuses one that does not exist", async () => {
@@ -364,12 +396,21 @@ medusaIntegrationTestRunner({
 
         // A guest who knows the order id cannot request a return for it.
         const anonymous = shopper()
+        const receiptPath = `/store/carts/${guestCartId}/checkout-status`
+        const headers = { "x-publishable-api-key": seeded.publishableKeys.web }
+        const owner = await session.token()
+        if (!owner.ok) throw new Error("missing checkout owner token")
+        expect((await api.get(receiptPath, { headers: { ...headers, authorization: `Bearer ${owner.data}` } })).data.order.id).toBe(placed.id)
+        await expect(api.get(receiptPath, { headers })).rejects.toMatchObject({ response: { status: 404 } })
         await expect(anonymous.orders.retrieve(placed.id)).rejects.toMatchObject({ kind: "refused", status: 401 })
         await expect(anonymous.orders.requestReturn(shipped as never, [{ id: sageLine, quantity: 1 }])).rejects.toMatchObject({ kind: "refused", status: 401 })
 
         // Another customer cannot read this order's returns, or request one.
         jwt = betterAuthToken("502", "grace@atelier.test")
         session.signOut()
+        const other = await session.token()
+        if (!other.ok) throw new Error("missing other customer token")
+        await expect(api.get(receiptPath, { headers: { ...headers, authorization: `Bearer ${other.data}` } })).rejects.toMatchObject({ response: { status: 404 } })
         await expect(d.client.orders.status(placed.id)).rejects.toMatchObject({ kind: "not-found" })
         await expect(d.client.orders.retrieve(placed.id)).rejects.toMatchObject({ kind: "not-found" })
         await expect(d.client.orders.requestReturn(shipped as never, [{ id: sageLine, quantity: 1 }])).rejects.toMatchObject({ kind: "not-found" })

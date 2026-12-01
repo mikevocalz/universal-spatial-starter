@@ -105,13 +105,20 @@ describe("medusa-config.ts", () => {
       type Config = { modules?: Record<string, Module> }
       let loaded: Config & { default?: Config } = {}
       jest.isolateModules(() => {
+        // Branch-local test credentials must never enter the unit test or its diffs.
+        jest.doMock("@medusajs/framework/utils", () => ({
+          ...jest.requireActual("@medusajs/framework/utils") as object,
+          loadEnv: jest.fn(),
+        }))
         // eslint-disable-next-line @typescript-eslint/no-require-imports -- a fresh load per environment
         loaded = require("../../medusa-config")
       })
-      // defineConfig keys the modules by name.
+      // defineConfig keys the modules by name. Keep options out of assertions.
       const modules = Object.values((loaded.default ?? loaded).modules ?? {})
       return modules.find((m) => m.resolve === "@medusajs/medusa/payment")?.options?.providers
+        ?.map(({ id, resolve }) => ({ id, resolve }))
     } finally {
+      jest.dontMock("@medusajs/framework/utils")
       process.env = saved
     }
   }

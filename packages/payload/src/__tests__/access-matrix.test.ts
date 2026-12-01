@@ -11,7 +11,7 @@ import { loadConfig } from './load-config.ts';
 type Who = 'anonymous' | Role | 'service-account';
 type Op = 'create' | 'read' | 'update' | 'delete';
 /** What one access result means for the caller. */
-type Grant = 'all' | 'none' | 'own' | 'own-or-shared' | 'published' | 'approved';
+type Grant = 'all' | 'none' | 'own' | 'own-or-shared' | 'published' | 'approved' | 'participant' | 'eligible-slot' | 'own-open-slot';
 
 const WHO: readonly Who[] = ['anonymous', ...ROLES, 'service-account'];
 const OPS: readonly Op[] = ['create', 'read', 'update', 'delete'];
@@ -30,6 +30,8 @@ const allFor = (roles: readonly Role[], fallback: Grant, anonymous: Grant = 'non
 const syncOnly: Record<Who, Grant> = { ...every('none'), 'service-account': 'all' };
 const adminOnly = allFor(['admin'], 'none');
 const nobody = every('none');
+const inboxParticipantAccess = { ...allFor(['admin'], 'own'), 'sales-rep': 'participant', designer: 'participant' } satisfies Record<Who, Grant>;
+const editSlots = { ...adminOnly, 'sales-rep': 'own-open-slot', designer: 'own-open-slot' } satisfies Record<Who, Grant>;
 
 /** Better Auth's generated collections: the plugin's default access (adapter/collections.js:396-401). */
 const betterAuthDefault: Record<Op, Record<Who, Grant>> = { create: nobody, read: adminOnly, update: nobody, delete: adminOnly };
@@ -104,6 +106,18 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     update: allFor(['admin', 'merchandiser', 'designer'], 'none'),
     delete: adminOnly,
   },
+  // W8: participants read their threads and quotes; message REST access
+  // stays admin-only, since the message endpoint enforces the thread scope.
+  conversations: { create: adminOnly, read: inboxParticipantAccess, update: adminOnly, delete: adminOnly },
+  quotes: { create: adminOnly, read: inboxParticipantAccess, update: adminOnly, delete: adminOnly },
+  messages: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly },
+  'consultation-slots': {
+    create: allFor(['admin', 'sales-rep', 'designer'], 'none'),
+    read: allFor(['admin'], 'eligible-slot'),
+    update: editSlots,
+    delete: editSlots,
+  },
+  'push-tokens': { create: adminOnly, read: allFor(['admin'], 'own'), update: adminOnly, delete: allFor(['admin'], 'own') },
   'product-options': { create: syncOnly, read: every('all'), update: syncOnly, delete: syncOnly },
   'option-values': { create: syncOnly, read: every('all'), update: syncOnly, delete: syncOnly },
   // Machine accounts are managed by admins and never read their own row.
@@ -158,6 +172,9 @@ function userFor(who: Who): Record<string, unknown> | null {
 const OWN_QUERY: Readonly<Record<string, unknown>> = {
   users: { id: { equals: USER_ID } },
   wishlists: { customer: { equals: USER_ID } },
+  conversations: { customer: { equals: USER_ID } },
+  quotes: { customer: { equals: USER_ID } },
+  'push-tokens': { user: { equals: USER_ID } },
   'room-projects': { owner: { equals: USER_ID } },
   'subscription-projections': { user: { equals: USER_ID } },
   entitlements: { user: { equals: USER_ID } },
@@ -175,6 +192,15 @@ function grantOf(result: unknown, slug: string, op: Op, who: Who): Grant {
   const query = JSON.stringify(result);
   if (slug in OWN_QUERY && query === JSON.stringify(OWN_QUERY[slug])) return 'own';
   if (slug === 'room-projects' && query === JSON.stringify({ or: [OWN_QUERY[slug], { sharedWithDesigner: { equals: true } }] })) return 'own-or-shared';
+  if ((slug === 'conversations' || slug === 'quotes') && query === JSON.stringify({ or: [OWN_QUERY[slug], { staff: { equals: USER_ID } }] })) return 'participant';
+  if (slug === 'consultation-slots') {
+    const staff = { staff: { equals: USER_ID } };
+    const open = { status: { equals: 'open' } };
+    if (query === JSON.stringify({ and: [staff, open] })) return 'own-open-slot';
+    const now = String((result as { or?: [{ and?: [unknown, { startsAt?: { greater_than?: unknown } }] }] }).or?.[0]?.and?.[1]?.startsAt?.greater_than);
+    if (Number.isFinite(Date.parse(now)) && Math.abs(Date.now() - Date.parse(now)) < 5000
+        && query === JSON.stringify({ or: [{ and: [open, { startsAt: { greater_than: now } }] }, { customer: { equals: USER_ID } }, staff] })) return 'eligible-slot';
+  }
   if (who === 'service-account' && slug === 'payload-preferences' && query === JSON.stringify(SERVICE_ACCOUNT_OWN_PREFERENCES)) return 'own';
   if (query === JSON.stringify({ _status: { equals: 'published' } })) return 'published';
   if (query === JSON.stringify({ status: { equals: 'approved' } })) return 'approved';
@@ -289,7 +315,8 @@ describe('access matrix', () => {
   it('keeps price and stock out of Payload', () => {
     // Prompt 3 law 2: Medusa owns money and stock.
     const banned = /price|stock|inventory|^amount|^currency/i;
-    const offenders = config.collections.flatMap((c) => c.flattenedFields.filter((f) => 'name' in f && banned.test(f.name)).map((f) => `${c.slug}.${f.name}`));
+    // W8 records Medusa's quote currency for display; it is not catalog pricing.
+    const offenders = config.collections.flatMap((c) => c.flattenedFields.filter((f) => 'name' in f && banned.test(f.name)).map((f) => `${c.slug}.${f.name}`)).filter((name) => name !== 'quotes.currencyCode');
     assert.deepEqual(offenders, []);
   });
 

@@ -249,7 +249,8 @@ export interface CommerceProvider {
    * payment itself. Safe to call twice: a completed cart answers its order.
    */
   completeCheckout(cartId: string): Promise<OrderStatus>;
-  getOrderStatus(orderId: string): Promise<OrderStatus>;
+  /** The original cart ID is required for guest checkout polling. An order ID alone does not authorize a guest read. */
+  getOrderStatus(orderId: string, checkoutCartId?: string): Promise<OrderStatus>;
   requestRefund(input: RefundRequestInput): Promise<RefundRequestResult>;
   /** White-glove slots for the cart's shipping address. Parcel orders need none. */
   getDeliverySlots(cartId: string): Promise<DeliveryAvailability>;

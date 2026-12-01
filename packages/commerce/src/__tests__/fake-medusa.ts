@@ -201,6 +201,13 @@ export function createFakeMedusa(currency = 'usd') {
     client: {
       fetch: async (path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }) => {
         record(`fetch ${init?.method ?? 'GET'} ${path}`, [init?.body], init?.headers);
+        const receipt = /^\/store\/carts\/([^/]+)\/checkout-status$/.exec(path);
+        if (receipt?.[1]) {
+          const cart = cartOf(decodeURIComponent(receipt[1]));
+          const order = cart.completed && orders.get(cart.completed);
+          if (!order) throw new HttpError(404, 'Checkout receipt not found');
+          return { order: { id: order.id, display_id: order.display_id, status: 'pending', payment_status: order.payment_status, total: order.total, currency_code: currency } };
+        }
         // apps/medusa's white-glove routes (M4), in its shapes: a cart with an
         // address is in the zone, and a hold needs a slot the zone offers.
         const slotsRoute = /^\/store\/carts\/([^/]+)\/delivery-slots?$/.exec(path);

@@ -1,4 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
+import { Suspense } from 'react';
+import { P } from '@acme/ui/tw';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 import type { Load } from '@acme/app/content/load';
 import { ProductScreen } from '@acme/app/screens/roots/ProductScreen';
@@ -47,7 +49,11 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
   }
 }
 
-export default async function Page({ params }: Params) {
+export default function Page({ params }: Params) {
+  return <Suspense fallback={<P role="status" className="px-4 py-8 text-text-muted">Loading product…</P>}><ProductRoute params={params} /></Suspense>;
+}
+
+async function ProductRoute({ params }: Params) {
   const { slug } = await params;
   // A path that cannot be a handle never reaches Medusa or the cache.
   const initial = isProductHandle(slug) ? await cachedProduct(slug) : { state: 'missing' as const };

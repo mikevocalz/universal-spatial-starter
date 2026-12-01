@@ -15,7 +15,7 @@ import path from "node:path"
 
 import type { ExecArgs, MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { createInventoryLevelsWorkflow, createProductsWorkflow } from "@medusajs/medusa/core-flows"
+import { createInventoryLevelsWorkflow, createProductCategoriesWorkflow, createProductsWorkflow } from "@medusajs/medusa/core-flows"
 
 import { STORE } from "./seed"
 import { seedSamples } from "./seed-samples"
@@ -23,6 +23,7 @@ import { seedSamples } from "./seed-samples"
 export type CatalogProduct = {
   slug: string
   title: string
+  category?: string
   priceFromUSDCents: number
   dimensionsMm: { width: number; depth: number; height: number }
   materialOptions: string[]
@@ -55,10 +56,23 @@ export async function seedCatalog(container: MedusaContainer, catalog: CatalogPr
 
   const existing = new Set((await productService.listProducts({ handle: catalog.map((p) => p.slug) }, { select: ["handle"] })).map((p) => p.handle))
   const missing = catalog.filter((p) => !existing.has(p.slug))
+  // Categories are seeded only for new sample products. A second run never
+  // rewrites an existing merchant's catalog or their category choices.
+  const handles = [...new Set(missing.flatMap((p) => p.category ? [p.category] : []))]
+  const categoryIds = new Map<string, string>()
+  if (handles.length > 0) {
+    for (const category of await productService.listProductCategories({ handle: handles })) categoryIds.set(category.handle, category.id)
+    const categories = handles.filter((handle) => !categoryIds.has(handle)).map((handle) => ({ handle, name: label(handle), is_active: true, is_internal: false }))
+    if (categories.length > 0) {
+      const { result } = await createProductCategoriesWorkflow(container).run({ input: { product_categories: categories } })
+      for (const category of result) categoryIds.set(category.handle, category.id)
+    }
+  }
   let created = 0
   for (const item of missing) {
     // Medusa stores amounts in the currency's main unit (docs/evidence/P3-0/AUDIT.md, F2).
     const amount = item.priceFromUSDCents / 100
+    const categoryId = item.category ? categoryIds.get(item.category) : undefined
     const { result } = await createProductsWorkflow(container).run({
       input: {
         products: [
@@ -71,6 +85,7 @@ export async function seedCatalog(container: MedusaContainer, catalog: CatalogPr
             height: item.dimensionsMm.height,
             shipping_profile_id: profile.id,
             sales_channels: channels.map((c) => ({ id: c.id })),
+            ...(categoryId ? { category_ids: [categoryId] } : {}),
             options: [{ title: MATERIAL_OPTION, values: item.materialOptions }],
             variants: item.materialOptions.map((material) => ({
               title: label(material),

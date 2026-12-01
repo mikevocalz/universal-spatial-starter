@@ -6,6 +6,11 @@
 
 export const ordersCopy = {
   ordersTitle: 'My orders',
+  detailTitle: 'Order details',
+  viewDetails: (n: number | string) => `View details for order ${n}`,
+  unavailableHeading: 'Order not available',
+  unavailableBody: 'This order could not be found for your account.',
+  backToOrders: 'Back to my orders',
   trackTitle: 'Track delivery',
   returnsTitle: 'Returns and exchanges',
   signedOutHeading: 'Sign in to see your orders',

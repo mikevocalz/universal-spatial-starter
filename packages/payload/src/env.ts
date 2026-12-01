@@ -94,6 +94,9 @@ export function publicLeaks(env: Env): string[] {
   const leaks: string[] = [];
   for (const [name, value] of Object.entries(env)) {
     if (!PUBLIC_PREFIXES.some((prefix) => name.startsWith(prefix))) continue;
+    // The native Mapbox SDK accepts only a public pk.* token. A secret sk.*
+    // or an unrelated value under this name must still fail the leak check.
+    if (name === 'EXPO_PUBLIC_MAPBOX_TOKEN' && typeof value === 'string' && /^pk\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)) continue;
     const bare = name.replace(/^(NEXT|EXPO)_PUBLIC_/, '');
     if (SERVER_ONLY.some((secret) => bare.includes(secret)) || SECRET_NAME.test(bare)) leaks.push(name);
     else if (typeof value === 'string' && /^postgres(ql)?:\/\//i.test(value.trim())) leaks.push(name);

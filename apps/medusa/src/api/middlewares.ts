@@ -63,6 +63,13 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
     {
+      // A checkout receipt uses the cart capability for guests, but account
+      // carts still require their owner's bearer token in the handler.
+      matcher: "/store/carts/:id/checkout-status",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer"])],

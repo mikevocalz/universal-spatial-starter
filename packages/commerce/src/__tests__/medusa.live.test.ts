@@ -162,7 +162,10 @@ describe('medusa adapter against a running apps/medusa', { skip: baseUrl === und
     assert.equal(order.state, 'paid', 'the system provider authorizes, which the adapter reads as paid');
     assert.ok(order.orderId);
     assert.deepEqual(order.total, { amount: 125_000, currency: 'USD' });
-    const status = await commerce.getOrderStatus(order.orderId);
+    // Guest checkout can use its original cart, but does not unlock the
+    // normal signed-in order route or provide an order lookup credential.
+    await assert.rejects(commerce.getOrderStatus(order.orderId), { code: 'unauthorized' });
+    const status = await commerce.getOrderStatus(order.orderId, cartId);
     assert.deepEqual({ ...status, cartId }, order);
 
     // The confirmation screen's loop: completing again is harmless and settles at once.

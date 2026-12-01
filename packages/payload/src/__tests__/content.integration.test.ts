@@ -227,15 +227,27 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
 
     // The merchandiser assigns it and maps a material option onto a slot.
     const bouclé = (await payload.find({ collection: 'materials' as never, where: { key: { equals: 'ivory-boucle' } }, overrideAccess: true })).docs[0] as { id: number };
-    const badSlot = await call(`/payload-api/products/${product.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { spatialModel: model.id, materialMappings: [{ optionValue: 'ivory-boucle', material: bouclé.id, slot: 'Cushion' }] } });
+    // M6 keys mappings by the actual synced Medusa option-value ID, not the
+    // human-readable material key. Seed through the same service account.
+    const apiKey = `test-only-${'m'.repeat(40)}`;
+    await payload.create({ collection: 'service-accounts', data: { name: 'Model sync fixture', enableAPIKey: true, apiKey } as never, overrideAccess: true });
+    const option = await call('/payload-api/product-options', { apiKey, body: { medusaId: 'opt_model_fixture', title: 'Material' } });
+    assert.equal(option.status, 201, await option.clone().text());
+    const optionId = ((await option.json()) as { doc: { id: number } }).doc.id;
+    const optionValue = 'optval_model_boucle';
+    const value = await call('/payload-api/option-values', { apiKey, body: { medusaId: optionValue, value: 'ivory-boucle', option: optionId } });
+    assert.equal(value.status, 201, await value.clone().text());
+    const synced = await call(`/payload-api/products/${product.id}`, { method: 'PATCH', apiKey, body: { options: [optionId], _status: 'published' } });
+    assert.equal(synced.status, 200, await synced.clone().text());
+    const badSlot = await call(`/payload-api/products/${product.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { spatialModel: model.id, materialMappings: [{ optionValue, material: bouclé.id, slot: 'Cushion' }] } });
     assert.equal(badSlot.status, 400);
     const badSlotBody = (await badSlot.json()) as { errors: { data: { errors: { message: string }[] } }[] };
     assert.match(badSlotBody.errors[0]!.data.errors[0]!.message, /^The model has no material named "Cushion"\. Its materials are: Upholstery, Plinth\.$/);
-    const assigned = await call(`/payload-api/products/${product.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { spatialModel: model.id, materialMappings: [{ optionValue: 'ivory-boucle', material: bouclé.id, slot: 'Upholstery' }], _status: 'published' } });
+    const assigned = await call(`/payload-api/products/${product.id}`, { method: 'PATCH', jar: jars.merchandiser, body: { spatialModel: model.id, materialMappings: [{ optionValue, material: bouclé.id, slot: 'Upholstery' }], _status: 'published' } });
     assert.equal(assigned.status, 200, await assigned.clone().text());
     // Staff see the scale check on the edit screen: the model matches 2900 x 700 x 1300.
     const staffRead = (await (await call(`/payload-api/products/${product.id}`, { jar: jars.merchandiser })).json()) as { modelFit: string };
-    assert.match(staffRead.modelFit, /matches the declared dimensions/);
+    assert.match(staffRead.modelFit, /matches them within 2%/);
     // Still in review, so customers see no model, and not the staff scale check either.
     const inReview = await anonymousProduct('arc-sofa');
     assert.equal(productView(inReview, 'web')?.model, null);
@@ -321,6 +333,38 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     assert.deepEqual(models.docs.map((m) => [m.title, m.status, m.notes]), [['Arc Modular Sofa', 'approved', undefined]]);
     const staffModels = (await (await call('/payload-api/spatial-models?limit=100&sort=id', { jar: jars.designer })).json()) as { docs: { title: string; notes?: unknown }[] };
     assert.deepEqual(staffModels.docs.map((m) => [m.title, m.notes ?? null]), [['Arc Modular Sofa', null], ['Unreviewed', 'Back legs float']]);
+  });
+
+  it('gates only the premium showroom presentation, not its public shopping page', async () => {
+    const arc = await anonymousProduct('arc-sofa');
+    const hero = (await payload.find({ collection: 'media', limit: 1, overrideAccess: true })).docs[0]!;
+    for (const [slug, premium, published] of [['fixture-standard', false, true], ['fixture-premium', true, true], ['fixture-draft', true, false]] as const) {
+      const room = await payload.create({
+        collection: 'showroom-rooms',
+        data: { title: 'Fixture room', slug, summary: 'A public shopping room with one piece.', hero: hero.id, premium, pieces: [Number(arc.id)], tour: [{ heading: 'By the window', body: 'See the sofa.', image: hero.id }], _status: published ? 'published' : 'draft' },
+        draft: !published,
+        overrideAccess: true,
+      });
+      assert.equal(room.slug, slug);
+    }
+    const presentation = (slug: string, jar?: Jar) => call(`/payload-api/showroom-rooms/presentation/${slug}`, { jar });
+    assert.equal((await presentation('fixture-standard')).status, 200);
+    assert.equal((await presentation('fixture-draft')).status, 404);
+    assert.equal((await presentation('fixture-premium')).status, 401);
+    assert.equal((await presentation('fixture-premium', jars.customer)).status, 403);
+    const publicPage = await call('/payload-api/showroom-rooms?where[slug][equals]=fixture-premium&depth=2&draft=false');
+    assert.equal(publicPage.status, 200);
+    const { docs } = await publicPage.json() as { docs: { pieces: { handle: string }[]; tour: { heading: string }[] }[] };
+    assert.equal(docs[0]?.pieces[0]?.handle, 'arc-sofa');
+    assert.equal(docs[0]?.tour[0]?.heading, 'By the window');
+
+    const buyer = (await payload.find({ collection: 'users', where: { email: { equals: 'customer@atelier.test' } }, overrideAccess: true })).docs[0]!;
+    await payload.create({ collection: 'entitlements', data: { user: buyer.id, entitlementId: 'studio_plus', source: 'admin', active: true, expiresAt: new Date(Date.now() + 86_400_000).toISOString() }, overrideAccess: true });
+    const granted = await presentation('fixture-premium', jars.customer);
+    assert.equal(granted.status, 200);
+    assert.equal(granted.headers.get('cache-control'), 'private, no-store, max-age=0');
+    const view = await granted.json() as { pieces: { key: string }[] };
+    assert.equal(view.pieces[0]?.key, 'arc-sofa');
   });
 
   describe('the Medusa sync service account (M1)', () => {
@@ -421,6 +465,25 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     });
   });
 
+  it('rolls Studio+, Inbox and Showroom migrations down and up again', async () => {
+    const { migrations } = await import('../migrations/index.ts');
+    const names = ['_w7_room_layout_showroom', '_inbox_and_consultations', '_w9_studio_plus'];
+    const path = names.map((suffix) => migrations.find((migration) => migration.name.endsWith(suffix))!);
+    const drizzle = (payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<{ rows: { found: boolean }[] }> } }).drizzle;
+    const { sql } = await import('@payloadcms/db-postgres');
+    const present = async (query: unknown) => (await drizzle.execute(query)).rows[0]?.found;
+    const schema = async () => [
+      await present(sql`SELECT to_regclass('payload.showroom_rooms') IS NOT NULL AS found`),
+      await present(sql`SELECT to_regclass('payload.conversations') IS NOT NULL AS found`),
+      await present(sql`SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'payload' AND table_name = 'room_projects' AND column_name = 'lighting_hour') AS found`),
+    ];
+    assert.deepEqual(await schema(), [true, true, true]);
+    for (const migration of [...path].reverse()) await migration.down({ db: drizzle, payload, req: {} } as never);
+    assert.deepEqual(await schema(), [false, false, false]);
+    for (const migration of path) await migration.up({ db: drizzle, payload, req: {} } as never);
+    assert.deepEqual(await schema(), [true, true, true]);
+  });
+
   it('rolls the M1 and W5 migrations down and up again', async () => {
     const { migrations } = await import('../migrations/index.ts');
     const w5 = migrations.find((m) => m.name.endsWith('_storefront_content'))!;
@@ -446,4 +509,6 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     await m5.up({ db: drizzle, payload, req: {} } as never);
     assert.equal(await table('wishlists'), 'payload.wishlists');
   });
+
+
 });

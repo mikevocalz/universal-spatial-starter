@@ -61,7 +61,7 @@ export function fetchMessages(id: string, cursor?: { after?: string; before?: st
   if (cursor?.after) query.set('after', cursor.after);
   if (cursor?.before) query.set('before', cursor.before);
   const suffix = query.size > 0 ? `?${query.toString()}` : '';
-  return call<{ messages: Message[]; hasMore: boolean }>('GET', `/conversations/${encodeURIComponent(id)}/messages${suffix}`);
+  return call<{ messages: Message[]; hasMore: boolean; readStartedAt?: string }>('GET', `/conversations/${encodeURIComponent(id)}/messages${suffix}`);
 }
 
 export type Outgoing = { body: string } | { body?: string; product: string } | { body?: string; room: string };

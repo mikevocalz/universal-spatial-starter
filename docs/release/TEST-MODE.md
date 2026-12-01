@@ -25,6 +25,8 @@ One Stripe account in test mode serves both integrations. Medusa takes payments;
 | `STRIPE_SECRET_KEY` | the same account's `sk_test_...` or `rk_test_...` | root `.env.local` |
 | `STRIPE_WEBHOOKS_SIGNING_SECRET` | the `whsec_...` printed by the Payload `stripe listen` below | root `.env.local` |
 
+For a dedicated local sandbox without Stripe Tax, set `MEDUSA_STRIPE_TAX_LOCAL_FALLBACK=true` in `apps/medusa/.env` and rerun `pnpm --filter medusa seed`. This keeps sandbox card payments on Stripe and uses Medusa tax rules only on a local database. It is not a Stripe Tax test and is rejected for hosted databases, production, and live keys.
+
 Leave `STRIPE_LIVE_MODE` and `STRIPE_ALLOW_LIVE_MODE` unset. Both readers refuse a live key without them ([apps/medusa/src/env.ts](../../apps/medusa/src/env.ts), [stripe/env.ts](../../packages/payload/src/stripe/env.ts)). Key types: [Stripe API keys](https://docs.stripe.com/keys).
 
 ### Forward webhooks with the Stripe CLI

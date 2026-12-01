@@ -11,6 +11,7 @@
 // (serverless functions) therefore see bounded requests.
 import type { Endpoint, PayloadRequest } from 'payload';
 import { sideOf } from './access.ts';
+import { messageCursorToken, parseMessageCursor } from './cursor.ts';
 import { readMessages, loadThread } from './endpoints.ts';
 import { fail, routeId } from './http.ts';
 import { MAX_STREAMS_PER_USER, MESSAGE_PAGE_SIZE } from './limits.ts';
@@ -28,14 +29,6 @@ const HEARTBEAT_MS = 15_000;
 
 const encoder = new TextEncoder();
 const frame = (event: string, data: unknown) => encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-
-function cursorFrom(value: unknown): string {
-  if (typeof value === 'string' && value.length <= 40) {
-    const date = new Date(value);
-    if (!Number.isNaN(date.getTime())) return date.toISOString();
-  }
-  return new Date().toISOString();
-}
 
 /** Open streams per user in this process (security review M4). */
 const openStreams = new Map<string, number>();
@@ -59,7 +52,7 @@ export const streamEndpoint: Endpoint = {
       else openStreams.set(userKey, left);
     };
     const listener = inboxListener(req.payload);
-    let cursor = cursorFrom(req.query?.after);
+    let cursor = parseMessageCursor(req.query?.after) ?? { at: new Date().toISOString() };
 
     let closed = false;
     let running = false;
@@ -116,7 +109,10 @@ export const streamEndpoint: Endpoint = {
               const docs = await readMessages(req, conversationId, { after: cursor });
               if (docs.length === 0) break;
               for (const view of await messageViews(req, docs)) send(frame('message', view));
-              cursor = String(docs[docs.length - 1]!.createdAt);
+              const last = docs[docs.length - 1]!;
+              const next = parseMessageCursor(`${last.createdAt}~${last.id}`);
+              if (!next) break;
+              cursor = next;
               if (docs.length < MESSAGE_PAGE_SIZE) break;
             }
           } catch (error) {
@@ -131,7 +127,7 @@ export const streamEndpoint: Endpoint = {
         };
 
         send(encoder.encode('retry: 3000\n\n'));
-        send(frame('ready', { cursor }));
+        send(frame('ready', { cursor: messageCursorToken(cursor) }));
         unsubscribe = listener.subscribe(conversationId, () => void flush());
         timers.push(setInterval(() => send(encoder.encode(': ping\n\n')), HEARTBEAT_MS));
         let lastPoll = Date.now();
@@ -147,7 +143,7 @@ export const streamEndpoint: Endpoint = {
         timers.push(
           setInterval(() => {
             if (Date.now() - opened < STREAM_LIFETIME_MS) return;
-            send(frame('reconnect', { cursor }));
+            send(frame('reconnect', { cursor: messageCursorToken(cursor) }));
             close();
           }, 10_000),
         );

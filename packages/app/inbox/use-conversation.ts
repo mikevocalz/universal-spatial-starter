@@ -17,11 +17,14 @@ export type ConnectionState = 'loading' | 'live' | 'reconnecting' | 'closed';
 /** Backoff between reconnects, capped. */
 const RETRY_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
 
+const compareMessages = (a: Message, b: Message) => a.createdAt.localeCompare(b.createdAt) || Number(a.id) - Number(b.id);
+const messageCursor = (message: Message) => `${message.createdAt}~${message.id}`;
+
 function merge(current: readonly Message[], incoming: readonly Message[]): Message[] {
   if (incoming.length === 0) return current as Message[];
   const byId = new Map(current.map((message) => [message.id, message]));
   for (const message of incoming) byId.set(message.id, message);
-  return [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || Number(a.id) - Number(b.id));
+  return [...byId.values()].sort(compareMessages);
 }
 
 /** Reads `event:`/`data:` frames from a server-sent event body. */
@@ -59,15 +62,10 @@ export function useConversation(id: string, enabled = true) {
   const [state, setState] = useState<ConnectionState>('loading');
   const [error, setError] = useState<string | undefined>();
   const [hasMore, setHasMore] = useState(false);
-  const cursor = useRef<string | undefined>(undefined);
+  const cursor = useRef<Message | undefined>(undefined);
 
   const add = useCallback((incoming: readonly Message[]) => {
-    setMessages((current) => {
-      const next = merge(current, incoming);
-      const newest = next[next.length - 1]?.createdAt;
-      if (newest && (!cursor.current || newest > cursor.current)) cursor.current = newest;
-      return next;
-    });
+    setMessages((current) => merge(current, incoming));
   }, []);
 
   useEffect(() => {
@@ -80,17 +78,28 @@ export function useConversation(id: string, enabled = true) {
     setError(undefined);
     cursor.current = undefined;
 
+    // Advance only from the ordered server feed, not optimistic sends (a send
+    // may be acknowledged ahead of an unseen older message from another user).
+    const receive = (incoming: readonly Message[]) => {
+      for (const item of incoming) {
+        if (!cursor.current || compareMessages(item, cursor.current) > 0) cursor.current = item;
+      }
+      add(incoming);
+    };
+    const initialRead = new Date(Date.now() - 1).toISOString();
+
     const connect = async (): Promise<void> => {
       if (controller.signal.aborted) return;
       let gone = false;
       try {
         // The first connect reads the latest page; a reconnect reads what it missed.
-        const page = await fetchMessages(id, cursor.current ? { after: cursor.current } : undefined);
+        const page = await fetchMessages(id, cursor.current ? { after: messageCursor(cursor.current) } : undefined);
+        if (controller.signal.aborted) return;
         if (cursor.current === undefined) setHasMore(page.hasMore);
-        add(page.messages);
+        receive(page.messages);
         const transport = payloadTransport();
         const headers = { accept: 'text/event-stream', ...(transport.headers ? await transport.headers() : {}) };
-        const query = cursor.current ? `?after=${encodeURIComponent(cursor.current)}` : '';
+        const query = `?after=${encodeURIComponent(cursor.current ? messageCursor(cursor.current) : page.readStartedAt ?? initialRead)}`;
         const response = await streamFetch(`${transport.baseUrl}${PAYLOAD_API_PATH}/conversations/${encodeURIComponent(id)}/stream${query}`, {
           headers,
           credentials: transport.credentials,
@@ -111,7 +120,7 @@ export function useConversation(id: string, enabled = true) {
               setState('live');
               setError(undefined);
             } else if (event === 'message') {
-              add([JSON.parse(data) as Message]);
+              receive([JSON.parse(data) as Message]);
             } else if (event === 'gone') {
               gone = true;
               setError('You are no longer on this conversation.');
@@ -146,9 +155,9 @@ export function useConversation(id: string, enabled = true) {
 
   /** Loads the page before the oldest message held. */
   const loadOlder = useCallback(async () => {
-    const oldest = messages[0]?.createdAt;
+    const oldest = messages[0];
     if (!oldest) return;
-    const page = await fetchMessages(id, { before: oldest });
+    const page = await fetchMessages(id, { before: messageCursor(oldest) });
     setHasMore(page.hasMore);
     add(page.messages);
   }, [id, messages, add]);
