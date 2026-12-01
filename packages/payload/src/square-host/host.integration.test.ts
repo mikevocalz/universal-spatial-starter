@@ -37,6 +37,7 @@ test('mounted Square host: isolated PostgreSQL grants, session authority, raw we
       env: {
         ...process.env, SQUARE_HOST_TEST_FIXTURE: '1',
         DATABASE_URL: ownerURL.href,
+        SQUARE_OWNER_DATABASE_URL: ownerURL.href,
         BETTER_AUTH_SECRET: 'fixture-only-better-auth-secret-0123456789',
         PAYLOAD_SECRET: 'fixture-only-payload-secret-0123456789',
         BETTER_AUTH_URL: origin, SQUARE_ENABLED: 'true', SQUARE_ENVIRONMENT: 'sandbox',

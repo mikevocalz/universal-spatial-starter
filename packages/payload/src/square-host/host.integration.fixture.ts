@@ -7,7 +7,11 @@ import { squarePostgresDatabase } from '../auth/square/postgres.ts';
 import { squareHostDatabase, squarePoolAdapter } from './database.ts';
 import { migrateSquareHost } from './migration.ts';
 
-const ownerURL = new URL(process.env.DATABASE_URL ?? '');
+// DATABASE_URL itself is Payload's own server secret: the fixture never reads it
+// directly (database-url-boundary.test.ts). The parent passes the same owner
+// connection string under this fixture-only name for the disposable-database
+// safety assertions below.
+const ownerURL = new URL(process.env.SQUARE_OWNER_DATABASE_URL ?? '');
 const serviceURL = new URL(process.env.SQUARE_DATABASE_URL ?? '');
 const role = process.env.SQUARE_DATABASE_ROLE!;
 const origin = process.env.BETTER_AUTH_URL!;
