@@ -29,10 +29,10 @@ try {
   // rather than Chromium's fallback SwiftShader WebGPU adapter, which loses the
   // Dawn external instance when the real canvas first presents.
   const ci = process.env.CI === 'true';
-  browser = await chromium.launch({ headless: true, args: ci ? [
-    '--enable-unsafe-webgpu', '--enable-features=Vulkan',
-    '--use-angle=vulkan', '--use-vulkan=native', '--disable-vulkan-surface',
-    '--enable-logging=stderr',
+  browser = await chromium.launch({ headless: !ci, args: ci ? [
+    '--enable-unsafe-webgpu', '--use-angle=vulkan',
+    '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE',
+    '--disable-vulkan-surface', '--enable-logging=stderr',
   ] : ['--enable-unsafe-webgpu'] });
   console.log('Browser:', browser.version(), 'headed CI:', ci);
   const cdp = await browser.newBrowserCDPSession();
@@ -41,7 +41,7 @@ try {
   const origin = 'http://127.0.0.1:' + server.address().port;
   const failures = [];
   for (const mode of ['webgpu', 'fallback']) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     const responses = new Map();
     const errors = [];
     let adapterInfo = null;

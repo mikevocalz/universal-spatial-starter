@@ -33,7 +33,12 @@ jobs:
           done
       - run: pnpm exec playwright install --with-deps chromium
       - name: Install Mesa Vulkan for WebGPU
-        run: sudo apt-get update && sudo apt-get install -y libvulkan1 mesa-vulkan-drivers
+        run: |
+          sudo apt-get update && sudo apt-get install -y libvulkan1 mesa-vulkan-drivers
+          icd=$(ls /usr/share/vulkan/icd.d/*.json /etc/vulkan/icd.d/*.json 2>/dev/null | grep -iE '(lvp|lavapipe)' | head -1)
+          if [ -z "$icd" ]; then echo 'No lavapipe Vulkan ICD found' >&2; exit 1; fi
+          echo "Using lavapipe ICD: $icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
       - name: Verify real browser WebGPU pixels and capability fallback
         run: |
           set -o pipefail
