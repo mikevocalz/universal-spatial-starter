@@ -44,7 +44,8 @@
     "./bento": "./bento/BentoGrid.tsx",
     "./bento/rules": "./bento/rules.ts",
     "./adaptive-navigation": "./adaptive-navigation.ts",
-    "./html/host": "./html/host.web.tsx"
+    "./html/host": "./html/host.web.tsx",
+    "./admin/content": "./admin/content.web.tsx"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",

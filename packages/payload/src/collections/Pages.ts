@@ -29,7 +29,7 @@ export const Pages: CollectionConfig = {
     delete: hasRole(['admin']),
   },
   fields: [
-    { name: 'title', type: 'text', required: true, maxLength: 120 },
+    { name: 'title', type: 'text', required: true, maxLength: 120, admin: { components: { Field: './admin/SemanticTextField.tsx#SemanticTextField' } } },
     kebabSlug('slug', 'The page address. "home" is Atelier Home.'),
     {
       name: 'surface',

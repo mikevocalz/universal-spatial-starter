@@ -1,3 +1,4 @@
+import { SemanticTextField } from '../../../../../packages/payload/src/admin/SemanticTextField.tsx'
 import { ConsultationCalendar } from '../../../../../packages/payload/src/admin/ConsultationCalendar.tsx'
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from '@delmaredigital/payload-better-auth/components/passkey'
@@ -26,6 +27,7 @@ import { UploadDropzoneCollectionsField as UploadDropzoneCollectionsField_3817bf
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./admin/SemanticTextField.tsx#SemanticTextField": SemanticTextField,
   "./admin/ConsultationCalendar.tsx#ConsultationCalendar": ConsultationCalendar,
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,
