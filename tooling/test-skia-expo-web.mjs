@@ -1,0 +1,95 @@
+// Strict smoke test of the actual exported Expo web bundle (not a mocked Skia module).
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve('apps/mobile/dist-web-ci');
+const output = resolve('skia-browser-evidence');
+mkdirSync(output, { recursive: true });
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  let file = resolve(root, '.' + path);
+  if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
+  if (!existsSync(file) || !statSync(file).isFile()) {
+    // Expo's web.output is "single"; deep links use index.html. Never
+    // substitute HTML for a missing WASM/module or other asset.
+    if (extname(path)) { res.writeHead(404).end(); return; }
+    file = resolve(root, 'index.html');
+  }
+  res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(res);
+});
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+let browser;
+try {
+  browser = await chromium.launch({ headless: true, args: [
+    '--enable-unsafe-webgpu', '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+  ] });
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  for (const mode of ['webgpu', 'fallback']) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+    const responses = new Map();
+    const errors = [];
+    page.on('response', (response) => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith('/skia-wasm/')) responses.set(path.split('/').at(-1), response.status());
+    });
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') console.log(mode, message.type(), message.text()); });
+    if (mode === 'fallback') await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
+    try {
+      await page.goto(origin + '/immersive', { waitUntil: 'domcontentloaded' });
+      const stage = page.getByRole('region', { name: 'Orbit stage' });
+      await stage.waitFor({ state: 'visible', timeout: 60000 });
+      const canvas = stage.locator('canvas[data-renderer="skia-wasm"]');
+      const fallback = stage.getByTestId('skia-orbit-fallback');
+      if (mode === 'webgpu') {
+        assert.equal(await page.evaluate(async () => !!(await navigator.gpu?.requestAdapter())), true, 'CI Chromium must expose a real WebGPU adapter');
+        await stage.locator('canvas[data-renderer="skia-wasm"][data-status="running"]').waitFor({ state: 'visible', timeout: 60000 });
+        assert.equal(await fallback.count(), 0, 'WebGPU must not display the fallback');
+        // The orange orbiting body is unique to the actual Skia scene. Count
+        // rendered orange pixels in the screenshot rather than trusting a
+        // "running" attribute that may be set before the first flush.
+        let orange = 0;
+        for (let attempt = 0; attempt < 20 && orange < 30; attempt++) {
+          const png = await canvas.screenshot({ path: resolve(output, 'webgpu.png') });
+          orange = await page.evaluate(async (url) => {
+            const image = new Image(); image.src = url; await image.decode();
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width; canvas.height = image.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(image, 0, 0);
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let count = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              if (pixels[i] > 220 && pixels[i+1] > 90 && pixels[i+1] < 160 && pixels[i+2] < 45 && pixels[i+3] > 200) count++;
+            }
+            return count;
+          }, 'data:image/png;base64,' + png.toString('base64'));
+          if (orange < 30) await page.waitForTimeout(250);
+        }
+        assert.ok(orange >= 30, 'Expected Skia orbit orange pixels, got ' + orange);
+        for (const asset of ['index.js', 'skia-wasm.js', 'skia-wasm.wasm']) assert.equal(responses.get(asset), 200, asset + ' was not successfully served');
+        console.log('WebGPU orbit pixel count:', orange, 'asset responses:', Object.fromEntries(responses));
+      } else {
+        assert.equal(await page.evaluate(() => Boolean(navigator.gpu)), false);
+        await fallback.waitFor({ state: 'visible', timeout: 60000 });
+        await canvas.waitFor({ state: 'detached', timeout: 60000 });
+        assert.equal(responses.size, 0, 'No Skia assets should load without WebGPU');
+        await stage.screenshot({ path: resolve(output, 'fallback.png') });
+        console.log('No-WebGPU fallback rendered without fetching Skia assets.');
+      }
+      assert.deepEqual(errors, [], mode + ' unexpected page errors');
+    } finally {
+      await page.screenshot({ path: resolve(output, mode + '-page.png'), fullPage: true }).catch(() => {});
+      await page.close();
+    }
+  }
+} finally {
+  await browser?.close();
+  await new Promise((done) => server.close(done));
+}
