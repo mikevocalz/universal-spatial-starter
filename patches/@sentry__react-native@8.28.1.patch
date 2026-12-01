@@ -1,0 +1,1721 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..f1f37c7
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,154 @@
++// swift-tools-version: 6.0
++import PackageDescription
++
++// Swift Package Manager support for React Native's SwiftPM autolinking
++// (react-native >= 0.87, where it ships as an opt-in preview). CocoaPods users
++// are unaffected and keep building through `RNSentry.podspec`.
++//
++// React Native resolves this manifest through a symlink at
++// `<app>/ios/build/generated/autolinking/libs/RNSentry`, and SwiftPM evaluates
++// relative package paths against that symlink rather than `node_modules` — so
++// `../../../../xcframeworks` is `<app>/ios/build/xcframeworks` (the prebuilt
++// React Native artifacts) and `../../../ios` is
++// `<app>/ios/build/generated/ios` (this app's codegen output). The paths are
++// fixed because the symlink location is.
++//
++// Every target points at a single source directory rather than the package
++// root: SwiftPM scans a target's whole directory for resources, so a root-level
++// target picks up whatever else happens to sit next to the sources (a local
++// `node_modules`, Xcode build output, `Pods/`) and fails to resolve.
++//
++// Keep the build settings below in explicitly typed constants. Concatenating
++// them inline inside `Package(...)` is enough to make the manifest fail to
++// type-check ("unable to type-check this expression in reasonable time").
++
++// `RCT_NEW_ARCH_ENABLED`: the SwiftPM path exists only on React Native 0.87+,
++// where the New Architecture is the only architecture.
++// `SENTRY_PROFILING_SUPPORTED` / `NEW_HERMES_RUNTIME`: both gates
++// (`RNSentry.podspec` → `scripts/sentry_utils.rb`) are satisfied by every
++// React Native version that can consume this manifest.
++// `RN_SENTRY_SWIFTPM`: tells `ios/RNSentrySwiftBridge.h` to import the Swift
++// sources as their own module instead of the pod's `RNSentry-Swift.h`.
++let defines: [(name: String, value: String?)] = [
++    ("RCT_NEW_ARCH_ENABLED", nil),
++    ("SENTRY_PROFILING_SUPPORTED", "1"),
++    ("NEW_HERMES_RUNTIME", nil),
++    ("RN_SENTRY_SWIFTPM", "1")
++]
++
++let cDefines: [CSetting] = defines.map { .define($0.name, to: $0.value) }
++let cxxDefines: [CXXSetting] = defines.map { .define($0.name, to: $0.value) }
++
++// DEBUG/NDEBUG must match the prebuilt React.framework's configuration-gated
++// C++ ABI, or the Release link fails on anything that includes React headers.
++let configurationDefines: [CXXSetting] = [
++    .define("DEBUG", .when(configuration: .debug)),
++    .define("NDEBUG", .when(configuration: .release))
++]
++
++// Unlike CocoaPods, SwiftPM has no header maps, so the quoted cross-directory
++// imports inside `ios/` need explicit search paths. Keep in sync when adding a
++// directory that holds headers.
++let iosCHeaderPaths: [CSetting] = [.headerSearchPath("."), .headerSearchPath("Replay")]
++let iosCxxHeaderPaths: [CXXSetting] = [.headerSearchPath("."), .headerSearchPath("Replay")]
++
++let iosCSettings: [CSetting] = iosCHeaderPaths + cDefines
++let iosCxxSettings: [CXXSetting] = iosCxxHeaderPaths + cxxDefines + configurationDefines
++let cppCxxSettings: [CXXSetting] = cxxDefines + configurationDefines
++
++// React Native's own headers, its bundled third-party headers (folly, glog,
++// hermes, ...), and this app's codegen output. All three are plain product
++// dependencies — React Native's SwiftPM integration serves headers through the
++// package graph instead of search paths.
++let reactNativeHeaderProducts: [Target.Dependency] = [
++    .product(name: "ReactHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++    .product(name: "ReactAppHeaders", package: "React-GeneratedCode")
++]
++
++// sentry-cocoa is consumed as the single prebuilt `Sentry.xcframework` rather
++// than as a package dependency. Its manifest declares a binary target per
++// distribution variant (dynamic, ARM64e, without UIKit, ...) and SwiftPM
++// downloads every artifact of a resolved package, not only the ones a product
++// needs — 2.9 GB for the one 339 MB variant used here, and seven chances for a
++// failed download to break the build.
++//
++// `scripts/update-cocoa.sh` keeps the version and the checksum in step with
++// `sentry_cocoa_version` in RNSentry.podspec. The checksum is the SHA256 of the
++// archive, which is what both `pod install` and SwiftPM verify.
++let sentryCocoaVersion = "9.29.3"
++let sentryCocoaChecksum = "843b01666de4e4a0e7a1574abdcd6823d878032ee6ed1c03304c8f289c59447d"
++
++let sentryCocoa: Target.Dependency = "Sentry"
++
++let rnSentryDependencies: [Target.Dependency] =
++    ["RNSentrySwift", "RNSentryCpp", sentryCocoa] + reactNativeHeaderProducts
++
++let package = Package(
++    name: "RNSentry",
++    platforms: [.iOS(.v15)],
++    products: [
++        .library(name: "RNSentry", targets: ["RNSentry"])
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios")
++    ],
++    targets: [
++        .binaryTarget(
++            name: "Sentry",
++            url: "https://github.com/getsentry/sentry-cocoa/releases/download/"
++                + "\(sentryCocoaVersion)/Sentry.xcframework.zip",
++            checksum: sentryCocoaChecksum
++        ),
++        // SwiftPM cannot mix Swift with Objective-C(++) in one target, so the
++        // Swift bridge over sentry-cocoa's `SentrySDK.internal.*` compiles on
++        // its own. `.m`/`.mm` callers reach it through
++        // `ios/RNSentrySwiftBridge.h`, which picks the generated header of
++        // whichever build system is in use.
++        .target(
++            name: "RNSentrySwift",
++            dependencies: [sentryCocoa],
++            path: "ios/Swift",
++            // Matches `s.swift_versions` in the podspec. A swift-tools-version
++            // of 6.0 would otherwise compile these sources in the Swift 6
++            // language mode, which the pod never does.
++            swiftSettings: [.swiftLanguageMode(.v5)]
++        ),
++        // Platform-agnostic C++ shared with Android, which compiles it through
++        // `android/CMakeLists.txt` instead. `ios/RNSentry.mm` includes these
++        // headers by relative path, so this target only has to compile and link
++        // them.
++        .target(
++            name: "RNSentryCpp",
++            dependencies: reactNativeHeaderProducts,
++            path: "cpp",
++            publicHeadersPath: ".",
++            cxxSettings: cppCxxSettings
++        ),
++        .target(
++            name: "RNSentry",
++            dependencies: rnSentryDependencies,
++            path: "ios",
++            exclude: [
++                "AGENTS.md",
++                "RNSentry.xcodeproj",
++                "Swift"
++            ],
++            publicHeadersPath: "include",
++            cSettings: iosCSettings,
++            cxxSettings: iosCxxSettings,
++            linkerSettings: [
++                .linkedFramework("Foundation"),
++                .linkedFramework("UIKit"),
++                .linkedFramework("QuartzCore"),
++                // The `Sentry` product in sentry-cocoa's own manifest pairs the
++                // binary target with an empty target that carries this setting;
++                // the static library needs the C++ runtime.
++                .linkedLibrary("c++")
++            ]
++        )
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/RNSentry.podspec b/RNSentry.podspec
+index af6e36b..dd3a6ff 100644
+--- a/RNSentry.podspec
++++ b/RNSentry.podspec
+@@ -54,6 +54,11 @@ Pod::Spec.new do |s|
+   # and friends aren't modularized by default) must add
+   # `use_modular_headers!` to their Podfile — see CHANGELOG.
+   s.source_files = 'ios/**/*.{h,m,mm,swift}', 'cpp/**/*.{h,cpp}'
++  # `ios/include/RNSentry/` mirrors the public headers for Swift Package
++  # Manager, which has no header maps (see `Package.swift`). CocoaPods builds
++  # the namespaced spelling itself, and picking the mirrors up here would give
++  # the pod two headers per public name.
++  s.exclude_files = 'ios/include/**/*'
+   s.swift_versions = ['5.5']
+   s.public_header_files = 'ios/RNSentry.h', 'ios/RNSentrySDK.h', 'ios/RNSentryStart.h', 'ios/RNSentryVersion.h', 'ios/RNSentryBreadcrumb.h', 'ios/RNSentryReplay.h', 'ios/RNSentryReplayBreadcrumbConverter.h', 'ios/Replay/RNSentryReplayMask.h', 'ios/Replay/RNSentryReplayUnmask.h', 'ios/RNSentryTimeToDisplay.h'
+ 
+diff --git a/ios/RNSentry.mm b/ios/RNSentry.mm
+index a809117..7ce98e1 100644
+--- a/ios/RNSentry.mm
++++ b/ios/RNSentry.mm
+@@ -16,13 +16,9 @@
+ #    define SENTRY_TARGET_PROFILING_SUPPORTED 0
+ #endif
+ 
+-#if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#    import <RNSentry/RNSentry-Swift.h>
+-#else
+-#    import "RNSentry-Swift.h"
+-#endif
+ #import "RNSentryBreadcrumb.h"
+ #import "RNSentryId.h"
++#import "RNSentryInternalWrapper.h"
+ #import <Sentry/SentryAppStartMeasurement.h>
+ #import <Sentry/SentryBreadcrumb.h>
+ #import <Sentry/SentryDebugMeta.h>
+@@ -41,7 +37,13 @@
+ 
+ // Thanks to this guard, we won't import this header when we build for the old architecture.
+ #ifdef RCT_NEW_ARCH_ENABLED
+-#    import "RNSentrySpec.h"
++// CocoaPods flattens the generated spec headers into the pod's header dir;
++// Swift Package Manager serves them namespaced from the app's codegen package.
++#    if __has_include(<RNSentrySpec/RNSentrySpec.h>)
++#        import <RNSentrySpec/RNSentrySpec.h>
++#    else
++#        import "RNSentrySpec.h"
++#    endif
+ #endif
+ 
+ #import "RNSentryDependencyContainer.h"
+@@ -407,8 +409,10 @@ RCT_EXPORT_METHOD(disableShakeDetection)
+ RCT_EXPORT_METHOD(
+     fetchNativeSdkInfo : (RCTPromiseResolveBlock)resolve rejecter : (RCTPromiseRejectBlock)reject)
+ {
+-    resolve(
+-        @ { @"name" : RNSentryInternal.sdkName, @"version" : RNSentryInternal.sdkVersionString });
++    resolve(@ {
++        @"name" : RNSentryInternalWrapper.sdkName,
++        @"version" : RNSentryInternalWrapper.sdkVersionString
++    });
+ }
+ 
+ RCT_EXPORT_METHOD(
+@@ -460,7 +464,7 @@ RCT_EXPORT_METHOD(fetchNativeLogAttributes : (RCTPromiseResolveBlock)resolve rej
+             contexts[@"release"] = releaseName;
+         }
+         // Merge extra context
+-        NSDictionary *extraContext = [RNSentryInternal extraContext];
++        NSDictionary *extraContext = [RNSentryInternalWrapper extraContext];
+ 
+         if (extraContext) {
+             NSDictionary *extraDevice = extraContext[@"device"];
+@@ -498,7 +502,8 @@ RCT_EXPORT_METHOD(fetchNativeDeviceContexts : (RCTPromiseResolveBlock)resolve re
+ 
+         NSDictionary<NSString *, id> *user = [serializedScope valueForKey:@"user"];
+         if (user == nil) {
+-            [serializedScope setValue:@ { @"id" : RNSentryInternal.installationID } forKey:@"user"];
++            [serializedScope setValue:@ { @"id" : RNSentryInternalWrapper.installationID }
++                               forKey:@"user"];
+         }
+ 
+         if ([SentrySDKWrapper debug]) {
+@@ -511,7 +516,7 @@ RCT_EXPORT_METHOD(fetchNativeDeviceContexts : (RCTPromiseResolveBlock)resolve re
+         }
+     }];
+ 
+-    NSDictionary<NSString *, id> *extraContext = [RNSentryInternal extraContext];
++    NSDictionary<NSString *, id> *extraContext = [RNSentryInternalWrapper extraContext];
+     NSMutableDictionary<NSString *, NSDictionary<NSString *, id> *> *contexts =
+         [serializedScope[@"context"] mutableCopy];
+ 
+@@ -548,7 +553,8 @@ RCT_EXPORT_METHOD(
+     fetchNativeAppStart : (RCTPromiseResolveBlock)resolve rejecter : (RCTPromiseRejectBlock)reject)
+ {
+ #if SENTRY_HAS_UIKIT
+-    NSDictionary<NSString *, id> *measurements = [RNSentryInternal appStartMeasurementWithSpans];
++    NSDictionary<NSString *, id> *measurements =
++        [RNSentryInternalWrapper appStartMeasurementWithSpans];
+     if (measurements == nil) {
+         resolve(nil);
+         return;
+@@ -574,7 +580,7 @@ RCT_EXPORT_METHOD(
+ {
+ 
+ #if TARGET_OS_IPHONE || TARGET_OS_MACCATALYST
+-    if (RNSentryInternal.isFramesTrackingRunning) {
++    if (RNSentryInternalWrapper.isFramesTrackingRunning) {
+         if (![SentryScreenFramesWrapper canTrackFrames]) {
+             resolve(nil);
+             return;
+@@ -626,20 +632,20 @@ RCT_EXPORT_METHOD(captureEnvelope : (NSString *_Nonnull)rawBytes options : (NSDi
+ {
+     NSData *data = [[NSData alloc] initWithBase64EncodedString:rawBytes options:0];
+ 
+-    SentryEnvelope *envelope = [RNSentryInternal envelopeFromData:data];
++    SentryEnvelope *envelope = [RNSentryInternalWrapper envelopeFromData:data];
+     if (envelope == nil) {
+         reject(@"SentryReactNative", @"Failed to parse envelope from byte array.", nil);
+         return;
+     }
+ 
+ #if DEBUG
+-    [RNSentryInternal capture:envelope];
++    [RNSentryInternalWrapper capture:envelope];
+ #else
+     if ([[options objectForKey:@"hardCrashed"] boolValue]) {
+         // Storing to disk happens asynchronously with captureEnvelope
+-        [RNSentryInternal store:envelope];
++        [RNSentryInternalWrapper store:envelope];
+     } else {
+-        [RNSentryInternal capture:envelope];
++        [RNSentryInternalWrapper capture:envelope];
+     }
+ #endif
+     resolve(@YES);
+@@ -649,7 +655,7 @@ RCT_EXPORT_METHOD(
+     captureScreenshot : (RCTPromiseResolveBlock)resolve rejecter : (RCTPromiseRejectBlock)reject)
+ {
+ #if TARGET_OS_IPHONE || TARGET_OS_MACCATALYST
+-    NSArray<NSData *> *rawScreenshots = [RNSentryInternal captureScreenshots];
++    NSArray<NSData *> *rawScreenshots = [RNSentryInternalWrapper captureScreenshots];
+     NSMutableArray *screenshotsArray = [NSMutableArray arrayWithCapacity:[rawScreenshots count]];
+ 
+     int counter = 1;
+@@ -682,7 +688,7 @@ RCT_EXPORT_METHOD(
+     fetchViewHierarchy : (RCTPromiseResolveBlock)resolve rejecter : (RCTPromiseRejectBlock)reject)
+ {
+ #if TARGET_OS_IPHONE || TARGET_OS_MACCATALYST
+-    NSData *rawViewHierarchy = [RNSentryInternal captureViewHierarchy];
++    NSData *rawViewHierarchy = [RNSentryInternalWrapper captureViewHierarchy];
+     if (rawViewHierarchy == nil) {
+         // Propagate the capture failure to JS instead of a truthy `[]`, which
+         // would be treated as a successful (empty) attachment.
+@@ -739,7 +745,7 @@ RCT_EXPORT_METHOD(addBreadcrumb : (NSDictionary *)breadcrumb)
+ #if SENTRY_HAS_UIKIT
+     NSString *_Nullable screen = [RNSentryBreadcrumb getCurrentScreenFrom:breadcrumb];
+     if (screen != nil) {
+-        [RNSentryInternal setCurrentScreen:screen];
++        [RNSentryInternalWrapper setCurrentScreen:screen];
+     }
+ #endif // SENTRY_HAS_UIKIT
+ }
+@@ -788,7 +794,7 @@ RCT_EXPORT_METHOD(setTag : (NSString *)key value : (NSString *)value)
+ 
+ RCT_EXPORT_METHOD(addFeatureFlag : (NSString *)name value : (BOOL)value)
+ {
+-    [RNSentryInternal addFeatureFlag:name value:value];
++    [RNSentryInternalWrapper addFeatureFlag:name value:value];
+ }
+ 
+ RCT_EXPORT_METHOD(setAttribute : (NSString *)key value : (NSString *)value)
+@@ -845,7 +851,7 @@ RCT_EXPORT_METHOD(resumeAppHangTracking) { [SentrySDKWrapper resumeAppHangTracki
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     @try {
+-        return [RNSentryInternal captureReplay];
++        return [RNSentryInternalWrapper captureReplay];
+     } @catch (NSException *exception) {
+         NSLog(@"[RNSentry] Failed to call captureReplay: %@", exception);
+         return NO;
+@@ -861,7 +867,7 @@ RCT_EXPORT_METHOD(captureReplay : (BOOL)isHardCrash resolver : (
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     BOOL captured = [RNSentry captureReplayWithReturnValue];
+     if (captured) {
+-        resolve([RNSentryInternal replayId]);
++        resolve([RNSentryInternalWrapper replayId]);
+     } else {
+         resolve(nil);
+     }
+@@ -875,7 +881,7 @@ RCT_EXPORT_METHOD(
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     @try {
+-        [RNSentryInternal startReplay];
++        [RNSentryInternalWrapper startReplay];
+         resolve(nil);
+     } @catch (NSException *exception) {
+         NSLog(@"[RNSentry] Failed to call startReplay: %@", exception);
+@@ -891,7 +897,7 @@ RCT_EXPORT_METHOD(
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     @try {
+-        [RNSentryInternal startReplayBuffering];
++        [RNSentryInternalWrapper startReplayBuffering];
+         resolve(nil);
+     } @catch (NSException *exception) {
+         NSLog(@"[RNSentry] Failed to call startReplayBuffering: %@", exception);
+@@ -907,7 +913,7 @@ RCT_EXPORT_METHOD(
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     @try {
+-        [RNSentryInternal stopReplay];
++        [RNSentryInternalWrapper stopReplay];
+         resolve(nil);
+     } @catch (NSException *exception) {
+         NSLog(@"[RNSentry] Failed to call stopReplay: %@", exception);
+@@ -923,7 +929,7 @@ RCT_EXPORT_METHOD(
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     @try {
+-        [RNSentryInternal pauseReplay];
++        [RNSentryInternalWrapper pauseReplay];
+         resolve(nil);
+     } @catch (NSException *exception) {
+         NSLog(@"[RNSentry] Failed to call pauseReplay: %@", exception);
+@@ -939,7 +945,7 @@ RCT_EXPORT_METHOD(
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     @try {
+-        [RNSentryInternal resumeReplay];
++        [RNSentryInternalWrapper resumeReplay];
+         resolve(nil);
+     } @catch (NSException *exception) {
+         NSLog(@"[RNSentry] Failed to call resumeReplay: %@", exception);
+@@ -955,7 +961,7 @@ RCT_EXPORT_METHOD(
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+     @try {
+-        [RNSentryInternal flushReplay];
++        [RNSentryInternalWrapper flushReplay];
+         resolve(nil);
+     } @catch (NSException *exception) {
+         NSLog(@"[RNSentry] Failed to call flushReplay: %@", exception);
+@@ -1047,7 +1053,7 @@ RCT_EXPORT_METHOD(getDataFromUri : (NSString *_Nonnull)uri resolve : (
+ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSString *, getCurrentReplayId)
+ {
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+-    return [RNSentryInternal replayId];
++    return [RNSentryInternalWrapper replayId];
+ #else
+     return nil;
+ #endif
+@@ -1073,7 +1079,8 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSDictionary *, startProfiling : (BOOL)platf
+         if (nativeProfileTraceId == nil && nativeProfileStartTime == 0 && platformProfilers) {
+ #    if SENTRY_TARGET_PROFILING_SUPPORTED
+             nativeProfileTraceId = [RNSentryId newId];
+-            nativeProfileStartTime = [RNSentryInternal startProfilerForTrace:nativeProfileTraceId];
++            nativeProfileStartTime =
++                [RNSentryInternalWrapper startProfilerForTrace:nativeProfileTraceId];
+ #    endif
+         } else {
+             if (!platformProfilers) {
+@@ -1087,7 +1094,7 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSDictionary *, startProfiling : (BOOL)platf
+     } catch (const std::exception &ex) {
+         if (nativeProfileTraceId != nil) {
+ #    if SENTRY_TARGET_PROFILING_SUPPORTED
+-            [RNSentryInternal discardProfilerForTrace:nativeProfileTraceId];
++            [RNSentryInternalWrapper discardProfilerForTrace:nativeProfileTraceId];
+ #    endif
+             nativeProfileTraceId = nil;
+         }
+@@ -1099,7 +1106,7 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSDictionary *, startProfiling : (BOOL)platf
+     } catch (...) {
+         if (nativeProfileTraceId != nil) {
+ #    if SENTRY_TARGET_PROFILING_SUPPORTED
+-            [RNSentryInternal discardProfilerForTrace:nativeProfileTraceId];
++            [RNSentryInternalWrapper discardProfilerForTrace:nativeProfileTraceId];
+ #    endif
+             nativeProfileTraceId = nil;
+         }
+@@ -1119,9 +1126,9 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSDictionary *, stopProfiling)
+         if (nativeProfileTraceId != nil && nativeProfileStartTime != 0) {
+ #    if SENTRY_TARGET_PROFILING_SUPPORTED
+             uint64_t nativeProfileStopTime = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+-            nativeProfile = [RNSentryInternal collectProfileBetween:nativeProfileStartTime
+-                                                                and:nativeProfileStopTime
+-                                                           forTrace:nativeProfileTraceId];
++            nativeProfile = [RNSentryInternalWrapper collectProfileBetween:nativeProfileStartTime
++                                                                       and:nativeProfileStopTime
++                                                                  forTrace:nativeProfileTraceId];
+ #    endif
+         }
+         // Cleanup native profiles
+@@ -1176,7 +1183,7 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSDictionary *, stopProfiling)
+     } catch (const std::exception &ex) {
+         if (nativeProfileTraceId != nil) {
+ #    if SENTRY_TARGET_PROFILING_SUPPORTED
+-            [RNSentryInternal discardProfilerForTrace:nativeProfileTraceId];
++            [RNSentryInternalWrapper discardProfilerForTrace:nativeProfileTraceId];
+ #    endif
+             nativeProfileTraceId = nil;
+         }
+@@ -1188,7 +1195,7 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSDictionary *, stopProfiling)
+     } catch (...) {
+         if (nativeProfileTraceId != nil) {
+ #    if SENTRY_TARGET_PROFILING_SUPPORTED
+-            [RNSentryInternal discardProfilerForTrace:nativeProfileTraceId];
++            [RNSentryInternalWrapper discardProfilerForTrace:nativeProfileTraceId];
+ #    endif
+             nativeProfileTraceId = nil;
+         }
+@@ -1239,7 +1246,8 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(
+     NSString *traceId = ctx[@"traceId"];
+     NSString *spanId = ctx[@"spanId"];
+     if (traceId && spanId) {
+-        [RNSentryInternal setCurrentScopePropagationContextWithTraceId:traceId spanId:spanId];
++        [RNSentryInternalWrapper setCurrentScopePropagationContextWithTraceId:traceId
++                                                                       spanId:spanId];
+     }
+     return @YES;
+ }
+diff --git a/ios/RNSentryInternal.swift b/ios/RNSentryInternal.swift
+deleted file mode 100644
+index 607c085..0000000
+--- a/ios/RNSentryInternal.swift
++++ /dev/null
+@@ -1,300 +0,0 @@
+-import Foundation
+-@_spi(Private) import Sentry
+-
+-/// Thin Objective-C-visible bridge over `SentrySDK.internal.*`.
+-///
+-/// React Native's iOS code is mostly `.m`/`.mm`, but the new hybrid-SDK API
+-/// (`SentrySDK.internal`) is Swift-only and several methods are gated by
+-/// `@_spi(Private)`. This file imports with the SPI name and exposes a flat
+-/// `@objc` surface that mirrors the call sites we use today.
+-///
+-/// Platform gating mirrors each `SentryInternal*Api` in sentry-cocoa
+-/// (`Sources/Swift/HybridSDK/`). Where a sub-API is excluded on a platform,
+-/// stubs return safe defaults so `.m`/`.mm` callers still resolve symbols.
+-@_spi(Private) @objc public final class RNSentryInternal: NSObject {
+-
+-    // MARK: - SDK metadata
+-
+-    @_spi(Private) @objc public static var sdkName: String { SentrySDK.internal.sdk.name }
+-
+-    @_spi(Private) @objc public static var sdkVersionString: String { SentrySDK.internal.sdk.versionString }
+-
+-    @_spi(Private) @objc public static func setSdkName(_ name: String, version: String) {
+-        SentrySDK.internal.sdk.setName(name, version: version)
+-    }
+-
+-    @_spi(Private) @objc public static func addSdkPackage(_ name: String, version: String) {
+-        SentrySDK.internal.sdk.addPackage(name: name, version: version)
+-    }
+-
+-    @_spi(Private) @objc public static var extraContext: [String: Any] {
+-        SentrySDK.internal.sdk.extraContext
+-    }
+-
+-    @_spi(Private) @objc public static var installationID: String {
+-        SentrySDK.internal.sdk.installationID
+-    }
+-
+-    // MARK: - Feature flags
+-
+-    // `SentrySDK.addFeatureFlag(name:result:)` is `@nonobjc` in sentry-cocoa, so
+-    // the `.m`/`.mm` callers can only reach it through this Swift bridge. It
+-    // records the flag on the current scope, so it is attached to native
+-    // crashes and native error events.
+-    @_spi(Private) @objc public static func addFeatureFlag(_ name: String, value: Bool) {
+-        SentrySDK.addFeatureFlag(name: name, result: value)
+-    }
+-
+-    // MARK: - Options
+-
+-    @_spi(Private) @objc public static var options: Options { SentrySDK.internal.options }
+-
+-    @_spi(Private) @objc public static func options(fromDictionary dict: [String: Any]) throws -> Options {
+-        try SentrySDK.internal.options(fromDictionary: dict)
+-    }
+-
+-    // MARK: - App start
+-
+-    @_spi(Private) @objc public static var appStartMeasurementHybridSDKMode: Bool {
+-        get { SentrySDK.internal.appStart.hybridSDKMode }
+-        set { SentrySDK.internal.appStart.hybridSDKMode = newValue }
+-    }
+-
+-    @_spi(Private) @objc public static var appStartMeasurementWithSpans: [String: Any]? {
+-        SentrySDK.internal.appStart.measurementWithSpans
+-    }
+-
+-    // MARK: - Performance / frames
+-
+-    #if os(iOS) || os(tvOS) || os(visionOS)
+-    @_spi(Private) @objc public static var framesTrackingMeasurementHybridSDKMode: Bool {
+-        get { SentrySDK.internal.performance.framesTrackingHybridSDKMode }
+-        set { SentrySDK.internal.performance.framesTrackingHybridSDKMode = newValue }
+-    }
+-
+-    @_spi(Private) @objc public static var isFramesTrackingRunning: Bool {
+-        SentrySDK.internal.performance.isFramesTrackingRunning
+-    }
+-
+-    @_spi(Private) @objc public static var currentScreenFrames: SentryScreenFrames? {
+-        SentrySDK.internal.performance.currentScreenFrames
+-    }
+-    #else
+-    @_spi(Private) @objc public static var framesTrackingMeasurementHybridSDKMode: Bool {
+-        get { false }
+-        set {}
+-    }
+-
+-    @_spi(Private) @objc public static var isFramesTrackingRunning: Bool { false }
+-
+-    // `currentScreenFrames` is intentionally NOT declared on non-UIKit
+-    // platforms: sentry-cocoa does not compile `SentryScreenFrames` there,
+-    // so referencing it as a return type would fail to resolve. Every ObjC
+-    // caller (`SentryScreenFramesWrapper.m`) is already gated to
+-    // `TARGET_OS_IPHONE || TARGET_OS_MACCATALYST`, so no consumer needs the
+-    // stub on macOS/watchOS.
+-    #endif
+-
+-    // MARK: - Envelope
+-
+-    // Accepts `Data?` (nil-safe) rather than `Data` so the ObjC bridge boundary
+-    // doesn't force-unwrap a nil `NSData*` from a failed base64 decode — that
+-    // would crash before we ever get a chance to check the result. Matches the
+-    // nil-tolerant behavior of the previous Objective-C envelope API.
+-    @_spi(Private) @objc public static func envelope(fromData data: Data?) -> SentryEnvelope? {
+-        guard let data = data else { return nil }
+-        return SentrySDK.internal.envelope.deserialize(from: data)
+-    }
+-
+-    @_spi(Private) @objc public static func capture(_ envelope: SentryEnvelope) {
+-        SentrySDK.internal.envelope.capture(envelope)
+-    }
+-
+-    @_spi(Private) @objc public static func store(_ envelope: SentryEnvelope) {
+-        SentrySDK.internal.envelope.store(envelope)
+-    }
+-
+-    // MARK: - Screenshot / view hierarchy / screen
+-
+-    #if os(iOS) || os(tvOS) || os(visionOS)
+-    @_spi(Private) @objc public static func setCurrentScreen(_ screenName: String?) {
+-        SentrySDK.internal.screen.setCurrent(screenName)
+-    }
+-
+-    #if os(iOS) || os(tvOS)
+-    @_spi(Private) @objc public static var captureScreenshots: [Data]? {
+-        SentrySDK.internal.screenshot.capture()
+-    }
+-
+-    @_spi(Private) @objc public static var captureViewHierarchy: Data? {
+-        SentrySDK.internal.viewHierarchy.capture()
+-    }
+-    #else
+-    @_spi(Private) @objc public static var captureScreenshots: [Data]? { nil }
+-    @_spi(Private) @objc public static var captureViewHierarchy: Data? { nil }
+-    #endif
+-    #endif
+-
+-    // MARK: - Replay
+-
+-    #if os(iOS) || os(tvOS)
+-    @_spi(Private) @objc public static func captureReplay() -> Bool {
+-        SentrySDK.internal.replay.capture()
+-    }
+-
+-    @_spi(Private) @objc public static func startReplay() {
+-        SentrySDK.internal.replay.start()
+-    }
+-
+-    @_spi(Private) @objc public static func startReplayBuffering() {
+-        SentrySDK.internal.replay.startBuffering()
+-    }
+-
+-    @_spi(Private) @objc public static func stopReplay() {
+-        SentrySDK.internal.replay.stop()
+-    }
+-
+-    @_spi(Private) @objc public static func pauseReplay() {
+-        SentrySDK.internal.replay.pause()
+-    }
+-
+-    @_spi(Private) @objc public static func resumeReplay() {
+-        SentrySDK.internal.replay.resume()
+-    }
+-
+-    @_spi(Private) @objc public static func flushReplay() {
+-        SentrySDK.internal.replay.flush()
+-    }
+-
+-    @_spi(Private) @objc public static var replayId: String? {
+-        SentrySDK.internal.replay.replayId
+-    }
+-
+-    @_spi(Private) @objc public static func setReplayRedactContainerClass(_ containerClass: AnyClass) {
+-        SentrySDK.internal.replay.setRedactContainerClass(containerClass)
+-    }
+-
+-    @_spi(Private) @objc public static func setReplayIgnoreContainerClass(_ containerClass: AnyClass) {
+-        SentrySDK.internal.replay.setIgnoreContainerClass(containerClass)
+-    }
+-
+-    @_spi(Private) @objc public static func configureReplay(
+-        breadcrumbConverter: SentryReplayBreadcrumbConverter
+-    ) {
+-        SentrySDK.internal.replay.configure(
+-            breadcrumbConverter: breadcrumbConverter,
+-            screenshotProvider: nil
+-        )
+-    }
+-    #else
+-    @_spi(Private) @objc public static func captureReplay() -> Bool { false }
+-    @_spi(Private) @objc public static func startReplay() {}
+-    @_spi(Private) @objc public static func startReplayBuffering() {}
+-    @_spi(Private) @objc public static func stopReplay() {}
+-    @_spi(Private) @objc public static func pauseReplay() {}
+-    @_spi(Private) @objc public static func resumeReplay() {}
+-    @_spi(Private) @objc public static func flushReplay() {}
+-    @_spi(Private) @objc public static var replayId: String? { nil }
+-    @_spi(Private) @objc public static func setReplayRedactContainerClass(_ containerClass: AnyClass) {}
+-    @_spi(Private) @objc public static func setReplayIgnoreContainerClass(_ containerClass: AnyClass) {}
+-    @_spi(Private) @objc public static func configureReplay(
+-        breadcrumbConverter: SentryReplayBreadcrumbConverter
+-    ) {}
+-    #endif
+-
+-    // MARK: - Swizzle
+-
+-    // `SentryInternalSwizzleApi` in sentry-cocoa has no platform gating.
+-    // We enable the wrapper on every UIKit-capable platform (iOS/tvOS/visionOS
+-    // — matching `SENTRY_UIKIT_AVAILABLE`, which is what `SENTRY_HAS_UIKIT`
+-    // resolves to in the RNSentry.mm caller). `os(iOS)` in Swift already
+-    // covers Mac Catalyst, so no separate `targetEnvironment(macCatalyst)` is
+-    // needed.
+-    #if os(iOS) || os(tvOS) || os(visionOS)
+-    /// Stable identity for the `RNSScreen.viewDidAppear:` swizzle so the underlying
+-    /// `oncePerClass` bookkeeping in sentry-cocoa can dedupe re-entries.
+-    private static var rnsScreenViewDidAppearKey: UInt8 = 0
+-
+-    /// Swizzles `-[RNSScreen viewDidAppear:]`, invoking `hook` before the original
+-    /// implementation on every call. No-op when RNSScreen is unavailable.
+-    @_spi(Private) @objc public static func swizzleRNSScreenViewDidAppear(hook: @escaping () -> Void) {
+-        guard let cls = NSClassFromString("RNSScreen") else { return }
+-        let selector = NSSelectorFromString("viewDidAppear:")
+-
+-        // `withUnsafePointer(to:)` scopes the pointer's validity to the closure
+-        // body. Perform the entire swizzle call inside so we never rely on the
+-        // pointer surviving beyond the closure. The backing storage is a
+-        // `static var`, so the address itself stays stable across calls —
+-        // sentry-cocoa's `oncePerClass` bookkeeping continues to dedupe.
+-        withUnsafePointer(to: &rnsScreenViewDidAppearKey) { keyPtr in
+-            _ = SentrySDK.internal.swizzle.instanceMethod(
+-                selector,
+-                in: cls,
+-                mode: .oncePerClass,
+-                key: UnsafeRawPointer(keyPtr),
+-                factory: { getOriginal in
+-                    let block: @convention(block) (AnyObject, ObjCBool) -> Void = { receiver, animated in
+-                        hook()
+-                        typealias OriginalIMP = @convention(c) (AnyObject, Selector, ObjCBool) -> Void
+-                        let original = unsafeBitCast(getOriginal(), to: OriginalIMP.self)
+-                        original(receiver, selector, animated)
+-                    }
+-                    return block as AnyObject
+-                }
+-            )
+-        }
+-    }
+-    #else
+-    @_spi(Private) @objc public static func swizzleRNSScreenViewDidAppear(hook: @escaping () -> Void) {}
+-    #endif
+-
+-    // MARK: - Profiling
+-
+-    #if !(os(watchOS) || os(tvOS) || os(visionOS))
+-    @_spi(Private) @objc public static func startProfiler(forTrace traceId: SentryId) -> UInt64 {
+-        SentrySDK.internal.profiling.start(for: traceId)
+-    }
+-
+-    @_spi(Private) @objc(collectProfileBetween:and:forTrace:)
+-    public static func collectProfile(
+-        between startTime: UInt64,
+-        and endTime: UInt64,
+-        forTrace traceId: SentryId
+-    ) -> [String: Any]? {
+-        SentrySDK.internal.profiling.collect(between: startTime, and: endTime, for: traceId)
+-    }
+-
+-    @_spi(Private) @objc public static func discardProfiler(forTrace traceId: SentryId) {
+-        SentrySDK.internal.profiling.discard(for: traceId)
+-    }
+-    #else
+-    @_spi(Private) @objc public static func startProfiler(forTrace traceId: SentryId) -> UInt64 { 0 }
+-    @_spi(Private) @objc public static func collectProfile(
+-        between startTime: UInt64,
+-        and endTime: UInt64,
+-        forTrace traceId: SentryId
+-    ) -> [String: Any]? { nil }
+-    @_spi(Private) @objc public static func discardProfiler(forTrace traceId: SentryId) {}
+-    #endif
+-
+-    // MARK: - Scope propagation context
+-
+-    // Note: sampled and sampleRand from the JS propagation context are not applied here.
+-    // SentrySDK.internal.setTrace only accepts traceId/spanId; wiring sampling fields
+-    // through would require a sentry-cocoa API change.
+-    @_spi(Private) @objc public static func setCurrentScopePropagationContext(traceId: String, spanId: String) {
+-        // JS traceId is a 32-char hex string without hyphens; SentryId(uuidString:) requires
+-        // the standard hyphenated UUID format (8-4-4-4-12), otherwise it silently produces
+-        // an empty SentryId and trace linking breaks.
+-        let hyphenated: String
+-        if traceId.count == 32 {
+-            let s = traceId
+-            hyphenated = "\(s.prefix(8))-\(s.dropFirst(8).prefix(4))-\(s.dropFirst(12).prefix(4))-\(s.dropFirst(16).prefix(4))-\(s.dropFirst(20))"
+-        } else {
+-            hyphenated = traceId
+-        }
+-        let sentryTraceId = SentryId(uuidString: hyphenated)
+-        let sentrySpanId = SpanId(value: spanId)
+-        SentrySDK.internal.setTrace(sentryTraceId, spanId: sentrySpanId)
+-    }
+-}
+diff --git a/ios/RNSentryInternalWrapper.h b/ios/RNSentryInternalWrapper.h
+new file mode 100644
+index 0000000..364b9ce
+--- /dev/null
++++ b/ios/RNSentryInternalWrapper.h
+@@ -0,0 +1,104 @@
++#import <Foundation/Foundation.h>
++
++@class SentryEnvelope;
++@class SentryId;
++
++NS_ASSUME_NONNULL_BEGIN
++
++/**
++ * Objective-C++-safe mirror of `RNSentryInternal` (see `ios/Swift/`).
++ *
++ * `.mm` files cannot reach the Swift sources directly under Swift Package
++ * Manager: the generated Objective-C interface is only available as a Clang
++ * module, and `@import` is rejected in Objective-C++ unless C++ modules are
++ * enabled — which React Native's C++ headers do not survive. So the `.mm`
++ * callers go through this wrapper, whose implementation is plain Objective-C.
++ *
++ * Every member mirrors the `RNSentryInternal` selector of the same name, so the
++ * two stay diffable. `.m` callers keep using `RNSentryInternal` directly
++ * through `RNSentrySwiftBridge.h`.
++ */
++@interface RNSentryInternalWrapper : NSObject
++
++// MARK: - SDK metadata
++
++@property (class, readonly) NSString *sdkName;
++
++@property (class, readonly) NSString *sdkVersionString;
++
++@property (class, readonly) NSDictionary<NSString *, id> *extraContext;
++
++@property (class, readonly) NSString *installationID;
++
++// MARK: - Feature flags
++
+++ (void)addFeatureFlag:(NSString *)name value:(BOOL)value;
++
++// MARK: - App start and frames
++
++@property (class, readonly, nullable) NSDictionary<NSString *, id> *appStartMeasurementWithSpans;
++
++@property (class, readonly) BOOL isFramesTrackingRunning;
++
++// MARK: - Envelopes
++
+++ (nullable SentryEnvelope *)envelopeFromData:(nullable NSData *)data;
++
+++ (void)capture:(SentryEnvelope *)envelope;
++
+++ (void)store:(SentryEnvelope *)envelope;
++
++// MARK: - Screenshots and view hierarchy
++
++// `RNSentryInternal` declares these three for iOS, tvOS and visionOS only, so
++// the mirror follows. The guard matches the one the call sites in
++// `RNSentry.mm` already use.
++#if TARGET_OS_IPHONE || TARGET_OS_MACCATALYST
++
+++ (void)setCurrentScreen:(nullable NSString *)screenName;
++
++@property (class, readonly, nullable) NSArray<NSData *> *captureScreenshots;
++
++@property (class, readonly, nullable) NSData *captureViewHierarchy;
++
++#endif
++
++// MARK: - Session replay
++
+++ (BOOL)captureReplay;
++
+++ (void)startReplay;
++
+++ (void)startReplayBuffering;
++
+++ (void)stopReplay;
++
+++ (void)pauseReplay;
++
+++ (void)resumeReplay;
++
+++ (void)flushReplay;
++
++@property (class, readonly, nullable) NSString *replayId;
++
+++ (void)setReplayRedactContainerClass:(Class)containerClass;
++
+++ (void)setReplayIgnoreContainerClass:(Class)containerClass;
++
++// MARK: - Profiling
++
+++ (uint64_t)startProfilerForTrace:(SentryId *)traceId;
++
+++ (nullable NSDictionary<NSString *, id> *)collectProfileBetween:(uint64_t)startTime
++                                                             and:(uint64_t)endTime
++                                                        forTrace:(SentryId *)traceId;
++
+++ (void)discardProfilerForTrace:(SentryId *)traceId;
++
++// MARK: - Scope propagation context
++
+++ (void)setCurrentScopePropagationContextWithTraceId:(NSString *)traceId spanId:(NSString *)spanId;
++
++@end
++
++NS_ASSUME_NONNULL_END
+diff --git a/ios/RNSentryInternalWrapper.m b/ios/RNSentryInternalWrapper.m
+new file mode 100644
+index 0000000..22ebf3e
+--- /dev/null
++++ b/ios/RNSentryInternalWrapper.m
+@@ -0,0 +1,163 @@
++#import "RNSentryInternalWrapper.h"
++#import "RNSentrySwiftBridge.h"
++
++@implementation RNSentryInternalWrapper
++
++// MARK: - SDK metadata
++
+++ (NSString *)sdkName
++{
++    return RNSentryInternal.sdkName;
++}
++
+++ (NSString *)sdkVersionString
++{
++    return RNSentryInternal.sdkVersionString;
++}
++
+++ (NSDictionary<NSString *, id> *)extraContext
++{
++    return [RNSentryInternal extraContext];
++}
++
+++ (NSString *)installationID
++{
++    return RNSentryInternal.installationID;
++}
++
++// MARK: - Feature flags
++
+++ (void)addFeatureFlag:(NSString *)name value:(BOOL)value
++{
++    [RNSentryInternal addFeatureFlag:name value:value];
++}
++
++// MARK: - App start and frames
++
+++ (NSDictionary<NSString *, id> *)appStartMeasurementWithSpans
++{
++    return [RNSentryInternal appStartMeasurementWithSpans];
++}
++
+++ (BOOL)isFramesTrackingRunning
++{
++    return RNSentryInternal.isFramesTrackingRunning;
++}
++
++// MARK: - Envelopes
++
+++ (SentryEnvelope *)envelopeFromData:(NSData *)data
++{
++    return [RNSentryInternal envelopeFromData:data];
++}
++
+++ (void)capture:(SentryEnvelope *)envelope
++{
++    [RNSentryInternal capture:envelope];
++}
++
+++ (void)store:(SentryEnvelope *)envelope
++{
++    [RNSentryInternal store:envelope];
++}
++
++// MARK: - Screenshots and view hierarchy
++
++#if TARGET_OS_IPHONE || TARGET_OS_MACCATALYST
++
+++ (void)setCurrentScreen:(NSString *)screenName
++{
++    [RNSentryInternal setCurrentScreen:screenName];
++}
++
+++ (NSArray<NSData *> *)captureScreenshots
++{
++    return [RNSentryInternal captureScreenshots];
++}
++
+++ (NSData *)captureViewHierarchy
++{
++    return [RNSentryInternal captureViewHierarchy];
++}
++
++#endif
++
++// MARK: - Session replay
++
+++ (BOOL)captureReplay
++{
++    return [RNSentryInternal captureReplay];
++}
++
+++ (void)startReplay
++{
++    [RNSentryInternal startReplay];
++}
++
+++ (void)startReplayBuffering
++{
++    [RNSentryInternal startReplayBuffering];
++}
++
+++ (void)stopReplay
++{
++    [RNSentryInternal stopReplay];
++}
++
+++ (void)pauseReplay
++{
++    [RNSentryInternal pauseReplay];
++}
++
+++ (void)resumeReplay
++{
++    [RNSentryInternal resumeReplay];
++}
++
+++ (void)flushReplay
++{
++    [RNSentryInternal flushReplay];
++}
++
+++ (NSString *)replayId
++{
++    return [RNSentryInternal replayId];
++}
++
+++ (void)setReplayRedactContainerClass:(Class)containerClass
++{
++    [RNSentryInternal setReplayRedactContainerClass:containerClass];
++}
++
+++ (void)setReplayIgnoreContainerClass:(Class)containerClass
++{
++    [RNSentryInternal setReplayIgnoreContainerClass:containerClass];
++}
++
++// MARK: - Profiling
++
+++ (uint64_t)startProfilerForTrace:(SentryId *)traceId
++{
++    return [RNSentryInternal startProfilerForTrace:traceId];
++}
++
+++ (NSDictionary<NSString *, id> *)collectProfileBetween:(uint64_t)startTime
++                                                    and:(uint64_t)endTime
++                                               forTrace:(SentryId *)traceId
++{
++    return [RNSentryInternal collectProfileBetween:startTime and:endTime forTrace:traceId];
++}
++
+++ (void)discardProfilerForTrace:(SentryId *)traceId
++{
++    [RNSentryInternal discardProfilerForTrace:traceId];
++}
++
++// MARK: - Scope propagation context
++
+++ (void)setCurrentScopePropagationContextWithTraceId:(NSString *)traceId spanId:(NSString *)spanId
++{
++    [RNSentryInternal setCurrentScopePropagationContextWithTraceId:traceId spanId:spanId];
++}
++
++@end
+diff --git a/ios/RNSentryRNSScreen.m b/ios/RNSentryRNSScreen.m
+index 52c3658..5e043cf 100644
+--- a/ios/RNSentryRNSScreen.m
++++ b/ios/RNSentryRNSScreen.m
+@@ -2,13 +2,9 @@
+ 
+ #if SENTRY_HAS_UIKIT
+ 
+-#    if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#        import <RNSentry/RNSentry-Swift.h>
+-#    else
+-#        import "RNSentry-Swift.h"
+-#    endif
+ #    import "RNSentryDependencyContainer.h"
+ #    import "RNSentryFramesTrackerListener.h"
++#    import "RNSentrySwiftBridge.h"
+ 
+ @implementation RNSentryRNSScreen
+ 
+diff --git a/ios/RNSentryReplay.h b/ios/RNSentryReplay.h
+index 49d61d4..94bb14c 100644
+--- a/ios/RNSentryReplay.h
++++ b/ios/RNSentryReplay.h
+@@ -1,3 +1,4 @@
++#import <Foundation/Foundation.h>
+ 
+ @interface RNSentryReplay : NSObject
+ 
+diff --git a/ios/RNSentryReplay.mm b/ios/RNSentryReplay.mm
+index 63e12f8..d9f30fb 100644
+--- a/ios/RNSentryReplay.mm
++++ b/ios/RNSentryReplay.mm
+@@ -1,9 +1,5 @@
+ #import "RNSentryReplay.h"
+-#if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#    import <RNSentry/RNSentry-Swift.h>
+-#else
+-#    import "RNSentry-Swift.h"
+-#endif
++#import "RNSentryInternalWrapper.h"
+ #import "RNSentryReplayBreadcrumbConverterHelper.h"
+ #import "RNSentryReplayQuality.h"
+ #import "RNSentryVersion.h"
+@@ -98,8 +94,8 @@
+ {
+     // We can't import RNSentryReplayMask.h here because it's Objective-C++
+     // To avoid typos, we test the class existence in the tests
+-    [RNSentryInternal setReplayRedactContainerClass:[RNSentryReplay getMaskClass]];
+-    [RNSentryInternal setReplayIgnoreContainerClass:[RNSentryReplay getUnmaskClass]];
++    [RNSentryInternalWrapper setReplayRedactContainerClass:[RNSentryReplay getMaskClass]];
++    [RNSentryInternalWrapper setReplayIgnoreContainerClass:[RNSentryReplay getUnmaskClass]];
+     [RNSentryReplayBreadcrumbConverterHelper configureSessionReplayWithConverter];
+ }
+ 
+diff --git a/ios/RNSentryReplayBreadcrumbConverterHelper.m b/ios/RNSentryReplayBreadcrumbConverterHelper.m
+index 08ace7c..cfa7d19 100644
+--- a/ios/RNSentryReplayBreadcrumbConverterHelper.m
++++ b/ios/RNSentryReplayBreadcrumbConverterHelper.m
+@@ -1,12 +1,8 @@
+ #import "RNSentryReplayBreadcrumbConverterHelper.h"
+ 
+ #if SENTRY_TARGET_REPLAY_SUPPORTED
+-#    if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#        import <RNSentry/RNSentry-Swift.h>
+-#    else
+-#        import "RNSentry-Swift.h"
+-#    endif
+ #    import "RNSentryReplayBreadcrumbConverter.h"
++#    import "RNSentrySwiftBridge.h"
+ 
+ @implementation RNSentryReplayBreadcrumbConverterHelper
+ 
+diff --git a/ios/RNSentrySDK.m b/ios/RNSentrySDK.m
+index 1f9de9f..f475040 100644
+--- a/ios/RNSentrySDK.m
++++ b/ios/RNSentrySDK.m
+@@ -1,10 +1,6 @@
+ #import "RNSentrySDK.h"
+-#if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#    import <RNSentry/RNSentry-Swift.h>
+-#else
+-#    import "RNSentry-Swift.h"
+-#endif
+ #import "RNSentryStart.h"
++#import "RNSentrySwiftBridge.h"
+ #import <Sentry/Sentry.h>
+ 
+ static NSString *SENTRY_OPTIONS_RESOURCE_NAME = @"sentry.options";
+diff --git a/ios/RNSentryStart.m b/ios/RNSentryStart.m
+index 13c1230..029a455 100644
+--- a/ios/RNSentryStart.m
++++ b/ios/RNSentryStart.m
+@@ -13,11 +13,7 @@
+ #    import <AppKit/AppKit.h>
+ #endif
+ 
+-#if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#    import <RNSentry/RNSentry-Swift.h>
+-#else
+-#    import "RNSentry-Swift.h"
+-#endif
++#import "RNSentrySwiftBridge.h"
+ #import <Sentry/Sentry.h>
+ @import Sentry;
+ 
+diff --git a/ios/RNSentrySwiftBridge.h b/ios/RNSentrySwiftBridge.h
+new file mode 100644
+index 0000000..6269ef9
+--- /dev/null
++++ b/ios/RNSentrySwiftBridge.h
+@@ -0,0 +1,31 @@
++#ifndef RNSentrySwiftBridge_h
++#define RNSentrySwiftBridge_h
++
++// Imports the Objective-C interface of our Swift sources (`ios/Swift/`), where
++// `RNSentryInternal` bridges sentry-cocoa's Swift-only `SentrySDK.internal.*`
++// surface to `.m`/`.mm` callers.
++//
++// The module the generated header belongs to depends on how the SDK is built:
++//
++// * CocoaPods compiles Swift and Objective-C into the single `RNSentry` pod
++//   module, so the header is `<RNSentry/RNSentry-Swift.h>`.
++// * Swift Package Manager cannot mix languages in one target, so the Swift
++//   sources build as a separate `RNSentrySwift` module. Its generated header
++//   is reachable as a Clang module rather than a file on the header search
++//   path, so it is imported by module name, selected by the
++//   `RN_SENTRY_SWIFTPM` define that `Package.swift` sets.
++//
++// The unprefixed fallback covers targets that compile the sources directly
++// without a module (for example the Xcode project in `ios/`).
++//
++// Only `.m` files may include this header: `@import` is rejected in
++// Objective-C++. `.mm` callers use `RNSentryInternalWrapper` instead.
++#if RN_SENTRY_SWIFTPM
++@import RNSentrySwift;
++#elif __has_include(<RNSentry/RNSentry-Swift.h>)
++#    import <RNSentry/RNSentry-Swift.h>
++#else
++#    import "RNSentry-Swift.h"
++#endif
++
++#endif /* RNSentrySwiftBridge_h */
+diff --git a/ios/RNSentrySwiftLinkStub.swift b/ios/RNSentrySwiftLinkStub.swift
+deleted file mode 100644
+index 7e456ef..0000000
+--- a/ios/RNSentrySwiftLinkStub.swift
++++ /dev/null
+@@ -1,12 +0,0 @@
+-// This file exists to force Xcode to link the Swift runtime compatibility
+-// libraries (e.g. libswiftCompatibility56, libswiftCompatibilityConcurrency)
+-// into RNSentry. Those libs are required by our vendored `Sentry.xcframework`
+-// static Swift library and Xcode only auto-links them when the consuming
+-// target itself contains Swift code — without this stub, linking a dynamic
+-// RNSentry framework fails with:
+-//   Undefined symbols: "__swift_FORCE_LOAD_$_swiftCompatibility56"
+-
+-// A private, unused constant so the compiler emits a real object file. A
+-// pure-comment file compiles to nothing and would defeat the purpose of
+-// the stub.
+-private let _rnSentrySwiftLinkStub: Void = ()
+diff --git a/ios/SentrySDKWrapper.m b/ios/SentrySDKWrapper.m
+index 881d3bc..c8452c6 100644
+--- a/ios/SentrySDKWrapper.m
++++ b/ios/SentrySDKWrapper.m
+@@ -1,9 +1,5 @@
+ #import "SentrySDKWrapper.h"
+-#if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#    import <RNSentry/RNSentry-Swift.h>
+-#else
+-#    import "RNSentry-Swift.h"
+-#endif
++#import "RNSentrySwiftBridge.h"
+ @import Sentry;
+ 
+ @implementation SentrySDKWrapper
+diff --git a/ios/SentryScreenFramesWrapper.m b/ios/SentryScreenFramesWrapper.m
+index e7db337..5ffa8e2 100644
+--- a/ios/SentryScreenFramesWrapper.m
++++ b/ios/SentryScreenFramesWrapper.m
+@@ -1,9 +1,5 @@
+ #import "SentryScreenFramesWrapper.h"
+-#if __has_include(<RNSentry/RNSentry-Swift.h>)
+-#    import <RNSentry/RNSentry-Swift.h>
+-#else
+-#    import "RNSentry-Swift.h"
+-#endif
++#import "RNSentrySwiftBridge.h"
+ @import Sentry;
+ 
+ #if TARGET_OS_IPHONE || TARGET_OS_MACCATALYST
+diff --git a/ios/Swift/RNSentryInternal.swift b/ios/Swift/RNSentryInternal.swift
+new file mode 100644
+index 0000000..152bb87
+--- /dev/null
++++ b/ios/Swift/RNSentryInternal.swift
+@@ -0,0 +1,301 @@
++import Foundation
++@_spi(Private) import Sentry
++
++/// Thin Objective-C-visible bridge over `SentrySDK.internal.*`.
++///
++/// React Native's iOS code is mostly `.m`/`.mm`, but the new hybrid-SDK API
++/// (`SentrySDK.internal`) is Swift-only and several methods are gated by
++/// `@_spi(Private)`. This file imports with the SPI name and exposes a flat
++/// `@objc` surface that mirrors the call sites we use today.
++///
++/// Platform gating mirrors each `SentryInternal*Api` in sentry-cocoa
++/// (`Sources/Swift/HybridSDK/`). Where a sub-API is excluded on a platform,
++/// stubs return safe defaults so `.m`/`.mm` callers still resolve symbols.
++@_spi(Private) @objc public final class RNSentryInternal: NSObject {
++
++    // MARK: - SDK metadata
++
++    @_spi(Private) @objc public static var sdkName: String { SentrySDK.internal.sdk.name }
++
++    @_spi(Private) @objc public static var sdkVersionString: String { SentrySDK.internal.sdk.versionString }
++
++    @_spi(Private) @objc public static func setSdkName(_ name: String, version: String) {
++        SentrySDK.internal.sdk.setName(name, version: version)
++    }
++
++    @_spi(Private) @objc public static func addSdkPackage(_ name: String, version: String) {
++        SentrySDK.internal.sdk.addPackage(name: name, version: version)
++    }
++
++    @_spi(Private) @objc public static var extraContext: [String: Any] {
++        SentrySDK.internal.sdk.extraContext
++    }
++
++    @_spi(Private) @objc public static var installationID: String {
++        SentrySDK.internal.sdk.installationID
++    }
++
++    // MARK: - Feature flags
++
++    // `SentrySDK.addFeatureFlag(name:result:)` is `@nonobjc` in sentry-cocoa, so
++    // the `.m`/`.mm` callers can only reach it through this Swift bridge. It
++    // records the flag on the current scope, so it is attached to native
++    // crashes and native error events.
++    @_spi(Private) @objc public static func addFeatureFlag(_ name: String, value: Bool) {
++        SentrySDK.addFeatureFlag(name: name, result: value)
++    }
++
++    // MARK: - Options
++
++    @_spi(Private) @objc public static var options: Options { SentrySDK.internal.options }
++
++    @_spi(Private) @objc public static func options(fromDictionary dict: [String: Any]) throws -> Options {
++        try SentrySDK.internal.options(fromDictionary: dict)
++    }
++
++    // MARK: - App start
++
++    @_spi(Private) @objc public static var appStartMeasurementHybridSDKMode: Bool {
++        get { SentrySDK.internal.appStart.hybridSDKMode }
++        set { SentrySDK.internal.appStart.hybridSDKMode = newValue }
++    }
++
++    @_spi(Private) @objc public static var appStartMeasurementWithSpans: [String: Any]? {
++        SentrySDK.internal.appStart.measurementWithSpans
++    }
++
++    // MARK: - Performance / frames
++
++    #if os(iOS) || os(tvOS) || os(visionOS)
++    @_spi(Private) @objc public static var framesTrackingMeasurementHybridSDKMode: Bool {
++        get { SentrySDK.internal.performance.framesTrackingHybridSDKMode }
++        set { SentrySDK.internal.performance.framesTrackingHybridSDKMode = newValue }
++    }
++
++    @_spi(Private) @objc public static var isFramesTrackingRunning: Bool {
++        SentrySDK.internal.performance.isFramesTrackingRunning
++    }
++
++    @_spi(Private) @objc public static var currentScreenFrames: SentryScreenFrames? {
++        SentrySDK.internal.performance.currentScreenFrames
++    }
++    #else
++    @_spi(Private) @objc public static var framesTrackingMeasurementHybridSDKMode: Bool {
++        get { false }
++        set {}
++    }
++
++    @_spi(Private) @objc public static var isFramesTrackingRunning: Bool { false }
++
++    // `currentScreenFrames` is intentionally NOT declared on non-UIKit
++    // platforms: sentry-cocoa does not compile `SentryScreenFrames` there,
++    // so referencing it as a return type would fail to resolve. Every ObjC
++    // caller (`SentryScreenFramesWrapper.m`) is already gated to
++    // `TARGET_OS_IPHONE || TARGET_OS_MACCATALYST`, so no consumer needs the
++    // stub on macOS/watchOS.
++    #endif
++
++    // MARK: - Envelope
++
++    // Accepts `Data?` (nil-safe) rather than `Data` so the ObjC bridge boundary
++    // doesn't force-unwrap a nil `NSData*` from a failed base64 decode — that
++    // would crash before we ever get a chance to check the result. Matches the
++    // nil-tolerant behavior of the previous Objective-C envelope API.
++    @_spi(Private) @objc public static func envelope(fromData data: Data?) -> SentryEnvelope? {
++        guard let data = data else { return nil }
++        return SentrySDK.internal.envelope.deserialize(from: data)
++    }
++
++    @_spi(Private) @objc public static func capture(_ envelope: SentryEnvelope) {
++        SentrySDK.internal.envelope.capture(envelope)
++    }
++
++    @_spi(Private) @objc public static func store(_ envelope: SentryEnvelope) {
++        SentrySDK.internal.envelope.store(envelope)
++    }
++
++    // MARK: - Screenshot / view hierarchy / screen
++
++    #if os(iOS) || os(tvOS) || os(visionOS)
++    @_spi(Private) @objc public static func setCurrentScreen(_ screenName: String?) {
++        SentrySDK.internal.screen.setCurrent(screenName)
++    }
++
++    #if os(iOS) || os(tvOS)
++    @_spi(Private) @objc public static var captureScreenshots: [Data]? {
++        SentrySDK.internal.screenshot.capture()
++    }
++
++    @_spi(Private) @objc public static var captureViewHierarchy: Data? {
++        SentrySDK.internal.viewHierarchy.capture()
++    }
++    #else
++    @_spi(Private) @objc public static var captureScreenshots: [Data]? { nil }
++    @_spi(Private) @objc public static var captureViewHierarchy: Data? { nil }
++    #endif
++    #endif
++
++    // MARK: - Replay
++
++    #if os(iOS) || os(tvOS)
++    @_spi(Private) @objc public static func captureReplay() -> Bool {
++        SentrySDK.internal.replay.capture()
++    }
++
++    @_spi(Private) @objc public static func startReplay() {
++        SentrySDK.internal.replay.start()
++    }
++
++    @_spi(Private) @objc public static func startReplayBuffering() {
++        SentrySDK.internal.replay.startBuffering()
++    }
++
++    @_spi(Private) @objc public static func stopReplay() {
++        SentrySDK.internal.replay.stop()
++    }
++
++    @_spi(Private) @objc public static func pauseReplay() {
++        SentrySDK.internal.replay.pause()
++    }
++
++    @_spi(Private) @objc public static func resumeReplay() {
++        SentrySDK.internal.replay.resume()
++    }
++
++    @_spi(Private) @objc public static func flushReplay() {
++        SentrySDK.internal.replay.flush()
++    }
++
++    @_spi(Private) @objc public static var replayId: String? {
++        SentrySDK.internal.replay.replayId
++    }
++
++    @_spi(Private) @objc public static func setReplayRedactContainerClass(_ containerClass: AnyClass) {
++        SentrySDK.internal.replay.setRedactContainerClass(containerClass)
++    }
++
++    @_spi(Private) @objc public static func setReplayIgnoreContainerClass(_ containerClass: AnyClass) {
++        SentrySDK.internal.replay.setIgnoreContainerClass(containerClass)
++    }
++
++    @_spi(Private) @objc public static func configureReplay(
++        breadcrumbConverter: SentryReplayBreadcrumbConverter
++    ) {
++        SentrySDK.internal.replay.configure(
++            breadcrumbConverter: breadcrumbConverter,
++            screenshotProvider: nil
++        )
++    }
++    #else
++    @_spi(Private) @objc public static func captureReplay() -> Bool { false }
++    @_spi(Private) @objc public static func startReplay() {}
++    @_spi(Private) @objc public static func startReplayBuffering() {}
++    @_spi(Private) @objc public static func stopReplay() {}
++    @_spi(Private) @objc public static func pauseReplay() {}
++    @_spi(Private) @objc public static func resumeReplay() {}
++    @_spi(Private) @objc public static func flushReplay() {}
++    @_spi(Private) @objc public static var replayId: String? { nil }
++    @_spi(Private) @objc public static func setReplayRedactContainerClass(_ containerClass: AnyClass) {}
++    @_spi(Private) @objc public static func setReplayIgnoreContainerClass(_ containerClass: AnyClass) {}
++    @_spi(Private) @objc public static func configureReplay(
++        breadcrumbConverter: SentryReplayBreadcrumbConverter
++    ) {}
++    #endif
++
++    // MARK: - Swizzle
++
++    // `SentryInternalSwizzleApi` in sentry-cocoa has no platform gating.
++    // We enable the wrapper on every UIKit-capable platform (iOS/tvOS/visionOS
++    // — matching `SENTRY_UIKIT_AVAILABLE`, which is what `SENTRY_HAS_UIKIT`
++    // resolves to in the RNSentry.mm caller). `os(iOS)` in Swift already
++    // covers Mac Catalyst, so no separate `targetEnvironment(macCatalyst)` is
++    // needed.
++    #if os(iOS) || os(tvOS) || os(visionOS)
++    /// Stable identity for the `RNSScreen.viewDidAppear:` swizzle so the underlying
++    /// `oncePerClass` bookkeeping in sentry-cocoa can dedupe re-entries.
++    private static var rnsScreenViewDidAppearKey: UInt8 = 0
++
++    /// Swizzles `-[RNSScreen viewDidAppear:]`, invoking `hook` before the original
++    /// implementation on every call. No-op when RNSScreen is unavailable.
++    @_spi(Private) @objc public static func swizzleRNSScreenViewDidAppear(hook: @escaping () -> Void) {
++        guard let cls = NSClassFromString("RNSScreen") else { return }
++        let selector = NSSelectorFromString("viewDidAppear:")
++
++        // `withUnsafePointer(to:)` scopes the pointer's validity to the closure
++        // body. Perform the entire swizzle call inside so we never rely on the
++        // pointer surviving beyond the closure. The backing storage is a
++        // `static var`, so the address itself stays stable across calls —
++        // sentry-cocoa's `oncePerClass` bookkeeping continues to dedupe.
++        withUnsafePointer(to: &rnsScreenViewDidAppearKey) { keyPtr in
++            _ = SentrySDK.internal.swizzle.instanceMethod(
++                selector,
++                in: cls,
++                mode: .oncePerClass,
++                key: UnsafeRawPointer(keyPtr),
++                factory: { getOriginal in
++                    let block: @convention(block) (AnyObject, ObjCBool) -> Void = { receiver, animated in
++                        hook()
++                        typealias OriginalIMP = @convention(c) (AnyObject, Selector, ObjCBool) -> Void
++                        let original = unsafeBitCast(getOriginal(), to: OriginalIMP.self)
++                        original(receiver, selector, animated)
++                    }
++                    return block as AnyObject
++                }
++            )
++        }
++    }
++    #else
++    @_spi(Private) @objc public static func swizzleRNSScreenViewDidAppear(hook: @escaping () -> Void) {}
++    #endif
++
++    // MARK: - Profiling
++
++    #if !(os(watchOS) || os(tvOS) || os(visionOS))
++    @_spi(Private) @objc public static func startProfiler(forTrace traceId: SentryId) -> UInt64 {
++        SentrySDK.internal.profiling.start(for: traceId)
++    }
++
++    @_spi(Private) @objc(collectProfileBetween:and:forTrace:)
++    public static func collectProfile(
++        between startTime: UInt64,
++        and endTime: UInt64,
++        forTrace traceId: SentryId
++    ) -> [String: Any]? {
++        SentrySDK.internal.profiling.collect(between: startTime, and: endTime, for: traceId)
++    }
++
++    @_spi(Private) @objc public static func discardProfiler(forTrace traceId: SentryId) {
++        SentrySDK.internal.profiling.discard(for: traceId)
++    }
++    #else
++    @_spi(Private) @objc public static func startProfiler(forTrace traceId: SentryId) -> UInt64 { 0 }
++    @_spi(Private) @objc(collectProfileBetween:and:forTrace:)
++    public static func collectProfile(
++        between startTime: UInt64,
++        and endTime: UInt64,
++        forTrace traceId: SentryId
++    ) -> [String: Any]? { nil }
++    @_spi(Private) @objc public static func discardProfiler(forTrace traceId: SentryId) {}
++    #endif
++
++    // MARK: - Scope propagation context
++
++    // Note: sampled and sampleRand from the JS propagation context are not applied here.
++    // SentrySDK.internal.setTrace only accepts traceId/spanId; wiring sampling fields
++    // through would require a sentry-cocoa API change.
++    @_spi(Private) @objc public static func setCurrentScopePropagationContext(traceId: String, spanId: String) {
++        // JS traceId is a 32-char hex string without hyphens; SentryId(uuidString:) requires
++        // the standard hyphenated UUID format (8-4-4-4-12), otherwise it silently produces
++        // an empty SentryId and trace linking breaks.
++        let hyphenated: String
++        if traceId.count == 32 {
++            let s = traceId
++            hyphenated = "\(s.prefix(8))-\(s.dropFirst(8).prefix(4))-\(s.dropFirst(12).prefix(4))-\(s.dropFirst(16).prefix(4))-\(s.dropFirst(20))"
++        } else {
++            hyphenated = traceId
++        }
++        let sentryTraceId = SentryId(uuidString: hyphenated)
++        let sentrySpanId = SpanId(value: spanId)
++        SentrySDK.internal.setTrace(sentryTraceId, spanId: sentrySpanId)
++    }
++}
+diff --git a/ios/Swift/RNSentrySwiftLinkStub.swift b/ios/Swift/RNSentrySwiftLinkStub.swift
+new file mode 100644
+index 0000000..7e456ef
+--- /dev/null
++++ b/ios/Swift/RNSentrySwiftLinkStub.swift
+@@ -0,0 +1,12 @@
++// This file exists to force Xcode to link the Swift runtime compatibility
++// libraries (e.g. libswiftCompatibility56, libswiftCompatibilityConcurrency)
++// into RNSentry. Those libs are required by our vendored `Sentry.xcframework`
++// static Swift library and Xcode only auto-links them when the consuming
++// target itself contains Swift code — without this stub, linking a dynamic
++// RNSentry framework fails with:
++//   Undefined symbols: "__swift_FORCE_LOAD_$_swiftCompatibility56"
++
++// A private, unused constant so the compiler emits a real object file. A
++// pure-comment file compiles to nothing and would defeat the purpose of
++// the stub.
++private let _rnSentrySwiftLinkStub: Void = ()
+diff --git a/ios/include/RNSentry/RNSentry.h b/ios/include/RNSentry/RNSentry.h
+new file mode 100644
+index 0000000..e77d51a
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentry.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentry.h>) of `ios/RNSentry.h`, matching how
++// CocoaPods header maps expose it. Swift Package Manager has no header maps, so
++// public headers are mirrored here — the directory is the target's
++// `publicHeadersPath`. See `Package.swift`.
++#import "../../RNSentry.h"
+diff --git a/ios/include/RNSentry/RNSentryBreadcrumb.h b/ios/include/RNSentry/RNSentryBreadcrumb.h
+new file mode 100644
+index 0000000..a724b6c
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryBreadcrumb.h
+@@ -0,0 +1,4 @@
++// The namespaced spelling (<RNSentry/RNSentryBreadcrumb.h>) of `ios/RNSentryBreadcrumb.h`, matching
++// how CocoaPods header maps expose it. Swift Package Manager has no header maps, so public headers
++// are mirrored here — the directory is the target's `publicHeadersPath`. See `Package.swift`.
++#import "../../RNSentryBreadcrumb.h"
+diff --git a/ios/include/RNSentry/RNSentryReplay.h b/ios/include/RNSentry/RNSentryReplay.h
+new file mode 100644
+index 0000000..52d0e10
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryReplay.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentryReplay.h>) of `ios/RNSentryReplay.h`, matching how
++// CocoaPods header maps expose it. Swift Package Manager has no header maps, so
++// public headers are mirrored here — the directory is the target's
++// `publicHeadersPath`. See `Package.swift`.
++#import "../../RNSentryReplay.h"
+diff --git a/ios/include/RNSentry/RNSentryReplayBreadcrumbConverter.h b/ios/include/RNSentry/RNSentryReplayBreadcrumbConverter.h
+new file mode 100644
+index 0000000..4d39aed
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryReplayBreadcrumbConverter.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentryReplayBreadcrumbConverter.h>) of
++// `ios/RNSentryReplayBreadcrumbConverter.h`, matching how CocoaPods header maps expose it. Swift
++// Package Manager has no header maps, so public headers are mirrored here — the directory is the
++// target's `publicHeadersPath`. See `Package.swift`.
++#import "../../RNSentryReplayBreadcrumbConverter.h"
+diff --git a/ios/include/RNSentry/RNSentryReplayMask.h b/ios/include/RNSentry/RNSentryReplayMask.h
+new file mode 100644
+index 0000000..b2a308e
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryReplayMask.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentryReplayMask.h>) of `ios/Replay/RNSentryReplayMask.h`,
++// matching how CocoaPods header maps expose it. Swift Package Manager has no
++// header maps, so public headers are mirrored here — the directory is the
++// target's `publicHeadersPath`. See `Package.swift`.
++#import "../../Replay/RNSentryReplayMask.h"
+diff --git a/ios/include/RNSentry/RNSentryReplayUnmask.h b/ios/include/RNSentry/RNSentryReplayUnmask.h
+new file mode 100644
+index 0000000..625d557
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryReplayUnmask.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentryReplayUnmask.h>) of
++// `ios/Replay/RNSentryReplayUnmask.h`, matching how CocoaPods header maps expose it. Swift Package
++// Manager has no header maps, so public headers are mirrored here — the directory is the target's
++// `publicHeadersPath`. See `Package.swift`.
++#import "../../Replay/RNSentryReplayUnmask.h"
+diff --git a/ios/include/RNSentry/RNSentrySDK.h b/ios/include/RNSentry/RNSentrySDK.h
+new file mode 100644
+index 0000000..20ddbaa
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentrySDK.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentrySDK.h>) of `ios/RNSentrySDK.h`, matching how
++// CocoaPods header maps expose it. Swift Package Manager has no header maps, so
++// public headers are mirrored here — the directory is the target's
++// `publicHeadersPath`. See `Package.swift`.
++#import "../../RNSentrySDK.h"
+diff --git a/ios/include/RNSentry/RNSentryStart.h b/ios/include/RNSentry/RNSentryStart.h
+new file mode 100644
+index 0000000..8327c0f
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryStart.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentryStart.h>) of `ios/RNSentryStart.h`, matching how
++// CocoaPods header maps expose it. Swift Package Manager has no header maps, so
++// public headers are mirrored here — the directory is the target's
++// `publicHeadersPath`. See `Package.swift`.
++#import "../../RNSentryStart.h"
+diff --git a/ios/include/RNSentry/RNSentryTimeToDisplay.h b/ios/include/RNSentry/RNSentryTimeToDisplay.h
+new file mode 100644
+index 0000000..6ed4aeb
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryTimeToDisplay.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentryTimeToDisplay.h>) of `ios/RNSentryTimeToDisplay.h`,
++// matching how CocoaPods header maps expose it. Swift Package Manager has no header maps, so public
++// headers are mirrored here — the directory is the target's `publicHeadersPath`. See
++// `Package.swift`.
++#import "../../RNSentryTimeToDisplay.h"
+diff --git a/ios/include/RNSentry/RNSentryVersion.h b/ios/include/RNSentry/RNSentryVersion.h
+new file mode 100644
+index 0000000..b493869
+--- /dev/null
++++ b/ios/include/RNSentry/RNSentryVersion.h
+@@ -0,0 +1,5 @@
++// The namespaced spelling (<RNSentry/RNSentryVersion.h>) of `ios/RNSentryVersion.h`, matching how
++// CocoaPods header maps expose it. Swift Package Manager has no header maps, so
++// public headers are mirrored here — the directory is the target's
++// `publicHeadersPath`. See `Package.swift`.
++#import "../../RNSentryVersion.h"
+diff --git a/package.json b/package.json
+index b3e639c..a2ba8b8 100644
+--- a/package.json
++++ b/package.json
+@@ -147,6 +147,9 @@
+       "javaPackageName": "io.sentry.react"
+     }
+   },
++  "swiftpmConfig": {
++    "name": "RNSentry"
++  },
+   "peerDependenciesMeta": {
+     "@babel/core": {
+       "optional": true
+diff --git a/react-native.config.js b/react-native.config.js
+index 5281f24..050eb25 100644
+--- a/react-native.config.js
++++ b/react-native.config.js
+@@ -1,4 +1,12 @@
+ module.exports = {
++  // React Native's SwiftPM autolinking names the package's target after the npm
++  // package, which for `@sentry/react-native` collides with React Native's own
++  // reserved `ReactNative`. The name is also the prefix our headers are imported
++  // under (`<RNSentry/RNSentry.h>`), so pin it to the pod name. React Native
++  // 0.88+ reads `swiftpmConfig.name` from package.json instead; both are set.
++  spm: {
++    name: 'RNSentry',
++  },
+   dependency: {
+     platforms: {
+       ios: {},

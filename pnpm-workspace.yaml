@@ -481,3 +481,10 @@ patchedDependencies:
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch
   react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch
   '@medusajs/js-sdk@2.23.1': patches/@medusajs__js-sdk@2.23.1.patch
+  # SwiftPM backports preserve the pinned Expo SDK 58 compatibility matrix.
+  # Remove when Expo's bundled versions include the upstream manifests.
+  react-native-gesture-handler@3.3.0: patches/react-native-gesture-handler@3.3.0.patch
+  react-native-svg@15.16.0: patches/react-native-svg@15.16.0.patch
+  react-native-get-random-values@1.11.0: patches/react-native-get-random-values@1.11.0.patch
+  react-native-keyboard-controller@1.22.7: patches/react-native-keyboard-controller@1.22.7.patch
+  '@sentry/react-native@8.28.1': patches/@sentry__react-native@8.28.1.patch
