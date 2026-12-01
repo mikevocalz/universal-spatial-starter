@@ -262,13 +262,13 @@ const USAGE: Pair[] = [
   // -- night facades (palette steps: mode-invariant) -------------------------
   { id: 'title on night', fg: 'ink-50', bg: NIGHT, role: 'text', usedAt: ['packages/ui/Card.tsx:48', 'packages/ui/cards/neon-field.ts:15', 'packages/ui/ToastCard.tsx:37'] },
   { id: 'white on night', fg: 'white', bg: NIGHT, role: 'text', usedAt: ['packages/ui/charts/StatCard.tsx:54'] },
-  { id: 'table cell on stripe', fg: 'silver-100', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/DataTable.tsx:44', 'packages/ui/DataTable.tsx:53'] },
+  { id: 'table cell on stripe', fg: 'silver-100', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/data-table-core.tsx:77', 'packages/ui/data-table-core.tsx:73'] },
   { id: 'nav link on night', fg: 'silver-200', bg: NIGHT, role: 'text', usedAt: ['packages/ui/dropdown.ts:16', 'packages/ui/select-look.ts:45'] },
   { id: 'nav link on hover', fg: 'silver-200', bg: ['ink-800'], role: 'text', usedAt: ['packages/ui/dropdown.ts:14', 'packages/ui/select-look.ts:46'] },
   { id: 'body on night', fg: 'silver-300', bg: NIGHT, role: 'text', usedAt: ['packages/ui/Card.tsx:48', 'packages/ui/dialog-card.tsx:37', 'packages/ui/TabBar.web.tsx:37'] },
-  { id: 'table head on ink-900', fg: 'silver-300', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/DataTable.tsx:35', 'packages/ui/DataTable.tsx:38'] },
-  { id: 'caption on night', fg: 'silver-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/DataTable.tsx:47', 'packages/ui/charts/StatCard.tsx:57'] },
-  { id: 'pager text on ink-900', fg: 'silver-400', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/DataTable.tsx:51'] },
+  { id: 'table head on ink-900', fg: 'silver-300', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/data-table-core.tsx:74', 'packages/ui/data-table-core.tsx:75'] },
+  { id: 'caption on night', fg: 'silver-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/data-table-core.tsx:79', 'packages/ui/charts/StatCard.tsx:57'] },
+  { id: 'pager text on ink-900', fg: 'silver-400', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/data-table-core.tsx:82'] },
   { id: 'axis tick on night', fg: 'silver-500', bg: NIGHT, role: 'text', usedAt: ['packages/ui/charts/NeonBarChart.tsx:64', 'packages/ui/charts/NeonLineChart.tsx:78'] },
   { id: 'placeholder on field well', fg: 'silver-500', bg: NIGHT, role: 'text', usedAt: ['packages/ui/cards/neon-field.ts:16'] },
   { id: 'orange tone text on night', fg: 'orange-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:123'] },
@@ -277,9 +277,9 @@ const USAGE: Pair[] = [
   { id: 'leaf tone text on night', fg: 'leaf-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:145', 'packages/ui/charts/StatCard.tsx:72'] },
   { id: 'apple tone text on night', fg: 'apple-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:153', 'packages/ui/Menu.web.tsx:63', 'packages/ui/audio/PlayerShell.tsx:34'] },
   { id: 'brick tone text on night', fg: 'orange-300', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:160'] },
-  { id: 'sort glyph carolina-300', fg: 'carolina-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/DataTable.tsx:59'] },
-  { id: 'sort glyph leaf-300', fg: 'leaf-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/DataTable.tsx:60'] },
-  { id: 'sort glyph apple-300', fg: 'apple-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/DataTable.tsx:62'] },
+  { id: 'sort glyph carolina-300', fg: 'carolina-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/data-table-core.tsx:110'] },
+  { id: 'sort glyph leaf-300', fg: 'leaf-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/data-table-core.tsx:111'] },
+  { id: 'sort glyph apple-300', fg: 'apple-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/data-table-core.tsx:113'] },
   // Kit Card night faces (cornerCut, beam) in both themes. Screen content on
   // them uses themed classes (text-text, text-muted); the face carries
   // scheme-dark, whose theme.css block redeclares each token at its dark value,
@@ -307,7 +307,7 @@ const USAGE: Pair[] = [
 
   // -- labels on tone faces ---------------------------------------------------
   { id: 'night on orange face', fg: 'ink-950', bg: ['orange-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:123', 'packages/ui/dropdown.ts:19', 'packages/ui/select-look.ts:59'] },
-  { id: 'white on royal face', fg: 'white', bg: ['royal-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:131', 'packages/ui/dropdown.ts:25', 'packages/ui/DataTable.tsx:58', 'packages/ui/select-look.ts:60'] },
+  { id: 'white on royal face', fg: 'white', bg: ['royal-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:131', 'packages/ui/dropdown.ts:25', 'packages/ui/data-table-core.tsx:109', 'packages/ui/select-look.ts:60'] },
   { id: 'banner white on royal face', fg: 'ink-50', bg: ['royal-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:131', 'packages/ui/future/CircuitButton.tsx:48'] },
   { id: 'night on carolina face', fg: 'ink-950', bg: ['carolina-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:138', 'packages/ui/future/CircuitButton.tsx:47', 'packages/ui/select-look.ts:61'] },
   { id: 'night on leaf face', fg: 'ink-950', bg: ['leaf-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:145', 'packages/ui/select-look.ts:62'] },
@@ -346,8 +346,8 @@ const USAGE: Pair[] = [
   { id: 'chart series: apple', fg: 'apple-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/series.ts:21', 'packages/ui/charts/NeonLineChart.tsx:128'] },
   { id: 'chart series: brick', fg: 'orange-700', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/series.ts:10', 'packages/ui/preset/series.ts:22'] },
   { id: 'chart keyline: royal under orange', fg: 'royal-500', bg: ['orange-500'], role: 'decorative', usedAt: ['packages/ui/preset/series.ts:75', 'packages/ui/charts/NeonLineChart.tsx:129'], reason: 'the wordmark keyline under a stroke; the stroke against night carries the data' },
-  { id: 'night facade border', fg: 'ink-800', bg: NIGHT, role: 'decorative', usedAt: ['packages/ui/DataTable.tsx:30', 'packages/ui/SegmentedControl.web.tsx:13', 'packages/ui/charts/StoryPanel.tsx:8'], reason: 'container keylines; the selected segment face and cell text identify content' },
-  { id: 'night control keyline', fg: 'ink-700', bg: NIGHT, role: 'decorative', usedAt: ['packages/ui/DataTable.tsx:52', 'packages/ui/cards/neon-field.ts:26'], reason: 'frame around a control whose glyph or label (white / silver-100 / silver-300) identifies it' },
+  { id: 'night facade border', fg: 'ink-800', bg: NIGHT, role: 'decorative', usedAt: ['packages/ui/data-table-core.tsx:71', 'packages/ui/SegmentedControl.web.tsx:13', 'packages/ui/charts/StoryPanel.tsx:8'], reason: 'container keylines; the selected segment face and cell text identify content' },
+  { id: 'night control keyline', fg: 'ink-700', bg: NIGHT, role: 'decorative', usedAt: ['packages/ui/data-table-core.tsx:83', 'packages/ui/cards/neon-field.ts:26'], reason: 'frame around a control whose glyph or label (white / silver-100 / silver-300) identifies it' },
   { id: 'outline knock-out', fg: 'surface', bg: ['surface'], role: 'decorative', usedAt: ['packages/ui/text-effects/OutlineText.tsx:63'], reason: 'fills the glyph face with the surface; the outline stroke carries the text' },
 
 

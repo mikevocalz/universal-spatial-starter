@@ -1,3 +1,4 @@
+import { View as DomView } from '@acme/ui/html/elements';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { labsEnabled } from '../../../../lib/labs';
@@ -18,8 +19,8 @@ export default async function DirectionLayout({ children, params }: { children: 
   const { direction } = await params;
   if (!labsEnabled || !isDirection(direction)) notFound();
   return (
-    <div className="min-h-screen bg-bg font-sans">
+    <DomView className="min-h-screen bg-bg font-sans">
       {children}
-    </div>
+    </DomView>
   );
 }

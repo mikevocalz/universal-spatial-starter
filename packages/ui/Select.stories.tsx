@@ -1,3 +1,4 @@
+import { Option } from './html';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Select } from './Select';
 import { View } from './tw';
@@ -21,17 +22,17 @@ export const States: Story = {
   render: () => (
     <View className="max-w-content-form gap-4 p-4">
       <Select label="Role" value="editor">
-        <option value="viewer">Viewer</option>
-        <option value="editor">Editor</option>
-        <option value="admin">Admin</option>
-        <option value="owner">Owner</option>
+        <Option value="viewer">Viewer</Option>
+        <Option value="editor">Editor</Option>
+        <Option value="admin">Admin</Option>
+        <Option value="owner">Owner</Option>
       </Select>
       <Select label="Team" error="Choose a team." value="">
-        <option value="">—</option>
-        <option value="design">Design</option>
+        <Option value="">—</Option>
+        <Option value="design">Design</Option>
       </Select>
       <Select label="Locked" disabled value="editor">
-        <option value="editor">Editor</option>
+        <Option value="editor">Editor</Option>
       </Select>
       <Select label="Unset" options={[{ value: 'customer', label: 'Customer request' }]} />
     </View>

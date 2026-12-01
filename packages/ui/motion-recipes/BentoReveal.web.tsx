@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from '../html/elements.web';
 import { useMemo } from 'react';
 import { compileMotion } from 'kinetrell/core';
 import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
@@ -12,9 +13,9 @@ export function BentoReveal({ count, className, children }: BentoRevealProps) {
   const { element, onTimeline } = usePlayInView<HTMLDivElement>();
   return (
     <GsapMotionProvider motion={motion} autoplay={false} reducedMotion="system" onTimeline={onTimeline}>
-      <div ref={element} data-motion="bento-reveal" className={className}>
+      <DomView data-motion="bento-reveal" ref={element} className={className}>
         {children}
-      </div>
+      </DomView>
     </GsapMotionProvider>
   );
 }

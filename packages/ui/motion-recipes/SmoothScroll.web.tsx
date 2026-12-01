@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from '../html/elements.web';
 /**
  * Lenis on web, on GSAP's ticker. `createKinetrellLenis` (kinetrell/web/lenis)
  * makes the instance with `autoRaf: false` and its own loop is never started;
@@ -205,11 +206,11 @@ function ElementScroll({ enabled = true, className, contentClassName, label, chi
 
   return (
     <SmoothScrollerContext value={wrapper}>
-      <div ref={wrapper} role="region" aria-label={label} tabIndex={0} className={`overflow-y-auto outline-none ${className ?? ''}`}>
-        <div ref={content} className={contentClassName}>
+      <DomView ref={wrapper} role="region" aria-label={label} tabIndex={0} className={`overflow-y-auto outline-none ${className ?? ''}`}>
+        <DomView ref={content} className={contentClassName}>
           {children}
-        </div>
-      </div>
+        </DomView>
+      </DomView>
     </SmoothScrollerContext>
   );
 }

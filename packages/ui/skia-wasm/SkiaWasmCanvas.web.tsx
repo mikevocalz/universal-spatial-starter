@@ -1,6 +1,8 @@
 'use client';
+import { Canvas as DomCanvas } from '../html/elements.web';
 
-import { createElement, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 import { captureDomainError } from '@acme/observability';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
@@ -51,15 +53,24 @@ export function SkiaWasmCanvas<P>({
 }: SkiaWasmCanvasProps<P>) {
   const reducedMotion = useReducedMotion();
   const { size, onLayout } = useLayoutSize({ width: 0, height: 0 });
-  const store = useInstanceStore<{ status: SkiaWasmStatus; canvas: HTMLCanvasElement | null; generation: number; losses: number }>(() => ({
+  const store = useInstanceStore<{ status: SkiaWasmStatus; canvas: HTMLCanvasElement | null; generation: number; losses: number; layoutReady: boolean }>(() => ({
     status: { state: 'pending' },
     canvas: null,
     generation: 0,
     losses: 0,
+    layoutReady: false,
   }));
   const status = useStore(store, (s) => s.status);
   const canvas = useStore(store, (s) => s.canvas);
   const generation = useStore(store, (s) => s.generation);
+  // Latch the first nonzero layout; later transient zero layouts do not
+  // tear down the GPU session. Do not acquire a device for an unlaid-out route.
+  const ready = useStore(store, (s) => s.layoutReady);
+  const measure = (event: LayoutChangeEvent) => {
+    onLayout(event);
+    const { width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0 && !store.getState().layoutReady) store.setState({ layoutReady: true });
+  };
   const runtime = useRef<Runtime<P>>(null);
   runtime.current ??= { session: null, scene: null, params, running: false, reducedMotion, time: 0, last: 0, queued: false };
 
@@ -115,9 +126,11 @@ export function SkiaWasmCanvas<P>({
   const failed = status.state === 'fallback';
 
   // One session per canvas, device mode, setup and generation (a lost
-  // device bumps the generation).
+  // device bumps the generation). Layout may temporarily report zero during
+  // responsive reflow; it must never destroy an initialized GPU device.
+  // A zero-sized initial surface is deferred by resize() until layout returns.
   useEffect(() => {
-    if (failed || !canvas || !hasSize) return;
+    if (failed || !canvas || !ready || !canvas.isConnected) return;
     if (!hasWebGpu()) {
       fail('no-webgpu');
       return;
@@ -126,48 +139,60 @@ export function SkiaWasmCanvas<P>({
     let disposed = false;
     let session: SkiaWasmSession | null = null;
     let scene: SkiaWasmScene<P> | null = null;
-    startSkiaWasm({ canvas, device, moduleUrl: skiaWasmModuleUrl(assetBase), sharedDevice }).then(
-      (started) => {
-        if (disposed) {
-          started.dispose();
-          return;
-        }
-        session = started;
-        try {
-          scene = setup(started.sk);
-        } catch (error) {
-          fail('init-failed', error);
-          return;
-        }
-        rt.session = started;
-        rt.scene = scene;
-        const { width, height } = canvas.getBoundingClientRect();
-        started.resize(width, height, window.devicePixelRatio, maxPixelRatio);
-        store.setState({ status: { state: 'running', owned: started.owned } });
-        invalidate();
-        void started.lost.then((info) => {
+    // Wait until the next animation frame before acquiring a
+    // device. A route/layout commit can replace its DOM node before paint.
+    const frame = requestAnimationFrame(() => {
+      if (disposed || !canvas.isConnected) return;
+      startSkiaWasm({ canvas, device, moduleUrl: skiaWasmModuleUrl(assetBase), sharedDevice }).then(
+        (started) => {
+          if (disposed) {
+            started.dispose();
+            return;
+          }
+          session = started;
+          try {
+            scene = setup(started.sk);
+            const { width, height } = canvas.getBoundingClientRect();
+            started.resize(width, height, window.devicePixelRatio, maxPixelRatio);
+          } catch (error) {
+            fail('init-failed', error);
+            return;
+          }
+          rt.session = started;
+          rt.scene = scene;
+          store.setState({ status: { state: 'running', owned: started.owned } });
+          invalidate();
+          void started.lost.then((info) => {
+            if (disposed) return;
+            const losses = store.getState().losses + 1;
+            console.warn(`[SkiaWasmCanvas] device lost (${info.reason}): ${info.message}`);
+            if (losses >= MAX_DEVICE_LOSSES) fail('device-lost');
+            else store.setState((s) => ({ losses, generation: s.generation + 1, status: { state: 'pending' } }));
+          });
+        },
+        (error: unknown) => {
           if (disposed) return;
-          const losses = store.getState().losses + 1;
-          console.warn(`[SkiaWasmCanvas] device lost (${info.reason}): ${info.message}`);
-          if (losses >= MAX_DEVICE_LOSSES) fail('device-lost');
-          else store.setState((s) => ({ losses, generation: s.generation + 1 }));
-        });
-      },
-      (error: unknown) => {
-        if (disposed) return;
-        fail(error instanceof SkiaWasmUnavailable ? error.reason : 'init-failed', error);
-      },
-    );
+          fail(error instanceof SkiaWasmUnavailable ? error.reason : 'init-failed', error);
+        },
+      );
+    });
     return () => {
       disposed = true;
+      cancelAnimationFrame(frame);
       rt.scene = null;
       rt.session = null;
-      scene?.dispose?.();
-      session?.dispose();
+      try {
+        scene?.dispose?.();
+      } finally {
+        session?.dispose();
+      }
     };
-    // fail and invalidate are stable per instance; size changes resize below, they do not rebuild.
+    // The keyed canvas ref changes on device loss. Depending on generation
+    // as well would initialize against the previous DOM node before its ref
+    // update, racing the replacement's own device acquisition. Size changes
+    // resize below, they do not rebuild the session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvas, hasSize, failed, device, setup, generation, assetBase]);
+  }, [canvas, failed, ready, device, setup, assetBase]);
 
   // Resize to the laid-out size and the screen's pixel ratio, which changes
   // when the window moves to another monitor or the page is zoomed.
@@ -209,29 +234,26 @@ export function SkiaWasmCanvas<P>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
-  if (failed) return <>{fallback}</>;
-
-  const attach = (node: HTMLCanvasElement | null) => {
+  // Keep the callback ref stable so ordinary layout/status renders do not
+  // detach and reattach the DOM canvas and invalidate a live GPU session.
+  const attach = useCallback((node: HTMLCanvasElement | null) => {
     if (store.getState().canvas !== node) store.setState({ canvas: node });
-  };
+  }, [store]);
+
+  if (failed) return <>{fallback}</>;
   return (
     <View
       className={twMerge('absolute inset-0', className)}
-      onLayout={onLayout}
+      onLayout={measure}
       aria-hidden={accessibilityLabel ? undefined : true}
       aria-label={accessibilityLabel}
       role={accessibilityLabel ? 'img' : undefined}
     >
       {/* Until the first frame, the fallback holds the slot so nothing flashes empty. */}
       {status.state === 'pending' ? <View className="absolute inset-0">{fallback}</View> : null}
-      {createElement('canvas', {
-        // A new element per generation: a canvas configured for a lost device keeps it.
-        key: generation,
-        ref: attach,
-        'data-renderer': 'skia-wasm',
-        'data-status': status.state,
-        style: { display: 'block', width: '100%', height: '100%', opacity: status.state === 'running' ? 1 : 0 },
-      })}
+      {/* A new canvas is required for every device generation. */}
+      <DomCanvas key={generation} ref={attach} data-renderer="skia-wasm" data-status={status.state}
+        style={{ display: 'block', width: '100%', height: '100%', opacity: status.state === 'running' ? 1 : 0 }} />
     </View>
   );
 }

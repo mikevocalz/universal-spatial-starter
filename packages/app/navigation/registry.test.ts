@@ -34,7 +34,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/orders', '/track', '/returns', '/consultations', '/studio-plus', '/account', '/inbox',
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
-    '/account/membership', '/account/membership/plans',
+    '/account/membership', '/account/membership/plans', '/account/square',
     '/account/privacy',
     '/collections/[slug]',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
@@ -52,8 +52,17 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   }
   for (const entry of live.filter((e) => !e.flag)) {
     const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar';
-    assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : ['mobile', 'web'], entry.id);
+    const webOnly = entry.id === 'account-square';
+    assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
+});
+
+test('Square merchant connection is a signed-in web stack route', () => {
+  const square = NAV_REGISTRY.find((entry) => entry.id === 'account-square');
+  assert.ok(square);
+  assert.deepEqual(square.apps, ['web']);
+  assert.deepEqual(square.surfaces, ['stack']);
+  assert.equal(square.auth, 'signed-in');
 });
 
 test('tab entries carry no gate, because native tabs are static', () => {

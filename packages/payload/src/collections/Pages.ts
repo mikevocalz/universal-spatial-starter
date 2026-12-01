@@ -21,6 +21,7 @@ export const Pages: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'surface', '_status', 'updatedAt'],
     group: 'Storefront',
+    components: { views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } } },
   },
   versions: { drafts: { autosave: { interval: 800 }, schedulePublish: true }, maxPerDoc: 50 },
   access: {
@@ -36,7 +37,7 @@ export const Pages: CollectionConfig = {
   },
   hooks: { afterChange: [revalidate.afterChange], afterDelete: [revalidate.afterDelete] },
   fields: [
-    { name: 'title', type: 'text', required: true, maxLength: 120 },
+    { name: 'title', type: 'text', required: true, maxLength: 120, admin: { components: { Field: './admin/SemanticTextField.tsx#SemanticTextField' } } },
     kebabSlug('slug', 'The page address. "home" is Atelier Home.'),
     {
       name: 'surface',
@@ -48,7 +49,7 @@ export const Pages: CollectionConfig = {
         { label: 'Web only', value: 'web' },
         { label: 'App only', value: 'app' },
       ],
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', components: { Field: './admin/SemanticSelectField.tsx#SemanticSelectField' } },
     },
     {
       name: 'hero',
@@ -65,9 +66,10 @@ export const Pages: CollectionConfig = {
             { label: 'Medium: photograph beside the heading', value: 'medium' },
             { label: 'Low: heading only', value: 'low' },
           ],
+          admin: { components: { Field: './admin/SemanticSelectField.tsx#SemanticSelectField' } },
         },
         { name: 'heading', type: 'text', maxLength: 120, admin: { condition: (_, sibling) => sibling?.impact !== 'none' } },
-        { name: 'body', type: 'textarea', maxLength: 400, admin: { condition: (_, sibling) => sibling?.impact !== 'none' } },
+        { name: 'body', type: 'textarea', maxLength: 400, admin: { components: { Field: './admin/SemanticTextareaField.tsx#SemanticTextareaField' }, condition: (_, sibling) => sibling?.impact !== 'none' } },
         { name: 'media', type: 'upload', relationTo: 'media', admin: { condition: (_, sibling) => sibling?.impact === 'high' || sibling?.impact === 'medium' } },
         linkFields('action', 'Action', false, { condition: (_, sibling) => sibling?.impact !== 'none' }),
       ],

@@ -30,7 +30,7 @@ import { RouteBento } from '../../content/RouteBento';
 export function AccountScreen() {
   const session = auth().useSession();
   return (
-    <AuthPage title={accountCopy.title}>
+    <AuthPage title={accountCopy.title} plate={!session.user}>
       {session.isPending ? (
         <SessionSkeleton label={accountCopy.loading} />
       ) : session.user ? (
@@ -181,11 +181,11 @@ function SignedIn({ user }: { user: SessionUser }) {
       <AuthSection id="account-profile" heading={accountCopy.signedInHeading(user.name)}>
         <LiveStatus>{justVerified ? <Banner tone="success" title={accountCopy.verifiedBanner} /> : null}</LiveStatus>
         <View className="gap-1">
-          <Text className="font-sans text-sm text-text-muted">{accountCopy.signedInAs}</Text>
+          <Text className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">{accountCopy.signedInAs}</Text>
           <Text selectable className="font-sans text-lg text-text">
             {user.email}
           </Text>
-          {user.emailVerified ? <Text className="font-sans text-sm text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
+          {user.emailVerified ? <Text className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">{accountCopy.verifiedLabel}</Text> : null}
         </View>
         {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
       </AuthSection>
@@ -293,11 +293,11 @@ function SignOutSection() {
     if (!result.ok) setError(authErrorMessage(result.error));
   };
   return (
-    <AuthSection id="account-sign-out" heading={accountCopy.signOut} body={accountCopy.signOutBody}>
+    <View className="gap-3 border-t border-border pt-6">
       <ErrorMessage message={error} />
       <View className="self-start">
         <ActionButton look="secondary" title={busy ? accountCopy.signingOut : accountCopy.signOut} loading={busy} onPress={() => void onSignOut()} />
       </View>
-    </AuthSection>
+    </View>
   );
 }

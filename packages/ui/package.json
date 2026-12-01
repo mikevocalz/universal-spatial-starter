@@ -27,6 +27,8 @@
     },
     "./native": "./native.ts",
     "./admin": "./admin/index.ts",
+    "./admin/schedule": "./scheduling/AdminSchedule.tsx",
+    "./calendar-date": "./CalendarDatePicker.types.ts",
     "./adaptive-panes": "./adaptive-panes/index.tsx",
     "./adaptive-panes/parts": "./adaptive-panes/parts.ts",
     "./motion-recipes": "./motion-recipes/index.ts",
@@ -44,7 +46,13 @@
     "./bento": "./bento/BentoGrid.tsx",
     "./bento/rules": "./bento/rules.ts",
     "./adaptive-navigation": "./adaptive-navigation.ts",
-    "./html/host": "./html/host.web.tsx"
+    "./html/host": "./html/host.web.tsx",
+    "./admin/content": "./admin/content.web.tsx",
+    "./html/elements": "./html/elements.web.tsx",
+    "./admin/table": "./DataTable.host.tsx",
+    "./form": "./form.tsx",
+    "./admin/form": "./form.host.tsx",
+    "./admin/form-controls": "./form-controls.host.tsx"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",

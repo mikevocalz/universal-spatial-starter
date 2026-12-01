@@ -12,6 +12,10 @@
       "react-native": "./src/client/client.native.tsx",
       "default": "./src/client/client.web.tsx"
     },
+    "./client/expo": {
+      "react-native": "./src/client/client.native.tsx",
+      "default": "./src/client/client.expo-web.tsx"
+    },
     "./client/runtime": "./src/client/runtime.web.tsx",
     "./server": "./src/server/server.ts"
   },

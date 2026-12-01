@@ -4,7 +4,7 @@
   "private": true,
   "description": "Universal Expo + Next.js monorepo starter: one codebase for phone, tablet, foldable, Quest, PICO and web, with ATELIER as the reference storefront.",
   "license": "MIT",
-  "packageManager": "pnpm@12.22.0",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": "^24.22.3"
   },
@@ -43,7 +43,8 @@
     "rive:build": "node tooling/build-rive.mjs",
     "verify:rive": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tooling/verify-rive-assets.mjs",
     "verify:nitro-pods": "node tooling/verify-nitro-pod-sources.mjs",
-    "verify:pico-graph": "node tooling/verify-pico-platform-graph.mjs"
+    "verify:pico-graph": "node tooling/verify-pico-platform-graph.mjs",
+    "verify:semantic-ui": "node tooling/verify-semantic-ui.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1",

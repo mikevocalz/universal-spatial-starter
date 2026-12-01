@@ -2,6 +2,7 @@
 // Renders once, after a segment has thrown, so it opts out of the React
 // Compiler: memo caches would only add bytes.
 'use no memo';
+import { Main as DomMain, Section as DomSection, H1 as DomH1, Paragraph as DomParagraph, Button as DomButton } from '@acme/ui/html/elements';
 import { recoveryBody, recoveryHeading, recoveryRetry } from '../copy/recovery';
 
 /**
@@ -14,20 +15,20 @@ import { recoveryBody, recoveryHeading, recoveryRetry } from '../copy/recovery';
  */
 export function RecoveryScreen({ retry }: { retry: () => void }) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-bg px-4 py-16">
-      <section role="alert" aria-labelledby="recovery-heading" className="flex w-full max-w-content-measure flex-col gap-4">
-        <h1 id="recovery-heading" className="my-0 font-display text-3xl font-bold text-text">
+    <DomMain className="flex flex-1 items-center justify-center bg-bg px-4 py-16">
+      <DomSection role="alert" aria-labelledby="recovery-heading" className="flex w-full max-w-content-measure flex-col gap-4">
+        <DomH1 id="recovery-heading" className="my-0 font-display text-3xl font-bold text-text">
           {recoveryHeading}
-        </h1>
-        <p className="my-0 font-sans text-lg text-text-muted">{recoveryBody}</p>
-        <button
+        </DomH1>
+        <DomParagraph className="my-0 font-sans text-lg text-text-muted">{recoveryBody}</DomParagraph>
+        <DomButton
           type="button"
           onClick={retry}
           className="min-h-12 cursor-pointer self-start border-0 bg-cta px-7 font-sans text-base font-semibold text-on-cta hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {recoveryRetry}
-        </button>
-      </section>
-    </main>
+        </DomButton>
+      </DomSection>
+    </DomMain>
   );
 }

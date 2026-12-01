@@ -25,6 +25,7 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-a11y', '@storybook/addon-vitest'],
   stories: [
     '../../../packages/ui/*.stories.@(ts|tsx)',
+    '../../../packages/ui/admin/*.stories.@(ts|tsx)',
     '../../../packages/ui/primitives/*.stories.@(ts|tsx)',
     '../../../packages/ui/motion-recipes/*.stories.@(ts|tsx)',
     // The M5 commerce screens' render tests (packages/app/screens/__fixtures__

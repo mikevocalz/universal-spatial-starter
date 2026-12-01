@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from '../html/elements.web';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { createGsapTimeline } from 'kinetrell/web/gsap';
 import { GsapMotionProvider, Motion, useBrowserReducedMotion } from 'kinetrell/web/react';
@@ -38,13 +39,13 @@ export function SwatchCrossfade({ swatchKey, renderSwatch, className }: SwatchCr
   );
   return (
     <GsapMotionProvider motion={compiledSwatchCrossfade} reducedMotion="system" onTimeline={onTimeline}>
-      <div data-motion="swatch-crossfade" className={`relative overflow-hidden ${className ?? ''}`}>
+      <DomView data-motion="swatch-crossfade" className={`relative overflow-hidden ${className ?? ''}`}>
         {layerKeys(current, previous).map((key) => (
           <Motion.div key={key} target={layerTarget(key, current, previous)} className="absolute inset-0">
             {renderSwatch(key)}
           </Motion.div>
         ))}
-      </div>
+      </DomView>
     </GsapMotionProvider>
   );
 }

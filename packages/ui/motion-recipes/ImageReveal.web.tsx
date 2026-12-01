@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from '../html/elements.web';
 import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
 import { compiledImageReveal } from './grammar.ts';
 import { useHydrated } from './hydrated.web.ts';
@@ -17,14 +18,14 @@ export function ImageReveal({ className, children }: ImageRevealProps) {
   const { element, onTimeline } = usePlayInView<HTMLDivElement>({ settleIfInView: true });
   return (
     <GsapMotionProvider motion={compiledImageReveal} autoplay={false} reducedMotion="system" onTimeline={onTimeline}>
-      <div ref={element} data-motion="image-reveal" className={`relative overflow-hidden ${className ?? ''}`}>
+      <DomView ref={element} data-motion="image-reveal" className={`relative overflow-hidden ${className ?? ''}`}>
         <Motion.div target="image" className="absolute inset-0">
           {children}
         </Motion.div>
         {hydrated ? (
           <Motion.div target="veil" aria-hidden className="pointer-events-none absolute inset-0 origin-bottom bg-surface-sunken" />
         ) : null}
-      </div>
+      </DomView>
     </GsapMotionProvider>
   );
 }

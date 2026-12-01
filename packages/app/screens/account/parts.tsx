@@ -17,7 +17,7 @@ import { useFitNameToColumn } from '../../storefront/book/parts';
  * its h1 (the same split as RootEmptyState). The keyboard-aware scroll keeps
  * the focused field above the keyboard on iOS and Android.
  */
-export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
+export function AuthPage({ title, children, plate = true }: { title: string; children: ReactNode; plate?: boolean }) {
   // Replay never records a sign-in, sign-up or password screen, whatever route hosts it.
   useSensitiveScreen(true);
   const brandFit = useFitNameToColumn('Furniture made to stay');
@@ -26,6 +26,7 @@ export function AuthPage({ title, children }: { title: string; children: ReactNo
       {/* The inside cover of the sample book: the hero cloth plate carries the
           brand line in the display face, a slim band on the phone and a full
           height plate beside the form on the desk. */}
+      {plate ? (
       <View className="relative h-36 overflow-hidden md:h-auto md:min-h-full md:w-5/12">
         <Photo image={swatchImage('terracotta-velvet')} alt="" className="absolute inset-0 h-full w-full" sizes="(min-width: 48rem) 42vw, 100vw" />
         <View className="absolute inset-0 justify-end bg-black/25 p-5 md:p-10">
@@ -33,6 +34,7 @@ export function AuthPage({ title, children }: { title: string; children: ReactNo
           <Text ref={brandFit.ref} style={brandFit.px ? { fontSize: brandFit.px } : undefined} className="font-display text-xl font-black leading-[0.95] text-white md:text-5xl lg:text-6xl">Furniture made to stay</Text>
         </View>
       </View>
+      ) : null}
       <KeyboardAwareScroll
         className="flex-1 bg-bg"
         contentInsetAdjustmentBehavior="automatic"

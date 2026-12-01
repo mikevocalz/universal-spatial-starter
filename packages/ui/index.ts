@@ -138,3 +138,11 @@ export { EditorialCard } from './EditorialCard';
 
 // Tree-shaking probe: exported here, imported nowhere. See docs/perf/BUNDLE-BASELINE.md.
 export { treeshakeProbeUi } from './__treeshake-probe';
+
+export { CalendarDatePicker, CalendarTimePicker, type CalendarDatePickerProps, type CalendarTimePickerProps } from './CalendarDatePicker';
+export { dayKey as calendarDayKey, localAppointmentStart } from './CalendarDatePicker.types';
+
+export { CalendarMonthGrid } from './CalendarMonthGrid';
+
+export { Tooltip } from './Tooltip';
+export type { TooltipProps } from './Tooltip.types';
