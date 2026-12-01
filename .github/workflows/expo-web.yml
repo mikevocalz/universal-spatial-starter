@@ -1,0 +1,33 @@
+name: Expo web export
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  expo-web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter mobile exec expo export --platform web --output-dir dist-web-ci
+      - name: Verify standalone Skia WASM assets survive export
+        working-directory: apps/mobile
+        run: |
+          set -eu
+          for dir in public/skia-wasm/*; do
+            test -d "$dir"
+            version="${dir##*/}"
+            for file in index.js skia-wasm.js skia-wasm.wasm LICENSE.md THIRD_PARTY_LICENSES.txt; do
+              test -s "$dir/$file"
+              cmp "$dir/$file" "dist-web-ci/skia-wasm/$version/$file"
+            done
+          done
