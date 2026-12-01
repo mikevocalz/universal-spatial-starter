@@ -226,3 +226,69 @@ export function bentoSpecFromRows(rows: readonly BentoRow[]): BentoModuleSpec[] 
     };
   });
 }
+
+/** A register module as STORE-CONTRACT.md §5 defines it: the spec plus where its content comes from. */
+export interface BentoModuleDefinition extends BentoModuleSpec {
+  /** The Payload field or Medusa read path that fills the module. Every one named here exists in the repo. */
+  readonly source: string;
+}
+
+export interface BentoDefinition {
+  readonly register: BentoRegisterId;
+  /** The route the bento sits on, and where on it. */
+  readonly route: string;
+  readonly modules: readonly BentoModuleDefinition[];
+}
+
+/**
+ * B4 to B7, in desktop reading order, exactly as STORE-CONTRACT.md §5 lists
+ * them. Bracketed segments in an href (`[id]`, `[slug]`, `[handle]`) are filled
+ * by the screen from the module's source. Every span is a {@link BENTO_SIZES}
+ * entry, so an editor can rebuild each one in the Payload Bento block.
+ */
+export const BENTO_DEFINITIONS: Readonly<Record<'B4' | 'B5' | 'B6' | 'B7', BentoDefinition>> = {
+  B4: {
+    register: 'B4',
+    route: '/spaces, signed in with at least one room, above the room list',
+    modules: [
+      { id: 'last-room', span: { cols: 8, rows: 2 }, dominant: true, compactOrder: 1, action: { label: 'Open this room', href: '/spaces/[id]' }, source: 'listRooms()[0] (packages/app/spaces/rooms-client.ts, sort=-updatedAt): name, widthMm x depthMm, placements drawn by FloorPlan, updatedAt' },
+      { id: 'new-room', span: { cols: 4, rows: 1 }, compactOrder: 3, action: { label: 'Start a room', href: '/spaces/new' }, source: 'Bento block row on the pages doc "spaces": title, body, image' },
+      { id: 'designer', span: { cols: 4, rows: 1 }, compactOrder: 4, action: { label: 'Book a designer', href: '/consultations' }, source: 'room-projects.sharedWithDesigner on the last room; listMySlots() (packages/app/inbox/api.ts) for the next booked startsAt' },
+      { id: 'room-piece', span: { cols: 4, rows: 1 }, compactOrder: 2, action: { label: 'See the piece', href: '/products/[handle]' }, source: 'room-projects.placements[0].product: products.gallery[0].image, title; price from Medusa products.byHandle through formatMoney' },
+      { id: 'showroom-room', span: { cols: 8, rows: 1 }, compactOrder: 5, action: { label: 'Walk a finished room', href: '/showroom/[slug]' }, source: 'fetchShowroom()[0] (packages/app/showroom/model.ts): showroom-rooms.hero, title' },
+    ],
+  },
+  B5: {
+    register: 'B5',
+    route: '/showroom, with three or more published rooms, above the room list',
+    modules: [
+      { id: 'lead-room', span: { cols: 7, rows: 2 }, dominant: true, compactOrder: 1, action: { label: 'Walk the room', href: '/showroom/[slug]' }, source: 'fetchShowroom()[0]: showroom-rooms.hero, title, summary' },
+      { id: 'lead-piece', span: { cols: 5, rows: 1 }, compactOrder: 2, action: { label: 'See the piece', href: '/products/[handle]' }, source: 'showroom-rooms.pieces[0] of the lead room: products.gallery[0].image, title; price from Medusa products.byHandle through formatMoney' },
+      { id: 'second-room', span: { cols: 5, rows: 1 }, compactOrder: 3, action: { label: 'Walk the room', href: '/showroom/[slug]' }, source: 'fetchShowroom()[1]: showroom-rooms.hero, title' },
+      { id: 'third-room', span: { cols: 4, rows: 1 }, compactOrder: 5, action: { label: 'Walk the room', href: '/showroom/[slug]' }, source: 'fetchShowroom()[2]: showroom-rooms.hero, title' },
+      { id: 'consultation', span: { cols: 8, rows: 1 }, compactOrder: 4, action: { label: 'Book a consultation', href: '/consultations' }, source: 'Bento block row on the pages doc "showroom": title, body, image; signed in, listOpenSlots() for the next open startsAt' },
+    ],
+  },
+  B6: {
+    register: 'B6',
+    route: '/account, signed in with at least one order, above the details rows',
+    modules: [
+      { id: 'current-order', span: { cols: 8, rows: 2 }, dominant: true, compactOrder: 1, action: { label: 'See the order', href: '/orders/[id]' }, source: 'Medusa orders.list()[0] (packages/commerce/storefront/client.ts): display_id, status, fulfillment_status, items[].thumbnail, total through formatMoney; orders.status(id) for deliveries' },
+      { id: 'consultation', span: { cols: 4, rows: 1 }, compactOrder: 2, action: { label: 'See your consultations', href: '/consultations' }, source: 'listMySlots(): next startsAt, endsAt' },
+      { id: 'saved', span: { cols: 4, rows: 1 }, compactOrder: 3, action: { label: 'See saved pieces', href: '/wishlist' }, source: 'wishlists.items[].productId; Medusa products.byIds for the first packshot' },
+      { id: 'rooms', span: { cols: 6, rows: 1 }, compactOrder: 4, action: { label: 'Open your rooms', href: '/spaces' }, source: 'listRooms(): count and the newest name' },
+      { id: 'membership', span: { cols: 6, rows: 1 }, compactOrder: 5, action: { label: 'Manage Studio+', href: '/account/membership' }, source: 'useEntitlement("studio_plus") (packages/entitlements/src/hooks.ts): active, expiresAt, willRenew' },
+    ],
+  },
+  B7: {
+    register: 'B7',
+    route: '/studio-plus, under the opening statement (route planned, not built)',
+    modules: [
+      { id: 'room-editor', span: { cols: 8, rows: 2 }, dominant: true, compactOrder: 1, action: { label: 'Start a room', href: '/spaces/new' }, source: 'Bento block row on the pages doc "studio-plus": title, body, image; membership-plans.features ("Unlimited room projects")' },
+      { id: 'join', span: { cols: 4, rows: 1 }, compactOrder: 2, action: { label: 'Join Studio+', href: '/account/membership/plans' }, source: 'membership-plans.name; price is the store string offering.packages[].priceString from useMembership (packages/entitlements), never computed' },
+      { id: 'lighting', span: { cols: 4, rows: 1 }, compactOrder: 3, action: { label: 'Light a room by the hour', href: '/products/[handle]/configure' }, source: 'Bento block row: title, body, image (the configurator lighting gate, featureId "lighting")' },
+      { id: 'export', span: { cols: 4, rows: 1 }, compactOrder: 5, action: { label: 'Open your rooms', href: '/spaces' }, source: 'membership-plans.features ("Room project export"); Bento block row image' },
+      { id: 'step-in', span: { cols: 8, rows: 1 }, compactOrder: 4, action: { label: 'Step into a room', href: '/showroom/[slug]' }, source: 'fetchShowroom(): first room with showroom-rooms.premium true; hero, title' },
+    ],
+  },
+};
