@@ -145,6 +145,42 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     assert.equal((await rotated.get('key-recovery'))?.token?.refresh_token, 'fake-refresh-token');
   });
 
+  await t.test('metadata-only disconnect survives missing historical keys and rolls back provider failures', async () => {
+    await store.connect(connection('key-disconnect', 'merchant-disconnect'));
+    const rotated = createSquarePostgresStore(db, config, createSquareTokenCipher({ activeKeyId: 'new-key', keys: { 'new-key': new Uint8Array(32).fill(7) } }));
+    await assert.rejects(rotated.get('key-disconnect'), /decrypt/);
+    await assert.rejects(rotated.disconnect('key-disconnect', async (metadata) => {
+      assert.equal(metadata.merchantId, 'merchant-disconnect');
+      assert.equal('token' in metadata, false);
+      throw new Error('provider refused');
+    }), /provider refused/);
+    assert.equal((await store.get('key-disconnect'))?.token?.refresh_token, 'fake-refresh-token');
+    let revokes = 0;
+    await Promise.all(Array.from({ length: 4 }, () => rotated.disconnect('key-disconnect', async (metadata) => {
+      assert.equal(metadata.merchantId, 'merchant-disconnect');
+      revokes++;
+    })));
+    assert.equal(revokes, 1);
+    assert.equal((await rotated.get('key-disconnect'))?.state, 'disconnected');
+    assert.equal((await rotated.get('key-disconnect'))?.token, null);
+    const result = await pool.query('SELECT encrypted_token FROM square_merchant_connection WHERE namespace=$1 AND organization_id=$2', [store.namespace, 'key-disconnect']);
+    assert.equal(result.rows[0]?.encrypted_token, null);
+  });
+
+  await t.test('pending consent uses verified-token cutoff without allowing stale callbacks to replace a newer connection', async () => {
+    const started = new Date(now.getTime() + 1000);
+    const revoked = new Date(now.getTime() + 2000);
+    const verified = new Date(now.getTime() + 3000);
+    await store.connect(connection('pending-reconnect', 'merchant-pending'));
+    await store.recordRevocation({ eventId: 'pending-old', merchantId: 'merchant-pending', createdAt: revoked });
+    await store.connect(connection('pending-reconnect', 'merchant-pending', verified), started);
+    await store.recordRevocation({ eventId: 'pending-delayed', merchantId: 'merchant-pending', createdAt: revoked });
+    assert.equal((await store.get('pending-reconnect'))?.state, 'active');
+    await assert.rejects(store.connect(connection('pending-reconnect', 'merchant-pending', new Date(verified.getTime() + 1000)), started), /changed/);
+    await store.recordRevocation({ eventId: 'pending-new', merchantId: 'merchant-pending', createdAt: new Date(verified.getTime() + 500) });
+    assert.equal((await store.get('pending-reconnect'))?.state, 'revoked');
+  });
+
   await t.test('revocation is idempotent, erases tokens and cannot overwrite newer consent', async () => {
     const revokedAt = new Date(now.getTime() + 3000);
     const event = { eventId: 'evt-1', merchantId: 'merchant-a', createdAt: revokedAt };

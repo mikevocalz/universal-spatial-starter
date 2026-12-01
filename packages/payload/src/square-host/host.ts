@@ -25,6 +25,9 @@ function sameSecret(value: string, expected: string): boolean {
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
 
 export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
+  // pg emits idle socket failures outside the request lifecycle. Never log
+  // the original database error (it may contain sensitive connection data).
+  pool.on('error', () => reportError('webhooks', new Error('Square database idle connection failed'), {}));
   const db = squareHostDatabase(pool);
   let readiness: Promise<void> | undefined;
   const ready = () => {

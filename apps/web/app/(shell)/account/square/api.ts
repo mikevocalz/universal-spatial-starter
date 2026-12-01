@@ -3,6 +3,10 @@ import type { SquareLocation, SquareMerchantProfile, SquarePublicStatus } from '
 export type Organization = { id: string; name: string; role: 'owner' | 'admin' };
 export type SquareOrganizations = { organizations: Organization[]; allowedScopes: string[] };
 export type SquareSnapshot = { status: SquarePublicStatus; merchant?: SquareMerchantProfile; locations?: SquareLocation[]; detailsUnavailable?: boolean };
+/** Lock only permissions of a still-existing grant, not historical scopes. */
+export function isSquareScopeLocked(status: SquarePublicStatus, scope: string): boolean {
+  return scope === 'MERCHANT_PROFILE_READ' || (status.hasGrant && status.scopes.includes(scope));
+}
 export class SquareSettingsError extends Error {
   readonly status: number;
   constructor(status: number) {

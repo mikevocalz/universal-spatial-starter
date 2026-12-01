@@ -22,7 +22,10 @@ export interface SquareConnectionStore {
   readonly namespace: string;
   begin(grant: PendingGrant): Promise<void>;
   consume(input: { digest: string; userId: string; sessionId: string; now: Date }): Promise<PendingGrant | null>;
-  connect(connection: SquareConnection): Promise<void>;
+  /** grantStartedAt preserves stale-callback ordering independently of the verified token cutoff. */
+  connect(connection: SquareConnection, grantStartedAt?: Date): Promise<void>;
+  /** Lock and read metadata without decrypting tokens. Revoke at the provider before clearing credentials. */
+  disconnect(organizationId: string, revoke: (current: Omit<SquareConnection, 'token'>) => Promise<void>): Promise<void>;
   get(organizationId: string): Promise<SquareConnection | null>;
   /** Optional credential-independent metadata read for recovery after key rotation. */
   getMetadata?(organizationId: string): Promise<Omit<SquareConnection, 'token'> | null>;

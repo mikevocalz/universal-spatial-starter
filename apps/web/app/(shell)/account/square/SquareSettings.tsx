@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button, Card, Checkbox, Heading, LinkButton, ErrorMessage } from '@acme/ui';
 import { ConfirmDestructive } from '@acme/ui/ConfirmDestructive';
 import { View, Text } from '@acme/ui/tw';
-import { changeConnection, getOrganizations, getSnapshot, startConnection, type SquareOrganizations, type SquareSnapshot } from './api';
+import { changeConnection, getOrganizations, getSnapshot, startConnection, isSquareScopeLocked, type SquareOrganizations, type SquareSnapshot } from './api';
 
 const labels: Record<SquareSnapshot['status']['status'], string> = {
   not_connected: 'Not connected', valid: 'Connected', expired: 'Expired', revoked: 'Revoked',
@@ -74,7 +74,7 @@ export function SquareSettings() {
   const org = access?.organizations.find((item) => item.id === selected);
   const allowed = access?.allowedScopes ?? [];
   const connected = current?.status.status === 'valid';
-  const hasGrant = current !== undefined && !['not_connected', 'disconnected', 'revoked'].includes(current.status.status);
+  const hasGrant = current?.status.hasGrant ?? false;
   const locked = busy || confirm || !current;
   function choose(id: string) {
     setError(undefined);
@@ -137,7 +137,7 @@ export function SquareSettings() {
           <Heading level={2} size="title">Requested permissions</Heading>
           <Text>Existing permissions remain granted on reconnect. Disconnect first to remove them.</Text>
           <View className="gap-3">
-            {allowed.map((scope) => <Checkbox key={scope} label={scope} checked={scopes.includes(scope)} disabled={locked || scope === basicScope || (current?.status.scopes.includes(scope) ?? false)} onChange={(checked: boolean) => setScopes((previous) => checked ? [...new Set([...previous, scope])] : previous.filter((value) => value !== scope))} />)}
+            {allowed.map((scope) => <Checkbox key={scope} label={scope} checked={scopes.includes(scope)} disabled={locked || !current || isSquareScopeLocked(current.status, scope)} onChange={(checked: boolean) => setScopes((previous) => checked ? [...new Set([...previous, scope])] : previous.filter((value) => value !== scope))} />)}
           </View>
           <View className="flex-row flex-wrap gap-3">
             <Button title={hasGrant ? 'Reconnect / change permissions' : 'Connect Square'} disabled={locked} onPress={() => void connect()} />

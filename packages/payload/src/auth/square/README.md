@@ -184,7 +184,7 @@ POS devices are not provided by this auth plugin.
   keys until credentials are re-encrypted or renewed; new writes use active key.
 - Postgres advisory and row locks serialize refresh/connect/disconnect.
   Signed revocation events have durable deduplication and timestamp guards;
-  older revocations do not clear a newer grant.
+  older revocations do not clear a newer grant. The cutoff is captured after code exchange and before token introspection; stale callbacks also retain their original consent-start ordering guard. Disconnect uses locked metadata, so retired encryption keys cannot prevent a full grant revoke. A failed provider revoke preserves the encrypted row.
 - If exchange succeeds but storage fails, do not automatically revoke the entire
   merchant grant (it may belong to an existing authorized tenant). Return
   failure, alert securely and require a fresh authorization/reconciliation.

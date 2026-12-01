@@ -29,6 +29,13 @@ function fixture() {
       connections.set(c.organizationId, c);
     },
     async get(id) { return connections.get(id) ?? null; },
+    async disconnect(id, revoke) {
+      const existing = connections.get(id);
+      if (!existing || existing.state !== 'active') return;
+      const { token: _token, ...metadata } = existing;
+      await revoke(metadata);
+      connections.set(id, { ...existing, state: 'disconnected', token: null });
+    },
     async mutate(id, update) {
       const existing = connections.get(id);
       if (!existing) return null;
@@ -250,4 +257,21 @@ test('delayed signed revocation cannot invalidate consent newer than revoked_at'
   assert.equal((await handler(req(JSON.stringify({ type: 'oauth.authorization.revoked', merchant_id: token.merchant_id, event_id: 'missing', created_at: '2026-12-01T00:01:00Z' })))).status, 400);
   assert.equal((await handler(req(raw))).status, 204);
   assert.equal((await f.store.get(actor.organizationId))?.state, 'active');
+});
+
+test('fresh consent survives an old grant revoked during pending consent', async () => {
+  const f = fixture();
+  await f.connect();
+  f.advance(1000);
+  const state = await f.begin();
+  const grant = await f.service.consumeCallback(actor, state);
+  f.advance(1000);
+  const revokedAt = new Date(grant.startedAt.getTime() + 1000);
+  f.advance(1000);
+  await f.service.complete(grant, 'new-code');
+  assert.ok((await f.store.get(actor.organizationId))!.authorizedAt > revokedAt);
+  await f.store.recordRevocation({ eventId: 'old-delayed', merchantId: token.merchant_id, createdAt: revokedAt });
+  assert.equal((await f.service.status(actor)).hasGrant, true);
+  await f.store.recordRevocation({ eventId: 'new-revoke', merchantId: token.merchant_id, createdAt: new Date(revokedAt.getTime() + 2000) });
+  assert.equal((await f.service.status(actor)).hasGrant, false);
 });

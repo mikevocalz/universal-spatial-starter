@@ -35,12 +35,18 @@ try {
   const { default: config } = await import('../payload.config.ts');
   const payload = await getPayload({ config: await config });
   destroyPayload = () => payload.destroy();
-  const { getSquareHost } = await import('./host.ts');
+  const { getSquareHost, createSquareHost } = await import('./host.ts');
+  const { readSquareHostEnv } = await import('./env.ts');
   closeHost = getSquareHost()?.close;
   const { migrations } = await import('../migrations/index.ts');
   await payload.db.migrate({ migrations: migrations as never });
   await migrateSquareHost(squarePostgresDatabase(squarePoolAdapter(owner)), role);
   await migrateSquareHost(squarePostgresDatabase(squarePoolAdapter(owner)), role);
+  const hostConfig = readSquareHostEnv(process.env);
+  assert.ok(hostConfig);
+  createSquareHost(hostConfig, restricted);
+  assert.ok(restricted.listenerCount('error') > 0);
+  assert.doesNotThrow(() => restricted.emit('error', new Error('synthetic idle connection error')));
   const scoped = squareHostDatabase(restricted);
   await scoped.transaction(async (tx) => {
     const outside = await scoped.query('SELECT pg_backend_pid() AS pid');
@@ -112,6 +118,37 @@ try {
   assert.equal(renewal.status, 200);
   assert.deepEqual(await renewal.json(), { examined: 0, failed: 0 });
 
+  // The real restricted one-connection pool must support permission rechecks
+  // inside each disconnect transaction, including concurrent callers.
+  const { createSquarePostgresStore } = await import('../auth/square/postgres.ts');
+  const { createSquareMerchantService } = await import('../auth/square/service.ts');
+  const { createSquareTokenCipher } = await import('../auth/square/crypto.ts');
+  const store = createSquarePostgresStore(scoped, hostConfig.oauth, createSquareTokenCipher(hostConfig.keyring));
+  const ids = Array.from({ length: 4 }, (_, i) => 'disconnect-' + i);
+  for (const id of ids) {
+    await owner.query('INSERT INTO square_private.square_host_organization (id,name) VALUES ($1,$1)', [id]);
+    await owner.query("INSERT INTO square_private.square_host_membership (organization_id,user_id,role) VALUES ($1,$2,'owner')", [id, seller.id]);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 86400000);
+    await store.connect({ organizationId: id, merchantId: id, state: 'active', scopes: ['MERCHANT_PROFILE_READ'],
+      authorizedAt: now, refreshedAt: now, expiresAt,
+      token: { access_token: 'fixture-token', refresh_token: 'fixture-refresh', merchant_id: id, expires_at: expiresAt.toISOString() } });
+  }
+  const revoked = new Set<string>();
+  const service = createSquareMerchantService({ config: hostConfig.oauth, store,
+    async canManageMerchant(actor) {
+      const result = await scoped.query("SELECT role FROM square_private.square_host_membership WHERE organization_id=$1 AND user_id=$2", [actor.organizationId, Number(actor.userId)]);
+      return result.rows[0]?.role === 'owner';
+    },
+    request: async (input, init) => {
+      assert.equal(new URL(String(input)).pathname, '/oauth2/revoke');
+      revoked.add(JSON.parse(String(init?.body)).merchant_id);
+      return Response.json({ success: true });
+    },
+  });
+  await Promise.all(ids.map((organizationId) => service.disconnect({ organizationId, userId: String(seller.id), sessionId: 'fixture-session' })));
+  assert.equal(revoked.size, ids.length);
+  for (const id of ids) assert.equal((await store.get(id))?.state, 'disconnected');
   console.log('Square host fixture assertions passed');
 } catch (error) {
   console.error(error);

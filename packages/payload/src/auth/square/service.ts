@@ -19,6 +19,8 @@ export type SquareServiceOptions = {
 };
 export type SquarePublicStatus = {
   status: 'not_connected' | 'valid' | 'expired' | 'revoked' | 'disconnected' | 'unknown' | 'reauthorization_required';
+  /** True while a local grant still exists, even if its access token is revoked. */
+  hasGrant: boolean;
   merchantId?: string;
   scopes: string[];
   expiresAt?: string;
@@ -45,7 +47,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       connection.expiresAt.getTime() - now.getTime() <= REFRESH_BEFORE_EXPIRY_MS;
   }
   function publicStatus(connection: Omit<SquareConnection, 'token'>, status: SquarePublicStatus['status']): SquarePublicStatus {
-    return { status, merchantId: connection.merchantId, scopes: [...connection.scopes],
+    return { status, hasGrant: connection.state === 'active', merchantId: connection.merchantId, scopes: [...connection.scopes],
       expiresAt: connection.expiresAt.toISOString(), refreshedAt: connection.refreshedAt.toISOString() };
   }
   async function refresh(organizationId: string, force = false) {
@@ -64,7 +66,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     });
   }
   async function connectionStatus(connection: SquareConnection | null): Promise<SquarePublicStatus> {
-    if (!connection) return { status: 'not_connected', scopes: [] };
+    if (!connection) return { status: 'not_connected', hasGrant: false, scopes: [] };
     if (connection.state !== 'active') return publicStatus(connection, connection.state);
     if (!connection.token) return publicStatus(connection, 'unknown');
     if (clock().getTime() - connection.refreshedAt.getTime() >= 8 * 24 * 60 * 60 * 1000) {
@@ -108,6 +110,10 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       await authorize(grant);
       if (grant.expiresAt <= clock()) throw new SquareGrantError();
       const token = await exchangeSquareCode(config, code, request);
+      // The code has been exchanged; a successful subsequent introspection
+      // confirms this token. Capture the cutoff BEFORE introspection so a
+      // revocation racing that request is not mistaken for an older event.
+      const authorizedAt = clock();
       const inspected = await inspectSquareToken(config, token, request);
       if (grant.scopes.some((scope) => !inspected.scopes.includes(scope)) ||
         inspected.scopes.some((scope) => !(config.allowedScopes ?? ['MERCHANT_PROFILE_READ']).includes(scope))) {
@@ -118,8 +124,8 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       const now = clock();
       if (new Date(inspected.expires_at) <= now) throw new Error('Square returned an expired access token');
       await store.connect({ organizationId: grant.organizationId, merchantId: token.merchant_id,
-        state: 'active', token, scopes: inspected.scopes, authorizedAt: grant.startedAt,
-        refreshedAt: now, expiresAt: new Date(inspected.expires_at) });
+        state: 'active', token, scopes: inspected.scopes, authorizedAt,
+        refreshedAt: now, expiresAt: new Date(inspected.expires_at) }, grant.startedAt);
     },
     async status(actor: MerchantActor) {
       await authorize(actor);
@@ -157,14 +163,12 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     },
     async disconnect(actor: MerchantActor) {
       await authorize(actor);
-      await store.mutate(actor.organizationId, async (current) => {
-        if (current.state !== 'active') return null;
+      await store.disconnect(actor.organizationId, async (current) => {
         await authorize(actor);
         // A general 401/403/404 does not prove the application grant is gone.
         // Preserve the connection on any unsuccessful revoke; a signed full
         // revocation webhook can also establish that the grant was removed.
         await revokeSquareMerchant(config, current.merchantId, request);
-        return { ...current, state: 'disconnected', token: null };
       });
       return { connected: false };
     },
