@@ -19,6 +19,7 @@ export type RevocationEvent = { eventId: string; merchantId: string; createdAt: 
  * disconnect and webhook updates. A Square merchant cannot belong to two
  * organizations in one application/environment. Never return this store from HTTP. */
 export interface SquareConnectionStore {
+  readonly namespace: string;
   begin(grant: PendingGrant): Promise<void>;
   consume(input: { digest: string; userId: string; sessionId: string; now: Date }): Promise<PendingGrant | null>;
   connect(connection: SquareConnection): Promise<void>;
