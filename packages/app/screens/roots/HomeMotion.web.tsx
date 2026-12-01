@@ -1,40 +1,71 @@
 'use client';
 
-import { useEffect, useRef, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
-import { compileMotion, defineMotion } from 'kinetrell/core';
-import { kineticMotion } from '@acme/theme';
-import { createGsapTimeline } from 'kinetrell/web/gsap';
-import { useBrowserReducedMotion } from 'kinetrell/web/react';
-import { bentoRevealMotion, bentoTarget, compiledSwatchCrossfade } from '@acme/ui/motion-recipes';
+import { useEffect, useRef, useSyncExternalStore, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
 import { View } from '@acme/ui/tw';
-import { homeBentoTargets } from './home-motion-targets';
+
+type Runtime = typeof import('./home-motion-kinetrell.web');
+type Playing = { revert(): void };
+let runtime: Promise<Runtime> | undefined;
+
+/** One shared, failure-tolerant load of the motion runtime; the page never depends on it. */
+function loadMotion() {
+  runtime ??= import('./home-motion-kinetrell.web').catch((error: unknown) => {
+    runtime = undefined;
+    throw error;
+  });
+  return runtime;
+}
+
+const REDUCED = '(prefers-reduced-motion: reduce)';
+function subscribeReduced(onChange: () => void) {
+  const list = window.matchMedia(REDUCED);
+  list.addEventListener('change', onChange);
+  return () => list.removeEventListener('change', onChange);
+}
+function useReducedMotion() {
+  return useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false);
+}
 
 // React Native Web forwards dataSet to data-*; Expo's portable View type omits it.
 const MotionView: ComponentType<ComponentProps<typeof View> & {
   dataSet?: { readonly atelierMotion: string };
 }> = View;
 
+/**
+ * Runs `start` once the runtime has loaded, unless `dispose` ran first. The
+ * returned function reverts whatever `start` made.
+ */
+function whenLoaded(start: (runtime: Runtime) => Playing | undefined) {
+  let disposed = false;
+  let playing: Playing | undefined;
+  void loadMotion().then((loaded) => {
+    if (!disposed) playing = start(loaded);
+  }).catch(() => { /* Photography and interaction don't depend on animation. */ });
+  return () => { disposed = true; playing?.revert(); playing = undefined; };
+}
+
 /** BentoGrid keeps compact and desktop layouts in the DOM; never animate the hidden copy. */
 export function HomeBentoMotion({ children }: { children: ReactNode }) {
   const section = useRef<HTMLDivElement>(null);
   const completed = useRef(false);
-  const reduced = useBrowserReducedMotion('system');
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const node = section.current;
     if (!node || reduced || completed.current || typeof IntersectionObserver === 'undefined') return;
-    let timeline: ReturnType<typeof createGsapTimeline> | undefined;
+    let stop: (() => void) | undefined;
     const settle = () => {
       completed.current = true;
       observer.disconnect();
-      timeline?.revert();
-      timeline = undefined;
+      stop?.();
+      stop = undefined;
     };
     const observer = new IntersectionObserver((entries) => {
       if (completed.current || !entries.some((entry) => entry.isIntersecting)) return;
-      const targets = homeBentoTargets(node.querySelectorAll<HTMLElement>('article, [role="article"]'), bentoTarget);
-      const count = Object.keys(targets).length;
-      if (count === 0) return;
+      // Pick the tiles of the BentoGrid tree that is on screen now, not at load time.
+      const tiles = Array.from(node.querySelectorAll<HTMLElement>('article, [role="article"]'))
+        .filter((tile) => tile.getClientRects().length > 0);
+      if (tiles.length === 0) return;
       // Keyboard users can reach a tile before first paint of the animation.
       // Keep the focused copy visible; the reveal never gates interactivity.
       if (node.contains(document.activeElement)) {
@@ -43,15 +74,14 @@ export function HomeBentoMotion({ children }: { children: ReactNode }) {
       }
       observer.disconnect();
       completed.current = true;
-      timeline = createGsapTimeline(compileMotion(bentoRevealMotion(count)), targets, { paused: true });
-      timeline.play();
+      stop = whenLoaded(({ playBentoReveal }) => playBentoReveal(tiles));
     });
     observer.observe(node);
     node.addEventListener('focusin', settle);
     return () => {
       observer.disconnect();
       node.removeEventListener('focusin', settle);
-      timeline?.revert();
+      stop?.();
     };
   }, [reduced]);
 
@@ -59,21 +89,13 @@ export function HomeBentoMotion({ children }: { children: ReactNode }) {
   return <MotionView ref={section as Ref<never>} className="block" dataSet={{ atelierMotion: 'bento' }}>{children}</MotionView>;
 }
 
-// The lead photograph is never covered or hidden while the animation loads.
-const editorialSettle = compileMotion(defineMotion({
-  id: 'atelier-editorial-settle',
-  initial: { photo: { scale: kineticMotion.scale.imageSettle } },
-  tracks: [{ target: 'photo', to: { scale: 1 }, durationMs: kineticMotion.duration.narrative, ease: kineticMotion.ease.enter }],
-}));
-
 export function HomeEditorialMotion({ children, className }: { children: ReactNode; className: string }) {
   const image = useRef<HTMLDivElement>(null);
-  const reduced = useBrowserReducedMotion('system');
+  const reduced = useReducedMotion();
   useEffect(() => {
-    if (!image.current || reduced) return;
-    const timeline = createGsapTimeline(editorialSettle, { photo: image.current }, { paused: true });
-    timeline.play();
-    return () => timeline.revert();
+    const node = image.current;
+    if (!node || reduced) return;
+    return whenLoaded(({ playEditorialSettle }) => playEditorialSettle(node));
   }, [reduced]);
   return (
     <MotionView className={`relative overflow-hidden ${className}`} dataSet={{ atelierMotion: 'editorial-photo' }}>
@@ -87,18 +109,15 @@ export function HomeMaterialMotion({ children, selection }: { children: ReactNod
   const incoming = useRef<HTMLDivElement>(null);
   const settled = useRef<HTMLDivElement>(null);
   const previous = useRef(selection);
-  const reduced = useBrowserReducedMotion('system');
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const changed = previous.current !== selection;
     previous.current = selection;
-    if (!changed || reduced || !incoming.current || !settled.current) return;
-    const timeline = createGsapTimeline(compiledSwatchCrossfade, {
-      incoming: incoming.current,
-      settled: settled.current,
-    }, { paused: true });
-    timeline.play();
-    return () => timeline.revert();
+    const from = incoming.current;
+    const to = settled.current;
+    if (!changed || reduced || !from || !to) return;
+    return whenLoaded(({ playMaterialCrossfade }) => playMaterialCrossfade(from, to));
   }, [reduced, selection]);
 
   return (

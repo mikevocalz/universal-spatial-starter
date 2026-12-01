@@ -2,7 +2,6 @@
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { createBagStore, type BagState } from '@acme/commerce/storefront/bag-store';
-import { createCheckoutStore, type CheckoutState } from '@acme/commerce/storefront/checkout-store';
 import type { CommerceClient } from '@acme/commerce/storefront/client';
 import { commerceConfig, commerceStorage } from './commerce-env';
 
@@ -64,8 +63,6 @@ export async function addUnsavedRoomToBag(origin: string, pieces: readonly { rea
   const placements = pieces.map((p) => ({ product: byId.get(p.productId) ?? null, materialKey: p.materialKey }));
   return bagStore.getState().addRoomDocToBag({ placements });
 }
-export const checkoutStore = createCheckoutStore({ client: commerceClient, bag: bagStore, storage });
-
 let restored: Promise<void> | null = null;
 /** Reads the stored cart id and count back from the device. Once per app start; no network. */
 export function restoreBag(): Promise<void> {
@@ -97,17 +94,4 @@ export function useBagCount(): number {
     void restoreBag();
   }, []);
   return useStore(bagStore, (s) => s.count);
-}
-
-let checkoutRestored: Promise<void> | null = null;
-export function restoreCheckout(): Promise<void> {
-  checkoutRestored ??= Promise.resolve(checkoutStore.persist.rehydrate());
-  return checkoutRestored;
-}
-
-export function useCheckout<T>(selector: (state: CheckoutState) => T): T {
-  useEffect(() => {
-    void restoreCheckout();
-  }, []);
-  return useStore(checkoutStore, selector);
 }

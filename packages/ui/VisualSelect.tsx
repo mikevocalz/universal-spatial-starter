@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type Ref } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type Ref } from 'react';
 import { Platform, type Role } from 'react-native';
-import { ResponsiveDialog } from './ResponsiveDialog';
 import { Check } from './icons';
 import { SelectIndicator } from './SelectIndicator';
 import { Pressable, ScrollView, Text, View } from './tw';
 import type { SelectOption } from './Select.types';
-import { semanticSelect } from './select-look';
+import { semanticSelect } from './select-semantic';
+
+// The dialog (and the motion it pulls in) is only for phones and tablets in the
+// app. The web list opens inline, so a browser never downloads it.
+const ResponsiveDialog = lazy(() => import('./ResponsiveDialog').then((m) => ({ default: m.ResponsiveDialog })));
 
 type Props = {
   label: string;
@@ -97,9 +100,11 @@ export function VisualSelect({ label, value, options, onValueChange, disabled }:
       </View>
       {open && web ? <View className="max-h-72 overflow-y-auto border border-border-strong bg-surface-raised shadow-card" {...({ dataSet: { lenisPrevent: true } } as object)}>{rows}</View> : null}
       {open && !web ? (
-        <ResponsiveDialog open={open} title={label} onClose={() => setOpen(false)}>
-          <ScrollView className="max-h-80" keyboardShouldPersistTaps="handled">{rows}</ScrollView>
-        </ResponsiveDialog>
+        <Suspense fallback={null}>
+          <ResponsiveDialog open={open} title={label} onClose={() => setOpen(false)}>
+            <ScrollView className="max-h-80" keyboardShouldPersistTaps="handled">{rows}</ScrollView>
+          </ResponsiveDialog>
+        </Suspense>
       ) : null}
     </View>
   );
