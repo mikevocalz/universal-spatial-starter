@@ -20,13 +20,17 @@ jobs:
       - name: Verify registry candidates and release age
         run: |
           set -eu
-          for pkg in lucide-react lucide-react-native @tanstack/react-start @tanstack/react-virtual @vitejs/plugin-rsc; do
+          for pkg in lucide-react lucide-react-native @tanstack/react-start @tanstack/react-virtual @vitejs/plugin-rsc posthog-node posthog-js posthog-react-native jose @sentry/nextjs skia-wasm react-native-purchases react-native-purchases-ui react-native-audio-api; do
             npm view "$pkg" dist-tags time --json
           done
           npm view pnpm dist-tags --json
       - name: Regenerate lockfile without disabling supply-chain checks
         run: |
+          git rev-parse HEAD
+          git hash-object pnpm-lock.yaml
           pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+          git hash-object pnpm-lock.yaml
+          sha256sum pnpm-lock.yaml
           git diff --stat
           mkdir -p "$RUNNER_TEMP/dependency-refresh"
           cp pnpm-lock.yaml "$RUNNER_TEMP/dependency-refresh/pnpm-lock.yaml"
