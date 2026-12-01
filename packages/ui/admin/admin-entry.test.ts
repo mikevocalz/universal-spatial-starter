@@ -139,3 +139,8 @@ test('DOM host form uses shared TanStack bindings without a native runtime', () 
   assert.deepEqual([...graph.bare].filter(name => /^(react-native(?:-web|-css)?|@expo\/)/.test(name)), []);
   assert.deepEqual(graph.unresolved, []);
 });
+
+test('externally controlled tables omit aria-sort instead of reporting unsorted headers', () => {
+  const source = readFileSync(resolve(uiRoot, 'data-table-core.tsx'), 'utf8');
+  assert.ok(source.includes('aria-sort={sortable ? ariaSort : undefined}'));
+});

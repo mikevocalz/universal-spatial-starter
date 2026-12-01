@@ -1,12 +1,17 @@
 'use client';
-import type { TextareaFieldClientProps } from 'payload';
+import type { TextareaFieldClientProps, Validate } from 'payload';
+import { useCallback } from 'react';
 import { FieldDescription, FieldError, FieldLabel, TextareaField, useField, withCondition } from '@payloadcms/ui';
 import { Textarea } from '@acme/ui/admin/form-controls';
 
 function PlainTextarea({ field, path, readOnly, validate }: TextareaFieldClientProps) {
+  const validateField = useCallback<Validate>(
+    (next, context) => validate ? validate(next, { ...context, maxLength: field.maxLength, minLength: field.minLength, required: field.required } as Parameters<NonNullable<TextareaFieldClientProps['validate']>>[1]) : true,
+    [field.maxLength, field.minLength, field.required, validate],
+  );
   const { value, setValue, disabled, showError, errorMessage, path: currentPath, customComponents } = useField<string>({
     potentiallyStalePath: path,
-    validate: validate ? (next, context) => validate(next, { ...context, maxLength: field.maxLength, minLength: field.minLength, required: field.required } as Parameters<NonNullable<TextareaFieldClientProps['validate']>>[1]) : undefined,
+    validate: validate ? validateField : undefined,
   });
   const actualPath = currentPath || path;
   const id = 'field-' + actualPath.replace(/\./g, '__');

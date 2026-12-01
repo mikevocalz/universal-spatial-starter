@@ -1,13 +1,18 @@
 'use client';
-import type { SelectFieldClientProps } from 'payload';
+import type { SelectFieldClientProps, Validate } from 'payload';
+import { useCallback, useMemo } from 'react';
 import { FieldDescription, FieldError, FieldLabel, SelectField, formatOptions, useField, withCondition } from '@payloadcms/ui';
 import { Select } from '@acme/ui/admin/form-controls';
 
 function SingleSelect({ field, path, readOnly, validate, onChange }: SelectFieldClientProps) {
-  const options = formatOptions(field.options ?? []);
+  const options = useMemo(() => formatOptions(field.options ?? []), [field.options]);
+  const validateField = useCallback<Validate>(
+    (next, context) => validate ? validate(next, { ...context, options, hasMany: false, required: field.required } as Parameters<NonNullable<SelectFieldClientProps['validate']>>[1]) : true,
+    [field.required, options, validate],
+  );
   const { value, setValue, disabled, showError, errorMessage, path: currentPath, selectFilterOptions, customComponents } = useField<string>({
     potentiallyStalePath: path,
-    validate: validate ? (next, context) => validate(next, { ...context, options, hasMany: false, required: field.required } as Parameters<NonNullable<SelectFieldClientProps['validate']>>[1]) : undefined,
+    validate: validate ? validateField : undefined,
   });
   const actualPath = currentPath || path;
   const id = 'field-' + actualPath.replace(/\./g, '__');

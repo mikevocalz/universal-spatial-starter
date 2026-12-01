@@ -401,7 +401,7 @@ export function DataTableCore<T extends RowData>({
     const divided = showGrid && i < total - 1;
     const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none';
     return (
-      <TableHeaderCell key={header.id} aria-sort={ariaSort} className={`${classFor('headCell', s.headCell())} ${divided ? classFor('divider', s.divider()) : ''}`}>
+      <TableHeaderCell key={header.id} aria-sort={sortable ? ariaSort : undefined} className={`${classFor('headCell', s.headCell())} ${divided ? classFor('divider', s.divider()) : ''}`}>
         {sortable && header.column.getCanSort() ? (
           <Pressable
             onPress={() => onHeaderPress(header.column.id, true, () => header.column.toggleSorting())}

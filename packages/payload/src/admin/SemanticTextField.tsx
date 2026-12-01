@@ -1,11 +1,16 @@
 'use client';
-import type { TextFieldClientProps } from 'payload';
+import type { TextFieldClientProps, Validate } from 'payload';
+import { useCallback } from 'react';
 import { FieldDescription, FieldError, FieldLabel, useField, withCondition } from '@payloadcms/ui';
 import { TextField } from '@acme/ui/admin/form-controls';
 
 /** Payload owns document values, validation, autosave and access; our existing UI owns the control. */
 function SingleTextField({ field, path, readOnly, validate, inputRef }: TextFieldClientProps) {
-  const { value, setValue, showError, errorMessage, disabled, path: currentPath, customComponents } = useField<string>({ potentiallyStalePath: path, validate: validate ? (next, context) => validate(next, { ...field, ...context } as Parameters<NonNullable<TextFieldClientProps['validate']>>[1]) : undefined });
+  const validateField = useCallback<Validate>(
+    (next, context) => validate ? validate(next, { ...field, ...context } as Parameters<NonNullable<TextFieldClientProps['validate']>>[1]) : true,
+    [field, validate],
+  );
+  const { value, setValue, showError, errorMessage, disabled, path: currentPath, customComponents } = useField<string>({ potentiallyStalePath: path, validate: validate ? validateField : undefined });
   const actualPath = currentPath || path;
   const id = 'field-' + actualPath.replace(/\./g, '__');
   const locked = Boolean(readOnly || field.admin?.readOnly || disabled);
