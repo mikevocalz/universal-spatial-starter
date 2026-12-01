@@ -78,6 +78,6 @@ export default [
       ],
     },
   },
-  semanticJsxConfig(['Menu.web.tsx']),
+  semanticJsxConfig(['Menu.web.tsx', 'CalendarDatePicker.tsx', 'scheduling/AdminSchedule.tsx']),
   barrelRules({ packageDir: import.meta.dirname, grandfatheredBarrels, grandfatheredImports }),
 ];

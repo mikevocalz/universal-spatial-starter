@@ -1,0 +1,14 @@
+/* Admin host calendar skin. Semantic host tokens are shared with Payload and Medusa. */
+.acme-schedule { margin-block-end:1rem; }
+.acme-schedule-header, .acme-schedule-controls { display:flex; flex-wrap:wrap; align-items:end; gap:.75rem; }
+.acme-schedule-header { justify-content:space-between; }
+.acme-schedule-scroll { overflow-x:auto; min-width:0; }
+.acme-schedule-grid { display:grid; }
+.acme-schedule-time-label, .acme-schedule-column-label { padding:.5rem; }
+.acme-schedule-column-label { border-inline-start:1px solid var(--acme-admin-border); font-weight:600; }
+.acme-schedule-time-axis, .acme-schedule-lane { position:relative; border-block-start:1px solid var(--acme-admin-border); }
+.acme-schedule-tick { position:absolute; font-size:.75rem; }
+.acme-schedule-lane { border-inline-start:1px solid var(--acme-admin-border); background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 62px, var(--acme-admin-border) 62px, var(--acme-admin-border) 63px); }
+.acme-schedule-entry { position:absolute; overflow:hidden; box-sizing:border-box; padding:.25rem; border:1px solid var(--acme-admin-border); border-inline-start:3px solid var(--color-success, var(--color-text-success, currentColor)); border-radius:.25rem; background:var(--acme-admin-surface); font-size:.75rem; }
+.acme-schedule-entry a { color:inherit; }
+.acme-schedule-alternative { margin-block-start:.5rem; }

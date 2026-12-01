@@ -832,6 +832,9 @@ importers:
 
   apps/medusa:
     dependencies:
+      '@acme/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@medusajs/admin-sdk':
         specifier: 'catalog:'
         version: 2.23.1

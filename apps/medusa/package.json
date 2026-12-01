@@ -18,6 +18,7 @@
     "test:infra": "node scripts/test.mjs --infra"
   },
   "dependencies": {
+    "@acme/ui": "workspace:*",
     "@medusajs/admin-sdk": "catalog:",
     "@medusajs/admin-shared": "catalog:",
     "@medusajs/cli": "catalog:",
