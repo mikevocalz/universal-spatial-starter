@@ -1,11 +1,11 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
-import { Banner, ConfirmDestructive, Select, Switch, TextField, Textarea, useInstanceStore, useStore } from '@acme/ui';
+import { Banner, Select, Switch, TextField, Textarea, useInstanceStore, useStore } from '@acme/ui';
 import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { auth, entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
@@ -23,6 +23,9 @@ import { fetchPlaceable, type PlaceableLoad } from './placeable';
 import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, type MeasuredWith, type Placement, type RoomSize } from './room';
 import { roomsChanged } from './rooms-changed';
 import { deleteRoom, getRoom, saveRoom, type RoomsFailure } from './rooms-client';
+
+// The delete dialog and its motion load the first time it opens, not with the editor.
+const ConfirmDestructive = lazy(() => import('@acme/ui/ConfirmDestructive').then((m) => ({ default: m.ConfirmDestructive })));
 
 type Editor = StoreApi<EditorState>;
 
@@ -343,6 +346,9 @@ function RoomActions({ store }: { store: Editor }) {
   const draft = useStore(store, (s) => s.sizeDraft);
   const local = useInstanceStore<{ confirm: boolean; bagNote: string | null; deleteError: string | null }>(() => ({ confirm: false, bagNote: null, deleteError: null }));
   const confirm = useStore(local, (s) => s.confirm);
+  // Once opened, the dialog stays mounted so it can close with its own exit.
+  const [dialogLoaded, setDialogLoaded] = useState(false);
+  if (confirm && !dialogLoaded) setDialogLoaded(true);
   const bagNote = useStore(local, (s) => s.bagNote);
   const deleteError = useStore(local, (s) => s.deleteError);
   const sizeOk = sizeProblems(draft).length === 0;
@@ -469,6 +475,7 @@ function RoomActions({ store }: { store: Editor }) {
       {projectId ? (
         <>
           <ActionButton look="secondary" title={spacesCopy.deleteRoom} onPress={() => local.setState({ confirm: true, deleteError: null })} />
+          {dialogLoaded ? <Suspense fallback={null}>
           <ConfirmDestructive
             open={confirm}
             title={spacesCopy.deleteTitle}
@@ -478,6 +485,7 @@ function RoomActions({ store }: { store: Editor }) {
             onConfirm={onDelete}
             onClose={() => local.setState({ confirm: false })}
           />
+          </Suspense> : null}
           {deleteError ? <Text className="font-sans text-sm text-danger">{deleteError}</Text> : null}
         </>
       ) : null}

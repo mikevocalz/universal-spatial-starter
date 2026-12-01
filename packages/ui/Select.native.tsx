@@ -4,7 +4,8 @@ import { Select as PrimitiveSelect, Label } from './html';
 import { Text } from './Text';
 import { NEON_FIELD } from './cards/neon-field';
 import { resolveControlTone } from './preset/tones';
-import { selectField, semanticSelect } from './select-look';
+import { selectField } from './select-look';
+import { semanticSelect } from './select-semantic';
 import type { SelectProps } from './Select.types';
 import { VisualSelect } from './VisualSelect';
 

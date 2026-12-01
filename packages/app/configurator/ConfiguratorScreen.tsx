@@ -1,38 +1,36 @@
 'use client';
-import { useCallback, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo } from 'react';
 // Image is used only for its static resolveAssetSource (a Metro asset id to a URI), never rendered.
 // eslint-disable-next-line no-restricted-imports
 import { Image, Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { useRouter } from 'solito/navigation';
-import { PremiumGate } from '@acme/entitlements/react';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
-import { Select, useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '@acme/ui';
+import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
-import { entitlementsTransport } from '../account/auth-client';
 import { ModelStage } from '../content/ModelStage';
-import { photoSource } from '../content/PageSections';
+import { photoSource } from '../content/photo-source';
 import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
 import { configuratorCopy as copy } from '../copy/configurator';
-import { lightingCopy } from '../copy/lighting';
-import { exportPiece } from '../exports/client';
-import { ExportPanel } from '../exports/ExportPanel';
-import { LightingControls } from '../lighting/LightingControls';
 import { lightRig, viroLighting, type LightingSetting } from '../lighting/model';
 import { useEffectiveScheme } from '../providers/effective-scheme';
-import { entryPath } from '../navigation/registry';
 import { bagStore, useBag } from '../storefront/bag';
 import { initialChoice, rememberChoice, variantLabel } from '../storefront/picked-variant';
 import { variantFor, variantOptionsFor, type ProductDetail } from '../storefront/product-detail';
 import { useProduct } from '../storefront/use-product';
 import type { ConfiguratorParams, ConfiguratorStatus, SlotTexture } from './configurator-scene';
 
+
+// Studio+ lighting and the design-sheet export sit below the controls. They
+// bring the entitlements and Better Auth clients (about 45 kB gzip), so they
+// load after the model viewer and material choices are on screen.
+const StudioSections = lazy(() => import('./StudioSections').then((m) => ({ default: m.StudioSections })));
 
 const reading = 'font-sans text-text';
 const cta =
@@ -71,7 +69,6 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
   const backend = useStore(store, (s) => s.backend);
   const added = useStore(store, (s) => s.added);
   const lighting = useStore(store, (s) => s.lighting);
-  const router = useRouter();
   const rig = useMemo(() => (lighting ? lightRig(lighting) : null), [lighting]);
   const viroLight = useMemo(() => (rig ? viroLighting(rig) : null), [rig]);
   /** Studio+ finishes by key (W9): open to preview and to buy, never gated here. */
@@ -158,7 +155,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
             <P className={`${reading} my-0 text-base text-text-muted`}>{copy.noMaterialsBody}</P>
           ) : (
             detail.options.map((option) => (
-              <Select key={option.id} skin="semantic" label={option.title} value={chosen[option.id]}
+              <SemanticSelect key={option.id} skin="semantic" label={option.title} value={chosen[option.id]}
                 options={option.values.map((value) => ({
                   value: value.value,
                   label: premiumKeys.has(value.value) ? `${value.label} · ${copy.premiumFinish}` : value.label,
@@ -200,29 +197,14 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
             ) : null}
           </View>
 
-          <Section aria-labelledby="configurator-lighting" className="gap-3 border-t border-border pt-6">
-            <H2 id="configurator-lighting" className="my-0 font-display text-xl font-semibold text-text">{lightingCopy.heading}</H2>
-            <P className={`${reading} my-0 text-base text-text-muted`}>{lightingCopy.intro}</P>
-            <PremiumGate
-              entitlement="studio_plus"
-              feature="lighting"
-              onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
-              pending={<Text className={`${reading} text-sm text-text-muted`}>{lightingCopy.checking}</Text>}
-              locked={({ verifying, openPaywall }) => (
-                <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                  <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
-                </Pressable>
-              )}
-            >
-              <LightingControls value={lighting} onChange={(next) => store.setState({ lighting: next })} />
-            </PremiumGate>
-          </Section>
-
-          <Section aria-labelledby="configurator-export" className="gap-3 border-t border-border pt-6">
-            <H2 id="configurator-export" className="my-0 font-display text-xl font-semibold text-text">{copy.exportHeading}</H2>
-            <P className={`${reading} my-0 text-base text-text-muted`}>{copy.exportIntro}</P>
-            <ExportPanel run={(resolution) => exportPiece(entitlementsTransport(), product.id, pickedMaterialKey, resolution)} />
-          </Section>
+          <Suspense fallback={<View aria-hidden className="min-h-48" />}>
+            <StudioSections
+              lighting={lighting}
+              onLightingChange={(next) => store.setState({ lighting: next })}
+              productId={product.id}
+              materialKey={pickedMaterialKey}
+            />
+          </Suspense>
         </Section>
       </View>
     </Main>
