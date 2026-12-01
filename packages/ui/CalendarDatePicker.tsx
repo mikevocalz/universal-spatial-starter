@@ -1,0 +1,53 @@
+'use client';
+import { View, Text, Pressable } from './tw';
+import { IconButton } from './IconButton';
+import { ChevronLeft, ChevronRight } from './icons';
+import { useInstanceStore, useStore } from './use-instance-store';
+import { calendarDateToLocalDate, calendarMonthMatrix, calendarMonthTitle, isCalendarDayAllowed, localCalendarDate, startOfCalendarMonth, stepCalendarMonth, WEEKDAY_INITIALS } from './calendar-date';
+import type { CalendarDatePickerProps } from './CalendarDatePicker.types';
+export type { CalendarDatePickerProps } from './CalendarDatePicker.types';
+
+/** The shared/web fallback is based on Moyo Learn's existing MiniCalendar.
+ * Native iOS and Android resolve their platform forks instead.
+ */
+export function CalendarDatePicker({ value, onChange, label = 'Choose date', minimumDate, maximumDate, today = localCalendarDate(new Date()), className }: CalendarDatePickerProps) {
+  const store = useInstanceStore(() => ({ month: startOfCalendarMonth(value), forValue: value }));
+  const navigation = useStore(store);
+  const month = navigation.forValue === value ? navigation.month : startOfCalendarMonth(value);
+  const go = (delta: number) => store.setState({ month: stepCalendarMonth(month, delta), forValue: value });
+  const previous = stepCalendarMonth(month, -1);
+  const next = stepCalendarMonth(month, 1);
+  const previousEnabled = !minimumDate || previous.slice(0, 7) >= minimumDate.slice(0, 7);
+  const nextEnabled = !maximumDate || next.slice(0, 7) <= maximumDate.slice(0, 7);
+
+  return (
+    <View role="group" aria-label={label} className={'gap-2 rounded-soft border border-border bg-surface-raised p-3 ' + (className ?? '')}>
+      <Text className="text-sm font-medium text-text">{label}</Text>
+      <View className="flex-row items-center justify-between">
+        <IconButton variant="ghost" size="sm" aria-label="Previous month" icon={<ChevronLeft className="text-text-muted" />} disabled={!previousEnabled} onPress={() => go(-1)} />
+        <Text className="font-display text-sm text-text">{calendarMonthTitle(month)}</Text>
+        <IconButton variant="ghost" size="sm" aria-label="Next month" icon={<ChevronRight className="text-text-muted" />} disabled={!nextEnabled} onPress={() => go(1)} />
+      </View>
+      <View role="grid">
+        <View role="row" className="flex-row">
+          {WEEKDAY_INITIALS.map((day) => <View key={day} role="columnheader" className="flex-1 items-center py-1"><Text className="text-xs text-text-muted">{day}</Text></View>)}
+        </View>
+        {calendarMonthMatrix(month).map((week) => (
+          <View key={week[0]!.date} role="row" className="flex-row">
+            {week.map(({ date, inMonth }) => {
+              const selected = date === value;
+              const enabled = isCalendarDayAllowed(date, minimumDate, maximumDate);
+              return (
+                <View key={date} role="cell" className="flex-1">
+                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString()} accessibilityState={{ selected, disabled: !enabled }} disabled={!enabled} onPress={() => onChange(date)} className={'min-h-11 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-focus ' + (selected ? 'bg-primary' : date === today ? 'border border-border' : '') + (!enabled ? ' opacity-40' : '')}>
+                    <Text className={'text-sm ' + (selected ? 'font-semibold text-on-primary' : inMonth ? 'text-text' : 'text-text-muted')}>{Number(date.slice(-2))}</Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
