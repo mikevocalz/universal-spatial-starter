@@ -60,6 +60,11 @@ export function SkiaWasmCanvas<P>({
   const status = useStore(store, (s) => s.status);
   const canvas = useStore(store, (s) => s.canvas);
   const generation = useStore(store, (s) => s.generation);
+  // Latch the first nonzero layout; later transient zero layouts do not
+  // tear down the GPU session. Do not acquire a device for an unlaid-out route.
+  const layoutReady = useRef(false);
+  if (size.width > 0 && size.height > 0) layoutReady.current = true;
+  const ready = layoutReady.current;
   const runtime = useRef<Runtime<P>>(null);
   runtime.current ??= { session: null, scene: null, params, running: false, reducedMotion, time: 0, last: 0, queued: false };
 
@@ -119,7 +124,7 @@ export function SkiaWasmCanvas<P>({
   // responsive reflow; it must never destroy an initialized GPU device.
   // A zero-sized initial surface is deferred by resize() until layout returns.
   useEffect(() => {
-    if (failed || !canvas) return;
+    if (failed || !canvas || !ready || !canvas.isConnected) return;
     if (!hasWebGpu()) {
       fail('no-webgpu');
       return;
@@ -128,48 +133,60 @@ export function SkiaWasmCanvas<P>({
     let disposed = false;
     let session: SkiaWasmSession | null = null;
     let scene: SkiaWasmScene<P> | null = null;
-    startSkiaWasm({ canvas, device, moduleUrl: skiaWasmModuleUrl(assetBase), sharedDevice }).then(
-      (started) => {
-        if (disposed) {
-          started.dispose();
-          return;
-        }
-        session = started;
-        try {
-          scene = setup(started.sk);
-          const { width, height } = canvas.getBoundingClientRect();
-          started.resize(width, height, window.devicePixelRatio, maxPixelRatio);
-        } catch (error) {
-          fail('init-failed', error);
-          return;
-        }
-        rt.session = started;
-        rt.scene = scene;
-        store.setState({ status: { state: 'running', owned: started.owned } });
-        invalidate();
-        void started.lost.then((info) => {
+    // Wait for the committed canvas to survive a paint before acquiring a
+    // device. A route/layout commit can replace its DOM node before paint.
+    const frame = requestAnimationFrame(() => {
+      if (disposed || !canvas.isConnected) return;
+      startSkiaWasm({ canvas, device, moduleUrl: skiaWasmModuleUrl(assetBase), sharedDevice }).then(
+        (started) => {
+          if (disposed) {
+            started.dispose();
+            return;
+          }
+          session = started;
+          try {
+            scene = setup(started.sk);
+            const { width, height } = canvas.getBoundingClientRect();
+            started.resize(width, height, window.devicePixelRatio, maxPixelRatio);
+          } catch (error) {
+            fail('init-failed', error);
+            return;
+          }
+          rt.session = started;
+          rt.scene = scene;
+          store.setState({ status: { state: 'running', owned: started.owned } });
+          invalidate();
+          void started.lost.then((info) => {
+            if (disposed) return;
+            const losses = store.getState().losses + 1;
+            console.warn(`[SkiaWasmCanvas] device lost (${info.reason}): ${info.message}`);
+            if (losses >= MAX_DEVICE_LOSSES) fail('device-lost');
+            else store.setState((s) => ({ losses, generation: s.generation + 1, status: { state: 'pending' } }));
+          });
+        },
+        (error: unknown) => {
           if (disposed) return;
-          const losses = store.getState().losses + 1;
-          console.warn(`[SkiaWasmCanvas] device lost (${info.reason}): ${info.message}`);
-          if (losses >= MAX_DEVICE_LOSSES) fail('device-lost');
-          else store.setState((s) => ({ losses, generation: s.generation + 1 }));
-        });
-      },
-      (error: unknown) => {
-        if (disposed) return;
-        fail(error instanceof SkiaWasmUnavailable ? error.reason : 'init-failed', error);
-      },
-    );
+          fail(error instanceof SkiaWasmUnavailable ? error.reason : 'init-failed', error);
+        },
+      );
+    });
     return () => {
       disposed = true;
+      cancelAnimationFrame(frame);
       rt.scene = null;
       rt.session = null;
-      scene?.dispose?.();
-      session?.dispose();
+      try {
+        scene?.dispose?.();
+      } finally {
+        session?.dispose();
+      }
     };
     // fail and invalidate are stable per instance; size changes resize below, they do not rebuild.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvas, failed, device, setup, generation, assetBase]);
+  // The keyed canvas ref changes on device loss. Depending on generation
+  // as well would initialize against the previous DOM node before its ref
+  // update, racing the replacement's own device acquisition.
+  }, [canvas, failed, ready, device, setup, assetBase]);
 
   // Resize to the laid-out size and the screen's pixel ratio, which changes
   // when the window moves to another monitor or the page is zoomed.
