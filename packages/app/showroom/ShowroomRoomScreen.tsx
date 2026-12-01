@@ -12,7 +12,7 @@ import { entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
 import type { ImageRef } from '../content/model';
 import { ModelStage } from '../content/ModelStage';
-import { photoSource } from '../content/PageSections';
+import { photoSource } from '../content/photo-source';
 import { LoadFailed, PageSkeleton } from '../content/states';
 import { useLoad } from '../content/use-load';
 import { showroomCopy } from '../copy/showroom';

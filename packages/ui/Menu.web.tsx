@@ -1,6 +1,7 @@
 'use client';
 import { tv } from 'tailwind-variants';
 import { Pressable, View } from './tw';
+import { Details, Summary } from './html';
 import { Text } from './Text';
 import { TONE_CLASSES, resolveControlTone } from './preset/tones';
 import { ROW_BAR } from './surface-look';
@@ -12,9 +13,8 @@ import type { MenuProps } from './Menu.types';
  * tone accent bar and tint on hover or keyboard focus. Destructive items are
  * apple red.
  *
- * `details`/`summary` gives open-on-click, close-on-outside-click and Escape
- * for free, with the correct semantics — no state, no listeners, no focus trap
- * to get wrong. (No role on the summary: a role there kills the toggle.)
+ * The semantic Details/Summary primitives preserve browser disclosure
+ * semantics. They do not imply a modal focus trap or outside-click dismissal. (No role on the summary: a role there kills the toggle.)
  */
 const menu = /*#__PURE__*/ tv({
   slots: {
@@ -36,8 +36,8 @@ export function Menu({ children, actions, onAction, title, className, preset, to
   const bar = ROW_BAR[toneName];
   const s = menu();
   return (
-    <details className={`relative ${className ?? ''}`}>
-      <summary className="cursor-pointer list-none">{children}</summary>
+    <Details className={`relative ${className ?? ''}`}>
+      <Summary className="cursor-pointer list-none">{children}</Summary>
       <View role="menu" className={s.panel()}>
         <View aria-hidden className={s.plate()} />
         <View className={s.face()}>
@@ -67,6 +67,6 @@ export function Menu({ children, actions, onAction, title, className, preset, to
           ))}
         </View>
       </View>
-    </details>
+    </Details>
   );
 }

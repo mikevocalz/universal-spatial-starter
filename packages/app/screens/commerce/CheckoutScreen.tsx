@@ -6,7 +6,8 @@ import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerc
 import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
-import { bagStore, checkoutStore, useBag, useCheckout } from '../../storefront/bag';
+import { bagStore, useBag } from '../../storefront/bag';
+import { checkoutStore, useCheckout } from '../../storefront/checkout';
 import { stripePublishableKey } from '../../storefront/commerce-env';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { addressProblems, toStoreAddress, type AddressForm } from './address';

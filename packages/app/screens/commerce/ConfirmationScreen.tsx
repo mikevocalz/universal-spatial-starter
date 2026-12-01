@@ -5,7 +5,8 @@ import { Link } from 'solito/link';
 import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
-import { bagStore, checkoutStore, restoreBag, restoreCheckout, useCheckout } from '../../storefront/bag';
+import { bagStore, restoreBag } from '../../storefront/bag';
+import { checkoutStore, restoreCheckout, useCheckout } from '../../storefront/checkout';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { ACTION, Amount, Block, CommercePage, LinesSkeleton, StateBlock, SummaryRow } from './parts';
 

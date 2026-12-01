@@ -1,8 +1,6 @@
 import { tv } from 'tailwind-variants';
-import { Children, isValidElement, type ReactNode } from 'react';
 import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } from './cards/neon-field';
 import { toneVariants } from './preset/tones';
-import type { SelectOption } from './Select.types';
 
 /** The Select field: nameplate label, night well, kit chevron. Shared by both forks. */
 export const selectField = /*#__PURE__*/ tv({
@@ -20,17 +18,6 @@ export const selectField = /*#__PURE__*/ tv({
   compoundVariants: [...neonFieldCompounds('select'), ...neonLabelCompounds()],
   defaultVariants: { error: false },
 });
-
-/** Options from data plus `<option>` children, in render order. */
-export function collectOptions(options: SelectOption[] | undefined, children: ReactNode): SelectOption[] {
-  const fromChildren = Children.toArray(children).flatMap((child) => {
-    if (!isValidElement<{ value?: string; children?: ReactNode; disabled?: boolean }>(child)) return [];
-    const { value, children: text, disabled } = child.props;
-    if (typeof value !== 'string') return [];
-    return [{ value, label: typeof text === 'string' ? text : value, disabled }];
-  });
-  return [...(options ?? []), ...fromChildren];
-}
 
 /**
  * The customizable select (`appearance: base-select`): the browser's own
@@ -83,11 +70,3 @@ export const selectPicker = /*#__PURE__*/ tv({
   },
   defaultVariants: { tone: 'orange', rounded: false },
 });
-
-/** Semantic field chrome shares the same kit picker and accessibility behavior. */
-export const semanticSelect = {
-  label: 'font-sans text-sm font-semibold text-text',
-  control: 'min-h-12 w-full border border-border-strong bg-surface-raised px-4 py-3 font-sans text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50',
-  hint: 'font-sans text-sm text-text-muted',
-  error: 'font-sans text-sm text-danger',
-} as const;
