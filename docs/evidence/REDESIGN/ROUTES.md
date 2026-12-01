@@ -28,6 +28,36 @@ Runtime column: checked on the production build at `http://localhost:3100` (see 
 
 Summary: of the eleven routes §3.1 wants inside `SmoothScrollArea`, none has it; `/` has it only because it is the showcase. No storefront route imports any recipe besides the shell's drawer. The one bento on a store route is B1 on `/shop`. Only `/products/[slug]` (and the showcase) put their content in the server HTML.
 
+## After the motion lane (`redesign/motion-web`)
+
+The shell now mounts one `SmoothScrollArea scroller="document"` (`WebShell.tsx`, loaded after hydration) and turns it on by path pattern (`packages/app/navigation/smooth-scroll-routes.ts`). `BagTravelLayer` and `BagCountAnchor` (around the header's bag glyph and count) are mounted once in the shell, so they apply to every route and are left out of the per-route column, like `KineticDrawer`. `BentoReveal` is inside `BentoGrid`, so every bento has it. "Lenis" in the table means `html.lenis` after load on the production build at `http://localhost:3220`, desktop pointer, full motion (`tooling/verify-motion-browser.mjs`, run output `docs/evidence/REDESIGN/motion-browser-run.txt`). On a touch screen and under reduced motion no route has Lenis.
+
+| Route | Smooth scroll | Recipe exports used | Bento | Note |
+| --- | --- | --- | --- | --- |
+| `/` | Yes (pattern listed) | today a redirect to `/home`; after the platform lane moves the store home here, the same as `/home` | as `/home` | Keyed by path, so the setting holds through the move |
+| `/home` (store home today) | Yes | `BentoReveal`/`BentoRevealItem` (through `BentoGrid`), `SharedElementSource` (product cards), `ImageReveal` (Payload `media` sections, when published) | B1 from Payload, revealed | The editorial photograph's settle (`HomeEditorialMotion`) is the page's one entrance; the material filter plays `compiledSwatchCrossfade` (`HomeMaterialMotion`). Both are defined in feature code (BLOCKERS-motion M4) |
+| `/shop` | Yes | `SharedElementSource` (catalog cards) | None | A grid; the register forbids a bento on one |
+| `/products/[slug]` | Yes | `SharedElementTarget` (lead photograph), `SwatchCrossfade` (material on the packshot), `AddToBagOrigin` + `motionRecipes.launchToBag`; product blocks through `SectionList` (`ImageReveal` on media blocks, `SharedElementSource` on related-product rails) | None (`PRODUCT_BLOCKS` excludes Bento) | One packshot per piece, so the cloth changes in the layer on the packshot (BLOCKERS-motion M2) |
+| `/products/[slug]/configure` | Yes | None | None | 3D configurator; `useMaterialSwap` needs a blend input the renderer does not have (BLOCKERS-motion M1) |
+| `/collections/[slug]` | Yes (pattern listed) | Whatever its screen renders through `PageSections`/`BentoGrid` gets the reveal | B2 when built | No route file on this branch; the platform lane adds it |
+| `/showroom` | Yes | None | None | Room cards link to rooms, not products; they keep their hover frame (`StorefrontMediaMotion`) |
+| `/showroom/[slug]` | Yes | `ImageReveal` (tour-stop photographs with a photo of their own, and the "In this room" piece photographs) | None | The room's cover keeps its in-view settle, the page's one entrance; it is the LCP image, so it gets no veil |
+| `/spaces` | Yes (Studio+ gate first) | None | None | Studio+ tools |
+| `/spaces/[id]` | Yes | None | None | Room editor canvas (BLOCKERS-motion M5) |
+| `/search` | Yes | None | None | Empty state only |
+| `/wishlist` | Yes | `SharedElementSource` (saved product cards) | None | |
+| `/bag` | Yes | None (the header's `BagCountAnchor` is on every route) | None | A list; no bento on the bag |
+| `/checkout`, `/checkout/*`, `/returns` | No: forms and payment, a field or error must land where the browser puts it | None | None | |
+| `/account`, `/account/*` | No: forms; password managers scroll the page themselves | None | None | |
+| `/inbox`, `/inbox/[id]` | No: the thread scroller pins to its newest message | None | None | |
+| `/consultations/*` | No: video calls are a full-screen tool | None | None | |
+| `/orders`, `/track` | No: account records | None | None | |
+| `/labs/*` | No: developer previews behind the labs flag | None | None | |
+
+### `gsap` and `lenis` imports after the motion lane
+
+Command, from the clone root: `git grep -nE "from ['\"](gsap|lenis|@gsap/react)(/[^'\"]*)?['\"]|import\(['\"](gsap|lenis)(/[^'\"]*)?['\"]\)" -- ':!pnpm-lock.yaml' ':!docs'`. Result: no matches. The only importers of the engines are inside the installed Kinetrell package; app and kit code reach them through `kinetrell/web/*` from `packages/ui/motion-recipes`, plus the pre-existing `kinetrell/web/*` users listed below (`HomeMotion.web.tsx`, `storefront-media-kinetrell.web.ts`, `charts/use-intro.web.ts`, `cursors/follower.web.tsx`, `ShowcaseReveal.web.tsx`, `ConfirmationReveal.web.tsx`). `packages/app/screens/shell/WebsiteSmoothScroll.tsx`, which called `kinetrell/web/lenis` from app code, is deleted; the shell's Lenis now lives in `SmoothScroll.web.tsx`. Full output: `docs/evidence/REDESIGN/motion-imports-grep.txt`.
+
 ## Every `gsap` and `lenis` reference outside `docs/`
 
 Command: `git grep -nE "gsap|lenis" -- ':!pnpm-lock.yaml' ':!docs'`, then `git grep -nE "['\"](gsap|lenis)(/[^'\"]*)?['\"]"` for module specifiers.

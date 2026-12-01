@@ -9,11 +9,17 @@ import { KineticView, MeasuredView, measureWindow, type MeasuredViewRef } from '
 import { motionRecipes, motionRecipesStore } from './store.ts';
 import type { SharedElementSourceProps, SharedElementTargetProps } from './SharedElement.types.ts';
 
+/**
+ * Native: records the picture's rect when a touch on it ends, which is the
+ * press that navigates. A press elsewhere on the card (its title) records
+ * nothing and the product page opens at rest.
+ */
 export function SharedElementSource({ id, className, children }: SharedElementSourceProps) {
   const ref = useRef<MeasuredViewRef | null>(null);
   useEffect(() => motionRecipes.registerSharedSource(id, () => measureWindow(ref.current)), [id]);
+  const capture = useCallback(() => void motionRecipes.captureSharedElement(id), [id]);
   return (
-    <MeasuredView ref={ref} collapsable={false} className={className}>
+    <MeasuredView ref={ref} collapsable={false} onTouchEnd={capture} className={className}>
       {children}
     </MeasuredView>
   );

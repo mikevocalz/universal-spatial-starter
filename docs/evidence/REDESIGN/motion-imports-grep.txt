@@ -1,0 +1,14 @@
+$ git grep -nE "from ['\"](gsap|lenis|@gsap/react)(/[^'\"]*)?['\"]|import\(['\"](gsap|lenis)(/[^'\"]*)?['\"]\)" -- ':!pnpm-lock.yaml' ':!docs'
+(exit 1 : 1 means no matches)
+
+$ git grep -nE "kinetrell/web/(lenis|gsap-lenis|gsap)" -- packages apps
+packages/app/screens/roots/HomeMotion.web.tsx:6:import { createGsapTimeline } from 'kinetrell/web/gsap';
+packages/app/screens/storefront-media-kinetrell.web.ts:3:import { createGsapTimeline } from 'kinetrell/web/gsap';
+packages/ui/charts/use-intro.web.ts:4:import { createGsapTimeline } from 'kinetrell/web/gsap';
+packages/ui/cursors/follower.web.tsx:4:import { gsapTransitionTo } from 'kinetrell/web/gsap';
+packages/ui/motion-recipes/ScrollHero.web.tsx:4:import { attachScrollTrigger } from 'kinetrell/web/gsap';
+packages/ui/motion-recipes/SmoothScroll.web.tsx:35:import type { KinetrellLenisOptions, OwnedLenis } from 'kinetrell/web/lenis';
+packages/ui/motion-recipes/SmoothScroll.web.tsx:68:    import('kinetrell/web/lenis'),
+packages/ui/motion-recipes/SmoothScroll.web.tsx:69:    import('kinetrell/web/gsap-lenis'),
+packages/ui/motion-recipes/SwatchCrossfade.web.tsx:3:import { createGsapTimeline } from 'kinetrell/web/gsap';
+packages/ui/motion-recipes/kinetic.web.tsx:20:import { createGsapTimeline, gsapTransitionTo, settleReducedMotion } from 'kinetrell/web/gsap';

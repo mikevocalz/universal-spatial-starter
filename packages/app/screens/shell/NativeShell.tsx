@@ -12,6 +12,7 @@ import { nativeNavModel, navigationBadges, selectedEntryId, shellModel, shellSur
 import { useShellStore } from '../../navigation/shell-store';
 import { SessionEffects } from '../../account/session-effects';
 import { railSelection } from '../../navigation/rail-selection';
+import { BagTravelLayer } from '@acme/ui/motion-recipes';
 import { useBagCount } from '../../storefront/bag';
 
 const NAV_CONTEXT: NavContext = {
@@ -96,6 +97,10 @@ export function NativeShell({ children }: { children: ReactNode }) {
         <View className="min-h-0 flex-1">{children}</View>
         {/* Docked under the navigator (and its tab bar), so it covers nothing. */}
         <ConsentSlot hidden={pathname === entryPath('account-privacy')} />
+        {/* Add-to-bag tokens fly over the screen (motion-recipes BagTravel.native). The bag count
+            is a badge in the platform rail and tabs, which Kinetrell does not animate (grammar rule 5),
+            so no BagCountAnchor is mounted on native: a launch lands at once and nothing flies. */}
+        <BagTravelLayer />
       </View>
       {Host ? (
         <Host

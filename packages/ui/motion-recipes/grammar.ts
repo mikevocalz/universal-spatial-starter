@@ -95,6 +95,34 @@ export const imageRevealMotion = /*#__PURE__*/ defineMotion({
 });
 
 /**
+ * Storefront photograph frames, played on the picture inside a clipped frame
+ * (target `image`). `editorial`: a lead or editorial photograph settles from
+ * slightly large as it arrives (the home's editorial photograph plays it on
+ * load as the page's one entrance). `gallery`: the product page's main photo
+ * settles when the shopper picks another view. `card`: a catalog card's photo
+ * pushes in on hover or keyboard focus and plays back on leave.
+ */
+export const mediaFrameMotion = {
+  editorial: /*#__PURE__*/ defineMotion({
+    id: 'media-editorial',
+    initial: { image: { scale: k.scale.imageSettle } },
+    tracks: [{ target: 'image', to: { scale: 1 }, durationMs: k.duration.narrative, ease: k.ease.enter }],
+  }),
+  gallery: /*#__PURE__*/ defineMotion({
+    id: 'media-gallery',
+    initial: { image: { scale: k.scale.imageSettle } },
+    tracks: [{ target: 'image', to: { scale: 1 }, durationMs: k.duration.standard, ease: k.ease.settle }],
+  }),
+  card: /*#__PURE__*/ defineMotion({
+    id: 'media-card',
+    initial: { image: { scale: 1 } },
+    tracks: [{ target: 'image', to: { scale: k.scale.imageSettle }, durationMs: k.duration.standard, ease: k.ease.enter }],
+  }),
+} as const;
+
+export type MediaFrame = keyof typeof mediaFrameMotion;
+
+/**
  * The newly chosen swatch's photo fading in over the previous one. `settled`
  * is the layer underneath (or the only layer at rest): it holds full opacity
  * so a layer can change role without remounting its image.
@@ -209,6 +237,39 @@ export const scrollHeroMotion = /*#__PURE__*/ defineMotion({
   ],
 });
 
+/**
+ * Page-level limits (GRAMMAR.md rules 8 and 9). A page has at most one
+ * orchestrated entrance: one motion that plays on load without the visitor
+ * scrolling or pressing anything (a hero settle, a first-screen stagger).
+ * Reveals that wait for scroll and answers to a press are not entrances. A
+ * pinned scroll scene (ScrollTrigger `pin`) holds the page for at most 2.5
+ * viewport heights in total.
+ */
+export const pageMotionLimits = {
+  orchestratedEntrances: 1,
+  pinnedScrollViewports: 2.5,
+} as const;
+
+/** What a page plays: its load-time entrances and the length of each pinned scene, in viewport heights. */
+export interface PageMotionPlan {
+  readonly route: string;
+  readonly entrances: readonly string[];
+  readonly pinnedScrollViewports?: readonly number[];
+}
+
+/** Every way `plan` breaks the page limits; empty when it keeps them. */
+export function pageMotionProblems(plan: PageMotionPlan): string[] {
+  const problems: string[] = [];
+  if (plan.entrances.length > pageMotionLimits.orchestratedEntrances) {
+    problems.push(`${plan.route}: ${plan.entrances.length} entrances on load (${plan.entrances.join(', ')}); a page has ${pageMotionLimits.orchestratedEntrances}`);
+  }
+  const pinned = (plan.pinnedScrollViewports ?? []).reduce((sum, length) => sum + length, 0);
+  if (pinned > pageMotionLimits.pinnedScrollViewports) {
+    problems.push(`${plan.route}: pinned scroll runs ${pinned} viewport heights; the limit is ${pageMotionLimits.pinnedScrollViewports}`);
+  }
+  return problems;
+}
+
 /** Reduced-motion rest per recipe; GRAMMAR.md lists the reasoning. */
 export const reducedRest = {
   'shared-element': 'finish',
@@ -216,6 +277,9 @@ export const reducedRest = {
   'image-reveal': 'finish',
   'swatch-crossfade': 'finish',
   'material-blend': 'finish',
+  'media-editorial': 'finish',
+  'media-gallery': 'finish',
+  'media-card': 'finish',
   'bag-travel': 'finish',
   'bag-bump': 'finish',
   drawer: 'finish',
@@ -234,3 +298,6 @@ export const compiledBagBump = /*#__PURE__*/ compileMotion(bagBumpMotion);
 export const compiledDrawer = /*#__PURE__*/ compileMotion(drawerMotion);
 export const compiledDisclosure = /*#__PURE__*/ compileMotion(disclosureMotion);
 export const compiledScrollHero = /*#__PURE__*/ compileMotion(scrollHeroMotion);
+export const compiledMediaEditorial = /*#__PURE__*/ compileMotion(mediaFrameMotion.editorial);
+export const compiledMediaGallery = /*#__PURE__*/ compileMotion(mediaFrameMotion.gallery);
+export const compiledMediaCard = /*#__PURE__*/ compileMotion(mediaFrameMotion.card);

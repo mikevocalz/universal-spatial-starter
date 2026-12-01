@@ -4,6 +4,7 @@ import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
 import { canEnterShowroom, ShowroomImmersive } from '@acme/spatial/showroom';
 import { useInstanceStore, useStore } from '@acme/ui';
+import { ImageReveal } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, H3, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../screens/StorefrontPage';
@@ -119,9 +120,9 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
                   ? i % 2 === 0 ? 'md:flex-row md:items-center' : 'md:flex-row-reverse md:items-center'
                   : 'max-w-content-measure border-l border-border-strong pl-4'}`}>
                   {hasDistinctPhoto ? (
-                    <StorefrontMediaMotion mode="editorial" className="w-full md:basis-7/12">
-                      <Photo image={photoSource(stop.image)} alt={stop.image.alt} className="aspect-[4/3] w-full bg-surface-sunken" sizes="(min-width: 48rem) 55vw, 100vw" />
-                    </StorefrontMediaMotion>
+                    <ImageReveal className="aspect-[4/3] w-full bg-surface-sunken md:basis-7/12">
+                      <Photo image={photoSource(stop.image)} alt={stop.image.alt} className="h-full w-full" sizes="(min-width: 48rem) 55vw, 100vw" />
+                    </ImageReveal>
                   ) : null}
                   <View className="gap-2 md:flex-1">
                     <Text className="font-sans text-sm tabular-nums text-text-muted">{showroomCopy.tourStop(i + 1, room.tour.length)}</Text>
@@ -176,7 +177,9 @@ function PieceBlock({ piece }: { piece: ShowroomPiece }) {
         {piece.model ? (
           <ModelStage model={piece.model} title={piece.title} />
         ) : piece.image ? (
-          <Photo image={photoSource(piece.image)} alt={piece.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" />
+          <ImageReveal className="aspect-[4/5] w-full bg-surface-sunken">
+            <Photo image={photoSource(piece.image)} alt={piece.image.alt} className="h-full w-full" sizes="(min-width: 64rem) 55vw, 100vw" />
+          </ImageReveal>
         ) : null}
       </View>
       <View className="gap-3 lg:flex-1">

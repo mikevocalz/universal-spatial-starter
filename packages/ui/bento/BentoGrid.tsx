@@ -1,6 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { Link } from 'solito/link';
+import { BentoReveal, BentoRevealItem } from '../motion-recipes/BentoReveal';
 import { Article, Section, Text, View } from '../tw';
 import { bentoLayout, bentoProblems, compactSequence, type BentoModuleSpec, type BentoRegisterId } from './rules.ts';
 
@@ -50,40 +51,56 @@ function ModuleCard({ module, className }: { module: BentoModule; className?: st
  * rendered and one is hidden with display classes, the same way the direction
  * screens swap their lifestyle photo at `lg`, so a phone is right at first
  * paint on the web without guessing the viewport during server rendering.
+ *
+ * Each tree is its own `BentoReveal` (motion-recipes): the modules rise in
+ * reading order, one stagger apart, the first time that tree is in view. The
+ * hidden tree is never in view, so it never plays; if the window crosses
+ * `md`, the tree that appears plays when it is seen. Focusing a module
+ * settles the reveal, and under reduced motion the modules are at rest.
  */
 export function BentoGrid({ register, modules, className, ...labelled }: BentoGridProps) {
   const problems = bentoProblems({ register, modules });
   if (problems.length > 0 && process.env.NODE_ENV !== 'production') {
     throw new Error(`BentoGrid ${register} breaks the bento register:\n- ${problems.join('\n- ')}`);
   }
+  // A reveal needs at least one module (bentoRevealMotion); an empty block draws nothing.
+  if (modules.length === 0) return null;
 
   const { bands } = bentoLayout(modules);
   const byId = new Map(modules.map((m) => [m.id, m]));
   const compact = compactSequence(modules);
   const hasDesktop = bands.length > 0;
+  // The desktop stagger follows the bands as they are drawn, top to bottom.
+  const desktopOrder = bands.flatMap((band) => band.columns.flatMap((column) => column.ids));
 
   return (
     <Section aria-labelledby={labelled['aria-labelledby']} className={`w-full ${className ?? ''}`}>
-      <View className={`gap-4 ${hasDesktop ? 'md:hidden' : ''}`}>
-        {compact.map((m) => (
-          <ModuleCard key={m.id} module={m} />
+      <BentoReveal count={compact.length} className={`flex flex-col gap-4 ${hasDesktop ? 'md:hidden' : ''}`}>
+        {compact.map((m, i) => (
+          <BentoRevealItem key={m.id} index={i}>
+            <ModuleCard module={m} />
+          </BentoRevealItem>
         ))}
-      </View>
+      </BentoReveal>
       {hasDesktop ? (
-        <View className="hidden gap-4 md:flex">
+        <BentoReveal count={desktopOrder.length} className="hidden flex-col gap-4 md:flex">
           {bands.map((band) => (
             <View key={band.columns[0]?.ids[0]} className={`flex-row gap-4 ${BAND_MIN_HEIGHT[band.rows] ?? ''}`}>
               {band.columns.map((column) => (
                 <View key={column.ids[0]} className={`basis-0 gap-4 ${GROW[column.cols] ?? ''}`}>
                   {column.ids.map((id) => {
                     const m = byId.get(id);
-                    return m ? <ModuleCard key={id} module={m} className={`basis-0 ${GROW[m.span.rows] ?? ''}`} /> : null;
+                    return m ? (
+                      <BentoRevealItem key={id} index={desktopOrder.indexOf(id)} className={`flex basis-0 flex-col ${GROW[m.span.rows] ?? ''}`}>
+                        <ModuleCard module={m} className="flex-1" />
+                      </BentoRevealItem>
+                    ) : null;
                   })}
                 </View>
               ))}
             </View>
           ))}
-        </View>
+        </BentoReveal>
       ) : null}
     </Section>
   );

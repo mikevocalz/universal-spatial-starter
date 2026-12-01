@@ -14,11 +14,26 @@ const rectOf = (node: Element | null): Rect | null => {
   return { x: r.left, y: r.top, width: r.width, height: r.height };
 };
 
+/**
+ * Web: records the picture's rect when the card is activated. Inside a link
+ * it listens on the link (capture phase), so a click or Enter anywhere on
+ * the card records it before the router navigates; otherwise on itself.
+ */
 export function SharedElementSource({ id, className, children }: SharedElementSourceProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  useEffect(() => motionRecipes.registerSharedSource(id, async () => rectOf(ref.current)), [id]);
+  useEffect(() => {
+    const node = ref.current;
+    const unregister = motionRecipes.registerSharedSource(id, async () => rectOf(ref.current));
+    const press = node?.closest('a') ?? node;
+    const capture = () => void motionRecipes.captureSharedElement(id);
+    press?.addEventListener('click', capture, true);
+    return () => {
+      press?.removeEventListener('click', capture, true);
+      unregister();
+    };
+  }, [id]);
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} data-motion="shared-element-source" className={className}>
       {children}
     </div>
   );
@@ -40,7 +55,7 @@ export function SharedElementTarget({ id, className, children }: SharedElementTa
   }, [id, store]);
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} data-motion="shared-element" className={className}>
       <GsapMotionProvider motion={motion} reducedMotion="system">
         <Motion.div target="element" className="h-full w-full origin-top-left">
           {children}

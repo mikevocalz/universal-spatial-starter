@@ -42,12 +42,14 @@ const base = process.env.ATELIER_TEST_ORIGIN ?? 'http://127.0.0.1:3000';
     await page.setViewportSize({ width: 1440, height: 960 });
     await page.evaluate(() => window.scrollTo(0, 0));
 
-    const bento = page.locator('[data-atelier-motion="bento"]');
+    // BentoGrid draws a compact and a desktop tree, each its own BentoReveal; one is displayed.
+    const bento = page.locator('[data-motion="bento-reveal"]:visible');
     await bento.waitFor();
     await bento.scrollIntoViewIfNeeded();
     const targets = bento.locator('article:visible, [role="article"]:visible');
     assert.equal(await targets.count(), 5);
-    const animated = await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-atelier-motion="bento"] article, [data-atelier-motion="bento"] [role="article"]')).some(el => el.getClientRects().length > 0 && el.style.transform && el.style.transform !== 'none'), null, { timeout: 3000 }).then(() => true, () => false);
+    // BentoRevealItem wraps each tile; Kinetrell writes the item's inline transform.
+    const animated = await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-motion="bento-reveal"] article, [data-motion="bento-reveal"] [role="article"]')).some(el => el.getClientRects().length > 0 && el.parentElement.style.transform && el.parentElement.style.transform !== 'none'), null, { timeout: 3000 }).then(() => true, () => false);
     assert.equal(animated, true, 'Kinetrell applied inline transforms to visible bento tiles');
     await page.keyboard.press('End');
     await footer.getByRole('link', { name: 'Analytics and privacy' }).scrollIntoViewIfNeeded();
@@ -55,11 +57,11 @@ const base = process.env.ATELIER_TEST_ORIGIN ?? 'http://127.0.0.1:3000';
 
     const reduced = await browser.newPage({ viewport: {width: 390, height: 844}, reducedMotion: 'reduce' });
     await reduced.goto(base + '/home');
-    const reducedBento = reduced.locator('[data-atelier-motion="bento"]');
+    const reducedBento = reduced.locator('[data-motion="bento-reveal"]:visible');
     await reducedBento.waitFor();
     await reducedBento.scrollIntoViewIfNeeded();
     assert.equal(await reducedBento.locator('article:visible, [role="article"]:visible').count(), 5);
-    assert.equal(await reducedBento.locator('article:visible, [role="article"]:visible').evaluateAll(els => els.every(el => getComputedStyle(el).opacity === '1' && getComputedStyle(el).transform === 'none')), true);
+    assert.equal(await reducedBento.locator('article:visible, [role="article"]:visible').evaluateAll(els => els.every(el => getComputedStyle(el.parentElement).opacity === '1' && /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(getComputedStyle(el.parentElement).transform))), true);
     await footer.getByRole('link', { name: 'Showroom', exact: true }).click();
     await page.waitForURL('**/showroom', {waitUntil:'domcontentloaded'});
     await main.getByText('Open room tour', { exact: true }).first().click();

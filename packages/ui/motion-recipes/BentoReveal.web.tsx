@@ -12,7 +12,7 @@ export function BentoReveal({ count, className, children }: BentoRevealProps) {
   const { element, onTimeline } = usePlayInView<HTMLDivElement>();
   return (
     <GsapMotionProvider motion={motion} autoplay={false} reducedMotion="system" onTimeline={onTimeline}>
-      <div ref={element} className={className}>
+      <div ref={element} data-motion="bento-reveal" className={className}>
         {children}
       </div>
     </GsapMotionProvider>

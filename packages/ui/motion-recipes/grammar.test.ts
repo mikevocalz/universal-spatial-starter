@@ -13,6 +13,9 @@ import {
   drawerMotion,
   imageRevealMotion,
   materialBlendMotion,
+  mediaFrameMotion,
+  pageMotionLimits,
+  pageMotionProblems,
   reducedRest,
   scrollHeroMotion,
   sharedElementMotion,
@@ -45,6 +48,9 @@ test('every duration in the grammar is a kinetic token', () => {
     drawerMotion,
     disclosureMotion,
     scrollHeroMotion,
+    mediaFrameMotion.editorial,
+    mediaFrameMotion.gallery,
+    mediaFrameMotion.card,
   ];
   for (const motion of all) {
     for (const track of motion.tracks) assert.ok(tokens.has(track.durationMs), `${motion.id}: ${track.durationMs}ms is not a token`);
@@ -132,4 +138,29 @@ test('scroll hero rests on its first frame under reduced motion', () => {
   assert.equal(reducedRest['scroll-hero'], 'pause');
   assert.deepEqual(start(scrollHeroMotion), { media: { yPercent: 0, scale: 1 }, copy: { opacity: 1, y: 0 } });
   for (const [id, rest] of Object.entries(reducedRest)) if (id !== 'scroll-hero') assert.equal(rest, 'finish', id);
+});
+
+test('a page keeps to one orchestrated entrance', () => {
+  assert.equal(pageMotionLimits.orchestratedEntrances, 1);
+  assert.deepEqual(pageMotionProblems({ route: '/home', entrances: ['editorial-settle'] }), []);
+  assert.deepEqual(pageMotionProblems({ route: '/home', entrances: [] }), []);
+  const [problem] = pageMotionProblems({ route: '/home', entrances: ['editorial-settle', 'bento-reveal'] });
+  assert.match(problem ?? '', /\/home: 2 entrances on load/);
+});
+
+test('pinned scroll on a page totals at most 2.5 viewport heights', () => {
+  assert.equal(pageMotionLimits.pinnedScrollViewports, 2.5);
+  assert.deepEqual(pageMotionProblems({ route: '/showroom', entrances: [], pinnedScrollViewports: [1.5, 1] }), []);
+  const [problem] = pageMotionProblems({ route: '/showroom', entrances: [], pinnedScrollViewports: [2, 1] });
+  assert.match(problem ?? '', /pinned scroll runs 3 viewport heights/);
+});
+
+
+test('media frames settle the photograph to rest, and a card pushes in and back', () => {
+  assert.deepEqual(start(mediaFrameMotion.editorial).image, { scale: kineticMotion.scale.imageSettle });
+  assert.deepEqual(end(mediaFrameMotion.editorial).image, { scale: 1 });
+  assert.deepEqual(end(mediaFrameMotion.gallery).image, { scale: 1 });
+  assert.deepEqual(start(mediaFrameMotion.card).image, { scale: 1 });
+  assert.deepEqual(end(mediaFrameMotion.card).image, { scale: kineticMotion.scale.imageSettle });
+  for (const id of ['media-editorial', 'media-gallery', 'media-card'] as const) assert.equal(reducedRest[id], 'finish');
 });

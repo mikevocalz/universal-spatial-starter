@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { useInstanceStore, useStore } from '@acme/ui';
+import { SharedElementSource } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
@@ -102,7 +103,11 @@ function WishlistCard({ id, product }: { id: string; product: StoreProductWithCo
       {product ? (
         <Link href={`/products/${product.handle}`}>
           <View className="gap-2">
-            {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 100vw" /> : <View className="aspect-[4/5] w-full bg-surface-sunken" />}
+            {image ? (
+              <SharedElementSource id={product.handle} className="w-full">
+                <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 100vw" />
+              </SharedElementSource>
+            ) : <View className="aspect-[4/5] w-full bg-surface-sunken" />}
             <Text className="font-display text-lg font-semibold text-text">{name}</Text>
             {detail?.priceFrom ? <Text className="font-sans text-base tabular-nums lining-nums text-text">{formatMoney(detail.priceFrom)}</Text> : null}
           </View>

@@ -44,51 +44,7 @@ function whenLoaded(start: (runtime: Runtime) => Playing | undefined) {
   return () => { disposed = true; playing?.revert(); playing = undefined; };
 }
 
-/** BentoGrid keeps compact and desktop layouts in the DOM; never animate the hidden copy. */
-export function HomeBentoMotion({ children }: { children: ReactNode }) {
-  const section = useRef<HTMLDivElement>(null);
-  const completed = useRef(false);
-  const reduced = useReducedMotion();
-
-  useEffect(() => {
-    const node = section.current;
-    if (!node || reduced || completed.current || typeof IntersectionObserver === 'undefined') return;
-    let stop: (() => void) | undefined;
-    const settle = () => {
-      completed.current = true;
-      observer.disconnect();
-      stop?.();
-      stop = undefined;
-    };
-    const observer = new IntersectionObserver((entries) => {
-      if (completed.current || !entries.some((entry) => entry.isIntersecting)) return;
-      // Pick the tiles of the BentoGrid tree that is on screen now, not at load time.
-      const tiles = Array.from(node.querySelectorAll<HTMLElement>('article, [role="article"]'))
-        .filter((tile) => tile.getClientRects().length > 0);
-      if (tiles.length === 0) return;
-      // Keyboard users can reach a tile before first paint of the animation.
-      // Keep the focused copy visible; the reveal never gates interactivity.
-      if (node.contains(document.activeElement)) {
-        settle();
-        return;
-      }
-      observer.disconnect();
-      completed.current = true;
-      stop = whenLoaded(({ playBentoReveal }) => playBentoReveal(tiles));
-    });
-    observer.observe(node);
-    node.addEventListener('focusin', settle);
-    return () => {
-      observer.disconnect();
-      node.removeEventListener('focusin', settle);
-      stop?.();
-    };
-  }, [reduced]);
-
-  // Expo's View prop types describe native refs; on web this resolves to its DOM element.
-  return <MotionView ref={section as Ref<never>} className="block" dataSet={{ atelierMotion: 'bento' }}>{children}</MotionView>;
-}
-
+// The lead photograph is never covered or hidden while the animation loads.
 export function HomeEditorialMotion({ children, className }: { children: ReactNode; className: string }) {
   const image = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();

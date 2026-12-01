@@ -33,6 +33,7 @@ const config: StorybookConfig = {
     // stories would need '../../../packages/app/features/*/**/*.stories.@(ts|tsx)'.
     '../../../packages/app/screens/roots/*.stories.@(ts|tsx)',
     '../../../packages/app/screens/commerce/*.stories.@(ts|tsx)',
+    '../../../packages/app/configurator/*.stories.@(ts|tsx)',
   ],
   viteFinal: async (viteConfig) => {
     // TypeGPU's 'use gpu' functions are compiled to WGSL by unplugin-typegpu

@@ -1,0 +1,29 @@
+# Motion lane blockers
+
+Lane `motion-web`, branch `redesign/motion-web`. Things that stopped or bent a step. No missing Kinetrell symbol was found (M6 is a Viro symbol): every call this lane makes is in the installed package at `189aab3` (see the API table in `docs/motion/GRAMMAR.md`), so nothing here is a Kinetrell lane item.
+
+## M1. `useMaterialSwap` drives the configurator's cloth (closed for the three.js scene)
+
+Closed in the web configurator. `packages/app/configurator/configurator-scene.ts` converts each named slot material with WebGPURenderer's own `renderer.library.fromMaterial` and gives it a TSL colour node, `materialColor × mix(old cloth, new cloth, blend)`, with one `blend` uniform for every slot. `ConfiguratorScreen.tsx` keys `useMaterialSwap` by the cloth signature the scene reports through `onCloth` (after the tiles load, `renderer.initTexture` uploads them, and one frame has drawn the rebuilt material with the blend held on the old cloth), passes `mix` as `ConfiguratorParams.blend`, and the scene writes it to the uniform every frame. The hard map swap that used to be at `ConfiguratorScreen.tsx:93` is gone. Cloth comes from the existing slot tiles; no new imagery. Reduced motion: `mix()` reads 1, so the new cloth is drawn at rest in the one still frame. Checked in Chromium (WebGL2 backend) on the story `Configurator/Cloth crossfade`, a generated glTF panel with one `Upholstery` slot: the centre pixel passes through intermediate values in full motion and goes straight from old to new under reduced motion (`motion-browser-run.txt`, "cloth"). The shared store has no product with an approved model (`payload.spatial_models` is empty), so the crossfade was not seen on a real product page. In headless SwiftShader the first pick of a cloth waits about 0.4 to 0.8 s for the tile and the material build, with the old cloth on screen, then fades over the 240 ms token. On a GPU: NOT VERIFIED. `useMaterialSwap().mix()` now reads 0 between the render that carries a new key and the effect that starts the blend (web and native), so a renderer never sees the previous swap's 1 for the new cloth.
+
+## M6. Viro cannot target one material of a glTF model
+
+The other two model viewers draw with Viro: the product page's inline viewer (`ProductModelStage`, Viro Web Renderer on web, Viro on native) and the native configurator, which uses Viro because three.js is not shipped on native (`ConfiguratorCanvas.native.tsx`). Neither has ever retextured a slot, so there was no hard swap there to replace, and the crossfade cannot be added without a Viro capability. `Viro3DObject` (react-viro, read through the Viro MCP: `reactviro_get_component_props Viro3DObject`, `docs/SHADER_REFERENCE.md`) offers `materials`, which replaces the root geometry's material and drops the model's embedded textures, and `shaderOverrides`, which merges a registered material into every mesh in the hierarchy. Neither can address one named glTF material such as the upholstery while leaving the oak legs alone, so a `surface` shader that mixes two `sampler2D` uniforms by `materialUniforms` would recolour the whole piece. Missing symbol: a per-material target on `Viro3DObject` (for example `shaderOverrides` keyed by glTF material name). This belongs to the ViroCore lane. `ProductModelStage` gets no material prop until it exists, because a prop that does nothing would be a stub.
+
+## M2. One packshot per piece
+
+The asset pack has one packshot per product (`<handle>-packshot.jpg`, `packages/app/storefront/starter-catalog-photos.ts`), not one per cloth, and photographs are never regenerated. So on the product page `SwatchCrossfade` changes the material layer drawn on the packshot (the swatch inset, `MaterialOnPackshot` in `ProductScreen.tsx`), not the packshot itself. If per-cloth packshots are shot, `renderSwatch` can return them without changing the recipe.
+
+## M3. Native bag count is a platform badge
+
+On native the bag count is a badge on the platform rail and tab bar (`NativeShell.tsx`, `navigationBadges`), which grammar rule 5 leaves to the platform. There is no JS view to wrap in `BagCountAnchor`, so `motionRecipes.launchToBag` finds no anchor and counts the landing at once (`store.ts`, `launch`): the count updates and no token flies. `BagTravelLayer` is mounted in `NativeShell` so a native header count can opt in later.
+
+## M4. Motion defined in feature code (closed)
+
+Grammar rule 2 now holds everywhere. The home's editorial settle and the `editorial`, `gallery` and `card` photograph frames are `mediaFrameMotion.editorial`, `.gallery` and `.card` in `packages/ui/motion-recipes/grammar.ts`, compiled as `compiledMediaEditorial`, `compiledMediaGallery` and `compiledMediaCard`, and tested in `grammar.test.ts` ("media frames settle the photograph to rest…"). `HomeMotion.web.tsx` and `storefront-media-kinetrell.web.ts` import them; neither calls `defineMotion` any more. The home settle and the editorial frame were the same motion with different target names, so they are one definition. Direction lanes restyle the frames; they do not define new ones.
+
+## M5. Not verified
+
+- Native: every recipe's `.native.tsx` file is on the render path (`ProductScreen`, `BentoGrid`, `PageSections`, `ShowroomRoomScreen`, `NativeShell` are universal), typechecked and covered by the app's jest suite, which renders no simulator. Running them on iOS or Android: NOT VERIFIED (no simulators, owner order).
+- 60 fps per moment and LCP on `/` and `/products/[slug]`: NOT VERIFIED here; the performance lane owns the Lighthouse method in §3.4.
+- `/spaces/[id]` and `/products/[slug]/configure` carry 3D canvases. Lenis passes over any element marked `data-lenis-prevent`, and nested scrollers scroll themselves, but a canvas that zooms on the wheel without either was not checked in a signed-in session.

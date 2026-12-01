@@ -7,8 +7,13 @@ import { Link } from 'solito/link';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
+<<<<<<< ours
 import { useInstanceStore, useStore } from '@acme/ui';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
+=======
+import { Select, useInstanceStore, useStore } from '@acme/ui';
+import { useMaterialSwap } from '@acme/ui/motion-recipes';
+>>>>>>> theirs
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
@@ -57,13 +62,15 @@ interface ConfiguratorState {
   added: boolean;
   /** Studio+ light simulation; null is the studio light. Only the gated controls set it. */
   lighting: LightingSetting | null;
+  /** The cloth signature the 3D scene last put on the model (it keys the crossfade). */
+  shownCloth: string;
 }
 
 type ModelProduct = ProductView & { model: NonNullable<ProductView['model']> };
 
 function Configurator({ detail, product }: { detail: ProductDetail; product: ModelProduct }) {
   // Starts from the fabric the product page picked (M6 selectionStore).
-  const store = useInstanceStore<ConfiguratorState>(() => ({ chosen: initialChoice(detail), status: 'loading', backend: null, added: false, lighting: null }));
+  const store = useInstanceStore<ConfiguratorState>(() => ({ chosen: initialChoice(detail), status: 'loading', backend: null, added: false, lighting: null, shownCloth: '' }));
   const chosen = useStore(store, (s) => s.chosen);
   const status = useStore(store, (s) => s.status);
   const backend = useStore(store, (s) => s.backend);
@@ -89,6 +96,11 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
   const options = useMemo(() => variantOptionsFor(variant), [variant]);
   const slots = useMemo<SlotTexture[]>(() => slotTexturesForVariant(product.materialMappings, options, tileUrl), [product.materialMappings, options]);
   const pickedHasTile = mappingsForVariant(product.materialMappings, options).some((m) => tileUrl(m) !== null);
+  // The cloth on the model crossfades on the material-blend beat (motion-recipes useMaterialSwap).
+  // The scene reports each cloth once it is on the model and compiled; that restarts the fade,
+  // and the scene reads mix() every frame.
+  const shownCloth = useStore(store, (s) => s.shownCloth);
+  const cloth = useMaterialSwap(shownCloth);
 
   const params = useMemo<ConfiguratorParams>(
     () => ({
@@ -101,9 +113,12 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
       sky: atelier.linen,
       ground: atelier.well,
       lighting: rig,
+      blend: cloth.mix,
+      clothKey: shownCloth,
+      onCloth: (next) => store.setState({ shownCloth: next }),
       onStatus: (next) => store.setState({ status: next }),
     }),
-    [product.model, slots, scheme, store, rig],
+    [product.model, slots, scheme, store, rig, cloth.mix, shownCloth],
   );
 
   const addToBag = async () => {
