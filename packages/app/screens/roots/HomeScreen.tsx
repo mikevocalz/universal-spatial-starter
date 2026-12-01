@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { Select, useInstanceStore, useStore } from '@acme/ui';
 import { ImageReveal, SharedElementSource, SwatchCrossfade } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
 import { H1, P, Pressable, Section, Text, View } from '@acme/ui/tw';
@@ -14,7 +14,7 @@ import { contentOrigin } from '../../content/origin';
 import { PageSections, SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
 import { useLoad } from '../../content/use-load';
-import { BookHeading, BookSkeleton, ClothChips, display, filled, isMaterialId, materialOf, Packshot, Price, reading, ruled, spec, StorefrontState, swatchOf, textLink, useFamily, useOfferedOn, useOnline } from '../../storefront/book/parts';
+import { BookHeading, BookSkeleton, ClothChips, display, displaySize, filled, isMaterialId, materialOf, Packshot, Price, reading, ruled, spec, StorefrontState, swatchOf, textLink, useFamily, useOfferedOn, useOnline } from '../../storefront/book/parts';
 import { commerceClient } from '../../storefront/bag';
 import type { Material, MaterialId } from '../../storefront/materials';
 import { MATERIAL_PARAM } from '../../storefront/product-detail';
@@ -87,9 +87,8 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
   const hero = home.page.hero;
   if (!page) return null;
   const choose = (id: MaterialId) => {
-    const next = id === chosen ? null : id;
-    store.setState({ material: next, active: id });
-    writeUrl(next);
+    store.setState({ material: id, active: id });
+    writeUrl(id);
   };
   const price = page.offer?.priceByMaterial?.[page.material.id] ?? page.offer?.priceFrom ?? null;
   return (
@@ -118,7 +117,7 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
             <Text className={`${spec} text-xs`}>{family(page.material.family)}</Text>
             <Text className={`${spec} text-xs`}>{offeredOn(page.offeredOn)}</Text>
           </View>
-          <Text aria-live="polite" className={`${display} font-black leading-[0.92] ${page.material.name.length > 12 ? 'text-4xl md:text-5xl xl:text-6xl' : 'text-5xl md:text-6xl xl:text-7xl'}`}>{page.material.name}</Text>
+          <Text aria-live="polite" className={`${display} font-black leading-[0.92] ${displaySize(page.material.name, ['text-5xl md:text-6xl xl:text-7xl', 'text-4xl md:text-5xl xl:text-6xl', 'text-3xl md:text-4xl xl:text-4xl'])}`}>{page.material.name}</Text>
           <H1 id="home-title" className={`${reading} my-0 max-w-[30ch] text-lg leading-snug md:text-xl`}>{hero?.heading || copy.coverHeading}</H1>
           {hero?.body ? <P className="my-0 max-w-content-measure font-sans text-base leading-relaxed text-text-muted">{hero.body}</P> : null}
         </View>
@@ -138,18 +137,19 @@ function Cover({ home, pages, store }: { home: HomeView; pages: readonly Page[];
           ) : null}
         </View>
 
-        {/* The index tabs: every material the featured pieces come in. */}
-        <View role="radiogroup" aria-label={copy.railLabel} className="flex-row flex-wrap gap-1">
-          {pages.map((p) => {
-            const on = p.material.id === page.material.id;
-            return (
-              <Pressable key={p.material.id} role="radio" aria-checked={on} aria-label={p.material.name} onPress={() => choose(p.material.id)}
-                className={`size-12 overflow-hidden border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${on ? 'border-text' : 'border-transparent'}`}>
-                <Photo image={swatchOf(p.material.id)} alt="" className="h-full w-full" sizes="48px" />
-              </Pressable>
-            );
-          })}
-        </View>
+        {/* The material choice: a texture and its name in the field, every
+            cloth with its texture in the list (critic: the bare swatch strip
+            read as unfinished and cramped on a phone). */}
+        <Select
+          label={copy.railLabel}
+          value={page.material.id}
+          onValueChange={(value) => { if (isMaterialId(value)) choose(value); }}
+          options={pages.map((p) => ({
+            value: p.material.id,
+            label: p.material.name,
+            preview: <Photo image={swatchOf(p.material.id)} alt="" className="h-full w-full" sizes="36px" />,
+          }))}
+        />
       </View>
     </Section>
   );
