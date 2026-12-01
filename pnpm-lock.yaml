@@ -559,8 +559,8 @@ catalogs:
       specifier: 1.455.4
       version: 1.455.4
     posthog-node:
-      specifier: 6.2.0
-      version: 6.2.0
+      specifier: 6.2.1
+      version: 6.2.1
     posthog-react-native:
       specifier: 4.87.3
       version: 4.87.3
@@ -1432,7 +1432,7 @@ importers:
         version: 1.455.4(@types/react@19.3.3)(react@19.3.1)
       posthog-node:
         specifier: 'catalog:'
-        version: 6.2.0(@opentelemetry/api@1.10.0)(rxjs@7.8.2)
+        version: 6.2.1(@opentelemetry/api@1.10.0)(rxjs@7.8.2)
       posthog-react-native:
         specifier: 'catalog:'
         version: 4.87.3(f88a00795feb2f99dac206a592ae5267)
@@ -6308,8 +6308,14 @@ packages:
   '@posthog/core@1.69.2':
     resolution: {integrity: sha512-toMfPKklwLW+a4ZY3/EzM3GNMVXmk2ylGb8NPJXRH4igXMoI8wgNL2jqXOiglWAXqFBLZGYFN1oQx6LVmUTxTg==}
 
+  '@posthog/core@1.69.3':
+    resolution: {integrity: sha512-NntOl0ILg6vylU2nqX9vqiXB6kBPROV4RVga5wD/N/jwjBKa4sO8m1S8VhBRCU7GHwcoykCvn1fLzuhRtoVeNw==}
+
   '@posthog/types@1.427.2':
     resolution: {integrity: sha512-86GJtdFt7zkk6tDpCFKfxyTtuXyLpiWPmTn5nlLDGlxGeky4s4l2fiWSRvYi6Lfn5MRrjiHE24RgKR4A75K+xA==}
+
+  '@posthog/types@1.428.0':
+    resolution: {integrity: sha512-L/sVni5NqCy1bgXvHPQo5bQiTRY5OHMxKU2m4dN8GyrjoHn1+c/zpQXauS7kBhVjVgr4F6kHfBTx3WKSnQnfrQ==}
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -13536,8 +13542,8 @@ packages:
       rxjs:
         optional: true
 
-  posthog-node@6.2.0:
-    resolution: {integrity: sha512-JCmtC5Uejbn47gNQqbyNx2YDueLMnsAQ/CIvUaHqghkmOSXGdy4OaQSSUv1Yx7hRZvKDmTKjGwAM+rdMLQ4qjw==}
+  posthog-node@6.2.1:
+    resolution: {integrity: sha512-0DjMZjO+yARJLjtCJHwVxxRBIH/v3DTU2ae98KfuJnsswZxsh2m5FNuBgrCnw/UiHHG5owSJMrkbBCw19s3zdw==}
     engines: {node: ^20.20.0 || >=22.22.0}
     peerDependencies:
       '@opentelemetry/api': ^1.2.0
@@ -20999,7 +21005,13 @@ snapshots:
     dependencies:
       '@posthog/types': 1.427.2
 
+  '@posthog/core@1.69.3':
+    dependencies:
+      '@posthog/types': 1.428.0
+
   '@posthog/types@1.427.2': {}
+
+  '@posthog/types@1.428.0': {}
 
   '@protobufjs/aspromise@1.1.2': {}
 
@@ -29440,9 +29452,9 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       rxjs: 7.8.2
 
-  posthog-node@6.2.0(@opentelemetry/api@1.10.0)(rxjs@7.8.2):
+  posthog-node@6.2.1(@opentelemetry/api@1.10.0)(rxjs@7.8.2):
     dependencies:
-      '@posthog/core': 1.69.2
+      '@posthog/core': 1.69.3
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       rxjs: 7.8.2
