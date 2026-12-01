@@ -35,7 +35,7 @@ jobs:
       - name: Verify real browser WebGPU pixels and capability fallback
         run: |
           set -o pipefail
-          node tooling/test-skia-expo-web.mjs 2>&1 | tee "$RUNNER_TEMP/skia-browser.log"
+          xvfb-run --auto-servernum --server-args='-screen 0 1920x1200x24' node tooling/test-skia-expo-web.mjs 2>&1 | tee "$RUNNER_TEMP/skia-browser.log"
       - name: Symbolicate browser failures against the actual export
         if: failure()
         run: |
