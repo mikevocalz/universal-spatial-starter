@@ -1,3 +1,4 @@
+/// <reference path="./styles.d.ts" />
 'use client';
 /**
  * Semantic DOM host of the existing @acme/ui/html layer.
