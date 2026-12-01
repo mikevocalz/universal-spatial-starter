@@ -60,6 +60,8 @@ const eslintConfig = defineConfig([
   },
   globalIgnores([
     '.next/**',
+    // Lane and perf builds write beside it (NEXT_DIST_DIR, next.config.ts).
+    '.next-*/**',
     'out/**',
     'build/**',
     'public/viro/**',
