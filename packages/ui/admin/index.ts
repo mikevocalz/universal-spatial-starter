@@ -49,3 +49,5 @@ export { TextField, type TextFieldProps } from '../TextField';
 export { Timeline, type TimelineItemData, type TimelineProps } from '../elements/Timeline';
 export { Timestamp, type TimestampProps } from '../Timestamp';
 export { Toolbar, type ToolbarProps } from '../Toolbar';
+
+export { AdminSchedule, type AdminScheduleProps, type CalendarEntry } from '../scheduling/AdminSchedule';

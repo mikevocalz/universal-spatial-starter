@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'solito/link';
-import { ErrorMessage, TextField } from '@acme/ui';
+import { CalendarDatePicker, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { consultationsCopy as copy } from '../../copy/consultations';
 import { bookSlot, cancelSlot, InboxError, listMySlots, listOpenSlots, offerSlot } from '../../inbox/api';
@@ -150,19 +150,16 @@ function BookPanel({ onBooked }: { onBooked: () => void }) {
   );
 }
 
-/** Parses "2026-12-04" and "14:30" as the reader's local time. */
-function localStart(date: string, time: string): Date | undefined {
-  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
-  const t = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
-  if (!d || !t) return undefined;
-  const value = new Date(Number(d[1]), Number(d[2]) - 1, Number(d[3]), Number(t[1]), Number(t[2]));
-  return Number.isNaN(value.getTime()) || value.getTime() <= Date.now() ? undefined : value;
+function localStart(date:string,time:string):Date|undefined {
+  const value=localAppointmentStart(date,time);
+  return value&&value.getTime()>Date.now()?value:undefined;
 }
+function initialOfferDate(){const date=new Date();date.setDate(date.getDate()+1);return calendarDayKey(date);}
 
 /** An advisor offers a time customers can book. */
 function OfferPanel({ onOffered }: { onOffered: () => void }) {
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('');
+  const [date, setDate] = useState(initialOfferDate);
+  const [time, setTime] = useState('09:00');
   const [minutes, setMinutes] = useState<number>(45);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -177,8 +174,8 @@ function OfferPanel({ onOffered }: { onOffered: () => void }) {
     try {
       await offerSlot({ startsAt: start.toISOString(), endsAt: new Date(start.getTime() + minutes * 60_000).toISOString(), note: note.trim() || undefined });
       setStatus({ done: copy.offered });
-      setDate('');
-      setTime('');
+      setDate(initialOfferDate());
+      setTime('09:00');
       setNote('');
       onOffered();
     } catch (caught) {
@@ -195,10 +192,10 @@ function OfferPanel({ onOffered }: { onOffered: () => void }) {
       </H2>
       <View className="gap-3 md:flex-row">
         <View className="md:flex-1">
-          <TextField surface="raised" label={copy.dateLabel} value={date} onChangeText={setDate} autoCapitalize="none" />
+          <CalendarDatePicker label={copy.dateLabel} value={date} onChange={setDate} min={calendarDayKey(new Date())} disabled={busy} />
         </View>
         <View className="md:flex-1">
-          <TextField surface="raised" label={copy.timeLabel} value={time} onChangeText={setTime} autoCapitalize="none" />
+          <CalendarTimePicker label={copy.timeLabel} value={time} onChange={setTime} disabled={busy} />
         </View>
       </View>
       <ChoiceGroup label={copy.durationLabel}>
