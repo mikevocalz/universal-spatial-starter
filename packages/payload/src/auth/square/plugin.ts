@@ -46,7 +46,7 @@ export function squareMerchant(options: SquarePluginOptions) {
     id: 'square-merchant',
     rateLimit: [
       { pathMatcher: (path) => ['/square/connect', '/square/callback', '/square/refresh', '/square/disconnect'].includes(path), window: 60, max: 10 },
-      { pathMatcher: (path) => ['/square/status', '/square/locations'].includes(path), window: 60, max: 30 },
+      { pathMatcher: (path) => ['/square/status', '/square/locations', '/square/merchant'].includes(path), window: 60, max: 30 },
     ],
     endpoints: {
       squareConnect: createAuthEndpoint('/square/connect', {
@@ -87,6 +87,13 @@ export function squareMerchant(options: SquarePluginOptions) {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
         ctx.setHeader('Cache-Control', 'no-store');
         return ctx.json(await safe(() => service.locations(actor)));
+      }),
+      squareMerchantProfile: createAuthEndpoint('/square/merchant', {
+        method: 'GET', query: org, use: [sensitiveSessionMiddleware],
+      }, async (ctx) => {
+        const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
+        ctx.setHeader('Cache-Control', 'no-store');
+        return ctx.json(await safe(() => service.merchant(actor)));
       }),
       squareRefresh: createAuthEndpoint('/square/refresh', {
         method: 'POST', body: org, use: [sensitiveSessionMiddleware],
