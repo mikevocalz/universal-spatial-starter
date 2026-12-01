@@ -121,8 +121,8 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
       }
     },
     async close() {
-      try { await pool.end(); }
-      finally { pool.removeListener('error', onIdleError); }
+      // Keep the sanitized listener attached for late socket errors.
+      await pool.end();
     },
   };
 }
