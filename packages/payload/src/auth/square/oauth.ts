@@ -87,6 +87,8 @@ const tokenSchema = z.object({
   expires_at: z.iso.datetime({ offset: true }),
 });
 export type SquareToken = z.infer<typeof tokenSchema>;
+// A refresh response may omit refresh_token; the caller keeps the one it sent.
+const refreshSchema = tokenSchema.extend({ refresh_token: z.string().min(1).optional() });
 const introspectionSchema = z.object({
   client_id: z.string().min(1), merchant_id: z.string().min(1),
   expires_at: z.iso.datetime({ offset: true }), scopes: z.array(z.string()),
@@ -135,13 +137,14 @@ export function exchangeSquareCode(config: SquareOAuthConfig, code: string, requ
     },
   });
 }
-export function refreshSquareToken(config: SquareOAuthConfig, refreshToken: string, request: typeof fetch = fetch): Promise<SquareToken> {
-  return squareJSON(config, '/oauth2/token', tokenSchema, {
+export async function refreshSquareToken(config: SquareOAuthConfig, refreshToken: string, request: typeof fetch = fetch): Promise<SquareToken> {
+  const token = await squareJSON(config, '/oauth2/token', refreshSchema, {
     method: 'POST', request, body: {
       client_id: config.clientId, client_secret: config.clientSecret,
       refresh_token: refreshToken, grant_type: 'refresh_token', redirect_uri: config.redirectUri,
     },
   });
+  return { ...token, refresh_token: token.refresh_token ?? refreshToken };
 }
 export async function inspectSquareToken(config: SquareOAuthConfig, token: SquareToken, request: typeof fetch = fetch) {
   const result = await squareJSON(config, '/oauth2/token/status', introspectionSchema, {

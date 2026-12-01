@@ -58,6 +58,22 @@ Native clients can use the authorized server APIs, but the secure native-to-web
 session handoff or a separate PKCE implementation requires its own validation.
 Do not expose a mobile app secret or access/refresh token.
 
+### Environment variables
+
+The plugin reads no environment itself. Hosts should source its options from
+these server-only names (listed in the root `.env.example`):
+
+| Variable | Option |
+| --- | --- |
+| `SQUARE_ENVIRONMENT` | `config.environment` (`sandbox` or `production`) |
+| `SQUARE_APPLICATION_ID` | `config.clientId` |
+| `SQUARE_APPLICATION_SECRET` | `config.clientSecret` |
+| `SQUARE_REDIRECT_URI` | `config.redirectUri` (ends in `/square/callback`) |
+| `SQUARE_TOKEN_KEYS` | `keyring.keys`: JSON of key id to base64 32-byte key |
+| `SQUARE_TOKEN_ACTIVE_KEY_ID` | `keyring.activeKeyId` |
+| `SQUARE_WEBHOOK_SIGNATURE_KEY` | webhook `signatureKey` |
+| `SQUARE_WEBHOOK_NOTIFICATION_URL` | webhook `notificationURL` (exact registered HTTPS URL) |
+
 ### Server composition
 
 ```ts

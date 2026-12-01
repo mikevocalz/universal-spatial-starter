@@ -97,6 +97,10 @@ export function createSquarePostgresStore(
   return {
     namespace,
     async begin(grant: PendingGrant) {
+      // One pending grant per user and organization, so repeated /connect calls
+      // cannot grow the table between scheduled purges.
+      await database.query('DELETE FROM square_oauth_grant WHERE namespace=$1 AND user_id=$2 AND organization_id=$3',
+        [namespace, grant.userId, grant.organizationId]);
       await database.query('INSERT INTO square_oauth_grant (namespace,digest,organization_id,user_id,session_id,started_at,expires_at,scopes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
         [namespace, grant.digest, grant.organizationId, grant.userId, grant.sessionId, grant.startedAt, grant.expiresAt, grant.scopes]);
     },

@@ -51,5 +51,5 @@ test('storage query parameters never include plaintext tokens and grant consumpt
   await store.consume({ digest: 'digest', userId: 'user-a', sessionId: 'session-a', now });
   const deleteGrant = queries.at(-1);
   assert.ok(deleteGrant?.sql.includes('DELETE FROM square_oauth_grant'));
-  assert.ok(deleteGrant.sql.includes('session_id=$4 AND expires_at>$5 RETURNING'));
+  assert.ok(deleteGrant?.sql.includes('session_id=$4 AND expires_at>$5 RETURNING'));
 });

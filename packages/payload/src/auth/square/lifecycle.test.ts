@@ -59,6 +59,8 @@ function fixture() {
   let refreshCount = 0;
   let refreshFails = false;
   let inspectedMerchant = token.merchant_id;
+  let omitRefreshToken = false;
+  let revokeStatus = 200;
   const failures: string[] = [];
   const request: typeof fetch = async (input, init) => {
     const url = new URL(String(input));
@@ -68,6 +70,7 @@ function fixture() {
       if (body.grant_type === 'refresh_token') {
         refreshCount++;
         if (refreshFails) return Response.json({ errors: [{ code: 'UNAUTHORIZED' }] }, { status: 401 });
+        if (omitRefreshToken) return Response.json({ ...token, access_token: 'token-b', refresh_token: undefined });
       }
       return Response.json(token);
     }
@@ -75,7 +78,10 @@ function fixture() {
       return Response.json({ client_id: config.clientId, merchant_id: inspectedMerchant, expires_at: token.expires_at,
         scopes: ['MERCHANT_PROFILE_READ', 'ITEMS_READ'] });
     }
-    if (url.pathname === '/oauth2/revoke') return Response.json({ success: true });
+    if (url.pathname === '/oauth2/revoke') {
+      return revokeStatus === 200 ? Response.json({ success: true })
+        : Response.json({ errors: [{ code: 'NOT_FOUND' }] }, { status: revokeStatus });
+    }
     if (url.pathname === '/v2/merchants/me') return Response.json({ merchant: { id: token.merchant_id, country: 'US', business_name: 'Test Store' } });
     if (url.pathname === '/v2/locations') return Response.json({ locations: [{ id: 'L1', name: 'Harlem' }] });
     throw new Error('Unexpected API call');
@@ -98,7 +104,9 @@ function fixture() {
     advance: (ms: number) => { now = new Date(now.getTime() + ms); },
     setPermission: (value: boolean) => { permitted = value; },
     setRefreshFails: (value: boolean) => { refreshFails = value; },
-    setMerchant: (id: string) => { inspectedMerchant = id; } };
+    setMerchant: (id: string) => { inspectedMerchant = id; },
+    setOmitRefreshToken: (value: boolean) => { omitRefreshToken = value; },
+    setRevokeStatus: (value: number) => { revokeStatus = value; } };
 }
 
 test('callback grant is bound to the initiating user and session, expires and is one-use', async () => {
@@ -195,4 +203,37 @@ test('signed revocation uses the raw body, rejects forged events and tolerates d
   assert.equal((await handler(req(raw, sign(raw)))).status, 204);
   assert.equal((await f.service.status(actor)).status, 'revoked');
   assert.equal((await f.store.get(actor.organizationId))?.token, null);
+});
+
+test('a refresh response without refresh_token keeps the stored refresh token', async () => {
+  const f = fixture();
+  await f.connect();
+  f.setOmitRefreshToken(true);
+  await f.service.refresh(actor);
+  const stored = await f.store.get(actor.organizationId);
+  assert.equal(stored?.token?.access_token, 'token-b');
+  assert.equal(stored?.token?.refresh_token, token.refresh_token);
+});
+test('getAccessToken refreshes only when due', async () => {
+  const f = fixture();
+  await f.connect();
+  assert.equal(await f.service.getAccessToken(actor.organizationId, []), token.access_token);
+  assert.equal(f.refreshCount(), 0);
+  f.advance(REFRESH_INTERVAL_MS);
+  await f.service.getAccessToken(actor.organizationId, []);
+  assert.equal(f.refreshCount(), 1);
+});
+test('disconnect clears the local token when Square no longer knows the grant', async () => {
+  const f = fixture();
+  await f.connect();
+  f.setRevokeStatus(404);
+  assert.deepEqual(await f.service.disconnect(actor), { connected: false });
+  const stored = await f.store.get(actor.organizationId);
+  assert.equal(stored?.state, 'disconnected');
+  assert.equal(stored?.token, null);
+  const g = fixture();
+  await g.connect();
+  g.setRevokeStatus(500);
+  await assert.rejects(g.service.disconnect(actor));
+  assert.equal((await g.store.get(actor.organizationId))?.state, 'active');
 });

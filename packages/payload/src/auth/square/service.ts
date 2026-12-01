@@ -150,7 +150,12 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       await store.mutate(actor.organizationId, async (current) => {
         if (current.state !== 'active') return null;
         await authorize(actor);
-        await revokeSquareMerchant(config, current.merchantId, request);
+        try { await revokeSquareMerchant(config, current.merchantId, request); }
+        catch (error) {
+          // 401/403/404: the grant is already gone at Square (for example revoked
+          // before its webhook arrived). Clear the local token instead of sticking.
+          if (!(error instanceof SquareProviderError && [401, 403, 404].includes(error.status))) throw error;
+        }
         return { ...current, state: 'disconnected', token: null };
       });
       return { connected: false };
@@ -158,7 +163,11 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     /** Server-only integration hook. Caller must authorize its business operation
      * for the specified organization; never expose this method as an HTTP endpoint. */
     async getAccessToken(organizationId: string, requiredScopes: readonly string[]) {
-      const connection = await refresh(organizationId);
+      // Plain read first: only a due connection takes the organization lock
+      // and makes Square calls inside the transaction.
+      const current = await store.get(organizationId);
+      const connection = current?.state === 'active' && current.token && due(current, clock())
+        ? await refresh(organizationId) : current;
       if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
         requiredScopes.some((scope) => !connection.scopes.includes(scope))) {
         throw new Error('Square connection or permission unavailable');
