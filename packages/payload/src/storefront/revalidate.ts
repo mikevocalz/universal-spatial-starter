@@ -155,22 +155,7 @@ function revalidateHooks(
   tags: { change: (doc: unknown, previousDoc: unknown) => string[] | undefined; remove: (doc: unknown) => string[] | undefined },
   fetchImpl: typeof fetch,
 ): { afterChange: CollectionAfterChangeHook; afterDelete: CollectionAfterDeleteHook } {
-  const schedule = (req: PayloadRequest, list: string[] | undefined): void => {
-    if (list === undefined || req.context.disableRevalidate === true) return;
-    let env: RevalidateEnv | undefined;
-    try {
-      env = readEnv();
-    } catch (error) {
-      // readServerEnv refused this at start-up already; this only guards a changed process.env.
-      req.payload.logger.warn({ reason: error instanceof Error ? error.message : 'unknown' }, 'storefront revalidation skipped');
-      return;
-    }
-    if (env === undefined) return;
-    const run = sendRevalidation(env, list, fetchImpl, req.payload.logger);
-    pending.add(run);
-    void run.finally(() => pending.delete(run));
-    waitUntil(run);
-  };
+  const schedule = (req: PayloadRequest, list: string[] | undefined): void => revalidateTags(req, list, readEnv, fetchImpl);
   return {
     afterChange: ({ doc, previousDoc, req }) => {
       schedule(req, tags.change(doc, previousDoc));
@@ -181,4 +166,30 @@ function revalidateHooks(
       return doc;
     },
   };
+}
+
+/**
+ * Marks `list` stale on the storefront, started without being awaited (see
+ * revalidateHooks). Also used by globals, which have no delete.
+ */
+export function revalidateTags(
+  req: PayloadRequest,
+  list: string[] | undefined,
+  readEnv: () => RevalidateEnv | undefined,
+  fetchImpl: typeof fetch = fetch,
+): void {
+  if (list === undefined || req.context.disableRevalidate === true) return;
+  let env: RevalidateEnv | undefined;
+  try {
+    env = readEnv();
+  } catch (error) {
+    // readServerEnv refused this at start-up already; this only guards a changed process.env.
+    req.payload.logger.warn({ reason: error instanceof Error ? error.message : 'unknown' }, 'storefront revalidation skipped');
+    return;
+  }
+  if (env === undefined) return;
+  const run = sendRevalidation(env, list, fetchImpl, req.payload.logger);
+  pending.add(run);
+  void run.finally(() => pending.delete(run));
+  waitUntil(run);
 }

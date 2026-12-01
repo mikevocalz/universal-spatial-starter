@@ -30,3 +30,11 @@ export async function publishedPage(slug: string): Promise<Record<string, unknow
   const doc: unknown = docs[0];
   return typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>) : null;
 }
+
+/** The `storefront-copy` global as an anonymous REST read returns it. */
+export async function publishedStorefrontCopy(): Promise<Record<string, unknown> | null> {
+  const [{ getPayload }, { default: config }] = await Promise.all([import('payload'), import('../payload.config.ts')]);
+  const payload = await getPayload({ config });
+  const doc: unknown = await payload.findGlobal({ slug: 'storefront-copy', depth: 0, overrideAccess: false });
+  return typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>) : null;
+}

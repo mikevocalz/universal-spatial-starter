@@ -40,6 +40,7 @@ import { SubscriptionProjections } from './collections/SubscriptionProjections.t
 import { Users } from './collections/Users.ts';
 import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { Wishlists } from './collections/Wishlists.ts';
+import { StorefrontCopy } from './globals/StorefrontCopy.ts';
 import { readServerEnv } from './env.ts';
 import { reportError } from './hooks.ts';
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
@@ -106,6 +107,8 @@ export default buildConfig({
     // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
+  // R15: the storefront's own words, edited in one place.
+  globals: [StorefrontCopy],
   collections: [
     Users,
     ServiceAccounts,

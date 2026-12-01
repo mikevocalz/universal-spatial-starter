@@ -85,7 +85,16 @@ function medusaOnlyContent(product: StoreProductWithContent): ProductView {
     model: null,
     arPlacement: 'floor',
     sections: [],
+    leadTimeWeeks: medusaLeadTime(product.metadata),
+    deliveryClass: 'white-glove',
   };
+}
+
+/** Medusa product metadata `lead_time_weeks`, when a merchant set it there; null otherwise (never guessed). */
+export function medusaLeadTime(metadata: unknown): number | null {
+  const value = isDoc(metadata) ? metadata.lead_time_weeks : undefined;
+  const weeks = typeof value === 'string' ? Number(value) : value;
+  return typeof weeks === 'number' && Number.isFinite(weeks) && weeks > 0 ? weeks : null;
 }
 
 /** Payload's labels for option values: a material with the same key, else the synced option value. */
@@ -142,7 +151,9 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
     };
   });
 
-  const content = fromPayload ? { ...fromPayload, title: fromPayload.title || product.title, designNote: fromPayload.designNote || (product.description ?? '') } : medusaOnlyContent(product);
+  const content = fromPayload
+    ? { ...fromPayload, title: fromPayload.title || product.title, designNote: fromPayload.designNote || (product.description ?? ''), leadTimeWeeks: fromPayload.leadTimeWeeks ?? medusaLeadTime(product.metadata) }
+    : medusaOnlyContent(product);
   const webFallback = surface === 'web' && content.gallery.length === 0 ? starterCatalogPhotos(product.handle, content.title) : [];
 
   const prices = variants.flatMap((v) => (v.price ? [v.price] : []));

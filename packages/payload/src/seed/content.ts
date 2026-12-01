@@ -24,6 +24,7 @@ import { SEED_PRODUCTS, type SeedProduct } from '@acme/assets/seed/catalog';
 import { homeCopy } from '@acme/app/storefront/copy/home';
 import { collectionSeedCopy, type SeededCollection } from '@acme/app/storefront/copy/collections';
 import { collectionHandle, collectionPageSlug } from '@acme/app/storefront/collection';
+import { storefrontCopySeed } from '@acme/app/storefront/copy/storefront';
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets');
 
@@ -343,6 +344,28 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
       overrideAccess: true,
     });
     created.pages++;
+  }
+
+  // The storefront's words (R15): written when the global has never been
+  // saved, so a merchant's edits survive a re-seed. Fields a later release
+  // adds are filled from the seed and nothing else is touched.
+  const words = (await payload.findGlobal({ slug: 'storefront-copy' as never, depth: 0, overrideAccess: true })) as Record<string, Record<string, unknown> | undefined>;
+  const merged: Record<string, Record<string, string>> = {};
+  let missing = 0;
+  for (const [group, fields] of Object.entries(storefrontCopySeed)) {
+    merged[group] = {};
+    for (const [key, seed] of Object.entries(fields as Record<string, string>)) {
+      const current = words[group]?.[key];
+      if (typeof current === 'string' && current.trim() !== '') merged[group][key] = current;
+      else {
+        merged[group][key] = seed;
+        missing++;
+      }
+    }
+  }
+  if (missing > 0) {
+    await payload.updateGlobal({ slug: 'storefront-copy' as never, data: merged as never, overrideAccess: true, context: { disableRevalidate: true } });
+    log(`seed: filled ${missing} storefront words`);
   }
 
   log(`seed: created ${created.media} photographs, ${created.materials} materials, ${created.products} products, ${created.pages} pages; repaired ${created.repaired} pages; filled ${created.attached} synced products; ${created.waiting} handles not synced from Medusa yet`);

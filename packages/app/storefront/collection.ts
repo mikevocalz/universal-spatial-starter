@@ -6,7 +6,7 @@
 // Next all load it.
 import type { StoreCollection, StoreProductWithContent } from '@acme/commerce/storefront/types';
 import type { Load } from '../content/load.ts';
-import type { ImageRef, Link, PageView, Section, Surface } from '../content/model.ts';
+import type { ImageRef, Link, PageView, ProductView, Section, Surface } from '../content/model.ts';
 import type { Money } from './money.ts';
 import { productDetail } from './product-detail.ts';
 
@@ -14,7 +14,12 @@ export interface CollectionPiece {
   readonly handle: string;
   readonly title: string;
   readonly image: ImageRef | null;
+  /** The packshot when the gallery has one; a room photograph never stands in a packshot row. */
+  readonly packshot: ImageRef | null;
   readonly priceFrom: Money | null;
+  /** The materials Payload lists for it, swatch keys in the merchant's order. */
+  readonly cloths: readonly string[];
+  readonly dimensionsMm: ProductView['dimensionsMm'];
 }
 
 export interface CollectionHero {
@@ -52,7 +57,9 @@ export const collectionHandle = (title: string): string => title.trim().toLowerC
 
 function piece(product: StoreProductWithContent, surface: Surface): CollectionPiece {
   const detail = productDetail(product, surface);
-  return { handle: product.handle, title: detail.content.title, image: detail.content.gallery[0] ?? null, priceFrom: detail.priceFrom };
+  const { gallery, materials, dimensionsMm, title } = detail.content;
+  const packshot = gallery.find((image) => (image.kind === 'bundled' ? image.key : image.url).includes('packshot')) ?? null;
+  return { handle: product.handle, title, image: gallery[0] ?? null, packshot, priceFrom: detail.priceFrom, cloths: materials.map((m) => m.key), dimensionsMm };
 }
 
 export function collectionView(

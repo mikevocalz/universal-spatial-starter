@@ -9,6 +9,10 @@ export type HomeOffer = {
   readonly handle: string;
   readonly materialValues?: readonly string[];
   readonly priceFrom?: Money | null;
+  /** Medusa's lowest variant price in each material, keyed by material id (the "Price in <cloth>" label). */
+  readonly priceByMaterial?: Readonly<Record<string, Money>>;
+  /** The material its photographs show: the first material Medusa lists for it. */
+  readonly photographedIn?: string | null;
 };
 
 export function availableHomeMaterials(offers: Iterable<HomeOffer>) {
@@ -81,9 +85,22 @@ export async function resolveHome(load: Load<PageView>, findStoreProduct: FindSt
 /** What Home needs from a Medusa product: the materials it comes in and its lowest price. */
 export function homeOffer(product: StoreProductWithContent, surface: Surface): HomeOffer {
   const detail = productDetail(product, surface);
+  const option = detail.options.find((o) => o.isMaterial) ?? detail.options.find((o) => o.values.some((v) => MATERIALS.some((m) => m.id === v.value)));
+  const priceByMaterial: Record<string, Money> = {};
+  if (option) {
+    for (const variant of detail.variants) {
+      const value = variant.options[option.id];
+      const price = variant.price;
+      if (!value || !price) continue;
+      const low = priceByMaterial[value];
+      if (!low || price.amount < low.amount) priceByMaterial[value] = price;
+    }
+  }
   return {
     handle: product.handle,
     materialValues: detail.variants.flatMap(({ options }) => Object.values(options)),
     priceFrom: detail.priceFrom,
+    priceByMaterial,
+    photographedIn: option?.values[0]?.value ?? null,
   };
 }

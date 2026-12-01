@@ -1,4 +1,7 @@
+import { cacheLife, cacheTag } from 'next/cache';
 import type { Load } from '@acme/app/content/load';
+import { parseStorefrontCopy } from '@acme/app/storefront/copy-model';
+import type { StorefrontCopy } from '@acme/app/storefront/copy/storefront';
 import { pageLoad } from '@acme/app/content/load';
 import type { PageView } from '@acme/app/content/model';
 
@@ -32,5 +35,33 @@ export async function serverPage(slug: string): Promise<Load<PageView>> {
   } catch (error) {
     console.warn(`[storefront] Payload page "${slug}" not read on the server: ${error instanceof Error ? error.message : String(error)}`);
     return { state: 'error' };
+  }
+}
+
+/**
+ * The storefront's words (Payload global `storefront-copy`, R15), cached under
+ * `global:storefront-copy`; a merchant's save revalidates that tag. Undefined
+ * when Payload could not be read: the screens then read it in the browser.
+ */
+export async function serverStorefrontCopy(): Promise<StorefrontCopy | undefined> {
+  'use cache';
+  cacheTag('global:storefront-copy');
+  try {
+    const { canReadPayload, publishedStorefrontCopy } = await import('@acme/payload/storefront-read');
+    if (!(await canReadPayload())) {
+      cacheLife('minutes');
+      return undefined;
+    }
+    const doc = await publishedStorefrontCopy();
+    if (!doc) {
+      cacheLife('minutes');
+      return undefined;
+    }
+    cacheLife('max');
+    return parseStorefrontCopy(doc);
+  } catch (error) {
+    console.warn(`[storefront] storefront-copy not read on the server: ${error instanceof Error ? error.message : String(error)}`);
+    cacheLife('minutes');
+    return undefined;
   }
 }

@@ -3,37 +3,38 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { useInstanceStore, useStore } from '@acme/ui';
+import { SharedElementSource } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { fetchPage } from '../../content/load';
 import { contentOrigin } from '../../content/origin';
 import { SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
-import { PageSkeleton } from '../../content/states';
-import { entryPath } from '../../navigation/registry';
+import { BookHeading, BookSkeleton, ClothChips, display, isMaterialId, materialOf, Packshot, Price, reading, spec, StorefrontState, swatchOf, useOnline } from '../../storefront/book/parts';
 import { commerceClient } from '../../storefront/bag';
-import { readCollection, type CollectionLoad, type CollectionView } from '../../storefront/collection';
-import { collectionCopy } from '../../storefront/copy/collection';
-import { formatMoney } from '../../storefront/money';
+import { readCollection, type CollectionLoad, type CollectionPiece, type CollectionView } from '../../storefront/collection';
+import { formatDimensions } from '../../storefront/dimensions';
+import { MATERIALS, type MaterialId } from '../../storefront/materials';
+import { MATERIAL_PARAM } from '../../storefront/product-detail';
+import { fill, plural } from '../../storefront/copy-model';
+import { useCopy } from '../../storefront/storefront-copy';
 
-// A collection landing (/collections/[slug], prompt §2.1 step 3). The layout
-// is deliberately plain: the chosen ATELIER direction restyles it, and B2
-// (the collection hero with the designer note as the dominant module) comes
-// from the Payload page's bento through SectionList. Structure references:
-// In Common With "Strata" (name and piece count over the room photograph)
-// and Palmer Dinnerware (packshots on one ground), docs/evidence/REDESIGN/REFERENCES.md.
+// A collection landing (/collections/[slug]) in the Sample book (R13, critic
+// round 1 change 3): the room with the collection's name crossing it, the B2
+// bento from the Payload page (BentoGrid through SectionList), then the
+// pieces as book rows, one per piece with its cloths, size and price, never a
+// 4-up card grid. `?material=` narrows the rows and is kept in the URL.
 
-const action =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const surface = Platform.OS === 'web' ? 'web' : 'app';
+const web = Platform.OS === 'web';
+const surface = web ? 'web' : 'app';
 
 function readHere(handle: string): Promise<CollectionLoad> {
   return readCollection(handle, {
     collection: async (h) => (await commerceClient()).collections.byHandle(h),
     products: async (id) => (await commerceClient()).products.inCollection(id),
     page: (slug) => fetchPage(contentOrigin(), slug, surface, (input, init) => fetch(input, { ...init, credentials: 'omit' })),
-    online: () => (Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.onLine !== false : true),
+    online: () => (web && typeof navigator !== 'undefined' ? navigator.onLine !== false : true),
   }, surface);
 }
 
@@ -58,90 +59,122 @@ function useCollection(handle: string, initial: CollectionLoad | undefined) {
   return { load, retry: () => store.setState((s) => ({ load: s.load.state === 'ready' ? s.load : { state: 'loading' }, attempt: Math.max(0, s.attempt) + 1 })) };
 }
 
-function Notice({ id, heading, body, children }: { id: string; heading: string; body: string; children: React.ReactNode }) {
+/** `?material=` on web: read after hydration, written with replaceState. The app keeps it in the screen. */
+function useMaterialFilter(valid: readonly MaterialId[]) {
+  const store = useInstanceStore<{ material: MaterialId | null }>(() => ({ material: null }));
+  const material = useStore(store, (s) => s.material);
+  const key = valid.join(',');
+  useEffect(() => {
+    if (!web) return;
+    const value = new URLSearchParams(window.location.search).get(MATERIAL_PARAM);
+    if (isMaterialId(value) && key.split(',').includes(value)) store.setState({ material: value });
+  }, [store, key]);
+  const set = (next: MaterialId | null) => {
+    store.setState({ material: next });
+    if (!web) return;
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set(MATERIAL_PARAM, next);
+    else url.searchParams.delete(MATERIAL_PARAM);
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  };
+  return [material, set] as const;
+}
+
+function Hero({ collection, materials }: { collection: CollectionView; materials: number }) {
+  const copy = useCopy('collection');
+  const { hero } = collection;
   return (
-    <Section aria-labelledby={id} className="w-full max-w-content-measure gap-4 self-center px-4 pt-12 md:px-10">
-      <H2 id={id} className="my-0 font-display text-2xl font-semibold text-text">{heading}</H2>
-      <P className="my-0 font-sans text-lg text-text-muted">{body}</P>
-      {children}
-    </Section>
+    <View className="relative w-full">
+      {hero?.image ? (
+        <Photo image={photoSource(hero.image)} alt={hero.image.alt} className="aspect-[3/2] w-full bg-surface-sunken md:aspect-[21/9]" sizes="100vw" priority />
+      ) : (
+        <View className="aspect-[3/1] w-full bg-surface-sunken" />
+      )}
+      {/* The title card crosses the photograph's lower edge. */}
+      <View className="relative z-10 mx-4 -mt-12 max-w-2xl gap-4 bg-surface-raised p-5 md:mx-10 md:-mt-32 md:p-8">
+        <View className="flex-row flex-wrap gap-x-6 gap-y-1">
+          <Text className={`${spec} text-xs`}>{plural(collection.pieceCount, copy.pieceCountOne, copy.pieceCountMany)}</Text>
+          {materials ? <Text className={`${spec} text-xs`}>{plural(materials, copy.materialCountOne, copy.materialCountMany)}</Text> : null}
+        </View>
+        <H1 id="collection-title" className={`${display} my-0 text-4xl font-black leading-[0.95] md:text-6xl`}>{collection.title}</H1>
+        {hero?.note ? <P className={`${reading} my-0 max-w-content-measure text-base leading-relaxed md:text-lg`}>{hero.note}</P> : null}
+      </View>
+    </View>
   );
 }
 
-function ShopLink() {
+function ClothFilter({ cloths, value, onChange }: { cloths: readonly MaterialId[]; value: MaterialId | null; onChange: (next: MaterialId | null) => void }) {
+  const copy = useCopy('collection');
+  const tab = (on: boolean) => `min-h-12 shrink-0 flex-row items-center gap-2 border p-1 pr-3 focus-visible:outline-2 focus-visible:outline-focus ${on ? 'border-text bg-surface-raised' : 'border-border hover:bg-surface-raised'}`;
   return (
-    <Link href={entryPath('shop')}>
-      <View className={action}>
-        <Text className="font-sans text-base font-semibold text-on-cta">{collectionCopy.backToShop}</Text>
+    <View role="radiogroup" aria-label={copy.filterLabel}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 md:mx-0" contentContainerClassName="gap-2 px-4 md:px-0">
+        <Pressable role="radio" aria-checked={value === null} onPress={() => onChange(null)} className={tab(value === null)}>
+          <Text className={`${reading} pl-2 text-sm ${value === null ? 'font-bold' : ''}`}>{copy.filterAll}</Text>
+        </Pressable>
+        {cloths.map((id) => (
+          <Pressable key={id} role="radio" aria-checked={value === id} aria-label={materialOf(id)?.name} onPress={() => onChange(value === id ? null : id)} className={tab(value === id)}>
+            <View className="size-10 overflow-hidden"><Photo image={swatchOf(id)} alt="" className="h-full w-full" sizes="40px" /></View>
+            <Text className={`${reading} text-sm ${value === id ? 'font-bold' : ''}`}>{materialOf(id)?.name}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function PieceRow({ piece, index, material }: { piece: CollectionPiece; index: number; material: MaterialId | null }) {
+  const href = `/products/${encodeURIComponent(piece.handle)}${material ? `?${MATERIAL_PARAM}=${material}` : ''}`;
+  const lead = index === 0;
+  return (
+    <Link href={href}>
+      <View role="listitem" className="group flex-row items-center gap-4 border-t border-border py-4 hover:bg-surface-raised md:gap-8">
+        <Text className={`${spec} hidden w-8 text-sm md:flex md:pl-2`}>{String(index + 1).padStart(2, '0')}</Text>
+        <View className={`${lead ? 'w-28 md:w-48' : 'w-20 md:w-28'} shrink-0`}>
+          <SharedElementSource id={piece.handle} className="w-full">
+            <Packshot image={piece.packshot} cloth={piece.cloths[0]} alt={piece.title} sizes={lead ? '(min-width: 48rem) 192px, 112px' : '(min-width: 48rem) 112px, 80px'} />
+          </SharedElementSource>
+        </View>
+        <View className="min-w-0 flex-1 gap-2 md:flex-row md:items-center md:gap-8">
+          <Text className={`${display} text-lg font-black leading-tight group-hover:underline md:w-2/5 ${lead ? 'md:text-3xl' : 'md:text-2xl'}`}>{piece.title}</Text>
+          <View className="md:w-1/4"><ClothChips cloths={piece.cloths} /></View>
+          {piece.dimensionsMm ? <Text className={`${spec} hidden whitespace-nowrap text-xs lg:flex`}>{formatDimensions(piece.dimensionsMm)}</Text> : null}
+        </View>
+        <View className="w-28 md:w-36 md:pr-2">
+          <Price money={piece.priceFrom} from align="right" size="text-sm md:text-base" />
+        </View>
       </View>
     </Link>
   );
 }
 
-function Retry({ onRetry }: { onRetry: () => void }) {
-  return (
-    <Pressable role="button" onPress={onRetry} className={action}>
-      <Text className="font-sans text-base font-semibold text-on-cta">{collectionCopy.retry}</Text>
-    </Pressable>
-  );
-}
-
 function CollectionBody({ collection }: { collection: CollectionView }) {
-  const { hero } = collection;
+  const copy = useCopy('collection');
+  const cloths = MATERIALS.map((m) => m.id).filter((id) => collection.pieces.some((p) => p.cloths.includes(id)));
+  const [material, setMaterial] = useMaterialFilter(cloths);
+  const pieces = material ? collection.pieces.filter((p) => p.cloths.includes(material)) : collection.pieces;
+  const clothName = materialOf(material)?.name.toLowerCase() ?? '';
   return (
     <View className="w-full pb-24">
-      {hero?.image ? (
-        <Photo image={photoSource(hero.image)} alt={hero.image.alt} className="aspect-[4/5] w-full bg-surface-sunken sm:aspect-[16/9]" sizes="100vw" priority />
-      ) : null}
-      <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-8 md:px-10">
-        <Section aria-labelledby="collection-title" className="max-w-content-measure gap-4">
-          <H1 id="collection-title" className="my-0 font-display text-4xl font-bold leading-none text-text md:text-6xl">{collection.title}</H1>
-          <Text className="font-sans text-base tabular-nums text-text-muted">{collectionCopy.pieceCount(collection.pieceCount)}</Text>
-          {hero?.note ? (
-            <View className="gap-2 border-t border-border pt-4">
-              <Text className="font-sans text-sm font-semibold text-text">{collectionCopy.noteLabel}</Text>
-              <P className="my-0 font-sans text-lg leading-relaxed text-text">{hero.note}</P>
-            </View>
-          ) : null}
-          {hero?.action ? (
-            <Link href={hero.action.href}>
-              <View className={action}>
-                <Text className="font-sans text-base font-semibold text-on-cta">{hero.action.label}</Text>
-              </View>
-            </Link>
-          ) : null}
-        </Section>
-
+      <Hero collection={collection} materials={cloths.length} />
+      <View className="w-full max-w-content-wide gap-20 self-center px-4 pt-16 md:px-10">
         <SectionList sections={collection.sections} />
-
         <Section aria-labelledby="collection-pieces" className="gap-6">
-          <H2 id="collection-pieces" className="my-0 border-t border-border pt-5 font-display text-2xl font-semibold text-text">{collectionCopy.piecesHeading}</H2>
+          <BookHeading id="collection-pieces">{fill(copy.listHeading, { collection: collection.title })}</BookHeading>
           {collection.pieces.length === 0 ? (
-            <View className="max-w-content-measure gap-4">
-              <Text className="font-display text-xl font-semibold text-text">{collectionCopy.emptyHeading}</Text>
-              <P className="my-0 font-sans text-lg text-text-muted">{collectionCopy.emptyBody}</P>
-              <ShopLink />
-            </View>
+            <StorefrontState kind="empty" emptyHeading={copy.emptyHeading} emptyBody={copy.emptyBody} emptyAction={{ label: copy.emptyAction, href: '/shop' }} />
           ) : (
-            <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
-              {collection.pieces.map((piece) => (
-                <View key={piece.handle} className="sm:w-1/2 sm:px-3 lg:w-1/3">
-                  <Link href={`/products/${encodeURIComponent(piece.handle)}`}>
-                    <View className="group gap-3">
-                      {piece.image ? (
-                        <Photo image={photoSource(piece.image)} alt={piece.image.alt || piece.title} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 48vw, 100vw" />
-                      ) : (
-                        <View className="aspect-[4/5] w-full bg-surface-sunken" />
-                      )}
-                      <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{piece.title}</Text>
-                      <Text className="font-sans text-sm tabular-nums lining-nums text-text">
-                        {piece.priceFrom ? `${collectionCopy.fromPrefix} ${formatMoney(piece.priceFrom)}` : collectionCopy.priceMissing}
-                      </Text>
-                    </View>
-                  </Link>
+            <>
+              {cloths.length > 1 ? <ClothFilter cloths={cloths} value={material} onChange={setMaterial} /> : null}
+              <H2 aria-live="polite" className={`${spec} my-0 text-sm`}>{material ? fill(copy.showing, { cloth: clothName }) : plural(pieces.length, copy.pieceCountOne, copy.pieceCountMany)}</H2>
+              {pieces.length === 0 ? (
+                <Text className={`${reading} border-t border-border py-6 text-base`}>{fill(copy.filterEmpty, { collection: collection.title, cloth: clothName })}</Text>
+              ) : (
+                <View role="list" className="border-b border-border">
+                  {pieces.map((piece, i) => <PieceRow key={piece.handle} piece={piece} index={i} material={material} />)}
                 </View>
-              ))}
-            </View>
+              )}
+            </>
           )}
         </Section>
       </View>
@@ -151,19 +184,14 @@ function CollectionBody({ collection }: { collection: CollectionView }) {
 
 export function CollectionScreen({ handle, initial }: { handle: string; initial?: CollectionLoad }) {
   const { load, retry } = useCollection(handle, initial);
+  const online = useOnline();
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
       {load.state === 'ready' ? <CollectionBody collection={load.value} /> : null}
-      {load.state === 'loading' ? <View accessibilityLabel={collectionCopy.loading}><PageSkeleton /></View> : null}
-      {load.state === 'missing' ? (
-        <Notice id="collection-missing" heading={collectionCopy.missingHeading} body={collectionCopy.missingBody}><ShopLink /></Notice>
-      ) : null}
-      {load.state === 'error' ? (
-        <Notice id="collection-error" heading={collectionCopy.errorHeading} body={collectionCopy.errorBody}><Retry onRetry={retry} /></Notice>
-      ) : null}
-      {load.state === 'offline' ? (
-        <Notice id="collection-offline" heading={collectionCopy.offlineHeading} body={collectionCopy.offlineBody}><Retry onRetry={retry} /></Notice>
-      ) : null}
+      {load.state === 'loading' ? <BookSkeleton variant="collection" /> : null}
+      {load.state === 'missing' ? <StorefrontState kind="not-found" /> : null}
+      {load.state === 'error' ? <StorefrontState kind={online ? 'error' : 'offline'} onRetry={retry} /> : null}
+      {load.state === 'offline' ? <StorefrontState kind="offline" onRetry={retry} /> : null}
     </StorefrontPage>
   );
 }

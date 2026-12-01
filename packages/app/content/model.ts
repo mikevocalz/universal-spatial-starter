@@ -90,6 +90,10 @@ export interface ProductView {
   readonly materialMappings: readonly MaterialMapping[];
   readonly arPlacement: 'floor' | 'wall';
   readonly sections: readonly Section[];
+  /** Payload `leadTimeWeeks`: weeks from order to dispatch, null when the merchant has not set it (never guessed). */
+  readonly leadTimeWeeks: number | null;
+  /** Payload `deliveryClass`: two people carry it in, or parcel. */
+  readonly deliveryClass: 'white-glove' | 'parcel';
 }
 
 type Doc = Record<string, unknown>;
@@ -266,5 +270,7 @@ export function productView(product: unknown, surface: Surface): ProductView | n
     materialMappings: materialMappings(product.materialMappings),
     arPlacement: product.arPlacement === 'wall' ? 'wall' : 'floor',
     sections: sections(product.layout, surface),
+    leadTimeWeeks: typeof product.leadTimeWeeks === 'number' && Number.isFinite(product.leadTimeWeeks) && product.leadTimeWeeks > 0 ? product.leadTimeWeeks : null,
+    deliveryClass: product.deliveryClass === 'parcel' ? 'parcel' : 'white-glove',
   };
 }

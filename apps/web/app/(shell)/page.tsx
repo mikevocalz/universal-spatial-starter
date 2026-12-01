@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
 import type { Load } from '@acme/app/content/load';
-import { PageSkeleton } from '@acme/app/content/states';
+import { BookSkeleton } from '@acme/app/storefront/book/parts';
 import { HomeScreen } from '@acme/app/screens/roots/HomeScreen';
 import { homeOffer, resolveHome, type HomeView } from '@acme/app/screens/roots/home-model';
-import { serverCommerce, serverPage } from '../../lib/storefront-server';
+import { StorefrontCopyProvider } from '@acme/app/storefront/storefront-copy';
+import { serverCommerce, serverPage, serverStorefrontCopy } from '../../lib/storefront-server';
 
 export const metadata: Metadata = { title: { absolute: 'ATELIER | Furniture & Interiors' } };
 
@@ -39,9 +40,10 @@ async function cachedHome(): Promise<Load<HomeView> | undefined> {
 }
 
 export default function Page() {
-  return <Suspense fallback={<PageSkeleton />}><HomeRoute /></Suspense>;
+  return <Suspense fallback={<BookSkeleton variant="home" />}><HomeRoute /></Suspense>;
 }
 
 async function HomeRoute() {
-  return <HomeScreen initial={await cachedHome()} />;
+  const [initial, copy] = await Promise.all([cachedHome(), serverStorefrontCopy()]);
+  return <StorefrontCopyProvider copy={copy}><HomeScreen initial={initial} /></StorefrontCopyProvider>;
 }

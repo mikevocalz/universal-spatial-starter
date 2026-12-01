@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
-import { PageSkeleton } from '@acme/app/content/states';
+import { BookSkeleton } from '@acme/app/storefront/book/parts';
 import { CollectionScreen } from '@acme/app/screens/roots/CollectionScreen';
 import { collectionHandle, collectionPageSlug, readCollection, type CollectionLoad } from '@acme/app/storefront/collection';
 import { isCollectionHandle } from '../../../../lib/revalidate.ts';
-import { serverCommerce, serverPage } from '../../../../lib/storefront-server';
+import { StorefrontCopyProvider } from '@acme/app/storefront/storefront-copy';
+import { serverCommerce, serverPage, serverStorefrontCopy } from '../../../../lib/storefront-server';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -49,14 +50,14 @@ async function cachedCollection(handle: string): Promise<CollectionLoad | undefi
 }
 
 export default function Page({ params }: Params) {
-  return <Suspense fallback={<PageSkeleton />}><CollectionRoute params={params} /></Suspense>;
+  return <Suspense fallback={<BookSkeleton variant="collection" />}><CollectionRoute params={params} /></Suspense>;
 }
 
 async function CollectionRoute({ params }: Params) {
   const { slug } = await params;
   // A path that cannot be a handle never reaches Medusa or the cache.
-  const initial = isCollectionHandle(slug) ? await cachedCollection(slug) : { state: 'missing' as const };
-  return <CollectionScreen key={slug} handle={slug} initial={initial} />;
+  const [initial, copy] = await Promise.all([isCollectionHandle(slug) ? cachedCollection(slug) : Promise.resolve({ state: 'missing' as const }), serverStorefrontCopy()]);
+  return <StorefrontCopyProvider copy={copy}><CollectionScreen key={slug} handle={slug} initial={initial} /></StorefrontCopyProvider>;
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

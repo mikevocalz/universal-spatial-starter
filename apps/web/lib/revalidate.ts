@@ -9,7 +9,7 @@ import { timingSafeEqual } from 'node:crypto';
  * every collection landing. Medusa handles may hold dots, underscores and
  * capitals; Payload slugs are kebab-case; Next caps a tag at 256 characters.
  */
-const TAG = /^(product:[A-Za-z0-9._-]{1,200}|products|page:[a-z0-9-]{1,120}|collection:[A-Za-z0-9._-]{1,200}|collections)$/;
+const TAG = /^(product:[A-Za-z0-9._-]{1,200}|products|page:[a-z0-9-]{1,120}|collection:[A-Za-z0-9._-]{1,200}|collections|global:storefront-copy)$/;
 const MAX_TAGS = 20;
 
 /** Constant-time comparison against REVALIDATE_SECRET; false when the secret is unset. */

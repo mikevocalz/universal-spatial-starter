@@ -1,11 +1,13 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
-import { P } from '@acme/ui/tw';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 import type { Load } from '@acme/app/content/load';
 import { ProductScreen } from '@acme/app/screens/roots/ProductScreen';
 import { productDetail, type ProductDetail } from '@acme/app/storefront/product-detail';
 import { isProductHandle } from '../../../../lib/revalidate.ts';
+import { StorefrontCopyProvider } from '@acme/app/storefront/storefront-copy';
+import { BookSkeleton } from '@acme/app/storefront/book/parts';
+import { serverStorefrontCopy } from '../../../../lib/storefront-server';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -50,15 +52,15 @@ async function cachedProduct(handle: string): Promise<Load<ProductDetail> | unde
 }
 
 export default function Page({ params }: Params) {
-  return <Suspense fallback={<P role="status" className="px-4 py-8 text-text-muted">Loading product…</P>}><ProductRoute params={params} /></Suspense>;
+  return <Suspense fallback={<BookSkeleton variant="product" />}><ProductRoute params={params} /></Suspense>;
 }
 
 async function ProductRoute({ params }: Params) {
   const { slug } = await params;
   // A path that cannot be a handle never reaches Medusa or the cache.
-  const initial = isProductHandle(slug) ? await cachedProduct(slug) : { state: 'missing' as const };
+  const [initial, copy] = await Promise.all([isProductHandle(slug) ? cachedProduct(slug) : Promise.resolve({ state: 'missing' as const }), serverStorefrontCopy()]);
   // Keyed so moving between two products starts a fresh read.
-  return <ProductScreen key={slug} handle={slug} initial={initial} />;
+  return <StorefrontCopyProvider copy={copy}><ProductScreen key={slug} handle={slug} initial={initial} /></StorefrontCopyProvider>;
 }
 
 export async function generateMetadata({ params }: Params) {
