@@ -2,6 +2,7 @@
 import { CalendarDatePicker } from '../CalendarDatePicker';
 import { Section, Header, Heading, View, Text, Paragraph, Button, Link, Details, Summary, List, ListItem } from '../html/host.web';
 import { layoutEntries, wallTime, type CalendarEntry } from './layout';
+export type { CalendarEntry } from './layout';
 import './admin-schedule.css';
 
 export interface AdminScheduleProps {

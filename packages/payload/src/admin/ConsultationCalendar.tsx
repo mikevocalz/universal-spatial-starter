@@ -1,9 +1,9 @@
 'use client';
 import { useConfig } from '@payloadcms/ui';
 import { useEffect,useState } from 'react';
-import { AdminSchedule } from '../../../ui/scheduling/AdminSchedule';
-import type { CalendarEntry } from '../../../ui/scheduling/layout';
-import { dayKey,pickerDate } from '../../../ui/CalendarDatePicker.types';
+import { AdminSchedule } from '@acme/ui/admin/schedule';
+import type { CalendarEntry } from '@acme/ui/admin/schedule';
+import { dayKey,pickerDate } from '@acme/ui/calendar-date';
 type SlotDoc={id:string|number;startsAt:string;endsAt:string;status:string;staff:string|number|{id:string|number;name?:string}};
 function minute(date:Date){return date.getHours()*60+date.getMinutes();}
 export function ConsultationCalendar(){
