@@ -188,5 +188,7 @@ Confirm browser callback cookie/session behavior, no secrets in client bundle
 or logs, test the host organization adapter and scheduler, and perform security
 review before enabling production.
 
-This draft has mocked provider and storage fixtures; it has not completed
-the real PostgreSQL, Square sandbox or host mount verification.
+The [dedicated CI run](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46589797714)
+passed 27 Square tests with no skips, including isolation, concurrency, rollback
+and revocation against a disposable PostgreSQL database. The provider fixtures
+are mocked: Square Sandbox and host mount verification are still outstanding.

@@ -13,15 +13,10 @@ The code remains inside the starter PR, independent of Payload/Medusa APIs. Uses
 
 ## Verification status
 
-Added OAuth, lifecycle, authorization, client/plugin, PostgreSQL contract and real isolated PostgreSQL integration tests. The first CI run failed because Zod was not declared in Payload and a test assertion did not narrow an optional value. Both fixes are committed, including the lockfile importer. The focused Square test step is mandatory in CI and uses the disposable PostgreSQL service, with no Square keys. The new run is pending; do not report test success until observed. Mocked provider tests are not live Sandbox evidence.
+The [dedicated Square CI step](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46589797714/job/142444541668) passed all 27 tests with no skips, including migration, isolation, concurrency, rollback and revocation on a disposable PostgreSQL database. The same run passed core CI, Medusa, Swift native navigation, and all three bundle budget jobs. No Square keys were used. Mocked provider tests are not evidence of a Square Sandbox connection.
 
-Remaining: passing evidence from real isolated PostgreSQL tests and migration execution; actual Square
-Sandbox consent, callback and revocation; host organization membership lookup,
-settings page, webhook and durable scheduler mounting; native handoff/PKCE if
-needed; security review; standalone package publishing and compatibility checks.
-Do not enable the production integration until these are verified. No credentials,
+Remaining before enabling the integration: Square Sandbox consent, callback and
+revocation; host organization membership lookup, settings page, webhook and
+durable scheduler mounting; native handoff/PKCE if needed; security review; and
+standalone package compatibility checks before publication. No credentials,
 production calls, merchant charges, npm publication, merge or deployment.
-
-## CI repair (2026-12-01)
-
-Original failed CI: https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46574091556. The same run reports six web-route and two Hermes size-budget failures. No storefront/native source or budget changes were made in the plugin PR; attribution requires a same-configuration baseline build. Do not increase budgets merely to pass this gate. Main has diverged and must be reconciled before merge.
