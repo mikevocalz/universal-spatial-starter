@@ -30,9 +30,9 @@ try {
   // WebGPU; the decisive assertion below is the real scene's rendered pixels.
   const ci = process.env.CI === 'true';
   browser = await chromium.launch({ headless: !ci, args: ci ? [
-    '--enable-unsafe-webgpu', '--use-angle=vulkan',
-    '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE',
-    '--disable-vulkan-surface', '--enable-logging=stderr',
+    '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--disable-vulkan-surface',
+    '--ignore-gpu-blocklist', '--disable-gpu-driver-bug-workarounds',
+    '--disable-gpu-watchdog', '--no-sandbox', '--enable-logging=stderr',
   ] : ['--enable-unsafe-webgpu'] });
   console.log('Browser:', browser.version(), 'headed CI:', ci);
   const cdp = await browser.newBrowserCDPSession();
