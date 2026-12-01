@@ -8,23 +8,12 @@
 // value itself (`ivory-boucle`); it shows as "not a Medusa id" with the
 // matching value preselected for one click to fix.
 import { FieldDescription, FieldError, FieldLabel, useConfig, useField, useFormFields } from '@payloadcms/ui';
-import { type CSSProperties, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { View, Paragraph, Button, Select } from '@acme/ui/html/host';
 
 type OptionValueDoc = { id: number | string; medusaId: string; value: string; option?: number | string | { id: number | string; title?: string } | null };
 type Load = { kind: 'idle' } | { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'done'; values: OptionValueDoc[] };
 
-const select: CSSProperties = {
-  width: '100%',
-  minHeight: 40,
-  padding: '0 var(--spacer-2, 0.5rem)',
-  border: '1px solid var(--color-border, #e6e6e6)',
-  borderRadius: 'var(--field-border-radius, 5px)',
-  background: 'var(--color-background, transparent)',
-  color: 'var(--color-text, inherit)',
-  font: 'inherit',
-};
-const muted: CSSProperties = { fontSize: 13, color: 'var(--color-text-secondary, rgba(0, 0, 0, 0.5))', margin: '4px 0 0', lineHeight: 1.45 };
-const warn: CSSProperties = { ...muted, color: 'var(--color-text-warning, inherit)' };
 
 const idOf = (value: unknown): string | null => {
   if (typeof value === 'number' || typeof value === 'string') return String(value);
@@ -71,47 +60,45 @@ export function OptionValueSelect({ path, field }: { path: string; field?: { lab
   const inputId = `field-${path.replace(/\./g, '__')}`;
 
   return (
-    <div className="field-type text" style={{ marginBottom: 'var(--spacer-3, 1rem)' }}>
+    <View className="field-type text acme-admin">
       <FieldLabel htmlFor={inputId} label={(field?.label as never) ?? 'Medusa option value'} required={field?.required} path={path} />
       <FieldError path={path} showError={showError} message={errorMessage} />
       {load.kind === 'idle' ? (
-        <p style={muted}>This product has no options from Medusa yet. Products and their options are created in Medusa and arrive here on the next sync.</p>
+        <Paragraph className="acme-muted">This product has no options from Medusa yet. Products and their options are created in Medusa and arrive here on the next sync.</Paragraph>
       ) : (
-        <select
+        <Select
           id={inputId}
-          style={select}
+          className="acme-control"
           value={known ? value : ''}
           disabled={load.kind !== 'done'}
+          required={field?.required}
+          aria-invalid={showError || undefined}
           aria-busy={load.kind === 'loading'}
-          onChange={(event) => setValue(event.target.value)}
-        >
-          <option value="">{load.kind === 'loading' ? 'Loading option values…' : 'Pick an option value'}</option>
-          {values.map((v) => {
-            const option = typeof v.option === 'object' && v.option ? v.option.title : undefined;
-            return (
-              <option key={v.medusaId} value={v.medusaId}>
-                {option ? `${option}: ` : ''}
-                {v.value} ({v.medusaId})
-              </option>
-            );
-          })}
-        </select>
+          onValueChange={(next) => setValue(next)}
+          options={[
+            { value: '', label: load.kind === 'loading' ? 'Loading option values…' : 'Pick an option value' },
+            ...values.map((v) => {
+              const option = typeof v.option === 'object' && v.option ? v.option.title : undefined;
+              return { value: v.medusaId, label: (option ? option + ': ' : '') + v.value + ' (' + v.medusaId + ')' };
+            }),
+          ]}
+        />
       )}
-      {load.kind === 'error' ? <p style={warn}>{load.message} Reload the page to try again.</p> : null}
+      {load.kind === 'error' ? <Paragraph className="acme-warning" role="alert">{load.message} Reload the page to try again.</Paragraph> : null}
       {load.kind === 'done' && value && !known ? (
         legacy ? (
-          <p style={warn}>
+          <Paragraph className="acme-warning" role="alert">
             This row names the value “{value}”, not its Medusa id.{' '}
-            <button type="button" onClick={() => setValue(legacy.medusaId)} style={{ font: 'inherit', textDecoration: 'underline', background: 'none', border: 0, padding: 0, color: 'inherit', cursor: 'pointer' }}>
+            <Button type="button" onPress={() => setValue(legacy.medusaId)} className="acme-action">
               Use {legacy.medusaId}
-            </button>
-          </p>
+            </Button>
+          </Paragraph>
         ) : (
-          <p style={warn}>“{value}” is not one of this product&apos;s option values in Medusa. Pick one from the list.</p>
+          <Paragraph className="acme-warning" role="alert">“{value}” is not one of this product&apos;s option values in Medusa. Pick one from the list.</Paragraph>
         )
       ) : null}
-      {load.kind === 'done' && values.length === 0 ? <p style={muted}>Medusa sent no values for this product&apos;s options.</p> : null}
+      {load.kind === 'done' && values.length === 0 ? <Paragraph className="acme-muted">Medusa sent no values for this product&apos;s options.</Paragraph> : null}
       <FieldDescription path={path} description={(field?.admin?.description as never) ?? undefined} />
-    </div>
+    </View>
   );
 }

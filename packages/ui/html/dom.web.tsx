@@ -65,12 +65,15 @@ export const SelectBase = (
     'aria-label'?: string;
     'aria-invalid'?: boolean;
     'aria-describedby'?: string;
+    'aria-busy'?: boolean;
+    /** Data options for DOM hosts that cannot load the native UI runtime. */
+    options?: readonly { value: string; label: string; disabled?: boolean }[];
     id?: string;
     name?: string;
     required?: boolean;
   },
 ) => {
-  const { onValueChange, onChange, className, style, ...rest } = props;
+  const { onValueChange, onChange, className, style, options, children, ...rest } = props;
   return (
     <select
       {...toDom(className, style)}
@@ -79,7 +82,10 @@ export const SelectBase = (
         onChange?.(e);
         onValueChange?.(e.target.value);
       }}
-    />
+    >
+      {options?.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
+      {children}
+    </select>
   );
 };
 

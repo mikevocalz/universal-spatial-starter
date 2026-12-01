@@ -10,24 +10,12 @@
 // --color-text-*, --spacer-*, --field-border-radius), read from the running
 // admin, so the panel follows its light and dark themes. Each has a fallback.
 import { useConfig, useDocumentInfo } from '@payloadcms/ui';
-import { type CSSProperties, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Section, Paragraph, Text, View, Link, Button } from '@acme/ui/html/host';
 import type { CommerceStatus, VariantCommerce } from '../medusa/commerce.ts';
 
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'done'; status: CommerceStatus };
 
-const box: CSSProperties = {
-  border: '1px solid var(--color-border, #e6e6e6)',
-  borderRadius: 'var(--field-border-radius, 5px)',
-  padding: 'var(--spacer-3, 1rem)',
-  marginBottom: 'var(--spacer-4, 1.5rem)',
-  display: 'grid',
-  gap: 'var(--spacer-2, 0.5rem)',
-};
-const label: CSSProperties = { fontSize: 13, fontWeight: 600, margin: 0 };
-const muted: CSSProperties = { fontSize: 13, color: 'var(--color-text-secondary, rgba(0, 0, 0, 0.5))', margin: 0, lineHeight: 1.45 };
-const row: CSSProperties = { display: 'grid', gridTemplateColumns: '1fr auto', gap: 4, fontSize: 13, alignItems: 'baseline' };
-const link: CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--color-text, inherit)', textDecoration: 'underline', textUnderlineOffset: 3 };
-const bar = (width: string): CSSProperties => ({ height: 12, width, borderRadius: 3, background: 'var(--color-border, #e6e6e6)' });
 
 function money(amount: number, currency: string): string {
   try {
@@ -37,50 +25,50 @@ function money(amount: number, currency: string): string {
   }
 }
 
-function stock(variant: VariantCommerce): { text: string; tone: CSSProperties } {
-  if (variant.inventory_quantity === null) return { text: 'Not tracked', tone: muted };
-  if (variant.inventory_quantity > 0) return { text: `${variant.inventory_quantity} in stock`, tone: { color: 'var(--color-text-success, inherit)' } };
-  return { text: variant.allow_backorder ? 'Out of stock, backorders on' : 'Out of stock', tone: { color: 'var(--color-text-warning, inherit)' } };
+function stock(variant: VariantCommerce): { text: string; tone: string } {
+  if (variant.inventory_quantity === null) return { text: 'Not tracked', tone: 'acme-muted' };
+  if (variant.inventory_quantity > 0) return { text: `${variant.inventory_quantity} in stock`, tone: 'acme-title' };
+  return { text: variant.allow_backorder ? 'Out of stock, backorders on' : 'Out of stock', tone: 'acme-warning' };
 }
 
 function Body({ status }: { status: CommerceStatus }) {
   switch (status.state) {
     case 'not_configured':
-      return <p style={muted}>Medusa is not connected to this admin, so price and stock cannot be shown. Your developer sets MEDUSA_BACKEND_URL and MEDUSA_PUBLISHABLE_KEY.</p>;
+      return <Paragraph className="acme-muted">Medusa is not connected to this admin, so price and stock cannot be shown. Your developer sets MEDUSA_BACKEND_URL and MEDUSA_PUBLISHABLE_KEY.</Paragraph>;
     case 'not_linked':
-      return <p style={muted}>This document is not linked to a Medusa product yet. Products are created in Medusa and arrive here on the next sync.</p>;
+      return <Paragraph className="acme-muted">This document is not linked to a Medusa product yet. Products are created in Medusa and arrive here on the next sync.</Paragraph>;
     case 'not_on_sale':
       return (
         <>
-          <p style={muted}>Shoppers cannot buy this product yet. In Medusa it is a draft, or it is not in the web sales channel. Publish it there to see its price and stock here.</p>
-          <a href={status.medusa_admin_url} target="_blank" rel="noopener noreferrer" style={link}>
+          <Paragraph className="acme-muted">Shoppers cannot buy this product yet. In Medusa it is a draft, or it is not in the web sales channel. Publish it there to see its price and stock here.</Paragraph>
+          <Link href={status.medusa_admin_url} target="_blank" rel="noopener noreferrer" className="acme-action">
             Open in Medusa Admin
-          </a>
+          </Link>
         </>
       );
     case 'live':
       return (
         <>
-          {status.variants.length === 0 ? <p style={muted}>This product has no variants in Medusa.</p> : null}
+          {status.variants.length === 0 ? <Paragraph className="acme-muted">This product has no variants in Medusa.</Paragraph> : null}
           {status.variants.map((variant) => {
             const level = stock(variant);
             return (
-              <div key={variant.id} style={{ display: 'grid', gap: 2 }}>
-                <div style={row}>
-                  <span style={{ fontWeight: 600 }}>{variant.title ?? variant.sku ?? 'Variant'}</span>
-                  <span>{variant.prices.length > 0 ? variant.prices.map((p) => money(p.amount, p.currency_code)).join(' · ') : 'No price'}</span>
-                </div>
-                <div style={row}>
-                  <span style={muted}>{variant.sku ?? ''}</span>
-                  <span style={{ ...muted, ...level.tone }}>{level.text}</span>
-                </div>
-              </div>
+              <View key={variant.id} className="acme-stack">
+                <View className="acme-key-value">
+                  <Text className="acme-title">{variant.title ?? variant.sku ?? 'Variant'}</Text>
+                  <Text>{variant.prices.length > 0 ? variant.prices.map((p) => money(p.amount, p.currency_code)).join(' · ') : 'No price'}</Text>
+                </View>
+                <View className="acme-key-value">
+                  <Text className="acme-muted">{variant.sku ?? ''}</Text>
+                  <Text className={level.tone}>{level.text}</Text>
+                </View>
+              </View>
             );
           })}
-          <p style={muted}>Price and stock are set in Medusa. Checked {new Date(status.checked_at).toLocaleTimeString()}.</p>
-          <a href={status.medusa_admin_url} target="_blank" rel="noopener noreferrer" style={link}>
+          <Paragraph className="acme-muted">Price and stock are set in Medusa. Checked {new Date(status.checked_at).toLocaleTimeString()}.</Paragraph>
+          <Link href={status.medusa_admin_url} target="_blank" rel="noopener noreferrer" className="acme-action">
             Change price or stock in Medusa Admin
-          </a>
+          </Link>
         </>
       );
   }
@@ -120,27 +108,24 @@ export function MedusaCommercePanel() {
   if (id === undefined) return null;
 
   return (
-    <section style={box} aria-labelledby="medusa-commerce-label" aria-busy={load.kind === 'loading'}>
-      <p id="medusa-commerce-label" style={label}>
+    <Section className="acme-admin acme-panel" aria-labelledby="medusa-commerce-label" aria-busy={load.kind === 'loading'}>
+      <Paragraph id="medusa-commerce-label" className="acme-title">
         Price and stock (from Medusa)
-      </p>
+      </Paragraph>
       {load.kind === 'loading' ? (
-        <div style={{ display: 'grid', gap: 6 }} aria-label="Loading price and stock">
-          <div style={bar('80%')} />
-          <div style={bar('55%')} />
-        </div>
+        <Paragraph role="status" className="acme-muted">Loading price and stock…</Paragraph>
       ) : load.kind === 'error' ? (
         <>
-          <p style={muted} role="alert">
+          <Paragraph className="acme-warning" role="alert">
             Couldn&apos;t check Medusa: {load.message}
-          </p>
-          <button type="button" onClick={() => void refresh()} style={{ ...link, background: 'none', border: 0, padding: 0, cursor: 'pointer', justifySelf: 'start' }}>
+          </Paragraph>
+          <Button type="button" onPress={() => void refresh()} className="acme-action">
             Try again
-          </button>
+          </Button>
         </>
       ) : (
         <Body status={load.status} />
       )}
-    </section>
+    </Section>
   );
 }

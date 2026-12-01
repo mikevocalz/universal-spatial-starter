@@ -2,101 +2,101 @@
 // status, the latest failed events and the latest audit rows. Every figure is
 // a count of rows in this database; nothing is estimated.
 import type { WidgetServerProps } from 'payload';
+import { Section, Paragraph, Heading, View, Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@acme/ui/html/host';
 import { loadOverview } from './overview.ts';
 import { WEBHOOK_PROVIDERS, WEBHOOK_STATUSES } from '../webhooks/types.ts';
 
-const cell = { padding: '4px 8px', borderBottom: '1px solid var(--theme-elevation-150)', textAlign: 'left' as const };
 
 export async function OverviewWidget({ req }: WidgetServerProps) {
   const overview = await loadOverview(req);
-  if (!overview.permitted) return <p>Webhook and audit logs are visible to admin and ops roles.</p>;
+  if (!overview.permitted) return <Paragraph>Webhook and audit logs are visible to admin and ops roles.</Paragraph>;
   return (
-    <section aria-label="Overview">
-      <h3>Webhook events</h3>
-      <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-        <thead>
-          <tr>
-            <th style={cell}>Provider</th>
+    <Section className="acme-admin" aria-label="Overview">
+      <Heading level={3}>Webhook events</Heading>
+      <View className="acme-table-wrap"><Table aria-label="Webhook events">
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell scope="col">Provider</TableHeaderCell>
             {WEBHOOK_STATUSES.map((status) => (
-              <th key={status} style={cell}>
+              <TableHeaderCell scope="col" key={status}>
                 {status}
-              </th>
+              </TableHeaderCell>
             ))}
-            <th style={cell}>Last received</th>
-          </tr>
-        </thead>
-        <tbody>
+            <TableHeaderCell scope="col">Last received</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {WEBHOOK_PROVIDERS.map((provider) => (
-            <tr key={provider}>
-              <td style={cell}>{provider}</td>
+            <TableRow key={provider}>
+              <TableCell>{provider}</TableCell>
               {WEBHOOK_STATUSES.map((status) => (
-                <td key={status} style={cell}>
+                <TableCell key={status}>
                   {overview.counts[provider][status]}
-                </td>
+                </TableCell>
               ))}
-              <td style={cell}>{overview.lastReceived[provider] ?? 'never'}</td>
-            </tr>
+              <TableCell>{overview.lastReceived[provider] ?? 'never'}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table></View>
       {overview.misroutedStripeEvents > 0 ? (
-        <p role="alert">
+        <Paragraph className="acme-warning" role="alert">
           {overview.misroutedStripeEvents} payment events reached /payload-api/auth/stripe/webhook. That endpoint should receive customer.* events only; payment
           events belong to Medusa&apos;s endpoint (docs/billing/webhooks.md).
-        </p>
+        </Paragraph>
       ) : null}
-      <h3>Failed events</h3>
+      <Heading level={3}>Failed events</Heading>
       {overview.failed.length === 0 ? (
-        <p>None.</p>
+        <Paragraph>None.</Paragraph>
       ) : (
-        <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-          <thead>
-            <tr>
-              <th style={cell}>Provider</th>
-              <th style={cell}>Type</th>
-              <th style={cell}>Attempts</th>
-              <th style={cell}>Last error</th>
-              <th style={cell}>Received</th>
-            </tr>
-          </thead>
-          <tbody>
+        <View className="acme-table-wrap"><Table aria-label="Failed events">
+          <TableHeader>
+            <TableRow>
+              <TableHeaderCell scope="col">Provider</TableHeaderCell>
+              <TableHeaderCell scope="col">Type</TableHeaderCell>
+              <TableHeaderCell scope="col">Attempts</TableHeaderCell>
+              <TableHeaderCell scope="col">Last error</TableHeaderCell>
+              <TableHeaderCell scope="col">Received</TableHeaderCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {overview.failed.map((row) => (
-              <tr key={row.id}>
-                <td style={cell}>{row.provider}</td>
-                <td style={cell}>{row.type}</td>
-                <td style={cell}>{row.attempts}</td>
-                <td style={cell}>{row.lastError ?? ''}</td>
-                <td style={cell}>{row.receivedAt}</td>
-              </tr>
+              <TableRow key={row.id}>
+                <TableCell>{row.provider}</TableCell>
+                <TableCell>{row.type}</TableCell>
+                <TableCell>{row.attempts}</TableCell>
+                <TableCell>{row.lastError ?? ''}</TableCell>
+                <TableCell>{row.receivedAt}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table></View>
       )}
-      <h3>Audit log</h3>
+      <Heading level={3}>Audit log</Heading>
       {overview.audit.length === 0 ? (
-        <p>No entries yet.</p>
+        <Paragraph>No entries yet.</Paragraph>
       ) : (
-        <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-          <thead>
-            <tr>
-              <th style={cell}>When</th>
-              <th style={cell}>Action</th>
-              <th style={cell}>Actor</th>
-              <th style={cell}>Subject</th>
-            </tr>
-          </thead>
-          <tbody>
+        <View className="acme-table-wrap"><Table aria-label="Audit log">
+          <TableHeader>
+            <TableRow>
+              <TableHeaderCell scope="col">When</TableHeaderCell>
+              <TableHeaderCell scope="col">Action</TableHeaderCell>
+              <TableHeaderCell scope="col">Actor</TableHeaderCell>
+              <TableHeaderCell scope="col">Subject</TableHeaderCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {overview.audit.map((row) => (
-              <tr key={row.id}>
-                <td style={cell}>{row.createdAt}</td>
-                <td style={cell}>{row.action}</td>
-                <td style={cell}>{row.actorType}</td>
-                <td style={cell}>{row.subject}</td>
-              </tr>
+              <TableRow key={row.id}>
+                <TableCell>{row.createdAt}</TableCell>
+                <TableCell>{row.action}</TableCell>
+                <TableCell>{row.actorType}</TableCell>
+                <TableCell>{row.subject}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table></View>
       )}
-    </section>
+    </Section>
   );
 }
