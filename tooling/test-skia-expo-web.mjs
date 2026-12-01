@@ -25,14 +25,14 @@ const server = createServer((req, res) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 let browser;
 try {
-  // Use full Chromium under Xvfb with SwiftShader. The forced Vulkan surface
-  // combination lost the actual application device before screenshot capture.
-  // Let Chromium select its compositing path; retain real WebGPU and pixel checks.
+  // Hosted Linux runners have no physical GPU. Use Mesa's Vulkan driver in CI
+  // rather than Chromium's fallback SwiftShader WebGPU adapter, which loses the
+  // Dawn external instance when the real canvas first presents.
   const ci = process.env.CI === 'true';
-  browser = await chromium.launch({ headless: !ci, args: ci ? [
-    '--enable-unsafe-webgpu', '--use-angle=swiftshader',
-    '--use-webgpu-adapter=swiftshader',
-    '--enable-unsafe-swiftshader', '--enable-logging=stderr',
+  browser = await chromium.launch({ headless: true, args: ci ? [
+    '--enable-unsafe-webgpu', '--enable-features=Vulkan',
+    '--use-angle=vulkan', '--use-vulkan=native', '--disable-vulkan-surface',
+    '--enable-logging=stderr',
   ] : ['--enable-unsafe-webgpu'] });
   console.log('Browser:', browser.version(), 'headed CI:', ci);
   const cdp = await browser.newBrowserCDPSession();
@@ -98,6 +98,7 @@ try {
         // issuing a concurrent second requestAdapter while it initializes.
         await stage.locator('canvas[data-renderer="skia-wasm"][data-status="running"]').waitFor({ state: 'visible', timeout: 60000 });
         assert.ok(adapterInfo, 'Skia must acquire a real WebGPU adapter and device');
+        assert.equal(adapterInfo.isFallbackAdapter, false, 'CI must use Mesa Vulkan, not Chromium\'s fallback SwiftShader WebGPU adapter');
         console.log('WebGPU adapter:', JSON.stringify(adapterInfo));
         assert.equal(await fallback.count(), 0, 'WebGPU must not display the fallback');
         // The orange orbiting body is unique to the actual Skia scene. Count
