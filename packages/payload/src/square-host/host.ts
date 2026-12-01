@@ -2,8 +2,12 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { createAuthEndpoint, sensitiveSessionMiddleware } from 'better-auth/api';
 import type { BetterAuthPlugin } from 'better-auth';
 import pg from 'pg';
-import { createSquareOrganizationAuthorizer, createSquareMerchantService, createSquarePostgresStore,
-  createSquareTokenCipher, createSquareWebhookHandler, squareMerchant } from '../auth/square/index.ts';
+import { createSquareOrganizationAuthorizer } from '../auth/square/authorization.ts';
+import { createSquareTokenCipher } from '../auth/square/crypto.ts';
+import { squareMerchant } from '../auth/square/plugin.ts';
+import { createSquarePostgresStore } from '../auth/square/postgres.ts';
+import { createSquareMerchantService } from '../auth/square/service.ts';
+import { createSquareWebhookHandler } from '../auth/square/webhook.ts';
 import { reportError } from '../hooks.ts';
 import { squareHostDatabase } from './database.ts';
 import { readSquareHostEnv, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
