@@ -145,10 +145,10 @@ export function createSquarePostgresStore(
         return next;
       });
     },
-    async listDue(_now, refreshedBefore, expiresBefore, limit) {
+    async listDue(_now, refreshedBefore, expiresBefore, limit, afterOrganizationId) {
       const result = await database.query(
-        "SELECT organization_id FROM square_merchant_connection WHERE namespace=$1 AND state='active' AND (refreshed_at <= $2 OR expires_at <= $3) ORDER BY refreshed_at, organization_id LIMIT $4",
-        [namespace, refreshedBefore, expiresBefore, limit],
+        "SELECT organization_id FROM square_merchant_connection WHERE namespace=$1 AND state='active' AND (refreshed_at <= $2 OR expires_at <= $3) AND ($5::text IS NULL OR organization_id > $5) ORDER BY organization_id LIMIT $4",
+        [namespace, refreshedBefore, expiresBefore, limit, afterOrganizationId ?? null],
       );
       return result.rows.map((row) => z.string().parse(row.organization_id));
     },
