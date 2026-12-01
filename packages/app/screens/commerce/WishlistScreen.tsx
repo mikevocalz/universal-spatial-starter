@@ -8,7 +8,7 @@ import { Photo } from '@acme/ui/Photo';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { imageRef } from '../../content/model';
-import { photoSource } from '../../content/PageSections';
+import { photoSource } from '../../content/photo-source';
 import { entryPath } from '../../navigation/registry';
 import { commerceClient } from '../../storefront/bag';
 import { wishlistCopy } from '../../storefront/copy/wishlist';

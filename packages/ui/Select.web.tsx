@@ -1,13 +1,10 @@
 'use client';
 
 import { PlainSelect } from './PlainSelect.web';
-import { VisualSelect } from './VisualSelect';
+import { SemanticSelect } from './SemanticSelect.web';
 import type { SelectProps } from './Select.types';
 
 export function Select(props: SelectProps) {
-  const { label, value, options, onValueChange, disabled } = props;
-  if (options?.some((option) => option.preview)) {
-    return <VisualSelect label={label} value={value ?? ''} options={options} onValueChange={onValueChange} disabled={disabled} />;
-  }
+  if (props.skin === 'semantic' || props.options?.some((option) => option.preview)) return <SemanticSelect {...props} />;
   return <PlainSelect {...props} />;
 }
