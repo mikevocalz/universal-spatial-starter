@@ -31,3 +31,12 @@ jobs:
               cmp "$dir/$file" "dist-web-ci/skia-wasm/$version/$file"
             done
           done
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify real browser WebGPU pixels and capability fallback
+        run: node tooling/test-skia-expo-web.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skia-browser-evidence
+          path: skia-browser-evidence/
+          if-no-files-found: ignore
