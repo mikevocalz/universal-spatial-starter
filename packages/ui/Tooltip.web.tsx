@@ -1,6 +1,8 @@
+/// <reference path="./html/styles.d.ts" />
 'use client';
 import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
-import { Text, View } from './html/host.web';
+import { Text, View } from './html/elements.web';
+import './html/host.css';
 import type { TooltipProps } from './Tooltip.types';
 
 export function Tooltip({ label, children }: TooltipProps) {

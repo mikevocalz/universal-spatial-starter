@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tooltip } from './Tooltip';
-import { Button, View } from './html/host.web';
+import { View } from './html/elements.web';
+import { Button } from './html/host.web';
 
 const meta = { title: 'UI/Tooltip', component: Tooltip } satisfies Meta<typeof Tooltip>;
 export default meta;

@@ -1,7 +1,8 @@
 'use client';
 /** Reusable browser-admin compositions. Native UI remains in its platform modules. */
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Button, Fieldset, Input, Label, Legend, List, ListItem, Paragraph, Progress, Text, Textarea, View, Select } from '../html/host.web';
+import { Fieldset, Input, Label, Legend, List, ListItem, Paragraph, Progress, Text, Textarea, View } from '../html/elements.web';
+import { Button, Select } from '../html/host.web';
 import { CalendarDatePicker } from '../CalendarDatePicker';
 import { reorderEmailItems } from './reorder-model';
 import { diffLines, jsonError, validTimezone, type DateRange } from './content-model';

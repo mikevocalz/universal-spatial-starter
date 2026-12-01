@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { View, Heading, Paragraph } from '../html/host.web';
+import { View, Paragraph } from '../html/elements.web';
+import { Heading } from '../html/host.web';
 import { DateRangePicker, TimezonePicker, SortableList, UploadManager, JsonEditor, DiffViewer, type SortableItem } from './content.web';
 import { applyTransfer, type TransferRow } from './transfer-model';
 import type { DateRange } from './content-model';
