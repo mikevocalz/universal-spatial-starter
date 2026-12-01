@@ -1,9 +1,10 @@
 // The one Medusa client web and native share (Prompt 3, M5). It wraps
-// @medusajs/js-sdk 2.23.1 (`Medusa`, dist/index.d.ts) and only ever sends
+// @medusajs/js-sdk 2.23.1 (`Client` and `Store`, dist/esm) and only ever sends
 // choices: a variant and a quantity, an address, an option id, a slot id, a
 // promotion code, a payment provider. Prices, totals, tax, discounts and stock
 // come back from Medusa (law 3); nothing here computes or sends one.
-import Medusa from '@medusajs/js-sdk';
+import { Client } from '@medusajs/js-sdk/dist/esm/client.js';
+import { Store } from '@medusajs/js-sdk/dist/esm/store/index.js';
 import { CommerceError, toCommerceError } from './errors.ts';
 import type {
   CompleteResult,
@@ -58,13 +59,19 @@ async function call<T>(run: () => Promise<T>): Promise<T> {
 export { CommerceError, toCommerceError, type CommerceErrorKind } from './errors.ts';
 
 export function createCommerceClient(config: CommerceConfig) {
-  const sdk = new Medusa({
+  // `Client` and `Store` only. The SDK's `Medusa` class also builds `Admin` and
+  // `Auth`, which a storefront never calls but which keep about 95 kB of code in
+  // the app bundle: Metro cannot drop them from the class's constructor. The
+  // package's exports map has no entry for these two files, so
+  // patches/@medusajs__js-sdk@2.23.1.patch adds them.
+  const client = new Client({
     baseUrl: config.baseUrl.replace(/\/$/, ''),
     publishableKey: config.publishableKey,
     // The customer token is minted per request by packages/auth and never
     // written to storage by the SDK.
     auth: { type: 'jwt', jwtTokenStorageMethod: 'nostore', fetchCredentials: 'omit' },
   });
+  const sdk = { client, store: new Store(client) };
 
   async function headers(): Promise<Record<string, string>> {
     const token = (await config.customerToken?.()) ?? null;

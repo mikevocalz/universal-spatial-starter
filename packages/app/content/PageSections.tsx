@@ -1,24 +1,16 @@
 'use client';
 import { Link } from 'solito/link';
-import { imageByKey } from '@acme/assets/images';
 import { BentoGrid } from '@acme/ui/bento';
-import { Photo, type PhotoSource } from '@acme/ui/Photo';
+import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
-import type { Hero, ImageRef, PageView, Section as PageSection } from './model';
+import type { Hero, PageView, Section as PageSection } from './model';
 import { ModelStage } from './ModelStage';
+import { photoSource } from './photo-source';
 
 // Renders a Payload page on web (semantic HTML through react-native-web) and
 // in the app (React Native views), from the typed sections in ./model. The
 // type scale and spacing follow the W1 directions (docs/design/DIRECTIONS.md):
 // Archivo display for names and headings, the sans for reading, one CTA tone.
-
-/**
- * A CDN photograph has no blur preview of its own yet, so it borrows the
- * travertine tile's: a warm neutral close to the sunken surface it sits on.
- */
-export function photoSource(image: ImageRef): PhotoSource {
-  return image.kind === 'bundled' ? imageByKey(image.key) : { src: image.url, placeholder: imageByKey('swatches/travertine').placeholder };
-}
 
 const display = 'font-display text-text';
 const reading = 'font-sans text-text';

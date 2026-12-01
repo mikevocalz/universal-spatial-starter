@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import { screen } from '@testing-library/react-native';
-import { checkoutStore } from '../../storefront/bag';
+import { checkoutStore } from '../../storefront/checkout';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { orderFixture } from '../__fixtures__/commerce';
 import { ConfirmationScreen } from '../commerce/ConfirmationScreen';
