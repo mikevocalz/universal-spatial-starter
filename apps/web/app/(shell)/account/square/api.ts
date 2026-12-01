@@ -4,8 +4,10 @@ export type Organization = { id: string; name: string; role: 'owner' | 'admin' }
 export type SquareOrganizations = { organizations: Organization[]; allowedScopes: string[] };
 export type SquareSnapshot = { status: SquarePublicStatus; merchant?: SquareMerchantProfile; locations?: SquareLocation[]; detailsUnavailable?: boolean };
 export class SquareSettingsError extends Error {
-  constructor(readonly status: number) {
+  readonly status: number;
+  constructor(status: number) {
     super(status === 401 ? 'Sign in to manage your Square connection.' : status === 403 ? 'You do not have permission to manage this business.' : status === 404 ? 'Square is not enabled on this host.' : 'Square could not complete the request. Try again.');
+    this.status = status;
   }
 }
 
