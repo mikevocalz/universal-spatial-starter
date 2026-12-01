@@ -96,6 +96,9 @@ const locationSchema = z.object({
   status: z.string().optional(), currency: z.string().optional(), timezone: z.string().optional(),
 });
 export type SquareLocation = z.infer<typeof locationSchema>;
+const merchantSchema = z.object({ id: z.string().min(1), business_name: z.string().optional(), country: z.string(),
+  currency: z.string().optional(), status: z.string().optional(), main_location_id: z.string().optional() });
+export type SquareMerchantProfile = z.infer<typeof merchantSchema>;
 
 function safeErrorCode(payload: unknown): string | undefined {
   const result = z.object({ errors: z.array(z.object({ code: z.string().regex(/^[A-Z_]{1,80}$/) })) }).safeParse(payload);
@@ -152,6 +155,13 @@ export async function listSquareLocations(config: SquareOAuthConfig, accessToken
     method: 'GET', request, authorization: 'Bearer ' + accessToken,
   });
   return result.locations;
+}
+export async function getSquareMerchant(config: SquareOAuthConfig, token: SquareToken, request: typeof fetch = fetch): Promise<SquareMerchantProfile> {
+  const result = await squareJSON(config, '/v2/merchants/me', z.object({ merchant: merchantSchema }), {
+    method: 'GET', request, authorization: 'Bearer ' + token.access_token,
+  });
+  if (result.merchant.id !== token.merchant_id) throw new Error('Square merchant identity mismatch');
+  return result.merchant;
 }
 /** Revoke the complete application grant, not just a single short-lived access token. */
 export async function revokeSquareMerchant(config: SquareOAuthConfig, merchantId: string, request: typeof fetch = fetch): Promise<void> {
