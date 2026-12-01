@@ -13,6 +13,10 @@ CREATE TABLE IF NOT EXISTS square_oauth_grant (
   PRIMARY KEY (namespace, digest)
 );
 CREATE INDEX IF NOT EXISTS square_oauth_grant_expiry ON square_oauth_grant (namespace, expires_at);
+-- Fail closed if a pre-release database contains duplicate pending grants.
+-- Reconcile/delete expired grants before reapplying; never silently retain
+-- multiple authorizations for the same actor and organization.
+CREATE UNIQUE INDEX IF NOT EXISTS square_oauth_grant_actor ON square_oauth_grant (namespace, user_id, organization_id);
 
 CREATE TABLE IF NOT EXISTS square_merchant_connection (
   namespace text NOT NULL,

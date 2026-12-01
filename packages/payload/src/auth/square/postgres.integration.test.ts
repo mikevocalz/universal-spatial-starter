@@ -75,6 +75,29 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     assert.equal((await pool.query('SELECT count(*)::int AS n FROM square_oauth_grant')).rows[0]?.n, 0);
   });
 
+  await t.test('concurrent starts retain exactly one grant, stale starts cannot replace it, and failed writes roll back', async () => {
+    const attempts = Array.from({ length: 8 }, (_, i) => ({
+      ...grant('concurrent-' + i),
+      sessionId: 'session-' + i,
+      startedAt: new Date(now.getTime() + i),
+    }));
+    await Promise.allSettled(attempts.map((attempt) => store.begin(attempt)));
+    const rows = (await pool.query('SELECT digest, session_id FROM square_oauth_grant WHERE namespace=$1 AND user_id=$2 AND organization_id=$3',
+      [store.namespace, 'user-a', 'org-a'])).rows;
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.digest, 'concurrent-7');
+    assert.equal(rows[0]?.session_id, 'session-7');
+    await assert.rejects(store.begin({ ...grant('stale'), startedAt: now }), /newer/);
+    await store.begin({ ...grant('other-actor'), userId: 'other-user' });
+    await assert.rejects(store.begin({
+      ...grant('other-actor'), startedAt: new Date(now.getTime() + 9),
+    }));
+    const current = await store.consume({ digest: 'concurrent-7', userId: 'user-a', sessionId: 'session-7', now });
+    assert.equal(current?.digest, 'concurrent-7');
+    assert.equal(await store.consume({ digest: 'concurrent-0', userId: 'user-a', sessionId: 'session-0', now }), null);
+    assert.ok(await store.consume({ digest: 'other-actor', userId: 'other-user', sessionId: 'session-a', now }));
+  });
+
   await t.test('merchant uniqueness is enforced under concurrent connects and namespace separation', async () => {
     const outcomes = await Promise.allSettled([
       store.connect(connection('candidate-a', 'shared-merchant')),

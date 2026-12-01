@@ -9,8 +9,16 @@ link. Medusa and other commerce integrations remain separate consumers.
 
 Test target: Better Auth 1.7.29, Node 24, Zod 4, Square API version 2026-11-18.
 The code is inside the starter for now, with separate server and client exports.
-It has no dependency on Payload APIs, Medusa or Expo. A separate npm package,
-peer dependency compatibility matrix and publishing workflow are future work.
+It has no dependency on Payload APIs, Medusa or Expo. The standalone package
+build stages the same canonical sources into a temporary directory, compiles
+ESM and declaration files, runs the provider-fixture tests against unpatched
+registry dependencies, packs a local npm tarball, and checks an independent
+consumer with exact Better Auth 1.7.29 peers. Run
+`node packages/payload/scripts/verify-square-package.mjs` from the repository.
+The CI job publishes only a workflow artifact, never to npm. The provisional
+package name is `@acme/better-auth-square`; public naming, expanded peer
+compatibility, and npm publication require separate decisions. A passing
+standalone build does not prove Square Sandbox or host integration.
 
 - POST /square/connect — initiate consent for the current authenticated organization.
 - GET /square/callback — Square's fixed callback, same user/session and one-time state.
@@ -160,7 +168,11 @@ POS devices are not provided by this auth plugin.
   A unique merchant constraint prevents cross-tenant linkage, including old
   inactive merchant records. Account transfer is an explicit support procedure.
 - State is random, hashed in storage, bound to user and session, expires in
-  ten minutes, consumed by one atomic DELETE. Square's returned authorization
+  ten minutes, consumed by one atomic DELETE. An atomic UPSERT and unique
+  actor/organization index enforce a single pending grant even across
+  concurrent workers; an older start cannot overwrite a newer grant.
+  Reapplying the schema on a pre-release database with duplicate pending
+  grants fails closed; reconcile those grants before retrying the migration. Square's returned authorization
   code itself expires after five minutes. Never retry an exchange blindly.
 - AES-256-GCM binds ciphertext to application, tenant and merchant. Retain old
   keys until credentials are re-encrypted or renewed; new writes use active key.

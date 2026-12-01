@@ -97,12 +97,17 @@ export function createSquarePostgresStore(
   return {
     namespace,
     async begin(grant: PendingGrant) {
-      // One pending grant per user and organization, so repeated /connect calls
-      // cannot grow the table between scheduled purges.
-      await database.query('DELETE FROM square_oauth_grant WHERE namespace=$1 AND user_id=$2 AND organization_id=$3',
-        [namespace, grant.userId, grant.organizationId]);
-      await database.query('INSERT INTO square_oauth_grant (namespace,digest,organization_id,user_id,session_id,started_at,expires_at,scopes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-        [namespace, grant.digest, grant.organizationId, grant.userId, grant.sessionId, grant.startedAt, grant.expiresAt, grant.scopes]);
+      // Enforce one pending grant per user and organization in the database.
+      // A single UPSERT is atomic even across workers; a failed insert does
+      // not destroy the previous grant. Older concurrent requests cannot
+      // overwrite a later grant that has already been persisted.
+      const result = await database.query(
+        'INSERT INTO square_oauth_grant (namespace,digest,organization_id,user_id,session_id,started_at,expires_at,scopes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ' +
+        'ON CONFLICT (namespace,user_id,organization_id) DO UPDATE SET digest=EXCLUDED.digest, session_id=EXCLUDED.session_id, started_at=EXCLUDED.started_at, expires_at=EXCLUDED.expires_at, scopes=EXCLUDED.scopes ' +
+        'WHERE square_oauth_grant.started_at <= EXCLUDED.started_at RETURNING digest',
+        [namespace, grant.digest, grant.organizationId, grant.userId, grant.sessionId, grant.startedAt, grant.expiresAt, grant.scopes],
+      );
+      if (result.rows.length !== 1) throw new Error('A newer Square authorization already exists');
     },
     async consume(input) {
       // One statement, including expiry and the initiating session. Wrong

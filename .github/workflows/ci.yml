@@ -74,6 +74,27 @@ jobs:
       - run: pnpm verify:nitro-pods
       - run: pnpm turbo build typecheck lint
 
+  # Independent, unpatched npm consumer; no workspace install or Square keys.
+  square-standalone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Compile, test, pack and install standalone Square plugin
+        run: node packages/payload/scripts/verify-square-package.mjs
+        env:
+          SQUARE_PACKAGE_OUTPUT_DIR: ${{ runner.temp }}/square-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: square-plugin-local-tarball
+          path: ${{ runner.temp }}/square-package/*.tgz
+          if-no-files-found: error
+
   # apps/medusa (M0, docs/adr/0012-medusa-backend.md; Postgres only since
   # docs/adr/0013-medusa-on-postgres-only.md): Postgres is the only service.
   # There is no Redis service, and the first step proves nothing answers on
