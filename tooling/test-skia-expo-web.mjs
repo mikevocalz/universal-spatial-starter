@@ -25,14 +25,13 @@ const server = createServer((req, res) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 let browser;
 try {
-  // Headless shell on Linux reported Dawn device loss before screenshot capture.
-  // Use full Chromium under Xvfb in CI with explicit software Vulkan, without
-  // mocking WebGPU or reducing the pixel assertions.
+  // Use full Chromium under Xvfb with SwiftShader. The forced Vulkan surface
+  // combination lost the actual application device before screenshot capture.
+  // Let Chromium select its compositing path; retain real WebGPU and pixel checks.
   const ci = process.env.CI === 'true';
   browser = await chromium.launch({ headless: !ci, args: ci ? [
-    '--enable-unsafe-webgpu', '--enable-features=Vulkan',
-    '--use-angle=vulkan', '--use-vulkan=swiftshader',
-    '--use-webgpu-adapter=swiftshader', '--disable-vulkan-surface',
+    '--enable-unsafe-webgpu', '--use-angle=swiftshader',
+    '--use-webgpu-adapter=swiftshader',
     '--enable-unsafe-swiftshader', '--enable-logging=stderr',
   ] : ['--enable-unsafe-webgpu'] });
   console.log('Browser:', browser.version(), 'headed CI:', ci);
@@ -45,13 +44,18 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
     const responses = new Map();
     const errors = [];
+    let adapterInfo = null;
     page.on('response', (response) => {
       const path = new URL(response.url()).pathname;
       if (path.startsWith('/skia-wasm/')) responses.set(path.split('/').at(-1), response.status());
     });
     page.on('pageerror', (error) => { errors.push(error.message); console.error(mode, error.stack ?? error.message); });
     page.on('requestfailed', (request) => console.log(mode, 'request failed', request.url(), request.failure()?.errorText));
-    page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') console.log(mode, message.type(), message.text()); });
+    page.on('console', (message) => {
+      const value = message.text();
+      if (value.startsWith('Skia actual GPU adapter: ')) adapterInfo = JSON.parse(value.slice('Skia actual GPU adapter: '.length));
+      if (message.type() === 'error' || message.type() === 'warning') console.log(mode, message.type(), value);
+    });
     if (mode === 'fallback') await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
     else await page.addInitScript(() => {
       // Trace genuine GPU lifetimes without altering requests, devices or rendering.
@@ -67,6 +71,7 @@ try {
         GPUAdapter.prototype.requestDevice = async function (...args) {
           const device = await requestDevice.apply(this, args);
           console.warn('GPUDevice acquired', device.label, this.info.vendor, this.info.architecture);
+          if (device.label === 'skia-wasm') console.warn('Skia actual GPU adapter: ' + JSON.stringify({ vendor: this.info.vendor, architecture: this.info.architecture, device: this.info.device, description: this.info.description, isFallbackAdapter: this.info.isFallbackAdapter }));
           void device.lost.then(info => console.warn('GPUDevice lost', device.label, info.reason, info.message));
           return device;
         };
@@ -79,13 +84,11 @@ try {
       const canvas = stage.locator('canvas[data-renderer="skia-wasm"]');
       const fallback = stage.getByTestId('skia-orbit-fallback');
       if (mode === 'webgpu') {
-        const adapterInfo = await page.evaluate(async () => {
-          const adapter = await navigator.gpu?.requestAdapter();
-          return adapter ? { vendor: adapter.info.vendor, architecture: adapter.info.architecture, device: adapter.info.device, description: adapter.info.description, isFallbackAdapter: adapter.info.isFallbackAdapter } : null;
-        });
-        assert.ok(adapterInfo, 'CI Chromium must expose a real WebGPU adapter');
-        console.log('WebGPU adapter:', JSON.stringify(adapterInfo));
+        // Observe the adapter that actually owns Skia's device rather than
+        // issuing a concurrent second requestAdapter while it initializes.
         await stage.locator('canvas[data-renderer="skia-wasm"][data-status="running"]').waitFor({ state: 'visible', timeout: 60000 });
+        assert.ok(adapterInfo, 'Skia must acquire a real WebGPU adapter and device');
+        console.log('WebGPU adapter:', JSON.stringify(adapterInfo));
         assert.equal(await fallback.count(), 0, 'WebGPU must not display the fallback');
         // The orange orbiting body is unique to the actual Skia scene. Count
         // rendered orange pixels in the screenshot rather than trusting a
@@ -123,6 +126,10 @@ try {
     } catch (error) {
       failures.push(error);
       console.error(mode, error);
+      try {
+        const after = await cdp.send('SystemInfo.getInfo');
+        console.error(mode, 'GPU after failure:', JSON.stringify({ devices: after.gpu.devices, featureStatus: after.gpu.featureStatus, processCrashCount: after.gpu.auxAttributes?.processCrashCount }));
+      } catch (diagnosticError) { console.error('GPU diagnostics unavailable:', diagnosticError); }
     } finally {
       await page.screenshot({ path: resolve(output, mode + '-page.png'), fullPage: true }).catch(() => {});
       await page.close();
