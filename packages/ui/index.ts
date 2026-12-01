@@ -44,6 +44,7 @@ export { ResponsiveDialog, type ResponsiveDialogProps } from './ResponsiveDialog
 export { Checklist, CheckRow, type ChecklistProps, type CheckResult, type CheckRowProps } from './Checklist';
 export { NotificationPreview, type NotificationPreviewProps } from './NotificationPreview';
 export { YearGrid, type YearGridProps, type YearGridStep } from './YearGrid';
+export { CalendarDatePicker, type CalendarDatePickerProps } from './CalendarDatePicker';
 
 // feedback
 export { EmptyState, type EmptyStateProps } from './EmptyState';
