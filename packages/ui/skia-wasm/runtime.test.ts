@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
-import { SKIA_WASM_VERSION, SkiaWasmUnavailable, hasWebGpu, skiaWasmModuleUrl, startSkiaWasm, surfacePixelRatio } from './runtime.ts';
+import { SKIA_WASM_VERSION, SkiaWasmUnavailable, hasWebGpu, skiaWasmAssetUrls, skiaWasmModuleUrl, startSkiaWasm, surfacePixelRatio } from './runtime.ts';
 
 test('the asset version matches the installed skia-wasm', () => {
   const manifest = createRequire(import.meta.url).resolve('skia-wasm/package.json');
@@ -12,6 +12,17 @@ test('the asset version matches the installed skia-wasm', () => {
 test('the module URL points into the versioned asset folder', () => {
   assert.equal(skiaWasmModuleUrl(), `/skia-wasm/${SKIA_WASM_VERSION}/skia-wasm.js`);
   assert.equal(skiaWasmModuleUrl('/sb'), `/sb/${SKIA_WASM_VERSION}/skia-wasm.js`);
+});
+
+test('library and module resolve in the same versioned asset directory, independent of bundle URL', () => {
+  assert.deepEqual(skiaWasmAssetUrls(skiaWasmModuleUrl(), 'https://starter.test/products/arc'), {
+    library: `https://starter.test/skia-wasm/${SKIA_WASM_VERSION}/index.js`,
+    module: `https://starter.test/skia-wasm/${SKIA_WASM_VERSION}/skia-wasm.js`,
+  });
+  assert.deepEqual(skiaWasmAssetUrls(skiaWasmModuleUrl('/preview/skia-wasm'), 'https://starter.test/preview/'), {
+    library: `https://starter.test/preview/skia-wasm/${SKIA_WASM_VERSION}/index.js`,
+    module: `https://starter.test/preview/skia-wasm/${SKIA_WASM_VERSION}/skia-wasm.js`,
+  });
 });
 
 test('pixel ratio follows the screen, capped by maxPixelRatio', () => {
