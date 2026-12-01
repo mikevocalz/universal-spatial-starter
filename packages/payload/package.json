@@ -11,7 +11,9 @@
     "./env": "./src/env.ts",
     "./staged-upload": "./src/storage/stagedUpload.ts",
     "./handler": "./src/handler.ts",
-    "./entitlements": "./src/entitlements/require.ts"
+    "./entitlements": "./src/entitlements/require.ts",
+    "./square/server": "./src/auth/square/index.ts",
+    "./square/client": "./src/auth/square/client.ts"
   },
   "scripts": {
     "lint": "eslint",
