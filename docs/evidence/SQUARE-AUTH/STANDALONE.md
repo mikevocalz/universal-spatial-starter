@@ -4,4 +4,4 @@ The standalone build uses canonical source under `packages/payload/src/auth/squa
 
 Evidence required: successful `square-standalone` job and its consumer output on the exact PR head; successful isolated PostgreSQL CI including the concurrent-start regression. A public name, wider peer range, security review and release approval remain separate gates. No sandbox, production or native validation is implied.
 
-The host currently has no organization membership schema in its Better Auth configuration. Do not map the global staff role to merchant permissions. Add an authoritative organization membership model, reviewed migrations, secure host mounting, merchant settings, webhook and durable scheduling before enabling this integration.
+The starter's opt-in Square host uses private operator-provisioned organization membership, not global staff roles. See HOST.md for migration, mounting, merchant settings, webhook and scheduler configuration. Host and Sandbox validation remain separate release gates.

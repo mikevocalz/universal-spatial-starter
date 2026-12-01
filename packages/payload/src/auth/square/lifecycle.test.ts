@@ -88,7 +88,7 @@ function fixture() {
   };
   const service = createSquareMerchantService({ config, store, request, clock: () => now,
     canManageMerchant: async (a) => permitted && a.userId === actor.userId && a.organizationId === actor.organizationId,
-    onRefreshFailure: (id) => failures.push(id) });
+    onRefreshFailure: (id) => { failures.push(id); } });
   async function begin() {
     const result = await service.begin(actor, ['ITEMS_READ']);
     const state = new URL(result.authorizationURL).searchParams.get('state');
