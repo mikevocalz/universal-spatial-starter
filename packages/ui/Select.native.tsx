@@ -1,6 +1,6 @@
 'use client';
 import { View } from './tw';
-import { Select as PrimitiveSelect, Label } from './html';
+import { Select as PrimitiveSelect, Label, Option } from './html';
 import { Text } from './Text';
 import { NEON_FIELD } from './cards/neon-field';
 import { resolveControlTone } from './preset/tones';
@@ -34,7 +34,7 @@ export function Select({
           {...selectProps}
         >
           {options?.map((o) => (
-            <option key={o.value} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</option>
+            <Option key={o.value} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</Option>
           ))}
           {children}
         </PrimitiveSelect>

@@ -153,6 +153,17 @@ describe("2. payment and webhook idempotency", () => {
     }
 
     expect((await post()).status).toBe(200)
+    // An order_cart link can commit before payment authorization finishes.
+    // Wait for the actual worker delivery to complete before taking the
+    // baseline, just as we do for both replays below. A missing payment
+    // after delivery still fails the unchanged cardinality assertion.
+    await until("the first webhook delivery to complete", async () => {
+      const [row] = await sql<{ n: number }>(
+        cluster.database,
+        `select count(*)::int as n from medusa_jobs.job where name = 'medusa-events' and data->>'name' = 'payment.webhook_received' and state = 'completed'`
+      )
+      return row!.n === 1
+    }, 90_000)
     const order = await until("the order from the webhook", async () => {
       const rows = await sql<{ order_id: string }>(cluster.database, `select order_id from order_cart where cart_id = $1 and deleted_at is null`, [cartId])
       return rows[0]?.order_id
@@ -169,7 +180,12 @@ describe("2. payment and webhook idempotency", () => {
       order: await sql(cluster.database, `select status, version, updated_at from "order" where id = $1`, [order]),
       session: await sql(cluster.database, `select status, authorized_at from payment_session where id = $1`, [sessionId]),
     })
-    const before = await snapshot()
+    // The asynchronous workflow creates the order link before the payment is
+    // persisted. Wait for both records before snapshotting the original delivery.
+    const before = await until("the payment from the original webhook", async () => {
+      const state = await snapshot()
+      return state.payments.length ? state : undefined
+    }, 90_000)
     expect(before.orders).toBe(1)
     expect(before.payments).toHaveLength(1)
 

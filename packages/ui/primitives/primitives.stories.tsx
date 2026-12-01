@@ -3,7 +3,7 @@ import {
   Page, Main, Header, Footer, Nav, Section, Article, Aside,
   Figure, Figcaption, Address, Details, Summary,
   Heading, Paragraph, Text, Time, List, ListItem,
-  Button, Link, Form, Fieldset, Legend, Label, Input, Textarea, Select,
+  Button, Link, Form, Fieldset, Legend, Label, Input, Textarea, Select, Option,
   Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell,
 } from './index';
 import { TONE_CLASSES } from '../preset/tones';
@@ -106,10 +106,10 @@ export const FormControls: Story = {
           <Label className="flex flex-col gap-1.5">
             <Text className={fieldLabel}>Role</Text>
             <Select value="editor" className={control}>
-              <option value="viewer">Viewer</option>
-              <option value="editor">Editor</option>
-              <option value="admin">Admin</option>
-              <option value="owner">Owner</option>
+              <Option value="viewer">Viewer</Option>
+              <Option value="editor">Editor</Option>
+              <Option value="admin">Admin</Option>
+              <Option value="owner">Owner</Option>
             </Select>
           </Label>
         </Fieldset>

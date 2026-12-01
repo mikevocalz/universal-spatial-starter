@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from '../html/elements.web';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { compileMotion, type CompiledMotion } from 'kinetrell/core';
 import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
@@ -18,9 +19,9 @@ export function SharedElementSource({ id, className, children }: SharedElementSo
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => motionRecipes.registerSharedSource(id, async () => rectOf(ref.current)), [id]);
   return (
-    <div ref={ref} className={className}>
+    <DomView ref={ref} className={className}>
       {children}
-    </div>
+    </DomView>
   );
 }
 
@@ -40,12 +41,12 @@ export function SharedElementTarget({ id, className, children }: SharedElementTa
   }, [id, store]);
 
   return (
-    <div ref={ref} className={className}>
+    <DomView ref={ref} className={className}>
       <GsapMotionProvider motion={motion} reducedMotion="system">
         <Motion.div target="element" className="h-full w-full origin-top-left">
           {children}
         </Motion.div>
       </GsapMotionProvider>
-    </div>
+    </DomView>
   );
 }

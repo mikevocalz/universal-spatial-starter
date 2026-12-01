@@ -33,13 +33,14 @@ for (const [manifest, destination] of targets) {
 }
 
 // skia-wasm (Skia Graphite on WebGPU) is resolved through @acme/ui, which
-// imports it. Its Emscripten module and wasm go together into
+// imports its types. Its standalone ESM entry, Emscripten module and wasm go together into
 // public/skia-wasm/<version>/ with the package's licenses. Other versions are
 // removed, so a page never pairs a new library with an old module.
 const uiRequire = createRequire(join(root, 'packages/ui/package.json'));
 const skiaWasmManifest = uiRequire.resolve('skia-wasm/package.json');
 const { version } = JSON.parse(await readFile(skiaWasmManifest, 'utf8'));
 const skiaWasmFiles = [
+  ['dist/lib/index.js', 'index.js'],
   ['dist/lib/skia-wasm.js', 'skia-wasm.js'],
   ['dist/lib/skia-wasm.wasm', 'skia-wasm.wasm'],
   ['dist/lib/THIRD_PARTY_LICENSES.txt', 'THIRD_PARTY_LICENSES.txt'],

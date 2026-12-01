@@ -11,6 +11,7 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Alert, Button, Container, Heading, Skeleton, StatusBadge, Text, toast } from "@medusajs/ui"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { View, List, ListItem, Link, Button as SemanticButton } from "../../../../../../../packages/ui/html/host.web"
 
 import { ReconcileReportPanel } from "../../../components/reconcile-report"
 import { errorText, sdk } from "../../../lib/sdk"
@@ -33,35 +34,35 @@ function when(iso: string | null): string {
 
 function Count({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col gap-y-1">
+    <View className="flex flex-col gap-y-1">
       <Text size="small" className="text-ui-fg-subtle">
         {label}
       </Text>
       <Text size="xlarge" weight="plus" className="tabular-nums">
         {value}
       </Text>
-    </div>
+    </View>
   )
 }
 
 function LastRun({ run }: { run: SyncRun }) {
   const state = STATE[run.state]
   return (
-    <div className="flex flex-col gap-y-4 px-6 py-4">
-      <div className="flex items-center justify-between gap-x-4">
+    <View className="flex flex-col gap-y-4 px-6 py-4">
+      <View className="flex items-center justify-between gap-x-4">
         <StatusBadge color={state.color}>{state.label}</StatusBadge>
         <Text size="small" className="text-ui-fg-subtle">
           {run.state === "running" ? `Started ${when(run.started_at)}` : `Finished ${when(run.finished_at)}`}
         </Text>
-      </div>
+      </View>
       {run.report ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+        <View className="grid grid-cols-2 gap-4 sm:grid-cols-5">
           <Count label="Products checked" value={run.report.products} />
           <Count label="Created" value={run.report.created} />
           <Count label="Updated" value={run.report.updated} />
           <Count label="Removed" value={run.report.deleted} />
           <Count label="Failed" value={run.report.failed.length} />
-        </div>
+        </View>
       ) : null}
       {run.state === "not_configured" ? (
         <Text size="small" className="text-ui-fg-subtle">
@@ -72,25 +73,25 @@ function LastRun({ run }: { run: SyncRun }) {
         <Alert variant="error">The sync stopped before it finished: {run.error}. Press Sync now to try again.</Alert>
       ) : null}
       {run.report && run.report.failed.length > 0 ? (
-        <div className="flex flex-col gap-y-2">
+        <View className="flex flex-col gap-y-2">
           <Text size="small" weight="plus">
             These products did not reach Payload. Fix the problem shown, then sync again.
           </Text>
-          <ul className="flex flex-col gap-y-1">
+          <List className="flex flex-col gap-y-1">
             {run.report.failed.map((failure) => (
-              <li key={failure.product_id}>
+              <ListItem key={failure.product_id}>
                 <Text size="small" className="text-ui-fg-subtle">
-                  <a className="text-ui-fg-interactive hover:underline" href={`/app/products/${encodeURIComponent(failure.product_id)}`}>
+                  <Link className="text-ui-fg-interactive hover:underline" href={`/app/products/${encodeURIComponent(failure.product_id)}`}>
                     {failure.product_id}
-                  </a>
+                  </Link>
                   : {failure.error}
                 </Text>
-              </li>
+              </ListItem>
             ))}
-          </ul>
-        </div>
+          </List>
+        </View>
       ) : null}
-    </div>
+    </View>
   )
 }
 
@@ -140,54 +141,54 @@ const PayloadSettingsPage = () => {
   const running = status?.last_run?.state === "running"
 
   return (
-    <div className="flex flex-col gap-y-3">
+    <View className="flex flex-col gap-y-3">
       <Container className="divide-y p-0">
-        <div className="flex items-start justify-between gap-x-4 px-6 py-4">
-          <div className="flex flex-col gap-y-1">
+        <View className="flex items-start justify-between gap-x-4 px-6 py-4">
+          <View className="flex flex-col gap-y-1">
             <Heading level="h2">Payload</Heading>
             <Text size="small" className="text-ui-fg-subtle">
               Product words, photographs and 3D models live in Payload. Medusa sends every product there on its own after each change. Sync now
               checks every product at once, for example after Payload was down.
             </Text>
-          </div>
+          </View>
           <Button size="small" variant="secondary" className="shrink-0" onClick={() => void start()} isLoading={starting} disabled={!status?.configured || running || starting}>
             {running ? "Syncing…" : "Sync now"}
           </Button>
-        </div>
+        </View>
 
         {loadError ? (
-          <div className="px-6 py-4">
+          <View className="px-6 py-4">
             <Alert variant="error" dismissible={false}>
               Couldn&apos;t load the last sync: {loadError}{" "}
-              <button type="button" className="text-ui-fg-interactive underline" onClick={() => void watch()}>
+              <SemanticButton type="button" className="text-ui-fg-interactive underline" onPress={() => void watch()}>
                 Try again
-              </button>
+              </SemanticButton>
             </Alert>
-          </div>
+          </View>
         ) : status === null ? (
-          <div className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Loading the last sync">
+          <View className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Loading the last sync">
             <Skeleton className="h-5 w-32" />
             <Skeleton className="h-10 w-full" />
-          </div>
+          </View>
         ) : !status.configured ? (
-          <div className="px-6 py-4">
+          <View className="px-6 py-4">
             <Alert variant="warning">
               Payload is not connected, so products are not being sent there. Your developer sets PAYLOAD_SERVER_URL and PAYLOAD_API_KEY on the Medusa
               server.
             </Alert>
-          </div>
+          </View>
         ) : status.last_run === null ? (
-          <div className="px-6 py-4">
+          <View className="px-6 py-4">
             <Text size="small" className="text-ui-fg-subtle">
               No full sync has run yet. Products still reach Payload one by one as you change them.
             </Text>
-          </div>
+          </View>
         ) : (
           <LastRun run={status.last_run} />
         )}
       </Container>
       <ReconcileReportPanel />
-    </div>
+    </View>
   )
 }
 

@@ -1,28 +1,57 @@
 'use client';
-import DateTimePicker from '@expo/ui/community/datetime-picker';
+import NativeDateTimePicker from '@expo/ui/community/datetime-picker';
 import { View, Text } from './tw';
-import { calendarDateToLocalDate, isCalendarDayAllowed, localCalendarDate } from './calendar-date';
-import type { CalendarDatePickerProps } from './CalendarDatePicker.types';
+import { allowedDay, calendarBounds, dayKey, pickerDate, pickerTime, timeKey, type CalendarDatePickerProps, type CalendarTimePickerProps } from './CalendarDatePicker.types';
 
-/** Mounted only by the iOS/Android platform entry points. Android uses Material
- * 3's inline calendar; iOS uses the SwiftUI graphical date picker.
- */
-export function ExpoCalendarDatePicker({ value, onChange, label = 'Choose date', minimumDate, maximumDate, className, accentColor, display }: CalendarDatePickerProps & { display: 'inline' | 'default' }) {
+type NativeDisplay = 'default' | 'inline' | 'compact';
+
+/** Shared Expo UI implementation mounted by the native platform entry points. */
+export function ExpoCalendarDatePicker({ value, onChange, label = 'Choose date', disabled, testID, accentColor, colorScheme, className, display, ...bounds }: CalendarDatePickerProps & { display: NativeDisplay }) {
+  const { min, max } = calendarBounds(bounds);
+  const date = pickerDate(value);
+  if (!date) return <Text accessibilityLabel={label}>{value}</Text>;
   return (
-    <View className={'gap-2 ' + (className ?? '')}>
+    <View className={'w-full gap-1 ' + (className ?? '')}>
       <Text className="text-sm font-medium text-text">{label}</Text>
-      <DateTimePicker
-        value={calendarDateToLocalDate(value)}
+      <NativeDateTimePicker
+        value={date}
         mode="date"
-        display={display}
         presentation="inline"
-        minimumDate={minimumDate ? calendarDateToLocalDate(minimumDate) : undefined}
-        maximumDate={maximumDate ? calendarDateToLocalDate(maximumDate) : undefined}
+        display={display}
+        minimumDate={min ? pickerDate(min) : undefined}
+        maximumDate={max ? pickerDate(max) : undefined}
         accentColor={accentColor}
+        themeVariant={colorScheme}
+        disabled={disabled}
+        testID={testID}
         style={{ width: '100%' }}
-        onValueChange={(_, date) => {
-          const next = localCalendarDate(date);
-          if (next !== value && isCalendarDayAllowed(next, minimumDate, maximumDate)) onChange(next);
+        onValueChange={(_event, next) => {
+          const day = dayKey(next);
+          if (day !== value && allowedDay(day, min, max)) onChange(day);
+        }}
+      />
+    </View>
+  );
+}
+
+export function ExpoCalendarTimePicker({ value, onChange, label, disabled, testID, accentColor, colorScheme, display }: CalendarTimePickerProps & { display: NativeDisplay }) {
+  const date = pickerTime(value);
+  if (!date) return <Text accessibilityLabel={label}>{value}</Text>;
+  return (
+    <View className="w-full gap-1">
+      <Text className="text-sm font-medium text-text">{label}</Text>
+      <NativeDateTimePicker
+        value={date}
+        mode="time"
+        presentation="inline"
+        display={display}
+        accentColor={accentColor}
+        themeVariant={colorScheme}
+        disabled={disabled}
+        testID={testID}
+        onValueChange={(_event, next) => {
+          const time = timeKey(next);
+          if (time !== value && pickerTime(time)) onChange(time);
         }}
       />
     </View>

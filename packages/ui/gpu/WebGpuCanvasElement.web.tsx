@@ -1,14 +1,14 @@
 'use client';
+import { Canvas as DomCanvas } from '../html/elements.web';
 
-import { createElement, useImperativeHandle, type Ref } from 'react';
+import { useImperativeHandle, type Ref } from 'react';
 import { useInstanceStore } from '../use-instance-store';
 import type { GpuCanvasRef } from './types';
 
 /**
  * The web GPU surface: a plain canvas element that fills its parent, exposing
  * the same `getContext('webgpu')` handle as react-native-webgpu's native
- * Canvas. A canvas is the one non-semantic host the UI layer allows; it is
- * created with createElement because no semantic wrapper exists for it.
+ * Canvas. Canvas handles come from the shared browser platform implementation.
  *
  * react-native-webgpu's own web build is not used here: Next's Turbopack
  * resolves the relative imports inside its compiled lib/ to the native
@@ -27,9 +27,5 @@ export function WebGpuCanvasElement({ ref }: { ref?: Ref<GpuCanvasRef> }) {
   }));
   // GPU surface: sized by its parent, so the style is fixed geometry, not a token.
   const attach = (canvas: HTMLCanvasElement | null) => node.setState({ canvas });
-  return createElement('canvas', {
-    ref: attach,
-    'data-gpu-surface': 'webgpu',
-    style: { display: 'block', width: '100%', height: '100%' },
-  });
+  return <DomCanvas ref={attach} data-gpu-surface="webgpu" style={{ display: 'block', width: '100%', height: '100%' }} />;
 }

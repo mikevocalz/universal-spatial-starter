@@ -1,4 +1,5 @@
 'use client';
+import { Form, Paragraph, Button } from '@acme/ui/html/elements';
 // Loaded lazily by StripePayment.web.tsx. Mounts Stripe's Payment Element for
 // a PaymentIntent the commerce backend created. Card data goes from the
 // buyer's browser to Stripe inside Stripe's iframe; this code never sees it.
@@ -48,21 +49,21 @@ function PayForm({ returnUrl, onSubmitted, onFailed, scheme = 'light' }: StripeP
   const cta = semantic.cta[scheme];
   const onCta = semantic['on-cta'][scheme];
   return (
-    <form onSubmit={submit} data-testid="stripe-payment-form">
+    <Form onSubmit={submit} data-testid="stripe-payment-form">
       <PaymentElement options={{ layout: 'tabs' }} />
       {message === null ? null : (
-        <p role="alert" style={{ color: semantic.danger[scheme] }}>
+        <Paragraph role="alert" style={{ color: semantic.danger[scheme] }}>
           {message}
-        </p>
+        </Paragraph>
       )}
-      <button
+      <Button
         type="submit"
         disabled={stripe === null || busy}
         style={{ marginTop: 16, width: '100%', minHeight: 48, background: cta, color: onCta, border: 0, opacity: busy ? 0.6 : 1 }}
       >
         {busy ? 'Confirming…' : 'Pay'}
-      </button>
-    </form>
+      </Button>
+    </Form>
   );
 }
 

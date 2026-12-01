@@ -51,6 +51,7 @@ export const FigcaptionBase = dom('figcaption');
 export const AddressBase = dom('address');
 export const DetailsBase = dom<P & { open?: boolean }>('details');
 export const SummaryBase = dom('summary');
+export const OptionBase = dom<P & { value: string; disabled?: boolean; hidden?: boolean }>('option');
 export const FieldsetBase = dom<P & { disabled?: boolean; id?: string; 'aria-describedby'?: string }>('fieldset');
 export const LegendBase = dom<P & { id?: string }>('legend');
 export const SelectBase = (

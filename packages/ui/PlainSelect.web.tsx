@@ -2,7 +2,7 @@
 import { useId } from 'react';
 import { twMerge } from 'tailwind-merge';
 import { Text, View } from './tw';
-import { Select as PrimitiveSelect, Label } from './html';
+import { Select as PrimitiveSelect, Label, Option } from './html';
 import { NeonChevron } from './neon/NeonChevron';
 import { SelectIndicator } from './SelectIndicator';
 import { NEON_FIELD } from './cards/neon-field';
@@ -63,9 +63,9 @@ function KitSelect({
             'pr-16',
           )}
         >
-          {unmatched ? <option value={current} disabled hidden /> : null}
+          {unmatched ? <Option value={current} disabled hidden /> : null}
           {items.map((o, i) => (
-            <option key={`${o.value}-${i}`} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</option>
+            <Option key={`${o.value}-${i}`} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</Option>
           ))}
         </PrimitiveSelect>
         <SelectIndicator disabled={disabled}>

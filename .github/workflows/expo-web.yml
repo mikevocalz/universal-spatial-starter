@@ -1,0 +1,71 @@
+name: Expo web export
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  expo-web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter mobile exec expo export --platform web --source-maps --output-dir dist-web-ci
+      - name: Verify standalone Skia WASM assets survive export
+        working-directory: apps/mobile
+        run: |
+          set -eu
+          for dir in public/skia-wasm/*; do
+            test -d "$dir"
+            version="${dir##*/}"
+            for file in index.js skia-wasm.js skia-wasm.wasm LICENSE.md THIRD_PARTY_LICENSES.txt; do
+              test -s "$dir/$file"
+              cmp "$dir/$file" "dist-web-ci/skia-wasm/$version/$file"
+            done
+          done
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Install the Vulkan loader for Chromium's software renderer
+        run: sudo apt-get update && sudo apt-get install -y libvulkan1
+      - name: Verify real browser WebGPU pixels and capability fallback
+        run: |
+          set -o pipefail
+          xvfb-run --auto-servernum --server-args='-screen 0 1920x1200x24' node tooling/test-skia-expo-web.mjs 2>&1 | tee "$RUNNER_TEMP/skia-browser.log"
+      - name: Symbolicate browser failures against the actual export
+        if: failure()
+        run: |
+          node --input-type=module <<'JS'
+          import { existsSync, readFileSync } from 'node:fs';
+          import { SourceMap } from 'node:module';
+          import { resolve } from 'node:path';
+          const logPath = process.env.RUNNER_TEMP + '/skia-browser.log';
+          if (!existsSync(logPath)) process.exit(0);
+          const log = readFileSync(logPath, 'utf8');
+          const frames = new Set(log.match(/\/_expo\/static\/js\/web\/[^\s():]+\.js:\d+:\d+/g) ?? []);
+          for (const frame of frames) {
+            const [, name, line, column] = frame.match(/^(.*):(\d+):(\d+)$/);
+            const file = resolve('apps/mobile/dist-web-ci', '.' + name);
+            const sourceMap = file + '.map';
+            if (existsSync(sourceMap)) {
+              const mapped = new SourceMap(JSON.parse(readFileSync(sourceMap, 'utf8'))).findEntry(Number(line) - 1, Number(column) - 1);
+              console.log(frame, JSON.stringify(mapped));
+            }
+            if (existsSync(file)) {
+              const text = readFileSync(file, 'utf8').split('\n')[Number(line) - 1];
+              if (text) console.log('Generated context:', text.slice(Math.max(0, Number(column) - 160), Number(column) + 160));
+            }
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skia-browser-evidence
+          path: skia-browser-evidence/
+          if-no-files-found: ignore

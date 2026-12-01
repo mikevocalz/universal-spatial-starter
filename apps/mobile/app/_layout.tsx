@@ -2,7 +2,7 @@ import { Stack, useSegments, type ErrorBoundaryProps } from "expo-router";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { AnalyticsRoot } from "@acme/analytics/client";
+import { AnalyticsRoot } from "@acme/analytics/client/expo";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";

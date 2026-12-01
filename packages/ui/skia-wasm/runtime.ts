@@ -1,5 +1,5 @@
 /// <reference types="@webgpu/types" />
-import type { ModuleFactory, Skia, Surface } from 'skia-wasm';
+import type { Skia, Surface } from 'skia-wasm';
 
 /**
  * The skia-wasm build the copied assets come from. tooling/copy-skia-web-assets.mjs
@@ -11,6 +11,12 @@ export const SKIA_WASM_VERSION = '0.1.0';
 /** URL of the Emscripten module; skia-wasm.wasm is fetched from the same folder. */
 export function skiaWasmModuleUrl(base = '/skia-wasm'): string {
   return `${base}/${SKIA_WASM_VERSION}/skia-wasm.js`;
+}
+
+/** Resolve the standalone library beside its Emscripten module, against the page (not a bundle chunk). */
+export function skiaWasmAssetUrls(moduleUrl: string, pageUrl: string): { library: string; module: string } {
+  const module = new URL(moduleUrl, pageUrl);
+  return { library: new URL('index.js', module).href, module: module.href };
 }
 
 /**
@@ -89,18 +95,13 @@ export async function startSkiaWasm(options: StartOptions): Promise<SkiaWasmSess
   const { device, owned } = await acquireDevice(options);
   let sk: Skia;
   try {
-    const { Skia } = await import('skia-wasm');
-    sk = await Skia.init({
-      device,
-      // A factory, not the URL: skia-wasm would import() the URL from inside
-      // its own bundled module, which the bundler cannot leave alone.
-      module: (async () => {
-        const { default: create } = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ options.moduleUrl)) as {
-          default: ModuleFactory;
-        };
-        return create();
-      }) satisfies ModuleFactory,
-    });
+    // Serve the upstream ESM entry unbundled beside the module and wasm. Its
+    // own variable import(url) is otherwise rejected by Metro even if the
+    // factory branch is used. Expo, Next and Vite must leave this browser
+    // import alone; all three files are versioned and copied by postinstall.
+    const urls = skiaWasmAssetUrls(options.moduleUrl, document.baseURI);
+    const { Skia } = (await import(/* @metro-ignore */ /* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ urls.library)) as typeof import('skia-wasm');
+    sk = await Skia.init({ device, module: urls.module });
   } catch (error) {
     if (owned) device.destroy();
     throw new SkiaWasmUnavailable('init-failed', error);
