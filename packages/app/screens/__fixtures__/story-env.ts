@@ -6,7 +6,8 @@
 import type { Auth } from '@acme/auth';
 import { mocked, spyOn } from 'storybook/test';
 import { auth } from '../../account/auth-client';
-import { bagStore, checkoutStore, hydrateBag } from '../../storefront/bag';
+import { bagStore, hydrateBag } from '../../storefront/bag';
+import { checkoutStore } from '../../storefront/checkout';
 import { wishlistStore } from '../../storefront/wishlist';
 
 type Session = ReturnType<Auth['useSession']>;

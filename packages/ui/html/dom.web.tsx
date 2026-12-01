@@ -67,7 +67,7 @@ export const SelectBase = (
     'aria-describedby'?: string;
     'aria-busy'?: boolean;
     /** Data options for DOM hosts that cannot load the native UI runtime. */
-    options?: readonly { value: string; label: string; disabled?: boolean }[];
+    options?: readonly { value: string; label?: string; disabled?: boolean }[];
     id?: string;
     name?: string;
     required?: boolean;
@@ -83,7 +83,7 @@ export const SelectBase = (
         onValueChange?.(e.target.value);
       }}
     >
-      {options?.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
+      {options?.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label ?? option.value}</option>)}
       {children}
     </select>
   );

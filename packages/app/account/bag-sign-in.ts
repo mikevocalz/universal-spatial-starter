@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
-import { bagStore, checkoutStore, hydrateBag, setCommerceSignedIn } from '../storefront/bag';
+import { bagStore, hydrateBag, setCommerceSignedIn } from '../storefront/bag';
+import { checkoutStore } from '../storefront/checkout';
 import { resetWishlist } from '../storefront/wishlist';
 import { auth } from './auth-client';
 import { bagSessionAction } from './bag-session.ts';

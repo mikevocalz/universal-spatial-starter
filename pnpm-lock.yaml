@@ -706,6 +706,7 @@ overrides:
 
 patchedDependencies:
   '@better-auth/core@1.7.29': d30264139761c8c81f8e2f625f22da20d91ea3848487b43a90d36af491c26408
+  '@medusajs/js-sdk@2.23.1': 6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0
   '@rive-app/react-native@0.5.20-nitro-v1.0': f2deb5c70cb19d9f6870a32fc0506ba921e277ce357ec77b56e2013130158438
   better-call@1.4.6: 9d920be425b0c5ebcf190283ff4820c9eba480e6aaceaa508fe88a4768d2a58b
   expo-modules-autolinking@58.1.0: 1f99c5b8c1bd3c31b087cd6aec8ab356370da9f57411e5a9be01820c0f281c4d
@@ -838,7 +839,7 @@ importers:
         version: 2.23.1(@medusajs/cli@2.23.1(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
       '@medusajs/js-sdk':
         specifier: 'catalog:'
-        version: 2.23.1
+        version: 2.23.1(patch_hash=6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0)
       '@medusajs/locking-postgres':
         specifier: 'catalog:'
         version: 2.23.1(@medusajs/framework@2.23.1(@medusajs/cli@2.23.1(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7))
@@ -1783,7 +1784,7 @@ importers:
         version: link:../theme
       '@medusajs/js-sdk':
         specifier: 'catalog:'
-        version: 2.23.1
+        version: 2.23.1(patch_hash=6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0)
       '@stripe/react-stripe-js':
         specifier: 'catalog:'
         version: 7.1.0(@stripe/stripe-js@10.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -19355,7 +19356,7 @@ snapshots:
   '@medusajs/cloud@2.23.1(274388ee62f8cae74d75ae4917936304)':
     dependencies:
       '@medusajs/framework': 2.23.1(@medusajs/cli@2.23.1(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
-      '@medusajs/js-sdk': 2.23.1
+      '@medusajs/js-sdk': 2.23.1(patch_hash=6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0)
       '@tanstack/react-query': 5.107.1(@types/react@19.3.3)(react@19.3.1)
       dompurify: 3.4.17
     optionalDependencies:
@@ -19397,7 +19398,7 @@ snapshots:
       '@hookform/resolvers': 6.0.0(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.13.0))(ajv@8.13.0)(react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@medusajs/admin-shared': 2.23.1
       '@medusajs/icons': 2.23.1(react@19.3.1)
-      '@medusajs/js-sdk': 2.23.1
+      '@medusajs/js-sdk': 2.23.1(patch_hash=6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0)
       '@medusajs/ui': 4.3.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@radix-ui/react-dialog': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-dismissable-layer': 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -19491,7 +19492,7 @@ snapshots:
       '@babel/runtime': 8.1.4
       '@hookform/resolvers': 6.0.0(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.13.0))(ajv@8.13.0)(react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@medusajs/framework': 2.23.1(@medusajs/cli@2.23.1(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
-      '@medusajs/js-sdk': 2.23.1
+      '@medusajs/js-sdk': 2.23.1(patch_hash=6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0)
       '@tanstack/react-query': 5.107.1(@types/react@19.3.3)(react@19.3.1)
       '@uiw/react-json-view': 2.0.0-alpha.46(@babel/runtime@8.1.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       date-fns: 4.4.0
@@ -19637,7 +19638,7 @@ snapshots:
     dependencies:
       '@medusajs/framework': 2.23.1(@medusajs/cli@2.23.1(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
 
-  '@medusajs/js-sdk@2.23.1':
+  '@medusajs/js-sdk@2.23.1(patch_hash=6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0)':
     dependencies:
       fetch-event-stream: 0.1.6
       qs: 6.17.1

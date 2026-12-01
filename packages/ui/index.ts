@@ -141,3 +141,5 @@ export { treeshakeProbeUi } from './__treeshake-probe';
 
 export { CalendarDatePicker, CalendarTimePicker, type CalendarDatePickerProps, type CalendarTimePickerProps } from './CalendarDatePicker';
 export { dayKey as calendarDayKey, localAppointmentStart } from './CalendarDatePicker.types';
+
+export { CalendarMonthGrid } from './CalendarMonthGrid';

@@ -1,11 +1,12 @@
 'use client';
 import { Input, Label, Text } from './html/host.web';
-import { allowedDay, pickerTime, type CalendarDatePickerProps, type CalendarTimePickerProps } from './CalendarDatePicker.types';
+import { allowedDay, calendarBounds, pickerTime, type CalendarDatePickerProps, type CalendarTimePickerProps } from './CalendarDatePicker.types';
 export type { CalendarDatePickerProps, CalendarTimePickerProps } from './CalendarDatePicker.types';
 
-export function CalendarDatePicker({ value, onChange, label, min, max, disabled, testID }: CalendarDatePickerProps) {
+export function CalendarDatePicker({ value, onChange, label = 'Choose date', disabled, testID, className, ...bounds }: CalendarDatePickerProps) {
+  const { min, max } = calendarBounds(bounds);
   return (
-    <Label className="acme-admin acme-calendar-field">
+    <Label className={"acme-admin acme-calendar-field " + (className ?? "")}>
       <Text className="acme-title">{label}</Text>
       <Input className="acme-control" type="date" value={value} min={min} max={max} disabled={disabled} data-testid={testID}
         onChange={(event) => {

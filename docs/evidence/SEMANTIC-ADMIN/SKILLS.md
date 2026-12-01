@@ -6,3 +6,6 @@
 - Guard initially covers Payload admin TSX and Menu.web.tsx. Expand after auditing other packages; no blanket eslint suppression.
 - Required verification: pnpm --filter @acme/ui typecheck/lint/test; pnpm --filter @acme/payload typecheck/lint/test; pnpm --filter admin-vite build and browser checks (dark/light, keyboard, focus, legacy option mapping, role restrictions and real values). Check RSC serialization and stylesheet placement; inspect bundle for native and graphics imports. No tests or deployment were run from the connector.
 - Remaining: use the full shared styled Select and DataTable where the admin host can safely resolve their dependencies; consolidate the calendar branches; port editor/media code; expand semantic guard repository-wide. No merge until runtime checks.
+
+## CI remediation (Dec 1)
+Previous CI runs 46576318538 and 46576501453 failed on TS2430 (required label in the DOM option contract) and TS2882 (CSS side-effect import declarations). The option contract now permits omitted labels and renders the value fallback. The UI package declares CSS modules. This branch includes main at 945f92b4ec41863614fdfc71c7f35bb1ccbaaaf6, preserving PR #100's bundle-budget fixes and select exports. New CI evidence is still required.

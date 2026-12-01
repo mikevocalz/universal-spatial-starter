@@ -11,3 +11,6 @@ Expo references: https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacemen
 
 ### Semantic UI remediation
 PR #94 now incorporates the shared semantic admin host foundation from PR #99. CalendarDatePicker and AdminSchedule render through that existing UI package boundary; CSS owns static styling and only booking geometry remains dynamic. The raw JSX lint and AST regression guard covers both components. Review #99 before #94; both remain unmerged to main. Runtime, scheduling conflict handling and drag-to-reschedule remain unverified or unfinished. No calendar API consolidation or Medusa dependency/lockfile changes are claimed in this remediation.
+
+### Consolidated calendar contract
+PR #93's civil-date tests and month-grid UI are retained as CalendarMonthGrid. CalendarDatePicker and CalendarTimePicker keep the platform-native #94 implementation and host input. Canonical minimumDate/maximumDate and legacy min/max share one normalization function. No second picker package. Both #93 and #99 are incorporated into this branch's ancestry; #94 supersedes #93 for integration review. Scheduling writes, timezone disambiguation, and device verification remain separate gates.

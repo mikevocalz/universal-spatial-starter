@@ -1,0 +1,24 @@
+diff --git a/package.json b/package.json
+index a678f3b7ae7082f43c903ef8e0e0a3a04e943515..72bb3ac600d5187fc2c852735725213aee5dcbb0 100644
+--- a/package.json
++++ b/package.json
+@@ -1,13 +1,17 @@
+ {
+   "name": "@medusajs/js-sdk",
+   "version": "2.23.1",
+   "description": "SDK for the Medusa API",
+   "main": "dist/index.js",
+   "module": "dist/esm/index.js",
+   "types": "dist/index.d.ts",
+   "exports": {
+-    "import": "./dist/esm/index.js",
+-    "require": "./dist/index.js"
++    ".": {
++      "import": "./dist/esm/index.js",
++      "require": "./dist/index.js"
++    },
++    "./dist/esm/client.js": "./dist/esm/client.js",
++    "./dist/esm/store/index.js": "./dist/esm/store/index.js"
+   },
+   "repository": {
+     "type": "git",

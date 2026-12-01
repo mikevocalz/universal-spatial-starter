@@ -1,11 +1,19 @@
 /** Civil-day contract owned by the starter's @acme/ui workspace. Booking instants are adapter-owned. */
 export interface CalendarDatePickerProps {
-  value:string; onChange:(day:string)=>void; label:string; min?:string; max?:string;
+  value: string; onChange: (day: string) => void; label?: string;
+  minimumDate?: string; maximumDate?: string;
+  /** Backward-compatible bounds for PR #94 consumers. */
+  min?: string; max?: string;
+  today?: string; className?: string;
   disabled?:boolean; testID?:string; accentColor?:string; colorScheme?:'light'|'dark';
 }
 export interface CalendarTimePickerProps {
   value:string; onChange:(time:string)=>void; label:string; disabled?:boolean; testID?:string;
   accentColor?:string; colorScheme?:'light'|'dark';
+}
+/** Canonical bound names win if both spellings are supplied. */
+export function calendarBounds(props: Pick<CalendarDatePickerProps, 'min' | 'max' | 'minimumDate' | 'maximumDate'>) {
+  return { min: props.minimumDate ?? props.min, max: props.maximumDate ?? props.max };
 }
 export function dayKey(date:Date):string{
   return [String(date.getFullYear()).padStart(4,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
