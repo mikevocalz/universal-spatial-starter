@@ -11,6 +11,7 @@ test('Square consent uses a fixed sandbox origin, minimal default scope and no s
   const url = new URL(squareAuthorizationURL(config, state));
   assert.equal(url.origin, 'https://connect.squareupsandbox.com');
   assert.equal(url.searchParams.get('state'), state);
+  assert.equal(url.searchParams.get('session'), 'true');
   assert.equal(url.searchParams.get('scope'), 'MERCHANT_PROFILE_READ');
   assert.equal(url.searchParams.get('redirect_uri'), config.redirectUri);
   assert.equal(url.searchParams.has('client_secret'), false);
