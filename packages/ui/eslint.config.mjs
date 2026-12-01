@@ -1,4 +1,4 @@
-import { baseConfig } from '@acme/config/eslint/base.mjs';
+import { baseConfig, semanticJsxConfig } from '@acme/config/eslint/base.mjs';
 import { atAnyDepth, barrelRules } from '@acme/config/eslint/barrels.mjs';
 import {
   FORBID_BACKEND_DIRECT,
@@ -78,5 +78,6 @@ export default [
       ],
     },
   },
+  semanticJsxConfig(['Menu.web.tsx']),
   barrelRules({ packageDir: import.meta.dirname, grandfatheredBarrels, grandfatheredImports }),
 ];
