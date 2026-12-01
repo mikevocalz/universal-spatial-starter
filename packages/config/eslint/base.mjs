@@ -25,3 +25,19 @@ export function baseConfig(extraBoundaryPatterns = []) {
     { ignores: ['dist/**', 'node_modules/**', '*.config.js', '*.config.mjs'] },
   ]);
 }
+
+/** Start with migrated surfaces; expand file globs as the remaining debt is fixed.
+ * Preserve the base query-key restriction when adding the JSX restriction.
+ */
+export function semanticJsxConfig(files) {
+  return {
+    files,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: "Property[key.name='queryKey'] > ArrayExpression", message: 'Inline queryKey arrays are forbidden — use the domain key factory (<domain>.keys.ts).' },
+        { selector: ":matches(JSXOpeningElement, JSXSelfClosingElement) > JSXIdentifier[name=/^[a-z]/]", message: 'No raw HTML JSX here. Use @acme/ui or the semantic @acme/ui/html platform contract.' },
+      ],
+    },
+  };
+}
