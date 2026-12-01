@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from '../html/elements.web';
 import { use, useCallback, useRef, type ReactNode } from 'react';
 import { kineticMotion } from '@acme/theme';
 import { attachScrollTrigger } from 'kinetrell/web/gsap';
@@ -52,14 +53,14 @@ export function ScrollHero({ media, children, className, copyClassName }: Scroll
       reducedMotionBehavior={reducedRest['scroll-hero']}
       onTimeline={onTimeline}
     >
-      <div ref={section} className={`relative ${className ?? ''}`}>
+      <DomView ref={section} className={`relative ${className ?? ''}`}>
         <Motion.div target="media" aria-hidden className="pointer-events-none absolute inset-0">
           {media}
         </Motion.div>
         <Motion.div target="copy" className={`relative ${copyClassName ?? ''}`}>
           {children}
         </Motion.div>
-      </div>
+      </DomView>
     </GsapMotionProvider>
   );
 }
