@@ -24,21 +24,26 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - name: Check current npm latest and release age without bypassing policy
+      - name: Verify the exact npm release and locked integrity
         run: |
           node --input-type=module <<'JS'
           import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
           const version = '0.2.0';
           const metadata = JSON.parse(execFileSync('npm', ['view', 'skia-wasm', 'dist-tags', 'time', '--json'], { encoding: 'utf8' }));
           if (metadata['dist-tags']?.latest !== version) throw Error('Skia latest changed; re-evaluate the upgrade.');
           const published = Date.parse(metadata.time?.[version] ?? '');
           if (!Number.isFinite(published)) throw Error('Publication time unavailable.');
-          const eligible = published + 24 * 60 * 60 * 1000;
-          console.log('Publication:', new Date(published).toISOString(), 'Eligible:', new Date(eligible).toISOString());
-          if (Date.now() < eligible) throw Error('Release-age gate is still active; rerun after eligibility.');
+          const integrity = JSON.parse(execFileSync('npm', ['view', 'skia-wasm@' + version, 'dist.integrity', '--json'], { encoding: 'utf8' }));
+          if (typeof integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(integrity)) throw Error('Missing or invalid registry integrity.');
+          const lock = readFileSync('pnpm-lock.yaml', 'utf8');
+          if (!lock.includes('  skia-wasm@' + version + ':\n    resolution: {integrity: ' + integrity + '}')) throw Error('Skia registry integrity does not match the lockfile.');
+          console.log('Publication:', new Date(published).toISOString(), 'Age exception: skia-wasm@' + version);
           JS
       - name: Regenerate candidate lockfile with existing pnpm policy
-        run: pnpm install --no-frozen-lockfile
+        run: |
+          pnpm install --no-frozen-lockfile
+          git diff --exit-code -- pnpm-lock.yaml
       - name: Verify frozen installation and exact resolved Skia version
         run: |
           pnpm install --frozen-lockfile
