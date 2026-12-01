@@ -37,11 +37,13 @@ export type RoleSource =
 
 /** The Material 3 roles ATELIER sets, by `MaterialColors` key (`@expo/ui/jetpack-compose` colors.d.ts). */
 export const MATERIAL_ROLES = {
-  primary: 'cta',
-  onPrimary: 'on-cta',
+  // The Sample book's cta is a light sage block with ink on it, which is too
+  // light for a text button label; Material's primary is the sage ink.
+  primary: 'accent',
+  onPrimary: 'on-accent',
   primaryContainer: 'surface-sunken',
   onPrimaryContainer: 'text',
-  inversePrimary: { inverse: 'cta' },
+  inversePrimary: { inverse: 'accent' },
   secondary: 'accent',
   onSecondary: 'on-accent',
   secondaryContainer: 'surface-sunken',

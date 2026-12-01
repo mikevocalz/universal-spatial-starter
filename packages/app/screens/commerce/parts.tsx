@@ -12,7 +12,7 @@ import { moneyFromMedusa } from '../../storefront/product-detail';
 
 // The frame and pieces the bag, checkout and account commerce screens share.
 // Type and spacing follow the product page (docs/design/STORE-CONTRACT.md):
-// Archivo display for headings, the sans for reading, tabular figures for
+// Anybody Expanded display for headings, the sans for reading, tabular figures for
 // every amount, one filled button per screen.
 
 export const ACTION =

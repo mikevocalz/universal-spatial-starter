@@ -195,7 +195,10 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 
 | File (`packages/assets/fonts/`) | Source | Licence | sha256 |
 | --- | --- | --- | --- |
-| `Archivo-Variable.ttf`, `.woff2` | `ofl/archivo/Archivo[wdth,wght].ttf` in https://github.com/google/fonts at commit `6c70c829f09ea345d3590406693220ea35c6553f` (2021-02-04), Omnibus-Type's Archivo | SIL OFL 1.1, `OFL-archivo.txt` | ttf `3ac64452…0d6b`, woff2 `fd6aeacd…db96` |
+| `Anybody-Variable.ttf`, `.woff2` | `ofl/anybody/Anybody[wdth,wght].ttf` from https://github.com/google/fonts `main`, fetched 2026-12-01 (source sha256 `b184bd7e…b64c`), Etcetera Type's Anybody, cut at width 100 by `tooling/cut-anybody.py`. The store's reading, UI and price face since R13 | SIL OFL 1.1, `OFL-anybody.txt` | ttf `33032962…d704`, woff2 `11c21851…bb66` |
+| `AnybodyExpanded-Variable.ttf`, `.woff2` | Same source file, cut at width 150. The display face since R13 | SIL OFL 1.1 | ttf `3fca6dc5…4b92`, woff2 `dd86caad…20de` |
+| `IBMPlexMono-Regular.ttf`, `.woff2`, `IBMPlexMono-Medium.ttf`, `.woff2` | `ofl/ibmplexmono/IBMPlexMono-{Regular,Medium}.ttf` from https://github.com/google/fonts `main`, fetched 2026-12-01 (source sha256 `6a3412f0…af46`, `a9b4c49b…6755`), subset to Latin by `tooling/cut-anybody.py`. The specification line since R13 | SIL OFL 1.1, `OFL-ibm-plex-mono.txt` | ttf `ff0f7c7c…462e`, `85546b53…f463` |
+| `Archivo-Variable.ttf`, `.woff2` | `ofl/archivo/Archivo[wdth,wght].ttf` in https://github.com/google/fonts at commit `6c70c829f09ea345d3590406693220ea35c6553f` (2021-02-04), Omnibus-Type's Archivo. No longer loaded since R13; kept for `tooling/cut-archivo.py` | SIL OFL 1.1, `OFL-archivo.txt` | ttf `3ac64452…0d6b`, woff2 `fd6aeacd…db96` |
 | `ArchivoExpanded-Variable.ttf`, `.woff2` | Same source file | SIL OFL 1.1 | ttf `60a54e4c…58aa`, woff2 `df73f25c…dfee` |
 | `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it since W1 | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
 | `directions/Anybody-Variable.woff2` | `@fontsource-variable/anybody@5.3.0`, `files/anybody-latin-standard-normal.woff2` (wdth 50 to 150, wght 100 to 900). Loaded only on the labs route `/labs/directions/a` | SIL OFL 1.1, `directions/OFL-anybody.txt` | `041c6756…2354` |

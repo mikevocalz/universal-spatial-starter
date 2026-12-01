@@ -11,14 +11,26 @@
 /* ATELIER's family: the web app loads these via next/font; storybook (vite)
    needs plain @font-face pointing at the shared assets package. */
 @font-face {
-  font-family: 'Archivo Expanded';
-  src: url('../../packages/assets/fonts/ArchivoExpanded-Variable.woff2') format('woff2');
+  font-family: 'Anybody Expanded';
+  src: url('../../packages/assets/fonts/AnybodyExpanded-Variable.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Archivo';
-  src: url('../../packages/assets/fonts/Archivo-Variable.woff2') format('woff2');
+  font-family: 'Anybody';
+  src: url('../../packages/assets/fonts/Anybody-Variable.woff2') format('woff2');
   font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../../packages/assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../../packages/assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
+  font-weight: 500;
   font-display: swap;
 }

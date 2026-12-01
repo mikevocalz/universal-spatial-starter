@@ -18,7 +18,7 @@ const kitTheme = create({
   appBorderColor: '#D6D4CC',
   appBorderRadius: 0,
 
-  fontBase: "'Archivo', system-ui, -apple-system, sans-serif",
+  fontBase: "'Anybody', system-ui, -apple-system, sans-serif",
 
   textColor: '#1B1E1A',
   textMutedColor: '#585E55',

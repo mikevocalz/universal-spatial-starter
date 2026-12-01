@@ -111,8 +111,10 @@ const config: ExpoConfig & { newArchEnabled: true } = {
       'expo-font',
       {
         fonts: [
-          '../../packages/assets/fonts/Archivo-Variable.ttf',
-          '../../packages/assets/fonts/ArchivoExpanded-Variable.ttf',
+          '../../packages/assets/fonts/Anybody-Variable.ttf',
+          '../../packages/assets/fonts/AnybodyExpanded-Variable.ttf',
+          '../../packages/assets/fonts/IBMPlexMono-Regular.ttf',
+          '../../packages/assets/fonts/IBMPlexMono-Medium.ttf',
         ],
       },
     ],

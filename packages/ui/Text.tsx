@@ -20,8 +20,8 @@ import { TYPE_SCALE_TV } from './type-scale';
  * `md` is 768dp — the kit's REGULAR_MIN_WIDTH, where a layout stops being
  * phone-shaped.
  *
- * Kit type: display, title and heading set in the display face (Archivo
- * Expanded); body, caption and label stay in Archivo at normal width, which
+ * Kit type: display, title and heading set in the display face (Anybody
+ * Expanded); body, caption and label stay in Anybody at normal width, which
  * reads better at length than the expanded cut.
  */
 const VARIANT_SIZE = {

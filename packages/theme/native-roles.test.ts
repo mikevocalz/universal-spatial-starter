@@ -36,8 +36,8 @@ test('every Material role is a MaterialColors key, and only scrim and *Fixed are
 test('overrides resolve each role to its token in #RRGGBBAA form', () => {
   for (const scheme of ['light', 'dark'] as const) {
     const o = materialColorOverrides(scheme);
-    assert.equal(o.primary, `${semantic.cta[scheme].toUpperCase()}FF`);
-    assert.equal(o.onPrimary, `${semantic['on-cta'][scheme].toUpperCase()}FF`);
+    assert.equal(o.primary, `${semantic.accent[scheme].toUpperCase()}FF`);
+    assert.equal(o.onPrimary, `${semantic['on-accent'][scheme].toUpperCase()}FF`);
     assert.equal(o.surface, `${semantic['surface-raised'][scheme].toUpperCase()}FF`);
     for (const [role, hex] of Object.entries(o)) assert.match(hex, /^#[0-9A-F]{8}$/, `${scheme} ${role}`);
     const sw = swiftUIColors(scheme);
@@ -60,8 +60,8 @@ test('every role resolves per scheme, so neither scheme is forced on the other',
 });
 
 test('inverse roles take the other scheme; per-scheme roles keep Material container order', () => {
-  assert.deepEqual(roleToken(MATERIAL_ROLES.inversePrimary, 'light'), { token: 'cta', scheme: 'dark' });
-  assert.equal(roleHex(MATERIAL_ROLES.inversePrimary, 'dark'), semantic.cta.light);
+  assert.deepEqual(roleToken(MATERIAL_ROLES.inversePrimary, 'light'), { token: 'accent', scheme: 'dark' });
+  assert.equal(roleHex(MATERIAL_ROLES.inversePrimary, 'dark'), semantic.accent.light);
   // Lowest is the lightest container in light and the darkest in dark.
   assert.equal(roleHex(MATERIAL_ROLES.surfaceContainerLowest, 'light'), semantic['surface-raised'].light);
   assert.equal(roleHex(MATERIAL_ROLES.surfaceContainerLowest, 'dark'), semantic['surface-sunken'].dark);
