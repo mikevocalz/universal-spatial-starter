@@ -1,7 +1,8 @@
 // The storefront seed, following the ecommerce template's src/endpoints/seed
 // (templates/ecommerce at 9402c41): materials, photographs, the asset pack's
 // 50 products and the home page. Idempotent: every record is looked up by its
-// natural key first, so running it twice changes nothing.
+// natural key first, so running it twice changes nothing. The route pages
+// for B4 to B7 are in ./route-bentos.ts.
 //
 // Products come from Medusa (Prompt 3, M1): Medusa's catalog seed creates
 // them, the sync writes a draft document for each, and this seed attaches
@@ -22,6 +23,7 @@ import type { Payload } from 'payload';
 import { type ImageKey } from '@acme/assets/images/keys';
 import { SEED_PRODUCTS, type SeedProduct } from '@acme/assets/seed/catalog';
 import { homeCopy } from '@acme/app/storefront/copy/home';
+import { ROUTE_BENTO_PAGES, routePageData } from './route-bentos.ts';
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets');
 
@@ -264,6 +266,14 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
       } as never,
       overrideAccess: true,
     });
+    created.pages++;
+  }
+
+  // B4 to B7: one page per route, each holding its bento. They need no
+  // product, so they are written on the first run whatever the sync has done.
+  for (const page of ROUTE_BENTO_PAGES) {
+    if (await findOne('pages', 'slug', page.slug)) continue;
+    await payload.create({ collection: 'pages' as never, data: (await routePageData(page, bundled)) as never, overrideAccess: true });
     created.pages++;
   }
 

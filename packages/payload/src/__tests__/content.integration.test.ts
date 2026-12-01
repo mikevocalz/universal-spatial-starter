@@ -139,7 +139,7 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     const { seedContent } = await import('../seed/content.ts');
     // No Medusa here, so the seed writes the product documents itself.
     const first = await seedContent(payload, { catalogPhotos: false, products: 'create' });
-    assert.deepEqual(first, { media: 24, materials: 12, products: 50, attached: 0, waiting: 0, pages: 1 });
+    assert.deepEqual(first, { media: 24, materials: 12, products: 50, attached: 0, waiting: 0, pages: 5 });
     await staff('merchandiser');
     await staff('designer');
     await staff('customer');
@@ -482,6 +482,40 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     assert.deepEqual(await schema(), [false, false, false]);
     for (const migration of path) await migration.up({ db: drizzle, payload, req: {} } as never);
     assert.deepEqual(await schema(), [true, true, true]);
+  });
+
+  it('serves the seeded route pages with their bento modules bound to sources', async () => {
+    const found = await payload.find({ collection: 'pages' as never, where: { slug: { in: ['spaces', 'showroom', 'account', 'studio-plus'] } }, depth: 2, overrideAccess: false });
+    const bySlug = new Map((found.docs as { slug: string }[]).map((doc) => [doc.slug, doc]));
+    const expected = { spaces: 'room-latest', showroom: 'showroom-room', account: 'order-current', 'studio-plus': 'editorial' } as const;
+    for (const [slug, lead] of Object.entries(expected)) {
+      const view = pageView(bySlug.get(slug), 'app');
+      const bento = view?.sections[0];
+      assert.equal(bento?.kind, 'bento', slug);
+      if (bento?.kind !== 'bento') continue;
+      assert.equal(bento.modules.find((m) => m.dominant)?.binding.source, lead, slug);
+      assert.equal(bento.modules.length, 5, slug);
+    }
+  });
+
+  it('rolls the bento sources migration down and up again', async () => {
+    const { migrations } = await import('../migrations/index.ts');
+    const migration = migrations.find((m) => m.name.endsWith('_bento_sources'))!;
+    const drizzle = (payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<{ rows: { n: number }[] }> } }).drizzle;
+    const { sql } = await import('@payloadcms/db-postgres');
+    const columns = async () =>
+      Number(
+        (
+          await drizzle.execute(
+            sql`SELECT count(*)::int AS n FROM information_schema.columns WHERE table_schema = 'payload' AND table_name IN ('pages_blocks_bento_modules', '_pages_v_blocks_bento_modules') AND column_name IN ('source', 'source_position', 'compact_order', 'product_id')`,
+          )
+        ).rows[0]?.n,
+      );
+    assert.equal(await columns(), 8);
+    await migration.down({ db: drizzle, payload, req: {} } as never);
+    assert.equal(await columns(), 0);
+    await migration.up({ db: drizzle, payload, req: {} } as never);
+    assert.equal(await columns(), 8);
   });
 
   it('rolls the M1 and W5 migrations down and up again', async () => {
