@@ -50,7 +50,8 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "resend": "catalog:",
-    "stripe": "catalog:"
+    "stripe": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@acme/analytics": "workspace:*",
