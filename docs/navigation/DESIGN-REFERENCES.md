@@ -1,0 +1,3 @@
+# Design references
+
+[DWR upholstery](https://www.dwr.com/guide-to-sofas-and-sectionals.html?lang=en_US) and [DWR delivery](https://www.dwr.com/customerservice-shipping-delivery.html?lang=en_US) support separating product configuration from fulfillment promises. [IKEA Kreativ](https://www.ikea.com/us/en/customer-service/knowledge/articles/e308d20e-895e-47ce-9aba-2f30c0d98a75.html) and [Shapr3D](https://support.shapr3d.com/hc/en-us/articles/7873882619548-Adaptive-user-interface) support keeping spatial affordances contextual. See [existing reviewed examples](../design/mobbin) and the [evidence ledger](../evidence/atelier-navigation/IMPLEMENTATION.md) for the fresh search scope.

@@ -16,3 +16,13 @@
 ## Gates still open
 
 **NOT VERIFIED:** a full role-by-role signoff, all named designer/agency references, the complete Mobbin quota, end-to-end release builds, hardware, screen readers, dynamic type, measured performance, all contextual toolbars, and the final interactive acceptance matrix. Toolkit aliases, reference names and device inventory are not proof they were used. No merges, releases or paid tooling were used.
+
+## Independent review
+
+The read-only adversarial pass found three source-level regressions. All three were addressed before opening the code draft:
+
+1. Selecting a rail destination from a pushed screen could append a second tabs navigator. The shell now targets the original tab navigator and closes the overlay. Focused tests assert the targeted actions and no reset of the selected tab.
+2. Menu could displace visible Back on pushed Account, Inbox and Showroom roots. The pushed roots now supply Back and keep Menu at the primary surface.
+3. The web index ignored the private labs override. It now uses the same labs flag as the shell, while regular production redirects to Home.
+
+Source review fixes are not a substitute for VoiceOver or rendered Back and rotation checks.
