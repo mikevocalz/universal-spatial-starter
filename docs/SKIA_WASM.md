@@ -46,7 +46,9 @@ Lifecycle:
 
 ## Assets
 
-`tooling/copy-skia-web-assets.mjs` runs on `postinstall`. It copies `skia-wasm.js` and `skia-wasm.wasm` from the installed package into `apps/{web,storybook,mobile}/public/skia-wasm/<version>/`, together with `LICENSE.md` and `THIRD_PARTY_LICENSES.txt` (Skia and Dawn). It removes any other version's folder, so a page never pairs a new library with an old module. The folders are generated and git-ignored.
+`tooling/copy-skia-web-assets.mjs` runs on `postinstall`. It copies `index.js`, `skia-wasm.js` and `skia-wasm.wasm` from the installed package into `apps/{web,storybook,mobile}/public/skia-wasm/<version>/`, together with `LICENSE.md` and `THIRD_PARTY_LICENSES.txt` (Skia and Dawn). It removes any other version's folder, so a page never pairs a new library with an old module. The folders are generated and git-ignored.
+
+The browser imports `index.js` directly from that versioned public directory (using Metro, Webpack, Turbopack and Vite ignore comments), so the upstream library's variable Emscripten import never enters the bundler. Expo web exports must contain all three files unchanged. The same loader serves Next and Storybook; no native runtime import is introduced.
 
 ## Version policy
 

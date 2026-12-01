@@ -20,6 +20,8 @@ test('personal keys and plain-http hosts are errors', () => {
 test('sensitive routes match concrete paths and ignore route groups', () => {
   assert.equal(sensitiveReason('/checkout'), 'payment');
   assert.equal(sensitiveReason('/orders/123?x=1'), 'account');
+  assert.equal(sensitiveReason('/track'), 'account');
+  assert.equal(sensitiveReason('/track/123'), 'account');
   assert.equal(sensitiveReason('/(tabs)/account'), 'account');
   assert.equal(sensitiveReason('/(tabs)/account/privacy'), 'account');
   assert.equal(sensitiveReason('/products/oak/ar'), 'camera');

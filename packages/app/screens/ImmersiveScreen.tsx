@@ -11,7 +11,7 @@ import { ActionButton, Panel, ScreenFrame } from './parts';
 const ORBIT_PARAMS = { speed: 0.125 };
 
 const orbitFallback = (
-  <View aria-hidden className="absolute inset-0 items-center justify-center">
+  <View testID="skia-orbit-fallback" aria-hidden className="absolute inset-0 items-center justify-center">
     <View style={{ width: '80%', aspectRatio: 1 }} className="absolute rounded-full border border-royal-500/20" />
     <View style={{ width: '55%', aspectRatio: 1 }} className="absolute rounded-full border border-carolina-400/30" />
     <View className="h-16 w-16 items-center justify-center border border-royal-300 bg-royal-500/20 shadow-glow-royal">
