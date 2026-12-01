@@ -57,10 +57,10 @@ export function createSquarePostgresStore(
 ): SquareConnectionStore {
   const namespace = JSON.stringify([config.environment, config.clientId]);
   const binding = (organizationId: string, merchantId: string) => ['square-credentials-v1', namespace, organizationId, merchantId];
-  function decode(row: Row): SquareConnection {
+  function decode(row: Row, decrypt = true): SquareConnection {
     const value = connectionRow.parse(row);
     let token: SquareToken | null = null;
-    if (value.state === 'active') {
+    if (value.state === 'active' && decrypt) {
       if (!value.encrypted_token) throw new Error('Missing Square credentials');
       token = tokenSchema.parse(JSON.parse(cipher.open(value.encrypted_token, binding(value.organization_id, value.merchant_id))));
       if (token.merchant_id !== value.merchant_id) throw new Error('Square merchant binding mismatch');
@@ -74,13 +74,13 @@ export function createSquarePostgresStore(
   async function lock(tx: SquareSql, kind: string, id: string) {
     await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [JSON.stringify([namespace, kind, id])]);
   }
-  async function load(tx: SquareSql, organizationId: string, forUpdate = false) {
+  async function load(tx: SquareSql, organizationId: string, forUpdate = false, decrypt = true) {
     const result = await tx.query(
       'SELECT * FROM square_merchant_connection WHERE namespace = $1 AND organization_id = $2' + (forUpdate ? ' FOR UPDATE' : ''),
       [namespace, organizationId],
     );
     const row = result.rows[0];
-    return row ? decode(row) : null;
+    return row ? decode(row, decrypt) : null;
   }
   async function write(tx: SquareSql, value: SquareConnection) {
     const encrypted = value.state === 'active' && value.token
@@ -125,7 +125,7 @@ export function createSquarePostgresStore(
       await database.transaction(async (tx) => {
         await lock(tx, 'organization', value.organizationId);
         await lock(tx, 'merchant', value.merchantId);
-        const current = await load(tx, value.organizationId, true);
+        const current = await load(tx, value.organizationId, true, false);
         if (current && (current.authorizedAt >= value.authorizedAt ||
           (current.state === 'active' && current.merchantId !== value.merchantId))) {
           throw new Error('Square connection changed; restart authorization');
@@ -141,6 +141,12 @@ export function createSquarePostgresStore(
       });
     },
     get: (organizationId) => load(database, organizationId),
+    async getMetadata(organizationId) {
+      const connection = await load(database, organizationId, false, false);
+      if (!connection) return null;
+      const { token: _token, ...metadata } = connection;
+      return metadata;
+    },
     async mutate(organizationId, update) {
       return database.transaction(async (tx) => {
         await lock(tx, 'organization', organizationId);

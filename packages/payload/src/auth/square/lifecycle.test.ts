@@ -193,7 +193,7 @@ test('signed revocation uses the raw body, rejects forged events and tolerates d
   const signatureKey = 'webhook-test-key';
   const handler = createSquareWebhookHandler({ store: f.store, notificationURL, signatureKey });
   const raw = JSON.stringify({ type: 'oauth.authorization.revoked', merchant_id: token.merchant_id,
-    event_id: 'event-1', created_at: '2026-12-01T01:00:00Z' });
+    event_id: 'event-1', created_at: '2026-12-01T01:00:00Z', data: { object: { revocation: { revoked_at: '2026-12-01T00:30:00Z' } } } });
   const sign = (body: string) => createHmac('sha256', signatureKey).update(notificationURL).update(body).digest('base64');
   const req = (body: string, signature: string) => new Request(notificationURL, { method: 'POST', body,
     headers: { 'x-square-hmacsha256-signature': signature } });
@@ -223,17 +223,31 @@ test('getAccessToken refreshes only when due', async () => {
   await f.service.getAccessToken(actor.organizationId, []);
   assert.equal(f.refreshCount(), 1);
 });
-test('disconnect clears the local token when Square no longer knows the grant', async () => {
+test('failed revoke preserves credentials and can be retried after fixing client authorization', async () => {
+  for (const status of [401, 403, 404, 500]) {
+    const f = fixture();
+    await f.connect();
+    f.setRevokeStatus(status);
+    await assert.rejects(f.service.disconnect(actor));
+    assert.equal((await f.store.get(actor.organizationId))?.state, 'active');
+    assert.equal((await f.store.get(actor.organizationId))?.token?.refresh_token, token.refresh_token);
+    f.setRevokeStatus(200);
+    assert.deepEqual(await f.service.disconnect(actor), { connected: false });
+    assert.equal((await f.store.get(actor.organizationId))?.token, null);
+  }
+});
+
+test('delayed signed revocation cannot invalidate consent newer than revoked_at', async () => {
   const f = fixture();
   await f.connect();
-  f.setRevokeStatus(404);
-  assert.deepEqual(await f.service.disconnect(actor), { connected: false });
-  const stored = await f.store.get(actor.organizationId);
-  assert.equal(stored?.state, 'disconnected');
-  assert.equal(stored?.token, null);
-  const g = fixture();
-  await g.connect();
-  g.setRevokeStatus(500);
-  await assert.rejects(g.service.disconnect(actor));
-  assert.equal((await g.store.get(actor.organizationId))?.state, 'active');
+  const notificationURL = 'https://merchant.example.test/webhooks/square';
+  const signatureKey = 'webhook-test-key';
+  const handler = createSquareWebhookHandler({ store: f.store, notificationURL, signatureKey });
+  const raw = JSON.stringify({ type: 'oauth.authorization.revoked', merchant_id: token.merchant_id,
+    event_id: 'delayed', created_at: '2026-12-01T00:01:00Z', data: { object: { revocation: { revoked_at: '2026-11-30T23:59:00Z' } } } });
+  const sign = (value: string) => createHmac('sha256', signatureKey).update(notificationURL).update(value).digest('base64');
+  const req = (value: string) => new Request(notificationURL, { method: 'POST', body: value, headers: { 'x-square-hmacsha256-signature': sign(value) } });
+  assert.equal((await handler(req(JSON.stringify({ type: 'oauth.authorization.revoked', merchant_id: token.merchant_id, event_id: 'missing', created_at: '2026-12-01T00:01:00Z' })))).status, 400);
+  assert.equal((await handler(req(raw))).status, 204);
+  assert.equal((await f.store.get(actor.organizationId))?.state, 'active');
 });

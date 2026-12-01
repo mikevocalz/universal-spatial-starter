@@ -50,6 +50,7 @@ test('checks merchant and application identity during introspection', async () =
     return Response.json({ ...token, client_id: 'different-app', scopes: ['MERCHANT_PROFILE_READ'] });
   };
   await assert.rejects(inspectSquareToken(config, token, mock), /identity mismatch/);
+  await assert.rejects(inspectSquareToken(config, token, async () => Response.json({ ...token, client_id: config.clientId, merchant_id: 'different-merchant', scopes: ['MERCHANT_PROFILE_READ'] })), /identity mismatch/);
 });
 test('disconnect uses Square Client authorization and revokes the whole grant', async () => {
   await revokeSquareMerchant(config, token.merchant_id, async (input, init) => {

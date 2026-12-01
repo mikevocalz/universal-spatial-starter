@@ -3,7 +3,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import pg from 'pg';
 import { squarePostgresDatabase } from '../auth/square/postgres.ts';
-import { squarePoolAdapter } from './database.ts';
+import { squareHostDatabase, squarePoolAdapter } from './database.ts';
 import { migrateSquareHost } from './migration.ts';
 
 const source = process.env.SQUARE_TEST_DATABASE_URL;
@@ -25,7 +25,7 @@ test('mounted Square host: isolated PostgreSQL grants, session authority, raw we
   serviceURL.username = role;
   serviceURL.password = password;
   const owner = new pg.Pool({ connectionString: ownerURL.href });
-  const restricted = new pg.Pool({ connectionString: serviceURL.href });
+  const restricted = new pg.Pool({ connectionString: serviceURL.href, max: 1, connectionTimeoutMillis: 2000, options: '-c search_path=square_private,pg_catalog' });
   const origin = 'https://square-host.test';
   const authPath = '/payload-api/auth';
   const square = authPath + '/square';
@@ -66,6 +66,12 @@ test('mounted Square host: isolated PostgreSQL grants, session authority, raw we
     await payload.db.migrate({ migrations: migrations as never });
     await migrateSquareHost(squarePostgresDatabase(squarePoolAdapter(owner)), role);
     await migrateSquareHost(squarePostgresDatabase(squarePoolAdapter(owner)), role);
+    const scoped = squareHostDatabase(restricted);
+    await scoped.transaction(async (tx) => {
+      const outside = await scoped.query('SELECT pg_backend_pid() AS pid');
+      const inside = await tx.query('SELECT pg_backend_pid() AS pid');
+      assert.equal(outside.rows[0]?.pid, inside.rows[0]?.pid);
+    });
     const { handlePayloadRequest } = await import('../handler.ts');
     type Jar = Map<string, string>;
     async function call(path: string, opts: { body?: unknown; raw?: string; jar?: Jar; headers?: Record<string, string> } = {}) {
@@ -121,7 +127,7 @@ test('mounted Square host: isolated PostgreSQL grants, session authority, raw we
     assert.equal(new URL(denied.headers.get('location')!).searchParams.get('square'), 'denied');
     const replay = await call(callback, { jar: seller.jar });
     assert.equal(new URL(replay.headers.get('location')!).searchParams.get('square'), 'failed');
-    const raw = JSON.stringify({ type: 'oauth.authorization.revoked', merchant_id: 'fixture-merchant', event_id: 'fixture-event', created_at: new Date().toISOString() });
+    const raw = JSON.stringify({ type: 'oauth.authorization.revoked', merchant_id: 'fixture-merchant', event_id: 'fixture-event', created_at: new Date().toISOString(), data: { object: { revocation: { revoked_at: new Date().toISOString() } } } });
     const signature = createHmac('sha256', signingKey).update(origin + webhookPath).update(raw).digest('base64');
     assert.equal((await call(webhookPath, { raw })).status, 401);
     for (let i = 0; i < 2; i++) assert.equal((await call(webhookPath, { raw, headers: { 'x-square-hmacsha256-signature': signature } })).status, 204);

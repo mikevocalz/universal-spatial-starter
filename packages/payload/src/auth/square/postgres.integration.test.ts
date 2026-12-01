@@ -134,6 +134,17 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     assert.equal((await store.get('org-a'))?.merchantId, 'merchant-a');
   });
 
+  await t.test('reconnection replaces inaccessible ciphertext without weakening identity guards', async () => {
+    await store.connect(connection('key-recovery', 'merchant-recovery'));
+    const rotated = createSquarePostgresStore(db, config, createSquareTokenCipher({ activeKeyId: 'new-key', keys: { 'new-key': new Uint8Array(32).fill(7) } }));
+    await assert.rejects(rotated.get('key-recovery'), /decrypt/);
+    assert.equal((await rotated.getMetadata?.('key-recovery'))?.merchantId, 'merchant-recovery');
+    const later = new Date(now.getTime() + 1000);
+    await assert.rejects(rotated.connect(connection('key-recovery', 'different-merchant', later)), /changed/);
+    await rotated.connect(connection('key-recovery', 'merchant-recovery', later));
+    assert.equal((await rotated.get('key-recovery'))?.token?.refresh_token, 'fake-refresh-token');
+  });
+
   await t.test('revocation is idempotent, erases tokens and cannot overwrite newer consent', async () => {
     const revokedAt = new Date(now.getTime() + 3000);
     const event = { eventId: 'evt-1', merchantId: 'merchant-a', createdAt: revokedAt };

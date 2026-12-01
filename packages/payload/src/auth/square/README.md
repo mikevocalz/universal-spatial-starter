@@ -43,7 +43,10 @@ flag is trusted. Only owner/admin are accepted by the helper by default.
 2. Apply schema.sql with the host's reviewed PostgreSQL migration process in
    a private schema. Give only the service DB role access; never expose these
    tables via Payload REST/GraphQL or public database APIs. Use a pg-compatible
-   pool with transactions (not statement pooling).
+   pool with transactions (not statement pooling). Set a fixed private-schema
+   search_path on every connection of the dedicated Square pool, for example
+   pg Pool options '-c search_path=square_private,pg_catalog'. Do not use
+   this restricted pool as the Better Auth main database.
 3. Load a 32-byte AES key from a server secret manager; configure a versioned
    keyring. Never put the key, Square secret, or merchant tokens into public
    environment variables, logs, telemetry or client bundles.
@@ -77,7 +80,7 @@ these server-only names (listed in the root `.env.example`):
 | `SQUARE_APPLICATION_ID` | `config.clientId` |
 | `SQUARE_APPLICATION_SECRET` | `config.clientSecret` |
 | `SQUARE_REDIRECT_URI` | `config.redirectUri` (ends in `/square/callback`) |
-| `SQUARE_TOKEN_KEYS` | `keyring.keys`: JSON of key id to base64 32-byte key |
+| `SQUARE_TOKEN_KEYS` | JSON of key id to base64 string; decode each with `Buffer.from(value, 'base64')`, verify exactly 32 bytes, pass the resulting Uint8Array map as `keyring.keys` |
 | `SQUARE_TOKEN_ACTIVE_KEY_ID` | `keyring.activeKeyId` |
 | `SQUARE_WEBHOOK_SIGNATURE_KEY` | webhook `signatureKey` |
 | `SQUARE_WEBHOOK_NOTIFICATION_URL` | webhook `notificationURL` (exact registered HTTPS URL) |
@@ -94,10 +97,11 @@ import {
 } from '@acme/payload/square/server';
 
 // All inputs below must be provided by the host's server configuration:
-// pool: pg-compatible connection pool; lookupMembership: authoritative DB lookup;
+// squarePool: dedicated private-schema pg pool; pool: primary auth database;
+// lookupMembership: authoritative DB lookup;
 // config: environment, clientId, clientSecret, redirectUri, allowedScopes;
 // keyring: activeKeyId and keys; returnURL: same-origin settings page.
-const store = createSquarePostgresStore(squarePostgresDatabase(pool), config,
+const store = createSquarePostgresStore(squarePostgresDatabase(squarePool), config,
   createSquareTokenCipher(keyring));
 const options = {
   config, store, returnURL,
@@ -206,3 +210,5 @@ The [dedicated CI run](https://github.com/mikevocalz/universal-spatial-starter/a
 passed 27 Square tests with no skips, including isolation, concurrency, rollback
 and revocation against a disposable PostgreSQL database. The provider fixtures
 are mocked: Square Sandbox and host mount verification are still outstanding.
+
+A failed revoke request (including general 401, 403 or 404) does not confirm grant removal. Retain credentials for a retry; only confirmed successful revocation or a verified full-grant webhook clears them. Webhook revocation ordering uses the provider's `data.object.revocation.revoked_at`, not delivery creation time. See [Square RevokeToken](https://developer.squareup.com/reference/square/o-auth/revoke-token) and [revocation webhook](https://developer.squareup.com/reference/square/o-auth-api/webhooks/oauth.authorization.revoked).

@@ -7,6 +7,7 @@ const revokeEvent = z.object({
   merchant_id: z.string().min(1),
   event_id: z.string().min(1),
   created_at: z.iso.datetime({ offset: true }),
+  data: z.object({ object: z.object({ revocation: z.object({ revoked_at: z.iso.datetime({ offset: true }) }) }) }),
 });
 
 /** Validate the exact subscription URL and unmodified bytes, not parsed JSON. */
@@ -60,7 +61,7 @@ export function createSquareWebhookHandler(options: {
     const event = revokeEvent.safeParse(payload);
     if (!event.success) return new Response(null, { status: 400 });
     try {
-      await options.store.recordRevocation({ eventId: event.data.event_id, merchantId: event.data.merchant_id, createdAt: new Date(event.data.created_at) });
+      await options.store.recordRevocation({ eventId: event.data.event_id, merchantId: event.data.merchant_id, createdAt: new Date(event.data.data.object.revocation.revoked_at) });
     } catch {
       // Return a retryable response; never acknowledge an uncommitted revocation.
       return new Response(null, { status: 503 });

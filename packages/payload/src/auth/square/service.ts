@@ -44,7 +44,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     return now.getTime() - connection.refreshedAt.getTime() >= REFRESH_INTERVAL_MS ||
       connection.expiresAt.getTime() - now.getTime() <= REFRESH_BEFORE_EXPIRY_MS;
   }
-  function publicStatus(connection: SquareConnection, status: SquarePublicStatus['status']): SquarePublicStatus {
+  function publicStatus(connection: Omit<SquareConnection, 'token'>, status: SquarePublicStatus['status']): SquarePublicStatus {
     return { status, merchantId: connection.merchantId, scopes: [...connection.scopes],
       expiresAt: connection.expiresAt.toISOString(), refreshedAt: connection.refreshedAt.toISOString() };
   }
@@ -89,7 +89,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
   return {
     async begin(actor: MerchantActor, requestedScopes: readonly string[] = []) {
       await authorize(actor);
-      const existing = await store.get(actor.organizationId);
+      const existing = store.getMetadata ? await store.getMetadata(actor.organizationId) : await store.get(actor.organizationId);
       const scopes = resolveSquareScopes(config, [...(existing?.state === 'active' ? existing.scopes : []), ...requestedScopes]);
       const state = newSquareState();
       const startedAt = clock();
@@ -123,7 +123,17 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     },
     async status(actor: MerchantActor) {
       await authorize(actor);
-      return connectionStatus(await store.get(actor.organizationId));
+      let connection: SquareConnection | null;
+      try { connection = await store.get(actor.organizationId); }
+      catch (error) {
+        // Reauthorization can recover a corrupt or old-key ciphertext without
+        // exposing it. If the metadata lookup also fails, propagate the error.
+        if (!store.getMetadata) throw error;
+        const metadata = await store.getMetadata(actor.organizationId);
+        if (!metadata || metadata.state !== 'active') throw error;
+        return publicStatus(metadata, 'reauthorization_required');
+      }
+      return connectionStatus(connection);
     },
     async refresh(actor: MerchantActor) {
       await authorize(actor);
@@ -150,12 +160,10 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       await store.mutate(actor.organizationId, async (current) => {
         if (current.state !== 'active') return null;
         await authorize(actor);
-        try { await revokeSquareMerchant(config, current.merchantId, request); }
-        catch (error) {
-          // 401/403/404: the grant is already gone at Square (for example revoked
-          // before its webhook arrived). Clear the local token instead of sticking.
-          if (!(error instanceof SquareProviderError && [401, 403, 404].includes(error.status))) throw error;
-        }
+        // A general 401/403/404 does not prove the application grant is gone.
+        // Preserve the connection on any unsuccessful revoke; a signed full
+        // revocation webhook can also establish that the grant was removed.
+        await revokeSquareMerchant(config, current.merchantId, request);
         return { ...current, state: 'disconnected', token: null };
       });
       return { connected: false };

@@ -46,4 +46,4 @@ export async function startConnection(organizationId: string, scopes: string[]) 
   const result = await request<{ authorizationURL: string }>('connect', { organizationId, scopes });
   return squareAuthorizationDestination(result.authorizationURL);
 }
-export const changeConnection = (action: 'refresh' | 'disconnect', organizationId: string) => request<SquarePublicStatus>(action, { organizationId });
+export const changeConnection = (action: 'refresh' | 'disconnect', organizationId: string) => request<SquarePublicStatus | { connected: false }>(action, { organizationId });

@@ -3,9 +3,9 @@ import { createAuthEndpoint, sensitiveSessionMiddleware } from 'better-auth/api'
 import type { BetterAuthPlugin } from 'better-auth';
 import pg from 'pg';
 import { createSquareOrganizationAuthorizer, createSquareMerchantService, createSquarePostgresStore,
-  createSquareTokenCipher, createSquareWebhookHandler, squareMerchant, squarePostgresDatabase } from '../auth/square/index.ts';
+  createSquareTokenCipher, createSquareWebhookHandler, squareMerchant } from '../auth/square/index.ts';
 import { reportError } from '../hooks.ts';
-import { squarePoolAdapter } from './database.ts';
+import { squareHostDatabase } from './database.ts';
 import { readSquareHostEnv, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
 
 const ownerRoles = ['owner', 'admin'] as const;
@@ -21,7 +21,7 @@ function sameSecret(value: string, expected: string): boolean {
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
 
 export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
-  const db = squarePostgresDatabase(squarePoolAdapter(pool));
+  const db = squareHostDatabase(pool);
   let readiness: Promise<void> | undefined;
   const ready = () => {
     readiness ??= (async () => {

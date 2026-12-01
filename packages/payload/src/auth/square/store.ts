@@ -24,6 +24,8 @@ export interface SquareConnectionStore {
   consume(input: { digest: string; userId: string; sessionId: string; now: Date }): Promise<PendingGrant | null>;
   connect(connection: SquareConnection): Promise<void>;
   get(organizationId: string): Promise<SquareConnection | null>;
+  /** Optional credential-independent metadata read for recovery after key rotation. */
+  getMetadata?(organizationId: string): Promise<Omit<SquareConnection, 'token'> | null>;
   /** Calls update once under a lock; commit the returned record (or no change for null). */
   mutate(organizationId: string, update: (current: SquareConnection) => Promise<SquareConnection | null>): Promise<SquareConnection | null>;
   listDue(now: Date, refreshedBefore: Date, expiresBefore: Date, limit: number, afterOrganizationId?: string): Promise<string[]>;
