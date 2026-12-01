@@ -1,6 +1,7 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { useEffect,useState } from "react"
-import { AdminSchedule,type CalendarEntry } from "../../../../../../packages/ui/scheduling/AdminSchedule"
+import { AdminSchedule } from "../../../../../../packages/ui/scheduling/AdminSchedule"
+import type { CalendarEntry } from "../../../../../../packages/ui/scheduling/layout"
 import { dayKey } from "../../../../../../packages/ui/CalendarDatePicker.types"
 import { errorText,sdk } from "../../lib/sdk"
 

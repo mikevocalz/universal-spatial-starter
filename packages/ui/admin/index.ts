@@ -50,7 +50,9 @@ export { Timeline, type TimelineItemData, type TimelineProps } from '../elements
 export { Timestamp, type TimestampProps } from '../Timestamp';
 export { Toolbar, type ToolbarProps } from '../Toolbar';
 
-export { AdminSchedule, type AdminScheduleProps, type CalendarEntry } from '../scheduling/AdminSchedule';
+export { AdminSchedule, type AdminScheduleProps } from '../scheduling/AdminSchedule';
 
 export { Tooltip } from '../Tooltip';
 export type { TooltipProps } from '../Tooltip.types';
+
+export type { CalendarEntry } from '../scheduling/layout';

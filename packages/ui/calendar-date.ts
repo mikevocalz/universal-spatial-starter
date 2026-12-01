@@ -1,7 +1,7 @@
 // Adapted from Moyo Learn's schedule/month.ts: six stable rows, real padding dates,
 // calendar-day arithmetic rather than elapsed 24-hour intervals.
-export const WEEKDAY_INITIALS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
 import { allowedDay, dayKey, pickerDate } from './CalendarDatePicker.types.ts';
+export const WEEKDAY_INITIALS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
 export const localCalendarDate = dayKey;
 export function calendarDateToLocalDate(value: string): Date {
   const date = pickerDate(value);
