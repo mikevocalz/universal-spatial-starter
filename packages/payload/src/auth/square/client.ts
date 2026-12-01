@@ -12,6 +12,7 @@ export function squareMerchantClient() {
       '/square/disconnect': 'POST',
       '/square/status': 'GET',
       '/square/locations': 'GET',
+      '/square/merchant': 'GET',
     },
   } satisfies BetterAuthClientPlugin;
 }
