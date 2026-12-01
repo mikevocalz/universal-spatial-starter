@@ -4,7 +4,7 @@
   "private": true,
   "description": "Universal Expo + Next.js monorepo starter: one codebase for phone, tablet, foldable, Quest, PICO and web, with ATELIER as the reference storefront.",
   "license": "MIT",
-  "packageManager": "pnpm@12.22.0",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": "^24.22.3"
   },
