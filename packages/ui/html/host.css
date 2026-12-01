@@ -1,0 +1,34 @@
+/* Only the semantic host content, never Payload's or Medusa's global chrome.
+ * The existing semantic tokens win; vendor tokens are compatibility fallbacks.
+ * No fixed theme colors; no global resets.
+ */
+.acme-admin {
+  --acme-admin-border: var(--color-border, var(--theme-elevation-200, currentColor));
+  --acme-admin-muted: var(--color-text-muted, var(--color-text-secondary, currentColor));
+  --acme-admin-warning: var(--color-text-warning, var(--color-danger, currentColor));
+  --acme-admin-surface: var(--color-surface-raised, var(--theme-elevation-50, transparent));
+  --acme-admin-gap: var(--spacer-3, 1rem);
+  color: var(--color-text, inherit);
+  display: grid;
+  gap: var(--acme-admin-gap);
+  min-width: 0;
+}
+.acme-admin h2, .acme-admin h3, .acme-admin p { margin: 0; }
+.acme-admin .acme-table-wrap { overflow-x: auto; min-width: 0; }
+.acme-admin table { width: 100%; border-collapse: collapse; }
+.acme-admin th, .acme-admin td { text-align: start; padding: .5rem; border-bottom: 1px solid var(--acme-admin-border); overflow-wrap: anywhere; }
+.acme-admin th { font-weight: 600; }
+.acme-admin caption { text-align: start; padding-block: .5rem; font-weight: 600; }
+.acme-admin .acme-muted { color: var(--acme-admin-muted); font-size: .875rem; }
+.acme-admin .acme-warning { color: var(--acme-admin-warning); }
+.acme-admin .acme-panel { border: 1px solid var(--acme-admin-border); border-radius: var(--field-border-radius, .375rem); padding: var(--acme-admin-gap); display: grid; gap: .5rem; background: var(--acme-admin-surface); }
+.acme-admin .acme-title { font-weight: 600; }
+.acme-admin .acme-stack { display: grid; gap: .25rem; }
+.acme-admin .acme-key-value { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .5rem; align-items: baseline; }
+.acme-admin .acme-action { font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; color: inherit; }
+.acme-admin button.acme-action { border: 0; background: transparent; padding: .5rem; min-height: 44px; cursor: pointer; justify-self: start; }
+.acme-admin .acme-control { font: inherit; color: inherit; background: var(--acme-admin-surface); border: 1px solid var(--acme-admin-border); border-radius: var(--field-border-radius, .375rem); min-height: 44px; padding-inline: .75rem; width: 100%; box-sizing: border-box; }
+.acme-admin :is(button, select, input, a, summary):focus-visible { outline: 2px solid var(--color-focus, currentColor); outline-offset: 2px; }
+.acme-admin .acme-control:disabled { opacity: .6; cursor: not-allowed; }
+
+.acme-admin .acme-success { color: var(--color-success, var(--color-text-success, inherit)); }
