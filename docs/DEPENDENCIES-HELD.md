@@ -2,7 +2,9 @@
 
 Decision 15 (`docs/evidence/PR0/DECISIONS.md`) moves every dependency to its newest version on npm. A package stays behind only when its newest release breaks a build or a peer range, or when pnpm's 24-hour release-age gate has not cleared it yet. Each row says why and when it was checked. Re-check every row at the start of each workstream, and delete a row in the PR that moves the package.
 
-Checked on 2026-11-28 with `pnpm outdated -r`, `npx expo install --check` in `apps/mobile`, `npm view <pkg> dist-tags time peerDependencies`, and `node_modules/expo/bundledNativeModules.json` from expo 58.1.0.
+Initial compatibility checks on 2026-11-28 used `pnpm outdated -r`, `npx expo install --check` in `apps/mobile`, `npm view <pkg> dist-tags time peerDependencies`, and `node_modules/expo/bundledNativeModules.json` from expo 58.1.0.
+
+The Dec 1, 2026 [registry candidate run 46589401846](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46589401846) checked the direct dependency graph (`pnpm outdated --recursive --format=json`, exit 1 for available updates, empty stderr), emitted direct and resolved lockfile graphs, and installed the regenerated lockfile with `pnpm install --frozen-lockfile`. The latest pnpm probe passed the old base graph's supply-chain policies at 12.25.1; the candidate's normal frozen install and 43 build/typecheck/lint tasks also passed. The genuine artifact lockfile (Git blob `efdaaa8191620c3789ce54002337b0431abe3bd6`, SHA-256 `23f2bc88fe435419db8917ab5480ed92062e4aa66d808f3dd354ceab98b08765`) was committed as `a1955c61`. The candidate checks do not replace strict PR CI or a complete catalog/override dist-tag audit.
 
 ## Peer range or build
 
@@ -10,10 +12,12 @@ Checked on 2026-11-28 with `pnpm outdated -r`, `npx expo install --check` in `ap
 | --- | --- | --- | --- | --- |
 | `typescript` | 6.0.3 | 7.0.2 | `typescript-eslint` 8.74.0 (its `latest`) and `@typescript-eslint/parser` 8.74.0 peer `typescript ">=4.8.4 <6.1.0"`. `eslint-config-next` 16.4.6 depends on `typescript-eslint`, and `eslint-config-expo` 58.0.4 on `@typescript-eslint/parser`. 6.0.3 is the newest 6.x. | 2026-11-28 |
 | `eslint` | 9.39.5 | 10.16.0 | `eslint-plugin-import` 2.32.0 peers `eslint "^2 \|\| ... \|\| ^9"`, `eslint-plugin-react` 7.37.5 peers `"... \|\| ^9.7"`, and `eslint-plugin-jsx-a11y` 6.10.2 peers `"... \|\| ^9"`. All three are their packages' `latest` and come in through `eslint-config-expo` 58.0.4 and `eslint-config-next` 16.4.6. `typescript-eslint` 8.74.0 and `eslint-plugin-react-hooks` 7.1.1 already accept `^10.0.0`. npm marks 9.39.5 deprecated ("This version is no longer supported"), so this row has a cost: move as soon as the three plugins accept 10. | 2026-11-28 |
-| `pnpm` (`packageManager`) | 12.22.0 | 12.23.0 | 12.23.0 enforces `blockExoticSubdeps` against lockfile entries (its CHANGELOG, "pnpm install and pnpm install --frozen-lockfile now enforce blockExoticSubdeps"). `pnpm install` fails with `ERR_PNPM_EXOTIC_SUBDEP`: "react-native-nitro-image@0.15.2-nitro-v1.1 (resolved via git-repository) is not allowed in subdependencies when blockExoticSubdeps is enabled", and the same for `react-native-vision-camera@5.2.5-nitro-v1.1`. Both are Nitro V1 forks that `react-native-vision-camera-worklets` and `-resizer` peer on. Naming them in `overrides` did not clear it. Turning the policy off would trade a supply-chain check for a version bump, so pnpm stays on 12.22.0 until the forks are published to a registry. | 2026-11-28 |
 | `graphql` | 16.15.0 | 17.1.0 | Added in W4c for `apps/admin-vite`. `@payloadcms/tanstack-start` 4.0.0-beta.12 peers `graphql ^16.8.1` and depends on `@payloadcms/graphql` 4.0.0-beta.12, which also peers `^16`. 16.15.0 is the newest 16.x. Moves when Payload's peer range does. | 2026-11-29 |
 | `eslint-plugin-react-hooks` (under `eslint-config-expo` only) | 7.0.1 | 7.1.1 | Main's lockfile already resolved it to 7.0.1 for `eslint-config-expo`. W4c's new `apps/admin-vite` importer made pnpm re-resolve it to 7.1.1, whose `react-hooks/refs` rule reports 29 errors in `packages/ui` ("Cannot access refs during render": `adaptive-panes/AdaptivePanes.tsx`, `audio/AudioPlayer.native.tsx` and others). A scoped override (`eslint-config-expo>eslint-plugin-react-hooks: 7.0.1`) keeps main's resolution; `eslint-config-next` keeps 7.1.1. Moves when the UI lane clears those refs errors. | 2026-11-29 |
 | `drizzle-orm` | 0.45.2 | 0.45.4 | Added in W4 for `@delmaredigital/payload-better-auth` 0.40.0-next.2's Postgres adapter (`dist/adapter/atomic-postgres.js:1`). The plugin and `@payloadcms/drizzle` 4.0.0-beta.12 both depend on exactly 0.45.2, so they hand the adapter tables built by 0.45.2; declaring 0.45.4 would install a second copy that neither uses ([ADR 0010](adr/0010-payload-and-auth-versions.md) decision 4). Moves when `@payloadcms/drizzle` does. | 2026-11-29 |
+
+| `react-native-purchases` and `react-native-purchases-ui` | 11.1.0 | 12.0.0 | v12 uses SwiftPM-only iOS integration; the starter's production Expo iOS setup uses CocoaPods (including Nitro V1 podspec integration and Stripe's `disableSPM`). Keep both RevenueCat packages on the same compatible 11.x version until an isolated SwiftPM experiment proves native builds, purchases and restore. | 2026-12-01 (registry); native migration unverified |
+| `react-native-get-random-values` | 1.11.0 | 2.1.0 | `@fishjam-cloud/react-native-client` 0.31.2 declares 1.11.0 as an exact peer; see `docs/evidence/W8/REVIEW.md`. Do not override the peer simply to bump the number. | 2026-12-01 (registry) |
 
 ## Expo SDK 58 pins
 
@@ -28,16 +32,17 @@ Checked on 2026-11-28 with `pnpm outdated -r`, `npx expo install --check` in `ap
 | `react-native-svg` | 15.16.0 | 15.16.1 | `15.16.0` | 2026-11-28 |
 | `@stripe/stripe-react-native` | 0.81.0 | 0.85.1 | `0.81.0`. Added in the commerce workstream for PaymentSheet ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md)); [ADR 0009](adr/0009-dependency-policy.md) keeps native modules on the SDK's pin. | 2026-11-29 |
 | `@sentry/react-native` | 8.28.1 | 8.37.0 | `~8.28.1` | 2026-11-29 |
-| `@stripe/stripe-react-native` | 0.81.0 | 0.85.1 | `0.81.0`. Added in M5 for PaymentSheet; SDK 58's `bundledNativeModules.json` names 0.81.0 exactly, so `expo install --check` fails on anything newer. | 2026-11-29 |
 
 ## Release-age gate
 
 pnpm refuses versions published less than 24 hours ago (`minimumReleaseAge`). The gate is not bypassed. These move once it clears.
 
-| Package | Kept | Newest | Published | Gate clears | Checked |
-| --- | --- | --- | --- | --- | --- |
-| `lucide-react` | 1.83.0 | 1.84.0 | 2026-11-29T06:11:17Z | 2026-11-30T06:11Z | 2026-11-29 |
-| `@tanstack/react-start` | 1.169.7 | 1.170.0 | 2026-11-28T19:24:21Z | 2026-11-29T19:24Z | 2026-11-29 |
+Expired Lucide and TanStack Start holds are removed: 1.84.0 (both Lucide packages), 1.170.0 (TanStack Start), 3.14.29 (TanStack React Virtual), 0.5.40 (Vite RSC plugin) and pnpm 12.25.1 were resolved by the candidate run with the release-age and exotic-dependency policies retained.
+
+## Outstanding registry candidates (not approved holds)
+
+- `posthog-node` 6.2.0 → 6.2.1: direct registry freshness report identified this newer release. Publication time and normal policy/build validation still needed; not an approved stale pin.
+- `react-native-audio-api` 1.1.0-nightly-80b51a1-20261128 → 1.1.0-nightly-c5cf7d7-20261201: deliberately pinned nightly lane; compare the stable and nightly tags separately and verify the recorder API before updating. Do not treat a moving nightly as a stable npm latest release.
 
 ## Not covered by `pnpm outdated`
 
