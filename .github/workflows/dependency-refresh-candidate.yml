@@ -1,0 +1,78 @@
+name: Dependency refresh candidate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: github.head_ref == 'chore/expired-dependency-holds' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Verify registry candidates and release age
+        run: |
+          set -eu
+          for pkg in lucide-react lucide-react-native @tanstack/react-start; do
+            npm view "$pkg" dist-tags time --json
+          done
+          npm view pnpm dist-tags --json
+      - name: Regenerate lockfile without disabling supply-chain checks
+        run: |
+          pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+          git diff --stat
+          mkdir -p "$RUNNER_TEMP/dependency-refresh"
+          cp pnpm-lock.yaml "$RUNNER_TEMP/dependency-refresh/pnpm-lock.yaml"
+          git diff -- pnpm-lock.yaml > "$RUNNER_TEMP/dependency-refresh/lockfile.patch"
+          git diff -- pnpm-lock.yaml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-lockfile
+          path: ${{ runner.temp }}/dependency-refresh/
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo typecheck lint build
+      - name: Record live registry freshness and resolved graph
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-audit"
+          pnpm list --recursive --depth 0 --lockfile-only --json > "$RUNNER_TEMP/npm-audit/direct.json"
+          pnpm list --recursive --depth Infinity --lockfile-only --json > "$RUNNER_TEMP/npm-audit/resolved.json"
+          set +e
+          pnpm outdated --recursive --format=json > "$RUNNER_TEMP/npm-audit/outdated.json" 2> "$RUNNER_TEMP/npm-audit/outdated.stderr"
+          status=$?
+          set -e
+          printf '%s\n' "$status" > "$RUNNER_TEMP/npm-audit/outdated.exit"
+          node -e 'JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"))' "$RUNNER_TEMP/npm-audit/outdated.json"
+          cat "$RUNNER_TEMP/npm-audit/outdated.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-freshness-report
+          path: ${{ runner.temp }}/npm-audit/
+          if-no-files-found: ignore
+  pnpm-latest-probe:
+    if: github.head_ref == 'chore/expired-dependency-holds' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Test current npm latest pnpm without relaxing exotic-subdependency policy
+        run: |
+          set -eu
+          latest="$(npm view pnpm dist-tags.latest)"
+          printf 'Testing pnpm %s\n' "$latest"
+          npm install --global "pnpm@$latest"
+          node -e 'const fs=require("node:fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.packageManager="pnpm@"+process.argv[1];fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")' "$latest"
+          test "$(pnpm --version)" = "$latest"
+          pnpm install --frozen-lockfile --ignore-scripts
