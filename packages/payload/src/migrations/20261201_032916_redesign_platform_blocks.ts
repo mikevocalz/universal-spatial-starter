@@ -1,6 +1,11 @@
-import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
+// Redesign, platform lane (docs/evidence/REDESIGN/DECISIONS-platform.md P5,
+// P6): the material rail block on pages (with its materials relationship in
+// pages_rels) and the B3 bento on products, each with its version tables.
+// Generated with `payload migrate:create` against the W9 snapshot; additive
+// only, so builds from older commits keep working on a migrated database.
+import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "payload"."enum_products_blocks_bento_modules_size" AS ENUM('7x2', '8x2', '6x2', '4x2', '12x1', '8x1', '6x1', '5x1', '4x1', '3x1');
   CREATE TYPE "payload"."enum_products_blocks_bento_register" AS ENUM('B3');
@@ -111,7 +116,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_rels_materials_id_idx" ON "payload"."_pages_v_rels" USING btree ("materials_id");`)
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    ALTER TABLE "payload"."pages_blocks_material_rail" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "payload"."_pages_v_blocks_material_rail" DISABLE ROW LEVEL SECURITY;
@@ -125,12 +130,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payload"."products_blocks_bento" CASCADE;
   DROP TABLE "payload"."_products_v_blocks_bento_modules" CASCADE;
   DROP TABLE "payload"."_products_v_blocks_bento" CASCADE;
-  ALTER TABLE "payload"."pages_rels" DROP CONSTRAINT "pages_rels_materials_fk";
-  
-  ALTER TABLE "payload"."_pages_v_rels" DROP CONSTRAINT "_pages_v_rels_materials_fk";
-  
-  DROP INDEX "payload"."pages_rels_materials_id_idx";
-  DROP INDEX "payload"."_pages_v_rels_materials_id_idx";
+  -- Dropping the column drops its foreign key and index with it.
   ALTER TABLE "payload"."pages_rels" DROP COLUMN "materials_id";
   ALTER TABLE "payload"."_pages_v_rels" DROP COLUMN "materials_id";
   DROP TYPE "payload"."enum_products_blocks_bento_modules_size";

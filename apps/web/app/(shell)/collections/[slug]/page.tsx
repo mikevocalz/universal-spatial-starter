@@ -43,7 +43,8 @@ async function cachedCollection(handle: string): Promise<CollectionLoad | undefi
     return undefined;
   }
   // Not sold (yet): a short life, so a collection added later is not stuck behind a missed revalidation.
-  cacheLife(load.state === 'ready' ? 'max' : 'minutes');
+  if (load.state === 'ready') cacheLife('max');
+  else cacheLife('minutes');
   return load;
 }
 

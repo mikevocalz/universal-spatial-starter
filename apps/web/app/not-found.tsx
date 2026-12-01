@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Link } from 'solito/link';
 import { notFoundCopy } from '@acme/app/copy/not-found';
 import { H1, Main, P, Text, View } from '@acme/ui/tw';
+// Outside the shell layout, so the theme and type load here.
+import './globals.css';
 
 export const metadata: Metadata = { title: notFoundCopy.title, robots: { index: false } };
 

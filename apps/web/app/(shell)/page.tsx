@@ -32,7 +32,9 @@ async function cachedHome(): Promise<Load<HomeView> | undefined> {
     const product = await commerce.products.byHandle(handle);
     return product ? homeOffer(product, 'web') : null;
   });
-  cacheLife(home.state === 'ready' && !home.value.incompleteFeaturedProducts ? 'max' : 'minutes');
+  // A missing page or a featured piece Medusa did not answer for: retry soon.
+  if (home.state === 'ready' && !home.value.incompleteFeaturedProducts) cacheLife('max');
+  else cacheLife('minutes');
   return home;
 }
 
