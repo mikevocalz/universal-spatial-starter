@@ -14,7 +14,6 @@ import { View, Paragraph, Button, Select } from '@acme/ui/html/host';
 type OptionValueDoc = { id: number | string; medusaId: string; value: string; option?: number | string | { id: number | string; title?: string } | null };
 type Load = { kind: 'idle' } | { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'done'; values: OptionValueDoc[] };
 
-
 const idOf = (value: unknown): string | null => {
   if (typeof value === 'number' || typeof value === 'string') return String(value);
   if (typeof value === 'object' && value !== null && 'id' in value) return idOf((value as { id: unknown }).id);

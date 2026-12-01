@@ -16,7 +16,6 @@ import type { CommerceStatus, VariantCommerce } from '../medusa/commerce.ts';
 
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'done'; status: CommerceStatus };
 
-
 function money(amount: number, currency: string): string {
   try {
     return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency.toUpperCase() }).format(amount);
@@ -27,7 +26,7 @@ function money(amount: number, currency: string): string {
 
 function stock(variant: VariantCommerce): { text: string; tone: string } {
   if (variant.inventory_quantity === null) return { text: 'Not tracked', tone: 'acme-muted' };
-  if (variant.inventory_quantity > 0) return { text: `${variant.inventory_quantity} in stock`, tone: 'acme-title' };
+  if (variant.inventory_quantity > 0) return { text: `${variant.inventory_quantity} in stock`, tone: 'acme-success' };
   return { text: variant.allow_backorder ? 'Out of stock, backorders on' : 'Out of stock', tone: 'acme-warning' };
 }
 

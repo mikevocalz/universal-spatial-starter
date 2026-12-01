@@ -2,7 +2,7 @@
 // server sees it, with "not configured" said outright, and a link to the
 // provider's own dashboard when the values to build one are set.
 import type { WidgetServerProps } from 'payload';
-import { Section, Paragraph, Link, View, Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@acme/ui/html/host';
+import { Section, Link, View, Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@acme/ui/html/host';
 import { providerHealth } from './providers.ts';
 
 const LABEL = { configured: 'Configured', unconfigured: 'Not configured', invalid: 'Misconfigured' } as const;

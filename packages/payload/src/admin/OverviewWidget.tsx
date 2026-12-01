@@ -6,7 +6,6 @@ import { Section, Paragraph, Heading, View, Table, TableHeader, TableBody, Table
 import { loadOverview } from './overview.ts';
 import { WEBHOOK_PROVIDERS, WEBHOOK_STATUSES } from '../webhooks/types.ts';
 
-
 export async function OverviewWidget({ req }: WidgetServerProps) {
   const overview = await loadOverview(req);
   if (!overview.permitted) return <Paragraph>Webhook and audit logs are visible to admin and ops roles.</Paragraph>;
