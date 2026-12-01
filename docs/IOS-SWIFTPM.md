@@ -25,7 +25,8 @@ The first full Expo prebuild ([Actions run 46654231144](https://github.com/mikev
 | Sentry 8.28.1 | Backport [upstream SwiftPM support](https://github.com/getsentry/sentry-react-native/pull/6784) without changing the Expo pin or the Sentry Cocoa 9.29.3 binary version/integrity. Replay trace-tagging added after 8.28.1 is not part of this backport. |
 | Get Random Values 1.11.0 | Package the existing iOS Objective-C module and link Security. Retain Fishjam's exact peer version. |
 | Screens 4.30.1, Fishjam WebRTC 0.31.2, Pulsar 1.7.0 | No compatible manifest was present in the verified release graph. Screens must carry its Fabric sources, while Fishjam and Pulsar also need their transitive iOS libraries integrated. |
-| Stripe 0.81.0, Passkey 3.6.2 | Their mixed Swift/Objective-C wrappers still need a SwiftPM target split or equivalent upstream packaging. Stripe's config flag only switches the underlying Stripe iOS SDK, not its React Native wrapper. |
+| Passkey 3.6.2 | Split the existing Swift implementation from React Native's ObjC registration; both independently type-check for the simulator against RN 0.88.1's iOS headers. App linker/registration and passkey sign-in are still unverified. |
+| Stripe 0.81.0 | The mixed Swift/Objective-C wrapper still needs a target split or equivalent upstream packaging. Stripe's config flag only switches the underlying Stripe iOS SDK, not its React Native wrapper. |
 
 A manifest passing inspection is **not** a native compile. The SwiftPM build job stays strict; a successful resolution, compile, and functional smoke test are still required. Keep matched RevenueCat core/UI 11.1.0 while CocoaPods remains the supported default. RevenueCat 12.0.0 cannot replace the CocoaPods lane; switch both packages together only once the complete native app compiles via SwiftPM and its billing behavior can be verified.
 

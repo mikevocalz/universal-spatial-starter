@@ -488,3 +488,4 @@ patchedDependencies:
   react-native-get-random-values@1.11.0: patches/react-native-get-random-values@1.11.0.patch
   react-native-keyboard-controller@1.22.7: patches/react-native-keyboard-controller@1.22.7.patch
   '@sentry/react-native@8.28.1': patches/@sentry__react-native@8.28.1.patch
+  react-native-passkey@3.6.2: patches/react-native-passkey@3.6.2.patch
