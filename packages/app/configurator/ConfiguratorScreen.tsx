@@ -7,13 +7,9 @@ import { Link } from 'solito/link';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
-<<<<<<< ours
 import { useInstanceStore, useStore } from '@acme/ui';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
-=======
-import { Select, useInstanceStore, useStore } from '@acme/ui';
 import { useMaterialSwap } from '@acme/ui/motion-recipes';
->>>>>>> theirs
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';

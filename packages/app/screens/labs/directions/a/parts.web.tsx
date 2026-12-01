@@ -98,7 +98,8 @@ function Masthead() {
 export function SampleBookFrame({ children }: { children: ReactNode }) {
   return (
     <>
-      <SmoothScrollArea scroller="document" label={copy.scrollRegion} className="w-full bg-bg" contentClassName="min-h-dvh">
+      <SmoothScrollArea scroller="document">
+        <View className="min-h-dvh w-full bg-bg">
         <Masthead />
         {children}
         <Footer className="w-full overflow-hidden border-t border-border px-4 pt-8 md:px-8">
@@ -107,6 +108,7 @@ export function SampleBookFrame({ children }: { children: ReactNode }) {
             {copy.wordmark}
           </Text>
         </Footer>
+        </View>
       </SmoothScrollArea>
       <BagTravelLayer />
     </>

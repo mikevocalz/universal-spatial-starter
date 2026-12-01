@@ -1,12 +1,8 @@
 'use client';
 import { Link } from 'solito/link';
 import { BentoGrid } from '@acme/ui/bento';
-<<<<<<< ours
-import { Photo } from '@acme/ui/Photo';
-=======
 import { ImageReveal, SharedElementSource } from '@acme/ui/motion-recipes';
-import { Photo, type PhotoSource } from '@acme/ui/Photo';
->>>>>>> theirs
+import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import type { Hero, PageView, Section as PageSection } from './model';
 import { ModelStage } from './ModelStage';

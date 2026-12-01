@@ -3,14 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-<<<<<<< ours
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
-=======
-import { PlainSelect } from '@acme/ui/PlainSelect';
-import { SharedElementSource } from '@acme/ui/motion-recipes';
-import { Photo } from '@acme/ui/Photo';
-import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
->>>>>>> theirs
 import { H1, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
 import { commerceClient } from '../../storefront/bag';
 
@@ -37,40 +30,6 @@ function Choice({ title, active, onPress }: { title: string; active?: boolean; o
   );
 }
 
-<<<<<<< ours
-=======
-function CatalogCard({ product }: { product: StoreProductWithContent }) {
-  const { content, priceFrom } = productDetail(product, Platform.OS === 'web' ? 'web' : 'app');
-  const image = content.gallery[0];
-  return (
-    <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : "w-full md:w-[47%] xl:w-[30%]"}>
-      <Link href={`/products/${encodeURIComponent(product.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
-        <View className="gap-2">
-          {image ? (
-            <SharedElementSource id={product.handle} className="w-full">
-              <StorefrontMediaMotion mode="card">
-                <Photo
-                  image={photoSource(image)}
-                  alt={image.alt}
-                  className="aspect-[4/5] w-full bg-surface-sunken"
-                  sizes="(min-width: 80rem) 30vw, (min-width: 36rem) 45vw, 95vw"
-                />
-              </StorefrontMediaMotion>
-            </SharedElementSource>
-          ) : (
-            <View className="min-h-24 w-full items-center justify-center bg-surface-sunken md:aspect-[4/5]">
-              <Text className="font-sans text-sm text-text-muted">No photo available</Text>
-            </View>
-          )}
-          <Text className="font-display text-lg font-semibold text-text">{content.title}</Text>
-          {priceFrom ? <Text className="font-sans text-base tabular-nums text-text-muted">From {formatMoney(priceFrom)}</Text> : null}
-        </View>
-      </Link>
-    </View>
-  );
-}
-
->>>>>>> theirs
 export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   const [draft, setDraft] = useState('');
   const [request, setRequest] = useState<Request>({ filters: INITIAL_FILTERS, offset: 0 });
