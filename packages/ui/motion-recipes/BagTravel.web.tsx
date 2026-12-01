@@ -46,7 +46,7 @@ export function BagCountAnchor({ className, children }: BagCountAnchorProps) {
   }, []);
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} data-motion="bag-count" className={className}>
       <GsapMotionProvider motion={compiledBagBump} autoplay={false} reducedMotion="system" onTimeline={onTimeline}>
         <Motion.div target="count">{children}</Motion.div>
       </GsapMotionProvider>
@@ -79,7 +79,7 @@ function FlightToken({ flight }: { flight: Flight }) {
 export function BagTravelLayer() {
   const flights = useStore(motionRecipesStore, (s) => s.flights);
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-(--z-toast)">
+    <div aria-hidden data-motion="bag-travel" className="pointer-events-none fixed inset-0 z-(--z-toast)">
       {flights.map((flight) => (
         <FlightToken key={flight.id} flight={flight} />
       ))}

@@ -2,6 +2,7 @@
 import { Link } from 'solito/link';
 import { imageByKey } from '@acme/assets/images';
 import { BentoGrid } from '@acme/ui/bento';
+import { ImageReveal, SharedElementSource } from '@acme/ui/motion-recipes';
 import { Photo, type PhotoSource } from '@acme/ui/Photo';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import type { Hero, ImageRef, PageView, Section as PageSection } from './model';
@@ -99,7 +100,10 @@ function SectionView({ section }: { section: PageSection }) {
     case 'media':
       return (
         <View className="gap-3">
-          <Photo image={photoSource(section.image)} alt={section.image.alt} className="aspect-[3/2] w-full bg-surface-sunken" sizes="100vw" />
+          {/* An editorial photograph below the hero: it reveals as it scrolls in (ImageReveal rests at once if it is already on screen). */}
+          <ImageReveal className="aspect-[3/2] w-full bg-surface-sunken">
+            <Photo image={photoSource(section.image)} alt={section.image.alt} className="h-full w-full" sizes="100vw" />
+          </ImageReveal>
           {section.caption ? <Text className={`${reading} text-sm text-text-muted`}>{section.caption}</Text> : null}
         </View>
       );
@@ -120,7 +124,9 @@ function SectionView({ section }: { section: PageSection }) {
               <Link key={product.handle} href={`/products/${product.handle}`}>
                 <View className="group w-64 shrink-0 snap-start gap-3 md:w-72">
                   {product.image ? (
-                    <Photo image={photoSource(product.image)} alt={product.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 16rem" />
+                    <SharedElementSource id={product.handle} className="w-full">
+                      <Photo image={photoSource(product.image)} alt={product.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 16rem" />
+                    </SharedElementSource>
                   ) : (
                     <View className="aspect-[4/5] w-full bg-surface-sunken" />
                   )}

@@ -7,14 +7,17 @@ import type { ImageRevealProps } from './ImageReveal.types.ts';
 
 /**
  * Web: the veil draws back the first time the frame scrolls into view. The
- * veil exists only after hydration, so server HTML shows the picture.
+ * veil exists only after hydration, so server HTML shows the picture. A frame
+ * already on screen when the veil mounts rests at once: the reveal is for
+ * photographs below the first screen, never the one the visitor is looking
+ * at (and so never the LCP image).
  */
 export function ImageReveal({ className, children }: ImageRevealProps) {
   const hydrated = useHydrated();
-  const { element, onTimeline } = usePlayInView<HTMLDivElement>();
+  const { element, onTimeline } = usePlayInView<HTMLDivElement>({ settleIfInView: true });
   return (
     <GsapMotionProvider motion={compiledImageReveal} autoplay={false} reducedMotion="system" onTimeline={onTimeline}>
-      <div ref={element} className={`relative overflow-hidden ${className ?? ''}`}>
+      <div ref={element} data-motion="image-reveal" className={`relative overflow-hidden ${className ?? ''}`}>
         <Motion.div target="image" className="absolute inset-0">
           {children}
         </Motion.div>

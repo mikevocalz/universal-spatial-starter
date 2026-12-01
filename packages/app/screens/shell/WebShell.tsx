@@ -11,13 +11,17 @@ import { selectedEntryId } from '../../navigation/shell-model';
 import type { WebSiteModel } from '../../navigation/web-site-model';
 import { useShellStore } from '../../navigation/shell-store';
 import { useBagCount } from '../../storefront/bag';
-import { WebsiteSmoothScroll } from './WebsiteSmoothScroll';
+import { smoothScrollRoute } from '../../navigation/smooth-scroll-routes';
 
 const width = 'mx-auto w-full max-w-[96rem]';
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const menuId = 'atelier-website-menu';
 const utilityIcons = { search: Search, wishlist: Heart, account: User, bag: ShoppingBag };
+// Motion loads after hydration, so GSAP and Lenis stay out of every route's first-load JS.
 const KineticDrawer = lazy(() => import('@acme/ui/motion-recipes/web').then((m) => ({ default: m.KineticDrawer })));
+const SmoothScrollArea = lazy(() => import('@acme/ui/motion-recipes/web').then((m) => ({ default: m.SmoothScrollArea })));
+const BagTravelLayer = lazy(() => import('@acme/ui/motion-recipes').then((m) => ({ default: m.BagTravelLayer })));
+const BagCountAnchor = lazy(() => import('@acme/ui/motion-recipes').then((m) => ({ default: m.BagCountAnchor })));
 const SessionEffects = lazy(() => import('../../account/session-effects').then((m) => ({ default: m.SessionEffects })));
 const noSubscribe = () => () => undefined;
 
@@ -33,14 +37,24 @@ function Brand({ footer = false }: { footer?: boolean }) {
   );
 }
 
-function Utility({ entry, current, count }: { entry: NavEntry; current: boolean; count: number }) {
+/** The bag glyph and count: where an add-to-bag token lands, and what bumps when it does. */
+function BagMark({ onClient, children }: { onClient: boolean; children: ReactNode }) {
+  if (!onClient) return children;
+  return <Suspense fallback={children}><BagCountAnchor className="relative flex h-11 w-11 items-center justify-center">{children}</BagCountAnchor></Suspense>;
+}
+
+function Utility({ entry, current, count, onClient }: { entry: NavEntry; current: boolean; count: number; onClient: boolean }) {
   const Glyph = utilityIcons[entry.id as keyof typeof utilityIcons];
   const isBag = entry.id === 'bag';
   const label = isBag ? count === 0 ? navigationCopy.bagEmpty : count === 1 ? navigationCopy.bagOne : navigationCopy.bagMany(count) : entry.label;
   return (
     <Link href={entry.path} aria-label={label} aria-current={current ? 'page' : undefined} className={`relative flex h-11 w-11 items-center justify-center text-text hover:bg-surface-sunken ${focus} ${entry.id === 'wishlist' || entry.id === 'account' ? 'hidden md:flex' : ''}`}>
-      {Glyph ? <Glyph size={21} strokeWidth={1.6} aria-hidden /> : null}
-      {isBag && count > 0 ? <Text aria-hidden className="absolute right-0 top-0 min-w-4 bg-cta px-1 text-center font-sans text-xs font-semibold tabular-nums text-on-cta">{count}</Text> : null}
+      {isBag ? (
+        <BagMark onClient={onClient}>
+          {Glyph ? <Glyph size={21} strokeWidth={1.6} aria-hidden /> : null}
+          {count > 0 ? <Text aria-hidden className="absolute right-0 top-0 min-w-4 bg-cta px-1 text-center font-sans text-xs font-semibold tabular-nums text-on-cta">{count}</Text> : null}
+        </BagMark>
+      ) : Glyph ? <Glyph size={21} strokeWidth={1.6} aria-hidden /> : null}
     </Link>
   );
 }
@@ -91,8 +105,10 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
 
   return (
     <View id="atelier-top" className="atelier-website min-h-dvh w-full bg-bg">
-      <WebsiteSmoothScroll />
       {onClient ? <Suspense fallback={null}><SessionEffects /></Suspense> : null}
+      {/* One Lenis for the document, on for the storefront set only (navigation/smooth-scroll-routes.ts). */}
+      {onClient ? <Suspense fallback={null}><SmoothScrollArea scroller="document" enabled={smoothScrollRoute(pathname)} /></Suspense> : null}
+      {onClient ? <Suspense fallback={null}><BagTravelLayer /></Suspense> : null}
       <Link href="#main" className="absolute left-3 top-2 z-50 -translate-y-24 bg-cta px-4 py-3 text-on-cta focus:translate-y-0">{navigationCopy.skipToContent}</Link>
       <Header className="border-b border-border bg-bg">
         <View className={`${width} min-h-20 flex-row items-center justify-between gap-2 px-4 md:grid md:min-h-24 md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
@@ -109,7 +125,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
             {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text hover:border-accent ${current === entry.id ? 'border-accent' : 'border-transparent'} ${focus}`}>{entry.label}</Link>)}
           </Nav>
           <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
-            {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
+            {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} onClient={onClient} />)}
           </Nav>
         </View>
       </Header>

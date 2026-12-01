@@ -8,6 +8,7 @@ import { StorefrontPage } from '../StorefrontPage';
 import { contentOrigin } from '../../content/origin';
 import { PageSections, SectionList, photoSource } from '../../content/PageSections';
 import { swatchImage } from '@acme/assets/images';
+import { SharedElementSource } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
 import { homeCopy } from '../../storefront/copy/home';
 import { type MaterialId } from '../../storefront/materials';
@@ -16,7 +17,7 @@ import { productDetail } from '../../storefront/product-detail';
 import { LoadFailed, PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { commerceClient } from '../../storefront/bag';
-import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
+import { HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMaterial, type HomeView } from './home-model';
 
 const action = 'min-h-12 justify-center self-start border border-border px-6 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -83,7 +84,7 @@ function MaterialIndex({ home }: { home: HomeView }) {
       </Section>
       <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
         {collection ? (
-          <HomeBentoMotion><SectionList sections={[collection]} /></HomeBentoMotion>
+          <SectionList sections={[collection]} />
         ) : null}
         <Section aria-labelledby="atelier-featured-heading" className="gap-6">
           <View className="flex-row flex-wrap items-baseline justify-between gap-3 border-t border-border pt-5">
@@ -100,7 +101,11 @@ function MaterialIndex({ home }: { home: HomeView }) {
                   <View key={product.handle} className="sm:w-1/2 sm:px-3 xl:w-1/3">
                     <Link href={`/products/${encodeURIComponent(product.handle)}`}>
                       <View className="group gap-3">
-                        {product.image ? <Photo image={photoSource(product.image)} alt={product.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" /> : null}
+                        {product.image ? (
+                          <SharedElementSource id={product.handle} className="w-full">
+                            <Photo image={photoSource(product.image)} alt={product.image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 80rem) 30vw, (min-width: 40rem) 48vw, 100vw" />
+                          </SharedElementSource>
+                        ) : null}
                         <Text className="font-display text-xl font-semibold leading-tight text-text group-hover:underline">{product.title}</Text>
                         <View className="flex-row flex-wrap justify-between gap-2">
                           <Text className="font-sans text-sm text-text-muted">{product.collection}</Text>
@@ -114,11 +119,7 @@ function MaterialIndex({ home }: { home: HomeView }) {
             </View>
           </HomeMaterialMotion>
         </Section>
-        {afterHero.filter((section) => section.key !== collection?.key).map((section) => (
-          section.kind === 'bento' && section.register === 'B1'
-            ? <HomeBentoMotion key={section.key}><SectionList sections={[section]} /></HomeBentoMotion>
-            : <SectionList key={section.key} sections={[section]} />
-        ))}
+        <SectionList sections={afterHero.filter((section) => section.key !== collection?.key)} />
       </View>
     </View>
   );

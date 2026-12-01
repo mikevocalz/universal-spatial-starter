@@ -209,6 +209,39 @@ export const scrollHeroMotion = /*#__PURE__*/ defineMotion({
   ],
 });
 
+/**
+ * Page-level limits (GRAMMAR.md rules 8 and 9). A page has at most one
+ * orchestrated entrance: one motion that plays on load without the visitor
+ * scrolling or pressing anything (a hero settle, a first-screen stagger).
+ * Reveals that wait for scroll and answers to a press are not entrances. A
+ * pinned scroll scene (ScrollTrigger `pin`) holds the page for at most 2.5
+ * viewport heights in total.
+ */
+export const pageMotionLimits = {
+  orchestratedEntrances: 1,
+  pinnedScrollViewports: 2.5,
+} as const;
+
+/** What a page plays: its load-time entrances and the length of each pinned scene, in viewport heights. */
+export interface PageMotionPlan {
+  readonly route: string;
+  readonly entrances: readonly string[];
+  readonly pinnedScrollViewports?: readonly number[];
+}
+
+/** Every way `plan` breaks the page limits; empty when it keeps them. */
+export function pageMotionProblems(plan: PageMotionPlan): string[] {
+  const problems: string[] = [];
+  if (plan.entrances.length > pageMotionLimits.orchestratedEntrances) {
+    problems.push(`${plan.route}: ${plan.entrances.length} entrances on load (${plan.entrances.join(', ')}); a page has ${pageMotionLimits.orchestratedEntrances}`);
+  }
+  const pinned = (plan.pinnedScrollViewports ?? []).reduce((sum, length) => sum + length, 0);
+  if (pinned > pageMotionLimits.pinnedScrollViewports) {
+    problems.push(`${plan.route}: pinned scroll runs ${pinned} viewport heights; the limit is ${pageMotionLimits.pinnedScrollViewports}`);
+  }
+  return problems;
+}
+
 /** Reduced-motion rest per recipe; GRAMMAR.md lists the reasoning. */
 export const reducedRest = {
   'shared-element': 'finish',

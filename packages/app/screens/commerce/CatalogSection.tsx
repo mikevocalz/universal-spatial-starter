@@ -5,6 +5,7 @@ import { Link } from 'solito/link';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { PlainSelect } from '@acme/ui/PlainSelect';
+import { SharedElementSource } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, P, Pressable, Section, Text, TextInput, View } from '@acme/ui/tw';
@@ -41,14 +42,16 @@ function CatalogCard({ product }: { product: StoreProductWithContent }) {
       <Link href={`/products/${encodeURIComponent(product.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
         <View className="gap-2">
           {image ? (
-            <StorefrontMediaMotion mode="card">
-              <Photo
-                image={photoSource(image)}
-                alt={image.alt}
-                className="aspect-[4/5] w-full bg-surface-sunken"
-                sizes="(min-width: 80rem) 30vw, (min-width: 36rem) 45vw, 95vw"
-              />
-            </StorefrontMediaMotion>
+            <SharedElementSource id={product.handle} className="w-full">
+              <StorefrontMediaMotion mode="card">
+                <Photo
+                  image={photoSource(image)}
+                  alt={image.alt}
+                  className="aspect-[4/5] w-full bg-surface-sunken"
+                  sizes="(min-width: 80rem) 30vw, (min-width: 36rem) 45vw, 95vw"
+                />
+              </StorefrontMediaMotion>
+            </SharedElementSource>
           ) : (
             <View className="min-h-24 w-full items-center justify-center bg-surface-sunken md:aspect-[4/5]">
               <Text className="font-sans text-sm text-text-muted">No photo available</Text>

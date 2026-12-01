@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { ErrorMessage, Select, useInstanceStore, useStore } from '@acme/ui';
+import { AddToBagOrigin, motionRecipes, SharedElementTarget, SwatchCrossfade } from '@acme/ui/motion-recipes';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
@@ -11,7 +12,6 @@ import { auth } from '../../account/auth-client';
 import { ModelStage } from '../../content/ModelStage';
 import { contentCopy } from '../../content/copy';
 import type { Load } from '../../content/load';
-import type { ImageRef } from '../../content/model';
 import { photoSource, SectionList } from '../../content/PageSections';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../../content/states';
 import { entryPath } from '../../navigation/registry';
@@ -21,7 +21,7 @@ import { productCopy } from '../../storefront/copy/product';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
 import { formatDimensions } from '../../storefront/dimensions';
 import { formatMoney } from '../../storefront/money';
-import { defaultChoice, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
+import { defaultChoice, variantFor, type OptionValueView, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
 import { useProduct } from '../../storefront/use-product';
 import { loadWishlist, setSaved, useWishlist } from '../../storefront/wishlist';
 
@@ -51,14 +51,16 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
         <View className="gap-6 lg:basis-7/12">
           {lead ? (
             <View className="relative gap-3">
-              <View className="relative">
-                <Photo image={photoSource(lead)} alt={lead.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority />
-                {selectedSwatch?.swatch ? (
-                  <View className="absolute bottom-4 right-4 w-24 border border-border bg-bg p-1 md:w-32">
-                    <Photo image={photoSource(selectedSwatch.swatch)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="128px" />
-                  </View>
-                ) : null}
-              </View>
+              <SharedElementTarget id={product.handle} className="w-full">
+                <View className="relative">
+                  <Photo image={photoSource(lead)} alt={lead.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority />
+                  {selectedSwatch?.swatch ? (
+                    <View className="absolute bottom-4 right-4 w-24 border border-border bg-bg p-1 md:w-32">
+                      <MaterialOnPackshot detail={detail} value={selectedSwatch.value} sizes="128px" />
+                    </View>
+                  ) : null}
+                </View>
+              </SharedElementTarget>
               {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label)}</Text> : null}
             </View>
           ) : null}
@@ -107,7 +109,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
 function WebProductBody({ detail, store, swatch }: {
   detail: ProductDetail;
   store: ReturnType<typeof useInstanceStore<BuyState>>;
-  swatch?: { label: string; swatch: ImageRef | null };
+  swatch?: OptionValueView;
 }) {
   const product = detail.content;
   const [index, setIndex] = useState(0);
@@ -124,16 +126,19 @@ function WebProductBody({ detail, store, swatch }: {
         </Section>
         <Section aria-label={productCopy.galleryLabel} className="min-w-0 gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {image ? (
-            <View className="relative bg-surface-sunken">
-              <StorefrontMediaMotion mode="gallery" revision={index}>
-                <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
-              </StorefrontMediaMotion>
-              {index === 0 && swatch?.swatch ? (
-                <View className="absolute bottom-4 right-4 w-20 border border-border bg-surface-raised p-1 md:w-28">
-                  <Photo image={photoSource(swatch.swatch)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="112px" />
-                </View>
-              ) : null}
-            </View>
+            // The product card's photograph flies here (SharedElementSource on the card, same handle).
+            <SharedElementTarget id={product.handle} className="w-full">
+              <View className="relative bg-surface-sunken">
+                <StorefrontMediaMotion mode="gallery" revision={index}>
+                  <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
+                </StorefrontMediaMotion>
+                {index === 0 && swatch?.swatch ? (
+                  <View className="absolute bottom-4 right-4 w-20 border border-border bg-surface-raised p-1 md:w-28">
+                    <MaterialOnPackshot detail={detail} value={swatch.value} sizes="112px" />
+                  </View>
+                ) : null}
+              </View>
+            </SharedElementTarget>
           ) : <View className="min-h-48 justify-center bg-surface-sunken px-6"><P className="my-0 text-text-muted">{productCopy.galleryUnavailable}</P></View>}
           {product.gallery.length > 1 ? (
             <View className="flex-row flex-wrap gap-3">
@@ -166,6 +171,26 @@ function WebProductBody({ detail, store, swatch }: {
   );
 }
 
+/**
+ * The chosen material on the packshot. Changing the option crossfades the new
+ * cloth in over the old one (SwatchCrossfade). The asset pack has one
+ * packshot per piece, so the material changes in this layer on the packshot,
+ * not in a re-shot packshot per cloth.
+ */
+function MaterialOnPackshot({ detail, value, sizes }: { detail: ProductDetail; value: string; sizes: string }) {
+  const swatchFor = (key: string) => detail.options.flatMap((option) => option.values).find((v) => v.value === key && v.swatch)?.swatch ?? null;
+  return (
+    <SwatchCrossfade
+      swatchKey={value}
+      className="aspect-square w-full bg-surface-sunken"
+      renderSwatch={(key) => {
+        const swatch = swatchFor(key);
+        return swatch ? <Photo image={photoSource(swatch)} alt="" className="h-full w-full" sizes={sizes} /> : null;
+      }}
+    />
+  );
+}
+
 function Main({ children }: { children: React.ReactNode }) {
   return <View className="w-full max-w-content-wide gap-16 self-center px-4 pb-24 pt-8 md:px-10">{children}</View>;
 }
@@ -186,6 +211,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
   // The configurator and AR placement read this pick (M6), so a fabric chosen
   // here is the one they retexture with, and the one their bag button adds.
   const handle = detail.content.handle;
+  const addOrigin = `add-to-bag-${handle}`;
   useEffect(() => {
     if (variant) selectionStore.getState().select(handle, { variantId: variant.id, options: variant.options, optionValueIds: variant.optionValueIds });
   }, [handle, variant]);
@@ -195,6 +221,8 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
     store.setState({ added: false });
     const ok = await bagStore.getState().add(variant.id, 1);
     store.setState({ added: ok });
+    // The bag accepted the line: a token flies from the button to the bag count.
+    if (ok) void motionRecipes.launchToBag(addOrigin);
   };
 
   return (
@@ -210,15 +238,17 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
       ))}
       <StockLine variant={variant} />
       <View className="gap-3">
-        <Pressable
-          role="button"
-          aria-disabled={!variant?.available || busy}
-          aria-busy={busy}
-          onPress={() => void add()}
-          className={`${action} self-stretch ${!variant?.available ? 'opacity-60' : ''}`}
-        >
-          <Text className="font-sans text-base font-semibold text-on-cta">{busy ? productCopy.adding : productCopy.addToBag}</Text>
-        </Pressable>
+        <AddToBagOrigin id={addOrigin} className="w-full">
+          <Pressable
+            role="button"
+            aria-disabled={!variant?.available || busy}
+            aria-busy={busy}
+            onPress={() => void add()}
+            className={`${action} self-stretch ${!variant?.available ? 'opacity-60' : ''}`}
+          >
+            <Text className="font-sans text-base font-semibold text-on-cta">{busy ? productCopy.adding : productCopy.addToBag}</Text>
+          </Pressable>
+        </AddToBagOrigin>
         <View aria-live="polite" className="gap-2">
           {added ? (
             <View className="flex-row flex-wrap items-center gap-x-3">

@@ -5,59 +5,13 @@ import { compileMotion, defineMotion } from 'kinetrell/core';
 import { kineticMotion } from '@acme/theme';
 import { createGsapTimeline } from 'kinetrell/web/gsap';
 import { useBrowserReducedMotion } from 'kinetrell/web/react';
-import { bentoRevealMotion, bentoTarget, compiledSwatchCrossfade } from '@acme/ui/motion-recipes';
+import { compiledSwatchCrossfade } from '@acme/ui/motion-recipes';
 import { View } from '@acme/ui/tw';
-import { homeBentoTargets } from './home-motion-targets';
 
 // React Native Web forwards dataSet to data-*; Expo's portable View type omits it.
 const MotionView: ComponentType<ComponentProps<typeof View> & {
   dataSet?: { readonly atelierMotion: string };
 }> = View;
-
-/** BentoGrid keeps compact and desktop layouts in the DOM; never animate the hidden copy. */
-export function HomeBentoMotion({ children }: { children: ReactNode }) {
-  const section = useRef<HTMLDivElement>(null);
-  const completed = useRef(false);
-  const reduced = useBrowserReducedMotion('system');
-
-  useEffect(() => {
-    const node = section.current;
-    if (!node || reduced || completed.current || typeof IntersectionObserver === 'undefined') return;
-    let timeline: ReturnType<typeof createGsapTimeline> | undefined;
-    const settle = () => {
-      completed.current = true;
-      observer.disconnect();
-      timeline?.revert();
-      timeline = undefined;
-    };
-    const observer = new IntersectionObserver((entries) => {
-      if (completed.current || !entries.some((entry) => entry.isIntersecting)) return;
-      const targets = homeBentoTargets(node.querySelectorAll<HTMLElement>('article, [role="article"]'), bentoTarget);
-      const count = Object.keys(targets).length;
-      if (count === 0) return;
-      // Keyboard users can reach a tile before first paint of the animation.
-      // Keep the focused copy visible; the reveal never gates interactivity.
-      if (node.contains(document.activeElement)) {
-        settle();
-        return;
-      }
-      observer.disconnect();
-      completed.current = true;
-      timeline = createGsapTimeline(compileMotion(bentoRevealMotion(count)), targets, { paused: true });
-      timeline.play();
-    });
-    observer.observe(node);
-    node.addEventListener('focusin', settle);
-    return () => {
-      observer.disconnect();
-      node.removeEventListener('focusin', settle);
-      timeline?.revert();
-    };
-  }, [reduced]);
-
-  // Expo's View prop types describe native refs; on web this resolves to its DOM element.
-  return <MotionView ref={section as Ref<never>} className="block" dataSet={{ atelierMotion: 'bento' }}>{children}</MotionView>;
-}
 
 // The lead photograph is never covered or hidden while the animation loads.
 const editorialSettle = compileMotion(defineMotion({

@@ -38,7 +38,7 @@ export function SwatchCrossfade({ swatchKey, renderSwatch, className }: SwatchCr
   );
   return (
     <GsapMotionProvider motion={compiledSwatchCrossfade} reducedMotion="system" onTimeline={onTimeline}>
-      <div className={`relative overflow-hidden ${className ?? ''}`}>
+      <div data-motion="swatch-crossfade" className={`relative overflow-hidden ${className ?? ''}`}>
         {layerKeys(current, previous).map((key) => (
           <Motion.div key={key} target={layerTarget(key, current, previous)} className="absolute inset-0">
             {renderSwatch(key)}

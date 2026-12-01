@@ -13,6 +13,8 @@ import {
   drawerMotion,
   imageRevealMotion,
   materialBlendMotion,
+  pageMotionLimits,
+  pageMotionProblems,
   reducedRest,
   scrollHeroMotion,
   sharedElementMotion,
@@ -133,3 +135,19 @@ test('scroll hero rests on its first frame under reduced motion', () => {
   assert.deepEqual(start(scrollHeroMotion), { media: { yPercent: 0, scale: 1 }, copy: { opacity: 1, y: 0 } });
   for (const [id, rest] of Object.entries(reducedRest)) if (id !== 'scroll-hero') assert.equal(rest, 'finish', id);
 });
+
+test('a page keeps to one orchestrated entrance', () => {
+  assert.equal(pageMotionLimits.orchestratedEntrances, 1);
+  assert.deepEqual(pageMotionProblems({ route: '/home', entrances: ['editorial-settle'] }), []);
+  assert.deepEqual(pageMotionProblems({ route: '/home', entrances: [] }), []);
+  const [problem] = pageMotionProblems({ route: '/home', entrances: ['editorial-settle', 'bento-reveal'] });
+  assert.match(problem ?? '', /\/home: 2 entrances on load/);
+});
+
+test('pinned scroll on a page totals at most 2.5 viewport heights', () => {
+  assert.equal(pageMotionLimits.pinnedScrollViewports, 2.5);
+  assert.deepEqual(pageMotionProblems({ route: '/showroom', entrances: [], pinnedScrollViewports: [1.5, 1] }), []);
+  const [problem] = pageMotionProblems({ route: '/showroom', entrances: [], pinnedScrollViewports: [2, 1] });
+  assert.match(problem ?? '', /pinned scroll runs 3 viewport heights/);
+});
+

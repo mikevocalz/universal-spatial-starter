@@ -20,11 +20,14 @@ export {
   drawerMotion,
   imageRevealMotion,
   materialBlendMotion,
+  pageMotionLimits,
+  pageMotionProblems,
   reducedRest,
   scrollHeroMotion,
   sharedElementMotion,
   sharedElementRest,
   swatchCrossfadeMotion,
+  type PageMotionPlan,
   type ReducedRest,
 } from './grammar.ts';
 export { motionRecipes, motionRecipesStore, type Flight, type MotionRecipesState } from './store.ts';
