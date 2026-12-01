@@ -10,12 +10,14 @@ export function generateStaticParams() {
   return [{ id: 'new' }];
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+type Params = { params: Promise<{ id: string }> };
+
+// Both params and RoomRoute's useSearchParams run under the shell boundary.
+export default function Page({ params }: Params) {
+  return <Suspense><RoomContent params={params} /></Suspense>;
+}
+
+async function RoomContent({ params }: Params) {
   const { id } = await params;
-  // useSearchParams reads the query in the browser, under a Suspense boundary.
-  return (
-    <Suspense>
-      <RoomRoute id={id} />
-    </Suspense>
-  );
+  return <RoomRoute id={id} />;
 }

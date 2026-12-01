@@ -1,9 +1,7 @@
 /**
  * What the shell shows, decided in one place for every platform. The native
- * tabs layout, the native rail and drawer hosts, and the web rail, tabs,
- * header and drawer all read `shellModel` (the registry, filtered for the
- * session and flags) and `shellSurfaces` (the placement policy, applied to
- * what the platform can host). Pure, so `node --test` covers it.
+ * tabs layout and native rail and drawer hosts read the registry and platform
+ * placement. The public website has a separate header and footer model.
  */
 import type { AdaptiveNavigationPlacement } from '@acme/ui/adaptive-navigation';
 import { NAV_SYMBOLS, isNavSymbolName } from './nav-symbols.ts';
@@ -18,7 +16,7 @@ import {
 } from './registry.ts';
 
 export interface ShellModel {
-  /** NativeTabs triggers and web bottom tabs. */
+  /** NativeTabs triggers. */
   readonly tabs: readonly NavEntry[];
   /** Rail destinations, in the same order as tabs. */
   readonly rail: readonly NavEntry[];
@@ -40,7 +38,7 @@ export function shellModel(context: NavContext, registry: readonly NavEntry[] = 
 export type ShellPlatform = 'native' | 'web';
 
 export interface ShellSurfaces {
-  /** NativeTabs' bar on native; the bottom `<nav>` on web. */
+  /** NativeTabs' bar on native. The public website never draws this surface. */
   readonly tabBar: boolean;
   readonly rail: boolean;
   /** Where the menu button goes; `null` when there is no drawer to open. */
@@ -65,9 +63,9 @@ export function shellSurfaces({
   hasNativeHost: boolean;
   hasDrawerEntries: boolean;
 }): ShellSurfaces {
-  const canHostRail = platform === 'web' || hasNativeHost;
-  const canOpenDrawer = hasDrawerEntries && (platform === 'web' || hasNativeHost);
-  const rail = placement.rail && canHostRail;
+  if (platform === 'web') return { tabBar: false, rail: false, menu: hasDrawerEntries ? 'header' : null };
+  const canOpenDrawer = hasDrawerEntries && hasNativeHost;
+  const rail = placement.rail && hasNativeHost;
   return {
     tabBar: !rail,
     rail,

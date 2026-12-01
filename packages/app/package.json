@@ -59,6 +59,7 @@
     "./copy/notifications": "./copy/notifications.ts",
     "./copy/navigation": "./copy/navigation.ts",
     "./navigation/shell-model": "./navigation/shell-model.ts",
+    "./navigation/web-site-model": "./navigation/web-site-model.ts",
     "./navigation/shell-store": "./navigation/shell-store.ts",
     "./screens/shell/NativeShell": "./screens/shell/NativeShell.tsx",
     "./storefront/copy/home": "./storefront/copy/home.ts",
@@ -97,7 +98,8 @@
     "./screens/commerce/ConfirmationScreen": "./screens/commerce/ConfirmationScreen.tsx",
     "./screens/commerce/OrdersScreen": "./screens/commerce/OrdersScreen.tsx",
     "./screens/commerce/WishlistScreen": "./screens/commerce/WishlistScreen.tsx",
-    "./storefront/product-detail": "./storefront/product-detail.ts"
+    "./storefront/product-detail": "./storefront/product-detail.ts",
+    "./storefront/starter-catalog-photos": "./storefront/starter-catalog-photos.ts"
   },
   "sideEffects": false,
   "scripts": {

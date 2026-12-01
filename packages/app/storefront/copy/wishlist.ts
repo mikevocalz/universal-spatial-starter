@@ -2,6 +2,7 @@
 
 export const wishlistCopy = {
   title: 'Wishlist',
+  webTitle: 'Saved',
   save: 'Save to wishlist',
   saved: 'Saved to your wishlist',
   unsave: 'Remove from wishlist',

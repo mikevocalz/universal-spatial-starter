@@ -1,0 +1,25 @@
+import { NAV_REGISTRY, type NavContext, type NavEntry } from './registry.ts';
+
+export type WebSiteModel = ReturnType<typeof webSiteModel>;
+
+/** Native ordering stays in shellModel; the public website has editorial navigation. */
+export function webSiteModel(context: NavContext, registry: readonly NavEntry[] = NAV_REGISTRY) {
+  const byId = new Map(registry.filter(({ apps, status, flag, auth, roles }) =>
+    apps.includes('web') && status === 'live' && (!flag || context.flags[flag]) &&
+    (!auth || (auth === 'signed-in' ? !!context.session : !context.session)) &&
+    (!roles || (context.session && roles.some((role) => context.session?.roles.includes(role)))),
+  ).map((entry) => [entry.id, entry]));
+  const entries = (...ids: string[]) => ids.flatMap((id) => byId.get(id) ?? []);
+  const primary = entries('shop', 'showroom', 'spaces');
+  const services = entries('orders', 'order-tracking', 'returns', 'inbox', 'account-privacy');
+  return {
+    primary,
+    utilities: entries('search', 'wishlist', 'account', 'bag'),
+    mobile: entries('shop', 'showroom', 'spaces', 'search', 'wishlist', 'account', 'bag', 'inbox'),
+    footer: [
+      { title: 'Explore', entries: entries('shop', 'showroom', 'wishlist') },
+      { title: 'ATELIER Studio', entries: entries('spaces', 'account-membership-plans', 'consultations') },
+      { title: 'Customer services', entries: services },
+    ],
+  };
+}

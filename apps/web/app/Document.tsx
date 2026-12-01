@@ -1,7 +1,7 @@
 import { display, sans } from './fonts';
 
 const THEME_SCRIPT =
-  "try{var m=document.cookie.match(/(?:^|; )app-theme=(light|dark|system)/);" +
+  "try{var m=document.cookie.match(/(?:^|;\\s*)app-theme=(light|dark|system)(?:;|$)/);" +
   "if(m)document.documentElement.setAttribute('data-theme',m[1]);}catch(e){}";
 
 type Props = {
@@ -16,7 +16,7 @@ export function Document({ children }: Props) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex h-dvh flex-col overflow-hidden font-sans">
+      <body className="flex min-h-dvh flex-col font-sans">
         {children}
       </body>
     </html>

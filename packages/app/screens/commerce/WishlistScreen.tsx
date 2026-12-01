@@ -54,7 +54,7 @@ export function WishlistScreen() {
     };
   }, [status, key, attempt, store]);
 
-  const title = wishlistCopy.title;
+  const title = Platform.OS === 'web' ? wishlistCopy.webTitle : wishlistCopy.title;
   if (session.isPending) return <CommercePage title={title}><LinesSkeleton label={wishlistCopy.loading} /></CommercePage>;
   if (!signedIn || status === 'signed-out') {
     return (

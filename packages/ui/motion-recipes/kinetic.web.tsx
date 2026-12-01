@@ -6,7 +6,7 @@
  * node. Both run on GSAP's ticker, the page's one animation loop.
  * Contract: ./kinetic.types.ts.
  */
-import { useLayoutEffect, useMemo, useRef, type Ref } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ComponentProps, type Ref } from 'react';
 import type { ViewStyle } from 'react-native';
 import {
   compileMotion,
@@ -245,7 +245,9 @@ export function KineticView({ motion, target, transition, style, ...props }: Kin
     <View
       {...props}
       ref={register as Ref<never> | undefined}
-      style={tween ? [style, tween.initialStyle] : style}
+      // This web adapter receives cross-platform ViewStyle; the HTML kit's
+      // web declaration narrows styles seen by Expo's TypeScript resolver.
+      style={(tween ? [style, tween.initialStyle] : style) as ComponentProps<typeof View>['style']}
     />
   );
 }

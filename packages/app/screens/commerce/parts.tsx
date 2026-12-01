@@ -5,7 +5,8 @@ import { Link } from 'solito/link';
 import { imageByKey } from '@acme/assets/images';
 import { isImageKey } from '@acme/assets/images/keys';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import { formatMoney } from '../../storefront/money';
 import { moneyFromMedusa } from '../../storefront/product-detail';
 
@@ -20,7 +21,7 @@ export const ACTION =
 /** A commerce screen: native titles it in the stack header, web carries an h1. */
 export function CommercePage({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
-    <ScrollView
+    <StorefrontPage
       className="flex-1 bg-bg"
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
@@ -28,7 +29,7 @@ export function CommercePage({ title, children, wide = false }: { title: string;
     >
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
       {children}
-    </ScrollView>
+    </StorefrontPage>
   );
 }
 

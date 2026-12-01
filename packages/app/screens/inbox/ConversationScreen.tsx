@@ -397,7 +397,7 @@ export function ConversationScreen({ id }: { id: string }) {
   if (!signedIn) {
     return (
       <InboxPage title={threadCopy.title}>
-        <SignedOutNotice id="thread-signed-out" heading={threadCopy.title} action="Sign in" />
+        <SignedOutNotice id="thread-signed-out" heading={threadCopy.signedOutHeading} action="Sign in" />
       </InboxPage>
     );
   }

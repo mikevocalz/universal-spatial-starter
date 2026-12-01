@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 import { configuratorCopy } from '@acme/app/copy/configurator';
 import { ConfiguratorScreen } from '@acme/app/configurator/ConfiguratorScreen';
@@ -10,7 +11,11 @@ export function generateStaticParams() {
   return SEED_PRODUCTS.map((product) => ({ slug: product.slug }));
 }
 
-export default async function Page({ params }: Params) {
+export default function Page({ params }: Params) {
+  return <Suspense><RouteContent params={params} /></Suspense>;
+}
+
+async function RouteContent({ params }: Params) {
   const { slug } = await params;
   return <ConfiguratorScreen key={slug} handle={slug} />;
 }

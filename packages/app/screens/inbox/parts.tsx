@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
+import { Link } from 'solito/link';
 import { AUTH_SCREENS } from '@acme/auth';
-import { H1, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
+import { H1, Pressable, Text, View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { fetchMyRole } from '../../inbox/api';
 import type { Role } from '../../inbox/types';
-import { AuthSection, TextLink } from '../account/parts';
+import { AuthSection } from '../account/parts';
+import { StorefrontPage } from '../StorefrontPage';
 
 /**
  * The frame the Inbox screens share: a centred column that scrolls. Native
@@ -15,7 +17,7 @@ import { AuthSection, TextLink } from '../account/parts';
  */
 export function InboxPage({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
-    <ScrollView
+    <StorefrontPage
       className="flex-1 bg-bg"
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
@@ -23,7 +25,7 @@ export function InboxPage({ title, children, wide = false }: { title: string; ch
     >
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
       {children}
-    </ScrollView>
+    </StorefrontPage>
   );
 }
 
@@ -31,7 +33,11 @@ export function InboxPage({ title, children, wide = false }: { title: string; ch
 export function SignedOutNotice({ id, heading, body, action }: { id: string; heading: string; body?: string; action: string }) {
   return (
     <AuthSection id={id} heading={heading} body={body}>
-      <TextLink href={AUTH_SCREENS.signIn}>{action}</TextLink>
+      <Link href={AUTH_SCREENS.signIn} className="self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <View className="min-h-12 justify-center bg-cta px-7">
+          <Text className="font-sans text-base font-semibold text-on-cta">{action}</Text>
+        </View>
+      </Link>
     </AuthSection>
   );
 }

@@ -1,12 +1,30 @@
 import { fetchPage, type Load } from '../../content/load.ts';
 import type { PageView, Section, Surface } from '../../content/model.ts';
+import type { Money } from '../../storefront/money.ts';
+import { MATERIALS, type MaterialId } from '../../storefront/materials.ts';
+
+export type HomeOffer = {
+  readonly handle: string;
+  readonly materialValues?: readonly string[];
+  readonly priceFrom?: Money | null;
+};
+
+export function availableHomeMaterials(offers: Iterable<HomeOffer>) {
+  const knownValues = new Set(Array.from(offers).flatMap(({ materialValues }) => materialValues ?? []));
+  return MATERIALS.filter(({ id }) => knownValues.has(id));
+}
+
+export function matchesHomeMaterial(offer: HomeOffer | undefined, material: MaterialId | null) {
+  return material === null || offer?.materialValues?.includes(material) === true;
+}
 
 export interface HomeView {
   readonly page: PageView;
+  readonly offers: ReadonlyMap<string, HomeOffer>;
   readonly incompleteFeaturedProducts: boolean;
 }
 
-type FindStoreProduct = (handle: string) => Promise<{ readonly handle: string } | null>;
+type FindStoreProduct = (handle: string) => Promise<HomeOffer | null>;
 
 export function hasShowroomAction(page: PageView): boolean {
   const leadsToShowroom = (href?: string) => !!href && /^\/showroom(?:\/|[?#]|$)/.test(href);
@@ -33,17 +51,19 @@ export async function fetchHome(
     handle,
     product: await findStoreProduct(handle),
   })));
-  const published = new Set(results.flatMap((result) =>
-    result.status === 'fulfilled' && result.value.handle === result.value.product?.handle
-      ? [result.value.handle] : [],
-  ));
+  const offers = new Map<string, HomeOffer>();
+  for (const result of results) {
+    if (result.status === 'fulfilled' && result.value.product?.handle === result.value.handle) {
+      offers.set(result.value.handle, result.value.product);
+    }
+  }
   const sections = load.value.sections.flatMap<Section>((section) => {
     if (section.kind !== 'productRail') return [section];
-    const products = section.products.filter((product) => published.has(product.handle));
+    const products = section.products.filter((product) => offers.has(product.handle));
     return products.length ? [{ ...section, products }] : [];
   });
   return {
     state: 'ready',
-    value: { page: { ...load.value, sections }, incompleteFeaturedProducts: results.some((result) => result.status === 'rejected') },
+    value: { page: { ...load.value, sections }, offers, incompleteFeaturedProducts: results.some((result) => result.status === 'rejected') },
   };
 }

@@ -40,6 +40,7 @@ export const inboxCopy = {
 
 export const threadCopy = {
   title: 'Conversation',
+  signedOutHeading: 'Sign in to read this conversation',
   loading: 'Loading messages',
   live: 'Connected',
   reconnecting: 'Reconnecting…',

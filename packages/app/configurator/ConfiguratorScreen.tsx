@@ -2,22 +2,22 @@
 import { useCallback, useEffect, useMemo } from 'react';
 // Image is used only for its static resolveAssetSource (a Metro asset id to a URI), never rendered.
 // eslint-disable-next-line no-restricted-imports
-import { Image, Platform, useColorScheme } from 'react-native';
+import { Image, Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { Select, useInstanceStore, useStore } from '@acme/ui';
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
 import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { entitlementsTransport } from '../account/auth-client';
 import { ModelStage } from '../content/ModelStage';
-import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
 import { photoSource } from '../content/PageSections';
+import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
 import { configuratorCopy as copy } from '../copy/configurator';
 import { lightingCopy } from '../copy/lighting';
@@ -25,6 +25,7 @@ import { exportPiece } from '../exports/client';
 import { ExportPanel } from '../exports/ExportPanel';
 import { LightingControls } from '../lighting/LightingControls';
 import { lightRig, viroLighting, type LightingSetting } from '../lighting/model';
+import { useEffectiveScheme } from '../providers/effective-scheme';
 import { entryPath } from '../navigation/registry';
 import { bagStore, useBag } from '../storefront/bag';
 import { initialChoice, rememberChoice, variantLabel } from '../storefront/picked-variant';
@@ -79,7 +80,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
   const pickedPremium = pickedMaterialKey !== null && premiumKeys.has(pickedMaterialKey);
   const busy = useBag((s) => s.busy);
   const bagError = useBag((s) => s.error);
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const scheme = useEffectiveScheme();
   const variant = useMemo(() => variantFor(detail, chosen), [detail, chosen]);
   const pickedName = variantLabel(detail, variant);
   useEffect(() => rememberChoice(product.handle, variant), [product.handle, variant]);
@@ -157,31 +158,14 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
             <P className={`${reading} my-0 text-base text-text-muted`}>{copy.noMaterialsBody}</P>
           ) : (
             detail.options.map((option) => (
-              <View key={option.id} role="radiogroup" aria-label={option.title} className="gap-2">
-                {detail.options.length > 1 ? <Text className={`${reading} text-sm font-semibold`}>{option.title}</Text> : null}
-                <View className="border-t border-border">
-                  {option.values.map((v) => {
-                    const selected = chosen[option.id] === v.value;
-                    return (
-                      <Pressable
-                        key={v.value}
-                        role="radio"
-                        aria-checked={selected}
-                        onPress={() => store.setState((s) => ({ chosen: { ...s.chosen, [option.id]: v.value }, added: false }))}
-                        className={`min-h-14 flex-row items-center gap-4 border-b border-border px-1 focus-visible:outline-2 focus-visible:outline-focus ${selected ? 'bg-surface-sunken' : 'hover:bg-surface-sunken'}`}
-                      >
-                        {v.swatch ? (
-                          <Photo image={photoSource(v.swatch)} alt="" className={`h-10 w-10 bg-surface-sunken ${selected ? 'border-2 border-accent' : ''}`} sizes="40px" />
-                        ) : (
-                          <View className={`h-10 w-10 bg-surface-sunken ${selected ? 'border-2 border-accent' : ''}`} />
-                        )}
-                        <Text className={`${reading} flex-1 text-base ${selected ? 'font-semibold' : ''}`}>{v.label}</Text>
-                        {premiumKeys.has(v.value) ? <Text className="font-sans text-sm font-semibold text-accent">{copy.premiumFinish}</Text> : null}
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
+              <Select key={option.id} skin="semantic" label={option.title} value={chosen[option.id]}
+                options={option.values.map((value) => ({
+                  value: value.value,
+                  label: premiumKeys.has(value.value) ? `${value.label} · ${copy.premiumFinish}` : value.label,
+                  preview: value.swatch ? <Photo image={photoSource(value.swatch)} alt="" className="h-full w-full bg-surface-sunken" sizes="40px" /> : null,
+                }))}
+                onValueChange={(value) => store.setState((state) => ({ chosen: { ...state.chosen, [option.id]: value }, added: false }))}
+              />
             ))
           )}
           {pickedName ? (

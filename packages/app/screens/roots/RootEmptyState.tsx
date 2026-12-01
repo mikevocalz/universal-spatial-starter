@@ -2,7 +2,8 @@
 import type { ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { H1, H2, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { StorefrontPage } from '../StorefrontPage';
 import { entryPath, type NavEntryId } from '../../navigation/registry';
 
 export interface RootEmptyCopy {
@@ -24,7 +25,7 @@ const ACTION =
 export function RootEmptyState({ id, copy, exit, children }: { id: NavEntryId; copy: RootEmptyCopy; exit: NavEntryId; children?: ReactNode }) {
   const headingId = `${id}-empty-heading`;
   return (
-    <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{copy.title}</H1> : null}
       <Section aria-labelledby={headingId} className="max-w-content-measure gap-4 border-t border-border pt-8">
         <H2 id={headingId} className="my-0 font-display text-2xl font-semibold text-text">{copy.emptyHeading}</H2>
@@ -36,6 +37,6 @@ export function RootEmptyState({ id, copy, exit, children }: { id: NavEntryId; c
           </View>
         </Link>
       </Section>
-    </ScrollView>
+    </StorefrontPage>
   );
 }
