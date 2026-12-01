@@ -120,6 +120,7 @@ minimumReleaseAgeExclude:
   # Nitro V1 alpha nightly (published 2026-11-26), pinned on purpose.
   - react-native-nitro-modules
   - nitro-core
+  - skia-wasm@0.2.0
 
 # One version per dependency, declared once. Package manifests consume catalog:.
 catalog:
