@@ -39,7 +39,7 @@ pnpm refuses versions published less than 24 hours ago (`minimumReleaseAge`). Th
 
 Expired Lucide and TanStack Start holds are removed: 1.84.0 (both Lucide packages), 1.170.0 (TanStack Start), 3.14.29 (TanStack React Virtual), 0.5.40 (Vite RSC plugin) and pnpm 12.25.1 were resolved by the candidate run with the release-age and exotic-dependency policies retained.
 
-A subsequent registry candidate run [46593037480](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46593037480) reported the following newer versions. At the Dec 1 audit snapshot (07:08 UTC), each was still within the 24-hour gate; recheck at or after the timestamp below, not by bypassing pnpm's policy.
+A subsequent registry candidate run [46593037480](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46593037480) reported the following newer versions. At the Dec 1 full audit snapshot (08:48 UTC), each was still within the 24-hour gate; recheck at or after the timestamp below, not by bypassing pnpm's policy.
 
 | Package | Kept | Latest | Published (UTC) | Earliest eligible (UTC) |
 | --- | --- | --- | --- | --- |
@@ -48,13 +48,21 @@ A subsequent registry candidate run [46593037480](https://github.com/mikevocalz/
 | `@tanstack/react-virtual` | 3.14.29 | 3.14.31 | 2026-11-30 12:16:22 | 2026-12-01 12:16:22 |
 | `@vitejs/plugin-rsc` | 0.5.40 | 0.5.41 | 2026-12-01 03:48:43 | 2026-12-02 03:48:43 |
 | `tailwind-merge` | 3.7.1 | 3.7.2 | 2026-11-30 23:17:09 | 2026-12-01 23:17:09 |
+| `@sentry/nextjs` | 11.20.0 | 11.21.0 | 2026-11-30 11:00:30 | 2026-12-01 11:00:30 |
+| `posthog-js` | 1.455.4 | 1.456.2 | 2026-11-30 13:45:55 | 2026-12-01 13:45:55 |
+| `posthog-react-native` | 4.87.3 | 4.88.2 | 2026-12-01 06:13:00 | 2026-12-02 06:13:00 |
+| `jose` | 6.2.18 | 6.2.19 | 2026-11-30 18:06:07 | 2026-12-01 18:06:07 |
+| `skia-wasm` | 0.1.0 | 0.1.1 | 2026-11-30 16:06:02 | 2026-12-01 16:06:02 |
+| RevenueCat matched 11.x hotfix pair | 11.1.0 | 11.1.1 (`hotfix`) | 2026-11-30 17:15:19 (later of pair) | 2026-12-01 17:15:19 |
+| `@delmaredigital/payload-better-auth` | 0.40.0-next.2 | 0.40.0-next.3 (`next`) | 2026-11-30 20:14:55 | 2026-12-01 20:14:55 |
 
-The full registry audit [46593037761](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46593037761) reconciled 21 manifests, 723 declarations, 2,646 lock entries and 2,203 registry package names with no structural errors, but returned HTTP 429 for many dist-tag requests. It is **not** a successful complete freshness audit. The subsequent packument-based audit uses paced requests and coordinated rate-limit backoff; direct metadata captures publication times for every tag, including hotfixes and nightlies.
+The initial full registry audit [46593037761](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46593037761) reconciled 21 manifests, 723 declarations, 2,646 lock entries and 2,203 registry package names with no structural errors, but returned HTTP 429 for many dist-tag requests. It is **not** a successful complete freshness audit. The subsequent packument-based audit uses paced requests and coordinated rate-limit backoff; direct metadata captures publication times for every tag, including hotfixes and nightlies. The subsequent [successful audit 46608002754](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46608002754/job/142505619665) completed at 08:48:53 UTC with 21 manifests, 723 declarations, 2,646 lock entries, 2,203 registry package names, zero structural errors and zero registry errors. Expo compatibility passed. This measures the PR test-merge commit `1bb7e6f8a92778922cc845e272a0c6701d338f06`; it is not a statement that every package is on latest. The full audit artifact includes the resolved graph and dist-tags.
 
 ## Outstanding registry candidates (not approved holds)
 
-- `posthog-node` 6.2.0 → 6.2.1, `posthog-js` 1.455.4 → 1.456.2, `posthog-react-native` 4.87.3 → 4.88.2, `jose` 6.2.18 → 6.2.19, `@sentry/nextjs` 11.20.0 → 11.21.0, and `skia-wasm` 0.1.0 → 0.1.1: partial registry results identified these newer versions; exact publication times and normal policy/build validation still needed. Keep the Skia integration browser checks in the final combined review.
-- `react-native-audio-api` 1.1.0-nightly-80b51a1-20261128 → 1.1.0-nightly-c5cf7d7-20261201: deliberately pinned nightly lane; compare the stable and nightly tags separately and verify the recorder API before updating. Do not treat a moving nightly as a stable npm latest release.
+- `posthog-node` 6.2.1 was published 2026-11-30 06:29:08 UTC and is now eligible; candidate upgrade requires a genuine regenerated lockfile and strict tests. Other releases are listed with the verified age gates above. Skia 0.1.1 must move together with its runtime asset-version constant and browser checks.
+- Payload 4.0.0-beta.12 is the selected `beta` tag across the Payload family (stable `latest` is 3.94.2). `@delmaredigital/payload-better-auth` follows `next` for this lane, not the stable 0.14.3 Payload 3 line. Nitro Modules and nitro-core share `alpha-nightly` 1.0.0-alpha.nightly.138.g43e09c161101; stable 0.37.2 is a different ABI lane.
+- `react-native-audio-api` 1.1.0-nightly-80b51a1-20261128 → 1.1.0-nightly-c5cf7d7-20261201: deliberately pinned nightly lane; the full audit reports stable 1.0.2 (Nov 30 08:30:06 UTC) and nightly c5cf7d7 (Dec 1 00:22:57 UTC). Compare the stable and nightly recorder API and validate native compatibility before updating. Do not treat a moving nightly as a stable npm latest release.
 
 ## Not covered by `pnpm outdated`
 
