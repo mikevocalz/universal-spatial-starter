@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import time
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -25,6 +26,19 @@ REGISTRY = "https://registry.npmjs.org"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$")
 PKG_KEY = re.compile(r"^(@[^/]+/[^@]+|[^@]+)@(.+)$")
 KINDS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
+# Pace requests across workers. The dist-tags endpoint rate-limited the first
+# full-graph audit; abbreviated packuments expose the same registry dist-tags.
+RATE_LOCK = threading.Lock()
+NEXT_REQUEST = 0.0
+
+
+def pace_request():
+    global NEXT_REQUEST
+    with RATE_LOCK:
+        delay = NEXT_REQUEST - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        NEXT_REQUEST = time.monotonic() + 0.35
 
 
 def read_yaml(path):
@@ -75,8 +89,9 @@ def origin(spec, resolved):
 
 
 def request_json(url, accept="application/json"):
-    for attempt in range(4):
+    for attempt in range(6):
         try:
+            pace_request()
             req = urllib.request.Request(url, headers={
                 "Accept": accept, "User-Agent": "universal-spatial-starter-registry-audit"})
             with urllib.request.urlopen(req, timeout=30) as response:
@@ -87,26 +102,41 @@ def request_json(url, accept="application/json"):
             if error.code < 500 and error.code != 429:
                 return {"_error": f"HTTP {error.code}"}
             failure = str(error)
+            retry_after = error.headers.get("Retry-After", "")
+            if error.code == 429:
+                # Back off the entire pool, not just the worker that was limited.
+                global NEXT_REQUEST
+                wait = max(30, 2 ** attempt, int(retry_after) if retry_after.isdigit() else 0)
+                with RATE_LOCK:
+                    NEXT_REQUEST = max(NEXT_REQUEST, time.monotonic() + wait)
         except (OSError, ValueError) as error:
             failure = str(error)
         time.sleep(2 ** attempt)
     return {"_error": failure}
 
 
+def packument(name, full=False):
+    url = REGISTRY + "/" + urllib.parse.quote(name, safe="")
+    accept = "application/json" if full else "application/vnd.npm.install-v1+json"
+    return request_json(url, accept)
+
+
 def dist_tags(name):
-    url = REGISTRY + "/-/package/" + urllib.parse.quote(name, safe="") + "/dist-tags"
-    return request_json(url)
+    doc = packument(name)
+    if "_error" in doc:
+        return {"_error": doc["_error"]}
+    return doc.get("dist-tags", {})
 
 
-def latest_metadata(name, tags):
-    # Full packument only for direct differences, to capture actual
-    # publication time (including the 24-hour release-age policy).
-    doc = request_json(REGISTRY + "/" + urllib.parse.quote(name, safe=""))
-    latest = tags.get("latest")
+def latest_metadata(name):
+    doc = packument(name, full=True)
+    fresh = doc.get("dist-tags", {})
+    latest = fresh.get("latest")
     return {"published": doc.get("time", {}).get(latest),
-            "error": doc.get("_error"),
+            "error": doc.get("_error") or ("missing latest publication time" if not doc.get("time", {}).get(latest) else None),
             "peerDependencies": doc.get("versions", {}).get(latest, {}).get("peerDependencies", {}),
-            "distTags": doc.get("dist-tags", {})}
+            "distTags": fresh,
+            "tagPublicationTimes": {tag: doc.get("time", {}).get(version) for tag, version in fresh.items()}}
 
 
 workspace = read_yaml(ROOT / "pnpm-workspace.yaml")[0]
@@ -201,8 +231,15 @@ for index, doc in enumerate(documents):
                       "patched": key in lock.get("patchedDependencies", {})})
 
 names = sorted({r["npmName"] for r in rows + graph if r["origin"] == "registry"})
-with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
-    tags = dict(zip(names, pool.map(dist_tags, names)))
+direct_names = sorted({r["npmName"] for r in rows if r["origin"] == "registry"})
+transitive_names = sorted(set(names) - set(direct_names))
+# Fetch direct package metadata first so release-age and peer evidence is
+# available even before traversing the complete transitive graph.
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    metadata = dict(zip(direct_names, pool.map(latest_metadata, direct_names)))
+tags = {n: m["distTags"] if not m["error"] else {"_error": m["error"]} for n, m in metadata.items()}
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    tags.update(zip(transitive_names, pool.map(dist_tags, transitive_names)))
 
 direct_differences = set()
 for row in rows + graph:
@@ -229,9 +266,7 @@ for row in rows + graph:
     if "source" in row and row["status"] not in ("latest", "peer-range"):
         direct_differences.add(name)
 
-with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-    direct_metadata = dict(zip(sorted(direct_differences),
-                               pool.map(lambda n: latest_metadata(n, tags[n]), sorted(direct_differences))))
+direct_metadata = {n: metadata[n] for n in sorted(direct_differences)}
 
 report = {
     "checkedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
