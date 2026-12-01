@@ -1,6 +1,6 @@
 'use client';
 
-import { createElement, useEffect, useRef } from 'react';
+import { createElement, useCallback, useEffect, useRef } from 'react';
 import { twMerge } from 'tailwind-merge';
 import { captureDomainError } from '@acme/observability';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
@@ -135,14 +135,14 @@ export function SkiaWasmCanvas<P>({
         session = started;
         try {
           scene = setup(started.sk);
+          const { width, height } = canvas.getBoundingClientRect();
+          started.resize(width, height, window.devicePixelRatio, maxPixelRatio);
         } catch (error) {
           fail('init-failed', error);
           return;
         }
         rt.session = started;
         rt.scene = scene;
-        const { width, height } = canvas.getBoundingClientRect();
-        started.resize(width, height, window.devicePixelRatio, maxPixelRatio);
         store.setState({ status: { state: 'running', owned: started.owned } });
         invalidate();
         void started.lost.then((info) => {
@@ -209,11 +209,13 @@ export function SkiaWasmCanvas<P>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
-  if (failed) return <>{fallback}</>;
-
-  const attach = (node: HTMLCanvasElement | null) => {
+  // Keep the callback ref stable so ordinary layout/status renders do not
+  // detach and reattach the DOM canvas and invalidate a live GPU session.
+  const attach = useCallback((node: HTMLCanvasElement | null) => {
     if (store.getState().canvas !== node) store.setState({ canvas: node });
-  };
+  }, [store]);
+
+  if (failed) return <>{fallback}</>;
   return (
     <View
       className={twMerge('absolute inset-0', className)}
