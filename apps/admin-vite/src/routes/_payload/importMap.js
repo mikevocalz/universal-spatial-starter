@@ -1,4 +1,3 @@
-import { ConsultationCalendar } from '../../../../../packages/payload/src/admin/ConsultationCalendar.tsx'
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from '@delmaredigital/payload-better-auth/components/passkey'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -8,6 +7,7 @@ import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c08
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MedusaCommercePanel as MedusaCommercePanel_e5624e603f9aca53e62907e4ec5e20ec } from '../../../../../packages/payload/src/admin/MedusaCommercePanel.tsx'
 import { OptionValueSelect as OptionValueSelect_fb010f819d9c815efc7f4ad3d8c2897b } from '../../../../../packages/payload/src/admin/OptionValueSelect.tsx'
+import { ConsultationCalendar as ConsultationCalendar_35f37ec6950eb0bef6f085080d1e066b } from '../../../../../packages/payload/src/admin/ConsultationCalendar.tsx'
 import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { RootThemeSync as RootThemeSync_2fd873128db650fcd2b9ac8c85454556 } from '../../../../../packages/payload/src/admin/RootThemeSync.ts'
 import { ResetPasswordView as ResetPasswordView_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
@@ -26,7 +26,6 @@ import { UploadDropzoneCollectionsField as UploadDropzoneCollectionsField_3817bf
 
 /** @type import('payload').ImportMap */
 export const importMap = {
-  "./admin/ConsultationCalendar.tsx#ConsultationCalendar": ConsultationCalendar,
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -36,6 +35,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "./admin/MedusaCommercePanel.tsx#MedusaCommercePanel": MedusaCommercePanel_e5624e603f9aca53e62907e4ec5e20ec,
   "./admin/OptionValueSelect.tsx#OptionValueSelect": OptionValueSelect_fb010f819d9c815efc7f4ad3d8c2897b,
+  "./admin/ConsultationCalendar.tsx#ConsultationCalendar": ConsultationCalendar_35f37ec6950eb0bef6f085080d1e066b,
   "@delmaredigital/payload-better-auth/components#LogoutButton": LogoutButton_aa8e4427b70b37c7820895ace344eb78,
   "./admin/RootThemeSync.ts#RootThemeSync": RootThemeSync_2fd873128db650fcd2b9ac8c85454556,
   "@delmaredigital/payload-better-auth/components#ResetPasswordView": ResetPasswordView_aa8e4427b70b37c7820895ace344eb78,
