@@ -15,7 +15,7 @@ export function Tooltip({ label, children, helpLabel = 'Info' }: TooltipProps) {
       <Host matchContents>
         <Popover isPresented={open} onIsPresentedChange={(next) => store.setState({ open: next })}>
           <Popover.Trigger><Button label={helpLabel} onPress={() => store.setState({ open: true })} /></Popover.Trigger>
-          <Popover.Content><Text modifiers={[padding(12)]}>{label}</Text></Popover.Content>
+          <Popover.Content><Text modifiers={[padding({ all: 12 })]}>{label}</Text></Popover.Content>
         </Popover>
       </Host>
     </View>

@@ -3,6 +3,7 @@
 // fix for drift is the Sync now button above it.
 import { Alert, Container, Heading, Skeleton, StatusBadge, Text } from "@medusajs/ui"
 import { useEffect, useState } from "react"
+import { View, List, ListItem } from "../../../../../packages/ui/html/host.web"
 
 import { errorText, sdk } from "../lib/sdk"
 import type { ReconcileFinding, ReconcileReport, ReconcileReportSummary } from "../lib/types"
@@ -58,34 +59,34 @@ export function ReconcileReportPanel() {
 
   return (
     <Container className="divide-y p-0">
-      <div className="flex flex-col gap-y-1 px-6 py-4">
+      <View className="flex flex-col gap-y-1 px-6 py-4">
         <Heading level="h2">Nightly check</Heading>
         <Text size="small" className="text-ui-fg-subtle">
           Every night Medusa compares its products with Payload&apos;s and lists what differs. It changes nothing. Sync now fixes most of what it finds.
         </Text>
-      </div>
+      </View>
       {error ? (
-        <div className="px-6 py-4">
+        <View className="px-6 py-4">
           <Alert variant="error">Couldn&apos;t load the nightly check: {error}</Alert>
-        </div>
+        </View>
       ) : report === undefined ? (
-        <div className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Loading the nightly check">
+        <View className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Loading the nightly check">
           <Skeleton className="h-5 w-32" />
-        </div>
+        </View>
       ) : report === null ? (
-        <div className="px-6 py-4">
+        <View className="px-6 py-4">
           <Text size="small" className="text-ui-fg-subtle">
             The check has not run yet. It runs once a night.
           </Text>
-        </div>
+        </View>
       ) : (
-        <div className="flex flex-col gap-y-4 px-6 py-4">
-          <div className="flex items-center justify-between gap-x-4">
+        <View className="flex flex-col gap-y-4 px-6 py-4">
+          <View className="flex items-center justify-between gap-x-4">
             <StatusBadge color={STATE[report.state].color}>{STATE[report.state].label}</StatusBadge>
             <Text size="small" className="text-ui-fg-subtle">
               {new Date(report.finished_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
             </Text>
-          </div>
+          </View>
           {report.state === "failed" ? <Alert variant="error">The check stopped: {report.error}</Alert> : null}
           {report.state === "drift" || report.state === "succeeded" ? (
             <Text size="small">
@@ -94,15 +95,15 @@ export function ReconcileReportPanel() {
             </Text>
           ) : null}
           {report.findings.length > 0 ? (
-            <ul className="flex flex-col gap-y-1">
+            <List className="flex flex-col gap-y-1">
               {report.findings.slice(0, SHOWN).map((finding, index) => (
-                <li key={index}>
+                <ListItem key={index}>
                   <Text size="small" className="text-ui-fg-subtle">
                     {describe(finding)}
                   </Text>
-                </li>
+                </ListItem>
               ))}
-            </ul>
+            </List>
           ) : null}
           {report.findings.length > SHOWN || report.truncated ? (
             <Text size="small" className="text-ui-fg-subtle">
@@ -110,7 +111,7 @@ export function ReconcileReportPanel() {
               {report.missing_in_payload + report.orphaned_in_payload + report.variant_mismatches}. The full list is at GET /admin/payload/reconcile/{report.id}.
             </Text>
           ) : null}
-        </div>
+        </View>
       )}
     </Container>
   )

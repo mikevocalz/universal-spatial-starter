@@ -4,6 +4,7 @@ import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
 import { compiledDrawer } from './grammar.ts';
 import { usePresence } from './presence.web.ts';
 import { lockPageScroll } from '../modal-scroll-lock.web.ts';
+import { NativeDialog, View } from '../html/host.web';
 
 export interface KineticDrawerProps {
   open: boolean;
@@ -29,7 +30,7 @@ const isReachable = (el: HTMLElement) => el.getClientRects().length > 0 && getCo
 
 /**
  * Web drawer from the left edge (navigation spec: the drawer always opens from
- * the left and never moves the rail). A real `<dialog>` opened with
+ * the left and never moves the rail). A real `<NativeDialog>` opened with
  * `showModal()`: the page behind it is inert, focus moves to the panel, Tab
  * wraps inside it, Escape and the scrim close it, and focus returns to the
  * opener. The page behind it, a right rail included, is inert while the
@@ -96,7 +97,7 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
   if (!mounted) return null;
   return (
     <GsapMotionProvider motion={compiledDrawer} reducedMotion="system" onTimeline={onTimeline}>
-      <dialog
+      <NativeDialog
         ref={box}
         id={id}
         aria-label={label}
@@ -118,7 +119,7 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
         // Resets the UA dialog box to a transparent full-viewport layer.
         className="fixed inset-0 m-0 h-auto max-h-none w-auto max-w-none overflow-visible border-0 bg-transparent p-0 text-inherit backdrop:bg-transparent"
       >
-        <div className={`absolute inset-0 ${overlayClassName ?? ''}`}>
+        <View className={`absolute inset-0 ${overlayClassName ?? ''}`}>
           <Motion.div target="scrim" aria-hidden className="absolute inset-0 bg-bg/70" onClick={() => open && onClose()} />
           <Motion.div
             target="panel"
@@ -128,8 +129,8 @@ export function KineticDrawer({ open, onClose, label, children, className, overl
           >
             {children}
           </Motion.div>
-        </div>
-      </dialog>
+        </View>
+      </NativeDialog>
     </GsapMotionProvider>
   );
 }

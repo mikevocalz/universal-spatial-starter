@@ -36,7 +36,7 @@ test('semantic JSX audit rejects intrinsic opening and self-closing tags only', 
 });
 
 test('migrated Payload admin and web menu use no raw intrinsic JSX', () => {
-  const paths = [...tsxFiles(join(root, 'packages/payload/src/admin')), join(root, 'packages/ui/Menu.web.tsx'), join(root, 'packages/ui/CalendarDatePicker.tsx'), join(root, 'packages/ui/scheduling/AdminSchedule.tsx')];
+  const paths = [...tsxFiles(join(root, 'packages/payload/src/admin')), join(root, 'packages/ui/Menu.web.tsx'), join(root, 'packages/ui/CalendarDatePicker.tsx'), join(root, 'packages/ui/scheduling/AdminSchedule.tsx'), ...tsxFiles(join(root, 'apps/medusa/src/admin'))];
   assert.ok(paths.length >= 5, 'audit must cover real component files');
   const findings = paths.flatMap((path) => rawTags(readFileSync(path, 'utf8'), relative(root, path)));
   assert.deepEqual(findings, []);
