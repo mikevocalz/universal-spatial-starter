@@ -47,7 +47,10 @@
     "./html/host": "./html/host.web.tsx",
     "./admin/content": "./admin/content.web.tsx",
     "./html/elements": "./html/elements.web.tsx",
-    "./admin/table": "./DataTable.host.tsx"
+    "./admin/table": "./DataTable.host.tsx",
+    "./form": "./form.tsx",
+    "./admin/form": "./form.host.tsx",
+    "./admin/form-controls": "./form-controls.host.tsx"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",

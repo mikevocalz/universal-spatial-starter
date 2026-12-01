@@ -129,3 +129,13 @@ test('DOM host DataTable uses the common engine without RN, Expo or graphics', (
   assert.deepEqual([...graph.bare].filter((name) => /^(react-native(?:-web|-css)?|@expo\/)/.test(name)), []);
   assert.deepEqual(graph.unresolved, []);
 });
+
+
+test('DOM host form uses shared TanStack bindings without a native runtime', () => {
+  const graph = walk(resolve(uiRoot, 'form.host.tsx'));
+  assert.ok([...graph.files].some(file => file.endsWith('/form-bindings.ts')));
+  assert.ok(graph.bare.has('@tanstack/react-form'));
+  assert.deepEqual(graph.forbidden, []);
+  assert.deepEqual([...graph.bare].filter(name => /^(react-native(?:-web|-css)?|@expo\/)/.test(name)), []);
+  assert.deepEqual(graph.unresolved, []);
+});
