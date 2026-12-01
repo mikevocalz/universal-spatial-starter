@@ -26,7 +26,7 @@ export interface SquareConnectionStore {
   get(organizationId: string): Promise<SquareConnection | null>;
   /** Calls update once under a lock; commit the returned record (or no change for null). */
   mutate(organizationId: string, update: (current: SquareConnection) => Promise<SquareConnection | null>): Promise<SquareConnection | null>;
-  listDue(now: Date, refreshedBefore: Date, expiresBefore: Date, limit: number): Promise<string[]>;
+  listDue(now: Date, refreshedBefore: Date, expiresBefore: Date, limit: number, afterOrganizationId?: string): Promise<string[]>;
   recordRevocation(event: RevocationEvent): Promise<boolean>;
   purgeExpiredGrants(now: Date): Promise<void>;
 }
