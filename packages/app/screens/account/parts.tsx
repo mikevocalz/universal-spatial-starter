@@ -6,7 +6,10 @@ import { useSensitiveScreen } from '@acme/analytics/client';
 import { KeyboardAwareScroll, PressScale } from '@acme/ui';
 import { semantic } from '@acme/theme';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { Photo } from '@acme/ui/Photo';
+import { swatchImage } from '@acme/assets/images';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
+import { useFitNameToColumn } from '../../storefront/book/parts';
 
 /**
  * The frame every account and sign-in screen shares. Native shows the title
@@ -17,16 +20,29 @@ import { useEffectiveScheme } from '../../providers/effective-scheme';
 export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
   // Replay never records a sign-in, sign-up or password screen, whatever route hosts it.
   useSensitiveScreen(true);
+  const brandFit = useFitNameToColumn('Furniture made to stay');
   return (
-    <KeyboardAwareScroll
-      className="flex-1 bg-bg"
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName="w-full max-w-content-measure gap-8 self-center px-4 pb-24 pt-8 md:px-10"
-    >
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
-      {children}
-    </KeyboardAwareScroll>
+    <View className="flex-1 bg-bg md:flex-row">
+      {/* The inside cover of the sample book: the hero cloth plate carries the
+          brand line in the display face, a slim band on the phone and a full
+          height plate beside the form on the desk. */}
+      <View className="relative h-36 overflow-hidden md:h-auto md:min-h-full md:w-5/12">
+        <Photo image={swatchImage('terracotta-velvet')} alt="" className="absolute inset-0 h-full w-full" sizes="(min-width: 48rem) 42vw, 100vw" />
+        <View className="absolute inset-0 justify-end bg-black/25 p-5 md:p-10">
+          <Text className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/80">Terracotta velvet — the cover cloth</Text>
+          <Text ref={brandFit.ref} style={brandFit.px ? { fontSize: brandFit.px } : undefined} className="font-display text-xl font-black leading-[0.95] text-white md:text-5xl lg:text-6xl">Furniture made to stay</Text>
+        </View>
+      </View>
+      <KeyboardAwareScroll
+        className="flex-1 bg-bg"
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="w-full max-w-md gap-8 self-center px-6 pb-24 pt-8 md:px-12 md:pt-16"
+      >
+        {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
+        {children}
+      </KeyboardAwareScroll>
+    </View>
   );
 }
 

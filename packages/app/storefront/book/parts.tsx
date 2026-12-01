@@ -1,5 +1,5 @@
 'use client';
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { swatchImage } from '@acme/assets/images';
@@ -243,3 +243,55 @@ export function BookSkeleton({ variant }: { variant: 'home' | 'product' | 'colle
 export function BookHeading({ id, children, size = 'text-3xl md:text-5xl' }: { id?: string; children: ReactNode; size?: string }) {
   return <H2 id={id} className={`${display} my-0 font-black leading-none ${size}`}>{children}</H2>;
 }
+
+/** Fits the cover name to its column: measures each word in the live display
+ * face and solves the size where the widest word fills the column exactly. */
+export function useFitNameToColumn(name: string) {
+  const ref = useRef(null);
+  const [px, setPx] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const fit = () => {
+      const el = ref.current as unknown as HTMLElement | null;
+      if (!el) return;
+      const cs = window.getComputedStyle(el);
+      const probe = document.createElement('span');
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-family:${cs.fontFamily};font-weight:${cs.fontWeight};font-size:100px;letter-spacing:${cs.letterSpacing};text-transform:${cs.textTransform}`;
+      document.body.appendChild(probe);
+      let widest = 0;
+      for (const word of name.split(/\s+/)) {
+        probe.textContent = word;
+        widest = Math.max(widest, probe.getBoundingClientRect().width);
+      }
+      probe.remove();
+      const colW = el.clientWidth;
+      if (widest > 0 && colW > 0) {
+        const fitted = Math.max(22, Math.min(76, Math.floor(((colW * 100) / widest) * 0.92)));
+        el.style.setProperty('font-size', `${fitted}px`, 'important');
+        setPx(fitted);
+      }
+    };
+    fit();
+    // The display font loads in unicode-range subsets on demand: measuring
+    // before the needed subset arrives gives fallback-metrics widths. Re-fit
+    // once the exact glyphs are loaded, again on the document fonts, once
+    // more after a settle delay, and whenever the column itself resizes.
+    const el = ref.current as unknown as HTMLElement | null;
+    if (el && document.fonts?.load) {
+      const fam = window.getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/["']/g, '');
+      if (fam) document.fonts.load(`100px ${fam}`, name).then(fit).catch(() => {});
+    }
+    document.fonts?.ready.then(fit).catch(() => {});
+    const settle = setTimeout(fit, 800);
+    const ro = new ResizeObserver(fit);
+    if (el) ro.observe(el);
+    window.addEventListener('resize', fit);
+    return () => {
+      clearTimeout(settle);
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [name]);
+  return { ref, px };
+}
+

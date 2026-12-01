@@ -14,7 +14,7 @@ import { contentOrigin } from '../../content/origin';
 import { PageSections, SectionList } from '../../content/PageSections';
 import { photoSource } from '../../content/photo-source';
 import { useLoad } from '../../content/use-load';
-import { BookHeading, BookSkeleton, ClothChips, display, displaySize, filled, isMaterialId, materialOf, Packshot, Price, reading, ruled, spec, StorefrontState, swatchOf, textLink, useFamily, useOfferedOn, useOnline } from '../../storefront/book/parts';
+import { BookHeading, BookSkeleton, ClothChips, display, displaySize, filled, isMaterialId, materialOf, Packshot, Price, reading, ruled, spec, StorefrontState, swatchOf, textLink, useFamily, useFitNameToColumn, useOfferedOn, useOnline } from '../../storefront/book/parts';
 import { commerceClient } from '../../storefront/bag';
 import type { Material, MaterialId } from '../../storefront/materials';
 import { MATERIAL_PARAM } from '../../storefront/product-detail';
@@ -352,57 +352,6 @@ function HomeBody({ home, retry }: { home: HomeView; retry: () => void }) {
 }
 
 /** The ATELIER storefront home on web and in the app. */
-/** Fits the cover name to its column: measures each word in the live display
- * face and solves the size where the widest word fills the column exactly. */
-function useFitNameToColumn(name: string) {
-  const ref = useRef(null);
-  const [px, setPx] = useState(0);
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const fit = () => {
-      const el = ref.current as unknown as HTMLElement | null;
-      if (!el) return;
-      const cs = window.getComputedStyle(el);
-      const probe = document.createElement('span');
-      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-family:${cs.fontFamily};font-weight:${cs.fontWeight};font-size:100px;letter-spacing:${cs.letterSpacing};text-transform:${cs.textTransform}`;
-      document.body.appendChild(probe);
-      let widest = 0;
-      for (const word of name.split(/\s+/)) {
-        probe.textContent = word;
-        widest = Math.max(widest, probe.getBoundingClientRect().width);
-      }
-      probe.remove();
-      const colW = el.clientWidth;
-      if (widest > 0 && colW > 0) {
-        const fitted = Math.max(22, Math.min(76, Math.floor(((colW * 100) / widest) * 0.92)));
-        el.style.setProperty('font-size', `${fitted}px`, 'important');
-        setPx(fitted);
-      }
-    };
-    fit();
-    // The display font loads in unicode-range subsets on demand: measuring
-    // before the needed subset arrives gives fallback-metrics widths. Re-fit
-    // once the exact glyphs are loaded, again on the document fonts, once
-    // more after a settle delay, and whenever the column itself resizes.
-    const el = ref.current as unknown as HTMLElement | null;
-    if (el && document.fonts?.load) {
-      const fam = window.getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/["']/g, '');
-      if (fam) document.fonts.load(`100px ${fam}`, name).then(fit).catch(() => {});
-    }
-    document.fonts?.ready.then(fit).catch(() => {});
-    const settle = setTimeout(fit, 800);
-    const ro = new ResizeObserver(fit);
-    if (el) ro.observe(el);
-    window.addEventListener('resize', fit);
-    return () => {
-      clearTimeout(settle);
-      ro.disconnect();
-      window.removeEventListener('resize', fit);
-    };
-  }, [name]);
-  return { ref, px };
-}
-
 export function HomeScreen({ initial }: { initial?: Load<HomeView> } = {}) {
   const surface = web ? 'web' : 'app';
   const online = useOnline();
