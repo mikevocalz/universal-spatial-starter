@@ -48,15 +48,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Semantic UI audit and regression gate
-        env:
-          SEMANTIC_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           node tooling/verify-semantic-ui.mjs --self-test
-          if [ -n "$SEMANTIC_BASE" ] && ! [[ "$SEMANTIC_BASE" =~ ^0+$ ]]; then
-            node tooling/verify-semantic-ui.mjs --base "$SEMANTIC_BASE"
-          else
-            node tooling/verify-semantic-ui.mjs
-          fi
+          node tooling/verify-semantic-ui.mjs --strict
       # packages/theme's scheme-scope test renders in headless Chromium.
       - run: pnpm exec playwright install --with-deps chromium
       # Every workspace package with a test script, so a new package's tests run

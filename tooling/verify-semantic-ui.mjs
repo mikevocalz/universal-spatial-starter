@@ -17,8 +17,9 @@ const generated = /(?:^|\/)(?:node_modules|\.next|\.medusa|\.expo|dist|build|pub
 const platformBoundary = new Set([
   'packages/ui/html/dom.web.tsx',
   'packages/ui/html/host.web.tsx',
+  'packages/ui/html/elements.web.tsx',
 ]);
-const documentRoots = new Set(['apps/web/app/layout.tsx', 'apps/admin-vite/src/routes/__root.tsx']);
+const documentRoots = new Set(['apps/web/app/layout.tsx', 'apps/web/app/Document.tsx', 'apps/admin-vite/src/routes/__root.tsx']);
 const documentTags = new Set(['html','head','body','meta','link','title','script','style','noscript']);
 const allowed = (path, tag) => platformBoundary.has(path) || (documentRoots.has(path) && documentTags.has(tag));
 

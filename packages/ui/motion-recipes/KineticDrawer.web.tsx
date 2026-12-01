@@ -4,7 +4,7 @@ import { GsapMotionProvider, Motion } from 'kinetrell/web/react';
 import { compiledDrawer } from './grammar.ts';
 import { usePresence } from './presence.web.ts';
 import { lockPageScroll } from '../modal-scroll-lock.web.ts';
-import { NativeDialog, View } from '../html/host.web';
+import { NativeDialog, View } from '../html/elements.web';
 
 export interface KineticDrawerProps {
   open: boolean;
