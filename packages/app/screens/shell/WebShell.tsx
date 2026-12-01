@@ -110,7 +110,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
       {onClient ? <Suspense fallback={null}><SmoothScrollArea scroller="document" enabled={smoothScrollRoute(pathname)} /></Suspense> : null}
       {onClient ? <Suspense fallback={null}><BagTravelLayer /></Suspense> : null}
       <Link href="#main" className="absolute left-3 top-2 z-50 -translate-y-24 bg-cta px-4 py-3 text-on-cta focus:translate-y-0">{navigationCopy.skipToContent}</Link>
-      <Header className="border-b border-border bg-bg">
+      <Header className="sticky top-0 z-40 border-b border-border bg-bg">
         <View className={`${width} min-h-20 flex-row items-center justify-between gap-2 px-4 md:grid md:min-h-24 md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
           <View className="flex-row items-center gap-2">
             <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => { setMenuLoaded(true); setMenu(true); }} className={`h-11 w-11 items-center justify-center md:hidden ${focus}`}>
