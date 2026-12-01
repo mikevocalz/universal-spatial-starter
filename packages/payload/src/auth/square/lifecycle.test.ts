@@ -15,7 +15,7 @@ const token = { access_token: 'token-a', refresh_token: 'refresh-a', merchant_id
 function fixture() {
   const pending = new Map<string, PendingGrant>();
   const connections = new Map<string, SquareConnection>();
-  const events = new Set<string>();
+  const events = new Map<string, { eventId: string; merchantId: string; createdAt: Date }>();
   const store: SquareConnectionStore = {
     namespace: JSON.stringify([config.environment, config.clientId]),
     async begin(g) { pending.set(g.digest, g); },
@@ -24,7 +24,10 @@ function fixture() {
       if (!g || g.userId !== input.userId || g.sessionId !== input.sessionId || g.expiresAt <= input.now) return null;
       pending.delete(input.digest); return g;
     },
-    async connect(c) {
+    async connect(c, grantStartedAt = c.authorizedAt) {
+      const prior = connections.get(c.organizationId);
+      if (prior && prior.authorizedAt >= grantStartedAt) throw new Error('Square connection changed; restart authorization');
+      if ([...events.values()].some((event) => event.merchantId === c.merchantId && event.createdAt >= c.authorizedAt)) throw new Error('Square authorization revoked; reconnect');
       if ([...connections.values()].some((x) => x.merchantId === c.merchantId && x.organizationId !== c.organizationId)) throw new Error('Merchant already linked');
       connections.set(c.organizationId, c);
     },
@@ -45,7 +48,7 @@ function fixture() {
     },
     async recordRevocation(e) {
       if (events.has(e.eventId)) return false;
-      events.add(e.eventId);
+      events.set(e.eventId, e);
       for (const c of connections.values()) {
         if (c.merchantId === e.merchantId && c.authorizedAt <= e.createdAt && c.state === 'active') {
           connections.set(c.organizationId, { ...c, state: 'revoked', token: null });
@@ -250,4 +253,29 @@ test('delayed signed revocation cannot invalidate consent newer than revoked_at'
   assert.equal((await handler(req(JSON.stringify({ type: 'oauth.authorization.revoked', merchant_id: token.merchant_id, event_id: 'missing', created_at: '2026-12-01T00:01:00Z' })))).status, 400);
   assert.equal((await handler(req(raw))).status, 204);
   assert.equal((await f.store.get(actor.organizationId))?.state, 'active');
+});
+
+test('consent completed after an earlier revocation can establish a fresh grant', async () => {
+  const f = fixture();
+  await f.connect();
+  f.advance(1000);
+  const state = await f.begin();
+  f.advance(1000);
+  await f.store.recordRevocation({ eventId: 'old', merchantId: token.merchant_id, createdAt: new Date('2026-12-01T00:00:02Z') });
+  f.advance(1000);
+  await f.service.complete(await f.service.consumeCallback(actor, state), 'fresh-code');
+  assert.equal((await f.store.get(actor.organizationId))?.authorizedAt.toISOString(), '2026-12-01T00:00:03.000Z');
+  await f.store.recordRevocation({ eventId: 'old-delayed', merchantId: token.merchant_id, createdAt: new Date('2026-12-01T00:00:02Z') });
+  assert.equal((await f.store.get(actor.organizationId))?.state, 'active');
+  await f.store.recordRevocation({ eventId: 'new-revoke', merchantId: token.merchant_id, createdAt: new Date('2026-12-01T00:00:04Z') });
+  assert.equal((await f.store.get(actor.organizationId))?.state, 'revoked');
+});
+
+test('disconnect reports no active grant or granted scopes', async () => {
+  const f = fixture();
+  await f.connect();
+  await f.service.disconnect(actor);
+  const status = await f.service.status(actor);
+  assert.equal(status.grantActive, false);
+  assert.deepEqual(status.scopes, []);
 });

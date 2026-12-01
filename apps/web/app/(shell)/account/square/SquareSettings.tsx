@@ -4,13 +4,13 @@ import { useSearchParams } from 'next/navigation';
 import { Button, Card, Checkbox, Heading, LinkButton, ErrorMessage } from '@acme/ui';
 import { ConfirmDestructive } from '@acme/ui/ConfirmDestructive';
 import { View, Text } from '@acme/ui/tw';
-import { changeConnection, getOrganizations, getSnapshot, startConnection, type SquareOrganizations, type SquareSnapshot } from './api';
+import { basicSquareScope, changeConnection, getOrganizations, getSnapshot, hasSquareGrant, initialSquareScopes, isSquareScopeLocked, startConnection, type SquareOrganizations, type SquareSnapshot } from './api';
 
 const labels: Record<SquareSnapshot['status']['status'], string> = {
   not_connected: 'Not connected', valid: 'Connected', expired: 'Expired', revoked: 'Revoked',
   disconnected: 'Disconnected', unknown: 'Status unavailable', reauthorization_required: 'Reconnect required',
 };
-const basicScope = 'MERCHANT_PROFILE_READ';
+const basicScope = basicSquareScope;
 const storageKey = 'square-selected-business';
 function message(error: unknown) {
   return error instanceof Error ? error.message : 'Square could not complete the request.';
@@ -65,7 +65,7 @@ export function SquareSettings() {
     void getSnapshot(selected, abort.signal).then((value) => {
       if (abort.signal.aborted) return;
       setSnapshot({ id: selected, value });
-      setScopes([basicScope, ...value.status.scopes.filter((scope) => scope !== basicScope)]);
+      setScopes(initialSquareScopes(value.status));
     }).catch((cause: unknown) => { if (!abort.signal.aborted) setError(message(cause)); });
     return () => abort.abort();
   }, [selected, revision]);
@@ -74,7 +74,7 @@ export function SquareSettings() {
   const org = access?.organizations.find((item) => item.id === selected);
   const allowed = access?.allowedScopes ?? [];
   const connected = current?.status.status === 'valid';
-  const hasGrant = current !== undefined && !['not_connected', 'disconnected', 'revoked'].includes(current.status.status);
+  const hasGrant = current !== undefined && hasSquareGrant(current.status);
   const locked = busy || confirm || !current;
   function choose(id: string) {
     setError(undefined);
@@ -126,7 +126,7 @@ export function SquareSettings() {
           {current?.status.merchantId ? <Text>Merchant: {current.merchant?.business_name ?? current.status.merchantId}</Text> : null}
           {current?.status.expiresAt ? <Text>Token expiry: {new Date(current.status.expiresAt).toLocaleString()}</Text> : null}
           {current?.status.refreshedAt ? <Text>Last renewal: {new Date(current.status.refreshedAt).toLocaleString()}</Text> : null}
-          {current?.status.scopes.length ? <Text>Granted permissions: {current.status.scopes.join(', ')}</Text> : null}
+          {hasGrant && current?.status.scopes.length ? <Text>Granted permissions: {current.status.scopes.join(', ')}</Text> : null}
           {current?.detailsUnavailable ? <Text>Merchant details are temporarily unavailable. Refresh the connection to try again.</Text> : null}
           {current?.locations ? <View className="gap-2"><Heading level={3} size="title">Locations</Heading>
             {current.locations.length ? current.locations.map((location) => <Text key={location.id}>{location.name ?? location.id} {location.status ?? ''}</Text>) : <Text>No locations returned.</Text>}
@@ -137,7 +137,7 @@ export function SquareSettings() {
           <Heading level={2} size="title">Requested permissions</Heading>
           <Text>Existing permissions remain granted on reconnect. Disconnect first to remove them.</Text>
           <View className="gap-3">
-            {allowed.map((scope) => <Checkbox key={scope} label={scope} checked={scopes.includes(scope)} disabled={locked || scope === basicScope || (current?.status.scopes.includes(scope) ?? false)} onChange={(checked: boolean) => setScopes((previous) => checked ? [...new Set([...previous, scope])] : previous.filter((value) => value !== scope))} />)}
+            {allowed.map((scope) => <Checkbox key={scope} label={scope} checked={scopes.includes(scope)} disabled={locked || isSquareScopeLocked(current?.status, scope)} onChange={(checked: boolean) => setScopes((previous) => checked ? [...new Set([...previous, scope])] : previous.filter((value) => value !== scope))} />)}
           </View>
           <View className="flex-row flex-wrap gap-3">
             <Button title={hasGrant ? 'Reconnect / change permissions' : 'Connect Square'} disabled={locked} onPress={() => void connect()} />

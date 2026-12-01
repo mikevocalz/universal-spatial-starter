@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import { createSquareTokenCipher } from './crypto.ts';
+import { createSquareMerchantService } from './service.ts';
 import { createSquarePostgresStore, squarePostgresDatabase, type SquarePgPool, type SquareSql } from './postgres.ts';
 import type { PendingGrant, SquareConnection } from './store.ts';
 
@@ -143,6 +144,44 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     await assert.rejects(rotated.connect(connection('key-recovery', 'different-merchant', later)), /changed/);
     await rotated.connect(connection('key-recovery', 'merchant-recovery', later));
     assert.equal((await rotated.get('key-recovery'))?.token?.refresh_token, 'fake-refresh-token');
+  });
+
+  await t.test('disconnect with a missing historical key preserves ciphertext on failed revoke, clears it only on success', async () => {
+    await store.connect(connection('lost-key-disconnect', 'merchant-lost-key'));
+    const rotated = createSquarePostgresStore(db, config, createSquareTokenCipher({ activeKeyId: 'new-key', keys: { 'new-key': new Uint8Array(32).fill(9) } }));
+    let permitted = true, calls = 0, succeed = false;
+    const actor = { organizationId: 'lost-key-disconnect', userId: 'owner', sessionId: 'session' };
+    const service = createSquareMerchantService({ config: { ...config, clientSecret: 'fixture-only', redirectUri: 'http://localhost:3000/auth/square/callback' }, store: rotated,
+      canManageMerchant: async () => permitted,
+      request: async (input, init) => {
+        calls++;
+        assert.equal(String(input), 'https://connect.squareupsandbox.com/oauth2/revoke');
+        assert.equal(new Headers(init?.headers).get('Authorization'), 'Client fixture-only');
+        assert.equal(JSON.parse(String(init?.body)).merchant_id, 'merchant-lost-key');
+        return succeed ? Response.json({ success: true }) : Response.json({ errors: [{ code: 'UNAUTHORIZED' }] }, { status: 401 });
+      },
+    });
+    assert.equal((await service.status(actor)).status, 'reauthorization_required');
+    permitted = false;
+    await assert.rejects(service.disconnect(actor), /permission required/);
+    assert.equal(calls, 0);
+    permitted = true;
+    await assert.rejects(service.disconnect(actor), /Square API request failed/);
+    assert.equal((await store.get(actor.organizationId))?.token?.refresh_token, 'fake-refresh-token');
+    succeed = true;
+    await service.disconnect(actor);
+    assert.equal(calls, 2);
+    assert.equal((await rotated.get(actor.organizationId))?.state, 'disconnected');
+    assert.equal((await rotated.get(actor.organizationId))?.token, null);
+    assert.deepEqual((await service.status(actor)).scopes, []);
+  });
+
+  await t.test('a late callback cannot overwrite a newer stored authorization', async () => {
+    const newer = new Date(now.getTime() + 4000);
+    const olderStart = new Date(now.getTime() + 3000);
+    await store.connect(connection('stale-callback', 'merchant-stale', newer));
+    await assert.rejects(store.connect(connection('stale-callback', 'merchant-stale', new Date(now.getTime() + 5000)), olderStart), /changed/);
+    assert.equal((await store.get('stale-callback'))?.authorizedAt.getTime(), newer.getTime());
   });
 
   await t.test('revocation is idempotent, erases tokens and cannot overwrite newer consent', async () => {

@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import pg from 'pg';
-import { squarePostgresDatabase } from '../auth/square/postgres.ts';
+import { createSquarePostgresStore, squarePostgresDatabase } from '../auth/square/postgres.ts';
+import { createSquareMerchantService } from '../auth/square/service.ts';
+import { createSquareTokenCipher } from '../auth/square/crypto.ts';
 import { squareHostDatabase, squarePoolAdapter } from './database.ts';
 import { migrateSquareHost } from './migration.ts';
 
@@ -111,6 +113,48 @@ try {
   const renewal = await call(refreshPath, { body: {}, headers: { authorization: 'Bearer ' + refreshSecret } });
   assert.equal(renewal.status, 200);
   assert.deepEqual(await renewal.json(), { examined: 0, failed: 0 });
+
+  // Actual locked disconnects under a saturated ONE-connection pool. The
+  // authoritative membership lookup must reuse the in-flight transaction.
+  const oauth = { environment: 'sandbox', clientId: 'fixture-concurrency', clientSecret: 'fixture-only', redirectUri: origin + square + '/callback' } as const;
+  const store = createSquarePostgresStore(scoped, oauth, createSquareTokenCipher({ activeKeyId: 'fixture', keys: { fixture: Buffer.alloc(32, 4) } }));
+  const fixtures = ['tenant-a', 'tenant-b'];
+  const expiry = new Date(Date.now() + 86400000);
+  for (const id of fixtures) {
+    const merchantId = 'merchant-' + id;
+    await store.connect({ organizationId: id, merchantId, state: 'active', scopes: ['MERCHANT_PROFILE_READ'], authorizedAt: new Date(), refreshedAt: new Date(), expiresAt: expiry,
+      token: { access_token: 'fixture-access', refresh_token: 'fixture-refresh', merchant_id: merchantId, expires_at: expiry.toISOString() } });
+  }
+  const merchantCalls: string[] = [];
+  const service = createSquareMerchantService({ config: oauth, store,
+    canManageMerchant: async (actor) => {
+      const found = await scoped.query<{ role: string }>('SELECT role FROM square_private.square_host_membership WHERE organization_id=$1 AND user_id=$2', [actor.organizationId, Number(actor.userId)]);
+      return found.rows[0]?.role === 'owner';
+    },
+    request: async (input, init) => {
+      assert.equal(String(input), 'https://connect.squareupsandbox.com/oauth2/revoke');
+      merchantCalls.push(JSON.parse(String(init?.body)).merchant_id);
+      return Response.json({ success: true });
+    },
+  });
+  await Promise.all([
+    service.disconnect({ organizationId: 'tenant-a', userId: String(seller.id), sessionId: 'fixture-a' }),
+    service.disconnect({ organizationId: 'tenant-b', userId: String(outsider.id), sessionId: 'fixture-b' }),
+  ]);
+  assert.deepEqual(merchantCalls.sort(), ['merchant-tenant-a', 'merchant-tenant-b']);
+  for (const id of fixtures) assert.equal((await store.get(id))?.state, 'disconnected');
+
+  // The real pg Pool listener must handle an idle connection error without
+  // rethrowing or exposing a secret-bearing provider/driver error.
+  const { createSquareHost } = await import('./host.ts');
+  const { readSquareHostEnv } = await import('./env.ts');
+  const idlePool = new pg.Pool({ connectionString: serviceURL.href, max: 1, options: '-c search_path=square_private,pg_catalog' });
+  const idleHost = createSquareHost(readSquareHostEnv(process.env)!, idlePool);
+  try {
+    assert.ok(idlePool.listenerCount('error') > 0);
+    assert.doesNotThrow(() => idlePool.emit('error', new Error('fixture idle failure')));
+    assert.equal((await idlePool.query('SELECT 1 AS n')).rows[0]?.n, 1);
+  } finally { await idleHost.close(); }
 
   console.log('Square host fixture assertions passed');
 } catch (error) {

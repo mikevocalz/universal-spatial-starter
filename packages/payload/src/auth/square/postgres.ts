@@ -121,12 +121,12 @@ export function createSquarePostgresStore(
       return { digest: row.digest, organizationId: row.organization_id, userId: row.user_id,
         sessionId: row.session_id, startedAt: row.started_at, expiresAt: row.expires_at, scopes: row.scopes };
     },
-    async connect(value) {
+    async connect(value, grantStartedAt = value.authorizedAt) {
       await database.transaction(async (tx) => {
         await lock(tx, 'organization', value.organizationId);
         await lock(tx, 'merchant', value.merchantId);
         const current = await load(tx, value.organizationId, true, false);
-        if (current && (current.authorizedAt >= value.authorizedAt ||
+        if (current && (current.authorizedAt >= grantStartedAt || current.authorizedAt >= value.authorizedAt ||
           (current.state === 'active' && current.merchantId !== value.merchantId))) {
           throw new Error('Square connection changed; restart authorization');
         }
@@ -158,6 +158,19 @@ export function createSquarePostgresStore(
             next.authorizedAt.getTime() !== current.authorizedAt.getTime()) throw new Error('Cannot change Square connection identity');
         await write(tx, next);
         return next;
+      });
+    },
+    async disconnect(organizationId, revoke) {
+      await database.transaction(async (tx) => {
+        await lock(tx, 'organization', organizationId);
+        // Only merchant metadata is needed to revoke with the application
+        // secret. A missing historical AES key must never trap an active grant.
+        const current = await load(tx, organizationId, true, false);
+        if (!current || current.state !== 'active') return;
+        await revoke(current.merchantId);
+        await write(tx, { ...current, state: 'disconnected', token: null });
+        // A subsequent authorization must start a fresh consent flow.
+        await tx.query('DELETE FROM square_oauth_grant WHERE namespace=$1 AND organization_id=$2', [namespace, organizationId]);
       });
     },
     async listDue(_now, refreshedBefore, expiresBefore, limit, afterOrganizationId) {
