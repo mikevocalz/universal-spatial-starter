@@ -352,7 +352,7 @@ catalog:
   # runtime behind @acme/analytics; posthog-js is imported lazily after consent.
   posthog-js: 1.455.4
   posthog-react-native: 4.87.3
-  posthog-node: 6.2.0
+  posthog-node: 6.2.1
 
   # Medusa commerce engine (apps/medusa, M0; docs/adr/0012-medusa-backend.md).
   # Every @medusajs/* package moves together at one exact version.
