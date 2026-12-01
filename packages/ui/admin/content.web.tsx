@@ -27,13 +27,16 @@ export function TimezonePicker({ value, onChange, disabled, zones }: {
     return Array.from(new Set(['UTC', ...supplied, ...(validTimezone(value) ? [value] : [])])).filter(validTimezone);
   }, [zones, value]);
   const [query, setQuery] = useState('');
-  const matches = available.filter(zone => zone === value || zone.toLowerCase().includes(query.toLowerCase()));
+  const search = query.trim().toLowerCase();
+  const matches = available.filter(zone => zone.toLowerCase().includes(search));
+  // Keep the current selection valid when filtering, but do not count it as a search match.
+  const options = available.includes(value) && !matches.includes(value) ? [value, ...matches] : matches;
   return <View className="acme-admin acme-stack">
     <Label htmlFor={id + '-search'}>Search time zones</Label>
     <Input id={id + '-search'} className="acme-control" value={query} disabled={disabled} onChange={e => setQuery(e.currentTarget.value)} />
     <Label htmlFor={id}>Time zone</Label>
     <View className="acme-stack">
-      <TimezoneOptions id={id} value={value} disabled={disabled} options={matches} onChange={onChange} />
+      <TimezoneOptions id={id} value={value} disabled={disabled} options={options} onChange={onChange} />
       {matches.length === 0 && <Paragraph role="status">No matching time zones</Paragraph>}
     </View>
   </View>;
