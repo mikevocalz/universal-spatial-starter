@@ -56,10 +56,8 @@ jobs:
           SQUARE_TEST_DATABASE_URL: postgresql://atelier:atelier@localhost:5432/starter_test
       # Every workspace package with a test script, so a new package's tests run
       # without editing this list. Packages without one are skipped.
-      # Tests are deferred to the testing handoff (owner, 2026-11-29). They still run
-      # and report, but no longer skip the build, typecheck and lint steps below.
-      - run: pnpm --filter web --filter './packages/**' test
-        continue-on-error: true
+      # Run every selected suite even if another fails, and fail the job on any failure.
+      - run: pnpm --no-bail --filter web --filter './packages/**' test
         env:
           ATELIER_TEST_DATABASE_URL: postgresql://atelier:atelier@localhost:5432/starter_test
       # android/ is generated (CNG); build it before checking the XR contract.
@@ -117,11 +115,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter medusa typecheck
       - run: pnpm --filter medusa lint
-      # Tests are deferred to the testing handoff (owner, 2026-11-29); they still run
-      # and report, but no longer skip the build and boot steps. Remove continue-on-error
-      # once the handoff fixes the pg-boss teardown failures (HANDOFF-TESTS C1).
+      # PostgreSQL-only integration tests are required release gates.
       - run: pnpm --filter medusa test
-        continue-on-error: true
         env:
           DB_HOST: localhost
           DB_PORT: "5432"
@@ -129,7 +124,6 @@ jobs:
           DB_PASSWORD: medusa
       # The nine production checks of docs/evidence/NOREDIS/VERIFICATION.md.
       - run: pnpm --filter medusa test:infra
-        continue-on-error: true
         env:
           DB_HOST: localhost
           DB_PORT: "5432"
@@ -170,11 +164,8 @@ jobs:
           export ATELIER_MEDUSA_TEST_ADMIN_EMAIL ATELIER_MEDUSA_TEST_ADMIN_PASSWORD
           pnpm exec medusa user -e "$ATELIER_MEDUSA_TEST_ADMIN_EMAIL" -p "$ATELIER_MEDUSA_TEST_ADMIN_PASSWORD" < /dev/null > "$RUNNER_TEMP/medusa-user.log" 2>&1 \
             || { tail -n 50 "$RUNNER_TEMP/medusa-user.log"; exit 1; }
-          # Deferred to the testing handoff (owner, 2026-11-29): the adapter test reports
-          # but does not fail the boot probe. Known failure: since M5 guards
-          # GET /store/orders/:id, a guest completeCheckout reads pending_payment.
-          ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/commerce/src/__tests__/medusa.live.test.ts \
-            || echo "::warning::@acme/commerce live adapter test failed (deferred to the testing handoff)"
+          # A failed live checkout must fail the job, not merely emit a warning.
+          ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/commerce/src/__tests__/medusa.live.test.ts
       - if: ${{ failure() }}
         run: tail -n 200 "$RUNNER_TEMP/medusa.log" || true
 
