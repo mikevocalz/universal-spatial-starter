@@ -1,3 +1,6 @@
+import { SemanticTextareaField } from '../../../../../packages/payload/src/admin/SemanticTextareaField.tsx'
+import { SemanticSelectField } from '../../../../../packages/payload/src/admin/SemanticSelectField.tsx'
+import { SemanticCollectionList } from '../../../../../packages/payload/src/admin/SemanticCollectionList.tsx'
 import { SemanticTextField } from '../../../../../packages/payload/src/admin/SemanticTextField.tsx'
 import { ConsultationCalendar } from '../../../../../packages/payload/src/admin/ConsultationCalendar.tsx'
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
@@ -27,6 +30,9 @@ import { UploadDropzoneCollectionsField as UploadDropzoneCollectionsField_3817bf
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./admin/SemanticTextareaField.tsx#SemanticTextareaField": SemanticTextareaField,
+  "./admin/SemanticSelectField.tsx#SemanticSelectField": SemanticSelectField,
+  "./admin/SemanticCollectionList.tsx#SemanticCollectionList": SemanticCollectionList,
   "./admin/SemanticTextField.tsx#SemanticTextField": SemanticTextField,
   "./admin/ConsultationCalendar.tsx#ConsultationCalendar": ConsultationCalendar,
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,

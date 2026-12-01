@@ -1,10 +1,10 @@
 'use client';
 import type { TextFieldClientProps } from 'payload';
-import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/ui';
+import { FieldDescription, FieldError, FieldLabel, useField, withCondition } from '@payloadcms/ui';
 import { TextField } from '@acme/ui/admin/form-controls';
 
 /** Payload owns document values, validation, autosave and access; our existing UI owns the control. */
-export function SemanticTextField({ field, path, readOnly, validate, inputRef }: TextFieldClientProps) {
+function SingleTextField({ field, path, readOnly, validate, inputRef }: TextFieldClientProps) {
   const { value, setValue, showError, errorMessage, disabled, path: currentPath, customComponents } = useField<string>({ potentiallyStalePath: path, validate: validate ? (next, context) => validate(next, { ...field, ...context } as Parameters<NonNullable<TextFieldClientProps['validate']>>[1]) : undefined });
   const actualPath = currentPath || path;
   const id = 'field-' + actualPath.replace(/\./g, '__');
@@ -18,3 +18,5 @@ export function SemanticTextField({ field, path, readOnly, validate, inputRef }:
     descriptionSlot={customComponents?.Description ?? <FieldDescription path={actualPath} description={field.admin?.description} />}
     beforeInput={customComponents?.BeforeInput} afterInput={customComponents?.AfterInput} />;
 }
+
+export const SemanticTextField = withCondition(SingleTextField);

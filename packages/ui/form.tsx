@@ -12,7 +12,6 @@
  */
 import { createFormHook } from '@tanstack/react-form';
 import { fieldContext, formContext, useTextBinding, useSelectBinding, useBooleanBinding, useSubmitBinding } from './form-bindings';
-export { useFieldContext, useFormContext, fieldContext, formContext } from './form-bindings';
 import { TextField, type TextFieldProps } from './TextField';
 import { Textarea, type TextareaProps } from './Textarea';
 import { Checkbox, type CheckboxProps } from './Checkbox';
@@ -20,6 +19,8 @@ import { Switch, type SwitchProps } from './Switch';
 import { Select, type SelectProps } from './Select';
 import { NeonCheckbox as NeonCheckboxControl, type NeonCheckboxProps } from './cards/NeonCheckbox';
 import { Button, type ButtonProps } from './Button';
+
+export { useFieldContext, useFormContext, fieldContext, formContext } from './form-bindings';
 
 function FormTextField(props: Omit<TextFieldProps, 'value' | 'onChangeText' | 'error'>) {
   const binding = useTextBinding();
