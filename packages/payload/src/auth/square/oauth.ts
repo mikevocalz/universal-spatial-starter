@@ -19,9 +19,13 @@ const origins: Record<SquareEnvironment, string> = {
 };
 
 export class SquareProviderError extends Error {
-  constructor(readonly status: number, readonly code?: string) {
+  readonly status: number;
+  readonly code: string | undefined;
+  constructor(status: number, code?: string) {
     super('Square API request failed');
     this.name = 'SquareProviderError';
+    this.status = status;
+    this.code = code;
   }
 }
 
