@@ -115,10 +115,12 @@ export const squareWebhook = createSquareWebhookHandler({
 });
 ```
 
-The example is composition guidance, not a runnable app or an instruction to
-replace the starter's existing auth. Host auth options, database model and
-membership lookup need their own migrations and verification. The actual
-starter's current Better Auth configuration is deliberately not altered.
+The starter's existing Payload-backed Better Auth configuration now mounts
+these plugins only with `SQUARE_ENABLED=true` and complete Sandbox settings.
+Because the starter has no Better Auth organization schema, its host-owned
+private organization and membership tables are an explicit authority, not
+the user's global Payload role. See [host integration evidence](../../../../../docs/evidence/SQUARE-AUTH/HOST.md).
+Independent verification, Sandbox credentials and activation remain gated.
 
 ### Browser client
 

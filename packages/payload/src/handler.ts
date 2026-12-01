@@ -51,6 +51,13 @@ function privateJson(body: unknown, status: number): Response {
  */
 export async function handlePayloadRequest(request: Request): Promise<Response> {
   try {
+    const pathname = new URL(request.url).pathname;
+    // Signed provider webhooks and bearer-authenticated internal scheduler calls
+    // must see the untouched Request before Payload's CSRF/body middleware.
+    if (pathname === '/payload-api/square/webhook' || pathname === '/payload-api/square/refresh-due') {
+      const { handleSquareHostRequest } = await import('./square-host/host.ts');
+      return await handleSquareHostRequest(request);
+    }
     const [{ handleEndpoints }, { default: config }, { AUTH_BASE_PATH, NATIVE_APP_ORIGIN, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS }] = await Promise.all([
       import('payload'),
       import('./payload.config.ts'),
@@ -65,6 +72,7 @@ export async function handlePayloadRequest(request: Request): Promise<Response> 
     // Payload's own headers (Set-Cookie, Access-Control-*) are copied first.
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(PRIVATE_HEADERS)) headers.set(name, value);
+    if (pathname.startsWith('/payload-api/auth/square/')) headers.set('Referrer-Policy', 'no-referrer');
     return new Response(response.body, { headers, status: response.status, statusText: response.statusText });
   } catch (error) {
     // Config, env or adapter failures still answer privately, never cached.

@@ -15,7 +15,7 @@ export type SquareServiceOptions = {
   request?: typeof fetch;
   clock?: () => Date;
   /** Sanitized reporting; the host should connect this to its alerting. */
-  onRefreshFailure?: (organizationId: string) => void;
+  onRefreshFailure?: (organizationId: string) => void | Promise<void>;
 };
 export type SquarePublicStatus = {
   status: 'not_connected' | 'valid' | 'expired' | 'revoked' | 'disconnected' | 'unknown' | 'reauthorization_required';
@@ -68,7 +68,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     if (connection.state !== 'active') return publicStatus(connection, connection.state);
     if (!connection.token) return publicStatus(connection, 'unknown');
     if (clock().getTime() - connection.refreshedAt.getTime() >= 8 * 24 * 60 * 60 * 1000) {
-      try { options.onRefreshFailure?.(connection.organizationId); } catch { /* host alerting is best-effort */ }
+      try { await options.onRefreshFailure?.(connection.organizationId); } catch { /* host alerting is best-effort */ }
     }
     if (connection.expiresAt <= clock()) return publicStatus(connection, 'expired');
     try {
@@ -191,7 +191,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
           try { await refresh(organizationId); }
           catch {
             failed++;
-            try { options.onRefreshFailure?.(organizationId); } catch { /* alerting must not interrupt other merchants */ }
+            try { await options.onRefreshFailure?.(organizationId); } catch { /* alerting must not interrupt other merchants */ }
           }
         }
         if (organizations.length < size) break;

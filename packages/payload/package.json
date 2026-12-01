@@ -27,7 +27,8 @@
     "seed:showroom-demo": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/showroom-demo-cli.ts",
     "generate:types": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:types",
     "reconcile:entitlements": "node src/scripts/reconcile-entitlements.ts",
-    "test:square": "node --test --test-concurrency=1 'src/auth/square/*.test.ts'"
+    "test:square": "node --test --test-concurrency=1 'src/auth/square/*.test.ts' 'src/square-host/*.test.ts'",
+    "migrate:square-host": "node src/scripts/migrate-square-host.ts"
   },
   "dependencies": {
     "@acme/assets": "workspace:*",
@@ -48,6 +49,7 @@
     "drizzle-orm": "catalog:",
     "expo-server-sdk": "catalog:",
     "payload": "catalog:",
+    "pg": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "resend": "catalog:",
@@ -65,7 +67,6 @@
     "@types/react": "catalog:",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
-    "pg": "catalog:",
     "typescript": "catalog:"
   }
 }
