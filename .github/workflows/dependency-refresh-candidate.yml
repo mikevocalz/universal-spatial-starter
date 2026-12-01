@@ -20,7 +20,7 @@ jobs:
       - name: Verify registry candidates and release age
         run: |
           set -eu
-          for pkg in lucide-react lucide-react-native @tanstack/react-start; do
+          for pkg in lucide-react lucide-react-native @tanstack/react-start @tanstack/react-virtual @vitejs/plugin-rsc; do
             npm view "$pkg" dist-tags time --json
           done
           npm view pnpm dist-tags --json
