@@ -21,6 +21,8 @@ export const DetailsBase = ({ open: _open, ...props }: P & { open?: boolean }) =
   <Div {...props} />
 );
 export const SummaryBase = (props: P) => <Span {...props} />;
+/** Metadata node consumed by SelectBase; not rendered directly on native. */
+export const OptionBase = (_props: P & { value: string; disabled?: boolean; hidden?: boolean }) => null;
 export const FieldsetBase = (props: P & { disabled?: boolean }) => <Div {...props} />;
 export const LegendBase = (props: P) => <Span {...props} />;
 /**

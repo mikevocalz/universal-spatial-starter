@@ -7,12 +7,12 @@
  * select/button implementation and the host stylesheet own the platform
  * event and token mapping. Universal screens continue to use @acme/ui/html.
  */
-import { createElement, type ComponentPropsWithoutRef, type JSX } from 'react';
+import { createElement, type ComponentPropsWithRef, type JSX } from 'react';
 import { ButtonBase, SelectBase } from './dom.web';
 import './host.css';
 
 function element<T extends keyof JSX.IntrinsicElements>(tag: T) {
-  function SemanticElement(props: ComponentPropsWithoutRef<T>) {
+  function SemanticElement(props: ComponentPropsWithRef<T>) {
     return createElement(tag as string, props);
   }
   SemanticElement.displayName = 'Semantic(' + tag + ')';
@@ -38,10 +38,15 @@ export const List = element('ul');
 export const ListItem = element('li');
 export const Label = element('label');
 export const Input = element('input');
+export const Textarea = element('textarea');
+export const Progress = element('progress');
+export const Fieldset = element('fieldset');
+export const Legend = element('legend');
+export const NativeDialog = element('dialog');
 export const Button = ButtonBase;
 export const Select = SelectBase;
 const H2 = element('h2');
 const H3 = element('h3');
-export function Heading({ level = 2, ...props }: ComponentPropsWithoutRef<'h2'> & { level?: 2 | 3 }) {
+export function Heading({ level = 2, ...props }: ComponentPropsWithRef<'h2'> & { level?: 2 | 3 }) {
   return level === 3 ? <H3 {...props} /> : <H2 {...props} />;
 }
