@@ -35,7 +35,8 @@
     "./PlainSelect": "./PlainSelect.tsx",
     "./bento": "./bento/BentoGrid.tsx",
     "./bento/rules": "./bento/rules.ts",
-    "./adaptive-navigation": "./adaptive-navigation.ts"
+    "./adaptive-navigation": "./adaptive-navigation.ts",
+    "./html/host": "./html/host.web.tsx"
   },
   "sideEffects": [
     "./rn-globals-shim.ts",
