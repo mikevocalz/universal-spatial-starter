@@ -1,0 +1,176 @@
+# Better Auth Square merchant plugin (draft)
+
+This is reusable merchant authorization, not Square sign-in or a POS/payment SDK.
+Square does not implement OpenID Connect/SSO. A seller grants an existing app
+organization access to Square; this never creates a Better Auth user or account
+link. Medusa and other commerce integrations remain separate consumers.
+
+## Supported interface
+
+Test target: Better Auth 1.7.29, Node 24, Zod 4, Square API version 2026-11-18.
+The code is inside the starter for now, with separate server and client exports.
+It has no dependency on Payload APIs, Medusa or Expo. A separate npm package,
+peer dependency compatibility matrix and publishing workflow are future work.
+
+- POST /square/connect — initiate consent for the current authenticated organization.
+- GET /square/callback — Square's fixed callback, same user/session and one-time state.
+- GET /square/status — check live token status and granted scopes.
+- GET /square/merchant — merchant profile.
+- GET /square/locations — list authorized merchant locations.
+- POST /square/refresh — renew the merchant token.
+- POST /square/disconnect — revoke the full merchant grant and clear credentials.
+- Dedicated POST webhook handler (raw bytes); handles oauth.authorization.revoked.
+- Server-only getAccessToken(organizationId, requiredScopes) for authorized jobs.
+- Scheduled refreshDueConnections() for proactive token renewal and expired grant cleanup.
+
+The server plugin uses Better Auth's authoritative sensitive-session middleware.
+The host must provide an organization membership lookup from Better Auth's
+organization plugin or equivalent. No client-provided role or global admin
+flag is trusted. Only owner/admin are accepted by the helper by default.
+
+## Configuration
+
+1. Create a Square application in the developer console. Use separate Sandbox
+   and production credentials and registered callbacks.
+2. Apply schema.sql with the host's reviewed PostgreSQL migration process in
+   a private schema. Give only the service DB role access; never expose these
+   tables via Payload REST/GraphQL or public database APIs. Use a pg-compatible
+   pool with transactions (not statement pooling).
+3. Load a 32-byte AES key from a server secret manager; configure a versioned
+   keyring. Never put the key, Square secret, or merchant tokens into public
+   environment variables, logs, telemetry or client bundles.
+4. Mount the plugin and the webhook route; wire up the organization permission
+   lookup. Enable Better Auth database-backed rate limiting.
+5. Register the exact HTTPS webhook URL and subscribe to
+   oauth.authorization.revoked in the Square Developer Console. The webhook
+   signature key is different from the OAuth client secret.
+6. Schedule refreshDueConnections in a durable worker at least daily. Wire
+   onRefreshFailure to deduplicated operational alerts. Tokens become due at
+   six days (one day of slack before Square's seven-day recommendation);
+   stale tokens at eight days trigger an alert when status is checked.
+7. In sandbox, open the sandbox seller dashboard before clicking the consent
+   link. The plugin uses session=true in sandbox and false in production.
+
+The plugin is a confidential-server authorization-code flow. Web merchant
+onboarding requires the same Better Auth browser session to complete the
+callback; it must not be used as a direct native/public-client OAuth flow.
+Native clients can use the authorized server APIs, but the secure native-to-web
+session handoff or a separate PKCE implementation requires its own validation.
+Do not expose a mobile app secret or access/refresh token.
+
+### Server composition
+
+```ts
+import { betterAuth } from 'better-auth';
+import { organization } from 'better-auth/plugins/organization';
+import {
+  squareMerchant, createSquareMerchantService, createSquarePostgresStore,
+  createSquareOrganizationAuthorizer, createSquareTokenCipher,
+  squarePostgresDatabase, createSquareWebhookHandler,
+} from '@acme/payload/square/server';
+
+// All inputs below must be provided by the host's server configuration:
+// pool: pg-compatible connection pool; lookupMembership: authoritative DB lookup;
+// config: environment, clientId, clientSecret, redirectUri, allowedScopes;
+// keyring: activeKeyId and keys; returnURL: same-origin settings page.
+const store = createSquarePostgresStore(squarePostgresDatabase(pool), config,
+  createSquareTokenCipher(keyring));
+const options = {
+  config, store, returnURL,
+  canManageMerchant: createSquareOrganizationAuthorizer({ lookupMembership }),
+  onRefreshFailure: reportMerchantRefreshFailure,
+};
+export const auth = betterAuth({
+  database: pool,
+  rateLimit: { enabled: true, storage: 'database' },
+  plugins: [organization(), squareMerchant(options)],
+});
+export const merchantService = createSquareMerchantService(options);
+export const squareWebhook = createSquareWebhookHandler({
+  store, notificationURL, signatureKey,
+});
+```
+
+The example is composition guidance, not a runnable app or an instruction to
+replace the starter's existing auth. Host auth options, database model and
+membership lookup need their own migrations and verification. The actual
+starter's current Better Auth configuration is deliberately not altered.
+
+### Browser client
+
+```ts
+import { createAuthClient } from 'better-auth/client';
+import { squareMerchantClient } from '@acme/payload/square/client';
+
+const authClient = createAuthClient({ plugins: [squareMerchantClient()] });
+const result = await authClient.square.connect({
+  organizationId,
+  scopes: ['ITEMS_READ', 'ORDERS_READ'],
+});
+if (result.data?.authorizationURL) window.location.assign(result.data.authorizationURL);
+const status = await authClient.square.status({ query: { organizationId } });
+const merchant = await authClient.square.merchant({ query: { organizationId } });
+const locations = await authClient.square.locations({ query: { organizationId } });
+await authClient.square.disconnect({ organizationId });
+```
+
+Never send OAuth tokens to a browser. Show the scopes, merchant name, locations,
+connection status and last refresh in a merchant settings page. Use a fixed
+return page to display connected/denied/failed. Redact the callback query string
+(code/state) from access logs, Sentry and PostHog.
+
+## Scope policy
+
+Default is MERCHANT_PROFILE_READ for merchant and location discovery.
+An application may explicitly allow additional scopes in server config;
+seller requests must be a subset of that allowlist. Additional permissions
+require a new consent flow, and existing active scopes are included in the
+upgrade request. Token introspection checks actual scope, merchant and app
+identity after exchange/refresh. Never add all scopes by default.
+
+Use the [Square permissions reference](https://developer.squareup.com/docs/oauth-api/square-permissions)
+for each operation. Examples: ITEMS_READ/WRITE for catalog; INVENTORY_READ/WRITE
+for inventory; ORDERS_READ/WRITE for orders; PAYMENTS_READ/WRITE for payments
+and Terminal checkout; CUSTOMERS_READ/WRITE for CRM; APPOINTMENTS_READ plus
+APPOINTMENTS_ALL_READ for seller-level booking reads, and APPOINTMENTS_WRITE
+plus APPOINTMENTS_ALL_WRITE for seller-level booking writes. Other Square
+capabilities may require additional scopes, plan eligibility, or approval.
+Payment execution, inventory sync, appointment management, location mapping and
+POS devices are not provided by this auth plugin.
+
+## Security and operational decisions
+
+- Separate app/environment namespace and one merchant per organization.
+  A unique merchant constraint prevents cross-tenant linkage, including old
+  inactive merchant records. Account transfer is an explicit support procedure.
+- State is random, hashed in storage, bound to user and session, expires in
+  ten minutes, consumed by one atomic DELETE. Square's returned authorization
+  code itself expires after five minutes. Never retry an exchange blindly.
+- AES-256-GCM binds ciphertext to application, tenant and merchant. Retain old
+  keys until credentials are re-encrypted or renewed; new writes use active key.
+- Postgres advisory and row locks serialize refresh/connect/disconnect.
+  Signed revocation events have durable deduplication and timestamp guards;
+  older revocations do not clear a newer grant.
+- If exchange succeeds but storage fails, do not automatically revoke the entire
+  merchant grant (it may belong to an existing authorized tenant). Return
+  failure, alert securely and require a fresh authorization/reconciliation.
+- A failed refresh or revoke does not falsely report success. Preserve records,
+  retry through a controlled worker, inspect status and handle revoked/expired
+  or insufficient scopes. Do not log provider response bodies.
+- Webhook handler validates the exact subscription URL and raw body with
+  constant-time HMAC comparison, limits body size and acknowledges only
+  persisted revocations. HTTPS and server-level request timeouts are required.
+
+## Verification before enabling
+
+Run pnpm --filter @acme/payload typecheck, lint and test. Execute real PostgreSQL
+migration, concurrent state consumption, cross-tenant unique constraint,
+refresh/revoke race, replay and rollback tests in an isolated database.
+Complete end-to-end Square sandbox consent/denial, introspection, merchant and
+locations, renewal, permission upgrade, disconnect and external revocation.
+Confirm browser callback cookie/session behavior, no secrets in client bundle
+or logs, test the host organization adapter and scheduler, and perform security
+review before enabling production.
+
+This draft has mocked provider and storage fixtures; it has not completed
+the real PostgreSQL, Square sandbox or host mount verification.
