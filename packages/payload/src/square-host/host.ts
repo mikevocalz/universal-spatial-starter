@@ -1,0 +1,143 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { createAuthEndpoint, sensitiveSessionMiddleware } from 'better-auth/api';
+import type { BetterAuthPlugin } from 'better-auth';
+import pg from 'pg';
+import { createSquareOrganizationAuthorizer } from '../auth/square/authorization.ts';
+import { createSquareTokenCipher } from '../auth/square/crypto.ts';
+import { squareMerchant } from '../auth/square/plugin.ts';
+import { createSquarePostgresStore } from '../auth/square/postgres.ts';
+import { createSquareMerchantService } from '../auth/square/service.ts';
+import { createSquareWebhookHandler } from '../auth/square/webhook.ts';
+import { reportError } from '../hooks.ts';
+import { squareHostDatabase } from './database.ts';
+import { readSquareHostEnv, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
+
+const ownerRoles = ['owner', 'admin'] as const;
+const userId = (value: string): number | null => {
+  if (!/^[1-9][0-9]{0,9}$/.test(value)) return null;
+  const id = Number(value);
+  return id <= 2147483647 ? id : null; // Payload's serial IDs
+};
+function sameSecret(value: string, expected: string): boolean {
+  const digest = (text: string) => createHash('sha256').update(text).digest();
+  return timingSafeEqual(digest(value), digest(expected));
+}
+const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
+
+export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
+  const db = squareHostDatabase(pool);
+  let readiness: Promise<void> | undefined;
+  const ready = () => {
+    readiness ??= (async () => {
+      const result = await db.query(`SELECT current_user::text AS role, current_schema() AS schema,
+        NOT (rolsuper OR rolcreaterole OR rolcreatedb OR rolbypassrls)
+        AND NOT has_schema_privilege(current_user, 'square_private', 'CREATE')
+        AND has_table_privilege(current_user, 'square_private.square_host_organization', 'SELECT')
+        AND has_table_privilege(current_user, 'square_private.square_host_membership', 'SELECT')
+        AND NOT has_table_privilege(current_user, 'square_private.square_host_organization', 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+        AND NOT has_table_privilege(current_user, 'square_private.square_host_membership', 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+        AS restricted FROM pg_roles WHERE rolname=current_user`);
+      const row = result.rows[0];
+      if (row?.role !== config.databaseRole || row?.schema !== SQUARE_SCHEMA || row?.restricted !== true) {
+        throw new Error('Square host requires the restricted private-schema role');
+      }
+    })().catch((error: unknown) => {
+      readiness = undefined; // recover after an operator completes migration
+      throw error;
+    });
+    return readiness;
+  };
+  const store = createSquarePostgresStore(db, config.oauth, createSquareTokenCipher(config.keyring));
+  const canManageMerchant = createSquareOrganizationAuthorizer({
+    async lookupMembership(organizationId, actorId) {
+      const id = userId(actorId);
+      if (id === null) return null;
+      await ready();
+      const result = await db.query<{ role: string }>(
+        'SELECT role FROM square_private.square_host_membership WHERE organization_id=$1 AND user_id=$2',
+        [organizationId, id],
+      );
+      return result.rows[0] ?? null;
+    },
+  });
+  const options = {
+    config: config.oauth, store, returnURL: config.returnURL, canManageMerchant,
+    async onRefreshFailure(organizationId: string) {
+      const result = await db.query(`INSERT INTO square_private.square_host_refresh_alert (namespace, organization_id, last_alert_day)
+        VALUES ($1,$2,CURRENT_DATE) ON CONFLICT (namespace,organization_id)
+        DO UPDATE SET last_alert_day=EXCLUDED.last_alert_day
+        WHERE square_host_refresh_alert.last_alert_day < EXCLUDED.last_alert_day RETURNING organization_id`, [store.namespace, organizationId]);
+      if (result.rows.length) reportError('webhooks', new Error('Square merchant renewal needs attention'), { organizationId });
+    },
+  };
+  const service = createSquareMerchantService(options);
+  const webhook = createSquareWebhookHandler({ store, notificationURL: config.webhookURL, signatureKey: config.webhookKey });
+  // This host-only endpoint lists only organizations the current authenticated
+  // user can manage; it does not accept an actor ID or role from the browser.
+  const organizations = {
+    id: 'square-host-organizations',
+    endpoints: {
+      squareOrganizations: createAuthEndpoint('/square/organizations', { method: 'GET', use: [sensitiveSessionMiddleware] }, async (ctx) => {
+        await ready();
+        const id = userId(String(ctx.context.session.user.id));
+        ctx.setHeader('Cache-Control', 'no-store');
+        if (id === null) return ctx.json({ organizations: [], allowedScopes: [] });
+        const result = await db.query<{ id: string; name: string; role: string }>(
+          'SELECT o.id, o.name, m.role FROM square_private.square_host_membership m JOIN square_private.square_host_organization o ON o.id=m.organization_id WHERE m.user_id=$1 AND m.role=ANY($2::text[]) ORDER BY o.name,o.id',
+          [id, ownerRoles],
+        );
+        return ctx.json({ organizations: result.rows, allowedScopes: config.oauth.allowedScopes ?? ['MERCHANT_PROFILE_READ'] });
+      }),
+    },
+  } satisfies BetterAuthPlugin;
+
+  return {
+    plugins: [squareMerchant(options), organizations],
+    async handle(request: Request): Promise<Response> {
+      const pathname = new URL(request.url).pathname;
+      if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: 'POST' } });
+      try {
+        if (pathname === SQUARE_WEBHOOK_PATH) {
+          await ready();
+          const response = await webhook(request);
+          return new Response(response.body, { status: response.status, headers: privateHeaders });
+        }
+        if (pathname === SQUARE_REFRESH_PATH) {
+          const authorization = request.headers.get('authorization') ?? '';
+          if (!sameSecret(authorization, 'Bearer ' + config.refreshSecret)) return new Response(null, { status: 401, headers: privateHeaders });
+          await ready();
+          const result = await service.refreshDueConnections();
+          return Response.json(result, { status: result.failed === 0 ? 200 : 503, headers: privateHeaders });
+        }
+        return new Response(null, { status: 404, headers: privateHeaders });
+      } catch {
+        // Do not log SQL errors, connection strings, webhook bodies or headers.
+        reportError('webhooks', new Error('Square host request failed'), {});
+        return new Response(null, { status: 503, headers: privateHeaders });
+      }
+    },
+    close: () => pool.end(),
+  };
+}
+
+let singleton: ReturnType<typeof createSquareHost> | undefined;
+export function getSquareHost() {
+  if (process.env.SQUARE_ENABLED !== 'true') return undefined;
+  if (!singleton) {
+    const config = readSquareHostEnv(process.env);
+    if (!config) return undefined;
+    const pool = new pg.Pool({ connectionString: config.databaseURL, max: 4,
+      options: '-c search_path=square_private,pg_catalog', connectionTimeoutMillis: 5000, query_timeout: 30000 });
+    singleton = createSquareHost(config, pool);
+  }
+  return singleton;
+}
+
+export async function handleSquareHostRequest(request: Request): Promise<Response> {
+  try {
+    const host = getSquareHost();
+    return host ? host.handle(request) : new Response(null, { status: 404, headers: privateHeaders });
+  } catch {
+    return new Response(null, { status: 503, headers: privateHeaders });
+  }
+}
