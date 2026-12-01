@@ -6,7 +6,11 @@ The web build draws the Immersive route's idle orbit stage with [skia-wasm](http
 
 skia-wasm is experimental. It is an independent project, not an official Skia package, and it is at 0.x: any minor release can change the API. Treat this integration as a working example, not a stable foundation.
 
-What 0.1.0 does not have:
+### 0.2.0 upgrade candidate (validation pending)
+
+The [0.2.0 release](https://github.com/wcandillon/skia-wasm/releases/tag/v0.2.0) links Skia with storage buffers and immediates. The intervening 0.1.1 release adds declarations for the Emscripten factory. The upstream tag retains the standalone package entry, module and WASM exports; the adapter keeps its existing device-ownership and fallback contract. These source-level findings are not runtime verification. No release-age exclusions are added: the npm audit records 0.2.0 published 2026-12-01 10:18:15 UTC, so installation is eligible no earlier than 2026-12-02 10:18:15 UTC, subject to fresh registry verification. The candidate must regenerate and commit its actual pnpm lockfile, then pass strict CI, registry audit and browser pixel/fallback verification before merging.
+
+Previously documented 0.1.0 limitations (recheck before claiming new capabilities):
 
 - **No React integration.** The API is imperative, in the style of CanvasKit. `SkiaWasmCanvas` in `@acme/ui/skia-wasm` is the starter's own adapter.
 - **No React Native Skia compatibility.** `<Canvas>`, `<Path>` and the rest of `react-native-skia` do not run on it. Scenes are plain functions that draw on a skia-wasm `Canvas`.
@@ -39,7 +43,7 @@ Device ownership is explicit:
 
 Lifecycle:
 
-- Nothing loads during server rendering. The library and its 5.9 MB wasm load after mount, on first use.
+- Nothing loads during server rendering. The library and its versioned wasm load after mount, on first use.
 - The surface follows the laid-out size and the screen's pixel ratio. The ratio is capped by `maxPixelRatio` (default 2) and by the device's largest texture. A change of monitor or page zoom resizes it.
 - A lost device rebuilds the scene once. A second loss shows the fallback.
 - Unmounting frees the scene's paints, unconfigures the canvas and, for an owned device, destroys it.
@@ -61,7 +65,7 @@ The browser imports `index.js` directly from that versioned public directory (us
   4. Rebuild the web app and check `/immersive` in a WebGPU browser and in one without WebGPU.
 - Move a CanvasKit-backed component to skia-wasm only after it renders the same in both. CanvasKit remains the web renderer for `react-native-skia`.
 
-## Verified
+## Verified on 0.1.0 (not 0.2.0)
 
 - Chromium headless shell 159 on macOS (Apple Metal-3 adapter): the orbit draws on WebGPU at a 2× device pixel ratio.
 - With `navigator.gpu` removed, the view-drawn orbit shows instead.
