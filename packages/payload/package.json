@@ -11,7 +11,8 @@
     "./env": "./src/env.ts",
     "./staged-upload": "./src/storage/stagedUpload.ts",
     "./handler": "./src/handler.ts",
-    "./entitlements": "./src/entitlements/require.ts"
+    "./entitlements": "./src/entitlements/require.ts",
+    "./storefront-read": "./src/storefront/read.ts"
   },
   "scripts": {
     "lint": "eslint",

@@ -49,7 +49,13 @@ export type Section =
   | { readonly kind: 'media'; readonly key: string; readonly image: ImageRef; readonly caption: string }
   | { readonly kind: 'cta'; readonly key: string; readonly heading: string; readonly body: string; readonly action: Link }
   | { readonly kind: 'productRail'; readonly key: string; readonly heading: string; readonly products: readonly ProductCard[] }
-  | { readonly kind: 'model'; readonly key: string; readonly heading: string; readonly model: ApprovedModel };
+  | { readonly kind: 'model'; readonly key: string; readonly heading: string; readonly model: ApprovedModel }
+  /**
+   * The home material filter (STORE-CONTRACT.md §6): materials a shopper
+   * picks to narrow the page's product rail. `materials` empty means every
+   * material the rail's pieces come in.
+   */
+  | { readonly kind: 'materialRail'; readonly key: string; readonly heading: string; readonly body: string; readonly materials: readonly { readonly key: string; readonly name: string; readonly swatch: ImageRef | null }[] };
 
 export interface PageView {
   readonly title: string;
@@ -180,6 +186,15 @@ function section(block: Doc, index: number): Section | null {
     case 'model': {
       const model = approvedModel(block.model);
       return model ? { kind: 'model', key, heading: text(block.heading), model } : null;
+    }
+    case 'materialRail': {
+      const heading = text(block.heading);
+      if (!heading) return null;
+      // Unpopulated ids (depth too low) are dropped; an empty list means "all".
+      const materials = (Array.isArray(block.materials) ? block.materials : []).filter(isDoc)
+        .map((m) => ({ key: text(m.key), name: text(m.name), swatch: imageRef(m.swatch) }))
+        .filter((m) => m.key && m.name);
+      return { kind: 'materialRail', key, heading, body: text(block.body), materials };
     }
     default:
       // A block type this build has no renderer for.

@@ -43,11 +43,11 @@ Read the first section and you can run, change and ship the starter. The rest ex
 
 ## What the app shows
 
-ATELIER, the furniture storefront, is the product: Home, Shop, Studio, Saved and Bag, plus Showroom, Inbox, Account, product and account screens (sign in, sign up, verify email, forgot and reset password). Five starter labs sit beside it and teach one technique each:
+ATELIER, the furniture storefront, is the product: Home, Shop, Studio, Saved and Bag, plus Showroom, Inbox, Account, collection, product and account screens (sign in, sign up, verify email, forgot and reset password). On the web, Home is `/`: the published Payload page `home`, which the app shows in its Home tab. Five starter labs sit beside it and teach one technique each:
 
 | Lab | Route | What it teaches |
 | --- | --- | --- |
-| Showcase | `/` under labs | Composition, theme and capability diagnostics |
+| Showcase | `/labs/showcase` | Composition, theme and capability diagnostics |
 | Native | `/native` | Native rail, list-detail and inspector. Camera Lab opens from its "Scan with Camera Lab" button |
 | Hybrid | `/hybrid` | Native side panels around a Rive center, with typed Rive events |
 | Game | `/game` | The Game layout and a short playable loop |

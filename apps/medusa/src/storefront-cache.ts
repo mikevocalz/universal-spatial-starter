@@ -61,3 +61,14 @@ export async function productHandles(container: MedusaContainer, filters: { id?:
   const { data } = await query.graph({ entity: "product", fields: ["handle"], filters: { id: filters.id }, withDeleted: true })
   return (data as { handle?: string | null }[]).map((p) => p.handle ?? "").filter(Boolean)
 }
+
+/** A collection landing by handle, plus every collection landing. */
+export const collectionTags = (handles: readonly string[]): string[] => [...new Set(handles.filter(Boolean).map((h) => `collection:${h}`)), "collections"]
+
+/** The handles of these collections, deleted ones included. */
+export async function collectionHandles(container: MedusaContainer, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return []
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({ entity: "product_collection", fields: ["handle"], filters: { id: ids }, withDeleted: true })
+  return (data as { handle?: string | null }[]).map((c) => c.handle ?? "").filter(Boolean)
+}

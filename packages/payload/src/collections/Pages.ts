@@ -3,6 +3,12 @@ import { CONTENT_EDITORS, hasRole, staffOrPublished } from '../access/helpers.ts
 import { linkFields, PAGE_BLOCKS } from '../blocks/index.ts';
 import { kebabSlug } from '../fields/slug.ts';
 import { STAFF_ROLES } from '../access/roles.ts';
+import { readRevalidateEnv } from '../env.ts';
+import { revalidatePageHooks } from '../storefront/revalidate.ts';
+
+// A publish reaches the storefront's server-rendered home and collection
+// landings through /api/revalidate (`page:<slug>`), without a rebuild.
+const revalidate = revalidatePageHooks(() => readRevalidateEnv(process.env));
 
 // Storefront pages built from blocks (Payload's ecommerce template,
 // templates/ecommerce at 9402c41, src/collections/Pages). The `home` page is
@@ -28,6 +34,7 @@ export const Pages: CollectionConfig = {
     update: hasRole(CONTENT_EDITORS),
     delete: hasRole(['admin']),
   },
+  hooks: { afterChange: [revalidate.afterChange], afterDelete: [revalidate.afterDelete] },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 120 },
     kebabSlug('slug', 'The page address. "home" is Atelier Home.'),

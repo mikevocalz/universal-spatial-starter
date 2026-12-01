@@ -21,7 +21,7 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
         assert.deepEqual(ids(model.actions), ['search']);
         const drawerIds = model.drawer.flatMap((section) => ids(section.entries));
         const services = session ? ['orders', 'order-tracking', 'returns', 'consultations', 'account', 'inbox'] : ['account', 'inbox'];
-        assert.deepEqual(drawerIds, production ? services : [...services, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive', ...(app === 'web' ? ['labs-web-showcase'] : [])]);
+        assert.deepEqual(drawerIds, production ? services : [...services, 'labs-showcase', 'labs-native', 'labs-hybrid', 'labs-game', 'labs-immersive']);
         for (const id of drawerIds) assert.ok(!PRIMARY.includes(id), `the drawer repeats ${id}`);
       }
     }
@@ -121,7 +121,8 @@ test('the selected destination follows the path, nested routes included', () => 
   assert.equal(selectedEntryId('/inbox/thread-4', drawer), 'inbox');
   assert.equal(selectedEntryId('/account/sign-in', drawer), 'account');
   assert.equal(selectedEntryId('/home', primary), 'home');
-  assert.equal(selectedEntryId('/', entries), 'labs-showcase');
+  assert.equal(selectedEntryId('/', entries), 'storefront-root');
+  assert.equal(selectedEntryId('/labs/showcase', entries), 'labs-showcase');
   assert.equal(selectedEntryId('/', primary), null);
   assert.equal(selectedEntryId('/shopping', primary), null);
   assert.equal(selectedEntryId('/track', entries), 'order-tracking');

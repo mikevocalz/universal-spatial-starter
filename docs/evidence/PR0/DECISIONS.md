@@ -43,3 +43,7 @@ Decision: BUILD on the newest versions, per decision 15.
 - The same fixes go upstream to delmaredigital/payload-better-auth and better-auth as issues or PRs, linked from the patch files.
 
 W0 also carries the two audit requirements: React 19.3.1 (catalog and overrides), and a Node floor of `^24.22.3`.
+
+## Amendments
+
+- **Decision 2, 2026-11-30 (redesign, platform lane).** `/` is the ATELIER storefront home on the web: the published Payload page `home`, rendered on the server. The starter Showcase moves to `/labs/showcase` on both apps, still behind the `labs` flag; `/native`, `/hybrid`, `/game` and `/immersive` keep their paths. The `/` budget in `docs/perf/budgets.json` is re-baselined for the storefront. Record: [DECISIONS-platform.md](../REDESIGN/DECISIONS-platform.md) P1.

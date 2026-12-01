@@ -10,6 +10,7 @@ import * as migration_20261130_020000_m5_wishlists_drop_bags from './20261130_02
 import * as migration_20261130_023148_w7_room_layout_showroom from './20261130_023148_w7_room_layout_showroom.ts';
 import * as migration_20261130_023531_inbox_and_consultations from './20261130_023531_inbox_and_consultations.ts';
 import * as migration_20261130_043907_w9_studio_plus from './20261130_043907_w9_studio_plus.ts';
+import * as migration_20261201_032916_redesign_platform_blocks from './20261201_032916_redesign_platform_blocks.ts';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261130_043907_w9_studio_plus.up,
     down: migration_20261130_043907_w9_studio_plus.down,
     name: '20261130_043907_w9_studio_plus',
+  },
+  {
+    up: migration_20261201_032916_redesign_platform_blocks.up,
+    down: migration_20261201_032916_redesign_platform_blocks.down,
+    name: '20261201_032916_redesign_platform_blocks'
   },
 ];

@@ -27,7 +27,7 @@ function markConsentDock(node: unknown) {
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
-    <Link href="/home" aria-label={navigationCopy.brandLink} className={focus}>
+    <Link href="/" aria-label={navigationCopy.brandLink} className={focus}>
       <Text className={`font-display font-bold leading-none tracking-wider text-text ${footer ? 'text-4xl md:text-6xl' : 'text-2xl md:text-3xl'}`}>{navigationCopy.brand}</Text>
     </Link>
   );

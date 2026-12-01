@@ -22,6 +22,8 @@ import type { Payload } from 'payload';
 import { type ImageKey } from '@acme/assets/images/keys';
 import { SEED_PRODUCTS, type SeedProduct } from '@acme/assets/seed/catalog';
 import { homeCopy } from '@acme/app/storefront/copy/home';
+import { collectionSeedCopy, type SeededCollection } from '@acme/app/storefront/copy/collections';
+import { collectionHandle, collectionPageSlug } from '@acme/app/storefront/collection';
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets');
 
@@ -72,6 +74,22 @@ const MATERIAL_ROWS: readonly { key: string; name: string; family: Family }[] = 
   { key: 'outdoor-weave', name: 'Outdoor weave', family: 'outdoor' },
 ];
 
+/** Each collection landing's photograph: the bundled lifestyle shot or hero for that collection. Terrace has none bundled. */
+const COLLECTION_PHOTOS: Partial<Record<SeededCollection, ImageKey>> = {
+  'soft-forms': 'products/arc-sofa-lifestyle',
+  'walnut-line': 'products/drift-daybed-lifestyle',
+  'travertine-studio': 'products/terra-dining-table-lifestyle',
+  'brass-lighting': 'products/halo-floor-lamp-lifestyle',
+  'dining-collection': 'heroes/collection-dining-hero',
+};
+
+/**
+ * The hero action the first home seed wrote: a label that names the Soft
+ * Forms collection on a link to one sofa, from before the collection route
+ * existed. A home page still holding exactly this is pointed at the route.
+ */
+const PREVIOUS_HERO_ACTION = { label: 'Shop the Soft Forms collection', href: '/products/arc-sofa' } as const;
+
 const LEAD = new Set(['arc-sofa', 'form-lounge-chair', 'solace-swivel-chair', 'terra-dining-table', 'drift-daybed', 'halo-floor-lamp']);
 
 export interface SeedOptions {
@@ -95,13 +113,15 @@ export interface SeedResult {
   /** Handles with no document yet: the Medusa sync has not reached them. */
   waiting: number;
   pages: number;
+  /** Existing pages this run repaired (the home hero action). */
+  repaired: number;
 }
 
 type Id = number | string;
 
 export async function seedContent(payload: Payload, options: SeedOptions): Promise<SeedResult> {
   const log = options.log ?? (() => {});
-  const created: SeedResult = { media: 0, materials: 0, products: 0, attached: 0, waiting: 0, pages: 0 };
+  const created: SeedResult = { media: 0, materials: 0, products: 0, attached: 0, waiting: 0, pages: 0, repaired: 0 };
   const mode = options.products ?? 'attach';
 
   async function findOne(collection: string, field: string, value: string): Promise<Record<string, unknown> | undefined> {
@@ -243,7 +263,7 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
           heading: homeCopy.heroHeading,
           body: homeCopy.heroBody,
           media: await bundled('heroes/home-hero', homeCopy.heroImageAlt),
-          action: { label: homeCopy.heroAction, href: href('arc-sofa') },
+          action: { label: homeCopy.heroAction, href: '/collections/soft-forms' },
         },
         layout: [
           {
@@ -258,6 +278,9 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
               { moduleId: 'dining', size: '8x1', title: b1.dining.title, body: b1.dining.body, image: await bundled('heroes/collection-dining-hero', b1.dining.alt), action: { label: b1.dining.action, href: href('terra-dining-table') } },
             ],
           },
+          // The home material filter (STORE-CONTRACT.md §6): empty materials
+          // offers every material the product rail's pieces come in.
+          { blockType: 'materialRail', heading: homeCopy.materialsHeading, body: homeCopy.materialsBody },
           { blockType: 'productRail', heading: homeCopy.leadHeading, products: [...LEAD].flatMap((slug) => productIds.get(slug) ?? []) },
           { blockType: 'cta', heading: homeCopy.serviceHeading, body: homeCopy.serviceBody, action: { label: 'Visit the showroom', href: '/showroom' } },
         ],
@@ -267,6 +290,61 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
     created.pages++;
   }
 
-  log(`seed: created ${created.media} photographs, ${created.materials} materials, ${created.products} products, ${created.pages} pages; filled ${created.attached} synced products; ${created.waiting} handles not synced from Medusa yet`);
+  // A home page from the first seed still sends "Shop the Soft Forms
+  // collection" to one sofa. Only that exact pair is changed; any other
+  // action is the merchant's.
+  const home = await findOne('pages', 'slug', 'home');
+  const action = (home?.hero as { action?: { label?: unknown; href?: unknown } } | undefined)?.action;
+  if (home && action?.label === PREVIOUS_HERO_ACTION.label && action.href === PREVIOUS_HERO_ACTION.href) {
+    await payload.update({
+      collection: 'pages' as never,
+      id: home.id as Id,
+      data: { hero: { ...(home.hero as Record<string, unknown>), action: { label: PREVIOUS_HERO_ACTION.label, href: '/collections/soft-forms' } }, _status: 'published' } as never,
+      overrideAccess: true,
+    });
+    created.repaired++;
+  }
+
+  // One landing page per collection: the hero photograph, the designer note
+  // (hero body) and, on Soft Forms, the B2 bento. Medusa owns which pieces are
+  // in it; this page owns the words and photographs (packages/app/storefront/collection.ts).
+  for (const title of [...new Set(SEED_PRODUCTS.map((p) => p.collection))]) {
+    const handle = collectionHandle(title) as SeededCollection;
+    const copy = collectionSeedCopy[handle];
+    if (!copy || (await findOne('pages', 'slug', collectionPageSlug(handle)))) continue;
+    const photo = COLLECTION_PHOTOS[handle];
+    const media = photo && 'heroAlt' in copy ? await bundled(photo, copy.heroAlt) : undefined;
+    const b2 = collectionSeedCopy.softFormsB2;
+    const layout = handle === 'soft-forms'
+      ? [{
+          blockType: 'bento',
+          register: 'B2',
+          heading: b2.heading,
+          modules: [
+            { moduleId: 'room', size: '7x2', dominant: true, title: b2.room.title, body: b2.room.body, image: await bundled('products/arc-sofa-lifestyle', collectionSeedCopy['soft-forms'].heroAlt), action: { label: b2.room.action, href: '/products/arc-sofa' } },
+            { moduleId: 'swivel', size: '5x1', title: b2.swivel.title, body: b2.swivel.body, image: await bundled('products/solace-swivel-chair-lifestyle', b2.swivel.alt), action: { label: b2.swivel.action, href: '/products/solace-swivel-chair' } },
+            { moduleId: 'packshot', size: '5x1', title: b2.packshot.title, body: b2.packshot.body, image: await bundled('products/arc-sofa-packshot', b2.packshot.alt), action: { label: b2.packshot.action, href: '/products/arc-sofa?material=ivory-boucle' } },
+            { moduleId: 'cloth', size: '12x1', title: b2.cloth.title, body: b2.cloth.body, image: await bundled('swatches/ivory-boucle', 'Ivory bouclé swatch'), action: { label: b2.cloth.action, href: '/products/arc-sofa' } },
+          ],
+        }]
+      : [{ blockType: 'cta', heading: homeCopy.serviceHeading, body: homeCopy.serviceBody, action: { label: 'Visit the showroom', href: '/showroom' } }];
+    await payload.create({
+      collection: 'pages' as never,
+      data: {
+        title: copy.title,
+        slug: collectionPageSlug(handle),
+        surface: 'both',
+        _status: 'published',
+        hero: media
+          ? { impact: 'high', heading: copy.title, body: copy.note, media }
+          : { impact: 'low', heading: copy.title, body: copy.note },
+        layout,
+      } as never,
+      overrideAccess: true,
+    });
+    created.pages++;
+  }
+
+  log(`seed: created ${created.media} photographs, ${created.materials} materials, ${created.products} products, ${created.pages} pages; repaired ${created.repaired} pages; filled ${created.attached} synced products; ${created.waiting} handles not synced from Medusa yet`);
   return created;
 }

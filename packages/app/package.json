@@ -99,7 +99,14 @@
     "./screens/commerce/OrdersScreen": "./screens/commerce/OrdersScreen.tsx",
     "./screens/commerce/WishlistScreen": "./screens/commerce/WishlistScreen.tsx",
     "./storefront/product-detail": "./storefront/product-detail.ts",
-    "./storefront/starter-catalog-photos": "./storefront/starter-catalog-photos.ts"
+    "./storefront/starter-catalog-photos": "./storefront/starter-catalog-photos.ts",
+    "./screens/roots/CollectionScreen": "./screens/roots/CollectionScreen.tsx",
+    "./screens/roots/home-model": "./screens/roots/home-model.ts",
+    "./storefront/collection": "./storefront/collection.ts",
+    "./storefront/copy/collection": "./storefront/copy/collection.ts",
+    "./content/states": "./content/states.tsx",
+    "./copy/not-found": "./copy/not-found.ts",
+    "./storefront/copy/collections": "./storefront/copy/collections.ts"
   },
   "sideEffects": false,
   "scripts": {

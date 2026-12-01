@@ -15,7 +15,13 @@ import path from "node:path"
 
 import type { ExecArgs, MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { createInventoryLevelsWorkflow, createProductCategoriesWorkflow, createProductsWorkflow } from "@medusajs/medusa/core-flows"
+import {
+  batchLinkProductsToCollectionWorkflow,
+  createCollectionsWorkflow,
+  createInventoryLevelsWorkflow,
+  createProductCategoriesWorkflow,
+  createProductsWorkflow,
+} from "@medusajs/medusa/core-flows"
 
 import { STORE } from "./seed"
 import { seedSamples } from "./seed-samples"
@@ -24,6 +30,8 @@ export type CatalogProduct = {
   slug: string
   title: string
   category?: string
+  /** The collection's title, e.g. "Soft Forms"; its handle is {@link collectionHandle} of it. */
+  collection?: string
   priceFromUSDCents: number
   dimensionsMm: { width: number; depth: number; height: number }
   materialOptions: string[]
@@ -37,6 +45,9 @@ export const SEED_STOCK = 10
 export function readCatalog(file = process.env.CATALOG_PATH || path.resolve(process.cwd(), "../../packages/assets/seed/products.json")): CatalogProduct[] {
   return JSON.parse(readFileSync(file, "utf8")) as CatalogProduct[]
 }
+
+/** "Soft Forms" to "soft-forms": the handle the storefront's /collections/[slug] route reads. */
+export const collectionHandle = (title: string) => title.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
 /** "ivory-boucle" to "Ivory boucle". */
 const label = (key: string) => key.charAt(0).toUpperCase() + key.slice(1).replace(/-/g, " ")
@@ -113,11 +124,55 @@ export async function seedCatalog(container: MedusaContainer, catalog: CatalogPr
   return { created, skipped: catalog.length - missing.length }
 }
 
+/**
+ * The catalog's collections in Medusa (Soft Forms, Walnut Line and four
+ * more), each holding the products the asset pack puts in it. The
+ * storefront's collection landing reads the collection and its pieces from
+ * here and the words and photographs from Payload. Fills only gaps: a
+ * collection whose handle exists is kept, and a product a merchant already
+ * put in a collection stays there. Workflows from @medusajs/core-flows:
+ * createCollectionsWorkflow (dist/product/workflows/create-collections.js) and
+ * batchLinkProductsToCollectionWorkflow (dist/product/workflows/batch-link-products-collection.js).
+ */
+export async function seedCollections(container: MedusaContainer, catalog: CatalogProduct[] = readCatalog()): Promise<{ created: number; linked: number }> {
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const productService = container.resolve(Modules.PRODUCT)
+  const titles = new Map<string, string>()
+  for (const item of catalog) if (item.collection) titles.set(collectionHandle(item.collection), item.collection)
+  if (titles.size === 0) return { created: 0, linked: 0 }
+
+  const ids = new Map<string, string>()
+  for (const found of await productService.listProductCollections({ handle: [...titles.keys()] })) ids.set(found.handle, found.id)
+  const missing = [...titles].filter(([handle]) => !ids.has(handle)).map(([handle, title]) => ({ handle, title }))
+  if (missing.length > 0) {
+    const { result } = await createCollectionsWorkflow(container).run({ input: { collections: missing } })
+    for (const created of result) ids.set(created.handle, created.id)
+  }
+
+  const products = await productService.listProducts({ handle: catalog.flatMap((p) => p.collection ? [p.slug] : []) }, { select: ["id", "handle", "collection_id"] })
+  const byHandle = new Map(catalog.map((p) => [p.slug, p]))
+  const add = new Map<string, string[]>()
+  for (const product of products) {
+    if (product.collection_id) continue
+    const title = byHandle.get(product.handle)?.collection
+    const id = title ? ids.get(collectionHandle(title)) : undefined
+    if (id) add.set(id, [...(add.get(id) ?? []), product.id])
+  }
+  let linked = 0
+  for (const [id, productIds] of add) {
+    await batchLinkProductsToCollectionWorkflow(container).run({ input: { id, add: productIds } })
+    linked += productIds.length
+  }
+  if (missing.length > 0 || linked > 0) logger.info(`seed: created ${missing.length} collections, put ${linked} products in them`)
+  return { created: missing.length, linked }
+}
+
 export default async function seedCatalogScript({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const catalog = readCatalog()
   const result = await seedCatalog(container, catalog)
+  const collections = await seedCollections(container, catalog)
   // M4: material samples, one variant per material in the catalog.
   const samples = await seedSamples(container, catalog)
-  logger.info(`seed-catalog: done ${JSON.stringify({ ...result, samples })}`)
+  logger.info(`seed-catalog: done ${JSON.stringify({ ...result, collections, samples })}`)
 }

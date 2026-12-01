@@ -1,0 +1,36 @@
+## curl proof, 2026-11-30 23:20 EST, next start -p 3210 on redesign/platform (production build, labs off), shared backend from STACK.md
+
+$ curl -s http://localhost:3210/ | grep -o "Furniture made to stay" | head -1
+Furniture made to stay
+$ curl -s http://localhost:3210/ | grep -oE "From(<!-- -->| )+(<!-- -->)?\$[0-9,]+" | head -3
+From<!-- --> <!-- -->$3,495
+From<!-- --> <!-- -->$1,895
+From<!-- --> <!-- -->$1,295
+$ curl -s http://localhost:3210/ | grep -oE "<img[^>]*fetchPriority=\"high\"" | head -1
+<img alt="A limewashed living room in late-afternoon light, with the Arc Modular Sofa in ivory bouclé and a leather lounge chair" fetchPriority="high"
+$ curl -s http://localhost:3210/ | grep -o "href=\"/collections/soft-forms\"" | head -1
+href="/collections/soft-forms"
+$ curl -s http://localhost:3210/products/arc-sofa | grep -oE "Arc Modular Sofa|\$3,495" | sort -u
+$3,495
+Arc Modular Sofa
+$ curl -s http://localhost:3210/products/arc-sofa | grep -oE "<img alt=\"[^\"]*\" fetchPriority=\"high\"" | head -1
+<img alt="Arc Modular Sofa on a warm off-white backdrop" fetchPriority="high"
+$ curl -s http://localhost:3210/collections/soft-forms | grep -oE "Soft Forms|11 pieces|Low, rounded upholstered pieces|From \$3,495" | sort -u
+11 pieces
+From $3,495
+Low, rounded upholstered pieces
+Soft Forms
+
+$ status codes (path, code, redirect)
+/ 200 
+/home 308 http://localhost:3210/
+/shop 200 
+/labs 307 http://localhost:3210/labs/showcase
+/labs/showcase 404 
+/collections/soft-forms 200 
+/collections/terrace 200 
+/collections/nope 200 
+/products/arc-sofa 200 
+/no-such-page 404 
+
+Material in the URL (Playwright, Chromium 1440x900): picking "Charcoal felt" on /products/arc-sofa set the URL to /products/arc-sofa?material=charcoal-felt; a reload kept Charcoal felt selected. Opening /products/arc-sofa?material=sage-wool showed Sage wool selected and its swatch on the packshot.

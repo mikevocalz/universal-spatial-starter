@@ -21,7 +21,7 @@ import { bagStore, useBag } from '../../storefront/bag';
 import { productCopy } from '../../storefront/copy/product';
 import { formatDimensions } from '../../storefront/dimensions';
 import { formatMoney } from '../../storefront/money';
-import { defaultChoice, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
+import { choiceForMaterial, defaultChoice, MATERIAL_PARAM, materialOption, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
 import { useProduct } from '../../storefront/use-product';
 
 // The Better Auth client and the wishlist store (about 40 kB gzip) load after
@@ -39,15 +39,16 @@ const action =
  * sends a variant id and a quantity of one; the price shown is Medusa's
  * price for the chosen variant.
  */
-function ProductBody({ detail }: { detail: ProductDetail }) {
+function ProductBody({ detail, material }: { detail: ProductDetail; material?: MaterialParam }) {
   const product = detail.content;
   const [lead, ...rest] = product.gallery;
-  const buy = useInstanceStore<BuyState>(() => ({ chosen: defaultChoice(detail), added: false }));
+  const buy = useInstanceStore<BuyState>(() => ({ chosen: choiceForMaterial(detail, material?.value) ?? defaultChoice(detail), added: false }));
+  useMaterialFromUrl(detail, buy, material);
   const chosen = useStore(buy, (state) => state.chosen);
   const selectedSwatch = detail.options.flatMap((option) =>
     option.values.filter((value) => value.value === chosen[option.id] && value.swatch),
   )[0];
-  if (Platform.OS === 'web') return <WebProductBody detail={detail} store={buy} swatch={selectedSwatch} />;
+  if (Platform.OS === 'web') return <WebProductBody detail={detail} store={buy} swatch={selectedSwatch} material={material} />;
   return (
     <Main>
       <View className="gap-10 lg:flex-row lg:items-start">
@@ -79,7 +80,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
         <Section aria-labelledby="product-title" className="gap-6 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1">
           {product.collection ? <Text className={`${reading} text-sm text-text-muted`}>{product.collection}</Text> : null}
           <H1 id="product-title" className={`${display} my-0 text-4xl font-bold leading-none md:text-5xl`}>{product.title}</H1>
-          <BuyBox detail={detail} store={buy} />
+          <BuyBox detail={detail} store={buy} material={material} />
           <P className={`${reading} my-0 text-lg leading-relaxed`}>{product.designNote}</P>
 
           {product.dimensionsMm ? (
@@ -107,10 +108,11 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
   );
 }
 
-function WebProductBody({ detail, store, swatch }: {
+function WebProductBody({ detail, store, swatch, material }: {
   detail: ProductDetail;
   store: ReturnType<typeof useInstanceStore<BuyState>>;
   swatch?: { label: string; swatch: ImageRef | null };
+  material?: MaterialParam;
 }) {
   const product = detail.content;
   const [index, setIndex] = useState(0);
@@ -151,7 +153,7 @@ function WebProductBody({ detail, store, swatch }: {
           {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label)}</P> : null}
         </Section>
         <Section aria-label={productCopy.purchaseLabel} className="min-w-0 gap-7 border-t border-border pt-5 lg:col-start-2 lg:row-start-2">
-          <BuyBox detail={detail} store={store} />
+          <BuyBox detail={detail} store={store} material={material} />
           {product.designNote ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted">{product.designNote}</P> : null}
           <View className="gap-5 border-t border-border pt-6">
             {product.dimensionsMm ? <View className="gap-1"><Text className="font-sans text-sm font-semibold text-text">{contentCopy.dimensionsLabel}</Text><Text className="font-sans text-base text-text-muted">{formatDimensions(product.dimensionsMm)}</Text></View> : null}
@@ -175,8 +177,39 @@ function Main({ children }: { children: React.ReactNode }) {
 
 type BuyState = { chosen: Record<string, string>; added: boolean };
 
+/**
+ * The material choice as a URL parameter, so a link or a reload keeps the
+ * cloth (`?material=sage-wool`). The buy box's store stays the only state:
+ * the URL is read into it and written from it. The app's route passes its
+ * Expo Router param and setter; on web, with no route-supplied param, the
+ * page reads `location.search` after hydration (a static page cannot read
+ * search params on the server without dropping its server HTML) and writes
+ * with `history.replaceState`, which Next's router follows.
+ */
+export interface MaterialParam {
+  readonly value?: string;
+  readonly set?: (material: string) => void;
+}
+
+function useMaterialFromUrl(detail: ProductDetail, store: ReturnType<typeof useInstanceStore<BuyState>>, material: MaterialParam | undefined) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || material?.value !== undefined) return;
+    const next = choiceForMaterial(detail, new URLSearchParams(window.location.search).get(MATERIAL_PARAM));
+    if (next) store.setState({ chosen: next, added: false });
+  }, [detail, store, material?.value]);
+}
+
+function writeMaterial(material: MaterialParam | undefined, value: string) {
+  if (material?.set) return material.set(value);
+  if (Platform.OS !== 'web') return;
+  const url = new URL(window.location.href);
+  url.searchParams.set(MATERIAL_PARAM, value);
+  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+}
+
 /** Options, price, stock and the one filled button on the page. */
-function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<typeof useInstanceStore<BuyState>> }) {
+function BuyBox({ detail, store, material }: { detail: ProductDetail; store: ReturnType<typeof useInstanceStore<BuyState>>; material?: MaterialParam }) {
+  const materialId = materialOption(detail)?.id;
   const chosen = useStore(store, (s) => s.chosen);
   const added = useStore(store, (s) => s.added);
   const busy = useBag((s) => s.busy);
@@ -208,7 +241,10 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
           key={option.id}
           option={option}
           value={chosen[option.id]}
-          onChange={(value) => store.setState((s) => ({ chosen: { ...s.chosen, [option.id]: value }, added: false }))}
+          onChange={(value) => {
+            store.setState((s) => ({ chosen: { ...s.chosen, [option.id]: value }, added: false }));
+            if (option.id === materialId) writeMaterial(material, value);
+          }}
         />
       ))}
       <StockLine variant={variant} />
@@ -272,11 +308,11 @@ function OptionPicker({ option, value, onChange }: { option: OptionView; value: 
   );
 }
 
-export function ProductScreen({ handle, initial }: { handle: string; initial?: Load<ProductDetail> }) {
+export function ProductScreen({ handle, initial, material }: { handle: string; initial?: Load<ProductDetail>; material?: MaterialParam }) {
   const { load, retry } = useProduct(handle, initial);
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
-      {load.state === 'ready' ? <ProductBody detail={load.value} /> : load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
+      {load.state === 'ready' ? <ProductBody detail={load.value} material={material} /> : load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
     </StorefrontPage>
   );
 }

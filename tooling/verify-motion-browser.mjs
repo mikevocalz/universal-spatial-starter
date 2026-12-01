@@ -6,8 +6,14 @@
 //   node tooling/verify-motion-browser.mjs --storybook http://127.0.0.1:6106 [--web http://127.0.0.1:3106]
 //
 // --storybook is a served storybook-static (the Motion/Recipes stories);
-// --web is a running `next start` of apps/web. Prints one line per check and
-// a JSON summary; exits 1 on any failure.
+// --web is the origin of a running `next start` of apps/web built with labs
+// on (`ATELIER_LABS=1`). The web single-loop proof runs on the Showcase at
+// /labs/showcase: `/` was the Showcase until the storefront took the root
+// (docs/evidence/REDESIGN/DECISIONS-platform.md P1), and the Showcase is still
+// the route whose scroll area is SmoothScrollArea with ScrollHero in it. When
+// the storefront routes mount SmoothScrollArea (prompt §3.1), the motion lane
+// points this proof at `/` as well. Prints one line per check and a JSON
+// summary; exits 1 on any failure.
 import { chromium } from 'playwright';
 
 const args = Object.fromEntries(
@@ -445,32 +451,33 @@ try {
     await reduced.close();
   }
 
-  // ---- The web app's home route -----------------------------------------------
+  // ---- The web app's Showcase (labs) ---------------------------------------------
   if (args.web) {
+    const showcase = new URL('/labs/showcase', args.web).href;
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await context.addInitScript(PROBE);
     const page = await context.newPage();
-    await page.goto(args.web);
+    await page.goto(showcase);
     const wrapper = page.getByRole('region', { name: 'Showcase' });
     await wrapper.waitFor();
     await settle(page, 1200);
-    check('web /: Lenis is mounted on the home scroll area', await wrapper.evaluate((el) => el.classList.contains('lenis')));
-    assertSingleTicker('web /', await tickerReport(page, '[aria-label="Showcase"]'));
+    check('web /labs/showcase: Lenis is mounted on the Showcase scroll area', await wrapper.evaluate((el) => el.classList.contains('lenis')));
+    assertSingleTicker('web /labs/showcase', await tickerReport(page, '[aria-label="Showcase"]'));
     await wrapper.focus();
     await page.keyboard.press('Home');
     await settle(page, 700);
     await page.keyboard.press('PageDown');
     await settle(page, 700);
-    check('web /: PageDown scrolls the home page', (await wrapper.evaluate((el) => el.scrollTop)) > 0);
+    check('web /labs/showcase: PageDown scrolls the Showcase', (await wrapper.evaluate((el) => el.scrollTop)) > 0);
     await context.close();
 
     const reduced = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     const rp = await reduced.newPage();
-    await rp.goto(args.web);
+    await rp.goto(showcase);
     const rw = rp.getByRole('region', { name: 'Showcase' });
     await rw.waitFor();
     await settle(rp, 800);
-    check('web / reduced: no Lenis', !(await rw.evaluate((el) => el.classList.contains('lenis'))));
+    check('web /labs/showcase reduced: no Lenis', !(await rw.evaluate((el) => el.classList.contains('lenis'))));
     await reduced.close();
   }
 } finally {

@@ -8,9 +8,40 @@ import { fileURLToPath } from 'node:url';
 // (master prompt W1). A route's screen lives in one file, so the check runs
 // per file: count the <BentoGrid elements, and flag one that opens right
 // after another closes with only whitespace or comments between them.
+//
+// A bento never goes on a catalogue grid, search, the bag, checkout or a
+// form (prompt §2.3, STORE-CONTRACT.md §5). Those screens are found by the
+// words in their path, and they may neither draw a BentoGrid nor import the
+// CMS renderers in packages/app/content that draw one (`SectionList`,
+// `PageSections`), since a merchant's Bento block would then reach them.
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-const roots = ['packages/app/screens', 'packages/app/storefront', 'apps/web/app', 'apps/mobile/app'].map((dir) => join(repo, dir));
+const roots = ['packages/app/screens', 'packages/app/storefront', 'packages/app/content', 'apps/web/app', 'apps/mobile/app'].map((dir) => join(repo, dir));
+
+/** Path words that mark a place a bento may not go. `sign` covers sign-in and sign-up; `form` any form screen. */
+const EXCLUDED_WORDS = new Set(['catalog', 'catalogue', 'wishlist', 'search', 'bag', 'checkout', 'form', 'forms', 'sign', 'password', 'verify']);
+
+/** The words of a path: directories, then the file stem split at `-`, `_`, `.` and camelCase humps. */
+function pathWords(relativePath: string): string[] {
+  const parts = relativePath.split(/[\\/]/);
+  const stem = (parts.pop() ?? '').replace(/\.[jt]sx?$/, '');
+  return [...parts, ...stem.split(/[-_.]|(?=[A-Z])/)].map((word) => word.toLowerCase()).filter(Boolean);
+}
+
+function isExcludedPlace(relativePath: string): boolean {
+  return pathWords(relativePath).some((word) => EXCLUDED_WORDS.has(word));
+}
+
+const RENDERER_IMPORT = /import\s*\{[^}]*\b(SectionList|PageSections)\b[^}]*\}\s*from\s*['"][^'"]*content\/PageSections['"]/;
+
+function exclusionProblems(source: string, file: string): string[] {
+  if (!isExcludedPlace(file)) return [];
+  const problems: string[] = [];
+  if (source.match(OPEN)) problems.push(`${file} is a catalogue grid, search, bag, checkout or form screen and renders a BentoGrid; the register keeps bentos off it`);
+  const renderer = RENDERER_IMPORT.exec(source);
+  if (renderer) problems.push(`${file} is a catalogue grid, search, bag, checkout or form screen and imports ${renderer[1]}, which draws a merchant's Bento block`);
+  return problems;
+}
 const skip = new Set(['node_modules', '.next', '.expo', 'dist', 'build']);
 
 // Assembled at runtime so this file never contains the tag it searches for.
@@ -109,7 +140,41 @@ test('similarly named components are not counted', () => {
   assert.deepEqual(placementProblems(source, 'names.tsx'), []);
 });
 
-test('screens and routes in the repo follow the placement rule', () => {
-  const problems = roots.flatMap((root) => sources(root)).flatMap((file) => placementProblems(readFileSync(file, 'utf8'), relative(repo, file)));
+test('excluded places are found by their path words', () => {
+  for (const path of [
+    'packages/app/screens/roots/BagScreen.tsx',
+    'packages/app/screens/roots/SearchScreen.tsx',
+    'packages/app/screens/commerce/CatalogSection.tsx',
+    'packages/app/screens/commerce/CheckoutScreen.tsx',
+    'packages/app/screens/commerce/payment-form.tsx',
+    'packages/app/screens/account/SignInScreen.tsx',
+    'packages/app/screens/account/ForgotPasswordScreen.tsx',
+    'apps/web/app/(shell)/checkout/confirm-order/page.tsx',
+    'apps/mobile/app/(tabs)/bag/index.tsx',
+    'packages/app/screens/labs/directions/IndexBag.tsx',
+  ]) assert.equal(isExcludedPlace(path), true, path);
+  for (const path of [
+    'packages/app/screens/roots/HomeScreen.tsx',
+    'packages/app/screens/roots/CollectionScreen.tsx',
+    'packages/app/screens/roots/ProductScreen.tsx',
+    'packages/app/content/PageSections.tsx',
+    'packages/app/screens/shell/PlatformBar.tsx',
+    'apps/web/app/(shell)/collections/[slug]/page.tsx',
+  ]) assert.equal(isExcludedPlace(path), false, path);
+});
+
+test('a bento or a CMS renderer in an excluded place is flagged', () => {
+  assert.equal(exclusionProblems(`<Main>${grid('B1')}</Main>`, 'packages/app/screens/roots/BagScreen.tsx').length, 1);
+  assert.equal(exclusionProblems(`import { SectionList } from '../../content/PageSections';`, 'packages/app/screens/roots/SearchScreen.tsx').length, 1);
+  assert.deepEqual(exclusionProblems(`import { photoSource } from '../../content/PageSections';`, 'packages/app/screens/commerce/CatalogSection.tsx'), [], 'the photo helper draws no bento');
+  assert.deepEqual(exclusionProblems(`<Main>${grid('B1')}</Main>`, 'packages/app/screens/roots/HomeScreen.tsx'), []);
+});
+
+test('screens, content renderers and routes in the repo follow the placement rule', () => {
+  const problems = roots.flatMap((root) => sources(root)).flatMap((file) => {
+    const source = readFileSync(file, 'utf8');
+    const path = relative(repo, file);
+    return [...placementProblems(source, path), ...exclusionProblems(source, path)];
+  });
   assert.deepEqual(problems, [], problems.join('\n'));
 });

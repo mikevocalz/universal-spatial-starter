@@ -1,13 +1,15 @@
 import { timingSafeEqual } from 'node:crypto';
 
 /**
- * The tags Medusa's subscriber (apps/medusa/src/subscribers/storefront-revalidate.ts)
- * and Payload's products hook (packages/payload/src/storefront/revalidate.ts)
- * may name: one product page by handle, or every product listing. Medusa
- * handles may hold dots, underscores and capitals; Next caps a tag at 256
- * characters.
+ * The tags Medusa's subscribers (apps/medusa/src/subscribers/storefront-revalidate.ts,
+ * collection-revalidate.ts) and Payload's products and pages hooks
+ * (packages/payload/src/storefront/revalidate.ts) may name: one product page
+ * by handle, every product listing, one Payload page by slug (`page:home` is
+ * the storefront root, `page:collection-<handle>` a collection landing), or
+ * every collection landing. Medusa handles may hold dots, underscores and
+ * capitals; Payload slugs are kebab-case; Next caps a tag at 256 characters.
  */
-const TAG = /^(product:[A-Za-z0-9._-]{1,200}|products)$/;
+const TAG = /^(product:[A-Za-z0-9._-]{1,200}|products|page:[a-z0-9-]{1,120}|collection:[A-Za-z0-9._-]{1,200}|collections)$/;
 const MAX_TAGS = 20;
 
 /** Constant-time comparison against REVALIDATE_SECRET; false when the secret is unset. */
@@ -31,3 +33,6 @@ export function parseTags(body: unknown): string[] | null {
 
 /** Product handles a page may be built for: the tag's handle rule, so a random path never reaches the cache. */
 export const isProductHandle = (handle: string): boolean => /^[A-Za-z0-9._-]{1,200}$/.test(handle);
+
+/** Medusa collection handles follow the same rule. */
+export const isCollectionHandle = isProductHandle;

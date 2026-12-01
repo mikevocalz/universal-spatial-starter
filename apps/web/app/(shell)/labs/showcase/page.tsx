@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { labsEnabled } from '../../../lib/labs';
+import { labsEnabled } from '../../../../lib/labs';
 import { cacheLife } from 'next/cache';
 import { ShowcaseScreen } from '@acme/app/screens/ShowcaseScreen';
 import { SHOWCASE_DEMOS, type ShowcaseDemo } from '@acme/app/screens/showcase-demos';
