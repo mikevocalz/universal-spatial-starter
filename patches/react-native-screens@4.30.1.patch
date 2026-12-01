@@ -1,0 +1,85 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..6367eb8
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,53 @@
++// swift-tools-version: 6.0
++import Foundation
++import PackageDescription
++
++// Preserve the pod's default stable Fabric configuration (Gamma is opt-in).
++let useGamma = Context.environment["RNS_GAMMA_ENABLED"] == "1"
++let useCxxBridge = Context.environment["RNS_USE_CXXBRIDGE"] == "1"
++let debugLogging = Context.environment["RNS_DEBUG_LOGGING"] == "1"
++let iosDirectories = try FileManager.default.subpathsOfDirectory(atPath: "\(Context.packageDirectory)/ios")
++    .filter { path in
++        var directory: ObjCBool = false
++        return !path.contains(".xcodeproj")
++            && !(useGamma ? path.hasPrefix("stubs") : path.hasPrefix("gamma"))
++            && FileManager.default.fileExists(atPath: "\(Context.packageDirectory)/ios/\(path)", isDirectory: &directory)
++            && directory.boolValue
++    }.sorted()
++let headers = ["ios", "cpp", "common/cpp", "common/cpp/react/renderer/components", "common/cpp/react/renderer/components/rnscreens"] + iosDirectories.map { "ios/\($0)" }
++let defines = [("RCT_NEW_ARCH_ENABLED", "1")]
++    + (useGamma ? [("RNS_GAMMA_ENABLED", "1")] : [])
++    + (useCxxBridge ? [("RNS_USE_CXXBRIDGE", "1")] : [])
++    + (debugLogging ? [("RNS_DEBUG_LOGGING", "1")] : [])
++let cSettings: [CSetting] = headers.map { .headerSearchPath($0) } + defines.map { .define($0, to: $1) }
++let cxxSettings: [CXXSetting] = headers.map { .headerSearchPath($0) } + defines.map { .define($0, to: $1) }
++    + [.define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))]
++
++let package = Package(
++    name: "RNScreens",
++    platforms: [.iOS("15.1")],
++    products: [.library(name: "RNScreens", targets: ["RNScreens"])],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "RNScreens",
++            dependencies: [
++                .product(name: "ReactHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++                .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
++            ],
++            path: ".",
++            exclude: ["ios/RNScreens.xcodeproj", useGamma ? "ios/stubs" : "ios/gamma"],
++            sources: ["ios", "common/cpp", "cpp"],
++            publicHeadersPath: "ios",
++            cSettings: cSettings,
++            cxxSettings: cxxSettings,
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("QuartzCore")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/ios/RNSEnums.h b/ios/RNSEnums.h
+index 05f3cc6..951aabc 100644
+--- a/ios/RNSEnums.h
++++ b/ios/RNSEnums.h
+@@ -1,5 +1,8 @@
+ #pragma once
+ 
++#import <UIKit/UIKit.h>
++
++
+ typedef NS_ENUM(NSInteger, RNSScreenStackPresentation) {
+   RNSScreenStackPresentationPush,
+   RNSScreenStackPresentationModal,
+diff --git a/package.json b/package.json
+index ded33af..3f1a7fe 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,8 @@
+ {
+   "name": "react-native-screens",
++  "swiftpmConfig": {
++    "name": "RNScreens"
++  },
+   "version": "4.30.1",
+   "description": "Native navigation primitives for your React Native app.",
+   "scripts": {
