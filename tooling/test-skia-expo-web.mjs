@@ -25,10 +25,20 @@ const server = createServer((req, res) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, args: [
-    '--enable-unsafe-webgpu', '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-  ] });
+  // Headless shell on Linux reported Dawn device loss before screenshot capture.
+  // Use full Chromium under Xvfb in CI with explicit software Vulkan, without
+  // mocking WebGPU or reducing the pixel assertions.
+  const ci = process.env.CI === 'true';
+  browser = await chromium.launch({ headless: !ci, args: ci ? [
+    '--enable-unsafe-webgpu', '--enable-features=Vulkan',
+    '--use-angle=vulkan', '--use-vulkan=swiftshader',
+    '--use-webgpu-adapter=swiftshader', '--disable-vulkan-surface',
+    '--enable-unsafe-swiftshader', '--enable-logging=stderr',
+  ] : ['--enable-unsafe-webgpu'] });
+  console.log('Browser:', browser.version(), 'headed CI:', ci);
+  const cdp = await browser.newBrowserCDPSession();
+  const gpu = await cdp.send('SystemInfo.getInfo');
+  console.log('Chromium GPU:', JSON.stringify(gpu.gpu));
   const origin = 'http://127.0.0.1:' + server.address().port;
   for (const mode of ['webgpu', 'fallback']) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
@@ -38,7 +48,8 @@ try {
       const path = new URL(response.url()).pathname;
       if (path.startsWith('/skia-wasm/')) responses.set(path.split('/').at(-1), response.status());
     });
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => { errors.push(error.message); console.error(mode, error.stack ?? error.message); });
+    page.on('requestfailed', (request) => console.log(mode, 'request failed', request.url(), request.failure()?.errorText));
     page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') console.log(mode, message.type(), message.text()); });
     if (mode === 'fallback') await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
     try {
@@ -48,7 +59,12 @@ try {
       const canvas = stage.locator('canvas[data-renderer="skia-wasm"]');
       const fallback = stage.getByTestId('skia-orbit-fallback');
       if (mode === 'webgpu') {
-        assert.equal(await page.evaluate(async () => !!(await navigator.gpu?.requestAdapter())), true, 'CI Chromium must expose a real WebGPU adapter');
+        const adapterInfo = await page.evaluate(async () => {
+          const adapter = await navigator.gpu?.requestAdapter();
+          return adapter ? { vendor: adapter.info.vendor, architecture: adapter.info.architecture, device: adapter.info.device, description: adapter.info.description, isFallbackAdapter: adapter.info.isFallbackAdapter } : null;
+        });
+        assert.ok(adapterInfo, 'CI Chromium must expose a real WebGPU adapter');
+        console.log('WebGPU adapter:', JSON.stringify(adapterInfo));
         await stage.locator('canvas[data-renderer="skia-wasm"][data-status="running"]').waitFor({ state: 'visible', timeout: 60000 });
         assert.equal(await fallback.count(), 0, 'WebGPU must not display the fallback');
         // The orange orbiting body is unique to the actual Skia scene. Count
