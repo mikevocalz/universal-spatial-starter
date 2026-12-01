@@ -1,4 +1,5 @@
 'use client';
+import { Meter as DomMeter, Progress as DomProgress } from '../html/elements.web';
 import { twMerge } from 'tailwind-merge';
 import { View } from '../tw';
 import { isIndeterminate, progressA11y } from './progress-model';
@@ -12,8 +13,8 @@ const OVERLAY = 'pointer-events-none absolute inset-0 m-0 h-full w-full appearan
 
 /**
  * The root of every kit progress drawing on web. The drawing is decoration;
- * the control is a real `<progress>` (work that finishes) or `<meter>` (a
- * level on a scale, G18) laid over it. A `<progress>` with no `value` is the
+ * the control is a real `<DomProgress>` (work that finishes) or `<DomMeter>` (a
+ * level on a scale, G18) laid over it. A `<DomProgress>` with no `value` is the
  * browser's indeterminate state, so busy work announces without a number.
  */
 export function ProgressRoot({ value, max, indeterminate, label, valueText, role = 'progressbar', className, style, children }: ProgressRootProps) {
@@ -23,7 +24,7 @@ export function ProgressRoot({ value, max, indeterminate, label, valueText, role
     <View className={twMerge('relative', className)} style={style}>
       {children}
       {role === 'meter' ? (
-        <meter
+        <DomMeter
           aria-label={a['aria-label']}
           aria-valuetext={a['aria-valuetext']}
           min={0}
@@ -32,7 +33,7 @@ export function ProgressRoot({ value, max, indeterminate, label, valueText, role
           className={OVERLAY}
         />
       ) : (
-        <progress
+        <DomProgress
           aria-label={a['aria-label']}
           aria-valuetext={a['aria-valuetext']}
           aria-busy={busy || undefined}

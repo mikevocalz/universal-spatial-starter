@@ -52,4 +52,7 @@ export { Toolbar, type ToolbarProps } from '../Toolbar';
 
 export { AdminSchedule, type AdminScheduleProps } from '../scheduling/AdminSchedule';
 
+export { Tooltip } from '../Tooltip';
+export type { TooltipProps } from '../Tooltip.types';
+
 export type { CalendarEntry } from '../scheduling/layout';

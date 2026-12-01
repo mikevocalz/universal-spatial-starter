@@ -1,4 +1,5 @@
 'use client';
+import { Video as DomVideo, Audio as DomAudio } from '@acme/ui/html/elements';
 import { FishjamProvider, useCamera, useConnection, useInitializeDevices, useMicrophone, usePeers } from '@fishjam-cloud/react-client';
 import { useEffect, useRef, useState } from 'react';
 import { ErrorMessage } from '@acme/ui';
@@ -22,7 +23,7 @@ function Video({ stream, label, muted = false }: { stream: MediaStream | null | 
   return (
     <View className="relative aspect-video w-full overflow-hidden bg-surface-sunken">
       {/* The local preview is muted so the person does not hear themselves. */}
-      <video ref={ref} autoPlay playsInline muted={muted} aria-label={label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <DomVideo ref={ref} autoPlay playsInline muted={muted} aria-label={label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       <View className="absolute bottom-2 left-2 bg-bg px-2 py-1">
         <Text className="font-sans text-sm font-semibold text-text">{label}</Text>
       </View>
@@ -36,7 +37,7 @@ function Audio({ stream }: { stream: MediaStream | null | undefined }) {
   useEffect(() => {
     if (ref.current) ref.current.srcObject = stream ?? null;
   }, [stream]);
-  return <audio ref={ref} autoPlay />;
+  return <DomAudio ref={ref} autoPlay />;
 }
 
 function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {

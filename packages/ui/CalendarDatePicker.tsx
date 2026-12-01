@@ -1,5 +1,7 @@
+/// <reference path="./html/styles.d.ts" />
 'use client';
-import { Input, Label, Text } from './html/host.web';
+import { Input, Label, Text } from './html/elements.web';
+import './html/host.css';
 import { allowedDay, calendarBounds, pickerTime, type CalendarDatePickerProps, type CalendarTimePickerProps } from './CalendarDatePicker.types';
 export type { CalendarDatePickerProps, CalendarTimePickerProps } from './CalendarDatePicker.types';
 

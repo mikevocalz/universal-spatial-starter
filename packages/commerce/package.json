@@ -27,6 +27,7 @@
     "test": "node --test '**/*.test.ts'"
   },
   "dependencies": {
+    "@acme/ui": "workspace:*",
     "@acme/theme": "workspace:*",
     "@medusajs/js-sdk": "catalog:",
     "@stripe/react-stripe-js": "catalog:",

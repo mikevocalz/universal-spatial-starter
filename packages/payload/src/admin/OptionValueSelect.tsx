@@ -20,8 +20,9 @@ const idOf = (value: unknown): string | null => {
   return null;
 };
 
-export function OptionValueSelect({ path, field }: { path: string; field?: { label?: unknown; required?: boolean; admin?: { description?: unknown } } }) {
-  const { value, setValue, showError, errorMessage } = useField<string>({ path });
+export function OptionValueSelect({ path, field, readOnly }: { path: string; readOnly?: boolean; field?: { label?: unknown; required?: boolean; admin?: { description?: unknown; readOnly?: boolean } } }) {
+  const { value, setValue, showError, errorMessage, disabled } = useField<string>({ path });
+  const locked = Boolean(readOnly || field?.admin?.readOnly || disabled);
   const { config } = useConfig();
   const optionIds = useFormFields(([fields]) => {
     const raw = fields.options?.value;
@@ -69,11 +70,11 @@ export function OptionValueSelect({ path, field }: { path: string; field?: { lab
           id={inputId}
           className="acme-control"
           value={known ? value : ''}
-          disabled={load.kind !== 'done'}
+          disabled={locked || load.kind !== 'done'}
           required={field?.required}
           aria-invalid={showError || undefined}
           aria-busy={load.kind === 'loading'}
-          onValueChange={(next) => setValue(next)}
+          onValueChange={(next) => { if (!locked) setValue(next); }}
           options={[
             { value: '', label: load.kind === 'loading' ? 'Loading option values…' : 'Pick an option value' },
             ...values.map((v) => {
@@ -88,7 +89,7 @@ export function OptionValueSelect({ path, field }: { path: string; field?: { lab
         legacy ? (
           <Paragraph className="acme-warning" role="alert">
             This row names the value “{value}”, not its Medusa id.{' '}
-            <Button type="button" onPress={() => setValue(legacy.medusaId)} className="acme-action">
+            <Button type="button" disabled={locked} onPress={() => { if (!locked) setValue(legacy.medusaId); }} className="acme-action">
               Use {legacy.medusaId}
             </Button>
           </Paragraph>
