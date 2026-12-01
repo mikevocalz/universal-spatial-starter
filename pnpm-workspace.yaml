@@ -262,7 +262,7 @@ catalog:
   "@next/env": 16.4.6
   next: 16.4.6
   # Browser, Node and edge runtimes of apps/web (one SDK; no @sentry/node).
-  "@sentry/nextjs": 11.20.0
+  "@sentry/nextjs": 11.21.0
   nextjs-toploader: 3.9.17
 
   # cinematic web motion — Kinetrell is the one abstraction over GSAP,

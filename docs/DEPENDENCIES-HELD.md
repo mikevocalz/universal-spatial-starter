@@ -27,7 +27,7 @@ The Dec 1, 2026 [registry candidate run 46589401846](https://github.com/mikevoca
 | --- | --- | --- | --- | --- |
 | `react-native-gesture-handler` | 3.3.0 | 3.5.0 | `~3.3.0` | 2026-11-28 |
 | `react-native-reanimated` | 4.7.1 | 4.8.0 | `4.7.1`. 4.8.0 also peers `react-native-worklets "0.14.x"`, so it can only move with worklets. | 2026-11-28 |
-| `react-native-worklets` | 0.13.0 | 0.14.0 | `0.13.0` | 2026-11-28 |
+| `react-native-worklets` | 0.13.0 | 0.14.1 | `0.13.0` | 2026-12-01 |
 | `react-native-keyboard-controller` | 1.22.7 | 1.24.0 | `1.22.7` | 2026-11-28 |
 | `react-native-svg` | 15.16.0 | 15.16.2 | `15.16.0`; Expo compatibility check passed in run 46593037761. | 2026-12-01 |
 | `@stripe/stripe-react-native` | 0.81.0 | 0.85.1 | `0.81.0`. Added in the commerce workstream for PaymentSheet ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md)); [ADR 0009](adr/0009-dependency-policy.md) keeps native modules on the SDK's pin. | 2026-11-29 |
@@ -48,11 +48,14 @@ A subsequent registry candidate run [46593037480](https://github.com/mikevocalz/
 | `@tanstack/react-virtual` | 3.14.29 | 3.14.31 | 2026-11-30 12:16:22 | 2026-12-01 12:16:22 |
 | `@vitejs/plugin-rsc` | 0.5.40 | 0.5.41 | 2026-12-01 03:48:43 | 2026-12-02 03:48:43 |
 | `tailwind-merge` | 3.7.1 | 3.7.2 | 2026-11-30 23:17:09 | 2026-12-01 23:17:09 |
-| `@sentry/nextjs` | 11.20.0 | 11.21.0 | 2026-11-30 11:00:30 | 2026-12-01 11:00:30 |
 | `posthog-js` | 1.455.4 | 1.456.2 | 2026-11-30 13:45:55 | 2026-12-01 13:45:55 |
 | `posthog-react-native` | 4.87.3 | 4.88.2 | 2026-12-01 06:13:00 | 2026-12-02 06:13:00 |
 | `jose` | 6.2.18 | 6.2.19 | 2026-11-30 18:06:07 | 2026-12-01 18:06:07 |
-| `skia-wasm` | 0.1.0 | 0.1.1 | 2026-11-30 16:06:02 | 2026-12-01 16:06:02 |
+| `skia-wasm` | 0.1.0 | 0.2.0 | 2026-12-01 10:18:15 | 2026-12-02 10:18:15 |
+| `storybook` | 10.6.9 | 10.6.10 | 2026-12-01 09:33:31 | 2026-12-02 09:33:31 |
+| `@storybook/addon-a11y` | 10.6.9 | 10.6.10 | 2026-12-01 09:26:32 | 2026-12-02 09:26:32 |
+| `@storybook/addon-vitest` | 10.6.9 | 10.6.10 | 2026-12-01 09:29:49 | 2026-12-02 09:29:49 |
+| `@storybook/react-vite` | 10.6.9 | 10.6.10 | 2026-12-01 09:30:45 | 2026-12-02 09:30:45 |
 | RevenueCat matched 11.x hotfix pair | 11.1.0 | 11.1.1 (`hotfix`) | 2026-11-30 17:15:19 (later of pair) | 2026-12-01 17:15:19 |
 | `@delmaredigital/payload-better-auth` | 0.40.0-next.2 | 0.40.0-next.3 (`next`) | 2026-11-30 20:14:55 | 2026-12-01 20:14:55 |
 
@@ -60,7 +63,9 @@ The initial full registry audit [46593037761](https://github.com/mikevocalz/univ
 
 ## Outstanding registry candidates (not approved holds)
 
-- `posthog-node` 6.2.1 (published 2026-11-30 06:29:08 UTC) is now selected. [Candidate run 46618487562](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46618487562) passed frozen install, supply-chain policy and all 43 build/typecheck/lint tasks. The regenerated artifact ZIP SHA-256 `7a544b4b90a68ac6a6a989e9f56be536966f4ce7549ffd765e3b6b3d919c70f7` and contained lockfile SHA-256 `0ce817151a226cc12190d906ba76b4b19a9611ec04ff991d1dadb8e0303a6ea0` match the job log. Applying all six logged diff hunks to original Git blob `efdaaa8191620c3789ce54002337b0431abe3bd6` produced the same artifact Git blob `ea7d3dcf2155e1c343ca9be2a933c7c5153d4073`, committed as `1e25464f`. Strict CI and registry audit must pass against the committed graph. Other releases remain subject to the age gates above. Skia 0.1.1 must move together with its runtime asset-version constant and browser checks.
+- `@sentry/nextjs` 11.21.0 (published Nov 30 11:00:30 UTC) cleared the 24-hour gate Dec 1 at 11:00:30 UTC and is selected for genuine lockfile regeneration and strict CI. Do not call it verified until the regenerated graph passes.
+
+- `posthog-node` 6.2.1 (published 2026-11-30 06:29:08 UTC) is now selected. [Candidate run 46618487562](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46618487562) passed frozen install, supply-chain policy and all 43 build/typecheck/lint tasks. The regenerated artifact ZIP SHA-256 `7a544b4b90a68ac6a6a989e9f56be536966f4ce7549ffd765e3b6b3d919c70f7` and contained lockfile SHA-256 `0ce817151a226cc12190d906ba76b4b19a9611ec04ff991d1dadb8e0303a6ea0` match the job log. Applying all six logged diff hunks to original Git blob `efdaaa8191620c3789ce54002337b0431abe3bd6` produced the same artifact Git blob `ea7d3dcf2155e1c343ca9be2a933c7c5153d4073`, committed as `1e25464f`. Strict CI [46626670689](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46626670689) passed on the test-merge of head `e919689d`: 43/43 tasks, 162/162 Medusa tests, 17/17 infrastructure tests, Swift tests, native exports and bundle budgets. The [full registry audit 46626671195](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46626671195/job/142570103815) completed at 10:40:51 UTC on test-merge `bdad4ef26263d0df81946aa84978184dfe9e3d49`: 21 manifests, 723 declarations, 2,648 lock entries, 2,203 registry names, zero structural or registry errors; Expo compatibility passed. Other releases remain subject to the age gates above. Skia 0.2.0 supersedes 0.1.1; any upgrade must move together with its runtime asset-version constant and browser checks.
 - Payload 4.0.0-beta.12 is the selected `beta` tag across the Payload family (stable `latest` is 3.94.2). `@delmaredigital/payload-better-auth` follows `next` for this lane, not the stable 0.14.3 Payload 3 line. Nitro Modules and nitro-core share `alpha-nightly` 1.0.0-alpha.nightly.138.g43e09c161101; stable 0.37.2 is a different ABI lane.
 - `react-native-audio-api` 1.1.0-nightly-80b51a1-20261128 → 1.1.0-nightly-c5cf7d7-20261201: deliberately pinned nightly lane; the full audit reports stable 1.0.2 (Nov 30 08:30:06 UTC) and nightly c5cf7d7 (Dec 1 00:22:57 UTC). Compare the stable and nightly recorder API and validate native compatibility before updating. Do not treat a moving nightly as a stable npm latest release.
 
