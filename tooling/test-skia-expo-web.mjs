@@ -25,14 +25,15 @@ const server = createServer((req, res) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 let browser;
 try {
-  // Hosted Linux runners have no physical GPU. Prefer Mesa Vulkan for
-  // Chromium's compositor. Dawn may independently select SwiftShader for
-  // WebGPU; the decisive assertion below is the real scene's rendered pixels.
+  // Use Chromium's own VulkanSwiftShader pixel-test configuration on
+  // GPU-less Linux. ANGLE, the compositor, and Dawn must use a coherent
+  // backend: mixing lavapipe compositing and SwiftShader WebGPU yielded a
+  // live device but a blank canvas. See Chromium's gpu_tests/pixel_test_pages.py.
   const ci = process.env.CI === 'true';
   browser = await chromium.launch({ headless: !ci, args: ci ? [
-    '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--disable-vulkan-surface',
-    '--ignore-gpu-blocklist', '--disable-gpu-driver-bug-workarounds',
-    '--disable-gpu-watchdog', '--no-sandbox', '--enable-logging=stderr',
+    '--enable-unsafe-webgpu', '--enable-features=Vulkan',
+    '--use-angle=swiftshader', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader',
+    '--disable-vulkan-surface', '--enable-logging=stderr',
   ] : ['--enable-unsafe-webgpu'] });
   console.log('Browser:', browser.version(), 'headed CI:', ci);
   const cdp = await browser.newBrowserCDPSession();
