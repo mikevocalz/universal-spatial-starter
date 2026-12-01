@@ -8,7 +8,7 @@ PR #97 merged at `d4876ef4aac96fe4a02e13eaa7f1849fd162940a`. Historical CI: http
 - Host authorization rechecks reuse the transaction connection; prove with simultaneous disconnects on a one-connection real database pool.
 - Optional scopes become selectable on fresh consent following confirmed full disconnect/revocation. A token-only failure is not a confirmed full-grant revocation.
 - Handle idle pool error without process crash or secret logging.
-- Separate callback exchange time (revocation cutoff) from consent initiation (stale-callback guard); verify old and newer events.
+- Persist callback exchange time (revocation cutoff) separately from consent initiation (stale-callback guard). Backfill legacy rows; test both overlapping completion orders and a disconnect barrier for previously consumed state.
 - Metadata-only full revoke under organization lock; failed provider response preserves old-key ciphertext, successful revoke clears it.
 
 Do not close the code gate until the exact follow-up SHA has passing focused tests, full build/typecheck/lint, package compatibility, and reviewed findings.

@@ -63,6 +63,16 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
   const cipher = createSquareTokenCipher({ activeKeyId: 'test-key', keys: { 'test-key': new Uint8Array(32).fill(4) } });
   const store = createSquarePostgresStore(db, config, cipher);
 
+  await t.test('migration backfills the consent watermark on existing encrypted rows', async () => {
+    await store.connect(connection('legacy-consent', 'legacy-merchant'));
+    await pool.query('ALTER TABLE square_merchant_connection DROP COLUMN consent_intent_at');
+    await pool.query(migration);
+    await pool.query(migration);
+    const legacy = await store.get('legacy-consent');
+    assert.equal(legacy?.consentIntentAt?.getTime(), now.getTime());
+    assert.equal(legacy?.token?.access_token, 'fake-access-token');
+  });
+
   await t.test('only one concurrent callback consumes a grant; wrong actor and expired state cannot consume', async () => {
     await store.begin(grant('one-use'));
     const input = { digest: 'one-use', userId: 'user-a', sessionId: 'session-a', now };
@@ -176,12 +186,49 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     assert.deepEqual((await service.status(actor)).scopes, []);
   });
 
-  await t.test('a late callback cannot overwrite a newer stored authorization', async () => {
-    const newer = new Date(now.getTime() + 4000);
-    const olderStart = new Date(now.getTime() + 3000);
-    await store.connect(connection('stale-callback', 'merchant-stale', newer));
-    await assert.rejects(store.connect(connection('stale-callback', 'merchant-stale', new Date(now.getTime() + 5000)), olderStart), /changed/);
-    assert.equal((await store.get('stale-callback'))?.authorizedAt.getTime(), newer.getTime());
+  await t.test('overlapping admin consent is ordered by persisted flow start in both callback completion orders', async () => {
+    const olderStart = new Date(now.getTime() + 1000);
+    const newerStart = new Date(now.getTime() + 2000);
+    const earlierExchange = new Date(now.getTime() + 3000);
+    const laterExchange = new Date(now.getTime() + 4000);
+    await store.connect(connection('overlap-first', 'merchant-first', earlierExchange), olderStart);
+    await store.connect(connection('overlap-first', 'merchant-first', laterExchange), newerStart);
+    const first = await store.get('overlap-first');
+    assert.equal(first?.consentIntentAt?.getTime(), newerStart.getTime());
+    assert.equal(first?.authorizedAt.getTime(), laterExchange.getTime());
+
+    await store.connect(connection('overlap-reverse', 'merchant-reverse', laterExchange), newerStart);
+    await assert.rejects(store.connect(connection('overlap-reverse', 'merchant-reverse', new Date(now.getTime() + 5000)), olderStart), /changed/);
+    const reverse = await store.get('overlap-reverse');
+    assert.equal(reverse?.consentIntentAt?.getTime(), newerStart.getTime());
+    assert.equal(reverse?.authorizedAt.getTime(), laterExchange.getTime());
+
+    await store.mutate('overlap-first', async (current) => ({ ...current, refreshedAt: new Date(now.getTime() + 6000) }));
+    assert.equal((await store.get('overlap-first'))?.consentIntentAt?.getTime(), newerStart.getTime());
+  });
+
+  await t.test('confirmed disconnect rejects a previously consumed pending consent', async () => {
+    const org = 'disconnect-barrier';
+    const merchant = 'merchant-barrier';
+    // Use database-relative time so the disconnect watermark and fixtures use
+    // the same clock, independent of the test runner's calendar date.
+    const result = await pool.query('SELECT clock_timestamp() AS now');
+    const dbNow = new Date(result.rows[0]?.now as Date);
+    const oldStart = new Date(dbNow.getTime() - 1000);
+    await store.connect(connection(org, merchant, oldStart), oldStart);
+    const startedAt = new Date(dbNow.getTime() - 500);
+    await store.begin({ ...grant('consumed-before-disconnect'), organizationId: org, startedAt, expiresAt: new Date(dbNow.getTime() + 60000) });
+    const consumed = await store.consume({ digest: 'consumed-before-disconnect', userId: 'user-a', sessionId: 'session-a', now: dbNow });
+    assert.ok(consumed);
+    assert.ok(store.disconnect);
+    await store.disconnect(org, async () => {});
+    const disconnected = await store.get(org);
+    assert.equal(disconnected?.state, 'disconnected');
+    assert.ok(disconnected?.consentIntentAt);
+    const freshTime = new Date(disconnected.consentIntentAt.getTime() + 1000);
+    await assert.rejects(store.connect(connection(org, merchant, freshTime), consumed.startedAt), /changed/);
+    await store.connect(connection(org, merchant, freshTime), freshTime);
+    assert.equal((await store.get(org))?.state, 'active');
   });
 
   await t.test('revocation is idempotent, erases tokens and cannot overwrite newer consent', async () => {

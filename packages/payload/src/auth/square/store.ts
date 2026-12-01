@@ -9,6 +9,8 @@ export type SquareConnection = {
   state: 'active' | 'disconnected' | 'revoked';
   scopes: string[];
   authorizedAt: Date; refreshedAt: Date; expiresAt: Date;
+  /** Server-only store watermark: last accepted consent start or confirmed disconnect. */
+  consentIntentAt?: Date;
   /** Internal server-only value. Null for disconnected/revoked records. */
   token: SquareToken | null;
 };
@@ -22,7 +24,7 @@ export interface SquareConnectionStore {
   readonly namespace: string;
   begin(grant: PendingGrant): Promise<void>;
   consume(input: { digest: string; userId: string; sessionId: string; now: Date }): Promise<PendingGrant | null>;
-  /** The grant start guard prevents a late callback from replacing a connection established after that flow began. */
+  /** Compare the original consent start to the persisted consent/disconnect watermark, separately from the revocation cutoff. */
   connect(connection: SquareConnection, grantStartedAt?: Date): Promise<void>;
   get(organizationId: string): Promise<SquareConnection | null>;
   /** Optional credential-independent metadata read for recovery after key rotation. */

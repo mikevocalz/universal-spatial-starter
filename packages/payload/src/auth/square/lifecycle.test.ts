@@ -26,10 +26,10 @@ function fixture() {
     },
     async connect(c, grantStartedAt = c.authorizedAt) {
       const prior = connections.get(c.organizationId);
-      if (prior && prior.authorizedAt >= grantStartedAt) throw new Error('Square connection changed; restart authorization');
+      if (prior && ((prior.consentIntentAt ?? prior.authorizedAt) >= grantStartedAt || prior.authorizedAt >= c.authorizedAt)) throw new Error('Square connection changed; restart authorization');
       if ([...events.values()].some((event) => event.merchantId === c.merchantId && event.createdAt >= c.authorizedAt)) throw new Error('Square authorization revoked; reconnect');
       if ([...connections.values()].some((x) => x.merchantId === c.merchantId && x.organizationId !== c.organizationId)) throw new Error('Merchant already linked');
-      connections.set(c.organizationId, c);
+      connections.set(c.organizationId, { ...c, consentIntentAt: grantStartedAt });
     },
     async get(id) { return connections.get(id) ?? null; },
     async mutate(id, update) {

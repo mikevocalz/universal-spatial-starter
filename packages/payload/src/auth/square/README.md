@@ -186,8 +186,12 @@ POS devices are not provided by this auth plugin.
   Signed revocation events have durable deduplication and timestamp guards;
   older revocations do not clear a newer grant. The authorization timestamp
   is captured when the approved callback begins exchange, before verification;
-  the original consent-start timestamp is separately used to reject a stale
-  callback overwriting a more recent connection. Synchronize host clocks.
+  the original consent-start timestamp is persisted separately in
+  consent_intent_at to order overlapping flows. The idempotent schema upgrade
+  backfills legacy rows from authorized_at. A confirmed disconnect advances
+  the intent watermark, blocking callbacks that consumed state before it.
+  Synchronize host and PostgreSQL clocks; apply the private schema migration
+  before enabling the updated plugin.
 - The PostgreSQL store can revoke a full grant by locked merchant metadata
   even when an old encryption key is unavailable. Provider errors retain
   ciphertext and the retry path. A confirmed disconnect clears pending grants.
