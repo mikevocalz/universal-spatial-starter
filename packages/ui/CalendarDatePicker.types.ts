@@ -1,4 +1,4 @@
-/** Civil-day contract aligned with NYC-Tron-UI #97. Booking instants are adapter-owned. */
+/** Civil-day contract owned by the starter's @acme/ui workspace. Booking instants are adapter-owned. */
 export interface CalendarDatePickerProps {
   value:string; onChange:(day:string)=>void; label:string; min?:string; max?:string;
   disabled?:boolean; testID?:string; accentColor?:string; colorScheme?:'light'|'dark';
