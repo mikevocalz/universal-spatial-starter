@@ -40,6 +40,7 @@ try {
   const gpu = await cdp.send('SystemInfo.getInfo');
   console.log('Chromium GPU:', JSON.stringify(gpu.gpu));
   const origin = 'http://127.0.0.1:' + server.address().port;
+  const failures = [];
   for (const mode of ['webgpu', 'fallback']) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
     const responses = new Map();
@@ -52,6 +53,25 @@ try {
     page.on('requestfailed', (request) => console.log(mode, 'request failed', request.url(), request.failure()?.errorText));
     page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') console.log(mode, message.type(), message.text()); });
     if (mode === 'fallback') await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
+    else await page.addInitScript(() => {
+      // Trace genuine GPU lifetimes without altering requests, devices or rendering.
+      if (typeof GPUDevice !== 'undefined') {
+        const destroy = GPUDevice.prototype.destroy;
+        GPUDevice.prototype.destroy = function () {
+          console.warn('GPUDevice.destroy called', this.label, new Error().stack);
+          return destroy.call(this);
+        };
+      }
+      if (typeof GPUAdapter !== 'undefined') {
+        const requestDevice = GPUAdapter.prototype.requestDevice;
+        GPUAdapter.prototype.requestDevice = async function (...args) {
+          const device = await requestDevice.apply(this, args);
+          console.warn('GPUDevice acquired', device.label, this.info.vendor, this.info.architecture);
+          void device.lost.then(info => console.warn('GPUDevice lost', device.label, info.reason, info.message));
+          return device;
+        };
+      }
+    });
     try {
       await page.goto(origin + '/immersive', { waitUntil: 'domcontentloaded' });
       const stage = page.getByRole('region', { name: 'Orbit stage' });
@@ -100,11 +120,15 @@ try {
         console.log('No-WebGPU fallback rendered without fetching Skia assets.');
       }
       assert.deepEqual(errors, [], mode + ' unexpected page errors');
+    } catch (error) {
+      failures.push(error);
+      console.error(mode, error);
     } finally {
       await page.screenshot({ path: resolve(output, mode + '-page.png'), fullPage: true }).catch(() => {});
       await page.close();
     }
   }
+  if (failures.length) throw new AggregateError(failures, 'Skia browser verification failed');
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));
