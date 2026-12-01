@@ -4,5 +4,7 @@ export { createSquareMerchantService, type SquareServiceOptions, type SquarePubl
 export { createSquareTokenCipher, type SquareTokenCipher } from './crypto.ts';
 export { createSquarePostgresStore, squarePostgresDatabase, type SquareDatabase, type SquarePgPool } from './postgres.ts';
 export { createSquareWebhookHandler, verifySquareWebhook } from './webhook.ts';
-export { SQUARE_API_VERSION, squareReadScopes, type SquareOAuthConfig, type SquareLocation } from './oauth.ts';
+export { SQUARE_API_VERSION, squareReadScopes, type SquareOAuthConfig, type SquareLocation, type SquareMerchantProfile } from './oauth.ts';
 export type { SquareConnectionStore, MerchantActor } from './store.ts';
+
+export { createSquareOrganizationAuthorizer } from './authorization.ts';
