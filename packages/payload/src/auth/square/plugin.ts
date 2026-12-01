@@ -1,71 +1,104 @@
 import type { BetterAuthPlugin } from 'better-auth';
 import { APIError, createAuthEndpoint, sessionMiddleware } from 'better-auth/api';
 import { z } from 'zod';
-import { exchangeSquareCode, newSquareState, squareAuthorizationURL, squareStateDigest, type SquareOAuthConfig, type SquareToken } from './oauth.ts';
+import { validateSquareURL } from './oauth.ts';
+import { createSquareMerchantService, SquareAccessError, SquareGrantError, type SquareServiceOptions } from './service.ts';
 
-type MerchantActor = { userId: string; organizationId: string };
-type PendingGrant = MerchantActor & { digest: string; expiresAt: Date };
-
-/** Requires tenant isolation, atomic one-use consumption, expiration,
- * encrypted token storage and merchant/organization uniqueness.
- * No in-memory production adapter is provided. */
-export interface SquareConnectionStore {
-  begin(grant: PendingGrant): Promise<void>;
-  consume(grant: MerchantActor & { digest: string; now: Date }): Promise<boolean>;
-  save(actor: MerchantActor, environment: SquareOAuthConfig['environment'], token: SquareToken): Promise<void>;
-  status(actor: MerchantActor, environment: SquareOAuthConfig['environment']): Promise<{ connected: boolean; merchantId?: string }>;
+export type SquarePluginOptions = SquareServiceOptions & {
+  /** Fixed first-party merchant settings page, never supplied by the browser. */
+  returnURL: string;
+};
+const org = z.object({ organizationId: z.string().min(1).max(128) });
+const scopes = z.array(z.string().regex(/^[A-Z][A-Z0-9_]{1,79}$/)).max(50).optional();
+const callbackQuery = z.object({
+  state: z.string().max(2048).optional(),
+  code: z.string().min(1).max(2048).optional(),
+  error: z.string().max(100).optional(),
+  error_description: z.string().max(2048).optional(),
+});
+type SessionShape = { user: { id: string | number }; session: { id: string | number } };
+function identity(session: SessionShape) {
+  return { userId: String(session.user.id), sessionId: String(session.session.id) };
+}
+async function safe<T>(run: () => Promise<T>): Promise<T> {
+  try { return await run(); }
+  catch (error) {
+    if (error instanceof SquareAccessError) throw new APIError('FORBIDDEN', { message: 'Square merchant permission required' });
+    if (error instanceof SquareGrantError) throw new APIError('BAD_REQUEST', { message: 'Invalid or expired Square authorization' });
+    throw new APIError('BAD_REQUEST', { message: 'Square operation could not be completed; check the connection and retry' });
+  }
 }
 
-export type SquarePluginOptions = {
-  config: SquareOAuthConfig;
-  store: SquareConnectionStore;
-  /** Consult current server-side organization membership and permission. */
-  canManageMerchant(actor: MerchantActor): Promise<boolean>;
-};
-
-const org = z.object({ organizationId: z.string().min(1).max(128) });
+/** Merchant delegation only. Does not create/link a Better Auth login or expose
+ * credentials. The host supplies durable storage and current tenant permission. */
 export function squareMerchant(options: SquarePluginOptions) {
-  async function authorize(actor: MerchantActor) {
-    if (!(await options.canManageMerchant(actor))) {
-      throw new APIError('FORBIDDEN', { message: 'Merchant permission required' });
-    }
+  const service = createSquareMerchantService(options);
+  const destination = validateSquareURL(options.returnURL, options.config.environment);
+  if (destination.search || destination.origin !== new URL(options.config.redirectUri).origin) {
+    throw new Error('Square return URL must be a fixed same-origin page without query parameters');
+  }
+  function returnURL(result: 'connected' | 'denied' | 'failed') {
+    const url = new URL(destination);
+    url.searchParams.set('square', result);
+    return url.toString();
   }
   return {
     id: 'square-merchant',
+    rateLimit: [
+      { pathMatcher: (path) => ['/square/connect', '/square/callback', '/square/refresh', '/square/disconnect'].includes(path), window: 60, max: 10 },
+      { pathMatcher: (path) => ['/square/status', '/square/locations'].includes(path), window: 60, max: 30 },
+    ],
     endpoints: {
       squareConnect: createAuthEndpoint('/square/connect', {
-        method: 'POST', body: org, use: [sessionMiddleware],
+        method: 'POST', body: org.extend({ scopes }), use: [sessionMiddleware],
       }, async (ctx) => {
-        const actor = { userId: String(ctx.context.session.user.id), organizationId: ctx.body.organizationId };
-        await authorize(actor);
-        const state = newSquareState();
-        await options.store.begin({ ...actor, digest: squareStateDigest(state), expiresAt: new Date(Date.now() + 600_000) });
-        return ctx.json({ authorizationURL: squareAuthorizationURL(options.config, state) });
+        const actor = { ...identity(ctx.context.session), organizationId: ctx.body.organizationId };
+        return ctx.json(await safe(() => service.begin(actor, ctx.body.scopes)));
       }),
-      squareComplete: createAuthEndpoint('/square/complete', {
-        method: 'POST', use: [sessionMiddleware],
-        body: org.extend({ state: z.string().regex(/^[A-Za-z0-9_-]{43}$/), code: z.string().min(1).max(2048) }),
+      squareCallback: createAuthEndpoint('/square/callback', {
+        // Square sends a top-level GET to the pre-registered URL. The state,
+        // session binding and one-use grant authorize this protocol callback.
+        method: 'GET', query: callbackQuery, use: [sessionMiddleware],
       }, async (ctx) => {
-        const actor = { userId: String(ctx.context.session.user.id), organizationId: ctx.body.organizationId };
-        await authorize(actor);
-        if (!(await options.store.consume({ ...actor, digest: squareStateDigest(ctx.body.state), now: new Date() }))) {
-          throw new APIError('BAD_REQUEST', { message: 'Invalid or expired Square authorization' });
-        }
+        let outcome: 'connected' | 'denied' | 'failed' = 'failed';
         try {
-          const token = await exchangeSquareCode(options.config, ctx.body.code);
-          await options.store.save(actor, options.config.environment, token);
-        } catch {
-          throw new APIError('INTERNAL_SERVER_ERROR', { message: 'Square connection failed; restart authorization' });
-        }
-        return ctx.json({ connected: true });
+          if (!ctx.query.state) throw new SquareGrantError();
+          const grant = await service.consumeCallback(identity(ctx.context.session), ctx.query.state);
+          if (ctx.query.error === 'access_denied') outcome = 'denied';
+          else if (!ctx.query.error && ctx.query.code) {
+            await service.complete(grant, ctx.query.code);
+            outcome = 'connected';
+          }
+        } catch { /* No code, state, provider errors or credentials in the redirect. */ }
+        ctx.setHeader('Cache-Control', 'no-store');
+        ctx.setHeader('Referrer-Policy', 'no-referrer');
+        throw ctx.redirect(returnURL(outcome));
       }),
       squareStatus: createAuthEndpoint('/square/status', {
         method: 'GET', query: org, use: [sessionMiddleware],
       }, async (ctx) => {
-        const actor = { userId: String(ctx.context.session.user.id), organizationId: ctx.query.organizationId };
-        await authorize(actor);
-        const status = await options.store.status(actor, options.config.environment);
-        return ctx.json({ connected: status.connected, merchantId: status.merchantId });
+        const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
+        ctx.setHeader('Cache-Control', 'no-store');
+        return ctx.json(await safe(() => service.status(actor)));
+      }),
+      squareLocations: createAuthEndpoint('/square/locations', {
+        method: 'GET', query: org, use: [sessionMiddleware],
+      }, async (ctx) => {
+        const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
+        ctx.setHeader('Cache-Control', 'no-store');
+        return ctx.json(await safe(() => service.locations(actor)));
+      }),
+      squareRefresh: createAuthEndpoint('/square/refresh', {
+        method: 'POST', body: org, use: [sessionMiddleware],
+      }, async (ctx) => {
+        const actor = { ...identity(ctx.context.session), organizationId: ctx.body.organizationId };
+        return ctx.json(await safe(() => service.refresh(actor)));
+      }),
+      squareDisconnect: createAuthEndpoint('/square/disconnect', {
+        method: 'POST', body: org, use: [sessionMiddleware],
+      }, async (ctx) => {
+        const actor = { ...identity(ctx.context.session), organizationId: ctx.body.organizationId };
+        return ctx.json(await safe(() => service.disconnect(actor)));
       }),
     },
   } satisfies BetterAuthPlugin;
