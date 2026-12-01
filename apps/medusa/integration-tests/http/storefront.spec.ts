@@ -183,16 +183,20 @@ medusaIntegrationTestRunner({
         expect(before.contentSource).toBe("medusa")
         expect(before.content.title).toBe("Arc Modular Sofa")
         expect(before.content.designNote).toBe("Medusa's own description.")
-        expect(before.options[0]!.values.map((v) => v.label).sort()).toEqual(["charcoal-felt", "ivory-boucle", "sage-wool"])
+        expect(Object.fromEntries(before.options[0]!.values.map((v) => [v.value, v.label]))).toEqual({ "ivory-boucle": "Ivory bouclé", "sage-wool": "Sage wool", "charcoal-felt": "Charcoal felt" })
         const sell = (detail: typeof before) => Object.fromEntries(detail.variants.map((v) => [v.id, [v.price?.amount, v.stock, v.available]]))
         expect(sell(before)).toEqual({ [ivory]: [349500, 3, true], [sage]: [349500, 3, true], [soldOut]: [349500, 0, false] })
 
-        // The merchant names two of the materials in Payload's library; the third keeps Medusa's value.
+        // Payload-authored names take precedence over the bundled display labels;
+        // the third retains the bundled name. The Medusa values remain unchanged.
         const materialIds: number[] = []
-        for (const [key, name] of [["ivory-boucle", "Ivory bouclé"], ["sage-wool", "Sage wool"]]) {
+        for (const [key, name] of [["ivory-boucle", "Studio ivory bouclé"], ["sage-wool", "Studio sage wool"]]) {
           const existing = await payload.rest<{ docs: { id: number }[] }>(`/payload-api/materials?where[key][equals]=${key}&depth=0`)
-          if (existing.docs[0]) materialIds.push(existing.docs[0].id)
-          else {
+          if (existing.docs[0]) {
+            const updated = await merchandiser.call(`/payload-api/materials/${existing.docs[0].id}`, { method: "PATCH", json: { name } })
+            expect(updated.status).toBe(200)
+            materialIds.push(existing.docs[0].id)
+          } else {
             const created = await merchandiser.call("/payload-api/materials", { method: "POST", json: { key, name, family: "upholstery" } })
             expect(created.status).toBe(201)
             materialIds.push((await created.json()).doc.id)
@@ -207,7 +211,7 @@ medusaIntegrationTestRunner({
         const after = productDetail((await client.products.byHandle(product.handle))!, "web")
         expect(after.contentSource).toBe("payload")
         expect(after.content.designNote).toBe("A low modular sofa on a slim oak plinth.")
-        expect(Object.fromEntries(after.options[0]!.values.map((v) => [v.value, v.label]))).toEqual({ "ivory-boucle": "Ivory bouclé", "sage-wool": "Sage wool", "charcoal-felt": "charcoal-felt" })
+        expect(Object.fromEntries(after.options[0]!.values.map((v) => [v.value, v.label]))).toEqual({ "ivory-boucle": "Studio ivory bouclé", "sage-wool": "Studio sage wool", "charcoal-felt": "Charcoal felt" })
         expect(sell(after)).toEqual(sell(before))
 
         // Payload down: the page still sells, on Medusa's fields.
@@ -215,6 +219,7 @@ medusaIntegrationTestRunner({
         try {
           const down = productDetail((await client.products.byHandle(product.handle))!, "app")
           expect(down.contentSource).toBe("medusa")
+          expect(Object.fromEntries(down.options[0]!.values.map((v) => [v.value, v.label]))).toEqual({ "ivory-boucle": "Ivory bouclé", "sage-wool": "Sage wool", "charcoal-felt": "Charcoal felt" })
           expect(sell(down)).toEqual(sell(before))
         } finally {
           payload.setMode({ kind: "pass" })
