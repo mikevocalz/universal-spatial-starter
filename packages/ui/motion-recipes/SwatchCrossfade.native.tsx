@@ -45,11 +45,13 @@ export function useMaterialSwap(materialKey: string): MaterialSwap {
     () => ({
       from: previous,
       to: current,
-      mix: () =>
-        store.getState().previous === null
-          ? 1
-          : (evaluateMotion(motion.compiled, motion.playheadMs.get()).blend?.mix as number),
+      // As on web: before the effect that starts the blend has run for a new key, mix() is 0.
+      mix: () => {
+        const state = store.getState();
+        if (state.current !== materialKey) return 0;
+        return state.previous === null ? 1 : (evaluateMotion(motion.compiled, motion.playheadMs.get()).blend?.mix as number);
+      },
     }),
-    [current, motion, previous, store],
+    [current, materialKey, motion, previous, store],
   );
 }

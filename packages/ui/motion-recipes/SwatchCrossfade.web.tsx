@@ -75,8 +75,18 @@ export function useMaterialSwap(materialKey: string): MaterialSwap {
     };
   }, [current, previous, reduced, store]);
 
+  // A new key reaches render before the effect that starts the blend; until
+  // then mix() is 0 (the outgoing material), never the 1 of the last swap.
   return useMemo(
-    () => ({ from: previous, to: current, mix: () => (store.getState().previous === null ? 1 : blend.current.mix) }),
-    [current, previous, store],
+    () => ({
+      from: previous,
+      to: current,
+      mix: () => {
+        const state = store.getState();
+        if (state.current !== materialKey) return 0;
+        return state.previous === null ? 1 : blend.current.mix;
+      },
+    }),
+    [current, materialKey, previous, store],
   );
 }

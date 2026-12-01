@@ -406,6 +406,71 @@ try {
     await context.close();
   }
 
+  // ---- Storybook: the configurator's cloth crossfade inside WebGL -------------
+  // The scene mixes the old and the new cloth by one uniform that
+  // useMaterialSwap().mix() drives (GRAMMAR rule 6, the canvas case). The
+  // centre pixel is read back on each frame of the running loop.
+  {
+    const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+    const page = await context.newPage();
+    await openStory(page, 'configurator-cloth-crossfade--cloth-crossfade');
+    await page.getByTestId('cloth-status').filter({ hasText: 'ready' }).waitFor({ timeout: 30000 });
+    await settle(page, 2000);
+    const trace = await page.evaluate(async () => {
+      const canvas = document.querySelector('[data-testid="cloth-stage"] canvas');
+      const gl = canvas.getContext('webgl2');
+      const px = () => {
+        const p = new Uint8Array(4);
+        gl.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+        return p[0];
+      };
+      const t0 = performance.now();
+      document.querySelector('[aria-label="Charcoal felt"]').click();
+      const samples = [];
+      while (performance.now() - t0 < 3000) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        samples.push(px());
+      }
+      return samples;
+    });
+    const start = trace[0];
+    const end = trace[trace.length - 1];
+    const between = trace.filter((v) => Math.abs(v - start) > 8 && Math.abs(v - end) > 8);
+    check('cloth: the new cloth crossfades in over the old on the model (frames between the two)', Math.abs(start - end) > 40 && between.length >= 2, { start, end, between });
+    await context.close();
+
+    // Reduced motion: the loop is stopped and each change draws one frame, so
+    // the canvas is read from screenshots; it shows the old cloth, then the new.
+    const reduced = await browser.newContext({ viewport: { width: 1000, height: 700 }, reducedMotion: 'reduce' });
+    const rp = await reduced.newPage();
+    const decoder = await reduced.newPage();
+    await openStory(rp, 'configurator-cloth-crossfade--cloth-crossfade');
+    await rp.getByTestId('cloth-status').filter({ hasText: 'ready' }).waitFor({ timeout: 30000 });
+    await settle(rp, 2000);
+    const shot = async () => {
+      const png = (await rp.getByTestId('cloth-stage').screenshot()).toString('base64');
+      return decoder.evaluate(async (data) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${data}`;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const x = c.getContext('2d');
+        x.drawImage(img, 0, 0);
+        return x.getImageData(img.width >> 1, img.height >> 1, 1, 1).data[0];
+      }, png);
+    };
+    const before = await shot();
+    await rp.getByRole('radio', { name: 'Charcoal felt' }).click();
+    const seen = [];
+    for (let i = 0; i < 12; i += 1) seen.push(await shot());
+    await settle(rp, 1500);
+    const after = await shot();
+    check('cloth reduced: the model shows the old cloth, then the new one, never a mix', Math.abs(before - after) > 40 && seen.every((v) => Math.abs(v - before) <= 8 || Math.abs(v - after) <= 8), { before, after, seen });
+    await reduced.close();
+  }
+
   // ---- Storybook: the @acme/ui kit's motion through Kinetrell ---------------
   // Kit components play grammar motions through motion-recipes/kinetic: on web
   // a GSAP timeline or tween on the component's own DOM node.
