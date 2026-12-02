@@ -1,7 +1,7 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { tv } from 'tailwind-variants';
-import { useDebouncedCallback } from '@tanstack/react-pacer';
+import { createSearchDebounce } from './search-debounce';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View, Pressable } from './tw';
 import { Search, X } from './icons';
@@ -55,7 +55,7 @@ export interface SearchBarProps {
   placeholder?: string;
   onSubmit?: () => void;
   /**
-   * Debounce upstream onChangeText by this many ms (@tanstack/react-pacer).
+   * Debounce upstream onChangeText by this many ms.
    * The field itself always echoes keystrokes instantly.
    */
   debounceMs?: number;
@@ -87,28 +87,33 @@ export function SearchBar({
     external: value,
   }));
   const text = useStore(echo, (st) => st.text);
-  // Adopt external value changes (e.g. parent cleared the query).
+  const onChange = useRef(onChangeText);
+  useLayoutEffect(() => { onChange.current = onChangeText; }, [onChangeText]);
+  const debounced = useMemo(() => createSearchDebounce(), []);
+
+  // Adopt parent resets without letting an older timer restore erased text.
   useEffect(() => {
     if (debounceMs && value !== echo.getState().external) {
+      debounced.cancel();
       echo.setState({ text: value, external: value });
     }
-  }, [value, debounceMs, echo]);
-
-  const debounced = useDebouncedCallback(
-    (next: string) => onChangeText(next),
-    { wait: debounceMs ?? 0, enabled: !!debounceMs },
-  );
+  }, [value, debounceMs, debounced, echo]);
+  useEffect(() => () => debounced.cancel(), [debounceMs, debounced]);
 
   const shownValue = debounceMs ? text : value;
   const handleChange = (next: string) => {
     if (debounceMs) {
       echo.setState({ text: next });
-      debounced(next);
+      debounced.schedule(() => {
+        echo.setState({ external: next });
+        onChange.current(next);
+      }, debounceMs);
     } else {
       onChangeText(next);
     }
   };
   const clear = () => {
+    debounced.cancel();
     if (debounceMs) echo.setState({ text: '', external: '' });
     onChangeText('');
   };

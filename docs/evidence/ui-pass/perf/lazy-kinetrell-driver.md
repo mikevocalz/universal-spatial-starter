@@ -91,3 +91,17 @@ Orders, tracking, returns and detail are 258,238 bytes each (81,446 less than
 main). Seventeen routes still exceed budget. Chromium verified the real route
 shells for signed-out orders, an empty bag and checkout, and missing order
 confirmation, plus four signed-in order routes with synthetic data.
+
+## Catalog search
+
+The catalog does not opt into the kit search field's debounce, but its first
+load still contained the React Pacer adapter and its dependencies. The field
+now uses a small trailing timer for consumers that opt in. Immediate echo
+and submission are unchanged. Clearing, an external reset, and unmount
+cancel queued input so old text cannot reappear.
+
+In the matched production build, Search fell from 225,877 to 222,001 gzip
+bytes (−3,876) and Shop from 225,868 to 221,989 (−3,879). Both still exceed
+their existing limits. Chromium verified the real Search screen, instant
+echo, keyboard submit, no-match state and clearing with intercepted catalog
+responses. The full 347 UI tests, package typecheck and targeted lint passed.

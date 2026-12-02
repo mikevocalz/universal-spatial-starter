@@ -68,7 +68,7 @@ export const Debounced: Story = {
       <View className="gap-3">
         <SearchBar value={query} onChangeText={setQuery} debounceMs={400} placeholder="Type fast…" />
         <Text variant="caption" tone="muted">
-          Upstream received: “{query}” ({deliveries} deliveries, 400ms debounce via @tanstack/react-pacer)
+          Upstream received: “{query}” ({deliveries} deliveries, 400ms debounce)
         </Text>
       </View>
     );
