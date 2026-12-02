@@ -105,3 +105,19 @@ bytes (−3,876) and Shop from 225,868 to 221,989 (−3,879). Both still exceed
 their existing limits. Chromium verified the real Search screen, instant
 echo, keyboard submit, no-match state and clearing with intercepted catalog
 responses. The full 347 UI tests, package typecheck and targeted lint passed.
+
+## Showroom room cards
+
+The Showroom already reads room rows after hydration. On web it now loads
+the room cards and their image metadata only when that read returns rows.
+The same skeleton covers both waits. Card markup, responsive image source,
+tour link, empty state and error/retry are unchanged. Native still imports
+the cards immediately.
+
+In the matched production build, Showroom fell from 239,684 to 223,874
+gzip bytes (−15,810; the unchanged limit is 218,979). Seventeen routes still
+exceed their budgets. No claim is made for deferred total bytes or real CMS
+latency. Chromium verified the loading skeleton, image decode, tour href,
+empty state and retry with an intercepted CMS response. Run the fixture
+with `node tooling/verify-web-showroom-browser.mjs <local-production-origin>`.
+App typecheck, targeted lint and all 124 app Node tests passed.
