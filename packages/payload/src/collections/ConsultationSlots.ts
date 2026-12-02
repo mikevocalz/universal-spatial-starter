@@ -2,6 +2,7 @@ import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from
 import { APIError } from 'payload';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import { consultationEndpoints } from '../inbox/consultations.ts';
+import { fail } from '../inbox/http.ts';
 import { ADVISOR_ROLES, MAX_SLOT_MINUTES, MIN_SLOT_MINUTES } from '../inbox/limits.ts';
 
 const SLOT_OWNERS = [...ADVISOR_ROLES, 'admin'] as const;
@@ -109,3 +110,19 @@ export const ConsultationSlots: CollectionConfig = {
     })),
   ],
 };
+
+// Keep the collection registered for relationships, migrations and existing bookings.
+export function consultationSlotsForDeployment(enabled: boolean): CollectionConfig {
+  if (enabled) return ConsultationSlots;
+  const deny = () => false;
+  return {
+    ...ConsultationSlots,
+    admin: { ...ConsultationSlots.admin, hidden: true },
+    access: { read: deny, create: deny, update: deny, delete: deny },
+    endpoints: consultationEndpoints.map(({ path, method }) => ({
+      path,
+      method,
+      handler: () => fail(404, 'Not found.'),
+    })),
+  };
+}

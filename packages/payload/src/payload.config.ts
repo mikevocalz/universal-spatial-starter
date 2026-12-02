@@ -19,7 +19,8 @@ import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
-import { ConsultationSlots } from './collections/ConsultationSlots.ts';
+import { readDeploymentBusiness } from './business/deployment.ts';
+import { consultationSlotsForDeployment } from './collections/ConsultationSlots.ts';
 import { Conversations } from './collections/Conversations.ts';
 import { Entitlements } from './collections/Entitlements.ts';
 import { pieceExportEndpoint } from './exports/endpoints.ts';
@@ -53,6 +54,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // database URL or the Payload secret, or when a server-only value sits under
 // a NEXT_PUBLIC_ or EXPO_PUBLIC_ name.
 const env = readServerEnv(process.env);
+const business = readDeploymentBusiness(process.env);
 // Stripe stays off, with an explicit state on the admin Health view, until
 // both its values are set; a live key without STRIPE_ALLOW_LIVE_MODE is refused.
 const stripeEnv = readStripeEnv(process.env);
@@ -133,11 +135,20 @@ export default buildConfig({
     Conversations,
     Messages,
     Quotes,
-    ConsultationSlots,
+    consultationSlotsForDeployment(business.consultations),
     PushTokens,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
-  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint],
+  endpoints: [
+    stripeCustomerEndpoint,
+    revenueCatWebhookEndpoint,
+    pieceExportEndpoint,
+    {
+      path: '/business-capabilities',
+      method: 'get',
+      handler: () => Response.json(business, { headers: { 'Cache-Control': 'no-store' } }),
+    },
+  ],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.
