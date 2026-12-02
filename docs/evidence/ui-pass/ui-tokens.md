@@ -52,7 +52,8 @@ Colour (decision 4)
 - Docs: `DESIGN_SYSTEM.md` (status, principles, `atelier`, semantic roles table and rules, Radius section, colour gate); `CONTRAST.md` (intro, role-map table, regenerated tables); `DIRECTIONS.md` (checkout row, role-map note); new `docs/design/ui-pass/ROLE-MAPS.md`.
 
 Gates
-- `tooling/verify-radius.mjs` (`pnpm verify:radius`) and `tooling/verify-colour.mjs` (`pnpm verify:colour`), both in `pnpm check`. Ratchet mode against `tooling/verification/radius-baseline.json` (51 findings) and `colour-baseline.json` (111); `--strict`, `--write-baseline`, `--self-test`.
+- `tooling/verify-radius.mjs` (`pnpm verify:radius`) and `tooling/verify-colour.mjs` (`pnpm verify:colour`), both in `pnpm check`. Ratchet mode against `tooling/verification/radius-baseline.json` (51 findings) and `colour-baseline.json` (123: 111 hex, 12 `rgb()`/`rgba()`). The shared logic is `tooling/gate-baseline.mjs`: each entry is keyed on path + rule + trimmed line text, so a swapped or moved finding in a baselined file fails as new, and an entry that disappears fails until the baseline is rewritten (debt only goes down). `--strict`, `--write-baseline`, `--self-test`.
+- After review of #116 the radius gate also catches quoted, computed and assigned `borderRadius` keys, Tailwind v4 `rounded-(--var)`, `border-radius` inside JS/TS strings, MDX and SVG, and `<rect rx>` in SVG; the per-line `radius: status dot` comment exemption is gone (only Avatar, Switch, StatusDot, LoadingSkeleton and `progress/` files may use `rounded-full`). The colour gate also catches `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and `color()`, and a hex after `/` or `-` (`url('/#fff')`); URL fragments after a word character (`/docs#intro`) and entities (`&#123;`) are not reported. Every case has a self-test. The one tracked SVG (`apps/storybook/public/turborepo-dark.svg`) is scanned and has no findings; there is no `.mdx`.
 - `tooling/shoot-role-maps.mjs`: the capture script.
 
 ### Token diff (semantic, old `d4876ef` → new)
@@ -127,7 +128,7 @@ Run on the rebased branch (Node 24.22.3, pnpm 12.25.1; logs outside the repo in 
 | `pnpm verify:routes` | pass: 44 live, 17 planned |
 | `pnpm verify:rive` | pass: 4 artboards |
 | `pnpm verify:radius` | pass (ratchet): 51 of 51 baseline findings |
-| `pnpm verify:colour` | pass (ratchet): 111 of 111 baseline findings |
+| `pnpm verify:colour` | pass (ratchet): 123 of 123 baseline findings (111 hex, 12 rgb/rgba) |
 | `node tooling/verify-radius.mjs --self-test`, `node tooling/verify-colour.mjs --self-test` | pass |
 | `node tooling/verify-radius.mjs --strict` | exit 1, 51 findings: expected until W2 |
 | `pnpm build:web` | pass |

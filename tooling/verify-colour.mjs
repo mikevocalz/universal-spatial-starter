@@ -1,78 +1,78 @@
-// Colour gate (spec GATES): no hex colour literal outside packages/theme,
-// where tokens.ts is the only source of colour values and theme.css,
+// Colour gate (spec GATES): no colour literal outside packages/theme, where
+// tokens.ts is the only source of colour values and theme.css,
 // theme-native.css and role-maps.css are generated from it. Code that needs a
 // colour value at runtime (Skia, Rive, canvas, native appearance APIs) imports
 // it from @acme/theme. The contrast half of the gate is
 // packages/theme/contrast.test.ts, which `pnpm test` runs.
 //
-// Modes are the same as tooling/verify-radius.mjs:
-//   node tooling/verify-colour.mjs            ratchet against tooling/verification/colour-baseline.json
-//   node tooling/verify-colour.mjs --strict   fails on any finding
+//   hex        #RGB, #RGBA, #RRGGBB, #RRGGBBAA
+//   function   rgb(), rgba(), hsl(), hsla(), hwb(), lab(), lch(), oklab(), oklch(), color()
+//
+// Modes (baseline logic in tooling/gate-baseline.mjs):
+//   node tooling/verify-colour.mjs                  ratchet against tooling/verification/colour-baseline.json
+//   node tooling/verify-colour.mjs --strict         fails on any finding
 //   node tooling/verify-colour.mjs --write-baseline
 //   node tooling/verify-colour.mjs --self-test
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { compare, runGate, trackedFiles } from './gate-baseline.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const BASELINE = join(root, 'tooling/verification/colour-baseline.json');
 const args = process.argv.slice(2);
 const filePattern = /^(apps|packages)\/.*\.(?:[cm]?[jt]sx?|css)$/;
-const generated = /(?:^|\/)(?:node_modules|\.next|\.medusa|\.expo|dist|build|public|vendor|vendors)(?:\/|$)|(?:\.gen\.|\/importMap\.js$)/;
+const buildOutput = /(?:^|\/)(?:node_modules|\.next|\.medusa|\.expo|dist|build|public|vendor|vendors)(?:\/|$)|(?:\.gen\.|\/importMap\.js$)/;
 const tokenSource = /^packages\/theme\//;
-// A `#` that starts a colour: not part of a word, a path, an entity (&#123;) or a URL fragment.
-const hex = /(?<![\w&/#-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
+// A `#` that starts a colour. Not preceded by a word character (`/docs#intro`,
+// `page#ff`), `&` (`&#123;`) or another `#`. A `#` after `/`, `-`, a quote or a
+// space is a colour candidate: `/#fff` and `x-#abc` are reported.
+const hex = /(?<![\w&#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
+const fn = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*(?:[\d.+-]|from\b|var\(|srgb|display-p3)/gi;
 
-export function findHex(source, path) {
+export function findColour(source, path) {
   if (tokenSource.test(path)) return [];
   const findings = [];
-  source.split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(hex)) findings.push({ path, line: i + 1, match: m[0] });
+  source.split('\n').forEach((text, i) => {
+    for (const m of text.matchAll(hex)) findings.push({ path, line: i + 1, rule: 'hex', match: m[0], text });
+    for (const m of text.matchAll(fn)) findings.push({ path, line: i + 1, rule: 'function', match: m[0], text });
   });
   return findings;
 }
 
-export function counts(findings) {
-  const out = {};
-  for (const f of findings) out[f.path] = (out[f.path] ?? 0) + 1;
-  return out;
-}
-export function overBaseline(current, baseline) {
-  return Object.entries(counts(current)).flatMap(([path, n]) => (n > (baseline[path] ?? 0) ? [{ path, count: n, allowed: baseline[path] ?? 0 }] : []));
-}
-
 if (args.includes('--self-test')) {
-  const src = "const a = '#FFF'; const b = '#4A5A42'; const c = '#00000080';\nhref='#main' href='/a#b' '&#123;' id='x-#abc'";
-  assert.deepEqual(findHex(src, 'packages/app/x.tsx').map((f) => f.match), ['#FFF', '#4A5A42', '#00000080']);
-  assert.deepEqual(findHex(src, 'packages/theme/tokens.ts'), []);
-  assert.deepEqual(findHex('a { color: #fff; }', 'apps/web/app/x.css').map((f) => f.match), ['#fff']);
-  assert.equal(overBaseline([{ path: 'p' }], { p: 1 }).length, 0);
-  assert.equal(overBaseline([{ path: 'p' }, { path: 'p' }], { p: 1 }).length, 1);
+  const matches = (src, path = 'packages/app/x.tsx') => findColour(src, path).map((f) => f.match);
+  assert.deepEqual(matches("const a = '#FFF'; const b = '#4A5A42'; const c = '#00000080';"), ['#FFF', '#4A5A42', '#00000080']);
+  // After `/` or `-` a hex is still a colour.
+  assert.deepEqual(matches("url('/#fff') 'x-#abc' bg:#123"), ['#fff', '#abc', '#123']);
+  // URLs, anchors, entities and ids are not.
+  assert.deepEqual(matches("href='#main' href='/docs#intro' href='https://a.b/c#add' '&#123;' '&#x27;' id='page#ff' '##fff'"), []);
+  assert.deepEqual(matches("const ref = '#ff00ff-shadow';"), []);
+  // Functional colours.
+  assert.deepEqual(matches("const s = 'rgb(0 0 0)'; const t = 'rgba(0, 0, 0, 0.4)'; const u = 'hsl(120 50% 50%)';"), ['rgb(0', 'rgba(0', 'hsl(1']);
+  assert.deepEqual(matches("const v = 'oklch(0.7 0.1 120)'; const w = 'hsla(-10, 5%, 5%, .5)'; const x = 'color(display-p3 1 0 0)';"), ['oklch(0', 'hsla(-', 'color(display-p3']);
+  assert.deepEqual(matches('a { color: rgb(var(--c)); background: lab(50 0 0) }', 'apps/web/app/x.css'), ['rgb(var(', 'lab(5']);
+  // A function name that is not a colour call is not reported.
+  assert.deepEqual(matches("const rgbToHex = (rgb) => toRgb(rgb); colorize(x); const hslValue = 1;"), []);
+  assert.deepEqual(matches("'#FFF' rgb(0 0 0)", 'packages/theme/tokens.ts'), []);
+  // Ratchet: keyed by path, rule and line text.
+  const f = (text) => ({ path: 'p', rule: 'hex', text, line: 1 });
+  assert.equal(compare([f("'#000'")], { "p|hex|'#000'": 1 }).added.length, 0);
+  assert.equal(compare([f("'#111'")], { "p|hex|'#000'": 1 }).added.length, 1, 'a swapped literal in a baselined file is new');
+  assert.equal(compare([], { "p|hex|'#000'": 1 }).stale.length, 1, 'a removed literal needs the baseline rewritten');
   console.log('Colour gate self-tests passed.');
   process.exit(0);
 }
 
-const paths = execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 })
-  .split('\0')
-  .filter((p) => filePattern.test(p) && !generated.test(p));
-const current = paths.flatMap((path) => findHex(readFileSync(join(root, path), 'utf8'), path));
-console.log(`Colour gate: ${paths.length} files, ${current.length} hex literals outside packages/theme in ${new Set(current.map((f) => f.path)).size} files.`);
-for (const f of current) console.log(`${f.path}:${f.line} ${f.match}`);
-
-if (args.includes('--write-baseline')) {
-  writeFileSync(BASELINE, JSON.stringify({ total: current.length, files: counts(current) }, null, 2) + '\n');
-  console.log(`Baseline written: ${current.length} findings.`);
-} else if (args.includes('--strict')) {
-  if (current.length) process.exitCode = 1;
-} else {
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
-  const over = overBaseline(current, baseline.files);
-  if (over.length) {
-    console.error('New hex literals over the baseline:', JSON.stringify(over, null, 2));
-    process.exitCode = 1;
-  } else {
-    console.log(`No new hex literals: ${current.length} of ${baseline.total} baseline findings remain.`);
-  }
-}
+const paths = trackedFiles(root, filePattern, (p) => buildOutput.test(p));
+const findings = paths.flatMap((path) => findColour(readFileSync(join(root, path), 'utf8'), path));
+const byRule = {};
+for (const f of findings) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
+runGate({
+  name: 'Colour gate',
+  findings,
+  baselinePath: BASELINE,
+  args,
+  summary: `Colour gate: ${paths.length} files, ${findings.length} colour literals outside packages/theme in ${new Set(findings.map((f) => f.path)).size} files (${Object.entries(byRule).map(([r, n]) => `${r} ${n}`).join(', ') || 'none'}).`,
+});

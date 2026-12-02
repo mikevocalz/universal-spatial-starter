@@ -4,7 +4,7 @@ Status: W1 set the ATELIER direction, Index (docs/design/DIRECTIONS.md), and Arc
 
 Every colour pair a component draws is measured in `packages/theme/contrast.ts` (law 10: a token without a measurement does not exist). `docs/design/CONTRAST.md` has the full table.
 
-`pnpm verify:colour` (`tooling/verify-colour.mjs`) reports every hex literal outside `packages/theme`. It runs in `pnpm check` against a recorded baseline and fails on any new literal.
+`pnpm verify:colour` (`tooling/verify-colour.mjs`) reports every colour literal outside `packages/theme`: hex, and `rgb()`, `hsl()`, `oklch()` and the other CSS colour functions. It runs in `pnpm check` against a recorded baseline keyed on path, rule and line text: a new or moved literal fails, and so does a fixed one until the baseline is rewritten with `--write-baseline`.
 
 ## Principles
 
@@ -202,7 +202,7 @@ Softly rounded, never pill-shaped (UI pass decision 2). The scale lives in `radi
 - 10px is the ceiling. Every step from `lg` up resolves to it, so no class can draw a larger corner, and `contrast.test.ts` fails if a token goes over.
 - Nested corners: the inner radius is the outer radius minus the padding between the two edges. Two equal radii are never stacked.
 - Bottom sheets take `rounded-surface` on their top corners. `theme.css` overrides the 16px @expo/ui inlines on its web sheet panel to keep it at the ceiling.
-- `pnpm verify:radius` (`tooling/verify-radius.mjs`) reports `rounded-none`, arbitrary `rounded-[…]` values, `rounded-full` outside the four round shapes, inline `borderRadius` and CSS `border-radius` outside `packages/theme` and `packages/ui`, and ATELIER routes importing `packages/ui/neon`. It runs in `pnpm check` against a recorded baseline and fails on any new finding; `--strict` fails on any finding at all.
+- `pnpm verify:radius` (`tooling/verify-radius.mjs`) reports `rounded-none`, arbitrary `rounded-[…]` and `rounded-(--var)` values, `rounded-full` outside Avatar, Switch, StatusDot, LoadingSkeleton and the `progress/` loaders, `borderRadius` style keys (plain, quoted, computed or assigned) and `border-radius` in CSS, SVG, MDX or JS strings outside `packages/theme` and `packages/ui`, SVG `<rect rx>`, and ATELIER routes importing `packages/ui/neon`. It runs in `pnpm check` against the same kind of location-keyed baseline as the colour gate; `--strict` fails on any finding at all.
 
 ## Space and layout
 

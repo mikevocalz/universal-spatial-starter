@@ -1,62 +1,73 @@
 // Radius gate (UI pass decision 2, spec GATES). Scans tracked source under
-// apps/ and packages/ for corners that bypass the radius scale in
-// packages/theme/tokens.ts:
+// apps/ and packages/ (JS/TS, CSS, MDX, SVG) for corners that bypass the
+// radius scale in packages/theme/tokens.ts:
 //
 //   rounded-none       a square corner on an ATELIER surface
-//   rounded-arbitrary  `rounded-[…]`, a value off the scale
-//   rounded-full       a circle outside Avatar, Switch, status dot and loader
-//   inline-radius      a `borderRadius` style value outside packages/theme and packages/ui
-//   css-radius         `border-radius` in CSS outside packages/theme and packages/ui
+//   rounded-arbitrary  `rounded-[…]` or Tailwind v4 `rounded-(--var)`: a value off the scale
+//   rounded-full       a circle outside the round-on-purpose components
+//                      (Avatar, Switch, StatusDot, the loaders)
+//   inline-radius      a borderRadius style key outside packages/theme and
+//                      packages/ui: plain, quoted, computed or assigned
+//   css-radius         `border-radius` (any corner) outside packages/theme and
+//                      packages/ui, in CSS, SVG, MDX or inside a JS/TS string
+//   svg-radius         an `rx`/`ry` corner on an SVG `<rect>` outside packages/ui and packages/theme
 //   neon-import        an ATELIER route importing packages/ui/neon
 //   token-ceiling      a radius token above 0.625rem other than `full`
 //
-// Modes:
-//   node tooling/verify-radius.mjs            ratchet: fails when any file has
-//                                             more findings of a rule than
-//                                             tooling/verification/radius-baseline.json
-//                                             allows (new debt), passes otherwise
-//   node tooling/verify-radius.mjs --strict   fails on any finding
+// Modes (baseline logic in tooling/gate-baseline.mjs):
+//   node tooling/verify-radius.mjs                  ratchet against tooling/verification/radius-baseline.json
+//   node tooling/verify-radius.mjs --strict         fails on any finding
 //   node tooling/verify-radius.mjs --write-baseline
 //   node tooling/verify-radius.mjs --self-test
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { compare, runGate, trackedFiles } from './gate-baseline.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const BASELINE = join(root, 'tooling/verification/radius-baseline.json');
 const args = process.argv.slice(2);
-const filePattern = /^(apps|packages)\/.*\.(?:[cm]?[jt]sx?|css)$/;
-const generated = /(?:^|\/)(?:node_modules|\.next|\.medusa|\.expo|dist|build|public|vendor|vendors)(?:\/|$)|(?:\.gen\.|\/importMap\.js$)/;
-// The four round-on-purpose shapes (decision 2). Status dots live inside other
-// components, so a line can also opt in by naming its shape in a comment:
-// `radius: status dot` or `radius: loader`.
-const roundFiles = /^packages\/ui\/(?:Avatar[^/]*|Switch[^/]*|progress\/[^/]+|LoadingSkeleton[^/]*)$/;
-const roundComment = /radius:\s*(?:status dot|loader|avatar|switch)/;
+const filePattern = /^(apps|packages)\/.*\.(?:[cm]?[jt]sx?|css|mdx|svg)$/;
+const buildOutput = /(?:^|\/)(?:node_modules|\.next|\.medusa|\.expo|dist|build|vendor|vendors)(?:\/|$)|(?:\.gen\.|\/importMap\.js$)/;
+// public/ holds copied runtimes (Skia, Rive) for code; its SVG and MDX are still authored files.
+const excluded = (p) => buildOutput.test(p) || (/(?:^|\/)public\//.test(p) && !/\.(?:svg|mdx)$/.test(p));
+// The round-on-purpose components (decision 2). A status dot gets its own
+// component file; there is no per-line exemption.
+const roundFiles = /^packages\/ui\/(?:Avatar[^/]*|Switch[^/]*|StatusDot[^/]*|LoadingSkeleton[^/]*|progress\/[^/]+)$/;
 const kitOrTheme = /^packages\/(?:ui|theme)\//;
 // ATELIER routes: the storefront, account, dashboard and their screens. Labs
 // routes and the kit itself may keep the neon shapes (decision 1).
 const atelierRoute = /^(?:apps\/web\/app\/\(shell\)\/(?!labs\/)|apps\/mobile\/app\/(?!.*\/labs\/)|apps\/admin-vite\/src\/|packages\/app\/(?!screens\/labs\/)|packages\/payload\/src\/admin\/)/;
 const neonImport = /from\s+['"](?:@acme\/ui\/neon(?:\/[^'"]*)?|(?:\.\.?\/)+(?:ui\/)?neon(?:\/[^'"]*)?)['"]/;
 
+const prefix = String.raw`(?<![\w-])(?:[a-z0-9-]+:)*rounded(?:-[trblse]{1,2})?`;
+const RE = {
+  none: new RegExp(`${prefix}-none\\b`, 'g'),
+  arbitrary: new RegExp(`${prefix}-(?:\\[[^\\]]*\\]|\\([^)]*\\))`, 'g'),
+  full: new RegExp(`${prefix}-full\\b`, 'g'),
+  // borderRadius, borderTopLeftRadius…: plain, 'quoted', "quoted", `quoted`, [computed], or assigned.
+  inlineKey: /(?:\[\s*)?(['"`]?)\bborder(?:Top|Bottom)?(?:Left|Right|Start|End)?Radius\1(?:\s*\])?\s*:|\.border(?:Top|Bottom)?(?:Left|Right|Start|End)?Radius\s*=(?!=)/g,
+  cssRadius: /\bborder(?:-(?:top|bottom|start|end)(?:-(?:left|right|start|end))?)?-radius\s*:/g,
+  svgRect: /<rect\b[^>]*\s(?:rx|ry)\s*=/g,
+};
+
 export function findRadius(source, path) {
   const findings = [];
-  const css = path.endsWith('.css');
-  source.split('\n').forEach((line, i) => {
-    const add = (rule, match) => findings.push({ path, line: i + 1, rule, match });
-    if (!css) {
-      for (const m of line.matchAll(/(?<![\w-])(?:[a-z0-9-]+:)*rounded(?:-[trbl]{1,2}|-[se]{1,2})?-none\b/g)) add('rounded-none', m[0]);
-      for (const m of line.matchAll(/(?<![\w-])(?:[a-z0-9-]+:)*rounded(?:-[a-z]{1,2})?-\[[^\]]*\]/g)) add('rounded-arbitrary', m[0]);
-      if (!roundFiles.test(path) && !roundComment.test(line)) {
-        for (const m of line.matchAll(/(?<![\w-])(?:[a-z0-9-]+:)*rounded(?:-[trbl]{1,2}|-[se]{1,2})?-full\b/g)) add('rounded-full', m[0]);
-      }
-      if (!kitOrTheme.test(path)) {
-        for (const m of line.matchAll(/\b(?:border(?:Top|Bottom)?(?:Left|Right|Start|End)?Radius)\s*:/g)) add('inline-radius', m[0]);
-      }
-      if (atelierRoute.test(path) && neonImport.test(line)) add('neon-import', line.trim());
-    } else if (!kitOrTheme.test(path)) {
-      for (const m of line.matchAll(/\bborder(?:-(?:top|bottom|start|end)(?:-(?:left|right|start|end))?)?-radius\s*:/g)) add('css-radius', m[0]);
+  const code = /\.(?:[cm]?[jt]sx?|mdx)$/.test(path);
+  const outsideKit = !kitOrTheme.test(path);
+  source.split('\n').forEach((text, i) => {
+    const add = (rule, match) => findings.push({ path, line: i + 1, rule, match, text });
+    if (code) {
+      for (const m of text.matchAll(RE.none)) add('rounded-none', m[0]);
+      for (const m of text.matchAll(RE.arbitrary)) add('rounded-arbitrary', m[0]);
+      if (!roundFiles.test(path)) for (const m of text.matchAll(RE.full)) add('rounded-full', m[0]);
+      if (outsideKit) for (const m of text.matchAll(RE.inlineKey)) add('inline-radius', m[0]);
+      if (atelierRoute.test(path) && neonImport.test(text)) add('neon-import', text.trim());
+    }
+    if (outsideKit) {
+      for (const m of text.matchAll(RE.cssRadius)) add('css-radius', m[0]);
+      for (const m of text.matchAll(RE.svgRect)) add('svg-radius', m[0]);
     }
   });
   return findings;
@@ -67,65 +78,62 @@ async function tokenFindings() {
   const { radius, radiusRoles, RADIUS_CEILING_REM } = await import('../packages/theme/tokens.ts');
   return Object.entries({ ...radius, ...radiusRoles })
     .filter(([name, value]) => name !== 'full' && !(value.endsWith('rem') && Number.parseFloat(value) <= RADIUS_CEILING_REM))
-    .map(([name, value]) => ({ path: 'packages/theme/tokens.ts', line: 0, rule: 'token-ceiling', match: `${name}: ${value}` }));
-}
-
-const key = (f) => `${f.path}|${f.rule}`;
-export function counts(findings) {
-  const out = {};
-  for (const f of findings) out[key(f)] = (out[key(f)] ?? 0) + 1;
-  return out;
-}
-export function overBaseline(current, baseline) {
-  return Object.entries(counts(current)).flatMap(([k, n]) => (n > (baseline[k] ?? 0) ? [{ key: k, count: n, allowed: baseline[k] ?? 0 }] : []));
+    .map(([name, value]) => ({ path: 'packages/theme/tokens.ts', line: 0, rule: 'token-ceiling', match: `${name}: ${value}`, text: `${name}: ${value}` }));
 }
 
 if (args.includes('--self-test')) {
-  const tsx = [
-    "<View className='rounded-none md:rounded-none' />",
-    "<View className='rounded-[4px] rounded-t-[2px]' />",
-    "<View className='rounded-full' />",
-    "<View className='size-2 rounded-full' /> {/* radius: status dot */}",
-    'const s = { borderRadius: 4, borderTopLeftRadius: 2 };',
-    "import { CornerCutFrame } from '@acme/ui/neon';",
-    "<View className='rounded-md rounded-lg rounded-control' />",
-  ].join('\n');
-  const rules = (path) => findRadius(tsx, path).map((f) => f.rule);
-  assert.deepEqual(rules('packages/app/screens/Fixture.tsx'), ['rounded-none', 'rounded-none', 'rounded-arbitrary', 'rounded-arbitrary', 'rounded-full', 'inline-radius', 'inline-radius', 'neon-import']);
-  assert.deepEqual(rules('packages/ui/Avatar.tsx'), ['rounded-none', 'rounded-none', 'rounded-arbitrary', 'rounded-arbitrary']);
-  assert.deepEqual(rules('packages/app/screens/labs/directions/Fixture.tsx'), ['rounded-none', 'rounded-none', 'rounded-arbitrary', 'rounded-arbitrary', 'rounded-full', 'inline-radius', 'inline-radius']);
-  assert.deepEqual(findRadius('a { border-radius: 4px; border-top-left-radius: 2px }', 'apps/web/app/x.css').map((f) => f.rule), ['css-radius', 'css-radius']);
-  assert.deepEqual(findRadius('a { border-radius: 4px }', 'packages/theme/theme.css'), []);
-  const a = [{ path: 'p', rule: 'r' }, { path: 'p', rule: 'r' }];
-  assert.equal(overBaseline(a, { 'p|r': 2 }).length, 0);
-  assert.equal(overBaseline(a, { 'p|r': 1 }).length, 1);
-  assert.equal(overBaseline(a, {}).length, 1);
+  const rules = (src, path) => findRadius(src, path).map((f) => f.rule);
+  const app = 'packages/app/screens/Fixture.tsx';
+  assert.deepEqual(rules("<View className='rounded-none md:rounded-none rounded-t-none' />", app), ['rounded-none', 'rounded-none', 'rounded-none']);
+  assert.deepEqual(rules("<View className='rounded-[4px] rounded-t-[2px]' />", app), ['rounded-arbitrary', 'rounded-arbitrary']);
+  assert.deepEqual(rules("<View className='rounded-(--my-radius) rounded-tl-(--x)' />", app), ['rounded-arbitrary', 'rounded-arbitrary']);
+  assert.deepEqual(rules("<View className='rounded-md rounded-lg rounded-control rounded-media' />", app), []);
+  // rounded-full: only the round-on-purpose components; a comment does not exempt a line.
+  assert.deepEqual(rules("<View className='size-2 rounded-full' /> {/* radius: status dot */}", app), ['rounded-full']);
+  assert.deepEqual(rules("<View className='rounded-full' />", 'packages/ui/Badge.tsx'), ['rounded-full']);
+  for (const ok of ['packages/ui/Avatar.web.tsx', 'packages/ui/Switch.ios.tsx', 'packages/ui/StatusDot.tsx', 'packages/ui/progress/ArrowLoader.tsx']) {
+    assert.deepEqual(rules("<View className='rounded-full' />", ok), [], ok);
+  }
+  // inline radius: plain, quoted, computed, template-quoted, per corner, assigned.
+  assert.deepEqual(rules('const s = { borderRadius: 4, borderTopLeftRadius: 2 };', app), ['inline-radius', 'inline-radius']);
+  assert.deepEqual(rules("const s = { 'borderRadius': 4, \"borderRadius\": 4, [\"borderRadius\"]: 4, [`borderBottomRightRadius`]: 1 };", app), ['inline-radius', 'inline-radius', 'inline-radius', 'inline-radius']);
+  assert.deepEqual(rules('el.style.borderRadius = "4px"; if (el.style.borderRadius === "0") {}', app), ['inline-radius']);
+  assert.deepEqual(rules('const s = { borderRadius: 4 };', 'packages/ui/Card.tsx'), []);
+  // border-radius in strings and CSS, any scanned file type outside the kit and theme.
+  assert.deepEqual(rules('const css = `.a { border-radius: 4px; border-top-left-radius: 2px }`;', app), ['css-radius', 'css-radius']);
+  assert.deepEqual(rules("<View style='border-radius: 4px' />", 'apps/web/app/x.tsx'), ['css-radius']);
+  assert.deepEqual(rules('a { border-radius: 4px; border-end-start-radius: 2px }', 'apps/web/app/x.css'), ['css-radius', 'css-radius']);
+  assert.deepEqual(rules('a { border-radius: 4px }', 'packages/theme/theme.css'), []);
+  assert.deepEqual(rules("<rect x='0' rx='4' />", 'apps/storybook/public/logo.svg'), ['svg-radius']);
+  assert.deepEqual(rules("<svg><path style='border-radius: 2px' /></svg>", 'apps/storybook/public/logo.svg'), ['css-radius']);
+  assert.deepEqual(rules("<Box className='rounded-none' />", 'apps/web/content/page.mdx'), ['rounded-none']);
+  assert.equal(excluded('apps/storybook/public/logo.svg'), false);
+  assert.equal(excluded('apps/web/public/skia/canvaskit.js'), true);
+  // neon: only ATELIER routes.
+  assert.deepEqual(rules("import { CornerCutFrame } from '@acme/ui/neon';", app), ['neon-import']);
+  assert.deepEqual(rules("import { CornerCutFrame } from '@acme/ui/neon';", 'packages/app/screens/labs/directions/X.tsx'), []);
+  // Ratchet: keyed by path, rule and line text; new, swapped and removed findings all fail.
+  const f = (text) => ({ path: 'p', rule: 'r', text, line: 1 });
+  const base = { 'p|r|a': 1 };
+  assert.deepEqual(compare([f('a')], base), { added: [], stale: [] });
+  assert.deepEqual(compare([f('  a  ')], base), { added: [], stale: [] }, 'indentation does not change the key');
+  assert.equal(compare([f('a'), f('a')], base).added.length, 1);
+  assert.equal(compare([f('b')], base).added.length, 1, 'a swapped finding in a baselined file is new');
+  assert.equal(compare([f('b')], base).stale.length, 1, 'the swapped-out finding is stale');
+  assert.equal(compare([], base).stale.length, 1, 'a fixed finding needs the baseline rewritten');
   console.log('Radius gate self-tests passed.');
   process.exit(0);
 }
 
-const paths = execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 })
-  .split('\0')
-  .filter((p) => filePattern.test(p) && !generated.test(p));
-const current = [...(await tokenFindings())];
-for (const path of paths) current.push(...findRadius(readFileSync(join(root, path), 'utf8'), path));
-
-const byRule = Object.entries(counts(current.map((f) => ({ ...f, path: '*' })))).map(([k, n]) => `${k.split('|')[1]} ${n}`);
-console.log(`Radius gate: ${paths.length} files, ${current.length} findings in ${new Set(current.map((f) => f.path)).size} files (${byRule.join(', ') || 'none'}).`);
-for (const f of current) console.log(`${f.path}:${f.line} ${f.rule} ${f.match}`);
-
-if (args.includes('--write-baseline')) {
-  writeFileSync(BASELINE, JSON.stringify({ total: current.length, files: counts(current) }, null, 2) + '\n');
-  console.log(`Baseline written: ${current.length} findings.`);
-} else if (args.includes('--strict')) {
-  if (current.length) process.exitCode = 1;
-} else {
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
-  const over = overBaseline(current, baseline.files);
-  if (over.length) {
-    console.error('New radius debt over the baseline:', JSON.stringify(over, null, 2));
-    process.exitCode = 1;
-  } else {
-    console.log(`No new radius debt: ${current.length} of ${baseline.total} baseline findings remain.`);
-  }
-}
+const paths = trackedFiles(root, filePattern, excluded);
+const findings = [...(await tokenFindings())];
+for (const path of paths) findings.push(...findRadius(readFileSync(join(root, path), 'utf8'), path));
+const byRule = {};
+for (const f of findings) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
+runGate({
+  name: 'Radius gate',
+  findings,
+  baselinePath: BASELINE,
+  args,
+  summary: `Radius gate: ${paths.length} files, ${findings.length} findings in ${new Set(findings.map((f) => f.path)).size} files (${Object.entries(byRule).map(([r, n]) => `${r} ${n}`).join(', ') || 'none'}).`,
+});
