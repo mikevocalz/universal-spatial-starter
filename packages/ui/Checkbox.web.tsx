@@ -1,4 +1,5 @@
 'use client';
+import { useId } from 'react';
 import { tv } from 'tailwind-variants';
 import { haptics } from './haptics';
 import { Pressable, View } from './tw';
@@ -50,12 +51,14 @@ function KitCheckbox({
 }: CheckboxProps) {
   const s = checkbox({ filled: checked || indeterminate, error: !!error, disabled: !!disabled });
   const state = indeterminate ? 'mixed' : checked;
+  const messageId = `${useId()}-message`;
   const box = (
     <Pressable
       role="checkbox"
       aria-checked={state}
       aria-label={label}
       aria-invalid={!!error}
+      aria-describedby={error ? messageId : undefined}
       aria-disabled={disabled}
       accessibilityState={{ checked: state, disabled: !!disabled }}
       onPress={disabled ? undefined : () => { haptics.selection(); onChange(indeterminate || !checked); }}
@@ -72,7 +75,7 @@ function KitCheckbox({
   return (
     <View className="gap-1">
       {box}
-      <Text role="alert" className={FIELD_FACE.message}>{error}</Text>
+      <Text id={messageId} role="alert" className={FIELD_FACE.message}>{error}</Text>
     </View>
   );
 }

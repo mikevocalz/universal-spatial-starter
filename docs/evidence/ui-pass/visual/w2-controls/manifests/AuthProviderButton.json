@@ -5,7 +5,7 @@
     "light",
     "dark"
   ],
-  "startedAt": "2026-12-02T14:39:45.632Z",
+  "startedAt": "2026-12-02T14:59:54.543Z",
   "stories": [
     {
       "id": "ui-authproviderbutton--all-providers",
@@ -148,5 +148,5 @@
       "pageErrors": []
     }
   ],
-  "finishedAt": "2026-12-02T14:39:56.469Z"
+  "finishedAt": "2026-12-02T15:00:05.139Z"
 }

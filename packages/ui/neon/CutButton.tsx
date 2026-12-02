@@ -144,12 +144,13 @@ export function CutButton({
     <PressScale
       onPress={off ? undefined : () => { haptics.tap(); onPress?.(); }}
       aria-disabled={off}
+      aria-busy={loading || undefined}
       accessibilityState={{ disabled: off }}
       className={s.root({ className })}
       outerClassName={fullWidth ? 'w-full' : outerLayout(className)}
       {...a11y}
     >
-      <CutFace look={look} tone={tone} size={size} corner={corner} rounded={rounded} disabled={off} glow={glow}>
+      <CutFace look={look} tone={tone} size={size} corner={corner} rounded={rounded} disabled={!!disabled} glow={glow}>
         {loading ? <ActivityIndicator size="small" color={look === 'solid' && !off ? toneHex(tone).on : undefined} /> : null}
         <Text className={labelClass}>{title}</Text>
       </CutFace>

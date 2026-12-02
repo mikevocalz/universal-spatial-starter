@@ -22,7 +22,8 @@ const slider = /*#__PURE__*/ tv({
       '[&::-webkit-slider-runnable-track]:h-2.5 [&::-webkit-slider-runnable-track]:rounded-sm [&::-webkit-slider-runnable-track]:border ' +
       '[&::-webkit-slider-runnable-track]:border-border-strong ' +
       '[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-accent)_0_var(--pct),var(--color-surface-sunken)_var(--pct)_100%)] ' +
-      '[&::-webkit-slider-thumb]:-mt-2 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none ' +
+      // The track's content box is 10px (h-2.5 inside a 1px border), so a 24px thumb sits at -7px.
+      '[&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none ' +
       '[&::-webkit-slider-thumb]:rounded-sm [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-surface-raised [&::-webkit-slider-thumb]:bg-accent ' +
       '[&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-fast motion-reduce:[&::-webkit-slider-thumb]:transition-none ' +
       'active:[&::-webkit-slider-thumb]:scale-110 motion-reduce:active:[&::-webkit-slider-thumb]:scale-100 ' +

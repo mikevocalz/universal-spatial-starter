@@ -18,14 +18,15 @@ const REASONS: PickerOption[] = [
   { value: 'other', label: 'Something else' },
 ];
 
+// Swatches are palette steps, which stay the same in both schemes (a material does not change colour at night).
 const FINISH = (token: string) => <View className={`h-full w-full ${token}`} />;
 
 // Finishes as cards with a line each and the price difference (docs/design/mobbin/configurator.md).
 const FINISHES: PickerOption[] = [
-  { value: 'oak', label: 'Natural oak', description: 'Oiled, shows the grain', detail: 'Included', preview: FINISH('bg-surface-sunken') },
-  { value: 'walnut', label: 'Walnut', description: 'Darker, warmer, ages lighter', detail: '+ $240', preview: FINISH('bg-text-secondary') },
-  { value: 'ash', label: 'Black ash', description: 'Stained, the grain stays visible', detail: '+ $180', preview: FINISH('bg-text') },
-  { value: 'elm', label: 'Elm', description: 'Back in spring', disabled: true, preview: FINISH('bg-border') },
+  { value: 'oak', label: 'Natural oak', description: 'Oiled, shows the grain', detail: 'Included', preview: FINISH('bg-stone-200') },
+  { value: 'walnut', label: 'Walnut', description: 'Darker, warmer, ages lighter', detail: '+ $240', preview: FINISH('bg-orange-900') },
+  { value: 'ash', label: 'Black ash', description: 'Stained, the grain stays visible', detail: '+ $180', preview: FINISH('bg-ink-900') },
+  { value: 'elm', label: 'Elm', description: 'Back in spring', disabled: true, preview: FINISH('bg-stone-400') },
 ];
 
 const meta = {

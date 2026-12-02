@@ -8,7 +8,7 @@ function CustomAction(): ReactNode { return null; }
 const dialogActionSpecs = (node: ReactNode) => dialogActions(node).specs;
 
 // Stand-in for the kit Button: the mapping only reads its props.
-function Button(_props: { title: string; variant?: string; disabled?: boolean; loading?: boolean; onPress?: () => void }): ReactNode {
+function Button(_props: { title: string; variant?: string; destructive?: boolean; disabled?: boolean; loading?: boolean; onPress?: () => void }): ReactNode {
   return null;
 }
 
@@ -24,11 +24,11 @@ test('buttons inside fragments map to alert actions in order', () => {
   assert.equal(specs[0]?.onPress, undefined);
 });
 
-test('danger is destructive and the first ghost beside it is cancel', () => {
+test('destructive is destructive and the first ghost beside it is cancel', () => {
   const specs = dialogActionSpecs([
     createElement(Button, { key: 'a', title: 'Cancel', variant: 'ghost' }),
     createElement(Button, { key: 'b', title: 'Later', variant: 'ghost' }),
-    createElement(Button, { key: 'c', title: 'Delete', variant: 'danger' }),
+    createElement(Button, { key: 'c', title: 'Delete', destructive: true }),
   ]);
   assert.deepEqual(specs.map((s) => s.role), ['cancel', 'default', 'destructive']);
 });
@@ -56,7 +56,7 @@ test('an element that is not a kit Button makes the actions incomplete; text and
 });
 
 test('a body needs a sheet; a destructive choice on a compact window is a confirmation dialog', () => {
-  const destructive = dialogActions([createElement(Button, { key: 'a', title: 'Delete', variant: 'danger' })]);
+  const destructive = dialogActions([createElement(Button, { key: 'a', title: 'Delete', destructive: true })]);
   const plain = dialogActions([createElement(Button, { key: 'a', title: 'OK' })]);
   assert.equal(appleDialogSurface({ hasBody: true, actions: destructive, compact: true }), 'sheet');
   assert.equal(appleDialogSurface({ hasBody: false, actions: destructive, compact: true }), 'confirmation');

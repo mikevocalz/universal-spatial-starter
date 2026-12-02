@@ -5,7 +5,7 @@ import { semantic } from '@acme/theme';
 import { schemeOf } from './material-theme.ts';
 
 /** Colour roles a control's label can take, so its spinner matches the label. */
-export type SpinnerRole = 'on-cta' | 'on-danger' | 'text' | 'text-muted' | 'danger';
+export type SpinnerRole = 'on-cta' | 'on-danger' | 'text' | 'text-muted' | 'danger' | 'bg';
 
 /**
  * Native: ActivityIndicator takes a colour value, not a class, so the role

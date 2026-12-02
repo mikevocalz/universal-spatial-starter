@@ -5,7 +5,7 @@
     "light",
     "dark"
   ],
-  "startedAt": "2026-12-02T14:44:55.804Z",
+  "startedAt": "2026-12-02T15:03:11.642Z",
   "stories": [
     {
       "id": "ui-optionpicker--list",
@@ -88,5 +88,5 @@
       "pageErrors": []
     }
   ],
-  "finishedAt": "2026-12-02T14:45:02.038Z"
+  "finishedAt": "2026-12-02T15:03:17.924Z"
 }

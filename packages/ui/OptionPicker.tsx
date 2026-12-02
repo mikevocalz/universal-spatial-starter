@@ -1,5 +1,5 @@
 'use client';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { useId, type KeyboardEvent, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { haptics } from './haptics';
 import { Check } from './icons';
@@ -49,7 +49,13 @@ export interface OptionPickerProps {
 export function OptionPicker({
   label, options, value, onValueChange, layout = 'list', hint, error, disabled, className,
 }: OptionPickerProps) {
-  const checkedIndex = options.findIndex((option) => option.value === value);
+  const enabled = (option: PickerOption) => !disabled && !option.disabled;
+  // The group's one Tab stop: the chosen option, or the first enabled one when
+  // nothing is chosen or the chosen option is unavailable.
+  const chosen = options.findIndex((option) => option.value === value && enabled(option));
+  const stopIndex = chosen >= 0 ? chosen : options.findIndex(enabled);
+  const id = useId();
+  const messageId = `${id}-message`;
   const cards = layout === 'cards';
 
   const choose = (option: PickerOption) => {
@@ -76,7 +82,7 @@ export function OptionPicker({
   return (
     <Fieldset disabled={disabled} className={`min-w-0 gap-2 border-0 p-0 ${className ?? ''}`}>
       <Legend className={`${FIELD_FACE.label} mb-1`}>{label}</Legend>
-      <View role="radiogroup" aria-label={label} aria-invalid={error ? true : undefined} className={cards ? 'flex-row flex-wrap gap-3' : 'gap-2'}>
+      <View role="radiogroup" aria-label={label} aria-invalid={error ? true : undefined} aria-describedby={error || hint ? messageId : undefined} className={cards ? 'flex-row flex-wrap gap-3' : 'gap-2'}>
         {options.map((option, index) => {
           const checked = option.value === value;
           const off = !!(disabled || option.disabled);
@@ -89,7 +95,7 @@ export function OptionPicker({
               accessibilityState={{ checked, disabled: off }}
               onPress={() => choose(option)}
               onKeyDown={isWeb ? onKeyDown(index) : undefined}
-              {...(isWeb ? ({ tabIndex: off ? -1 : rovingTabIndex(index, checkedIndex) } as object) : {})}
+              {...(isWeb ? ({ tabIndex: off ? -1 : rovingTabIndex(index, stopIndex) } as object) : {})}
               className={
                 `min-h-11 rounded-control border text-left transition-colors duration-fast motion-reduce:transition-none ${FOCUS_RING} ` +
                 (cards ? 'min-w-40 grow basis-40 flex-col items-stretch gap-3 p-3 ' : 'w-full flex-row items-center gap-3 px-4 py-3 ') +
@@ -124,9 +130,9 @@ export function OptionPicker({
         })}
       </View>
       {error ? (
-        <Text role="alert" className={FIELD_FACE.message}>{error}</Text>
+        <Text id={messageId} role="alert" className={FIELD_FACE.message}>{error}</Text>
       ) : hint ? (
-        <Text className={FIELD_FACE.hint}>{hint}</Text>
+        <Text id={messageId} className={FIELD_FACE.hint}>{hint}</Text>
       ) : null}
     </Fieldset>
   );

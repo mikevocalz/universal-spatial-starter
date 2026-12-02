@@ -275,10 +275,10 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | link text on page | dark | `text` #EDEBE5 | `bg` #161714 | 15.10 | text (4.5) | pass | `packages/ui/control-look.ts:83`, `packages/ui/LinkButton.tsx:76` |
 | link underline on page | light | `border-strong` #6E6A62 | `bg` #F8F7F4 | 5.02 | ui (3) | pass | `packages/ui/control-look.ts:83`; the underline is what marks the link; its colour is held to 3:1 like a control edge |
 | link underline on page | dark | `border-strong` #8E9288 | `bg` #161714 | 5.67 | ui (3) | pass | `packages/ui/control-look.ts:83`; the underline is what marks the link; its colour is held to 3:1 like a control edge |
-| chosen option edge | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | ui (3) | pass | `packages/ui/OptionPicker.tsx:99` |
-| chosen option edge | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | `packages/ui/OptionPicker.tsx:99` |
-| chosen option check | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | ui (3) | pass | `packages/ui/OptionPicker.tsx:110` |
-| chosen option check | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | `packages/ui/OptionPicker.tsx:110` |
+| chosen option edge | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | ui (3) | pass | `packages/ui/OptionPicker.tsx:105` |
+| chosen option edge | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | `packages/ui/OptionPicker.tsx:105` |
+| chosen option check | light | `accent` #4F6A43 | `surface-raised` #FFFFFF | 6.04 | ui (3) | pass | `packages/ui/OptionPicker.tsx:158` |
+| chosen option check | dark | `accent` #A9C49A | `surface-raised` #1F211D | 8.54 | ui (3) | pass | `packages/ui/OptionPicker.tsx:158` |
 | selected day label | light | `on-accent` #F8F7F4 | `accent` #4F6A43 | 5.64 | text (4.5) | pass | `packages/ui/CalendarMonthGrid.tsx:17`, `packages/ui/YearGrid.tsx:46` |
 | selected day label | dark | `on-accent` #161714 | `accent` #A9C49A | 9.47 | text (4.5) | pass | `packages/ui/CalendarMonthGrid.tsx:17`, `packages/ui/YearGrid.tsx:46` |
 | today ring | light | `border-strong` #6E6A62 | `surface-raised` #FFFFFF | 5.38 | ui (3) | pass | `packages/ui/CalendarMonthGrid.tsx:18`, `packages/ui/YearGrid.tsx:47` |
@@ -287,8 +287,8 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | destructive menu item | dark | `danger` #FC8080 | `surface-raised` #1F211D | 6.60 | text (4.5) | pass | `packages/ui/Menu.web.tsx:50` |
 | menu title | light | `text-muted` #5C6058 | `surface-raised` #FFFFFF | 6.42 | text (4.5) | pass | `packages/ui/Menu.web.tsx:21` |
 | menu title | dark | `text-muted` #A9ADA3 | `surface-raised` #1F211D | 7.11 | text (4.5) | pass | `packages/ui/Menu.web.tsx:21` |
-| checked mark on accent | light | `on-accent` #F8F7F4 | `accent` #4F6A43 | 5.64 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:24`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
-| checked mark on accent | dark | `on-accent` #161714 | `accent` #A9C49A | 9.47 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:24`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
+| checked mark on accent | light | `on-accent` #F8F7F4 | `accent` #4F6A43 | 5.64 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:25`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
+| checked mark on accent | dark | `on-accent` #161714 | `accent` #A9C49A | 9.47 | ui (3) | pass | `packages/ui/Checkbox.web.tsx:25`, `packages/ui/Switch.web.tsx:21`, `packages/ui/select-look.ts:75` |
 | switch off thumb on track | light | `text-muted` #5C6058 | `surface-sunken` #E8E5DE | 5.11 | ui (3) | pass | `packages/ui/Switch.web.tsx:22` |
 | switch off thumb on track | dark | `text-muted` #A9ADA3 | `surface-sunken` #0E0F0D | 8.41 | ui (3) | pass | `packages/ui/Switch.web.tsx:22` |
 | switch off track edge on page | light | `border-strong` #6E6A62 | `bg` #F8F7F4 | 5.02 | ui (3) | pass | `packages/ui/Switch.web.tsx:22` |
@@ -373,7 +373,7 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | switch on: thumb fill on royal-500 | both | `ink-50` #F8F8F8 | `royal-500` #0058F8 | 5.27 | ui (3) | pass | `packages/ui/cards/NeonSwitch.tsx:25`, `packages/ui/cards/NeonSwitch.tsx:31` |
 | switch on: thumb fill on orange-800 | both | `ink-50` #F8F8F8 | `orange-800` #884300 | 6.94 | ui (3) | pass | `packages/ui/cards/NeonSwitch.tsx:25`, `packages/ui/cards/NeonSwitch.tsx:31` |
 | checkbox off: box edge | both | `silver-500` #BEC0C2 | `ink-950` #00041C | 11.13 | ui (3) | pass | `packages/ui/cards/NeonCheckbox.tsx:24` |
-| slider thumb on track | both | `ink-50` #F8F8F8 | `ink-950` #00041C | 19.12 | ui (3) | pass | `packages/ui/Slider.web.tsx:56`, `packages/ui/Slider.web.tsx:62` |
+| slider thumb on track | both | `ink-50` #F8F8F8 | `ink-950` #00041C | 19.12 | ui (3) | pass | `packages/ui/Slider.web.tsx:57`, `packages/ui/Slider.web.tsx:63` |
 | chart series: orange | both | `orange-500` #FC7C00 | `ink-950` #00041C | 7.76 | ui (3) | pass | `packages/ui/preset/series.ts:21`, `packages/ui/charts/NeonLineChart.tsx:128` |
 | chart series: royal | both | `royal-500` #0058F8 | `ink-950` #00041C | 3.63 | ui (3) | pass | `packages/ui/preset/series.ts:20`, `packages/ui/charts/NeonLineChart.tsx:128` |
 | chart series: carolina | both | `carolina-500` #4BA8F0 | `ink-950` #00041C | 7.89 | ui (3) | pass | `packages/ui/preset/series.ts:20`, `packages/ui/charts/NeonLineChart.tsx:128` |

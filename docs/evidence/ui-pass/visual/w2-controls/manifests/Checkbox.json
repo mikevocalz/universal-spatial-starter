@@ -5,7 +5,7 @@
     "light",
     "dark"
   ],
-  "startedAt": "2026-12-02T14:40:37.011Z",
+  "startedAt": "2026-12-02T15:00:05.575Z",
   "stories": [
     {
       "id": "ui-checkbox--default",
@@ -88,5 +88,5 @@
       "pageErrors": []
     }
   ],
-  "finishedAt": "2026-12-02T14:40:43.466Z"
+  "finishedAt": "2026-12-02T15:00:11.739Z"
 }

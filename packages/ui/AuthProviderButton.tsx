@@ -80,7 +80,8 @@ export function AuthProviderButton({
   if (!supported) return null;
 
   const off = disabled || loading;
-  const styles = providerButton({ provider, disabled: off });
+  // Loading keeps the provider face (as Button does); only `disabled` draws the unavailable face.
+  const styles = providerButton({ provider, disabled });
   const busy = loading || undefined;
   const label = labelProp ?? AUTH_PROVIDER_LABELS[provider][intent];
 
@@ -96,7 +97,7 @@ export function AuthProviderButton({
       outerClassName="w-full"
     >
       <View className={styles.content()}>
-        {loading ? <ControlSpinner role="text-muted" /> : null}
+        {loading ? <ControlSpinner role={disabled ? 'text-muted' : provider === 'apple' ? 'bg' : 'text'} /> : null}
         {!loading && icon ? (
           <View aria-hidden className={styles.icon()}>
             {icon}
