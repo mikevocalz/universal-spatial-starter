@@ -7,6 +7,7 @@ Each direction is a real Next.js route behind the `labs` flag, rendered with the
 | `/labs/directions/<plinth\|evening\|index>` | Storefront home |
 | `/labs/directions/<id>/products/<slug>` | Product page (six lead products) |
 | `/labs/directions/<id>/bag` | Bag, priced by a server action (`apps/web/app/labs/directions/[direction]/bag/actions.ts`) |
+| `/labs/directions/<id>/checkout` | Checkout, added in the UI pass W1 for the colour role maps |
 
 Run them with `ATELIER_LABS=1` on a production build, or in development where `labs` is on. The tokens are `directions` in `packages/theme/tokens.ts` (emitted as `dir-*` utilities scoped by `[data-direction]`); the screens are in `packages/app/screens/labs/directions/`. Captures: `docs/evidence/W1/directions/<id>-<screen>-<desktop-1440|web-320>.png`, made by `node tooling/shoot-directions.mjs` in Playwright Chromium.
 
@@ -40,3 +41,7 @@ W1 part 3 moved `semantic` to Index's palette in light and dark and deleted `Pli
 
 - Round 1: all three directions, critic scores and defects in `docs/design/CRITIQUE.md`.
 - Round 2 (Index only): a room on the first screen with the material band crossing it; all ten materials visible at 1440 and a scroll peek on phones; product page reordered on compact (packshot, title, price, materials, add, specs, then the room); a caption on the swatch chip; bag thumbnail keeps its chip at 320; subtotal in the text face; disabled checkout drawn as a muted outline on the white summary panel at 6.67:1.
+
+## UI pass W1: colour role maps
+
+The route now also takes `ink`, `sage` and `walnut`: the Index screens with one of the three colour role maps scoped over the page. The comparison and the pick (ink) are in `docs/design/ui-pass/ROLE-MAPS.md`.

@@ -28,6 +28,7 @@
     "./screens/labs/directions/IndexHome": "./screens/labs/directions/IndexHome.tsx",
     "./screens/labs/directions/IndexProduct": "./screens/labs/directions/IndexProduct.tsx",
     "./screens/labs/directions/IndexBag": "./screens/labs/directions/IndexBag.tsx",
+    "./screens/labs/directions/IndexCheckout": "./screens/labs/directions/IndexCheckout.tsx",
     "./storefront/copy/bag": "./storefront/copy/bag.ts",
     "./screens/shell/WebShell": "./screens/shell/WebShell.tsx",
     "./screens/roots/HomeScreen": "./screens/roots/HomeScreen.tsx",

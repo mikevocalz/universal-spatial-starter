@@ -1,12 +1,13 @@
 /**
  * @acme/theme — the single token source (PROMPT-2).
- * The starter palette: orange, royal blue, carolina blue, leaf green, apple
- * red, black and white. Light by default: the light column uses stone
- * neutrals and mono black type; the dark column is night.
+ * The starter palette (orange, royal blue, carolina blue, leaf green, apple
+ * red) feeds the kit's tone presets and charts; ATELIER's semantic roles come
+ * from `atelier` through the chosen role map. Light and dark are both
+ * designed; the system setting picks.
  *
  * `build-css.mjs` emits theme.css (web/storybook, Tailwind v4 `@theme` with
  * light-dark()) and theme-native.css (mobile, Uniwind `@variant` theme blocks)
- * from the tokens below. TS consumers (Skia, charts,
+ * from the tokens below, and role-maps.css for the labs routes. TS consumers (Skia, charts,
  * programmatic color math) import these exports directly.
  * No hex values exist outside this file.
  */
@@ -77,34 +78,64 @@ export const stone = {
 } as const;
 
 /**
- * ATELIER's own neutrals and sage (W1, docs/design/DIRECTIONS.md "Index"):
- * travertine grounds, sage-black ink, and sage wool as the one accent. Light
- * steps carry the light scheme, the `night` steps the dark one.
+ * ATELIER's own steps, named for the material each one stands for. The light
+ * neutrals are paper (the page), white (raised surfaces), stone (image wells
+ * and sunken rows, visibly darker than paper) and ink (type). The `night*`
+ * steps are the dark scheme, built as their own warm charcoal ramp: raised
+ * surfaces get lighter after dark, as they would under a lamp. The hue steps
+ * (sage wool, brushed brass, walnut, oak, slate) feed the three role maps
+ * below; only the chosen map's hues reach `semantic`.
  */
 export const atelier = {
-  travertine: '#F3F2EE',
-  paper: '#FFFFFF',
+  paper: '#F8F7F4',
+  white: '#FFFFFF',
+  stone: '#E8E5DE',
+  /** the packshot seamless; the configurator's ground plane */
   well: '#E4E2DC',
-  line: '#D6D4CC',
-  ink: '#1B1E1A',
-  inkSoft: '#3F453C',
-  muted: '#585E55',
-  sage: '#4F6046',
-  sageDeep: '#4A5A42',
-  sagePressed: '#3E4C37',
-  sageFocus: '#66795B',
+  line: '#DCD8CF',
+  /** rules that carry meaning: 3:1 on paper, white and stone */
+  structure: '#7D796F',
+  /** control edges: field and outline-button boundaries */
+  edge: '#6E6A62',
+  ink: '#1A1C19',
+  inkPressed: '#30332E',
+  inkSoft: '#3D413A',
+  muted: '#5C6058',
+  /** the configurator's sky and the room-plan floor */
   linen: '#F7F8F4',
-  nightGround: '#121411',
-  nightRaised: '#1B1E1A',
-  nightSunken: '#0B0C0A',
-  nightLine: '#2E322B',
-  nightLineStrong: '#8A9184',
-  nightText: '#ECEAE4',
-  nightSecondary: '#C9CCC2',
-  nightMuted: '#A3A99E',
+  sage: '#4F6046',
+  sagePressed: '#3E4C37',
+  sageLeaf: '#4F6A43',
+  sageLeafPressed: '#3E5535',
+  sageFocus: '#617C54',
+  brass: '#7A5D24',
+  brassPressed: '#5F481C',
+  brassFocus: '#94742F',
+  walnut: '#5A3D2B',
+  walnutPressed: '#47301F',
+  slate: '#3F6079',
+  slatePressed: '#324D61',
+  slateFocus: '#567A97',
+  nightGround: '#161714',
+  nightRaised: '#1F211D',
+  nightSunken: '#0E0F0D',
+  nightLine: '#343730',
+  nightStructure: '#7E8278',
+  nightEdge: '#8E9288',
+  nightText: '#EDEBE5',
+  nightTextPressed: '#D6D3CA',
+  nightSecondary: '#CBCDC4',
+  nightMuted: '#A9ADA3',
   nightSage: '#A9BE9A',
   nightSagePressed: '#BFD0B2',
-  nightSageLink: '#B5C9A6',
+  nightSageLeaf: '#A9C49A',
+  nightSageLeafPressed: '#BFD3B2',
+  nightBrass: '#D9B76E',
+  nightBrassPressed: '#E6CB91',
+  nightOak: '#D6B892',
+  nightOakPressed: '#E4CBA9',
+  nightSlate: '#9CC0DD',
+  nightSlatePressed: '#B5D0E6',
 } as const;
 
 /**
@@ -141,41 +172,109 @@ export const palette = {
 
 // ---- semantic colors (light / dark) ----------------------------------------
 // Emitted as `light-dark(...)` so system-following is zero-code on every platform.
-// Light is the default: stone neutrals, mono-black type, orange only as a face
-// (`cta`). Dark is night: night base, orange hero, royal structure, carolina
-// for secondary and info.
+// ATELIER's roles come from the chosen role map below; the starter's hue
+// families stay for the kit's tone presets, charts and status colours.
 // Every pair is measured in contrast.ts (Law 10).
 
-/** The semantic colour roles; every value is a `{ light, dark }` pair. */
-export const semantic = {
-  /** page base: travertine by day, sage-black at night */
-  bg: { light: atelier.travertine, dark: atelier.nightGround },
-  surface: { light: atelier.travertine, dark: atelier.nightGround },
-  'surface-raised': { light: atelier.paper, dark: atelier.nightRaised },
-  /** image wells and pressed rows: the packshot seamless */
-  'surface-sunken': { light: atelier.well, dark: atelier.nightSunken },
+/** A colour role as a `{ light, dark }` pair of hex values. */
+export interface SchemePair {
+  readonly light: string;
+  readonly dark: string;
+}
+
+/** The roles a role map decides. Status colours and the tone tokens are shared by every map. */
+export type RoleMapRole =
+  | 'bg' | 'surface' | 'surface-raised' | 'surface-sunken'
+  | 'text' | 'text-muted' | 'text-secondary' | 'text-inverse'
+  | 'primary' | 'primary-pressed' | 'on-primary'
+  | 'cta' | 'cta-pressed' | 'on-cta'
+  | 'accent' | 'accent-pressed' | 'on-accent'
+  | 'structure' | 'border' | 'border-strong' | 'focus';
+
+export type RoleMap = Readonly<Record<RoleMapRole, SchemePair>>;
+
+/**
+ * The neutral half every map shares (UI pass W1, decision 4): a paper page
+ * visibly lighter than the stone wells, white raised surfaces, ink type, a
+ * quiet structure grey for rules and edges. `primary` is ink: it is a text
+ * colour on the existing screens (Heading tone="primary", the calendar's
+ * selected day) and no longer a fourth job for the action hue.
+ */
+const neutralRoles = {
+  bg: { light: atelier.paper, dark: atelier.nightGround },
+  surface: { light: atelier.paper, dark: atelier.nightGround },
+  'surface-raised': { light: atelier.white, dark: atelier.nightRaised },
+  /** image wells and pressed rows */
+  'surface-sunken': { light: atelier.stone, dark: atelier.nightSunken },
   text: { light: atelier.ink, dark: atelier.nightText },
   'text-muted': { light: atelier.muted, dark: atelier.nightMuted },
   /** Secondary text with more weight than muted: quiet status chips (Badge tone="neutral"). */
   'text-secondary': { light: atelier.inkSoft, dark: atelier.nightSecondary },
-  'text-inverse': { light: atelier.linen, dark: atelier.nightGround },
-  /** Kept for existing screens, which draw it as text. New screens use `cta`, `accent` and `text`. */
-  primary: { light: atelier.sageDeep, dark: atelier.nightSage },
-  'primary-pressed': { light: atelier.sagePressed, dark: atelier.nightSagePressed },
-  'on-primary': { light: atelier.linen, dark: atelier.nightGround },
-  /** The one filled action per screen: sage wool. */
-  cta: { light: atelier.sage, dark: atelier.nightSage },
-  'cta-pressed': { light: atelier.sagePressed, dark: atelier.nightSagePressed },
-  'on-cta': { light: atelier.linen, dark: atelier.nightGround },
-  /** Links, the selected ring, the "Show every piece" text action. */
-  accent: { light: atelier.sageDeep, dark: atelier.nightSageLink },
-  'accent-pressed': { light: atelier.sagePressed, dark: atelier.nightSagePressed },
-  'on-accent': { light: atelier.linen, dark: atelier.nightGround },
-  structure: { light: atelier.sage, dark: atelier.nightSage },
+  'text-inverse': { light: atelier.paper, dark: atelier.nightGround },
+  primary: { light: atelier.ink, dark: atelier.nightText },
+  'primary-pressed': { light: atelier.inkPressed, dark: atelier.nightTextPressed },
+  'on-primary': { light: atelier.paper, dark: atelier.nightGround },
+  /** rules and dividers that carry meaning; hairlines use `border` */
+  structure: { light: atelier.structure, dark: atelier.nightStructure },
   border: { light: atelier.line, dark: atelier.nightLine },
-  'border-strong': { light: atelier.muted, dark: atelier.nightLineStrong },
-  /** Mid sage: holds 3:1 on the travertine page and on the kit's night controls (ink-950). */
-  focus: { light: atelier.sageFocus, dark: atelier.nightSageLink },
+  /** field and outline-button edges */
+  'border-strong': { light: atelier.edge, dark: atelier.nightEdge },
+} as const satisfies Partial<RoleMap>;
+
+/**
+ * Three ways to give the action and the selection their own colours, shot on
+ * the labs direction routes (`/labs/directions/<ink|sage|walnut>`, Home,
+ * Product and Checkout, light and dark) and compared in
+ * docs/design/ui-pass/ROLE-MAPS.md. Each map owns one CTA colour, shown only on
+ * a view's primary action, and one accent, used for the selected state and the
+ * focus ring. `ROLE_MAP` names the one `semantic` uses; the other two stay so
+ * the labs routes can still render them and contrast.test.ts keeps proving
+ * them.
+ */
+export const roleMaps = {
+  /** Ink CTA, sage selection. In dark the CTA turns to a paper face with ink type. */
+  ink: {
+    ...neutralRoles,
+    cta: { light: atelier.ink, dark: atelier.nightText },
+    'cta-pressed': { light: atelier.inkPressed, dark: atelier.nightTextPressed },
+    'on-cta': { light: atelier.paper, dark: atelier.nightGround },
+    accent: { light: atelier.sageLeaf, dark: atelier.nightSageLeaf },
+    'accent-pressed': { light: atelier.sageLeafPressed, dark: atelier.nightSageLeafPressed },
+    'on-accent': { light: atelier.paper, dark: atelier.nightGround },
+    focus: { light: atelier.sageFocus, dark: atelier.nightSageLeaf },
+  },
+  /** Sage wool CTA (the W1 hue, now on one job), brushed-brass selection. */
+  sage: {
+    ...neutralRoles,
+    cta: { light: atelier.sage, dark: atelier.nightSage },
+    'cta-pressed': { light: atelier.sagePressed, dark: atelier.nightSagePressed },
+    'on-cta': { light: atelier.paper, dark: atelier.nightGround },
+    accent: { light: atelier.brass, dark: atelier.nightBrass },
+    'accent-pressed': { light: atelier.brassPressed, dark: atelier.nightBrassPressed },
+    'on-accent': { light: atelier.paper, dark: atelier.nightGround },
+    focus: { light: atelier.brassFocus, dark: atelier.nightBrass },
+  },
+  /** Walnut CTA (oak after dark), slate-blue selection. */
+  walnut: {
+    ...neutralRoles,
+    cta: { light: atelier.walnut, dark: atelier.nightOak },
+    'cta-pressed': { light: atelier.walnutPressed, dark: atelier.nightOakPressed },
+    'on-cta': { light: atelier.paper, dark: atelier.nightGround },
+    accent: { light: atelier.slate, dark: atelier.nightSlate },
+    'accent-pressed': { light: atelier.slatePressed, dark: atelier.nightSlatePressed },
+    'on-accent': { light: atelier.paper, dark: atelier.nightGround },
+    focus: { light: atelier.slateFocus, dark: atelier.nightSlate },
+  },
+} as const satisfies Record<string, RoleMap>;
+
+export type RoleMapId = keyof typeof roleMaps;
+
+/** The map `semantic` ships (docs/design/ui-pass/ROLE-MAPS.md, "Decision"). */
+export const ROLE_MAP = 'ink' satisfies RoleMapId;
+
+/** The semantic colour roles; every value is a `{ light, dark }` pair. */
+export const semantic = {
+  ...roleMaps[ROLE_MAP],
   success: { light: leaf[800], dark: brand.leaf },
   'on-success': { light: palette.white, dark: brand.night },
   danger: { light: apple[700], dark: apple[300] },
@@ -398,28 +497,44 @@ export const minHeights = {
 } as const;
 
 /**
- * Corners. The kit is square: every step of the Tailwind radius scale is 0, so
- * `rounded-md`, `rounded-card` and friends draw square corners, and the neon
- * shapes (corner cuts, cornices) carry the silhouette. Rounding is opt-in:
- * components take a `rounded` prop that applies `rounded-soft`. `full` stays
- * a circle for the few things that are round on purpose (status dots, loader
- * pills, the donut).
+ * Corners: softly rounded, never pill-shaped (UI pass decision 2). 0.625rem
+ * (10px) is the ceiling, so every step from `lg` up, and the legacy `card`,
+ * `sheet` and `soft` names, resolve to it and no class can draw a larger
+ * corner. `full` is a circle, kept for avatars, the switch track, status dots
+ * and loaders. A nested corner takes the outer radius minus the padding
+ * between the two edges; two equal radii are never stacked.
  */
 export const radius = {
-  xs: '0px',
-  sm: '0px',
-  md: '0px',
-  lg: '0px',
-  xl: '0px',
-  '2xl': '0px',
-  '3xl': '0px',
-  '4xl': '0px',
-  card: '0px',
-  sheet: '0px',
-  /** The opt-in rounding behind every component's `rounded` prop. */
+  xs: '0.125rem',
+  sm: '0.25rem',
+  md: '0.5rem',
+  lg: '0.625rem',
+  xl: '0.625rem',
+  '2xl': '0.625rem',
+  '3xl': '0.625rem',
+  '4xl': '0.625rem',
+  card: '0.625rem',
+  sheet: '0.625rem',
   soft: '0.625rem',
   full: '9999px',
 } as const;
+
+/**
+ * The radius each kind of component takes. W2 points the kit at these
+ * through `rounded-<step>` classes; they are named here so the mapping has one
+ * source. Emitted as `--radius-<role>` (utility `rounded-<role>`).
+ */
+export const radiusRoles = {
+  /** Button, IconButton, TextField, Textarea, Select, SearchBar, SegmentedControl, Menu item, Badge, chip */
+  control: radius.md,
+  /** Image, Photo, Card, EditorialCard, product tile, DataTable shell, Toast */
+  media: radius.lg,
+  /** Dialog, Modal, BottomSheet top corners, Bento tile, hero media, Lightbox */
+  surface: radius.lg,
+} as const;
+
+/** The largest corner any radius token may draw, other than `full`. */
+export const RADIUS_CEILING_REM = 0.625;
 
 // Neon elevation (NeonBlade): a soft royal-blue glow instead of a grey drop.
 // `glow-*` are the hero glows for focused or featured surfaces.

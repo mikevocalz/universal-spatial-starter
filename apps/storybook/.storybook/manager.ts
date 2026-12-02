@@ -2,42 +2,42 @@ import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming/create';
 
 // Storybook chrome for the @acme/ui kit. Colours copy the light column of
-// `semantic` and `atelier` in packages/theme/tokens.ts (travertine, paper,
-// well, ink, muted, sage). The manager bundle is built apart from the preview,
+// `semantic` and `atelier` in packages/theme/tokens.ts (the ink role map:
+// paper, white, stone, line, ink, muted, sage leaf). The manager bundle is built apart from the preview,
 // so they are literals here rather than imports; change them with tokens.ts.
 const kitTheme = create({
   base: 'light',
   brandTitle: 'ATELIER',
 
-  colorPrimary: '#4F6046',
-  colorSecondary: '#4A5A42',
+  colorPrimary: '#1A1C19',
+  colorSecondary: '#4F6A43',
 
-  appBg: '#F3F2EE',
+  appBg: '#F8F7F4',
   appContentBg: '#FFFFFF',
-  appPreviewBg: '#F3F2EE',
-  appBorderColor: '#D6D4CC',
-  appBorderRadius: 0,
+  appPreviewBg: '#F8F7F4',
+  appBorderColor: '#DCD8CF',
+  appBorderRadius: 10,
 
   fontBase: "'Archivo', system-ui, -apple-system, sans-serif",
 
-  textColor: '#1B1E1A',
-  textMutedColor: '#585E55',
-  textInverseColor: '#F7F8F4',
+  textColor: '#1A1C19',
+  textMutedColor: '#5C6058',
+  textInverseColor: '#F8F7F4',
 
   barBg: '#FFFFFF',
-  barTextColor: '#585E55',
-  barSelectedColor: '#4A5A42',
-  barHoverColor: '#4F6046',
+  barTextColor: '#5C6058',
+  barSelectedColor: '#4F6A43',
+  barHoverColor: '#1A1C19',
 
   buttonBg: '#FFFFFF',
-  buttonBorder: '#D6D4CC',
-  booleanBg: '#E4E2DC',
-  booleanSelectedBg: '#4F6046',
+  buttonBorder: '#DCD8CF',
+  booleanBg: '#E8E5DE',
+  booleanSelectedBg: '#1A1C19',
 
   inputBg: '#FFFFFF',
-  inputBorder: '#D6D4CC',
-  inputTextColor: '#1B1E1A',
-  inputBorderRadius: 0,
+  inputBorder: '#6E6A62',
+  inputTextColor: '#1A1C19',
+  inputBorderRadius: 8,
 });
 
 addons.setConfig({ theme: kitTheme });

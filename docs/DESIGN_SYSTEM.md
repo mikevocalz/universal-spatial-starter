@@ -1,14 +1,16 @@
 # ATELIER design system
 
-Status: W1 set the ATELIER direction, Index (docs/design/DIRECTIONS.md): cool travertine grounds, sage-black ink, sage wool as the one accent, and Archivo at two widths. `packages/theme/tokens.ts` is the only source of colour, type, space and motion values; `theme.css` and `theme-native.css` are generated from it by `node packages/theme/build-css.mjs`. The starter's hue families (`orange`, `royal`, `carolina`, `leaf`, `apple`) stay for the kit's tone presets, charts and status colours; ATELIER screens read the semantic roles.
+Status: W1 set the ATELIER direction, Index (docs/design/DIRECTIONS.md), and Archivo at two widths. The UI pass W1 (decisions 2 and 4) rounded the radius scale and split the colour roles: a paper page, white raised surfaces, stone image wells, ink type, an ink CTA and a sage accent kept for selection and focus (docs/design/ui-pass/ROLE-MAPS.md). `packages/theme/tokens.ts` is the only source of colour, type, space and motion values; `theme.css` and `theme-native.css` are generated from it by `node packages/theme/build-css.mjs`. The starter's hue families (`orange`, `royal`, `carolina`, `leaf`, `apple`) stay for the kit's tone presets, charts and status colours; ATELIER screens read the semantic roles.
 
 Every colour pair a component draws is measured in `packages/theme/contrast.ts` (law 10: a token without a measurement does not exist). `docs/design/CONTRAST.md` has the full table.
+
+`pnpm verify:colour` (`tooling/verify-colour.mjs`) reports every colour literal outside `packages/theme`: hex, and `rgb()`, `hsl()`, `oklch()` and the other CSS colour functions. It runs in `pnpm check` against a recorded baseline keyed on path, rule and line text: a new or moved literal fails, and so does a fixed one until the baseline is rewritten with `--write-baseline`.
 
 ## Principles
 
 - Semantic roles before raw steps. Components read `bg`, `surface-raised`, `text`, `text-muted`, `cta`, `accent`, `border`, `focus`, `danger` and the rest of `semantic`. A raw step such as `orange-700` appears only in the token file or a measured tone table.
 - The app follows the system setting (decision 12), and both schemes are designed: every semantic token is a `{ light, dark }` pair, emitted as `light-dark()` on web and as Uniwind theme blocks on native. Neither forces the other: `apps/mobile/app/_layout.tsx` and `apps/web/app/Document.tsx` both start on `system`.
-- Square corners. Every step of the Tailwind radius scale is 0. `rounded-soft` (0.625rem) is opt-in through a component's `rounded` prop, and `full` stays a circle for status dots and loaders.
+- Softly rounded corners, never pills. 0.625rem (10px) is the ceiling; see "Radius" below.
 - No glow. `glow` and `glow-hot` are fully transparent in both schemes; the kit's neon shadows draw nothing in ATELIER.
 
 ## Colour
@@ -17,11 +19,11 @@ Every colour pair a component draws is measured in `packages/theme/contrast.ts` 
 
 Five hue families, each an 11-step scale (50 to 950) built around its 500 anchor: `orange`, `royal`, `carolina`, `leaf`, `apple`. Two neutrals: `silver` (cool light greys) and `ink` (white `#F8F8F8` down to the night keyline `#00041C`).
 
-`atelier` holds ATELIER's own steps, named for what they are: `travertine` (light ground), `paper` (raised), `well` (the packshot seamless), `line`, `ink`, `inkSoft`, `muted`, `sage`, `sageDeep`, `sagePressed`, `sageFocus`, `linen` (text on sage), and the `night*` steps for the dark scheme.
+`atelier` holds ATELIER's own steps, named for what they are: `paper` (the page), `white` (raised surfaces), `stone` (image wells and sunken rows), `well` (the configurator's ground plane), `line` (hairlines), `structure` (rules that carry meaning), `edge` (field and outline-button edges), `ink`, `inkPressed`, `inkSoft`, `muted`, `linen`, the hue steps the three role maps draw on (`sage*`, `brass*`, `walnut*`, `slate*`), and the `night*` steps for the dark scheme. The dark steps are a warm charcoal ramp of their own: raised surfaces get lighter after dark, and nothing is a light step inverted.
 
 ### `stone`
 
-A cool, slightly blue-grey neutral for light surfaces. Ten steps.
+A cool, slightly blue-grey neutral the kit's stories and neon facades use. ATELIER's own page, wells and hairlines are `atelier` steps; the roles below are the stone steps' original jobs, kept for the kit. Ten steps.
 
 | Step | Hex | Role |
 | --- | --- | --- |
@@ -39,23 +41,33 @@ A cool, slightly blue-grey neutral for light surfaces. Ten steps.
 
 ### Semantic roles
 
-| Role | Light | Dark |
-| --- | --- | --- |
-| `bg`, `surface` | travertine `#F3F2EE` | night ground `#121411` |
-| `surface-raised` | paper `#FFFFFF` | `#1B1E1A` |
-| `surface-sunken` | well `#E4E2DC` | `#0B0C0A` |
-| `text` | ink `#1B1E1A` | `#ECEAE4` |
-| `text-muted` | muted `#585E55` | `#A3A99E` |
-| `text-secondary` | inkSoft `#3F453C` | `#C9CCC2` |
-| `cta` / `on-cta` | sage `#4F6046` / linen `#F7F8F4` | `#A9BE9A` / `#121411` |
-| `accent` | sageDeep `#4A5A42` | `#B5C9A6` |
-| `focus` | sageFocus `#66795B` | `#B5C9A6` |
-| `border` / `border-strong` | `#D6D4CC` / muted | `#2E322B` / `#8A9184` |
-| `danger` | `apple-700` | `apple-300` |
-| `success` | `leaf-800` | brand leaf |
-| `info` | `carolina-800` | carolina |
+`semantic` is the ink role map (`roleMaps.ink`, picked by `ROLE_MAP` in `tokens.ts`) plus the status and tone tokens every map shares.
 
-One filled action per screen, in `cta`. Links and the selected ring use `accent`. `focus` is a mid sage so it holds 3:1 on the travertine page and on the kit's night controls (`ink-950`) alike.
+| Role | Job | Light | Dark |
+| --- | --- | --- | --- |
+| `bg`, `surface` | the page | paper `#F8F7F4` | night ground `#161714` |
+| `surface-raised` | panels, summary cards, the selected row | white `#FFFFFF` | `#1F211D` |
+| `surface-sunken` | image wells, pressed rows | stone `#E8E5DE` | `#0E0F0D` |
+| `text` | type | ink `#1A1C19` | `#EDEBE5` |
+| `text-muted` | captions, notes | `#5C6058` | `#A9ADA3` |
+| `text-secondary` | quiet chips | `#3D413A` | `#CBCDC4` |
+| `primary` | display headings that used the old action hue; now ink | ink | `#EDEBE5` |
+| `cta` / `on-cta` | the one primary action of a view | ink / paper | paper face `#EDEBE5` / `#161714` |
+| `accent` | the selected state | sage leaf `#4F6A43` | `#A9C49A` |
+| `focus` | the focus ring | `#617C54` | `#A9C49A` |
+| `border` | hairlines and dividers | `#DCD8CF` | `#343730` |
+| `structure` | rules that carry meaning | `#7D796F` | `#7E8278` |
+| `border-strong` | field and outline-button edges | `#6E6A62` | `#8E9288` |
+| `danger` | errors | `apple-700` | `apple-300` |
+| `success` | done states | `leaf-800` | brand leaf |
+| `info` | notices | `carolina-800` | carolina |
+
+Rules:
+
+- The paper page is lighter than the stone wells, and white raised surfaces sit above the page in light; in dark the raised step is the lighter one. `contrast.test.ts` checks both orderings for every map.
+- `cta` paints one control per view: its primary action. Everything else is an outline or a text action in `text`.
+- `accent` marks what is chosen (a selected cloth, a held delivery window) and, as `focus`, where the keyboard is. It is not a link colour; links are `text` with an underline.
+- Hairlines use `border`. A rule that separates meaning (a section boundary a reader needs) uses `structure`, which holds 3:1 on every surface.
 
 ### Tone presets
 
@@ -78,33 +90,33 @@ Method: WCAG 2.2 relative luminance, as in `packages/theme/contrast.ts`. `node p
 
 | Pair | Mode | Foreground | Background | Ratio | Role (min) | Result | Where used |
 |---|---|---|---|---:|---|---|---|
-| orange ghost label on page | light | `tone-orange-text` #884300 | `bg` #F3F2EE | 6.58 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| orange ghost label on page | dark | `tone-orange-text` #FD9D40 | `bg` #121411 | 8.88 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| orange ghost label on hover tint | light | `tone-orange-text` #884300 | `surface-sunken + orange-500/15` #E8D3BB | 5.06 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| orange ghost label on hover tint | dark | `tone-orange-text` #FD9D40 | `surface-sunken + orange-500/15` #2F1D09 | 7.75 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| royal ghost label on page | light | `tone-royal-text` #003FB6 | `bg` #F3F2EE | 7.86 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| royal ghost label on page | dark | `tone-royal-text` #80ACFC | `bg` #121411 | 8.14 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| royal ghost label on hover tint | light | `tone-royal-text` #003FB6 | `surface-sunken + royal-500/15` #C2CDE0 | 5.50 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| royal ghost label on hover tint | dark | `tone-royal-text` #80ACFC | `surface-sunken + royal-500/15` #09172E | 7.84 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| carolina ghost label on page | light | `tone-carolina-text` #295D8E | `bg` #F3F2EE | 6.15 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| carolina ghost label on page | dark | `tone-carolina-text` #78BEF4 | `bg` #121411 | 9.23 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| carolina ghost label on hover tint | light | `tone-carolina-text` #295D8E | `surface-sunken + carolina-500/15` #CDD9DF | 4.79 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| carolina ghost label on hover tint | dark | `tone-carolina-text` #78BEF4 | `surface-sunken + carolina-500/15` #15232D | 7.97 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| leaf ghost label on page | light | `tone-leaf-text` #225E1F | `bg` #F3F2EE | 6.97 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| leaf ghost label on page | dark | `tone-leaf-text` #6FC26B | `bg` #121411 | 8.47 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| leaf ghost label on hover tint | light | `tone-leaf-text` #225E1F | `surface-sunken + leaf-500/15` #CBDAC4 | 5.35 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| leaf ghost label on hover tint | dark | `tone-leaf-text` #6FC26B | `surface-sunken + leaf-500/15` #132411 | 7.44 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| apple ghost label on page | light | `tone-apple-text` #AE0000 | `bg` #F3F2EE | 6.70 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| apple ghost label on page | dark | `tone-apple-text` #FA4040 | `bg` #121411 | 5.18 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| apple ghost label on hover tint | light | `tone-apple-text` #AE0000 | `surface-sunken + apple-500/15` #E7C0BB | 4.52 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| apple ghost label on hover tint | dark | `tone-apple-text` #FA4040 | `surface-sunken + apple-500/15` #2F0A09 | 5.03 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| brick ghost label on page | light | `tone-brick-text` #602F00 | `bg` #F3F2EE | 9.85 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| brick ghost label on page | dark | `tone-brick-text` #FEBE80 | `bg` #121411 | 11.37 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
-| brick ghost label on hover tint | light | `tone-brick-text` #602F00 | `surface-sunken + orange-800/25` #CDBAA5 | 5.87 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
-| brick ghost label on hover tint | dark | `tone-brick-text` #FEBE80 | `surface-sunken + orange-800/25` #2A1A08 | 10.33 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| orange ghost label on page | light | `tone-orange-text` #884300 | `bg` #F8F7F4 | 6.88 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| orange ghost label on page | dark | `tone-orange-text` #FD9D40 | `bg` #161714 | 8.63 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| orange ghost label on hover tint | light | `tone-orange-text` #884300 | `surface-sunken + orange-500/15` #EBD5BD | 5.20 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| orange ghost label on hover tint | dark | `tone-orange-text` #FD9D40 | `surface-sunken + orange-500/15` #321F0B | 7.53 | text (4.5) | pass | `packages/ui/preset/tones.ts:123`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| royal ghost label on page | light | `tone-royal-text` #003FB6 | `bg` #F8F7F4 | 8.21 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| royal ghost label on page | dark | `tone-royal-text` #80ACFC | `bg` #161714 | 7.91 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| royal ghost label on hover tint | light | `tone-royal-text` #003FB6 | `surface-sunken + royal-500/15` #C5D0E2 | 5.65 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| royal ghost label on hover tint | dark | `tone-royal-text` #80ACFC | `surface-sunken + royal-500/15` #0C1A30 | 7.65 | text (4.5) | pass | `packages/ui/preset/tones.ts:131`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| carolina ghost label on page | light | `tone-carolina-text` #295D8E | `bg` #F8F7F4 | 6.43 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| carolina ghost label on page | dark | `tone-carolina-text` #78BEF4 | `bg` #161714 | 8.97 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| carolina ghost label on hover tint | light | `tone-carolina-text` #295D8E | `surface-sunken + carolina-500/15` #D0DCE1 | 4.92 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| carolina ghost label on hover tint | dark | `tone-carolina-text` #78BEF4 | `surface-sunken + carolina-500/15` #17262F | 7.73 | text (4.5) | pass | `packages/ui/preset/tones.ts:138`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| leaf ghost label on page | light | `tone-leaf-text` #225E1F | `bg` #F8F7F4 | 7.29 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| leaf ghost label on page | dark | `tone-leaf-text` #6FC26B | `bg` #161714 | 8.23 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| leaf ghost label on hover tint | light | `tone-leaf-text` #225E1F | `surface-sunken + leaf-500/15` #CFDDC5 | 5.49 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| leaf ghost label on hover tint | dark | `tone-leaf-text` #6FC26B | `surface-sunken + leaf-500/15` #152714 | 7.22 | text (4.5) | pass | `packages/ui/preset/tones.ts:145`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| apple ghost label on page | light | `tone-apple-text` #AE0000 | `bg` #F8F7F4 | 7.00 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| apple ghost label on page | dark | `tone-apple-text` #FA4040 | `bg` #161714 | 5.03 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| apple ghost label on hover tint | light | `tone-apple-text` #AE0000 | `surface-sunken + apple-500/15` #EAC3BD | 4.65 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| apple ghost label on hover tint | dark | `tone-apple-text` #FA4040 | `surface-sunken + apple-500/15` #310D0B | 4.93 | text (4.5) | pass | `packages/ui/preset/tones.ts:153`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| brick ghost label on page | light | `tone-brick-text` #602F00 | `bg` #F8F7F4 | 10.30 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| brick ghost label on page | dark | `tone-brick-text` #FEBE80 | `bg` #161714 | 11.05 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/cards/CardSlider.shared.tsx:33` |
+| brick ghost label on hover tint | light | `tone-brick-text` #602F00 | `surface-sunken + orange-800/25` #D0BDA7 | 6.03 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
+| brick ghost label on hover tint | dark | `tone-brick-text` #FEBE80 | `surface-sunken + orange-800/25` #2D1C0A | 10.07 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/Button.tsx:73`, `packages/ui/IconButton.tsx:79`, `packages/ui/Button.tsx:132`; tint layer fades in on group-hover; measured on the sunken page surface |
 | disabled ghost label on page | both | `ink-400` #90929C | `stone-50` #F3F4F4 | 2.81 | disabled (0) | exempt | `packages/ui/Button.tsx:48`, `packages/ui/IconButton.tsx:79`; inactive control: aria-disabled, no press handler |
-| field error message on page | light | `danger` #AE0000 | `bg` #F3F2EE | 6.70 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
-| field error message on page | dark | `danger` #FC8080 | `bg` #121411 | 7.53 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
+| field error message on page | light | `danger` #AE0000 | `bg` #F8F7F4 | 7.00 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
+| field error message on page | dark | `danger` #FC8080 | `bg` #161714 | 7.32 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
 | light page: mono-black on stone-50 | both | `mono-black` #000000 | `stone-50` #F3F4F4 | 19.06 | text (4.5) | pass | token contract |
 | light page: mono-black on stone-100 | both | `mono-black` #000000 | `stone-100` #EBECED | 17.75 | text (4.5) | pass | token contract |
 | light page: mono-black on white | both | `mono-black` #000000 | `white` #FFFFFF | 21.00 | text (4.5) | pass | token contract |
@@ -124,7 +136,7 @@ Method: WCAG 2.2 relative luminance, as in `packages/theme/contrast.ts`. `node p
 | light page: danger apple-600 on stone-100 | both | `apple-600` #D50000 | `stone-100` #EBECED | 4.64 | text (4.5) | pass | token contract |
 | light page: success leaf-700 on stone-100 | both | `leaf-700` #2C7A29 | `stone-100` #EBECED | 4.53 | text (4.5) | pass | token contract |
 | light page: info carolina-800 on stone-100 | both | `carolina-800` #295D8E | `stone-100` #EBECED | 5.82 | text (4.5) | pass | token contract |
-| light page: hairline stone-200 on page | both | `stone-200` #D2D4D6 | `stone-50` #F3F4F4 | 1.35 | decorative (0) | exempt | `packages/theme/tokens.ts:148`; `border` on light: dividers and frames around controls whose label identifies them |
+| light page: hairline stone-200 on page | both | `stone-200` #D2D4D6 | `stone-50` #F3F4F4 | 1.35 | decorative (0) | exempt | `packages/theme/tokens.ts:75`; stone-200 hairline on the kit stories (docs/DESIGN_SYSTEM.md stone); ATELIER borders use the `border` role |
 | light page: keyline stone-400 on page | both | `stone-400` #9A9EA2 | `stone-50` #F3F4F4 | 2.45 | decorative (0) | exempt | `packages/theme/tokens.ts:75`; decorative keylines (docs/DESIGN_SYSTEM.md stone-400); no information |
 
 <!-- contrast:design-system-pairs:end -->
@@ -172,6 +184,25 @@ Sentence case everywhere, including buttons. Nothing is set below 13 pt. `type-s
 - Weights and sizes: card 400 at 16 px, product page 500 at 24 px, bag line 18 px, bag subtotal 600 at 30 px. "From" leads a base price until the variant is chosen.
 - Dimensions print in centimetres through `formatDimensions` ("W 290 × D 130 × H 70 cm"), with tabular figures where they align in a list.
 - Timers and counts use tabular figures too (`fontVariant: ['tabular-nums']` on native).
+
+## Radius
+
+Softly rounded, never pill-shaped (UI pass decision 2). The scale lives in `radius` in `tokens.ts`, and the role a component plays picks its step from `radiusRoles`:
+
+| Token | Value | Used by |
+| --- | --- | --- |
+| `rounded-xs` | 0.125rem | hairline marks |
+| `rounded-sm` | 0.25rem | small inner corners |
+| `rounded-md`, `rounded-control` | 0.5rem (8px) | Button, IconButton, TextField, Textarea, Select, SearchBar, SegmentedControl, Menu item, Badge, chip |
+| `rounded-lg`, `rounded-media` | 0.625rem (10px) | Image, Photo, Card, EditorialCard, product tile, DataTable shell, Toast |
+| `rounded-surface` | 0.625rem (10px) | Dialog, Modal, BottomSheet top corners, Bento tile, hero media, Lightbox |
+| `rounded-xl` to `rounded-4xl`, `rounded-card`, `rounded-sheet`, `rounded-soft` | 0.625rem | legacy names, held at the ceiling |
+| `rounded-full` | circle | Avatar, Switch track, status dot, loader only |
+
+- 10px is the ceiling. Every step from `lg` up resolves to it, so no class can draw a larger corner, and `contrast.test.ts` fails if a token goes over.
+- Nested corners: the inner radius is the outer radius minus the padding between the two edges. Two equal radii are never stacked.
+- Bottom sheets take `rounded-surface` on their top corners. `theme.css` overrides the 16px @expo/ui inlines on its web sheet panel to keep it at the ceiling.
+- `pnpm verify:radius` (`tooling/verify-radius.mjs`) reports `rounded-none`, arbitrary `rounded-[…]` and `rounded-(--var)` values, `rounded-full` outside Avatar, Switch, StatusDot, LoadingSkeleton and the `progress/` loaders, `borderRadius` style keys (plain, quoted, computed or assigned) and `border-radius` in CSS, SVG, MDX or JS strings outside `packages/theme` and `packages/ui`, SVG `<rect rx>`, and ATELIER routes importing `packages/ui/neon`. It runs in `pnpm check` against the same kind of location-keyed baseline as the colour gate; `--strict` fails on any finding at all.
 
 ## Space and layout
 

@@ -18,7 +18,7 @@
 import { writeFileSync } from 'node:fs';
 import {
   palette, semantic, fontFamilies, typeScale, typeRamp, contentWidths,
-  radius, shadows, zIndex, motion, motionTokens, breakpoints,
+  radius, radiusRoles, roleMaps, shadows, zIndex, motion, motionTokens, breakpoints,
   leading, minHeights, pageMotion, kineticMotion,
 } from './tokens.ts';
 
@@ -67,7 +67,7 @@ const sharedThemeTokens = () => {
     out.push(`  --min-height-${name}: ${value};`);
   }
 
-  for (const [name, value] of Object.entries(radius)) {
+  for (const [name, value] of Object.entries({ ...radius, ...radiusRoles })) {
     out.push(`  --radius-${name}: ${value};`);
   }
   for (const [name, value] of Object.entries(shadows)) {
@@ -175,16 +175,14 @@ web.push(`
    fill or theme it. Stylesheet !important beats the inline styles. */
 [data-vaul-drawer] {
   background-color: var(--color-surface-raised) !important;
-  /* Square like the rest of the kit; vaul rounds its top corners inline. */
-  border-radius: 0 !important;
 }
-[data-vaul-handle],
-[data-expo-ui-bottom-sheet],
-[data-expo-ui-bottom-sheet-panel],
-[data-expo-ui-bottom-sheet-handle],
-[data-expo-ui-bottom-sheet-panel] > *,
-[data-expo-ui-bottom-sheet-panel] > * > * {
-  border-radius: 0 !important;
+/* Sheet top corners take the large-surface radius. @expo/ui inlines 16px on
+   the panel (build/web/BottomSheetDialog.js, styles.sheet), above the 10px
+   ceiling, so the stylesheet has to outrank the inline style. */
+[data-vaul-drawer],
+[data-expo-ui-bottom-sheet-panel] {
+  border-top-left-radius: var(--radius-surface) !important;
+  border-top-right-radius: var(--radius-surface) !important;
 }
 [data-vaul-drawer] > div:last-child {
   flex: 1;
@@ -227,4 +225,21 @@ native.push('');
 
 writeFileSync(new URL('./theme-native.css', import.meta.url), native.join('\n'));
 
-console.log('theme.css + theme-native.css written');
+// ----------------------------------------------------------- role maps -----
+// role-maps.css: the three candidate role maps (tokens.ts `roleMaps`) as
+// scopes, imported only by the labs direction routes. A scope redeclares the
+// roles as literals at each scheme, the same approach as .scheme-dark above,
+// so the result does not depend on how light-dark() is lowered.
+
+const roleMapCss = [HEADER];
+for (const [id, map] of Object.entries(roleMaps)) {
+  const decls = (variant, indent) => Object.entries(map).map(([name, values]) => `${indent}--color-${name}: ${values[variant]};`);
+  const scope = `[data-role-map='${id}']`;
+  roleMapCss.push(`${scope} {`, ...decls('light', '  '), '}');
+  roleMapCss.push(`[data-theme='dark'] ${scope} {`, ...decls('dark', '  '), '}');
+  roleMapCss.push('@media (prefers-color-scheme: dark) {', `  [data-theme='system'] ${scope} {`, ...decls('dark', '    '), '  }', '}');
+  roleMapCss.push('');
+}
+writeFileSync(new URL('./role-maps.css', import.meta.url), roleMapCss.join('\n'));
+
+console.log('theme.css + theme-native.css + role-maps.css written');
