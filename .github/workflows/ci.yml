@@ -170,7 +170,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: swift --version
-      - run: swift test --package-path apps/mobile/modules/native-navigation
+      - run: swift test --package-path apps/mobile/modules/native-navigation/ios/Layout
 
   # Tree-shaking Phase 6 (docs/perf/BUNDLE-BASELINE.md, "CI guard"): production
   # builds of web, iOS and Android (and Storybook), sizes checked against

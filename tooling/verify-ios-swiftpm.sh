@@ -20,6 +20,21 @@ logs="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/atelier-ios-swiftpm"
 mkdir -p "$logs"
 xcodebuild -version | tee "$logs/xcode.log"
 
+# Match the SDK used by the simulator compile below. Runtime #available alone
+# cannot compile references to APIs absent from the selected SDK.
+simulator_sdk="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+if [[ ! "$simulator_sdk" =~ ^([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]]; then
+  echo "Unexpected iOS Simulator SDK version: $simulator_sdk" >&2
+  exit 1
+fi
+major="${BASH_REMATCH[1]}"
+minor="${BASH_REMATCH[2]}"
+export ATELIER_SPM_HAS_UIKIT_RESERVED_REGIONS=0
+if (( major > 27 || (major == 27 && minor >= 1) )); then
+  export ATELIER_SPM_HAS_UIKIT_RESERVED_REGIONS=1
+fi
+printf 'iOS Simulator SDK: %s; reserved regions: %s\n' "$simulator_sdk" "$ATELIER_SPM_HAS_UIKIT_RESERVED_REGIONS" | tee -a "$logs/xcode.log"
+
 # --no-install would skip Expo's SwiftPM conversion. Do not use it here.
 pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$logs/prebuild.log"
 markers=()

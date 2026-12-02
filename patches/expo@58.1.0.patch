@@ -1,0 +1,148 @@
+diff --git a/scripts/spm/plugin.js b/scripts/spm/plugin.js
+index f682356..4938743 100644
+--- a/scripts/spm/plugin.js
++++ b/scripts/spm/plugin.js
+@@ -104,6 +104,7 @@ const {
+ const { readPrebuiltMetadata } = require('./metadata');
+ const { readPodspecFacts } = require('./podspec');
+ const { scriptPhasesForModules } = require('./script-phases');
++const { NAME: WORKLETS_ADAPTER, RN_NAME: RN_WORKLETS, linkWorkletsAdapter } = require('./worklets-adapter');
+ 
+ const CORE_POD = 'ExpoModulesCore';
+ const CORE_PACKAGE = 'expo-modules-core';
+@@ -1139,15 +1140,52 @@ module.exports = function expoSpmPlugin(context) {
+   // Anything still uncovered has no xcframework and no way to be built from
+   // source. Report it and fail — dropping a module here would surface as a
+   // runtime "Cannot find native module" instead of a build error.
++  const gatedCompanions = indexGatedCompanions(metadata, records);
+   const summary = summarizeRecords(records, {
+     precompiled,
+     ...sourceModules,
+     react,
+     satisfiedDependencies,
+     autolinkConditions,
+-    gatedCompanions: indexGatedCompanions(metadata, records),
++    gatedCompanions,
+     autolinkGate,
+   });
++  const coreRoot = coreRecord?.identity.moduleRoot;
++  const companion = coreRoot == null
++    ? null
++    : gatedCompanions.get(path.resolve(coreRoot))?.find((entry) => entry.podName === WORKLETS_ADAPTER);
++  const rnDependency = autolinking?.dependencies?.[RN_WORKLETS];
++  // Do not build an extra runtime or mask a genuine registration failure.
++  const adapterAlreadyLinked = summary.productDependencies.some((dep) => dep.name === WORKLETS_ADAPTER);
++  if (rnDependency?.platforms?.ios != null && !adapterAlreadyLinked &&
++      (companion == null || !autolinkConditionMet(companion.autolinkWhen, autolinkGate))) {
++    throw pluginError({
++      what: `${WORKLETS_ADAPTER} metadata is missing for the autolinked ${RN_WORKLETS} dependency.`,
++      why: 'Without the source-only Expo companion, the Expo worklet provider is never registered.',
++      how: 'Restore the pinned Expo Modules Core metadata and regenerate iOS SwiftPM autolinking.',
++    });
++  }
++  const adapter = adapterAlreadyLinked ? null : linkWorkletsAdapter({
++    companion,
++    conditionMet: (condition) => autolinkConditionMet(condition, autolinkGate),
++    rnDependency,
++    coreRoot,
++    outputDir,
++    dumpManifest: passOptions.dumpManifest,
++    resolveHeaders: (name) => resolveHeadersStandIn(HEADERS_STAND_INS[name], precompiled, artifactCacheDir),
++    jsiHeadersPkgPath,
++    macrosPackageRoot: () => macrosPackageRoot(coreRoot),
++    react,
++    codegenPkgPath,
++  });
++  if (adapter != null) {
++    summary.packageDependencies.push(adapter.packageDep);
++    summary.productDependencies.push(...adapter.productDeps);
++    summary.leftOutCompanions = summary.leftOutCompanions.filter(
++      (entry) => entry.podName !== WORKLETS_ADAPTER || path.resolve(entry.moduleRoot) !== path.resolve(coreRoot)
++    );
++    console.log(`[expo-spm-plugin] source-only companion: ${WORKLETS_ADAPTER}`);
++  }
+   const logListed = (label, names) =>
+     console.log(`[expo-spm-plugin] ${label} (${names.length}): ${names.join(', ') || '—'}`);
+   logListed('built by an app build phase', jsiHeadersPkgPath != null ? [JSI_POD] : []);
+@@ -1268,7 +1306,7 @@ module.exports = function expoSpmPlugin(context) {
+     productDependencies: summary.productDependencies,
+     generatedSources,
+     flavoredFrameworks,
+-    watchPaths: watchPaths(identities, appTarget),
++    watchPaths: [...watchPaths(identities, appTarget), ...(adapter == null ? [] : [adapter.manifestPath])],
+     scriptPhases,
+   };
+ };
+diff --git a/scripts/spm/worklets-adapter.js b/scripts/spm/worklets-adapter.js
+new file mode 100644
+index 0000000..997da2e
+--- /dev/null
++++ b/scripts/spm/worklets-adapter.js
+@@ -0,0 +1,67 @@
++'use strict';
++
++const fs = require('fs');
++const path = require('path');
++const { emitDirectPackage, headersStandInsOf } = require('./direct');
++const { pluginError } = require('./diagnostics');
++
++const NAME = 'ExpoModulesWorkletsAdapter';
++const RN_NAME = 'react-native-worklets';
++const PRIVATE = 'EXWorkletsProvider+Private.h';
++
++function fail(what) {
++  throw pluginError({
++    what: `${NAME}: ${what}`,
++    why: 'The original Expo provider must be compiled against the matching Worklets runtime when RNWorklets is autolinked.',
++    how: 'Restore the pinned Expo and RNWorklets packages and regenerate iOS SwiftPM autolinking.',
++  });
++}
++
++function linkWorkletsAdapter({
++  companion, conditionMet, rnDependency, coreRoot, outputDir, dumpManifest, resolveHeaders,
++  jsiHeadersPkgPath, macrosPackageRoot, react, codegenPkgPath,
++}) {
++  if (!companion || !conditionMet(companion.autolinkWhen)) return null;
++  if (companion.podName !== NAME || companion.productName !== NAME ||
++      companion.autolinkWhen?.podName !== 'RNWorklets') fail('unexpected Expo companion metadata.');
++  if (!rnDependency?.root || !fs.existsSync(rnDependency.root) || rnDependency.platforms?.ios == null) {
++    fail(`the gated ${RN_NAME} dependency has no installed iOS root.`);
++  }
++  const rnAlias = path.join(outputDir, 'libs', 'RNWorklets');
++  if (!fs.existsSync(path.join(rnAlias, 'Package.swift')) ||
++      fs.realpathSync(rnAlias) !== fs.realpathSync(rnDependency.root)) {
++    fail('the canonical libs/RNWorklets alias is missing or references a different package.');
++  }
++  if (!react || !jsiHeadersPkgPath || !codegenPkgPath) {
++    fail('the app React, generated React or Expo JSI headers are missing.');
++  }
++  const moduleRoot = path.join(coreRoot, 'ios', 'WorkletsAdapter');
++  const manifestPath = path.join(moduleRoot, 'Package.swift');
++  for (const name of ['Package.swift', 'ExpoWorkletsBridgeProvider.h', 'ExpoWorkletsBridgeProvider.mm']) {
++    if (!fs.existsSync(path.join(moduleRoot, name))) fail(`the original source package is missing ${name}.`);
++  }
++  const { manifest } = dumpManifest(moduleRoot, NAME);
++  if (manifest.name !== NAME || manifest.products?.length !== 1 ||
++      manifest.products[0].name !== NAME) fail(`the original companion must export only ${NAME}.`);
++  const standIns = headersStandInsOf(manifest);
++  if (!standIns.includes('ExpoModulesCoreHeaders') || !standIns.includes('ExpoModulesWorkletsHeaders')) {
++    fail('the source manifest does not reference the matching Expo Core and Worklets interfaces.');
++  }
++  const headersXCFrameworks = Object.fromEntries(standIns.map((name) => [name, resolveHeaders(name)]));
++  const privateSource = path.join(coreRoot, 'ios', 'Worklets', PRIVATE);
++  if (!fs.existsSync(privateSource)) fail('the original private provider header is missing.');
++  const original = fs.readFileSync(privateSource);
++  for (const slice of ['ios-arm64', 'ios-arm64_x86_64-simulator']) {
++    const header = path.join(headersXCFrameworks.ExpoModulesWorkletsHeaders, slice, 'Headers', 'ExpoModulesWorklets', PRIVATE);
++    if (!fs.existsSync(header) || !original.equals(fs.readFileSync(header))) {
++      fail(`the ${slice} Worklets interface does not contain the original private provider header.`);
++    }
++  }
++  const { ok } = emitDirectPackage({
++    moduleRoot, packageName: NAME, outDir: path.join(outputDir, 'expo'), headersXCFrameworks,
++    jsiHeadersPkgPath, macrosPackageRoot: macrosPackageRoot(), react, codegenPkgPath, manifest,
++  });
++  return { ...ok, manifestPath };
++}
++
++module.exports = { NAME, RN_NAME, linkWorkletsAdapter };

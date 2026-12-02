@@ -482,6 +482,10 @@ patchedDependencies:
   react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch
   '@medusajs/js-sdk@2.23.1': patches/@medusajs__js-sdk@2.23.1.patch
   # SwiftPM backports preserve the pinned Expo SDK 58 compatibility matrix.
+  '@expo/ui@58.0.30': patches/@expo__ui@58.0.30.patch
+  expo-application@58.1.2: patches/expo-application@58.1.2.patch
+  expo@58.1.0: patches/expo@58.1.0.patch
+  expo-modules-core@58.2.0: patches/expo-modules-core@58.2.0.patch
   # Remove when Expo's bundled versions include the upstream manifests.
   react-native-gesture-handler@3.3.0: patches/react-native-gesture-handler@3.3.0.patch
   react-native-svg@15.16.0: patches/react-native-svg@15.16.0.patch

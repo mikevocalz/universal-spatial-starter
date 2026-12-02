@@ -31,6 +31,6 @@ Pod::Spec.new do |s|
   }
 
   s.source_files = '**/*.swift'
-  # The XCTest target belongs to ../Package.swift (`swift test`), not the app.
-  s.exclude_files = 'Tests/**/*'
+  # The standalone layout test package is not an app source.
+  s.exclude_files = 'Layout/Package.swift', 'Layout/Tests/**/*'
 end
