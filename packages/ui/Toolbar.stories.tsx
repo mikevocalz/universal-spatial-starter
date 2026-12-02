@@ -58,3 +58,18 @@ export const Presets: Story = {
     </View>
   ),
 };
+
+/** States: title only, title with leading and actions, actions only. A toolbar has no empty, loading or error state. */
+export const States: Story = {
+  render: () => (
+    <View className="gap-4">
+      <Toolbar title="Repertoire" />
+      <Toolbar
+        title="Repertoire"
+        leading={<IconButton icon={<ChevronLeft size={20} className="text-ink-50" />} variant="ghost" aria-label="Back" onPress={() => {}} />}
+        actions={<Button title="Add" size="sm" onPress={() => {}} />}
+      />
+      <Toolbar actions={<Button title="Done" variant="ghost" size="sm" onPress={() => {}} />} />
+    </View>
+  ),
+};

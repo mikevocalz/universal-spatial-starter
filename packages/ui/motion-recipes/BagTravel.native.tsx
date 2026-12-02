@@ -7,6 +7,7 @@ import { bagBumpMotion, bagTravelMotion } from './grammar.ts';
 import { KineticView, MeasuredView, measureWindow, type MeasuredViewRef } from './native-parts.native.tsx';
 import { motionRecipes, motionRecipesStore, type Flight } from './store.ts';
 import type { AddToBagOriginProps, BagCountAnchorProps } from './BagTravel.types.ts';
+import { STATUS_DOT_SHAPE } from '../StatusDot';
 
 export function AddToBagOrigin({ id, className, children }: AddToBagOriginProps) {
   const ref = useRef<MeasuredViewRef | null>(null);
@@ -51,7 +52,7 @@ function FlightToken({ flight, origin }: { flight: Flight; origin: Point }) {
   const motion = useMotion(definition, { autoplay: true, reducedMotion: 'system', onComplete: land });
   return (
     <KineticView motion={motion} target="token" className="absolute left-0 top-0">
-      <MeasuredView className="absolute -left-2 -top-2 size-4 rounded-full bg-accent" />
+      <MeasuredView className={`absolute -left-2 -top-2 size-4 ${STATUS_DOT_SHAPE} bg-accent`} />
     </KineticView>
   );
 }

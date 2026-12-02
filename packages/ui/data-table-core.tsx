@@ -34,7 +34,7 @@ const dataTable = /*#__PURE__*/ tv({
     titleBar: 'px-4 py-3',
     titleText: 'font-display text-lg',
     titlePlate: 'flex h-1.5',
-    headRow: 'border-b-2',
+    headRow: 'flex-row border-b-2',
     headCell: 'flex-1 p-3 text-left font-display text-xs',
     headButton: 'flex-row items-center gap-1.5',
     headLabel: 'font-display text-xs',
@@ -47,11 +47,11 @@ const dataTable = /*#__PURE__*/ tv({
     divider: 'border-r',
     empty: 'items-center p-8',
     emptyText: 'font-display text-sm',
-    skeleton: 'h-3 w-3/4',
+    skeleton: 'h-3 w-3/4 rounded-sm',
     corner: 'absolute flex h-4 w-4',
     pager: 'flex-row items-center justify-between gap-3 border-t-2 px-3 py-2',
     pagerText: 'text-xs',
-    pagerButton: 'min-h-11 justify-center border-2 px-3 disabled:opacity-40',
+    pagerButton: 'min-h-11 justify-center rounded-control border-2 px-3 disabled:opacity-40',
     pagerLabel: 'text-sm font-semibold',
     // Wide enough for the kit Checkbox each platform draws with its label
     // hidden: the 32 px neon box (web, PICO, Quest), the 48 dp Material box
@@ -241,7 +241,11 @@ export interface DataTableProps<T extends RowData> {
   loading?: boolean;
   /** Placeholder row count. Default 5. */
   loadingRows?: number;
-  /** Opt-in rounded corners (rounded-soft). Default false: square. */
+  /**
+   * Media radius on the shell (`rounded-media`, 10px), rows clipped to it.
+   * Default true. False is the square shell with the night cornice brackets,
+   * kept for the labs routes only.
+   */
   rounded?: boolean;
   className?: string;
 }
@@ -311,7 +315,7 @@ export function DataTableCore<T extends RowData>({
   emptyText = 'No rows yet',
   loading = false,
   loadingRows = 5,
-  className, rounded = false,
+  className, rounded = true,
 }: DataTableProps<T> & { parts: DataTableParts }) {
   const { View, MeasureView, Text, Pressable, ScrollView, Link, Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden, Checkbox } = parts;
   const server = mode?.kind === 'server' ? mode : undefined;
@@ -633,7 +637,7 @@ export function DataTableCore<T extends RowData>({
   );
 
   return (
-    <MeasureView onMeasure={onMeasure} className={classFor('root', s.root({ className: `${rounded ? 'rounded-soft overflow-hidden' : ''} ${className ?? ''} ${parts.host ? 'acme-admin acme-dt-' + surface : ''}` }))}>
+    <MeasureView onMeasure={onMeasure} className={classFor('root', s.root({ className: `${rounded ? 'rounded-media overflow-hidden' : ''} ${className ?? ''} ${parts.host ? 'acme-admin acme-dt-' + surface : ''}` }))}>
       {title ? (
         <View>
           <View className={classFor('titleBar', s.titleBar())}>
@@ -660,7 +664,7 @@ export function DataTableCore<T extends RowData>({
           </View>
         </View>
       ) : null}
-      {corners && surface === 'night'
+      {corners && surface === 'night' && !rounded
         ? CORNERS.map((pos) => <View key={pos} aria-hidden pointerEvents="none" className={`${classFor('corner', s.corner())} ${pos}`} />)
         : null}
     </MeasureView>

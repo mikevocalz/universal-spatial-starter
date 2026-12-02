@@ -4,6 +4,8 @@ import { Button } from './Button';
 import { View } from './tw';
 import { Calendar, Users } from './icons';
 import { PRESETS, PRESET_NAME } from './preset/presets';
+import { Photo } from './Photo';
+import { swatchImage } from '@acme/assets/images';
 
 const meta = {
   title: 'UI/EmptyState',
@@ -48,18 +50,16 @@ export const Presets: Story = {
 
 /**
  * `illustration` replaces the icon tile and skyline. The caller owns the
- * art's accessible name: here a drawn ring and dot labelled as an image.
+ * art's accessible name: here a catalog photograph with its alt text.
  */
 export const WithIllustration: Story = {
   args: {
     icon: undefined,
     illustration: (
-      <View role="img" aria-label="An empty orbit" className="size-40 items-center justify-center rounded-full border-8 border-royal-500">
-        <View className="size-8 rounded-full bg-white" />
-      </View>
+      <Photo image={swatchImage('travertine')} alt="Travertine, the stone the showroom floor is cut from" className="aspect-[3/2] w-full max-w-xs" sizes="320px" />
     ),
-    title: 'No one here yet',
-    description: 'Invite a friend to start one.',
+    title: 'Your wishlist is empty',
+    description: 'Save a piece from its page to find it here.',
   },
 };
 
@@ -74,4 +74,22 @@ export const WithoutIllustration: Story = {
     description: 'Ask again and we will send a new link.',
     action: <Button title="Ask again" size="md" onPress={() => {}} />,
   },
+};
+
+/** States: empty (the component's only job), with and without an action, and on a night section. Loading and error belong to LoadingSkeleton and Banner. */
+export const States: Story = {
+  render: () => (
+    <View className="gap-6 md:flex-row md:flex-wrap">
+      <EmptyState icon={<Calendar size={30} />} title="No consultations booked" />
+      <EmptyState
+        icon={<Users size={30} />}
+        title="No staff yet"
+        description="Add someone to the studio to see them here."
+        action={<Button title="Add staff" variant="outline" size="sm" onPress={() => {}} />}
+      />
+      <View className="scheme-dark rounded-surface bg-bg">
+        <EmptyState icon={<Calendar size={30} />} title="Nothing scheduled this week" />
+      </View>
+    </View>
+  ),
 };

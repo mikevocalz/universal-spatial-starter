@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
-import { ErrorMessage, TextField, Textarea } from '@acme/ui';
+import { ErrorMessage, StatusDot, TextField, Textarea } from '@acme/ui';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { inboxCopy } from '../../copy/inbox';
 import { InboxError, listConversations, startConversation } from '../../inbox/api';
@@ -21,7 +21,7 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
       <View role="listitem" className="min-h-16 gap-1 border-b border-border py-4 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
         <View className="flex-row items-baseline justify-between gap-4">
           <View className="min-w-0 flex-1 flex-row items-center gap-2">
-            {conversation.unread ? <View aria-hidden className="h-2.5 w-2.5 rounded-full bg-cta" /> : null}
+            {conversation.unread ? <StatusDot tone="ink" /> : null}
             <Text numberOfLines={1} className={`font-display text-lg text-text ${conversation.unread ? 'font-bold' : 'font-semibold'}`}>
               {conversation.subject}
             </Text>

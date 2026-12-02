@@ -9,6 +9,8 @@ import { REGIONS, PRESET_NAMES, VISITS, SPARK, SPARK_DOWN, TYPES, presetControl 
 import { Heading } from './html';
 import { StoryPanel } from './charts/StoryPanel';
 import { View } from './tw';
+import { LoadingSkeleton } from './LoadingSkeleton';
+import { Banner } from './Banner';
 
 const meta: Meta = {
   title: 'Charts/All charts',
@@ -83,3 +85,27 @@ export const All: StoryObj<{ preset: Preset }> = {
   ),
 };
 
+
+/** States: populated, plus the loading and error panels a dashboard shows in a chart's place. The charts take data only, so they have no empty, loading or error state of their own. */
+export const States: StoryObj<{ preset: Preset }> = {
+  args: { preset: 'amber' },
+  render: ({ preset }) => (
+    <View className="min-h-screen gap-4 bg-ink-950 p-4 md:flex-row md:flex-wrap md:p-8">
+      <View className="md:grow md:basis-[30%]">
+        <Panel title="Orders by region">
+          <NeonBarChart data={REGIONS} dataKey="orders" label="Orders" preset={preset} height={200} />
+        </Panel>
+      </View>
+      <View className="md:grow md:basis-[30%]">
+        <Panel title="Orders by room">
+          <LoadingSkeleton variant="card" preset={preset} />
+        </Panel>
+      </View>
+      <View className="md:grow md:basis-[30%]">
+        <Panel title="Visits and orders">
+          <Banner tone="danger" title="Couldn't load visits" description="The analytics read failed. Try again in a minute." />
+        </Panel>
+      </View>
+    </View>
+  ),
+};

@@ -54,8 +54,8 @@ export function CornerCutFrame({
       >
         <View
           className={className}
-          // Computed: tone colour and inset clip polygon from props.
-          style={{ backgroundColor: colors.fill, clipPath: inner, borderRadius: innerRadius } as object}
+          // Computed: tone colour and inset clip polygon from props; a rounded face clips its children to the corner.
+          style={{ backgroundColor: colors.fill, clipPath: inner, borderRadius: innerRadius, overflow: round ? 'hidden' : undefined } as object}
         >
           {children}
         </View>

@@ -68,3 +68,21 @@ export const Showcase: Story = {
 export const Cobalt: Story = { args: { preset: 'cobalt', value: 30 } };
 export const Clay: Story = { args: { preset: 'clay', value: 80 } };
 export const Azure: Story = { args: { preset: 'azure', value: 100 } };
+
+/** States: empty (0), part done, complete (100) and indeterminate (loading), on the skyline bar and the token ring. A progress indicator has no error state; the screen reports the failure. */
+export const States: Story = {
+  render: () => (
+    <View className="gap-6 bg-ink-950 p-4 md:p-8">
+      {[0, 64, 100].map((v) => (
+        <View key={v} className="gap-6 md:flex-row md:items-center">
+          <View className="md:flex-1"><ProgressBar preset="amber" value={v} showLabel label={`Uploading photos, ${v}%`} /></View>
+          <CircularProgress preset="amber" value={v} size="sm" />
+        </View>
+      ))}
+      <View className="gap-6 md:flex-row md:items-center">
+        <View className="md:flex-1"><ProgressBar preset="amber" indeterminate showLabel label="Loading" /></View>
+        <CircularProgress preset="amber" indeterminate size="sm" />
+      </View>
+    </View>
+  ),
+};

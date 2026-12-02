@@ -13,10 +13,10 @@ import { toneVariants, type ControlTone, type ToneClasses } from './preset/tones
 export const dropZone = /*#__PURE__*/ tv({
   slots: {
     root:
-      `${NIGHT_SCHEME} items-center justify-center gap-3 border-2 border-dashed bg-ink-950 p-8 md:p-10 ` +
+      `${NIGHT_SCHEME} items-center justify-center gap-3 rounded-media border-2 border-dashed bg-ink-950 p-8 md:p-10 ` +
       'transition-all duration-base hover:border-solid motion-reduce:transition-none',
     tile:
-      'h-16 w-16 items-center justify-center border-2 transition-transform duration-base motion-reduce:transition-none',
+      'h-16 w-16 items-center justify-center rounded-control border-2 transition-transform duration-base motion-reduce:transition-none',
     title: 'text-center font-display text-base tracking-wide text-ink-50 md:text-lg',
     description: 'max-w-content-form text-center text-sm text-silver-300 md:text-base',
     glyph: '',

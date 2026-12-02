@@ -100,3 +100,28 @@ export const SystemScheme: Story = {
     </View>
   ),
 };
+
+/**
+ * The surface inline: populated with an action, a long body that scrolls,
+ * and the system scheme. The large-surface radius caps the top corners. A
+ * sheet has no loading, empty or error state of its own.
+ */
+export const States: Story = {
+  render: () => (
+    <View className="gap-6 p-4 lg:flex-row lg:items-start">
+      <View className="h-80 lg:w-96">
+        <SheetSurface title="Delivery" onClose={() => {}} closeLabel="Close delivery">
+          <Text className="text-base text-text-muted">White-glove delivery to the room of your choice, in a two-hour window.</Text>
+          <Button title="Choose a window" fullWidth className="mt-4" onPress={() => {}} />
+        </SheetSurface>
+      </View>
+      <View className="h-80 lg:w-96">
+        <SheetSurface title="Care notes" scheme="system" onClose={() => {}} closeLabel="Close care notes">
+          {['Vacuum bouclé weekly on low suction.', 'Blot spills; never rub.', 'Turn cushions every month.', 'Keep out of direct afternoon sun.', 'Oak base: a dry cloth only.', 'Book a clean after a year.'].map((line) => (
+            <Text key={line} className="py-1 text-base text-text">{line}</Text>
+          ))}
+        </SheetSurface>
+      </View>
+    </View>
+  ),
+};

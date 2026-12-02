@@ -23,6 +23,10 @@ export interface AvatarProps {
   preset?: Preset;
   /** bracket only: bracket and initials colour; overrides the preset. */
   tone?: ControlTone;
-  /** Opt-in rounded corners (rounded-soft), which also drops the corner cut. Default false. */
+  /**
+   * A circle (`rounded-full`). Default true: Avatar is one of the kit's four
+   * fully round shapes. False brings back the square tile (the corner cut, or
+   * the bracket tile with its cornice brackets), kept for the labs routes only.
+   */
   rounded?: boolean;
 }

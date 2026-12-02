@@ -83,7 +83,7 @@ export const ContentAndLists: Story = {
 // action is a solid face that drops into its depth plate when pressed.
 const fieldLabel = 'font-display text-sm text-ink-50';
 const control =
-  `w-full rounded-none border-2 border-ink-800 bg-ink-950 p-3 text-ink-50 placeholder:text-ink-400 ` +
+  `w-full rounded-control border-2 border-ink-800 bg-ink-950 p-3 text-ink-50 placeholder:text-ink-400 ` +
   `transition-colors duration-fast focus:outline-none ${o.focusBorder} ${o.focusGlow} motion-reduce:transition-none`;
 
 export const FormControls: Story = {
@@ -115,13 +115,13 @@ export const FormControls: Story = {
         </Fieldset>
         <Page className="flex-row flex-wrap items-center gap-3">
           <Button
-            className={`items-center rounded-none border-2 ${o.controlKeyline} ${o.face} px-5 py-2.5 shadow-[4px_4px_0_0_var(--color-orange-700)] transition-transform duration-fast active:translate-x-[4px] active:translate-y-[4px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-reduce:transition-none`}
+            className={`items-center rounded-control border-2 ${o.controlKeyline} ${o.face} px-5 py-2.5 shadow-[4px_4px_0_0_var(--color-orange-700)] transition-transform duration-fast active:translate-x-[4px] active:translate-y-[4px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-reduce:transition-none`}
           >
             <Text className={`whitespace-nowrap font-display ${o.onFace}`}>Save changes</Text>
           </Button>
           <Button
             aria-disabled
-            className="cursor-not-allowed items-center rounded-none border-2 border-ink-700 bg-ink-950 px-5 py-2.5"
+            className="cursor-not-allowed items-center rounded-control border-2 border-ink-700 bg-ink-950 px-5 py-2.5"
           >
             <Text className="whitespace-nowrap font-display text-ink-400">Save changes</Text>
           </Button>

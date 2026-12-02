@@ -1,6 +1,7 @@
 'use client';
 import type { ComponentProps } from 'react';
 import { SolitoImage } from 'solito/image';
+import { tv } from 'tailwind-variants';
 import { View } from './tw';
 
 /** A bundled photograph, as `@acme/assets/images` describes one. */
@@ -21,7 +22,25 @@ export interface PhotoProps {
   sizes: string;
   /** The LCP photo in the first view: loaded eagerly at high fetch priority. */
   priority?: boolean;
+  /**
+   * Media radius (`rounded-media`, 10px), photo clipped to it. Default true.
+   * False leaves the corner to a parent that already clips it (a photo flush
+   * in a rounded card); a square photo on its own is labs only.
+   */
+  rounded?: boolean;
 }
+
+const POSITIONED = /(?:^|\s)(?:absolute|fixed|sticky)(?:\s|$)/;
+
+// tailwind-variants merges the caller's className last, so a caller's own
+// `rounded-*` (a round swatch) replaces the default instead of fighting it.
+const frame = /*#__PURE__*/ tv({
+  base: 'overflow-hidden',
+  variants: {
+    positioned: { false: 'relative', true: '' },
+    rounded: { true: 'rounded-media', false: '' },
+  },
+});
 
 /**
  * A catalog photograph. next/image on web (responsive srcset from the bundled
@@ -29,9 +48,9 @@ export interface PhotoProps {
  * 16px blurred preview from the manifest until the photo decodes, so no
  * box is ever empty or grey.
  */
-export function Photo({ image, alt, className, sizes, priority }: PhotoProps) {
+export function Photo({ image, alt, className, sizes, priority, rounded = true }: PhotoProps) {
   return (
-    <View className={`${/(?:^|\s)(?:absolute|fixed|sticky)(?:\s|$)/.test(className ?? '') ? '' : 'relative '}overflow-hidden ${className ?? ''}`}>
+    <View className={frame({ positioned: POSITIONED.test(className ?? ''), rounded, className })}>
       <SolitoImage
         // solito types `src` from next/image; on native its expo-image path takes the
         // Metro asset id (a number) as is (solito/build/image/expo/image.native.js).

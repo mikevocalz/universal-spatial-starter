@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { semantic } from '@acme/theme';
+import { productImage } from '@acme/assets/images';
 import { Card, type CardVariant } from './Card';
+import { Photo } from './Photo';
 import { Text } from './Text';
 import { View } from './tw';
 import { PRESETS, PRESET_NAME } from './preset/presets';
@@ -19,7 +21,7 @@ const SettingsBody = () => (
   </>
 );
 
-/** No props: the corner-cut facade in the preset tone (Amber orange), glow off. */
+/** No props: the night facade in the preset tone (Amber orange) at the media radius, glow off. */
 export const Elevated: Story = {
   args: { className: 'gap-4' },
   argTypes: {
@@ -152,7 +154,7 @@ export const Notch: Story = {
   decorators: [night],
 };
 
-/** NeonBlade neon-glow corner-cut card: night face in a heavy tone ring, glow as the accent. */
+/** NeonBlade neon-glow card: night face in a heavy tone ring at the media radius, glow as the accent. */
 export const CornerCut: Story = {
   args: {
     variant: 'cornerCut', preset: 'cobalt', title: 'Wall Street',
@@ -173,12 +175,12 @@ export const Beam: Story = {
   decorators: [night],
 };
 
-/** Rounding is opt-in: `rounded` swaps the corner cut for rounded-soft corners. */
+/** Rounded is the default; `rounded={false}` brings back the corner cut, kept for the labs routes only. */
 export const Rounded: Story = {
   render: () => (
     <View className="gap-4 bg-ink-950 p-6 md:flex-row">
-      <Card title="Square (default)" description="The corner-cut frame." className="md:flex-1" />
-      <Card title="Rounded" description="rounded, opt-in." rounded className="md:flex-1" />
+      <Card title="Default" description="The media radius, 10px." className="md:flex-1" />
+      <Card title="Labs only" description="rounded={false}: the corner cut." rounded={false} className="md:flex-1" />
     </View>
   ),
 };
@@ -191,6 +193,27 @@ export const PageSurface: Story = {
       <View className="scheme-dark">
         <Card surface="page" title="Night scheme" description="The same face follows the scheme." />
       </View>
+    </View>
+  ),
+};
+
+/**
+ * The page surface with an icon tile, a populated body, and a card with no
+ * padding holding a flush photo. Card has no loading, empty or error state of
+ * its own: the content a screen drops in carries those.
+ */
+export const States: Story = {
+  render: () => (
+    <View className="gap-4 p-4 md:flex-row md:flex-wrap">
+      <Card surface="page" title="Delivery" description="White-glove delivery to the room of your choice." className="md:w-80" />
+      <Card surface="page" icon={<Text>1</Text>} title="Fabric samples" description="Up to five swatches, posted in two days." className="md:w-80" />
+      <Card surface="page" padded={false} className="md:w-80">
+        <Photo image={productImage('arc-sofa', 'packshot')} alt="Arc sofa" rounded={false} className="aspect-[4/5] w-full" sizes="320px" />
+        <View className="gap-1 p-5">
+          <Text variant="heading">Arc sofa</Text>
+          <Text tone="muted">Bouclé, oak base.</Text>
+        </View>
+      </Card>
     </View>
   ),
 };

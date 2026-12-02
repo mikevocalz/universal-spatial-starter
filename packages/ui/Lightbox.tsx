@@ -11,25 +11,26 @@ import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/ton
 import type { Preset } from './preset/presets';
 
 /**
- * Lightbox chrome: square night tiles with a heavy keyline for close
- * and the arrows (the keyline brightens on hover and takes the tone on
- * keyboard focus), square
- * pips for the position, and a counter in the display face. The photo
- * itself is never tinted.
+ * Lightbox chrome: night tiles at the control radius with a heavy keyline
+ * for close and the arrows (the keyline brightens on hover and takes the tone
+ * on keyboard focus), small pips for the position, and a counter in the
+ * display face. The photo sits in a frame at the large-surface radius, inset
+ * from the screen edges, and is never tinted.
  */
 const box = /*#__PURE__*/ tv({
   slots: {
     scrim: 'flex-1 bg-ink-950/95',
     tile:
-      'h-11 w-11 items-center justify-center border-2 border-ink-700 bg-ink-900 transition-colors duration-fast hover:border-ink-400 ' +
+      'h-11 w-11 items-center justify-center rounded-control border-2 border-ink-700 bg-ink-900 transition-colors duration-fast hover:border-ink-400 ' +
       'active:opacity-80 motion-reduce:transition-none',
     close: 'absolute z-20',
     side: 'absolute z-10 w-16 justify-center',
     disabled: 'opacity-30',
     footer: 'absolute inset-x-0 bottom-6 items-center gap-3',
     pips: 'flex-row justify-center gap-1.5',
-    pip: 'h-2 w-2',
+    pip: 'h-2 w-2 rounded-xs',
     counter: 'font-display text-sm text-ink-50',
+    stage: 'absolute overflow-hidden rounded-surface bg-ink-900',
   },
 });
 
@@ -101,7 +102,13 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
           </View>
         ) : null}
 
-        <SolitoImage src={current} alt="" fill unoptimized contentFit="contain" sizes="100vw" />
+        <View
+          className={s.stage()}
+          // Computed geometry: the frame clears the safe area and the chrome rows above and below it.
+          style={{ top: insets.top + 72, bottom: insets.bottom + (hasMultiple ? 88 : 24), left: insets.left + (hasMultiple ? 80 : 16), right: insets.right + (hasMultiple ? 80 : 16) }}
+        >
+          <SolitoImage src={current} alt="" fill unoptimized contentFit="contain" sizes="100vw" />
+        </View>
 
         {hasMultiple ? (
           <View pointerEvents="box-none" style={{ right: insets.right, top: insets.top + 80, bottom: insets.bottom + 80 }} className={`${s.side()} items-end pr-4`}>

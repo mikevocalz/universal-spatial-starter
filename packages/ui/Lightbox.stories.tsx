@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { heroImage, productImage, type ImageAsset } from '@acme/assets/images';
 import { Lightbox } from './Lightbox';
 import { Button } from './Button';
 import { Image } from './Image';
@@ -17,11 +18,18 @@ const useLightboxStory = create<{
   close: () => set({ open: false }),
 }));
 
-const IMAGES = [
-  'https://picsum.photos/seed/one/1200/800',
-  'https://picsum.photos/seed/two/1200/800',
-  'https://picsum.photos/seed/three/1200/800',
+const ASSETS = [
+  productImage('arc-sofa', 'lifestyle'),
+  productImage('terra-dining-table', 'lifestyle'),
+  productImage('drift-daybed', 'lifestyle'),
 ];
+// Vite resolves an image import to its URL string; Next resolves it to StaticImageData.
+const url = (asset: ImageAsset) => {
+  const raw = asset.src as number | string | { readonly src: string };
+  if (typeof raw === 'number') throw new Error('a Metro asset id reached the web story');
+  return typeof raw === 'string' ? raw : raw.src;
+};
+const IMAGES = ASSETS.map(url);
 
 const meta = {
   title: 'UI/Lightbox',
@@ -65,7 +73,8 @@ export const Gallery: Story = {
 };
 
 /**
- * Open on the second image: tone pip, counter, square tiles. Close, Escape
+ * Open on the second image: tone pip, counter, control-radius tiles, the
+ * photo in a frame at the large-surface radius. Close, Escape
  * and the Android back button flip the story's own `open`; a pinned
  * `open: true` with a no-op onClose would never close.
  */
@@ -86,6 +95,24 @@ export const Open: Story = {
             store.setState({ open: false });
           }}
         />
+      </View>
+    );
+  },
+};
+
+/**
+ * A single image: no arrows, pips or counter. With no images the Lightbox
+ * renders nothing, so it has no empty, loading or error state to show.
+ */
+export const SingleImage: Story = {
+  args: { images: [url(heroImage('showroom-hero'))], open: true },
+  render: function Render(args) {
+    const store = useInstanceStore(() => ({ open: args.open }));
+    const open = useStore(store, (s) => s.open);
+    return (
+      <View className="items-start p-4">
+        <Button title="Open lightbox" variant="outline" size="sm" onPress={() => store.setState({ open: true })} />
+        <Lightbox {...args} open={open} onClose={() => store.setState({ open: false })} />
       </View>
     );
   },

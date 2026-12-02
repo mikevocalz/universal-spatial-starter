@@ -49,3 +49,14 @@ export const All: Story = {
     </Main>
   ),
 };
+
+/** States: the default cornerCut card (media radius, no cut), the page surface, and the labs corner cut (`rounded={false}`). A card is a container, so it has no empty, loading or error state of its own. */
+export const States: Story = {
+  render: () => (
+    <Main className="gap-6 bg-ink-950 px-4 py-8 md:flex-row md:px-10">
+      <Card className="md:flex-1" variant="cornerCut" preset="amber" title="Oak bench" description="Oiled oak, 160 cm." />
+      <Card className="md:flex-1" surface="page" title="Linen sofa" description="Oatmeal linen over a beech frame." />
+      <Card className="md:flex-1" variant="cornerCut" preset="amber" rounded={false} title="Labs only: cut corner" description="The NeonBlade facade, kept for the labs routes." />
+    </Main>
+  ),
+};

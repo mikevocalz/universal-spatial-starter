@@ -1,5 +1,5 @@
 {
-  "total": 123,
+  "total": 99,
   "entries": {
     "apps/storybook/.storybook/manager.ts|hex|colorPrimary: '#1A1C19',": 1,
     "apps/storybook/.storybook/manager.ts|hex|colorSecondary: '#4F6A43',": 1,
@@ -36,14 +36,6 @@
     "packages/spatial/showroom/ShowroomScene.tsx|hex|<ViroAmbientLight color=\"#ffffff\" intensity={300} />": 1,
     "packages/spatial/showroom/ShowroomScene.tsx|hex|<ViroDirectionalLight color=\"#fff4e6\" direction={[-0.5, -1, -0.4]} />": 1,
     "packages/ui/Card.stories.tsx|function|if (color !== 'rgb(0, 4, 28)') throw new Error(`notch heading paints ${color}, want ink-950`);": 1,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Orbit', subtitle: 'Sample one', meta: 'Views 4', colors: ['#14120f', '#0047ff', '#f4f1ea'] },": 3,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Ring', subtitle: 'Sample two', meta: 'Saved', colors: ['#1b1712', '#2f6bff', '#f4f1ea'] },": 3,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Halo', subtitle: 'Sample three', meta: 'Views 38', colors: ['#100e0c', '#5a8cff', '#ffd9a8'] },": 3,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Arc', subtitle: 'Sample four', meta: 'Busy', colors: ['#16130f', '#0033b8', '#f4f1ea'] },": 3,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Loop', subtitle: 'Sample five', meta: 'Views 51', colors: ['#0f0d0b', '#7aa2ff', '#ffb27a'] },": 3,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Path', subtitle: 'Sample six', meta: 'Streak 6 days', colors: ['#1a1611', '#0047ff', '#ffe7c2'] },": 3,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Drift', subtitle: 'Sample seven', meta: 'In stock', colors: ['#12100d', '#3d74ff', '#f4f1ea'] },": 3,
-    "packages/ui/CardSlider.stories.tsx|hex|{ title: 'Spin', subtitle: 'Sample eight', meta: 'Wait 3 min', colors: ['#181410', '#1f5cff', '#ffcf99'] },": 3,
     "packages/ui/HolographicTerrain.stories.tsx|hex|/** NeonBlade's own colours (#00ffff on #020a0a, no accent), for comparing against its demo. */": 2,
     "packages/ui/HolographicTerrain.stories.tsx|hex|args: { lineColor: '#00ffff', bgColor: '#020a0a', accentColor: '#00ffff' },": 3,
     "packages/ui/HolographicTerrain.stories.tsx|hex|args: { ...PagePreview.args, lineColor: '#00ffff', bgColor: '#020a0a', accentColor: '#00ffff' },": 3,

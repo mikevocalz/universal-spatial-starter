@@ -44,3 +44,17 @@ export const Presets: Story = {
     </View>
   ),
 };
+
+/** States: loading only, by design. Each block takes the corner of what it stands in for: line small, card media radius, avatar a circle. */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-feed gap-4 p-4">
+      <View className="flex-row items-center gap-3">
+        <LoadingSkeleton variant="avatar" />
+        <View className="flex-1 gap-2"><LoadingSkeleton variant="line" count={2} /></View>
+      </View>
+      <LoadingSkeleton variant="card" />
+      <LoadingSkeleton variant="custom" className="aspect-[4/5] w-48" />
+    </View>
+  ),
+};

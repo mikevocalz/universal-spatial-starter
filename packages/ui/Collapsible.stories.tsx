@@ -21,7 +21,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Open and closed. Controls switch the preset (web; native uses the OS disclosure). */
+/** States: open and closed. A disclosure has no empty, loading or error state. Controls switch the preset (web; native uses the OS disclosure). */
 export const States: Story = {
   argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
   render: (args) => (

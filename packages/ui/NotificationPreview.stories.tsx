@@ -46,3 +46,17 @@ export const Dark: Story = {
     </View>
   ),
 };
+
+/**
+ * Default at the media radius, a two-line clamp, and the labs-only square
+ * banner. A notification preview is static: no loading, empty or error state.
+ */
+export const States: Story = {
+  render: (args) => (
+    <View className="max-w-md gap-4 p-4">
+      <NotificationPreview {...args} />
+      <NotificationPreview {...args} title="Your swatches shipped" body="Five fabric samples are on their way and arrive in two working days." />
+      <NotificationPreview {...args} rounded={false} title="Labs only" body="rounded={false}: the square banner." />
+    </View>
+  ),
+};

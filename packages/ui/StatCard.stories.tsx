@@ -76,3 +76,18 @@ export const PageSurface: Story = {
     </View>
   ),
 };
+
+/** States: trend up, down and flat, a value without a change, the page surface, and the labs corner cut (`rounded={false}`). A stat card has no empty, loading or error state; the dashboard shows LoadingSkeleton or a Banner in its place. */
+export const States: Story = {
+  render: () => (
+    <StoryPage>
+      <View className="gap-4 md:flex-row md:flex-wrap">
+        <StatCard className="md:w-72" label="Orders placed" value="1,284" trend="up" change="+12.4%" changeLabel="vs last week" sparkData={SPARK} glowIntensity="none" />
+        <StatCard className="md:w-72" label="Returns" value="18" trend="down" change="-2.0%" changeLabel="vs last week" sparkData={SPARK_DOWN} glowIntensity="none" />
+        <StatCard className="md:w-72" label="Open consultations" value="7" trend="neutral" change="0%" glowIntensity="none" />
+        <StatCard className="md:w-72" label="Members" value="1,204" surface="page" />
+        <StatCard className="md:w-72" label="Labs only: cut corner" value="1,042" rounded={false} glowIntensity="none" />
+      </View>
+    </StoryPage>
+  ),
+};

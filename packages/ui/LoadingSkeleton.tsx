@@ -29,10 +29,12 @@ const skeleton = /*#__PURE__*/ tv({
   },
   variants: {
     variant: {
-      line: { root: 'h-4 w-full' },
-      card: { root: 'h-32 w-full', skyline: 'inset-x-2 top-[20%] gap-1', window: 'h-1.5 w-1.5' },
-      avatar: { root: 'h-12 w-12', skyline: 'top-[20%]' },
-      custom: {},
+      // Each block takes the corner of what it stands in for: a text line the
+      // small step, a card the media radius, an avatar the circle.
+      line: { root: 'h-4 w-full rounded-sm' },
+      card: { root: 'h-32 w-full rounded-media', skyline: 'inset-x-2 top-[20%] gap-1', window: 'h-1.5 w-1.5' },
+      avatar: { root: 'h-12 w-12 rounded-full', skyline: 'top-[20%]' },
+      custom: { root: 'rounded-media' },
     },
   },
   defaultVariants: { variant: 'line' },

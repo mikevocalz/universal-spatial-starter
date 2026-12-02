@@ -28,17 +28,18 @@ import type { NeonColorInput } from './neon/colors';
  */
 const neonCard = /*#__PURE__*/ tv({
   slots: {
+    // Cornice and face close into one card at the media radius.
     root: 'w-full max-w-content-form self-center',
-    cornice: 'h-2 border-2 border-b-0 border-ink-950',
-    face: 'flex-row items-start gap-3 border-x-2 border-b-2 border-ink-950 bg-ink-900 p-3',
-    tile: 'h-10 w-10 shrink-0 items-center justify-center border-2 border-ink-950',
+    cornice: 'h-2 rounded-t-media border-2 border-b-0 border-ink-950',
+    face: 'flex-row items-start gap-3 rounded-b-media border-x-2 border-b-2 border-ink-950 bg-ink-900 p-3',
+    tile: 'h-10 w-10 shrink-0 items-center justify-center rounded-control border-2 border-ink-950',
     icon: '',
     body: 'flex-1 gap-0.5 py-0.5',
     title: 'font-display text-base leading-tight text-ink-50',
     description: 'text-sm leading-snug text-silver-300',
-    action: 'shrink-0 items-center justify-center border-2 border-ink-950 px-3 py-2 active:opacity-80',
+    action: 'shrink-0 items-center justify-center rounded-control border-2 border-ink-950 px-3 py-2 active:opacity-80',
     actionLabel: 'text-sm font-bold',
-    close: 'h-8 w-8 shrink-0 items-center justify-center hover:bg-ink-800 active:bg-ink-800',
+    close: 'h-8 w-8 shrink-0 items-center justify-center rounded-control hover:bg-ink-800 active:bg-ink-800',
   },
   variants: {
     variant: {

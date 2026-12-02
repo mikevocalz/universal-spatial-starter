@@ -137,6 +137,25 @@ const config: StorybookConfig = {
         'react-native-web',
       ],
     };
+    // next/image reads its config from process.env.__NEXT_IMAGE_OPTS
+    // (next/dist/shared/lib/image-external-get-image-props.js), which Next's
+    // bundler inlines. Storybook has no /_next/image optimizer, so without
+    // this every catalog Photo requests a URL that 404s. The sizes are next
+    // 16.4.6's `imageConfigDefault` (next/dist/shared/lib/image-config.js);
+    // `unoptimized` serves each file as is.
+    viteConfig.define = {
+      ...(viteConfig.define ?? {}),
+      'process.env.__NEXT_IMAGE_OPTS': JSON.stringify({
+        deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+        imageSizes: [32, 48, 64, 96, 128, 256, 384],
+        path: '/_next/image',
+        loader: 'default',
+        dangerouslyAllowSVG: false,
+        unoptimized: true,
+        domains: [],
+        remotePatterns: [],
+      }),
+    };
     viteConfig.server = { ...(viteConfig.server ?? {}), hmr: false };
     viteConfig.optimizeDeps = {
       ...(viteConfig.optimizeDeps ?? {}),

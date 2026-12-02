@@ -20,7 +20,7 @@ export interface NotificationPreviewProps {
    * from assistive tech, so the label must carry the notification's content.
    */
   accessibilityLabel: string;
-  /** The OS banner is the one kit component that is rounded. Default `true`. */
+  /** Media radius (`rounded-media`, 10px), like every kit surface. Default `true`. */
   rounded?: boolean;
   className?: string;
 }
@@ -37,7 +37,7 @@ const preview = /*#__PURE__*/ tv(
     },
     variants: {
       rounded: {
-        true: { root: 'rounded-soft' },
+        true: { root: 'rounded-media' },
         false: {},
       },
     },

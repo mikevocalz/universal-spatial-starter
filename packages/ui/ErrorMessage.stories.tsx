@@ -8,7 +8,7 @@ import { View } from './tw';
 const meta = {
   title: 'UI/ErrorMessage',
   component: ErrorMessage,
-  args: { message: 'Something went wrong — try again.' },
+  args: { message: 'Couldn’t save the address. Check the postcode and try again.' },
 } satisfies Meta<typeof ErrorMessage>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -28,9 +28,9 @@ export const CollapsesWhenEmpty: Story = {
       <View className="max-w-content-form gap-3 p-4">
         <View className="gap-2">
           <Text variant="heading">Form footer</Text>
-          <ErrorMessage message={show ? 'Something went wrong — try again.' : undefined} />
+          <ErrorMessage message={show ? 'Couldn’t save the address. Check the postcode and try again.' : undefined} />
           <Text variant="caption" tone="muted">
-            The alert renders nothing when message is empty — the row above collapses.
+            With no message the alert renders nothing and the row above collapses.
           </Text>
         </View>
         <Button
@@ -42,4 +42,15 @@ export const CollapsesWhenEmpty: Story = {
       </View>
     );
   },
+};
+
+/** States: error (a short and a wrapping message) and empty (renders nothing). */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-form gap-3 p-4">
+      <ErrorMessage message="Enter a postcode." />
+      <ErrorMessage message="Couldn’t reach the payment provider. Your card was not charged; try again in a minute." />
+      <ErrorMessage message={undefined} />
+    </View>
+  ),
 };

@@ -4,6 +4,7 @@ import { Heading } from './html';
 import { notify, Toaster } from './notify';
 import { Text } from './Text';
 import { Toast } from './Toast';
+import { ToastCard } from './ToastCard';
 import { View } from './tw';
 import { PRESET_NAME, PRESETS } from './elements/tones';
 
@@ -199,6 +200,23 @@ export const LiveNeonModal: Story = {
           }
         />
       </Row>
+    </View>
+  ),
+};
+
+/**
+ * Every ToastCard variant: info, success, warning, error and loading, plus
+ * one with an action and a dismiss control. A toast has no empty state.
+ */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-form gap-3 p-4">
+      <ToastCard variant="info" title="Swatches requested" description="They ship in two working days." />
+      <ToastCard variant="success" title="Added to bag" description="Arc sofa, sage wool." />
+      <ToastCard variant="warning" title="Low stock" description="Two left in natural oak." />
+      <ToastCard variant="error" title="Payment declined" description="Try another card or contact your bank." />
+      <ToastCard variant="loading" title="Saving your room" />
+      <ToastCard variant="success" title="Removed from wishlist" action={{ label: 'Undo', onPress: () => {} }} onDismiss={() => {}} />
     </View>
   ),
 };
