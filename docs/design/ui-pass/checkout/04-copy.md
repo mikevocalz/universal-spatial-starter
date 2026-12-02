@@ -7,7 +7,7 @@ Source: `checkoutCopy` in `packages/app/storefront/copy/checkout.ts`. Strings st
 | `title` | Checkout |
 | `summaryHeading` | Order summary |
 | `subtotal` / `discount` / `delivery` / `tax` / `total` | Subtotal / Discount / Delivery / Tax / Total |
-| `deliveryPending` | Chosen below |
+| `deliveryPending` | Chosen in the delivery step |
 | `edit` | Change |
 | `contactHeading` / `contactBody` | Contact and delivery address / We send the order confirmation and delivery updates to this address. |
 | `email`, `firstName`, `lastName` | Email, First name, Last name |
@@ -18,7 +18,12 @@ Source: `checkoutCopy` in `packages/app/storefront/copy/checkout.ts`. Strings st
 | `emailInvalid` / `postcodeInvalid` / `stateInvalid` | Enter an email address like name@example.com. / Enter a five-digit ZIP code. / Enter the two-letter state, like NY. |
 | `usOnly` | ATELIER delivers in the contiguous United States. |
 | `continueToDelivery` | Continue to delivery |
-| `deliveryHeading` / `deliveryBody` | Delivery / Prices come from your ZIP code. |
+| `deliveryHeading` / `deliveryBody` | Delivery / Priced for your ZIP code. |
+| `deliveryOptionsLabel` (new) | Choose how it arrives |
+| `continueToPayment` (new) | Continue to payment |
+| `promoOpen` / `promoClose` (new) | Add a promotion code / Close the promotion code |
+| `summaryShow` / `summaryHide` (new) | Show the N pieces / Hide the pieces |
+| `taxPending` (new) | After your address |
 | `free` | Free |
 | `whiteGloveSlotsHeading` / `whiteGloveSlotsBody(m)` | Choose a delivery window / We hold the window for <m> minutes while you pay. |
 | `whiteGloveUnavailable(reason)` | <Medusa reason> Parcel delivery reaches you anywhere in the contiguous US. |
@@ -28,7 +33,7 @@ Source: `checkoutCopy` in `packages/app/storefront/copy/checkout.ts`. Strings st
 | `promoApplied(code)` / `promoRemove(code)` | <code> applied / Remove <code> |
 | `paymentHeading` / `paymentBody` | Payment / Card details go straight to Stripe. ATELIER never sees them. |
 | `payWithCard`, `paymentLoading` | Pay securely, Opening the payment form |
-| `testPayment` / `testPaymentNote` | Place test order / This development build has no Stripe key, so the order is placed with Medusa’s test payment. |
+| `testPayment` / `testPaymentNote` | Place test order / Test mode: the order is placed with Medusa’s test payment, and no card is charged. |
 | `noPayment` | Payment is not set up on this store yet. Your bag is saved; try again later. |
 | `placing`, `placeOrder`, `retryPayment` | Placing your order, Place order, Open the payment form again |
 | `paymentFailed` | The payment did not go through. Nothing was charged. Check the card details or use another card. |

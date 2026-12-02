@@ -8,7 +8,7 @@ Route `/orders/[id]` (`apps/web/app/(shell)/orders/[id]/page.tsx`: static shell,
 
 ## Anatomy
 
-1. Strip card: `DescriptionList` `flex-row flex-wrap gap-x-8 gap-y-4`, each pair `min-w-24`: Status (`StatusLine`), Placed, Total (`Amount font-semibold`), Order number (selectable).
+1. Strip card: `H2` "Order N" (`text-2xl`, labels the card), then `DescriptionList` `flex-row flex-wrap gap-x-8 gap-y-4`, each pair `min-w-24`: Status (`StatusLine`), Placed, Total (`Amount font-semibold`). The number lives in the heading (critic round 1).
 2. "In this order" card: `h2`, `ItemLines amounts`.
 3. "Delivery" card: `h2`, `Tracker` (kit `Timeline`, 4 stops), `Shipments` (shipped/delivered date, tracking link when https), `AfterSales` (returns and exchanges).
 4. `TextAction` "Back to my orders".
@@ -45,3 +45,9 @@ AFTER captures: `docs/evidence/ui-pass/visual/after/ui-web-purchase/`, named `<r
 ## Note
 
 Signed-in reads failed with 401 before this lane (W0 BEFORE `orders--signed-in--390--light.png`): the first `GET /store/orders` left before the shell set `setCommerceSignedIn(true)`. `OrdersScreen` now sets it before reading (DECISIONS.md, ui-web-purchase).
+
+## After critique rounds 1 and 2
+
+- Strip card opens on an "Order N" `h2`; the number cell is gone.
+- Items card ends with Medusa's subtotal, delivery ("Free" at 0), tax and total rows.
+- Delivery card opens with `DeliveryFacts`: "Delivering to" (Medusa `shipping_address`) and "Method" (`shipping_methods[0].name`), and ends with "Return a piece" (text link to `/returns`) once the order is delivered.

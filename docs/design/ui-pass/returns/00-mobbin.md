@@ -6,7 +6,7 @@ Route `/returns`, `OrdersScreen mode="returns"` → `ReturnLines`. Source: `docs
 
 | App | Link | Pattern taken | Where it lands |
 |---|---|---|---|
-| Meetup | https://mobbin.com/screens/e9d73c45-95e4-4410-8836-2000e9c0383e?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Question title over full-width single-choice rows, a way back next to continue | Kit `OptionPicker layout="list"` with the reasons, then "Request the return" and "Keep it" side by side |
+| Meetup | https://mobbin.com/screens/e9d73c45-95e4-4410-8836-2000e9c0383e?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Question title over full-width single-choice rows, a way back next to continue | Kit `OptionPicker layout="list"` with the reasons, then "Request the return" and "Keep the piece" side by side |
 | H&M | https://mobbin.com/flows/e8afdb60-573e-49ee-954e-ca9aacc9879c?tab=screens&utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | The reason can be skipped; the outcome shows on the order | Label says "(optional)"; submit works with no reason; "Return requested…" notice and the Returns rows appear in the card |
 | IKEA | https://mobbin.com/screens/ce4501d6-4196-48ea-a97d-b97121edfa04?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Choose the piece first, quantity per item | "Return this piece" per line opens the reason panel for that line; quantity is every returnable piece of the line |
 | ZARA | https://mobbin.com/screens/29d5f6ba-c5ba-4478-b855-6a6d6e7378f7?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Returns as an account section with a one-line empty state | `StateBlock` "Nothing to return" |

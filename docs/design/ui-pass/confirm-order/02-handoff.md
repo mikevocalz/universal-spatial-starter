@@ -53,3 +53,7 @@ AFTER captures: `docs/evidence/ui-pass/visual/after/ui-web-purchase/`, named `<r
 ## Not verified
 
 The 3-D Secure return path: needs Stripe test keys.
+
+## After critique rounds 1 and 2
+
+- Lines carry the swatch chip and the `MATERIALS` name ("Arc Modular Sofa, Ivory bouclé × 1").

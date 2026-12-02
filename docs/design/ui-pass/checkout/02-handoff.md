@@ -61,3 +61,11 @@ AFTER captures: `docs/evidence/ui-pass/visual/after/ui-web-purchase/`, named `<r
 
 - Stripe Payment Element render: no Stripe test keys in the local stack, so the payment step shows the local test provider. The appearance code is typed and built only.
 - White-glove windows: the local seed's address took parcel delivery; the cards layout was not rendered with real slots.
+
+## After critique rounds 1 and 2
+
+- Below 1024 px the summary opens on its heading and Medusa's total, with "Show the N pieces" (a `ChangeLink` on a store flag) revealing the lines and rows; from 1024 px everything shows. The first address field is on the first screen at 390.
+- Delivery: picker legend "Choose how it arrives"; a solid "Continue to payment" whenever Medusa already holds a method (and a window for white-glove), because re-pressing the chosen option does nothing. This is the delivery step's one CTA.
+- Promotion: "Add a promotion code" link opens the field and the outline Apply.
+- Summary rows: Delivery "Free" when `shipping_total` is 0; Tax "After your address" until an address is saved, then Medusa's `tax_total`.
+- Lines carry the swatch chip and the `MATERIALS` name.

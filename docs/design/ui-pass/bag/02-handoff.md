@@ -55,3 +55,9 @@ Route `/bag` → `BagScreen` (`packages/app/screens/roots/BagScreen.tsx`).
 ## Captures
 
 AFTER captures: `docs/evidence/ui-pass/visual/after/ui-web-purchase/`, named `<route id>--<state>--<width>--<scheme>.png` (Playwright Chromium, `tooling/ui-sweep.mjs`, 390/768/1440, light and dark). Browser renders, not device evidence.
+
+## After critique rounds 1 and 2
+
+- `LineThumbnail` takes `variantTitle`: the chosen material's swatch (`swatchImage`, 1:1, `rounded-sm`, 2px `bg` edge) crosses the packshot's lower-right corner; a piece with no packshot shows its swatch in the 4:5 slot.
+- The line names the material alone ("Ivory bouclé", `materialName` from `MATERIALS`); a line with quantity above 1 shows "<unit price> each" under its total (Medusa `unit_price`).
+- Summary: "Total before delivery and tax"; delivery row "Priced at checkout".

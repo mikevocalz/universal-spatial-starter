@@ -8,7 +8,7 @@ Route `/bag`, screen `packages/app/screens/roots/BagScreen.tsx`. Source sheet: `
 |---|---|---|---|
 | IKEA | https://mobbin.com/screens/eddd8975-71d9-4f4a-b4b4-7db666cd3b48?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Options written out per line (material), quantity control, line price, one checkout button | `BagLine`: title, "Material: <variant>", `QuantityStepper`, line `Amount`; one `ActionLink` |
 | lululemon | https://mobbin.com/screens/c9b6f4be-a180-4386-9a83-3fc58cd8ed79?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Summary with subtotal, shipping and "tax calculated at checkout" as sentences, not zeros | `BagSummary`: `deliveryValue` and `taxValue` notes in place of amounts |
-| Crate & Barrel | https://mobbin.com/screens/9ea5d2e7-a70c-4878-8518-d4790c825c43?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Delivery priced from a ZIP code | "Priced at checkout from your ZIP code" in the summary; the per-line arrival window is not built (no per-line delivery data in the cart) |
+| Crate & Barrel | https://mobbin.com/screens/9ea5d2e7-a70c-4878-8518-d4790c825c43?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp | Delivery priced from a ZIP code | "Priced at checkout" in the summary; the per-line arrival window is not built (no per-line delivery data in the cart) |
 | Uber Eats (checkout sheet) | https://mobbin.com/screens/12575712-adec-4c9b-b208-58e290e44e56 | Total card on the right with a full-width dark primary | `SummaryAside`: kit `Card` beside the lines from 1024 px, `ActionLink fullWidth` |
 
 ## Refused

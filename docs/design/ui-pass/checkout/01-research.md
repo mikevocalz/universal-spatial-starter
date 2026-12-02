@@ -18,7 +18,7 @@ A buyer paying $1,490 to $5,390 for one or two pieces that arrive by carrier or 
 - Order summary always in view: summary card stays beside the steps from 1024 px and above them on phones.
 - One open step at a time, earlier steps collapsed to their answer with a Change link.
 - Inline field errors with focus moved to the first invalid field (`addressProblems`, `fields.current[first.key]?.focus()`).
-- Delivery cost and tax shown from Medusa once the address is known; "Chosen below" before.
+- Delivery cost and tax shown from Medusa once the address is known; "Chosen in the delivery step" before.
 - Promotion field present but quiet: an outline Apply, not a solid button, so it does not pull buyers away to hunt codes.
 
 ## Assumptions

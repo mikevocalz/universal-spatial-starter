@@ -2,7 +2,7 @@
   "base": "http://localhost:3430",
   "labsBase": null,
   "adminBase": null,
-  "startedAt": "2026-12-02T17:12:03.676Z",
+  "startedAt": "2026-12-02T17:55:44.777Z",
   "captures": [
     {
       "id": "bag",
@@ -1341,7 +1341,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1770,
+      "height": 1802,
       "consoleErrors": []
     },
     {
@@ -1361,7 +1361,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1580,
+      "height": 2655,
       "consoleErrors": []
     },
     {
@@ -1401,7 +1401,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2352,
+      "height": 2655,
       "consoleErrors": []
     },
     {
@@ -1441,7 +1441,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2915,
+      "height": 3400,
       "consoleErrors": []
     },
     {
@@ -1461,7 +1461,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2391,
+      "height": 1580,
       "consoleErrors": []
     },
     {
@@ -1481,7 +1481,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1830,
+      "height": 2216,
       "consoleErrors": []
     },
     {
@@ -1501,7 +1501,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1959,
+      "height": 2288,
       "consoleErrors": []
     },
     {
@@ -1521,7 +1521,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1975,
+      "height": 2361,
       "consoleErrors": []
     },
     {
@@ -1541,7 +1541,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2047,
+      "height": 2493,
       "consoleErrors": []
     },
     {
@@ -1561,7 +1561,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1770,
+      "height": 1802,
       "consoleErrors": []
     },
     {
@@ -1581,7 +1581,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3024,
+      "height": 2655,
       "consoleErrors": []
     },
     {
@@ -1621,7 +1621,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2352,
+      "height": 2655,
       "consoleErrors": []
     },
     {
@@ -1661,7 +1661,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2915,
+      "height": 3400,
       "consoleErrors": []
     },
     {
@@ -1681,7 +1681,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2391,
+      "height": 1580,
       "consoleErrors": []
     },
     {
@@ -1701,7 +1701,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1830,
+      "height": 2216,
       "consoleErrors": []
     },
     {
@@ -1721,7 +1721,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1959,
+      "height": 2288,
       "consoleErrors": []
     },
     {
@@ -1741,7 +1741,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1975,
+      "height": 2361,
       "consoleErrors": []
     },
     {
@@ -1761,7 +1761,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2047,
+      "height": 2493,
       "consoleErrors": []
     },
     {
@@ -1781,7 +1781,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1623,
+      "height": 1653,
       "consoleErrors": []
     },
     {
@@ -1801,7 +1801,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2839,
+      "height": 2530,
       "consoleErrors": []
     },
     {
@@ -1841,7 +1841,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2271,
+      "height": 2582,
       "consoleErrors": []
     },
     {
@@ -1881,7 +1881,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2788,
+      "height": 3261,
       "consoleErrors": []
     },
     {
@@ -1901,7 +1901,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1934,
+      "height": 1623,
       "consoleErrors": []
     },
     {
@@ -1921,7 +1921,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1721,
+      "height": 2019,
       "consoleErrors": []
     },
     {
@@ -1941,7 +1941,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1870,
+      "height": 2111,
       "consoleErrors": []
     },
     {
@@ -1961,7 +1961,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1866,
+      "height": 2164,
       "consoleErrors": []
     },
     {
@@ -1981,7 +1981,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1958,
+      "height": 2316,
       "consoleErrors": []
     },
     {
@@ -2001,7 +2001,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1623,
+      "height": 1653,
       "consoleErrors": []
     },
     {
@@ -2021,7 +2021,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2839,
+      "height": 2530,
       "consoleErrors": []
     },
     {
@@ -2061,7 +2061,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2271,
+      "height": 2582,
       "consoleErrors": []
     },
     {
@@ -2101,7 +2101,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2788,
+      "height": 3261,
       "consoleErrors": []
     },
     {
@@ -2121,7 +2121,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1934,
+      "height": 1623,
       "consoleErrors": []
     },
     {
@@ -2141,7 +2141,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1721,
+      "height": 2019,
       "consoleErrors": []
     },
     {
@@ -2161,7 +2161,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1870,
+      "height": 2111,
       "consoleErrors": []
     },
     {
@@ -2181,7 +2181,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1866,
+      "height": 2164,
       "consoleErrors": []
     },
     {
@@ -2201,7 +2201,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1958,
+      "height": 2316,
       "consoleErrors": []
     },
     {
@@ -2241,7 +2241,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2187,
+      "height": 2159,
       "consoleErrors": []
     },
     {
@@ -2281,7 +2281,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2071,
+      "height": 2382,
       "consoleErrors": []
     },
     {
@@ -2321,7 +2321,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2588,
+      "height": 3061,
       "consoleErrors": []
     },
     {
@@ -2341,7 +2341,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1734,
+      "height": 1299,
       "consoleErrors": []
     },
     {
@@ -2361,7 +2361,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1521,
+      "height": 1819,
       "consoleErrors": []
     },
     {
@@ -2381,7 +2381,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1670,
+      "height": 1911,
       "consoleErrors": []
     },
     {
@@ -2401,7 +2401,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1666,
+      "height": 1964,
       "consoleErrors": []
     },
     {
@@ -2421,7 +2421,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1758,
+      "height": 2116,
       "consoleErrors": []
     },
     {
@@ -2461,7 +2461,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2187,
+      "height": 2159,
       "consoleErrors": []
     },
     {
@@ -2501,7 +2501,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2071,
+      "height": 2382,
       "consoleErrors": []
     },
     {
@@ -2541,7 +2541,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2588,
+      "height": 3061,
       "consoleErrors": []
     },
     {
@@ -2561,7 +2561,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1734,
+      "height": 1299,
       "consoleErrors": []
     },
     {
@@ -2581,7 +2581,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1521,
+      "height": 1819,
       "consoleErrors": []
     },
     {
@@ -2601,7 +2601,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1670,
+      "height": 1911,
       "consoleErrors": []
     },
     {
@@ -2621,7 +2621,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1666,
+      "height": 1964,
       "consoleErrors": []
     },
     {
@@ -2641,7 +2641,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1758,
+      "height": 2116,
       "consoleErrors": []
     }
   ],
@@ -2672,5 +2672,5 @@
       "result": "already on"
     }
   ],
-  "finishedAt": "2026-12-02T17:20:07.840Z"
+  "finishedAt": "2026-12-02T18:03:25.389Z"
 }

@@ -6,7 +6,7 @@ Method: scenarios after Erika Hall's "Just Enough Research"; NN/g and Baymard re
 
 1. A lamp arrived damaged: the buyer opens Returns, picks the lamp, chooses "Arrived damaged", requests the return, and expects a label by email.
 2. An ottoman that does not suit the room: same path, reason "Does not fit the room", or no reason at all.
-3. A buyer changes their mind halfway: "Keep it" closes the panel without sending anything.
+3. A buyer changes their mind halfway: "Keep the piece" closes the panel without sending anything.
 4. A buyer wants a different material: exchanges go through customer care (`exchangeNote`), and the exchange then shows on the order.
 
 ## Assumptions

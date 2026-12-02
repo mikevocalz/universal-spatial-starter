@@ -1,6 +1,6 @@
 # Returns and exchanges: handoff
 
-Route `/returns`. Lists orders whose fulfilment status has shipped (`SHIPPED` set).
+Route `/returns`. Lists orders whose fulfilment status is `delivered` or `partially_delivered` (`RETURNABLE` set): a piece can go back once it has arrived (critic round 1).
 
 ## Grid
 
@@ -14,7 +14,7 @@ Route `/returns`. Lists orders whose fulfilment status has shipped (`SHIPPED` se
 
 - Each line: packshot, title, "<variant> · <n> pieces can be returned" (or the quantity when none can).
 - Line with returnable pieces and not open: kit `Button variant="outline"` "Return this piece", accessible name "Return <title>".
-- Open line: a `rounded-media bg-surface-sunken p-4` panel with kit `OptionPicker layout="list"` (Medusa reasons; hidden when there are none) and a row: kit `Button size="lg"` "Request the return" (solid, `loading`) + `ChangeLink` "Keep it".
+- Open line: a `rounded-media bg-surface-sunken p-4` panel with kit `OptionPicker layout="list"` (Medusa reasons; hidden when there are none) and a row: kit `Button size="lg"` "Request the return" (solid, `loading`) + `ChangeLink` "Keep the piece".
 - On success: the order and status are read again, the panel closes, "Return requested. We email a prepaid label to send it back." in the live region, and the Returns row appears.
 - On failure: "The return was not requested. Try again, or ask customer care." and the panel stays open with the chosen reason.
 
@@ -46,3 +46,7 @@ Route `/returns`. Lists orders whose fulfilment status has shipped (`SHIPPED` se
 ## Captures
 
 AFTER captures: `docs/evidence/ui-pass/visual/after/ui-web-purchase/`, named `<route id>--<state>--<width>--<scheme>.png` (Playwright Chromium, `tooling/ui-sweep.mjs`, 390/768/1440, light and dark). Browser renders, not device evidence. Reason panel captures from the flow script: `returns-reason-open--*`, `returns-reason-focus--*`.
+
+## After critique rounds 1 and 2
+
+- Only `delivered` and `partially_delivered` orders are listed. On phones the "Return this piece" button wraps under the name (`grow basis-40` on the text column). "Keep the piece" closes the panel.

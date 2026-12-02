@@ -6,7 +6,8 @@ Source: `bagCopy` in `packages/app/storefront/copy/bag.ts`. The strings stay in 
 |---|---|---|
 | `heading` | Your bag | H1, page title |
 | `countOne` / `countMany(n)` | 1 piece / <n> pieces | Above the lines |
-| `materialLabel` | Material | "Material: <variant title>" on a line |
+| `materialLabel` | Material | Not shown on the bag line since round 3: the line names the material alone ("Ivory bouclé", from `MATERIALS`) beside its swatch chip; kept for the labs bag |
+| `unitPrice` (new) | "<price> each" | Under a line total when the quantity is above 1; the price is Medusa's `unit_price` |
 | `quantityLabel` | Quantity | Stepper group name, "Quantity, <title>" |
 | `decrease` / `increase` | One fewer / One more | Stepper button names, "One fewer: <title>" |
 | `remove` | Remove | Text link on a line |
@@ -14,9 +15,9 @@ Source: `bagCopy` in `packages/app/storefront/copy/bag.ts`. The strings stay in 
 | `summaryHeading` | Summary | H2 in the card, `Aside` label |
 | `subtotal` | Subtotal | Summary row |
 | `discount` | Discount | Summary row, only when Medusa sends a discount |
-| `delivery` / `deliveryValue` | Delivery / Priced at checkout from your ZIP code | Summary row |
+| `delivery` / `deliveryValue` | Delivery / Priced at checkout | Summary row |
 | `tax` / `taxValue` | Tax / Calculated at checkout | Summary row |
-| `subtotalAfterDiscount` | Pieces total | Strong row |
+| `subtotalAfterDiscount` | Total before delivery and tax | Strong row |
 | `checkout` | Continue to checkout | The solid action |
 | `updating` | Updating your bag | Live region |
 | `loading` | Loading your bag | Skeleton status |

@@ -48,3 +48,8 @@ AFTER captures: `docs/evidence/ui-pass/visual/after/ui-web-purchase/`, named `<r
 ## Note
 
 Signed-in reads failed with 401 before this lane (W0 BEFORE `orders--signed-in--390--light.png`): the first `GET /store/orders` left before the shell set `setCommerceSignedIn(true)`. `OrdersScreen` now sets it before reading (DECISIONS.md, ui-web-purchase).
+
+## After critique rounds 1 and 2
+
+- Status vocabulary: Being prepared, Packed, On its way, Delivered (`ordersCopy.status`), the same words as the tracker stops.
+- Lines carry the swatch chip and the `MATERIALS` name; a piece with no packshot shows its swatch instead of an empty tile.

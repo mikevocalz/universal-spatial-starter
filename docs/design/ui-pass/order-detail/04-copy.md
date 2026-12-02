@@ -8,12 +8,11 @@ Source: `ordersCopy` in `packages/app/storefront/copy/orders.ts`. Strings stay t
 | `stripStatus` (new) | Status |
 | `stripPlaced` (new) | Placed |
 | `total` | Total |
-| `stripNumber` (new) | Order number |
 | `itemsHeading` (new) | In this order |
 | `deliveryHeading` (new) | Delivery |
 | `trackerLabel(n)` (new) | Delivery progress for order <n> |
-| `trackerSteps` (new) | Order placed / Packed / On its way / Delivered |
-| `trackerPlacedNote` (new) | Your piece is being made or prepared in the workshop. |
+| `trackerSteps` (new) | Being prepared / Packed / On its way / Delivered |
+| `trackerPlacedNote` (new) | We are preparing your piece in the workshop. |
 | `trackerPackedNote` (new) | Packed and waiting for the carrier. |
 | `trackerShippedNote` (new) | With the carrier. The tracking number is below. |
 | `trackerDeliveredNote` (new) | Delivered to your address. |
@@ -26,7 +25,7 @@ Source: `ordersCopy` in `packages/app/storefront/copy/orders.ts`. Strings stay t
 | `backToOrders` | Back to my orders |
 | `quantity(n)` | Quantity <n> |
 
-Signed-out, loading and error strings are the same as My orders (`orders/04-copy.md`). Status labels (`ordersCopy.status`, keyed by Medusa's `fulfillment_status`): Being prepared (`pending`, `not_fulfilled`), Partly on its way, Packed for delivery, Partly shipped, On its way, Partly delivered, Delivered, Cancelled. The key is Medusa data; the label is copy.
+Signed-out, loading and error strings are the same as My orders (`orders/04-copy.md`). Status labels (`ordersCopy.status`, keyed by Medusa's `fulfillment_status`): Being prepared (`pending`, `not_fulfilled`), Partly on its way, Packed, Partly shipped, On its way, Partly delivered, Delivered, Cancelled. The key is Medusa data; the label is copy.
 
 ## Data, not copy
 

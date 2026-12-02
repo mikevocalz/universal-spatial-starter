@@ -11,7 +11,7 @@ Source: `ordersCopy` in `packages/app/storefront/copy/orders.ts`. Strings stay t
 | `returnReasonLabel` (new) | Why are you sending it back? (optional) |
 | `returnSubmit` (new) | Request the return |
 | `returnRequesting` | Requesting the return |
-| `returnCancel` (new) | Keep it |
+| `returnCancel` (new) | Keep the piece |
 | `returnRequested` | Return requested. We email a prepaid label to send it back. |
 | `returnFailed` | The return was not requested. Try again, or ask customer care. |
 | `returnsHeading` / `returnRow` / `returnStatus` | Returns / 1 piece · <status> / Requested, Received, … |
@@ -20,7 +20,7 @@ Source: `ordersCopy` in `packages/app/storefront/copy/orders.ts`. Strings stay t
 | `emptyReturnsHeading` / `emptyReturnsBody` | Nothing to return / Pieces that have shipped can be returned from here. |
 | `shopAction` | Browse the shop |
 
-Signed-out, loading and error strings as in `orders/04-copy.md`. Status labels (`ordersCopy.status`, keyed by Medusa's `fulfillment_status`): Being prepared (`pending`, `not_fulfilled`), Partly on its way, Packed for delivery, Partly shipped, On its way, Partly delivered, Delivered, Cancelled. The key is Medusa data; the label is copy.
+Signed-out, loading and error strings as in `orders/04-copy.md`. Status labels (`ordersCopy.status`, keyed by Medusa's `fulfillment_status`): Being prepared (`pending`, `not_fulfilled`), Partly on its way, Packed, Partly shipped, On its way, Partly delivered, Delivered, Cancelled. The key is Medusa data; the label is copy.
 
 ## Data, not copy
 

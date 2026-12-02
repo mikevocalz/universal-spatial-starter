@@ -33,6 +33,13 @@ Screens (`packages/app`):
 - `storefront/copy/orders.ts`: strip, tracker, returns strings (`stripStatus`, `stripPlaced`, `stripNumber`, `itemsHeading`, `deliveryHeading`, `trackerLabel`, `trackerSteps`, `tracker*Note`, `returnStart`, `returnReasonLabel`, `returnSubmit`, `returnCancel`, `returnPieces`).
 - `screens/commerce/CheckoutScreen.stories.tsx`: the finished-address assertion follows the two-line layout.
 
+After critic rounds 1 and 2 (DECISIONS rows, lane ui-web-purchase):
+- `parts.tsx` `lineMaterial` / `materialName` match Medusa's `variant_title` to `storefront/materials.ts` `MATERIALS`; `LineThumbnail` draws the material swatch (`swatchImage`) crossing the packshot corner, and the swatch alone in the 4:5 slot when a piece has no packshot.
+- Checkout: phone summary opens on its total with "Show the N pieces"; "Continue to payment" when Medusa already holds a method (bug: the chosen option could not be pressed again, so the step never advanced); "Add a promotion code" link; picker legend "Choose how it arrives"; Delivery "Free" at 0; Tax "After your address" until an address exists.
+- Orders: returns list only delivered orders; one status vocabulary (Being prepared, Packed, On its way, Delivered); detail opens on "Order N" with `DeliveryFacts` (address, method), price rows and "Return a piece"; no repeated packed line; return rows wrap on phones; "Keep the piece".
+- Bag: "Total before delivery and tax", "Priced at checkout", "<unit price> each" under multi-quantity lines.
+- Tests: `screens/__native_tests__/{AccountCommerceScreens,CheckoutScreen,BagScreen}.native.test.tsx` and the Checkout and Bag stories follow the new layout.
+
 Commerce (`packages/commerce`): `CART_FIELDS` (`+items.total,+items.subtotal`) on every cart call, so lines show their Medusa totals; `orders.returnReasons()` and `reason_id` on `requestReturn`; `./payment/appearance` export.
 
 Kit (`packages/ui/EmptyState.tsx`, small, DECISIONS): optional `titleLevel` and `titleId`.
@@ -50,7 +57,7 @@ Environment: Node 24, pnpm 12.25.1 via `npx -y pnpm@12.25.1` (the `~/Library/pnp
 | `pnpm install --frozen-lockfile` | pass, "Done in 8m 55.8s using pnpm v12.25.1" |
 | `pnpm typecheck` | pass, "Tasks: 19 successful, 19 total" |
 | `pnpm lint` | pass, 19 of 19; 1 warning in `packages/ui/scheduling/AdminSchedule.tsx:7` (`import/first`), not touched here, same as W2 |
-| `pnpm test` | first run 1 failure: `CheckoutScreen.stories.tsx > Delivery Step With White Glove` (the old one-line address assertion; `Tests 1 failed \| 399 passed (400)`). Fixed; `npx vitest run` on the six lane story files: `Test Files 6 passed (6)`, `Tests 21 passed (21)`. Full rerun: see the PR-time row below |
+| `pnpm test` | run 1: `storybook#test` 1 failure (`CheckoutScreen.stories.tsx > Delivery Step With White Glove`, the old one-line address assertion), fixed. Run 2: `@acme/app#test` `test:native` 2 failures (`AccountCommerceScreens`, `CheckoutScreen` native tests asserting the old layout), fixed; `test:native` then `Tests: 24 passed, 24 total`. Run 3 (after round 2 code): pass, "Tasks: 19 successful, 19 total", storybook `Test Files 100 passed (100)`, `Tests 400 passed (400)`. After round 3 code: `test:native` `Tests: 24 passed, 24 total`; lane stories `Test Files 5 passed (5)`, `Tests 14 passed (14)`; final full run in the PR-time row |
 | `pnpm verify:semantic-ui` | pass, "1698 source files, 0 raw intrinsic occurrences in 0 files" |
 | `pnpm verify:routes` | pass, 44 live, 17 planned |
 | `pnpm verify:radius` | pass (ratchet), "no new findings; 10 of 10 baseline findings remain" (none of the 10 is in this lane's files) |
@@ -73,6 +80,7 @@ BEFORE pairs: `docs/evidence/ui-pass/visual/before/<same id>--*.png` (W0). Every
 
 ## NOT VERIFIED items
 
+- Critic jury gate: not passed after round 2 (Design 6, Usability 7, Creativity 4, Content 7); round 3 scores in `06-critique.md`. Lines 2 (shell footer, eyebrow, paper ground), 13 (320, foldable, native) and 14 (web vitals) are outside what this lane shot or owns.
 - Stripe Payment Element with the token appearance (8px `controlShape`): no Stripe test keys in any env file (names searched, values never read). The code path is wired; the render is not seen.
 - Payment failure, paid-not-placed and the 3-D Secure return: need Stripe.
 - Bag error state and orders empty state for an account with no orders: not captured.
@@ -87,6 +95,8 @@ BEFORE pairs: `docs/evidence/ui-pass/visual/before/<same id>--*.png` (W0). Every
 
 None for the owner. For other lanes:
 - Kit lane: give `LinkButton` a router-aware link (solito) so screens stop composing `ActionLink`; the kit `EmptyState` `titleLevel` addition is in this PR.
-- Assets: packshots for Quarry Side Table, Mesa Coffee Table and Loom Ottoman (the order rows FAIL the image column until then).
+- Assets: packshots for Quarry Side Table, Mesa Coffee Table and Loom Ottoman (their lines show the material swatch until then).
+- Kit lane: `Timeline` rings the current stop in `accent`, a third job for the selection colour (critic line 7).
+- Shop lane: a variant-to-material function, so `lineMaterial` stops matching by name.
 - Medusa seed (`apps/medusa/src/scripts`): seed return reasons, so a fresh stack offers them.
 - Shell: a "commerce session ready" signal from `account/bag-sign-in.ts` would let `OrdersScreen` drop its own `setCommerceSignedIn(true)`.
