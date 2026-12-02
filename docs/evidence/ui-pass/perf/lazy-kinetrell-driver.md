@@ -186,3 +186,19 @@ found identical input geometry and appearance and verified immediate typing,
 keyboard submission, the no-match state, clear/reset, category and sort, and
 product links. Local Storybook verified that a conflicting caller class still
 wins and all five neon fields retain their colors and clear control.
+
+## Studio+ configurator boundary
+
+The page layout loaded MembershipProvider with the initial web route even
+though only the existing lazy Studio+ lighting and design-sheet sections
+consume it. The web provider now lives inside that existing section entry;
+native keeps its existing app-root provider. The configurator route, metadata,
+Three scene, material selector and bag action are unchanged.
+
+Matched first-load gzip: /products/[slug]/configure 279,052 → 259,470 bytes
+(−19,582; passes the unchanged 272,519 cap). No other static route's bytes
+changed. Paired Chromium confirmed identical seed page title, decoded local
+fixture model and canvas, material selection, available bag action and
+standard export controls. Synthetic member/non-member server answers both
+match baseline; premium light controls and high-resolution export remain
+locked when denied, and the verified member can turn lighting on and off.

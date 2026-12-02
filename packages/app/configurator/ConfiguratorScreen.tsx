@@ -36,7 +36,7 @@ import { LINK_TEXT } from '@acme/ui/control-look';
 // Studio+ lighting and the design-sheet export sit below the controls. They
 // bring the entitlements and Better Auth clients (about 45 kB gzip), so they
 // load after the model viewer and material choices are on screen.
-const StudioSections = lazy(() => import('./StudioSections').then((m) => ({ default: m.StudioSections })));
+const StudioSections = lazy(() => import('./studio-sections-entry').then((m) => ({ default: m.StudioSections })));
 
 const reading = 'font-sans text-text';
 /** A tile's address for the scene to fetch: the CDN file, else the bundled copy's URL on this platform. */
