@@ -9,10 +9,11 @@ export const consultationsCopy = {
 
   mineHeading: 'Your consultations',
   mineEmpty: 'Nothing booked yet.',
+  mineEmptyBody: 'Your booked calls show here with the time, who you are meeting and a Join button that opens ten minutes before.',
   withPerson: (name: string) => `With ${name}`,
   openSlotStaff: 'Open, not booked yet',
   join: 'Join call',
-  joinOpensAt: (time: string) => `Opens at ${time}`,
+  joinOpensAt: (time: string) => `Opens ${time}`,
   cancel: 'Cancel',
   confirmCancel: 'Cancel this consultation? The other person is told in your conversation.',
   keep: 'Keep it',

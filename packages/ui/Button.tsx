@@ -1,9 +1,10 @@
 'use client';
+import { lazy, Suspense } from 'react';
+import { Platform } from 'react-native';
 import { PressScale } from './press-scale';
 import { Text } from './tw';
 import { haptics } from './haptics';
 import { ControlSpinner, type SpinnerRole } from './control-spinner';
-import { lazy, Suspense } from 'react';
 import type { GlowIntensity } from './neon/glow';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
@@ -12,7 +13,8 @@ import {
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
 
-// The labs corner-cut face loads only when a button sets `cut`.
+// The labs corner-cut face (and tailwind-variants with it) loads only when a
+// button asks for `cut`, so ATELIER routes do not carry it in first-load JS.
 const CutButton = lazy(() => import('./neon/CutButton').then((m) => ({ default: m.CutButton })));
 
 interface ButtonBaseProps {
@@ -83,7 +85,8 @@ export function Button(props: ButtonProps) {
   if (corner) {
     const { tone, preset, accent, glow, rounded = true } = props as CutButtonOptions;
     return (
-      <Suspense fallback={null}>
+      // The box holds the control's height while the labs face loads, so nothing below it moves.
+      <Suspense fallback={<Text aria-hidden className={`${CONTROL_HEIGHT[size]} ${fullWidth ? 'w-full' : 'self-start'}`}> </Text>}>
       <CutButton
         title={title}
         look={variant}
@@ -114,7 +117,9 @@ export function Button(props: ButtonProps) {
       aria-busy={loading || undefined}
       aria-label={rest['aria-label']}
       accessibilityHint={rest.accessibilityHint}
-      accessibilityState={{ disabled: off }}
+      // Web carries `aria-disabled` only: the `disabled` attribute would drop keyboard focus when a button
+      // disables itself after a press (a sent message, a one-shot resend). Presses are blocked above either way.
+      accessibilityState={Platform.OS === 'web' ? undefined : { disabled: !!disabled }}
       className={`${CONTROL_BASE} ${CONTROL_HEIGHT[size]} ${CONTROL_PAD[size]} ${look.face} ${width} ${className ?? ''}`}
       outerClassName={fullWidth ? 'w-full' : outerLayout(className)}
     >

@@ -55,7 +55,7 @@ export function PrivacyScreen() {
     >
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{privacyCopy.title}</H1> : null}
       <P className="my-0 font-sans text-lg text-text-muted">{privacyCopy.intro}</P>
-      <View {...REPLAY_BLOCK} className="gap-3 border border-border bg-surface-raised p-4">
+      <View {...REPLAY_BLOCK} className="gap-3 rounded-media border border-border bg-surface-raised p-4">
         {/* Holds the switch's height while it loads, so nothing shifts. */}
         <Suspense fallback={<View className="min-h-11" />}>
           <ConsentSwitch on={on} disabled={status === 'starting' || unavailable} onChange={(next) => setConsent(next ? 'granted' : 'denied')} />

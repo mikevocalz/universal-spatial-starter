@@ -105,5 +105,16 @@ export const LabsNight: Story = {
       </View>
     </View>
   ),
-  play: ({ canvasElement }) => assertNightFaces(canvasElement, 2),
+  // The night frames load on first use, so the faces appear a tick after mount.
+  play: async ({ canvasElement }) => {
+    // The night frames load on first use, so the faces appear a tick after mount: retry for up to two seconds.
+    for (let tries = 0; ; tries += 1) {
+      try {
+        return assertNightFaces(canvasElement, 2);
+      } catch (error) {
+        if (tries >= 40) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+  },
 };

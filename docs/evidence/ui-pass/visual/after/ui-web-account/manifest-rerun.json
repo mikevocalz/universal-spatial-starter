@@ -1,0 +1,113 @@
+{
+  "base": "http://localhost:3440",
+  "labsBase": null,
+  "adminBase": null,
+  "startedAt": "2026-12-02T18:33:01.379Z",
+  "captures": [
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/account-membership-plans--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Studio+ | ATELIER",
+      "h1": [
+        "Studio+"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1925,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/account-square--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Square merchant connection | ATELIER",
+      "h1": [
+        "Square merchant connection"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Arc sofa for a 13 ft living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1600,
+      "consoleErrors": []
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/notifications--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Notifications | ATELIER",
+      "h1": [
+        "Notifications"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    }
+  ],
+  "skipped": [],
+  "populate": [],
+  "finishedAt": "2026-12-02T18:33:34.027Z"
+}

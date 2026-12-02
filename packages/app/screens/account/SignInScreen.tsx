@@ -1,14 +1,16 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
 import { AUTH_SCREENS } from '@acme/auth';
-import { ErrorMessage, TextField } from '@acme/ui';
+import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { useLeaveToAccount } from '../../account/leave-to-account';
 import { authErrorMessage, fieldCopy, signInCopy } from '../../copy/account';
 import { emailFieldError } from './form-checks';
 import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
+
+type SignInForm = { email: string; password: string; errors: { email?: string; password?: string; form?: string }; busy: boolean };
 
 /**
  * Email and password sign-in. Field checks run on submit, not on every
@@ -19,10 +21,12 @@ import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type 
 export function SignInScreen() {
   const router = useRouter();
   const session = auth().useSession();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
-  const [busy, setBusy] = useState(false);
+  const form = useInstanceStore<SignInForm>(() => ({ email: '', password: '', errors: {}, busy: false }));
+  const { email, password, errors, busy } = useStore(form);
+  const setEmail = (value: string) => form.setState({ email: value });
+  const setPassword = (value: string) => form.setState({ password: value });
+  const setErrors = (value: SignInForm['errors']) => form.setState({ errors: value });
+  const setBusy = (value: boolean) => form.setState({ busy: value });
 
   const emailRef = useRef<FieldHandle>(null);
   const passwordRef = useRef<FieldHandle>(null);
@@ -51,6 +55,9 @@ export function SignInScreen() {
     }
     setErrors({ form: authErrorMessage(result.error) });
   };
+
+  // Signed in, the effect above is already leaving; the form (and its h1) would only flash under the account page.
+  if (signedIn) return null;
 
   return (
     <AuthPage title={signInCopy.title}>

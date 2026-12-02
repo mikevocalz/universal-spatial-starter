@@ -33,11 +33,11 @@ export function HybridScreen() {
         <View style={{ width: split ? (size.width - 16) * 0.4 : '100%' }}>
         <Panel label="Signal controls">
           <View className="flex-row gap-3">
-            <View className="flex-1 border border-ink-700 bg-ink-950 p-3">
+            <View className="flex-1 rounded-control border border-ink-700 bg-ink-950 p-3">
               <Text className="text-xs uppercase tracking-[0.14em] text-silver-500">Mode</Text>
               <Text className="mt-1 font-display text-xl capitalize text-silver-50">{mode}</Text>
             </View>
-            <View className="flex-1 border border-ink-700 bg-ink-950 p-3">
+            <View className="flex-1 rounded-control border border-ink-700 bg-ink-950 p-3">
               <Text className="text-xs uppercase tracking-[0.14em] text-silver-500">Power</Text>
               <Text className="mt-1 font-display text-xl text-royal-300">{intensity}%</Text>
             </View>
