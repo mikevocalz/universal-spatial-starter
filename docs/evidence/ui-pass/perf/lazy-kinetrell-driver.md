@@ -135,3 +135,21 @@ Against the same production build settings at ef71c9cd, Showroom fell from
 crossed its budget. Paired Chromium checked equal computed geometry, color,
 and corner radius at 390px and 1440px, then exercised the same error/retry,
 decoded room image, tour href and empty state with synthetic CMS responses.
+
+## Shared storefront scroller
+
+The Turbopack module graph showed `WebShell → @acme/ui/tw → RNW ScrollView`
+as well as independent route references to the same primitive entry. Splitting
+only `StorefrontPage` saved 114 gzip bytes on Notifications. Moving the RNW
+scroller into its own UI-kit leaf removes it from the routes that don't scroll
+inside a component. The original named import from `@acme/ui/tw` still works;
+actual scrolling surfaces import the same component, with the same native
+props, directly. Native storefront uses its original inner scroller; web still
+uses document flow.
+
+Matched production builds put Notifications at 192,990 gzip bytes (−3,131,
+below its unchanged 194,377 limit). Orders, Search, Shop, Showroom and Wishlist
+each dropped approximately 3.1 kB. No previously passing route became
+over-budget; thirteen routes remain over. Paired Chromium checked SSR headings,
+rendered geometry, the largest painted text element, document scrolling,
+keyboard navigation to Shop and history restoration at 390 and 1440 pixels.

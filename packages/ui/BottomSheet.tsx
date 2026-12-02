@@ -2,7 +2,8 @@
 import { tv } from 'tailwind-variants';
 import { BottomSheet as ExpoBottomSheet } from '@expo/ui';
 import { palette } from '@acme/theme';
-import { ScrollView, View, Pressable } from './tw';
+import { View, Pressable } from './tw';
+import { ScrollView } from './scroll-view';
 import { Heading } from './html';
 import { X } from './icons';
 import { NIGHT_SCHEME, NightScope } from './NightScope';

@@ -5,7 +5,8 @@ import { NIGHT_SCHEME, NightScope } from '@acme/ui';
 import { Badge } from '@acme/ui/Badge';
 import { Button } from '@acme/ui/Button';
 import { StatusDot } from '@acme/ui/StatusDot';
-import { ScrollView, Text, View } from '@acme/ui/tw';
+import { Text, View } from '@acme/ui/tw';
+import { ScrollView } from '@acme/ui/scroll-view';
 import { labFrameCopy } from '../copy/immersive';
 
 export function ScreenFrame({ title, purpose, children }: { title: string; purpose: string; children: ReactNode }) {

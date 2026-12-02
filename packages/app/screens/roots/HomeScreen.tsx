@@ -2,7 +2,8 @@
 
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { ScrollView } from '@acme/ui/scroll-view';
 import { Button } from '@acme/ui/Button';
 import { Card } from '@acme/ui/Card';
 import { LinkButton } from '@acme/ui/LinkButton';
