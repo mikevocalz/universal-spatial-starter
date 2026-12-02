@@ -153,3 +153,21 @@ each dropped approximately 3.1 kB. No previously passing route became
 over-budget; thirteen routes remain over. Paired Chromium checked SSR headings,
 rendered geometry, the largest painted text element, document scrolling,
 keyboard navigation to Shop and history restoration at 390 and 1440 pixels.
+
+## Commerce authentication and loading surface
+
+The shared commerce parts module brought card imagery, order amounts and the
+optional neon skeleton styling into the private order screens before the
+customer session resolved. The order gate now imports the same screen frame,
+accessible state, action link and six static loading shapes from a dedicated
+surface leaf. Actual order screens and other commerce modules still use the
+same row components, and the native frame is unchanged.
+
+Matched production gzip: /orders, /track and /returns 255,197 → 214,627
+bytes; /orders/[id] 255,219 → 214,650 bytes. All four are below their unchanged
+limits, and no previously passing route crossed its limit. Paired Chromium
+verified identical loading block color, radius and geometry at 390 and 1440
+while the session was pending. The existing order-browser fixture verified
+that signed-out requests do not call commerce, signed-in list/detail/track/
+returns carry the synthetic owner's bearer token, and checkout/bag/confirmation
+retain their signed-out states.

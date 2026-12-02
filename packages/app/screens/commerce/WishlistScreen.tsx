@@ -19,7 +19,7 @@ import { wishlistCopy } from '../../storefront/copy/wishlist';
 import { formatMoney } from '../../storefront/money';
 import { productDetail } from '../../storefront/product-detail';
 import { loadWishlist, setSaved, useWishlist } from '../../storefront/wishlist';
-import { CommercePage, LinesSkeleton } from './parts';
+import { CommercePage, LinesSkeleton } from './surface';
 
 /**
  * Saved pieces. The ids are Payload's (the wishlist collection, keyed by

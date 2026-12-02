@@ -6,7 +6,8 @@ import { entryPath } from '../../navigation/registry';
 import { bagStore, useBag } from '../../storefront/bag';
 import { bagCopy } from '../../storefront/copy/bag';
 import { QuantityStepper } from '../../storefront/parts';
-import { ActionLink, Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, SummaryAside, SummaryRow, amountText, materialName } from '../commerce/parts';
+import { Amount, Block, ChangeLink, LineThumbnail, SummaryAside, SummaryRow, amountText, materialName } from '../commerce/parts';
+import { ActionLink, CommercePage, LinesSkeleton, StateBlock } from '../commerce/surface';
 
 /**
  * The bag behind the header action: the Medusa cart this device holds

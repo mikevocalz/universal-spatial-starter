@@ -7,7 +7,8 @@ import { entryPath } from '../../navigation/registry';
 import { bagStore, restoreBag } from '../../storefront/bag';
 import { checkoutStore, restoreCheckout, useCheckout } from '../../storefront/checkout';
 import { checkoutCopy } from '../../storefront/copy/checkout';
-import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, StateBlock, SummaryRow, TextAction, materialName } from './parts';
+import { Amount, LineThumbnail, PanelBlock, SummaryRow, TextAction, materialName } from './parts';
+import { ActionLink, CommercePage, LinesSkeleton, StateBlock } from './surface';
 
 /**
  * After the order: its number, where the confirmation went, what was bought

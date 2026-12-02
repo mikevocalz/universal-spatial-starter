@@ -5,7 +5,7 @@ import { auth } from '../../account/auth-client';
 import { entryPath } from '../../navigation/registry';
 import { ordersCopy } from '../../storefront/copy/orders';
 import type { OrdersMode } from './OrdersScreen';
-import { CommercePage, LinesSkeleton, StateBlock } from './parts';
+import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 
 const CustomerOrders = lazy(() => import('./OrdersScreen').then(({ OrdersScreen }) => ({ default: OrdersScreen })));
 

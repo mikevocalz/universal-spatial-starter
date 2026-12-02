@@ -6,7 +6,7 @@ import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import { litWindow, skylineHeights } from './surface-look';
-import { SKELETON_BASE, SKELETON_MEDIA_RADIUS, SKELETON_SURFACE } from './LoadingSkeletonBlock';
+import { SKELETON_BASE, SKELETON_LINE_HEIGHT, SKELETON_LINE_RADIUS, SKELETON_MEDIA_RADIUS, SKELETON_SURFACE } from './LoadingSkeletonBlock';
 
 /**
  * The kit's skeleton: still blocks in the sunken surface tone, each shaped
@@ -28,7 +28,7 @@ const skeleton = /*#__PURE__*/ tv({
     variant: {
       // Each block takes the corner of what it stands in for: a text line the
       // small step, a card the media radius, an avatar the circle.
-      line: { root: 'h-4 w-full rounded-sm' },
+      line: { root: `${SKELETON_LINE_HEIGHT} w-full ${SKELETON_LINE_RADIUS}` },
       card: { root: 'h-32 w-full rounded-media', skyline: 'inset-x-2 top-[20%] gap-1', window: 'h-1.5 w-1.5' },
       avatar: { root: 'h-12 w-12 rounded-full', skyline: 'top-[20%]' },
       custom: { root: SKELETON_MEDIA_RADIUS },
