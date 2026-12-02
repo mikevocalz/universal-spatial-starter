@@ -37,6 +37,7 @@
     "./Photo": "./Photo.tsx",
     "./StatusDot": "./StatusDot.tsx",
     "./Button": "./Button.tsx",
+    "./BottomSheet": "./BottomSheet.tsx",
     "./LinkButton": "./LinkButton.tsx",
     "./Card": "./Card.tsx",
     "./Badge": "./Badge.tsx",
