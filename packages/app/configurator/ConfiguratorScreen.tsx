@@ -7,12 +7,15 @@ import { Link } from 'solito/link';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
-import { SceneFrame, useInstanceStore, useStore } from '@acme/ui';
+import { Button } from '@acme/ui/Button';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { SceneFrame } from '@acme/ui/layout/SceneFrame';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
-import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { ModelStage } from '../content/ModelStage';
 import { photoSource } from '../content/photo-source';
 import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
@@ -34,11 +37,6 @@ import { LINK_TEXT } from '@acme/ui/control-look';
 const StudioSections = lazy(() => import('./StudioSections').then((m) => ({ default: m.StudioSections })));
 
 const reading = 'font-sans text-text';
-const cta =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const quiet =
-  'min-h-12 items-center justify-center self-start border border-border-strong px-7 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
 /** A tile's address for the scene to fetch: the CDN file, else the bundled copy's URL on this platform. */
 function tileUrl(mapping: MaterialMapping): string | null {
   if (mapping.swatchUrl) return mapping.swatchUrl;
@@ -123,7 +121,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
   );
 
   return (
-    <Main className="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+    <View className="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       <View className="gap-3">
         <Link href={`/products/${product.handle}`}>
           <Text className={`font-sans text-base ${LINK_TEXT}`}>{copy.backToProduct}</Text>
@@ -174,9 +172,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
           {pickedPremium ? <Text className={`${reading} text-sm text-text-muted`}>{copy.premiumPreview}</Text> : null}
 
           <View className="gap-3 border-t border-border pt-6">
-            <Pressable role="button" aria-disabled={!variant?.available || busy} aria-busy={busy} onPress={() => void addToBag()} className={`${cta} ${!variant?.available ? 'opacity-60' : ''}`}>
-              <Text className="font-sans text-base font-semibold text-on-cta">{busy ? copy.adding : copy.addToBag}</Text>
-            </Pressable>
+            <Button title={busy ? copy.adding : copy.addToBag} size="lg" fullWidth disabled={!variant?.available} loading={busy} onPress={() => void addToBag()} />
             <View aria-live="polite" className="gap-2">
               {variant && !variant.available ? <Text className={`${reading} text-base text-text-muted`}>{copy.unavailable}</Text> : null}
               {added ? (
@@ -190,11 +186,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
               {bagError ? <Text className="font-sans text-base text-danger">{copy.refused(bagError.message)}</Text> : null}
             </View>
             {Platform.OS !== 'web' ? (
-              <Link href={`/products/${product.handle}/ar`}>
-                <View className={quiet}>
-                  <Text className={`${reading} text-base font-semibold`}>{copy.viewInRoom}</Text>
-                </View>
-              </Link>
+              <LinkButton variant="outline" href={`/products/${product.handle}/ar`} title={copy.viewInRoom} />
             ) : null}
           </View>
 
@@ -208,20 +200,16 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
           </Suspense>
         </Section>
       </View>
-    </Main>
+    </View>
   );
 }
 
 function NoModel({ product }: { product: ProductView }) {
   return (
     <Section aria-labelledby="configurator-no-model" className="w-full max-w-content-measure gap-4 self-center px-4 pt-12 md:px-10">
-      <H2 id="configurator-no-model" className="my-0 font-display text-2xl font-semibold text-text">{copy.noModelHeading}</H2>
+      <H1 id="configurator-no-model" className="my-0 font-display text-3xl font-bold text-text">{copy.noModelHeading}</H1>
       <P className={`${reading} my-0 text-lg text-text-muted`}>{copy.noModelBody}</P>
-      <Link href={`/products/${product.handle}`}>
-        <View className={cta}>
-          <Text className="font-sans text-base font-semibold text-on-cta">{copy.backToProduct}</Text>
-        </View>
-      </Link>
+      <LinkButton href={`/products/${product.handle}`} title={copy.backToProduct} />
     </Section>
   );
 }

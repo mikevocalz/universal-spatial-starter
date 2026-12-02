@@ -1,13 +1,7 @@
 'use client';
+import { lazy, Suspense } from 'react';
 import { tv, type VariantProps } from 'tailwind-variants';
 import { View } from './tw';
-import {
-  skeletonSweepDelay,
-  skeletonSweepMotion,
-  skeletonWindowDelay,
-  skeletonWindowMotion,
-} from './motion-recipes/kit-grammar.ts';
-import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
@@ -55,17 +49,10 @@ export interface LoadingSkeletonProps extends Omit<VariantProps<typeof skeleton>
   tone?: ControlTone;
 }
 
-/** A lit window breathing at its own phase. */
-function SkeletonWindow({ row, building, className }: { row: number; building: number; className: string }) {
-  const motion = useKineticMotion(skeletonWindowMotion, { delayMs: skeletonWindowDelay(row, building) });
-  return <KineticView motion={motion} target="light" className={className} />;
-}
-
-/** The headlight band sweeping one row. */
-function SkeletonSweep({ row, className }: { row: number; className: string }) {
-  const motion = useKineticMotion(skeletonSweepMotion, { delayMs: skeletonSweepDelay(row) });
-  return <KineticView motion={motion} target="band" className={className} />;
-}
+// The labs skyline's lights are Kinetrell (GSAP on web). They load only when a
+// skeleton opts into the labs look, so the ATELIER skeleton costs no motion runtime.
+const SkeletonWindow = lazy(() => import('./skeleton-lights').then((m) => ({ default: m.SkeletonWindow })));
+const SkeletonSweep = lazy(() => import('./skeleton-lights').then((m) => ({ default: m.SkeletonSweep })));
 
 export function LoadingSkeleton({ variant, count = 1, className, preset, tone }: LoadingSkeletonProps) {
   const reduced = useReducedMotion();
@@ -87,14 +74,14 @@ export function LoadingSkeleton({ variant, count = 1, className, preset, tone }:
               reduced ? (
                 <View className={s.window({ className: light })} />
               ) : (
-                <SkeletonWindow row={row} building={i} className={s.window({ className: light })} />
+                <Suspense fallback={<View className={s.window({ className: light })} />}><SkeletonWindow row={row} building={i} className={s.window({ className: light })} /></Suspense>
               )
             ) : null}
           </View>
         ))}
       </View>
       ) : null}
-      {neon && !reduced ? <SkeletonSweep row={row} className={s.sweep()} /> : null}
+      {neon && !reduced ? <Suspense fallback={null}><SkeletonSweep row={row} className={s.sweep()} /></Suspense> : null}
     </View>
   );
 

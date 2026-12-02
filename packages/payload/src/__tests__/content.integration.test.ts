@@ -139,7 +139,8 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     const { seedContent } = await import('../seed/content.ts');
     // No Medusa here, so the seed writes the product documents itself.
     const first = await seedContent(payload, { catalogPhotos: false, products: 'create' });
-    assert.deepEqual(first, { media: 24, materials: 12, products: 50, attached: 0, waiting: 0, pages: 1 });
+    // Two pages: Home and the 404.
+    assert.deepEqual(first, { media: 24, materials: 12, products: 50, attached: 0, waiting: 0, pages: 2 });
     await staff('merchandiser');
     await staff('designer');
     await staff('customer');

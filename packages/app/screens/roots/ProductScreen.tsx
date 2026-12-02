@@ -1,9 +1,13 @@
 'use client';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
-import { Link } from 'solito/link';
-import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
-import { SemanticSelect } from '@acme/ui/SemanticSelect';
+import { Button } from '@acme/ui/Button';
+import { ErrorMessage } from '@acme/ui/ErrorMessage';
+import { Lightbox, type LightboxImage } from '@acme/ui/Lightbox';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
+import { FOCUS_RING, SWATCH_CHIP } from '@acme/ui/control-look';
+import { OptionPicker } from '@acme/ui/OptionPicker';
 import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
@@ -13,7 +17,7 @@ import { contentCopy } from '../../content/copy';
 import type { Load } from '../../content/load';
 import type { ImageRef } from '../../content/model';
 import { SectionList } from '../../content/PageSections';
-import { photoSource } from '../../content/photo-source';
+import { photoSize, photoSource } from '../../content/photo-source';
 import { LoadFailed, PageSkeleton, ProductMissing } from '../../content/states';
 import { entryPath } from '../../navigation/registry';
 import { selectionStore } from '@acme/commerce/storefront/selection-store';
@@ -30,8 +34,6 @@ const WishlistToggle = lazy(() => import('./WishlistToggle').then((m) => ({ defa
 
 const display = 'font-display text-text';
 const reading = 'font-sans text-text';
-const action =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /**
  * A product's page. Payload supplies what the customer reads and sees; Medusa
@@ -57,8 +59,8 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
               <View className="relative">
                 <Photo image={photoSource(lead)} alt={lead.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority />
                 {selectedSwatch?.swatch ? (
-                  <View className="absolute bottom-4 right-4 w-24 border border-border bg-bg p-1 md:w-32">
-                    <Photo image={photoSource(selectedSwatch.swatch)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="128px" />
+                  <View className={`absolute bottom-4 right-4 w-24 md:w-32 ${SWATCH_CHIP.base} ${SWATCH_CHIP.rest}`}>
+                    <Photo image={photoSource(selectedSwatch.swatch)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="128px" />
                   </View>
                 ) : null}
               </View>
@@ -113,27 +115,35 @@ function WebProductBody({ detail, store, swatch }: {
   swatch?: { label: string; swatch: ImageRef | null };
 }) {
   const product = detail.content;
-  const [index, setIndex] = useState(0);
+  const view = useInstanceStore<{ index: number; enlarged: boolean }>(() => ({ index: 0, enlarged: false }));
+  const index = useStore(view, (s) => s.index);
+  const enlarged = useStore(view, (s) => s.enlarged);
   const image = product.gallery[index] ?? product.gallery[0];
+  const sized = product.gallery.map((photo): string | LightboxImage => {
+    const { src } = photoSource(photo);
+    const size = photoSize(photo);
+    // Only a remote photo can lack a size, and its source is a URL.
+    return size ? { src, ...size, alt: photo.alt || product.title } : String(src);
+  });
   return (
     <View className="mx-auto w-full max-w-[88rem] gap-10 px-4 pb-20 pt-5 md:gap-14 md:px-10 md:pt-8">
-      <Link href={entryPath('shop')} className="self-start py-2 font-sans text-sm text-text-muted underline decoration-border-strong underline-offset-4 hover:text-text">
-        {productCopy.backToShop}
-      </Link>
+      <LinkButton variant="link" size="sm" href={entryPath('shop')} title={productCopy.backToShop} />
       <View className="grid w-full min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
         <Section aria-labelledby="product-title" className="min-w-0 gap-3 lg:col-start-2 lg:row-start-1">
-          {product.collection ? <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">{product.collection}</Text> : null}
+          {product.collection ? <Text className="font-sans text-sm font-semibold text-text-muted">{product.collection}</Text> : null}
           <H1 id="product-title" className="my-0 font-display text-4xl font-bold leading-none text-text md:text-5xl">{product.title}</H1>
         </Section>
         <Section aria-label={productCopy.galleryLabel} className="min-w-0 gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {image ? (
-            <View className="relative bg-surface-sunken">
-              <StorefrontMediaMotion mode="gallery" revision={index}>
-                <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
-              </StorefrontMediaMotion>
+            <View className="relative">
+              <Pressable aria-label={productCopy.galleryEnlarge(index + 1)} onPress={() => view.setState({ enlarged: true })} className={`rounded-media ${FOCUS_RING}`}>
+                <StorefrontMediaMotion mode="gallery" revision={index}>
+                  <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
+                </StorefrontMediaMotion>
+              </Pressable>
               {index === 0 && swatch?.swatch ? (
-                <View className="absolute bottom-4 right-4 w-20 border border-border bg-surface-raised p-1 md:w-28">
-                  <Photo image={photoSource(swatch.swatch)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="112px" />
+                <View className={`absolute bottom-4 right-4 w-20 md:w-28 ${SWATCH_CHIP.base} ${SWATCH_CHIP.rest}`}>
+                  <Photo image={photoSource(swatch.swatch)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="112px" />
                 </View>
               ) : null}
             </View>
@@ -141,14 +151,15 @@ function WebProductBody({ detail, store, swatch }: {
           {product.gallery.length > 1 ? (
             <View className="flex-row flex-wrap gap-3">
               {product.gallery.map((photo, photoIndex) => (
-                <Pressable key={photoIndex} aria-label={productCopy.galleryPhoto(photoIndex + 1)} aria-pressed={photoIndex === index} onPress={() => setIndex(photoIndex)}
-                  className={`w-16 border p-1 focus-visible:outline-2 focus-visible:outline-focus md:w-20 ${photoIndex === index ? 'border-accent' : 'border-border'}`}>
-                  <Photo image={photoSource(photo)} alt="" className="aspect-square w-full bg-surface-sunken" sizes="80px" />
+                <Pressable key={photoIndex} aria-label={productCopy.galleryPhoto(photoIndex + 1)} aria-pressed={photoIndex === index} onPress={() => view.setState({ index: photoIndex })}
+                  className={`w-16 md:w-20 ${SWATCH_CHIP.base} ${photoIndex === index ? SWATCH_CHIP.selected : SWATCH_CHIP.rest}`}>
+                  <Photo image={photoSource(photo)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="80px" />
                 </Pressable>
               ))}
             </View>
           ) : null}
           {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label)}</P> : null}
+          <Lightbox images={sized} initialIndex={index} open={enlarged} onClose={() => view.setState({ enlarged: false })} />
         </Section>
         <Section aria-label={productCopy.purchaseLabel} className="min-w-0 gap-7 border-t border-border pt-5 lg:col-start-2 lg:row-start-2">
           <BuyBox detail={detail} store={store} />
@@ -204,7 +215,7 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
     <View className="gap-6">
       <PriceLine detail={detail} variant={variant} />
       {detail.options.map((option) => (
-        <OptionPicker
+        <OptionRows
           key={option.id}
           option={option}
           value={chosen[option.id]}
@@ -213,24 +224,19 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
       ))}
       <StockLine variant={variant} />
       <View className="gap-3">
-        <Pressable
-          role="button"
-          aria-disabled={!variant?.available || busy}
-          aria-busy={busy}
+        <Button
+          title={busy ? productCopy.adding : productCopy.addToBag}
+          size="lg"
+          fullWidth
+          disabled={!variant?.available}
+          loading={busy}
           onPress={() => void add()}
-          className={`${action} self-stretch ${!variant?.available ? 'opacity-60' : ''}`}
-        >
-          <Text className="font-sans text-base font-semibold text-on-cta">{busy ? productCopy.adding : productCopy.addToBag}</Text>
-        </Pressable>
+        />
         <View aria-live="polite" className="gap-2">
           {added ? (
             <View className="flex-row flex-wrap items-center gap-x-3">
               <Text className={`${reading} text-base`}>{productCopy.added}</Text>
-              <Link href={entryPath('bag')}>
-                <View className="min-h-11 justify-center">
-                  <Text className={`${reading} text-base font-semibold underline`}>{productCopy.viewBag}</Text>
-                </View>
-              </Link>
+              <LinkButton variant="link" href={entryPath('bag')} title={productCopy.viewBag} />
             </View>
           ) : null}
           <ErrorMessage message={error && !added ? (error.kind === 'refused' ? error.message : productCopy.addFailed) : undefined} />
@@ -256,16 +262,16 @@ function StockLine({ variant }: { variant: VariantView | null }) {
   return <Text className={`${reading} text-base text-text-muted`}>{text}</Text>;
 }
 
-function OptionPicker({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
+/** One product option as a radio group: a row per value, its swatch photo beside the name, the choice checked in accent. */
+function OptionRows({ option, value, onChange }: { option: OptionView; value: string | undefined; onChange: (value: string) => void }) {
   return (
-    <SemanticSelect
-      skin="semantic"
+    <OptionPicker
       label={option.title}
       value={value}
       options={option.values.map(({ value: item, label, swatch }) => ({
         value: item,
         label,
-        preview: swatch ? <Photo image={photoSource(swatch)} alt="" className="h-full w-full bg-surface-sunken" sizes="40px" /> : null,
+        preview: swatch ? <Photo rounded={false} image={photoSource(swatch)} alt="" className="h-full w-full bg-surface-sunken" sizes="40px" /> : null,
       }))}
       onValueChange={onChange}
     />

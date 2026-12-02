@@ -197,8 +197,8 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | profile ring hover | both | `silver-400` #CED0D1 | `ink-950` #00041C | 13.12 | ui (3) | pass | token contract |
 | unread dot | light | `danger` #AE0000 | `surface-raised` #FFFFFF | 7.50 | ui (3) | pass | token contract |
 | unread dot | dark | `danger` #FC8080 | `surface-raised` #1F211D | 6.60 | ui (3) | pass | token contract |
-| theme border | light | `border` #DCD8CF | `surface-raised` #FFFFFF | 1.42 | decorative (0) | exempt | `packages/ui/Card.tsx:159`; frame on controls whose text label or icon identifies them; separators |
-| theme border | dark | `border` #343730 | `surface-raised` #1F211D | 1.34 | decorative (0) | exempt | `packages/ui/Card.tsx:159`; frame on controls whose text label or icon identifies them; separators |
+| theme border | light | `border` #DCD8CF | `surface-raised` #FFFFFF | 1.42 | decorative (0) | exempt | `packages/ui/Card.tsx:116`; frame on controls whose text label or icon identifies them; separators |
+| theme border | dark | `border` #343730 | `surface-raised` #1F211D | 1.34 | decorative (0) | exempt | `packages/ui/Card.tsx:116`; frame on controls whose text label or icon identifies them; separators |
 | neon glow | light | `glow` #F8F7F4 | `bg` #F8F7F4 | 1.00 | decorative (0) | exempt | `packages/theme/tokens.ts:299`, `packages/ui/preset/tones.ts:132`; box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme) |
 | neon glow | dark | `glow` #161714 | `bg` #161714 | 1.00 | decorative (0) | exempt | `packages/theme/tokens.ts:299`, `packages/ui/preset/tones.ts:132`; box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme) |
 | hot glow | light | `glow-hot` #F8F7F4 | `bg` #F8F7F4 | 1.00 | decorative (0) | exempt | `packages/theme/tokens.ts:300`; box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme) |

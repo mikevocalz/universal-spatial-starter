@@ -1,13 +1,6 @@
 {
-  "total": 10,
+  "total": 3,
   "entries": {
-    "packages/app/screens/ImmersiveScreen.tsx|rounded-full|<View style={{ width: '80%', aspectRatio: 1 }} className=\"absolute rounded-full border border-royal-500/20\" />": 1,
-    "packages/app/screens/ImmersiveScreen.tsx|rounded-full|<View style={{ width: '55%', aspectRatio: 1 }} className=\"absolute rounded-full border border-carolina-400/30\" />": 1,
-    "packages/app/screens/ShowcaseScreen.tsx|rounded-full|<View className=\"absolute -right-32 -top-24 h-96 w-96 rounded-full bg-royal-500/15\" />": 1,
-    "packages/app/screens/ShowcaseScreen.tsx|rounded-full|<View className=\"absolute right-40 top-36 h-56 w-56 rounded-full bg-carolina-400/10\" />": 1,
-    "packages/app/screens/parts.tsx|rounded-full|<View aria-hidden className=\"absolute -right-24 -top-24 h-72 w-72 rounded-full bg-royal-500/10\" />": 1,
-    "packages/app/screens/parts.tsx|rounded-full|<View aria-hidden className=\"absolute right-24 top-12 h-40 w-40 rounded-full bg-carolina-400/5\" />": 1,
-    "packages/app/storefront/parts.tsx|rounded-full|const round = shape === 'round' ? 'rounded-full' : '';": 1,
     "packages/camera/lab-ui.tsx|rounded-full|className={`min-h-12 min-w-12 items-center justify-center rounded-full px-6 focus-visible:outline-2 focus-visible:outline-royal-300 ${": 1,
     "packages/camera/lab-ui.tsx|rounded-full|<View className=\"rounded-full bg-ink-950/75 px-4 py-2\">": 1,
     "packages/ui/cursors/shapes.tsx|rounded-full|dot: 'absolute left-[44%] top-[44%] h-[12%] w-[12%] rounded-full border-2',": 1

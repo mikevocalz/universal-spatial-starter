@@ -43,6 +43,8 @@ export const Audio = /*#__PURE__*/ element('audio');
 export const Canvas = /*#__PURE__*/ element('canvas');
 export const Svg = /*#__PURE__*/ element('svg');
 export const SvgPath = /*#__PURE__*/ element('path');
+/** `<script>` with its code as a text child. React writes the text as is (only `</script` is escaped), so no `dangerouslySetInnerHTML` is needed. A classic script in `<head>` runs while the parser reaches it, before first paint. */
+export const Script = /*#__PURE__*/ element('script');
 export const H1 = /*#__PURE__*/ element('h1');
 export const H2 = /*#__PURE__*/ element('h2');
 export const H3 = /*#__PURE__*/ element('h3');

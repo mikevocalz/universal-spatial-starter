@@ -1,0 +1,32 @@
+[
+ {
+  "name": "cookie-dark-js-blocked",
+  "systemScheme": "light",
+  "cookie": "dark",
+  "blockedScripts": 18,
+  "dataTheme": "dark",
+  "colorScheme": "dark",
+  "bg": "rgb(22, 23, 20)",
+  "hydrated": false
+ },
+ {
+  "name": "cookie-light-system-dark-js-blocked",
+  "systemScheme": "dark",
+  "cookie": "light",
+  "blockedScripts": 18,
+  "dataTheme": "light",
+  "colorScheme": "light",
+  "bg": "rgb(248, 247, 244)",
+  "hydrated": false
+ },
+ {
+  "name": "no-cookie-js-blocked",
+  "systemScheme": "light",
+  "cookie": null,
+  "blockedScripts": 18,
+  "dataTheme": "system",
+  "colorScheme": "light dark",
+  "bg": "rgb(248, 247, 244)",
+  "hydrated": false
+ }
+]

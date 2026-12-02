@@ -1,9 +1,10 @@
 'use client';
-import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
 import { canEnterShowroom, ShowroomImmersive } from '@acme/spatial/showroom';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { Badge } from '@acme/ui/Badge';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, H3, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../screens/StorefrontPage';
@@ -17,12 +18,11 @@ import { LoadFailed, PageSkeleton } from '../content/states';
 import { useLoad } from '../content/use-load';
 import { showroomCopy } from '../copy/showroom';
 import { entryPath } from '../navigation/registry';
-import { ActionButton, LiveStatus } from '../screens/account/parts';
+import { LiveStatus } from '../screens/account/parts';
+import { Button } from '@acme/ui/Button';
 import { fetchPresentation, fetchShowroomRoom, type PresentationFailure, type PresentedPiece, type ShowroomPiece, type ShowroomRoom } from './model';
 import { LINK_TEXT } from '@acme/ui/control-look';
 
-const LINK =
-  'min-h-12 items-center justify-center border-2 border-text-muted bg-surface-raised px-5 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus';
 
 /**
  * One curated room: its photograph, the tour through it stop by stop, and
@@ -48,11 +48,7 @@ function Missing() {
     <Section aria-labelledby="showroom-missing" className="w-full max-w-content-measure gap-4 self-center px-4 pt-12 md:px-10">
       <H2 id="showroom-missing" className="my-0 font-display text-2xl font-semibold text-text">{showroomCopy.missingHeading}</H2>
       <P className="my-0 font-sans text-lg text-text-muted">{showroomCopy.missingBody}</P>
-      <Link href={entryPath('showroom')}>
-        <View className="min-h-12 items-center justify-center self-start bg-cta px-7 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
-          <Text className="font-sans text-base font-semibold text-on-cta">{showroomCopy.backToShowroom}</Text>
-        </View>
-      </Link>
+      <LinkButton href={entryPath('showroom')} title={showroomCopy.backToShowroom} />
     </Section>
   );
 }
@@ -90,7 +86,7 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
         ) : null}
         {room.premium ? (
           <View className="gap-1">
-            <Text className="font-sans text-sm font-semibold text-accent">{showroomCopy.premiumBadge}</Text>
+            <Badge label={showroomCopy.premiumBadge} tone="accent" size="sm" />
             <Text className="font-sans text-sm text-text-muted">{showroomCopy.premiumNote}</Text>
           </View>
         ) : null}
@@ -99,7 +95,7 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
             {room.premium ? (
               <PremiumEnter opening={opening} onEnter={() => void enter()} />
             ) : (
-              <ActionButton title={opening ? showroomCopy.opening : showroomCopy.inThreeD} loading={opening} onPress={() => void enter()} />
+              <Button title={opening ? showroomCopy.opening : showroomCopy.inThreeD} loading={opening} onPress={() => void enter()} />
             )}
             <Text className="font-sans text-sm text-text-muted">{showroomCopy.headsetNote}</Text>
             <LiveStatus>{failure ? <Text className="font-sans text-sm text-danger">{showroomCopy.openFailed[failure]}</Text> : null}</LiveStatus>
@@ -125,7 +121,7 @@ function RoomBody({ room }: { room: ShowroomRoom }) {
                     </StorefrontMediaMotion>
                   ) : null}
                   <View className="gap-2 md:flex-1">
-                    <Text className="font-sans text-sm tabular-nums text-text-muted">{showroomCopy.tourStop(i + 1, room.tour.length)}</Text>
+                    {room.tour.length > 1 ? <Text className="font-sans text-sm tabular-nums text-text-muted">{showroomCopy.tourStop(i + 1, room.tour.length)}</Text> : null}
                     <H3 className="my-0 font-display text-xl font-semibold text-text">{stop.heading}</H3>
                     <P className="my-0 font-sans text-base leading-relaxed text-text">{stop.body}</P>
                   </View>
@@ -165,7 +161,7 @@ function PremiumEnter({ opening, onEnter }: { opening: boolean; onEnter: () => v
         </Pressable>
       )}
     >
-      <ActionButton title={opening ? showroomCopy.opening : showroomCopy.inThreeD} loading={opening} onPress={onEnter} />
+      <Button title={opening ? showroomCopy.opening : showroomCopy.inThreeD} loading={opening} onPress={onEnter} />
     </PremiumGate>
   );
 }
@@ -184,17 +180,9 @@ function PieceBlock({ piece }: { piece: ShowroomPiece }) {
         {piece.collection ? <Text className="font-sans text-sm text-text-muted">{piece.collection}</Text> : null}
         <H3 className="my-0 font-display text-2xl font-semibold text-text">{piece.title}</H3>
         <View className="flex-row flex-wrap gap-3">
-          <Link href={`/products/${piece.handle}`}>
-            <View className={LINK}>
-              <Text className="font-sans text-base font-semibold text-text">{showroomCopy.viewProduct}</Text>
-            </View>
-          </Link>
+          <LinkButton variant="outline" href={`/products/${piece.handle}`} title={showroomCopy.viewProduct} />
           {piece.model ? (
-            <Link href={`/products/${piece.handle}/configure`}>
-              <View className={LINK}>
-                <Text className="font-sans text-base font-semibold text-text">{showroomCopy.configure}</Text>
-              </View>
-            </Link>
+            <LinkButton variant="outline" href={`/products/${piece.handle}/configure`} title={showroomCopy.configure} />
           ) : null}
         </View>
       </View>

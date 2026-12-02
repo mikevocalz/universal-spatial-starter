@@ -1,0 +1,441 @@
+{
+ "routes": [
+  {
+   "route": "/",
+   "chunks": 12,
+   "raw": 613905,
+   "gzip": 189303,
+   "routeOnlyRaw": 151236,
+   "routeOnlyGzip": 51938,
+   "reported": 613905
+  },
+  {
+   "route": "/_not-found",
+   "chunks": 8,
+   "raw": 462669,
+   "gzip": 137365,
+   "routeOnlyRaw": 0,
+   "routeOnlyGzip": 0,
+   "reported": 462669
+  },
+  {
+   "route": "/account",
+   "chunks": 19,
+   "raw": 819875,
+   "gzip": 261583,
+   "routeOnlyRaw": 357206,
+   "routeOnlyGzip": 124218,
+   "reported": 819875
+  },
+  {
+   "route": "/account/forgot-password",
+   "chunks": 18,
+   "raw": 802473,
+   "gzip": 257514,
+   "routeOnlyRaw": 339804,
+   "routeOnlyGzip": 120149,
+   "reported": 802473
+  },
+  {
+   "route": "/account/membership",
+   "chunks": 15,
+   "raw": 673151,
+   "gzip": 209820,
+   "routeOnlyRaw": 210482,
+   "routeOnlyGzip": 72455,
+   "reported": 673151
+  },
+  {
+   "route": "/account/membership/plans",
+   "chunks": 15,
+   "raw": 673151,
+   "gzip": 209820,
+   "routeOnlyRaw": 210482,
+   "routeOnlyGzip": 72455,
+   "reported": 673151
+  },
+  {
+   "route": "/account/privacy",
+   "chunks": 15,
+   "raw": 679606,
+   "gzip": 212630,
+   "routeOnlyRaw": 216937,
+   "routeOnlyGzip": 75265,
+   "reported": 679606
+  },
+  {
+   "route": "/account/reset-password",
+   "chunks": 18,
+   "raw": 804644,
+   "gzip": 258312,
+   "routeOnlyRaw": 341975,
+   "routeOnlyGzip": 120947,
+   "reported": 804644
+  },
+  {
+   "route": "/account/sign-in",
+   "chunks": 18,
+   "raw": 801567,
+   "gzip": 257256,
+   "routeOnlyRaw": 338898,
+   "routeOnlyGzip": 119891,
+   "reported": 801567
+  },
+  {
+   "route": "/account/sign-up",
+   "chunks": 18,
+   "raw": 802542,
+   "gzip": 257725,
+   "routeOnlyRaw": 339873,
+   "routeOnlyGzip": 120360,
+   "reported": 802542
+  },
+  {
+   "route": "/account/square",
+   "chunks": 22,
+   "raw": 1022364,
+   "gzip": 338312,
+   "routeOnlyRaw": 559695,
+   "routeOnlyGzip": 200947,
+   "reported": 1022364
+  },
+  {
+   "route": "/account/verify-email",
+   "chunks": 18,
+   "raw": 788343,
+   "gzip": 251911,
+   "routeOnlyRaw": 325674,
+   "routeOnlyGzip": 114546,
+   "reported": 788343
+  },
+  {
+   "route": "/bag",
+   "chunks": 21,
+   "raw": 962805,
+   "gzip": 318489,
+   "routeOnlyRaw": 500136,
+   "routeOnlyGzip": 181124,
+   "reported": 962805
+  },
+  {
+   "route": "/checkout",
+   "chunks": 21,
+   "raw": 988087,
+   "gzip": 328135,
+   "routeOnlyRaw": 525418,
+   "routeOnlyGzip": 190770,
+   "reported": 988087
+  },
+  {
+   "route": "/checkout/confirm-order",
+   "chunks": 20,
+   "raw": 950525,
+   "gzip": 314011,
+   "routeOnlyRaw": 487856,
+   "routeOnlyGzip": 176646,
+   "reported": 950525
+  },
+  {
+   "route": "/consultations",
+   "chunks": 17,
+   "raw": 808307,
+   "gzip": 258397,
+   "routeOnlyRaw": 345638,
+   "routeOnlyGzip": 121032,
+   "reported": 808307
+  },
+  {
+   "route": "/consultations/[id]/call",
+   "chunks": 18,
+   "raw": 995615,
+   "gzip": 291112,
+   "routeOnlyRaw": 532946,
+   "routeOnlyGzip": 153747,
+   "reported": 995615
+  },
+  {
+   "route": "/game",
+   "chunks": 17,
+   "raw": 1111887,
+   "gzip": 329940,
+   "routeOnlyRaw": 649218,
+   "routeOnlyGzip": 192575,
+   "reported": 1111887
+  },
+  {
+   "route": "/home",
+   "chunks": 17,
+   "raw": 775178,
+   "gzip": 248909,
+   "routeOnlyRaw": 312509,
+   "routeOnlyGzip": 111544,
+   "reported": 775178
+  },
+  {
+   "route": "/hybrid",
+   "chunks": 19,
+   "raw": 1260528,
+   "gzip": 386095,
+   "routeOnlyRaw": 797859,
+   "routeOnlyGzip": 248730,
+   "reported": 1260528
+  },
+  {
+   "route": "/immersive",
+   "chunks": 18,
+   "raw": 862452,
+   "gzip": 276543,
+   "routeOnlyRaw": 399783,
+   "routeOnlyGzip": 139178,
+   "reported": 862452
+  },
+  {
+   "route": "/inbox",
+   "chunks": 18,
+   "raw": 818566,
+   "gzip": 261093,
+   "routeOnlyRaw": 355897,
+   "routeOnlyGzip": 123728,
+   "reported": 818566
+  },
+  {
+   "route": "/inbox/[id]",
+   "chunks": 18,
+   "raw": 818576,
+   "gzip": 261523,
+   "routeOnlyRaw": 355907,
+   "routeOnlyGzip": 124158,
+   "reported": 818576
+  },
+  {
+   "route": "/labs",
+   "chunks": 14,
+   "raw": 746827,
+   "gzip": 240786,
+   "routeOnlyRaw": 284158,
+   "routeOnlyGzip": 103421,
+   "reported": 746827
+  },
+  {
+   "route": "/labs/directions/[direction]",
+   "chunks": 14,
+   "raw": 716049,
+   "gzip": 227814,
+   "routeOnlyRaw": 253380,
+   "routeOnlyGzip": 90449,
+   "reported": 716049
+  },
+  {
+   "route": "/labs/directions/[direction]/bag",
+   "chunks": 14,
+   "raw": 700874,
+   "gzip": 222080,
+   "routeOnlyRaw": 238205,
+   "routeOnlyGzip": 84715,
+   "reported": 700874
+  },
+  {
+   "route": "/labs/directions/[direction]/checkout",
+   "chunks": 19,
+   "raw": 938239,
+   "gzip": 310713,
+   "routeOnlyRaw": 475570,
+   "routeOnlyGzip": 173348,
+   "reported": 938239
+  },
+  {
+   "route": "/labs/directions/[direction]/products/[slug]",
+   "chunks": 14,
+   "raw": 704540,
+   "gzip": 223832,
+   "routeOnlyRaw": 241871,
+   "routeOnlyGzip": 86467,
+   "reported": 704540
+  },
+  {
+   "route": "/native",
+   "chunks": 16,
+   "raw": 746436,
+   "gzip": 237035,
+   "routeOnlyRaw": 283767,
+   "routeOnlyGzip": 99670,
+   "reported": 746436
+  },
+  {
+   "route": "/notifications",
+   "chunks": 13,
+   "raw": 635649,
+   "gzip": 196237,
+   "routeOnlyRaw": 172980,
+   "routeOnlyGzip": 58872,
+   "reported": 635649
+  },
+  {
+   "route": "/orders",
+   "chunks": 22,
+   "raw": 1028309,
+   "gzip": 339716,
+   "routeOnlyRaw": 565640,
+   "routeOnlyGzip": 202351,
+   "reported": 1028309
+  },
+  {
+   "route": "/orders/[id]",
+   "chunks": 22,
+   "raw": 1028309,
+   "gzip": 339716,
+   "routeOnlyRaw": 565640,
+   "routeOnlyGzip": 202351,
+   "reported": 1028309
+  },
+  {
+   "route": "/products/[slug]",
+   "chunks": 18,
+   "raw": 850347,
+   "gzip": 272337,
+   "routeOnlyRaw": 387678,
+   "routeOnlyGzip": 134972,
+   "reported": 850347
+  },
+  {
+   "route": "/products/[slug]/configure",
+   "chunks": 20,
+   "raw": 860284,
+   "gzip": 278451,
+   "routeOnlyRaw": 397615,
+   "routeOnlyGzip": 141086,
+   "reported": 860284
+  },
+  {
+   "route": "/returns",
+   "chunks": 22,
+   "raw": 1028309,
+   "gzip": 339716,
+   "routeOnlyRaw": 565640,
+   "routeOnlyGzip": 202351,
+   "reported": 1028309
+  },
+  {
+   "route": "/search",
+   "chunks": 16,
+   "raw": 711174,
+   "gzip": 225959,
+   "routeOnlyRaw": 248505,
+   "routeOnlyGzip": 88594,
+   "reported": 711174
+  },
+  {
+   "route": "/shop",
+   "chunks": 16,
+   "raw": 711137,
+   "gzip": 225947,
+   "routeOnlyRaw": 248468,
+   "routeOnlyGzip": 88582,
+   "reported": 711137
+  },
+  {
+   "route": "/showroom",
+   "chunks": 16,
+   "raw": 750612,
+   "gzip": 239699,
+   "routeOnlyRaw": 287943,
+   "routeOnlyGzip": 102334,
+   "reported": 750612
+  },
+  {
+   "route": "/showroom/[slug]",
+   "chunks": 19,
+   "raw": 865085,
+   "gzip": 277252,
+   "routeOnlyRaw": 402416,
+   "routeOnlyGzip": 139887,
+   "reported": 865085
+  },
+  {
+   "route": "/spaces",
+   "chunks": 19,
+   "raw": 814552,
+   "gzip": 259182,
+   "routeOnlyRaw": 351883,
+   "routeOnlyGzip": 121817,
+   "reported": 814552
+  },
+  {
+   "route": "/spaces/[id]",
+   "chunks": 23,
+   "raw": 1060863,
+   "gzip": 348778,
+   "routeOnlyRaw": 598194,
+   "routeOnlyGzip": 211413,
+   "reported": 1060863
+  },
+  {
+   "route": "/track",
+   "chunks": 22,
+   "raw": 1028309,
+   "gzip": 339716,
+   "routeOnlyRaw": 565640,
+   "routeOnlyGzip": 202351,
+   "reported": 1028309
+  },
+  {
+   "route": "/wishlist",
+   "chunks": 21,
+   "raw": 999872,
+   "gzip": 330175,
+   "routeOnlyRaw": 537203,
+   "routeOnlyGzip": 192810,
+   "reported": 999872
+  }
+ ],
+ "shared": [
+  {
+   "chunk": "00h06mb75jylz.js",
+   "raw": 14723,
+   "gzip": 3827,
+   "usedBy": 43
+  },
+  {
+   "chunk": "3b72ttr1nlg2p.js",
+   "raw": 685,
+   "gzip": 432,
+   "usedBy": 43
+  },
+  {
+   "chunk": "3e_6ajpyrs4i-.js",
+   "raw": 710,
+   "gzip": 435,
+   "usedBy": 43
+  },
+  {
+   "chunk": "3rracgqtq6r0t.js",
+   "raw": 13685,
+   "gzip": 3756,
+   "usedBy": 43
+  },
+  {
+   "chunk": "35f_wsjexvtvh.js",
+   "raw": 31932,
+   "gzip": 8541,
+   "usedBy": 43
+  },
+  {
+   "chunk": "2s62yd5ujh01b.js",
+   "raw": 229389,
+   "gzip": 71711,
+   "usedBy": 43
+  },
+  {
+   "chunk": "2b857wq6bqep9.js",
+   "raw": 160346,
+   "gzip": 44309,
+   "usedBy": 43
+  },
+  {
+   "chunk": "turbopack-077hmtqrhcoji.js",
+   "raw": 11199,
+   "gzip": 4354,
+   "usedBy": 43
+  }
+ ]
+}

@@ -1,9 +1,11 @@
 'use client';
 
-import { Suspense, lazy, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { Heart, Menu, Search, ShoppingBag, User, X } from '@acme/ui/icons';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
+import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_SQUARE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
 import { Footer, Header, H2, Main, Nav, P, Pressable, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import type { NavEntry } from '../../navigation/registry';
@@ -14,7 +16,9 @@ import { useBagCount } from '../../storefront/bag';
 import { WebsiteSmoothScroll } from './WebsiteSmoothScroll';
 
 const width = 'mx-auto w-full max-w-[96rem]';
-const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const focus = FOCUS_RING;
+// Header icons are the kit's ghost icon control: control radius, sunken on hover.
+const iconControl = `${CONTROL_BASE} ${CONTROL_SQUARE.md} ${LOOK_FACE.ghost.face}`;
 const menuId = 'atelier-website-menu';
 const utilityIcons = { search: Search, wishlist: Heart, account: User, bag: ShoppingBag };
 const KineticDrawer = lazy(() => import('@acme/ui/motion-recipes/web').then((m) => ({ default: m.KineticDrawer })));
@@ -38,9 +42,10 @@ function Utility({ entry, current, count }: { entry: NavEntry; current: boolean;
   const isBag = entry.id === 'bag';
   const label = isBag ? count === 0 ? navigationCopy.bagEmpty : count === 1 ? navigationCopy.bagOne : navigationCopy.bagMany(count) : entry.label;
   return (
-    <Link href={entry.path} aria-label={label} aria-current={current ? 'page' : undefined} className={`relative flex h-11 w-11 items-center justify-center text-text hover:bg-surface-sunken ${focus} ${entry.id === 'wishlist' || entry.id === 'account' ? 'hidden md:flex' : ''}`}>
+    <Link href={entry.path} aria-label={label} aria-current={current ? 'page' : undefined} className={`relative flex text-text ${iconControl} ${entry.id === 'wishlist' || entry.id === 'account' ? 'hidden md:flex' : ''}`}>
       {Glyph ? <Glyph size={21} strokeWidth={1.6} aria-hidden /> : null}
-      {isBag && count > 0 ? <Text aria-hidden className="absolute right-0 top-0 min-w-4 bg-cta px-1 text-center font-sans text-xs font-semibold tabular-nums text-on-cta">{count}</Text> : null}
+      {/* Badge's inverse xs face, drawn here: the kit Badge brings Kinetrell's GSAP runtime into every route's first load. */}
+      {isBag && count > 0 ? <Text aria-hidden className="absolute -right-1 -top-1 min-w-5 rounded-sm border border-text bg-text px-1 text-center font-sans text-xs font-semibold tabular-nums text-text-inverse">{count}</Text> : null}
     </Link>
   );
 }
@@ -51,22 +56,22 @@ function SiteFooter({ model }: { model: WebSiteModel }) {
       <View className={`${width} gap-12`}>
         <View className="gap-10 lg:flex-row lg:justify-between lg:gap-16">
           <View className="max-w-xs items-start gap-4">
-            <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-text-muted">Furniture &amp; interiors</Text>
+            <Text className="font-sans text-sm font-semibold text-text-muted">{navigationCopy.strapline}</Text>
             <Brand footer />
-            <P className="my-0 font-sans text-base leading-relaxed text-text-muted">Start with the material. Make the room your own.</P>
+            <P className="my-0 font-sans text-base leading-relaxed text-text-muted">{navigationCopy.footerLine}</P>
           </View>
           <View className="grid flex-1 grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:max-w-3xl">
             {model.footer.map(({ title, entries }) => (
               <Nav key={title} aria-label={title} className="gap-2">
                 <H2 className="my-0 pb-1 font-display text-sm font-semibold text-text">{title}</H2>
-                {entries.map((entry) => <Link href={entry.path} key={entry.id} className={`min-h-8 py-1 font-sans text-sm text-text-muted underline-offset-4 hover:text-text hover:underline ${focus}`}>{entry.label}</Link>)}
+                {entries.map((entry) => <Link href={entry.path} key={entry.id} className={`min-h-8 self-start rounded-xs py-1 font-sans text-sm text-text-muted underline-offset-4 hover:text-text hover:underline ${focus}`}>{entry.label}</Link>)}
               </Nav>
             ))}
           </View>
         </View>
         <View className="flex-row flex-wrap justify-between gap-3 border-t border-border pt-5">
-          <Text className="font-sans text-xs text-text-muted">ATELIER Studio+</Text>
-          <Link href="#atelier-top" className={`font-sans text-xs text-text-muted underline underline-offset-4 ${focus}`}>Back to top</Link>
+          <Text className="font-sans text-xs text-text-muted">{navigationCopy.footerMark}</Text>
+          <Link href="#atelier-top" className={`rounded-xs font-sans text-sm ${LINK_TEXT} ${focus}`}>{navigationCopy.backToTop}</Link>
         </View>
       </View>
     </Footer>
@@ -79,34 +84,37 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
   const pathname = usePathname() ?? '/';
   const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
   const count = useBagCount();
-  const [menu, setMenu] = useState(false);
-  const [menuLoaded, setMenuLoaded] = useState(false);
+  const drawer = useInstanceStore<{ menu: boolean; menuLoaded: boolean }>(() => ({ menu: false, menuLoaded: false }));
+  const menu = useStore(drawer, (s) => s.menu);
+  const menuLoaded = useStore(drawer, (s) => s.menuLoaded);
+  const setMenu = (open: boolean) => drawer.setState({ menu: open });
   useEffect(() => {
     const widescreen = window.matchMedia('(min-width: 768px)');
-    const closeOnWidescreen = () => { if (widescreen.matches) setMenu(false); };
+    const closeOnWidescreen = () => { if (widescreen.matches) drawer.setState({ menu: false }); };
     widescreen.addEventListener('change', closeOnWidescreen);
     return () => widescreen.removeEventListener('change', closeOnWidescreen);
-  }, []);
+  }, [drawer]);
   const current = selectedEntryId(pathname, [...model.primary, ...model.utilities]);
 
   return (
     <View id="atelier-top" className="atelier-website min-h-dvh w-full bg-bg">
       <WebsiteSmoothScroll />
       {onClient ? <Suspense fallback={null}><SessionEffects /></Suspense> : null}
-      <Link href="#main" className="absolute left-3 top-2 z-50 -translate-y-24 bg-cta px-4 py-3 text-on-cta focus:translate-y-0">{navigationCopy.skipToContent}</Link>
+      {/* The solid button look from the kit's look constants; LinkButton would bring its labs corner-cut face into every route. */}
+      <Link href="#main" className={`absolute left-3 top-2 z-50 -translate-y-24 px-4 font-sans text-base font-semibold focus:translate-y-0 ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${LOOK_FACE.solid.face} ${LOOK_FACE.solid.label}`}>{navigationCopy.skipToContent}</Link>
       <Header className="border-b border-border bg-bg">
         <View className={`${width} min-h-20 flex-row items-center justify-between gap-2 px-4 md:grid md:min-h-24 md:grid-cols-[1fr_auto_1fr] md:content-center md:gap-8 md:px-10`}>
           <View className="flex-row items-center gap-2">
-            <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => { setMenuLoaded(true); setMenu(true); }} className={`h-11 w-11 items-center justify-center md:hidden ${focus}`}>
+            <Pressable role="button" aria-label={navigationCopy.openMenu} aria-expanded={menu} aria-controls={menuLoaded ? menuId : undefined} onPress={() => drawer.setState({ menuLoaded: true, menu: true })} className={`${iconControl} md:hidden`}>
               <Menu size={22} strokeWidth={1.6} aria-hidden />
             </Pressable>
             <View className="items-start gap-1.5">
               <Brand />
-              <Text className="hidden font-sans text-xs font-medium uppercase tracking-widest text-text-muted md:block">Furniture &amp; interiors</Text>
+              <Text className="hidden font-sans text-xs font-medium text-text-muted md:block">{navigationCopy.strapline}</Text>
             </View>
           </View>
           <Nav aria-label="Main navigation" className="hidden flex-row items-center gap-7 md:flex lg:gap-9">
-            {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text hover:border-accent ${current === entry.id ? 'border-accent' : 'border-transparent'} ${focus}`}>{entry.label}</Link>)}
+            {model.primary.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} className={`border-b-2 py-3 font-sans text-sm font-semibold text-text ${current === entry.id ? 'border-accent' : 'border-transparent hover:border-border-strong'} ${focus}`}>{entry.label}</Link>)}
           </Nav>
           <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
             {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
@@ -122,7 +130,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
           <View className="gap-6 px-5 pb-10 pt-6">
             <View className="flex-row items-center justify-between border-b border-border pb-4">
               <Brand />
-              <Pressable role="button" aria-label={navigationCopy.closeMenu} onPress={() => setMenu(false)} className={`h-11 w-11 items-center justify-center ${focus}`}><X size={22} aria-hidden /></Pressable>
+              <Pressable role="button" aria-label={navigationCopy.closeMenu} onPress={() => setMenu(false)} className={iconControl}><X size={22} aria-hidden /></Pressable>
             </View>
             <Nav aria-label="Main navigation" className="gap-1">
               {model.mobile.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} onClick={() => setMenu(false)} className={`flex min-h-11 items-center border-b border-border py-2 font-sans text-base text-text ${focus}`}>{entry.label}</Link>)}
