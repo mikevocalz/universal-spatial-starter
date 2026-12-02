@@ -134,8 +134,8 @@ const when = (iso: unknown) =>
 
 /**
  * `POST /consultation-slots/:id/book` `{ note? }`: books an open future slot
- * for the signed-in customer. Locked per slot, so two customers racing for
- * one slot get one booking and one 409.
+ * for the signed-in customer. The customer, slot and advisor transaction
+ * locks serialize overlapping bookings and the per-customer booking limit.
  */
 const bookEndpoint: Endpoint = {
   path: '/:id/book',
@@ -150,22 +150,50 @@ const bookEndpoint: Endpoint = {
     if (!parsed.ok) return parsed.response;
     const note = parsed.value.note === undefined || parsed.value.note === '' ? undefined : text(parsed.value.note, 240);
 
-    const limited = await overLimit(
-      req,
-      'consultation-slots',
-      { and: [{ customer: { equals: me } }, { status: { equals: 'booked' } }, { endsAt: { greater_than: new Date().toISOString() } }] },
-      MAX_ACTIVE_BOOKINGS_PER_CUSTOMER,
-      `You can hold ${MAX_ACTIVE_BOOKINGS_PER_CUSTOMER} upcoming consultations at a time. Cancel one to book another.`,
-    );
-    if (limited) return limited;
-
     const outcome = await inTransaction(req, async () => {
+      // Every booking takes these locks in this order. A slot-only lock also
+      // coordinates cancel/join, but cannot protect one person across slot IDs.
+      await lockKey(req, `consultation-customer:${me}`);
       await lockKey(req, `slot:${id}`);
       const slot = (await req.payload.findByID({ collection: 'consultation-slots', id, depth: 0, overrideAccess: true, req }).catch(() => null)) as Doc | null;
       if (!slot) return { ok: false as const, response: fail(404, 'Not found.') };
       if (slot.status !== 'open') return { ok: false as const, response: fail(409, 'Someone else just booked this time. Choose another.') };
-      if (new Date(String(slot.startsAt)).getTime() <= Date.now()) return { ok: false as const, response: fail(409, 'This time has passed. Choose another.') };
-      const staff = relId(slot.staff)!;
+      const staff = relId(slot.staff);
+      if (staff === undefined) return { ok: false as const, response: fail(409, 'This advisor is no longer available. Choose another time.') };
+      await lockKey(req, `consultation-advisor:${staff}`);
+
+      // Check against the time after waiting for all locks, not request arrival.
+      const now = new Date();
+      const start = new Date(String(slot.startsAt));
+      const end = new Date(String(slot.endsAt));
+      if (!(start > now) || !(end > start)) return { ok: false as const, response: fail(409, 'This time is no longer available. Choose another.') };
+      const limited = await overLimit(
+        req,
+        'consultation-slots',
+        { and: [{ customer: { equals: me } }, { status: { equals: 'booked' } }, { endsAt: { greater_than: now.toISOString() } }] },
+        MAX_ACTIVE_BOOKINGS_PER_CUSTOMER,
+        `You can hold ${MAX_ACTIVE_BOOKINGS_PER_CUSTOMER} upcoming consultations at a time. Cancel one to book another.`,
+      );
+      if (limited) return { ok: false as const, response: limited };
+
+      // Half-open UTC intervals: adjacent appointments are allowed, including
+      // repeated local times at a DST fold. Only confirmed bookings take capacity.
+      const conflict = await req.payload.find({
+        collection: 'consultation-slots',
+        where: { and: [
+          { status: { equals: 'booked' } },
+          { startsAt: { less_than: end.toISOString() } },
+          { endsAt: { greater_than: start.toISOString() } },
+          { or: [{ staff: { equals: staff } }, { customer: { equals: me } }] },
+        ] },
+        limit: 1,
+        depth: 0,
+        pagination: false,
+        select: { id: true },
+        overrideAccess: true,
+        req,
+      });
+      if (conflict.docs.length !== 0) return { ok: false as const, response: fail(409, 'This time overlaps another consultation. Choose another.') };
       const thread = await threadFor(req, me, staff, 'Video consultation');
       const updated = (await req.payload.update({
         collection: 'consultation-slots',
