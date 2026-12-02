@@ -4,13 +4,13 @@ import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { imageByKey, swatchImage } from '@acme/assets/images';
 import { isImageKey } from '@acme/assets/images/keys';
-import { MOTIF } from '@acme/assets/motif';
-import { Button, Card, EmptyState, LoadingSkeleton } from '@acme/ui';
+import { Button, Card, LoadingSkeleton } from '@acme/ui';
 import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, LINK_TEXT, LOOK_FACE, type ButtonVariant } from '@acme/ui/control-look';
 import { Aside } from '@acme/ui/html';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
+import { CommerceEmptyState } from './empty-state';
 import { MATERIALS, type Material } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
 import { moneyFromMedusa } from '../../storefront/product-detail';
@@ -129,8 +129,8 @@ export function ChangeLink({ label, accessibilityLabel, onPress }: { label: stri
 export function StateBlock({ id, heading, body, action, href, onPress }: { id: string; heading: string; body: string; action: string; href?: string; onPress?: () => void }) {
   return (
     <Section aria-labelledby={`${id}-heading`}>
-      <EmptyState
-        art={MOTIF.empty}
+      <CommerceEmptyState
+        motif="empty"
         title={heading}
         titleLevel={2}
         titleId={`${id}-heading`}

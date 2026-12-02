@@ -70,3 +70,24 @@ budget values are untouched.
 Reproduce the browser fixture with `node tooling/verify-web-orders-browser.mjs <local-production-origin>`
 after starting the web build with default Medusa environment values. The
 script blocks other origins and does not need real credentials.
+
+## Shared commerce empty states
+
+Web commerce uses the kit's existing lazy empty state, including the same
+illustration, copy, semantic heading and action. Empty order status, missing
+confirmation and guest bag/checkout conditions are only known after resolving
+browser state. The native fork keeps the original immediate component.
+
+The next matched build brought four routes under their unchanged budgets:
+
+| Route | Gzip bytes | Budget |
+| --- | ---: | ---: |
+| `/bag` | 251,889 | 255,531 |
+| `/checkout` | 261,663 | 267,124 |
+| `/checkout/confirm-order` | 247,427 | 254,037 |
+| `/labs/directions/[direction]/checkout` | 243,686 | 254,037 |
+
+Orders, tracking, returns and detail are 258,238 bytes each (81,446 less than
+main). Seventeen routes still exceed budget. Chromium verified the real route
+shells for signed-out orders, an empty bag and checkout, and missing order
+confirmation, plus four signed-in order routes with synthetic data.

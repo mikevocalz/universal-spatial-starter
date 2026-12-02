@@ -42,7 +42,11 @@ for (const signedIn of [false,true]) {
     const page=await context.newPage();
     const errors=[]; page.on('pageerror',error=>errors.push(error.message));
     page.on('console',message=>{if(message.type()==='error' && /hydrat|server rendered html/i.test(message.text()))errors.push(message.text())});
-    const paths=signedIn ? [['/orders','Order 412'],['/orders/'+active.id,'Order 412'],['/track','Order 412'],['/returns','Order 413']] : [['/orders',wordmark],['/track',wordmark],['/returns',wordmark]];
+    const paths=signedIn ? [['/orders','Order 412'],['/orders/'+active.id,'Order 412'],['/track','Order 412'],['/returns','Order 413']] : [
+        ['/orders',wordmark], ['/track',wordmark], ['/returns',wordmark],
+        ['/bag','Your bag is empty'], ['/checkout','Your bag is empty'],
+        ['/checkout/confirm-order','No recent order on this device'],
+      ];
     for (const [path,expected] of paths) {
       assert.equal((await page.goto(origin+path, {waitUntil:'domcontentloaded'})).status(), 200);
       await page.getByRole('heading',{name:expected,exact:true}).waitFor({timeout:14_000});
