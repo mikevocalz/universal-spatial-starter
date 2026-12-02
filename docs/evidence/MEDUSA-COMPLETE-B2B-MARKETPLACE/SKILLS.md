@@ -1,6 +1,6 @@
 # B2B wholesale and marketplace workflows
 
-Status: implementation draft; **not implemented by this commit**. Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and #80 quotes; merged foundations must not be treated as completion.
+Status: implementation draft; **only the buyer-approval lookup is wired**. Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and #80 quotes; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Extend Medusa core customer groups/price lists and existing Payload quotes/CRM for approved business accounts, buyer roles, purchase orders, negotiated pricing, tax/payment terms, minimum quantities, bulk ordering, quote acceptance and invoices with appropriate authority. Marketplace vendor ownership/permissions, scoped catalog/order/fulfillment and commissions with audited reconciliation. Vendor payouts only after a separate reviewed payment architecture and explicit authorization; no real disbursements. Use industry module controls #123 and shared tables/forms.
@@ -18,4 +18,15 @@ Approved buyer receives correct negotiated prices, unauthorized customer cannot 
 - Read `skills/mattpocock/engineering/codebase-design/SKILL.md` for seams and real callers; scope above names ownership and acceptance through interfaces.
 - Read `skills/mattpocock/engineering/domain-modeling/SKILL.md` for authority and domain constraints; scope names distinct business concepts and invariants. No glossary changes yet.
 - Read `skills/expo/expo-ui/SKILL.md` and canonical `docs/spec/prompts/SKILLS.md` for shared/native design requirements. No UI changes yet.
-- Installed Payload skill, provider docs, Web Designer Pro, Impeccable and runtime/device validation: pending implementation, not claimed loaded or run.
+- Web Designer Pro, Impeccable and runtime/device validation: pending for the storefront. This slice adds no UI or Payload code.
+
+
+## First slice: buyer approval
+
+`GET /store/identity/business` checks the signed-in Medusa customer's own membership in the customer group configured by `MEDUSA_WHOLESALE_APPROVAL_GROUP_ID`. Without a configured group it returns `{ enabled: false, approved: false }`. An enabled lookup returns only `{ enabled, approved }` with `Cache-Control: no-store`. The server does not accept a customer or group ID from the caller. Group assignments stay in Medusa Admin. No new identity, account registration, or vendor scope is introduced.
+
+Use this response to explain eligibility, not to authorize checkout. No negotiated pricing, quote conversion, purchase orders, invoices, marketplace isolation or disbursements are included. The current Payload quote workflow still adds accepted lines to an ordinary Medusa cart; it does not lock quoted prices or convert a draft to an order. Leave the draft open until the remaining acceptance gates pass.
+
+Implementation references: [Medusa protected routes](https://docs.medusajs.com/learn/fundamentals/api-routes/protected-routes), [Medusa B2B recipe](https://docs.medusajs.com/resources/recipes/b2b), and [Customer Module group relations](https://docs.medusajs.com/resources/references/customer/listCustomers). The mounted route uses the installed Medusa 2.23.1 customer-service contract. The branch checkout retains the existing environment, identity and PostgreSQL harness.
+
+Verification: the final route passed the registered Medusa HTTP integration test on disposable local PostgreSQL 19.0. The test checks the disabled default, anonymous refusal, approved and unapproved customers, immediate membership removal, and the no-store response. Medusa backend compilation, backend TypeScript and focused lint passed on the final source. The adjacent identity/checkout run passed 29 tests across three suites just before the final query was narrowed to select only the customer ID. This does not verify a storefront, native app, live provider or production release.

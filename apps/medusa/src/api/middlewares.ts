@@ -39,6 +39,11 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"])],
     },
+    {
+      matcher: "/store/identity/business",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
     // M5: an order is read, and a return requested, only by the customer who placed it.
     {
       matcher: "/store/orders/:id",
