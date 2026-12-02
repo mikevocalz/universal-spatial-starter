@@ -829,6 +829,26 @@
    "pageErrors": []
   },
   {
+   "id": "layout-divider--states",
+   "title": "Layout/Divider",
+   "name": "States",
+   "importPath": "../../packages/ui/Divider.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/layout-divider--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "layout-divider--states",
+   "title": "Layout/Divider",
+   "name": "States",
+   "importPath": "../../packages/ui/Divider.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/layout-divider--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
    "id": "layout-sceneframe--states",
    "title": "Layout/SceneFrame",
    "name": "States",
@@ -2789,6 +2809,26 @@
    "pageErrors": []
   },
   {
+   "id": "ui-emptystate--with-scheme-art",
+   "title": "UI/EmptyState",
+   "name": "With Scheme Art",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-scheme-art--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--with-scheme-art",
+   "title": "UI/EmptyState",
+   "name": "With Scheme Art",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-scheme-art--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
    "id": "ui-emptystate--without-illustration",
    "title": "UI/EmptyState",
    "name": "Without Illustration",
@@ -2905,6 +2945,26 @@
    "importPath": "../../packages/ui/Image.stories.tsx",
    "theme": "light",
    "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--scheme-art",
+   "title": "UI/Image",
+   "name": "Scheme Art",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--scheme-art--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--scheme-art",
+   "title": "UI/Image",
+   "name": "Scheme Art",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--scheme-art--light.png",
    "clipped": false,
    "pageErrors": []
   },

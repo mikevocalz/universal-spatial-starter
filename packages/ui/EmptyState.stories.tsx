@@ -6,6 +6,7 @@ import { Calendar, Users } from './icons';
 import { PRESETS, PRESET_NAME } from './preset/presets';
 import { Photo } from './Photo';
 import { swatchImage } from '@acme/assets/images';
+import { motifImage } from '@acme/assets/motif';
 
 const meta = {
   title: 'UI/EmptyState',
@@ -90,6 +91,19 @@ export const States: Story = {
       <View className="scheme-dark rounded-surface bg-bg">
         <EmptyState icon={<Calendar size={30} />} title="Nothing scheduled this week" />
       </View>
+    </View>
+  ),
+};
+
+/**
+ * The `art` slot with the Plainsawn `empty` motif: one PNG per scheme, swapped
+ * by the scheme in force (switch the Theme toolbar). Copy is the wishlist's
+ * empty state. Decorative: the art has no accessible name.
+ */
+export const WithSchemeArt: Story = {
+  render: () => (
+    <View className="max-w-2xl p-4">
+      <EmptyState art={motifImage('empty')} title="Nothing saved yet" description="Save a piece from its page to find it here." />
     </View>
   ),
 };

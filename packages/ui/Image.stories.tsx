@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { heroImage, productImage, type ImageAsset } from '@acme/assets/images';
-import { Image } from './Image';
+import { motifImage } from '@acme/assets/motif';
+import { Image, type ImageProps } from './Image';
 import { View } from './tw';
 import { Text } from './Text';
 import { PRESETS, PRESET_NAME } from './preset/presets';
@@ -82,6 +83,23 @@ export const States: Story = {
       <View className="gap-2">
         <Image src={src(PACKSHOT)} alt="Form lounge chair, square corner" unoptimized rounded={false} className="aspect-[4/5] w-48" sizes="192px" />
         <Text tone="muted">Labs only: rounded={'{false}'}</Text>
+      </View>
+    </View>
+  ),
+};
+
+const STUDIO = motifImage('studio-plus');
+
+/**
+ * `darkSrc`: the same art painted for each scheme (the Plainsawn `studio-plus`
+ * motif). Web renders both and CSS shows the one for the scheme in force, so
+ * the Theme toolbar swaps it with no flash; native picks by Appearance.
+ */
+export const SchemeArt: Story = {
+  render: () => (
+    <View className="max-w-xl p-4">
+      <View className="w-full" style={{ aspectRatio: STUDIO.width / STUDIO.height }}>
+        <Image src={STUDIO.light as ImageProps['src']} darkSrc={STUDIO.dark as ImageProps['src']} alt="" unoptimized className="h-full w-full" sizes="36rem" />
       </View>
     </View>
   ),

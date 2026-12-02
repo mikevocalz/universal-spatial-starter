@@ -6,6 +6,7 @@ import { Text } from './Text';
 import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import { skylineHeights, withoutTextColour } from './surface-look';
+import { Image, type ImageProps, type SchemeArt } from './Image';
 
 /**
  * The kit's empty state: the icon on a solid tone tile with a depth plate,
@@ -45,6 +46,12 @@ export interface EmptyStateProps {
    * never a placeholder.
    */
   illustration?: React.ReactNode;
+  /**
+   * Decorative art with a light and a dark source (an `@acme/assets/motif`
+   * entry), drawn at its own aspect in the illustration slot and swapped by
+   * scheme. `illustration` wins when both are set.
+   */
+  art?: SchemeArt;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -55,7 +62,7 @@ export interface EmptyStateProps {
   tone?: ControlTone;
 }
 
-export function EmptyState({ icon, illustration, title, description, action, className, preset, tone }: EmptyStateProps) {
+export function EmptyState({ icon, illustration, art, title, description, action, className, preset, tone }: EmptyStateProps) {
   const toneName = resolveControlTone(tone, preset);
   const t = TONE_CLASSES[toneName];
   const on = toneName === 'apple' ? 'text-ink-950' : t.onFace;
@@ -72,6 +79,20 @@ export function EmptyState({ icon, illustration, title, description, action, cla
     <FadeIn className={s.root({ className })}>
       {illustration ? (
         <ScaleIn delay={80} className={s.illustration()}>{illustration}</ScaleIn>
+      ) : art ? (
+        <ScaleIn aria-hidden delay={80} className={s.illustration()}>
+          {/* Computed geometry: the box keeps the art's own proportions. */}
+          <View className="w-full" style={{ aspectRatio: art.width / art.height }}>
+            <Image
+              src={art.light as ImageProps['src']}
+              darkSrc={art.dark as ImageProps['src']}
+              alt=""
+              unoptimized
+              className="h-full w-full"
+              sizes="(min-width: 40rem) 40rem, 100vw"
+            />
+          </View>
+        </ScaleIn>
       ) : icon ? (
         <ScaleIn aria-hidden delay={80} className={s.mark()}>
           <View className={s.skyline()}>

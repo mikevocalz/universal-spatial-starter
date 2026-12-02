@@ -1,6 +1,6 @@
 # ui-kit-surfaces (W2, kit surfaces): handoff
 
-Branch `feat/ui-pass-w2-surfaces`, rebased on `origin/main` at `72159e9` (controls, #118), on top of W0 `a34eb03` and W1 `d4d679a`.
+Branch `feat/ui-pass-w2-surfaces`, rebased on `origin/main` at `e71842a` (art motif, #119), after controls `72159e9` (#118), W0 `a34eb03` and W1 `d4d679a`.
 
 ## Brief
 
@@ -13,6 +13,7 @@ Spec decisions 1 and 3 for the surface components (`.claude/agents/ui-kit-surfac
 5. Stories for every variant and state, light and dark; `docs/COMPONENTS.md` entries; browser captures into `docs/evidence/ui-pass/visual/w2-surfaces/`, every PNG looked at.
 6. Gates, plus `verify:radius` and `verify:colour` (ratchet, not `--strict`).
 7. Added by the orchestrator after W0 merged: make the Storybook Theme toolbar render dark, and remove `apps/storybook/.storybook/preview-head.html`.
+8. Added after #118: clear the remaining kit radius findings so `--strict` fails only on labs or other lanes' files. Added after #119: kit slots for the Plainsawn motif (scheme-picked image source for Image and EmptyState, a section divider, an art slot on a kit Studio+ card if one exists), stories light and dark, nothing wired on routes.
 
 ## Sources read (file + symbol)
 
@@ -93,6 +94,14 @@ Fixes found by reading the captures (not radius, but on these surfaces):
 - `StatusDot` (`packages/ui/StatusDot.tsx`, `@acme/ui` and `@acme/ui/StatusDot`): tones `ink`, `neutral`, `accent`, `cta`, `info`, `success`, `danger`; sizes `sm`, `md`, `lg`; `label` makes it a named image, otherwise it is hidden. Status dots moved onto it: `ErrorMessage`, the inbox unread mark (`bg-cta` → `tone="ink"`, DECISIONS row).
 - `SceneFrame` (`packages/ui/layout/SceneFrame.tsx`): the 3D stage box, `rounded-surface` with a clip, fill and aspect. Replaces the square boxes in `ConfiguratorScreen`, `ModelStage` (Suspense fallback), `ProductModelStage.web.tsx`, `ProductModelStage.native.tsx` and the `ImmersiveScreen` orbit stage. No renderer file changed: `ThreeCanvas`, the Viro navigator and `SkiaWasmCanvas` sit inside it untouched.
 
+### Motif slots (after #119)
+
+- `Image` `darkSrc` and the exported `SchemeArt` type: one piece of art, a source per scheme. Web renders both and CSS shows the one for the scheme in force (no hydration flash); native picks by `useColorScheme()`.
+- `EmptyState` `art`: a `SchemeArt` (for example `motifImage('empty')`) drawn at its own aspect in the illustration slot.
+- `Divider` (`packages/ui/layout/Divider.tsx`): a `role="separator"` hairline, or with `art` the `divider` motif band.
+- Studio+ plans card: not a kit component (it lives in `packages/app/screens/membership`), so no slot here; DECISIONS row. Nothing is wired on routes.
+- Stories: `Layout/Divider` · States, `UI/Image` · Scheme Art, `UI/EmptyState` · With Scheme Art. Light and dark captures differ as expected (lines in the `structure` light step on paper, the dark step on night).
+
 ### Exports
 
 `packages/ui/package.json`: `./StatusDot`, `./charts`, `./charts/StatCard`.
@@ -143,8 +152,8 @@ Node 24.22.3, pnpm 12.25.1 (`/Volumes/QNX/work/atelier-ui-w2s-env.sh`). Logs in 
 | `pnpm install --frozen-lockfile` | pass (`Done in 3.7s using pnpm v12.25.1`) |
 | `pnpm typecheck` | pass, 19 of 19 tasks |
 | `pnpm lint` | pass, 19 of 19 tasks; one warning, pre-existing (`packages/ui/scheduling/AdminSchedule.tsx` import/first) |
-| `pnpm verify:semantic-ui` | pass: 1692 source files, 0 raw intrinsic occurrences |
-| `pnpm verify:routes` | pass: 44 live, 17 planned |
+| `pnpm verify:semantic-ui` | pass: 1696 source files, 0 raw intrinsic occurrences |
+| `pnpm verify:routes` | pass |
 | `pnpm verify:radius` | pass (ratchet): 10 of 10 baseline findings, baseline 35 → 10 |
 | `node tooling/verify-radius.mjs --strict` | exit 1, 10 findings: all in `packages/app` (W3) and labs (`packages/camera/lab-ui.tsx`, `packages/ui/cursors/shapes.tsx`), listed under Baselines. Not flipped to `--strict` (orchestrator's step) |
 | `pnpm verify:colour` | pass (ratchet): 99 of 99, baseline 123 → 99 |
@@ -153,21 +162,22 @@ Node 24.22.3, pnpm 12.25.1 (`/Volumes/QNX/work/atelier-ui-w2s-env.sh`). Logs in 
 | `pnpm --filter @acme/theme test` | 871 pass, 0 fail |
 | `pnpm --filter @acme/app test` | 123 pass, 0 fail |
 | `pnpm --filter @acme/commerce test` | 51 pass, 0 fail |
-| `apps/storybook` `pnpm test` (vitest, Chromium) | Last full run: 403 of 404, the failure `ProductScreen.stories.tsx > Payload Content` ("expected fetch to be called"). The two full runs before it in this session passed 404 of 404 (and 376 of 376 before the rebase), and `npx vitest run ProductScreen.stories` passed 3 of 3, three times in a row. W1 recorded the same story failing on `origin/main`; a load-dependent flake, not caused by this PR (no change to `ProductScreen` or its fetch path) |
+| `pnpm --filter @acme/assets test` | pass |
+| `apps/storybook` `pnpm test` (vitest, Chromium) | final run on the last commit: 412 of 412, 100 files. One earlier full run in this session failed `ProductScreen.stories.tsx > Payload Content` ("expected fetch to be called"); `npx vitest run ProductScreen.stories` then passed 3 of 3 three times. W1 recorded the same story failing on `origin/main`: a load-dependent flake, untouched by this PR |
 | `pnpm build:web` | pass |
 | `npx storybook build` (`apps/storybook`) | pass |
-| `node tooling/ui-sweep-storybook.mjs --static …` | 808 captures, 0 failed, 0 page errors; 6 changed titles re-shot afterwards (64 captures, 0 failed) |
+| `node tooling/ui-sweep-storybook.mjs --static …` | full sweep 808 captures, 0 failed, 0 page errors; changed titles re-shot afterwards (64 + 24 captures, 0 failed) |
 | `@acme/spatial` tests | the package has no `test` script |
 
 ## Screenshots
 
-`docs/evidence/ui-pass/visual/w2-surfaces/`: 219 stories × light and dark = 438 PNGs plus `manifest.json` (story id, title, theme, file). Playwright Chromium 1.65.1 at 1024 px, reduced motion, against the static Storybook build, through `tooling/ui-sweep-storybook.mjs`. Browser renders, not device evidence.
+`docs/evidence/ui-pass/visual/w2-surfaces/`: 222 stories × light and dark = 444 PNGs plus `manifest.json` (story id, title, theme, file). Playwright Chromium 1.65.1 at 1024 px, reduced motion, against the static Storybook build, through `tooling/ui-sweep-storybook.mjs`. Browser renders, not device evidence.
 
 How they were read: every light capture was trimmed to its content and packed at native scale into 1560 px review pages (58 pages for the final set) and opened; dark captures were checked by content hash against light (below) and by opening the dark pages for Card, Photo, Bento, DataTable, Banner, BottomSheet and EmptyState. Pages for the stories reshot after the last fixes were opened again. Findings from the reads that changed code: notch and beam cards square, CardSlider slides square, catalog photos broken in Storybook, dialog and audio copy dark-on-night, sheet surface inset inside the panel, DataTable header cells stacked, Timeline platforms square with unreadable titles, story caption in default black. Each is fixed above. Still failing: the Lightbox photo's own edges (letterboxed inside the rounded stage), recorded as FAIL in the checklist.
 
 Dark mode (item 7a): of the 404 stories in the full sweep, 28 have byte-identical light and dark captures, down from W0's 320 of 337. All 28 draw a full night panel that does not follow the scheme on purpose: HolographicTerrain ×5, the NeonBlade card and chart demos (`cards-all--all`, `cards-card-slider--playground|states`, `charts-*` ×14), `cursors--drawings`, `foundation-neon-primitives--primitives`, and `text--blur|glitch|neon-glow|outline`.
 
-Checklist: `docs/design/ui-pass/CHECKLIST.md` component rows for this lane's components now carry the AFTER links and a verdict for radius, images and states; 165 rows updated and 42 added for new stories. The other columns stay NOT VERIFIED for the W3/W7 lanes; no row is marked PASS overall.
+Checklist: `docs/design/ui-pass/CHECKLIST.md` component rows for this lane's components now carry the AFTER links and a verdict for radius, images and states; 165 rows updated and 45 added for new stories. The other columns stay NOT VERIFIED for the W3/W7 lanes; no row is marked PASS overall.
 
 ## NOT VERIFIED
 
