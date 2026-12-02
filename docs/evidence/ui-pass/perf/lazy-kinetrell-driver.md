@@ -202,3 +202,19 @@ fixture model and canvas, material selection, available bag action and
 standard export controls. Synthetic member/non-member server answers both
 match baseline; premium light controls and high-resolution export remain
 locked when denied, and the verified member can turn lighting on and off.
+
+
+## Saved wishlist rows
+
+The production Wishlist client referenced its saved-row product mapper, media, and
+pricing before the account and saved product list had resolved. Defer just that
+row renderer on web; the native import remains synchronous. Session reads,
+wishlist loading/retries, mutations, product order, pending/empty states, and
+initial page markup stay on the original path.
+
+The matched local production build moves Wishlist from **254,081 to 215,796
+gzip bytes**, below its unchanged **240,444-byte limit**. The paired local
+Chromium regression (`tooling/verify-web-wishlist-browser.mjs`) exercises sign-in
+and product links, failed-load retry, current and discontinued items, and
+keyboard removal back to an empty list at mobile and desktop widths. No fixture
+requests go to production.
