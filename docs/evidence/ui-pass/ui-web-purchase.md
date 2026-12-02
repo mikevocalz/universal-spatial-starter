@@ -57,12 +57,12 @@ Environment: Node 24, pnpm 12.25.1 via `npx -y pnpm@12.25.1` (the `~/Library/pnp
 | `pnpm install --frozen-lockfile` | pass, "Done in 8m 55.8s using pnpm v12.25.1" |
 | `pnpm typecheck` | pass, "Tasks: 19 successful, 19 total" |
 | `pnpm lint` | pass, 19 of 19; 1 warning in `packages/ui/scheduling/AdminSchedule.tsx:7` (`import/first`), not touched here, same as W2 |
-| `pnpm test` | run 1: `storybook#test` 1 failure (`CheckoutScreen.stories.tsx > Delivery Step With White Glove`, the old one-line address assertion), fixed. Run 2: `@acme/app#test` `test:native` 2 failures (`AccountCommerceScreens`, `CheckoutScreen` native tests asserting the old layout), fixed; `test:native` then `Tests: 24 passed, 24 total`. Run 3 (after round 2 code): pass, "Tasks: 19 successful, 19 total", storybook `Test Files 100 passed (100)`, `Tests 400 passed (400)`. After round 3 code: `test:native` `Tests: 24 passed, 24 total`; lane stories `Test Files 5 passed (5)`, `Tests 14 passed (14)`; final full run in the PR-time row |
-| `pnpm verify:semantic-ui` | pass, "1698 source files, 0 raw intrinsic occurrences in 0 files" |
+| `pnpm test` | run 1: `storybook#test` 1 failure (`CheckoutScreen.stories.tsx > Delivery Step With White Glove`, the old one-line address assertion), fixed. Run 2: `@acme/app#test` `test:native` 2 failures (`AccountCommerceScreens`, `CheckoutScreen` native tests asserting the old layout), fixed; `test:native` then `Tests: 24 passed, 24 total`. Run 3 (after round 2 code): pass, "Tasks: 19 successful, 19 total", storybook `Test Files 100 passed (100)`, `Tests 400 passed (400)`. After round 3 code: `test:native` `Tests: 24 passed, 24 total`; lane stories `Test Files 5 passed (5)`, `Tests 14 passed (14)`; final `pnpm test --force` on `5ed2af8d`: pass, "Tasks: 19 successful, 19 total", "Cached: 0 cached, 19 total"; storybook `Test Files 100 passed (100)`, `Tests 400 passed (400)`; app native `Tests: 24 passed, 24 total`; medusa `Tests: 89 passed, 89 total` |
+| `pnpm verify:semantic-ui` | pass, "1698 source files, 0 raw intrinsic occurrences in 0 files"; `node tooling/verify-semantic-ui.mjs --strict` same |
 | `pnpm verify:routes` | pass, 44 live, 17 planned |
 | `pnpm verify:radius` | pass (ratchet), "no new findings; 10 of 10 baseline findings remain" (none of the 10 is in this lane's files) |
 | `pnpm verify:colour` | pass (ratchet), "no new findings; 98 of 98 baseline findings remain" |
-| `pnpm build:web` | see the PR-time row below |
+| `pnpm build:web` | pass (final run on `5ed2af8d`) |
 | `node scripts/next.mjs build` (apps/web, lane env) | 0, three builds during the lane |
 | Cart fields probe (python against :9430) | default cart: 44 keys, `items[0].total` None; with `fields=+items.total,+items.subtotal`: 44 keys, `total` 3495 |
 | `tooling/ui-sweep.mjs --routes <lane list> --base http://localhost:3430 --states signed-out,signed-in` | "132 captures, 0 failed"; every capture: one `main`, no horizontal overflow, 0 console errors, HTTP 200 |
@@ -80,7 +80,7 @@ BEFORE pairs: `docs/evidence/ui-pass/visual/before/<same id>--*.png` (W0). Every
 
 ## NOT VERIFIED items
 
-- Critic jury gate: not passed after round 2 (Design 6, Usability 7, Creativity 4, Content 7); round 3 scores in `06-critique.md`. Lines 2 (shell footer, eyebrow, paper ground), 13 (320, foldable, native) and 14 (web vitals) are outside what this lane shot or owns.
+- Critic jury gate: not passed after three rounds. Scores by round: 6/6/4/6, 6/7/4/7, 7/8/5/8 (Design/Usability/Creativity/Content). Open in this lane: phone bag action below the first viewport (line 3), uncaptured loading, failed-load, offline, white-glove-unavailable and payment-failed states (line 12), chip size and bag thumbnail width (Design), a confirmation composition (Creativity). The critic no longer disputes any decline. Lines 2 (shell footer, eyebrow, paper ground), 13 (320, foldable, native) and 14 (web vitals) are outside what this lane shot or owns.
 - Stripe Payment Element with the token appearance (8px `controlShape`): no Stripe test keys in any env file (names searched, values never read). The code path is wired; the render is not seen.
 - Payment failure, paid-not-placed and the 3-D Secure return: need Stripe.
 - Bag error state and orders empty state for an account with no orders: not captured.
