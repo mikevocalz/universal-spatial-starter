@@ -9,6 +9,7 @@ Each pack folder has the upstream licence file, where upstream ships one, and a 
 | Pack | Load path | Upstream | Commit | Licence |
 | --- | --- | --- | --- | --- |
 | `agent-device/` | `skills/agent-device/SKILL.md` | https://github.com/callstackincubator/agent-device | `22ae872` | MIT |
+| `anthropic/` | `skills/anthropic/algorithmic-art/SKILL.md` | https://github.com/anthropics/skills | `6e83444` | Apache-2.0 |
 | `awesome-gamedev/` | `skills/awesome-gamedev/threejs-gltf-loading/SKILL.md`, `performance-optimization/SKILL.md`, `camera-systems/SKILL.md` (also `threejs-scene-setup`, `game-feel`) | https://github.com/gamedev-skills/awesome-gamedev-agent-skills | `0a70cfc` | Apache-2.0 |
 | `blender-skills/` | `skills/blender-skills/blender-director/SKILL.md` (routes to the other 93) | https://github.com/arjun988/blender-skills | `8f778d2` | MIT |
 | `callstack-create-react-native-library/` | `skills/callstack-create-react-native-library/SKILL.md` | https://github.com/callstackincubator/agent-skills | `59e9d17` | MIT |
@@ -18,12 +19,14 @@ Each pack folder has the upstream licence file, where upstream ships one, and a 
 | `gesture-handler-3-migration/` | `skills/gesture-handler-3-migration/SKILL.md` | https://github.com/software-mansion/react-native-gesture-handler | `66a032a` | MIT |
 | `impeccable/` | `skills/impeccable/SKILL.md` | https://github.com/pbakaus/impeccable | `abf5779` | Apache-2.0 |
 | `margelo/` | `skills/margelo/build-nitro-modules/SKILL.md` | https://github.com/margelo/react-native-skills | `1e9e17b` | MIT (frontmatter) |
+| `mengto/` | `skills/mengto/ui/<skill>/SKILL.md` for `no-ai-design-slop`, `audit-ai-design-slop`, `design-first-ui-prompting`; `skills/mengto/web-design/<skill>/SKILL.md` for nine web-design skills (see `SOURCE.md`) | https://github.com/MengTo/Skills | `5521c16` | MIT |
 | `mattpocock/` | `skills/mattpocock/engineering/<skill>/SKILL.md`, e.g. `domain-modeling`, `codebase-design`, `code-review` | https://github.com/mattpocock/skills | `49dd158` | MIT |
 | `mikevocalz-foldable-layouts/` | `skills/mikevocalz-foldable-layouts/SKILL.md` | https://github.com/mikevocalz/universal-spatial-starter | `256a97b`, revised (see `SOURCE.md`) | MIT |
 | `no-ai-slop/` | `skills/no-ai-slop/SKILL.md` | https://github.com/petergyang/no-ai-slop | `000650b` | MIT |
 | `react-native-nitro-fetch/` | `skills/react-native-nitro-fetch/SKILL.md` | https://github.com/margelo/react-native-nitro-fetch | `277e099` (`v1.9.0`) | MIT |
 | `software-mansion/` | `skills/software-mansion/react-native-best-practices/SKILL.md` (Reanimated, Gesture Handler, Worklets), `fishjam/SKILL.md`, `typegpu/SKILL.md` and eight more | https://github.com/software-mansion-labs/skills | `c8b363d` | MIT (README) |
 | `swiftui-iphone-duo/` | `skills/swiftui-iphone-duo/SKILL.md` | https://github.com/FloWritesCode/fwc-swiftui-skills | `3a6c74b` | MIT |
+| `taste-skill/` | `skills/taste-skill/SKILL.md` (install name `design-taste-frontend`; HTML kit not copied, see `SOURCE.md`) | https://github.com/Leonxlnx/taste-skill | `952435f` | MIT |
 | `three-agent-skills/` | `skills/three-agent-skills/three-best-practices/SKILL.md` (`r3f-best-practices` ships with it, unused) | https://github.com/emalorenzo/three-agent-skills | `f950f95` | MIT (frontmatter) |
 | `threejs-skills/` | `skills/threejs-skills/threejs-<topic>/SKILL.md` for fundamentals, geometry, materials, textures, lighting, shaders, animation, interaction, loaders, postprocessing | https://github.com/CloudAI-X/threejs-skills | `b1c6230` | MIT |
 | `vercel-react-native-skills/` | `skills/vercel-react-native-skills/SKILL.md` | https://github.com/vercel-labs/agent-skills | `063bee9` | MIT (README, frontmatter) |

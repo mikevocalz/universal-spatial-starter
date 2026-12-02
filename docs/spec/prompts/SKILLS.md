@@ -280,3 +280,19 @@ Mobbin queries, one set per screen: furniture storefront home · product detail 
 | `everything-claude-code` | https://github.com/WorldFlowAI/everything-claude-code | plugin (`ecc:*`) | Task plan with gates; subagent coordination and review loop |
 | `no-ai-slop` | https://github.com/petergyang/no-ai-slop | `skills/no-ai-slop/SKILL.md` | Final pass on every touched file and PR body; zero findings |
 | `engineering:architecture`, `system-design`, `testing-strategy`, `debug`, `documentation`, `deploy-checklist` | Claude plugin bundle | bundle | ADRs (`docs/adr/`), data model, test matrix, runbook, release checklist |
+
+### M.F UI consistency pass (2026-12-02)
+
+Vendored in the UI-pass W0 PR. The spec is the owner's ATELIER UI consistency prompt; lane names are in `.claude/agents/ui-*.md` and `review-*.md`. Every artifact lands in the ledger at `docs/evidence/ui-pass/SKILLS.md`.
+
+| Skill | Source | Loaded from | Output it must produce |
+|---|---|---|---|
+| Meng To `no-ai-design-slop` | https://github.com/MengTo/Skills (`5521c16`) | `skills/mengto/ui/no-ai-design-slop/SKILL.md` | Passive gate on every UI edit; findings logged in the lane handoff |
+| Meng To `audit-ai-design-slop` | same | `skills/mengto/ui/audit-ai-design-slop/SKILL.md` | `docs/design/ui-pass/SLOP-AUDIT.md`: evidence-backed findings per route, removal first |
+| Meng To `design-first-ui-prompting` | same | `skills/mengto/ui/design-first-ui-prompting/SKILL.md` | The per-screen spec format every UI subagent receives |
+| Meng To `build-awwwards-quality-sites` | same | `skills/mengto/web-design/build-awwwards-quality-sites/SKILL.md` | Finish bar for Home, Shop, Product and Showroom |
+| Meng To `image-first-grid-layout`, `beautiful-shadows`, `landing-page`, `pricing-page`, `tailwindcss` | same | `skills/mengto/web-design/<skill>/SKILL.md` | Applied notes per screen in `docs/design/ui-pass/<screen>/02-handoff.md` (`pricing-page` for the Studio+ plans) |
+| Meng To `cinematic-gsap-lenis-motion-system`, `gsap`, `animation-on-scroll` | same | `skills/mengto/web-design/<skill>/SKILL.md` | Read for choreography only; every effect ships as a Kinetrell recipe, never a GSAP or Lenis import |
+| Taste Skill (`design-taste-frontend`, tasteskill 2.5.1) | https://github.com/Leonxlnx/taste-skill (`952435f`) | `skills/taste-skill/SKILL.md` | `docs/design/ui-pass/TASTE.md`: the inferred design language and the VARIANCE / MOTION / DENSITY settings for storefront and dashboard, with a reason for each. Its HTML kit (`assets/`) is not vendored; see `skills/taste-skill/SOURCE.md` |
+| Anthropic `algorithmic-art` | https://github.com/anthropics/skills (`6e83444`) | `skills/anthropic/algorithmic-art/SKILL.md` | One seeded motif family (grain, weave or contour from catalog materials) with seed and parameters recorded, exported as static SVG/PNG into `packages/assets`; no p5 runtime in any shipped bundle |
+| `no-ai-slop` | https://github.com/petergyang/no-ai-slop (`000650b`) | `skills/no-ai-slop/SKILL.md` | Zero findings on every touched file, every UI string and the PR body |
