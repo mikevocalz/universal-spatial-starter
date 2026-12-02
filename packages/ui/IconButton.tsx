@@ -3,10 +3,11 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import type { CutCorner } from './neon/corner-cut';
 import { haptics } from './haptics';
 import { PressScale } from './press-scale';
+import { cutTone } from './control-cut';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import {
-  CONTROL_BASE, CONTROL_SQUARE, cutCorner, cutTone, lookClasses,
+  CONTROL_BASE, CONTROL_SQUARE, cutCorner, lookClasses,
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
 
