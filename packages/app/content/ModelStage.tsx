@@ -1,9 +1,9 @@
 'use client';
 import { lazy, Suspense } from 'react';
 import { Platform } from 'react-native';
-import { Link } from 'solito/link';
-import { SceneFrame } from '@acme/ui';
-import { Text, View } from '@acme/ui/tw';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { SceneFrame } from '@acme/ui/layout/SceneFrame';
+import { View } from '@acme/ui/tw';
 import type { ViroLightingValues } from '../lighting/model';
 import type { ApprovedModel } from './model';
 import { contentCopy } from './copy';
@@ -12,9 +12,6 @@ import { useProductRouteHandle } from './product-route';
 // The Viro renderer is large, so it loads only when a screen has an approved
 // model to show: a page or product without one never downloads it.
 const ProductModelStage = lazy(() => import('@acme/spatial/product-model').then((m) => ({ default: m.ProductModelStage })));
-
-const ACTION =
-  'min-h-12 items-center justify-center border-2 border-text-muted bg-surface-raised px-5 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus';
 
 /**
  * An approved model in the inline viewer. On a product page it also links
@@ -30,17 +27,9 @@ export function ModelStage({ model, title, lighting = null }: { model: ApprovedM
       </Suspense>
       {handle ? (
         <View className="flex-row flex-wrap gap-3">
-          <Link href={`/products/${handle}/configure`}>
-            <View className={ACTION}>
-              <Text className="font-sans text-base font-semibold text-text">{contentCopy.configure}</Text>
-            </View>
-          </Link>
+          <LinkButton variant="outline" href={`/products/${handle}/configure`} title={contentCopy.configure} />
           {Platform.OS !== 'web' ? (
-            <Link href={`/products/${handle}/ar`}>
-              <View className={ACTION}>
-                <Text className="font-sans text-base font-semibold text-text">{contentCopy.viewInRoom}</Text>
-              </View>
-            </Link>
+            <LinkButton variant="outline" href={`/products/${handle}/ar`} title={contentCopy.viewInRoom} />
           ) : null}
         </View>
       ) : null}

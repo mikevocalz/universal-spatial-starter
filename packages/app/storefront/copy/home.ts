@@ -22,6 +22,12 @@ export const homeCopy = {
   serviceImageAlt: 'A long skylit showroom with pieces set on low travertine plinths',
   serviceBody: 'In New York, Los Angeles, the Bay Area and Chicago, two people carry it in, unwrap it and take the packing away. Choose a four-hour window at checkout.',
   fromPrefix: 'From',
+  missingHeading: 'Atelier',
+  missingBody: 'The latest edit is not published yet.',
+  featuredFailed: 'Some featured pieces did not load.',
+  featuredRetry: 'Load them again',
+  shopAction: 'Shop furniture',
+  showroomAction: 'Visit the showroom',
   /** B1, the home's editorial bento (STORE-CONTRACT.md §5). Facts come from the seed's design notes. */
   b1: {
     heading: 'From the collections',

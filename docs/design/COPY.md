@@ -110,3 +110,25 @@ The strings are in `packages/app/storefront/copy/checkout.ts` (`checkoutCopy`), 
 | `ordersCopy.returnRequested` | Return requested. We email a prepaid label to send it back. | The seeded return option is a prepaid carrier label (M4 decision 5) |
 | `ordersCopy.exchangeNote` | To exchange a piece for another material, ask customer care; the exchange then shows here. | Exchanges are created by staff (M5 decision 14) |
 | `wishlistCopy.signInToSave` | Sign in to save pieces | Wishlists belong to an account; no guest wishlist is offered |
+
+## Shop, Search, the 404 and the shell (UI pass W3, ui-web-shop)
+
+New modules: `packages/app/copy/catalog.ts` (`catalogCopy`, Shop and Search share it) and `packages/app/copy/not-found.ts` (`notFoundCopy`). The 404's live words are the Payload `pages` document `not-found`, which the content seed creates from `notFoundCopy`; the module is also the screen's fallback while that read is in flight or fails. Strings that were literals in screen files moved into these decks; the before column quotes the literal that was removed.
+
+| Field | Before | After | Why |
+| --- | --- | --- | --- |
+| `catalogCopy.searchLabel` | Search furniture (literal in `CatalogSection.tsx`) | Search furniture | Moved to the deck, unchanged |
+| `catalogCopy.loading` | Loading furniture… | Loading furniture | No ellipsis; the live region already says it is in progress |
+| `catalogCopy.noMatchHeading` / `noMatchBody` | No furniture matches. Try another search or category. | Nothing matches that search / Try another word, or clear the category to see the whole catalog. | Heading plus the way out, in the kit EmptyState |
+| `catalogCopy.clearFilters` | none | Clear search and filters | The empty result's one action names what it does |
+| `catalogCopy.emptyHeading` / `emptyBody` / `emptyAction` | No furniture is available yet. | The catalog is empty for now / No furniture is on sale yet. The showroom has the pieces we are making. / Visit the showroom | An empty catalog points at the live showroom |
+| `catalogCopy.failed` | Couldn’t load furniture. Please try again. | The furniture did not load. Check your connection and try again. | Says what happened and what to do; no "Please" |
+| `catalogCopy.more` | Show more furniture | Show more furniture | Moved, unchanged |
+| `catalogCopy.noPhoto` | No photo available | No photograph yet | Same word as the rest of the store |
+| `homeCopy.featuredFailed` / `featuredRetry` | Some featured pieces couldn’t load. / Retry featured pieces | Some featured pieces did not load. / Load them again | Plain verbs |
+| `homeCopy.shopAction` / `showroomAction` | Shop furniture / Visit the showroom | unchanged | Moved from literals |
+| `productCopy.galleryEnlarge(n)` | none | Open product photo <n> full screen | Name of the new Lightbox trigger |
+| `notFoundCopy.heading` / `body` | none (the 404 redirected to Home) | This page is not here / The address may be mistyped, or the page was moved when a piece was renamed or retired. | Says what happened without blame |
+| `notFoundCopy.action` / `secondary.label` | none | Back to the shop / Search furniture | Two ways on; the first is the view's one solid button |
+| `navigationCopy.strapline` | Furniture &amp; interiors (literal, in capitals) | Furniture and interiors | Sentence case, no ampersand entity in JSX |
+| `navigationCopy.footerLine` / `footerMark` / `backToTop` | literals in `WebShell.tsx` | unchanged words | Moved to the deck |

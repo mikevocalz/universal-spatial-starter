@@ -114,6 +114,22 @@ export const CHIP_FACE = {
   label: 'font-sans text-sm text-text',
 } as const;
 
+/**
+ * A chip that carries a photograph: a material swatch above its name (a
+ * filter by cloth or wood), or a gallery thumbnail. Same radius, edge and
+ * selection as CHIP_FACE; the caller sets the width. The photo's corner is
+ * the chip's 8px radius minus its 4px padding.
+ */
+export const SWATCH_CHIP = {
+  base:
+    'shrink-0 gap-2 rounded-control border p-1 transition-colors duration-fast ' +
+    `${FOCUS_RING} motion-reduce:transition-none`,
+  rest: CHIP_FACE.rest,
+  selected: CHIP_FACE.selected,
+  photo: 'w-full rounded-sm bg-surface-sunken',
+  label: 'px-1 pb-1 font-sans text-sm text-text',
+} as const;
+
 // ---------------------------------------------------------------------------
 // Labs only: the neon corner-cut face, opt-in through `cut` (UI pass decision 1).
 

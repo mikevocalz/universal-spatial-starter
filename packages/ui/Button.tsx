@@ -3,7 +3,7 @@ import { PressScale } from './press-scale';
 import { Text } from './tw';
 import { haptics } from './haptics';
 import { ControlSpinner, type SpinnerRole } from './control-spinner';
-import { CutButton } from './neon/CutButton';
+import { lazy, Suspense } from 'react';
 import type { GlowIntensity } from './neon/glow';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
@@ -11,6 +11,9 @@ import {
   CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, cutCorner, cutTone, lookClasses, outerLayout,
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
+
+// The labs corner-cut face loads only when a button sets `cut`.
+const CutButton = lazy(() => import('./neon/CutButton').then((m) => ({ default: m.CutButton })));
 
 interface ButtonBaseProps {
   title: string;
@@ -80,6 +83,7 @@ export function Button(props: ButtonProps) {
   if (corner) {
     const { tone, preset, accent, glow, rounded = true } = props as CutButtonOptions;
     return (
+      <Suspense fallback={null}>
       <CutButton
         title={title}
         look={variant}
@@ -96,6 +100,7 @@ export function Button(props: ButtonProps) {
         aria-label={props['aria-label']}
         accessibilityHint={props.accessibilityHint}
       />
+      </Suspense>
     );
   }
   const off = !!(disabled || loading);

@@ -19,12 +19,7 @@ export function ShowcaseScreen({ demos }: { demos: readonly ShowcaseDemo[] }) {
         contentContainerClassName="relative mx-auto w-full max-w-4xl gap-14 overflow-hidden px-4 py-12 md:px-6 md:py-20"
       >
         <ShowcaseHero
-          media={
-            <>
-              <View className="absolute -right-32 -top-24 h-96 w-96 rounded-full bg-royal-500/15" />
-              <View className="absolute right-40 top-36 h-56 w-56 rounded-full bg-carolina-400/10" />
-            </>
-          }
+          media={null}
         >
           <View className="gap-8">
             <View className="min-w-0 max-w-4xl gap-6">

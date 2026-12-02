@@ -1,5 +1,6 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, type ComponentProps } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { SolitoImage } from 'solito/image';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { tv } from 'tailwind-variants';
@@ -18,7 +19,9 @@ import type { Preset } from './preset/presets';
  * focus ring; the position pips and the counter sit on a raised plate, the
  * current pip in `accent` (selection); the counter is in the display face.
  * The photo sits in a sunken frame at the large-surface radius, inset from
- * the screen edges, and is never tinted. `preset` or `tone` (labs) colour the current pip and
+ * the screen edges, and is never tinted. Given its width and height, the
+ * frame takes the photo's own proportions, so the picture itself carries the
+ * rounded corner; a bare URL is letterboxed inside the frame. `preset` or `tone` (labs) colour the current pip and
  * the keyboard focus edge in the neon tone instead.
  */
 const box = /*#__PURE__*/ tv({
@@ -39,8 +42,19 @@ const box = /*#__PURE__*/ tv({
   },
 });
 
+/** A photograph with its pixel size, so the frame can take its shape. */
+export interface LightboxImage {
+  /** A URL, Next's StaticImageData on web or a Metro asset id on native (the `PhotoSource` shape). */
+  src: string | number | { readonly src: string; readonly width: number; readonly height: number };
+  width: number;
+  height: number;
+  /** Describes the photograph to a screen reader. Default empty (decorative). */
+  alt?: string;
+}
+
 export interface LightboxProps {
-  images: string[];
+  /** URLs, or images with their size (preferred: the photo then rounds, not just its frame). */
+  images: readonly (string | LightboxImage)[];
   initialIndex?: number;
   open: boolean;
   onClose: () => void;
@@ -52,6 +66,7 @@ export interface LightboxProps {
 
 export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone }: LightboxProps) {
   const insets = useSafeInsets();
+  const viewport = useWindowDimensions();
   const store = useInstanceStore<{ index: number }>(() => ({ index: initialIndex }));
   const index = useStore(store, (s) => s.index);
   const setIndex = (updater: (i: number) => number) =>
@@ -81,6 +96,16 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
   if (!images.length) return null;
   const current = images[index] ?? '';
   const hasMultiple = images.length > 1;
+  // The area the chrome leaves for the photo: below the close row, above the pips, between the arrows.
+  const area = {
+    top: insets.top + 72,
+    bottom: insets.bottom + (hasMultiple ? 88 : 24),
+    left: insets.left + (hasMultiple ? 80 : 16),
+    right: insets.right + (hasMultiple ? 80 : 16),
+  };
+  const frame = typeof current === 'string' ? area : fitFrame(area, viewport, current);
+  const src = typeof current === 'string' ? current : current.src;
+  const alt = typeof current === 'string' ? '' : current.alt ?? '';
 
   const t = tone || preset ? TONE_CLASSES[resolveControlTone(tone, preset)] : undefined;
   const s = box();
@@ -109,10 +134,17 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
 
         <View
           className={s.stage()}
-          // Computed geometry: the frame clears the safe area and the chrome rows above and below it.
-          style={{ top: insets.top + 72, bottom: insets.bottom + (hasMultiple ? 88 : 24), left: insets.left + (hasMultiple ? 80 : 16), right: insets.right + (hasMultiple ? 80 : 16) }}
+          // Computed geometry: the frame clears the safe area and the chrome, at the photo's proportions when known.
+          style={frame}
         >
-          <SolitoImage src={current} alt="" fill unoptimized contentFit="contain" sizes="100vw" />
+          <SolitoImage
+            src={src as ComponentProps<typeof SolitoImage>['src']}
+            alt={alt}
+            fill
+            unoptimized
+            contentFit={typeof current === 'string' ? 'contain' : 'cover'}
+            sizes="100vw"
+          />
         </View>
 
         {hasMultiple ? (
@@ -144,4 +176,17 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
       </View>
     </Modal>
   );
+}
+
+type Box = { top: number; bottom: number; left: number; right: number };
+
+/** The largest box of the photo's proportions inside `area`, centred in it. Offsets in px from the viewport edges. */
+export function fitFrame(area: Box, viewport: { width: number; height: number }, photo: { width: number; height: number }): Box {
+  const w = Math.max(0, viewport.width - area.left - area.right);
+  const h = Math.max(0, viewport.height - area.top - area.bottom);
+  if (!photo.width || !photo.height || !w || !h) return area;
+  const scale = Math.min(w / photo.width, h / photo.height);
+  const dx = (w - photo.width * scale) / 2;
+  const dy = (h - photo.height * scale) / 2;
+  return { top: area.top + dy, bottom: area.bottom + dy, left: area.left + dx, right: area.right + dx };
 }

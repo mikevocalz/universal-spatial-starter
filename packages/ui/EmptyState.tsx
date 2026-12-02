@@ -58,10 +58,11 @@ export interface EmptyStateProps {
   title: string;
   /**
    * Renders the title as a heading at this level, for a state that stands in
-   * for a page section (an empty bag, a signed-out orders list). Leave out
-   * where the state sits under a heading of its own.
+   * for a page section (an empty bag, a signed-out orders list), or 1 when
+   * the state is the whole page (a 404, an error screen). Leave out where the
+   * state sits under a heading of its own.
    */
-  titleLevel?: 2 | 3 | 4 | 5 | 6;
+  titleLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Id on the title, so a region can be labelled by it. */
   titleId?: string;
   description?: string;

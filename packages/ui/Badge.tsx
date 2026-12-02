@@ -1,11 +1,10 @@
 'use client';
+import { lazy, Suspense } from 'react';
 import { tv } from 'tailwind-variants/config';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveTone, type Tone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import type { NeonColorInput } from './neon/colors';
-import { dotFlickerMotion, dotPulseMotion } from './motion-recipes/kit-grammar.ts';
-import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { View, Text } from './tw';
 import { badgeLegacyLook, type LegacyBadgeTone } from './surface-look';
 import { TYPE_SCALE_TV } from './type-scale';
@@ -101,11 +100,9 @@ export interface BadgeProps {
   glow?: boolean;
 }
 
-/** The status light's breath or flicker loop. */
-function StatusLight({ kind, className }: { kind: 'pulse' | 'flicker'; className: string }) {
-  const motion = useKineticMotion(kind === 'pulse' ? dotPulseMotion : dotFlickerMotion);
-  return <KineticView aria-hidden motion={motion} target="light" className={className} />;
-}
+// The breathing status light is Kinetrell (GSAP on web); it loads only when a
+// badge asks for a pulse or flicker, so a static badge costs no motion runtime.
+const StatusLight = lazy(() => import('./badge-light').then((m) => ({ default: m.StatusLight })));
 
 export function Badge({
   label,
@@ -124,7 +121,7 @@ export function Badge({
     dot === 'none' ? null : dot === 'solid' || reduced ? (
       <View aria-hidden className={dotClass} />
     ) : (
-      <StatusLight kind={dot} className={dotClass} />
+      <Suspense fallback={<View aria-hidden className={dotClass} />}><StatusLight kind={dot} className={dotClass} /></Suspense>
     );
 
   if (variant !== 'neon') {

@@ -214,7 +214,7 @@ const USAGE: Pair[] = [
   { id: 'profile ring active', fg: 'orange-500', bg: NIGHT, role: 'ui', usedAt: [], reason: 'ring-offset-ink-950 puts the night bar between the avatar and the ring' },
   { id: 'profile ring hover', fg: 'silver-400', bg: NIGHT, role: 'ui', usedAt: [] },
   { id: 'unread dot', fg: 'danger', bg: ['surface-raised'], role: 'ui', usedAt: [] },
-  { id: 'theme border', fg: 'border', bg: ['surface-raised'], role: 'decorative', usedAt: ['packages/ui/Card.tsx:159'], reason: 'frame on controls whose text label or icon identifies them; separators' },
+  { id: 'theme border', fg: 'border', bg: ['surface-raised'], role: 'decorative', usedAt: ['packages/ui/Card.tsx:116'], reason: 'frame on controls whose text label or icon identifies them; separators' },
   { id: 'neon glow', fg: 'glow', bg: ['bg'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:299', 'packages/ui/preset/tones.ts:132'], reason: 'box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme)' },
   { id: 'hot glow', fg: 'glow-hot', bg: ['bg'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:300'], reason: 'box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme)' },
   { id: 'structure rule /40', fg: 'structure/40', bg: ['bg'], role: 'decorative', usedAt: ['packages/spatial/rive/RiveStage.native.tsx:19'], reason: 'frame around the Rive stage; no information' },

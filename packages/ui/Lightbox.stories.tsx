@@ -28,7 +28,9 @@ const url = (asset: ImageAsset) => {
   if (typeof raw === 'number') throw new Error('a Metro asset id reached the web story');
   return typeof raw === 'string' ? raw : raw.src;
 };
-const IMAGES = ASSETS.map(url);
+const URLS = ASSETS.map(url);
+// With its pixel size the frame takes the photo's proportions and the picture itself rounds.
+const IMAGES = ASSETS.map((asset) => ({ src: url(asset), width: asset.width, height: asset.height }));
 
 const meta = {
   title: 'UI/Lightbox',
@@ -44,7 +46,7 @@ export const Gallery: Story = {
     return (
       <View className="gap-4 p-4">
         <View className="flex-row gap-3">
-          {IMAGES.map((uri, i) => (
+          {URLS.map((uri, i) => (
             <Pressable
               key={uri}
               aria-label={`Open image ${i + 1}`}
