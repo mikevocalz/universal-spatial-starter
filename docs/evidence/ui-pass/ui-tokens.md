@@ -111,7 +111,28 @@ Colour changes W2 and W3 own:
 
 ## Commands and results
 
-Filled from `/Volumes/QNX/work/atelier-ui-w1-logs/final/summary.log` (Node 24.22.3, pnpm 12.25.1).
+Run on the rebased branch (Node 24.22.3, pnpm 12.25.1; logs outside the repo in `/Volumes/QNX/work/atelier-ui-w1-logs/final/`).
+
+| Command | Result |
+|---|---|
+| `pnpm install --frozen-lockfile` | pass (`Done in 3.6s using pnpm v12.25.1`) |
+| `pnpm typecheck` | pass, 19 of 19 tasks |
+| `pnpm lint` | pass, 19 of 19 tasks |
+| `pnpm test` | FAIL, 16 of 19 tasks. See below |
+| `pnpm --filter @acme/theme test` (in the turbo run) | 825 pass, 0 fail, 1 cancelled (`scheme-scope.test.ts` under turbo load); `node --test scheme-scope.test.ts` alone: 1 pass, 1 skipped (needs a `next build` newer than theme.css) |
+| `pnpm --filter @acme/app test` | 123 pass, 0 fail |
+| `pnpm --filter @acme/payload test` alone | 339 pass, 0 fail, 3 skipped. In the turbo run its files were cancelled with "Promise resolution is still pending but the event loop has already resolved"; the same suites pass on their own |
+| `apps/storybook` `pnpm test` alone | 2 failed of 337: `WishlistScreen.stories.tsx > Signed Out` and `ProductScreen.stories.tsx > Payload Content`. Both fail on `origin/main` 3385064 too (`git switch --detach origin/main`, same commands): Wishlist in the full run, ProductScreen in `npx vitest run ProductScreen.stories` (twice). Pre-existing; this PR changes no story, screen or fetch path they exercise |
+| `pnpm verify:semantic-ui` | pass: 1679 source files, 0 raw intrinsic occurrences |
+| `pnpm verify:routes` | pass: 44 live, 17 planned |
+| `pnpm verify:rive` | pass: 4 artboards |
+| `pnpm verify:radius` | pass (ratchet): 51 of 51 baseline findings |
+| `pnpm verify:colour` | pass (ratchet): 111 of 111 baseline findings |
+| `node tooling/verify-radius.mjs --self-test`, `node tooling/verify-colour.mjs --self-test` | pass |
+| `node tooling/verify-radius.mjs --strict` | exit 1, 51 findings: expected until W2 |
+| `pnpm build:web` | pass |
+| `ATELIER_LABS=1 pnpm build` (apps/web) then `node tooling/shoot-role-maps.mjs` | pass, 48 PNGs |
+| `node packages/theme/build-css.mjs`, `node packages/theme/contrast-docs.ts` | written; the theme test that compares the docs with the registry passes |
 
 ## Screenshots
 
