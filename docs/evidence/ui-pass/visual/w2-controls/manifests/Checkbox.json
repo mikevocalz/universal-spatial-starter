@@ -1,0 +1,92 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:40:37.011Z",
+  "stories": [
+    {
+      "id": "ui-checkbox--default",
+      "title": "UI/Checkbox",
+      "name": "Default",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-checkbox--states",
+      "title": "UI/Checkbox",
+      "name": "States",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-checkbox--focus",
+      "title": "UI/Checkbox",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-checkbox--labs-neon",
+      "title": "UI/Checkbox",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-checkbox--default",
+      "title": "UI/Checkbox",
+      "name": "Default",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-checkbox--states",
+      "title": "UI/Checkbox",
+      "name": "States",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-checkbox--focus",
+      "title": "UI/Checkbox",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-checkbox--labs-neon",
+      "title": "UI/Checkbox",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Checkbox.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-checkbox--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:40:43.466Z"
+}

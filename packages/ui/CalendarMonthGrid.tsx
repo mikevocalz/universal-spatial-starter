@@ -53,7 +53,7 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
               const cell = dayCell(selected, date === today, enabled);
               return (
                 <View key={date} role="cell" className="flex-1">
-                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString()} accessibilityState={{ selected, disabled: !enabled }} disabled={!enabled} onPress={() => { if (enabled && date !== value) onChange(date); }} className={cell.face}>
+                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString()} accessibilityState={{ selected, disabled: !enabled }} aria-current={date === today ? 'date' : undefined} disabled={!enabled} onPress={() => { if (enabled && date !== value) onChange(date); }} className={cell.face}>
                     <Text className={'text-sm ' + (cell.label || (inMonth ? 'text-text' : 'text-text-muted'))}>{Number(date.slice(-2))}</Text>
                   </Pressable>
                 </View>

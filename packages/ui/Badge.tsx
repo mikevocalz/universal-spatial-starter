@@ -11,14 +11,16 @@ import { badgeLegacyLook, type LegacyBadgeTone } from './surface-look';
 import { TYPE_SCALE_TV } from './type-scale';
 
 /**
- * The kit's status badge: the control radius (never a pill), a 1px edge and
- * caption type. A badge is a label, not a control, so it takes no focus ring
+ * The kit's status badge: softly rounded, never a pill, a 1px edge and
+ * caption type. md takes the control radius; xs and sm (20 and 24px tall)
+ * take `rounded-sm`, because 8px on a 20px chip draws a pill. A badge is
+ * a label, not a control, so it takes no focus ring
  * and no accent: accent is selection and focus only (UI pass decision 4).
  */
 const kit = /*#__PURE__*/ tv({
   slots: {
     root: 'self-start',
-    face: 'flex-row items-center rounded-control border',
+    face: 'flex-row items-center border',
     label: 'font-sans leading-none',
     // A square dot, not a circle: round dots belong to the StatusDot pattern (decision 2).
     dot: 'rounded-xs',
@@ -27,9 +29,9 @@ const kit = /*#__PURE__*/ tv({
     size: {
       // Chip text never drops under the 13 pt type-caption floor (docs/DESIGN_SYSTEM.md
       // "Type"); xs and sm differ in padding, not in type size.
-      xs: { face: 'gap-1 px-1.5 py-0.5', label: 'text-type-caption leading-none', dot: 'h-1.5 w-1.5' },
-      sm: { face: 'gap-1.5 px-2 py-1', label: 'text-type-caption leading-none', dot: 'h-2 w-2' },
-      md: { face: 'gap-2 px-3 py-1.5', label: 'text-sm leading-none', dot: 'h-2.5 w-2.5' },
+      xs: { face: 'gap-1 rounded-sm px-1.5 py-0.5', label: 'text-type-caption leading-none', dot: 'h-1.5 w-1.5' },
+      sm: { face: 'gap-1.5 rounded-sm px-2 py-1', label: 'text-type-caption leading-none', dot: 'h-2 w-2' },
+      md: { face: 'gap-2 rounded-control px-3 py-1.5', label: 'text-sm leading-none', dot: 'h-2.5 w-2.5' },
     },
     tone: {
       neutral: { face: 'border-border bg-surface-sunken', label: 'text-text-secondary', dot: 'bg-text-secondary' },

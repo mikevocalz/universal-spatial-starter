@@ -1,0 +1,92 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:42:34.242Z",
+  "stories": [
+    {
+      "id": "ui-textarea--states",
+      "title": "UI/Textarea",
+      "name": "States",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textarea--with-paste",
+      "title": "UI/Textarea",
+      "name": "With Paste",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--with-paste--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textarea--labs-well",
+      "title": "UI/Textarea",
+      "name": "Labs (neon) well",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--labs-well--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textarea--focus",
+      "title": "UI/Textarea",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textarea--states",
+      "title": "UI/Textarea",
+      "name": "States",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textarea--with-paste",
+      "title": "UI/Textarea",
+      "name": "With Paste",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--with-paste--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textarea--labs-well",
+      "title": "UI/Textarea",
+      "name": "Labs (neon) well",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--labs-well--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textarea--focus",
+      "title": "UI/Textarea",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Textarea.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textarea--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:42:40.561Z"
+}

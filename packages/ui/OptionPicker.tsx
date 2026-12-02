@@ -91,24 +91,34 @@ export function OptionPicker({
               onKeyDown={isWeb ? onKeyDown(index) : undefined}
               {...(isWeb ? ({ tabIndex: off ? -1 : rovingTabIndex(index, checkedIndex) } as object) : {})}
               className={
-                `min-h-11 flex-row items-center gap-3 rounded-control border px-4 py-3 text-left transition-colors duration-fast motion-reduce:transition-none ${FOCUS_RING} ` +
-                (cards ? 'min-w-40 grow basis-40 ' : 'w-full ') +
+                `min-h-11 rounded-control border text-left transition-colors duration-fast motion-reduce:transition-none ${FOCUS_RING} ` +
+                (cards ? 'min-w-40 grow basis-40 flex-col items-stretch gap-3 p-3 ' : 'w-full flex-row items-center gap-3 px-4 py-3 ') +
                 (off
                   ? 'cursor-not-allowed border-border bg-surface-sunken opacity-60'
                   : checked
-                    ? 'border-accent bg-surface-raised'
+                    ? 'border-accent bg-surface-raised ring-1 ring-accent'
                     : `${error ? 'border-danger' : 'border-border-strong'} bg-surface-raised hover:bg-surface-sunken`)
               }
             >
-              {option.preview ? <PreviewTile>{option.preview}</PreviewTile> : null}
-              <View className="min-w-0 flex-1 gap-0.5">
-                <Text className={`font-sans font-semibold text-text ${CONTROL_LABEL.md}`}>{option.label ?? option.value}</Text>
-                {option.description ? <Text className="font-sans text-sm text-text-muted">{option.description}</Text> : null}
-              </View>
-              {option.detail ? <Text className="font-sans text-sm tabular-nums text-text-secondary">{option.detail}</Text> : null}
-              <View aria-hidden className="h-5 w-5 items-center justify-center">
-                {checked ? <Check size={18} className="text-accent" /> : null}
-              </View>
+              {cards ? (
+                <>
+                  <View className="flex-row items-start justify-between gap-3">
+                    {option.preview ? <PreviewTile>{option.preview}</PreviewTile> : <View />}
+                    <CheckMark checked={checked} />
+                  </View>
+                  <OptionText option={option} />
+                  {option.detail ? <Detail>{option.detail}</Detail> : null}
+                </>
+              ) : (
+                <>
+                  {option.preview ? <PreviewTile>{option.preview}</PreviewTile> : null}
+                  <View className="min-w-0 flex-1">
+                    <OptionText option={option} />
+                  </View>
+                  {option.detail ? <Detail>{option.detail}</Detail> : null}
+                  <CheckMark checked={checked} />
+                </>
+              )}
             </Pressable>
           );
         })}
@@ -119,6 +129,28 @@ export function OptionPicker({
         <Text className={FIELD_FACE.hint}>{hint}</Text>
       ) : null}
     </Fieldset>
+  );
+}
+
+function OptionText({ option }: { option: PickerOption }) {
+  return (
+    <View className="gap-0.5">
+      <Text className={`font-sans font-semibold text-text ${CONTROL_LABEL.md}`}>{option.label ?? option.value}</Text>
+      {option.description ? <Text className="font-sans text-sm text-text-muted">{option.description}</Text> : null}
+    </View>
+  );
+}
+
+function Detail({ children }: { children: string }) {
+  return <Text className="font-sans text-sm tabular-nums text-text-secondary">{children}</Text>;
+}
+
+/** The chosen option's check; an empty box of the same size keeps rows aligned. */
+function CheckMark({ checked }: { checked: boolean }) {
+  return (
+    <View aria-hidden className="h-5 w-5 items-center justify-center">
+      {checked ? <Check size={18} className="text-accent" /> : null}
+    </View>
   );
 }
 

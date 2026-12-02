@@ -18,7 +18,7 @@ const searchBar = /*#__PURE__*/ tv({
   slots: {
     root: 'relative min-w-0 justify-center',
     glyph: 'absolute bottom-0 left-0 top-0 w-11 items-center justify-center',
-    input: `${FIELD_FACE.input} pl-11 pr-12`,
+    input: `${FIELD_FACE.input} pl-11 pr-12 [&::-webkit-search-cancel-button]:appearance-none`,
     clear:
       'absolute right-0 top-1/2 h-11 w-11 -translate-y-1/2 items-center justify-center rounded-control ' +
       `transition-colors duration-fast hover:bg-surface-sunken active:bg-surface-sunken ${FOCUS_RING} motion-reduce:transition-none`,
@@ -33,7 +33,7 @@ const neonSearchBar = /*#__PURE__*/ tv({
     root: 'flex-row items-stretch',
     tile: 'w-11 shrink-0 items-center justify-center border-2 md:w-12',
     well: 'relative min-w-0 flex-1 justify-center',
-    input: `${NEON_FIELD.input} -ml-[2px] pr-11`,
+    input: `${NEON_FIELD.input} -ml-[2px] pr-11 [&::-webkit-search-cancel-button]:appearance-none`,
     clear:
       'absolute right-1.5 top-1/2 h-8 w-8 -translate-y-1/2 items-center justify-center transition-colors duration-fast ' +
       'hover:bg-ink-800 active:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ' +

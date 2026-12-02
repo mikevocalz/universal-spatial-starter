@@ -1,0 +1,112 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:42:09.763Z",
+  "stories": [
+    {
+      "id": "ui-statusrow--pending",
+      "title": "UI/StatusRow",
+      "name": "Pending",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--pending--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--offline",
+      "title": "UI/StatusRow",
+      "name": "Offline",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--offline--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--both",
+      "title": "UI/StatusRow",
+      "name": "Both",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--both--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--with-action",
+      "title": "UI/StatusRow",
+      "name": "With Action",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--with-action--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--focus",
+      "title": "UI/StatusRow",
+      "name": "Focus",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--pending",
+      "title": "UI/StatusRow",
+      "name": "Pending",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--pending--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--offline",
+      "title": "UI/StatusRow",
+      "name": "Offline",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--offline--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--both",
+      "title": "UI/StatusRow",
+      "name": "Both",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--both--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--with-action",
+      "title": "UI/StatusRow",
+      "name": "With Action",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--with-action--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-statusrow--focus",
+      "title": "UI/StatusRow",
+      "name": "Focus",
+      "importPath": "../../packages/ui/StatusRow.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-statusrow--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:42:17.508Z"
+}

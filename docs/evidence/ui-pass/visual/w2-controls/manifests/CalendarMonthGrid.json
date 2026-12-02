@@ -1,0 +1,112 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:40:28.603Z",
+  "stories": [
+    {
+      "id": "ui-calendarmonthgrid--booking-date",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Booking Date",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--booking-date--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--selected-and-today",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Selected And Today",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--selected-and-today--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--bounded",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Bounded",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--bounded--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--disabled",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Disabled",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--disabled--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--focus",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Focus",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--booking-date",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Booking Date",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--booking-date--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--selected-and-today",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Selected And Today",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--selected-and-today--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--bounded",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Bounded",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--bounded--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--disabled",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Disabled",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--disabled--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-calendarmonthgrid--focus",
+      "title": "UI/CalendarMonthGrid",
+      "name": "Focus",
+      "importPath": "../../packages/ui/CalendarMonthGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-calendarmonthgrid--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:40:36.436Z"
+}

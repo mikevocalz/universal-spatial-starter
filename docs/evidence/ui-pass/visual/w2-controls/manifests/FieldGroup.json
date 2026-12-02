@@ -1,0 +1,52 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:40:47.647Z",
+  "stories": [
+    {
+      "id": "ui-fieldgroup--settings-form",
+      "title": "UI/FieldGroup",
+      "name": "Settings Form",
+      "importPath": "../../packages/ui/FieldGroup.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-fieldgroup--settings-form--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-fieldgroup--labs-neon",
+      "title": "UI/FieldGroup",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/FieldGroup.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-fieldgroup--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-fieldgroup--settings-form",
+      "title": "UI/FieldGroup",
+      "name": "Settings Form",
+      "importPath": "../../packages/ui/FieldGroup.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-fieldgroup--settings-form--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-fieldgroup--labs-neon",
+      "title": "UI/FieldGroup",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/FieldGroup.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-fieldgroup--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:40:51.057Z"
+}

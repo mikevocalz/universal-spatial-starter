@@ -1,0 +1,92 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:42:03.275Z",
+  "stories": [
+    {
+      "id": "ui-slider--default",
+      "title": "UI/Slider",
+      "name": "Default",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-slider--states",
+      "title": "UI/Slider",
+      "name": "States",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-slider--focus",
+      "title": "UI/Slider",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-slider--labs-neon",
+      "title": "UI/Slider",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-slider--default",
+      "title": "UI/Slider",
+      "name": "Default",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-slider--states",
+      "title": "UI/Slider",
+      "name": "States",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-slider--focus",
+      "title": "UI/Slider",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-slider--labs-neon",
+      "title": "UI/Slider",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Slider.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-slider--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:42:09.343Z"
+}
