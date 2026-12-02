@@ -1,6 +1,6 @@
 # Extended Medusa commerce workflows
 
-Status: implementation draft; **not implemented by this commit**. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #65–#76, #121; merged foundations must not be treated as completion.
+Status: implementation draft; catalog seed recovery implemented. The extended workflows are not complete. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #65–#76, #121; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Audit installed Medusa core APIs before adding extensions. Implement end-to-end multi-location inventory, pickup/curbside, exchanges, refunds, gift cards/store credit (use core when supported), bundles, digital fulfillment and recurring physical goods. Keep Stripe checkout/RevenueCat digital entitlements separate, prevent double charges, ensure discounts/returns/stock reconciliation. Add actual admin and customer screens, workflows and persistence; no hard-coded fixtures or duplicated product ownership.
@@ -19,3 +19,13 @@ Place real test orders from the starter for each supported workflow; assert inve
 - Read `skills/mattpocock/engineering/domain-modeling/SKILL.md` for authority and domain constraints; scope names distinct business concepts and invariants. No glossary changes yet.
 - Read `skills/expo/expo-ui/SKILL.md` and canonical `docs/spec/prompts/SKILLS.md` for shared/native design requirements. No UI changes yet.
 - Installed Payload skill, provider docs, Web Designer Pro, Impeccable and runtime/device validation: pending implementation, not claimed loaded or run.
+
+
+## Catalog seed recovery
+
+A failure between the product and inventory workflows could leave a published seed product with no warehouse stock. Running the seed again skipped the existing handle. New seed products now stay in draft with a warehouse-specific marker until their initial inventory is ready. A retry fills missing levels only: zero-stock levels still count as existing and no merchant product, unrelated variant, or published product is restocked. Published/untagged records from older seed runs are not backfilled. Run the seed as a single command, not concurrently with merchant changes.
+
+- Medusa 2.23.1 package declarations/source: checked `createInventoryLevelsWorkflow`, `updateProductsWorkflow` and `listInventoryLevels` before wiring the existing seed. [Medusa Inventory Item Availability](https://docs.medusajs.com/user-guide/inventory/inventory) distinguishes a zero quantity from a missing location level.
+- Loaded `docs/spec/prompts/SKILLS.md`, `skills/mattpocock/engineering/codebase-design/SKILL.md`, `skills/mattpocock/engineering/domain-modeling/SKILL.md` and `skills/no-ai-slop/SKILL.md`. Kept the change at the existing seed boundary; used Medusa stock data and workflows, without a storefront or provider dependency.
+- `node --test apps/medusa/scripts/seed-catalog-inventory.test.mjs`: three passing regressions. The real PostgreSQL regression is registered in `integration-tests/http/commerce.spec.ts`; it has not been run locally.
+- Medusa Admin already owns stock locations, sales-channel linkage and pickup options. This Starter seeds one warehouse and its web/native checkout does not yet expose pickup or curbside. This change does not implement multiple locations, order ledger acceptance, or the listed extended commerce workflows.
