@@ -871,7 +871,7 @@ Generated from the folder, not from the spec's list: every PascalCase component 
 | `Toolbar` · With Leading And Actions |  |  |  |  |  |  |  |  |  |  |  | [light](../../evidence/ui-pass/visual/before/storybook/ui-toolbar--with-leading-and-actions--light.png) · [dark](../../evidence/ui-pass/visual/before/storybook/ui-toolbar--with-leading-and-actions--dark.png) | NOT VERIFIED: W0 baseline, not judged yet |
 | `Tooltip` · Contextual Help |  |  |  |  |  |  |  |  |  |  |  | [light](../../evidence/ui-pass/visual/before/storybook/ui-tooltip--contextual-help--light.png) · [dark](../../evidence/ui-pass/visual/before/storybook/ui-tooltip--contextual-help--dark.png) | NOT VERIFIED: W0 baseline, not judged yet |
 | `VirtualList` · Five Thousand Rows |  |  |  |  |  |  |  |  |  |  |  | [light](../../evidence/ui-pass/visual/before/storybook/ui-virtuallist--five-thousand-rows--light.png) · [dark](../../evidence/ui-pass/visual/before/storybook/ui-virtuallist--five-thousand-rows--dark.png) | NOT VERIFIED: W0 baseline, not judged yet |
-| `VisualSelect` (no story) — internal: not exported from `@acme/ui` (`packages/ui/index.ts`, `package.json` exports); flagged by #115 for W2 |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: no Storybook story at d4876ef |
+| `VisualSelect` (no story); internal, not exported from `@acme/ui` (`packages/ui/index.ts`, `package.json` exports); flagged by #115 for W2 |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: no Storybook story at d4876ef |
 | `YearGrid` · Decade Step |  |  |  |  |  |  |  |  |  |  |  | [light](../../evidence/ui-pass/visual/before/storybook/ui-yeargrid--decade-step--light.png) · [dark](../../evidence/ui-pass/visual/before/storybook/ui-yeargrid--decade-step--dark.png) | NOT VERIFIED: W0 baseline, not judged yet |
 | `YearGrid` · Large Text |  |  |  |  |  |  |  |  |  |  |  | [light](../../evidence/ui-pass/visual/before/storybook/ui-yeargrid--large-text--light.png) · [dark](../../evidence/ui-pass/visual/before/storybook/ui-yeargrid--large-text--dark.png) | NOT VERIFIED: W0 baseline, not judged yet |
 | `YearGrid` · No Default |  |  |  |  |  |  |  |  |  |  |  | [light](../../evidence/ui-pass/visual/before/storybook/ui-yeargrid--no-default--light.png) · [dark](../../evidence/ui-pass/visual/before/storybook/ui-yeargrid--no-default--dark.png) | NOT VERIFIED: W0 baseline, not judged yet |
@@ -1010,10 +1010,10 @@ Generated from the folder, not from the spec's list: every PascalCase component 
 
 | Row | Radius from tokens | Colour roles correct, one CTA | Type scale | Spacing on the grid | Images rounded, right aspect ratio, no layout shift | Empty / loading / error / populated / signed-out states | Copy matches COPY.md | Keyboard and focus ring | Contrast AA | Reduced motion | Semantic landmarks | Before and after screenshot paths | PASS / FAIL / NOT VERIFIED |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| radio group (no component in `packages/ui`) — flagged by #115: the storefront swatch picker (`packages/app/storefront/parts.tsx`) builds `role="radio"` by hand |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: component does not exist; W2 decides |
-| `VisualSelect` export — flagged by #115 |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: not exported; W2 decides |
+| radio group (no component in `packages/ui`) (flagged by #115): the storefront swatch picker (`packages/app/storefront/parts.tsx`) builds `role="radio"` by hand |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: component does not exist; W2 decides |
+| `VisualSelect` export (flagged by #115) |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: not exported; W2 decides |
 | Storybook Theme toolbar: dark does not render dark (`apps/storybook/.storybook/preview.ts:51-53` sets only an inline `color-scheme`; see DECISIONS 2026-12-02) |  |  |  |  |  |  |  |  |  |  |  | none | FAIL: found in W0; 320 of 337 dark captures matched light before the sweep set `data-theme` |
-| `StatCard` export map entry (`./charts`) — flagged by #115 |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: not in `package.json` exports; W2 decides |
+| `StatCard` export map entry (`./charts`) (flagged by #115) |  |  |  |  |  |  |  |  |  |  |  | none | NOT VERIFIED: not in `package.json` exports; W2 decides |
 
 ## Screen stories (`packages/app`)
 
