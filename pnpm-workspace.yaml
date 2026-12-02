@@ -487,6 +487,7 @@ patchedDependencies:
   expo@58.1.0: patches/expo@58.1.0.patch
   expo-modules-core@58.2.0: patches/expo-modules-core@58.2.0.patch
   # Remove when Expo's bundled versions include the upstream manifests.
+  react-native@0.88.1: patches/react-native@0.88.1.patch
   react-native-gesture-handler@3.3.0: patches/react-native-gesture-handler@3.3.0.patch
   react-native-svg@15.16.0: patches/react-native-svg@15.16.0.patch
   react-native-get-random-values@1.11.0: patches/react-native-get-random-values@1.11.0.patch

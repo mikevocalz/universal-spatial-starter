@@ -1,0 +1,59 @@
+diff --git a/scripts/spm/generate-spm-autolinking.js b/scripts/spm/generate-spm-autolinking.js
+index e0f4c2e..2a3c3e1 100644
+--- a/scripts/spm/generate-spm-autolinking.js
++++ b/scripts/spm/generate-spm-autolinking.js
+@@ -1709,23 +1709,12 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+     });
+   }
+ 
+-  // Prune stale wrappers, header dirs and lib aliases for entries no longer
+-  // autolinked. Preserve both wrapper-managed and self-managed names; only
+-  // entries that are no longer autolinked at all get removed. Note:
+-  // `packages/` only has wrapper-managed names (self-managed deps live in
+-  // their own source dirs), but `headers/` has both since we populate the
+-  // central tree for everyone. `libs/` keeps only the aliases written above,
+-  // so a dep that stopped being self-managed loses its alias too.
++  // Native wrappers and centralized headers are complete before plugins run.
+   const activeNames /*: Set<string> */ = new Set([
+     ...wrapperDirs.keys(),
+     ...selfManagedDirs.keys(),
+   ]);
+-  const pruneTargets /*: Array<[string, Set<string>]> */ = [
+-    ['packages', activeNames],
+-    ['headers', activeNames],
+-    ['libs', wantedLibAliases],
+-  ];
+-  for (const [subdir, keptNames] of pruneTargets) {
++  function pruneGeneratedEntries(subdir /*: string */, keptNames /*: Set<string> */) {
+     const dir = path.join(outputDir, subdir);
+     try {
+       const existing /*: Array<{name: string, isSymbolicLink(): boolean, isDirectory(): boolean}> */ =
+@@ -1746,6 +1735,9 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+     }
+   }
+ 
++  pruneGeneratedEntries('packages', activeNames);
++  pruneGeneratedEntries('headers', activeNames);
++
+   // Invoke discovered framework plugins now that the RN dep graph + autolinking
+   // data are final. Their package/product contributions merge into the
+   // aggregator below; this runs in add/update AND every build-time sync (both
+@@ -1794,6 +1786,18 @@ function main(argv /*:: ?: Array<string> */) /*: void */ {
+     );
+   }
+ 
++  // Plugins can own local package aliases in libs/ as well. Removing one
++  // before its plugin runs unlinks a package that Xcode already resolved,
++  // even if the plugin immediately recreates the link at the same path.
++  for (const dep of pluginPackageDeps) {
++    if (dep.path == null) continue;
++    const localPath = path.resolve(outputDir, dep.path);
++    if (path.dirname(localPath) === libsDir) {
++      wantedLibAliases.add(path.basename(localPath));
++    }
++  }
++  pruneGeneratedEntries('libs', wantedLibAliases);
++
+   // Plugin sidecars. All are ALWAYS written — even `[]` — so removing a
+   // plugin (or dropping its declaration) clears stale entries. Machine-local
+   // absolute paths; gitignored + regenerated every sync.

@@ -152,6 +152,8 @@ const config: ExpoConfig & {
     // Pods the Nitro V1 podspecs need that CocoaPods trunk does not serve
     // (SimdUTF, RiveRuntime 6.31.0). See plugins/withNitroV1Pods.js.
     ...(useSwiftPM ? [] : ['./plugins/withNitroV1Pods']),
+    // The normal Viro plugin still supplies its CocoaPods and permission setup.
+    ...(useSwiftPM ? ['./plugins/withAtelierViroSwiftPM'] : []),
     // Adds the device flavors (mobile, quest) and the Quest manifest: VR
     // intent category, headtracking, hand tracking and supported devices.
     // Build with `pnpm --filter mobile android:quest` (questDebug).
