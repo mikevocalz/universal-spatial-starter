@@ -45,6 +45,7 @@
     "./ErrorMessage": "./ErrorMessage.tsx",
     "./SearchBar": "./SearchBar.tsx",
     "./LoadingSkeleton": "./LoadingSkeleton.tsx",
+    "./LoadingSkeletonBlock": "./LoadingSkeletonBlock.tsx",
     "./Lightbox": "./Lightbox.tsx",
     "./OptionPicker": "./OptionPicker.tsx",
     "./use-instance-store": "./use-instance-store.ts",

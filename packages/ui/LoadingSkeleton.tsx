@@ -6,6 +6,7 @@ import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import { litWindow, skylineHeights } from './surface-look';
+import { SKELETON_BASE, SKELETON_MEDIA_RADIUS, SKELETON_SURFACE } from './LoadingSkeletonBlock';
 
 /**
  * The kit's skeleton: still blocks in the sunken surface tone, each shaped
@@ -16,21 +17,21 @@ import { litWindow, skylineHeights } from './surface-look';
  */
 const skeleton = /*#__PURE__*/ tv({
   slots: {
-    root: 'relative overflow-hidden',
+    root: SKELETON_BASE,
     skyline: 'absolute inset-x-1 bottom-0 top-[28%] flex-row items-end gap-0.5',
     building: 'relative flex-1 bg-ink-800',
     window: 'absolute left-[30%] top-[18%] h-1 w-1',
     sweep: 'absolute inset-y-0 left-0 w-1/3 bg-ink-50/10',
   },
   variants: {
-    neon: { true: { root: 'border-2 border-ink-800 bg-ink-950' }, false: { root: 'bg-surface-sunken' } },
+    neon: { true: { root: 'border-2 border-ink-800 bg-ink-950' }, false: { root: SKELETON_SURFACE } },
     variant: {
       // Each block takes the corner of what it stands in for: a text line the
       // small step, a card the media radius, an avatar the circle.
       line: { root: 'h-4 w-full rounded-sm' },
       card: { root: 'h-32 w-full rounded-media', skyline: 'inset-x-2 top-[20%] gap-1', window: 'h-1.5 w-1.5' },
       avatar: { root: 'h-12 w-12 rounded-full', skyline: 'top-[20%]' },
-      custom: { root: 'rounded-media' },
+      custom: { root: SKELETON_MEDIA_RADIUS },
     },
   },
   defaultVariants: { variant: 'line', neon: false },

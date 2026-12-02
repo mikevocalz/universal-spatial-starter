@@ -121,3 +121,17 @@ latency. Chromium verified the loading skeleton, image decode, tour href,
 empty state and retry with an intercepted CMS response. Run the fixture
 with `node tooling/verify-web-showroom-browser.mjs <local-production-origin>`.
 App typecheck, targeted lint and all 124 app Node tests passed.
+
+## Showroom first-paint skeleton
+
+The responsive Showroom uses two static media-shaped placeholders. It now
+imports that same UI-kit face directly and its retry panel independently of
+the generic CMS page skeleton. The prior bundle contained the full skeleton's
+optional neon motion and Tailwind variant-merging machinery. The static
+geometry, semantic color, hidden placeholders and busy container are unchanged.
+
+Against the same production build settings at ef71c9cd, Showroom fell from
+223,874 to 205,237 gzip bytes (−18,637; unchanged limit 218,979). No other route
+crossed its budget. Paired Chromium checked equal computed geometry, color,
+and corner radius at 390px and 1440px, then exercised the same error/retry,
+decoded room image, tour href and empty state with synthetic CMS responses.

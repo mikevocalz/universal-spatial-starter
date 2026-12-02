@@ -2,11 +2,11 @@
 import { Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import { analytics } from '@acme/analytics/client';
-import { LoadingSkeleton } from '@acme/ui/LoadingSkeleton';
+import { LoadingSkeletonBlock } from '@acme/ui/LoadingSkeletonBlock';
 import { H1, P, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import { contentOrigin } from '../../content/origin';
-import { LoadFailed } from '../../content/states';
+import { LoadFailed } from '../../content/load-failed';
 import { useLoad } from '../../content/use-load';
 import { showroomCopy } from '../../copy/showroom';
 import { fetchShowroom } from '../../showroom/model';
@@ -29,8 +29,8 @@ export function ShowroomScreen() {
   if (load.state === 'ready' && load.value.length === 0) return <RootEmptyState id="showroom" copy={showroomCopy} exit="shop" />;
   const skeleton = (
     <View aria-busy className="gap-10 md:flex-row">
-      <LoadingSkeleton variant="custom" className="aspect-[3/2] w-full md:flex-1" />
-      <LoadingSkeleton variant="custom" className="aspect-[3/2] w-full md:flex-1" />
+      <LoadingSkeletonBlock className="aspect-[3/2] w-full md:flex-1" />
+      <LoadingSkeletonBlock className="aspect-[3/2] w-full md:flex-1" />
     </View>
   );
   return (
