@@ -49,8 +49,10 @@ cp "${markers[0]}" "$logs/spm-injected.json"
 # An actual Xcode project, not the legacy CocoaPods workspace.
 xcodebuild -resolvePackageDependencies -project "$project" -scheme "$scheme" \
   -clonedSourcePackagesDirPath "$logs/SourcePackages" 2>&1 | tee "$logs/resolve.log"
+# The destination selects the simulator SDK for the app. A global -sdk also
+# retargets build-time SwiftPM macro tools, which must stay on the Mac host.
 xcodebuild -project "$project" -scheme "$scheme" -configuration Debug \
-  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$logs/DerivedData" -clonedSourcePackagesDirPath "$logs/SourcePackages" \
   CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$logs/build.log"
 # Keep uploaded diagnostics focused; derived products and downloaded sources
