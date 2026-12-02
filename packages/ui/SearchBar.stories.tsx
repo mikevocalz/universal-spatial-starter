@@ -75,6 +75,15 @@ export const Debounced: Story = {
   },
 };
 
+/** The public styled field still merges caller classes against its defaults. */
+export const ClassOverrides: Story = {
+  args: { className: 'static' },
+  play: async ({ canvas }) => {
+    const root = canvas.getByRole('search');
+    check(root.classList.contains('static') && !root.classList.contains('relative'), 'the caller’s positioning override did not win');
+  },
+};
+
 /** Labs only: `variant="neon"` draws the tone tile and night well; `tone`, `preset` and `rounded` apply here. */
 export const LabsNeon: Story = {
   name: 'Labs (neon)',

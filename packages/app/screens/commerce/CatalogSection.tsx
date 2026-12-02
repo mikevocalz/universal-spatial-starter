@@ -6,7 +6,7 @@ import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { Button } from '@acme/ui/Button';
 import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 import { LinkButton } from '@acme/ui/LinkButton';
-import { SearchBar } from '@acme/ui/SearchBar';
+import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { CHIP_FACE } from '@acme/ui/control-look';
@@ -86,13 +86,13 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
       <View className="flex-row items-center gap-3">
-        <SearchBar
+        <SemanticSearchBar
+          fill
           aria-label={catalogCopy.searchLabel}
           placeholder={catalogCopy.searchLabel}
           value={draft}
           onChangeText={(next) => store.setState({ draft: next })}
           onSubmit={search}
-          className="flex-1"
         />
         <Button variant="outline" title={catalogCopy.searchAction} onPress={search} />
       </View>

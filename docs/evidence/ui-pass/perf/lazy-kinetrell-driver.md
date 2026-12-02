@@ -171,3 +171,18 @@ while the session was pending. The existing order-browser fixture verified
 that signed-out requests do not call commerce, signed-in list/detail/track/
 returns carry the synthetic owner's bearer token, and checkout/bag/confirmation
 retain their signed-out states.
+
+## Fixed-layout catalog search
+
+Shop and Search use the same semantic kit field, interaction hook, and clear
+action as the styled SearchBar. The catalog passes a fixed fill layout and
+needs neither the arbitrary class merger nor the neon styling table. The
+existing styled component keeps its synchronous default, custom class
+override, and neon presets.
+
+Matched first-load gzip: Shop 218,913 → 200,693 (passes the unchanged 217,036
+cap), Search 218,926 → 200,715 (still over its 194,399 cap). Paired Chromium
+found identical input geometry and appearance and verified immediate typing,
+keyboard submission, the no-match state, clear/reset, category and sort, and
+product links. Local Storybook verified that a conflicting caller class still
+wins and all five neon fields retain their colors and clear control.

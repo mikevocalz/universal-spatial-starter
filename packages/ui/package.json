@@ -45,6 +45,7 @@
     "./EmptyState": "./EmptyState.tsx",
     "./ErrorMessage": "./ErrorMessage.tsx",
     "./SearchBar": "./SearchBar.tsx",
+    "./SemanticSearchBar": "./SemanticSearchBar.tsx",
     "./LoadingSkeleton": "./LoadingSkeleton.tsx",
     "./LoadingSkeletonBlock": "./LoadingSkeletonBlock.tsx",
     "./Lightbox": "./Lightbox.tsx",
