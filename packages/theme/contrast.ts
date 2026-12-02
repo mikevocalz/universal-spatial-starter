@@ -8,7 +8,7 @@
  * text or UI that measures under its threshold; docs/design/CONTRAST.md is
  * the human-readable copy of the same registry.
  */
-import { brand, palette, semantic } from './tokens.ts';
+import { brand, palette, roleMaps, semantic, type RoleMapId } from './tokens.ts';
 
 // ---- math -------------------------------------------------------------------
 
@@ -59,7 +59,8 @@ export function contrastRatio(fg: Rgba | string, bg: Rgba | string): number {
 
 export type Mode = 'light' | 'dark';
 
-const SEMANTIC = semantic as Record<string, { light: string; dark: string }>;
+type SemanticTable = Record<string, { light: string; dark: string }>;
+const SEMANTIC = semantic as SemanticTable;
 const FAMILIES = palette as unknown as Record<string, Record<string, string> | string>;
 
 /** True when the name is a light/dark semantic token (its hex depends on the theme). */
@@ -72,10 +73,10 @@ export function isSemantic(name: string): boolean {
  * `stone-50`, `mono-black`, `white`, `night`, each with an optional
  * `/NN` opacity modifier.
  */
-export function resolveToken(name: string, mode: Mode): Rgba {
+export function resolveToken(name: string, mode: Mode, table: SemanticTable = SEMANTIC): Rgba {
   const [base, alpha] = name.split('/') as [string, string | undefined];
   let hex: string | undefined;
-  if (base in SEMANTIC) hex = SEMANTIC[base]![mode];
+  if (base in table) hex = table[base]![mode];
   else if (base === 'night') hex = brand.night;
   else if (base === 'white') hex = palette.white;
   else {
@@ -89,10 +90,10 @@ export function resolveToken(name: string, mode: Mode): Rgba {
 }
 
 /** Paint background layers bottom-up into one opaque colour. The first layer must be opaque. */
-export function flatten(layers: readonly string[], mode: Mode): Rgba {
-  let out = resolveToken(layers[0]!, mode);
+export function flatten(layers: readonly string[], mode: Mode, table: SemanticTable = SEMANTIC): Rgba {
+  let out = resolveToken(layers[0]!, mode, table);
   if (out[3] < 1) throw new Error(`bottom layer must be opaque: ${layers[0]}`);
-  for (const l of layers.slice(1)) out = composite(resolveToken(l, mode), out);
+  for (const l of layers.slice(1)) out = composite(resolveToken(l, mode, table), out);
   return out;
 }
 
@@ -214,8 +215,8 @@ const USAGE: Pair[] = [
   { id: 'profile ring hover', fg: 'silver-400', bg: NIGHT, role: 'ui', usedAt: [] },
   { id: 'unread dot', fg: 'danger', bg: ['surface-raised'], role: 'ui', usedAt: [] },
   { id: 'theme border', fg: 'border', bg: ['surface-raised'], role: 'decorative', usedAt: ['packages/ui/Card.tsx:159'], reason: 'frame on controls whose text label or icon identifies them; separators' },
-  { id: 'neon glow', fg: 'glow', bg: ['bg'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:172', 'packages/ui/preset/tones.ts:132'], reason: 'box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme)' },
-  { id: 'hot glow', fg: 'glow-hot', bg: ['bg'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:173'], reason: 'box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme)' },
+  { id: 'neon glow', fg: 'glow', bg: ['bg'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:299', 'packages/ui/preset/tones.ts:132'], reason: 'box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme)' },
+  { id: 'hot glow', fg: 'glow-hot', bg: ['bg'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:300'], reason: 'box-shadow halo behind a surface that already has its own edge; fully transparent on light (no glow in the light scheme)' },
   { id: 'structure rule /40', fg: 'structure/40', bg: ['bg'], role: 'decorative', usedAt: ['packages/spatial/rive/RiveStage.native.tsx:19'], reason: 'frame around the Rive stage; no information' },
 
   // -- tone text on the page (themed tone-*-text: night step dark, page step light)
@@ -372,7 +373,7 @@ const USAGE: Pair[] = [
     { id: `light page: success leaf-700 on ${page}`, fg: 'leaf-700', bg: [page], role: 'text', usedAt: [] },
     { id: `light page: info carolina-800 on ${page}`, fg: 'carolina-800', bg: [page], role: 'text', usedAt: [] },
   ]),
-  { id: 'light page: hairline stone-200 on page', fg: 'stone-200', bg: ['stone-50'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:148'], reason: '`border` on light: dividers and frames around controls whose label identifies them' },
+  { id: 'light page: hairline stone-200 on page', fg: 'stone-200', bg: ['stone-50'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:75'], reason: 'stone-200 hairline on the kit stories (docs/DESIGN_SYSTEM.md stone); ATELIER borders use the `border` role' },
   { id: 'light page: keyline stone-400 on page', fg: 'stone-400', bg: ['stone-50'], role: 'decorative', usedAt: ['packages/theme/tokens.ts:75'], reason: 'decorative keylines (docs/DESIGN_SYSTEM.md stone-400); no information' },
 
 
@@ -435,12 +436,12 @@ function themed(p: { fg: string; bg: readonly string[] }): boolean {
 }
 
 /** One row per mode for themed pairs, one `both` row for palette-only pairs. */
-export function measure(pair: Pair): Measurement[] {
+export function measure(pair: Pair, table: SemanticTable = SEMANTIC): Measurement[] {
   const modes: (Mode | 'both')[] = themed(pair) ? ['light', 'dark'] : ['both'];
   return modes.map((mode) => {
     const m: Mode = mode === 'both' ? 'dark' : mode;
-    const bg = flatten(pair.bg, m);
-    const fgRaw = resolveToken(pair.fg, m);
+    const bg = flatten(pair.bg, m, table);
+    const fgRaw = resolveToken(pair.fg, m, table);
     const fg = fgRaw[3] < 1 ? composite(fgRaw, bg) : fgRaw;
     const ratio = contrastRatio(fg, bg);
     const threshold = THRESHOLD[pair.role];
@@ -449,9 +450,47 @@ export function measure(pair: Pair): Measurement[] {
 }
 
 export function measureAll(pairs: readonly Pair[] = PAIRS): Measurement[] {
-  return pairs.flatMap(measure);
+  return pairs.flatMap((pair) => measure(pair));
 }
 
 export function measureForbidden(f: Forbidden): { ratio: number; threshold: number } {
   return { ratio: contrastRatio(resolveToken(f.fg, 'dark'), resolveToken(f.bg, 'dark')), threshold: f.floor ?? THRESHOLD[f.role] };
+}
+
+// ---- role maps (UI pass W1, decision 4) ---------------------------------------
+
+/**
+ * The pairs a role map has to hold, measured for each of the three candidate
+ * maps in tokens.ts `roleMaps`, so the two that lost are proven too and could
+ * be swapped in without a contrast regression. The chosen map is also
+ * `semantic`, which the CONTRACT and USAGE rows above measure in full.
+ */
+export const ROLE_MAP_PAIRS: readonly Pair[] = [
+  ...(['text', 'text-muted', 'text-secondary', 'primary', 'accent'] as const).flatMap((fg) =>
+    SURFACES.map((s): Pair => ({ id: `role:${fg}/${s}`, fg, bg: [s], role: 'text', usedAt: [] })),
+  ),
+  ...(
+    [
+      ['on-cta', 'cta'], ['on-cta', 'cta-pressed'], ['on-primary', 'primary'], ['on-primary', 'primary-pressed'],
+      ['on-accent', 'accent'], ['on-accent', 'accent-pressed'], ['text-inverse', 'text'],
+    ] as const
+  ).map(([fg, bg]): Pair => ({ id: `role:${fg}/${bg}`, fg, bg: [bg], role: 'text', usedAt: [] })),
+  ...(['cta', 'accent', 'focus', 'structure', 'border-strong'] as const).flatMap((fg) =>
+    SURFACES.map((s): Pair => ({ id: `role:${fg}/${s}`, fg, bg: [s], role: 'ui', usedAt: [] })),
+  ),
+  { id: 'role:focus/ink-950', fg: 'focus', bg: ['ink-950'], role: 'ui', usedAt: [] },
+  { id: 'role:focus/ink-800', fg: 'focus', bg: ['ink-800'], role: 'ui', usedAt: [] },
+];
+
+export interface RoleMapMeasurement extends Measurement {
+  map: RoleMapId;
+}
+
+/** Every ROLE_MAP_PAIRS row for every candidate map, light and dark. */
+export function measureRoleMaps(): RoleMapMeasurement[] {
+  const shared = { ...SEMANTIC };
+  return (Object.keys(roleMaps) as RoleMapId[]).flatMap((map) => {
+    const table: SemanticTable = { ...shared, ...(roleMaps[map] as SemanticTable) };
+    return ROLE_MAP_PAIRS.flatMap((pair) => measure(pair, table).map((m) => ({ ...m, map })));
+  });
 }

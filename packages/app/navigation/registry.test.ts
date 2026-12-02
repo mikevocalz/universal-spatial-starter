@@ -27,7 +27,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive', '/labs',
-    '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
+    '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag', '/labs/directions/[direction]/checkout',
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
     '/search', '/notifications',
     '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
@@ -39,7 +39,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
-  assert.equal(labs.length, 9);
+  assert.equal(labs.length, 10);
   for (const entry of labs.slice(0, 6)) {
     assert.equal(entry.group, 'labs');
     assert.deepEqual(entry.surfaces, ['drawer']);

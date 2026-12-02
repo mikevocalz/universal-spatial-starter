@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  FORBIDDEN, PAIRS, THRESHOLD, measureAll, measureForbidden, resolveToken, toHex, type Measurement, type Pair,
+  FORBIDDEN, PAIRS, THRESHOLD, measureAll, measureForbidden, measureRoleMaps, resolveToken, toHex, type Measurement, type Pair,
 } from './contrast.ts';
 import { measureAllNative, type NativeMeasurement } from './native-contrast.ts';
 import { MATERIAL_ROLES, SWIFTUI_COLORS, roleHex, roleToken, type RoleSource } from './native-roles.ts';
@@ -97,6 +97,26 @@ function nativeSummary(rows: readonly NativeMeasurement[]): string {
   ].join('\n');
 }
 
+/** One row per role-map pair: the three maps side by side, light and dark. */
+function roleMapTable(): string {
+  const rows = measureRoleMaps();
+  const maps = [...new Set(rows.map((m) => m.map))];
+  const lines = [
+    `| Pair | Mode | ${maps.map((m) => `${m} (fg on bg, ratio)`).join(' | ')} | Role (min) |`,
+    `|---|---|${maps.map(() => '---').join('|')}|---|`,
+  ];
+  const keys = [...new Set(rows.map((m) => `${m.pair.id}|${m.mode}`))];
+  for (const key of keys) {
+    const cells = maps.map((map) => {
+      const m = rows.find((r) => r.map === map && `${r.pair.id}|${r.mode}` === key)!;
+      return `${m.fgHex} on ${m.bgHex}, ${fmt(m.ratio)} ${m.pass ? 'pass' : 'FAIL'}`;
+    });
+    const first = rows.find((r) => `${r.pair.id}|${r.mode}` === key)!;
+    lines.push(`| ${first.pair.id.replace(/^role:/, '')} | ${first.mode} | ${cells.join(' | ')} | ${first.pair.role} (${THRESHOLD[first.pair.role]}) |`);
+  }
+  return lines.join('\n');
+}
+
 export function blocks(): Record<string, string> {
   const native = measureAllNative();
   const all = measureAll(PAIRS);
@@ -119,6 +139,7 @@ export function blocks(): Record<string, string> {
     usage: [HEAD, ...usage.map(row)].join('\n'),
     contract: [HEAD, ...contract.map(row)].join('\n'),
     forbidden: forbiddenTable(),
+    'role-maps': roleMapTable(),
     'design-system-pairs': [HEAD, ...newRows.map(row)].join('\n'),
     'design-system-forbidden': forbiddenTable(newForbidden),
     'native-summary': nativeSummary(native),
@@ -131,7 +152,7 @@ export function blocks(): Record<string, string> {
 
 const DOCS: Record<string, readonly string[]> = {
   'docs/design/CONTRAST.md': [
-    'summary', 'usage', 'contract', 'forbidden',
+    'summary', 'role-maps', 'usage', 'contract', 'forbidden',
     'native-summary', 'material-roles', 'swiftui-colors', 'native-material', 'native-swiftui',
   ],
   'docs/DESIGN_SYSTEM.md': ['design-system-pairs', 'design-system-forbidden'],

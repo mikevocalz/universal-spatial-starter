@@ -1,0 +1,31 @@
+{
+  "total": 111,
+  "files": {
+    "apps/storybook/.storybook/manager.ts": 20,
+    "packages/app/navigation/buyer-registry.test.ts": 1,
+    "packages/app/navigation/native-nav-records.test.ts": 1,
+    "packages/app/spaces/FloorPlan.tsx": 2,
+    "packages/spatial/OrbitLabScene.tsx": 2,
+    "packages/spatial/ProductModelScene.tsx": 2,
+    "packages/spatial/SpatialRivePanel.native.tsx": 1,
+    "packages/spatial/SpatialRivePanel.web.tsx": 1,
+    "packages/spatial/rive/RivePanelFrame.tsx": 2,
+    "packages/spatial/showroom/ShowroomScene.tsx": 2,
+    "packages/ui/CardSlider.stories.tsx": 24,
+    "packages/ui/HolographicTerrain.stories.tsx": 8,
+    "packages/ui/TextEffects.stories.tsx": 1,
+    "packages/ui/auth-marks.native.tsx": 4,
+    "packages/ui/auth-marks.web.tsx": 4,
+    "packages/ui/avatar-look.test.ts": 4,
+    "packages/ui/avatar-look.ts": 2,
+    "packages/ui/charts/charts.test.ts": 2,
+    "packages/ui/elements/elements.test.ts": 1,
+    "packages/ui/foundation.stories.tsx": 1,
+    "packages/ui/material-theme.test.ts": 6,
+    "packages/ui/neon/colors.ts": 1,
+    "packages/ui/neon/neon.test.ts": 11,
+    "packages/ui/preset/preset.test.ts": 1,
+    "packages/ui/skia-wasm/orbit-scene.ts": 5,
+    "packages/ui/three/terrain/terrain-config.ts": 2
+  }
+}
