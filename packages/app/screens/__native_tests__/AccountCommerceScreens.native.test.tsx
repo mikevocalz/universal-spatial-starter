@@ -40,7 +40,8 @@ describe('OrdersScreen (native)', () => {
     jest.mocked(commerceClient).mockResolvedValueOnce({ orders: { list, retrieve, status } } as unknown as Awaited<ReturnType<typeof commerceClient>>);
     await renderScreen(<OrdersScreen mode="detail" orderId={id} />);
     expect(await screen.findByRole('header', { name: ordersCopy.order(62) })).toBeOnTheScreen();
-    expect(screen.getByText('Arc Chair · Quantity 2')).toBeOnTheScreen();
+    expect(screen.getByText('Arc Chair')).toBeOnTheScreen();
+    expect(screen.getByText('Quantity 2')).toBeOnTheScreen();
     expect(screen.getByText('Tracking ATELIER123')).toBeOnTheScreen();
     expect(retrieve).toHaveBeenCalledWith(id);
     expect(status).toHaveBeenCalledWith(id);

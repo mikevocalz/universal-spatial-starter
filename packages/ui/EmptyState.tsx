@@ -7,6 +7,7 @@ import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/ton
 import type { Preset } from './preset/presets';
 import { skylineHeights, withoutTextColour } from './surface-look';
 import { Image, type ImageProps, type SchemeArt } from './Image';
+import { Heading } from './html';
 
 /**
  * The kit's empty state: the icon quiet on a sunken tile, then a display
@@ -55,6 +56,14 @@ export interface EmptyStateProps {
    */
   art?: SchemeArt;
   title: string;
+  /**
+   * Renders the title as a heading at this level, for a state that stands in
+   * for a page section (an empty bag, a signed-out orders list). Leave out
+   * where the state sits under a heading of its own.
+   */
+  titleLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Id on the title, so a region can be labelled by it. */
+  titleId?: string;
   description?: string;
   action?: React.ReactNode;
   className?: string;
@@ -64,7 +73,7 @@ export interface EmptyStateProps {
   tone?: ControlTone;
 }
 
-export function EmptyState({ icon, illustration, art, title, description, action, className, preset, tone }: EmptyStateProps) {
+export function EmptyState({ icon, illustration, art, title, titleLevel, titleId, description, action, className, preset, tone }: EmptyStateProps) {
   const neon = tone != null || preset != null;
   const toneName = resolveControlTone(tone, preset);
   const t = TONE_CLASSES[toneName];
@@ -113,7 +122,11 @@ export function EmptyState({ icon, illustration, art, title, description, action
           </View>
         </ScaleIn>
       ) : null}
-      <Text className={s.title()}>{title}</Text>
+      {titleLevel ? (
+        <Heading level={titleLevel} id={titleId} className={s.title({ className: 'my-0' })}>{title}</Heading>
+      ) : (
+        <Text nativeID={titleId} className={s.title()}>{title}</Text>
+      )}
       {description ? (
         <Text tone="muted" className={s.description()}>{description}</Text>
       ) : null}

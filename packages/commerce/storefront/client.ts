@@ -29,6 +29,8 @@ import type {
 export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options.values,*payload_product';
 /** A product card: enough for a wishlist row. */
 export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
+/** Medusa's default cart plus each line's totals, which the bag and checkout lines show. */
+export const CART_FIELDS = '+items.total,+items.subtotal';
 /** Orders with what tracking and returns read: fulfilments and per-item return counts. */
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
 /** A completed guest cart yields only this receipt, never full order data. */
@@ -144,14 +146,14 @@ export function createCommerceClient(config: CommerceConfig) {
 
   const cart = {
     async retrieve(id: string): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.retrieve(id, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.retrieve(id, { fields: CART_FIELDS }, await headers())).cart);
     },
     async create(): Promise<StoreCart> {
       const { id: region_id } = await usRegion();
-      return call(async () => (await sdk.store.cart.create({ region_id }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.create({ region_id }, { fields: CART_FIELDS }, await headers())).cart);
     },
     async addLine(cartId: string, variantId: string, quantity: number): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.createLineItem(cartId, { variant_id: variantId, quantity }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.createLineItem(cartId, { variant_id: variantId, quantity }, { fields: CART_FIELDS }, await headers())).cart);
     },
     /**
      * Several lines in one request and one add-to-cart workflow
@@ -169,30 +171,30 @@ export function createCommerceClient(config: CommerceConfig) {
       });
     },
     async setQuantity(cartId: string, lineId: string, quantity: number): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, { fields: CART_FIELDS }, await headers())).cart);
     },
     async removeLine(cartId: string, lineId: string): Promise<StoreCart> {
       return call(async () => {
-        const reply = await sdk.store.cart.deleteLineItem(cartId, lineId, {}, await headers());
+        const reply = await sdk.store.cart.deleteLineItem(cartId, lineId, { fields: CART_FIELDS }, await headers());
         if (!reply.parent) throw new CommerceError('unavailable', 'The bag did not come back after removing the line.');
         return reply.parent;
       });
     },
     async applyPromotion(cartId: string, code: string): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.addPromotions(cartId, { promo_codes: [code] }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.addPromotions(cartId, { promo_codes: [code] }, { fields: CART_FIELDS }, await headers())).cart);
     },
     async removePromotion(cartId: string, code: string): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.removePromotions(cartId, { promo_codes: [code] }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.removePromotions(cartId, { promo_codes: [code] }, { fields: CART_FIELDS }, await headers())).cart);
     },
     /** Contact and delivery address. The billing address is the delivery address. */
     async setAddress(cartId: string, email: string, address: StoreAddress): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.update(cartId, { email, shipping_address: address, billing_address: address }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.update(cartId, { email, shipping_address: address, billing_address: address }, { fields: CART_FIELDS }, await headers())).cart);
     },
     async shippingOptions(cartId: string): Promise<StoreShippingOption[]> {
       return call(async () => (await sdk.store.fulfillment.listCartOptions({ cart_id: cartId }, await headers())).shipping_options);
     },
     async chooseShipping(cartId: string, optionId: string): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.addShippingMethod(cartId, { option_id: optionId }, {}, await headers())).cart);
+      return call(async () => (await sdk.store.cart.addShippingMethod(cartId, { option_id: optionId }, { fields: CART_FIELDS }, await headers())).cart);
     },
     async deliverySlots(cartId: string): Promise<DeliverySlots> {
       return call(async () => sdk.client.fetch<DeliverySlots>(`/store/carts/${encodeURIComponent(cartId)}/delivery-slots`, { headers: await headers() }));
@@ -240,8 +242,12 @@ export function createCommerceClient(config: CommerceConfig) {
     async status(orderId: string): Promise<OrderStatus> {
       return call(async () => sdk.client.fetch<OrderStatus>(`/store/identity/orders/${encodeURIComponent(orderId)}/status`, { headers: await headers() }));
     },
-    /** Requests a return of delivered items, sent back by the region's return option. */
-    async requestReturn(order: StoreOrder & { cart?: { id: string } | null }, items: readonly { id: string; quantity: number }[]): Promise<StoreReturn> {
+    /** The store's return reasons (GET /store/return-reasons): Medusa data an admin keeps, never app copy. */
+    async returnReasons(): Promise<ReturnReason[]> {
+      return call(async () => (await sdk.client.fetch<{ return_reasons: ReturnReason[] }>('/store/return-reasons', { query: { fields: 'id,value,label,description' }, headers: await headers() })).return_reasons);
+    },
+    /** Requests a return of delivered items, sent back by the region's return option. A reason is optional. */
+    async requestReturn(order: StoreOrder & { cart?: { id: string } | null }, items: readonly { id: string; quantity: number; reasonId?: string | null }[]): Promise<StoreReturn> {
       return call(async () => {
         const cartId = order.cart?.id;
         if (!cartId) throw new CommerceError('refused', 'This order has no return options.');
@@ -250,7 +256,7 @@ export function createCommerceClient(config: CommerceConfig) {
         if (!option) throw new CommerceError('refused', 'This order has no return options.');
         const reply = await sdk.client.fetch<{ return: StoreReturn }>('/store/returns', {
           method: 'POST',
-          body: { order_id: order.id, items: items.map(({ id, quantity }) => ({ id, quantity })), return_shipping: { option_id: option.id } },
+          body: { order_id: order.id, items: items.map(({ id, quantity, reasonId }) => ({ id, quantity, ...(reasonId ? { reason_id: reasonId } : {}) })), return_shipping: { option_id: option.id } },
           headers: await headers(),
         });
         return reply.return;
@@ -259,6 +265,14 @@ export function createCommerceClient(config: CommerceConfig) {
   };
 
   return { sdk, region: usRegion, products, cart, orders };
+}
+
+/** One row of GET /store/return-reasons, with the fields the storefront asks for. */
+export interface ReturnReason {
+  readonly id: string;
+  readonly value: string;
+  readonly label: string;
+  readonly description: string | null;
 }
 
 /** GET /store/identity/orders/:id/status. */

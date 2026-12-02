@@ -13,6 +13,7 @@
       "react-native": "./payment/StripePayment.native.tsx",
       "default": "./payment/StripePayment.web.tsx"
     },
+    "./payment/appearance": "./payment/appearance.ts",
     "./storefront/client": "./storefront/client.ts",
     "./storefront/bag-store": "./storefront/bag-store.ts",
     "./storefront/checkout-store": "./storefront/checkout-store.ts",

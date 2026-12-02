@@ -486,6 +486,11 @@
 [data-vaul-drawer] {
   background-color: var(--color-surface-raised) !important;
 }
+/* The @expo/ui panel inlines its own fill behind the handle strip, which
+   reads as a near-black band above the raised surface in dark mode. */
+[data-expo-ui-bottom-sheet-panel] {
+  background-color: var(--color-surface-raised) !important;
+}
 /* Sheet top corners take the large-surface radius. @expo/ui inlines 16px on
    the panel (build/web/BottomSheetDialog.js, styles.sheet), above the 10px
    ceiling, so the stylesheet has to outrank the inline style. */

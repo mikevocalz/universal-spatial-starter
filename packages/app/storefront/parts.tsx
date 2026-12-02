@@ -1,6 +1,7 @@
 'use client';
 import { startTransition, useActionState, useEffect } from 'react';
 import { Link } from 'solito/link';
+import { IconButton } from '@acme/ui';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { Photo } from '@acme/ui/Photo';
 import { swatchImage } from '@acme/assets/images';
@@ -72,16 +73,17 @@ export function SwatchButton({
 }
 
 export function QuantityStepper({ quantity, onChange, label }: { quantity: number; onChange: (next: number) => void; label: string }) {
-  const step = 'h-11 w-11 items-center justify-center border border-border text-text hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-40';
   return (
-    <View role="group" aria-label={`${bagCopy.quantityLabel}, ${label}`} className="flex-row items-center">
-      <Pressable role="button" aria-label={`${bagCopy.decrease}: ${label}`} disabled={quantity <= 1} onPress={() => onChange(quantity - 1)} className={step}>
-        <Text aria-hidden className="text-lg text-text">{'−'}</Text>
-      </Pressable>
-      <Text aria-live="polite" className="w-10 text-center tabular-nums text-base text-text">{quantity}</Text>
-      <Pressable role="button" aria-label={`${bagCopy.increase}: ${label}`} onPress={() => onChange(quantity + 1)} className={step}>
-        <Text aria-hidden className="text-lg text-text">+</Text>
-      </Pressable>
+    <View role="group" aria-label={`${bagCopy.quantityLabel}, ${label}`} className="flex-row items-center gap-1">
+      <IconButton
+        variant="outline"
+        aria-label={`${bagCopy.decrease}: ${label}`}
+        disabled={quantity <= 1}
+        onPress={() => onChange(quantity - 1)}
+        icon={<Text aria-hidden className="text-lg text-text">{'−'}</Text>}
+      />
+      <Text aria-live="polite" className="w-10 text-center font-sans tabular-nums lining-nums text-base text-text">{quantity}</Text>
+      <IconButton variant="outline" aria-label={`${bagCopy.increase}: ${label}`} onPress={() => onChange(quantity + 1)} icon={<Text aria-hidden className="text-lg text-text">+</Text>} />
     </View>
   );
 }
