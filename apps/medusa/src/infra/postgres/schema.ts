@@ -2,6 +2,7 @@ import type { Pool } from "pg"
 
 import { withPoolClient } from "./checkout"
 import { INFRA_SCHEMA } from "./config"
+import { BUSINESS_ORDER_OCCURRENCE_TABLE } from "../../modules/business-notifications/outbox"
 
 // Tables for the Postgres infrastructure modules, in their own schema so
 // Medusa's `public` tables stay exactly what `medusa db:migrate` made.
@@ -104,6 +105,23 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       alter table ${S}.event_delivery set (autovacuum_vacuum_scale_factor = 0.02);
       alter table ${S}.cache_entry set (autovacuum_vacuum_scale_factor = 0.02);
       alter table ${S}.caching_entry set (autovacuum_vacuum_scale_factor = 0.02);
+    `,
+  },
+  {
+    version: 2,
+    name: "business_order_occurrence",
+    sql: `
+      -- Durable, contact-free handoff from commerce to the future
+      -- preferences and delivery worker. An occurrence is not a send.
+      create table if not exists ${BUSINESS_ORDER_OCCURRENCE_TABLE} (
+        order_id text not null,
+        event text not null,
+        occurrence_id text not null,
+        created_at timestamptz not null default now(),
+        primary key (order_id, event, occurrence_id),
+        constraint business_order_occurrence_order_id_valid check (order_id ~ '^order_[A-Za-z0-9_-]{1,128}$'),
+        constraint business_order_occurrence_accepted_shape check (event = 'order_accepted' and occurrence_id = order_id)
+      );
     `,
   },
 ]

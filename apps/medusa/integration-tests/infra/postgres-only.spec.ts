@@ -37,7 +37,10 @@ let staff: { authorization: string }
 
 const ref = () => randomBytes(5).toString("hex")
 const start = (name: "A" | "B" | "W") =>
-  startMedusa(cluster, name, PORTS[name], name === "W" ? "worker" : "server", STRIPE_ENV)
+  startMedusa(cluster, name, PORTS[name], name === "W" ? "worker" : "server", {
+    ...STRIPE_ENV,
+    BUSINESS_NOTIFICATION_CAPTURE_ENABLED: name === "W" ? "true" : "false",
+  })
 
 async function connections(): Promise<number> {
   const [row] = await sql<{ n: number }>("postgres", `select count(*)::int as n from pg_stat_activity where datname = $1`, [cluster.database])
@@ -132,6 +135,17 @@ describe("1. concurrent checkout and inventory protection", () => {
       [inventoryItemId]
     )
     expect(level).toEqual({ stocked: 1, reserved: 1 })
+
+    const orderId = orders[0]!.body.order.id as string
+    const occurrences = await until("worker to capture the committed order", async () => {
+      const rows = await sql<{ order_id: string; event: string; occurrence_id: string }>(
+        cluster.database,
+        "select order_id, event, occurrence_id from medusa_infra.business_order_occurrence where order_id = $1",
+        [orderId],
+      )
+      return rows.length ? rows : undefined
+    })
+    expect(occurrences).toEqual([{ order_id: orderId, event: "order_accepted", occurrence_id: orderId }])
   })
 })
 
