@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DropZone, type DropAsset } from './DropZone';
-import { Text as TWText, View } from './tw';
+import { View } from './tw';
+import { FileUp, Paperclip } from './icons';
 import { Text } from './Text';
 import { Image } from './Image';
 import { create } from 'zustand';
@@ -49,11 +50,11 @@ export const Basic: Story = {
                   src={a.uri}
                   alt={a.fileName ?? 'Dropped image'}
                   unoptimized
-                  className="h-24 w-24 rounded-none border border-border/60 shadow-card"
+                  className="h-24 w-24 border border-border/60 shadow-card"
                 />
               ) : (
-                <View key={i} className="flex-row items-center gap-2 rounded-none border border-border bg-surface-raised px-3 py-1.5 shadow-card">
-                  <TWText className="text-sm">📄</TWText>
+                <View key={i} className="flex-row items-center gap-2 rounded-control border border-border bg-surface-raised px-3 py-1.5 shadow-card">
+                  <Paperclip size={14} aria-hidden className="text-text-muted" />
                   <Text variant="caption">{a.fileName ?? a.text ?? a.type}</Text>
                 </View>
               ),
@@ -68,7 +69,7 @@ export const Basic: Story = {
 export const CustomContent: Story = {
   render: () => (
     <View className="max-w-content-form p-6">
-      <DropZone title="Add attachments" description="Up to 10 files. Images, PDFs, and text." glyph="🖼️" />
+      <DropZone title="Add attachments" description="Up to 10 files. Images, PDFs, and text." glyph={<FileUp size={28} aria-hidden />} />
     </View>
   ),
 };
@@ -87,6 +88,16 @@ export const Presets: Story = {
           className="md:w-80"
         />
       ))}
+    </View>
+  ),
+};
+
+/** States: resting and drag over (active). A drop zone has no loading, empty or error state of its own; the upload list beside it owns those. */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-detail gap-4 p-6 md:flex-row">
+      <DropZone title="Drop room photos" description="JPEG or PNG, up to 20 MB each." className="md:flex-1" />
+      <DropZone active title="Release to attach" description="JPEG or PNG, up to 20 MB each." className="md:flex-1" />
     </View>
   ),
 };

@@ -83,7 +83,7 @@ export function CornerCutFrame({
         <Path path={paths.inner} color={colors.fill} transform={[{ translateX: glowRadius }, { translateY: glowRadius }]} />
       </Canvas>
       {/* Computed: the inset equals the borderWidth prop. */}
-      <View className={className} style={{ margin: borderWidth }}>
+      <View className={className} style={radius > 0 ? { margin: borderWidth, borderRadius: Math.max(0, radius - borderWidth), overflow: 'hidden' } : { margin: borderWidth }}>
         {children}
       </View>
     </View>

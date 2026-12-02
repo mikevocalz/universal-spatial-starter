@@ -32,7 +32,7 @@ const neonCheckbox = /*#__PURE__*/ tv({
 });
 
 export interface NeonCheckboxProps {
-  /** Opt-in rounded corners (rounded-soft). Default false: square. */
+  /** Small corner (`rounded-sm`, 4px) on the box and its plate. Default true; false is square, labs only. */
   rounded?: boolean;
   checked: boolean;
   onChange: (next: boolean) => void;
@@ -64,7 +64,7 @@ export interface NeonCheckboxProps {
  * and a Pressable with the checkbox role on native.
  */
 export function NeonCheckbox({
-  checked, onChange, label, disabled, className, tone, preset, error, indeterminate = false, hideLabel = false, rounded = false,
+  checked, onChange, label, disabled, className, tone, preset, error, indeterminate = false, hideLabel = false, rounded = true,
 }: NeonCheckboxProps) {
   // Mixed draws as a filled box, like checked, with a dash for the mark.
   const s = neonCheckbox({ checked: checked || indeterminate, disabled, tone: resolveControlTone(tone, preset) });
@@ -81,7 +81,7 @@ export function NeonCheckbox({
       className={s.root({ className })}
     >
       <View aria-hidden className={s.wrap()}>
-        <View className={s.plate()} />
+        <View className={s.plate({ className: rounded ? 'rounded-sm' : '' })} />
         <View className={s.box({ className: rounded ? 'rounded-sm' : '' })}>
           {indeterminate ? <TWText className={s.check()}>−</TWText> : checked ? <TWText className={s.check()}>✓</TWText> : null}
         </View>

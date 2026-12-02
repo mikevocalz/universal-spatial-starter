@@ -3,6 +3,7 @@
 
 // layout
 export { Container, type ContainerProps } from './layout/Container';
+export { SceneFrame, type SceneFrameProps } from './layout/SceneFrame';
 
 // core
 export { Text, type TextProps } from './Text';
@@ -29,6 +30,7 @@ export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Switch, type SwitchProps } from './Switch';
 export { FormField, type FormFieldProps } from './FormField';
 export { ErrorMessage, type ErrorMessageProps } from './ErrorMessage';
+export { StatusDot, type StatusDotProps, type StatusDotTone } from './StatusDot';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { DropZone, type DropZoneProps, type DropAsset } from './DropZone';
 export { AuthProviderButton, type AuthProviderButtonProps, type AuthProvider, type AuthIntent } from './AuthProviderButton';

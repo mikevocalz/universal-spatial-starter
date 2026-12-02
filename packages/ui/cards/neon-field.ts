@@ -12,7 +12,7 @@ export const NEON_FIELD = {
   root: 'gap-1.5',
   label: 'self-start px-2 py-0.5 font-display text-xs tracking-wide md:text-sm',
   input:
-    'w-full min-h-11 rounded-none border-2 bg-ink-950 px-4 py-2.5 text-base font-semibold text-ink-50 ' +
+    'w-full min-h-11 rounded-control border-2 bg-ink-950 px-4 py-2.5 text-base font-semibold text-ink-50 ' +
     'placeholder:text-silver-500 transition-all duration-fast focus:outline-none motion-reduce:transition-none',
   /**
    * Validation message in the display face. It sits under the well, on the
@@ -23,7 +23,7 @@ export const NEON_FIELD = {
   /** Hint under a field: silver on night, the theme's muted text elsewhere. */
   hint: 'text-sm text-text-muted',
   /** The ⌘V paste chip inside a well. */
-  chip: 'rounded-none border-2 border-ink-700 bg-ink-900 px-1.5 py-0.5',
+  chip: 'rounded-sm border-2 border-ink-700 bg-ink-900 px-1.5 py-0.5',
   chipText: 'font-display text-[10px] tracking-wide text-silver-300',
   disabled: 'opacity-50',
 } as const;

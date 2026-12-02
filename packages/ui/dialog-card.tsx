@@ -7,6 +7,7 @@ import { marqueeDelay, marqueeMotion } from './motion-recipes/kit-grammar.ts';
 import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { X } from './icons';
 import { Heading } from './html';
+import { NIGHT_SCHEME, NightScope } from './NightScope';
 import { TONE_CLASSES, resolveAccent, resolveTone, type Preset, type Tone } from './elements/tones';
 import type { NeonColorInput } from './neon/colors';
 
@@ -23,17 +24,17 @@ import type { NeonColorInput } from './neon/colors';
 const facade = /*#__PURE__*/ tv({
   slots: {
     card: 'w-full self-center',
-    cornice: 'h-3 border-2 border-b-0 border-ink-950 -mx-2',
+    cornice: 'h-3 border-2 border-b-0 border-ink-950',
     dentils: 'flex-row justify-between px-3',
     dentil: 'h-1.5 w-2',
     face: 'border-x-4 border-b-4 bg-ink-900',
     windows: 'flex-row gap-1.5 px-4 pt-3',
-    window: 'h-3 flex-1 border border-ink-950',
-    sign: 'mx-4 mt-3 flex-row items-center gap-2 border-2 border-ink-950 px-3 py-2',
+    window: 'h-3 flex-1 rounded-xs border border-ink-950',
+    sign: 'mx-4 mt-3 flex-row items-center gap-2 rounded-sm border-2 border-ink-950 px-3 py-2',
     signText: 'flex-1 gap-0.5',
     label: 'text-xs font-semibold',
     title: 'my-0 font-display text-xl leading-tight',
-    close: 'h-9 w-9 items-center justify-center rounded-none border-2 border-ink-950 bg-ink-950/20',
+    close: 'h-9 w-9 items-center justify-center rounded-control border-2 border-ink-950 bg-ink-950/20',
     description: 'px-5 pt-3 text-base leading-snug text-silver-300',
     body: 'px-5 pt-4',
     scroll: 'max-h-[55vh]',
@@ -41,6 +42,13 @@ const facade = /*#__PURE__*/ tv({
     stoop: 'mt-5 flex-row flex-wrap items-center gap-3 border-t-4 bg-ink-950 px-5 py-4',
   },
   variants: {
+    // The cornice caps the top corners and the face closes the bottom ones,
+    // so the facade reads as one surface at the large-surface radius. Square
+    // with the cornice overhanging the face is the labs look.
+    rounded: {
+      true: { card: 'rounded-surface', cornice: 'rounded-t-surface', face: 'rounded-b-surface overflow-hidden' },
+      false: { cornice: '-mx-2' },
+    },
     size: {
       xs: { card: 'max-w-[380px]' },
       sm: { card: 'max-w-[480px]' },
@@ -117,6 +125,8 @@ export interface DialogCardProps {
   header?: React.ReactNode;
   /** Accessible name when the title alone is not enough. Default the title. */
   ariaLabel?: string;
+  /** Large-surface radius (`rounded-surface`, 10px). Default true; false is the square facade, labs only. */
+  rounded?: boolean;
 }
 
 /**
@@ -133,13 +143,13 @@ export function DialogSurface({
   title, description, children, actions, className,
   preset = 'amber', color, size = 'md', animation = 'scale', glow = true, footerAlign = 'right', onClose,
   label, dividers = false, borderBeam = false, beamSpeed = 3, scrollableBody = false,
-  beamLength = 1, glowIntensity, bgColor, header, ariaLabel, contained = false,
+  beamLength = 1, glowIntensity, bgColor, header, ariaLabel, contained = false, rounded = true,
 }: DialogSurfaceProps) {
   const reduced = useReducedMotion();
   const toneName = resolveTone(preset, color);
   const t = TONE_CLASSES[toneName];
   const a = TONE_CLASSES[resolveAccent(preset, toneName)];
-  const s = facade({ size, footerAlign });
+  const s = facade({ size, footerAlign, rounded });
   const Shell = reduced || animation === 'none' ? View : animation === 'slide' ? SlideUp : ScaleIn;
   const marquee = borderBeam && !reduced;
   const beam = Math.max(1, Math.min(4, Math.round(beamLength)));
@@ -148,51 +158,56 @@ export function DialogSurface({
   const body = children ? <View className={s.body()}>{children}</View> : null;
 
   return (
-    <Shell
-      role={contained ? undefined : 'dialog'}
-      aria-modal={contained ? undefined : true}
-      aria-label={contained ? undefined : ariaLabel ?? title}
-      className={s.card({ className: `${glowOn ? t.glow : ''} ${className ?? ''}` })}
-    >
-      <View aria-hidden className={s.cornice({ className: t.side })} />
-      <View aria-hidden className={s.dentils()}>
-        {Array.from({ length: 12 }, (_, i) => (
-          <View key={i} className={s.dentil({ className: t.deep })} />
-        ))}
-      </View>
-      <View
-        className={s.face({ className: t.border })}
-        // Runtime colour: bgColor takes any CSS colour.
-        style={bgColor ? { backgroundColor: bgColor } : undefined}
+    // Native resolves the dark tokens through the scope; web reads NIGHT_SCHEME on the face.
+    <NightScope>
+      <Shell
+        role={contained ? undefined : 'dialog'}
+        aria-modal={contained ? undefined : true}
+        aria-label={contained ? undefined : ariaLabel ?? title}
+        className={s.card({ className: `${glowOn ? t.glow : ''} ${className ?? ''}` })}
       >
-        <View aria-hidden className={s.windows()}>
-          {WINDOWS.map((lit, i) => (
-            <View key={i} className={s.window({ className: lit ? t.light : 'bg-ink-800' })}>
-              {marquee ? (
-                <MarqueeWindow index={i} length={beam} lapMs={lap} />
-              ) : null}
-            </View>
+        <View aria-hidden className={s.cornice({ className: t.side })} />
+        <View aria-hidden className={s.dentils()}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <View key={i} className={s.dentil({ className: t.deep })} />
           ))}
         </View>
-        {header ?? (
-        <View className={s.sign({ className: a.face })}>
-          <View className={s.signText()}>
-            {label ? <Text className={s.label({ className: a.on })}>{label}</Text> : null}
-            <Heading level={2} className={s.title({ className: a.on })}>{title}</Heading>
+        <View
+          // The facade is night in both schemes: the body, inputs and copy a
+          // caller drops in read the dark tokens even on a light page.
+          className={s.face({ className: `${NIGHT_SCHEME} ${t.border}` })}
+          // Runtime colour: bgColor takes any CSS colour.
+          style={bgColor ? { backgroundColor: bgColor } : undefined}
+        >
+          <View aria-hidden className={s.windows()}>
+            {WINDOWS.map((lit, i) => (
+              <View key={i} className={s.window({ className: lit ? t.light : 'bg-ink-800' })}>
+                {marquee ? (
+                  <MarqueeWindow index={i} length={beam} lapMs={lap} />
+                ) : null}
+              </View>
+            ))}
           </View>
-          {onClose ? (
-            <Pressable role="button" aria-label="Close" onPress={onClose} className={s.close()}>
-              <X size={18} className={a.on} />
-            </Pressable>
-          ) : null}
+          {header ?? (
+          <View className={s.sign({ className: a.face })}>
+            <View className={s.signText()}>
+              {label ? <Text className={s.label({ className: a.on })}>{label}</Text> : null}
+              <Heading level={2} className={s.title({ className: a.on })}>{title}</Heading>
+            </View>
+            {onClose ? (
+              <Pressable role="button" aria-label="Close" onPress={onClose} className={s.close()}>
+                <X size={18} className={a.on} />
+              </Pressable>
+            ) : null}
+          </View>
+          )}
+          {description ? <Text className={s.description()}>{description}</Text> : null}
+          {dividers && (description || body) ? <View aria-hidden className={s.divider({ className: t.side })} /> : null}
+          {body && scrollableBody ? <ScrollView className={s.scroll()}>{body}</ScrollView> : body}
+          {dividers && actions ? <View aria-hidden className={s.divider({ className: t.side })} /> : null}
+          {actions ? <View className={s.stoop({ className: t.border })}>{actions}</View> : <View className="h-5" />}
         </View>
-        )}
-        {description ? <Text className={s.description()}>{description}</Text> : null}
-        {dividers && (description || body) ? <View aria-hidden className={s.divider({ className: t.side })} /> : null}
-        {body && scrollableBody ? <ScrollView className={s.scroll()}>{body}</ScrollView> : body}
-        {dividers && actions ? <View aria-hidden className={s.divider({ className: t.side })} /> : null}
-        {actions ? <View className={s.stoop({ className: t.border })}>{actions}</View> : <View className="h-5" />}
-      </View>
-    </Shell>
+      </Shell>
+    </NightScope>
   );
 }

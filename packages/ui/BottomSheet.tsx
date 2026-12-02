@@ -1,6 +1,7 @@
 'use client';
 import { tv } from 'tailwind-variants';
 import { BottomSheet as ExpoBottomSheet } from '@expo/ui';
+import { palette } from '@acme/theme';
 import { ScrollView, View, Pressable } from './tw';
 import { Heading } from './html';
 import { X } from './icons';
@@ -15,27 +16,35 @@ const SNAP_POINTS = [{ fraction: 0.55 }, { fraction: 0.85 }];
 
 /**
  * The kit's sheet surface: a night facade rising from the bottom. A solid
- * tone cornice caps it with the grab handle set into it, a dentil row hangs
- * under the cornice, the title is in the display face and close is a square
- * night tile. The sheet chrome around it (drag, snap, scrim) stays the
+ * tone cornice caps its rounded top with the grab handle set into it, a
+ * dentil row hangs under the cornice, the title is in the display face and
+ * close is a night tile at the control radius. The sheet chrome around it (drag, snap, scrim) stays the
  * platform's: vaul on web, SwiftUI / Material sheets on native.
  */
 const sheet = /*#__PURE__*/ tv({
   slots: {
-    content: 'h-full flex-1',
+    content: 'h-full flex-1 overflow-hidden',
     cornice: 'h-3 items-center justify-center',
-    handle: 'h-1 w-12',
+    handle: 'h-1 w-12 rounded-xs',
     dentils: 'flex-row justify-between px-4',
     dentil: 'h-1.5 w-2',
     inner: 'flex-1 px-4 pb-6 pt-3',
     header: 'mb-3 min-h-11 flex-row items-center justify-between gap-3',
     title: 'my-0 flex-1 font-display text-xl leading-tight md:text-2xl',
     close:
-      'h-11 w-11 items-center justify-center border-2 transition-colors duration-fast ' +
+      'h-11 w-11 items-center justify-center rounded-control border-2 transition-colors duration-fast ' +
       'active:opacity-80 motion-reduce:transition-none',
     closeIcon: '',
   },
   variants: {
+    // Inline (stories, previews) the surface rounds its own top corners at the
+    // large-surface radius. Inside a sheet it runs edge to edge under the
+    // platform's handle, and the panel (rounded by @acme/theme's sheet rule on
+    // web, the system sheet on native) owns the corner.
+    inSheet: {
+      false: { content: 'rounded-t-surface', cornice: 'rounded-t-surface' },
+      true: {},
+    },
     // night: the facade in both schemes (scoped dark). system: the page's own
     // scheme, white raised face in daylight, night after dark.
     scheme: {
@@ -53,7 +62,7 @@ const sheet = /*#__PURE__*/ tv({
       },
     },
   },
-  defaultVariants: { scheme: 'night' },
+  defaultVariants: { scheme: 'night', inSheet: false },
 });
 
 /** `night`: the night facade whatever the OS says (default). `system`: follows the page's light/dark scheme. */
@@ -78,15 +87,17 @@ export type SheetSurfaceProps = SheetClose & {
   preset?: Preset;
   /** Cornice colour; overrides the preset. */
   tone?: ControlTone;
+  /** Set by BottomSheet: the platform panel owns the top corners. Default false. */
+  inSheet?: boolean;
 };
 
 /**
  * The presentational sheet surface — exported separately so it can render
  * inline (e.g. in Storybook) without the sheet portal.
  */
-export function SheetSurface({ title, children, className, onClose, closeLabel, scheme = 'night', preset, tone }: SheetSurfaceProps) {
+export function SheetSurface({ title, children, className, onClose, closeLabel, scheme = 'night', preset, tone, inSheet = false }: SheetSurfaceProps) {
   const t = TONE_CLASSES[resolveControlTone(tone, preset)];
-  const s = sheet({ scheme });
+  const s = sheet({ scheme, inSheet });
   const face = (
     <View role="dialog" aria-modal={true} aria-label={title} className={s.content({ className })}>
         <View aria-hidden className={s.cornice({ className: t.face })}>
@@ -127,8 +138,18 @@ export type BottomSheetProps = Omit<SheetSurfaceProps, 'onClose' | 'closeLabel'>
 
 export function BottomSheet({ open, onClose, closeLabel, ...surfaceProps }: BottomSheetProps) {
   return (
-    <ExpoBottomSheet isPresented={open} onDismiss={onClose} snapPoints={SNAP_POINTS}>
-      <SheetSurface {...surfaceProps} onClose={onClose} closeLabel={closeLabel} />
+    // contentPadding 0: the surface reaches the panel's edges (the web panel
+    // insets 16px by default). On the night facade the panel takes the
+    // facade's fill, so the platform's handle strip reads as part of the sheet
+    // (@expo/ui picks a light handle on a dark containerColor).
+    <ExpoBottomSheet
+      isPresented={open}
+      onDismiss={onClose}
+      snapPoints={SNAP_POINTS}
+      contentPadding={0}
+      containerColor={surfaceProps.scheme === 'system' ? undefined : palette.ink[900]}
+    >
+      <SheetSurface {...surfaceProps} onClose={onClose} closeLabel={closeLabel} inSheet />
     </ExpoBottomSheet>
   );
 }

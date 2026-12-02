@@ -246,7 +246,7 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
   return (
     <View className={`gap-4 ${className ?? ''}`}>
       {/* The waveform is the subject, so it gets the night panel and the space. */}
-      <View className="border-2 border-ink-800 bg-ink-900">
+      <View className="overflow-hidden rounded-media border-2 border-ink-800 bg-ink-900">
         <View aria-hidden className={`h-1 w-full ${TONE_CLASSES[live].face}`} />
         <View className="gap-2 px-3 py-3">
           <Waveform levels={levels} height={56} tone={live} />

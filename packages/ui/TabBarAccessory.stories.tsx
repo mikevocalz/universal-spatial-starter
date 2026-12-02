@@ -64,3 +64,20 @@ export const Presets: Story = {
     </View>
   ),
 };
+
+/** States: the night slab, pressable, and the accent face. An accessory has no empty, loading or error state; it is absent when there is nothing to show. */
+export const States: Story = {
+  render: () => (
+    <View className="gap-4">
+      <TabBarAccessory>
+        <Text className="text-sm text-ink-50">Your download is ready to view</Text>
+      </TabBarAccessory>
+      <TabBarAccessory onPress={() => {}} aria-label="Open the mini player">
+        <Text className="font-display text-sm text-ink-50">Now playing</Text>
+      </TabBarAccessory>
+      <TabBarAccessory tone="accent">
+        <Text className={`font-display text-sm ${TONE_CLASSES.orange.onFace}`}>Download in progress: 3 of 12 tracks</Text>
+      </TabBarAccessory>
+    </View>
+  ),
+};

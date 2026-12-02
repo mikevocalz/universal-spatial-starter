@@ -59,3 +59,15 @@ export const Navigation: Story = {
     tabs: tabs('home').map((t) => ({ ...t, href: `/admin/${t.key}` })),
   },
 };
+
+/** States: first tab active, another tab active, emphasized center tab, and navigation mode. A tab bar has no empty, loading or error state. */
+export const States: Story = {
+  render: () => (
+    <View className="gap-6">
+      <TabBar tabs={tabs('home')} />
+      <TabBar tabs={tabs('people')} />
+      <TabBar tabs={tabs('listen')} emphasizedKey="listen" />
+      <TabBar semantics="navigation" tabs={tabs('events').map((t) => ({ ...t, href: `/admin/${t.key}` }))} />
+    </View>
+  ),
+};

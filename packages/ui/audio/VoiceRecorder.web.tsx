@@ -7,7 +7,7 @@ import type { VoiceRecorderProps } from './VoiceRecorder.types.ts';
 
 const panel = /*#__PURE__*/ tv({
   slots: {
-    root: 'w-full border-2 border-ink-800 bg-ink-900',
+    root: 'w-full overflow-hidden rounded-media border-2 border-ink-800 bg-ink-900',
     keyline: 'h-1 w-full',
     body: 'items-center gap-2 p-6',
     title: 'font-display text-base text-ink-50',

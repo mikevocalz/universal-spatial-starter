@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import * as React from 'react';
 import { DataTable, type ColumnDef, type SortState } from './DataTable';
 import { Badge } from './Badge';
 import { Text, View } from './tw';
 import { PRESETS, PRESET_NAME } from './preset/presets';
 import { check, until } from './story-assert';
+import { useInstanceStore, useStore } from './use-instance-store';
 
 type Row = { name: string; role: string; status: 'Active' | 'Invited'; logins: number };
 
@@ -63,7 +63,7 @@ const PROJECT_COLUMNS: ColumnDef<Project, unknown>[] = [
   { accessorKey: 'priority', header: 'Priority', cell: ({ getValue }) => '★'.repeat(Number(getValue())) },
 ];
 
-/** Every option, plus a preset showcase. Hover a row; sort a column; page through. */
+/** Every option, plus a preset showcase. Hover a row; sort a column; page through. The shell takes the media radius; `corners` only draws on the labs square shell (see LabsSquareShell). */
 export const Neon: StoryObj<typeof DataTable<Project>> = {
   args: {
     title: 'Projects board',
@@ -148,7 +148,9 @@ export const PageSurfaceNight: Story = {
 };
 
 const ServerSortDemo = () => {
-  const [sort, setSort] = React.useState<SortState>({ columnId: 'joined', direction: 'desc' });
+  const store = useInstanceStore<{ sort: SortState }>(() => ({ sort: { columnId: 'joined', direction: 'desc' } }));
+  const sort = useStore(store, (s) => s.sort);
+  const setSort = (next: SortState) => store.setState({ sort: next });
   const rows = [...MEMBERS].sort((a, b) => {
     if (!sort) return 0;
     const k = sort.columnId as keyof Member;
@@ -222,7 +224,9 @@ export const RowLinks: Story = {
 };
 
 const SelectionDemo = () => {
-  const [ids, setIds] = React.useState<string[]>(['usr_01JX4K2']);
+  const store = useInstanceStore(() => ({ ids: ['usr_01JX4K2'] as string[] }));
+  const ids = useStore(store, (s) => s.ids);
+  const setIds = (next: string[]) => store.setState({ ids: next });
   return (
     <View className="max-w-3xl p-4">
       <DataTable
@@ -299,6 +303,33 @@ export const Loading: Story = {
   render: () => (
     <View className="max-w-3xl p-4">
       <DataTable surface="page" caption="Members" columns={MEMBER_COLUMNS} loading loadingRows={4} />
+    </View>
+  ),
+};
+
+/** States on the page surface: populated, loading, empty, error, and a selected row. */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-detail gap-6 p-4">
+      <DataTable surface="page" caption="Members" columns={MEMBER_COLUMNS} data={MEMBERS} getRowId={(row) => row.memberId} selectedRowId="usr_01JX9Q7" />
+      <DataTable surface="page" caption="Members loading" columns={MEMBER_COLUMNS} data={[]} loading loadingRows={3} />
+      <DataTable surface="page" caption="Members, none" columns={MEMBER_COLUMNS} data={[]} emptyText="No members yet" />
+      <DataTable
+        surface="page"
+        caption="Members, failed"
+        columns={MEMBER_COLUMNS}
+        data={[]}
+        errorState={<Text className="p-4 text-danger">Couldn&rsquo;t load members. Try again.</Text>}
+      />
+    </View>
+  ),
+};
+
+/** Labs only: the square night shell with its cornice brackets (`rounded={false}`). */
+export const LabsSquareShell: StoryObj<typeof DataTable<Project>> = {
+  render: () => (
+    <View className="max-w-content-detail bg-ink-950 p-4">
+      <DataTable rounded={false} corners title="Projects board" data={PROJECTS.slice(0, 4)} columns={PROJECT_COLUMNS} />
     </View>
   ),
 };

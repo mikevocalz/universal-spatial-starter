@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ResponsiveDialog } from './ResponsiveDialog';
 import { Button } from './Button';
 import { Text, View } from './tw';
-import { useState } from 'react';
+import { useInstanceStore, useStore } from './use-instance-store';
 import { ReservedRegionsOverride } from './reserved-regions-override';
 
 const meta = { title: 'UI/ResponsiveDialog' } satisfies Meta;
@@ -10,7 +10,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const Opener = (props: { tabletop?: boolean }) => {
-  const [open, setOpen] = useState(true);
+  const store = useInstanceStore(() => ({ open: true }));
+  const open = useStore(store, (s) => s.open);
+  const setOpen = (next: boolean) => store.setState({ open: next });
   const inner = (
     <ResponsiveDialog
       open={open}
@@ -19,7 +21,7 @@ const Opener = (props: { tabletop?: boolean }) => {
       description="The dialog picks its vessel from the window class."
       actions={<Button title="Done" onPress={() => setOpen(false)} />}
     >
-      <Text>Dialog at medium and up, a sheet on compact.</Text>
+      <Text className="text-base text-text-muted">Dialog at medium and up, a sheet on compact.</Text>
     </ResponsiveDialog>
   );
   return (

@@ -1,11 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { heroImage } from '@acme/assets/images';
 import { Avatar } from './Avatar';
 import { Text } from './Text';
 import { View } from './tw';
 import { PRESETS, PRESET_NAME } from './preset/presets';
 import { AVATAR_GRADIENTS } from './avatar-look';
 
-const PHOTO = 'https://i.pravatar.cc/256?img=5';
+// The showroom team's account picture: a bundled photo, so captures need no network.
+const SHOWROOM = heroImage('showroom-hero');
+// Vite resolves an image import to its URL string; Next resolves it to StaticImageData.
+const RAW = SHOWROOM.src as number | string | { readonly src: string };
+if (typeof RAW === 'number') throw new Error('a Metro asset id reached the web story');
+const PHOTO = typeof RAW === 'string' ? RAW : RAW.src;
 const SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 
 const meta = {
@@ -22,7 +28,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The default: gradient tile, bottom-right corner cut, night initials. */
+/** The default: a gradient circle with night initials. */
 export const Default: Story = {
   render: (args) => (
     <View className="gap-6 bg-ink-950 p-6">
@@ -52,11 +58,11 @@ export const Gradients: Story = {
   ),
 };
 
-/** Photos take the same corner cut. */
+/** Photos fill the same circle; without one the initials show. */
 export const WithImage: Story = {
   render: () => (
     <View className="flex-row items-end gap-3 bg-ink-950 p-6">
-      {SIZES.map((size) => <Avatar key={size} name="Maya Rodriguez" imageUri={PHOTO} size={size} />)}
+      {SIZES.map((size) => <Avatar key={size} name="ATELIER showroom" imageUri={PHOTO} size={size} />)}
       <Avatar name="Fallback Initials" size="xl" />
     </View>
   ),
@@ -90,7 +96,7 @@ export const UserList: Story = {
   ),
 };
 
-/** The opt-in bracket look: tile colour by preset, plus the `md:h-11 md:w-11` override the split layout passes. */
+/** The opt-in bracket look: ring colour by preset, plus the `md:h-11 md:w-11` override the split layout passes. */
 export const Bracket: Story = {
   args: { variant: 'bracket' },
   argTypes: {
@@ -103,7 +109,7 @@ export const Bracket: Story = {
       <View className="flex-row flex-wrap items-end gap-3">
         {PRESETS.map((d) => <Avatar key={d} variant="bracket" name={PRESET_NAME[d]} preset={d} size="lg" />)}
         <Avatar variant="bracket" name="Apple Tone" tone="apple" size="lg" />
-        <Avatar variant="bracket" name="Photo" imageUri={PHOTO} size="lg" />
+        <Avatar variant="bracket" name="ATELIER showroom" imageUri={PHOTO} size="lg" />
       </View>
       <View className="flex-row items-center gap-2">
         <Avatar size="sm" className="md:h-11 md:w-11" name="Row Override" />
@@ -113,14 +119,35 @@ export const Bracket: Story = {
   ),
 };
 
-/** Rounding is opt-in and replaces the corner cut. */
+/** Round is the default; `rounded={false}` is the square tile (corner cut or brackets), kept for the labs routes only. */
 export const Rounded: Story = {
   render: () => (
     <View className="flex-row gap-4 bg-ink-950 p-6">
       <Avatar name="Maya Rodriguez" size="lg" />
-      <Avatar name="Maya Rodriguez" size="lg" rounded />
-      <Avatar name="Maya Rodriguez" imageUri={PHOTO} size="lg" rounded />
-      <Avatar name="Maya Rodriguez" variant="bracket" size="lg" rounded />
+      <Avatar name="Maya Rodriguez" variant="bracket" size="lg" />
+      <Avatar name="Maya Rodriguez" size="lg" rounded={false} />
+      <Avatar name="Maya Rodriguez" variant="bracket" size="lg" rounded={false} />
+    </View>
+  ),
+};
+
+/**
+ * Initials, a photo, and the bracket look at every size. Avatar has no
+ * loading or error state: an image that fails to load leaves the gradient,
+ * and LoadingSkeleton's avatar block stands in while a profile loads.
+ */
+export const States: Story = {
+  render: () => (
+    <View className="gap-4 p-6">
+      <View className="flex-row items-end gap-3">
+        {SIZES.map((size) => <Avatar key={size} name="Kira Nakamura" size={size} />)}
+      </View>
+      <View className="flex-row items-end gap-3">
+        {SIZES.map((size) => <Avatar key={size} name="ATELIER showroom" imageUri={PHOTO} size={size} />)}
+      </View>
+      <View className="flex-row items-end gap-3">
+        {SIZES.map((size) => <Avatar key={size} name="Zane Holloway" variant="bracket" size={size} />)}
+      </View>
     </View>
   ),
 };

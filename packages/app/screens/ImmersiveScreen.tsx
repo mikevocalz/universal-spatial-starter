@@ -1,7 +1,7 @@
 'use client';
 
 import { ForkSpatialLayout, getSpatialForkCapabilities, SpatialViroExperience } from '@acme/spatial';
-import { useLayoutSize } from '@acme/ui';
+import { SceneFrame, useLayoutSize } from '@acme/ui';
 import { SkiaWasmCanvas, orbitScene } from '@acme/ui/skia-wasm';
 import { Text, View } from '@acme/ui/tw';
 import { analytics } from '@acme/analytics/client';
@@ -52,7 +52,7 @@ export function ImmersiveScreen({ enterImmersive }: ImmersiveScreenProps = {}) {
     </Panel>
   );
   const stage = (
-    <View role="region" aria-label="Orbit stage" style={{ aspectRatio: 1 }} className="relative w-full overflow-hidden border border-ink-700 bg-ink-900/90 shadow-raised">
+    <SceneFrame role="region" aria-label="Orbit stage" aspect="square" surface="night">
       <View className="absolute inset-0">
       {open ? (
         <SpatialViroExperience onExit={() => setOpen(false)} />
@@ -68,7 +68,7 @@ export function ImmersiveScreen({ enterImmersive }: ImmersiveScreenProps = {}) {
         </View>
       )}
       </View>
-    </View>
+    </SceneFrame>
   );
 
   return (

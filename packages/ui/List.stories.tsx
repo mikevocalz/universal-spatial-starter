@@ -89,3 +89,16 @@ export const Navigation: Story = {
     </View>
   ),
 };
+
+/** States: populated with a selected row, and the plain rows above. A list has no empty, loading or error state of its own; the screen shows EmptyState, LoadingSkeleton or a Banner in its place. */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-form gap-6 p-4">
+      <List>
+        <ListItem leading={<Avatar name="Maya Rodriguez" size="sm" />} supportingText="Owner" onPress={() => {}}>Maya Rodriguez</ListItem>
+        <ListItem leading={<Avatar name="Daniel Okafor" size="sm" />} supportingText="Admin" selected onPress={() => {}}>Daniel Okafor</ListItem>
+        <ListItem leading={<Avatar name="Priya Raman" size="sm" />} supportingText="Invited">Priya Raman</ListItem>
+      </List>
+    </View>
+  ),
+};

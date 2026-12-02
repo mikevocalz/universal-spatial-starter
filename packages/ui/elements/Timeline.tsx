@@ -12,6 +12,8 @@ import { useSizeClass } from '../use-size-class';
 import { itemSide, segmentServed, stationStates, type StationState, type TimelineAlign } from './timeline-model';
 import { resolveTone, TONE_CLASSES, type Tone } from '../preset/tones';
 import type { Preset } from '../preset/presets';
+import { STATUS_DOT_SHAPE } from '../StatusDot';
+import { NIGHT_SCHEME, NightScope } from '../NightScope';
 
 export type { TimelineAlign };
 export type TimelineVariant = 'default' | 'glow' | 'minimal' | 'stepped';
@@ -72,7 +74,8 @@ const line = /*#__PURE__*/ tv({
     station: 'items-center justify-center border-ink-950',
     ring: 'absolute inset-0',
     body: 'flex-1 gap-1 pb-8',
-    platform: 'gap-1 border-2 border-ink-700 bg-ink-900 p-3',
+    // A night platform in both schemes: scheme-dark makes the themed date, title and copy read on it.
+    platform: `${NIGHT_SCHEME} gap-1 rounded-media border-2 border-ink-700 bg-ink-900 p-3`,
     titleRow: 'flex-row flex-wrap items-center gap-2',
     date: 'text-xs font-semibold text-text-muted',
     title: 'my-0 font-display text-lg text-text',
@@ -126,7 +129,8 @@ export function Timeline({
   const s = line({ variant });
   const states = stationStates(items);
   const glowRoute = variant === 'glow' || lineStyle === 'glow';
-  const shape = dotStyle === 'circle' ? 'rounded-full' : dotStyle === 'square' ? 'rounded-none' : 'rounded-none rotate-45';
+  // A station is a status marker: circle takes the StatusDot shape; square and diamond the small step.
+  const shape = dotStyle === 'circle' ? STATUS_DOT_SHAPE : dotStyle === 'square' ? 'rounded-sm' : 'rounded-sm rotate-45';
 
   const track = (served: boolean, position: 'above' | 'below') => {
     if (lineStyle === 'none') return null;
@@ -156,7 +160,7 @@ export function Timeline({
               ? `border-4 bg-ink-50 ${tone.border} ${variant === 'glow' ? tone.glow : ''}`
               : 'border-2 bg-ink-50';
 
-        const content = (
+        const stop = (
           <View className={variant === 'stepped' ? s.platform() : 'gap-1'}>
             {item.date ? <Time dateTime={item.dateTime} className={s.date()}>{item.date}</Time> : null}
             <View className={s.titleRow({ className: side === 'left' ? 'justify-end' : '' })}>
@@ -170,6 +174,8 @@ export function Timeline({
             ) : null}
           </View>
         );
+        // Native resolves the platform's night tokens through the scope; web reads NIGHT_SCHEME.
+        const content = variant === 'stepped' ? <NightScope>{stop}</NightScope> : stop;
 
         const body = (
           // Padding sits on an inner view: on the flex-1 body it would widen that side and knock the rail off centre.

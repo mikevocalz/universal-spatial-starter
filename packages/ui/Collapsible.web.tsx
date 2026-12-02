@@ -25,7 +25,7 @@ const collapsible = /*#__PURE__*/ tv({
   slots: {
     root: 'gap-2',
     row:
-      'min-h-11 flex-row items-center gap-2 border-2 border-l-[6px] border-ink-800 bg-ink-900 px-3 py-2 ' +
+      'min-h-11 flex-row items-center gap-2 rounded-control border-2 border-l-[6px] border-ink-800 bg-ink-900 px-3 py-2 ' +
       'transition-colors duration-fast hover:bg-ink-800 motion-reduce:transition-none',
     label: 'flex-1 font-display text-base text-ink-50',
     body: 'ml-1.5 gap-2 border-l-2 py-1 pl-5',

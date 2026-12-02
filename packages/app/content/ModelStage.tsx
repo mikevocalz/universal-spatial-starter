@@ -2,6 +2,7 @@
 import { lazy, Suspense } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
+import { SceneFrame } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import type { ViroLightingValues } from '../lighting/model';
 import type { ApprovedModel } from './model';
@@ -24,7 +25,7 @@ export function ModelStage({ model, title, lighting = null }: { model: ApprovedM
   const handle = useProductRouteHandle();
   return (
     <View className="gap-3">
-      <Suspense fallback={<View aria-busy className="aspect-square w-full bg-surface-sunken md:aspect-[4/3]" />}>
+      <Suspense fallback={<SceneFrame aria-busy />}>
         <ProductModelStage model={model} label={contentCopy.modelLabel(title)} unavailable={contentCopy.modelUnavailable} lighting={lighting} />
       </Suspense>
       {handle ? (

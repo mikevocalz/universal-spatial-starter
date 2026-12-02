@@ -4,25 +4,29 @@ import { tv } from 'tailwind-variants';
 import { Link, Nav } from './html';
 import { View, Text, Pressable } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
+import { RADIUS_STEPS } from './surface-look';
 import { TONE_CLASSES, resolveControlTone, toneInput, toneVariants, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 
 // Kit bottom tab bar. A night bar under a heavy tone keyline; the active
 // tab is a solid tone chip on a depth plate; the emphasized center tab is a
-// raised corner-cut tile. Presentational: active state and handlers come in
+// raised tile at the control radius. Presentational: active state and handlers come in
 // via props (the nav shell owns routing).
+// The emphasized tile is drawn by CornerCutFrame, which takes px: the control step.
+const CONTROL_RADIUS = RADIUS_STEPS.find((r) => r.className === 'rounded-md')!.px;
+
 const tabBar = /*#__PURE__*/ tv({
   slots: {
     root: 'w-full bg-ink-950',
     keyline: 'h-1 w-full',
     row: 'flex-row items-stretch border-t-2 border-ink-800 px-1 pb-1.5 pt-1.5 md:px-4',
     tab:
-      'group min-h-14 flex-1 items-center justify-center rounded-none px-0.5 ' +
+      'group min-h-14 flex-1 items-center justify-center rounded-control px-0.5 ' +
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',
     chip: 'relative min-w-14 items-center md:min-w-20',
-    plate: 'absolute inset-0 translate-x-[3px] translate-y-[3px]',
+    plate: 'absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-control',
     face:
-      'items-center gap-1 px-2 py-1.5 transition-colors duration-fast motion-reduce:transition-none md:flex-row md:gap-2 md:px-3',
+      'items-center gap-1 rounded-control px-2 py-1.5 transition-colors duration-fast motion-reduce:transition-none md:flex-row md:gap-2 md:px-3',
     label: 'font-display text-xs leading-tight md:text-sm',
     emphasis: '-mt-5 items-center gap-1',
     emphasisLabel: 'font-display text-xs leading-tight md:text-sm',
@@ -96,7 +100,7 @@ export function TabBar({ tabs, emphasizedKey, tone: toneProp, preset, semantics 
           const emphasized = tab.key === emphasizedKey;
           const body = emphasized ? (
                 <View className={s.emphasis()}>
-                  <CornerCutFrame tone={toneInput(tone)} cut={12} depth={4} glow={active ? 'low' : false} className="h-12 w-14 items-center justify-center">
+                  <CornerCutFrame tone={toneInput(tone)} cut={12} radius={CONTROL_RADIUS} depth={4} glow={active ? 'low' : false} className="h-12 w-14 items-center justify-center">
                     {renderIcon(tab.icon, { active, colorClass: onFace })}
                   </CornerCutFrame>
                   <Text className={s.emphasisLabel()}>{tab.label}</Text>

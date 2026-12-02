@@ -212,3 +212,37 @@ export const NeonModalOpen: Story = {
     );
   },
 };
+
+/**
+ * The facade surface inline: with actions, without, with a scrollable body
+ * that holds a long list, and the labs-only square facade. Dialog has no
+ * loading, empty or error state of its own; ConfirmDestructive shows the
+ * pending and error states of a confirm.
+ */
+export const States: Story = {
+  render: () => (
+    <View className="gap-8 p-4 lg:flex-row lg:flex-wrap lg:items-start">
+      <DialogCard
+        size="sm"
+        title="Hold this sofa?"
+        description="The sofa is held at this price until Friday."
+        onClose={() => {}}
+        actions={
+          <>
+            <Button title="Not now" variant="ghost" onPress={() => {}} />
+            <Button title="Hold sofa" onPress={() => {}} />
+          </>
+        }
+      />
+      <DialogCard size="sm" title="Sample sent" description="Five fabric swatches are on their way." />
+      <DialogCard size="sm" title="Care notes" scrollableBody onClose={() => {}}>
+        <View className="gap-2">
+          {['Vacuum bouclé weekly on low suction.', 'Blot spills; never rub.', 'Turn cushions every month.', 'Keep out of direct afternoon sun.', 'Oak base: a dry cloth only.'].map((line) => (
+            <Text key={line} className="text-silver-300">{line}</Text>
+          ))}
+        </View>
+      </DialogCard>
+      <DialogCard size="sm" rounded={false} title="Labs only" description="rounded={false}: the square facade with the overhanging cornice." />
+    </View>
+  ),
+};

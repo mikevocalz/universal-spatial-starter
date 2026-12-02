@@ -26,3 +26,14 @@ export const Absolute: Story = { args: { format: 'absolute' } };
 
 /** Relative with the absolute value alongside. */
 export const Both: Story = { args: { format: 'both' } };
+
+/** States: relative, absolute and both, for a recent and an older time. Timestamp has no empty, loading or error state. */
+export const States: Story = {
+  render: () => (
+    <View className="gap-2 p-4">
+      <Timestamp at={Date.now() - 2 * 60_000} format="relative" />
+      <Timestamp at={Date.now() - 40 * 24 * 3600_000} format="absolute" />
+      <Timestamp at={Date.now() - 5 * 3600_000} format="both" />
+    </View>
+  ),
+};

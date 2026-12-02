@@ -31,16 +31,17 @@ const CORNERS = {
 } as const;
 
 /**
- * The opt-in `bracket` look: a square night tile in an ink keyline with the
- * DataTable's cornice brackets in the preset tone, initials in the tone's
- * text step. Plain views, so one file serves web and native.
+ * The opt-in `bracket` look: a night tile in an ink keyline, initials in the
+ * preset tone's text step. Round by default, with the ring in the tone; the
+ * square tile with the DataTable's cornice brackets is `rounded={false}`,
+ * labs only. Plain views, so one file serves web and native.
  */
-export function BracketAvatar({ name, imageUri, size = 'md', className, preset, tone, rounded = false }: AvatarProps) {
+export function BracketAvatar({ name, imageUri, size = 'md', className, preset, tone, rounded = true }: AvatarProps) {
   const t = TONE_CLASSES[resolveControlTone(tone, preset)];
   const s = avatarTile({ size });
   const corners = size === 'lg' || size === 'xl' ? CORNERS.thick : CORNERS.thin;
   return (
-    <View role="img" aria-label={name} className={s.root({ className: `border-2 border-ink-800 bg-ink-900 ${rounded ? 'rounded-soft' : ''} ${className ?? ''}` })}>
+    <View role="img" aria-label={name} className={s.root({ className: `border-2 bg-ink-900 ${rounded ? `rounded-full ${t.controlBorder}` : 'border-ink-800'} ${className ?? ''}` })}>
       <View className={s.face()}>
         {imageUri ? (
           <SolitoImage src={imageUri} alt="" fill unoptimized contentFit="cover" sizes="96px" />
@@ -49,7 +50,7 @@ export function BracketAvatar({ name, imageUri, size = 'md', className, preset, 
           <Text aria-hidden className={s.initials({ className: `font-normal normal-case ${t.text}` })}>{initialsOf(name)}</Text>
         )}
       </View>
-      {corners.map((pos) => (
+      {rounded ? null : corners.map((pos) => (
         <View key={pos} aria-hidden pointerEvents="none" className={s.bracket({ className: `${pos} ${t.controlBorder}` })} />
       ))}
     </View>

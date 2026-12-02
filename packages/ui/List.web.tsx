@@ -19,8 +19,9 @@ import type { ListProps, ListItemProps } from './List.types';
 const list = /*#__PURE__*/ tv({
   slots: {
     root: 'relative mb-1.5 mr-1.5',
-    plate: 'absolute inset-0 translate-x-1.5 translate-y-1.5 bg-ink-950',
-    face: 'relative overflow-hidden border-2 border-ink-700 bg-ink-900',
+    // Plate and face are offset, not nested: both take the media radius.
+    plate: 'absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-media bg-ink-950',
+    face: 'relative overflow-hidden rounded-media border-2 border-ink-700 bg-ink-900',
     row:
       'border-b-2 border-l-4 border-b-ink-800 border-l-transparent transition-colors duration-fast ' +
       'last:border-b-0 focus:outline-none motion-reduce:transition-none',

@@ -36,7 +36,7 @@ export interface StatCardProps {
   /** Accent glow around the card and under the sparkline. Default low. */
   glowIntensity?: GlowLevel;
   className?: string;
-  /** Opt-in rounded corners in place of the corner cut. Default false. */
+  /** Media radius on the card (`rounded-media`, 10px). Default true; false is the corner cut with its cornice bracket, labs only. */
   rounded?: boolean;
   /**
    * 'night' (default) is the neon card; 'page' is the ops console's light
@@ -48,8 +48,7 @@ export interface StatCardProps {
 
 const PRESET: Record<'cyan' | 'pink' | 'green', ChartTone> = { cyan: 'carolina', pink: 'apple', green: 'leaf' };
 
-// The card itself is the kit's corner-cut Card (night face, tone ring, depth
-// plate). These slots only lay out what sits on its face.
+// The card itself is the kit Card (night face, tone ring, depth plate). These slots only lay out what sits on its face.
 const stat = /*#__PURE__*/ tv({
   slots: {
     band: 'absolute left-0 right-0 top-0 h-1.5',
@@ -80,16 +79,16 @@ const TREND_CLASS: Record<StatTrend, string> = { up: 'text-leaf-400', down: 'tex
 const PAGE_TREND_CLASS: Record<StatTrend, string> = { up: 'text-success', down: 'text-danger', neutral: 'text-text-muted' };
 
 /**
- * NeonBlade's StatCard as a neon card: the kit's corner-cut Card in the
- * preset tone (night face, heavy tone ring, depth plate, the cut at the
- * bottom right), a solid tone accent bar across the top with a cornice
- * bracket in the opposite corner, the number in the jersey face, the change
+ * NeonBlade's StatCard on the kit Card in the preset tone (night face,
+ * heavy tone ring, depth plate, the media radius; `rounded={false}` brings
+ * back the cut at the bottom right and a cornice bracket opposite it), a
+ * solid tone accent bar across the top, the number in the jersey face, the change
  * in leaf or apple, and the sparkline along the bottom. Glow is an accent:
  * low by default, `glowIntensity="none"` drops it.
  */
 export function StatCard({
   value, label, unit, trend, change, changeLabel, sparkData, color, preset = 'amber', icon,
-  background, glowIntensity = 'low', className, rounded = false, surface = 'night',
+  background, glowIntensity = 'low', className, rounded = true, surface = 'night',
 }: StatCardProps) {
   const tone: ChartTone = color ? (color in PRESET ? PRESET[color as keyof typeof PRESET] : (color as ChartTone)) : presetTone(preset);
   const s = stat({ tone });
@@ -118,7 +117,7 @@ export function StatCard({
       aria-label={spoken}
     >
       <View aria-hidden className={s.band()} />
-      <View aria-hidden className={s.bracket()} />
+      {rounded ? null : <View aria-hidden className={s.bracket()} />}
       {background ? (
         // Runtime colour: `background` takes any CSS colour (NeonBlade's prop), which no class can name.
         <View aria-hidden className="absolute inset-0 -z-10" style={{ backgroundColor: background }} />

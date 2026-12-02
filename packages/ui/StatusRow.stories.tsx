@@ -71,3 +71,15 @@ export const Focus: Story = {
     check(document.activeElement === link, 'the action link did not take focus');
   },
 };
+
+/** States: one status, two statuses, and empty (renders nothing). */
+export const States: Story = {
+  args: { items: [] },
+  render: () => (
+    <View className="gap-4 p-4">
+      <StatusRow items={[{ id: 'pending', label: 'Waiting for a grown-up', tone: 'pending' }]} />
+      <StatusRow items={[{ id: 'pending', label: 'Waiting for a grown-up', tone: 'pending' }, { id: 'offline', label: 'Offline', tone: 'offline' }]} />
+      <StatusRow items={[]} />
+    </View>
+  ),
+};
