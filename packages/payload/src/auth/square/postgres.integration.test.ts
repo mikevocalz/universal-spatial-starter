@@ -231,6 +231,70 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     assert.equal((await store.get(org))?.state, 'active');
   });
 
+  await t.test('reconnect uses exchange start for revocation and flow start for stale consent', async () => {
+    const actor = { organizationId: 'revoke-order-org', userId: 'owner', sessionId: 'session' };
+    const merchantId = 'revoke-order-merchant';
+    const at = (seconds: number) => new Date(now.getTime() + seconds * 1000);
+    let clockTime = at(1);
+    let revokeDuringExchange = false;
+    const service = createSquareMerchantService({
+      config: { ...config, clientSecret: 'fixture-only', redirectUri: 'http://localhost:3000/auth/square/callback' },
+      store,
+      canManageMerchant: async (candidate) => candidate.organizationId === actor.organizationId && candidate.userId === actor.userId,
+      clock: () => clockTime,
+      request: async (input) => {
+        const url = new URL(String(input));
+        assert.equal(url.origin, 'https://connect.squareupsandbox.com');
+        if (url.pathname === '/oauth2/token') {
+          if (revokeDuringExchange) {
+            clockTime = at(8);
+            assert.equal(await store.recordRevocation({ eventId: 'during-exchange', merchantId, createdAt: clockTime }), true);
+          }
+          return Response.json(connection(actor.organizationId, merchantId).token);
+        }
+        assert.equal(url.pathname, '/oauth2/token/status');
+        clockTime = revokeDuringExchange ? at(9) : at(4);
+        return Response.json({ client_id: config.clientId, merchant_id: merchantId, scopes: scope, expires_at: expiry.toISOString() });
+      },
+    });
+    async function consumeConsent() {
+      const { authorizationURL } = await service.begin(actor);
+      const state = new URL(authorizationURL).searchParams.get('state');
+      assert.ok(state);
+      return service.consumeCallback(actor, state);
+    }
+
+    await store.connect(connection(actor.organizationId, merchantId));
+    const earlier = await consumeConsent();
+    assert.equal(earlier.startedAt.getTime(), at(1).getTime());
+    const olderRevocation = { eventId: 'before-exchange', merchantId, createdAt: at(2) };
+    assert.equal(await store.recordRevocation(olderRevocation), true);
+    assert.equal((await store.get(actor.organizationId))?.state, 'revoked');
+
+    clockTime = at(3);
+    await service.complete(earlier, 'fresh-consent');
+    const connected = await store.get(actor.organizationId);
+    assert.equal(connected?.consentIntentAt?.getTime(), at(1).getTime());
+    assert.equal(connected?.authorizedAt.getTime(), at(3).getTime());
+    assert.equal(connected?.refreshedAt.getTime(), at(4).getTime());
+    assert.equal(connected?.state, 'active');
+    assert.ok(connected?.token);
+
+    assert.equal(await store.recordRevocation({ ...olderRevocation, eventId: 'late-delivery' }), true);
+    await assert.rejects(store.connect(connection(actor.organizationId, merchantId, at(5)), earlier.startedAt), /changed/);
+    assert.equal((await store.get(actor.organizationId))?.state, 'active');
+
+    clockTime = at(6);
+    const later = await consumeConsent();
+    clockTime = at(7);
+    revokeDuringExchange = true;
+    await assert.rejects(service.complete(later, 'consent-raced-by-revoke'), /revoked/);
+    const revoked = await store.get(actor.organizationId);
+    assert.equal(revoked?.state, 'revoked');
+    assert.equal(revoked?.token, null);
+    assert.equal(revoked?.authorizedAt.getTime(), at(3).getTime());
+  });
+
   await t.test('revocation is idempotent, erases tokens and cannot overwrite newer consent', async () => {
     const revokedAt = new Date(now.getTime() + 3000);
     const event = { eventId: 'evt-1', merchantId: 'merchant-a', createdAt: revokedAt };
