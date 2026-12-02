@@ -729,7 +729,7 @@ patchedDependencies:
   expo@58.1.0: c5b2b8391a7ae8c9ddfc41d914140f1c56aaefec43e0af6a672afeb1ae0df89f
   react-native-fast-tflite@3.0.1-nitro-v1.0: 9a464ac9d2f37b0701eb2b8cc1cbf0d8b85e58645acd88156d046673eda3f4f2
   react-native-gesture-handler@3.3.0: ab80160e5cad9c80ef5abfec2efcd10b730381bce5ae7409291ea6ecb7ac3ba3
-  react-native-get-random-values@1.11.0: e4f00222572825e36fec9c28d6929db086ae9d4f981953ecfadb2cbd9d32cf66
+  react-native-get-random-values@1.11.0: 8bf65b8113376a554c3c1e079f430cea6e4e777a466a4f3c6421efdad4abafdd
   react-native-graph@1.4.0: 817c01ec21140fc22e67c1da43ef7844c07853ee7c7ac50e331e2fa27e4c3f33
   react-native-keyboard-controller@1.22.7: fe214af1eb2472d5cc326b68febbbc97ab4c09f4a23f5052ac526e4838732a74
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: 544200ab6d30a4ec7bfc48bcadfe162623fb53b102f2b72b01e00f8ae43647cf
@@ -996,7 +996,7 @@ importers:
         version: 58.0.30(patch_hash=1b435174dadedd6c1bfdc16bed3bf0ddc9173a5116243f31b3e921b1734a1277)(@babel/core@7.29.7(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-linking@58.0.17)(expo-router@58.0.33)(expo-symbols@58.0.5)(expo@58.1.0)(react-dom@19.3.1(react@19.3.1))(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@fishjam-cloud/react-native-client':
         specifier: 'catalog:'
-        version: 0.31.2(c314c7456a500184c59b26939f94d722)
+        version: 0.31.2(d115583046a72661baa92c62ffd61fc9)
       '@fishjam-cloud/react-native-webrtc':
         specifier: 'catalog:'
         version: 0.31.2(patch_hash=1bde5c0977823fc3136c39c4544c618ab4758cddb559a79dc7ad4a93e2eaeead)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1122,7 +1122,7 @@ importers:
         version: 3.3.0(patch_hash=ab80160e5cad9c80ef5abfec2efcd10b730381bce5ae7409291ea6ecb7ac3ba3)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-get-random-values:
         specifier: 'catalog:'
-        version: 1.11.0(patch_hash=e4f00222572825e36fec9c28d6929db086ae9d4f981953ecfadb2cbd9d32cf66)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
+        version: 1.11.0(patch_hash=8bf65b8113376a554c3c1e079f430cea6e4e777a466a4f3c6421efdad4abafdd)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
       react-native-keyboard-controller:
         specifier: 'catalog:'
         version: 1.22.7(patch_hash=fe214af1eb2472d5cc326b68febbbc97ab4c09f4a23f5052ac526e4838732a74)(react-native-reanimated@4.7.1(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -1522,7 +1522,7 @@ importers:
         version: 0.31.2(react@19.3.1)
       '@fishjam-cloud/react-native-client':
         specifier: 'catalog:'
-        version: 0.31.2(c314c7456a500184c59b26939f94d722)
+        version: 0.31.2(d115583046a72661baa92c62ffd61fc9)
       '@stripe/react-stripe-js':
         specifier: 'catalog:'
         version: 7.1.0(@stripe/stripe-js@10.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -18180,7 +18180,7 @@ snapshots:
       lodash.isequal: 4.5.0
       react: 19.3.1
 
-  '@fishjam-cloud/react-native-client@0.31.2(c314c7456a500184c59b26939f94d722)':
+  '@fishjam-cloud/react-native-client@0.31.2(d115583046a72661baa92c62ffd61fc9)':
     dependencies:
       '@fishjam-cloud/react-client': 0.31.2(react@19.3.1)
       '@fishjam-cloud/react-native-webrtc': 0.31.2(patch_hash=1bde5c0977823fc3136c39c4544c618ab4758cddb559a79dc7ad4a93e2eaeead)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(supports-color@8.1.1)
@@ -18188,7 +18188,7 @@ snapshots:
       fast-text-encoding: 1.0.6
       react: 19.3.1
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
-      react-native-get-random-values: 1.11.0(patch_hash=e4f00222572825e36fec9c28d6929db086ae9d4f981953ecfadb2cbd9d32cf66)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
+      react-native-get-random-values: 1.11.0(patch_hash=8bf65b8113376a554c3c1e079f430cea6e4e777a466a4f3c6421efdad4abafdd)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
       react-native-url-polyfill: 3.0.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
     transitivePeerDependencies:
       - '@expo/dom-webview'
@@ -29849,7 +29849,7 @@ snapshots:
       react: 19.3.1
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
-  react-native-get-random-values@1.11.0(patch_hash=e4f00222572825e36fec9c28d6929db086ae9d4f981953ecfadb2cbd9d32cf66)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)):
+  react-native-get-random-values@1.11.0(patch_hash=8bf65b8113376a554c3c1e079f430cea6e4e777a466a4f3c6421efdad4abafdd)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)):
     dependencies:
       fast-base64-decode: 1.0.0
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)

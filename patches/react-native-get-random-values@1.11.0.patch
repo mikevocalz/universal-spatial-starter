@@ -26,7 +26,7 @@ new file mode 100644
 +            path: "ios",
 +            exclude: ["RNGetRandomValues.xcodeproj", "RNGetRandomValues.xcworkspace"],
 +            sources: ["RNGetRandomValues.m"],
-+            publicHeadersPath: ".",
++            publicHeadersPath: "spm-headers",
 +            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1")],
 +            linkerSettings: [.linkedFramework("Security")]
 +        ),
@@ -53,3 +53,13 @@ diff --git a/ios/RNGetRandomValues.m b/ios/RNGetRandomValues.m
  
  @implementation RNGetRandomValues
  
+
+diff --git a/ios/spm-headers/module.modulemap b/ios/spm-headers/module.modulemap
+new file mode 100644
+--- /dev/null
++++ b/ios/spm-headers/module.modulemap
+@@ -0,0 +1,4 @@
++module RNGetRandomValues {
++    header "../RNGetRandomValues.h"
++    export *
++}
