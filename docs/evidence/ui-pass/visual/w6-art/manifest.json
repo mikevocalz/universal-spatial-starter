@@ -1,0 +1,112 @@
+{
+  "storybook": "apps/storybook/storybook-static",
+  "width": 1440,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T15:31:23.073Z",
+  "stories": [
+    {
+      "id": "app-motif-plainsawn--empty-state-illustration",
+      "title": "App/Motif/Plainsawn",
+      "name": "Empty State Illustration",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--empty-state-illustration--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--section-divider",
+      "title": "App/Motif/Plainsawn",
+      "name": "Section Divider",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--section-divider--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--not-found",
+      "title": "App/Motif/Plainsawn",
+      "name": "Not Found",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--not-found--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--studio-plus-card",
+      "title": "App/Motif/Plainsawn",
+      "name": "Studio Plus Card",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--studio-plus-card--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--dashboard-sign-in",
+      "title": "App/Motif/Plainsawn",
+      "name": "Dashboard Sign In",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--dashboard-sign-in--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--empty-state-illustration",
+      "title": "App/Motif/Plainsawn",
+      "name": "Empty State Illustration",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--empty-state-illustration--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--section-divider",
+      "title": "App/Motif/Plainsawn",
+      "name": "Section Divider",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--section-divider--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--not-found",
+      "title": "App/Motif/Plainsawn",
+      "name": "Not Found",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--not-found--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--studio-plus-card",
+      "title": "App/Motif/Plainsawn",
+      "name": "Studio Plus Card",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--studio-plus-card--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "app-motif-plainsawn--dashboard-sign-in",
+      "title": "App/Motif/Plainsawn",
+      "name": "Dashboard Sign In",
+      "importPath": "../../packages/app/screens/roots/PlainsawnMotif.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w6-art/app-motif-plainsawn--dashboard-sign-in--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T15:31:31.105Z"
+}

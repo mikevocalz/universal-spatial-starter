@@ -191,6 +191,28 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 | `products/weft-dresser-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:3 | none: seed only |
 | `products/weft-dresser-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 4:2 | none: seed only |
 
+## Plainsawn motif
+
+The files in `packages/assets/motif/` are new work authored for ATELIER in the UI pass W6 (2026-12-02), not taken from any image or pack. The geometry comes from a seeded p5.js 1.7.0 sketch written for this repo and run headless outside it, from the Anthropic `algorithmic-art` skill's template (`skills/anthropic/algorithmic-art`); no p5 runtime ships. Seeds, parameters and method: `docs/design/ui-pass/MOTIF.md`. `node tooling/build-motif.mjs` paints the PNGs from the masters with sharp (from `apps/web`) and the theme tokens.
+
+| File (`packages/assets/`) | Size | Built from | Colour |
+| --- | --- | --- | --- |
+| `motif/plainsawn-empty.svg` | 640x400 viewBox | seed 1903, cut `flat` | master, `currentColor` |
+| `motif/plainsawn-empty-light.png` | 1280x800 | `plainsawn-empty.svg` | `structure` role, light |
+| `motif/plainsawn-empty-dark.png` | 1280x800 | `plainsawn-empty.svg` | `structure` role, dark |
+| `motif/plainsawn-not-found.svg` | 1280x720 viewBox | seed 2711, cut `knot` | master, `currentColor` |
+| `motif/plainsawn-not-found-light.png` | 2560x1440 | `plainsawn-not-found.svg` | `structure` role, light |
+| `motif/plainsawn-not-found-dark.png` | 2560x1440 | `plainsawn-not-found.svg` | `structure` role, dark |
+| `motif/plainsawn-divider.svg` | 1440x40 viewBox | seed 4417, cut `rift` | master, `currentColor` |
+| `motif/plainsawn-divider-light.png` | 2880x80 | `plainsawn-divider.svg` | `structure` role, light |
+| `motif/plainsawn-divider-dark.png` | 2880x80 | `plainsawn-divider.svg` | `structure` role, dark |
+| `motif/plainsawn-studio-plus.svg` | 800x500 viewBox | seed 3109, cut `flat` | master, `currentColor` |
+| `motif/plainsawn-studio-plus-light.png` | 1600x1000 | `plainsawn-studio-plus.svg` | `structure` role, light |
+| `motif/plainsawn-studio-plus-dark.png` | 1600x1000 | `plainsawn-studio-plus.svg` | `structure` role, dark |
+| `motif/plainsawn-sign-in.svg` | 1440x900 viewBox | seed 5501, cut `flat` | master, `currentColor` |
+| `motif/plainsawn-sign-in-light.png` | 2880x1800 | `plainsawn-sign-in.svg` | `structure` role, light |
+| `motif/plainsawn-sign-in-dark.png` | 2880x1800 | `plainsawn-sign-in.svg` | `structure` role, dark |
+
 ## Fonts
 
 | File (`packages/assets/fonts/`) | Source | Licence | sha256 |
