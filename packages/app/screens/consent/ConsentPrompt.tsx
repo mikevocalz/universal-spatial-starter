@@ -7,6 +7,7 @@ import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { privacyCopy } from '../../copy/privacy';
 import { entryPath } from '../../navigation/registry';
 import { ConsentButton } from './ConsentButton';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 const HEADING_ID = 'consent-prompt-heading';
 
@@ -40,7 +41,7 @@ export default function ConsentPrompt() {
           <P className="my-0 font-sans text-sm text-text-muted">{privacyCopy.promptBody}</P>
           <Link href={entryPath('account-privacy')}>
             <View className="min-h-11 justify-center self-start in-focus-visible:outline-2 in-focus-visible:outline-focus">
-              <Text className="font-sans text-sm font-semibold text-accent underline">{privacyCopy.promptMore}</Text>
+              <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{privacyCopy.promptMore}</Text>
             </View>
           </Link>
         </View>

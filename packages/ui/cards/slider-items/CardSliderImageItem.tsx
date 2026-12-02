@@ -107,7 +107,6 @@ export function CardSliderImageItem({
       />
       <Badge
         variant="neon"
-        shape="rectangle"
         size="sm"
         preset={preset}
         color={tone}

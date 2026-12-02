@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { create } from 'zustand';
 import { View } from './tw';
 import { YearGrid, type YearGridStep } from './YearGrid';
+import { check } from './story-assert';
 
 const useYearGridStory = create<{
   value: number | null;
@@ -66,4 +67,15 @@ export const NoDefault: Story = {
 export const LargeText: Story = {
   args: { value: 1994, step: 'year' },
   parameters: { docs: { description: { story: 'Verify at 200% browser zoom or the platform large-text setting.' } } },
+};
+
+/** Keyboard focus on the selected year: the kit `focus` ring around the accent fill. Hover sinks an unselected tile. */
+export const Focus: Story = {
+  args: { value: 2004, step: 'year' },
+  play: ({ canvasElement }) => {
+    const tile = canvasElement.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
+    check(tile, 'no checked year tile rendered');
+    tile.focus();
+    check(document.activeElement === tile, 'the selected year did not take focus');
+  },
 };

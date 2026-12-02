@@ -85,10 +85,10 @@ export function ConfirmDestructive({
       className={className}
       actions={
         <>
-          <Button title={cancelLabel} variant="ghost" tone={tone} preset={preset} onPress={close} />
+          <Button title={cancelLabel} variant="ghost" onPress={close} />
           <Button
             title={confirmLabel}
-            variant="danger"
+            destructive
             disabled={!ready}
             loading={st.pending}
             onPress={() => void submit()}

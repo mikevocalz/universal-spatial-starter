@@ -8,6 +8,7 @@
   "exports": {
     ".": "./index.ts",
     "./tw": "./tw.tsx",
+    "./control-look": "./control-look.ts",
     "./primitives": "./primitives/index.tsx",
     "./html": "./html/index.tsx",
     "./gpu": "./gpu/index.ts",

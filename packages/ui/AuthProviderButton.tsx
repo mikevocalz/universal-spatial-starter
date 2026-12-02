@@ -1,9 +1,10 @@
 'use client';
 import type { ReactNode } from 'react';
-import { ActivityIndicator } from 'react-native';
 import { tv } from 'tailwind-variants';
 import { PressScale } from './press-scale';
 import { Text, View } from './tw';
+import { CONTROL_BASE, CONTROL_HEIGHT } from './control-look';
+import { ControlSpinner } from './control-spinner';
 
 /** A provider rendered by {@linkcode AuthProviderButton}. */
 export type AuthProvider = 'apple' | 'google' | 'passkey' | 'email';
@@ -18,29 +19,28 @@ const AUTH_PROVIDER_LABELS = {
   email: { create: 'Create account with email', 'sign-in': 'Sign in with email' },
 } as const satisfies Record<AuthProvider, Record<AuthIntent, string>>;
 
+// Button's lg height, radius, focus ring and pressed state. Apple's face is
+// the scheme's ink (black in light, white at night) as Apple's guidelines ask;
+// the rest are the outline look on a raised face.
 const providerButton = /*#__PURE__*/ tv({
   slots: {
-    root:
-      'group w-full min-h-12 flex-row items-center justify-center border-2 px-5 py-3 ' +
-      'transition-transform duration-fast active:translate-x-0.5 active:translate-y-0.5 ' +
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
-      'motion-reduce:transition-none',
+    root: `${CONTROL_BASE} ${CONTROL_HEIGHT.lg} w-full px-5 py-2.5`,
     content: 'min-w-0 flex-row items-center justify-center gap-3',
     icon: 'shrink-0',
     label: 'min-w-0 shrink text-center font-display text-type-label tracking-wide',
   },
   variants: {
     provider: {
-      // Semantic text/background tokens invert with the active scheme: black/white in light, white/black at night.
-      apple: { root: 'border-text bg-text', label: 'text-bg' },
-      google: { root: 'border-stone-300 bg-surface-raised', label: 'text-text' },
-      passkey: { root: 'border-text-muted bg-surface-raised', label: 'text-text' },
-      email: { root: 'border-text-muted bg-bg', label: 'text-text' },
+      apple: { root: 'border-text bg-text hover:opacity-90', label: 'text-bg' },
+      google: { root: 'border-border-strong bg-surface-raised hover:bg-surface-sunken', label: 'text-text' },
+      passkey: { root: 'border-border-strong bg-surface-raised hover:bg-surface-sunken', label: 'text-text' },
+      email: { root: 'border-border-strong bg-transparent hover:bg-surface-sunken', label: 'text-text' },
     },
     disabled: {
-      true: { root: 'cursor-not-allowed opacity-50 active:translate-x-0 active:translate-y-0' },
+      true: { root: 'cursor-not-allowed border-border bg-surface-sunken hover:bg-surface-sunken hover:opacity-100 active:scale-100', label: 'text-text-muted' },
     },
   },
+  compoundVariants: [{ provider: 'apple', disabled: true, class: { label: 'text-text-muted' } }],
 });
 
 /** Props accepted by {@linkcode AuthProviderButton}. */
@@ -51,7 +51,7 @@ export interface AuthProviderButtonProps {
   intent: AuthIntent;
   /** Shows a spinner and prevents presses in {@linkcode AuthProviderButton}. */
   loading?: boolean;
-  /** Prevents presses and visually dims {@linkcode AuthProviderButton}. */
+  /** Prevents presses and draws the unavailable face in {@linkcode AuthProviderButton}. */
   disabled?: boolean;
   /** Hides {@linkcode AuthProviderButton} when the provider is unavailable. Defaults to true. */
   supported?: boolean;
@@ -81,6 +81,7 @@ export function AuthProviderButton({
 
   const off = disabled || loading;
   const styles = providerButton({ provider, disabled: off });
+  const busy = loading || undefined;
   const label = labelProp ?? AUTH_PROVIDER_LABELS[provider][intent];
 
   // Apple and Google marks: `AppleMark` and `GoogleMark` (auth-marks.tsx), passed in as `icon`.
@@ -89,12 +90,13 @@ export function AuthProviderButton({
       onPress={off ? undefined : onPress}
       aria-label={label}
       aria-disabled={off}
+      aria-busy={busy}
       accessibilityState={{ disabled: off }}
       className={styles.root()}
       outerClassName="w-full"
     >
       <View className={styles.content()}>
-        {loading ? <ActivityIndicator size="small" /> : null}
+        {loading ? <ControlSpinner role="text-muted" /> : null}
         {!loading && icon ? (
           <View aria-hidden className={styles.icon()}>
             {icon}

@@ -14,6 +14,7 @@ import { useLoad } from '../../content/use-load';
 import { showroomCopy } from '../../copy/showroom';
 import { fetchShowroom, type ShowroomRoom } from '../../showroom/model';
 import { RootEmptyState } from './RootEmptyState';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 /** The Showroom tab: every published curated room, each opening its tour. */
 export function ShowroomScreen() {
@@ -70,7 +71,7 @@ function RoomCard({ room, featured }: { room: ShowroomRoom; featured: boolean })
             <P className="my-0 font-sans text-base text-text-muted">{room.summary}</P>
             <View className="flex-row items-center justify-between gap-4">
               <Text className="font-sans text-sm text-text-muted">{showroomCopy.pieceCount(room.pieces.length)}</Text>
-              <Text className="font-sans text-sm font-semibold text-accent underline">{showroomCopy.openTour}</Text>
+              <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{showroomCopy.openTour}</Text>
             </View>
           </View>
         </Section>

@@ -30,7 +30,7 @@ export const All: Story = {
           <View className="gap-6 md:flex-row">
             <Card className="md:flex-1" variant="notch" preset={d} title={COPY[d].notch} description={COPY[d].line} />
             <Card className="md:flex-1" variant="cornerCut" preset={d} title={COPY[d].cut} description={COPY[d].line}>
-              <Button variant="cornerCut" preset={d} size="sm" title="Add to bag" onPress={() => {}} />
+              <Button cut preset={d} size="sm" title="Add to bag" onPress={() => {}} />
             </Card>
             <Card className="md:flex-1" variant="beam" preset={d} title={COPY[d].beam} description={COPY[d].line} beamVariant={d === 'azure' ? 'dual' : d === 'clay' ? 'pulse' : 'single'} />
           </View>

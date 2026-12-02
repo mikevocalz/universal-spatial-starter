@@ -230,13 +230,12 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
           <Button
             title="Record again"
             variant="outline"
-            tone={tone}
             className="flex-1"
             onPress={() => {
               store.current?.getState().set({ take: null, levels: [], seconds: 0 });
             }}
           />
-          <Button title="Use recording" tone={tone} className="flex-1" onPress={() => onComplete(take)} />
+          <Button title="Use recording" className="flex-1" onPress={() => onComplete(take)} />
         </View>
       </View>
     );

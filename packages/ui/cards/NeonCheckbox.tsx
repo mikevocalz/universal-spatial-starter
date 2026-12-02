@@ -82,7 +82,7 @@ export function NeonCheckbox({
     >
       <View aria-hidden className={s.wrap()}>
         <View className={s.plate()} />
-        <View className={s.box({ className: rounded ? 'rounded-[4px]' : '' })}>
+        <View className={s.box({ className: rounded ? 'rounded-sm' : '' })}>
           {indeterminate ? <TWText className={s.check()}>−</TWText> : checked ? <TWText className={s.check()}>✓</TWText> : null}
         </View>
       </View>

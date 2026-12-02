@@ -101,7 +101,7 @@ export const Surface: Story = {
       actions={
         <>
           <Button title="Stay" variant="ghost" onPress={() => {}} />
-          <Button title="Leave" variant="danger" onPress={() => {}} />
+          <Button title="Leave" destructive onPress={() => {}} />
         </>
       }
     />
@@ -190,7 +190,7 @@ export const NeonModalOpen: Story = {
     return (
       <View className="min-h-screen items-start gap-4 bg-ink-950 p-6">
         <Text className="text-silver-300">Opens the same facade as notify.modal, rendered by a Dialog you control.</Text>
-        <Button variant="cornerCut" preset={args.preset} title="Open neon modal" onPress={() => store.setState({ open: true })} />
+        <Button cut preset={args.preset} title="Open neon modal" onPress={() => store.setState({ open: true })} />
         <Dialog
           {...args}
           open={open}
@@ -204,7 +204,7 @@ export const NeonModalOpen: Story = {
           actions={
             <>
               <Button title="Not now" variant="ghost" onPress={close} />
-              <Button title="Share room" variant="cornerCut" preset={args.preset} onPress={close} />
+              <Button title="Share room" cut preset={args.preset} onPress={close} />
             </>
           }
         />

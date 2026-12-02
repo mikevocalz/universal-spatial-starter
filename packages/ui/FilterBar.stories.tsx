@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FilterBar, FilterChip } from './FilterBar';
 import { View } from './tw';
+import { check } from './story-assert';
 
 const meta = { title: 'UI/FilterBar' } satisfies Meta;
 export default meta;
@@ -39,4 +40,29 @@ export const Wrapping: Story = {
       </FilterBar>
     </View>
   ),
+};
+
+/**
+ * Keyboard focus on a chip's remove button: the kit `focus` ring. Hover
+ * (a sunken chip face, a raised remove button) shows on pointer over.
+ */
+export const Focus: Story = {
+  render: TwoFilters.render,
+  play: ({ canvasElement }) => {
+    const remove = canvasElement.querySelector<HTMLElement>('[aria-label="Remove filter Consent status"]');
+    check(remove, 'no remove button rendered');
+    remove.focus();
+    check(document.activeElement === remove, 'the remove button did not take focus');
+  },
+};
+
+/** Keyboard focus on "Add filter": the same ring on the control radius. */
+export const FocusAddFilter: Story = {
+  render: TwoFilters.render,
+  play: ({ canvasElement }) => {
+    const add = canvasElement.querySelector<HTMLElement>('[aria-label="Add filter"]');
+    check(add, 'no Add filter button rendered');
+    add.focus();
+    check(document.activeElement === add, 'Add filter did not take focus');
+  },
 };

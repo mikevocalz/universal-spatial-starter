@@ -16,8 +16,9 @@ import type { SegmentedControlProps } from './SegmentedControl.types';
  * Compose has no element ids, so `aria-labelledby` cannot point at a visible
  * label here; give `aria-label` too when the control must be named on
  * Android. The row does not wrap, which makes `segmentClassName` (flex-basis
- * grids) a web and iOS concern. Colours come from the Host theme, so `tone`,
- * `preset` and `rounded` do not change the Material control.
+ * grids) a web concern. Colours come from the Host theme, so `variant`
+ * (including the labs `neon`), `tone`, `preset` and `rounded` do not change
+ * the Material control.
  */
 export function SegmentedControl<T extends string>({
   options, value, onChange, className, 'aria-label': ariaLabel,

@@ -25,6 +25,7 @@ import { initialChoice, rememberChoice, variantLabel } from '../storefront/picke
 import { variantFor, variantOptionsFor, type ProductDetail } from '../storefront/product-detail';
 import { useProduct } from '../storefront/use-product';
 import type { ConfiguratorParams, ConfiguratorStatus, SlotTexture } from './configurator-scene';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 
 // Studio+ lighting and the design-sheet export sit below the controls. They
@@ -125,7 +126,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
     <Main className="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       <View className="gap-3">
         <Link href={`/products/${product.handle}`}>
-          <Text className="font-sans text-base text-accent underline">{copy.backToProduct}</Text>
+          <Text className={`font-sans text-base ${LINK_TEXT}`}>{copy.backToProduct}</Text>
         </Link>
         <H1 className="my-0 font-display text-4xl font-bold leading-none text-text md:text-5xl">{copy.heading(product.title)}</H1>
         <P className={`${reading} my-0 max-w-content-measure text-lg text-text-muted`}>{copy.intro}</P>
@@ -182,7 +183,7 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
                 <>
                   <Text className={`${reading} text-base`}>{copy.added(1)}</Text>
                   <Link href="/bag">
-                    <Text className="font-sans text-base text-accent underline">{copy.viewBag}</Text>
+                    <Text className={`font-sans text-base ${LINK_TEXT}`}>{copy.viewBag}</Text>
                   </Link>
                 </>
               ) : null}

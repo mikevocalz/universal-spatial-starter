@@ -8,15 +8,16 @@ export interface SwitchProps {
   disabled?: boolean;
   className?: string;
   /**
-   * The kit's toggle is the only look: the track fills with the tone and
-   * the night-keyed thumb slides across. `neon` and `default` are both
-   * accepted so older callers and stories keep compiling.
+   * Default: the kit switch (a round track that fills with the selection
+   * colour). `neon` draws the labs square track that fills with the tone;
+   * `tone`, `preset` and `rounded` apply only there. Keep `neon` to the labs
+   * routes. iOS and Android always render the platform switch.
    */
   variant?: 'default' | 'neon';
-  /** Colour family. Overrides `preset`. */
+  /** Labs (`variant="neon"`) only: colour family. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by preset. Default Amber (orange). */
+  /** Labs (`variant="neon"`) only: theme by preset. Default Amber (orange). */
   preset?: Preset;
-  /** Opt-in rounded corners (rounded-soft). Default false: square. */
+  /** Labs (`variant="neon"`) only: soft corners on the track. Default true. */
   rounded?: boolean;
 }

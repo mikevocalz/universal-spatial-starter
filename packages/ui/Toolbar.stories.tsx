@@ -29,8 +29,8 @@ export const WithLeadingAndActions: Story = {
       leading={<IconButton icon={<ChevronLeft size={20} className="text-ink-50" />} variant="ghost" aria-label="Back" onPress={() => {}} />}
       actions={
         <>
-          <Button title="Filter" variant="ghost" size="sm" preset={args.preset} onPress={() => {}} />
-          <Button title="Add" size="sm" preset={args.preset} onPress={() => {}} />
+          <Button title="Filter" variant="ghost" size="sm" onPress={() => {}} />
+          <Button title="Add" size="sm" onPress={() => {}} />
         </>
       }
     />
@@ -52,7 +52,7 @@ export const Presets: Story = {
           key={d}
           title={PRESET_NAME[d]}
           preset={d}
-          actions={<Button title="Add" size="sm" preset={d} onPress={() => {}} />}
+          actions={<Button title="Add" size="sm" onPress={() => {}} />}
         />
       ))}
     </View>

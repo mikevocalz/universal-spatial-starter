@@ -1,108 +1,34 @@
 'use client';
-import { tv } from 'tailwind-variants';
-import { ActivityIndicator } from 'react-native';
 import { PressScale } from './press-scale';
-import { Text, View } from './tw';
+import { Text } from './tw';
 import { haptics } from './haptics';
-import { CornerCutFrame } from './neon/CornerCutFrame';
-import { ROUND_RADIUS } from './neon/corner-cut';
-import type { CutCorner } from './neon/corner-cut';
+import { ControlSpinner, type SpinnerRole } from './control-spinner';
+import { CutButton } from './neon/CutButton';
 import type { GlowIntensity } from './neon/glow';
-import { TONE_CLASSES, toneHex, type ControlTone } from './preset/tones';
+import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
-import { DISABLED_FRAME_TONE, controlLook, frameTone, outerLayout, type ButtonVariant, type ControlLook } from './control-look';
+import {
+  CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, cutCorner, cutTone, lookClasses, outerLayout,
+  type ButtonVariant, type ControlSize, type CutOption,
+} from './control-look';
 
-// The kit's button. Solid and outline looks draw a CornerCutFrame inside
-// the pressable, so the root only owns the hit area, focus ring and press
-// sink (web: the face drops into its depth plate; native: PressScale's
-// spring). Ghost has no frame: a tone label and a soft tint on hover.
-// motion-reduce kills the transitions.
-const button = /*#__PURE__*/ tv({
-  slots: {
-    root:
-      'group shrink-0 self-start rounded-none border-0 bg-transparent transition-transform duration-fast ' +
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
-      'motion-reduce:transition-none',
-    label: 'whitespace-nowrap font-display tracking-wide',
-    // Ghost hover: a tone tint layer, faded in by the root's group-hover.
-    tint: 'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-fast group-hover:opacity-100 motion-reduce:transition-none',
-  },
-  variants: {
-    look: {
-      // Frames stretch to the root, so className="flex-1" / fullWidth grow the face, not just the hit area.
-      solid: { root: 'flex-col items-stretch active:translate-x-[3px] active:translate-y-[3px]' },
-      outline: { root: 'flex-col items-stretch active:translate-x-[3px] active:translate-y-[3px]' },
-      ghost: { root: 'relative flex-row items-center justify-center gap-2' },
-    },
-    size: {
-      sm: { label: 'text-sm md:text-base' },
-      md: { label: 'text-sm md:text-base' },
-      lg: { label: 'text-base md:text-lg' },
-    },
-    /*
-      Unavailable has to READ as unavailable. A dimmed tone face still looks
-      like a button you can press, so a disabled control drops its tone, its
-      depth plate (the press affordance) and its glow: a night face behind an
-      ink keyline with a muted label, and no press sink.
-    */
-    disabled: {
-      true: { root: 'cursor-not-allowed active:translate-x-0 active:translate-y-0', label: 'text-ink-400' },
-    },
-    // A full-width label wraps rather than clip at large text sizes (WCAG 1.4.4);
-    // shrink lets it break inside the frame's flex row.
-    fullWidth: { true: { root: 'w-full self-auto', label: 'min-w-0 shrink whitespace-normal text-center' } },
-  },
-  compoundVariants: [
-    // Ghost pads its own root to the framed face's height (CUT_FACE padding plus
-    // the 2px border), so a ghost and a solid button share a row's centre line.
-    // With no frame the root is the whole target, so no ghost is shorter than
-    // 44 pt (Apple HIG) or 48 dp on Android (Material): `sm` only trims padding.
-    { look: 'ghost', size: 'sm', class: { root: 'min-h-11 px-3 py-2.5 android:min-h-12' } },
-    { look: 'ghost', size: 'md', class: { root: 'min-h-11 px-4 py-[14px] android:min-h-12 md:px-5 md:py-4' } },
-    { look: 'ghost', size: 'lg', class: { root: 'min-h-12 px-5 py-[18px] md:px-6 md:py-[22px]' } },
-  ],
-  defaultVariants: { look: 'solid', size: 'md', disabled: false },
-});
-
-// Corner-cut face padding and cut length per size; padding steps up at md.
-const CUT_FACE = {
-  sm: { className: 'px-5 py-2.5', cut: 10 },
-  md: { className: 'px-6 py-3 md:px-8 md:py-3.5', cut: 14 },
-  lg: { className: 'px-8 py-4 md:px-10 md:py-5', cut: 18 },
-} as const;
-
-// Solid labels sit on the tone face, outline labels on the night face, ghost
-// labels straight on the page, so ghost takes the themed page step.
-function labelTone(look: ControlLook, tone: ControlTone) {
-  const c = TONE_CLASSES[tone];
-  return look === 'solid' ? c.onFace : look === 'ghost' ? c.pageText : c.text;
-}
-
-export interface ButtonProps {
-  /** Opt-in rounded corners (rounded-soft) in place of the neon corner cut. Default false: square, cut. */
-  rounded?: boolean;
+interface ButtonBaseProps {
   title: string;
   /**
-   * Default (no variant, `cornerCut` or `neon`): the solid corner-cut face.
-   * Legacy names keep working: primary = default, accent = the preset's
-   * second tone (royal in Amber), danger = apple, outline = night face
-   * with a tone border, ghost = no frame, tone label. `cta` = the screen's one
-   * primary call to action: brand orange face, `on-cta` label, any tone ignored.
+   * `solid` (default) is the CTA colour: the view's one primary action.
+   * `outline` for secondary actions, `ghost` for tertiary ones in toolbars
+   * and rows. Three looks, no others.
    */
   variant?: ButtonVariant;
-  size?: 'sm' | 'md' | 'lg';
+  /** sm 36, md 44, lg 48 px tall; the same heights as IconButton and LinkButton. */
+  size?: ControlSize;
+  /** The danger colour on the chosen look: deletes, cancellations, sign-out of every device. */
+  destructive?: boolean;
   disabled?: boolean;
-  fullWidth?: boolean;
-  /** Colour family. Overrides `preset`. */
-  tone?: ControlTone;
-  /** Theme by preset (Cobalt royal, Amber orange, Clay brick, Azure carolina). Default Amber. */
-  preset?: Preset;
-  /** Which corner is cut. Default bottom-right. */
-  corner?: CutCorner;
-  /** Accent glow around the cut shape. Off by default. */
-  glow?: boolean | GlowIntensity;
-  onPress?: () => void;
+  /** Shows a spinner beside the label and blocks presses. */
   loading?: boolean;
+  fullWidth?: boolean;
+  onPress?: () => void;
   className?: string;
   'aria-label'?: string;
   /**
@@ -112,52 +38,93 @@ export interface ButtonProps {
   accessibilityHint?: string;
 }
 
-export function Button({
-  title, onPress, variant, size = 'md', disabled, fullWidth, loading, className,
-  tone: toneProp, preset, corner = 'bottom-right', glow = false, rounded = false, ...a11y
-}: ButtonProps) {
-  const { look, tone } = controlLook(variant, toneProp, preset);
+/** The kit face: control radius, token colours. Neon options are not accepted here. */
+interface KitButtonProps extends ButtonBaseProps {
+  cut?: false;
+  tone?: never;
+  preset?: never;
+  glow?: never;
+  accent?: never;
+  rounded?: never;
+}
+
+/** Labs only: the neon corner-cut face, opt-in. */
+interface CutButtonOptions extends ButtonBaseProps {
+  /** Draw the neon corner cut; `true` cuts the bottom-right corner. */
+  cut: Exclude<CutOption, false>;
+  /** Colour family. Overrides `preset`. */
+  tone?: ControlTone;
+  /** Theme by preset (Cobalt royal, Amber orange, Clay brick, Azure carolina). Default Amber. */
+  preset?: Preset;
+  /** The preset's second voice in place of its main tone. */
+  accent?: boolean;
+  /** Accent glow around the cut shape. Off by default. */
+  glow?: boolean | GlowIntensity;
+  /** Soft corners on the cut frame. Default true; false draws the square cut. */
+  rounded?: boolean;
+}
+
+export type ButtonProps = KitButtonProps | CutButtonOptions;
+
+/**
+ * The kit's button (UI pass decision 5): three looks, three sizes, the
+ * control radius, the `focus` ring, one pressed state (the pressed tone on
+ * web, PressScale's spring on native). Use LinkButton when the action
+ * navigates.
+ */
+export function Button(props: ButtonProps) {
+  const {
+    title, onPress, variant = 'solid', size = 'md', destructive, disabled, fullWidth, loading, className, ...rest
+  } = props;
+  const corner = cutCorner(props.cut);
+  if (corner) {
+    const { tone, preset, accent, glow, rounded = true } = props as CutButtonOptions;
+    return (
+      <CutButton
+        title={title}
+        look={variant}
+        tone={cutTone({ tone, preset, accent, destructive })}
+        size={size}
+        corner={corner}
+        rounded={rounded}
+        glow={glow}
+        disabled={disabled}
+        loading={loading}
+        fullWidth={fullWidth}
+        onPress={onPress}
+        className={className}
+        aria-label={props['aria-label']}
+        accessibilityHint={props.accessibilityHint}
+      />
+    );
+  }
   const off = !!(disabled || loading);
-  const s = button({ look, size, disabled: off, fullWidth });
-  // cta labels read the on-cta token (mono black in light, night after dark), not the tone table.
-  const labelClass = s.label({ className: off ? undefined : variant === 'cta' ? 'text-on-cta' : labelTone(look, tone) });
-  const content = (
-    <>
-      {loading ? (
-        // ActivityIndicator takes a colour prop, not a class: the label colour on this face.
-        <ActivityIndicator size="small" color={look === 'solid' && !off ? toneHex(tone).on : undefined} />
-      ) : null}
-      <Text className={labelClass}>{title}</Text>
-    </>
-  );
+  // Loading keeps its look (the action is still the one being taken); disabled drops to the unavailable face.
+  const look = lookClasses(variant, { disabled: !!disabled, destructive });
+  const width = fullWidth ? 'w-full self-auto' : 'self-start';
   return (
     <PressScale
       onPress={off ? undefined : () => { haptics.tap(); onPress?.(); }}
       aria-disabled={off}
+      aria-busy={loading || undefined}
+      aria-label={rest['aria-label']}
+      accessibilityHint={rest.accessibilityHint}
       accessibilityState={{ disabled: off }}
-      className={s.root({ className: `${rounded ? 'rounded-soft' : ''} ${className ?? ''}` })}
+      className={`${CONTROL_BASE} ${CONTROL_HEIGHT[size]} ${CONTROL_PAD[size]} ${look.face} ${width} ${className ?? ''}`}
       outerClassName={fullWidth ? 'w-full' : outerLayout(className)}
-      {...a11y}
     >
-      {look === 'ghost' ? (
-        <>
-          <View aria-hidden className={s.tint({ className: TONE_CLASSES[tone].soft })} />
-          {content}
-        </>
-      ) : (
-        <CornerCutFrame
-          radius={rounded ? ROUND_RADIUS : 0}
-          tone={off ? DISABLED_FRAME_TONE : frameTone(look, tone)}
-          variant={off || look === 'outline' ? 'outline' : 'solid'}
-          corner={corner}
-          cut={CUT_FACE[size].cut}
-          depth={off ? 0 : 4}
-          glow={off ? false : glow}
-          className={`flex-row items-center justify-center gap-2 ${CUT_FACE[size].className}`}
-        >
-          {content}
-        </CornerCutFrame>
-      )}
+      {loading ? <ControlSpinner role={disabled ? 'text-muted' : labelRole(variant, destructive)} /> : null}
+      <Text
+        className={`font-display tracking-wide ${CONTROL_LABEL[size]} ${look.label} ${fullWidth ? 'min-w-0 shrink whitespace-normal text-center' : 'whitespace-nowrap'}`}
+      >
+        {title}
+      </Text>
     </PressScale>
   );
+}
+
+/** The colour role of a label, so a spinner beside it matches. */
+export function labelRole(variant: ButtonVariant, destructive?: boolean): SpinnerRole {
+  if (variant === 'solid') return destructive ? 'on-danger' : 'on-cta';
+  return destructive ? 'danger' : 'text';
 }

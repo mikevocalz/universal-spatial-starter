@@ -5,6 +5,19 @@ import { ChevronLeft, ChevronRight } from './icons';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { calendarDateToLocalDate, calendarMonthMatrix, calendarMonthTitle, isCalendarDayAllowed, localCalendarDate, startOfCalendarMonth, stepCalendarMonth, WEEKDAY_INITIALS } from './calendar-date';
 import { calendarBounds, type CalendarDatePickerProps } from './CalendarDatePicker.types';
+import { FOCUS_RING } from './control-look';
+
+/**
+ * A day cell: a 44px target on the control radius with a 1px edge on every
+ * state, so selecting or reaching today never shifts the grid. Selected is
+ * the accent (selection) fill; today is a `border-strong` ring.
+ */
+function dayCell(selected: boolean, today: boolean, enabled: boolean): { face: string; label: string } {
+  const base = `min-h-11 items-center justify-center rounded-control border transition-colors duration-fast motion-reduce:transition-none ${FOCUS_RING}`;
+  if (selected) return { face: `${base} border-accent bg-accent hover:bg-accent-pressed`, label: 'font-semibold text-on-accent' };
+  const edge = today ? 'border-border-strong' : 'border-transparent';
+  return { face: `${base} ${edge} ${enabled ? 'hover:bg-surface-sunken' : 'cursor-not-allowed opacity-40'}`, label: '' };
+}
 
 /** The shared/web fallback is based on Moyo Learn's existing MiniCalendar.
  * Native iOS and Android resolve their platform forks instead.
@@ -21,7 +34,7 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
   const nextEnabled = !maximumDate || next.slice(0, 7) <= maximumDate.slice(0, 7);
 
   return (
-    <View role="group" aria-label={label} className={'gap-2 rounded-soft border border-border bg-surface-raised p-3 ' + (className ?? '')}>
+    <View role="group" aria-label={label} className={'gap-2 rounded-surface border border-border bg-surface-raised p-3 ' + (className ?? '')}>
       <Text className="text-sm font-medium text-text">{label}</Text>
       <View className="flex-row items-center justify-between">
         <IconButton variant="ghost" size="sm" aria-label="Previous month" icon={<ChevronLeft className="text-text-muted" />} disabled={disabled || !previousEnabled} onPress={() => go(-1)} />
@@ -37,10 +50,11 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
             {week.map(({ date, inMonth }) => {
               const selected = date === value;
               const enabled = !disabled && isCalendarDayAllowed(date, minimumDate, maximumDate);
+              const cell = dayCell(selected, date === today, enabled);
               return (
                 <View key={date} role="cell" className="flex-1">
-                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString()} accessibilityState={{ selected, disabled: !enabled }} disabled={!enabled} onPress={() => { if (enabled && date !== value) onChange(date); }} className={'min-h-11 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-focus ' + (selected ? 'bg-primary' : date === today ? 'border border-border' : '') + (!enabled ? ' opacity-40' : '')}>
-                    <Text className={'text-sm ' + (selected ? 'font-semibold text-on-primary' : inMonth ? 'text-text' : 'text-text-muted')}>{Number(date.slice(-2))}</Text>
+                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString()} accessibilityState={{ selected, disabled: !enabled }} disabled={!enabled} onPress={() => { if (enabled && date !== value) onChange(date); }} className={cell.face}>
+                    <Text className={'text-sm ' + (cell.label || (inMonth ? 'text-text' : 'text-text-muted'))}>{Number(date.slice(-2))}</Text>
                   </Pressable>
                 </View>
               );

@@ -65,8 +65,6 @@ export function Pagination({
           title="Previous"
           variant="outline"
           size="sm"
-          tone={tone}
-          preset={preset}
           disabled={current <= 1}
           onPress={() => onPageChange(current - 1)}
         />
@@ -74,8 +72,6 @@ export function Pagination({
           title="Next"
           variant="outline"
           size="sm"
-          tone={tone}
-          preset={preset}
           disabled={current >= safeCount}
           onPress={() => onPageChange(current + 1)}
         />
