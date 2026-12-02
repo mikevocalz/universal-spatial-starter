@@ -1,0 +1,135 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..014bf1e
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,111 @@
++// swift-tools-version: 6.0
++import PackageDescription
++
++let reactHeaders: [Target.Dependency] = [
++    .product(name: "ReactHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++]
++
++let stripeProducts: [Target.Dependency] = [
++    .product(name: "Stripe", package: "stripe-ios"),
++    .product(name: "StripePaymentSheet", package: "stripe-ios"),
++    .product(name: "StripePayments", package: "stripe-ios"),
++    .product(name: "StripePaymentsUI", package: "stripe-ios"),
++    .product(name: "StripeApplePay", package: "stripe-ios"),
++    .product(name: "StripeFinancialConnections", package: "stripe-ios"),
++]
++
++let package = Package(
++    name: "StripeReactNative",
++    platforms: [.iOS("15.1")],
++    products: [.library(name: "StripeReactNative", targets: ["StripeReactNative"])],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++        .package(url: "https://github.com/stripe/stripe-ios.git", exact: "26.13.0"),
++    ],
++    targets: [
++        // Match the module name used by the existing Objective-C++ compatibility header.
++        .target(
++            name: "stripe_react_native",
++            dependencies: reactHeaders + stripeProducts,
++            path: "ios",
++            sources: [
++                "AddressSheet/AddressSheetUtils.swift",
++                "AddressSheet/AddressSheetView.swift",
++                "ApplePayButtonView.swift",
++                "ApplePayUtils.swift",
++                "ApplePayViewController.swift",
++                "AuBECSDebitFormView.swift",
++                "CardFieldView.swift",
++                "CardFormView.swift",
++                "Checkout/CheckoutConfigurationMapper.swift",
++                "Checkout/CheckoutErrorMapper.swift",
++                "Checkout/CheckoutPaymentElementContainerView.swift",
++                "Checkout/CheckoutSessionSerializer.swift",
++                "Checkout/NativeCheckoutControllerInstance.swift",
++                "ConnectAccountOnboarding/ConnectAccountOnboardingView.swift",
++                "ConnectAccountOnboarding/ConnectAccountOnboardingViewController.swift",
++                "ConnectAccountOnboarding/ConnectAccountOnboardingViewManager.swift",
++                "CustomerSheet/CustomerSessionRequestRegistry.swift",
++                "CustomerSheet/CustomerSheetUtils.swift",
++                "CustomerSheet/ReactNativeCustomerAdapter.swift",
++                "EmbeddedPaymentElementView.swift",
++                "Errors.swift",
++                "FinancialConnections.swift",
++                "Mappers.swift",
++                "NavigationBarView.swift",
++                "PaymentMethodFactory.swift",
++                "PaymentMethodMessagingElementConfig.swift",
++                "PaymentMethodMessagingElementView.swift",
++                "PaymentOptionDisplayData+ReactNative.swift",
++                "PaymentPassFinder.swift",
++                "PaymentSheetAppearance.swift",
++                "PushProvisioning/AddToWalletButtonView.swift",
++                "PushProvisioning/PushProvisioningUtils.swift",
++                "StripeContainerView.swift",
++                "StripeSdkEmitter.swift",
++                "StripeSdkImpl+Checkout.swift",
++                "StripeSdkImpl+CustomerSheet.swift",
++                "StripeSdkImpl+Embedded.swift",
++                "StripeSdkImpl+LinkController.swift",
++                "StripeSdkImpl+PaymentSheet.swift",
++                "StripeSdkImpl.swift",
++                "UIColorExtension.swift"
++            ]
++        ),
++        // Keep generated C++/React imports out of the public umbrella.
++        .target(
++            name: "StripeReactNative",
++            dependencies: reactHeaders + [
++                "stripe_react_native",
++                .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
++            ],
++            path: "ios",
++            sources: [
++                "ConnectAccountOnboarding/ConnectAccountOnboardingViewManager.m",
++                "NewArch/AddToWalletButtonComponentView.mm",
++                "NewArch/AddressSheetViewComponentView.mm",
++                "NewArch/ApplePayButtonComponentView.mm",
++                "NewArch/AuBECSDebitFormComponentView.mm",
++                "NewArch/CardFieldComponentView.mm",
++                "NewArch/CardFormComponentView.mm",
++                "NewArch/CheckoutPaymentElementViewComponentView.mm",
++                "NewArch/EmbeddedPaymentElementViewComponentView.mm",
++                "NewArch/GooglePayButtonComponentView.mm",
++                "NewArch/NavigationBarComponentView.mm",
++                "NewArch/StripeContainerComponentView.mm",
++                "NewArch/StripeNewArchConversions.mm",
++                "PaymentMethodMessagingElementHandler.m",
++                "StripeSdk.mm",
++                "StripeSdkEventEmitterCompat.m"
++            ],
++            publicHeadersPath: "spm-headers",
++            cSettings: [.headerSearchPath("."), .define("RCT_NEW_ARCH_ENABLED", to: "1")],
++            cxxSettings: [.headerSearchPath("."), .define("RCT_NEW_ARCH_ENABLED", to: "1")]
++        ),
++    ],
++    swiftLanguageModes: [.v5],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/ios/spm-headers/StripeReactNative.h b/ios/spm-headers/StripeReactNative.h
+new file mode 100644
+index 0000000..54df5f8
+--- /dev/null
++++ b/ios/spm-headers/StripeReactNative.h
+@@ -0,0 +1 @@
++// The native modules and views are registered through React Native codegen.
+diff --git a/package.json b/package.json
+index 8b7edd8..f8002d7 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,6 @@
+ {
+   "name": "@stripe/stripe-react-native",
++  "swiftpmConfig": { "name": "StripeReactNative" },
+   "version": "0.81.0",
+   "author": "Stripe",
+   "description": "Stripe SDK for React Native",

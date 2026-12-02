@@ -490,3 +490,6 @@ patchedDependencies:
   '@sentry/react-native@8.28.1': patches/@sentry__react-native@8.28.1.patch
   react-native-passkey@3.6.2: patches/react-native-passkey@3.6.2.patch
   react-native-screens@4.30.1: patches/react-native-screens@4.30.1.patch
+  '@fishjam-cloud/react-native-webrtc@0.31.2': patches/@fishjam-cloud__react-native-webrtc@0.31.2.patch
+  react-native-pulsar@1.7.0: patches/react-native-pulsar@1.7.0.patch
+  '@stripe/stripe-react-native@0.81.0': patches/@stripe__stripe-react-native@0.81.0.patch
