@@ -18,7 +18,7 @@ export const bagCopy = {
   removeLine: (title: string) => `Remove ${title} from your bag`,
   summaryHeading: 'Summary',
   subtotal: 'Subtotal',
-  subtotalAfterDiscount: 'Pieces total',
+  subtotalAfterDiscount: 'Total before delivery and tax',
   discount: 'Discount',
   delivery: 'Delivery',
   deliveryValue: 'Priced at checkout from your ZIP code',

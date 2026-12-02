@@ -33,7 +33,7 @@ type OrdersStore = ReturnType<typeof useInstanceStore<State>>;
 type Item = NonNullable<StoreOrder['items']>[number];
 
 const DELIVERED = new Set(['delivered', 'canceled']);
-const SHIPPED = new Set(['partially_fulfilled', 'fulfilled', 'partially_shipped', 'shipped', 'partially_delivered', 'delivered']);
+const RETURNABLE = new Set(['partially_delivered', 'delivered']);
 
 function isUnavailableOrder(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
@@ -44,7 +44,8 @@ function isUnavailableOrder(error: unknown): boolean {
 function inMode(mode: OrdersMode, order: StoreOrder): boolean {
   const status = order.fulfillment_status ?? '';
   if (mode === 'track') return !DELIVERED.has(status) && order.status !== 'canceled';
-  if (mode === 'returns') return SHIPPED.has(status);
+  // A piece can go back once it has arrived.
+  if (mode === 'returns') return RETURNABLE.has(status);
   return true;
 }
 
@@ -228,11 +229,11 @@ function OrderDetail({ row }: { row: Row }) {
     { key: 'status', label: ordersCopy.stripStatus, value: <StatusLine order={order} /> },
     { key: 'placed', label: ordersCopy.stripPlaced, value: <Text className="font-sans text-base tabular-nums lining-nums text-text">{formatDate(order.created_at as string)}</Text> },
     { key: 'total', label: ordersCopy.total, value: <Amount amount={order.total} currency={order.currency_code} className="text-base font-semibold" /> },
-    { key: 'number', label: ordersCopy.stripNumber, value: <Text selectable className="font-sans text-base tabular-nums lining-nums text-text">{String(n)}</Text> },
   ];
   return (
     <View className="gap-6">
-      <Card size="md">
+      <Card size="md" aria-labelledby="order-heading" className="gap-4">
+        <H2 id="order-heading" className="my-0 font-display text-2xl font-semibold text-text">{ordersCopy.order(n)}</H2>
         <DescriptionList className="m-0 flex-row flex-wrap gap-x-8 gap-y-4">
           {facts.map((fact) => (
             <View key={fact.key} className="min-w-24 gap-1">
@@ -335,7 +336,7 @@ function ReturnLines({ order, store }: { order: StoreOrder; store: OrdersStore }
           <View role="listitem" key={item.id} className="gap-4">
             <View className="flex-row flex-wrap items-center gap-3">
               <LineThumbnail handle={item.product_handle} alt="" size="sm" />
-              <View className="min-w-0 flex-1 gap-0.5">
+              <View className="min-w-0 grow basis-40 gap-0.5">
                 <Text className="font-sans text-base text-text">{title}</Text>
                 <Text className="font-sans text-sm tabular-nums lining-nums text-text-muted">
                   {item.variant_title ? `${item.variant_title} · ` : ''}
@@ -378,7 +379,8 @@ function ReturnLines({ order, store }: { order: StoreOrder; store: OrdersStore }
 }
 
 function Shipments({ status }: { status: OrderStatus }) {
-  const shipments = status.fulfillments.filter((f) => !f.canceled_at);
+  // A packed parcel with no tracking says nothing the tracker's current stop does not.
+  const shipments = status.fulfillments.filter((f) => !f.canceled_at && (f.shipped_at || f.delivered_at || f.tracking.length > 0));
   if (shipments.length === 0) return null;
   return (
     <View className="gap-3 border-t border-border pt-4">

@@ -71,13 +71,25 @@ export function CheckoutScreen() {
   );
 }
 
+/**
+ * Below 1024 px the summary opens on its total, with the lines one tap away,
+ * so the first address field is on the first screen; from 1024 px it sits
+ * beside the steps with every line showing.
+ */
 function Summary({ cart }: { cart: StoreCart }) {
   const c = cart.currency_code;
   const shipped = (cart.shipping_methods ?? []).length > 0;
+  const addressed = cart.shipping_address != null;
+  const view = useInstanceStore(() => ({ open: false }));
+  const open = useStore(view, (s) => s.open);
+  const pieces = (cart.items ?? []).reduce((n, item) => n + item.quantity, 0);
   return (
     <SummaryAside labelledBy="checkout-summary-heading">
-      <Block id="checkout-summary" heading={checkoutCopy.summaryHeading} flush>
-        <View role="list" className="gap-3">
+      <Block id="checkout-summary" heading={checkoutCopy.summaryHeading} flush aside={<Amount amount={cart.total} currency={c} className="text-lg font-semibold lg:hidden" />}>
+        <View className="lg:hidden">
+          <ChangeLink label={open ? checkoutCopy.summaryHide : checkoutCopy.summaryShow(pieces)} onPress={() => view.setState({ open: !open })} />
+        </View>
+        <View role="list" className={`gap-3 ${open ? '' : 'hidden lg:flex'}`}>
           {(cart.items ?? []).map((item) => (
             <View role="listitem" key={item.id} className="flex-row items-center gap-3">
               <LineThumbnail handle={item.product_handle} alt="" size="sm" />
@@ -89,13 +101,19 @@ function Summary({ cart }: { cart: StoreCart }) {
             </View>
           ))}
         </View>
-        <View className="border-t border-border pt-3">
+        <View className={`border-t border-border pt-3 ${open ? '' : 'hidden lg:flex'}`}>
           <SummaryRow label={checkoutCopy.subtotal} amount={cart.item_subtotal} currency={c} />
           {cart.discount_total ? <SummaryRow label={checkoutCopy.discount} amount={cart.discount_total} currency={c} negative /> : null}
-          {shipped ? <SummaryRow label={checkoutCopy.delivery} amount={cart.shipping_total} currency={c} /> : <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.deliveryPending} />}
-          <SummaryRow label={checkoutCopy.tax} amount={cart.tax_total} currency={c} />
+          {!shipped ? (
+            <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.deliveryPending} />
+          ) : cart.shipping_total === 0 ? (
+            <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.free} />
+          ) : (
+            <SummaryRow label={checkoutCopy.delivery} amount={cart.shipping_total} currency={c} />
+          )}
+          {addressed ? <SummaryRow label={checkoutCopy.tax} amount={cart.tax_total} currency={c} /> : <SummaryRow label={checkoutCopy.tax} note={checkoutCopy.taxPending} />}
         </View>
-        <View className="border-t border-border pt-3">
+        <View className={`border-t border-border pt-3 ${open ? '' : 'hidden lg:flex'}`}>
           <SummaryRow label={checkoutCopy.total} amount={cart.total} currency={c} strong />
         </View>
       </Block>

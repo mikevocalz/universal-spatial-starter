@@ -35,7 +35,7 @@ export const ordersCopy = {
     pending: 'Being prepared',
     not_fulfilled: 'Being prepared',
     partially_fulfilled: 'Partly on its way',
-    fulfilled: 'Packed for delivery',
+    fulfilled: 'Packed',
     partially_shipped: 'Partly shipped',
     shipped: 'On its way',
     partially_delivered: 'Partly delivered',
@@ -60,18 +60,17 @@ export const ordersCopy = {
   // The order strip on the detail screen.
   stripStatus: 'Status',
   stripPlaced: 'Placed',
-  stripNumber: 'Order number',
   itemsHeading: 'In this order',
   deliveryHeading: 'Delivery',
   // The four-step tracker on Track delivery and the order detail.
   trackerLabel: (n: number | string) => `Delivery progress for order ${n}`,
   trackerSteps: {
-    placed: 'Order placed',
+    placed: 'Being prepared',
     packed: 'Packed',
     shipped: 'On its way',
     delivered: 'Delivered',
   },
-  trackerPlacedNote: 'Your piece is being made or prepared in the workshop.',
+  trackerPlacedNote: 'We are preparing your piece in the workshop.',
   trackerPackedNote: 'Packed and waiting for the carrier.',
   trackerShippedNote: 'With the carrier. The tracking number is below.',
   trackerDeliveredNote: 'Delivered to your address.',
@@ -79,6 +78,6 @@ export const ordersCopy = {
   returnStart: 'Return this piece',
   returnReasonLabel: 'Why are you sending it back? (optional)',
   returnSubmit: 'Request the return',
-  returnCancel: 'Keep it',
+  returnCancel: 'Keep the piece',
   returnPieces: (n: number) => (n === 1 ? '1 piece can be returned' : `${n} pieces can be returned`),
 } as const;
