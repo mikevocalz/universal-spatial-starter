@@ -13,7 +13,7 @@ import { auth } from '../../account/auth-client';
 import { entryPath } from '../../navigation/registry';
 import { commerceClient, setCommerceSignedIn } from '../../storefront/bag';
 import { ordersCopy } from '../../storefront/copy/orders';
-import { Amount, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, TextAction, formatDate } from './parts';
+import { Amount, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, SummaryRow, TextAction, formatDate, materialName } from './parts';
 
 export type OrdersMode = 'orders' | 'track' | 'returns' | 'detail';
 
@@ -206,11 +206,11 @@ function ItemLines({ items, currency, amounts = false }: { items: readonly Item[
     <View role="list" className="gap-3 border-t border-border pt-4">
       {items.map((item) => (
         <View role="listitem" key={item.id} className="flex-row items-center gap-3">
-          <LineThumbnail handle={item.product_handle} alt="" size="sm" />
+          <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" size="sm" />
           <View className="min-w-0 flex-1 gap-0.5">
             <Text className="font-sans text-base text-text">{item.product_title ?? item.title}</Text>
             <Text className="font-sans text-sm tabular-nums lining-nums text-text-muted">
-              {item.variant_title ? `${item.variant_title} · ` : ''}
+              {item.variant_title ? `${materialName(item.variant_title)} · ` : ''}
               {ordersCopy.quantity(item.quantity)}
             </Text>
           </View>
@@ -246,14 +246,48 @@ function OrderDetail({ row }: { row: Row }) {
       <Card size="md" aria-labelledby="order-items-heading" className="gap-4">
         <H2 id="order-items-heading" className="my-0 font-display text-xl font-semibold text-text">{ordersCopy.itemsHeading}</H2>
         <ItemLines items={order.items ?? []} currency={order.currency_code} amounts />
+        <View className="border-t border-border pt-3">
+          <SummaryRow label={ordersCopy.subtotal} amount={order.item_subtotal} currency={order.currency_code} />
+          {order.shipping_total === 0 ? <SummaryRow label={ordersCopy.deliveryCost} note={ordersCopy.free} /> : <SummaryRow label={ordersCopy.deliveryCost} amount={order.shipping_total} currency={order.currency_code} />}
+          <SummaryRow label={ordersCopy.tax} amount={order.tax_total} currency={order.currency_code} />
+        </View>
+        <View className="border-t border-border pt-3">
+          <SummaryRow label={ordersCopy.total} amount={order.total} currency={order.currency_code} strong />
+        </View>
       </Card>
       <Card size="md" aria-labelledby="order-delivery-heading" className="gap-4">
         <H2 id="order-delivery-heading" className="my-0 font-display text-xl font-semibold text-text">{ordersCopy.deliveryHeading}</H2>
+        <DeliveryFacts order={order} />
         <Tracker order={order} status={status} />
         {status ? <Shipments status={status} /> : null}
         {status ? <AfterSales status={status} /> : null}
+        {RETURNABLE.has(order.fulfillment_status ?? '') ? <TextAction href={entryPath('returns')} label={ordersCopy.returnAPiece} /> : null}
       </Card>
     </View>
+  );
+}
+
+/** Where the order goes and how: Medusa's shipping address and the delivery method's name. */
+function DeliveryFacts({ order }: { order: StoreOrder }) {
+  const a = order.shipping_address;
+  const method = order.shipping_methods?.[0]?.name;
+  const where = a ? [`${a.first_name ?? ''} ${a.last_name ?? ''}`.trim(), a.address_1, [a.city, (a.province ?? '').replace(/^us-/i, '').toUpperCase(), a.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
+  if (!where && !method) return null;
+  return (
+    <DescriptionList className="m-0 gap-3">
+      {where ? (
+        <View className="gap-0.5">
+          <DescriptionTerm className="font-sans text-sm text-text-muted">{ordersCopy.deliveringTo}</DescriptionTerm>
+          <DescriptionDetails className="m-0 font-sans text-base text-text">{where}</DescriptionDetails>
+        </View>
+      ) : null}
+      {method ? (
+        <View className="gap-0.5">
+          <DescriptionTerm className="font-sans text-sm text-text-muted">{ordersCopy.deliveryMethod}</DescriptionTerm>
+          <DescriptionDetails className="m-0 font-sans text-base text-text">{method}</DescriptionDetails>
+        </View>
+      ) : null}
+    </DescriptionList>
   );
 }
 
@@ -335,11 +369,11 @@ function ReturnLines({ order, store }: { order: StoreOrder; store: OrdersStore }
         return (
           <View role="listitem" key={item.id} className="gap-4">
             <View className="flex-row flex-wrap items-center gap-3">
-              <LineThumbnail handle={item.product_handle} alt="" size="sm" />
+              <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" size="sm" />
               <View className="min-w-0 grow basis-40 gap-0.5">
                 <Text className="font-sans text-base text-text">{title}</Text>
                 <Text className="font-sans text-sm tabular-nums lining-nums text-text-muted">
-                  {item.variant_title ? `${item.variant_title} · ` : ''}
+                  {item.variant_title ? `${materialName(item.variant_title)} · ` : ''}
                   {left > 0 ? ordersCopy.returnPieces(left) : ordersCopy.quantity(item.quantity)}
                 </Text>
               </View>

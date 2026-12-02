@@ -35,9 +35,11 @@ export const checkoutCopy = {
   stateInvalid: 'Enter the two-letter state, like NY.',
   usOnly: 'ATELIER delivers in the contiguous United States.',
   continueToDelivery: 'Continue to delivery',
+  continueToPayment: 'Continue to payment',
+  deliveryOptionsLabel: 'Choose how it arrives',
 
   deliveryHeading: 'Delivery',
-  deliveryBody: 'Priced for your ZIP code. Choosing one takes you to payment.',
+  deliveryBody: 'Priced for your ZIP code.',
   free: 'Free',
   whiteGloveSlotsHeading: 'Choose a delivery window',
   whiteGloveSlotsBody: (minutes: number) => `We hold the window for ${minutes} minutes while you pay.`,
@@ -48,6 +50,8 @@ export const checkoutCopy = {
   noOptions: 'No delivery option reaches this address. Check the ZIP code, or ask customer care.',
 
   promoHeading: 'Promotion code',
+  promoOpen: 'Add a promotion code',
+  promoClose: 'Close the promotion code',
   promoLabel: 'Code',
   promoApply: 'Apply',
   promoApplied: (code: string) => `${code} applied`,

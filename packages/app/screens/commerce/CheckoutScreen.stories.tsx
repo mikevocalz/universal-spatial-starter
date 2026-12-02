@@ -65,7 +65,7 @@ export const DeliveryStepWithWhiteGlove: Story = {
     checkoutStore.setState({ step: 'delivery', options: SHIPPING_OPTIONS, slots: DELIVERY_SLOTS });
   },
   play: async ({ canvas }) => {
-    const options = canvas.getByRole('radiogroup', { name: checkoutCopy.deliveryHeading });
+    const options = canvas.getByRole('radiogroup', { name: checkoutCopy.deliveryOptionsLabel });
     const [parcel, whiteGlove] = SHIPPING_OPTIONS;
     const parcelRow = canvas.getByRole('radio', { name: new RegExp(parcel!.name) });
     const whiteGloveRow = canvas.getByRole('radio', { name: new RegExp(whiteGlove!.name) });

@@ -41,7 +41,7 @@ export const WithLines: Story = {
     await expect(lines).toHaveLength(BAG_LINES.length);
     for (const [i, line] of BAG_LINES.entries()) {
       await expect(lines[i]).toHaveTextContent(line.title);
-      await expect(lines[i]).toHaveTextContent(`${bagCopy.materialLabel}: ${line.variant}`);
+      await expect(lines[i]).toHaveTextContent(line.variant);
       await expect(canvas.getByRole('button', { name: bagCopy.removeLine(line.title) })).toBeVisible();
     }
     await expect(lines[0]).toHaveTextContent('$3,495');

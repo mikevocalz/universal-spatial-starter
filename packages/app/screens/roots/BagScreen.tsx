@@ -6,7 +6,7 @@ import { entryPath } from '../../navigation/registry';
 import { bagStore, useBag } from '../../storefront/bag';
 import { bagCopy } from '../../storefront/copy/bag';
 import { QuantityStepper } from '../../storefront/parts';
-import { ActionLink, Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, SummaryAside, SummaryRow } from '../commerce/parts';
+import { ActionLink, Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, SummaryAside, SummaryRow, amountText, materialName } from '../commerce/parts';
 
 /**
  * The bag behind the header action: the Medusa cart this device holds
@@ -80,17 +80,16 @@ function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string
   const { setQuantity, remove } = bagStore.getState();
   return (
     <View role="listitem" className="flex-row gap-4 border-b border-border py-5 md:gap-6">
-      <LineThumbnail handle={item.product_handle} alt="" />
+      <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" />
       <View className="min-w-0 flex-1 gap-2">
         <View className="flex-row items-baseline justify-between gap-4">
           <Text className="min-w-0 flex-1 font-display text-lg font-semibold text-text">{title}</Text>
-          <Amount amount={item.total ?? item.subtotal} currency={currency} className="text-lg" />
+          <View className="items-end">
+            <Amount amount={item.total ?? item.subtotal} currency={currency} className="text-lg" />
+            {item.quantity > 1 ? <Text className="font-sans text-sm tabular-nums lining-nums text-text-muted">{bagCopy.unitPrice(amountText(item.unit_price, currency))}</Text> : null}
+          </View>
         </View>
-        {item.variant_title ? (
-          <Text className="font-sans text-base text-text-muted">
-            {bagCopy.materialLabel}: {item.variant_title}
-          </Text>
-        ) : null}
+        {item.variant_title ? <Text className="font-sans text-base text-text-muted">{materialName(item.variant_title)}</Text> : null}
         <View className="flex-row flex-wrap items-center justify-between gap-3 pt-1">
           <QuantityStepper quantity={item.quantity} label={title} onChange={(next) => void setQuantity(item.id, next)} />
           <ChangeLink label={bagCopy.remove} accessibilityLabel={bagCopy.removeLine(title)} onPress={() => void remove(item.id)} />

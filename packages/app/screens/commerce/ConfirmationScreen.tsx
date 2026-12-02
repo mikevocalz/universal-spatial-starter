@@ -7,7 +7,7 @@ import { entryPath } from '../../navigation/registry';
 import { bagStore, restoreBag } from '../../storefront/bag';
 import { checkoutStore, restoreCheckout, useCheckout } from '../../storefront/checkout';
 import { checkoutCopy } from '../../storefront/copy/checkout';
-import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, StateBlock, SummaryRow, TextAction } from './parts';
+import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, StateBlock, SummaryRow, TextAction, materialName } from './parts';
 
 /**
  * After the order: its number, where the confirmation went, what was bought
@@ -60,10 +60,10 @@ export function ConfirmationScreen() {
         <View role="list" aria-label={checkoutCopy.confirmedItems} className="gap-3 border-t border-border pt-4">
           {(order.items ?? []).map((item) => (
             <View role="listitem" key={item.id} className="flex-row items-center gap-3">
-              <LineThumbnail handle={item.product_handle} alt="" size="sm" />
+              <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" size="sm" />
               <Text className="min-w-0 flex-1 font-sans text-base text-text">
                 {item.product_title ?? item.title}
-                {item.variant_title ? `, ${item.variant_title}` : ''} × {item.quantity}
+                {item.variant_title ? `, ${materialName(item.variant_title)}` : ''} × {item.quantity}
               </Text>
               <Amount amount={item.total} currency={c} />
             </View>

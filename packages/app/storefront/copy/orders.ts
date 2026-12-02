@@ -62,6 +62,13 @@ export const ordersCopy = {
   stripPlaced: 'Placed',
   itemsHeading: 'In this order',
   deliveryHeading: 'Delivery',
+  deliveringTo: 'Delivering to',
+  deliveryMethod: 'Method',
+  subtotal: 'Subtotal',
+  deliveryCost: 'Delivery',
+  tax: 'Tax',
+  free: 'Free',
+  returnAPiece: 'Return a piece',
   // The four-step tracker on Track delivery and the order detail.
   trackerLabel: (n: number | string) => `Delivery progress for order ${n}`,
   trackerSteps: {

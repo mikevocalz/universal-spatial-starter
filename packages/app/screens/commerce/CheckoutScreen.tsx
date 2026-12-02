@@ -11,7 +11,7 @@ import { checkoutStore, useCheckout } from '../../storefront/checkout';
 import { stripePublishableKey } from '../../storefront/commerce-env';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { addressProblems, toStoreAddress, type AddressForm } from './address';
-import { Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, PressAction, StateBlock, SummaryAside, SummaryRow, amountText, formatDate } from './parts';
+import { Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, PressAction, StateBlock, SummaryAside, SummaryRow, amountText, formatDate, materialName } from './parts';
 import { PaymentForm } from './payment-form';
 
 /** Medusa's built-in test provider; the server refuses it outside local development (apps/medusa/src/api/system-payment-guard.ts). */
@@ -92,10 +92,10 @@ function Summary({ cart }: { cart: StoreCart }) {
         <View role="list" className={`gap-3 ${open ? '' : 'hidden lg:flex'}`}>
           {(cart.items ?? []).map((item) => (
             <View role="listitem" key={item.id} className="flex-row items-center gap-3">
-              <LineThumbnail handle={item.product_handle} alt="" size="sm" />
+              <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" size="sm" />
               <Text className="min-w-0 flex-1 font-sans text-base text-text">
                 {item.product_title ?? item.title}
-                {item.variant_title ? `, ${item.variant_title}` : ''} × {item.quantity}
+                {item.variant_title ? `, ${materialName(item.variant_title)}` : ''} × {item.quantity}
               </Text>
               <Amount amount={item.total} currency={c} />
             </View>
@@ -233,7 +233,7 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
       {options.length === 0 ? <Text className="font-sans text-base text-text">{checkoutCopy.noOptions}</Text> : null}
       {options.length > 0 ? (
         <OptionPicker
-          label={checkoutCopy.deliveryHeading}
+          label={checkoutCopy.deliveryOptionsLabel}
           layout="list"
           value={chosenId ?? undefined}
           disabled={busy}
@@ -249,6 +249,10 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
       ) : null}
       {slots && !slots.available ? <Text className="font-sans text-base text-text-muted">{checkoutCopy.whiteGloveUnavailable(slots.reason)}</Text> : null}
       {isWhiteGlove(chosen) && slots?.available ? <SlotPicker slots={slots.slots} minutes={slots.zone.hold_minutes} heldId={hold?.slot_id ?? slots.hold?.slot_id ?? null} /> : null}
+      {/* Back here through Change, the method Medusa already holds needs a way on: picking the chosen option again does nothing. */}
+      {chosen && !(isWhiteGlove(chosen) && !hold) ? (
+        <Button title={checkoutCopy.continueToPayment} size="lg" fullWidth loading={busy} onPress={() => void checkoutStore.getState().chooseShipping(chosen.id)} />
+      ) : null}
     </PanelBlock>
   );
 }
@@ -286,8 +290,9 @@ function SlotPicker({ slots, minutes, heldId }: { slots: readonly DeliverySlot[]
 }
 
 function PromoBlock({ cart }: { cart: StoreCart }) {
-  const form = useInstanceStore(() => ({ code: '' }));
+  const form = useInstanceStore(() => ({ code: '', open: false }));
   const code = useStore(form, (s) => s.code);
+  const open = useStore(form, (s) => s.open);
   const busy = useBag((s) => s.busy);
   const error = useBag((s) => s.error);
   const applied = (cart.promotions ?? []).filter((p) => p.code && !p.is_automatic);
@@ -309,6 +314,12 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
           <ChangeLink label={checkoutCopy.promoRemove(p.code!)} onPress={() => void bagStore.getState().removePromotion(p.code!).then((ok) => ok && refreshPayment())} />
         </View>
       ))}
+      {applied.length === 0 ? (
+        <View>
+          <ChangeLink label={open ? checkoutCopy.promoClose : checkoutCopy.promoOpen} onPress={() => form.setState({ open: !open })} />
+        </View>
+      ) : null}
+      {open ? (
       <View className="gap-3 md:flex-row md:items-end">
         <View className="md:flex-1">
           <TextField
@@ -324,6 +335,7 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
         </View>
         <Button title={checkoutCopy.promoApply} variant="outline" size="lg" loading={busy} disabled={code.trim() === ''} onPress={() => void apply()} />
       </View>
+      ) : null}
       <ErrorMessage message={error?.kind === 'refused' && code ? error.message : undefined} />
     </PanelBlock>
   );

@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
-import { imageByKey } from '@acme/assets/images';
+import { imageByKey, swatchImage } from '@acme/assets/images';
 import { isImageKey } from '@acme/assets/images/keys';
 import { MOTIF } from '@acme/assets/motif';
 import { Button, Card, EmptyState, LoadingSkeleton } from '@acme/ui';
@@ -11,6 +11,7 @@ import { Aside } from '@acme/ui/html';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
+import { MATERIALS, type Material } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
 import { moneyFromMedusa } from '../../storefront/product-detail';
 
@@ -171,12 +172,46 @@ export function SummaryRow({ label, amount, currency, note, strong = false, nega
   );
 }
 
-/** The bundled 4:5 packshot for a lead product's handle, when the app carries one. */
-export function LineThumbnail({ handle, alt, size = 'md' }: { handle: string | null | undefined; alt: string; size?: 'sm' | 'md' }) {
+const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+
+/**
+ * The catalog material a Medusa line names in `variant_title` ("Ivory
+ * boucle"), matched by name in the shop's material model; null when the
+ * line names something the model does not carry.
+ */
+export function lineMaterial(variantTitle: string | null | undefined): Material | null {
+  if (!variantTitle) return null;
+  const key = fold(variantTitle);
+  return MATERIALS.find((m) => fold(m.name) === key) ?? null;
+}
+
+/** The material's display name ("Ivory bouclé"), or Medusa's own title when the model has no match. */
+export const materialName = (variantTitle: string | null | undefined): string => lineMaterial(variantTitle)?.name ?? variantTitle ?? '';
+
+/**
+ * A line's picture: the bundled 4:5 packshot with the chosen material's
+ * swatch crossing its corner (STORE-CONTRACT §3). A piece with no packshot
+ * shows its material swatch in the 4:5 slot instead, never an empty box.
+ */
+export function LineThumbnail({ handle, variantTitle, alt, size = 'md' }: { handle: string | null | undefined; variantTitle?: string | null; alt: string; size?: 'sm' | 'md' }) {
   const box = size === 'sm' ? 'h-15 w-12' : 'h-25 w-20';
+  const chip = size === 'sm' ? 'w-5 -bottom-1 -right-1' : 'w-8 -bottom-1.5 -right-1.5';
+  const material = lineMaterial(variantTitle);
   const key = `products/${handle ?? ''}-packshot`;
-  if (!isImageKey(key)) return <View aria-hidden className={`${box} shrink-0 rounded-media bg-surface-sunken`} />;
-  return <Photo image={imageByKey(key)} alt={alt} className={`${box} shrink-0 bg-surface-sunken`} sizes={size === 'sm' ? '48px' : '80px'} />;
+  if (!isImageKey(key)) {
+    if (!material) return null;
+    return <Photo image={swatchImage(material.id)} alt="" className={`${box} shrink-0 bg-surface-sunken`} sizes={size === 'sm' ? '48px' : '80px'} />;
+  }
+  return (
+    <View className={`relative ${box} shrink-0`}>
+      <Photo image={imageByKey(key)} alt={alt} className={`${box} bg-surface-sunken`} sizes={size === 'sm' ? '48px' : '80px'} />
+      {material ? (
+        <View aria-hidden className={`absolute ${chip} overflow-hidden rounded-sm border-2 border-bg`}>
+          <Photo image={swatchImage(material.id)} alt="" rounded={false} className="aspect-square w-full" sizes="32px" />
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 /** "Nov 29, 2026". `calendarDay` for a date with no time (a delivery day), read in UTC so it never shifts a day. */
