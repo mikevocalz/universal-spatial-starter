@@ -1,0 +1,5769 @@
+{
+  "base": "http://localhost:3410",
+  "labsBase": "http://localhost:3411",
+  "adminBase": "http://localhost:5174",
+  "startedAt": "2026-12-02T13:42:33.837Z",
+  "captures": [
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/root--signed-in--390--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4271,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/home--signed-in--390--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4271,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/shop--signed-in--390--light.png",
+      "clipped": true,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7606,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search--signed-in--390--light.png",
+      "clipped": true,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7606,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search-query--signed-in--390--light.png",
+      "clipped": true,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7606,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2394,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product-configure--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom-room--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3641,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/wishlist--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/bag--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1641,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2799,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout-confirm-order--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/orders--signed-in--390--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/order-detail--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/track--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/returns--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2108,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-in--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account",
+        "Sign in"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2108,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-up--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Create an account | ATELIER",
+      "h1": [
+        "Create an account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1619,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-forgot-password--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Reset password | ATELIER",
+      "h1": [
+        "Reset password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-reset-password--signed-in--390--light.png",
+      "clipped": false,
+      "title": "New password | ATELIER",
+      "h1": [
+        "New password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-verify-email--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Check your email | ATELIER",
+      "h1": [
+        "Check your email"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-privacy--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Analytics and privacy | ATELIER",
+      "h1": [
+        "Analytics and privacy"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2141,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Membership | ATELIER",
+      "h1": [
+        "Membership"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership-plans--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Studio+ | ATELIER",
+      "h1": [
+        "Studio+"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2261,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-square--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Square merchant connection | ATELIER",
+      "h1": [
+        "Square merchant connection"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/conversation_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox-conversation--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/notifications--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Notifications | ATELIER",
+      "h1": [
+        "Notifications"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultations--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/consultation_ui_sweep_missing/call",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultation-call--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Video call | ATELIER",
+      "h1": [
+        "Video call"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/spaces--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Spaces | ATELIER",
+      "h1": [
+        "Studio"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/space_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/space-detail--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/native--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Native Workspace | ATELIER",
+      "h1": [
+        "Native Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1748,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/hybrid--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Hybrid Rive | ATELIER",
+      "h1": [
+        "Hybrid Rive"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1846,
+      "consoleErrors": []
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/game--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Game Workspace | ATELIER",
+      "h1": [
+        "Game Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2127,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/immersive--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1754,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/before/not-found--signed-in--390--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4271,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/root--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4271,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/home--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4271,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/shop--signed-in--390--dark.png",
+      "clipped": true,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7606,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search--signed-in--390--dark.png",
+      "clipped": true,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7606,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search-query--signed-in--390--dark.png",
+      "clipped": true,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7606,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2394,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product-configure--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom-room--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3641,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/wishlist--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2183,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/bag--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1761,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2919,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout-confirm-order--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/orders--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/order-detail--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/track--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/returns--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2108,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-in--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account",
+        "Sign in"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2108,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-up--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Create an account | ATELIER",
+      "h1": [
+        "Create an account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1619,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-forgot-password--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Reset password | ATELIER",
+      "h1": [
+        "Reset password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-reset-password--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "New password | ATELIER",
+      "h1": [
+        "New password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-verify-email--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Check your email | ATELIER",
+      "h1": [
+        "Check your email"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-privacy--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Analytics and privacy | ATELIER",
+      "h1": [
+        "Analytics and privacy"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2141,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Membership | ATELIER",
+      "h1": [
+        "Membership"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership-plans--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Studio+ | ATELIER",
+      "h1": [
+        "Studio+"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2261,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-square--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Square merchant connection | ATELIER",
+      "h1": [
+        "Square merchant connection"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/conversation_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox-conversation--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/notifications--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Notifications | ATELIER",
+      "h1": [
+        "Notifications"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultations--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/consultation_ui_sweep_missing/call",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultation-call--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Video call | ATELIER",
+      "h1": [
+        "Video call"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/spaces--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Spaces | ATELIER",
+      "h1": [
+        "Studio"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/space_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/space-detail--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/native--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Native Workspace | ATELIER",
+      "h1": [
+        "Native Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1868,
+      "consoleErrors": []
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/hybrid--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Hybrid Rive | ATELIER",
+      "h1": [
+        "Hybrid Rive"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1846,
+      "consoleErrors": []
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/game--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Game Workspace | ATELIER",
+      "h1": [
+        "Game Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2127,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/immersive--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1754,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/before/not-found--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4271,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/root--signed-in--768--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3104,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/home--signed-in--768--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3104,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/shop--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4264,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4264,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search-query--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4264,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2479,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product-configure--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom-room--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4975,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/wishlist--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/bag--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1624,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2722,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout-confirm-order--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/orders--signed-in--768--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/order-detail--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/track--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/returns--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1889,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-in--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account",
+        "Sign in"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1889,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-up--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Create an account | ATELIER",
+      "h1": [
+        "Create an account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-forgot-password--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Reset password | ATELIER",
+      "h1": [
+        "Reset password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-reset-password--signed-in--768--light.png",
+      "clipped": false,
+      "title": "New password | ATELIER",
+      "h1": [
+        "New password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-verify-email--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Check your email | ATELIER",
+      "h1": [
+        "Check your email"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-privacy--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Analytics and privacy | ATELIER",
+      "h1": [
+        "Analytics and privacy"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1892,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Membership | ATELIER",
+      "h1": [
+        "Membership"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership-plans--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Studio+ | ATELIER",
+      "h1": [
+        "Studio+"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1688,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-square--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Square merchant connection | ATELIER",
+      "h1": [
+        "Square merchant connection"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/conversation_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox-conversation--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/notifications--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Notifications | ATELIER",
+      "h1": [
+        "Notifications"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultations--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/consultation_ui_sweep_missing/call",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultation-call--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Video call | ATELIER",
+      "h1": [
+        "Video call"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/spaces--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Spaces | ATELIER",
+      "h1": [
+        "Studio"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/space_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/space-detail--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/native--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Native Workspace | ATELIER",
+      "h1": [
+        "Native Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1772,
+      "consoleErrors": []
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/hybrid--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Hybrid Rive | ATELIER",
+      "h1": [
+        "Hybrid Rive"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/game--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Game Workspace | ATELIER",
+      "h1": [
+        "Game Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2025,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/immersive--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/before/not-found--signed-in--768--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3104,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/root--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3104,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/home--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3104,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/shop--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4264,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4264,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search-query--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4264,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2479,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product-configure--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom-room--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4975,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/wishlist--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/bag--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1624,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2722,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout-confirm-order--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/orders--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/order-detail--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/track--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/returns--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1889,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-in--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account",
+        "Sign in"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1889,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-up--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Create an account | ATELIER",
+      "h1": [
+        "Create an account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-forgot-password--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Reset password | ATELIER",
+      "h1": [
+        "Reset password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-reset-password--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "New password | ATELIER",
+      "h1": [
+        "New password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-verify-email--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Check your email | ATELIER",
+      "h1": [
+        "Check your email"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-privacy--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Analytics and privacy | ATELIER",
+      "h1": [
+        "Analytics and privacy"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1892,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Membership | ATELIER",
+      "h1": [
+        "Membership"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership-plans--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Studio+ | ATELIER",
+      "h1": [
+        "Studio+"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1688,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-square--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Square merchant connection | ATELIER",
+      "h1": [
+        "Square merchant connection"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/conversation_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox-conversation--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/notifications--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Notifications | ATELIER",
+      "h1": [
+        "Notifications"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultations--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/consultation_ui_sweep_missing/call",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultation-call--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Video call | ATELIER",
+      "h1": [
+        "Video call"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/spaces--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Spaces | ATELIER",
+      "h1": [
+        "Studio"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/space_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/space-detail--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/native--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Native Workspace | ATELIER",
+      "h1": [
+        "Native Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1772,
+      "consoleErrors": []
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/hybrid--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Hybrid Rive | ATELIER",
+      "h1": [
+        "Hybrid Rive"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/game--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Game Workspace | ATELIER",
+      "h1": [
+        "Game Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2025,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/immersive--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/before/not-found--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3104,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/root--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3192,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/home--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3192,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/shop--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3005,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3005,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search-query--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3005,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1535,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product-configure--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom-room--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4376,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/wishlist--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/bag--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2131,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout-confirm-order--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/orders--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/order-detail--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/track--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/returns--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
+    },
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-in--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account",
+        "Sign in"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1689,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-up--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Create an account | ATELIER",
+      "h1": [
+        "Create an account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1330,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-forgot-password--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Reset password | ATELIER",
+      "h1": [
+        "Reset password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-reset-password--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "New password | ATELIER",
+      "h1": [
+        "New password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-verify-email--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Check your email | ATELIER",
+      "h1": [
+        "Check your email"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-privacy--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Analytics and privacy | ATELIER",
+      "h1": [
+        "Analytics and privacy"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1692,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Membership | ATELIER",
+      "h1": [
+        "Membership"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership-plans--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Studio+ | ATELIER",
+      "h1": [
+        "Studio+"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1488,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-square--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Square merchant connection | ATELIER",
+      "h1": [
+        "Square merchant connection"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/conversation_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox-conversation--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/notifications--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Notifications | ATELIER",
+      "h1": [
+        "Notifications"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultations--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/consultation_ui_sweep_missing/call",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultation-call--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Video call | ATELIER",
+      "h1": [
+        "Video call"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/spaces--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Spaces | ATELIER",
+      "h1": [
+        "Studio"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/space_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/space-detail--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/native--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Native Workspace | ATELIER",
+      "h1": [
+        "Native Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1572,
+      "consoleErrors": []
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/hybrid--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Hybrid Rive | ATELIER",
+      "h1": [
+        "Hybrid Rive"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/game--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Game Workspace | ATELIER",
+      "h1": [
+        "Game Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/immersive--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1413,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/before/not-found--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3192,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/root--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3192,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/home--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3192,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/shop--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3005,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3005,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/search-query--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3005,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1535,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/product-configure--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/showroom-room--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4376,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/wishlist--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/bag--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2131,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/checkout-confirm-order--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/orders--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/order-detail--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/track--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/returns--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1689,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-in--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Account | ATELIER",
+      "h1": [
+        "Account",
+        "Sign in"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1689,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-sign-up--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Create an account | ATELIER",
+      "h1": [
+        "Create an account"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1330,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-forgot-password--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Reset password | ATELIER",
+      "h1": [
+        "Reset password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-reset-password--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "New password | ATELIER",
+      "h1": [
+        "New password"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-verify-email--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Check your email | ATELIER",
+      "h1": [
+        "Check your email"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-privacy--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Analytics and privacy | ATELIER",
+      "h1": [
+        "Analytics and privacy"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1692,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Membership | ATELIER",
+      "h1": [
+        "Membership"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-membership-plans--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Studio+ | ATELIER",
+      "h1": [
+        "Studio+"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1488,
+      "consoleErrors": []
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/account-square--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Square merchant connection | ATELIER",
+      "h1": [
+        "Square merchant connection"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/conversation_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/inbox-conversation--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/notifications--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Notifications | ATELIER",
+      "h1": [
+        "Notifications"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultations--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/consultation_ui_sweep_missing/call",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/consultation-call--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Video call | ATELIER",
+      "h1": [
+        "Video call"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/spaces--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Spaces | ATELIER",
+      "h1": [
+        "Studio"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/space_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/space-detail--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/native--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Native Workspace | ATELIER",
+      "h1": [
+        "Native Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1572,
+      "consoleErrors": []
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/hybrid--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Hybrid Rive | ATELIER",
+      "h1": [
+        "Hybrid Rive"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/game--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Game Workspace | ATELIER",
+      "h1": [
+        "Game Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/immersive--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1413,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/before/not-found--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3192,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "dashboard-overview",
+      "pattern": "admin overview",
+      "path": "/admin",
+      "state": "staff",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-overview--staff--390--light.png",
+      "clipped": false,
+      "title": "Dashboard - Payload",
+      "h1": [],
+      "main": 0,
+      "nav": 2,
+      "overflowX": false,
+      "height": 2049,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-collection-products",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/products",
+      "state": "staff",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-collection-products--staff--390--light.png",
+      "clipped": false,
+      "title": "Products - Payload",
+      "h1": [
+        "Products"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 873,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-document-product",
+      "pattern": "admin document edit",
+      "path": "/admin/collections/products/1",
+      "state": "staff",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-document-product--staff--390--light.png",
+      "clipped": false,
+      "title": "Editing - Product - Payload",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 4628,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-media",
+      "pattern": "admin media",
+      "path": "/admin/collections/media",
+      "state": "staff",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-media--staff--390--light.png",
+      "clipped": false,
+      "title": "Media - Payload",
+      "h1": [
+        "Media"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 957,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-showroom-rooms",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/showroom-rooms",
+      "state": "staff",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-showroom-rooms--staff--390--light.png",
+      "clipped": false,
+      "title": "Showroom rooms - Payload",
+      "h1": [
+        "Showroom rooms"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 844,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-consultation-slots",
+      "pattern": "admin ConsultationCalendar",
+      "path": "/admin/collections/consultation-slots",
+      "state": "staff",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-consultation-slots--staff--390--light.png",
+      "clipped": false,
+      "title": "Consultation Slots - Payload",
+      "h1": [
+        "Consultation Slots"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 844,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-account",
+      "pattern": "admin account",
+      "path": "/admin/account",
+      "state": "staff",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-account--staff--390--light.png",
+      "clipped": false,
+      "title": "Account - Payload",
+      "h1": [
+        "ui-sweep-staff@atelier.local"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1202,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-overview",
+      "pattern": "admin overview",
+      "path": "/admin",
+      "state": "staff",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-overview--staff--390--dark.png",
+      "clipped": false,
+      "title": "Dashboard - Payload",
+      "h1": [],
+      "main": 0,
+      "nav": 2,
+      "overflowX": false,
+      "height": 2049,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-collection-products",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/products",
+      "state": "staff",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-collection-products--staff--390--dark.png",
+      "clipped": false,
+      "title": "Products - Payload",
+      "h1": [
+        "Products"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 873,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-document-product",
+      "pattern": "admin document edit",
+      "path": "/admin/collections/products/1",
+      "state": "staff",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-document-product--staff--390--dark.png",
+      "clipped": false,
+      "title": "Editing - Product - Payload",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 4628,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-media",
+      "pattern": "admin media",
+      "path": "/admin/collections/media",
+      "state": "staff",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-media--staff--390--dark.png",
+      "clipped": false,
+      "title": "Media - Payload",
+      "h1": [
+        "Media"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 957,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-showroom-rooms",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/showroom-rooms",
+      "state": "staff",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-showroom-rooms--staff--390--dark.png",
+      "clipped": false,
+      "title": "Showroom rooms - Payload",
+      "h1": [
+        "Showroom rooms"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 844,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-consultation-slots",
+      "pattern": "admin ConsultationCalendar",
+      "path": "/admin/collections/consultation-slots",
+      "state": "staff",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-consultation-slots--staff--390--dark.png",
+      "clipped": false,
+      "title": "Consultation Slots - Payload",
+      "h1": [
+        "Consultation Slots"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 844,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-account",
+      "pattern": "admin account",
+      "path": "/admin/account",
+      "state": "staff",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-account--staff--390--dark.png",
+      "clipped": false,
+      "title": "Account - Payload",
+      "h1": [
+        "ui-sweep-staff@atelier.local"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1202,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-overview",
+      "pattern": "admin overview",
+      "path": "/admin",
+      "state": "staff",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-overview--staff--768--light.png",
+      "clipped": false,
+      "title": "Dashboard - Payload",
+      "h1": [],
+      "main": 0,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1151,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-collection-products",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/products",
+      "state": "staff",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-collection-products--staff--768--light.png",
+      "clipped": false,
+      "title": "Products - Payload",
+      "h1": [
+        "Products"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-document-product",
+      "pattern": "admin document edit",
+      "path": "/admin/collections/products/1",
+      "state": "staff",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-document-product--staff--768--light.png",
+      "clipped": false,
+      "title": "Editing - Product - Payload",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 4460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-media",
+      "pattern": "admin media",
+      "path": "/admin/collections/media",
+      "state": "staff",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-media--staff--768--light.png",
+      "clipped": false,
+      "title": "Media - Payload",
+      "h1": [
+        "Media"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-showroom-rooms",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/showroom-rooms",
+      "state": "staff",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-showroom-rooms--staff--768--light.png",
+      "clipped": false,
+      "title": "Showroom rooms - Payload",
+      "h1": [
+        "Showroom rooms"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-consultation-slots",
+      "pattern": "admin ConsultationCalendar",
+      "path": "/admin/collections/consultation-slots",
+      "state": "staff",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-consultation-slots--staff--768--light.png",
+      "clipped": false,
+      "title": "Consultation Slots - Payload",
+      "h1": [
+        "Consultation Slots"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-account",
+      "pattern": "admin account",
+      "path": "/admin/account",
+      "state": "staff",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-account--staff--768--light.png",
+      "clipped": false,
+      "title": "Account - Payload",
+      "h1": [
+        "ui-sweep-staff@atelier.local"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1178,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-overview",
+      "pattern": "admin overview",
+      "path": "/admin",
+      "state": "staff",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-overview--staff--768--dark.png",
+      "clipped": false,
+      "title": "Dashboard - Payload",
+      "h1": [],
+      "main": 0,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1151,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-collection-products",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/products",
+      "state": "staff",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-collection-products--staff--768--dark.png",
+      "clipped": false,
+      "title": "Products - Payload",
+      "h1": [
+        "Products"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-document-product",
+      "pattern": "admin document edit",
+      "path": "/admin/collections/products/1",
+      "state": "staff",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-document-product--staff--768--dark.png",
+      "clipped": false,
+      "title": "Editing - Product - Payload",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 4460,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-media",
+      "pattern": "admin media",
+      "path": "/admin/collections/media",
+      "state": "staff",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-media--staff--768--dark.png",
+      "clipped": false,
+      "title": "Media - Payload",
+      "h1": [
+        "Media"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-showroom-rooms",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/showroom-rooms",
+      "state": "staff",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-showroom-rooms--staff--768--dark.png",
+      "clipped": false,
+      "title": "Showroom rooms - Payload",
+      "h1": [
+        "Showroom rooms"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-consultation-slots",
+      "pattern": "admin ConsultationCalendar",
+      "path": "/admin/collections/consultation-slots",
+      "state": "staff",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-consultation-slots--staff--768--dark.png",
+      "clipped": false,
+      "title": "Consultation Slots - Payload",
+      "h1": [
+        "Consultation Slots"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1024,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-account",
+      "pattern": "admin account",
+      "path": "/admin/account",
+      "state": "staff",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-account--staff--768--dark.png",
+      "clipped": false,
+      "title": "Account - Payload",
+      "h1": [
+        "ui-sweep-staff@atelier.local"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1178,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-overview",
+      "pattern": "admin overview",
+      "path": "/admin",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-overview--staff--1440--light.png",
+      "clipped": false,
+      "title": "Dashboard - Payload",
+      "h1": [],
+      "main": 0,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1055,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-collection-products",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/products",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-collection-products--staff--1440--light.png",
+      "clipped": false,
+      "title": "Products - Payload",
+      "h1": [
+        "Products"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-document-product",
+      "pattern": "admin document edit",
+      "path": "/admin/collections/products/1",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-document-product--staff--1440--light.png",
+      "clipped": false,
+      "title": "Editing - Product - Payload",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 3847,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-media",
+      "pattern": "admin media",
+      "path": "/admin/collections/media",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-media--staff--1440--light.png",
+      "clipped": false,
+      "title": "Media - Payload",
+      "h1": [
+        "Media"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-showroom-rooms",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/showroom-rooms",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-showroom-rooms--staff--1440--light.png",
+      "clipped": false,
+      "title": "Showroom rooms - Payload",
+      "h1": [
+        "Showroom rooms"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-consultation-slots",
+      "pattern": "admin ConsultationCalendar",
+      "path": "/admin/collections/consultation-slots",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-consultation-slots--staff--1440--light.png",
+      "clipped": false,
+      "title": "Consultation Slots - Payload",
+      "h1": [
+        "Consultation Slots"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-account",
+      "pattern": "admin account",
+      "path": "/admin/account",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-account--staff--1440--light.png",
+      "clipped": false,
+      "title": "Account - Payload",
+      "h1": [
+        "ui-sweep-staff@atelier.local"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1011,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-overview",
+      "pattern": "admin overview",
+      "path": "/admin",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-overview--staff--1440--dark.png",
+      "clipped": false,
+      "title": "Dashboard - Payload",
+      "h1": [],
+      "main": 0,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1055,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-collection-products",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/products",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-collection-products--staff--1440--dark.png",
+      "clipped": false,
+      "title": "Products - Payload",
+      "h1": [
+        "Products"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-document-product",
+      "pattern": "admin document edit",
+      "path": "/admin/collections/products/1",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-document-product--staff--1440--dark.png",
+      "clipped": false,
+      "title": "Editing - Product - Payload",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 3847,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-media",
+      "pattern": "admin media",
+      "path": "/admin/collections/media",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-media--staff--1440--dark.png",
+      "clipped": false,
+      "title": "Media - Payload",
+      "h1": [
+        "Media"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()",
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ]
+    },
+    {
+      "id": "dashboard-showroom-rooms",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/showroom-rooms",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-showroom-rooms--staff--1440--dark.png",
+      "clipped": false,
+      "title": "Showroom rooms - Payload",
+      "h1": [
+        "Showroom rooms"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-consultation-slots",
+      "pattern": "admin ConsultationCalendar",
+      "path": "/admin/collections/consultation-slots",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-consultation-slots--staff--1440--dark.png",
+      "clipped": false,
+      "title": "Consultation Slots - Payload",
+      "h1": [
+        "Consultation Slots"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 900,
+      "consoleErrors": []
+    },
+    {
+      "id": "dashboard-account",
+      "pattern": "admin account",
+      "path": "/admin/account",
+      "state": "staff",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/before/dashboard-account--staff--1440--dark.png",
+      "clipped": false,
+      "title": "Account - Payload",
+      "h1": [
+        "ui-sweep-staff@atelier.local"
+      ],
+      "main": 1,
+      "nav": 2,
+      "overflowX": false,
+      "height": 1011,
+      "consoleErrors": []
+    }
+  ],
+  "skipped": [],
+  "populate": [
+    {
+      "path": "/products/arc-sofa",
+      "role": "button",
+      "name": "Add to bag",
+      "result": "pressed"
+    },
+    {
+      "path": "/products/form-lounge-chair",
+      "role": "button",
+      "name": "Add to bag",
+      "result": "pressed"
+    },
+    {
+      "path": "/products/form-lounge-chair",
+      "role": "switch",
+      "name": "Save to wishlist",
+      "result": "already on"
+    },
+    {
+      "path": "/products/terra-dining-table",
+      "role": "switch",
+      "name": "Save to wishlist",
+      "result": "already on"
+    }
+  ],
+  "finishedAt": "2026-12-02T14:03:59.859Z"
+}
