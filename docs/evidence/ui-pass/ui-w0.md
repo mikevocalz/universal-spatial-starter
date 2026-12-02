@@ -48,6 +48,7 @@ Credentials for the local shopper and staff accounts are random, stored only in 
 
 ## Screenshots
 
+- All BEFORE captures come from `d4876ef` code (the sweep ran before #116, W1 tokens, merged); the branch was rebased onto #116 afterwards without reshooting.
 - `docs/evidence/ui-pass/visual/before/`: 540 page PNGs, named `<route id>--<state>--<width>--<scheme>.png`, with three manifests (`manifest-signed-out-light.json`, `manifest-signed-out-dark.json`, `manifest-signed-in.json`) recording status, h1, landmarks, overflow and console errors per capture.
 - `docs/evidence/ui-pass/visual/before/storybook/`: 674 story PNGs and `manifest.json`.
 - The full-resolution set is 155 MB, over the 40 MB limit, so the committed set is downscaled: 390-wide captures keep their width, 768 and 1440 captures and Storybook captures are halved, and every PNG is palette-quantised with `pngquant --quality 50-80` (28 MB committed). Full resolution stays at `/Volumes/QNX/work/atelier-ui-w0-visual-full/before/` with the same names.
