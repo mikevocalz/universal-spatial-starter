@@ -57,4 +57,28 @@ export const ordersCopy = {
   exchangesHeading: 'Exchanges',
   exchangeRow: (title: string, n: number) => `${title} × ${n}`,
   exchangeNote: 'To exchange a piece for another material, ask customer care; the exchange then shows here.',
+  // The order strip on the detail screen.
+  stripStatus: 'Status',
+  stripPlaced: 'Placed',
+  stripNumber: 'Order number',
+  itemsHeading: 'In this order',
+  deliveryHeading: 'Delivery',
+  // The four-step tracker on Track delivery and the order detail.
+  trackerLabel: (n: number | string) => `Delivery progress for order ${n}`,
+  trackerSteps: {
+    placed: 'Order placed',
+    packed: 'Packed',
+    shipped: 'On its way',
+    delivered: 'Delivered',
+  },
+  trackerPlacedNote: 'Your piece is being made or prepared in the workshop.',
+  trackerPackedNote: 'Packed and waiting for the carrier.',
+  trackerShippedNote: 'With the carrier. The tracking number is below.',
+  trackerDeliveredNote: 'Delivered to your address.',
+  // Returns: choosing a piece, then an optional reason from Medusa's list.
+  returnStart: 'Return this piece',
+  returnReasonLabel: 'Why are you sending it back? (optional)',
+  returnSubmit: 'Request the return',
+  returnCancel: 'Keep it',
+  returnPieces: (n: number) => (n === 1 ? '1 piece can be returned' : `${n} pieces can be returned`),
 } as const;
