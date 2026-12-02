@@ -33,3 +33,21 @@ No provider account or physical device was used.
 Skills used: vendored codebase-design for the shared driver seam;
 the repository's Kinetrell integration guide for the single-ticker and
 reduced-motion contract; no-ai-slop for evidence/source review.
+
+## Typography merge follow-up
+
+The production module graph also showed repeated imports of the generic
+Tailwind Variants configuration engine for the six typography recipes. Those
+recipes only extend the font-size group. They now give the standard merge
+engine an explicit length hint for the theme's size tokens and restore the
+original tokens after conflict resolution. The selected classes and their
+color precedence do not change.
+
+Differential tests compare **every** theme size against the previous engine,
+including responsive, arbitrary, important, slash and slot overrides.
+With the same local build workaround, this saved another 10,371 bytes on
+`/orders` (294,113 → 283,742), 10,580 on `/game` (329,870 → 319,290),
+and 10,905 on `/showroom/[slug]` (277,197 → 266,292).
+No dependencies, generated browser config or budget limits changed. The
+original 21 routes are still over their limits; the savings are not a claimed
+full gate fix.
