@@ -38,10 +38,10 @@ export const LongBody: Story = {
   ),
 };
 
-/** The white banner stays legible against a dark surface. */
+/** Inside a night scope the banner takes the dark tokens, as the system's dark banners do. */
 export const Dark: Story = {
   render: (args) => (
-    <View className="bg-ink-950 p-4">
+    <View className="scheme-dark bg-bg p-4">
       <NotificationPreview {...args} />
     </View>
   ),

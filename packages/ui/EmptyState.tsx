@@ -9,11 +9,12 @@ import { skylineHeights, withoutTextColour } from './surface-look';
 import { Image, type ImageProps, type SchemeArt } from './Image';
 
 /**
- * The kit's empty state: the icon on a solid tone tile with a depth plate,
- * standing on a small night skyline with a tone street line, then a display
- * title. The page behind it can be light or dark, so the text uses theme
- * tokens; the tile sets its own icon colour. `illustration` swaps the tile
- * and skyline for the caller's art; with neither, the state opens on its title.
+ * The kit's empty state: the icon quiet on a sunken tile, then a display
+ * title and muted copy, all from the semantic tokens so it follows the
+ * scheme. `illustration` or `art` swaps the tile for the caller's art; with
+ * none of them, the state opens on its title. Setting `preset` or `tone`
+ * opts into the labs look: the icon on a solid tone tile with a depth plate,
+ * standing on a small night skyline.
  */
 const emptyState = /*#__PURE__*/ tv({
   slots: {
@@ -27,6 +28,7 @@ const emptyState = /*#__PURE__*/ tv({
     // Plate and face sit offset side by side, not nested, so both take the control radius.
     plate: 'absolute bottom-0 right-0 left-1.5 top-1.5 rounded-control',
     face: 'absolute left-0 top-0 bottom-1.5 right-1.5 items-center justify-center rounded-control border-2 border-ink-950',
+    quiet: 'mb-3 h-16 w-16 items-center justify-center rounded-control bg-surface-sunken',
     title: 'text-center font-display text-xl leading-tight text-text md:text-2xl',
     description: 'max-w-content-form text-center',
     action: 'mt-3 items-center',
@@ -35,8 +37,8 @@ const emptyState = /*#__PURE__*/ tv({
 
 export interface EmptyStateProps {
   /**
-   * The glyph on the tone tile above the skyline. Ignored when `illustration`
-   * is set. With neither, the state starts at its title and leaves no gap.
+   * The glyph on the tile above the title. Ignored when `illustration` or
+   * `art` is set. With neither, the state starts at its title and leaves no gap.
    */
   icon?: React.ReactNode;
   /**
@@ -56,19 +58,20 @@ export interface EmptyStateProps {
   description?: string;
   action?: React.ReactNode;
   className?: string;
-  /** Tile and street colour by preset. Default amber (orange). */
+  /** Labs look: tone tile and skyline coloured by preset. Leave out for the ATELIER face. */
   preset?: Preset;
-  /** Tile colour; overrides the preset. */
+  /** Labs look: tile colour; overrides the preset. Leave out for the ATELIER face. */
   tone?: ControlTone;
 }
 
 export function EmptyState({ icon, illustration, art, title, description, action, className, preset, tone }: EmptyStateProps) {
+  const neon = tone != null || preset != null;
   const toneName = resolveControlTone(tone, preset);
   const t = TONE_CLASSES[toneName];
-  const on = toneName === 'apple' ? 'text-ink-950' : t.onFace;
+  const on = neon ? (toneName === 'apple' ? 'text-ink-950' : t.onFace) : 'text-text-muted';
   const s = emptyState();
-  // The icon sits on a solid face, so its colour comes from the tile: a
-  // caller's `text-text-muted` would vanish on orange.
+  // The tile sets the icon colour (a tone face would swallow a caller's
+  // `text-text-muted`), so any colour class on the icon is replaced.
   const glyph = isValidElement(icon)
     ? cloneElement(icon as ReactElement<{ className?: string }>, {
         className: `${withoutTextColour((icon as ReactElement<{ className?: string }>).props.className)} ${on}`,
@@ -93,6 +96,8 @@ export function EmptyState({ icon, illustration, art, title, description, action
             />
           </View>
         </ScaleIn>
+      ) : icon && !neon ? (
+        <ScaleIn aria-hidden delay={80} className={s.quiet()}>{glyph}</ScaleIn>
       ) : icon ? (
         <ScaleIn aria-hidden delay={80} className={s.mark()}>
           <View className={s.skyline()}>

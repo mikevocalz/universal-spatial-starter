@@ -10,7 +10,7 @@ const meta = {
   title: 'UI/Dialog',
   component: Dialog,
   parameters: {
-    docs: { description: { component: 'Dialog and the neon building-facade modal. NeonBlade: Neon Modal (neon-modal).' } },
+    docs: { description: { component: 'Dialog on the ATELIER face, and the neon building facade for the labs routes.' } },
   },
   args: {
     open: true,
@@ -87,7 +87,7 @@ export const ModalRoundTrip: Story = {
     await userEvent.click(opener);
     const again = await canvas.findByRole('dialog', { name: 'Discard changes?' });
     const close = again.querySelector<HTMLElement>('[aria-label="Close"]');
-    check(close, 'no close control on the sign');
+    check(close, 'no close control in the header');
     await userEvent.click(close);
     await until(() => canvas.queryByRole('dialog') === null, 'the close control did not close the dialog');
   },
@@ -117,105 +117,40 @@ export const SurfaceWithoutActions: Story = {
   ),
 };
 
-/** The neon variant: a building facade with a cornice, a sign band and a stoop. */
-export const Neon: Story = {
-  name: 'Neon (NeonBlade: Neon Modal)',
-  args: { variant: 'neon', preset: 'amber', size: 'md', footerAlign: 'right', animation: 'scale', glow: true, dividers: false, borderBeam: true, beamSpeed: 3 },
-  argTypes: {
-    variant: { control: 'inline-radio', options: ['default', 'neon'] },
-    preset: { control: 'inline-radio', options: ['cobalt', 'amber', 'clay', 'azure'] },
-    size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg', 'xl', 'full'] },
-    footerAlign: { control: 'inline-radio', options: ['left', 'center', 'right', 'between'] },
-    animation: { control: 'inline-radio', options: ['scale', 'slide', 'none'] },
-    dividers: { control: 'boolean' },
-    borderBeam: { control: 'boolean' },
-    beamSpeed: { control: { type: 'range', min: 1, max: 8, step: 0.5 } },
-    beamLength: { control: { type: 'range', min: 1, max: 4, step: 1 } },
-    glowIntensity: { control: 'inline-radio', options: ['none', 'low', 'medium', 'high'] },
-    bgColor: { control: 'color' },
-  },
-  render: (args) => (
-    <View className="p-4">
-      <DialogCard
-        {...args}
-        title="Hold this sofa?"
-        label="Living room, north wall"
-        description="The sofa is held at this price until Friday."
-        onClose={() => {}}
-        actions={
-          <>
-            <Button title="Not now" variant="ghost" onPress={() => {}} />
-            <Button title="Hold sofa" onPress={() => {}} />
-          </>
-        }
-      />
-    </View>
-  ),
-};
-
-/** One facade per preset. */
-export const NeonPresets: Story = {
+/**
+ * Labs only: `variant="neon"`, the night building facade with a cornice, a
+ * sign band and a stoop, in each preset (the first with the border beam), and
+ * `rounded={false}`, the square facade with the overhanging cornice.
+ */
+export const LabsNeon: Story = {
+  name: 'Labs: neon facade (NeonBlade: Neon Modal)',
   render: () => (
     <View className="gap-8 p-4 lg:flex-row lg:flex-wrap">
-      {(['cobalt', 'amber', 'clay', 'azure'] as const).map((preset) => (
+      {(['cobalt', 'amber', 'clay', 'azure'] as const).map((preset, i) => (
         <View key={preset} className="lg:grow lg:basis-[40%]">
           <DialogCard
             variant="neon"
             preset={preset}
             size="sm"
-            title={`Enter ${preset === 'azure' ? 'Azure' : preset[0]!.toUpperCase() + preset.slice(1)}`}
-            description="Your designer joins in two minutes."
-            actions={<Button title="Go" onPress={() => {}} />}
+            borderBeam={i === 0}
+            label="Living room, north wall"
+            title="Hold this sofa?"
+            description="The sofa is held at this price until Friday."
+            onClose={() => {}}
+            actions={<Button title="Hold sofa" cut preset={preset} onPress={() => {}} />}
           />
         </View>
       ))}
+      <View className="lg:grow lg:basis-[40%]">
+        <DialogCard variant="neon" size="sm" rounded={false} title="Square facade" description="rounded={false}: the overhanging cornice." />
+      </View>
     </View>
   ),
 };
 
 /**
- * `<Dialog variant="neon">`, declarative: the button flips `open`. The modal
- * portals to the page, traps focus, closes on Escape and on the scrim.
- */
-export const NeonModalOpen: Story = {
-  name: 'Open neon modal (declarative)',
-  args: { variant: 'neon', preset: 'cobalt', backdropBlur: true, backdropOverlay: true, closeOnBackdrop: true, closeOnEscape: true },
-  argTypes: {
-    preset: { control: 'inline-radio', options: ['cobalt', 'amber', 'clay', 'azure'] },
-  },
-  render: function Render(args) {
-    const store = useInstanceStore(() => ({ open: false }));
-    const open = useStore(store, (s) => s.open);
-    const close = () => store.setState({ open: false });
-    return (
-      <View className="min-h-screen items-start gap-4 bg-ink-950 p-6">
-        <Text className="text-silver-300">Opens the same facade as notify.modal, rendered by a Dialog you control.</Text>
-        <Button cut preset={args.preset} title="Open neon modal" onPress={() => store.setState({ open: true })} />
-        <Dialog
-          {...args}
-          open={open}
-          onClose={close}
-          variant="neon"
-          label="Wall St and Broad"
-          title="Share this room with your designer?"
-          description="They can move pieces, swap fabrics and leave notes on every item."
-          dividers
-          borderBeam
-          actions={
-            <>
-              <Button title="Not now" variant="ghost" onPress={close} />
-              <Button title="Share room" cut preset={args.preset} onPress={close} />
-            </>
-          }
-        />
-      </View>
-    );
-  },
-};
-
-/**
- * The facade surface inline: with actions, without, with a scrollable body
- * that holds a long list, and the labs-only square facade. Dialog has no
+ * The default surface inline: with actions, without, and with a scrollable
+ * body that holds a long list. Dialog has no
  * loading, empty or error state of its own; ConfirmDestructive shows the
  * pending and error states of a confirm.
  */
@@ -238,11 +173,10 @@ export const States: Story = {
       <DialogCard size="sm" title="Care notes" scrollableBody onClose={() => {}}>
         <View className="gap-2">
           {['Vacuum bouclé weekly on low suction.', 'Blot spills; never rub.', 'Turn cushions every month.', 'Keep out of direct afternoon sun.', 'Oak base: a dry cloth only.'].map((line) => (
-            <Text key={line} className="text-silver-300">{line}</Text>
+            <Text key={line} className="text-text-secondary">{line}</Text>
           ))}
         </View>
       </DialogCard>
-      <DialogCard size="sm" rounded={false} title="Labs only" description="rounded={false}: the square facade with the overhanging cornice." />
     </View>
   ),
 };

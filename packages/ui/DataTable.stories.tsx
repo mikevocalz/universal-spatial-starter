@@ -63,10 +63,11 @@ const PROJECT_COLUMNS: ColumnDef<Project, unknown>[] = [
   { accessorKey: 'priority', header: 'Priority', cell: ({ getValue }) => '★'.repeat(Number(getValue())) },
 ];
 
-/** Every option, plus a preset showcase. Hover a row; sort a column; page through. The shell takes the media radius; `corners` only draws on the labs square shell (see LabsSquareShell). */
+/** Labs only: the NeonBlade scoreboard (`surface="night"` with a neon `preset` or `color`), every option plus a preset showcase. The shell takes the media radius; `corners` only draws on the labs square shell (see LabsSquareShell). */
 export const Neon: StoryObj<typeof DataTable<Project>> = {
   args: {
     title: 'Projects board',
+    surface: 'night',
     preset: 'amber',
     striped: true,
     compact: false,
@@ -85,13 +86,13 @@ export const Neon: StoryObj<typeof DataTable<Project>> = {
         <DataTable {...args} data={PROJECTS} columns={PROJECT_COLUMNS} />
       </View>
       <View className="max-w-content-detail gap-6 md:flex-row">
-        <DataTable color="royal" title="Loading" data={PROJECTS} columns={PROJECT_COLUMNS.slice(0, 3)} loading loadingRows={3} className="md:flex-1" />
-        <DataTable color="apple" title="Archived projects" data={[]} columns={PROJECT_COLUMNS.slice(0, 3)} emptyText="No archived projects yet" className="md:flex-1" />
+        <DataTable surface="night" color="royal" title="Loading" data={PROJECTS} columns={PROJECT_COLUMNS.slice(0, 3)} loading loadingRows={3} className="md:flex-1" />
+        <DataTable surface="night" color="apple" title="Archived projects" data={[]} columns={PROJECT_COLUMNS.slice(0, 3)} emptyText="No archived projects yet" className="md:flex-1" />
       </View>
       <View className="max-w-content-detail gap-6 md:flex-row md:flex-wrap">
         {PRESETS.map((d) => (
           <View key={d} className="md:grow md:basis-[40%]">
-            <DataTable preset={d} title={PRESET_NAME[d]} data={PROJECTS.slice(0, 3)} columns={PROJECT_COLUMNS.slice(0, 2)} compact />
+            <DataTable surface="night" preset={d} title={PRESET_NAME[d]} data={PROJECTS.slice(0, 3)} columns={PROJECT_COLUMNS.slice(0, 2)} compact />
           </View>
         ))}
       </View>
@@ -117,7 +118,7 @@ const MEMBER_COLUMNS: ColumnDef<Member, unknown>[] = [
   { accessorKey: 'items', header: 'Items', meta: { priority: 4, align: 'end' } },
 ];
 
-/** The light console face: raised surface, themed type, royal accents. */
+/** The ATELIER face, the default: raised surface, `structure` rules, text-step sort marks, `accent` only on the selected row. */
 export const PageSurface: Story = {
   render: () => (
     <View className="max-w-3xl p-4">
@@ -329,7 +330,7 @@ export const States: Story = {
 export const LabsSquareShell: StoryObj<typeof DataTable<Project>> = {
   render: () => (
     <View className="max-w-content-detail bg-ink-950 p-4">
-      <DataTable rounded={false} corners title="Projects board" data={PROJECTS.slice(0, 4)} columns={PROJECT_COLUMNS} />
+      <DataTable surface="night" preset="amber" rounded={false} corners title="Projects board" data={PROJECTS.slice(0, 4)} columns={PROJECT_COLUMNS} />
     </View>
   ),
 };

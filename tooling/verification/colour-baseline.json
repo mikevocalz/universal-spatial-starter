@@ -1,5 +1,5 @@
 {
-  "total": 99,
+  "total": 98,
   "entries": {
     "apps/storybook/.storybook/manager.ts|hex|colorPrimary: '#1A1C19',": 1,
     "apps/storybook/.storybook/manager.ts|hex|colorSecondary: '#4F6A43',": 1,
@@ -35,7 +35,6 @@
     "packages/spatial/rive/RivePanelFrame.tsx|hex|const RIVE_GROUND = '#16130F';": 1,
     "packages/spatial/showroom/ShowroomScene.tsx|hex|<ViroAmbientLight color=\"#ffffff\" intensity={300} />": 1,
     "packages/spatial/showroom/ShowroomScene.tsx|hex|<ViroDirectionalLight color=\"#fff4e6\" direction={[-0.5, -1, -0.4]} />": 1,
-    "packages/ui/Card.stories.tsx|function|if (color !== 'rgb(0, 4, 28)') throw new Error(`notch heading paints ${color}, want ink-950`);": 1,
     "packages/ui/HolographicTerrain.stories.tsx|hex|/** NeonBlade's own colours (#00ffff on #020a0a, no accent), for comparing against its demo. */": 2,
     "packages/ui/HolographicTerrain.stories.tsx|hex|args: { lineColor: '#00ffff', bgColor: '#020a0a', accentColor: '#00ffff' },": 3,
     "packages/ui/HolographicTerrain.stories.tsx|hex|args: { ...PagePreview.args, lineColor: '#00ffff', bgColor: '#020a0a', accentColor: '#00ffff' },": 3,

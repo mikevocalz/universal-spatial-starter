@@ -23,9 +23,9 @@ const check = /*#__PURE__*/ tv({
   },
   variants: {
     kind: {
-      pass: { icon: 'border-leaf-700 bg-leaf-600 text-white', result: 'text-tone-leaf-text' },
-      fail: { icon: 'border-apple-700 bg-apple-600 text-white', result: 'text-tone-apple-text' },
-      info: { icon: 'border-carolina-700 bg-carolina-600 text-white', result: 'text-tone-carolina-text' },
+      pass: { icon: 'border-success bg-success text-on-success', result: 'text-success' },
+      fail: { icon: 'border-danger bg-danger text-on-danger', result: 'text-danger' },
+      info: { icon: 'border-info bg-info text-on-info', result: 'text-info' },
       pending: { icon: 'border-border bg-surface-sunken text-text-muted', result: 'text-text-muted' },
       unavailable: { icon: 'border-border bg-surface-sunken text-text-muted', result: 'text-text-muted' },
     },

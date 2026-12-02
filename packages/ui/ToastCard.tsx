@@ -4,6 +4,7 @@ import { Pressable, View } from './tw';
 import { Text } from './Text';
 import { Check, Info, LoaderCircle, TriangleAlert, X } from './icons';
 import { TONE_CLASSES, resolveTone, type Preset, type Tone } from './elements/tones';
+import { FOCUS_RING } from './control-look';
 import type { NeonColorInput } from './neon/colors';
 
 /**
@@ -19,7 +20,7 @@ import type { NeonColorInput } from './neon/colors';
  */
 
 /**
- * The neon appearance: a storefront at night. A cornice band in the preset
+ * The neon appearance (labs): a storefront at night. A cornice band in the preset
  * tone caps a night facade, the status icon sits in a lit window, and the
  * title is set in the display face. Status colour stays on the window (info
  * takes the preset tone), so meaning never depends on the preset.
@@ -68,7 +69,11 @@ export interface ToastCardProps extends VariantProps<typeof neonCard> {
   action?: { label: string; onPress: () => void };
   onDismiss?: () => void;
   className?: string;
-  /** The storefront is the only look; kept so older callers compile. */
+  /**
+   * 'default': the ATELIER toast, a raised card on the semantic tokens with
+   * the status in its icon. 'neon': the night storefront card, for the labs
+   * routes; `preset` and `color` style only that look.
+   */
   appearance?: 'default' | 'neon';
   /** neon: colour by preset. Default amber. */
   preset?: Preset;
@@ -76,9 +81,64 @@ export interface ToastCardProps extends VariantProps<typeof neonCard> {
   color?: NeonColorInput | Tone;
 }
 
-/** The kit's storefront card; `appearance` is accepted for older callers and ignored. */
+/** The kit's toast card: the ATELIER face by default, the night storefront with `appearance="neon"`. */
 export function ToastCard(props: ToastCardProps) {
-  return <NeonToastCard {...props} />;
+  return props.appearance === 'neon' ? <NeonToastCard {...props} /> : <PageToastCard {...props} />;
+}
+
+/**
+ * The default face: a raised card at the media radius with a `border`
+ * keyline. The status icon takes the status token (info, success, danger;
+ * warning reads in `text`, since no warning role exists), the title `text`,
+ * the description `text-secondary`. Light and dark come from the tokens.
+ */
+const pageCard = /*#__PURE__*/ tv({
+  slots: {
+    root: 'w-full max-w-content-form self-center flex-row items-start gap-3 rounded-media border border-border bg-surface-raised p-3',
+    icon: 'mt-0.5 shrink-0',
+    body: 'flex-1 gap-0.5 py-0.5',
+    title: 'font-display text-base leading-tight text-text',
+    description: 'text-sm leading-snug text-text-secondary',
+    action: `shrink-0 min-h-9 items-center justify-center rounded-control border border-border-strong bg-surface-raised px-3 py-1.5 hover:bg-surface-sunken active:bg-surface-sunken ${FOCUS_RING}`,
+    actionLabel: 'text-sm font-semibold text-text',
+    close: `h-9 w-9 shrink-0 items-center justify-center rounded-control hover:bg-surface-sunken active:bg-surface-sunken ${FOCUS_RING}`,
+  },
+  variants: {
+    variant: {
+      info: { icon: 'text-info' },
+      success: { icon: 'text-success' },
+      warning: { icon: 'text-text' },
+      error: { icon: 'text-danger' },
+      loading: { icon: 'text-text-muted' },
+    },
+  },
+  defaultVariants: { variant: 'info' },
+});
+
+function PageToastCard({ variant, title, description, action, onDismiss, className }: ToastCardProps) {
+  const s = pageCard({ variant });
+  const Glyph = GLYPH[variant ?? 'info'];
+  return (
+    <View role={variant === 'error' ? 'alert' : 'status'} className={s.root({ className })}>
+      <View aria-hidden className={s.icon()}>
+        <Glyph size={20} />
+      </View>
+      <View className={s.body()}>
+        <Text className={s.title()}>{title}</Text>
+        {description ? <Text className={s.description()}>{description}</Text> : null}
+      </View>
+      {action ? (
+        <Pressable role="button" onPress={action.onPress} className={s.action()}>
+          <Text className={s.actionLabel()} numberOfLines={1}>{action.label}</Text>
+        </Pressable>
+      ) : null}
+      {onDismiss ? (
+        <Pressable role="button" aria-label="Dismiss" onPress={onDismiss} className={s.close()}>
+          <X size={16} className="text-text-muted" />
+        </Pressable>
+      ) : null}
+    </View>
+  );
 }
 
 function NeonToastCard({

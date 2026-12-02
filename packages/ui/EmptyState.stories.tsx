@@ -32,7 +32,7 @@ export const WithAction: Story = {
   },
 };
 
-/** One per preset, with the copy the schedule and staff panes use. */
+/** Labs only: `preset` opts into the tone tile on a night skyline, one per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-2 md:flex-row md:flex-wrap">

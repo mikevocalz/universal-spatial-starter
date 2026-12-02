@@ -28,12 +28,12 @@ export interface NotificationPreviewProps {
 const preview = /*#__PURE__*/ tv(
   {
     slots: {
-      root: 'w-full border border-stone-200 bg-white p-4 shadow-sm',
+      root: 'w-full border border-border bg-surface-raised p-4 shadow-sm',
       header: 'flex-row items-center justify-between gap-2 pb-2',
-      app: 'shrink text-type-caption text-stone-600',
-      time: 'text-type-caption text-stone-600',
-      title: 'text-type-body-strong text-ink-950',
-      body: 'text-type-body text-ink-950',
+      app: 'shrink text-type-caption text-text-muted',
+      time: 'text-type-caption text-text-muted',
+      title: 'text-type-body-strong text-text',
+      body: 'text-type-body text-text',
     },
     variants: {
       rounded: {
@@ -47,9 +47,9 @@ const preview = /*#__PURE__*/ tv(
 );
 
 /**
- * A static picture of an OS notification banner: white face, stone-200
- * keyline, soft corners. It is explicitly not theme-following because it is a
- * picture of a system banner. Screen readers hear it as an image announcing the
+ * A static picture of an OS notification banner: a raised face with a
+ * `border` keyline at the media radius, following the scheme as the system's
+ * own banners do. Screen readers hear it as an image announcing the
  * app, title and body.
  */
 export function NotificationPreview({

@@ -2,21 +2,23 @@ import { SolitoImage } from 'solito/image';
 import { View, Text } from './tw';
 import { initialsOf } from './surface-look';
 import { AVATAR_CLIP_PATH, avatarGradientStops, avatarLook } from './avatar-look';
-import { BracketAvatar, avatarTile } from './Avatar.shared';
+import { BracketAvatar, PlainAvatar, avatarTile } from './Avatar.shared';
 import type { AvatarProps } from './Avatar.types';
 
 /**
- * The kit's avatar. Default look is NeonBlade's data-table user tile: a
- * circle filled edge to edge with the gradient, initials in night ink in the
- * display face; a photo fills the same circle. `rounded={false}` (labs only)
- * swaps the circle for the square tile with its bottom-right corner cut at 45
- * degrees.
+ * The kit's avatar: a circle with initials on the sunken surface, or the
+ * photo (`PlainAvatar`). Labs looks, opt-in: `variant="cornerCut"` (or a
+ * `gradient`) is NeonBlade's data-table user tile, the circle filled with the
+ * gradient and initials in night ink, cut square at the bottom-right with
+ * `rounded={false}`; `variant="bracket"` is the night bracket tile.
  *
  * Web: the cut is a percentage clip-path, so a caller's size class
  * (`md:h-11 md:w-11`) keeps its proportion.
  */
 export function Avatar(props: AvatarProps) {
-  if (avatarLook(props.variant) === 'bracket') return <BracketAvatar {...props} />;
+  const look = avatarLook(props.variant, props.gradient != null);
+  if (look === 'bracket') return <BracketAvatar {...props} />;
+  if (look === 'plain') return <PlainAvatar {...props} />;
   const { name, imageUri, size = 'md', className, gradient, rounded = true } = props;
   const stops = avatarGradientStops(gradient);
   const s = avatarTile({ size });

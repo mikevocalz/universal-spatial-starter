@@ -10,7 +10,7 @@ import { View } from './tw';
 const meta = {
   title: 'UI/Toolbar',
   component: Toolbar,
-  args: { title: 'Repertoire', preset: 'amber' },
+  args: { title: 'Repertoire' },
   argTypes: {
     preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
@@ -26,7 +26,7 @@ export const WithLeadingAndActions: Story = {
   render: (args) => (
     <Toolbar
       {...args}
-      leading={<IconButton icon={<ChevronLeft size={20} className="text-ink-50" />} variant="ghost" aria-label="Back" onPress={() => {}} />}
+      leading={<IconButton icon={<ChevronLeft size={20} className="text-text" />} variant="ghost" aria-label="Back" onPress={() => {}} />}
       actions={
         <>
           <Button title="Filter" variant="ghost" size="sm" onPress={() => {}} />
@@ -44,6 +44,7 @@ export const ActionsOnly: Story = {
   },
 };
 
+/** Labs only: `preset` opts into the night bar with a tone cornice, one per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-4">
@@ -66,7 +67,7 @@ export const States: Story = {
       <Toolbar title="Repertoire" />
       <Toolbar
         title="Repertoire"
-        leading={<IconButton icon={<ChevronLeft size={20} className="text-ink-50" />} variant="ghost" aria-label="Back" onPress={() => {}} />}
+        leading={<IconButton icon={<ChevronLeft size={20} className="text-text" />} variant="ghost" aria-label="Back" onPress={() => {}} />}
         actions={<Button title="Add" size="sm" onPress={() => {}} />}
       />
       <Toolbar actions={<Button title="Done" variant="ghost" size="sm" onPress={() => {}} />} />

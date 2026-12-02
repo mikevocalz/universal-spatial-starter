@@ -74,7 +74,7 @@ export const CustomContent: Story = {
   ),
 };
 
-/** Preset showcase: resting (dashed) and drag-over (solid border, accent glow). */
+/** Labs only: `preset` opts into the night well with a tone border, resting and drag-over (tone glow). ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-4 p-6 md:flex-row md:flex-wrap">

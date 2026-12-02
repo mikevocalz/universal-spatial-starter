@@ -15,7 +15,9 @@ const wave = /*#__PURE__*/ tv({
     street: 'h-0.5 w-full',
   },
   variants: {
-    // Played bars in the tone face, the rest in its deep step, the street in the plate step.
+    // ATELIER: played bars in `text`, the rest on the `border` hairline step, the street in `structure`.
+    quiet: { true: { rest: 'bg-border', played: 'bg-text', street: 'bg-structure' }, false: {} },
+    // Labs: played bars in the tone face, the rest in its deep step, the street in the plate step.
     tone: toneVariants((c) => ({ rest: c.deep, played: c.face, street: c.plate })),
   },
 });
@@ -27,9 +29,9 @@ export interface WaveformProps {
   progress?: number;
   /** Track height in dp. */
   height?: number;
-  /** Colour family. Overrides `preset`. */
+  /** Labs look: tone of the bars; overrides `preset`. Leave out for the ATELIER face. */
   tone?: ControlTone;
-  /** Theme by preset. Default amber (orange). */
+  /** Labs look by preset. Leave out for the ATELIER face. */
   preset?: Preset;
   className?: string;
 }
@@ -37,9 +39,10 @@ export interface WaveformProps {
 /**
  * The bars, drawn as a skyline.
  *
- * Solid, square-ended blocks standing on a street line, the played part in
- * the tone's face and the rest in its deep step, so the playhead reads at a
- * glance without a separate marker. No rounded gradient bars: the kit is
+ * Solid blocks standing on a street line, the played part in `text` and the
+ * rest in `border` (with `tone` or `preset`, the labs look: the tone's face
+ * and its deep step), so the playhead reads at a glance without a separate
+ * marker. No rounded gradient bars: the kit is
  * hard edges and flat colour, and a waveform is exactly the component that
  * slides back to a generic look if it is not held to that.
  *
@@ -48,7 +51,8 @@ export interface WaveformProps {
  * it fills reads as a progress bar, which is a different promise.
  */
 export function Waveform({ levels, progress, height = 48, tone, preset, className }: WaveformProps) {
-  const s = wave({ tone: resolveControlTone(tone, preset) });
+  const neon = tone != null || preset != null;
+  const s = wave({ quiet: !neon, tone: neon ? resolveControlTone(tone, preset) : undefined });
   // Pad from the left so a new recording grows from the right edge, the way a
   // tape moves past a head, rather than stretching from the middle.
   const padded =

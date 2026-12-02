@@ -69,8 +69,8 @@ export const All: StoryObj<{ preset: Preset }> = {
           </Panel>
         </View>
         <View className="gap-4 md:grow md:basis-[40%] md:flex-row">
-          <StatCard className="md:flex-1" label="Orders placed" value="1,284" trend="up" change="+12.4%" changeLabel="vs last week" sparkData={SPARK} preset={preset} />
-          <StatCard className="md:flex-1" label="Avg. chase" value="38" unit="s" trend="down" change="-4.1%" changeLabel="vs last week" sparkData={SPARK_DOWN} color="royal" preset={preset} />
+          <StatCard className="md:flex-1" surface="night" label="Orders placed" value="1,284" trend="up" change="+12.4%" changeLabel="vs last week" sparkData={SPARK} preset={preset} />
+          <StatCard className="md:flex-1" surface="night" label="Avg. chase" value="38" unit="s" trend="down" change="-4.1%" changeLabel="vs last week" sparkData={SPARK_DOWN} color="royal" preset={preset} />
         </View>
         <View className="md:grow md:basis-[40%]">
           <Panel title="Sparklines">

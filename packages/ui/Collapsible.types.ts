@@ -8,8 +8,8 @@ export interface CollapsibleProps {
   onOpenChange: (isOpen: boolean) => void;
   children?: ReactNode;
   className?: string;
-  /** Web: accent bar, chevron and focus colour by preset. Default amber. Native uses the OS disclosure. */
+  /** Web, labs look: night row with a tone bar and chevron, by preset. Leave out for the ATELIER face. Native uses the OS disclosure. */
   preset?: Preset;
-  /** Web: accent tone; overrides the preset. */
+  /** Web, labs look: tone; overrides the preset. */
   tone?: ControlTone;
 }

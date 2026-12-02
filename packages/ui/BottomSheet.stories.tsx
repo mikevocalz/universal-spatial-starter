@@ -49,11 +49,10 @@ export const Open: Story = {
   },
 };
 
-/** No props beyond a title: the Amber facade. Controls switch the preset. */
+/** No props beyond a title: the page face, a raised panel on the semantic tokens. */
 export const Surface: Story = {
-  argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
-  render: (args) => (
-    <SheetSurface title="Session details" preset={args.preset} onClose={() => {}} closeLabel="Close session details">
+  render: () => (
+    <SheetSurface title="Session details" onClose={() => {}} closeLabel="Close session details">
       <Text className="text-base text-text-muted">
         Everything you need for the session, in one place.
       </Text>
@@ -70,13 +69,13 @@ export const SurfaceWithoutTitle: Story = {
   ),
 };
 
-/** The surface in each preset. */
+/** Labs only: `scheme="night"`, the night facade with its tone cornice, in each preset. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-6 md:flex-row md:flex-wrap">
       {PRESETS.map((d) => (
         <View key={d} className="h-56 md:w-96">
-          <SheetSurface title={`${PRESET_NAME[d]} booking`} preset={d} onClose={() => {}} closeLabel="Close booking">
+          <SheetSurface scheme="night" title={`${PRESET_NAME[d]} booking`} preset={d} onClose={() => {}} closeLabel="Close booking">
             <Text className="text-base text-text-muted">Pick a time and a room.</Text>
           </SheetSurface>
         </View>
@@ -86,9 +85,9 @@ export const Presets: Story = {
 };
 
 /**
- * `scheme="system"` follows the page: a white raised face with mono-black
- * text in the light scheme, night after dark. The default `night` keeps the facade
- * dark whatever the OS says. The close label comes from the caller.
+ * `scheme="system"`, the default, spelled out: the face follows the page,
+ * raised white in the light scheme and the dark raised step after dark. The
+ * close label comes from the caller.
  */
 export const SystemScheme: Story = {
   render: () => (
@@ -102,9 +101,9 @@ export const SystemScheme: Story = {
 };
 
 /**
- * The surface inline: populated with an action, a long body that scrolls,
- * and the system scheme. The large-surface radius caps the top corners. A
- * sheet has no loading, empty or error state of its own.
+ * The surface inline on the default page face: populated with an action,
+ * and a long body that scrolls. The large-surface radius caps the top
+ * corners. A sheet has no loading, empty or error state of its own.
  */
 export const States: Story = {
   render: () => (
@@ -116,7 +115,7 @@ export const States: Story = {
         </SheetSurface>
       </View>
       <View className="h-80 lg:w-96">
-        <SheetSurface title="Care notes" scheme="system" onClose={() => {}} closeLabel="Close care notes">
+        <SheetSurface title="Care notes" onClose={() => {}} closeLabel="Close care notes">
           {['Vacuum bouclé weekly on low suction.', 'Blot spills; never rub.', 'Turn cushions every month.', 'Keep out of direct afternoon sun.', 'Oak base: a dry cloth only.', 'Book a clean after a year.'].map((line) => (
             <Text key={line} className="py-1 text-base text-text">{line}</Text>
           ))}

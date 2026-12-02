@@ -20,13 +20,15 @@ import type { Preset } from './preset/presets';
 import { useCallback, type ComponentType, type ReactNode } from 'react';
 
 /**
- * The kit's table. `surface="night"` (default) is NeonBlade's NeonTable as
- * a scoreboard: a solid tone title bar on a darker plate, a night body,
- * cornice corner brackets, and a tone bar that slides along the hovered row.
- * `surface="page"` is the ops console's light face (04-components.md G1): a
- * `surface-raised` body, `border` keylines, `text`/`text-muted` type, tone
- * only on the selection bar and the sort glyph — no glow, no title plate.
- * Ported from NeonBlade UI (MIT, see THIRD-PARTY-NOTICES.md).
+ * The kit's table. The default is the ATELIER face (`surface="page"`, tone
+ * `ink`): a `surface-raised` body in a `border` edge, the header band on
+ * `surface-sunken` over a `structure` rule, `structure` cell rules,
+ * `text`/`text-muted` type, sort glyphs in `text-muted` with the active
+ * column in `text`, and `accent` only on the selected row. A neon `color`
+ * or `preset`, or `surface="night"`, opts into NeonBlade's NeonTable
+ * scoreboard (tone title bar on a plate, night body, cornice brackets, a
+ * tone bar along the hovered row), kept for the labs routes. Ported from
+ * NeonBlade UI (MIT, see THIRD-PARTY-NOTICES.md).
  */
 const dataTable = /*#__PURE__*/ tv({
   slots: {
@@ -88,12 +90,12 @@ const dataTable = /*#__PURE__*/ tv({
       page: {
         root: 'border-border bg-surface-raised',
         titleText: 'text-text',
-        headRow: 'border-border bg-surface-sunken',
+        headRow: 'bg-surface-sunken',
         headCell: 'text-text-muted',
         headLabel: 'text-text-muted',
-        row: 'border-b-border',
+        row: 'border-b-structure',
         cell: 'text-text',
-        divider: 'border-border',
+        divider: 'border-structure',
         emptyText: 'text-text-muted',
         skeleton: 'bg-surface-sunken',
         pager: 'border-border bg-surface-sunken',
@@ -105,6 +107,9 @@ const dataTable = /*#__PURE__*/ tv({
       },
     },
     tone: {
+      // ATELIER: rules in `structure`, sort marks in the text steps, and
+      // `accent` only on the selected row (selection and focus are its jobs).
+      ink: { titleBar: 'bg-surface-sunken', titlePlate: 'bg-structure', headRow: 'border-b-structure', row: 'hover:bg-surface-sunken', rowSelected: 'bg-accent/10', sortGlyph: 'text-text-muted', corner: 'border-structure', titleText: 'text-text' },
       orange: { titleBar: 'bg-orange-500', titlePlate: 'bg-orange-800', headRow: 'border-b-orange-500', row: 'hover:border-l-orange-500 hover:bg-orange-500/10', rowSelected: 'border-l-orange-500 bg-orange-500/10', sortGlyph: 'text-orange-400', corner: 'border-orange-500' },
       royal: { titleBar: 'bg-royal-500', titlePlate: 'bg-royal-800', headRow: 'border-b-royal-500', row: 'hover:border-l-royal-400 hover:bg-royal-500/15', rowSelected: 'border-l-royal-500 bg-royal-500/10', sortGlyph: 'text-royal-300', corner: 'border-royal-500', titleText: 'text-white' },
       carolina: { titleBar: 'bg-carolina-500', titlePlate: 'bg-carolina-800', headRow: 'border-b-carolina-500', row: 'hover:border-l-carolina-500 hover:bg-carolina-500/10', rowSelected: 'border-l-carolina-500 bg-carolina-500/10', sortGlyph: 'text-carolina-300', corner: 'border-carolina-500' },
@@ -117,7 +122,7 @@ const dataTable = /*#__PURE__*/ tv({
       false: {},
     },
   },
-  defaultVariants: { surface: 'night', tone: 'orange', compact: false },
+  defaultVariants: { surface: 'page', tone: 'ink', compact: false },
 });
 
 // Corner brackets: the cornice at each corner of the night table.
@@ -213,15 +218,15 @@ export interface DataTableProps<T extends RowData> {
   errorState?: ReactNode;
   /** Enable click-to-sort headers (client) / sort buttons (server). Default true. */
   sortable?: boolean;
-  /** 'night' (default) is the scoreboard facade; 'page' is the light console face. */
+  /** 'page' (default) is the ATELIER face on the semantic tokens; 'night' is the NeonBlade scoreboard, labs only. */
   surface?: 'night' | 'page';
   /** Kept for callers: both names render the kit's scoreboard table. */
   variant?: 'default' | 'neon';
   /** Heading bar above the table (night surface only). */
   title?: string;
-  /** Neon accent: a tone family or a NeonBlade preset (cyan, pink, green). Default: the preset's tone. */
+  /** Neon accent, labs only: a tone family or a NeonBlade preset (cyan, pink, green). Default none: the ATELIER `ink` face. */
   color?: ChartTone | 'cyan' | 'pink' | 'green';
-  /** Neon accent by preset. Default amber (orange). */
+  /** Neon accent by preset, labs only. Default none: the ATELIER `ink` face. */
   preset?: Preset;
   /** Tone bar and tint on the hovered row. Default true. */
   rowHover?: boolean;
@@ -301,11 +306,11 @@ export function DataTableCore<T extends RowData>({
   emptyState,
   errorState,
   sortable = true,
-  surface = 'night',
+  surface = 'page',
   variant: _variant,
   title,
   color,
-  preset = 'amber',
+  preset,
   rowHover = true,
   striped = false,
   compact = false,
@@ -351,7 +356,9 @@ export function DataTableCore<T extends RowData>({
     enableSorting: sortable,
   });
 
-  const tone: ChartTone = color ? (PRESETS[color] ?? (color as ChartTone)) : presetTone(preset);
+  // No colour and no preset is the ATELIER face; either one opts into a neon tone.
+  const neonTone: ChartTone | undefined = color ? (PRESETS[color] ?? (color as ChartTone)) : preset ? presetTone(preset) : undefined;
+  const tone = neonTone ?? 'ink';
   const s = dataTable({ tone, compact, surface });
   const classFor = (slot: string, value: string) => parts.host ? value + ' acme-dt-' + slot : value;
   const showGrid = gridProp ?? true;
@@ -412,8 +419,9 @@ export function DataTableCore<T extends RowData>({
             aria-label={`Sort by ${header.column.id}`}
             className={classFor('headButton', s.headButton())}
           >
-            <Text className={classFor('headLabel', s.headLabel())}>{label}</Text>
-            <Text className={`${classFor('sortGlyph', s.sortGlyph())} ${sorted ? '' : 'opacity-50'}`}>
+            <Text className={classFor('headLabel', s.headLabel({ className: sorted && !neonTone ? 'text-text' : undefined }))}>{label}</Text>
+            {/* ATELIER: the active sort column's glyph steps up from text-muted to text; neon tones dim the idle glyph. */}
+            <Text className={`${classFor('sortGlyph', s.sortGlyph({ className: sorted && !neonTone ? 'text-text' : undefined }))} ${sorted || !neonTone ? '' : 'opacity-50'}`}>
               {/* ↕ has no glyph in the brand fonts and renders 3px wide; the triangles do. */}
               {sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '▲▼'}
             </Text>
@@ -434,7 +442,7 @@ export function DataTableCore<T extends RowData>({
       checked={checked}
       indeterminate={indeterminate}
       onChange={onChange}
-      tone={tone}
+      tone={neonTone}
       // The neon box's root is self-start; the cell centres it.
       className="self-center"
     />

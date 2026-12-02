@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { tv } from 'tailwind-variants';
+import { semantic } from '@acme/theme';
 import { Card } from '../Card';
 import { Text } from '../Text';
 import { View } from '../tw';
@@ -31,7 +32,7 @@ export interface StatCardProps {
   preset?: Preset;
   /** Top right. */
   icon?: ReactNode;
-  /** Face fill: any CSS colour (NeonBlade's `background`). Default the night face. */
+  /** Face fill: any CSS colour (NeonBlade's `background`). Default the card's own face. */
   background?: string;
   /** Accent glow around the card and under the sparkline. Default low. */
   glowIntensity?: GlowLevel;
@@ -39,16 +40,17 @@ export interface StatCardProps {
   /** Media radius on the card (`rounded-media`, 10px). Default true; false is the corner cut with its cornice bracket, labs only. */
   rounded?: boolean;
   /**
-   * 'night' (default) is the neon card; 'page' is the ops console's light
-   * face (04-components.md G1): themed text on `surface-raised`, tone only on
-   * the accent band.
+   * 'page' (default) is the ATELIER stat card: themed text on
+   * `surface-raised`, a `structure` sparkline, no tone band. 'night' is the
+   * NeonBlade card for the labs routes: night face, tone ring and a tone
+   * band across the top.
    */
   surface?: 'night' | 'page';
 }
 
 const PRESET: Record<'cyan' | 'pink' | 'green', ChartTone> = { cyan: 'carolina', pink: 'apple', green: 'leaf' };
 
-// The card itself is the kit Card (night face, tone ring, depth plate). These slots only lay out what sits on its face.
+// The card itself is the kit Card; these slots lay out its face. The tone and silver steps here are the night (labs) face's.
 const stat = /*#__PURE__*/ tv({
   slots: {
     band: 'absolute left-0 right-0 top-0 h-1.5',
@@ -79,16 +81,17 @@ const TREND_CLASS: Record<StatTrend, string> = { up: 'text-leaf-400', down: 'tex
 const PAGE_TREND_CLASS: Record<StatTrend, string> = { up: 'text-success', down: 'text-danger', neutral: 'text-text-muted' };
 
 /**
- * NeonBlade's StatCard on the kit Card in the preset tone (night face,
- * heavy tone ring, depth plate, the media radius; `rounded={false}` brings
- * back the cut at the bottom right and a cornice bracket opposite it), a
- * solid tone accent bar across the top, the number in the jersey face, the change
- * in leaf or apple, and the sparkline along the bottom. Glow is an accent:
- * low by default, `glowIntensity="none"` drops it.
+ * A number with its label, change and sparkline on the kit Card. By default
+ * the ATELIER face: a raised page card, the change in `success`/`danger`,
+ * the sparkline in `structure`. `surface="night"` (labs) is NeonBlade's
+ * StatCard: the night face in the preset tone with a tone band across the
+ * top, the change in leaf or apple and a glowing sparkline (`glowIntensity`,
+ * low by default); `rounded={false}` there brings back the cut and its
+ * cornice bracket.
  */
 export function StatCard({
   value, label, unit, trend, change, changeLabel, sparkData, color, preset = 'amber', icon,
-  background, glowIntensity = 'low', className, rounded = true, surface = 'night',
+  background, glowIntensity = 'low', className, rounded = true, surface = 'page',
 }: StatCardProps) {
   const tone: ChartTone = color ? (color in PRESET ? PRESET[color as keyof typeof PRESET] : (color as ChartTone)) : presetTone(preset);
   const s = stat({ tone });
@@ -116,7 +119,7 @@ export function StatCard({
       surface={surface}
       aria-label={spoken}
     >
-      <View aria-hidden className={s.band()} />
+      {page ? null : <View aria-hidden className={s.band()} />}
       {rounded ? null : <View aria-hidden className={s.bracket()} />}
       {background ? (
         // Runtime colour: `background` takes any CSS colour (NeonBlade's prop), which no class can name.
@@ -139,7 +142,16 @@ export function StatCard({
         </View>
       ) : null}
       {sparkData?.length ? (
-        <NeonSparkline data={sparkData} width="100%" height={44} color={tone} preset={preset} label={label} glowIntensity={glowIntensity} />
+        <NeonSparkline
+          data={sparkData}
+          width="100%"
+          height={44}
+          // Page: the structure role (its light and dark steps are within a shade of each other, so one value serves both schemes).
+          color={page ? semantic.structure.light : tone}
+          preset={preset}
+          label={label}
+          glowIntensity={page ? 'none' : glowIntensity}
+        />
       ) : null}
     </Card>
   );

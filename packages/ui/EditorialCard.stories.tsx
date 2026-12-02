@@ -10,8 +10,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Populated: the photo runs flush on the left and the card clips it at the
- * media radius, so the photo itself is square. EditorialCard has no loading,
+ * Populated, on the page face: the photo runs flush on the left and the card
+ * clips it at the media radius, so the photo itself is square. The second card
+ * is the labs night face. EditorialCard has no loading,
  * empty or error state; its caller renders the story or nothing.
  */
 export const States: Story = {
@@ -19,12 +20,12 @@ export const States: Story = {
   render: () => (
     <View className="max-w-2xl gap-6 p-4">
       <EditorialCard media={<Photo image={productImage('drift-daybed', 'lifestyle')} alt="Drift daybed by a window" rounded={false} className="absolute inset-0" sizes="400px" />}>
-        <Text className="font-display text-lg text-ink-50">Drift daybed</Text>
-        <Text className="text-sm text-silver-300">Oak frame, linen cushion, made to order in eight weeks.</Text>
+        <Text className="font-display text-lg text-text">Drift daybed</Text>
+        <Text className="text-sm text-text-secondary">Oak frame, linen cushion, made to order in eight weeks.</Text>
       </EditorialCard>
-      <EditorialCard rounded={false} media={<Photo image={productImage('halo-floor-lamp', 'lifestyle')} alt="Halo floor lamp in a reading corner" rounded={false} className="absolute inset-0" sizes="400px" />}>
+      <EditorialCard surface="night" rounded={false} media={<Photo image={productImage('halo-floor-lamp', 'lifestyle')} alt="Halo floor lamp in a reading corner" rounded={false} className="absolute inset-0" sizes="400px" />}>
         <Text className="font-display text-lg text-ink-50">Labs only</Text>
-        <Text className="text-sm text-silver-300">rounded={'{false}'}: the square card.</Text>
+        <Text className="text-sm text-silver-300">{'surface="night" rounded={false}: the square night card.'}</Text>
       </EditorialCard>
     </View>
   ),

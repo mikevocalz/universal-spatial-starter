@@ -94,6 +94,28 @@ Fixes found by reading the captures (not radius, but on these surfaces):
 - `StatusDot` (`packages/ui/StatusDot.tsx`, `@acme/ui` and `@acme/ui/StatusDot`): tones `ink`, `neutral`, `accent`, `cta`, `info`, `success`, `danger`; sizes `sm`, `md`, `lg`; `label` makes it a named image, otherwise it is hidden. Status dots moved onto it: `ErrorMessage`, the inbox unread mark (`bg-cta` → `tone="ink"`, DECISIONS row).
 - `SceneFrame` (`packages/ui/layout/SceneFrame.tsx`): the 3D stage box, `rounded-surface` with a clip, fill and aspect. Replaces the square boxes in `ConfiguratorScreen`, `ModelStage` (Suspense fallback), `ProductModelStage.web.tsx`, `ProductModelStage.native.tsx` and the `ImmersiveScreen` orbit stage. No renderer file changed: `ThreeCanvas`, the Viro navigator and `SkiaWasmCanvas` sit inside it untouched.
 
+### ATELIER face by default (orchestrator review of #120)
+
+The kit surfaces drew the neon palette by default. `DataTable` was the case the orchestrator found (`defaultVariants: { surface: 'night', tone: 'orange' }`). Every surface now defaults to the W1 semantic roles, and the neon look is opt-in for labs:
+
+| Component | Default now | Labs opt-in |
+|---|---|---|
+| `DataTable` | `surface="page"`, new tone `ink`: `surface-sunken` header band over a `structure` rule, `structure` cell rules, sort glyph `text-muted` and the active column in `text`, `accent` only on the selected row | `surface="night"`, `color` or `preset` |
+| `Card` | `surface="page"`, raised panel with a `border` edge | `surface="night"` with `variant`, `preset`/`tone` |
+| `EditorialCard`, `StatCard` | page face (StatCard: no tone band or glow, sparkline in `structure`) | `surface="night"` |
+| Dialog family (`DialogCard`, `Dialog`, `ResponsiveDialog`, `ConfirmDestructive`) | a raised `rounded-surface` panel with `structure` dividers | `variant="neon"` (the facade); `notify.modal` defaults to the page face |
+| `BottomSheet` / `SheetSurface` | `scheme="system"` raised panel | `scheme="night"` (`NativeScreen.tsx:117`, `/native`, passes it) |
+| `Toast` / `ToastCard` | raised card, status in the icon colour | `appearance="neon"` |
+| `Lightbox` | chrome on semantic tokens over the dark scrim, current pip `accent` | `preset`/`tone` |
+| `Banner` | already semantic; edge now 1px `border` | none |
+| `EmptyState`, `LoadingSkeleton`, `List`, `Collapsible`, `DropZone`, `TabBar`, `TabBarAccessory`, `Toolbar`, `Timeline`, `PlayerShell`, `VoiceRecorder` | raised or sunken surfaces, `border`/`structure` rules, text steps; `accent` only for selected, current, open and active | `preset`, `tone` or `color` |
+| `Avatar` | new `variant="plain"`: initials in `text` on `surface-sunken`, or the photo; a circle | `variant="cornerCut"`/`"neon"`, `gradient`, `variant="bracket"` |
+| `NotificationPreview`, `Checklist` | stone, white and ink literals replaced by `border`, `surface-raised`, `text`; status tiles on `success`/`danger`/`info` | none |
+
+Call sites: `packages/app/screens/NativeScreen.tsx:117` (labs) gains `scheme="night"`. `Charts.stories.tsx:72,73` gain `surface="night"`. The `DataTable` labs stories (`Neon`, `LabsSquareShell`) pass `surface="night"` and a preset. Everything else on an ATELIER route takes the default with no edit: `SquareSettings.tsx` (Card ×4, ConfirmDestructive), `RoomEditorScreen.tsx` (Banner, ConfirmDestructive), the account screens' Banners, and the three `packages/payload/src/admin` tables. Left neon by default, recorded in DECISIONS: the chart family and `progress/` loaders, which no route renders, and the NeonBlade ports `CardSlider`, `NeonCheckbox` and `NeonSwitch`. Story ids that changed are listed in the checklist (removed rows point at the component's States and Labs rows).
+
+Not verified for the new face: native rendering of `bg-accent/10` and `bg-accent/30` (opacity on a `light-dark()` token) under Uniwind. On web in dark mode, the `@expo/ui` sheet's handle strip stays on its own inline fill (near-black, slightly off `surface-raised`). One line in `packages/theme` would set `[data-expo-ui-bottom-sheet-panel]` to `surface-raised`; that is for the tokens lane.
+
 ### Motif slots (after #119)
 
 - `Image` `darkSrc` and the exported `SchemeArt` type: one piece of art, a source per scheme. Web renders both and CSS shows the one for the scheme in force (no hydration flash); native picks by `useColorScheme()`.
@@ -115,7 +137,7 @@ Landed by the controls lane in #118 (`controlShape` in `packages/theme/tokens.ts
 Rebased on `72159e9` (#118, controls). Rewritten with `--write-baseline` and compared key by key with `origin/main`: nothing added or grown.
 
 - Radius: `origin/main` 35 → 10. Before the rebase this lane had taken W1's 51 to 35 on its own (InboxScreen, DropZone/EmptyState/VirtualList/Container stories, StatusRow, TabBar.web, PaneToggle, SidebarSection, CardSlider.web, NeonCheckbox, dialog-card); several of those the controls lane also cleared in #118. After the rebase: `cards/neon-field.ts` ×2, `audio/PlayerShell.tsx`, `elements/Timeline.tsx` ×3, `motion-recipes/BagTravel.{web,native}.tsx`, `foundation.stories.tsx` ×4, `primitives/primitives.stories.tsx` ×3.
-- Colour: `origin/main` 123 → 99, all 24 from `CardSlider.stories.tsx` (drawn sample art replaced by catalog photos).
+- Colour: `origin/main` 123 → 98: 24 from `CardSlider.stories.tsx` (drawn sample art replaced by catalog photos), 1 from `Card.stories.tsx` (the neon play test that read a computed `rgb()`).
 - `node tooling/verify-radius.mjs --strict` after this PR, 10 findings, none in a kit surface:
   - W3 (`packages/app`): `screens/ImmersiveScreen.tsx:15,16` (orbit rings in the `/immersive` fallback), `screens/parts.tsx:13,14` (`ScreenFrame` glow discs on `/immersive`, `/game`, `/native`, `/hybrid`), `screens/ShowcaseScreen.tsx:24,25` (`/labs` glow discs), `storefront/parts.tsx:60` (`SwatchButton`, which nothing renders).
   - Labs: `packages/camera/lab-ui.tsx:26,87` (Camera Lab, reached only from `NativeScreen` on `/native`), `packages/ui/cursors/shapes.tsx:59` (no route imports `cursors/`; grep below).
@@ -156,22 +178,22 @@ Node 24.22.3, pnpm 12.25.1 (`/Volumes/QNX/work/atelier-ui-w2s-env.sh`). Logs in 
 | `pnpm verify:routes` | pass |
 | `pnpm verify:radius` | pass (ratchet): 10 of 10 baseline findings, baseline 35 → 10 |
 | `node tooling/verify-radius.mjs --strict` | exit 1, 10 findings: all in `packages/app` (W3) and labs (`packages/camera/lab-ui.tsx`, `packages/ui/cursors/shapes.tsx`), listed under Baselines. Not flipped to `--strict` (orchestrator's step) |
-| `pnpm verify:colour` | pass (ratchet): 99 of 99, baseline 123 → 99 |
+| `pnpm verify:colour` | pass (ratchet): 98 of 98, baseline 123 → 98 |
 | `node tooling/verify-radius.mjs --self-test`, `node tooling/verify-colour.mjs --self-test` | pass |
 | `pnpm --filter @acme/ui test` | 340 pass, 0 fail (includes the new `nestedRadius` and `RADIUS_STEPS` tests) |
 | `pnpm --filter @acme/theme test` | 871 pass, 0 fail |
 | `pnpm --filter @acme/app test` | 123 pass, 0 fail |
 | `pnpm --filter @acme/commerce test` | 51 pass, 0 fail |
 | `pnpm --filter @acme/assets test` | pass |
-| `apps/storybook` `pnpm test` (vitest, Chromium) | final run on the last commit: 412 of 412, 100 files. One earlier full run in this session failed `ProductScreen.stories.tsx > Payload Content` ("expected fetch to be called"); `npx vitest run ProductScreen.stories` then passed 3 of 3 three times. W1 recorded the same story failing on `origin/main`: a load-dependent flake, untouched by this PR |
+| `apps/storybook` `pnpm test` (vitest, Chromium) | final run on the last commit: 400 of 400, 100 files (story count fell as the labs stories were merged). One earlier full run in this session failed `ProductScreen.stories.tsx > Payload Content` ("expected fetch to be called"); `npx vitest run ProductScreen.stories` then passed 3 of 3 three times. W1 recorded the same story failing on `origin/main`: a load-dependent flake, untouched by this PR |
 | `pnpm build:web` | pass |
 | `npx storybook build` (`apps/storybook`) | pass |
-| `node tooling/ui-sweep-storybook.mjs --static …` | full sweep 808 captures, 0 failed, 0 page errors; changed titles re-shot afterwards (64 + 24 captures, 0 failed) |
+| `node tooling/ui-sweep-storybook.mjs --static …` | last full sweep after the ATELIER-face pass: 800 captures, 0 failed, 0 page errors |
 | `@acme/spatial` tests | the package has no `test` script |
 
 ## Screenshots
 
-`docs/evidence/ui-pass/visual/w2-surfaces/`: 222 stories × light and dark = 444 PNGs plus `manifest.json` (story id, title, theme, file). Playwright Chromium 1.65.1 at 1024 px, reduced motion, against the static Storybook build, through `tooling/ui-sweep-storybook.mjs`. Browser renders, not device evidence.
+`docs/evidence/ui-pass/visual/w2-surfaces/`: 198 stories × light and dark = 396 PNGs (re-shot after the ATELIER-face pass) plus `manifest.json` (story id, title, theme, file). Playwright Chromium 1.65.1 at 1024 px, reduced motion, against the static Storybook build, through `tooling/ui-sweep-storybook.mjs`. Browser renders, not device evidence.
 
 How they were read: every light capture was trimmed to its content and packed at native scale into 1560 px review pages (58 pages for the final set) and opened; dark captures were checked by content hash against light (below) and by opening the dark pages for Card, Photo, Bento, DataTable, Banner, BottomSheet and EmptyState. Pages for the stories reshot after the last fixes were opened again. Findings from the reads that changed code: notch and beam cards square, CardSlider slides square, catalog photos broken in Storybook, dialog and audio copy dark-on-night, sheet surface inset inside the panel, DataTable header cells stacked, Timeline platforms square with unreadable titles, story caption in default black. Each is fixed above. Still failing: the Lightbox photo's own edges (letterboxed inside the rounded stage), recorded as FAIL in the checklist.
 

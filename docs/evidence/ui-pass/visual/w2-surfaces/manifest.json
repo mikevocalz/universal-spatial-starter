@@ -5,8 +5,8 @@
   "light",
   "dark"
  ],
- "startedAt": "2026-12-02T15:18:11.921Z",
- "finishedAt": "2026-12-02T15:28:26.851Z",
+ "startedAt": "2026-12-02T16:23:57.204Z",
+ "finishedAt": "2026-12-02T16:34:02.759Z",
  "stories": [
   {
    "id": "admin-shared-datatable-host--sort-and-select",
@@ -589,246 +589,6 @@
    "pageErrors": []
   },
   {
-   "id": "foundation--brand-palette",
-   "title": "Foundation",
-   "name": "Brand Palette",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--brand-palette--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--brand-palette",
-   "title": "Foundation",
-   "name": "Brand Palette",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--brand-palette--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--colors",
-   "title": "Foundation",
-   "name": "Colors",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--colors--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--colors",
-   "title": "Foundation",
-   "name": "Colors",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--colors--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--content-widths",
-   "title": "Foundation",
-   "name": "Content Widths",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--content-widths--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--content-widths",
-   "title": "Foundation",
-   "name": "Content Widths",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--content-widths--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--light-and-night",
-   "title": "Foundation",
-   "name": "Light And Night",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--light-and-night--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--light-and-night",
-   "title": "Foundation",
-   "name": "Light And Night",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--light-and-night--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--rounded-tokens",
-   "title": "Foundation",
-   "name": "Radius (opt-in rounded)",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--rounded-tokens--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--rounded-tokens",
-   "title": "Foundation",
-   "name": "Radius (opt-in rounded)",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--rounded-tokens--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--spacing",
-   "title": "Foundation",
-   "name": "Spacing and motion",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--spacing--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--spacing",
-   "title": "Foundation",
-   "name": "Spacing and motion",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--spacing--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--stone-and-mono",
-   "title": "Foundation",
-   "name": "Stone And Mono",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--stone-and-mono--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--stone-and-mono",
-   "title": "Foundation",
-   "name": "Stone And Mono",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--stone-and-mono--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--tone-table",
-   "title": "Foundation",
-   "name": "Tone Table",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--tone-table--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--tone-table",
-   "title": "Foundation",
-   "name": "Tone Table",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--tone-table--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--typography",
-   "title": "Foundation",
-   "name": "Typography",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--typography--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation--typography",
-   "title": "Foundation",
-   "name": "Typography",
-   "importPath": "../../packages/ui/foundation.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation--typography--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation-neon-primitives--primitives",
-   "title": "Foundation/Neon primitives",
-   "name": "Primitives",
-   "importPath": "../../packages/ui/Neon.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation-neon-primitives--primitives--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation-neon-primitives--primitives",
-   "title": "Foundation/Neon primitives",
-   "name": "Primitives",
-   "importPath": "../../packages/ui/Neon.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation-neon-primitives--primitives--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation-solid-panel--page-surface",
-   "title": "Foundation/Solid panel",
-   "name": "Page Surface",
-   "importPath": "../../packages/ui/SolidPanel.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation-solid-panel--page-surface--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation-solid-panel--page-surface",
-   "title": "Foundation/Solid panel",
-   "name": "Page Surface",
-   "importPath": "../../packages/ui/SolidPanel.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation-solid-panel--page-surface--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation-solid-panel--tone-surface",
-   "title": "Foundation/Solid panel",
-   "name": "Tone Surface",
-   "importPath": "../../packages/ui/SolidPanel.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation-solid-panel--tone-surface--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "foundation-solid-panel--tone-surface",
-   "title": "Foundation/Solid panel",
-   "name": "Tone Surface",
-   "importPath": "../../packages/ui/SolidPanel.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/foundation-solid-panel--tone-surface--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
    "id": "layout-divider--states",
    "title": "Layout/Divider",
    "name": "States",
@@ -1389,26 +1149,6 @@
    "pageErrors": []
   },
   {
-   "id": "ui-avatar--bracket",
-   "title": "UI/Avatar",
-   "name": "Bracket",
-   "importPath": "../../packages/ui/Avatar.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--bracket--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-avatar--bracket",
-   "title": "UI/Avatar",
-   "name": "Bracket",
-   "importPath": "../../packages/ui/Avatar.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--bracket--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
    "id": "ui-avatar--default",
    "title": "UI/Avatar",
    "name": "Default",
@@ -1429,42 +1169,22 @@
    "pageErrors": []
   },
   {
-   "id": "ui-avatar--gradients",
+   "id": "ui-avatar--labs",
    "title": "UI/Avatar",
-   "name": "Gradients",
+   "name": "Labs",
    "importPath": "../../packages/ui/Avatar.stories.tsx",
    "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--gradients--dark.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--labs--dark.png",
    "clipped": false,
    "pageErrors": []
   },
   {
-   "id": "ui-avatar--gradients",
+   "id": "ui-avatar--labs",
    "title": "UI/Avatar",
-   "name": "Gradients",
+   "name": "Labs",
    "importPath": "../../packages/ui/Avatar.stories.tsx",
    "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--gradients--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-avatar--rounded",
-   "title": "UI/Avatar",
-   "name": "Rounded",
-   "importPath": "../../packages/ui/Avatar.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--rounded--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-avatar--rounded",
-   "title": "UI/Avatar",
-   "name": "Rounded",
-   "importPath": "../../packages/ui/Avatar.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--rounded--light.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--labs--light.png",
    "clipped": false,
    "pageErrors": []
   },
@@ -1749,122 +1469,42 @@
    "pageErrors": []
   },
   {
-   "id": "ui-card--beam",
+   "id": "ui-card--default",
    "title": "UI/Card",
-   "name": "Beam",
+   "name": "Default",
    "importPath": "../../packages/ui/Card.stories.tsx",
    "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--beam--dark.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--default--dark.png",
    "clipped": false,
    "pageErrors": []
   },
   {
-   "id": "ui-card--beam",
+   "id": "ui-card--default",
    "title": "UI/Card",
-   "name": "Beam",
+   "name": "Default",
    "importPath": "../../packages/ui/Card.stories.tsx",
    "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--beam--light.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--default--light.png",
    "clipped": false,
    "pageErrors": []
   },
   {
-   "id": "ui-card--corner-cut",
+   "id": "ui-card--labs-night",
    "title": "UI/Card",
-   "name": "Corner Cut",
+   "name": "Labs Night",
    "importPath": "../../packages/ui/Card.stories.tsx",
    "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--corner-cut--dark.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--labs-night--dark.png",
    "clipped": false,
    "pageErrors": []
   },
   {
-   "id": "ui-card--corner-cut",
+   "id": "ui-card--labs-night",
    "title": "UI/Card",
-   "name": "Corner Cut",
+   "name": "Labs Night",
    "importPath": "../../packages/ui/Card.stories.tsx",
    "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--corner-cut--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--elevated",
-   "title": "UI/Card",
-   "name": "Elevated",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--elevated--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--elevated",
-   "title": "UI/Card",
-   "name": "Elevated",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--elevated--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--flat",
-   "title": "UI/Card",
-   "name": "Flat",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--flat--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--flat",
-   "title": "UI/Card",
-   "name": "Flat",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--flat--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--notch",
-   "title": "UI/Card",
-   "name": "Notch",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--notch--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--notch",
-   "title": "UI/Card",
-   "name": "Notch",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--notch--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--on-light-page",
-   "title": "UI/Card",
-   "name": "On Light Page",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--on-light-page--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--on-light-page",
-   "title": "UI/Card",
-   "name": "On Light Page",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--on-light-page--light.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--labs-night--light.png",
    "clipped": false,
    "pageErrors": []
   },
@@ -1889,66 +1529,6 @@
    "pageErrors": []
   },
   {
-   "id": "ui-card--presets",
-   "title": "UI/Card",
-   "name": "Presets",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--presets--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--presets",
-   "title": "UI/Card",
-   "name": "Presets",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--presets--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--raised",
-   "title": "UI/Card",
-   "name": "Raised",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--raised--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--raised",
-   "title": "UI/Card",
-   "name": "Raised",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--raised--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--rounded",
-   "title": "UI/Card",
-   "name": "Rounded",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--rounded--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--rounded",
-   "title": "UI/Card",
-   "name": "Rounded",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--rounded--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
    "id": "ui-card--states",
    "title": "UI/Card",
    "name": "States",
@@ -1965,26 +1545,6 @@
    "importPath": "../../packages/ui/Card.stories.tsx",
    "theme": "light",
    "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--states--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--variants-on-light-page",
-   "title": "UI/Card",
-   "name": "Variants On Light Page",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--variants-on-light-page--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-card--variants-on-light-page",
-   "title": "UI/Card",
-   "name": "Variants On Light Page",
-   "importPath": "../../packages/ui/Card.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--variants-on-light-page--light.png",
    "clipped": false,
    "pageErrors": []
   },
@@ -2449,6 +2009,26 @@
    "pageErrors": []
   },
   {
+   "id": "ui-dialog--labs-neon",
+   "title": "UI/Dialog",
+   "name": "Labs: neon facade (NeonBlade: Neon Modal)",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--labs-neon--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--labs-neon",
+   "title": "UI/Dialog",
+   "name": "Labs: neon facade (NeonBlade: Neon Modal)",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--labs-neon--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
    "id": "ui-dialog--modal-round-trip",
    "title": "UI/Dialog",
    "name": "Modal Round Trip",
@@ -2465,66 +2045,6 @@
    "importPath": "../../packages/ui/Dialog.stories.tsx",
    "theme": "light",
    "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--modal-round-trip--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-dialog--neon",
-   "title": "UI/Dialog",
-   "name": "Neon (NeonBlade: Neon Modal)",
-   "importPath": "../../packages/ui/Dialog.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--neon--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-dialog--neon",
-   "title": "UI/Dialog",
-   "name": "Neon (NeonBlade: Neon Modal)",
-   "importPath": "../../packages/ui/Dialog.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--neon--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-dialog--neon-modal-open",
-   "title": "UI/Dialog",
-   "name": "Open neon modal (declarative)",
-   "importPath": "../../packages/ui/Dialog.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--neon-modal-open--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-dialog--neon-modal-open",
-   "title": "UI/Dialog",
-   "name": "Open neon modal (declarative)",
-   "importPath": "../../packages/ui/Dialog.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--neon-modal-open--light.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-dialog--neon-presets",
-   "title": "UI/Dialog",
-   "name": "Neon Presets",
-   "importPath": "../../packages/ui/Dialog.stories.tsx",
-   "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--neon-presets--dark.png",
-   "clipped": false,
-   "pageErrors": []
-  },
-  {
-   "id": "ui-dialog--neon-presets",
-   "title": "UI/Dialog",
-   "name": "Neon Presets",
-   "importPath": "../../packages/ui/Dialog.stories.tsx",
-   "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--neon-presets--light.png",
    "clipped": false,
    "pageErrors": []
   },
@@ -4169,49 +3689,49 @@
    "pageErrors": []
   },
   {
-   "id": "ui-toast--live-neon-modal",
+   "id": "ui-toast--live-modal",
    "title": "UI/Toast",
-   "name": "Live neon modal (notify.modal)",
+   "name": "Live modal (notify.modal)",
    "importPath": "../../packages/ui/Toast.stories.tsx",
    "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-neon-modal--dark.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-modal--dark.png",
    "clipped": false,
    "pageErrors": []
   },
   {
-   "id": "ui-toast--live-neon-modal",
+   "id": "ui-toast--live-modal",
    "title": "UI/Toast",
-   "name": "Live neon modal (notify.modal)",
+   "name": "Live modal (notify.modal)",
    "importPath": "../../packages/ui/Toast.stories.tsx",
    "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-neon-modal--light.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-modal--light.png",
    "clipped": false,
    "pageErrors": []
   },
   {
-   "id": "ui-toast--live-neon-toasts",
+   "id": "ui-toast--live-toasts",
    "title": "UI/Toast",
-   "name": "Live neon toasts (sonner)",
+   "name": "Live toasts (sonner)",
    "importPath": "../../packages/ui/Toast.stories.tsx",
    "theme": "dark",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-neon-toasts--dark.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-toasts--dark.png",
    "clipped": false,
    "pageErrors": []
   },
   {
-   "id": "ui-toast--live-neon-toasts",
+   "id": "ui-toast--live-toasts",
    "title": "UI/Toast",
-   "name": "Live neon toasts (sonner)",
+   "name": "Live toasts (sonner)",
    "importPath": "../../packages/ui/Toast.stories.tsx",
    "theme": "light",
-   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-neon-toasts--light.png",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-toasts--light.png",
    "clipped": false,
    "pageErrors": []
   },
   {
    "id": "ui-toast--neon",
    "title": "UI/Toast",
-   "name": "Neon card (NeonBlade: Neon Modal)",
+   "name": "Labs: neon card (NeonBlade: Neon Modal)",
    "importPath": "../../packages/ui/Toast.stories.tsx",
    "theme": "dark",
    "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--neon--dark.png",
@@ -4221,7 +3741,7 @@
   {
    "id": "ui-toast--neon",
    "title": "UI/Toast",
-   "name": "Neon card (NeonBlade: Neon Modal)",
+   "name": "Labs: neon card (NeonBlade: Neon Modal)",
    "importPath": "../../packages/ui/Toast.stories.tsx",
    "theme": "light",
    "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--neon--light.png",

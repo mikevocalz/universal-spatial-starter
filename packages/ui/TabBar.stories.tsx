@@ -38,7 +38,7 @@ export const SecondTabActive: Story = {
   args: { tabs: tabs('events').slice(0, 3) },
 };
 
-/** One bar per preset, the center tab emphasized and the second tab active. */
+/** Labs only: `preset` opts into the night bar with a tone chip, one per preset, the center tab emphasized. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-6">

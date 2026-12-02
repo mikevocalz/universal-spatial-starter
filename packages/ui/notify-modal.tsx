@@ -33,7 +33,7 @@ export interface NotifyModalOptions
   body?: ReactNode;
   /** Buttons on the stoop. Each closes the modal after its onPress. */
   actions?: NotifyModalAction[];
-  /** neon: the building facade. default: the kit dialog. Default neon. */
+  /** default: the ATELIER dialog. neon: the night building facade, for the labs routes. Default default. */
   variant?: 'default' | 'neon';
   /** Reuse an id to replace an open modal in place. */
   id?: string | number;
@@ -74,7 +74,7 @@ export function NotifyModal({
 }: { id: string | number; options: NotifyModalOptions; requestClose: () => void }) {
   const isClosing = useStore(closing, (s) => s.ids.has(id));
   const {
-    title, description, body, actions, variant = 'neon',
+    title, description, body, actions, variant = 'default',
     closeOnBackdrop, closeOnEscape, showCloseButton, backdropOverlay, backdropBlur, onClose: _onClose, id: _id,
     ...card
   } = options;

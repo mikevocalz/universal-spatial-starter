@@ -13,7 +13,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No props: the night slab, Amber accent. Hover a row for the accent bar; Daniel is `selected`. */
+/** No props: the raised panel on the page tokens. Hover sinks a row; Daniel is `selected` (accent tint). */
 export const Roster: Story = {
   argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
   render: (args) => (
@@ -60,7 +60,7 @@ export const PlainRows: Story = {
   ),
 };
 
-/** A selected row in each preset. */
+/** Labs only: `preset` opts into the night slab with a tone row bar, one per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-6 p-4 md:flex-row md:flex-wrap">

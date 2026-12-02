@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { tv } from 'tailwind-variants';
 import { Pressable, Text, View } from '../tw';
 import { CornerCutFrame } from '../neon/CornerCutFrame';
@@ -15,31 +15,38 @@ import { Waveform } from './Waveform.tsx';
  * The kit's voice-note player, shared by the web and native forks; each
  * fork owns its audio engine and hands this the state.
  *
- * A night panel under a tone keyline, the waveform as a skyline of solid
- * bars, and a play tile at the control radius in the tone face on its depth plate. The
- * panel sets every text colour itself, so it reads the same on a light page.
+ * A raised panel at the media radius with a `border` edge, the waveform in
+ * `text` over `border`, and a play tile at the control radius. Setting `tone`
+ * or `preset` opts into the labs look: a night panel under a tone keyline, the
+ * play tile in the tone face on its depth plate.
  */
 const shell = /*#__PURE__*/ tv({
   slots: {
-    // Night in both schemes: scheme-dark gives the kit Slider's themed label its dark-step colour.
-    root: `${NIGHT_SCHEME} my-2 w-full overflow-hidden rounded-media border-2 border-ink-800 bg-ink-900`,
+    root: 'my-2 w-full overflow-hidden rounded-media',
     keyline: 'h-1 w-full',
     body: 'gap-3 p-3 md:p-4',
     header: 'flex-row items-center gap-2',
-    label: 'flex-1 font-display text-sm text-ink-50 md:text-base',
+    label: 'flex-1 font-display text-sm md:text-base',
     row: 'flex-row items-center gap-3 md:gap-4',
     tile:
       'shrink-0 self-center rounded-control transition-transform duration-fast motion-reduce:transition-none ' +
       'active:translate-x-[2px] active:translate-y-[2px] ' +
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2',
+    quietTile: 'items-center justify-center rounded-control border border-border-strong bg-surface-raised',
     track: 'min-w-0 flex-1 gap-1.5',
     times: 'flex-row justify-between',
-    time: 'text-xs text-silver-300 md:text-sm',
-    error: 'text-sm text-apple-400',
+    time: 'text-xs md:text-sm',
+    error: 'text-sm',
   },
   variants: {
+    neon: {
+      false: { root: 'border border-border bg-surface-raised', label: 'text-text', time: 'text-text-muted', error: 'text-danger', tile: 'focus-visible:ring-offset-surface-raised' },
+      // Night in both schemes: scheme-dark gives the kit Slider's themed label its dark-step colour.
+      true: { root: `${NIGHT_SCHEME} border-2 border-ink-800 bg-ink-900`, label: 'text-ink-50', time: 'text-silver-300', error: 'text-apple-400', tile: 'focus-visible:ring-offset-ink-900' },
+    },
     tone: toneVariants((c) => ({ keyline: c.face })),
   },
+  defaultVariants: { neon: false },
 });
 
 const clock = (seconds: number) => {
@@ -50,7 +57,8 @@ const clock = (seconds: number) => {
 export interface CutTileProps {
   label: string;
   onPress: () => void;
-  tone: ControlTone;
+  /** Labs look: the tone face on a depth plate. Leave out for the raised control tile. */
+  tone?: ControlTone;
   /** Tile side in dp. */
   size?: number;
   disabled?: boolean;
@@ -60,9 +68,9 @@ export interface CutTileProps {
 // The tile is a control: CornerCutFrame takes px, so the control step's value.
 const CONTROL_RADIUS = RADIUS_STEPS.find((r) => r.className === 'rounded-md')!.px;
 
-/** An action tile in the tone face at the control radius, for play, record and stop. */
+/** An action tile at the control radius, for play, record and stop: raised, or (labs) in the tone face. */
 export function CutTile({ label, onPress, tone, size = 48, disabled, children }: CutTileProps) {
-  const s = shell();
+  const s = shell({ neon: tone != null });
   return (
     <Pressable
       role="button"
@@ -71,7 +79,13 @@ export function CutTile({ label, onPress, tone, size = 48, disabled, children }:
       onPress={disabled ? undefined : onPress}
       className={s.tile()}
     >
-      {/* Unavailable drops the face and the depth plate (the press affordance): a night tile behind an ink keyline. */}
+      {tone == null ? (
+        // Computed: the tile side comes from the size prop.
+        <View className={s.quietTile({ className: disabled ? 'opacity-50' : '' })} style={{ width: size, height: size }}>
+          {children}
+        </View>
+      ) : (
+      // Unavailable drops the face and the depth plate (the press affordance): a night tile behind an ink keyline.
       <CornerCutFrame
         tone={disabled ? 'ink' : toneInput(tone)}
         variant={disabled ? 'outline' : 'solid'}
@@ -85,6 +99,7 @@ export function CutTile({ label, onPress, tone, size = 48, disabled, children }:
           {children}
         </View>
       </CornerCutFrame>
+      )}
     </Pressable>
   );
 }
@@ -109,31 +124,33 @@ export interface PlayerShellProps {
 export function PlayerShell({
   label, playing, elapsed, total, bars, error, onToggle, onSeek, tone: toneProp, preset, className,
 }: PlayerShellProps) {
+  const neon = toneProp != null || preset != null;
   const tone = resolveControlTone(toneProp, preset);
   const c = TONE_CLASSES[tone];
-  const s = shell({ tone });
+  const s = shell({ neon, tone: neon ? tone : undefined });
+  const Scope = neon ? NightScope : Fragment;
   const progress = total > 0 ? Math.min(1, elapsed / total) : 0;
   const Icon = playing ? Pause : Play;
 
   return (
-    <NightScope>
+    <Scope>
       <View className={s.root({ className })}>
-        <View aria-hidden className={s.keyline()} />
+        {neon ? <View aria-hidden className={s.keyline()} /> : null}
         <View className={s.body()}>
           {label ? (
             <View className={s.header()}>
-              <AudioLines size={16} className={c.text} />
+              <AudioLines size={16} className={neon ? c.text : 'text-text-muted'} />
               <Text numberOfLines={1} className={s.label()}>{label}</Text>
             </View>
           ) : null}
 
           <View className={s.row()}>
-            <CutTile label={playing ? 'Pause' : 'Play'} onPress={onToggle} tone={tone} disabled={!!error}>
-              <Icon size={20} className={error ? 'text-ink-400' : c.onFace} />
+            <CutTile label={playing ? 'Pause' : 'Play'} onPress={onToggle} tone={neon ? tone : undefined} disabled={!!error}>
+              <Icon size={20} className={neon ? (error ? 'text-ink-400' : c.onFace) : 'text-text'} />
             </CutTile>
 
             <View className={s.track()}>
-              <Waveform levels={bars} progress={progress} height={36} tone={tone} />
+              <Waveform levels={bars} progress={progress} height={36} tone={neon ? tone : undefined} />
 
               {/* The waveform SHOWS position; the slider is what moves it. Bars
                   are a few dp wide and carry no accessibility semantics, while
@@ -144,7 +161,7 @@ export function PlayerShell({
                 min={0}
                 max={Math.max(total, 0.1)}
                 onValueChange={onSeek}
-                tone={tone}
+                tone={neon ? tone : undefined}
                 label="Seek"
               />
 
@@ -158,6 +175,6 @@ export function PlayerShell({
           {error ? <Text role="alert" className={s.error()}>{error}</Text> : null}
         </View>
       </View>
-    </NightScope>
+    </Scope>
   );
 }

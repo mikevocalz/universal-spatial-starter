@@ -21,7 +21,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** States: open and closed. A disclosure has no empty, loading or error state. Controls switch the preset (web; native uses the OS disclosure). */
+/** States: open and closed on the ATELIER face. A disclosure has no empty, loading or error state. Setting the preset control opts into the labs look (web; native uses the OS disclosure). */
 export const States: Story = {
   argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
   render: (args) => (
@@ -40,6 +40,7 @@ export const States: Story = {
   ),
 };
 
+/** Labs only: `preset` opts into the night row with a tone bar, one per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="max-w-content-form gap-3 p-4">

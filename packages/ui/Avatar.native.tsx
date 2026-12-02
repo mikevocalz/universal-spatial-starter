@@ -4,7 +4,7 @@ import { View, Text } from './tw';
 import { useLayoutSize } from './use-layout-size';
 import { initialsOf } from './surface-look';
 import { AVATAR_PX, avatarCut, avatarGradientStops, avatarLook } from './avatar-look';
-import { BracketAvatar, avatarTile } from './Avatar.shared';
+import { BracketAvatar, PlainAvatar, avatarTile } from './Avatar.shared';
 import type { AvatarProps } from './Avatar.types';
 
 /**
@@ -14,7 +14,9 @@ import type { AvatarProps } from './Avatar.types';
  * Initials are a Text on top, centred well clear of the cut corner.
  */
 export function Avatar(props: AvatarProps) {
-  if (avatarLook(props.variant) === 'bracket') return <BracketAvatar {...props} />;
+  const look = avatarLook(props.variant, props.gradient != null);
+  if (look === 'bracket') return <BracketAvatar {...props} />;
+  if (look === 'plain') return <PlainAvatar {...props} />;
   return <CutAvatar {...props} />;
 }
 

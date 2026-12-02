@@ -27,7 +27,7 @@ export const Variants: Story = {
   ),
 };
 
-/** The schedule's loading list, and a card per preset (window light follows the preset). */
+/** Labs only: `preset` opts into the skyline shimmer, a card per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="max-w-content-feed gap-6 p-4">

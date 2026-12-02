@@ -38,8 +38,8 @@ export interface DropZoneProps extends Omit<React.ComponentProps<typeof View>, '
   title?: string;
   description?: string;
   glyph?: ReactNode;
-  /** Colour family of the dashed border, glyph tile and drag glow. Overrides `preset`. */
+  /** Labs look: tone of the dashed border, glyph tile and drag glow; overrides `preset`. Leave out for the ATELIER face. */
   tone?: ControlTone;
-  /** Theme by preset. Default Amber (orange). */
+  /** Labs look by preset. Leave out for the ATELIER face. */
   preset?: Preset;
 }

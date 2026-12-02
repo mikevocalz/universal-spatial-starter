@@ -31,6 +31,26 @@ const CORNERS = {
 } as const;
 
 /**
+ * The default look: initials in `text` on the sunken surface with a `border`
+ * ring, or the photo filling the circle. Plain views, so one file serves web
+ * and native.
+ */
+export function PlainAvatar({ name, imageUri, size = 'md', className, rounded = true }: AvatarProps) {
+  const s = avatarTile({ size });
+  return (
+    <View role="img" aria-label={name} className={s.root({ className: `border border-border bg-surface-sunken ${rounded ? 'rounded-full' : 'rounded-control'} ${className ?? ''}` })}>
+      <View className={s.face()}>
+        {imageUri ? (
+          <SolitoImage src={imageUri} alt="" fill unoptimized contentFit="cover" sizes="96px" />
+        ) : (
+          <Text aria-hidden className={s.initials({ className: 'text-text' })}>{initialsOf(name)}</Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/**
  * The opt-in `bracket` look: a night tile in an ink keyline, initials in the
  * preset tone's text step. Round by default, with the ring in the tone; the
  * square tile with the DataTable's cornice brackets is `rounded={false}`,

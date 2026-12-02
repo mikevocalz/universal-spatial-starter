@@ -36,14 +36,16 @@ export interface TimelineItemData {
 }
 
 /**
- * A subway line: stations on a solid route bar, lit up to the current stop.
- * Ported from NeonBlade UI's Timeline (MIT, see THIRD-PARTY-NOTICES.md),
- * keeping its props; the glowing connector became a route stripe with local
- * and express stations.
+ * A route of stops: stations on a rail in the `structure` tone up to the
+ * current stop, the current station ringed in `accent`, later stops on the
+ * `border` hairline. Ported from NeonBlade UI's Timeline (MIT, see
+ * THIRD-PARTY-NOTICES.md), keeping its props. Setting `preset` or `color`
+ * opts into the labs look: a night subway line lit in the preset tone, with
+ * glow on the `glow` variant and night platforms on `stepped`.
  */
 export interface TimelineProps {
   items: TimelineItemData[];
-  /** Route colour: brand token or NeonBlade preset. Defaults to the preset tone. */
+  /** Labs look: route colour, a brand token or NeonBlade preset. Leave out for the ATELIER face. */
   color?: NeonColorInput | Tone;
   /** default, glow (lit route glows), minimal (thin rail, small stops), stepped (each stop on a platform). Default default. */
   variant?: TimelineVariant;
@@ -57,7 +59,7 @@ export interface TimelineProps {
   align?: TimelineAlign;
   /** Stagger the stops in on mount. Default false. */
   animate?: boolean;
-  /** Default amber. */
+  /** Labs look by preset. Leave out for the ATELIER face. */
   preset?: Preset;
   /** Names the list for screen readers, e.g. "Order status". */
   accessibilityLabel?: string;
@@ -74,8 +76,9 @@ const line = /*#__PURE__*/ tv({
     station: 'items-center justify-center border-ink-950',
     ring: 'absolute inset-0',
     body: 'flex-1 gap-1 pb-8',
-    // A night platform in both schemes: scheme-dark makes the themed date, title and copy read on it.
-    platform: `${NIGHT_SCHEME} gap-1 rounded-media border-2 border-ink-700 bg-ink-900 p-3`,
+    platform: 'gap-1 rounded-media border border-border bg-surface-raised p-3',
+    // The labs platform is night in both schemes: scheme-dark makes the themed date, title and copy read on it.
+    nightPlatform: `${NIGHT_SCHEME} gap-1 rounded-media border-2 border-ink-700 bg-ink-900 p-3`,
     titleRow: 'flex-row flex-wrap items-center gap-2',
     date: 'text-xs font-semibold text-text-muted',
     title: 'my-0 font-display text-lg text-text',
@@ -119,23 +122,27 @@ export function Timeline({
   dotAnim = 'none',
   align = 'left',
   animate = false,
-  preset = 'amber',
+  preset,
   accessibilityLabel,
   className,
 }: TimelineProps) {
   const reduced = useReducedMotion();
   const compact = useSizeClass() === 'compact';
-  const tone = TONE_CLASSES[resolveTone(preset, color)];
+  const neon = preset != null || color != null;
+  const tone = TONE_CLASSES[resolveTone(preset ?? 'amber', color)];
   const s = line({ variant });
   const states = stationStates(items);
-  const glowRoute = variant === 'glow' || lineStyle === 'glow';
+  const glowRoute = neon && (variant === 'glow' || lineStyle === 'glow');
   // A station is a status marker: circle takes the StatusDot shape; square and diamond the small step.
   const shape = dotStyle === 'circle' ? STATUS_DOT_SHAPE : dotStyle === 'square' ? 'rounded-sm' : 'rounded-sm rotate-45';
 
   const track = (served: boolean, position: 'above' | 'below') => {
     if (lineStyle === 'none') return null;
-    const fill =
-      lineStyle === 'dashed'
+    const fill = !neon
+      ? lineStyle === 'dashed'
+        ? `border-l-4 border-dashed ${served ? 'border-structure' : 'border-border'}`
+        : served ? 'bg-structure' : 'bg-border'
+      : lineStyle === 'dashed'
         ? `border-l-4 border-dashed ${served ? tone.border : 'border-ink-700'}`
         : `${served ? tone.face : 'bg-ink-700'} ${served && glowRoute ? tone.glow : ''}`;
     return (
@@ -153,19 +160,24 @@ export function Timeline({
         const side = itemSide(align, i, compact);
         const size = STATION_SIZE[state][variant === 'minimal' ? 'minimal' : 'full'];
         const current = state === 'current';
-        const stationFill =
-          state === 'upcoming'
+        const stationFill = !neon
+          ? state === 'upcoming'
+            ? 'border-2 border-border bg-surface-raised'
+            : current
+              ? 'border-4 border-accent bg-surface-raised'
+              : 'border-2 border-structure bg-structure'
+          : state === 'upcoming'
             ? 'border-2 bg-ink-800 border-ink-600'
             : current
               ? `border-4 bg-ink-50 ${tone.border} ${variant === 'glow' ? tone.glow : ''}`
               : 'border-2 bg-ink-50';
 
         const stop = (
-          <View className={variant === 'stepped' ? s.platform() : 'gap-1'}>
+          <View className={variant === 'stepped' ? (neon ? s.nightPlatform() : s.platform()) : 'gap-1'}>
             {item.date ? <Time dateTime={item.dateTime} className={s.date()}>{item.date}</Time> : null}
             <View className={s.titleRow({ className: side === 'left' ? 'justify-end' : '' })}>
               <Heading level={3} className={s.title()}>{item.title}</Heading>
-              {item.badge ? <Badge variant="neon" size="xs" preset={preset} color={color} label={item.badge} /> : null}
+              {item.badge ? (neon ? <Badge variant="neon" size="xs" preset={preset} color={color} label={item.badge} /> : <Badge size="xs" label={item.badge} />) : null}
             </View>
             {item.description ? (
               <Paragraph className={s.description({ className: side === 'left' ? 'text-right' : '' })}>
@@ -175,7 +187,7 @@ export function Timeline({
           </View>
         );
         // Native resolves the platform's night tokens through the scope; web reads NIGHT_SCHEME.
-        const content = variant === 'stepped' ? <NightScope>{stop}</NightScope> : stop;
+        const content = variant === 'stepped' && neon ? <NightScope>{stop}</NightScope> : stop;
 
         const body = (
           // Padding sits on an inner view: on the flex-1 body it would widen that side and knock the rail off centre.
@@ -197,7 +209,7 @@ export function Timeline({
                     <Beacon
                       kind={dotAnim === 'ping' ? 'ping' : 'pulse'}
                       still={reduced}
-                      className={`${s.ring()} ${shape} ${tone.face}`}
+                      className={`${s.ring()} ${shape} ${neon ? tone.face : 'bg-accent/30'}`}
                       // The ring is sized and centred on the 28px station by its state.
                       style={{ width: size, height: size, left: (28 - size) / 2, top: (28 - size) / 2 }}
                     />

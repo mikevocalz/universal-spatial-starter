@@ -8,6 +8,7 @@ import { KineticView, useKineticMotion } from './motion-recipes/kinetic';
 import { X } from './icons';
 import { Heading } from './html';
 import { NIGHT_SCHEME, NightScope } from './NightScope';
+import { FOCUS_RING } from './control-look';
 import { TONE_CLASSES, resolveAccent, resolveTone, type Preset, type Tone } from './elements/tones';
 import type { NeonColorInput } from './neon/colors';
 
@@ -89,31 +90,35 @@ export interface DialogCardProps {
   children?: React.ReactNode;
   actions?: React.ReactNode;
   className?: string;
-  /** The facade is the only look; kept so older callers compile. */
+  /**
+   * 'default': the ATELIER dialog, a raised panel on the semantic tokens.
+   * 'neon': the night building facade, for the labs routes; the props marked
+   * `neon:` below style only that look.
+   */
   variant?: 'default' | 'neon';
   /** neon: colour by preset. Default amber. */
   preset?: Preset;
   /** neon: brand token or NeonBlade preset; overrides the preset. */
   color?: NeonColorInput | Tone;
-  /** neon: max width, 380 to 820 px or full. Default md. */
+  /** Max width, 380 to 820 px or full. Default md. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
-  /** neon: entrance. Default scale. */
+  /** Entrance. Default scale. */
   animation?: 'scale' | 'slide' | 'none';
   /** neon: accent glow around the facade. Default true. */
   glow?: boolean;
-  /** neon: action alignment on the stoop. Default right. */
+  /** Action alignment along the foot (the stoop on neon). Default right. */
   footerAlign?: 'left' | 'center' | 'right' | 'between';
-  /** neon: shows a close control on the sign when set. */
+  /** Shows a close control in the header (on the sign, neon) when set. */
   onClose?: () => void;
-  /** neon: a small line over the title on the sign, e.g. the address. NeonBlade's `label`. */
+  /** A small line over the title, e.g. the address. NeonBlade's `label`. */
   label?: string;
-  /** neon: solid rules between the sign, the body and the stoop. Default false. */
+  /** Rules between the header, the body and the actions (`structure` on the page dialog, solid tone on neon). Default false. */
   dividers?: boolean;
   /** neon: NeonBlade's border beam, drawn as a marquee light running along the window row. Default false. */
   borderBeam?: boolean;
   /** neon: seconds per marquee lap. Default 3. */
   beamSpeed?: number;
-  /** neon: cap the body at 55% of the viewport and scroll it. Default false. */
+  /** Cap the body at 55% of the viewport and scroll it. Default false. */
   scrollableBody?: boolean;
   /** neon: how many windows the marquee lights at once (NeonBlade's beamLength). Default 1. */
   beamLength?: number;
@@ -121,11 +126,11 @@ export interface DialogCardProps {
   glowIntensity?: 'none' | 'low' | 'medium' | 'high';
   /** neon: facade fill, any CSS colour (NeonBlade's bgColor). Default night. */
   bgColor?: string;
-  /** neon: replaces the sign band with your own header. */
+  /** Replaces the title header (the sign band on neon) with your own. */
   header?: React.ReactNode;
   /** Accessible name when the title alone is not enough. Default the title. */
   ariaLabel?: string;
-  /** Large-surface radius (`rounded-surface`, 10px). Default true; false is the square facade, labs only. */
+  /** neon: large-surface radius on the facade (`rounded-surface`, 10px). Default true; false is the square facade, labs only. The page dialog is always rounded. */
   rounded?: boolean;
 }
 
@@ -139,7 +144,11 @@ export interface DialogSurfaceProps extends DialogCardProps {
 }
 
 /** The card with the internal `contained` flag; Dialog forks render this. */
-export function DialogSurface({
+export function DialogSurface(props: DialogSurfaceProps) {
+  return props.variant === 'neon' ? <FacadeSurface {...props} /> : <PageSurface {...props} />;
+}
+
+function FacadeSurface({
   title, description, children, actions, className,
   preset = 'amber', color, size = 'md', animation = 'scale', glow = true, footerAlign = 'right', onClose,
   label, dividers = false, borderBeam = false, beamSpeed = 3, scrollableBody = false,
@@ -209,5 +218,82 @@ export function DialogSurface({
         </View>
       </Shell>
     </NightScope>
+  );
+}
+
+/**
+ * The ATELIER dialog: a raised panel at the large-surface radius with a
+ * `border` keyline, the title in the display face, the description in
+ * `text-secondary` and the actions along the foot. Light and dark come from
+ * the tokens. Optional rules (`dividers`) take the `structure` role.
+ */
+const page = /*#__PURE__*/ tv({
+  slots: {
+    card: 'w-full self-center overflow-hidden rounded-surface border border-border bg-surface-raised',
+    head: 'flex-row items-start gap-3 px-5 pt-5',
+    headText: 'flex-1 gap-1',
+    label: 'text-sm text-text-muted',
+    title: 'my-0 font-display text-xl leading-tight text-text',
+    // A control inside the panel's 20px padding: the control radius, not the concentric remainder.
+    close: `h-11 w-11 items-center justify-center rounded-control border border-border-strong bg-surface-raised hover:bg-surface-sunken active:bg-surface-sunken ${FOCUS_RING}`,
+    description: 'px-5 pt-3 text-base leading-snug text-text-secondary',
+    body: 'px-5 pt-4',
+    scroll: 'max-h-[55vh]',
+    divider: 'mx-5 mt-4 border-t border-structure',
+    foot: 'mt-5 flex-row flex-wrap items-center gap-3 px-5 pb-5',
+  },
+  variants: {
+    size: {
+      xs: { card: 'max-w-[380px]' },
+      sm: { card: 'max-w-[480px]' },
+      md: { card: 'max-w-[560px]' },
+      lg: { card: 'max-w-[680px]' },
+      xl: { card: 'max-w-[820px]' },
+      full: { card: 'max-w-none' },
+    },
+    footerAlign: {
+      left: { foot: 'justify-start' },
+      center: { foot: 'justify-center' },
+      right: { foot: 'justify-end' },
+      between: { foot: 'justify-between' },
+    },
+  },
+});
+
+function PageSurface({
+  title, description, children, actions, className,
+  size = 'md', animation = 'scale', footerAlign = 'right', onClose,
+  label, dividers = false, scrollableBody = false, header, ariaLabel, contained = false,
+}: DialogSurfaceProps) {
+  const reduced = useReducedMotion();
+  const s = page({ size, footerAlign });
+  const Shell = reduced || animation === 'none' ? View : animation === 'slide' ? SlideUp : ScaleIn;
+  const body = children ? <View className={s.body()}>{children}</View> : null;
+  return (
+    <Shell
+      role={contained ? undefined : 'dialog'}
+      aria-modal={contained ? undefined : true}
+      aria-label={contained ? undefined : ariaLabel ?? title}
+      className={s.card({ className })}
+    >
+      {header ?? (
+        <View className={s.head()}>
+          <View className={s.headText()}>
+            {label ? <Text className={s.label()}>{label}</Text> : null}
+            <Heading level={2} className={s.title()}>{title}</Heading>
+          </View>
+          {onClose ? (
+            <Pressable role="button" aria-label="Close" onPress={onClose} className={s.close()}>
+              <X size={18} className="text-text" />
+            </Pressable>
+          ) : null}
+        </View>
+      )}
+      {description ? <Text className={s.description()}>{description}</Text> : null}
+      {dividers && (description || body) ? <View aria-hidden className={s.divider()} /> : null}
+      {body && scrollableBody ? <ScrollView className={s.scroll()}>{body}</ScrollView> : body}
+      {dividers && actions ? <View aria-hidden className={s.divider()} /> : null}
+      {actions ? <View className={s.foot()}>{actions}</View> : <View className="h-5" />}
+    </Shell>
   );
 }
