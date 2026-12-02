@@ -3,6 +3,7 @@ import type { Access, CollectionConfig } from 'payload';
 import { adminOnlyFieldAccess, anyOf, hasRole, isAdmin } from '../access/helpers.ts';
 import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES, userHasRole } from '../access/roles.ts';
 import { medusaLinkEndpoint } from '../commerce/link.ts';
+import { customerSummaryEndpoint } from '../crm/customer-summary.ts';
 
 // Better Auth owns sign-in. This collection is Better Auth's `user` model,
 // written by hand (as in NYC-MON packages/payload/src/collections/Users.ts)
@@ -44,7 +45,7 @@ export const Users: CollectionConfig = {
   },
   // POST /payload-api/users/medusa-link (prompt 3 M2): records the Medusa
   // customer id after Medusa confirms the token is this user's.
-  endpoints: [medusaLinkEndpoint()],
+  endpoints: [medusaLinkEndpoint(), customerSummaryEndpoint],
   hooks: {
     // The foreign keys on wishlists, room projects, billing rows, consent, sessions,
     // accounts and passkeys are NOT NULL
