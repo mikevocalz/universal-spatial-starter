@@ -51,3 +51,22 @@ and 10,905 on `/showroom/[slug]` (277,197 → 266,292).
 No dependencies, generated browser config or budget limits changed. The
 original 21 routes are still over their limits; the savings are not a claimed
 full gate fix.
+
+## Web order-tool split
+
+The browser now keeps the private orders, tracking and returns tools behind
+the existing customer session. The pending and signed-out screens are
+unchanged. Native still imports the original screen. Chromium exercised the
+local mounted order list, detail, tracking and returns routes with a synthetic
+customer and intercepted requests only. Every order read used that fixture's
+commerce bearer token. The signed-out fixture made no Medusa calls.
+
+The four order routes each fell another 11,581 gzip bytes to 272,161,
+for a total reduction of 67,523 bytes from main. Chunk regrouping increased
+showroom detail by 1,003 bytes versus the previous change, although it remains
+9,924 bytes smaller than main. The 21 existing route gates remain red and
+budget values are untouched.
+
+Reproduce the browser fixture with `node tooling/verify-web-orders-browser.mjs <local-production-origin>`
+after starting the web build with default Medusa environment values. The
+script blocks other origins and does not need real credentials.

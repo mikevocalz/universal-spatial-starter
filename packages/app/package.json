@@ -101,6 +101,7 @@
     "./screens/commerce/CheckoutScreen": "./screens/commerce/CheckoutScreen.tsx",
     "./screens/commerce/ConfirmationScreen": "./screens/commerce/ConfirmationScreen.tsx",
     "./screens/commerce/OrdersScreen": "./screens/commerce/OrdersScreen.tsx",
+    "./screens/commerce/WebOrdersScreen": "./screens/commerce/WebOrdersScreen.tsx",
     "./screens/commerce/WishlistScreen": "./screens/commerce/WishlistScreen.tsx",
     "./storefront/product-detail": "./storefront/product-detail.ts",
     "./storefront/starter-catalog-photos": "./storefront/starter-catalog-photos.ts"
