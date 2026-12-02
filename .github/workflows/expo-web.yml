@@ -31,6 +31,15 @@ jobs:
               cmp "$dir/$file" "dist-web-ci/skia-wasm/$version/$file"
             done
           done
+      - name: Verify standalone Orbit Viro assets survive export
+        working-directory: apps/mobile
+        run: |
+          set -eu
+          dir=public/viro/orbit-1.4.0
+          for file in LICENSE THIRD-PARTY-LICENSES.md wasm/viro-web.js wasm/viro-web.wasm wasm/viro-web.data; do
+            test -s "$dir/$file"
+          done
+          diff -r "$dir" "dist-web-ci/viro/orbit-1.4.0"
       - run: pnpm exec playwright install --with-deps chromium
       - name: Install the Vulkan loader for Chromium's software renderer
         run: sudo apt-get update && sudo apt-get install -y libvulkan1

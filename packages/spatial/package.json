@@ -10,6 +10,14 @@
   ],
   "exports": {
     ".": "./index.ts",
+    "./fork-layout": {
+      "react-native": "./ForkSpatialLayout.native.tsx",
+      "default": "./ForkSpatialLayout.web.tsx"
+    },
+    "./orbit-preview": {
+      "react-native": "./OrbitPreview.native.tsx",
+      "default": "./OrbitPreview.web.tsx"
+    },
     "./rive": {
       "react-native": "./rive/RiveStage.native.tsx",
       "default": "./rive/RiveStage.web.tsx"

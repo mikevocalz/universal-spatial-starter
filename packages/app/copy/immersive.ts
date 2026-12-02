@@ -13,6 +13,8 @@ export const immersiveCopy = {
   hostedBeside: 'On a headset these controls open in their own window beside the stage.',
   hostedInline: 'In a browser the controls stay here, beside the stage.',
   stageLabel: 'Orbit stage',
+  stageLoading: 'Loading the Orbit Lab…',
+  stageUnavailable: 'Couldn’t load the Orbit Lab. Close it and try again.',
   stageHeading: 'One object, ready to turn',
   stageBody: 'Open Orbit Lab to turn it and try another material.',
 } as const;

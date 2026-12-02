@@ -218,3 +218,26 @@ Chromium regression (`tooling/verify-web-wishlist-browser.mjs`) exercises sign-i
 and product links, failed-load retry, current and discontinued items, and
 keyboard removal back to an empty list at mobile and desktop widths. No fixture
 requests go to production.
+
+
+## Lazy Orbit Lab and coherent Viro asset family
+
+The Immersive route loads its existing Viro preview when Orbit Lab opens, not
+with the closed stage. Native still loads its original scene navigator
+synchronously. The lockfile-pinned web renderer has an Orbit-only generated
+asset path containing one matched JS/WASM/data family and its licenses. The
+existing product preview still receives the original fork family unchanged.
+The Expo web export check compares the complete Orbit asset directory.
+
+Matched Next 16.4.6 production builds reduced Immersive from **266,453 to
+232,458 gzip bytes**, below its unchanged **245,807-byte limit**. At 390 and
+1440 px, local Chromium plus software WebGL opened Orbit by keyboard and did
+not request Viro while closed. A real pointer click on the rendered, moving
+mesh reached the WASM click callback in scene coordinates and changed its
+material from blue to silver. Closing restored the existing stage, it
+reopened and closed again, and no page errors occurred. The browser used the
+actual versioned served files; the probe observed the original JavaScript
+callback and checked the exact published WASM and data payload hashes.
+Asset generation was idempotent and the original legacy URL still served
+byte-identical fork artifacts. This was local browser validation, not a
+physical headset test.
