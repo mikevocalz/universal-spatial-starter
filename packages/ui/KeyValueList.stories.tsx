@@ -70,3 +70,19 @@ export const TodoCanon: Story = {
     </View>
   ),
 };
+
+/** States: populated, a value still to be written (the TODO badge) and a pair with an action. KeyValueList has no empty, loading or error state; its screen owns those. */
+export const States: Story = {
+  render: () => (
+    <View className="w-96 gap-6 p-4">
+      <KeyValueList
+        columns={1}
+        items={[
+          { key: 'id', label: 'Member id', value: 'usr_01JX4K2', action: <CopyButton value="usr_01JX4K2" label="Copy Member id" /> },
+          { key: 'consent', label: 'Consent status', value: 'Pending' },
+          { key: 'canon', label: 'Canon arc', value: null },
+        ]}
+      />
+    </View>
+  ),
+};

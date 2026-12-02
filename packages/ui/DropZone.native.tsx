@@ -20,6 +20,11 @@ const CssDragDrop = /*#__PURE__*/ css(
   'DragDropContentView',
 ) as React.FC<DragDropContentViewProps & { className?: string }>;
 
+// The labs well is night in both schemes; the ATELIER well follows the page.
+function MaybeNight({ night, children }: { night: boolean; children: React.ReactNode }) {
+  return night ? <NightScope>{children}</NightScope> : <>{children}</>;
+}
+
 export function DropZone({
   className,
   active,
@@ -31,13 +36,14 @@ export function DropZone({
   preset,
   ...props
 }: DropZoneProps) {
-  const s = dropZone({ active, tone: resolveControlTone(tone, preset) });
+  const neon = tone != null || preset != null;
+  const s = dropZone({ active, neon, tone: neon ? resolveControlTone(tone, preset) : undefined });
   return (
     <CssDragDrop
       className={s.root({ className })}
       {...(props as DragDropContentViewProps)}
     >
-      <NightScope>
+      <MaybeNight night={neon}>
       {children ?? (
         <>
           <View aria-hidden className={s.tile()}>
@@ -51,7 +57,7 @@ export function DropZone({
           <Text className={s.description()}>{description}</Text>
         </>
       )}
-      </NightScope>
+      </MaybeNight>
     </CssDragDrop>
   );
 }

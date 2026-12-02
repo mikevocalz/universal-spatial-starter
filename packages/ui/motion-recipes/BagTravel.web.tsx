@@ -9,6 +9,7 @@ import { bagTravelMotion, compiledBagBump } from './grammar.ts';
 import type { WebTimeline } from './in-view.web.ts';
 import { motionRecipes, motionRecipesStore, type Flight } from './store.ts';
 import type { AddToBagOriginProps, BagCountAnchorProps } from './BagTravel.types.ts';
+import { STATUS_DOT_SHAPE } from '../StatusDot';
 
 const rectOf = (node: Element | null): Rect | null => {
   if (!node) return null;
@@ -70,7 +71,7 @@ function FlightToken({ flight }: { flight: Flight }) {
   return (
     <GsapMotionProvider motion={motion} reducedMotion="system" onTimeline={onTimeline}>
       <Motion.div target="token" className="absolute left-0 top-0">
-        <DomView className="absolute -left-2 -top-2 size-4 rounded-full bg-accent" />
+        <DomView className={`absolute -left-2 -top-2 size-4 ${STATUS_DOT_SHAPE} bg-accent`} />
       </Motion.div>
     </GsapMotionProvider>
   );

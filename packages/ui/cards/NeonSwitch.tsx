@@ -35,7 +35,7 @@ const ON_X = 26;
 const OFF_X = 2;
 
 export interface NeonSwitchProps {
-  /** Opt-in rounded corners (rounded-soft). Default false: square. */
+  /** Control radius (`rounded-control`, 8px) on the track, the remainder on the thumb. Default true; false is square, labs only. */
   rounded?: boolean;
   value: boolean;
   onChange: (next: boolean) => void;
@@ -52,7 +52,7 @@ export interface NeonSwitchProps {
  * transition on the thumb; reduced motion makes it instant. Shared by
  * the web and native Switch forks for `variant="neon"`.
  */
-export function NeonSwitch({ value, onChange, label, disabled, className, tone, preset, rounded = false }: NeonSwitchProps) {
+export function NeonSwitch({ value, onChange, label, disabled, className, tone, preset, rounded = true }: NeonSwitchProps) {
   const thumb = useKineticTransition(switchThumbTransition, { x: value ? ON_X : OFF_X });
   const s = neonSwitch({ value, disabled, tone: resolveControlTone(tone, preset) });
   return (
@@ -70,10 +70,10 @@ export function NeonSwitch({ value, onChange, label, disabled, className, tone, 
           haptics.selection();
           onChange(!value);
         }}
-        className={s.track({ className: rounded ? 'rounded-soft' : '' })}
+        className={s.track({ className: rounded ? 'rounded-control' : '' })}
       >
         <KineticView transition={thumb}>
-          <View className={s.thumb()} />
+          <View className={s.thumb({ className: rounded ? 'rounded-sm' : '' })} />
         </KineticView>
       </Pressable>
     </View>

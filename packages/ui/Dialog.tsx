@@ -22,7 +22,7 @@ export interface DialogProps extends DialogCardProps {
   onClose: () => void;
   /** 'bottom' pins the card to the window's foot (a tabletop fold's bottom segment). Default center. */
   position?: 'center' | 'bottom';
-  /** neon: show the close control on the sign. Default true. */
+  /** Show the close control in the header. Default true. */
   showCloseButton?: boolean;
   /** Close when the scrim is pressed. Default true. */
   closeOnBackdrop?: boolean;

@@ -25,7 +25,7 @@ export const FiveThousandRows: Story = {
         data={PEOPLE}
         keyExtractor={(p) => p.id}
         estimatedItemSize={64}
-        className="h-96 rounded-none border border-border/60 bg-surface-raised shadow-card"
+        className="h-96 overflow-hidden rounded-media border border-border/60 bg-surface-raised shadow-card"
         renderItem={({ item }) => (
           <View className="flex-row items-center gap-3 border-b border-border px-4 py-3">
             <Avatar name={item.name} size="sm" />
@@ -33,6 +33,26 @@ export const FiveThousandRows: Story = {
               <Text className="font-medium">{item.name}</Text>
               <Text variant="caption" tone="muted">{item.role}</Text>
             </View>
+          </View>
+        )}
+      />
+    </View>
+  ),
+};
+
+/** States: populated only. The list has no empty, loading or error state of its own; the screen around it shows EmptyState, LoadingSkeleton or a Banner instead. */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-form p-4">
+      <VirtualList
+        data={PEOPLE.slice(0, 3)}
+        keyExtractor={(p) => p.id}
+        estimatedItemSize={64}
+        className="h-56 overflow-hidden rounded-media border border-border/60 bg-surface-raised"
+        renderItem={({ item }) => (
+          <View className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+            <Avatar name={item.name} size="sm" />
+            <Text className="flex-1 font-medium">{item.name}</Text>
           </View>
         )}
       />

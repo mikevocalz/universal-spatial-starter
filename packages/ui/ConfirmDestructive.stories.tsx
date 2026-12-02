@@ -2,14 +2,16 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ConfirmDestructive } from './ConfirmDestructive';
 import { Button } from './Button';
 import { View } from './tw';
-import { useState } from 'react';
+import { useInstanceStore, useStore } from './use-instance-store';
 
 const meta = { title: 'UI/ConfirmDestructive' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 const Opener = (props: Omit<React.ComponentProps<typeof ConfirmDestructive>, 'open' | 'onClose'>) => {
-  const [open, setOpen] = useState(true);
+  const store = useInstanceStore(() => ({ open: true }));
+  const open = useStore(store, (s) => s.open);
+  const setOpen = (next: boolean) => store.setState({ open: next });
   return (
     <View className="min-h-96 p-4">
       <Button title="Reopen" variant="outline" onPress={() => setOpen(true)} />

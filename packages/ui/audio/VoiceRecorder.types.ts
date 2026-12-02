@@ -17,9 +17,9 @@ export interface VoiceRecorderProps {
   onCancel: () => void;
   /** Stop automatically at this many seconds. Omit for no limit. */
   maxSeconds?: number;
-  /** Colour family. Overrides `preset`. Recording always switches to apple. */
+  /** Labs look: tone of the night panel and tiles; overrides `preset`. Recording switches to apple there. Leave out for the ATELIER face. */
   tone?: ControlTone;
-  /** Theme by preset. Default amber (orange). */
+  /** Labs look by preset. Leave out for the ATELIER face. */
   preset?: Preset;
   className?: string;
 }

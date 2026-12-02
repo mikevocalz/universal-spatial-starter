@@ -10,9 +10,9 @@ export interface AudioPlayerProps {
   levels?: readonly number[];
   /** Shown above the waveform. */
   label?: string;
-  /** Colour family. Overrides `preset`. */
+  /** Labs look: tone of the night panel, tile and waveform; overrides `preset`. Leave out for the ATELIER face. */
   tone?: ControlTone;
-  /** Theme by preset. Default amber (orange). */
+  /** Labs look by preset. Leave out for the ATELIER face. */
   preset?: Preset;
   className?: string;
 }

@@ -3,6 +3,8 @@
 
 // layout
 export { Container, type ContainerProps } from './layout/Container';
+export { SceneFrame, type SceneFrameProps } from './layout/SceneFrame';
+export { Divider, type DividerProps } from './layout/Divider';
 
 // core
 export { Text, type TextProps } from './Text';
@@ -17,7 +19,7 @@ export { Avatar, type AvatarProps } from './Avatar';
 // From the module that defines them: './Avatar' resolves to Avatar.web.tsx or
 // Avatar.native.tsx in a bundler, and neither fork re-exports these.
 export { AVATAR_GRADIENTS, type AvatarGradient, type AvatarGradientPreset, type AvatarVariant } from './avatar-look';
-export { Image, type ImageProps } from './Image';
+export { Image, type ImageProps, type SchemeArt } from './Image';
 export { NightScope, NIGHT_SCHEME } from './NightScope';
 
 // forms
@@ -29,6 +31,7 @@ export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Switch, type SwitchProps } from './Switch';
 export { FormField, type FormFieldProps } from './FormField';
 export { ErrorMessage, type ErrorMessageProps } from './ErrorMessage';
+export { StatusDot, type StatusDotProps, type StatusDotTone } from './StatusDot';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { DropZone, type DropZoneProps, type DropAsset } from './DropZone';
 export { AuthProviderButton, type AuthProviderButtonProps, type AuthProvider, type AuthIntent } from './AuthProviderButton';

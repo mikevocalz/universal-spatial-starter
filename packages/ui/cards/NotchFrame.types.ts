@@ -23,4 +23,6 @@ export interface NotchFrameProps {
   borderWidth?: number;
   /** Depth plate offset down and right, px. 0 drops it. Default 6. */
   depth?: number;
+  /** Corner radius, px, under the notches (web: border-radius under the clip; native: the polygon intersected with a rounded rect). 0 keeps square corners. Default 0. */
+  radius?: number;
 }

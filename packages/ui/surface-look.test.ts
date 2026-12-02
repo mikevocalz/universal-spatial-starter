@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CARD_DEPTH, badgeLegacyLook, initialsOf, litWindow, skylineHeights, splitCardClasses, withoutTextColour,
+  CARD_DEPTH, RADIUS_STEPS, badgeLegacyLook, initialsOf, litWindow, nestedRadius, skylineHeights, splitCardClasses, withoutTextColour,
 } from './surface-look.ts';
 
 test('splitCardClasses: content classes stay on the face, layout classes go to the box', () => {
@@ -47,4 +47,23 @@ test('litWindow lights a sparse, fixed set', () => {
 test('withoutTextColour drops colour utilities but keeps sizes', () => {
   assert.equal(withoutTextColour('text-text-muted h-6 w-6'), 'h-6 w-6');
   assert.equal(withoutTextColour('text-lg dark:text-ink-50 text-center'), 'text-lg text-center');
+});
+
+test('nestedRadius: inner corner is the outer radius minus the gap, snapped down, never square', () => {
+  assert.equal(nestedRadius(10, 0), 'rounded-lg');
+  assert.equal(nestedRadius(10, 2), 'rounded-md');
+  assert.equal(nestedRadius(10, 4), 'rounded-sm');
+  assert.equal(nestedRadius(10, 6), 'rounded-sm');
+  assert.equal(nestedRadius(10, 8), 'rounded-xs');
+  assert.equal(nestedRadius(10, 24), 'rounded-xs');
+  assert.equal(nestedRadius(8, 4), 'rounded-sm');
+});
+
+test('RADIUS_STEPS mirror the theme radius scale', async () => {
+  const { radius } = await import('../theme/tokens.ts');
+  const rem = (v: string) => Number.parseFloat(v) * 16;
+  for (const step of RADIUS_STEPS) {
+    const name = step.className.replace('rounded-', '') as keyof typeof radius;
+    assert.equal(rem(radius[name]), step.px, step.className);
+  }
 });

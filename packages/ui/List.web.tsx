@@ -10,37 +10,60 @@ import { ROW_BAR } from './surface-look';
 import type { ListProps, ListItemProps } from './List.types';
 
 /**
- * Web list in the kit look: a night slab with a heavy keyline over a
- * solid depth plate, rows split by keylines. A row takes a tone accent bar
- * on its left edge when hovered, pressed, focused or `selected`. Pull to
+ * Web list: a raised panel at the media radius with a `border` edge, rows
+ * split by hairlines, type from the text tokens. Hover sinks a row; a
+ * `selected` or `current` row takes the accent tint; keyboard focus draws
+ * the focus ring. Setting `preset` or `tone` opts into the labs look: a night
+ * slab over a depth plate, rows with a tone bar on their left edge. Pull to
  * refresh has no web equivalent, so `onRefresh` is accepted and ignored to
  * keep one prop set across platforms.
  */
 const list = /*#__PURE__*/ tv({
   slots: {
-    root: 'relative mb-1.5 mr-1.5',
-    plate: 'absolute inset-0 translate-x-1.5 translate-y-1.5 bg-ink-950',
-    face: 'relative overflow-hidden border-2 border-ink-700 bg-ink-900',
-    row:
-      'border-b-2 border-l-4 border-b-ink-800 border-l-transparent transition-colors duration-fast ' +
-      'last:border-b-0 focus:outline-none motion-reduce:transition-none',
+    root: 'relative',
+    // Plate and face are offset, not nested: both take the media radius.
+    plate: 'absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-media bg-ink-950',
+    face: 'relative overflow-hidden rounded-media',
+    row: 'transition-colors duration-fast last:border-b-0 motion-reduce:transition-none',
     content: 'min-h-11 flex-row items-center gap-3 px-4 py-3',
     body: 'flex-1',
-    title: 'text-base text-ink-50',
-    support: 'text-sm text-silver-300',
+    title: 'text-base',
+    support: 'text-sm',
   },
+  variants: {
+    neon: {
+      false: {
+        face: 'border border-border bg-surface-raised',
+        row: 'border-b border-b-border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
+        title: 'text-text',
+        support: 'text-text-muted',
+      },
+      true: {
+        root: 'mb-1.5 mr-1.5',
+        face: `${NIGHT_SCHEME} border-2 border-ink-700 bg-ink-900`,
+        row: 'border-b-2 border-l-4 border-b-ink-800 border-l-transparent focus:outline-none',
+        title: 'text-ink-50',
+        support: 'text-silver-300',
+      },
+    },
+  },
+  defaultVariants: { neon: false },
 });
 
-// The list's tone reaches its rows without every ListItem taking a prop.
-const ToneContext = createContext<ControlTone>('orange');
+// The ATELIER face's row states: sunken on hover, the accent tint when selected.
+const QUIET = { bar: '', tint: 'bg-accent/10', hover: 'hover:bg-surface-sunken', hoverTint: '', focus: '', focusTint: '' };
+
+// The labs tone reaches the rows without every ListItem taking a prop; null is the ATELIER face.
+const ToneContext = createContext<ControlTone | null>(null);
 
 export function List({ children, onRefresh: _onRefresh, className, preset, tone }: ListProps) {
-  const s = list();
+  const neon = tone != null || preset != null;
+  const s = list({ neon });
   return (
     <View className={s.root({ className })}>
-      <View aria-hidden className={s.plate()} />
-      <View role="list" className={s.face({ className: NIGHT_SCHEME })}>
-        <ToneContext.Provider value={resolveControlTone(tone, preset)}>{children}</ToneContext.Provider>
+      {neon ? <View aria-hidden className={s.plate()} /> : null}
+      <View role="list" className={s.face()}>
+        <ToneContext.Provider value={neon ? resolveControlTone(tone, preset) : null}>{children}</ToneContext.Provider>
       </View>
     </View>
   );
@@ -49,8 +72,9 @@ export function List({ children, onRefresh: _onRefresh, className, preset, tone 
 export function ListItem({
   children, onPress, leading, trailing, supportingText, className, selected, current, href,
 }: ListItemProps) {
-  const bar = ROW_BAR[useContext(ToneContext)];
-  const s = list();
+  const tone = useContext(ToneContext);
+  const bar = tone ? ROW_BAR[tone] : QUIET;
+  const s = list({ neon: tone != null });
   const content = (
     <View className={s.content()}>
       {leading}

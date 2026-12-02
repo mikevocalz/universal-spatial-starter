@@ -35,6 +35,9 @@
     "./motion-recipes": "./motion-recipes/index.ts",
     "./motion-recipes/web": "./motion-recipes/web.ts",
     "./Photo": "./Photo.tsx",
+    "./StatusDot": "./StatusDot.tsx",
+    "./charts": "./charts/index.ts",
+    "./charts/StatCard": "./charts/StatCard.tsx",
     "./PlainSelect": {
       "react-native": "./PlainSelect.native.tsx",
       "default": "./PlainSelect.web.tsx"

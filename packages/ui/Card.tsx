@@ -5,7 +5,7 @@ import { tv } from 'tailwind-variants';
 import { brand } from '@acme/theme';
 import { Article, Heading, Paragraph } from './html';
 import { NIGHT_SCHEME, NightScope } from './NightScope';
-import { CARD_DEPTH, splitCardClasses } from './surface-look';
+import { CARD_DEPTH, nestedRadius, splitCardClasses } from './surface-look';
 import { View } from './tw';
 import { CornerCutFrame } from './neon/CornerCutFrame';
 import { ROUND_RADIUS } from './neon/corner-cut';
@@ -18,12 +18,12 @@ import { resolveControlTone, toneHex, toneInput, toneVariants, type ControlTone 
 import type { Preset } from './preset/presets';
 
 /*
-  The kit's card. With no variant it is the corner-cut facade: a night face
-  in a heavy preset-tone ring over a solid depth plate, glow off, so any
-  content a screen drops in stays the loudest thing. notch is a solid tone
-  face with notches bitten out; beam is the night face whose ring carries a
-  travelling light. Ported from NeonBlade UI's cards (MIT, see
-  THIRD-PARTY-NOTICES.md).
+  The kit's card. By default the ATELIER card: a raised panel on the
+  semantic tokens (PageCard below). `surface="night"` (labs) is the
+  NeonBlade facade: cornerCut, a night face in a heavy preset-tone ring over
+  a solid depth plate; notch, a solid tone face with notches bitten out;
+  beam, the night face whose ring carries a travelling light. Ported from
+  NeonBlade UI's cards (MIT, see THIRD-PARTY-NOTICES.md).
 */
 /*
   The notch face is the tone itself in both themes, so themed text dropped on
@@ -82,21 +82,32 @@ function toneVariantsList(
   return (Object.keys(all) as ControlTone[]).map((tone) => ({ variant, tone, class: all[tone] as CardSlotClasses }));
 }
 
+// The icon tile sits in the face's top-left corner, a padding's width (16px
+// or more) inside the 10px card corner: concentric, so it takes the remainder.
+const ICON_RADIUS = nestedRadius(10, 16);
+
 export type CardVariant = 'default' | 'notch' | 'cornerCut' | 'beam';
 
 export interface CardProps extends React.ComponentProps<typeof Article> {
-  /** Opt-in rounded corners (rounded-soft) for the corner-cut card. Default false: square, cut. Notch and beam keep their shape. */
+  /**
+   * Media radius (`rounded-media`, 10px). Default true. Every variant takes
+   * it: cornerCut drops its cut, beam runs on a rounded track, notch keeps
+   * its notches on a rounded panel. `rounded={false}` brings back the square
+   * and cut silhouettes, kept for the labs routes only.
+   */
   rounded?: boolean;
   /**
-   * cornerCut (the default) is the night facade in a tone ring; notch is a
-   * solid tone face; beam carries a travelling light. `default` is an alias
-   * for cornerCut.
+   * The NeonBlade looks, drawn only with `surface="night"` (labs): cornerCut
+   * (the default there) is the night facade in a tone ring; notch is a solid
+   * tone face; beam carries a travelling light. `default` is an alias for
+   * cornerCut. Ignored on the page surface.
    */
   variant?: CardVariant;
   /**
-   * 'night' (default) is the facade; 'page' is the ops console's light face
-   * (04-components.md G1): a `surface-raised` panel with a `border` keyline,
-   * themed text, no frame, plate, glow or cut.
+   * 'page' (default) is the ATELIER card: a `surface-raised` panel with a
+   * `border` keyline and themed text, light and dark from the tokens; no
+   * frame, plate, glow or cut. 'night' is the NeonBlade facade, kept for the
+   * labs routes and drawn by `variant`, `tone` and `preset`.
    */
   surface?: 'night' | 'page';
   /**
@@ -143,26 +154,26 @@ export interface CardProps extends React.ComponentProps<typeof Article> {
  * the card, everything else (gap, padding, row layout) styles the face that
  * holds the children, which is where the legacy card applied them.
  */
-export function Card({ variant = 'cornerCut', surface = 'night', ...props }: CardProps) {
+export function Card({ variant = 'cornerCut', surface = 'page', ...props }: CardProps) {
   if (surface === 'page') return <PageCard {...props} />;
   return <NeonCard {...props} variant={variant === 'default' ? 'cornerCut' : variant} />;
 }
 
 /**
- * The `surface="page"` face (G1): one raised panel, themed type, no frame,
- * plate, glow or cut. Separate component so the NeonBlade hooks stay
+ * The default face (G1): one raised panel, themed type, no frame, plate,
+ * glow or cut. Separate component so the NeonBlade hooks stay
  * unconditional.
  */
 function PageCard({
   size = 'md', icon, title, description, titleLevel = 3,
-  className, children, padded = true, rounded = false, ...articleProps
+  className, children, padded = true, rounded = true, ...articleProps
 }: CardProps) {
   const { outer, inner } = splitCardClasses(className);
   const sizePad = padded ? { none: '', sm: 'p-4', md: 'p-5 md:p-6', lg: 'p-6 md:p-8', xl: 'p-8 md:p-10' }[size] : '';
   return (
-    <Article className={`border border-border bg-surface-raised ${rounded ? 'rounded-soft' : ''} ${outer}`} {...articleProps}>
+    <Article className={`border border-border bg-surface-raised ${rounded ? 'rounded-media overflow-hidden' : ''} ${outer}`} {...articleProps}>
       <View className={`gap-3 ${sizePad} ${inner}`}>
-        {icon ? <View aria-hidden className="mb-1 h-11 w-11 items-center justify-center border-2 border-border">{icon}</View> : null}
+        {icon ? <View aria-hidden className={`mb-1 h-11 w-11 items-center justify-center border border-border bg-surface-sunken ${rounded ? ICON_RADIUS : ''}`}>{icon}</View> : null}
         {title ? <Heading level={titleLevel} className="my-0 font-display text-lg leading-tight text-text md:text-xl">{title}</Heading> : null}
         {description ? <Paragraph className="my-0 text-sm leading-relaxed text-text-secondary md:text-base">{description}</Paragraph> : null}
         {children}
@@ -175,7 +186,7 @@ function NeonCard({
   variant, tone: toneProp, preset, size = 'md', icon, title, description, titleLevel = 3, glow,
   notchSides, notchSize, notchWidth, notchWidthV, notchSkew,
   corner = 'bottom-right', cornerSize = 20, beamVariant = 'single', beamToneB, duration = 4, durationB = 6,
-  className, children, elevation = 'card', padded = true, rounded = false, surface: _surface, ...articleProps
+  className, children, elevation = 'card', padded = true, rounded = true, surface: _surface, ...articleProps
 }: CardProps & { variant: Exclude<CardVariant, 'default'> }) {
   const { outer, inner } = splitCardClasses(className);
   const depth = CARD_DEPTH[elevation];
@@ -203,7 +214,7 @@ function NeonCard({
 
   const body = (
     <>
-      {icon ? <View aria-hidden className={s.icon()}>{icon}</View> : null}
+      {icon ? <View aria-hidden className={s.icon({ className: rounded ? ICON_RADIUS : '' })}>{icon}</View> : null}
       {title ? <Heading level={titleLevel} className={s.title()}>{title}</Heading> : null}
       {description ? <Paragraph className={s.description()}>{description}</Paragraph> : null}
       {children}
@@ -220,6 +231,7 @@ function NeonCard({
         depthColor={hex.plate}
         depth={depth}
         glow={glow ? hex.glow : undefined}
+        radius={rounded ? ROUND_RADIUS : 0}
         className={faceClass}
       >
         {body}
@@ -259,6 +271,7 @@ function NeonCard({
         duration={duration}
         durationB={durationB}
         still={reduced}
+        radius={rounded ? ROUND_RADIUS : 0}
         className={faceClass}
       >
         {body}

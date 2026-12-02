@@ -76,7 +76,8 @@ export function DropZone({
   style,
   ...rest
 }: DropZoneProps) {
-  const s = dropZone({ active, tone: resolveControlTone(tone, preset) });
+  const neon = tone != null || preset != null;
+  const s = dropZone({ active, neon, tone: neon ? resolveControlTone(tone, preset) : undefined });
   const dragDepth = useRef(0);
 
   return (

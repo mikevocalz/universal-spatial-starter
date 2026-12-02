@@ -6,33 +6,29 @@ import { PRESETS, type Preset } from './preset/presets';
 import { Heading } from './html';
 import { Text } from './Text';
 import { View } from './tw';
+import { productImage, type StarterProduct } from '@acme/assets/images';
 
-// Drawn sample art, so the kit ships no photos: a ring and a dot on a flat
-// field, 1200x800 like a bundled photo crop.
-const art = (bg: string, ring: string, dot: string, cx: number) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="${bg}"/><circle cx="${cx}" cy="400" r="260" fill="none" stroke="${ring}" stroke-width="48"/><circle cx="${cx + 184}" cy="216" r="44" fill="${dot}"/></svg>`,
-  )}`;
-
-// One slide per sample, in NeonBlade's demo shape (a title, a line, a number).
-const SAMPLES: readonly { title: string; subtitle: string; meta: string; colors: [string, string, string] }[] = [
-  { title: 'Orbit', subtitle: 'Sample one', meta: 'Views 4', colors: ['#14120f', '#0047ff', '#f4f1ea'] },
-  { title: 'Ring', subtitle: 'Sample two', meta: 'Saved', colors: ['#1b1712', '#2f6bff', '#f4f1ea'] },
-  { title: 'Halo', subtitle: 'Sample three', meta: 'Views 38', colors: ['#100e0c', '#5a8cff', '#ffd9a8'] },
-  { title: 'Arc', subtitle: 'Sample four', meta: 'Busy', colors: ['#16130f', '#0033b8', '#f4f1ea'] },
-  { title: 'Loop', subtitle: 'Sample five', meta: 'Views 51', colors: ['#0f0d0b', '#7aa2ff', '#ffb27a'] },
-  { title: 'Path', subtitle: 'Sample six', meta: 'Streak 6 days', colors: ['#1a1611', '#0047ff', '#ffe7c2'] },
-  { title: 'Drift', subtitle: 'Sample seven', meta: 'In stock', colors: ['#12100d', '#3d74ff', '#f4f1ea'] },
-  { title: 'Spin', subtitle: 'Sample eight', meta: 'Wait 3 min', colors: ['#181410', '#1f5cff', '#ffcf99'] },
+// The bundled catalog photographs (@acme/assets/images, one shoot, rows in
+// docs/SOURCE_PROVENANCE.md), so the slides need no network.
+const SAMPLES: readonly { title: string; subtitle: string; meta: string; slug: StarterProduct }[] = [
+  { title: 'Arc sofa', subtitle: 'Ivory bouclé', meta: '3 seats', slug: 'arc-sofa' },
+  { title: 'Form lounge chair', subtitle: 'Cognac leather', meta: 'In stock', slug: 'form-lounge-chair' },
+  { title: 'Solace swivel chair', subtitle: 'Sage wool', meta: 'Swivels 360°', slug: 'solace-swivel-chair' },
+  { title: 'Terra dining table', subtitle: 'Travertine top', meta: 'Seats 6', slug: 'terra-dining-table' },
+  { title: 'Drift daybed', subtitle: 'Oatmeal linen', meta: 'In stock', slug: 'drift-daybed' },
+  { title: 'Halo floor lamp', subtitle: 'Brushed brass', meta: 'Dimmable', slug: 'halo-floor-lamp' },
 ];
-const ITEMS: CardSliderImageItemData[] = SAMPLES.map(({ title, subtitle, meta, colors: [bg, ring, dot] }, i) => ({
-  id: `sample-${i + 1}`,
-  image: { source: art(bg, ring, dot, 420 + (i % 3) * 120), alt: `${title}: a ring and a dot on a dark field` },
-  title,
-  subtitle,
-  meta,
-  preset: PRESETS[i % PRESETS.length]!,
-}));
+const ITEMS: CardSliderImageItemData[] = SAMPLES.map(({ title, subtitle, meta, slug }, i) => {
+  const photo = productImage(slug, 'lifestyle');
+  return {
+    id: `sample-${i + 1}`,
+    image: { source: photo.src as CardSliderImageItemData['image']['source'], alt: `${title} in a furnished room`, blurDataURL: photo.placeholder },
+    title,
+    subtitle,
+    meta,
+    preset: PRESETS[i % PRESETS.length]!,
+  };
+});
 
 /** Every sample, the given preset's first, so each demo opens on its own tone. */
 const from = (d: Preset) => [...ITEMS.filter((it) => it.preset === d), ...ITEMS.filter((it) => it.preset !== d)];
@@ -51,7 +47,7 @@ const meta = {
   component: CardSlider,
   parameters: {
     layout: 'fullscreen',
-    docs: { description: { component: 'CardSlider, the port of NeonBlade card-slider (Card Slider). Slides here are CardSliderImageItem: drawn sample art in a notch, corner-cut or beam frame with a solid title band in the preset tone. CardSlider itself takes any children.' } },
+    docs: { description: { component: 'CardSlider, the port of NeonBlade card-slider (Card Slider). Slides here are CardSliderImageItem: bundled catalog photographs in a notch, corner-cut or beam frame with a solid title band in the preset tone. CardSlider itself takes any children.' } },
   },
   args: {
     label: 'Samples',
@@ -204,12 +200,22 @@ export const OnboardingPanels: Story = {
         tone="royal"
       >
         {onboardingPanels.map(([title, body]) => (
-          <View key={title} className="min-h-64 justify-end gap-3 border-2 border-border bg-surface-raised p-6">
+          <View key={title} className="min-h-64 justify-end gap-3 rounded-media border-2 border-border bg-surface-raised p-6">
             <Heading level={2} className="font-display text-type-title text-text">{title}</Heading>
             <Text className="text-type-body text-text">{body}</Text>
           </View>
         ))}
       </CardSlider>
+    </View>
+  ),
+};
+
+/** States: populated at one and several across, and a single slide (no buttons needed). A slider is a container, so it has no empty, loading or error state of its own; slides show their blurred placeholder while the photo loads. */
+export const States: Story = {
+  render: () => (
+    <View className="min-h-screen gap-12 bg-ink-950 px-4 py-8 md:px-10">
+      <CardSlider label="Lifestyle photographs" preset="amber" visibleCount={{ sm: 1, md: 2, xl: 3 }} progressStyle="dots" buttonPosition="bottom">{slides('notch', 'classic', 3)}</CardSlider>
+      <CardSlider label="One photograph" preset="amber" visibleCount={1}>{slides('cornerCut', 'wide', 1, ITEMS.slice(0, 1))}</CardSlider>
     </View>
   ),
 };

@@ -33,3 +33,14 @@ export const LongValue: Story = {
     </View>
   ),
 };
+
+/** States: masked, revealed and a long revealed value. MaskedValue has no empty, loading or error state. */
+export const States: Story = {
+  render: () => (
+    <View className="w-80 gap-3 p-4">
+      <MaskedValue state="masked" mask="d•••@g•••.com" onRevealRequest={() => {}} />
+      <MaskedValue state="revealed" value="dana@example.com" onHide={() => {}} />
+      <MaskedValue state="revealed" value="a.customer.with.a.very.long.address@studio.example.org" onHide={() => {}} />
+    </View>
+  ),
+};

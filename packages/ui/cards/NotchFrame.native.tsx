@@ -1,4 +1,4 @@
-import { BlurMask, Canvas, Group, Path, Skia } from 'react-native-skia';
+import { BlurMask, Canvas, Group, Path, PathOp, Skia, type SkPath } from 'react-native-skia';
 import { useMemo } from 'react';
 import { View } from '../tw';
 import { useLayoutSize } from '../use-layout-size';
@@ -13,13 +13,20 @@ function polygonPath(points: [number, number][], dx = 0, dy = 0) {
 
 const GLOW = 12;
 
+/** The polygon with its box corners rounded: intersected with a rounded rect of the same box. */
+function rounded(path: SkPath, x: number, y: number, w: number, h: number, r: number): SkPath {
+  if (r <= 0) return path;
+  const box = Skia.PathBuilder.Make().addRRect(Skia.RRectXY(Skia.XYWHRect(x, y, w, h), r, r)).build();
+  return Skia.Path.MakeFromOp(path, box, PathOp.Intersect) ?? path;
+}
+
 /**
  * Native: one Skia canvas behind the content draws the depth plate, the
  * border ring, the inset face and an optional BlurMask glow from the same
  * polygon the web clip-path uses. Content sits on top, inset by the border.
  */
 export function NotchFrame({
-  children, className, shape, fill, border, depthColor, glow, borderWidth = 3, depth = 6,
+  children, className, shape, fill, border, depthColor, glow, borderWidth = 3, depth = 6, radius = 0,
 }: NotchFrameProps) {
   const { size, onLayout } = useLayoutSize();
   const { width, height } = size;
@@ -28,12 +35,13 @@ export function NotchFrame({
   const paths = useMemo(() => {
     const outer = notchPolygon(width, height, shape);
     const inner = notchPolygon(width - borderWidth * 2, height - borderWidth * 2, insetNotch(shape, borderWidth));
+    const ir = Math.max(0, radius - borderWidth);
     return {
-      outer: polygonPath(outer),
-      depth: polygonPath(outer, depth, depth),
-      inner: polygonPath(inner, borderWidth, borderWidth),
+      outer: rounded(polygonPath(outer), 0, 0, width, height, radius),
+      depth: rounded(polygonPath(outer, depth, depth), depth, depth, width, height, radius),
+      inner: rounded(polygonPath(inner, borderWidth, borderWidth), borderWidth, borderWidth, width - borderWidth * 2, height - borderWidth * 2, ir),
     };
-  }, [width, height, shape, borderWidth, depth]);
+  }, [width, height, shape, borderWidth, depth, radius]);
 
   return (
     <View className="relative" onLayout={onLayout}>
@@ -57,7 +65,7 @@ export function NotchFrame({
         </Group>
       </Canvas>
       {/* Computed: the inset equals the borderWidth prop. */}
-      <View className={className} style={{ margin: borderWidth }}>
+      <View className={className} style={radius > 0 ? { margin: borderWidth, borderRadius: Math.max(0, radius - borderWidth), overflow: 'hidden' } : { margin: borderWidth }}>
         {children}
       </View>
     </View>

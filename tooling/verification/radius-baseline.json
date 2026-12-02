@@ -1,5 +1,5 @@
 {
-  "total": 35,
+  "total": 10,
   "entries": {
     "packages/app/screens/ImmersiveScreen.tsx|rounded-full|<View style={{ width: '80%', aspectRatio: 1 }} className=\"absolute rounded-full border border-royal-500/20\" />": 1,
     "packages/app/screens/ImmersiveScreen.tsx|rounded-full|<View style={{ width: '55%', aspectRatio: 1 }} className=\"absolute rounded-full border border-carolina-400/30\" />": 1,
@@ -7,33 +7,9 @@
     "packages/app/screens/ShowcaseScreen.tsx|rounded-full|<View className=\"absolute right-40 top-36 h-56 w-56 rounded-full bg-carolina-400/10\" />": 1,
     "packages/app/screens/parts.tsx|rounded-full|<View aria-hidden className=\"absolute -right-24 -top-24 h-72 w-72 rounded-full bg-royal-500/10\" />": 1,
     "packages/app/screens/parts.tsx|rounded-full|<View aria-hidden className=\"absolute right-24 top-12 h-40 w-40 rounded-full bg-carolina-400/5\" />": 1,
-    "packages/app/screens/roots/InboxScreen.tsx|rounded-full|{conversation.unread ? <View aria-hidden className=\"h-2.5 w-2.5 rounded-full bg-cta\" /> : null}": 1,
     "packages/app/storefront/parts.tsx|rounded-full|const round = shape === 'round' ? 'rounded-full' : '';": 1,
     "packages/camera/lab-ui.tsx|rounded-full|className={`min-h-12 min-w-12 items-center justify-center rounded-full px-6 focus-visible:outline-2 focus-visible:outline-royal-300 ${": 1,
     "packages/camera/lab-ui.tsx|rounded-full|<View className=\"rounded-full bg-ink-950/75 px-4 py-2\">": 1,
-    "packages/ui/DropZone.stories.tsx|rounded-none|className=\"h-24 w-24 rounded-none border border-border/60 shadow-card\"": 1,
-    "packages/ui/DropZone.stories.tsx|rounded-none|<View key={i} className=\"flex-row items-center gap-2 rounded-none border border-border bg-surface-raised px-3 py-1.5 shadow-card\">": 1,
-    "packages/ui/EmptyState.stories.tsx|rounded-full|<View role=\"img\" aria-label=\"An empty orbit\" className=\"size-40 items-center justify-center rounded-full border-8 border-royal-500\">": 1,
-    "packages/ui/EmptyState.stories.tsx|rounded-full|<View className=\"size-8 rounded-full bg-white\" />": 1,
-    "packages/ui/TabBar.web.tsx|rounded-none|'group min-h-14 flex-1 items-center justify-center rounded-none px-0.5 ' +": 1,
-    "packages/ui/VirtualList.stories.tsx|rounded-none|className=\"h-96 rounded-none border border-border/60 bg-surface-raised shadow-card\"": 1,
-    "packages/ui/audio/PlayerShell.tsx|rounded-none|'shrink-0 self-center rounded-none transition-transform duration-fast motion-reduce:transition-none ' +": 1,
-    "packages/ui/cards/CardSlider.web.tsx|rounded-none|className={`select-none rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${className ?? ''}`}": 1,
-    "packages/ui/cards/neon-field.ts|rounded-none|'w-full min-h-11 rounded-none border-2 bg-ink-950 px-4 py-2.5 text-base font-semibold text-ink-50 ' +": 1,
-    "packages/ui/cards/neon-field.ts|rounded-none|chip: 'rounded-none border-2 border-ink-700 bg-ink-900 px-1.5 py-0.5',": 1,
-    "packages/ui/cursors/shapes.tsx|rounded-full|dot: 'absolute left-[44%] top-[44%] h-[12%] w-[12%] rounded-full border-2',": 1,
-    "packages/ui/dialog-card.tsx|rounded-none|close: 'h-9 w-9 items-center justify-center rounded-none border-2 border-ink-950 bg-ink-950/20',": 1,
-    "packages/ui/elements/Timeline.tsx|rounded-none|const shape = dotStyle === 'circle' ? 'rounded-full' : dotStyle === 'square' ? 'rounded-none' : 'rounded-none rotate-45';": 2,
-    "packages/ui/elements/Timeline.tsx|rounded-full|const shape = dotStyle === 'circle' ? 'rounded-full' : dotStyle === 'square' ? 'rounded-none' : 'rounded-none rotate-45';": 1,
-    "packages/ui/foundation.stories.tsx|rounded-none|className=\"h-14 w-14 rounded-none border border-border\"": 1,
-    "packages/ui/foundation.stories.tsx|rounded-none|<View className=\"h-14 w-7 rounded-none\" style={{ backgroundColor: light }} />": 1,
-    "packages/ui/foundation.stories.tsx|rounded-none|<View className=\"h-14 w-7 rounded-none\" style={{ backgroundColor: dark }} />": 1,
-    "packages/ui/foundation.stories.tsx|rounded-none|<View className=\"h-8 rounded-none bg-accent\" style={{ maxWidth: width as never, width: '100%' }} />": 1,
-    "packages/ui/layout/Container.stories.tsx|rounded-none|<View className=\"rounded-none bg-surface-raised p-6 shadow-card\">": 1,
-    "packages/ui/motion-recipes/BagTravel.native.tsx|rounded-full|<MeasuredView className=\"absolute -left-2 -top-2 size-4 rounded-full bg-accent\" />": 1,
-    "packages/ui/motion-recipes/BagTravel.web.tsx|rounded-full|<DomView className=\"absolute -left-2 -top-2 size-4 rounded-full bg-accent\" />": 1,
-    "packages/ui/primitives/primitives.stories.tsx|rounded-none|`w-full rounded-none border-2 border-ink-800 bg-ink-950 p-3 text-ink-50 placeholder:text-ink-400 ` +": 1,
-    "packages/ui/primitives/primitives.stories.tsx|rounded-none|className={`items-center rounded-none border-2 ${o.controlKeyline} ${o.face} px-5 py-2.5 shadow-[4px_4px_0_0_var(--color-orange-700)] transition-transform duration-fast active:translate-x-[4px] active:translate-y-[4px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-reduce:transition-none`}": 1,
-    "packages/ui/primitives/primitives.stories.tsx|rounded-none|className=\"cursor-not-allowed items-center rounded-none border-2 border-ink-700 bg-ink-950 px-5 py-2.5\"": 1
+    "packages/ui/cursors/shapes.tsx|rounded-full|dot: 'absolute left-[44%] top-[44%] h-[12%] w-[12%] rounded-full border-2',": 1
   }
 }

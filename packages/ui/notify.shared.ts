@@ -13,8 +13,9 @@ export interface NotifyOptions {
   /** Adds an explicit close control. On by default for error and loading. */
   dismissible?: boolean;
   /**
-   * The card's look. `neon` is the kit's storefront card; the status
-   * (info, success...) still comes from the method you call. Default `default`.
+   * The card's look. `default` is the ATELIER toast; `neon` is the night
+   * storefront card, for the labs routes. The status (info, success...) still
+   * comes from the method you call. Default `default`.
    */
   variant?: 'default' | 'neon';
   /** With `variant: 'neon'`: colour by preset. Default amber. */

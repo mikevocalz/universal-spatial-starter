@@ -13,8 +13,11 @@ import type { NotchFrameProps } from './NotchFrame.types';
  * offsets) that classes cannot express.
  */
 export function NotchFrame({
-  children, className, shape, fill, border, depthColor, glow, borderWidth = 3, depth = 6,
+  children, className, shape, fill, border, depthColor, glow, borderWidth = 3, depth = 6, radius = 0,
 }: NotchFrameProps) {
+  // The radius rounds each layer's box; the clip polygon then bites the notches out of it.
+  const outerRadius = radius > 0 ? radius : undefined;
+  const innerRadius = radius > 0 ? Math.max(0, radius - borderWidth) : undefined;
   const outer = notchClipPath(shape);
   const inner = notchClipPath(insetNotch(shape, borderWidth));
   return (
@@ -25,13 +28,13 @@ export function NotchFrame({
           aria-hidden
           className="pointer-events-none absolute inset-0"
           // Computed: depth offset, colour and clip polygon from props.
-          style={{ transform: [{ translateX: depth }, { translateY: depth }], backgroundColor: depthColor, clipPath: outer } as object}
+          style={{ transform: [{ translateX: depth }, { translateY: depth }], backgroundColor: depthColor, clipPath: outer, borderRadius: outerRadius } as object}
         />
       ) : null}
       {/* Computed: border width, colour and clip polygon from props. */}
-      <View style={{ padding: borderWidth, backgroundColor: border, clipPath: outer } as object}>
+      <View style={{ padding: borderWidth, backgroundColor: border, clipPath: outer, borderRadius: outerRadius } as object}>
         {/* Computed: face colour and inset clip polygon from props. */}
-        <View className={className} style={{ backgroundColor: fill, clipPath: inner } as object}>
+        <View className={className} style={{ backgroundColor: fill, clipPath: inner, borderRadius: innerRadius, overflow: innerRadius ? 'hidden' : undefined } as object}>
           {children}
         </View>
       </View>

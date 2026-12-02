@@ -38,7 +38,7 @@ export const SecondTabActive: Story = {
   args: { tabs: tabs('events').slice(0, 3) },
 };
 
-/** One bar per preset, the center tab emphasized and the second tab active. */
+/** Labs only: `preset` opts into the night bar with a tone chip, one per preset, the center tab emphasized. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-6">
@@ -58,4 +58,16 @@ export const Navigation: Story = {
     semantics: 'navigation',
     tabs: tabs('home').map((t) => ({ ...t, href: `/admin/${t.key}` })),
   },
+};
+
+/** States: first tab active, another tab active, emphasized center tab, and navigation mode. A tab bar has no empty, loading or error state. */
+export const States: Story = {
+  render: () => (
+    <View className="gap-6">
+      <TabBar tabs={tabs('home')} />
+      <TabBar tabs={tabs('people')} />
+      <TabBar tabs={tabs('listen')} emphasizedKey="listen" />
+      <TabBar semantics="navigation" tabs={tabs('events').map((t) => ({ ...t, href: `/admin/${t.key}` }))} />
+    </View>
+  ),
 };

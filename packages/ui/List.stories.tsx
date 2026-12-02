@@ -13,7 +13,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No props: the night slab, Amber accent. Hover a row for the accent bar; Daniel is `selected`. */
+/** No props: the raised panel on the page tokens. Hover sinks a row; Daniel is `selected` (accent tint). */
 export const Roster: Story = {
   argTypes: { preset: { control: 'inline-radio', options: PRESETS } },
   render: (args) => (
@@ -60,7 +60,7 @@ export const PlainRows: Story = {
   ),
 };
 
-/** A selected row in each preset. */
+/** Labs only: `preset` opts into the night slab with a tone row bar, one per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-6 p-4 md:flex-row md:flex-wrap">
@@ -85,6 +85,19 @@ export const Navigation: Story = {
         <ListItem href="/admin/members" current>Members</ListItem>
         <ListItem href="/admin/consent">Consent queue</ListItem>
         <ListItem href="/admin/audit">Audit log</ListItem>
+      </List>
+    </View>
+  ),
+};
+
+/** States: populated with a selected row, and the plain rows above. A list has no empty, loading or error state of its own; the screen shows EmptyState, LoadingSkeleton or a Banner in its place. */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-content-form gap-6 p-4">
+      <List>
+        <ListItem leading={<Avatar name="Maya Rodriguez" size="sm" />} supportingText="Owner" onPress={() => {}}>Maya Rodriguez</ListItem>
+        <ListItem leading={<Avatar name="Daniel Okafor" size="sm" />} supportingText="Admin" selected onPress={() => {}}>Daniel Okafor</ListItem>
+        <ListItem leading={<Avatar name="Priya Raman" size="sm" />} supportingText="Invited">Priya Raman</ListItem>
       </List>
     </View>
   ),

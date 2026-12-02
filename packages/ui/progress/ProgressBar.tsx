@@ -78,7 +78,7 @@ const bar = /*#__PURE__*/ tv({
     floor: 'flex-1 flex-row gap-0.5',
     pane: 'flex-1',
     stripe: 'absolute inset-x-0 h-0.5 opacity-80',
-    street: 'h-1 w-full',
+    street: 'h-1 w-full rounded-full',
   },
   variants: {
     size: {

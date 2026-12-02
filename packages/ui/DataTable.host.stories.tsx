@@ -30,3 +30,15 @@ export const SortAndSelect: Story = {
     await until(() => canvasElement.textContent?.includes('Page 2 of 2') === true, 'page change');
   },
 };
+
+/** States in the admin host: populated, loading, empty and error. */
+export const States: Story = {
+  render: () => (
+    <View style={{ width: '100%', maxWidth: 1000, display: 'grid', gap: 24 }}>
+      <DataTable data={rows} columns={columns} getRowId={row => row.id} layout="columns" caption="Counts" />
+      <DataTable data={[]} columns={columns} layout="columns" caption="Counts loading" loading loadingRows={2} />
+      <DataTable data={[]} columns={columns} layout="columns" caption="Counts, none" emptyText="No entries yet." />
+      <DataTable data={[]} columns={columns} layout="columns" caption="Counts, failed" errorState="Couldn't load the counts. Try again." />
+    </View>
+  ),
+};

@@ -7,7 +7,7 @@ import { Link } from 'solito/link';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { SceneFrame, useInstanceStore, useStore } from '@acme/ui';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
@@ -139,14 +139,14 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
           ) : backend === 'none' ? (
             viroFallback(copy.noWebGpuBody)
           ) : (
-            <View aria-busy={status === 'loading'} className="aspect-square w-full bg-surface-sunken md:aspect-[4/3]">
+            <SceneFrame aria-busy={status === 'loading'}>
               <ConfiguratorCanvas params={params} label={copy.canvasLabel(product.title, pickedName ?? product.title)} onBackendChange={onBackendChange} />
               {status === 'loading' ? (
                 <View className="pointer-events-none absolute inset-0 items-center justify-center">
                   <Text className={`${reading} text-base text-text-muted`}>{copy.modelLoading}</Text>
                 </View>
               ) : null}
-            </View>
+            </SceneFrame>
           )}
         </View>
 

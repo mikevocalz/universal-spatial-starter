@@ -4,17 +4,21 @@ import { neonColor, type NeonColorInput } from './neon/colors.ts';
 /**
  * Avatar looks, shared by the web and native forks.
  *
- * cornerCut (default; `neon` is an alias): NeonBlade's data-table user tile.
- * A square filled with a top-left to bottom-right gradient, the bottom-right
- * corner cut at 45 degrees, initials in the display face in night ink.
- * bracket: the earlier night tile with the DataTable's cornice brackets.
+ * plain (default): initials in `text` on the sunken surface, or the photo.
+ * Labs looks, opt-in:
+ * cornerCut (`neon` is an alias, and a `gradient` alone picks it): NeonBlade's
+ * data-table user tile, filled with a top-left to bottom-right gradient,
+ * initials in night ink.
+ * bracket: the night tile with the DataTable's cornice brackets.
  */
-export type AvatarVariant = 'cornerCut' | 'neon' | 'bracket';
+export type AvatarVariant = 'plain' | 'cornerCut' | 'neon' | 'bracket';
 
-export type AvatarLook = 'cornerCut' | 'bracket';
+export type AvatarLook = 'plain' | 'cornerCut' | 'bracket';
 
-export function avatarLook(variant: AvatarVariant | undefined): AvatarLook {
-  return variant === 'bracket' ? 'bracket' : 'cornerCut';
+export function avatarLook(variant: AvatarVariant | undefined, hasGradient = false): AvatarLook {
+  if (variant === 'bracket') return 'bracket';
+  if (variant === 'cornerCut' || variant === 'neon' || (variant === undefined && hasGradient)) return 'cornerCut';
+  return 'plain';
 }
 
 /**

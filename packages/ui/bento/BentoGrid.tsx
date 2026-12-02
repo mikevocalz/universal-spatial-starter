@@ -33,7 +33,7 @@ const BAND_MIN_HEIGHT: Record<number, string> = { 1: 'min-h-96', 2: 'min-h-192',
 
 function ModuleCard({ module, className }: { module: BentoModule; className?: string }) {
   return (
-    <Article className={`overflow-hidden border border-border bg-surface-raised ${className ?? ''}`}>
+    <Article className={`overflow-hidden rounded-surface border border-border bg-surface-raised ${className ?? ''}`}>
       <View className="flex-1">{module.content}</View>
       <View className="px-5 pb-5 pt-3">
         <Link href={module.action.href}>

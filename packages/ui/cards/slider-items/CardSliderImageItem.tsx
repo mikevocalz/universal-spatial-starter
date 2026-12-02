@@ -5,6 +5,7 @@ import { tv } from 'tailwind-variants';
 import { Badge } from '../../Badge';
 import { Article, Heading, Paragraph, Text } from '../../html';
 import { Image, type ImageProps } from '../../Image';
+import { ROUND_RADIUS } from '../../neon/corner-cut';
 import { CornerCutFrame } from '../../neon/CornerCutFrame';
 import { useReducedMotion } from '../../backgrounds/use-reduced-motion';
 import { View } from '../../tw';
@@ -61,6 +62,8 @@ export interface CardSliderImageItemProps extends CardSliderImageItemData {
   sizes?: string;
   /** Heading level for the title. Default 3. */
   titleLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Media radius on the frame (10px), which clips the photo and band. Default true; false is the square or cut frame, labs only. */
+  rounded?: boolean;
   className?: string;
 }
 
@@ -78,13 +81,14 @@ const DEFAULT_SIZES = '(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw'
  */
 export function CardSliderImageItem({
   image, title, subtitle, meta, preset, tone: toneProp, chip,
-  frame = 'notch', aspect = 'classic', priority = false, sizes = DEFAULT_SIZES, titleLevel = 3, className,
+  frame = 'notch', aspect = 'classic', priority = false, sizes = DEFAULT_SIZES, titleLevel = 3, rounded = true, className,
 }: CardSliderImageItemProps) {
   const tone = resolveTone(toneProp, preset);
   const t = TONE_CLASSES[tone];
   const hex = toneHex(tone);
   const reduced = useReducedMotion();
   const s = item({ aspect, frame });
+  const radius = rounded ? ROUND_RADIUS : 0;
 
   // Kit Image types `src` as Next's; Metro's asset number and Vite's URL go through as-is.
   const src = image.source as ImageProps['src'];
@@ -104,6 +108,8 @@ export function CardSliderImageItem({
         contentFit="cover"
         // The kit wraps the photo in a relative box; fill the aspect box.
         className="h-full w-full"
+        // The frame's face clips the photo to the frame's own corner.
+        rounded={false}
       />
       <Badge
         variant="neon"
@@ -130,13 +136,13 @@ export function CardSliderImageItem({
   let framed: ReactNode;
   if (frame === 'notch') {
     framed = (
-      <NotchFrame shape={DEFAULT_NOTCH} fill={hex.face} border={hex.keyline} depthColor={hex.plate} className={s.face()}>
+      <NotchFrame shape={DEFAULT_NOTCH} fill={hex.face} border={hex.keyline} depthColor={hex.plate} radius={radius} className={s.face()}>
         {photo}
       </NotchFrame>
     );
   } else if (frame === 'cornerCut') {
     framed = (
-      <CornerCutFrame tone={toneInput(tone)} variant="outline" corner="bottom-right" cut={20} borderWidth={4} depth={6} glow="low" className={s.face()}>
+      <CornerCutFrame tone={toneInput(tone)} variant="outline" corner="bottom-right" cut={20} borderWidth={4} depth={6} glow="low" radius={radius} className={s.face()}>
         {photo}
       </CornerCutFrame>
     );
@@ -156,6 +162,7 @@ export function CardSliderImageItem({
         duration={4}
         durationB={6}
         still={reduced}
+        radius={radius}
         className={s.face()}
       >
         {photo}
