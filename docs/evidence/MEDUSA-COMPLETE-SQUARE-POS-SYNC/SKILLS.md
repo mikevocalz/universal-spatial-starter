@@ -19,3 +19,15 @@ Connect sandbox merchant, select stock locations, import catalog and customer/or
 - Read `skills/mattpocock/engineering/domain-modeling/SKILL.md` for authority and domain constraints; scope names distinct business concepts and invariants. No glossary changes yet.
 - Read `skills/expo/expo-ui/SKILL.md` and canonical `docs/spec/prompts/SKILLS.md` for shared/native design requirements. No UI changes yet.
 - Installed Payload skill, provider docs, Web Designer Pro, Impeccable and runtime/device validation: pending implementation, not claimed loaded or run.
+
+## Payment reference validation
+
+The existing reconciliation comparator now rejects null values, arrays,
+unknown processors, and whitespace-padded identifiers before comparing payment
+keys. The original comparator threw for null and could classify matching
+unknown-processor records as duplicates. Valid references still deduplicate by
+merchant, processor, and payment ID, not amount.
+
+- `codebase-design` and `domain-modeling` · vendored engineering skills · hardened the existing reconciliation interface at the point where parsed payment references are compared, without introducing a second identity or changing OAuth.
+- [Square Payments retrieval](https://developer.squareup.com/docs/payments-api/retrieve-payments) · confirmed that order and payment references identify different objects; nothing calls Square in this change.
+- The comparator’s three test cases passed in an isolated Node TypeScript run using the assertions from its existing spec. The new malformed-input case reproduced a null crash before the fix. This did not exercise the app test runner, payment persistence, webhooks, checkout, real provider accounts, or device workflows.
