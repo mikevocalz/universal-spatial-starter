@@ -106,4 +106,4 @@ Environment: Node 24.22.3, pnpm 12.25.1 (`/Volumes/QNX/work/atelier-ui-w2s-env.s
 
 ## Open questions
 
-None for the owner. One for the orchestrator: the authoring sketch is not committed (the lane file says exports plus seeds and parameters only); `MOTIF.md` carries the formulas, the ring-growth code and every parameter. If the orchestrator wants the sketch itself under `docs/design/ui-pass/`, it is a single JS file with no HTML and no p5 dependency in any manifest.
+None. The authoring sketch is now in `MOTIF.md` as a fenced block (coordinator decision, DECISIONS row).
