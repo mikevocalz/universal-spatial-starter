@@ -40,3 +40,7 @@ Three passes, one before each screen was designed: overview, plans (paywall), ma
 ### Queries used
 
 "subscription management", "membership status cancelled", "paywall comparison free premium", "restore purchases terms privacy", "billing issue update payment method", "payment failed banner".
+
+### Re-check 2026-12-02
+
+re-check 2026-12-02: 22 unique Mobbin links probed with an HTTP GET following redirects (each `/screens/<id>` redirects to `/explore/screens/<id>`); all 22 return 200, so no link here has stopped resolving. A made-up screen id returns 404 under the same probe, so 200 means the screen exists. Content was not re-judged.

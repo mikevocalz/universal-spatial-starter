@@ -28,3 +28,7 @@ Also returned and not logged: Etsy (category grid), Squarespace (site-builder ed
 ### Queries used
 - `furniture store app home screen` (ios, limit 6). The brief's "furniture storefront home" phrased as Mobbin's tool asks: screen type plus app type.
 - `luxury ecommerce app home screen` (ios, limit 4), added for luxury references.
+
+### Re-check 2026-12-02
+
+re-check 2026-12-02: 6 unique Mobbin links probed with an HTTP GET following redirects (each `/screens/<id>` redirects to `/explore/screens/<id>`); all 6 return 200, so no link here has stopped resolving. A made-up screen id returns 404 under the same probe, so 200 means the screen exists. Content was not re-judged.

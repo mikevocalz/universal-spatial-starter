@@ -58,3 +58,7 @@ Built: web `apps/web/app/consent-prompt.tsx` (plain DOM, `@acme/theme` classes),
 | Switch states | Starting (stored choice not read yet): switch disabled, "Checking your choice". Unconfigured or error: disabled, "Analytics is not set up in this build…". On / Off: enabled, state line in words. While the switch's chunk loads, a 44px placeholder holds its height. |
 | Edge cases | No key, `CONSENT_REQUIRED=false`, or an answer already stored: no prompt. Blocked or unreadable storage reads as unset, so the prompt shows again next visit and the choice holds for the session. Long translations wrap: body and heading wrap freely; button labels do not wrap, so on narrow phones the row grows taller rather than truncating (check German at 320px when W5 localises). |
 | Accessibility | Prompt: `section` labelled by its heading; no focus move or trap; tab order: the "See what's collected" link, "Don't share", "Share usage data". Settings: switch has `role="switch"`, its label and checked state; lists are `role="list"`. Both screens are replay-sensitive (`useSensitiveScreen`, `SENSITIVE_ROUTES`, `data-ph-no-capture`). |
+
+### Re-check 2026-12-02
+
+re-check 2026-12-02: 12 unique Mobbin links probed with an HTTP GET following redirects (each `/screens/<id>` redirects to `/explore/screens/<id>`); all 12 return 200, so no link here has stopped resolving. A made-up screen id returns 404 under the same probe, so 200 means the screen exists. Content was not re-judged.
