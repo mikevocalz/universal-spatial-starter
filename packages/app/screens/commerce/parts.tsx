@@ -190,26 +190,57 @@ export const materialName = (variantTitle: string | null | undefined): string =>
 
 /**
  * A line's picture: the bundled 4:5 packshot with the chosen material's
- * swatch crossing its corner (STORE-CONTRACT §3). A piece with no packshot
- * shows its material swatch in the 4:5 slot instead, never an empty box.
+ * swatch crossing its corner (STORE-CONTRACT §3, finish.md "float"). The
+ * chip is 24 px at every size, 40 px on the large confirmation picture. A
+ * piece with no packshot shows its material swatch in the 4:5 slot instead,
+ * never an empty box.
  */
-export function LineThumbnail({ handle, variantTitle, alt, size = 'md' }: { handle: string | null | undefined; variantTitle?: string | null; alt: string; size?: 'sm' | 'md' }) {
-  const box = size === 'sm' ? 'h-15 w-12' : 'h-25 w-20';
-  const chip = size === 'sm' ? 'w-5 -bottom-1 -right-1' : 'w-8 -bottom-1.5 -right-1.5';
+const THUMB = {
+  sm: { box: 'h-15 w-12', chip: 'w-6 -bottom-1.5 -right-1.5', sizes: '48px' },
+  md: { box: 'h-35 w-28', chip: 'w-6 -bottom-2 -right-2', sizes: '112px' },
+  lg: { box: 'h-60 w-48 md:h-75 md:w-60', chip: 'w-16 md:w-20 -bottom-4 -right-4', sizes: '(min-width: 48rem) 240px, 192px' },
+} as const;
+
+export function LineThumbnail({ handle, variantTitle, alt, size = 'md' }: { handle: string | null | undefined; variantTitle?: string | null; alt: string; size?: keyof typeof THUMB }) {
+  const t = THUMB[size];
   const material = lineMaterial(variantTitle);
   const key = `products/${handle ?? ''}-packshot`;
   if (!isImageKey(key)) {
     if (!material) return null;
-    return <Photo image={swatchImage(material.id)} alt="" className={`${box} shrink-0 bg-surface-sunken`} sizes={size === 'sm' ? '48px' : '80px'} />;
+    return <Photo image={swatchImage(material.id)} alt="" className={`${t.box} shrink-0 bg-surface-sunken`} sizes={t.sizes} />;
   }
   return (
-    <View className={`relative ${box} shrink-0`}>
-      <Photo image={imageByKey(key)} alt={alt} className={`${box} bg-surface-sunken`} sizes={size === 'sm' ? '48px' : '80px'} />
+    <View className={`relative ${t.box} shrink-0`}>
+      <Photo image={imageByKey(key)} alt={alt} className={`${t.box} bg-surface-sunken`} sizes={t.sizes} priority={size === 'lg'} />
       {material ? (
-        <View aria-hidden className={`absolute ${chip} overflow-hidden rounded-sm border-2 border-bg`}>
-          <Photo image={swatchImage(material.id)} alt="" rounded={false} className="aspect-square w-full" sizes="32px" />
+        <View aria-hidden className={`absolute ${t.chip} overflow-hidden rounded-sm border-2 border-bg`}>
+          <Photo image={swatchImage(material.id)} alt="" rounded={false} className="aspect-square w-full" sizes="80px" />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * The bag's sample card: one swatch per material the bag holds, named, the
+ * way a showroom staples cuttings to an order. Only materials the catalog
+ * model knows; nothing when there are none.
+ */
+export function MaterialCard({ heading, variantTitles }: { heading: string; variantTitles: readonly (string | null | undefined)[] }) {
+  const seen = new Set<string>();
+  const materials = variantTitles.map(lineMaterial).filter((m): m is Material => m !== null && !seen.has(m.id) && (seen.add(m.id), true));
+  if (materials.length === 0) return null;
+  return (
+    <View className="gap-3">
+      <Text className="font-sans text-sm font-semibold text-text">{heading}</Text>
+      <View role="list" className="flex-row flex-wrap gap-4">
+        {materials.map((m) => (
+          <View role="listitem" key={m.id} className="w-16 gap-1.5">
+            <Photo image={swatchImage(m.id)} alt="" className="aspect-square w-16 rounded-sm" sizes="64px" />
+            <Text className="font-sans text-xs leading-snug text-text-muted">{m.name}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

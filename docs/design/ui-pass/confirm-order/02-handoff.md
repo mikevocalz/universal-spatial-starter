@@ -57,3 +57,9 @@ The 3-D Secure return path: needs Stripe test keys.
 ## After critique rounds 1 and 2
 
 - Lines carry the swatch chip and the `MATERIALS` name ("Arc Modular Sofa, Ivory bouclé × 1").
+
+## Round 4: the signature
+
+A sample-book composition opens the page: the first catalog piece's packshot at 192 x 240 (240 x 300 from 768 px) with its material swatch at 64/80 px crossing the lower-right corner, beside the order heading and "Ivory bouclé, for your Arc Modular Sofa" (`checkoutCopy.confirmedFor`, names from `MATERIALS` and Medusa). When Medusa holds a white-glove booking for the order's cart, the delivery promise follows: a dated card (month small, day large) and "Friday, 8 am to 12 pm". The Plainsawn `divider` motif separates the composition from "What happens next", the four-stop tracker at its first stop, then the receipt card and one solid "See your orders".
+
+Motion storyboard for the Kinetrell lane (not built here): trigger, first paint of the confirmation. Frames: the packshot is in place; the swatch slides 12 px up-left into its crossing position and fades in over 260 ms (decelerate), 120 ms after paint; the delivery card's day numeral counts nothing and does not move. Reduced motion: the swatch is in place at first paint.
