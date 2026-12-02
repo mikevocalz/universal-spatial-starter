@@ -19,6 +19,7 @@ import { showroomCopy } from '../copy/showroom';
 import { entryPath } from '../navigation/registry';
 import { ActionButton, LiveStatus } from '../screens/account/parts';
 import { fetchPresentation, fetchShowroomRoom, type PresentationFailure, type PresentedPiece, type ShowroomPiece, type ShowroomRoom } from './model';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 const LINK =
   'min-h-12 items-center justify-center border-2 border-text-muted bg-surface-raised px-5 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus';
@@ -160,7 +161,7 @@ function PremiumEnter({ opening, onEnter }: { opening: boolean; onEnter: () => v
       pending={<Text className="font-sans text-sm text-text-muted">{showroomCopy.checking}</Text>}
       locked={({ verifying, openPaywall }) => (
         <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-12 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-          <Text className="font-sans text-base font-semibold text-accent underline">{verifying ? showroomCopy.checking : showroomCopy.premiumLocked}</Text>
+          <Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{verifying ? showroomCopy.checking : showroomCopy.premiumLocked}</Text>
         </Pressable>
       )}
     >

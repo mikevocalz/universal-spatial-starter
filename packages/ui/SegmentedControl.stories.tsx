@@ -5,6 +5,7 @@ import { View } from './tw';
 import { CONTROL_TONES, type ControlTone } from './preset/tones';
 import { PRESETS, PRESET_NAME, type Preset } from './preset/presets';
 import { Heading } from './Heading';
+import { check, until } from './story-assert';
 
 const RANGE = [
   { value: 'week', label: 'Week' },
@@ -15,9 +16,10 @@ type Range = (typeof RANGE)[number]['value'];
 
 // Generic component: a bare Meta, as with DataTable — `typeof SegmentedControl`
 // cannot be pinned to one option type.
-const meta: Meta<{ preset?: Preset; tone?: ControlTone }> = {
+const meta: Meta<{ variant?: 'default' | 'neon'; preset?: Preset; tone?: ControlTone }> = {
   title: 'UI/SegmentedControl',
   argTypes: {
+    variant: { control: 'inline-radio', options: ['default', 'neon'] },
     preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
   },
@@ -25,19 +27,23 @@ const meta: Meta<{ preset?: Preset; tone?: ControlTone }> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Live({ preset, tone }: { preset?: Preset; tone?: ControlTone }) {
+function Live({ variant, preset, tone }: { variant?: 'default' | 'neon'; preset?: Preset; tone?: ControlTone }) {
   const store = useInstanceStore<{ value: Range }>(() => ({ value: 'week' }));
   const value = useStore(store, (s) => s.value);
-  return <SegmentedControl options={RANGE} value={value} onChange={(v) => store.setState({ value: v })} preset={preset} tone={tone} />;
+  return (
+    <SegmentedControl aria-label="Range" options={RANGE} value={value} onChange={(v) => store.setState({ value: v })}
+      variant={variant} preset={preset} tone={tone} />
+  );
 }
 
-/** No props: night well, active segment a solid Amber orange face. Click to switch. */
+/** The kit track: sunken, control radius; the selected segment raised under an `accent` edge. Click to switch. */
 export const Selection: Story = {
   render: (args) => (
     <View className="max-w-content-form gap-4 p-4">
       <Live {...args} />
-      <SegmentedControl options={RANGE} value="year" onChange={() => {}} />
+      <SegmentedControl aria-label="Year range" options={RANGE} value="year" onChange={() => {}} />
       <SegmentedControl
+        aria-label="Filter"
         options={[
           { value: 'all', label: 'All' },
           { value: 'unread', label: 'Unread' },
@@ -47,15 +53,36 @@ export const Selection: Story = {
       />
     </View>
   ),
+  /** Browser check: a named radio group, one checked radio, and only the checked radio in the Tab order. */
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole('radiogroup', { name: 'Range' });
+    const radios = Array.from(group.querySelectorAll<HTMLElement>('[role="radio"]'));
+    check(radios.filter((r) => r.getAttribute('aria-checked') === 'true').length === 1, 'not exactly one checked radio');
+    check(radios.filter((r) => r.tabIndex === 0).length === 1, 'more than one radio is a Tab stop');
+  },
 };
 
-/** Preset showcase. */
-export const Presets: Story = {
+/** Keyboard focus: Tab lands on the checked segment (ringed in `focus`); ArrowRight moves and selects. */
+export const Focus: Story = {
+  render: () => <View className="max-w-content-form p-4"><Live /></View>,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    check(document.activeElement === canvas.getByRole('radio', { name: 'Week' }), 'Tab did not land on the checked segment');
+    await userEvent.keyboard('{ArrowRight}');
+    await until(() => canvas.getByRole('radio', { name: 'Month' }).getAttribute('aria-checked') === 'true', 'ArrowRight did not select Month');
+    check(document.activeElement === canvas.getByRole('radio', { name: 'Month' }), 'focus did not follow the selection');
+  },
+};
+
+/** Labs only: `variant="neon"` draws the night well with a solid tone segment; `tone`, `preset` and `rounded` apply here. */
+export const LabsNeon: Story = {
+  name: 'Labs (neon)',
   render: () => (
     <View className="gap-4 p-4">
       {PRESETS.map((d) => (
-        <SegmentedControl key={d} preset={d} options={RANGE} value="month" onChange={() => {}} />
+        <SegmentedControl key={d} variant="neon" aria-label={`${PRESET_NAME[d]} range`} preset={d} options={RANGE} value="month" onChange={() => {}} />
       ))}
+      <SegmentedControl variant="neon" rounded={false} aria-label="Square range" tone="leaf" options={RANGE} value="week" onChange={() => {}} />
     </View>
   ),
 };
@@ -71,13 +98,12 @@ function LivePresets({ label }: { label: string }) {
       options={PRESET_OPTIONS}
       value={value}
       onChange={(v) => store.setState({ value: v })}
-      preset={value}
     />
   );
 }
 
 /**
- * Narrow parents: the well wraps onto a second row instead of clipping, so
+ * Narrow parents: the track wraps onto a second row instead of clipping, so
  * "Azure" stays visible and tappable at a 280px phone panel. Keyboard:
  * Tab reaches only the checked radio; arrows move and select with wrap,
  * Home/End jump.
@@ -85,10 +111,10 @@ function LivePresets({ label }: { label: string }) {
 export const Narrow: Story = {
   render: () => (
     <View className="gap-6 p-4">
-      <View className="w-[280px] gap-2 border-2 border-dashed border-ink-700 p-2">
+      <View className="w-[280px] gap-2 border border-dashed border-border p-2">
         <LivePresets label="Preset (280px)" />
       </View>
-      <View className="w-[348px] gap-2 border-2 border-dashed border-ink-700 p-2">
+      <View className="w-[348px] gap-2 border border-dashed border-border p-2">
         <LivePresets label="Preset (348px)" />
       </View>
     </View>

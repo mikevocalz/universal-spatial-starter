@@ -19,6 +19,7 @@ import { useLoad } from '../../content/use-load';
 import { commerceClient } from '../../storefront/bag';
 import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
 import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMaterial, type HomeView } from './home-model';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 const action = 'min-h-12 justify-center self-start border border-border px-6 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
@@ -91,7 +92,7 @@ function MaterialIndex({ home }: { home: HomeView }) {
             <H2 id="atelier-featured-heading" aria-live="polite" className="my-0 font-display text-2xl font-semibold text-text">
               {active ? `${homeCopy.materialsShowing} ${active.name.toLowerCase()}` : featured.heading}
             </H2>
-            {active ? <Pressable role="button" onPress={() => setSelected(null)} className="min-h-11 justify-center"><Text className="font-sans text-base text-accent underline">{homeCopy.materialsClear}</Text></Pressable> : null}
+            {active ? <Pressable role="button" onPress={() => setSelected(null)} className="min-h-11 justify-center"><Text className={`font-sans text-base ${LINK_TEXT}`}>{homeCopy.materialsClear}</Text></Pressable> : null}
           </View>
           <HomeMaterialMotion selection={active?.id ?? null}>
             <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">

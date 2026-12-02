@@ -19,6 +19,7 @@ import { resolvePaneVisibility, type TogglablePane } from './pane-overrides.ts';
 // a second store from the one AdaptivePanes renders from, and every press would
 // write to a map nothing draws.
 import { usePaneOverrideStore } from './pane-overrides.store';
+import { FOCUS_RING } from '../control-look';
 
 /** Each pane's pair of icons, closed state first. */
 const ICONS = {
@@ -100,13 +101,13 @@ export function PaneToggle({ pane, columnCount, className }: PaneToggleProps) {
         haptics.selection();
         toggle(sizeClass, pane, visible);
       }}
-      // A white slab on the primary field, so the control stays legible
-      // against it; the icon takes the accent rather than ink, which is what
-      // separates an action from the header's own text.
-      className={`h-11 w-11 items-center justify-center rounded-none border-2 border-border bg-surface-raised transition-colors duration-fast hover:bg-surface-sunken active:bg-surface-sunken motion-reduce:transition-none ${className ?? ''}`}
+      // IconButton's outline look at md: a raised square with the control
+      // radius and a border-strong edge, so the toggle reads as a control
+      // against the pane's own text. Accent stays for selection and focus.
+      className={`h-11 w-11 items-center justify-center rounded-control border border-border-strong bg-surface-raised transition-colors duration-fast hover:bg-surface-sunken active:bg-surface-sunken motion-reduce:transition-none ${FOCUS_RING} ${className ?? ''}`}
     >
       <KineticView transition={chevron}>
-        <Icon size={20} className="text-accent" />
+        <Icon size={20} className="text-text" />
       </KineticView>
     </Pressable>
   );

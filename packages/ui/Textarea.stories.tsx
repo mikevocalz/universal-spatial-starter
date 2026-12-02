@@ -2,8 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Textarea } from './Textarea';
 import type { PasteEventPayload } from './TextField';
 import { View } from './tw';
-import { CONTROL_TONES } from './preset/tones';
-import { PRESETS } from './preset/presets';
+import { check } from './story-assert';
 import { Text } from './Text';
 import { Image } from './Image';
 import { create } from 'zustand';
@@ -23,8 +22,8 @@ const meta = {
   component: Textarea,
   args: { label: 'Bio' },
   argTypes: {
-    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
-    tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
+    disabled: { control: 'boolean' },
+    error: { control: 'text' },
   },
 } satisfies Meta<typeof Textarea>;
 export default meta;
@@ -32,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 
 export const States: Story = {
   render: () => (
-    <View className="max-w-content-form gap-4 p-4">
+    <View className="max-w-content-form gap-4 bg-bg p-4">
       <Textarea label="Bio" placeholder="A few words about you" />
       <Textarea label="Notes" hint="Visible to your team." placeholder="Notes" />
       <Textarea label="Required" error="This field is required." placeholder="Say something" />
@@ -49,7 +48,7 @@ export const WithPaste: Story = {
       if (payload.type === 'images') addImages(payload.uris);
     };
     return (
-      <View className="max-w-content-form gap-4 p-4">
+      <View className="max-w-content-form gap-4 bg-bg p-4">
         <Textarea
           label="Description"
           placeholder="Write, or paste text and images…"
@@ -66,7 +65,7 @@ export const WithPaste: Story = {
                 src={uri}
                 alt="Pasted"
                 unoptimized
-                className="h-20 w-20 rounded-none border border-border/60 shadow-card"
+                className="h-20 w-20 rounded-lg border border-border"
               />
             ))}
           </View>
@@ -78,12 +77,30 @@ export const WithPaste: Story = {
   },
 };
 
-/** Preset showcase: the field in each preset tone. */
-export const Neon: Story = {
+/** Labs only: the neon night well, opt-in through `variant="neon"`. */
+export const LabsWell: Story = {
+  name: 'Labs (neon) well',
   render: () => (
-    <View className="max-w-content-form gap-5 p-4">
-      <Textarea preset="clay" label="Block story" placeholder="What happened on your corner" />
-      <Textarea preset="azure" label="Plan" error="Keep it under 280 characters." defaultValue="Level 90 to level 120 by the east bridge." />
+    <View className="max-w-content-form gap-5 bg-ink-950 p-4">
+      <Textarea variant="neon" preset="clay" label="Block story" placeholder="What happened on your corner" />
+      <Textarea variant="neon" preset="azure" label="Plan" error="Keep it under 280 characters." defaultValue="Level 90 to level 120 by the east bridge." />
     </View>
   ),
+};
+
+/** Keyboard focus: the edge turns to the `focus` role. */
+export const Focus: Story = {
+  args: { label: 'Delivery notes', placeholder: 'Gate code, stairs, a parking spot' },
+  render: (args) => (
+    <View className="max-w-content-form bg-bg p-4">
+      <Textarea {...args} />
+    </View>
+  ),
+  play: ({ canvasElement }) => {
+    const area = canvasElement.querySelector<HTMLTextAreaElement>('textarea');
+    check(area, 'no textarea rendered');
+    area.focus();
+    check(document.activeElement === area, 'the textarea did not take focus');
+    check(getComputedStyle(area).borderTopLeftRadius === '8px', 'the textarea is not on the control radius');
+  },
 };

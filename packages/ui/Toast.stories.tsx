@@ -72,7 +72,7 @@ export const LiveNeonToasts: Story = {
         {PRESETS.map((preset) => (
           <Button
             key={preset}
-            variant="cornerCut"
+            cut
             preset={preset}
             title={PRESET_NAME[preset]}
             onPress={() =>
@@ -130,7 +130,7 @@ export const LiveNeonModal: Story = {
       </Text>
       <Row title="Open a modal">
         <Button
-          variant="cornerCut"
+          cut
           preset="clay"
           title="Hold this sofa"
           onPress={() =>
@@ -194,7 +194,7 @@ export const LiveNeonModal: Story = {
               variant: 'default',
               title: 'Discard changes?',
               description: 'Your edits have not been saved yet.',
-              actions: [{ label: 'Stay' }, { label: 'Leave', variant: 'danger' }],
+              actions: [{ label: 'Stay' }, { label: 'Leave', destructive: true }],
             })
           }
         />

@@ -536,6 +536,17 @@ export const radiusRoles = {
 /** The largest corner any radius token may draw, other than `full`. */
 export const RADIUS_CEILING_REM = 0.625;
 
+/**
+ * The control radius for third-party controls that take a radius value
+ * rather than a class: Stripe's Payment Element (a px string) and the native
+ * PaymentSheet (points). 0.5rem at the 16px root is 8.
+ */
+const CONTROL_RADIUS_PX = Number.parseFloat(radiusRoles.control) * 16;
+export const controlShape = {
+  web: { borderRadius: `${CONTROL_RADIUS_PX}px` },
+  native: { borderRadius: CONTROL_RADIUS_PX },
+} as const;
+
 // Neon elevation (NeonBlade): a soft royal-blue glow instead of a grey drop.
 // `glow-*` are the hero glows for focused or featured surfaces.
 export const shadows = {

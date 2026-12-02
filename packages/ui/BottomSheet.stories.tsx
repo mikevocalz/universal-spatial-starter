@@ -95,7 +95,7 @@ export const SystemScheme: Story = {
     <View className="h-72 max-w-content-form">
       <SheetSurface scheme="system" title="Session reminders" onClose={() => {}} closeLabel="Close session reminders">
         <Text className="text-base text-text-muted">Get a reminder an hour before the session starts.</Text>
-        <Button title="Turn on" variant="primary" fullWidth className="mt-4" onPress={() => {}} />
+        <Button title="Turn on" fullWidth className="mt-4" onPress={() => {}} />
       </SheetSurface>
     </View>
   ),

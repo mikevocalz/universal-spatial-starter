@@ -117,7 +117,7 @@ export function SquareSettings() {
         <Card surface="page">
           <Heading level={2} size="title">Business</Heading>
           <View className="gap-2">
-            {access?.organizations.map((item) => <Button key={item.id} title={item.name + (selected === item.id ? ' (selected)' : '')} variant={selected === item.id ? 'primary' : 'outline'} disabled={busy || confirm || selected === item.id} onPress={() => choose(item.id)} />)}
+            {access?.organizations.map((item) => <Button key={item.id} title={item.name + (selected === item.id ? ' (selected)' : '')} variant="outline" disabled={busy || confirm || selected === item.id} onPress={() => choose(item.id)} />)}
           </View>
         </Card>
         <Card surface="page">

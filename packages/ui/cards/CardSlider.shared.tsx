@@ -92,10 +92,9 @@ export function SliderControls({
     <View className={s.bar()}>
       {autoplay ? (
         <IconButton
-          variant="cornerCut"
+          cut="top-right"
           tone={tone}
           size="sm"
-          corner="top-right"
           aria-label={autoplay.playing ? 'Pause autoplay' : 'Start autoplay'}
           onPress={autoplay.onToggle}
           icon={autoplay.playing
@@ -150,9 +149,8 @@ export function NavButton({
   const Icon = dir === 'prev' ? ChevronLeft : ChevronRight;
   return (
     <IconButton
-      variant="cornerCut"
+      cut={corner}
       tone={tone}
-      corner={corner}
       aria-label={dir === 'prev' ? 'Previous card' : 'Next card'}
       disabled={disabled}
       onPress={onPress}

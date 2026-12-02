@@ -206,9 +206,9 @@ const USAGE: Pair[] = [
   { id: 'grid tab label active', fg: 'orange-400', bg: ['stone-50', 'ink-950/95', 'orange-500/15'], role: 'text', usedAt: [] },
   { id: 'grid tab selected edge', fg: 'orange-500/60', bg: ['stone-50', 'ink-950/95', 'orange-500/15'], role: 'ui', usedAt: [] },
   { id: 'grid rail label idle', fg: 'silver-300', bg: ['ink-950'], role: 'text', usedAt: [] },
-  { id: 'focus ring on offset band', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/Button.tsx:23', 'packages/ui/IconButton.tsx:20', 'packages/ui/cards/NeonSwitch.tsx:19', 'packages/ui/cards/NeonCheckbox.tsx:13', 'packages/ui/cards/CardSlider.web.tsx:144'], reason: 'ring-offset-2 ring-offset-bg paints the page colour between the control and the ring' },
-  { id: 'focus ring on night control', fg: 'focus', bg: ['ink-950'], role: 'ui', usedAt: ['packages/ui/SearchBar.tsx:26', 'packages/ui/SegmentedControl.web.tsx:16'], reason: 'no offset: the ring touches the night control face' },
-  { id: 'focus outline on highlighted picker row', fg: 'focus', bg: ['ink-800'], role: 'ui', usedAt: ['packages/ui/select-look.ts:50'], reason: 'customizable select: the outline sits inside the row, on its ink-800 highlight' },
+  { id: 'focus ring on offset band', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:35', 'packages/ui/Button.tsx:113', 'packages/ui/IconButton.tsx:86', 'packages/ui/cards/NeonSwitch.tsx:19', 'packages/ui/cards/NeonCheckbox.tsx:13', 'packages/ui/cards/CardSlider.web.tsx:144'], reason: 'ring-offset-2 ring-offset-bg paints the page colour between the control and the ring' },
+  { id: 'focus ring on night control', fg: 'focus', bg: ['ink-950'], role: 'ui', usedAt: ['packages/ui/SearchBar.tsx:39', 'packages/ui/SegmentedControl.web.tsx:49'], reason: 'no offset: the ring touches the night control face' },
+  { id: 'focus outline on highlighted picker row', fg: 'focus', bg: ['ink-800'], role: 'ui', usedAt: ['packages/ui/select-look.ts:105'], reason: 'customizable select: the outline sits inside the row, on its ink-800 highlight' },
   // The site header and footer are the kit NavBar and SiteFooter: night (ink-950) in both themes.
   { id: 'focus ring on page', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/dropdown.ts:15'] },
   { id: 'profile ring active', fg: 'orange-500', bg: NIGHT, role: 'ui', usedAt: [], reason: 'ring-offset-ink-950 puts the night bar between the avatar and the ring' },
@@ -224,48 +224,73 @@ const USAGE: Pair[] = [
   // the page. The hover tint row is measured over surface-sunken, the darkest
   // page surface, so it is the worst case for the 15% (brick 25%) tint.
   ...Object.keys(TONE_SOFT).flatMap((t): Pair[] => {
-    const at = [`packages/ui/preset/tones.ts:${TONE_TEXT_LINE[t]}`, 'packages/ui/Button.tsx:73', 'packages/ui/IconButton.tsx:79'];
+    const at = [`packages/ui/preset/tones.ts:${TONE_TEXT_LINE[t]}`, 'packages/ui/neon/CutButton.tsx:75'];
     return [
       { id: `${t} ghost label on page`, fg: `tone-${t}-text`, bg: ['bg'], role: 'text', usedAt: [...at, 'packages/ui/cards/CardSlider.shared.tsx:33'] },
-      { id: `${t} ghost label on hover tint`, fg: `tone-${t}-text`, bg: ['surface-sunken', TONE_SOFT[t]!], role: 'text', usedAt: [...at, 'packages/ui/Button.tsx:132'], reason: 'tint layer fades in on group-hover; measured on the sunken page surface' },
+      { id: `${t} ghost label on hover tint`, fg: `tone-${t}-text`, bg: ['surface-sunken', TONE_SOFT[t]!], role: 'text', usedAt: [...at, 'packages/ui/neon/CutButton.tsx:55'], reason: 'tint layer fades in on group-hover; measured on the sunken page surface' },
     ];
   }),
-  { id: 'disabled ghost label on page', fg: 'ink-400', bg: ['stone-50'], role: 'disabled', usedAt: ['packages/ui/Button.tsx:48', 'packages/ui/IconButton.tsx:79'], reason: 'inactive control: aria-disabled, no press handler' },
+  { id: 'disabled ghost label on page', fg: 'ink-400', bg: ['stone-50'], role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:61'], reason: 'inactive control: aria-disabled, no press handler' },
   // Validation and recorder errors sit under the field well on the page, not
   // on night: the themed danger (apple-600 light, apple-400 night).
   { id: 'field error message on page', fg: 'danger', bg: ['bg'], role: 'text', usedAt: ['packages/ui/cards/neon-field.ts:22', 'packages/ui/ErrorMessage.tsx:21', 'packages/ui/cards/NeonCheckbox.tsx:80', 'packages/ui/audio/VoiceRecorder.native.tsx:288'] },
 
-  // -- TextField surface="raised": raised face, text-muted edge, themed throughout
-  { id: 'raised field edge on page', fg: 'text-muted', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/TextField.tsx:41'], reason: 'the 2px edge is the field boundary (SC 1.4.11)' },
-  { id: 'raised field edge on sunken', fg: 'text-muted', bg: ['surface-sunken'], role: 'ui', usedAt: ['packages/ui/TextField.tsx:41'] },
-  { id: 'raised field text', fg: 'text', bg: ['surface-raised'], role: 'text', usedAt: ['packages/ui/TextField.tsx:41'] },
-  { id: 'raised field placeholder', fg: 'text-muted', bg: ['surface-raised'], role: 'text', usedAt: ['packages/ui/TextField.tsx:42'] },
-  { id: 'raised field label', fg: 'text', bg: ['bg'], role: 'text', usedAt: ['packages/ui/TextField.tsx:39'] },
-  { id: 'raised field error edge', fg: 'danger', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/TextField.tsx:46'] },
-  { id: 'raised field focus edge', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/TextField.tsx:42'] },
-  { id: 'field clear glyph (raised)', fg: 'text-muted', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/TextField.tsx:118'] },
-  { id: 'field clear glyph (well)', fg: 'silver-300', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/TextField.tsx:118'] },
+  // -- The kit field (TextField, Textarea, Select, SearchBar; FIELD_FACE): raised face, border-strong edge
+  { id: 'raised field edge on page', fg: 'border-strong', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:92'], reason: 'the 1px edge is the field boundary (SC 1.4.11)' },
+  { id: 'raised field edge on sunken', fg: 'border-strong', bg: ['surface-sunken'], role: 'ui', usedAt: ['packages/ui/control-look.ts:92'] },
+  { id: 'raised field text', fg: 'text', bg: ['surface-raised'], role: 'text', usedAt: ['packages/ui/control-look.ts:92'] },
+  { id: 'raised field placeholder', fg: 'text-muted', bg: ['surface-raised'], role: 'text', usedAt: ['packages/ui/control-look.ts:93'] },
+  { id: 'raised field label', fg: 'text', bg: ['bg'], role: 'text', usedAt: ['packages/ui/control-look.ts:96'] },
+  { id: 'raised field error edge', fg: 'danger', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:94'] },
+  { id: 'raised field focus edge', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:93'] },
+  { id: 'paste hint on sunken chip', fg: 'text-muted', bg: ['surface-sunken'], role: 'text', usedAt: ['packages/ui/control-look.ts:101'] },
+  { id: 'field clear glyph (raised)', fg: 'text-muted', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/TextField.tsx:127'] },
+  { id: 'field clear glyph (well)', fg: 'silver-300', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/TextField.tsx:127'] },
+
+  // -- The kit button system (control-look.ts): solid = cta, outline and ghost in text
+  { id: 'outline button edge on page', fg: 'border-strong', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:50'], reason: 'the 1px edge is the outline button boundary (SC 1.4.11)' },
+  { id: 'outline button edge on raised', fg: 'border-strong', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/control-look.ts:50'] },
+  { id: 'outline and ghost label on page', fg: 'text', bg: ['bg'], role: 'text', usedAt: ['packages/ui/control-look.ts:50', 'packages/ui/control-look.ts:51'] },
+  { id: 'outline and ghost label on hover', fg: 'text', bg: ['surface-sunken'], role: 'text', usedAt: ['packages/ui/control-look.ts:50', 'packages/ui/control-look.ts:51'] },
+  { id: 'cta label on pressed face', fg: 'on-cta', bg: ['cta-pressed'], role: 'text', usedAt: ['packages/ui/control-look.ts:49'] },
+  { id: 'destructive solid label', fg: 'on-danger', bg: ['danger'], role: 'text', usedAt: ['packages/ui/control-look.ts:56'] },
+  { id: 'destructive label on page', fg: 'danger', bg: ['bg'], role: 'text', usedAt: ['packages/ui/control-look.ts:57', 'packages/ui/control-look.ts:58'] },
+  { id: 'destructive label on hover', fg: 'danger', bg: ['surface-sunken'], role: 'text', usedAt: ['packages/ui/control-look.ts:57', 'packages/ui/control-look.ts:58'] },
+  { id: 'disabled button label', fg: 'text-muted', bg: ['surface-sunken'], role: 'disabled', usedAt: ['packages/ui/control-look.ts:67'], reason: 'inactive control: aria-disabled, no press handler; measured on the sunken face, the darker of its two grounds' },
+  { id: 'apple sign-in label', fg: 'bg', bg: ['text'], role: 'text', usedAt: ['packages/ui/AuthProviderButton.tsx:34'] },
+  { id: 'link text on page', fg: 'text', bg: ['bg'], role: 'text', usedAt: ['packages/ui/control-look.ts:83', 'packages/ui/LinkButton.tsx:76'] },
+  { id: 'link underline on page', fg: 'border-strong', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:83'], reason: 'the underline is what marks the link; its colour is held to 3:1 like a control edge' },
+  { id: 'chosen option edge', fg: 'accent', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/OptionPicker.tsx:105'] },
+  { id: 'chosen option check', fg: 'accent', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/OptionPicker.tsx:158'] },
+  { id: 'selected day label', fg: 'on-accent', bg: ['accent'], role: 'text', usedAt: ['packages/ui/CalendarMonthGrid.tsx:17', 'packages/ui/YearGrid.tsx:46'] },
+  { id: 'today ring', fg: 'border-strong', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/CalendarMonthGrid.tsx:18', 'packages/ui/YearGrid.tsx:47'] },
+  { id: 'destructive menu item', fg: 'danger', bg: ['surface-raised'], role: 'text', usedAt: ['packages/ui/Menu.web.tsx:50'] },
+  { id: 'menu title', fg: 'text-muted', bg: ['surface-raised'], role: 'text', usedAt: ['packages/ui/Menu.web.tsx:21'] },
+  { id: 'checked mark on accent', fg: 'on-accent', bg: ['accent'], role: 'ui', usedAt: ['packages/ui/Checkbox.web.tsx:25', 'packages/ui/Switch.web.tsx:21', 'packages/ui/select-look.ts:75'] },
+  { id: 'switch off thumb on track', fg: 'text-muted', bg: ['surface-sunken'], role: 'ui', usedAt: ['packages/ui/Switch.web.tsx:22'] },
+  { id: 'switch off track edge on page', fg: 'border-strong', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/Switch.web.tsx:22'] },
+  { id: 'switch on track on page', fg: 'accent', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/Switch.web.tsx:21'] },
 
   // -- SheetSurface scheme="system": the raised face follows the page scheme
   { id: 'system sheet title', fg: 'text', bg: ['surface-raised'], role: 'text', usedAt: ['packages/ui/BottomSheet.tsx:49'] },
   { id: 'system sheet close edge', fg: 'border-strong', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/BottomSheet.tsx:50'] },
   { id: 'system sheet close glyph', fg: 'text', bg: ['surface-raised'], role: 'ui', usedAt: ['packages/ui/BottomSheet.tsx:51'] },
 
-  // -- Button variant="cta": orange-500 face in both schemes, on-cta label
-  { id: 'cta button label', fg: 'on-cta', bg: ['cta'], role: 'text', usedAt: ['packages/ui/Button.tsx:117', 'packages/ui/control-look.ts:47'] },
+  // -- Button solid: the cta face, on-cta label. The orange keylines below belong to the labs `cut` face
+  { id: 'cta button label', fg: 'on-cta', bg: ['cta'], role: 'text', usedAt: ['packages/ui/control-look.ts:49', 'packages/ui/Button.tsx:113'] },
   { id: 'cta keyline on light page', fg: 'orange-950', bg: ['stone-50'], role: 'ui', usedAt: ['packages/ui/neon/frame-colors.ts:10'], reason: 'the face (orange-500) is 2.38:1 on stone-50, so the night keyline is the boundary in light' },
   { id: 'cta face on night page', fg: 'orange-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/neon/frame-colors.ts:10'], reason: 'after dark the face itself is the boundary; its orange-950 keyline is not' },
 
   // -- Badge tone="neutral": the quiet status chip, themed (M05 pending badge)
-  { id: 'neutral badge label', fg: 'text-secondary', bg: ['surface-sunken'], role: 'text', usedAt: ['packages/ui/Badge.tsx:100'] },
-  { id: 'neutral badge edge', fg: 'border', bg: ['bg'], role: 'decorative', usedAt: ['packages/ui/Badge.tsx:98'], reason: 'status chip, not a control; its text identifies it' },
+  { id: 'neutral badge label', fg: 'text-secondary', bg: ['surface-sunken'], role: 'text', usedAt: ['packages/ui/Badge.tsx:35'] },
+  { id: 'neutral badge edge', fg: 'border', bg: ['bg'], role: 'decorative', usedAt: ['packages/ui/Badge.tsx:35'], reason: 'status chip, not a control; its text identifies it' },
 
   // -- night facades (palette steps: mode-invariant) -------------------------
   { id: 'title on night', fg: 'ink-50', bg: NIGHT, role: 'text', usedAt: ['packages/ui/Card.tsx:48', 'packages/ui/cards/neon-field.ts:15', 'packages/ui/ToastCard.tsx:37'] },
   { id: 'white on night', fg: 'white', bg: NIGHT, role: 'text', usedAt: ['packages/ui/charts/StatCard.tsx:54'] },
   { id: 'table cell on stripe', fg: 'silver-100', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/data-table-core.tsx:77', 'packages/ui/data-table-core.tsx:73'] },
-  { id: 'nav link on night', fg: 'silver-200', bg: NIGHT, role: 'text', usedAt: ['packages/ui/dropdown.ts:16', 'packages/ui/select-look.ts:45'] },
-  { id: 'nav link on hover', fg: 'silver-200', bg: ['ink-800'], role: 'text', usedAt: ['packages/ui/dropdown.ts:14', 'packages/ui/select-look.ts:46'] },
+  { id: 'nav link on night', fg: 'silver-200', bg: NIGHT, role: 'text', usedAt: ['packages/ui/dropdown.ts:16', 'packages/ui/select-look.ts:100'] },
+  { id: 'nav link on hover', fg: 'silver-200', bg: ['ink-800'], role: 'text', usedAt: ['packages/ui/dropdown.ts:14', 'packages/ui/select-look.ts:101'] },
   { id: 'body on night', fg: 'silver-300', bg: NIGHT, role: 'text', usedAt: ['packages/ui/Card.tsx:48', 'packages/ui/dialog-card.tsx:37', 'packages/ui/TabBar.web.tsx:37'] },
   { id: 'table head on ink-900', fg: 'silver-300', bg: ['ink-900'], role: 'text', usedAt: ['packages/ui/data-table-core.tsx:74', 'packages/ui/data-table-core.tsx:75'] },
   { id: 'caption on night', fg: 'silver-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/data-table-core.tsx:79', 'packages/ui/charts/StatCard.tsx:57'] },
@@ -276,7 +301,7 @@ const USAGE: Pair[] = [
   { id: 'royal tone text on night', fg: 'royal-300', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:131'] },
   { id: 'carolina tone text on night', fg: 'carolina-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:138'] },
   { id: 'leaf tone text on night', fg: 'leaf-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:145', 'packages/ui/charts/StatCard.tsx:72'] },
-  { id: 'apple tone text on night', fg: 'apple-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:153', 'packages/ui/Menu.web.tsx:63', 'packages/ui/audio/PlayerShell.tsx:34'] },
+  { id: 'apple tone text on night', fg: 'apple-400', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:153', 'packages/ui/audio/PlayerShell.tsx:34'] },
   { id: 'brick tone text on night', fg: 'orange-300', bg: NIGHT, role: 'text', usedAt: ['packages/ui/preset/tones.ts:160'] },
   { id: 'sort glyph carolina-300', fg: 'carolina-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/data-table-core.tsx:110'] },
   { id: 'sort glyph leaf-300', fg: 'leaf-300', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/data-table-core.tsx:111'] },
@@ -307,15 +332,15 @@ const USAGE: Pair[] = [
   { id: 'carolina eyebrow on glass card', fg: 'carolina-500', bg: ['stone-50', 'ink-950/85'], role: 'text', usedAt: ['packages/ui/future/GridCard.tsx:30', 'packages/ui/future/CircuitButton.tsx:50'], reason: 'measured over a light page, the worst case for the 85% night glass' },
 
   // -- labels on tone faces ---------------------------------------------------
-  { id: 'night on orange face', fg: 'ink-950', bg: ['orange-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:123', 'packages/ui/dropdown.ts:19', 'packages/ui/select-look.ts:59'] },
-  { id: 'white on royal face', fg: 'white', bg: ['royal-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:131', 'packages/ui/dropdown.ts:25', 'packages/ui/data-table-core.tsx:109', 'packages/ui/select-look.ts:60'] },
+  { id: 'night on orange face', fg: 'ink-950', bg: ['orange-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:123', 'packages/ui/dropdown.ts:19', 'packages/ui/select-look.ts:114'] },
+  { id: 'white on royal face', fg: 'white', bg: ['royal-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:131', 'packages/ui/dropdown.ts:25', 'packages/ui/data-table-core.tsx:109', 'packages/ui/select-look.ts:115'] },
   { id: 'banner white on royal face', fg: 'ink-50', bg: ['royal-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:131', 'packages/ui/future/CircuitButton.tsx:48'] },
-  { id: 'night on carolina face', fg: 'ink-950', bg: ['carolina-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:138', 'packages/ui/future/CircuitButton.tsx:47', 'packages/ui/select-look.ts:61'] },
-  { id: 'night on leaf face', fg: 'ink-950', bg: ['leaf-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:145', 'packages/ui/select-look.ts:62'] },
-  { id: 'night on apple face', fg: 'ink-950', bg: ['apple-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:153', 'packages/ui/Badge.tsx:113', 'packages/ui/dropdown.ts:28', 'packages/ui/select-look.ts:63'] },
-  { id: 'white on brick face', fg: 'white', bg: ['orange-800'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:160', 'packages/ui/dropdown.ts:30', 'packages/ui/select-look.ts:64'] },
+  { id: 'night on carolina face', fg: 'ink-950', bg: ['carolina-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:138', 'packages/ui/future/CircuitButton.tsx:47', 'packages/ui/select-look.ts:116'] },
+  { id: 'night on leaf face', fg: 'ink-950', bg: ['leaf-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:145', 'packages/ui/select-look.ts:117'] },
+  { id: 'night on apple face', fg: 'ink-950', bg: ['apple-500'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:153', 'packages/ui/Badge.tsx:154', 'packages/ui/dropdown.ts:28', 'packages/ui/select-look.ts:118'] },
+  { id: 'white on brick face', fg: 'white', bg: ['orange-800'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:160', 'packages/ui/dropdown.ts:30', 'packages/ui/select-look.ts:119'] },
   { id: 'banner white on brick face', fg: 'ink-50', bg: ['orange-800'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:160'] },
-  { id: 'night on white face', fg: 'ink-950', bg: ['ink-50'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:167', 'packages/ui/Badge.tsx:113'] },
+  { id: 'night on white face', fg: 'ink-950', bg: ['ink-50'], role: 'text', usedAt: ['packages/ui/preset/tones.ts:167', 'packages/ui/Badge.tsx:154'] },
   { id: 'selected event: white on gold-700', fg: 'white', bg: ['gold-700'], role: 'text', usedAt: [] },
   { id: 'selected event: white on forest-700', fg: 'white', bg: ['forest-700'], role: 'text', usedAt: [] },
   { id: 'selected event: white on sky-700', fg: 'white', bg: ['sky-700'], role: 'text', usedAt: [] },
@@ -327,7 +352,7 @@ const USAGE: Pair[] = [
   { id: 'carolina field edge', fg: 'carolina-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/tones.ts:139', 'packages/ui/cards/neon-field.ts:38'] },
   { id: 'leaf field edge', fg: 'leaf-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/tones.ts:146', 'packages/ui/cards/neon-field.ts:38'] },
   { id: 'apple field edge', fg: 'apple-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/tones.ts:154', 'packages/ui/cards/neon-field.ts:38'] },
-  { id: 'brick field edge', fg: 'orange-700', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/tones.ts:161', 'packages/ui/control-look.ts:54'] },
+  { id: 'brick field edge', fg: 'orange-700', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/tones.ts:161', 'packages/ui/control-look.ts:150'] },
   { id: 'switch off: track edge', fg: 'silver-600', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/cards/NeonSwitch.tsx:26'] },
   { id: 'switch off: thumb on track', fg: 'silver-400', bg: ['ink-900'], role: 'ui', usedAt: ['packages/ui/cards/NeonSwitch.tsx:26'] },
   // The on-thumb is a banner-white square in a 2px night keyline. On the bright
@@ -339,7 +364,7 @@ const USAGE: Pair[] = [
     id: `switch on: thumb fill on ${face}`, fg: 'ink-50', bg: [face], role: 'ui', usedAt: ['packages/ui/cards/NeonSwitch.tsx:25', 'packages/ui/cards/NeonSwitch.tsx:31'],
   })),
   { id: 'checkbox off: box edge', fg: 'silver-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/cards/NeonCheckbox.tsx:24'] },
-  { id: 'slider thumb on track', fg: 'ink-50', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/Slider.web.tsx:24', 'packages/ui/Slider.web.tsx:30'] },
+  { id: 'slider thumb on track', fg: 'ink-50', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/Slider.web.tsx:57', 'packages/ui/Slider.web.tsx:63'] },
   { id: 'chart series: orange', fg: 'orange-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/series.ts:21', 'packages/ui/charts/NeonLineChart.tsx:128'] },
   { id: 'chart series: royal', fg: 'royal-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/series.ts:20', 'packages/ui/charts/NeonLineChart.tsx:128'] },
   { id: 'chart series: carolina', fg: 'carolina-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/series.ts:20', 'packages/ui/charts/NeonLineChart.tsx:128'] },
@@ -347,7 +372,7 @@ const USAGE: Pair[] = [
   { id: 'chart series: apple', fg: 'apple-500', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/series.ts:21', 'packages/ui/charts/NeonLineChart.tsx:128'] },
   { id: 'chart series: brick', fg: 'orange-700', bg: NIGHT, role: 'ui', usedAt: ['packages/ui/preset/series.ts:10', 'packages/ui/preset/series.ts:22'] },
   { id: 'chart keyline: royal under orange', fg: 'royal-500', bg: ['orange-500'], role: 'decorative', usedAt: ['packages/ui/preset/series.ts:75', 'packages/ui/charts/NeonLineChart.tsx:129'], reason: 'the wordmark keyline under a stroke; the stroke against night carries the data' },
-  { id: 'night facade border', fg: 'ink-800', bg: NIGHT, role: 'decorative', usedAt: ['packages/ui/data-table-core.tsx:71', 'packages/ui/SegmentedControl.web.tsx:13', 'packages/ui/charts/StoryPanel.tsx:8'], reason: 'container keylines; the selected segment face and cell text identify content' },
+  { id: 'night facade border', fg: 'ink-800', bg: NIGHT, role: 'decorative', usedAt: ['packages/ui/data-table-core.tsx:71', 'packages/ui/SegmentedControl.web.tsx:46', 'packages/ui/charts/StoryPanel.tsx:8'], reason: 'container keylines; the selected segment face and cell text identify content' },
   { id: 'night control keyline', fg: 'ink-700', bg: NIGHT, role: 'decorative', usedAt: ['packages/ui/data-table-core.tsx:83', 'packages/ui/cards/neon-field.ts:26'], reason: 'frame around a control whose glyph or label (white / silver-100 / silver-300) identifies it' },
   { id: 'outline knock-out', fg: 'surface', bg: ['surface'], role: 'decorative', usedAt: ['packages/ui/text-effects/OutlineText.tsx:63'], reason: 'fills the glyph face with the surface; the outline stroke carries the text' },
 
@@ -392,7 +417,7 @@ const USAGE: Pair[] = [
   { id: 'console: mono band detail', fg: 'mono-white/85', bg: ['mono-black'], role: 'text', usedAt: [] },
 
   // -- disabled ---------------------------------------------------------------
-  { id: 'disabled label', fg: 'ink-400', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/Button.tsx:48', 'packages/ui/IconButton.tsx:79', 'packages/ui/neon/NeonChevron.tsx:55', 'packages/ui/audio/PlayerShell.tsx:123'], reason: 'inactive control' },
+  { id: 'disabled label', fg: 'ink-400', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:61', 'packages/ui/neon/NeonChevron.tsx:55', 'packages/ui/audio/PlayerShell.tsx:123'], reason: 'inactive control' },
   { id: 'disabled slider icon', fg: 'ink-700', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/cards/CardSlider.shared.tsx:159'], reason: 'inactive control' },
 ];
 

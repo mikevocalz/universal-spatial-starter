@@ -1,3 +1,3 @@
-// Platform resolution anchor. Both forks render the kit's segmented control.
+// Platform resolution anchor. Web and the fallback native fork render the kit segmented control.
 export { SegmentedControl } from './SegmentedControl.web';
 export type { SegmentedControlProps, SegmentedOption } from './SegmentedControl.types';

@@ -15,8 +15,9 @@ import type { SegmentedControlProps } from './SegmentedControl.types';
  * The segmented style does not draw the picker's label, so `aria-label` is
  * set as the accessibility label instead. `aria-labelledby` points at a DOM
  * id and has no meaning in a SwiftUI tree; give `aria-label` on Apple.
- * `segmentClassName`, `tone`, `preset` and `rounded` style the drawn kit
- * segments and are not applied (see Switch.ios.tsx for the tint).
+ * `segmentClassName`, `variant` (including the labs `neon`), `tone`,
+ * `preset` and `rounded` style the drawn kit segments and are not applied
+ * (see Switch.ios.tsx for the tint).
  */
 export function SegmentedControl<T extends string>({
   options, value, onChange, className, 'aria-label': ariaLabel,

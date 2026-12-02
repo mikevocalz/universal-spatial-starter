@@ -23,6 +23,7 @@ import { fetchPlaceable, type PlaceableLoad } from './placeable';
 import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, type MeasuredWith, type Placement, type RoomSize } from './room';
 import { roomsChanged } from './rooms-changed';
 import { deleteRoom, getRoom, saveRoom, type RoomsFailure } from './rooms-client';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 // The delete dialog and its motion load the first time it opens, not with the editor.
 const ConfirmDestructive = lazy(() => import('@acme/ui/ConfirmDestructive').then((m) => ({ default: m.ConfirmDestructive })));
@@ -253,7 +254,7 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
             pending={<Text className="font-sans text-sm text-text-muted">{spacesCopy.fineChecking}</Text>}
             locked={({ verifying, openPaywall }) => (
               <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? spacesCopy.fineChecking : spacesCopy.fineLocked}</Text>
+                <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{verifying ? spacesCopy.fineChecking : spacesCopy.fineLocked}</Text>
               </Pressable>
             )}
           >
@@ -468,7 +469,7 @@ function RoomActions({ store }: { store: Editor }) {
           <View className="flex-row flex-wrap items-center gap-3">
             <Text className="font-sans text-sm text-text">{spacesCopy.addedToBag(bag.added)}</Text>
             {bag.refused > 0 ? <Text className="font-sans text-sm text-danger">{spacesCopy.bagRefused(bag.refused)}</Text> : null}
-            <Link href={entryPath('bag')}><Text className="font-sans text-sm font-semibold text-accent underline">{spacesCopy.viewBag}</Text></Link>
+            <Link href={entryPath('bag')}><Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{spacesCopy.viewBag}</Text></Link>
           </View>
         ) : null}
       </LiveStatus>
@@ -507,7 +508,7 @@ function RoomLightingSection({ store }: { store: Editor }) {
         pending={<Text className="font-sans text-sm text-text-muted">{lightingCopy.checking}</Text>}
         locked={({ verifying, openPaywall }) => (
           <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
+            <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
           </Pressable>
         )}
       >

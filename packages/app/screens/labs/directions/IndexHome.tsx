@@ -12,6 +12,7 @@ import { productCopy } from '../../../storefront/copy/product';
 import { MATERIALS, type MaterialId } from '../../../storefront/materials';
 import { Price, directionLinks, type DirectionLinks } from '../../../storefront/parts';
 import { Masthead, type, wide } from './index-parts';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 function MaterialTile({ id, selected, onSelect }: { id: MaterialId; selected: boolean; onSelect: () => void }) {
   const material = MATERIALS.find((m) => m.id === id);
@@ -165,7 +166,7 @@ export function IndexHome({ base, products }: { base: string; products: readonly
             </H2>
             {material ? (
               <Pressable role="button" onPress={() => filter.setState({ material: null })} className="min-h-11 justify-center">
-                <Text className={`${type} text-base text-accent underline`}>{homeCopy.materialsClear}</Text>
+                <Text className={`${type} text-base ${LINK_TEXT}`}>{homeCopy.materialsClear}</Text>
               </Pressable>
             ) : null}
           </View>
