@@ -4,10 +4,10 @@ import { participantsOnly } from '../inbox/access.ts';
 import { MAX_QUOTE_LINES, MAX_REF_LENGTH } from '../inbox/limits.ts';
 import { quoteEndpoints } from '../inbox/quotes.ts';
 
-// A proposal an advisor sends in a conversation (W8). The priced document is a
-// Medusa draft order, the same one M4 uses for quotes
-// (docs/evidence/M4/DECISIONS.md, row 10): Medusa owns prices and totals.
-// Accepting puts the lines in the customer's Medusa bag (M5), and the order
+// A proposal an advisor sends in a conversation. The priced document is a
+// Medusa draft order with a custom design-service line, so Medusa owns
+// prices and totals.
+// Accepting puts the lines in the customer's Medusa bag, and the order
 // comes from checkout. This row keeps the thread link, who may accept it, and
 // a snapshot of the lines for the card and the bag.
 export const Quotes: CollectionConfig = {

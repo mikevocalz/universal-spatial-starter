@@ -3,16 +3,20 @@
 // Out of the React Compiler: this renders a few times per visit, and its memo
 // caches added about a quarter to this file in the iOS bundle, which is at its
 // budget (docs/perf/budgets.json, ADR 0014).
+// Built from the kit (Button, Card, Image): on web these screens load after
+// the route's first JS (apps/web/app/(shell)/account/membership/lazy-screens.tsx),
+// so the kit's weight stays out of the first-load budget.
 import type { ReactNode } from 'react';
 import { Linking } from 'react-native';
-import { Link } from 'solito/link';
+import { motifImage } from '@acme/assets/motif';
+import { Button, Card, Image, type ImageProps } from '@acme/ui';
+import { LINK_TEXT } from '@acme/ui/control-look';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@acme/ui/html';
 import { H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
-import { Check, Info, TriangleAlert } from '@acme/ui/icons';
 import { STUDIO_PLUS, type BillingSurface, type PlanConfig } from '@acme/billing';
 import type { EntitlementView, RestorePhase } from '@acme/entitlements';
 import { membershipCopy as copy, type MembershipStoreKind } from '../../copy/membership';
-import { BusySpinner } from './busy-spinner';
+import { RouteButton } from '../account/route-button';
 
 /**
  * Terms of use and privacy policy for the Studio+ purchase screens. Null until
@@ -26,11 +30,6 @@ export const MEMBERSHIP_LEGAL: { readonly termsUrl: string | null; readonly priv
 
 export const PLAN: PlanConfig = STUDIO_PLUS;
 
-const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const PRIMARY = `min-h-12 flex-row items-center justify-center gap-3 self-start bg-cta px-7 hover:opacity-90 disabled:opacity-50 ${FOCUS}`;
-const SECONDARY = `min-h-12 flex-row items-center justify-center gap-3 self-start border border-border-strong px-6 hover:bg-surface-sunken disabled:opacity-50 ${FOCUS}`;
-const QUIET = `min-h-11 justify-center self-start px-1 ${FOCUS}`;
-
 export function storeKindForSurface(surface: BillingSurface | undefined): MembershipStoreKind {
   if (surface === 'app_store' || surface === 'play_store') return surface;
   return surface === 'web_billing' ? 'web' : 'other';
@@ -42,6 +41,11 @@ export function storeKindForView(view: EntitlementView, fallback: MembershipStor
   return view.store ? 'other' : fallback;
 }
 
+/**
+ * The membership actions on the kit Button: `primary` is the solid CTA (one
+ * per view), `secondary` outline, `quiet` ghost. While `busy`, the label can
+ * change to `busyLabel` and the kit spinner shows.
+ */
 export function ActionButton({
   label,
   onPress,
@@ -57,29 +61,21 @@ export function ActionButton({
   busyLabel?: string;
   disabled?: boolean;
 }) {
-  const className = variant === 'primary' ? PRIMARY : variant === 'secondary' ? SECONDARY : QUIET;
-  const text =
-    variant === 'primary'
-      ? 'font-sans text-base font-semibold text-on-cta'
-      : variant === 'secondary'
-        ? 'font-sans text-base font-semibold text-text'
-        : 'font-sans text-base text-text underline';
   return (
-    <Pressable role="button" aria-busy={busy} aria-disabled={disabled || busy} disabled={disabled || busy} onPress={onPress} className={className}>
-      {busy ? <BusySpinner onCta={variant === 'primary'} /> : null}
-      <Text className={text}>{busy && busyLabel ? busyLabel : label}</Text>
-    </Pressable>
+    <Button
+      title={busy && busyLabel ? busyLabel : label}
+      onPress={onPress}
+      variant={variant === 'primary' ? 'solid' : variant === 'secondary' ? 'outline' : 'ghost'}
+      size="lg"
+      loading={busy}
+      disabled={disabled}
+    />
   );
 }
 
+/** A navigation in the kit button face, through solito so native stays in the app. */
 export function ActionLink({ href, label, variant = 'primary' }: { href: string; label: string; variant?: 'primary' | 'secondary' }) {
-  return (
-    <Link href={href}>
-      <View className={variant === 'primary' ? PRIMARY : SECONDARY}>
-        <Text className={variant === 'primary' ? 'font-sans text-base font-semibold text-on-cta' : 'font-sans text-base font-semibold text-text'}>{label}</Text>
-      </View>
-    </Link>
-  );
+  return <RouteButton href={href} title={label} look={variant} />;
 }
 
 /** Opens a store or portal page. Only https links reach here (safeManagementUrl). */
@@ -111,48 +107,6 @@ export function DetailsList({ rows }: { rows: readonly DetailRow[] }) {
   );
 }
 
-const NOTICE_TONE = {
-  info: { root: 'border-info bg-surface-raised', icon: 'text-info', Icon: Info },
-  success: { root: 'border-success bg-surface-raised', icon: 'text-success', Icon: Check },
-  danger: { root: 'border-danger bg-surface-raised', icon: 'text-danger', Icon: TriangleAlert },
-  neutral: { root: 'border-border bg-surface-sunken', icon: 'text-text-muted', Icon: Info },
-} as const;
-
-/**
- * The membership screens' notice: the same look and live-region rules as
- * `Banner` from @acme/ui, with fixed class strings. Banner builds its classes
- * with tailwind-variants and tailwind-merge (about 17 kB gzip on the web),
- * which no other shell route loads. `live="alert"` only for a notice that
- * appears in response to an action.
- */
-export function Notice({
-  tone,
-  title,
-  description,
-  action,
-  live = 'status',
-}: {
-  tone: keyof typeof NOTICE_TONE;
-  title: string;
-  description?: string;
-  action?: ReactNode;
-  live?: 'status' | 'alert';
-}) {
-  const t = NOTICE_TONE[tone];
-  return (
-    <View role={live} className={`w-full flex-row items-start gap-3 border-2 px-4 py-3 ${t.root}`}>
-      <View aria-hidden className={`mt-0.5 shrink-0 ${t.icon}`}>
-        <t.Icon size={18} />
-      </View>
-      <View className="min-w-0 flex-1 gap-1">
-        <Text className="font-display text-base leading-tight text-text">{title}</Text>
-        {description ? <Text className="text-sm leading-snug text-text-secondary">{description}</Text> : null}
-        {action ? <View className="mt-1 self-start">{action}</View> : null}
-      </View>
-    </View>
-  );
-}
-
 /** A polite live note under the actions: restore results, manage fallbacks. */
 export function LiveNote({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'danger' }) {
   return (
@@ -178,7 +132,7 @@ function FeatureList({ title, items, marker }: { title: string; items: readonly 
       <View role="list" className="gap-2">
         {items.map((item) => (
           <View key={item.id} role="listitem" className="flex-row gap-3">
-            <Text aria-hidden className="font-sans text-base text-accent">{marker}</Text>
+            <Text aria-hidden className="font-sans text-base text-text-muted">{marker}</Text>
             <Text className="min-w-0 flex-1 font-sans text-base text-text">{item.label}</Text>
           </View>
         ))}
@@ -215,10 +169,37 @@ export function LegalLinks() {
   return (
     <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
       {items.map(({ key, label, url }) => url ? (
-        <Pressable key={key} role="link" onPress={() => void openExternal(url)} className={QUIET}>
-          <Text className="font-sans text-sm text-text underline">{label}</Text>
+        <Pressable key={key} role="link" onPress={() => void openExternal(url)} className="min-h-11 justify-center self-start rounded-xs px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <Text className={`font-sans text-sm ${LINK_TEXT}`}>{label}</Text>
         </Pressable>
       ) : null)}
     </View>
+  );
+}
+
+const PLAN_ART = motifImage('studio-plus');
+
+/**
+ * The Studio+ plan card: a kit Card on the page surface, opening on the
+ * Plainsawn `studio-plus` grain (decorative, one source per scheme), then the
+ * plan's own content (name, price, the one action).
+ */
+export function PlanCard({ labelledBy, busy, children }: { labelledBy: string; busy?: boolean; children: ReactNode }) {
+  return (
+    <Card aria-labelledby={labelledBy} aria-busy={busy} padded={false} className="w-full max-w-content-measure overflow-hidden">
+      {/* Computed geometry: the box keeps the art's own proportions. */}
+      <View aria-hidden className="w-full border-b border-border" style={{ aspectRatio: PLAN_ART.width / PLAN_ART.height }}>
+        <Image
+          src={PLAN_ART.light as ImageProps['src']}
+          darkSrc={PLAN_ART.dark as ImageProps['src']}
+          alt=""
+          unoptimized
+          rounded={false}
+          className="h-full w-full"
+          sizes="(min-width: 48rem) 40rem, 100vw"
+        />
+      </View>
+      <View className="gap-5 p-5 md:p-8">{children}</View>
+    </Card>
   );
 }

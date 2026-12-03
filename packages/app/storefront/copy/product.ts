@@ -30,6 +30,7 @@ export const productCopy = {
   swatchNote: (material: string) => `${material} sample. Selecting a finish changes your order, not the photography.`,
   galleryLabel: 'Product photography',
   galleryPhoto: (number: number) => `Show product photo ${number}`,
+  roomHeading: 'In the room',
   galleryEnlarge: (number: number) => `Open product photo ${number} full screen`,
   galleryUnavailable: 'Photography is not available for this piece yet.',
   purchaseLabel: 'Choose a finish and add to bag',

@@ -81,8 +81,8 @@ export function OptionPicker({
 
   return (
     <Fieldset disabled={disabled} className={`min-w-0 gap-2 border-0 p-0 ${className ?? ''}`}>
-      <Legend className={`${FIELD_FACE.label} mb-1`}>{label}</Legend>
-      <View role="radiogroup" aria-label={label} aria-invalid={error ? true : undefined} aria-describedby={error || hint ? messageId : undefined} className={cards ? 'flex-row flex-wrap gap-3' : 'gap-2'}>
+      <Legend id={`${id}-legend`} className={`${FIELD_FACE.label} mb-1`}>{label}</Legend>
+      <View role="radiogroup" aria-labelledby={`${id}-legend`} aria-invalid={error ? true : undefined} aria-describedby={error || hint ? messageId : undefined} className={cards ? 'flex-row flex-wrap gap-3' : 'gap-2'}>
         {options.map((option, index) => {
           const checked = option.value === value;
           const off = !!(disabled || option.disabled);

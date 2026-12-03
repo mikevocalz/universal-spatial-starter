@@ -1,7 +1,7 @@
-import { palette } from '@acme/theme';
-import { resolveAccent, resolveControlTone, toneInput, type ControlTone } from './preset/tones.ts';
-import type { Preset } from './preset/presets.ts';
 import type { CutCorner } from './neon/corner-cut.ts';
+
+// No palette or tone tables here: the storefront imports these strings on
+// every route, so the labs tone helpers live in control-cut.ts.
 
 /**
  * The kit's one button system (UI pass decision 5). Button, LinkButton,
@@ -128,6 +128,8 @@ export const SWATCH_CHIP = {
   selected: CHIP_FACE.selected,
   photo: 'w-full rounded-sm bg-surface-sunken',
   label: 'px-1 pb-1 font-sans text-sm text-text',
+  /** A catalog card's material dot: the photo itself, the small step radius, a quiet edge. */
+  dot: 'h-5 w-5 rounded-xs border border-border bg-surface-sunken',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -141,34 +143,6 @@ export function cutCorner(cut: CutOption | undefined): CutCorner | null {
   if (!cut) return null;
   return cut === true ? 'bottom-right' : cut;
 }
-
-/**
- * Tone for a cut face. `destructive` is always apple; then an explicit
- * `tone`; `accent` takes the preset's second voice (royal for Amber and
- * Azure, carolina Cobalt, apple Clay); otherwise the preset's main tone.
- */
-export function cutTone(opts: { tone?: ControlTone; preset?: Preset; destructive?: boolean; accent?: boolean }): ControlTone {
-  if (opts.destructive) return 'apple';
-  if (opts.accent && !opts.tone) {
-    const accent = resolveAccent(opts.preset ?? 'amber');
-    return accent === 'white' ? 'royal' : accent;
-  }
-  return resolveControlTone(opts.tone, opts.preset);
-}
-
-/**
- * CornerCutFrame tone input for a look. Outline frames draw their border in
- * the face colour, and brick's face (orange 800) is too dark to hold 3:1 as a
- * control edge on night, so brick outlines use its control-border step (700),
- * the same one TONE_CLASSES.brick.controlBorder names.
- */
-export function frameTone(look: ControlLook, tone: ControlTone): string {
-  if (look === 'outline' && tone === 'brick') return palette.orange[700];
-  return toneInput(tone);
-}
-
-/** The unavailable frame: a night face behind an ink keyline, no depth plate, no glow. */
-export const DISABLED_FRAME_TONE: string = palette.ink[700];
 
 /**
  * Class tokens from a caller's className that size the control within its

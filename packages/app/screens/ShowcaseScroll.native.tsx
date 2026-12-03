@@ -1,4 +1,5 @@
-import { ScrollView, View } from '@acme/ui/tw';
+import { View } from '@acme/ui/tw';
+import { ScrollView } from '@acme/ui/scroll-view';
 import type { ShowcaseHeroProps, ShowcaseScrollProps } from './ShowcaseScroll.types';
 
 /** Native scroll physics stay native: a plain ScrollView, no smoothing. */

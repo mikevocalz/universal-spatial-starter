@@ -1,10 +1,10 @@
-// M0 done-when: a product created by hand in the admin can be bought through
+// Checks that a product created by hand in the admin can be bought through
 // the Store API. Runs against a real Medusa on a throwaway Postgres database
 // that medusaIntegrationTestRunner creates and drops.
 //
 // Payment uses Medusa's system provider (pp_system_default). The Stripe leg is
 // NOT VERIFIED here: it needs a Stripe test key (STRIPE_API_KEY), which is an
-// owner action (docs/evidence/P3-0/AUDIT.md).
+// owner action (ADR 0012, Consequences).
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { Modules, generateJwtToken } from "@medusajs/framework/utils"
 

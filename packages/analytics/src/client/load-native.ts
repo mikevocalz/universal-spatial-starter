@@ -29,7 +29,7 @@ export function loadNativeEngine(config: Configured, warn: (message: string) => 
     persistence: 'file',
     captureAppLifecycleEvents: true,
     preloadFeatureFlags: true,
-    // Sentry owns crashes and errors (docs/adr/0013).
+    // Sentry owns crashes and errors (docs/adr/0019).
     errorTracking: { autocapture: false },
     // Mobile replay needs @posthog/react-native-plugin, a native module this
     // PR does not add (docs/analytics/posthog.md, "Session replay").

@@ -1,14 +1,15 @@
 'use client';
 import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
-import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { Banner } from '@acme/ui';
+import { H1, H2, P, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import type { BillingErrorCode } from '@acme/billing';
 import { useEntitlement, useEntitlementsStore, useMembership } from '@acme/entitlements/react';
 import { membershipCopy as copy } from '../../copy/membership';
 import { entryPath } from '../../navigation/registry';
 import { useMembershipSignIn } from '../../providers/membership';
-import { ActionButton, ActionLink, LegalLinks, LiveNote, membershipLegalReady, Notice, PLAN, PlanComparison, RestoreNote, storeKindForSurface } from './parts';
+import { ActionButton, ActionLink, LegalLinks, LiveNote, membershipLegalReady, PLAN, PlanCard, PlanComparison, RestoreNote, storeKindForSurface } from './parts';
 
 function failureCopy(code: BillingErrorCode | null): string {
   const f = copy.purchase.failed;
@@ -70,7 +71,7 @@ export function MembershipPlansScreen() {
   // so an active-looking CustomerInfo never hides the wait or its retry.
   const verifyingNotice =
     purchasePhase === 'verifying' ? (
-      <Notice
+      <Banner
         tone="info"
         title={copy.purchase.verifying.heading}
         description={copy.purchase.verifying.body}
@@ -88,7 +89,7 @@ export function MembershipPlansScreen() {
           <Confirmed />
         </Suspense>
       ) : (
-        <Section aria-labelledby="membership-plan" aria-busy={busy} className="max-w-content-measure gap-5 border-t border-border pt-8">
+        <PlanCard labelledBy="membership-plan" busy={busy}>
           {feature ? <Text className="font-sans text-base text-text-secondary">{copy.paywallFeatureLead(feature.label)}</Text> : null}
           <H2 id="membership-plan" className="my-0 font-display text-3xl font-semibold text-text">{copy.planTagline}</H2>
 
@@ -98,9 +99,9 @@ export function MembershipPlansScreen() {
               <ActionLink href={entryPath('account-membership')} label={copy.actions.backToMembership} variant="secondary" />
             </>
           ) : unconfigured ? (
-            <Notice tone="neutral" title={copy.unconfigured.heading} description={copy.unconfigured.body} />
+            <Banner tone="neutral" title={copy.unconfigured.heading} description={copy.unconfigured.body} />
           ) : headset ? (
-            <Notice tone="neutral" title={copy.headset.heading} description={copy.headset.body} />
+            <Banner tone="neutral" title={copy.headset.heading} description={copy.headset.body} />
           ) : (
             <>
               <View className="gap-1">
@@ -126,7 +127,7 @@ export function MembershipPlansScreen() {
                 </>
               ) : (
                 // Every purchase belongs to an ATELIER account (ADR 0014): signed out, sign-in takes the Join button's place.
-                <View className="gap-2 border-l-2 border-accent pl-4">
+                <View className="gap-2 border-l-2 border-structure pl-4">
                   <Text className="font-sans text-base font-semibold text-text">{copy.signedOut.heading}</Text>
                   <Text className="font-sans text-base text-text-secondary">{copy.signedOut.body}</Text>
                   {signIn ? (
@@ -138,11 +139,11 @@ export function MembershipPlansScreen() {
               )}
 
               {verifyingNotice}
-              {purchasePhase === 'pending' ? <Notice tone="info" title={copy.purchase.pending.heading} description={copy.purchase.pending.body} live="alert" /> : null}
+              {purchasePhase === 'pending' ? <Banner tone="info" title={copy.purchase.pending.heading} description={copy.purchase.pending.body} live="alert" /> : null}
               {purchasePhase === 'cancelled' ? <LiveNote>{copy.purchase.cancelled}</LiveNote> : null}
-              {purchasePhase === 'failed' ? <Notice tone="danger" title={copy.purchase.failed.heading} description={failureCopy(purchaseError)} live="alert" /> : null}
+              {purchasePhase === 'failed' ? <Banner tone="danger" title={copy.purchase.failed.heading} description={failureCopy(purchaseError)} live="alert" /> : null}
               {offeringPhase === 'error' ? (
-                <Notice tone="neutral" title={copy.loadError.heading} description={copy.loadError.body} action={<ActionButton variant="secondary" label={copy.loadError.action} onPress={() => void loadOffering()} />} />
+                <Banner tone="neutral" title={copy.loadError.heading} description={copy.loadError.body} action={<ActionButton variant="secondary" label={copy.loadError.action} onPress={() => void loadOffering()} />} />
               ) : null}
             </>
           )}
@@ -157,7 +158,7 @@ export function MembershipPlansScreen() {
           <RestoreNote phase={restorePhase} />
 
           <LegalLinks />
-        </Section>
+        </PlanCard>
       )}
 
       <PlanComparison />

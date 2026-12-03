@@ -3,7 +3,7 @@
 How the apps use PostHog for product analytics, page and screen views,
 experiments and session replay. Code: [`packages/analytics`](../../packages/analytics/README.md)
 and [`packages/experimentation`](../../packages/experimentation/README.md).
-Decision: [ADR 0013](../adr/0013-posthog-analytics.md).
+Decision: [ADR 0019](../adr/0019-posthog-analytics.md).
 
 PostHog owns product analytics and session replay. Sentry owns errors,
 crashes and performance, so PostHog's exception autocapture, web vitals and

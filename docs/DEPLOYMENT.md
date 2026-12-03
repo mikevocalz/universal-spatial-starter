@@ -97,7 +97,7 @@ Load content and make the first staff account the same way, against the same env
 4. Add the same Payload, Better Auth and Medusa variables as the web project, pointing at the same Neon branch, plus `ADMIN_URL` (this project's own origin). The admin's origin must be on Payload's CORS and CSRF lists and Better Auth's trusted origins, which `ADMIN_URL` feeds.
 5. The build does not migrate. Run `pnpm db:migrate` yourself first, as above.
 
-One known limit: a 3D model over 4.5 MB fails to upload through the admin's stock edit view on Vercel, because it sends the file in one request ([W5 follow-ups](evidence/W5/INVENTORY.md)). A deployed admin build has not been checked ([W4 inventory](evidence/W4/INVENTORY.md)).
+One known limit: a 3D model over 4.5 MB fails to upload through the admin's stock edit view on Vercel, because it sends the file in one request. A deployed admin build has not been checked.
 
 ## Medusa
 
