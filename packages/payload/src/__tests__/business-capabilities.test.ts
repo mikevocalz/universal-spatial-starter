@@ -26,19 +26,31 @@ test('the capability endpoint answers the deployment profile whatever the reques
   assert.deepEqual(await response.json(), { slug: 'lunch-counter', industry: 'restaurant', modules: ['wishlist', 'inbox', 'delivery-tracking'] });
 });
 
+// The collections' own endpoints, as written. Payload appends its built-in
+// REST endpoints (find, create, count, ...) when it sanitizes the config;
+// those run the collection's access checks, which the gate denies.
+const { RoomProjects } = await import('../collections/RoomProjects.ts');
+const { MembershipPlans } = await import('../collections/MembershipPlans.ts');
+const { ShowroomRooms } = await import('../collections/ShowroomRooms.ts');
+const { ConsultationSlots } = await import('../collections/ConsultationSlots.ts');
+const disabledCollections = { 'room-projects': RoomProjects, 'membership-plans': MembershipPlans, 'showroom-rooms': ShowroomRooms, 'consultation-slots': ConsultationSlots };
+const customEndpoints = (raw: { endpoints?: unknown }) => (Array.isArray(raw.endpoints) ? (raw.endpoints as { method: string; path: string }[]) : []);
+
 test('disabled modules deny every operation and 404 every custom endpoint, even for an admin', async () => {
-  for (const slug of ['room-projects', 'membership-plans', 'showroom-rooms', 'consultation-slots']) {
+  for (const [slug, raw] of Object.entries(disabledCollections)) {
     const disabled = collection(slug);
     assert.equal(disabled.admin.hidden, true, slug);
     for (const operation of ['read', 'create', 'update', 'delete'] as const) {
       assert.equal(await disabled.access[operation]?.({ req: admin }), false, `${slug} ${operation}`);
     }
-    for (const endpoint of Array.isArray(disabled.endpoints) ? disabled.endpoints : []) {
-      assert.equal((await endpoint.handler(admin)).status, 404, `${slug} ${endpoint.method} ${endpoint.path}`);
+    const registered = Array.isArray(disabled.endpoints) ? disabled.endpoints : [];
+    for (const own of customEndpoints(raw)) {
+      const endpoint = registered.find((entry) => entry.method === own.method && entry.path === own.path);
+      assert.ok(endpoint, `${slug} ${own.method} ${own.path} stays registered`);
+      assert.equal((await endpoint.handler(admin)).status, 404, `${slug} ${own.method} ${own.path}`);
     }
   }
-  const slots = collection('consultation-slots').endpoints;
-  assert.equal(Array.isArray(slots) ? slots.length : 0, 5, 'open, mine, book, cancel and join stay registered');
+  assert.equal(customEndpoints(ConsultationSlots).length, 5, 'open, mine, book, cancel and join');
   assert.equal(await collection('showroom-rooms').access.readVersions?.({ req: admin }), false);
 
   assert.ok(Array.isArray(config.endpoints));
