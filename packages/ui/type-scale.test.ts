@@ -52,7 +52,7 @@ test('tagged font sizes preserve dynamic config merge semantics', async () => {
 
 test('typography slot overrides keep the configured merge precedence', async () => {
   const parts = {
-    slots: { base: 'rounded-full text-text', label: 'text-type-body text-text-muted' },
+    slots: { base: 'tracking-wide text-text', label: 'text-type-body text-text-muted' },
     variants: { compact: { true: { label: 'text-type-caption text-primary' } } },
     compoundVariants: [{ compact: true, className: { label: 'text-type-label' } }],
   } as const;
