@@ -1,4 +1,4 @@
-# 13. PostHog for product analytics, experiments and session replay
+# 19. PostHog for product analytics, experiments and session replay
 
 Date: 2026-11-29
 

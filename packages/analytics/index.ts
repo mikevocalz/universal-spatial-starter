@@ -1,5 +1,5 @@
 // @acme/analytics — PostHog product analytics behind one Analytics interface
-// (docs/adr/0013). This entry holds the platform-free parts: the event
+// (docs/adr/0019). This entry holds the platform-free parts: the event
 // registry, the scrubber, consent and replay rules. The adapters are
 // separate entries: `@acme/analytics/client` (web and native, forked by
 // platform) and `@acme/analytics/server` (posthog-node).
