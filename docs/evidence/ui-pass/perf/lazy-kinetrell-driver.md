@@ -241,3 +241,25 @@ callback and checked the exact published WASM and data payload hashes.
 Asset generation was idempotent and the original legacy URL still served
 byte-identical fork artifacts. This was local browser validation, not a
 physical headset test.
+
+## After merging main 1a4b59d9
+
+Main's purchase pass added the delivery promise, the tracker timeline and
+the large packshot to the order confirmation. With them, the merged branch
+put `/checkout/confirm-order` at 261,184 gzip bytes, 7,147 over its
+254,037-byte budget. The receipt body (`confirmed-order-content.tsx`) now
+loads on web after the order resolves, behind the same placing skeleton the
+page already shows; native imports it directly. That route measured 219,910.
+
+The search field keeps main's lazy labs face. The kit field, with or without
+`debounceMs`, renders from `search-bar-field.tsx` and its tested trailing
+debounce; `search-bar-extended.tsx` now holds only the neon face, so
+`@tanstack/react-pacer` no longer loads with it.
+
+Measured locally on macOS with the CI commands
+(`NEXT_DIST_DIR=.next-size node scripts/next.mjs build`, `web-sizes.mjs`,
+`check-budgets.py`): every web route is within its budget and no budget
+changed. The native rows in that local check came from main's CI artifacts;
+CI measures this branch's own native bundles. A clean clone
+built without any local Viro workaround: main now generates
+`apps/*/public/viro/` at postinstall, including the Orbit asset family.
