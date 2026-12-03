@@ -537,7 +537,8 @@ const seriesEndpoint: Endpoint = {
     if (!Array.isArray(weekdays) || weekdays.length === 0 || weekdays.length > 7 || !weekdays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6)) return fail(400, 'weekdays must list days 0 (Sunday) to 6.');
     if (body.note !== undefined && body.note !== '' && note === undefined) return fail(400, 'The note is at most 240 characters.');
     let staff: number | string = me;
-    if (admin && body.staff !== undefined) {
+    if (admin && body.staff === undefined) return fail(400, 'Name the advisor (staff) this series is for.');
+    if (admin) {
       const named = await req.payload.findByID({ collection: 'users', id: body.staff as number, depth: 0, overrideAccess: true, req }).catch(() => null);
       if (!named || !userHasRole(named, ADVISOR_ROLES)) return fail(400, 'staff must be an advisor.');
       staff = named.id;

@@ -251,6 +251,9 @@ describe('transactional scheduling on Postgres', { skip: !databaseUrl }, () => {
 
     assert.equal((await call('/series', customer, { timeZone: 'America/New_York', firstDay: spring, time: '02:30', minutes: 30, weeks: 2 })).status, 403);
     assert.equal((await call('/series', staff, { timeZone: 'Mars/Olympus', firstDay: spring, time: '02:30', minutes: 30, weeks: 2 })).status, 400);
+    const admin = await person('admin');
+    assert.equal((await call('/series', admin, { timeZone: 'America/New_York', firstDay: spring, time: '09:00', minutes: 30, weeks: 1 })).status, 400);
+    assert.equal((await call('/series', admin, { timeZone: 'America/New_York', firstDay: spring, time: '09:00', minutes: 30, weeks: 1, staff: customer.id })).status, 400);
 
     const gap = await call('/series', staff, { timeZone: 'America/New_York', firstDay: spring, time: '02:30', minutes: 30, weeks: 2 });
     assert.equal(gap.status, 201);

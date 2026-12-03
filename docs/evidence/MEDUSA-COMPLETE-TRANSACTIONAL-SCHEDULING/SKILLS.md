@@ -1,6 +1,6 @@
 # Transactional calendar and appointment scheduling
 
-Status: partial implementation draft; consultation booking safety has landed on this branch, not the complete scheduling workflow. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #94, issue #107; merged foundations must not be treated as completion.
+Status: partial implementation draft; consultation booking, transactional move/drag, weekly offers and the scheduling outbox have landed on this branch, not the complete scheduling workflow (see the checklist below). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #94, issue #107; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Extend packages/ui/scheduling/AdminSchedule.tsx, Payload consultation slots and Medusa delivery calendar without replacing the Moyo-derived scheduler. Implement service/staff/resource availability, duration and capacity, deposits, holds, waitlist, cancellations, recurrence and transactional move/reschedule with authorization and expected revision. Use existing transaction/lock helpers; coordinate locks for resource/time and protect against overlaps across slots; no cancel-then-book race. Preserve Fishjam room access and white-glove slot rules; durable notifications through messaging lane.
@@ -46,3 +46,107 @@ recurrence, and actual browser/iOS/Android flows remain open.
 - Payload 4.0.0-beta.12, `packages/payload/node_modules/payload/skills/payload/SKILL.md` and `reference/ADAPTERS.md`: nested Local API operations keep the same transaction request; `consultations.ts` and its PostgreSQL regression.
 - `skills/mattpocock/engineering/codebase-design/SKILL.md`, `domain-modeling/SKILL.md`, and `tdd/SKILL.md`: exercised the existing endpoint interface through real PostgreSQL; preserved the existing definition of a booked consultation and isolated participant capacity checks from slot creation/Medusa fulfillment.
 - No UI or provider work in this slice. Device, design-review, and integration work for the remaining scope are still pending.
+
+## Implemented slice: transactional move, drag, weekly offers, outbox (2026-12-03)
+
+Production call sites, all registered on the `consultation-slots` collection
+(`packages/payload/src/inbox/consultations.ts`, shared rules in
+`packages/payload/src/inbox/scheduling.ts`):
+
+- `POST /consultation-slots/:id/move` `{ expectedRevision, toSlotId }`: the
+  customer, the advisor or an admin moves a booking to another open time of the
+  same advisor. Target booked and source reopened in one transaction, so there
+  is no cancel-then-book window. `{ expectedRevision, startsAt, endsAt }`:
+  the advisor or an admin changes a slot's own time (the calendar drag); a
+  booked slot keeps its id, customer, thread and Fishjam room. Customers get
+  403 for time edits, non-participants 404, a stale revision or overlap 409.
+- One lock order for every write: customers → slots → advisors (each group
+  ascending). Book, cancel, join, move and series all follow it. A time edit
+  made through the collection (admin REST/admin UI) takes the same locks in a
+  `beforeChange` hook and refuses to overlap either participant's bookings.
+- `revision` on every slot, bumped by a field hook on every update, exposed in
+  `SlotView` and accepted as `expectedRevision` by book/cancel (optional) and
+  move (required).
+- `POST /consultation-slots/series`: an advisor (or an admin naming `staff`)
+  offers one wall time weekly in an IANA zone. DST gap days are skipped and
+  listed, a fall-back fold takes the earlier reading, past days and days
+  overlapping the advisor's existing slots are skipped; created under the
+  advisor lock with a shared `seriesId`. Wall-time conversion is
+  `inbox/zoned-time.ts` (Intl only, no new dependency).
+- `scheduling-events` collection (the outbox for #126): `appointment.booked`,
+  `.moved`, `.cancelled`, `.reopened`, written in the slot's own transaction
+  with a unique `<type>:<slot>:<revision>` key; ids and times only, no names,
+  notes, emails or phones; `dispatchedAt` is left for the messaging lane.
+  Read by admin/ops only; nobody writes it over REST.
+- Migration `20261203_211837_scheduling_revisions_outbox` (generated with
+  `payload migrate:create` on Postgres 16, down() reordered for the
+  CASCADE check).
+- `@acme/ui/admin/schedule` (`AdminSchedule`): optional `onMove`. Entries with
+  a revision drag within their column (15-minute snap) or move from the
+  always-open appointment list (labelled native time field + Move button;
+  Enter submits). Progress goes to a persistent `role=status`, conflicts to
+  `role=alert` naming where the appointment stays. The Payload consultation
+  calendar posts the move with the expected revision, refuses a wall time that
+  does not exist on a DST day, refreshes after every attempt and keeps the list
+  mounted during the reload so keyboard focus survives. The Medusa delivery
+  calendar stays view-only.
+
+### Evidence (run locally, 2026-12-03)
+
+- `packages/payload/src/inbox/scheduling.integration.test.ts`, real Postgres 16
+  (`ATELIER_TEST_DATABASE_URL` to a local `_test` database, migrations applied
+  by the test): 11 tests pass — two simultaneous moves into one open time
+  (one 200, one 409, loser unchanged), move vs. new booking of the same time,
+  stale revision 409 with no change, a fault injected after both slot writes
+  (Postgres trigger on `messages`) rolls back both slots, the thread and the
+  outbox, booked-slot drag keeps the Fishjam room and refuses overlap, two
+  simultaneous drags of different slots onto one time (one wins), two drags
+  from the same copy (one stale), access (401/403/404, other advisor's slot
+  409), reload via `GET /mine` after a move plus cancel/reopen events,
+  collection time-edit guard and revision bump, weekly offer across the New
+  York spring gap and fall fold, admin must name an advisor.
+- Mutation check: with the slot and advisor locks made no-ops, the three race
+  tests fail (`not ok` 1, 2, 6); restored before commit.
+- `zoned-time.test.ts` (7 unit tests: New York, London, Kolkata, Sydney fold,
+  invalid inputs, series planning), `packages/ui/scheduling/calendar.test.ts`
+  (drop snapping, time parsing), access matrix, migration SQL/discovery tests
+  and the earlier consultation booking test all pass. Targeted `tsc` and
+  ESLint on the changed files are clean.
+- Local install could not fetch GitHub-hosted tarballs (Kinetrell, Nitro
+  forks), so the full monorepo typecheck/build/`content.integration.test.ts`
+  were not run locally; CI is the source for those.
+
+### Acceptance checklist (#107)
+
+| Acceptance item | State |
+| --- | --- |
+| Simultaneous bookings/moves cannot overbook | Done, verified (Postgres race tests for book, move, drag) |
+| Stale drag returns conflict | Done, verified at the endpoint (409); calendar shows the alert and reloads — browser run pending |
+| Failed move preserves original | Done, verified (injected fault, full rollback incl. outbox) |
+| DST gaps/folds and timezone | Server: verified (series + booking fold test). Calendar refuses gap times in the browser zone — browser run pending |
+| Keyboard alternative to drag | Built (list form); not yet exercised in a real browser or screen reader |
+| Customer/staff access | Done, verified for move/series/book |
+| Reload persistence | Verified at the API (`/mine` after move); browser reload pending |
+| Durable notifications via messaging lane | Outbox rows written transactionally; consumption/dispatch belongs to #126 |
+| Fishjam room access preserved | Drag keeps the room; move/cancel close the old room after commit (unchanged Fishjam calls, no live calls made) |
+| Booking/payment rollback, deposits | Not started: consultations carry no payment yet; deposits need a Medusa/Stripe test-mode design decision |
+| Holds | Delivery holds already exist (Medusa); consultation holds not started |
+| Waitlist | Not started (the `appointment.reopened` event is the hook it will consume) |
+| Service/staff/resource availability, capacity > 1 | Not started beyond one-advisor-one-customer overlap rules |
+| Recurrence | Weekly offers done; editing/cancelling a whole series not started |
+| Medusa delivery calendar reschedule of a confirmed order | Not started (view-only) |
+| iOS/Android and browser evidence | Not run; needs devices/a running admin host |
+
+### Implementation skill ledger (this slice)
+
+- `packages/payload/node_modules/payload/skills/payload/SKILL.md` (Payload
+  4.0.0-beta.12): field `beforeChange` hooks run after field access, used for
+  the revision bump; nested Local API calls share `req`'s transaction.
+- `engineering:testing-strategy`: race, stale, rollback, access, DST and
+  persistence cases on real Postgres; pure helpers unit-tested.
+- `design:accessibility-review` on `AdminSchedule`: found focus loss when the
+  list unmounted during a reload; fixed by keeping entries mounted.
+- `engineering:code-review` on the diff: admin series without a named advisor
+  now 400s.
+- Not available or not run here: Web Designer Pro, Impeccable, Callstack
+  native testing, device runs, Mobbin.
