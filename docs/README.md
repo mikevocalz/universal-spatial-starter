@@ -19,6 +19,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | --- | --- |
 | [Deployment](DEPLOYMENT.md) | Vercel for the web and the admin, EAS for the stores and headsets, a Node host and Postgres for Medusa, the release checklist |
 | [Backend](BACKEND.md) | Payload and Better Auth (content, accounts, the admin) and Medusa (prices, stock, orders) on their own Postgres databases: running them, migrations, the sync and the seed data |
+| [Auth contract](AUTH-CONTRACT.md) | The sign-in endpoints, sessions on web and native, the session JWT, how Medusa verifies it, and the guest cart merge |
 | [Operations](OPERATIONS.md) | Deploy topology, secrets per service, backups of both Neon databases, the nightly reconcile, and runbooks for sync, webhook and sign-in failures |
 | [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |
 | [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |

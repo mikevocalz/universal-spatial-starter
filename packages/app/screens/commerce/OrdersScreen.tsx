@@ -5,7 +5,6 @@ import type { OrderStatus, ReturnReason } from '@acme/commerce/storefront/client
 import type { StoreOrder } from '@acme/commerce/storefront/types';
 import { Button, Card, OptionPicker, useInstanceStore, useStore } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
-import { Timeline } from '@acme/ui/elements';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@acme/ui/html';
 import { StatusDot, type StatusDotTone } from '@acme/ui/StatusDot';
 import { H2, Pressable, Text, View } from '@acme/ui/tw';
@@ -13,6 +12,8 @@ import { auth } from '../../account/auth-client';
 import { entryPath } from '../../navigation/registry';
 import { commerceClient, setCommerceSignedIn } from '../../storefront/bag';
 import { ordersCopy } from '../../storefront/copy/orders';
+import { DeliveryPromise } from './delivery-window';
+import { Tracker } from './tracker';
 import { Amount, ChangeLink, LineThumbnail, SummaryRow, TextAction, formatDate, materialName } from './parts';
 import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 
@@ -193,6 +194,7 @@ function OrderCard({ row, mode, store }: { row: Row; mode: Exclude<OrdersMode, '
         <Amount amount={order.total} currency={order.currency_code} className="text-lg font-semibold" />
       </View>
       {mode === 'returns' ? <ReturnLines order={order} store={store} /> : <ItemLines items={order.items ?? []} currency={order.currency_code} />}
+      {mode === 'track' ? <DeliveryPromise cartId={(order as { cart?: { id?: string } | null }).cart?.id} /> : null}
       {mode === 'track' ? <Tracker order={order} status={status} /> : null}
       {mode === 'track' && status ? <Shipments status={status} /> : null}
       {mode === 'returns' && status ? <AfterSales status={status} /> : null}
@@ -258,6 +260,7 @@ function OrderDetail({ row }: { row: Row }) {
       </Card>
       <Card size="md" aria-labelledby="order-delivery-heading" className="gap-4">
         <H2 id="order-delivery-heading" className="my-0 font-display text-xl font-semibold text-text">{ordersCopy.deliveryHeading}</H2>
+        <DeliveryPromise cartId={(order as { cart?: { id?: string } | null }).cart?.id} />
         <DeliveryFacts order={order} />
         <Tracker order={order} status={status} />
         {status ? <Shipments status={status} /> : null}
@@ -289,51 +292,6 @@ function DeliveryFacts({ order }: { order: StoreOrder }) {
         </View>
       ) : null}
     </DescriptionList>
-  );
-}
-
-type Step = keyof typeof ordersCopy.trackerSteps;
-const STEPS: readonly Step[] = ['placed', 'packed', 'shipped', 'delivered'];
-const STEP_NOTE: Record<Step, string> = {
-  placed: ordersCopy.trackerPlacedNote,
-  packed: ordersCopy.trackerPackedNote,
-  shipped: ordersCopy.trackerShippedNote,
-  delivered: ordersCopy.trackerDeliveredNote,
-};
-
-/** Where the order is, read from Medusa's fulfilment status and its fulfilments. */
-function currentStep(order: StoreOrder, status: OrderStatus | null): { step: Step; dates: Partial<Record<Step, string>> } {
-  const shipments = (status?.fulfillments ?? []).filter((f) => !f.canceled_at);
-  const fs = order.fulfillment_status ?? '';
-  const delivered = shipments.find((f) => f.delivered_at)?.delivered_at ?? null;
-  const shipped = shipments.find((f) => f.shipped_at)?.shipped_at ?? null;
-  const packed = shipments[0]?.created_at ?? null;
-  const dates: Partial<Record<Step, string>> = { placed: order.created_at as string };
-  if (packed) dates.packed = packed;
-  if (shipped) dates.shipped = shipped;
-  if (delivered) dates.delivered = delivered;
-  const step: Step =
-    delivered || fs === 'delivered' ? 'delivered' : shipped || fs === 'shipped' || fs === 'partially_shipped' || fs === 'partially_delivered' ? 'shipped' : packed || fs === 'fulfilled' || fs === 'partially_fulfilled' ? 'packed' : 'placed';
-  return { step, dates };
-}
-
-/** Four stops, Walmart's order tracker: placed, packed, on its way, delivered. The current stop carries its note. */
-function Tracker({ order, status }: { order: StoreOrder; status: OrderStatus | null }) {
-  if (order.status === 'canceled') return null;
-  const { step, dates } = currentStep(order, status);
-  return (
-    <Timeline
-      dotStyle="circle"
-      variant="minimal"
-      accessibilityLabel={ordersCopy.trackerLabel(order.display_id ?? order.id)}
-      items={STEPS.map((s) => ({
-        title: ordersCopy.trackerSteps[s],
-        date: dates[s] ? formatDate(dates[s]) : undefined,
-        dateTime: dates[s],
-        description: s === step ? STEP_NOTE[s] : undefined,
-        active: s === step,
-      }))}
-    />
   );
 }
 

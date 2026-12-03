@@ -120,6 +120,11 @@ function WebProductBody({ detail, store, swatch }: {
   const index = useStore(view, (s) => s.index);
   const enlarged = useStore(view, (s) => s.enlarged);
   const image = product.gallery[index] ?? product.gallery[0];
+  // The room section: the first landscape photograph in the gallery (a lifestyle shot), cropped 3:2.
+  const room = product.gallery.find((photo) => {
+    const size = photoSize(photo);
+    return size !== null && size.width > size.height;
+  });
   const sized = product.gallery.map((photo): string | LightboxImage => {
     const { src } = photoSource(photo);
     const size = photoSize(photo);
@@ -143,8 +148,10 @@ function WebProductBody({ detail, store, swatch }: {
                 </StorefrontMediaMotion>
               </Pressable>
               {index === 0 && swatch?.swatch ? (
-                <View className={`absolute bottom-4 right-4 w-20 md:w-28 ${SWATCH_CHIP.base} ${SWATCH_CHIP.rest}`}>
-                  <Photo image={photoSource(swatch.swatch)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="112px" />
+                // The material sample sits on the packshot: changing the cloth happens on the photograph.
+                <View aria-hidden className={`absolute bottom-4 right-4 w-24 md:w-32 ${SWATCH_CHIP.base} ${SWATCH_CHIP.rest}`}>
+                  <Photo image={photoSource(swatch.swatch)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="128px" />
+                  <Text numberOfLines={1} className={SWATCH_CHIP.label}>{swatch.label}</Text>
                 </View>
               ) : null}
             </View>
@@ -172,11 +179,44 @@ function WebProductBody({ detail, store, swatch }: {
           </View>
         </Section>
       </View>
+      {room ? (
+        <Section aria-labelledby="product-room" className="gap-4">
+          <H2 id="product-room" className={`${display} my-0 text-2xl font-semibold`}>{productCopy.roomHeading}</H2>
+          <Photo image={photoSource(room)} alt={room.alt || product.title} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 88rem) 84rem, 100vw" />
+        </Section>
+      ) : null}
+      <StickyBuyBar detail={detail} store={store} />
       {product.model ? <Section aria-labelledby="product-model" className="gap-3">
         <H2 id="product-model" className={`${display} my-0 text-2xl font-semibold`}>{contentCopy.modelHeading}</H2>
         <ModelStage model={product.model} title={product.title} />
       </Section> : null}
       <SectionList sections={product.sections} />
+    </View>
+  );
+}
+
+/**
+ * Web phones and tablets: price and Add to bag pinned to the bottom of the
+ * screen while the product is in view, so the action is on the first screen
+ * without pushing the photograph down. From `lg` the buy box beside the
+ * gallery carries it instead.
+ */
+function StickyBuyBar({ detail, store }: { detail: ProductDetail; store: ReturnType<typeof useInstanceStore<BuyState>> }) {
+  const chosen = useStore(store, (s) => s.chosen);
+  const busy = useBag((s) => s.busy);
+  const variant = variantFor(detail, chosen);
+  const add = async () => {
+    if (!variant?.available || busy) return;
+    store.setState({ added: false });
+    const ok = await bagStore.getState().add(variant.id, 1);
+    store.setState({ added: ok });
+  };
+  return (
+    <View className="sticky bottom-0 z-20 -mx-4 border-t border-border bg-surface-raised px-4 py-3 md:-mx-10 md:px-10 lg:hidden">
+      <View className="flex-row items-center justify-between gap-4">
+        <PriceLine detail={detail} variant={variant} />
+        <Button title={busy ? productCopy.adding : productCopy.addToBag} disabled={!variant?.available} loading={busy} onPress={() => void add()} />
+      </View>
     </View>
   );
 }
@@ -225,14 +265,17 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
       ))}
       <StockLine variant={variant} />
       <View className="gap-3">
-        <Button
-          title={busy ? productCopy.adding : productCopy.addToBag}
-          size="lg"
-          fullWidth
-          disabled={!variant?.available}
-          loading={busy}
-          onPress={() => void add()}
-        />
+        {/* On a web phone the sticky bar below carries this action, so the page keeps one solid button. */}
+        <View className={Platform.OS === 'web' ? 'hidden lg:flex' : ''}>
+          <Button
+            title={busy ? productCopy.adding : productCopy.addToBag}
+            size="lg"
+            fullWidth
+            disabled={!variant?.available}
+            loading={busy}
+            onPress={() => void add()}
+          />
+        </View>
         <View aria-live="polite" className="gap-2">
           {added ? (
             <View className="flex-row flex-wrap items-center gap-x-3">

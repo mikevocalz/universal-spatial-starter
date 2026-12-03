@@ -46,3 +46,17 @@ Content below the hero: `max-w-content-wide` (72rem) centred, `px-4 md:px-10`, `
 | Signed-out | Not applicable: Home reads no session |
 
 CTA for this view: the hero `LinkButton` (solid, web). The Payload `cta` block, "Shop furniture" and "Visit the showroom" are outline. On native the hero renders outline, so the native Home has no solid button (W4 to confirm).
+
+## Round 3: the first screen and its signature
+
+The white card over a full-bleed photo is gone (critic rounds 1 and 2: the category default). The first screen now has three planes:
+
+| Plane | Element | Kit |
+|---|---|---|
+| Ground | Paper (`bg`) carrying the headline at `text-5xl` / `md:text-7xl` / `xl:text-8xl`, `leading-[0.95]`, left; body and the one solid `LinkButton` right, aligned to the headline's baseline at `lg` | `H1`, `P`, `LinkButton` |
+| Subject | The room photograph, 16:9 from `sm` (4:5 on phones), inside the content width at the media radius | `Photo` in `HomeEditorialMotion` |
+| Float | The material tray crossing the photograph's lower edge (`-mt-24`, inset 24px from the photo's sides): "Start with the material" and one 112px tile per cloth, leather and wood the featured pieces come in | `Card` on `surface-sunken`, `SWATCH_CHIP` tiles (1:1 swatch photos) |
+
+The rail and the featured grid render because `seedContent` now refills an empty Home `productRail` (the W0 database had lost its relations when a block above it was removed).
+
+Signature (storyboard for the Kinetrell lane; STORE-CONTRACT §6, Home row): a tile is chosen; its border draws in (120 ms, standard easing); cards leaving "Six pieces to start with" fade out (200 ms), the rest close the gap (300 ms, emphasized); the grid heading changes in place to "Pieces in <material>". Reduced motion: the filtered grid appears in one frame. `HomeMaterialMotion` already runs this recipe; no new motion code in this round.

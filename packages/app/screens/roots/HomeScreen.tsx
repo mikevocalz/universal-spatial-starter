@@ -43,44 +43,51 @@ function MaterialIndex({ home }: { home: HomeView }) {
   const afterHero = home.page.sections.filter((section) => section.key !== featured.key);
   const collection = web ? afterHero.find((section) => section.kind === 'bento' && section.register === 'B1') : undefined;
 
+  const rail = materials.length ? (
+    <ScrollView horizontal className="min-w-0 max-w-full" showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3" aria-label={homeCopy.materialsHeading}>
+      {materials.map(({ id, name }) => (
+        <Pressable key={id} role="button" aria-label={name} aria-pressed={active?.id === id}
+          onPress={() => {
+            setSelected(active?.id === id ? null : id);
+            if (web) document.getElementById('atelier-featured-heading')?.scrollIntoView({ block: 'start' });
+          }}
+          className={`w-28 ${SWATCH_CHIP.base} ${active?.id === id ? SWATCH_CHIP.selected : SWATCH_CHIP.rest}`}>
+          <Photo image={swatchImage(id)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="112px" />
+          <Text className={`${SWATCH_CHIP.label} ${active?.id === id ? 'font-semibold' : ''}`}>{name}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  ) : null;
+
+  // Three planes on the first screen: the headline set large on the paper
+  // ground, the room photograph, and the material tray floating across the
+  // photograph's lower edge, so the cloth is the first thing a shopper touches.
   return (
     <View className="w-full">
-      {image ? (
-        web ? (
-          <HomeEditorialMotion className="aspect-[6/5] max-h-[34rem] w-full bg-surface-sunken sm:aspect-[21/9]">
-            <Photo image={photoSource(image)} alt={image.alt} className="h-full w-full" sizes="100vw" priority />
-          </HomeEditorialMotion>
-        ) : <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none" sizes="100vw" priority />
-      ) : null}
-      <Section aria-labelledby="atelier-editorial-title" className={`relative z-10 mx-4 min-w-0 md:mx-10 ${image ? '-mt-16 sm:-mt-24' : 'mt-6'}`}>
-      <Card padded={false} className="min-w-0 gap-6 px-4 pb-8 pt-6 md:px-9 md:pt-9">
-        <View className={web ? 'min-w-0 gap-4 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-6' : 'gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10'}>
-          <View className="min-w-0 gap-3">
-            {materials.length ? <Text className="font-sans text-sm font-semibold text-text-muted">{homeCopy.materialsHeading}</Text> : null}
-            <H1 id="atelier-editorial-title" className="my-0 max-w-[14ch] font-display text-4xl font-bold leading-none text-text md:text-5xl xl:text-7xl">{hero.heading}</H1>
-          </View>
-          <View className="min-w-0 max-w-content-narrow gap-3 lg:pb-1">
-            {hero.body ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted md:text-lg">{hero.body}</P> : null}
-            {hero.action ? <LinkButton variant={web ? 'solid' : 'outline'} href={hero.action.href} title={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
-          </View>
+      <Section aria-labelledby="atelier-editorial-title" className="w-full max-w-content-wide gap-6 self-center px-4 pt-8 md:px-10 md:pt-14 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+        <H1 id="atelier-editorial-title" className="my-0 max-w-[11ch] font-display text-5xl font-bold leading-[0.95] tracking-tight text-text md:text-7xl xl:text-8xl">{hero.heading}</H1>
+        <View className="min-w-0 max-w-content-narrow gap-4 lg:pb-2">
+          {hero.body ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted md:text-lg">{hero.body}</P> : null}
+          {hero.action ? <LinkButton variant={web ? 'solid' : 'outline'} href={hero.action.href} title={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
         </View>
-        {materials.length ? (
-          <ScrollView horizontal className="min-w-0 max-w-full" showsHorizontalScrollIndicator contentContainerClassName="gap-3" aria-label={homeCopy.materialsHeading}>
-            {materials.map(({ id, name }) => (
-              <Pressable key={id} role="button" aria-label={name} aria-pressed={active?.id === id}
-                onPress={() => {
-                  setSelected(active?.id === id ? null : id);
-                  if (web) document.getElementById('atelier-featured-heading')?.scrollIntoView({ block: 'start' });
-                }}
-                className={`w-28 ${SWATCH_CHIP.base} ${active?.id === id ? SWATCH_CHIP.selected : SWATCH_CHIP.rest}`}>
-                <Photo image={swatchImage(id)} alt="" className={`aspect-[4/3] ${SWATCH_CHIP.photo}`} sizes="112px" />
-                <Text className={`${SWATCH_CHIP.label} ${active?.id === id ? 'font-semibold' : ''}`}>{name}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : null}
-      </Card>
       </Section>
+      {image ? (
+        <View className="mt-8 w-full max-w-content-wide self-center px-4 md:mt-12 md:px-10">
+          {web ? (
+            <HomeEditorialMotion className="aspect-[4/5] w-full sm:aspect-[16/9]">
+              <Photo image={photoSource(image)} alt={image.alt} className="h-full w-full bg-surface-sunken" sizes="(min-width: 96rem) 92rem, 100vw" priority />
+            </HomeEditorialMotion>
+          ) : <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken sm:aspect-[16/9]" sizes="100vw" priority />}
+        </View>
+      ) : null}
+      {rail ? (
+        <Section aria-label={homeCopy.materialsHeading} className={`relative z-10 w-full max-w-content-wide self-center px-6 md:px-16 ${image ? '-mt-24 md:-mt-28' : 'mt-6'}`}>
+          <Card padded={false} className="min-w-0 gap-3 bg-surface-sunken px-3 pb-3 pt-4 md:px-4">
+            <Text className="px-1 font-sans text-sm font-semibold text-text">{homeCopy.materialsHeading}</Text>
+            {rail}
+          </Card>
+        </Section>
+      ) : null}
       <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
         {collection ? (
           <HomeBentoMotion><SectionList sections={[collection]} /></HomeBentoMotion>

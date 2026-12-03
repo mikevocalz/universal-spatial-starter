@@ -34,3 +34,10 @@ Product titles, variant titles ("Ivory boucle", "Cognac leather"), line totals, 
 ## Checks
 
 Sentence case, no exclamation marks, no "elevate / seamless / curated" (COPY.md voice rules): pass by reading. Unused here: `emptyAction`, `checkoutNote`, `rootPricesNote` (labs bag only).
+
+## Round 4 keys
+
+| Key | String | Where |
+|---|---|---|
+| `materialsHeading` (new) | Materials in this bag | Sample card at the top of the summary |
+| `subtotalAfterDiscount` | Total before delivery and tax | Also the label in the phone checkout bar |

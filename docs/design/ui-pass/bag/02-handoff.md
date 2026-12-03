@@ -61,3 +61,11 @@ AFTER captures: `docs/evidence/ui-pass/visual/after/ui-web-purchase/`, named `<r
 - `LineThumbnail` takes `variantTitle`: the chosen material's swatch (`swatchImage`, 1:1, `rounded-sm`, 2px `bg` edge) crosses the packshot's lower-right corner; a piece with no packshot shows its swatch in the 4:5 slot.
 - The line names the material alone ("Ivory bouclé", `materialName` from `MATERIALS`); a line with quantity above 1 shows "<unit price> each" under its total (Medusa `unit_price`).
 - Summary: "Total before delivery and tax"; delivery row "Priced at checkout".
+
+## Round 4: the signature
+
+Material-first lines. Each line opens with the material (the 24 px swatch crossing the 112 x 140 packshot, then the name above the product title), because at ATELIER the material is the choice the shopper made and the one a wrong order gets wrong. The summary card opens on "Materials in this bag": one 64 px swatch per material the lines hold, named, like cuttings stapled to an order.
+
+Below 1024 px a bar sticks to the foot of the screen with Medusa's pieces total and "Continue to checkout", the view's one solid action; the summary's action shows only from 1024 px.
+
+Motion storyboard for the Kinetrell lane (not built here): trigger, a quantity change or removal Medusa confirms. Frames: the line's swatch chip scales 1 to 1.08 and back (140 ms out, 180 ms back, standard ease) and the sample card's matching swatch does the same 40 ms later, tying the two. Removal: the line collapses its height over 220 ms (decelerate) and its swatch leaves the sample card when no other line holds that material. Reduced motion: the end state, no scale, no collapse.

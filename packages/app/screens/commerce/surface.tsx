@@ -38,7 +38,7 @@ export function ActionLink({ href, label, variant = 'solid', fullWidth = false }
       <View
         className={`${CONTROL_BASE} ${CONTROL_HEIGHT.lg} ${CONTROL_PAD.lg} ${look.face} ${fullWidth ? 'w-full' : 'self-start'} in-focus-visible:ring-2 in-focus-visible:ring-focus in-focus-visible:ring-offset-2 in-focus-visible:ring-offset-bg`}
       >
-        <Text className={`font-display tracking-wide ${CONTROL_LABEL.lg} ${look.label}`}>{label}</Text>
+        <Text className={`whitespace-nowrap font-display tracking-wide ${CONTROL_LABEL.lg} ${look.label}`}>{label}</Text>
       </View>
     </Link>
   );

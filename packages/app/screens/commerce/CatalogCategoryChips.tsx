@@ -16,7 +16,7 @@ export function CatalogCategoryChips({ categories, selected, onSelect }: {
   categories: readonly { id: string; name: string }[]; selected: string; onSelect(id: string): void;
 }) {
   return (
-    <View role="group" aria-label={catalogCopy.categoryLabel} className="min-w-0 flex-row flex-wrap gap-2 lg:flex-1">
+    <View role="group" aria-label={catalogCopy.categoryLabel} className="-mx-4 min-w-0 flex-row flex-nowrap gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 lg:flex-1">
       <Choice title={catalogCopy.allCategories} active={!selected} onPress={() => onSelect('')} />
       {categories.map(({ id, name }) => <Choice key={id} title={name} active={selected === id} onPress={() => onSelect(id)} />)}
     </View>

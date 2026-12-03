@@ -51,3 +51,10 @@ State lives in one `useInstanceStore<CatalogState>` (`draft`, `request`, `page`,
 CTA for this view: none. Shop is a browse view: each card is the way forward, and the Search button is outline by decision. Every action here (search, clear, retry, more, showroom) is outline.
 
 Update while this lane ran: `CatalogSection.tsx` and `WishlistScreen.tsx` now import `LazyEmptyState as EmptyState` from `packages/app/content/lazy-empty-state.tsx` and pass `motif="empty"`. It lazy-loads the kit `EmptyState` and `@acme/assets/motif` together and renders `art={motifImage(motif)}`, so the result is the same component and art; while that chunk loads, `Suspense fallback={null}` renders nothing for a moment.
+
+## Round 3: signature and first screen
+
+- Signature: every card names its materials as photographs. Under the price, up to six 20px swatch photos (`SWATCH_CHIP.dot`, the small step radius) for the cloths, leathers and woods its variants are sold in (`MATERIALS` matched against the variant option values), with "+N" past six and an accessible name "Comes in <list>". Material is read before the category.
+- First screen at 390: the category chips sit on one horizontally scrolling row (`flex-nowrap overflow-x-auto`, wrapping again from `md`), so the first packshot reaches the first screen.
+- Motion storyboard (Kinetrell lane): none added; a static signature. The card's existing `StorefrontMediaMotion mode="card"` stays.
+- Bundle: the grid (and the dots) is a lazy chunk, so the signature costs no first-load bytes.
