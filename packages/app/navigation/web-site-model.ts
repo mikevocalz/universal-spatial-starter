@@ -1,10 +1,10 @@
-import { NAV_REGISTRY, type NavContext, type NavEntry } from './registry.ts';
+import { NAV_REGISTRY, entryEnabled, type NavContext, type NavEntry } from './registry.ts';
 
 export type WebSiteModel = ReturnType<typeof webSiteModel>;
 
 /** Native ordering stays in shellModel; the public website has editorial navigation. */
 export function webSiteModel(context: NavContext, registry: readonly NavEntry[] = NAV_REGISTRY) {
-  const byId = new Map(registry.filter(({ apps, status, flag, auth, roles }) =>
+  const byId = new Map(registry.filter((entry) => entryEnabled(entry, context.modules)).filter(({ apps, status, flag, auth, roles }) =>
     apps.includes('web') && status === 'live' && (!flag || context.flags[flag]) &&
     (!auth || (auth === 'signed-in' ? !!context.session : !context.session)) &&
     (!roles || (context.session && roles.some((role) => context.session?.roles.includes(role)))),

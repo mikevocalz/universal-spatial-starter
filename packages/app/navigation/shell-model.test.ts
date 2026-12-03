@@ -4,10 +4,11 @@ import { resolveAdaptiveNavigationPlacement, type ResolveAdaptiveNavigationPlace
 import { windowSizeClassForWidth } from '../../ui/adaptive-panes/constants.ts';
 import { NAV_SYMBOLS } from './nav-symbols.ts';
 import { RAIL_SPACING } from './native-nav.types.ts';
+import { BUSINESS_MODULES } from '../business/capabilities.ts';
 import { NAV_REGISTRY, featureFlags, type NavContext, type NavEntry } from './registry.ts';
 import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces, type ShellPlatform } from './shell-model.ts';
 
-const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
+const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null, modules: BUSINESS_MODULES };
 const ids = (entries: readonly { id: string }[]) => entries.map((entry) => entry.id);
 const PRIMARY = ['home', 'shop', 'spaces', 'wishlist', 'bag'];
 
@@ -15,7 +16,7 @@ test('the registry feeds every surface: tabs, rail, actions and drawer', () => {
   for (const app of ['mobile', 'web'] as const) {
     for (const production of [false, true]) {
       for (const session of [null, { roles: ['customer'] as const }]) {
-        const model = shellModel({ app, flags: featureFlags({ production }), session });
+        const model = shellModel({ app, flags: featureFlags({ production }), session, modules: BUSINESS_MODULES });
         assert.deepEqual(ids(model.tabs), PRIMARY);
         assert.deepEqual(ids(model.rail), ids(model.tabs), 'rail and tabs list the same destinations');
         assert.deepEqual(ids(model.actions), ['search']);
