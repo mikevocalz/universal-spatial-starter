@@ -1,4 +1,4 @@
-import { tv, type VariantProps } from 'tailwind-variants/config';
+import { tv, type VariantProps } from 'tailwind-variants/lite';
 import { Heading as PrimitiveHeading, type HeadingProps as PrimitiveHeadingProps } from './html';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
