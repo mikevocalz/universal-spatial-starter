@@ -21,7 +21,7 @@ export function SpatialViroExperience(_props: { onExit?: () => void } = {}) {
     <View className="relative flex-1">
       <WebViro3DSceneNavigator
         initialScene={{ scene: OrbitLabScene }}
-        webRendererOptions={{ assetBaseUrl: '/viro/wasm/' }}
+        webRendererOptions={{ assetBaseUrl: '/viro/orbit-1.4.0/wasm/' }}
         // The mouse aims on web. False is the fork's web default, stated on purpose.
         showReticle={false}
         // Navigator host props are a style object, not a className target.

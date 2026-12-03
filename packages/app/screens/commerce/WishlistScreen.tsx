@@ -1,25 +1,18 @@
 'use client';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { Link } from 'solito/link';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { Button } from '@acme/ui/Button';
-import { Card } from '@acme/ui/Card';
 import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 import { LinkButton } from '@acme/ui/LinkButton';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
-import { Photo } from '@acme/ui/Photo';
-import { Text, View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
-import { imageRef } from '../../content/model';
-import { photoSource } from '../../content/photo-source';
 import { entryPath } from '../../navigation/registry';
 import { commerceClient } from '../../storefront/bag';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
-import { formatMoney } from '../../storefront/money';
-import { productDetail } from '../../storefront/product-detail';
-import { loadWishlist, setSaved, useWishlist } from '../../storefront/wishlist';
-import { CommercePage, LinesSkeleton } from './parts';
+import { loadWishlist, useWishlist } from '../../storefront/wishlist';
+import { CommercePage, LinesSkeleton } from './surface';
+import { WishlistRows } from './wishlist-rows';
 
 /**
  * Saved pieces. The ids are Payload's (the wishlist collection, keyed by
@@ -103,34 +96,7 @@ export function WishlistScreen() {
   if (!products) return <CommercePage title={title}><LinesSkeleton label={wishlistCopy.loading} /></CommercePage>;
   return (
     <CommercePage title={title} wide>
-      <View role="list" className="gap-6 md:flex-row md:flex-wrap">
-        {ids.map((id) => {
-          const product = products.find((p) => p.id === id);
-          return <WishlistCard key={id} id={id} product={product ?? null} />;
-        })}
-      </View>
+      <WishlistRows ids={ids} products={products} />
     </CommercePage>
-  );
-}
-
-function WishlistCard({ id, product }: { id: string; product: StoreProductWithContent | null }) {
-  const detail = product ? productDetail(product, Platform.OS === 'web' ? 'web' : 'app') : null;
-  const image = detail?.content.gallery[0] ?? (product?.thumbnail ? imageRef({ url: product.thumbnail, alt: product.title }) : null);
-  const name = detail?.content.title ?? wishlistCopy.noLongerSold;
-  return (
-    <View role="listitem" className="gap-3 md:w-72">
-      {product ? (
-        <Link href={`/products/${product.handle}`}>
-          <View className="gap-2">
-            {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 100vw" /> : <Card padded={false} className="aspect-[4/5] w-full" />}
-            <Text className="font-display text-lg font-semibold text-text">{name}</Text>
-            {detail?.priceFrom ? <Text className="font-sans text-base tabular-nums lining-nums text-text">{formatMoney(detail.priceFrom)}</Text> : null}
-          </View>
-        </Link>
-      ) : (
-        <Text className="font-sans text-base text-text-muted">{name}</Text>
-      )}
-      <Button variant="ghost" size="sm" title={wishlistCopy.unsave} aria-label={wishlistCopy.remove(name)} onPress={() => void setSaved(id, false)} className="self-start" />
-    </View>
   );
 }

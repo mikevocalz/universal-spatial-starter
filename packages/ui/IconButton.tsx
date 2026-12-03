@@ -4,9 +4,10 @@ import type { CutCorner } from './neon/corner-cut';
 import { haptics } from './haptics';
 import { PressScale } from './press-scale';
 import type { ControlTone } from './preset/tones';
+import { KitIconButton } from './KitIconButton';
 import type { Preset } from './preset/presets';
 import {
-  CONTROL_BASE, CONTROL_SQUARE, cutCorner, lookClasses,
+  cutCorner,
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
 
@@ -98,17 +99,5 @@ export function IconButton(props: IconButtonProps) {
       </Suspense>
     );
   }
-  const look = lookClasses(variant, { disabled, destructive });
-  return (
-    <PressScale
-      onPress={press}
-      aria-disabled={disabled}
-      aria-label={props['aria-label']}
-      accessibilityState={{ disabled: !!disabled }}
-      className={`${CONTROL_BASE} ${CONTROL_SQUARE[size]} self-start p-0 ${look.face} ${look.label} ${className ?? ''}`}
-      outerClassName="self-start"
-    >
-      {icon}
-    </PressScale>
-  );
+  return <KitIconButton {...props} />;
 }

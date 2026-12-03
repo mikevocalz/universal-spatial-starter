@@ -1,11 +1,13 @@
 'use client';
 
+import { Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useSensitiveScreen } from '@acme/analytics/client';
 import { REPLAY_MASK } from '@acme/analytics';
 import { CameraLab } from '@acme/camera';
-import { BottomSheet, useLayoutSize } from '@acme/ui';
+import { useLayoutSize } from '@acme/ui';
 import { resolveWorkspaceLayout } from './workspace-layout';
+import { prepareWorkspaceInspectorSheet, WorkspaceInspectorSheet } from './workspace-inspector-sheet';
 import { Pressable, Text, TextInput, View } from '@acme/ui/tw';
 import { useCameraLabStore, useWorkspaceStore } from '../state';
 import { ActionButton, Panel, ScreenFrame } from './parts';
@@ -31,6 +33,9 @@ export function NativeScreen() {
   const needle = query.trim().toLowerCase();
   const rows = needle ? SURFACES.filter((s) => `${s.name} ${s.placement} ${s.ui}`.toLowerCase().includes(needle)) : SURFACES;
   const selected = SURFACES.find((s) => s.id === selectedId) ?? null;
+  useEffect(() => {
+    if (selected && size.width > 1 && !wide) prepareWorkspaceInspectorSheet();
+  }, [selected, size.width, wide]);
   const cameraOpen = useCameraLabStore((s) => s.open);
   const setCameraOpen = useCameraLabStore((s) => s.setOpen);
   // Session replay pauses while the camera is up (camera frames are never recorded).
@@ -115,9 +120,11 @@ export function NativeScreen() {
       </Panel>
     </View>
   ) : (
-    <BottomSheet open onClose={toggleInspector} closeLabel="Close inspector" title="Inspector" scheme="night" tone="royal">
-      <View className="gap-4 pb-4">{inspectorBody}</View>
-    </BottomSheet>
+    <Suspense fallback={null}>
+      <WorkspaceInspectorSheet open onClose={toggleInspector} closeLabel="Close inspector" title="Inspector" scheme="night" tone="royal">
+        <View className="gap-4 pb-4">{inspectorBody}</View>
+      </WorkspaceInspectorSheet>
+    </Suspense>
   );
 
   return (

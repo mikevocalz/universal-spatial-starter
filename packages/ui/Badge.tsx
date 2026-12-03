@@ -1,6 +1,6 @@
 'use client';
 import { lazy, Suspense } from 'react';
-import { tv } from 'tailwind-variants/config';
+import { tv } from 'tailwind-variants/lite';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { TONE_CLASSES, resolveTone, type Tone } from './preset/tones';
 import type { Preset } from './preset/presets';

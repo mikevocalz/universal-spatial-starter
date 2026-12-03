@@ -1,32 +1,13 @@
 'use client';
-// SearchBar's labs face (`variant="neon"`) and its debounced delivery
-// (`debounceMs`), with tailwind-variants and @tanstack/react-pacer. SearchBar
-// loads this module only when a caller asks for one of them.
-import { useEffect } from 'react';
+// SearchBar's labs face (`variant="neon"`), with tailwind-variants and the
+// tone tables. SearchBar loads this module only when a caller asks for it.
 import { tv } from 'tailwind-variants';
-import { useDebouncedCallback } from '@tanstack/react-pacer';
-import { useInstanceStore, useStore } from './use-instance-store';
-import { View, Pressable } from './tw';
-import { Search, X } from './icons';
-import { Input } from './html';
+import { View } from './tw';
+import { Search } from './icons';
 import { NEON_FIELD } from './cards/neon-field';
-import { FIELD_FACE, FOCUS_RING } from './control-look';
 import type { SearchBarProps } from './SearchBar';
+import { useSearchField } from './search-bar-field';
 import { TONE_CLASSES, resolveControlTone, toneVariants } from './preset/tones';
-
-// The kit's search field (default): the field face from control-look.ts with
-// the magnifier inside its leading edge and a 44px clear button inside the
-// trailing edge.
-const searchBar = /*#__PURE__*/ tv({
-  slots: {
-    root: 'relative min-w-0 justify-center',
-    glyph: 'absolute bottom-0 left-0 top-0 w-11 items-center justify-center',
-    input: `${FIELD_FACE.input} pl-11 pr-12 [&::-webkit-search-cancel-button]:appearance-none`,
-    clear:
-      'absolute right-0 top-1/2 h-11 w-11 -translate-y-1/2 items-center justify-center rounded-control ' +
-      `transition-colors duration-fast hover:bg-surface-sunken active:bg-surface-sunken ${FOCUS_RING} motion-reduce:transition-none`,
-  },
-});
 
 // Labs only (`variant="neon"`): a solid tone tile carrying the magnifier,
 // butted against a night well with a heavy tone border (NEON_FIELD). Focus
@@ -50,89 +31,17 @@ const neonSearchBar = /*#__PURE__*/ tv({
   },
 });
 
-
-export function SearchBarExtended({
-  rounded = true, value, onChangeText, placeholder, onSubmit, debounceMs, className, onFocus, onBlur, variant, tone, preset,
-  'aria-label': ariaLabel = 'Search',
-}: SearchBarProps) {
-  const neon = variant === 'neon';
-
-  // Instant local echo (zustand — repo rule) with debounced upstream delivery.
-  const echo = useInstanceStore<{ text: string; external: string }>(() => ({
-    text: value,
-    external: value,
-  }));
-  const text = useStore(echo, (st) => st.text);
-  // Adopt external value changes (e.g. parent cleared the query).
-  useEffect(() => {
-    if (debounceMs && value !== echo.getState().external) {
-      echo.setState({ text: value, external: value });
-    }
-  }, [value, debounceMs, echo]);
-
-  const debounced = useDebouncedCallback(
-    (next: string) => onChangeText(next),
-    { wait: debounceMs ?? 0, enabled: !!debounceMs },
-  );
-
-  const shownValue = debounceMs ? text : value;
-  const handleChange = (next: string) => {
-    if (debounceMs) {
-      echo.setState({ text: next });
-      debounced(next);
-    } else {
-      onChangeText(next);
-    }
-  };
-  const clear = () => {
-    if (debounceMs) echo.setState({ text: '', external: '' });
-    onChangeText('');
-  };
-
-  const field = (inputClass: string, clearClass: string, clearIconClass: string) => (
-    <>
-      <Input
-        role="searchbox"
-        aria-label={ariaLabel}
-        value={shownValue}
-        onChangeText={handleChange}
-        placeholder={placeholder}
-        onSubmitEditing={onSubmit}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        returnKeyType="search"
-        className={inputClass}
-      />
-      {shownValue ? (
-        <Pressable role="button" aria-label="Clear search" onPress={clear} className={clearClass}>
-          {/* A lucide X at a heavy stroke, matching the weight of every other icon in the kit. */}
-          <X size={16} strokeWidth={2.75} className={clearIconClass} />
-        </Pressable>
-      ) : null}
-    </>
-  );
-
-  if (neon) {
-    const resolved = resolveControlTone(tone, preset);
-    const n = neonSearchBar({ tone: resolved });
-    return (
-      // RNW renders role="search" as a search landmark; RN's Role type lags behind, hence the cast.
-      <View role={'search' as never} className={n.root({ className: `${rounded ? 'rounded-control overflow-hidden' : ''} ${className ?? ''}` })}>
-        <View aria-hidden className={n.tile()}>
-          <Search size={18} strokeWidth={2.75} className={TONE_CLASSES[resolved].onFace} />
-        </View>
-        <View className={n.well()}>{field(n.input(), n.clear(), 'text-silver-300')}</View>
-      </View>
-    );
-  }
-
-  const s = searchBar();
+export function SearchBarExtended({ rounded = true, className, variant: _variant, tone, preset, ...props }: SearchBarProps) {
+  const field = useSearchField(props);
+  const resolved = resolveControlTone(tone, preset);
+  const n = neonSearchBar({ tone: resolved });
   return (
-    <View role={'search' as never} className={s.root({ className })}>
-      <View aria-hidden pointerEvents="none" className={s.glyph()}>
-        <Search size={18} strokeWidth={2.25} className="text-text-muted" />
+    // RNW renders role="search" as a search landmark; RN's Role type lags behind, hence the cast.
+    <View role={'search' as never} className={n.root({ className: `${rounded ? 'rounded-control overflow-hidden' : ''} ${className ?? ''}` })}>
+      <View aria-hidden className={n.tile()}>
+        <Search size={18} strokeWidth={2.75} className={TONE_CLASSES[resolved].onFace} />
       </View>
-      {field(s.input(), s.clear(), 'text-text-muted')}
+      <View className={n.well()}>{field(n.input(), n.clear(), 'text-silver-300')}</View>
     </View>
   );
 }
