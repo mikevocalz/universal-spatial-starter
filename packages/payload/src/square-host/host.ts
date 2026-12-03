@@ -25,6 +25,10 @@ function sameSecret(value: string, expected: string): boolean {
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
 
 export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
+  // pg emits connection loss on idle clients outside request handlers. Never
+  // let that event terminate the host, and never report the raw DB error.
+  const onIdleError = () => reportError('webhooks', new Error('Square database idle connection failed'), {});
+  pool.on('error', onIdleError);
   const db = squareHostDatabase(pool);
   let readiness: Promise<void> | undefined;
   const ready = () => {
@@ -116,7 +120,10 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
         return new Response(null, { status: 503, headers: privateHeaders });
       }
     },
-    close: () => pool.end(),
+    async close() {
+      // Keep the sanitized listener attached for late socket errors.
+      await pool.end();
+    },
   };
 }
 
