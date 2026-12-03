@@ -1,9 +1,9 @@
-// W9 Studio+: the `premium` flag on materials (Studio+ finishes) and on
+// Studio+: the `premium` flag on materials (Studio+ finishes) and on
 // showroom rooms (premium immersive presentations, with its version column),
 // and a room project's saved lighting setting. Generated with
 // `payload migrate:create` against Postgres 18, then cut to these columns:
-// the M5 snapshot this run diffed against predates W7 and W8, so the raw
-// output re-created their tables too (docs/evidence/W9/REVIEW.md).
+// the snapshot this run diffed against predates the room layout, showroom
+// and inbox migrations, so the raw output re-created their tables too.
 import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {

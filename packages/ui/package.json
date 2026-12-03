@@ -41,6 +41,7 @@
     "./Card": "./Card.tsx",
     "./Badge": "./Badge.tsx",
     "./EmptyState": "./EmptyState.tsx",
+    "./Image": "./Image.tsx",
     "./ErrorMessage": "./ErrorMessage.tsx",
     "./SearchBar": "./SearchBar.tsx",
     "./LoadingSkeleton": "./LoadingSkeleton.tsx",

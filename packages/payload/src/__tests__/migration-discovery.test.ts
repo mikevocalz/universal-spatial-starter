@@ -1,4 +1,3 @@
-// Ported from NYC-MON packages/payload/src/__tests__/migration-discovery.test.ts.
 // `payload migrate` loads migration files with plain Node, outside any test
 // runner. This runs Payload's own loader in a child process from the repo
 // root and from apps/web (the host today) and checks it finds every migration

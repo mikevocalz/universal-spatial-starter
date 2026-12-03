@@ -1,8 +1,8 @@
 'use client';
 import { Video as DomVideo, Audio as DomAudio } from '@acme/ui/html/elements';
 import { FishjamProvider, useCamera, useConnection, useInitializeDevices, useMicrophone, usePeers } from '@fishjam-cloud/react-client';
-import { useEffect, useRef, useState } from 'react';
-import { ErrorMessage } from '@acme/ui';
+import { useEffect, useRef } from 'react';
+import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import { callCopy } from '../../copy/consultations';
 import { ActionButton, LiveStatus } from '../account/parts';
@@ -21,10 +21,10 @@ function Video({ stream, label, muted = false }: { stream: MediaStream | null | 
     if (ref.current) ref.current.srcObject = stream ?? null;
   }, [stream]);
   return (
-    <View className="relative aspect-video w-full overflow-hidden bg-surface-sunken">
+    <View className="relative aspect-video w-full overflow-hidden rounded-media bg-surface-sunken">
       {/* The local preview is muted so the person does not hear themselves. */}
       <DomVideo ref={ref} autoPlay playsInline muted={muted} aria-label={label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-      <View className="absolute bottom-2 left-2 bg-bg px-2 py-1">
+      <View className="absolute bottom-2 left-2 rounded-control bg-bg px-2 py-1">
         <Text className="font-sans text-sm font-semibold text-text">{label}</Text>
       </View>
     </View>
@@ -46,7 +46,9 @@ function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {
   const { cameraStream, isCameraOn, toggleCamera } = useCamera();
   const { isMicrophoneMuted, toggleMicrophoneMute } = useMicrophone();
   const { peers } = usePeers<{ name?: string }>();
-  const [error, setError] = useState<string | undefined>();
+  const errorStore = useInstanceStore<{ error: string | undefined }>(() => ({ error: undefined }));
+  const error = useStore(errorStore, (s) => s.error);
+  const setError = (value: string) => errorStore.setState({ error: value });
 
   useEffect(() => {
     let cancelled = false;

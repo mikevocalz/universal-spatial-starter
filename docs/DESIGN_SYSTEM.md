@@ -1,8 +1,8 @@
 # ATELIER design system
 
-Status: W1 set the ATELIER direction, Index (docs/design/DIRECTIONS.md), and Archivo at two widths. The UI pass W1 (decisions 2 and 4) rounded the radius scale and split the colour roles: a paper page, white raised surfaces, stone image wells, ink type, an ink CTA and a sage accent kept for selection and focus (docs/design/ui-pass/ROLE-MAPS.md). `packages/theme/tokens.ts` is the only source of colour, type, space and motion values; `theme.css` and `theme-native.css` are generated from it by `node packages/theme/build-css.mjs`. The starter's hue families (`orange`, `royal`, `carolina`, `leaf`, `apple`) stay for the kit's tone presets, charts and status colours; ATELIER screens read the semantic roles.
+Status: ATELIER's direction is Index, set in Archivo at two widths. Three directions were built as real screens; Index was chosen over Plinth and Evening because its material rail runs on data that exists end to end. Every seed product carries `materialOptions`, and the chosen swatch travels into the bag line the server prices. It works in light and dark with one family. Plinth landed on the generic default for this brief (cream ground, Didone headline, brass accent), and Evening was dark-first, against the rule that the app follows the system theme with light and dark both finished. The radius scale was then rounded and the colour roles split: a paper page, white raised surfaces, stone image wells, ink type, an ink CTA and a sage accent kept for selection and focus ([docs/design/ROLE-MAPS.md](design/ROLE-MAPS.md)). `packages/theme/tokens.ts` is the only source of colour, type, space and motion values; `theme.css` and `theme-native.css` are generated from it by `node packages/theme/build-css.mjs`. The starter's hue families (`orange`, `royal`, `carolina`, `leaf`, `apple`) stay for the kit's tone presets, charts and status colours; ATELIER screens read the semantic roles.
 
-Every colour pair a component draws is measured in `packages/theme/contrast.ts` (law 10: a token without a measurement does not exist). `docs/design/CONTRAST.md` has the full table.
+Every colour pair a component draws is measured in `packages/theme/contrast.ts`: a token without a measurement is not used. `docs/design/CONTRAST.md` has the full table.
 
 `pnpm verify:colour` (`tooling/verify-colour.mjs`) reports every colour literal outside `packages/theme`: hex, and `rgb()`, `hsl()`, `oklch()` and the other CSS colour functions. It runs in `pnpm check` against a recorded baseline keyed on path, rule and line text: a new or moved literal fails, and so does a fixed one until the baseline is rewritten with `--write-baseline`.
 
@@ -184,14 +184,14 @@ Sentence case everywhere, including buttons. Nothing is set below 13 pt. `type-s
 ### Prices and numerals
 
 - Prices are set in `sans` (Archivo at width 100), never the expanded display width, with `tabular-nums lining-nums`, so a column of prices aligns and figures sit on the cap height.
-- Amounts are integers in minor units with a currency code (law 9) and print through `formatMoney` (`packages/app/storefront/money.ts`): whole dollars when there are no cents (`$3,495`), two decimals otherwise (`$89.50`), U+2212 for a negative amount. The currency symbol is the same size as the figures.
+- Amounts are integers in minor units with a currency code and print through `formatMoney` (`packages/app/storefront/money.ts`): whole dollars when there are no cents (`$3,495`), two decimals otherwise (`$89.50`), U+2212 for a negative amount. The currency symbol is the same size as the figures.
 - Weights and sizes: card 400 at 16 px, product page 500 at 24 px, bag line 18 px, bag subtotal 600 at 30 px. "From" leads a base price until the variant is chosen.
 - Dimensions print in centimetres through `formatDimensions` ("W 290 × D 130 × H 70 cm"), with tabular figures where they align in a list.
 - Timers and counts use tabular figures too (`fontVariant: ['tabular-nums']` on native).
 
 ## Radius
 
-Softly rounded, never pill-shaped (UI pass decision 2). The scale lives in `radius` in `tokens.ts`, and the role a component plays picks its step from `radiusRoles`:
+Softly rounded, never pill-shaped, by the owner's call. The scale lives in `radius` in `tokens.ts`, and the role a component plays picks its step from `radiusRoles`:
 
 | Token | Value | Used by |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ Softly rounded, never pill-shaped (UI pass decision 2). The scale lives in `radi
 
 ## Motion
 
-Kinetrell is the only motion API in app code (law 6). The named tokens set durations and easings, and each has an authored reduced-motion sibling.
+Kinetrell is the only motion API in app code. The named tokens set durations and easings, and each has an authored reduced-motion sibling.
 
 | Token | Full | Reduced |
 | --- | --- | --- |

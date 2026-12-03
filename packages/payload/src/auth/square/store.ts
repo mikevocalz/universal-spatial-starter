@@ -9,6 +9,8 @@ export type SquareConnection = {
   state: 'active' | 'disconnected' | 'revoked';
   scopes: string[];
   authorizedAt: Date; refreshedAt: Date; expiresAt: Date;
+  /** Server-only store watermark: last accepted consent start or confirmed disconnect. */
+  consentIntentAt?: Date;
   /** Internal server-only value. Null for disconnected/revoked records. */
   token: SquareToken | null;
 };
@@ -22,12 +24,15 @@ export interface SquareConnectionStore {
   readonly namespace: string;
   begin(grant: PendingGrant): Promise<void>;
   consume(input: { digest: string; userId: string; sessionId: string; now: Date }): Promise<PendingGrant | null>;
-  connect(connection: SquareConnection): Promise<void>;
+  /** Compare the original consent start to the persisted consent/disconnect watermark, separately from the revocation cutoff. */
+  connect(connection: SquareConnection, grantStartedAt?: Date): Promise<void>;
   get(organizationId: string): Promise<SquareConnection | null>;
   /** Optional credential-independent metadata read for recovery after key rotation. */
   getMetadata?(organizationId: string): Promise<Omit<SquareConnection, 'token'> | null>;
   /** Calls update once under a lock; commit the returned record (or no change for null). */
   mutate(organizationId: string, update: (current: SquareConnection) => Promise<SquareConnection | null>): Promise<SquareConnection | null>;
+  /** Optional locked full-grant revocation that does not decrypt historical credentials. The callback must authorize the actor and successfully revoke at the provider before returning. */
+  disconnect?(organizationId: string, revoke: (merchantId: string) => Promise<void>): Promise<void>;
   listDue(now: Date, refreshedBefore: Date, expiresBefore: Date, limit: number, afterOrganizationId?: string): Promise<string[]>;
   recordRevocation(event: RevocationEvent): Promise<boolean>;
   purgeExpiredGrants(now: Date): Promise<void>;

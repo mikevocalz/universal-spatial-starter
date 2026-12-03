@@ -1,0 +1,971 @@
+{
+  "base": "http://localhost:3440",
+  "labsBase": null,
+  "adminBase": null,
+  "startedAt": "2026-12-02T18:39:44.155Z",
+  "captures": [
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Spaces"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Spaces"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Spaces"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Spaces"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Spaces"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Conversation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Spaces"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Arc sofa for a 13 ft living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1997,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1885,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3215,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Arc sofa for a 13 ft living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1997,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1885,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3215,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Arc sofa for a 13 ft living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1800,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1668,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3168,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Arc sofa for a 13 ft living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1800,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1668,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3168,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Arc sofa for a 13 ft living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1600,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1468,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2223,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Inbox | ATELIER",
+      "h1": [
+        "Inbox"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/inbox-conversation--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Conversation | ATELIER",
+      "h1": [
+        "Arc sofa for a 13 ft living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1600,
+      "consoleErrors": []
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/consultations--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Consultations | ATELIER",
+      "h1": [
+        "Consultations"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1468,
+      "consoleErrors": []
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/space-detail--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Room project | ATELIER",
+      "h1": [
+        "Living room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2223,
+      "consoleErrors": []
+    }
+  ],
+  "skipped": [],
+  "populate": [],
+  "finishedAt": "2026-12-02T18:42:36.138Z"
+}

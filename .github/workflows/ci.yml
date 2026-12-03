@@ -151,7 +151,7 @@ jobs:
           DB_PORT: "5432"
           DB_USERNAME: medusa
           DB_PASSWORD: medusa
-      # The nine production checks of docs/evidence/NOREDIS/VERIFICATION.md.
+      # The nine production checks in docs/adr/0013-medusa-on-postgres-only.md, "Verification".
       - run: pnpm --filter medusa test:infra
         env:
           DB_HOST: localhost

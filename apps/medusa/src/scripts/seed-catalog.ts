@@ -79,7 +79,7 @@ export async function seedCatalog(container: MedusaContainer, catalog: CatalogPr
     if (prior && (prior.status !== "draft" || prior.metadata?.[SEED_INVENTORY_LOCATION] !== location.id)) continue
     let productId = prior?.id
     if (!productId) {
-      // Medusa stores amounts in the currency's main unit (docs/evidence/P3-0/AUDIT.md, F2).
+      // Medusa stores amounts in the currency's main unit: 1250 is $1,250.00.
       const amount = item.priceFromUSDCents / 100
       const categoryId = item.category ? categoryIds.get(item.category) : undefined
       const { result } = await createProductsWorkflow(container).run({

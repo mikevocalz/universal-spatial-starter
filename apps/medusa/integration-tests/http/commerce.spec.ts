@@ -1,4 +1,4 @@
-// M4 done-when (Prompt 3 section 7): shipping with white-glove slots, tax,
+// Commerce setup in Medusa: shipping with white-glove slots, tax,
 // promotions, inventory, returns and exchanges, quotes, material samples, and
 // the failure cases (an oversold variant, a full slot, an expired promo, a
 // failed payment). Runs against a real Medusa on a throwaway Postgres database
@@ -8,7 +8,7 @@
 // Payments use Medusa's system provider, and the declined card is
 // src/modules/test-decline-payment. The Stripe legs (Stripe Tax and a
 // real Stripe payment) are NOT VERIFIED here: they need a Stripe test key,
-// which is an owner action (docs/evidence/M4/DECISIONS.md).
+// which is an owner action (docs/adr/0015-commerce-and-stripe-boundary.md).
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"

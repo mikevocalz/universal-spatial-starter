@@ -1,0 +1,115 @@
+{
+  "$comment": "Account route list for internal/tooling/ui-sweep.mjs. Dynamic segments use records created through the app's endpoints on its local database (internal/docs/evidence/ui-pass/ui-web-account.md): conversation 1, booked consultation slot 1, room project 1. On another database these ids show the not-found state.",
+  "routes": [
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account"
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in"
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up"
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password"
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password"
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email"
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy"
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership"
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans"
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square"
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox"
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/1"
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications"
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations"
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/1/call"
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces"
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/1"
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native"
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid"
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game"
+    },
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "labs": true,
+      "states": [
+        "signed-out"
+      ]
+    }
+  ],
+  "populate": []
+}

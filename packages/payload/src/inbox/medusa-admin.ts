@@ -1,5 +1,5 @@
-// The Medusa Admin calls behind Inbox quotes (W8). Quotes are Medusa draft
-// orders, as M4 decided (docs/evidence/M4/DECISIONS.md, row 10): the core
+// The Medusa Admin calls behind Inbox quotes. Quotes are Medusa draft
+// orders, made through the core
 // POST /admin/draft-orders route that apps/medusa/integration-tests/http/commerce.spec.ts
 // ("quotes") exercises, read back and removed with GET and DELETE
 // /admin/draft-orders/:id. Nothing here prices anything; Medusa does.

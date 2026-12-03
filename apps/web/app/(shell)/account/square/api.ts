@@ -2,6 +2,17 @@ import type { SquareLocation, SquareMerchantProfile, SquarePublicStatus } from '
 
 export type Organization = { id: string; name: string; role: 'owner' | 'admin' };
 export type SquareOrganizations = { organizations: Organization[]; allowedScopes: string[] };
+export const basicSquareScope = 'MERCHANT_PROFILE_READ';
+export function hasSquareGrant(status: SquarePublicStatus): boolean {
+  // Older server versions lack grantActive; use conservative status fallback.
+  return status.grantActive ?? !['not_connected', 'disconnected', 'revoked'].includes(status.status);
+}
+export function initialSquareScopes(status: SquarePublicStatus): string[] {
+  return [...new Set([basicSquareScope, ...(hasSquareGrant(status) ? status.scopes : [])])];
+}
+export function isSquareScopeLocked(status: SquarePublicStatus | undefined, scope: string): boolean {
+  return scope === basicSquareScope || (!!status && hasSquareGrant(status) && status.scopes.includes(scope));
+}
 export type SquareSnapshot = { status: SquarePublicStatus; merchant?: SquareMerchantProfile; locations?: SquareLocation[]; detailsUnavailable?: boolean };
 export class SquareSettingsError extends Error {
   readonly status: number;
