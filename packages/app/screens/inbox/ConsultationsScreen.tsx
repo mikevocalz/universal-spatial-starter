@@ -1,22 +1,27 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Link } from 'solito/link';
-import { CalendarDatePicker, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
+import { Button, CalendarDatePicker, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
+import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { consultationsCopy as copy } from '../../copy/consultations';
 import { bookSlot, cancelSlot, InboxError, listMySlots, listOpenSlots, offerSlot } from '../../inbox/api';
 import type { Slot, Topic } from '../../inbox/types';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
-import { ChoiceChip, ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
+import { RouteButton } from '../account/route-button';
+import { useFields } from './local-state';
+import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
+import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 
 const message = (error: unknown) => (error instanceof InboxError ? error.message : String(error));
 const JOIN_EARLY_MS = 10 * 60_000;
 
 /** A booking, or an advisor's own open slot: when, with whom, and what can be done now. */
 function BookingRow({ slot, onChanged }: { slot: Slot; onChanged: () => void }) {
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | undefined>();
+  const [{ confirming, busy, error }, set] = useFields<{ confirming: boolean; busy: boolean; error: string | undefined }>(() => ({ confirming: false, busy: false, error: undefined }));
+  const setConfirming = (value: boolean) => set('confirming', value);
+  const setBusy = (value: boolean) => set('busy', value);
+  const setError = (value: string | undefined) => set('error', value);
   const other = slot.you === 'customer' ? slot.staff : slot.customer;
   const opensAt = new Date(new Date(slot.startsAt).getTime() - JOIN_EARLY_MS).toISOString();
 
@@ -33,7 +38,7 @@ function BookingRow({ slot, onChanged }: { slot: Slot; onChanged: () => void }) 
   };
 
   return (
-    <View role="listitem" className="gap-3 border-b border-border py-4">
+    <View role="listitem" className="gap-3 border-t border-border py-4">
       <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
       <Text className="font-sans text-base text-text-muted">{slot.status === 'open' ? copy.openSlotStaff : other ? copy.withPerson(other.name) : ''}</Text>
       {slot.note ? <Text className="font-sans text-base text-text">{slot.note}</Text> : null}
@@ -44,25 +49,22 @@ function BookingRow({ slot, onChanged }: { slot: Slot; onChanged: () => void }) 
       </LiveStatus>
       <View className="flex-row flex-wrap items-center gap-3">
         {slot.status === 'booked' && slot.canJoin ? (
-          <Link href={`/consultations/${slot.id}/call`}>
-            <View className="min-h-12 items-center justify-center bg-cta px-7 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
-              <Text className="font-sans text-base font-semibold text-on-cta">{copy.join}</Text>
-            </View>
-          </Link>
+          <RouteButton href={`/consultations/${slot.id}/call`} title={copy.join} />
         ) : null}
         {slot.status === 'booked' && !slot.canJoin ? <Text className="font-sans text-sm text-text-muted">{copy.joinOpensAt(formatWhen(opensAt))}</Text> : null}
         {confirming ? (
           <>
-            <ActionButton title={busy ? copy.cancelling : copy.cancel} loading={busy} onPress={() => void cancel()} />
+            <ActionButton title={busy ? copy.cancelling : copy.cancel} look="secondary" loading={busy} onPress={() => void cancel()} />
             <ActionButton title={copy.keep} look="secondary" onPress={() => setConfirming(false)} />
           </>
         ) : (
-          <ActionButton title={copy.cancel} look="secondary" onPress={() => setConfirming(true)} />
+          // Cancelling asks first; until then it is the quietest control in the row.
+          <Button title={copy.cancel} variant="ghost" destructive size="lg" onPress={() => setConfirming(true)} />
         )}
         {slot.conversationId ? (
           <Link href={`/inbox/${slot.conversationId}`}>
-            <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-focus">
-              <Text className="font-sans text-base font-semibold text-text underline">{copy.openThread}</Text>
+            <View className="min-h-11 justify-center rounded-xs in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
+              <Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{copy.openThread}</Text>
             </View>
           </Link>
         ) : null}
@@ -73,34 +75,38 @@ function BookingRow({ slot, onChanged }: { slot: Slot; onChanged: () => void }) 
 
 /** A customer picks a topic and books one of the open times. */
 function BookPanel({ onBooked }: { onBooked: () => void }) {
-  const [topic, setTopic] = useState<Topic>('design');
-  // Keyed by topic, so switching topics shows the skeleton until the new list arrives.
-  const [loaded, setLoaded] = useState<{ topic: Topic; slots: Slot[] } | undefined>();
+  // `loaded` is keyed by topic, so switching topics shows the skeleton until the new list arrives.
+  const [{ topic, loaded, busy, status }, set] = useFields<{
+    topic: Topic;
+    loaded: { topic: Topic; slots: Slot[] } | undefined;
+    busy: string | undefined;
+    status: { error?: string; done?: string };
+  }>(() => ({ topic: 'design', loaded: undefined, busy: undefined, status: {} }));
   const slots = loaded?.topic === topic ? loaded.slots : undefined;
-  const [busy, setBusy] = useState<string | undefined>();
-  const [status, setStatus] = useState<{ error?: string; done?: string }>({});
+  const setBusy = (value: string | undefined) => set('busy', value);
+  const setStatus = (value: { error?: string; done?: string }) => set('status', value);
 
   const load = useCallback(async () => {
     try {
-      setLoaded({ topic, slots: await listOpenSlots(topic) });
+      set('loaded', { topic, slots: await listOpenSlots(topic) });
     } catch (caught) {
-      setStatus({ error: message(caught) });
+      set('status', { error: message(caught) });
     }
-  }, [topic]);
+  }, [topic, set]);
 
   useEffect(() => {
     let live = true;
     listOpenSlots(topic)
       .then((found) => {
-        if (live) setLoaded({ topic, slots: found });
+        if (live) set('loaded', { topic, slots: found });
       })
       .catch((caught: unknown) => {
-        if (live) setStatus({ error: message(caught) });
+        if (live) set('status', { error: message(caught) });
       });
     return () => {
       live = false;
     };
-  }, [topic]);
+  }, [topic, set]);
 
   const book = async (slot: Slot) => {
     if (busy) return;
@@ -124,11 +130,12 @@ function BookPanel({ onBooked }: { onBooked: () => void }) {
       <H2 id="consult-book-heading" className="my-0 font-display text-2xl font-semibold text-text">
         {copy.bookHeading}
       </H2>
-      <ChoiceGroup label={copy.topicLabel}>
-        {(['design', 'sales'] as const).map((value) => (
-          <ChoiceChip key={value} label={copy.topics[value]} selected={topic === value} onPress={() => setTopic(value)} />
-        ))}
-      </ChoiceGroup>
+      <ChoiceGroup
+        label={copy.topicLabel}
+        options={(['design', 'sales'] as const).map((value) => ({ value, label: copy.topics[value] }))}
+        value={topic}
+        onChange={(value) => set('topic', value as Topic)}
+      />
       <LiveStatus>
         <ErrorMessage message={status.error} />
         {status.done ? <Text className="font-sans text-base font-semibold text-text">{status.done}</Text> : null}
@@ -142,7 +149,7 @@ function BookPanel({ onBooked }: { onBooked: () => void }) {
               <Text className="font-display text-lg font-semibold tabular-nums text-text">{formatWhen(slot.startsAt)}</Text>
               {slot.staff ? <Text className="font-sans text-sm text-text-muted">{copy.withPerson(slot.staff.name)}</Text> : null}
             </View>
-            <ActionButton title={busy === slot.id ? copy.booking : copy.book} loading={busy === slot.id} onPress={() => void book(slot)} />
+            <ActionButton title={busy === slot.id ? copy.booking : copy.book} look="secondary" loading={busy === slot.id} onPress={() => void book(slot)} />
           </View>
         ))}
       </View>
@@ -157,13 +164,20 @@ function localStart(date:string,time:string):Date|undefined {
 function initialOfferDate(){const date=new Date();date.setDate(date.getDate()+1);return calendarDayKey(date);}
 
 /** An advisor offers a time customers can book. */
-function OfferPanel({ onOffered }: { onOffered: () => void }) {
-  const [date, setDate] = useState(initialOfferDate);
-  const [time, setTime] = useState('09:00');
-  const [minutes, setMinutes] = useState<number>(45);
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ error?: string; done?: string }>({});
+function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: boolean }) {
+  const [{ date, time, minutes, note, busy, status }, set] = useFields<{
+    date: string;
+    time: string;
+    minutes: number;
+    note: string;
+    busy: boolean;
+    status: { error?: string; done?: string };
+  }>(() => ({ date: initialOfferDate(), time: '09:00', minutes: 45, note: '', busy: false, status: {} }));
+  const setDate = (value: string) => set('date', value);
+  const setTime = (value: string) => set('time', value);
+  const setNote = (value: string) => set('note', value);
+  const setBusy = (value: boolean) => set('busy', value);
+  const setStatus = (value: { error?: string; done?: string }) => set('status', value);
 
   const offer = async () => {
     if (busy) return;
@@ -198,17 +212,18 @@ function OfferPanel({ onOffered }: { onOffered: () => void }) {
           <CalendarTimePicker label={copy.timeLabel} value={time} onChange={setTime} disabled={busy} />
         </View>
       </View>
-      <ChoiceGroup label={copy.durationLabel}>
-        {copy.durations.map((value) => (
-          <ChoiceChip key={value} label={copy.minutes(value)} selected={minutes === value} onPress={() => setMinutes(value)} />
-        ))}
-      </ChoiceGroup>
+      <ChoiceGroup
+        label={copy.durationLabel}
+        options={copy.durations.map((value) => ({ value: String(value), label: copy.minutes(value) }))}
+        value={String(minutes)}
+        onChange={(value) => set('minutes', Number(value))}
+      />
       <TextField surface="raised" label={copy.noteLabel} value={note} onChangeText={setNote} maxLength={240} />
       <LiveStatus>
         <ErrorMessage message={status.error} />
         {status.done ? <Text className="font-sans text-base font-semibold text-text">{status.done}</Text> : null}
       </LiveStatus>
-      <ActionButton title={busy ? copy.offering : copy.offer} loading={busy} onPress={() => void offer()} />
+      <ActionButton title={busy ? copy.offering : copy.offer} look={primary ? 'primary' : 'secondary'} loading={busy} onPress={() => void offer()} />
     </Section>
   );
 }
@@ -220,17 +235,16 @@ function OfferPanel({ onOffered }: { onOffered: () => void }) {
  */
 export function ConsultationsScreen() {
   const { signedIn, pending, role } = useInboxSession();
-  const [mine, setMine] = useState<Slot[] | undefined>();
-  const [error, setError] = useState<string | undefined>();
+  const [{ mine, error }, set] = useFields<{ mine: Slot[] | undefined; error: string | undefined }>(() => ({ mine: undefined, error: undefined }));
 
   const load = useCallback(async () => {
     try {
-      setMine(await listMySlots());
-      setError(undefined);
+      set('mine', await listMySlots());
+      set('error', undefined);
     } catch (caught) {
-      setError(message(caught));
+      set('error', message(caught));
     }
-  }, []);
+  }, [set]);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -239,11 +253,11 @@ export function ConsultationsScreen() {
       listMySlots()
         .then((slots) => {
           if (!live) return;
-          setMine(slots);
-          setError(undefined);
+          set('mine', slots);
+          set('error', undefined);
         })
         .catch((caught: unknown) => {
-          if (live) setError(message(caught));
+          if (live) set('error', message(caught));
         });
     void read();
     // Join opens ten minutes before the start; re-read so the button appears without a reload.
@@ -252,7 +266,7 @@ export function ConsultationsScreen() {
       live = false;
       clearInterval(timer);
     };
-  }, [signedIn]);
+  }, [signedIn, set]);
 
   if (pending) {
     return (
@@ -280,7 +294,7 @@ export function ConsultationsScreen() {
           <ErrorMessage message={error} />
         </LiveStatus>
         {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
-        {mine !== undefined && mine.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.mineEmpty}</P> : null}
+        {mine !== undefined && mine.length === 0 ? <EmptyState motif="empty" title={copy.mineEmpty} description={copy.mineEmptyBody} /> : null}
         <View role="list">
           {(mine ?? []).map((slot) => (
             <BookingRow key={slot.id} slot={slot} onChanged={() => void load()} />
@@ -288,7 +302,8 @@ export function ConsultationsScreen() {
         </View>
       </Section>
       {role === 'customer' ? <BookPanel onBooked={() => void load()} /> : null}
-      {isAdvisor(role) ? <OfferPanel onOffered={() => void load()} /> : null}
+      {/* One solid action per view: a call that can be joined now outranks offering a new time. */}
+      {isAdvisor(role) ? <OfferPanel primary={!mine?.some((slot) => slot.status === 'booked' && slot.canJoin)} onOffered={() => void load()} /> : null}
     </InboxPage>
   );
 }
