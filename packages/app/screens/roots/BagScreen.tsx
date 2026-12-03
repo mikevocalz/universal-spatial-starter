@@ -6,7 +6,7 @@ import { entryPath } from '../../navigation/registry';
 import { bagStore, useBag } from '../../storefront/bag';
 import { bagCopy } from '../../storefront/copy/bag';
 import { QuantityStepper } from '../../storefront/parts';
-import { ActionLink, Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, SummaryAside, SummaryRow, amountText, materialName } from '../commerce/parts';
+import { ActionLink, Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, MaterialCard, StateBlock, SummaryAside, SummaryRow, amountText, materialName } from '../commerce/parts';
 
 /**
  * The bag behind the header action: the Medusa cart this device holds
@@ -15,9 +15,11 @@ import { ActionLink, Amount, Block, ChangeLink, CommercePage, LineThumbnail, Lin
  * answers with. A failed change keeps the last cart on screen and says so.
  * Delivery and tax are priced at checkout, from the ZIP code.
  *
- * Layout (docs/design/ui-pass/bag/02-handoff.md): lines split by hairlines
- * on the page, the summary in a rounded card beside them from 1024 px and
- * under them on phones, one solid action (Continue to checkout).
+ * Layout (docs/design/ui-pass/bag/02-handoff.md): material-first lines
+ * (the swatch crosses the packshot and the material name leads), the
+ * summary card opening on the bag's sample card, beside the lines from
+ * 1024 px. One solid action, Continue to checkout: in the summary from
+ * 1024 px, in a bar held at the foot of the screen below it.
  */
 export function BagScreen() {
   const cart = useBag((s) => s.cart);
@@ -54,6 +56,7 @@ export function BagScreen() {
         <BagLines items={items} currency={cart.currency_code} count={count} />
         <BagSummary cart={cart} />
       </View>
+      <CheckoutBar cart={cart} />
     </CommercePage>
   );
 }
@@ -82,6 +85,7 @@ function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string
     <View role="listitem" className="flex-row gap-4 border-b border-border py-5 md:gap-6">
       <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" />
       <View className="min-w-0 flex-1 gap-2">
+        {item.variant_title ? <Text className="font-sans text-sm font-semibold text-text">{materialName(item.variant_title)}</Text> : null}
         <View className="flex-row items-baseline justify-between gap-4">
           <Text className="min-w-0 flex-1 font-display text-lg font-semibold text-text">{title}</Text>
           <View className="items-end">
@@ -89,7 +93,6 @@ function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string
             {item.quantity > 1 ? <Text className="font-sans text-sm tabular-nums lining-nums text-text-muted">{bagCopy.unitPrice(amountText(item.unit_price, currency))}</Text> : null}
           </View>
         </View>
-        {item.variant_title ? <Text className="font-sans text-base text-text-muted">{materialName(item.variant_title)}</Text> : null}
         <View className="flex-row flex-wrap items-center justify-between gap-3 pt-1">
           <QuantityStepper quantity={item.quantity} label={title} onChange={(next) => void setQuantity(item.id, next)} />
           <ChangeLink label={bagCopy.remove} accessibilityLabel={bagCopy.removeLine(title)} onPress={() => void remove(item.id)} />
@@ -103,7 +106,8 @@ function BagSummary({ cart }: { cart: StoreCart }) {
   const currency = cart.currency_code;
   return (
     <SummaryAside labelledBy="bag-summary-heading">
-      <Block id="bag-summary" heading={bagCopy.summaryHeading} flush>
+      <MaterialCard heading={bagCopy.materialsHeading} variantTitles={(cart.items ?? []).map((item) => item.variant_title)} />
+      <Block id="bag-summary" heading={bagCopy.summaryHeading}>
         <View>
           <SummaryRow label={bagCopy.subtotal} amount={cart.item_subtotal} currency={currency} />
           {cart.discount_total ? <SummaryRow label={bagCopy.discount} amount={cart.discount_total} currency={currency} negative /> : null}
@@ -114,7 +118,27 @@ function BagSummary({ cart }: { cart: StoreCart }) {
           <SummaryRow label={bagCopy.subtotalAfterDiscount} amount={cart.item_total} currency={currency} strong />
         </View>
       </Block>
-      <ActionLink href={entryPath('checkout')} label={bagCopy.checkout} fullWidth />
+      <View className="hidden lg:flex">
+        <ActionLink href={entryPath('checkout')} label={bagCopy.checkout} fullWidth />
+      </View>
     </SummaryAside>
+  );
+}
+
+/**
+ * Below 1024 px: Medusa's pieces total and the one action, held at the foot
+ * of the screen on web (`sticky`), so the action is on the first screen
+ * however many lines the bag holds. Native has no sticky footer in a scroll
+ * view; there the bar sits after the summary (W4 docks it).
+ */
+function CheckoutBar({ cart }: { cart: StoreCart }) {
+  return (
+    <View className="sticky bottom-0 z-10 -mx-4 flex-row items-center justify-between gap-4 border-t border-border bg-surface-raised px-4 py-3 md:-mx-10 md:px-10 lg:hidden">
+      <View className="min-w-0">
+        <Text className="font-sans text-sm text-text-muted">{bagCopy.subtotalAfterDiscount}</Text>
+        <Amount amount={cart.item_total} currency={cart.currency_code} className="text-xl font-semibold" />
+      </View>
+      <ActionLink href={entryPath('checkout')} label={bagCopy.checkout} />
+    </View>
   );
 }

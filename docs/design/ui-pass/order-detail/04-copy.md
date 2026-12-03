@@ -30,3 +30,10 @@ Signed-out, loading and error strings are the same as My orders (`orders/04-copy
 ## Data, not copy
 
 Dates, number, amounts, titles, carrier tracking numbers and URLs.
+
+## Round 4 keys
+
+| Key | String | Where |
+|---|---|---|
+| `windowBooked` / `windowHeld` (new) | Your white-glove delivery / Delivery window held for you | Delivery promise band, only when Medusa holds a white-glove booking for the order's cart |
+| `windowValue` (new) | "<weekday>, <window>" | Window label from Medusa |
