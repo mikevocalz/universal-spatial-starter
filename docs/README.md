@@ -10,6 +10,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | [Commands](COMMANDS.md) | You want to know what a script does, or which one to run |
 | [Monorepo map](MONOREPO.md) | You need to know which package owns something, or where new code goes |
 | [Environments](ENVIRONMENT.md) | You are setting variables for development, staging or production |
+| [Business profiles](BUSINESS-PROFILES.md) | You are running a business other than the furniture demo, or several businesses from one codebase |
 | [Customizing](CUSTOMIZING.md) | You are turning the starter into your own product |
 | [Troubleshooting](TROUBLESHOOTING.md) | Something fails and you want the cause and the fix |
 

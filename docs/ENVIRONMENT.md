@@ -169,27 +169,8 @@ No code reads these yet. They are in the templates so each environment can be pr
 
 Per-environment values for each provider, and the provider steps of a release, are in the [deploy checklist](release/DEPLOY-CHECKLIST.md#2-environment-variables).
 
+### Business profile
+
+`BUSINESS_SLUG`, `BUSINESS_INDUSTRY`, `BUSINESS_ENABLE` and `BUSINESS_DISABLE` choose the business a deployment serves and its optional modules. Unset, the deployment is the ATELIER furniture demo. Set the same values for the web app (which serves Payload) and in the EAS profile of that business's mobile builds. Each business needs its own Payload and Medusa databases: Payload refuses to start against a database another business owns. Values, modules, provisioning and recovery are in [Business profiles](BUSINESS-PROFILES.md).
+
 [Back to the docs index](README.md)
-
-### Business profile (consultations draft)
-
-Each storefront deployment has one business profile. Do not point two business
-deployments at the same Payload or Medusa database or reuse identity/provider
-configuration. The profile does not partition rows in shared infrastructure.
-
-- `BUSINESS_SLUG`: lowercase identifier, defaults to `atelier`.
-- `BUSINESS_INDUSTRY`: `furniture` (default), `restaurant`, `apparel`,
-  `grocery`, `education`, `services`, `wholesale` or `digital`.
-- `BUSINESS_CONSULTATIONS`: optional `true` or `false` override. Furniture,
-  education and services default to allowing consultations. This only enables
-  existing functionality; it does not configure Fishjam or book a slot.
-
-`GET /payload-api/business-capabilities` returns the current deployment’s
-public settings. Client-supplied headers cannot select another business. With
-consultations disabled, Payload rejects consultation reads and writes and
-returns 404 on custom consultation routes. Existing records are preserved;
-restore the previous environment setting and restart to regain access. Finish
-or cancel upcoming bookings before disabling the feature.
-
-This draft does not provision another business, implement independent themes or
-commerce policies, or filter app navigation yet.
