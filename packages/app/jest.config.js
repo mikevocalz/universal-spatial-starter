@@ -21,8 +21,8 @@ const babelTransform = [babelJest, { ...babelOptions, plugins: [join(__dirname, 
 // zustand's ESM middleware, and the Medusa SDK the bag store loads.
 const TRANSPILE = ['uniwind', 'solito', 'zustand', '@medusajs', 'better-auth', '@better-auth', 'nanostores', '@better-fetch', 'kinetrell', 'lucide-react-native', '@tanstack', 'tailwind-variants', 'tailwind-merge', '@legendapp', 'sonner-native', 'three', 'typegpu', '@typegpu', 'unplugin-typegpu', 'react-native-keyboard-controller'];
 
-// Native-only packages @acme/ui's barrel imports and no commerce screen renders;
-// each throws at import time without its native binding (see the mock's header).
+// Native-only packages @acme/ui imports and no commerce test asserts on;
+// each throws without its native binding (see the mock's header).
 const NATIVE_ONLY = [
   '@expo/ui',
   'react-native-skia',
@@ -32,6 +32,11 @@ const NATIVE_ONLY = [
   'react-native-graph',
   'expo-paste-input',
   'expo-drag-drop-content-view',
+  // Haptics (packages/ui/haptics.native.ts) require Pulsar lazily, on the
+  // first press. Unmapped, that first press transforms Pulsar and its worklets
+  // graph inside the test's 5 s budget, only for the TurboModule lookup to
+  // throw; on a slow runner the sold-out and bag-retry tests timed out there.
+  'react-native-pulsar',
 ];
 
 module.exports = {
