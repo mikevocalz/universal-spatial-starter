@@ -17,7 +17,7 @@ flags                        // { get, loaded, subscribe }
 
 PostHog owns product analytics and session replay. Sentry
 (`@acme/observability`) owns errors and performance. See
-[ADR 0013](../../docs/adr/0013-posthog-analytics.md).
+[ADR 0019](../../docs/adr/0019-posthog-analytics.md).
 
 ## Entry points
 

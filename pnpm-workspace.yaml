@@ -348,7 +348,7 @@ catalog:
   # installs one copy.
   stripe: 23.2.0
   "@vercel/functions": 3.12.0
-  # product analytics, flags and experiments (docs/adr/0013). One SDK per
+  # product analytics, flags and experiments (docs/adr/0019). One SDK per
   # runtime behind @acme/analytics; posthog-js is imported lazily after consent.
   posthog-js: 1.455.4
   posthog-react-native: 4.87.3
