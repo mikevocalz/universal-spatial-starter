@@ -1,6 +1,7 @@
 'use client';
 
-import { ForkSpatialLayout, getSpatialForkCapabilities, SpatialViroExperience } from '@acme/spatial';
+import { ForkSpatialLayout, getSpatialForkCapabilities } from '@acme/spatial/fork-layout';
+import { SpatialViroExperience } from '@acme/spatial/orbit-preview';
 import { useLayoutSize } from '@acme/ui';
 import { SceneFrame } from '@acme/ui/layout/SceneFrame';
 import { Photo } from '@acme/ui/Photo';
@@ -55,7 +56,11 @@ export function ImmersiveScreen({ enterImmersive }: ImmersiveScreenProps = {}) {
     <SceneFrame role="region" aria-label={copy.stageLabel} aspect="square">
       <View className="absolute inset-0">
       {open ? (
-        <SpatialViroExperience onExit={() => setOpen(false)} />
+        <SpatialViroExperience
+          onExit={() => setOpen(false)}
+          loadingLabel={copy.stageLoading}
+          failureLabel={copy.stageUnavailable}
+        />
       ) : (
         <View className="relative flex-1 items-center justify-end gap-4 p-4">
           {/* Web draws the orbit with skia-wasm (Graphite on WebGPU); native and

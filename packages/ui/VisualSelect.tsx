@@ -4,7 +4,8 @@ import { lazy, Suspense, useEffect, useId, useRef, useState, type Ref } from 're
 import { Platform, type Role } from 'react-native';
 import { Check } from './icons';
 import { SelectIndicator } from './SelectIndicator';
-import { Pressable, ScrollView, Text, View } from './tw';
+import { Pressable, Text, View } from './tw';
+import { ScrollView } from './scroll-view';
 import type { SelectOption } from './Select.types';
 import { semanticSelect } from './select-semantic';
 

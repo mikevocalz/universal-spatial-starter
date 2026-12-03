@@ -5,10 +5,12 @@ import { Photo } from '@acme/ui/Photo';
 import { H1, Main, Pressable, Text, View } from '@acme/ui/tw';
 import { bagCopy } from '../../../storefront/copy/bag';
 import { checkoutCopy } from '../../../storefront/copy/checkout';
-import { Price, directionLinks, useBagQuote, type QuoteAction } from '../../../storefront/parts';
+import { Price, useBagQuote, type QuoteAction } from '../../../storefront/parts';
+import { directionLinks } from '../../../storefront/direction-links';
 import { addressProblems, type AddressForm } from '../../commerce/address';
 import { Block, PressAction } from '../../commerce/parts';
-import { Masthead, type } from './index-parts';
+import { Masthead } from './index-parts';
+import { type } from './index-style';
 
 // The checkout screen of the labs direction routes, for judging the colour
 // role maps on a form: the field edges, the one filled action, the error
