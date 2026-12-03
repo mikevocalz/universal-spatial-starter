@@ -131,6 +131,11 @@ module.exports = defineConfig({
     },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Showroom and curbside pickup handovers (src/pickup.ts).
+    { resolve: "./src/modules/pickup" },
+    // Gift cards and store credit: a balance ledger redeemed through Medusa's
+    // cart and order credit lines (src/store-credit.ts).
+    { resolve: "./src/modules/store-credit" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.

@@ -56,6 +56,26 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"])],
     },
     {
+      matcher: "/store/identity/orders/:id/pickup",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      matcher: "/store/identity/orders/:id/pickup/arrived",
+      method: ["POST"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      // Gift card codes need no account; the customer's own store credit needs their token.
+      matcher: "/store/carts/:id/store-credit{*splat}",
+      middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    {
+      matcher: "/store/identity/store-credit",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
       // "Add this room to bag" (src/api/store/carts/[id]/room-lines): a guest
       // calls it with no token; a signed-in customer's token proves their cart.
       matcher: "/store/carts/:id/room-lines",
