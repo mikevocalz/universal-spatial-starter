@@ -1,6 +1,6 @@
 # Plainsawn: ATELIER's motif family
 
-Skill: Anthropic `algorithmic-art` (`skills/anthropic/algorithmic-art/SKILL.md`, upstream `6e83444`), loaded through the Skill tool and read from the vendored copy; its `templates/viewer.html` was read at the pinned upstream URL in `skills/anthropic/SOURCE.md` and used as the starting point for the authoring viewer, outside the repo.
+Skill: Anthropic `algorithmic-art` (https://github.com/anthropics/skills/tree/6e83444/skills/algorithmic-art), loaded through the Skill tool; its `templates/viewer.html` was read at that commit and used as the starting point for the authoring viewer, outside the repo.
 
 Files: `packages/assets/motif/` (exports in `packages/assets/motif/index.ts`, `@acme/assets/motif`). Provenance: `docs/SOURCE_PROVENANCE.md`, "Plainsawn motif".
 

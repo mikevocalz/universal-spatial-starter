@@ -44,4 +44,4 @@ The rule for a seam not in the table: a native view that renders platform UI is 
 
 - The rails and drawer become local Expo modules under `apps/mobile/modules/`, next to `reserved-regions`. They need a development build; Expo Go cannot load them.
 - Two native toolchains stay in the app, the Expo Modules API and Nitro V1 alpha. The Nitro pin moves only with the whole Nitro family, or the app fails with "Nitro was installed twice" (`pnpm-workspace.yaml:125-127`).
-- Review: R1 (Margelo `api-design`, loaded from upstream; see `skills/README.md`) reviews every new module's public API.
+- Review: R1 (Margelo `api-design`, loaded from https://github.com/margelo/react-native-skills) reviews every new module's public API.

@@ -42,7 +42,7 @@ Top tier only. "Senior" and bare "Principal" are banned role words. The people a
  SIGN-OFF per PR: propose → feasibility → alternatives → evidence → contract → clearance. A screenshot with no checklist row, "looks good", or an oracle's name closes nothing.
 
 READ FIRST (in the repo, before any edit)
- AGENTS.md · skills/README.md · docs/spec/prompts/{ROSTER,SKILLS,SUBAGENTS}.md · docs/DESIGN_SYSTEM.md · docs/COMPONENTS.md · docs/LAYOUT_SYSTEM.md · docs/KINETRELL_MOTION.md · docs/design/{BRIEF,DIRECTIONS,CRITIQUE,COPY,CONTRAST,ACCESSIBILITY,STORE-CONTRACT,ATELIER-WEB-AUDIT}.md · docs/design/mobbin/*.md · packages/theme/{tokens.ts,theme.css,theme-native.css,contrast.ts} · packages/ui/{Button,Image,Card,control-look}.tsx · packages/ui/html/index.tsx · packages/ui/admin/index.ts · packages/payload/src/admin/* · tooling/verify-semantic-ui.mjs.
+ AGENTS.md · internal/skills/README.md · docs/spec/prompts/{ROSTER,SKILLS,SUBAGENTS}.md · docs/DESIGN_SYSTEM.md · docs/COMPONENTS.md · docs/LAYOUT_SYSTEM.md · docs/KINETRELL_MOTION.md · docs/design/{BRIEF,DIRECTIONS,CRITIQUE,COPY,CONTRAST,ACCESSIBILITY,STORE-CONTRACT,ATELIER-WEB-AUDIT}.md · docs/design/mobbin/*.md · packages/theme/{tokens.ts,theme.css,theme-native.css,contrast.ts} · packages/ui/{Button,Image,Card,control-look}.tsx · packages/ui/html/index.tsx · packages/ui/admin/index.ts · packages/payload/src/admin/* · tooling/verify-semantic-ui.mjs.
 
 VERIFIED FINDINGS (read from the repo at d4876ef — re-confirm each, then fix the cause)
  F1 Square by construction. packages/theme/tokens.ts `radius` sets xs, sm, md, lg, xl, 2xl, 3xl, 4xl, card and sheet to '0px'; only `soft` (0.625rem) and `full` round. theme.css mirrors it (--radius-xs … --radius-sheet: 0px). Every `rounded-*` class in the product therefore draws a square corner. The comment above the token says so: "The kit is square".
@@ -69,10 +69,10 @@ DECISIONS (the owner said "pick" — these are picked; do not reopen them, imple
  6 The dashboard looks like the site. Same tokens, same type, same radius, same button and table. Build its custom views and fields from @acme/ui and packages/ui/html, not from raw tags and not from a second component set. Theme stock Payload chrome through the override points the installed Payload skill documents (packages/payload/node_modules/payload/skills/payload/SKILL.md). Read the installed @payloadcms/ui source for the actual CSS variable and component-override names before writing any; if a seam is not in the installed source, stop and ask. No invented Payload API.
  7 Motion stays in Kinetrell (https://github.com/mikevocalz/Kinetrell). No direct GSAP or Lenis in app code, no second motion system.
  8 State stays in Zustand. No bare useState / useReducer.
- 9 No native code is expected in this pass. If a seam truly needs it, it is a Nitro module built with Margelo's skill (https://github.com/margelo/react-native-skills/tree/main/skills, vendored at skills/margelo/build-nitro-modules/SKILL.md). C++ is Nitro.
+ 9 No native code is expected in this pass. If a seam truly needs it, it is a Nitro module built with Margelo's skill (https://github.com/margelo/react-native-skills/tree/main/skills, vendored at internal/skills/margelo/build-nitro-modules/SKILL.md). C++ is Nitro.
 
 SKILLS (name them, load them, evidence them — ledger at docs/evidence/ui-pass/SKILLS.md as "skill · loaded from · applied to · artifact". A skill that was only linked is written "SKILL NOT AVAILABLE — followed documented practice from <link>".)
- NEW IN THIS PASS — vendor in W0 under skills/ exactly as skills/README.md prescribes (upstream LICENSE + SOURCE.md with repo, commit, date, subpaths; nothing edited after copying), then add rows to skills/README.md and docs/spec/prompts/SKILLS.md:
+ NEW IN THIS PASS — vendor in W0 under internal/skills/ exactly as internal/skills/README.md prescribes (upstream LICENSE + SOURCE.md with repo, commit, date, subpaths; nothing edited after copying), then add rows to internal/skills/README.md and docs/spec/prompts/SKILLS.md:
   • Meng To's skills — https://github.com/MengTo/Skills (MIT; HEAD 5521c16 on 2026-12-02; no tagged releases, so pin the commit). Load:
       agent-skills/ui/no-ai-design-slop            → passive gate on every UI edit
       agent-skills/ui/audit-ai-design-slop         → docs/design/ui-pass/SLOP-AUDIT.md: evidence-backed findings per route, removal-first
@@ -80,10 +80,10 @@ SKILLS (name them, load them, evidence them — ledger at docs/evidence/ui-pass/
       agent-skills/web-design/build-awwwards-quality-sites → finish bar for Home, Shop, Product, Showroom
       agent-skills/web-design/image-first-grid-layout, beautiful-shadows, landing-page, pricing-page (Studio+ plans), tailwindcss → applied notes per screen in 02-handoff.md
       agent-skills/web-design/cinematic-gsap-lenis-motion-system, gsap, animation-on-scroll → READ for choreography only; every effect ships as a Kinetrell recipe
-  • Taste Skill — https://github.com/Leonxlnx/taste-skill (MIT; HEAD 952435f; skill folder skills/taste-skill, install name design-taste-frontend, v2). Output: docs/design/ui-pass/TASTE.md stating the inferred design language and the three dial settings (VARIANCE / MOTION / DENSITY) chosen for storefront and for dashboard, with the reason for each.
+  • Taste Skill — https://github.com/Leonxlnx/taste-skill (MIT; HEAD 952435f; skill folder internal/skills/taste-skill, install name design-taste-frontend, v2). Output: docs/design/ui-pass/TASTE.md stating the inferred design language and the three dial settings (VARIANCE / MOTION / DENSITY) chosen for storefront and for dashboard, with the reason for each.
   • Algorithmic Art — https://github.com/anthropics/skills/tree/main/skills/algorithmic-art (Apache-2.0; HEAD 6e83444). Output: one seeded generative motif family for ATELIER (grain, weave or contour derived from the materials in the catalog) used for empty states, the 404, section dividers, the Studio+ card and the dashboard sign-in. Author with the skill's p5.js templates, record the seed and parameters, export static SVG/PNG into packages/assets. No p5 runtime in any shipped bundle.
  NO AI SLOP (both, on every PR)
-  • petergyang/no-ai-slop — https://github.com/petergyang/no-ai-slop → skills/no-ai-slop/SKILL.md. Zero findings on every touched file, every string of UI copy and the PR body. No placeholders, stubs, invented data, hallucinated APIs or package names, narrating comments, speculative abstractions, assertion-free tests or "should work". The repo must not read as LLM-authored.
+  • petergyang/no-ai-slop — https://github.com/petergyang/no-ai-slop → internal/skills/no-ai-slop/SKILL.md. Zero findings on every touched file, every string of UI copy and the PR body. No placeholders, stubs, invented data, hallucinated APIs or package names, narrating comments, speculative abstractions, assertion-free tests or "should work". The repo must not read as LLM-authored.
   • Meng To no-ai-design-slop (above) for the visual side.
  WEB DESIGNER PRO — `atelier-designer-pro`, private pack at ~/.claude/skills/web-designer-pro (never committed). Output: updated brief, the three role-map directions on real screens, the store contract, the device matrix and the final critique. Bar: a store that looks like a $40k agency build.
  UX / DESIGN SEQUENCE, per screen, in this order, one artifact each under docs/design/ui-pass/<screen>/ (design:* and engineering:* are session plugin bundles, not local slash commands; where one is not loaded, use the fallback and say so in the ledger):
@@ -98,20 +98,20 @@ SKILLS (name them, load them, evidence them — ledger at docs/evidence/ui-pass/
   08 frontend-design (https://github.com/anthropics/skills/tree/main/skills/frontend-design) → implemented UI with the chosen direction stated, no template defaults
  COPY
   design:ux-copy (above) · coreyhaines31/marketingskills https://github.com/coreyhaines31/marketingskills (copywriting and copy-editing, for Home, Product, Showroom, Studio+ and README positioning) · Vercel writing-guidelines https://github.com/vercel-labs/agent-skills · no-ai-slop as the last pass. Output: docs/design/COPY.md rewritten as the single string source, with voice rules (short, concrete, material-first, sentence case, no exclamation marks, no "elevate / seamless / curated") and a before/after table for every changed string.
- STANDING TOOLKIT (all vendored or listed in skills/README.md)
-  Impeccable https://github.com/pbakaus/impeccable → skills/impeccable/SKILL.md (layout, motion and adaptation audit passes)
+ STANDING TOOLKIT (all vendored or listed in internal/skills/README.md)
+  Impeccable https://github.com/pbakaus/impeccable → internal/skills/impeccable/SKILL.md (layout, motion and adaptation audit passes)
   Vercel agent-skills https://github.com/vercel-labs/agent-skills → web-design-guidelines, react-best-practices, composition-patterns
-  Callstack agent-skills https://github.com/callstackincubator/agent-skills → skills/callstack-react-native-best-practices (measured: no bundle or TTI regression from this pass; Shop baseline is 251,134 bytes gzip)
+  Callstack agent-skills https://github.com/callstackincubator/agent-skills → internal/skills/callstack-react-native-best-practices (measured: no bundle or TTI regression from this pass; Shop baseline is 251,134 bytes gzip)
   Margelo react-native-skills https://github.com/margelo/react-native-skills/tree/main/skills (only if native code appears)
-  Software Mansion https://github.com/software-mansion-labs/skills → skills/software-mansion/react-native-best-practices (Reanimated side of Kinetrell)
-  Expo https://github.com/expo/skills → skills/expo/{expo-router,expo-native-ui,expo-ui}
-  mattpocock/skills https://github.com/mattpocock/skills → skills/mattpocock/engineering/code-review
+  Software Mansion https://github.com/software-mansion-labs/skills → internal/skills/software-mansion/react-native-best-practices (Reanimated side of Kinetrell)
+  Expo https://github.com/expo/skills → internal/skills/expo/{expo-router,expo-native-ui,expo-ui}
+  mattpocock/skills https://github.com/mattpocock/skills → internal/skills/mattpocock/engineering/code-review
   everything-claude-code https://github.com/WorldFlowAI/everything-claude-code → orchestrate, checkpoint, code-review
   Payload official skill → packages/payload/node_modules/payload/skills/payload/SKILL.md (per AGENTS.md; not the plugin)
   Anthropic webapp-testing https://github.com/anthropics/skills → Playwright sweep
   Kinetrell docs https://github.com/mikevocalz/Kinetrell + docs/KINETRELL_MOTION.md
   Figma skills (bundle; only if a Figma file is in play): figma-use, figma-generate-library, figma-code-connect
- THREE.JS (the configurator, showroom and immersive routes are restyled in this pass, so these load before touching their chrome): skills/three-agent-skills/three-best-practices (https://github.com/emalorenzo/three-agent-skills) · skills/threejs-skills/threejs-{materials,lighting,interaction,loaders} (https://github.com/CloudAI-X/threejs-skills) · skills/awesome-gamedev/{threejs-gltf-loading,camera-systems,performance-optimization} (https://github.com/gamedev-skills/awesome-gamedev-agent-skills). Output: the 3D canvas takes the same rounded-lg container, controls come from the kit, and no renderer code changes without a note.
+ THREE.JS (the configurator, showroom and immersive routes are restyled in this pass, so these load before touching their chrome): internal/skills/three-agent-skills/three-best-practices (https://github.com/emalorenzo/three-agent-skills) · internal/skills/threejs-skills/threejs-{materials,lighting,interaction,loaders} (https://github.com/CloudAI-X/threejs-skills) · internal/skills/awesome-gamedev/{threejs-gltf-loading,camera-systems,performance-optimization} (https://github.com/gamedev-skills/awesome-gamedev-agent-skills). Output: the 3D canvas takes the same rounded-lg container, controls come from the kit, and no renderer code changes without a note.
 
 MOBBIN REFERENCES ALREADY PULLED (2026-12-02, web, judged from previews; start the new sheets from these, add to them, borrow structure only)
  Existing sheets to re-check, not redo: docs/design/mobbin/{storefront-home,product-page,bag,membership,consent}.md
@@ -156,7 +156,7 @@ SUBAGENTS (one lane = one subagent = one evidence file; define them in .claude/a
  ui-dashboard (D7, E11) — apps/admin-vite and packages/payload/src/admin on the kit
  ui-copy (D8) — COPY.md and every 04-copy.md
  ui-art (D1) — algorithmic-art motif family
- ui-docs (E19) — DESIGN_SYSTEM.md, COMPONENTS.md, skills/README.md, SKILLS.md
+ ui-docs (E19) — DESIGN_SYSTEM.md, COMPONENTS.md, internal/skills/README.md, SKILLS.md
  Reviewers: review-design (Taste Skill + audit-ai-design-slop) · review-a11y (design:accessibility-review) · review-slop (no-ai-slop) · review-semantic (verify-semantic-ui, strict) · review-perf (Callstack) · review-code (/code-review)
  Handoff file docs/evidence/ui-pass/<lane>.md: brief, sources read (file + symbol), skills ledger, changes, commands and results, screenshots, NOT VERIFIED items, open questions. A handoff with a section missing is returned, not patched.
 

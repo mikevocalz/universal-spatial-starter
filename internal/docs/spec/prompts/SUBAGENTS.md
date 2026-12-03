@@ -127,7 +127,7 @@ You are lane E20 (Quality & Device Verification) acting as reviewer. For every c
 
 ## 7. ATELIER UI consistency pass (2026-12-02)
 
-The spec is [`ATELIER_UI_CONSISTENCY.md`](ATELIER_UI_CONSISTENCY.md). Its agents are defined in `.claude/agents/`, in the §6 template format, and every definition carries the owner's two standing rules from 2026-12-02: build from the existing kit (`packages/ui`, `packages/ui/html`), extended only by the W2 kit lanes and never in a page; and no raw HTML (no lowercase JSX intrinsics, no `dangerouslySetInnerHTML`, no HTML strings, no `.html` files; raw tags only in `packages/ui/html/{dom,host,elements}.web.tsx`). Handoffs go to `docs/evidence/ui-pass/<agent>.md` with the sections the spec lists.
+The spec is [`ATELIER_UI_CONSISTENCY.md`](ATELIER_UI_CONSISTENCY.md). Its agents are defined in `internal/.claude/agents/`, in the §6 template format, and every definition carries the owner's two standing rules from 2026-12-02: build from the existing kit (`packages/ui`, `packages/ui/html`), extended only by the W2 kit lanes and never in a page; and no raw HTML (no lowercase JSX intrinsics, no `dangerouslySetInnerHTML`, no HTML strings, no `.html` files; raw tags only in `packages/ui/html/{dom,host,elements}.web.tsx`). Handoffs go to `docs/evidence/ui-pass/<agent>.md` with the sections the spec lists.
 
 | Agent | Wave | Lanes | Owns |
 |---|---|---|---|
@@ -142,7 +142,7 @@ The spec is [`ATELIER_UI_CONSISTENCY.md`](ATELIER_UI_CONSISTENCY.md). Its agents
 | `ui-dashboard` | W5 | D7, E11 | `apps/admin-vite`, `packages/payload/src/admin`, `packages/ui/admin` |
 | `ui-copy` | W6 | D8 | `docs/design/COPY.md`, every `04-copy.md` |
 | `ui-art` | W6 | D1 | Motif exports in `packages/assets` |
-| `ui-docs` | each wave | E19 | `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `skills/README.md`, `SKILLS.md` |
+| `ui-docs` | each wave | E19 | `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `internal/skills/README.md`, `SKILLS.md` |
 
 Reviewers get the diff and one skill and never review their own work: `review-design` (Taste Skill and Meng To `audit-ai-design-slop`), `review-a11y` (`design:accessibility-review`), `review-slop` (`no-ai-slop`), `review-semantic` (`verify-semantic-ui` strict), `review-perf` (Callstack), `review-code` (`/code-review`). Within this pass these names replace the §3 reviewers of the same name.
 
