@@ -131,6 +131,9 @@ module.exports = defineConfig({
     },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Square POS synchronization ledger (src/modules/square-sync). Inert until
+    // a binding exists; provider calls stay off without Sandbox credentials.
+    { resolve: "./src/modules/square-sync" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.
