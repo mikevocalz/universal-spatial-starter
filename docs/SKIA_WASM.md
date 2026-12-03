@@ -69,6 +69,8 @@ The browser imports `index.js` directly from that versioned public directory (us
 
 - [Expo web export on Chromium](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46705053976) rendered 138 Skia orbit pixels with software WebGPU and served all three 0.2.0 runtime assets successfully.
 - The same test disabled WebGPU and rendered the fallback without requesting any Skia assets.
+- On macOS, `CI=true node tooling/test-skia-expo-web.mjs` (headed Chromium 159 with the SwiftShader flags) gave the same result: 138 orbit pixels and HTTP 200 for the three `/skia-wasm/0.2.0/` assets.
+- Without `CI=true`, headless Chromium on a macOS machine with no Metal adapter falls back to SwiftShader, and the device is lost on the first frame ("A valid external Instance reference no longer exists"). The 0.1.0 runtime files fail the same way in that browser, so the cause is the browser setup, not this upgrade.
 - Physical GPUs and other browsers were not retested for 0.2.0.
 
 ## Earlier 0.1.0 evidence
