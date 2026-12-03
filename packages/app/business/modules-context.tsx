@@ -1,22 +1,18 @@
 'use client';
-
 import { createContext, useContext, type ReactNode } from 'react';
-import { BUSINESS_MODULES, type BusinessModule } from './capabilities.ts';
+import type { BusinessModule } from './capabilities.ts';
 
-/**
- * The business's enabled modules, for screens that link across modules (a
- * product page's Configure button, the Account row for Membership). The web
- * shell layout and the native root layout provide the deployment's modules.
- * Without a provider every module counts as on, the ATELIER demo; the routes
- * themselves are still denied by their own guards.
- */
-const ModulesContext = createContext<readonly BusinessModule[]>(BUSINESS_MODULES);
+// Type-only import: the registry's templates and parsing stay on the server.
+// No provider means the ATELIER default, where every module is on.
+const ModulesContext = createContext<readonly BusinessModule[] | null>(null);
 
+/** Gives shared screens the deployment's modules (web: the shell layout; native: the root layout). */
 export function BusinessModulesProvider({ modules, children }: { modules: readonly BusinessModule[]; children: ReactNode }) {
   return <ModulesContext.Provider value={modules}>{children}</ModulesContext.Provider>;
 }
 
-/** Whether this business runs `module`; hide links to a screen of a module it has off. */
+/** Whether the deployment's business has `module` on, for links into a module from a core screen. */
 export function useBusinessModule(module: BusinessModule): boolean {
-  return useContext(ModulesContext).includes(module);
+  const modules = useContext(ModulesContext);
+  return modules === null || modules.includes(module);
 }
