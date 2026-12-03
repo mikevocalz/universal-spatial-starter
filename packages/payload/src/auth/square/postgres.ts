@@ -42,7 +42,7 @@ const grantRow = z.object({
 });
 const connectionRow = z.object({
   organization_id: z.string(), merchant_id: z.string(), state: z.enum(['active', 'disconnected', 'revoked']),
-  scopes: z.array(z.string()), authorized_at: date, refreshed_at: date, expires_at: date,
+  scopes: z.array(z.string()), authorized_at: date, refreshed_at: date, expires_at: date, consent_intent_at: date,
   encrypted_token: z.string().nullable(),
 });
 const tokenSchema = z.object({
@@ -68,7 +68,7 @@ export function createSquarePostgresStore(
     return {
       organizationId: value.organization_id, merchantId: value.merchant_id, state: value.state,
       scopes: value.scopes, authorizedAt: value.authorized_at, refreshedAt: value.refreshed_at,
-      expiresAt: value.expires_at, token,
+      expiresAt: value.expires_at, consentIntentAt: value.consent_intent_at, token,
     };
   }
   async function lock(tx: SquareSql, kind: string, id: string) {
@@ -82,16 +82,16 @@ export function createSquarePostgresStore(
     const row = result.rows[0];
     return row ? decode(row, decrypt) : null;
   }
-  async function write(tx: SquareSql, value: SquareConnection) {
+  async function write(tx: SquareSql, value: SquareConnection, consentIntentAt = value.consentIntentAt ?? value.authorizedAt) {
     const encrypted = value.state === 'active' && value.token
       ? cipher.seal(JSON.stringify(value.token), binding(value.organizationId, value.merchantId)) : null;
     if ((value.state === 'active') !== (encrypted !== null) || (value.token && value.token.merchant_id !== value.merchantId)) {
       throw new Error('Invalid Square connection');
     }
     await tx.query(
-      'INSERT INTO square_merchant_connection (namespace, organization_id, merchant_id, state, encrypted_token, scopes, authorized_at, refreshed_at, expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ' +
-      'ON CONFLICT (namespace, organization_id) DO UPDATE SET merchant_id=EXCLUDED.merchant_id, state=EXCLUDED.state, encrypted_token=EXCLUDED.encrypted_token, scopes=EXCLUDED.scopes, authorized_at=EXCLUDED.authorized_at, refreshed_at=EXCLUDED.refreshed_at, expires_at=EXCLUDED.expires_at',
-      [namespace, value.organizationId, value.merchantId, value.state, encrypted, value.scopes, value.authorizedAt, value.refreshedAt, value.expiresAt],
+      'INSERT INTO square_merchant_connection (namespace, organization_id, merchant_id, state, encrypted_token, scopes, authorized_at, refreshed_at, expires_at, consent_intent_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ' +
+      'ON CONFLICT (namespace, organization_id) DO UPDATE SET merchant_id=EXCLUDED.merchant_id, state=EXCLUDED.state, encrypted_token=EXCLUDED.encrypted_token, scopes=EXCLUDED.scopes, authorized_at=EXCLUDED.authorized_at, refreshed_at=EXCLUDED.refreshed_at, expires_at=EXCLUDED.expires_at, consent_intent_at=EXCLUDED.consent_intent_at',
+      [namespace, value.organizationId, value.merchantId, value.state, encrypted, value.scopes, value.authorizedAt, value.refreshedAt, value.expiresAt, consentIntentAt],
     );
   }
   return {
@@ -121,12 +121,13 @@ export function createSquarePostgresStore(
       return { digest: row.digest, organizationId: row.organization_id, userId: row.user_id,
         sessionId: row.session_id, startedAt: row.started_at, expiresAt: row.expires_at, scopes: row.scopes };
     },
-    async connect(value) {
+    async connect(value, grantStartedAt = value.authorizedAt) {
+      if (grantStartedAt > value.authorizedAt) throw new Error('Invalid Square consent timestamps');
       await database.transaction(async (tx) => {
         await lock(tx, 'organization', value.organizationId);
         await lock(tx, 'merchant', value.merchantId);
         const current = await load(tx, value.organizationId, true, false);
-        if (current && (current.authorizedAt >= value.authorizedAt ||
+        if (current && ((current.consentIntentAt ?? current.authorizedAt) >= grantStartedAt || current.authorizedAt >= value.authorizedAt ||
           (current.state === 'active' && current.merchantId !== value.merchantId))) {
           throw new Error('Square connection changed; restart authorization');
         }
@@ -137,7 +138,7 @@ export function createSquarePostgresStore(
         if (revoked.rows.length) throw new Error('Square authorization revoked; reconnect');
         // Unique merchant constraint prevents a different organization from
         // taking the same merchant (including previously disconnected records).
-        await write(tx, value);
+        await write(tx, value, grantStartedAt);
       });
     },
     get: (organizationId) => load(database, organizationId),
@@ -156,8 +157,25 @@ export function createSquarePostgresStore(
         if (!next) return current;
         if (next.organizationId !== current.organizationId || next.merchantId !== current.merchantId ||
             next.authorizedAt.getTime() !== current.authorizedAt.getTime()) throw new Error('Cannot change Square connection identity');
-        await write(tx, next);
-        return next;
+        // Preserve the original intent watermark on ordinary token renewal.
+        const value = { ...next, consentIntentAt: current.consentIntentAt ?? current.authorizedAt };
+        await write(tx, value);
+        return value;
+      });
+    },
+    async disconnect(organizationId, revoke) {
+      await database.transaction(async (tx) => {
+        await lock(tx, 'organization', organizationId);
+        // Only merchant metadata is needed to revoke with the application
+        // secret. A missing historical AES key must never trap an active grant.
+        const current = await load(tx, organizationId, true, false);
+        if (!current || current.state !== 'active') return;
+        await revoke(current.merchantId);
+        // Use the database clock after provider success. This also invalidates
+        // callbacks that consumed their state before disconnect took the lock.
+        await tx.query("UPDATE square_merchant_connection SET state='disconnected', encrypted_token=NULL, consent_intent_at=GREATEST(consent_intent_at,clock_timestamp()) WHERE namespace=$1 AND organization_id=$2",
+          [namespace, organizationId]);
+        await tx.query('DELETE FROM square_oauth_grant WHERE namespace=$1 AND organization_id=$2 AND started_at <= (SELECT consent_intent_at FROM square_merchant_connection WHERE namespace=$1 AND organization_id=$2)', [namespace, organizationId]);
       });
     },
     async listDue(_now, refreshedBefore, expiresBefore, limit, afterOrganizationId) {
