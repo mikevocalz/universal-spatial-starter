@@ -238,7 +238,17 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     reactCompiler: true,
   },
   runtimeVersion: { policy: 'appVersion' },
-  extra: { appEnv },
+  // The deployment's business profile (docs/BUSINESS-PROFILES.md): the same
+  // BUSINESS_* settings its Payload server reads, fixed into this build.
+  extra: {
+    appEnv,
+    business: {
+      slug: process.env.BUSINESS_SLUG,
+      industry: process.env.BUSINESS_INDUSTRY,
+      enable: process.env.BUSINESS_ENABLE,
+      disable: process.env.BUSINESS_DISABLE,
+    },
+  },
   newArchEnabled: true,
 };
 
