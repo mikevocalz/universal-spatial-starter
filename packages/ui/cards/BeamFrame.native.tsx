@@ -40,7 +40,7 @@ function useLap(seconds: number, still: boolean, reverse: boolean, start: number
 export function BeamFrame({
   children, className, corner = 'bottom-right', cut = 20, borderWidth = 3,
   fill, track, beam, tail, beamB, depthColor, depth = 6,
-  variant = 'single', duration = 4, durationB = 6, still = false,
+  variant = 'single', duration = 4, durationB = 6, still = false, radius = 0,
 }: BeamFrameProps) {
   const { size, onLayout } = useLayoutSize();
   const { width, height } = size;
@@ -54,8 +54,15 @@ export function BeamFrame({
     const k = corner === 'none' ? 'all' : corner;
     const outer = cornerCutPolygon(width, height, c, k);
     const inner = cornerCutPolygon(width - borderWidth * 2, height - borderWidth * 2, insetCut(c, borderWidth), k);
+    if (radius > 0) {
+      // A radius replaces the cut: every layer is a rounded rect.
+      const rr = (x: number, y: number, w: number, h: number, r: number) =>
+        Skia.PathBuilder.Make().addRRect(Skia.RRectXY(Skia.XYWHRect(x, y, w, h), r, r)).build();
+      const ir = Math.max(0, radius - borderWidth);
+      return { outer: rr(0, 0, width, height, radius), depth: rr(depth, depth, width, height, radius), inner: rr(borderWidth, borderWidth, width - borderWidth * 2, height - borderWidth * 2, ir) };
+    }
     return { outer: polygonPath(outer), depth: polygonPath(outer, depth, depth), inner: polygonPath(inner, borderWidth, borderWidth) };
-  }, [width, height, corner, cut, borderWidth, depth]);
+  }, [width, height, corner, cut, borderWidth, depth, radius]);
 
   const lapA = useLap(duration, still, false, STILL);
   const lapB = useLap(durationB, still || variant !== 'dual', true, STILL + Math.PI);
@@ -90,7 +97,7 @@ export function BeamFrame({
         <Path path={paths.inner} color={fill} />
       </Canvas>
       {/* Computed: the inset equals the borderWidth prop. */}
-      <View className={className} style={{ margin: borderWidth }}>
+      <View className={className} style={radius > 0 ? { margin: borderWidth, borderRadius: Math.max(0, radius - borderWidth), overflow: 'hidden' } : { margin: borderWidth }}>
         {children}
       </View>
     </View>

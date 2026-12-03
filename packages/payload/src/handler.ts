@@ -1,6 +1,6 @@
 // The request handler a host mounts at `/payload-api/*` (apps/web
 // app/payload-api/[...slug]/route.ts and apps/admin-vite
-// src/routes/_payload/payload-api.$.ts, docs/evidence/W4/DECISIONS.md C1).
+// src/routes/_payload/payload-api.$.ts, docs/AUTH-CONTRACT.md).
 // Lives here, not in the app, so `payload` and the config resolve from this
 // package's dependencies and every host shares one implementation.
 //

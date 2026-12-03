@@ -99,7 +99,7 @@ export function GameScreen() {
       <View onLayout={onLayout} className="gap-4" style={{ flexDirection: split ? 'row' : 'column', alignItems: split ? 'flex-start' : 'stretch' }}>
         <View style={{ width: split ? 224 : '100%' }}>
         <Panel label="Controls">
-          <SegmentedControl tone="royal" aria-label="Interface" options={INTERFACES} value={ui} onChange={setUi} />
+          <SegmentedControl aria-label="Interface" options={INTERFACES} value={ui} onChange={setUi} />
           {ui === 'mixed' ? (
             <ActionButton tone={game.status === 'running' ? 'quiet' : 'solid'} label={primary} onPress={pressPrimary} />
           ) : (
@@ -133,7 +133,7 @@ export function GameScreen() {
           disabled={game.status !== 'running'}
           onPress={() => dispatch({ type: 'catch' })}
           style={{ aspectRatio: 1 }}
-          className="w-full max-w-[400px] items-center justify-center border border-ink-700 bg-ink-900/90 p-5 shadow-raised active:border-royal-500"
+          className="w-full max-w-[400px] items-center justify-center rounded-surface border border-ink-700 bg-ink-900/90 p-5 shadow-raised active:border-royal-500"
         >
           <View className="w-full max-w-[400px]">
             <RivePanel
@@ -157,16 +157,16 @@ export function GameScreen() {
         <Panel label="Score">
           {ui === 'mixed' ? (
             <View className="gap-3">
-              <View className="border-l-2 border-royal-400 bg-ink-950 p-4">
+              <View className="rounded-r-control border-l-2 border-royal-400 bg-ink-950 p-4">
                 <Text className="text-xs uppercase tracking-[0.14em] text-silver-500">Caught</Text>
                 <Text aria-live="polite" className="mt-1 font-display text-5xl text-silver-50">{game.score}</Text>
               </View>
               <View className="flex-row gap-3">
-                <View className="flex-1 border border-ink-700 bg-ink-950 p-3">
+                <View className="flex-1 rounded-control border border-ink-700 bg-ink-950 p-3">
                   <Text className="text-xs uppercase text-silver-500">Missed</Text>
                   <Text className="mt-1 font-display text-2xl text-silver-200">{game.misses}</Text>
                 </View>
-                <View className="flex-1 border border-ink-700 bg-ink-950 p-3">
+                <View className="flex-1 rounded-control border border-ink-700 bg-ink-950 p-3">
                   <Text className="text-xs uppercase text-silver-500">Time</Text>
                   <Text className="mt-1 font-display text-2xl text-carolina-300">{seconds}s</Text>
                 </View>

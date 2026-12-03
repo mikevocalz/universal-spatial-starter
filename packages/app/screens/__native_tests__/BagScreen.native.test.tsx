@@ -35,16 +35,18 @@ describe('BagScreen (native)', () => {
 
     for (const line of BAG_LINES) {
       expect(screen.getByText(line.title)).toBeOnTheScreen();
-      expect(screen.getByText(`${bagCopy.materialLabel}: ${line.variant}`)).toBeOnTheScreen();
+      // On the line and, for catalog materials, again on the summary's sample card.
+      expect(screen.getAllByText(line.variant).length).toBeGreaterThanOrEqual(1);
       expect(screen.getByRole('button', { name: bagCopy.removeLine(line.title) })).toBeOnTheScreen();
     }
-    // Line totals, then the subtotal and the pieces total (both $4,745).
+    // Line totals, then the subtotal, the pieces total and the checkout bar's total (all $4,745).
     expect(screen.getByText('$3,495')).toBeOnTheScreen();
     expect(screen.getByText('$1,250')).toBeOnTheScreen();
-    expect(screen.getAllByText('$4,745')).toHaveLength(2);
+    expect(screen.getAllByText('$4,745')).toHaveLength(3);
     expect(screen.getByText(bagCopy.deliveryValue)).toBeOnTheScreen();
     expect(screen.getByText(bagCopy.taxValue)).toBeOnTheScreen();
-    expect(screen.getByText(bagCopy.checkout)).toBeOnTheScreen();
+    // The summary's action and the checkout bar's (the screen width decides which one shows).
+    expect(screen.getAllByText(bagCopy.checkout)).toHaveLength(2);
   });
 
   it('says the bag did not load, and asks Medusa again on retry', async () => {

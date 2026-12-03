@@ -2,7 +2,7 @@
 // Pay when the build config enables them (apps/mobile/app.config.ts, the
 // @stripe/stripe-react-native config plugin). Card data goes from the sheet
 // to Stripe; this code never sees it.
-import { semantic } from '@acme/theme';
+import { controlShape, semantic } from '@acme/theme';
 import { PaymentSheetError, StripeProvider, useStripe } from '@stripe/stripe-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
@@ -27,7 +27,7 @@ function Sheet({ session, merchantDisplayName, returnUrl, merchantCountryCode = 
       paymentIntentClientSecret: session.clientSecret,
       returnURL: returnUrl,
       style: scheme === 'dark' ? 'alwaysDark' : 'alwaysLight',
-      appearance: { colors: nativeColors(scheme), shapes: { borderRadius: 0 } },
+      appearance: { colors: nativeColors(scheme), shapes: { ...controlShape.native } },
       ...(merchantIdentifier === undefined || merchantIdentifier === '' ? {} : { applePay: { merchantCountryCode } }),
       // testEnv stays on: this starter runs Google Pay in its test
       // environment until the owner is approved for production.

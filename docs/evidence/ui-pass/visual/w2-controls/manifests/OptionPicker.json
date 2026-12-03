@@ -1,0 +1,92 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T15:03:11.642Z",
+  "stories": [
+    {
+      "id": "ui-optionpicker--list",
+      "title": "UI/OptionPicker",
+      "name": "List",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--list--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-optionpicker--cards",
+      "title": "UI/OptionPicker",
+      "name": "Cards",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--cards--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-optionpicker--states",
+      "title": "UI/OptionPicker",
+      "name": "States",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-optionpicker--keyboard",
+      "title": "UI/OptionPicker",
+      "name": "Keyboard",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--keyboard--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-optionpicker--list",
+      "title": "UI/OptionPicker",
+      "name": "List",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--list--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-optionpicker--cards",
+      "title": "UI/OptionPicker",
+      "name": "Cards",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--cards--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-optionpicker--states",
+      "title": "UI/OptionPicker",
+      "name": "States",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-optionpicker--keyboard",
+      "title": "UI/OptionPicker",
+      "name": "Keyboard",
+      "importPath": "../../packages/ui/OptionPicker.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-optionpicker--keyboard--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T15:03:17.924Z"
+}

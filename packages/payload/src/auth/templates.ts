@@ -1,8 +1,10 @@
 // Every Better Auth mail ATELIER sends. Pure functions: input in, subject,
 // HTML and text out. The structure is NYC-MON's (packages/payload/src/auth/
-// templates.ts); the copy and colours are ATELIER's, and a rebrand edits
-// BRAND and the colour constants below. A link is always written out in the
-// text part too, for clients that show text only.
+// templates.ts); the copy and colours are ATELIER's: a rebrand edits
+// BRAND, and the colours follow `semantic` in packages/theme/tokens.ts. A
+// link is always written out in the text part too, for clients that show
+// text only.
+import { semantic } from '@acme/theme';
 import type { AuthMail } from './email.ts';
 
 /** A rendered mail without its recipient. */
@@ -11,14 +13,14 @@ export type MailContent = Omit<AuthMail, 'to'>;
 /** The store name every mail signs with. */
 export const BRAND = 'ATELIER';
 
-/* Light-scheme tokens from packages/theme/theme.css, inlined because mail
-   clients get no stylesheet import. */
-const SURFACE = '#F3F2EE'; // --color-surface
-const RAISED = '#FFFFFF'; // --color-surface-raised
-const TEXT = '#1B1E1A'; // --color-text
-const MUTED = '#585E55'; // --color-text-muted
-const CTA = '#4F6046'; // --color-cta
-const ON_CTA = '#F7F8F4'; // --color-on-cta
+/* Light-scheme tokens, inlined as values because mail clients get no
+   stylesheet import. */
+const SURFACE = semantic.surface.light;
+const RAISED = semantic['surface-raised'].light;
+const TEXT = semantic.text.light;
+const MUTED = semantic['text-muted'].light;
+const CTA = semantic.cta.light;
+const ON_CTA = semantic['on-cta'].light;
 const SANS = "Helvetica, Arial, sans-serif";
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 

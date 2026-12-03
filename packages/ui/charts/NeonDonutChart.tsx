@@ -62,7 +62,7 @@ const chart = /*#__PURE__*/ tv({
     centerLabel: 'text-xs text-silver-400',
     // No colour class: the value takes the selected segment's colour inline.
     centerValue: 'font-display text-3xl',
-    tip: 'absolute border-2 border-ink-950 bg-ink-950 px-3 py-2',
+    tip: 'absolute rounded-control border-2 border-ink-950 bg-ink-950 px-3 py-2',
     tipBand: 'absolute inset-x-0 top-0 h-1',
     tipName: 'pt-1 text-xs text-silver-300',
     tipValue: 'font-display text-lg',

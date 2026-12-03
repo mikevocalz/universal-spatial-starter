@@ -1,0 +1,3972 @@
+{
+ "storybook": "../atelier-ui-w2s-sb",
+ "width": 1024,
+ "themes": [
+  "light",
+  "dark"
+ ],
+ "startedAt": "2026-12-02T16:23:57.204Z",
+ "finishedAt": "2026-12-02T16:34:02.759Z",
+ "stories": [
+  {
+   "id": "admin-shared-datatable-host--sort-and-select",
+   "title": "Admin/Shared DataTable host",
+   "name": "Sort And Select",
+   "importPath": "../../packages/ui/DataTable.host.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/admin-shared-datatable-host--sort-and-select--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "admin-shared-datatable-host--sort-and-select",
+   "title": "Admin/Shared DataTable host",
+   "name": "Sort And Select",
+   "importPath": "../../packages/ui/DataTable.host.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/admin-shared-datatable-host--sort-and-select--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "admin-shared-datatable-host--states",
+   "title": "Admin/Shared DataTable host",
+   "name": "States",
+   "importPath": "../../packages/ui/DataTable.host.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/admin-shared-datatable-host--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "admin-shared-datatable-host--states",
+   "title": "Admin/Shared DataTable host",
+   "name": "States",
+   "importPath": "../../packages/ui/DataTable.host.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/admin-shared-datatable-host--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-all--all",
+   "title": "Cards/All",
+   "name": "All",
+   "importPath": "../../packages/ui/CardsAll.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-all--all--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-all--all",
+   "title": "Cards/All",
+   "name": "All",
+   "importPath": "../../packages/ui/CardsAll.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-all--all--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-all--states",
+   "title": "Cards/All",
+   "name": "States",
+   "importPath": "../../packages/ui/CardsAll.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-all--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-all--states",
+   "title": "Cards/All",
+   "name": "States",
+   "importPath": "../../packages/ui/CardsAll.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-all--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--neon-blade-demos",
+   "title": "Cards/Card slider",
+   "name": "NeonBlade demos",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--neon-blade-demos--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--neon-blade-demos",
+   "title": "Cards/Card slider",
+   "name": "NeonBlade demos",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--neon-blade-demos--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--onboarding-panels",
+   "title": "Cards/Card slider",
+   "name": "Onboarding Panels",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--onboarding-panels--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--onboarding-panels",
+   "title": "Cards/Card slider",
+   "name": "Onboarding Panels",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--onboarding-panels--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--playground",
+   "title": "Cards/Card slider",
+   "name": "Card Slider (NeonBlade: Card Slider)",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--playground",
+   "title": "Cards/Card slider",
+   "name": "Card Slider (NeonBlade: Card Slider)",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--progress-styles",
+   "title": "Cards/Card slider",
+   "name": "Progress Styles",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--progress-styles--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--progress-styles",
+   "title": "Cards/Card slider",
+   "name": "Progress Styles",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--progress-styles--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--states",
+   "title": "Cards/Card slider",
+   "name": "States",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "cards-card-slider--states",
+   "title": "Cards/Card slider",
+   "name": "States",
+   "importPath": "../../packages/ui/CardSlider.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/cards-card-slider--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-all-charts--all",
+   "title": "Charts/All charts",
+   "name": "All charts",
+   "importPath": "../../packages/ui/Charts.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-all-charts--all--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-all-charts--all",
+   "title": "Charts/All charts",
+   "name": "All charts",
+   "importPath": "../../packages/ui/Charts.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-all-charts--all--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-all-charts--states",
+   "title": "Charts/All charts",
+   "name": "States",
+   "importPath": "../../packages/ui/Charts.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-all-charts--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-all-charts--states",
+   "title": "Charts/All charts",
+   "name": "States",
+   "importPath": "../../packages/ui/Charts.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-all-charts--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-bar-chart--layouts",
+   "title": "Charts/Neon Bar Chart",
+   "name": "Layouts",
+   "importPath": "../../packages/ui/NeonBarChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-bar-chart--layouts--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-bar-chart--layouts",
+   "title": "Charts/Neon Bar Chart",
+   "name": "Layouts",
+   "importPath": "../../packages/ui/NeonBarChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-bar-chart--layouts--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-bar-chart--playground",
+   "title": "Charts/Neon Bar Chart",
+   "name": "Neon Bar Chart",
+   "importPath": "../../packages/ui/NeonBarChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-bar-chart--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-bar-chart--playground",
+   "title": "Charts/Neon Bar Chart",
+   "name": "Neon Bar Chart",
+   "importPath": "../../packages/ui/NeonBarChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-bar-chart--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-bar-chart--presets",
+   "title": "Charts/Neon Bar Chart",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonBarChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-bar-chart--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-bar-chart--presets",
+   "title": "Charts/Neon Bar Chart",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonBarChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-bar-chart--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-donut-chart--playground",
+   "title": "Charts/Neon Donut Chart",
+   "name": "Neon Donut Chart",
+   "importPath": "../../packages/ui/NeonDonutChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-donut-chart--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-donut-chart--playground",
+   "title": "Charts/Neon Donut Chart",
+   "name": "Neon Donut Chart",
+   "importPath": "../../packages/ui/NeonDonutChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-donut-chart--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-donut-chart--preset-colors",
+   "title": "Charts/Neon Donut Chart",
+   "name": "Preset colours",
+   "importPath": "../../packages/ui/NeonDonutChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-donut-chart--preset-colors--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-donut-chart--preset-colors",
+   "title": "Charts/Neon Donut Chart",
+   "name": "Preset colours",
+   "importPath": "../../packages/ui/NeonDonutChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-donut-chart--preset-colors--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-donut-chart--presets",
+   "title": "Charts/Neon Donut Chart",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonDonutChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-donut-chart--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-donut-chart--presets",
+   "title": "Charts/Neon Donut Chart",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonDonutChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-donut-chart--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-line-chart--dots-and-curves",
+   "title": "Charts/Neon Line Chart",
+   "name": "Dots and curves",
+   "importPath": "../../packages/ui/NeonLineChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-line-chart--dots-and-curves--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-line-chart--dots-and-curves",
+   "title": "Charts/Neon Line Chart",
+   "name": "Dots and curves",
+   "importPath": "../../packages/ui/NeonLineChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-line-chart--dots-and-curves--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-line-chart--playground",
+   "title": "Charts/Neon Line Chart",
+   "name": "Neon Line Chart",
+   "importPath": "../../packages/ui/NeonLineChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-line-chart--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-line-chart--playground",
+   "title": "Charts/Neon Line Chart",
+   "name": "Neon Line Chart",
+   "importPath": "../../packages/ui/NeonLineChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-line-chart--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-line-chart--presets",
+   "title": "Charts/Neon Line Chart",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonLineChart.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-line-chart--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-line-chart--presets",
+   "title": "Charts/Neon Line Chart",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonLineChart.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-line-chart--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-sparkline--playground",
+   "title": "Charts/Neon Sparkline",
+   "name": "Neon Sparkline",
+   "importPath": "../../packages/ui/NeonSparkline.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-sparkline--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-sparkline--playground",
+   "title": "Charts/Neon Sparkline",
+   "name": "Neon Sparkline",
+   "importPath": "../../packages/ui/NeonSparkline.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-sparkline--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-sparkline--presets",
+   "title": "Charts/Neon Sparkline",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonSparkline.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-sparkline--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-neon-sparkline--presets",
+   "title": "Charts/Neon Sparkline",
+   "name": "Presets",
+   "importPath": "../../packages/ui/NeonSparkline.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-neon-sparkline--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--page-surface",
+   "title": "Charts/Stat Card",
+   "name": "Page Surface",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--page-surface--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--page-surface",
+   "title": "Charts/Stat Card",
+   "name": "Page Surface",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--page-surface--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--playground",
+   "title": "Charts/Stat Card",
+   "name": "Stat Card",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--playground",
+   "title": "Charts/Stat Card",
+   "name": "Stat Card",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--presets",
+   "title": "Charts/Stat Card",
+   "name": "Presets",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--presets",
+   "title": "Charts/Stat Card",
+   "name": "Presets",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--states",
+   "title": "Charts/Stat Card",
+   "name": "States",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "charts-stat-card--states",
+   "title": "Charts/Stat Card",
+   "name": "States",
+   "importPath": "../../packages/ui/StatCard.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/charts-stat-card--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "elements-timeline--alternate",
+   "title": "Elements/Timeline",
+   "name": "Alternate",
+   "importPath": "../../packages/ui/Timeline.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/elements-timeline--alternate--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "elements-timeline--alternate",
+   "title": "Elements/Timeline",
+   "name": "Alternate",
+   "importPath": "../../packages/ui/Timeline.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/elements-timeline--alternate--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "elements-timeline--playground",
+   "title": "Elements/Timeline",
+   "name": "Playground",
+   "importPath": "../../packages/ui/Timeline.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/elements-timeline--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "elements-timeline--playground",
+   "title": "Elements/Timeline",
+   "name": "Playground",
+   "importPath": "../../packages/ui/Timeline.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/elements-timeline--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "elements-timeline--presets",
+   "title": "Elements/Timeline",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Timeline.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/elements-timeline--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "elements-timeline--presets",
+   "title": "Elements/Timeline",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Timeline.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/elements-timeline--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "layout-divider--states",
+   "title": "Layout/Divider",
+   "name": "States",
+   "importPath": "../../packages/ui/Divider.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/layout-divider--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "layout-divider--states",
+   "title": "Layout/Divider",
+   "name": "States",
+   "importPath": "../../packages/ui/Divider.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/layout-divider--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "layout-sceneframe--states",
+   "title": "Layout/SceneFrame",
+   "name": "States",
+   "importPath": "../../packages/ui/SceneFrame.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/layout-sceneframe--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "layout-sceneframe--states",
+   "title": "Layout/SceneFrame",
+   "name": "States",
+   "importPath": "../../packages/ui/SceneFrame.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/layout-sceneframe--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--azure",
+   "title": "Progress/All",
+   "name": "Azure",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--azure--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--azure",
+   "title": "Progress/All",
+   "name": "Azure",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--azure--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--clay",
+   "title": "Progress/All",
+   "name": "Clay",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--clay--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--clay",
+   "title": "Progress/All",
+   "name": "Clay",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--clay--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--cobalt",
+   "title": "Progress/All",
+   "name": "Cobalt",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--cobalt--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--cobalt",
+   "title": "Progress/All",
+   "name": "Cobalt",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--cobalt--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--showcase",
+   "title": "Progress/All",
+   "name": "Showcase",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--showcase--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--showcase",
+   "title": "Progress/All",
+   "name": "Showcase",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--showcase--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--states",
+   "title": "Progress/All",
+   "name": "States",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-all--states",
+   "title": "Progress/All",
+   "name": "States",
+   "importPath": "../../packages/ui/Progress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-all--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-arrow-loader--playground",
+   "title": "Progress/Arrow loader",
+   "name": "Playground",
+   "importPath": "../../packages/ui/ArrowLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-arrow-loader--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-arrow-loader--playground",
+   "title": "Progress/Arrow loader",
+   "name": "Playground",
+   "importPath": "../../packages/ui/ArrowLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-arrow-loader--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-arrow-loader--presets",
+   "title": "Progress/Arrow loader",
+   "name": "Presets",
+   "importPath": "../../packages/ui/ArrowLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-arrow-loader--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-arrow-loader--presets",
+   "title": "Progress/Arrow loader",
+   "name": "Presets",
+   "importPath": "../../packages/ui/ArrowLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-arrow-loader--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-arrow-loader--with-value",
+   "title": "Progress/Arrow loader",
+   "name": "With Value",
+   "importPath": "../../packages/ui/ArrowLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-arrow-loader--with-value--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-arrow-loader--with-value",
+   "title": "Progress/Arrow loader",
+   "name": "With Value",
+   "importPath": "../../packages/ui/ArrowLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-arrow-loader--with-value--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-circular-progress--indeterminate",
+   "title": "Progress/Circular progress",
+   "name": "Indeterminate",
+   "importPath": "../../packages/ui/CircularProgress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-circular-progress--indeterminate--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-circular-progress--indeterminate",
+   "title": "Progress/Circular progress",
+   "name": "Indeterminate",
+   "importPath": "../../packages/ui/CircularProgress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-circular-progress--indeterminate--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-circular-progress--playground",
+   "title": "Progress/Circular progress",
+   "name": "Playground",
+   "importPath": "../../packages/ui/CircularProgress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-circular-progress--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-circular-progress--playground",
+   "title": "Progress/Circular progress",
+   "name": "Playground",
+   "importPath": "../../packages/ui/CircularProgress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-circular-progress--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-circular-progress--presets",
+   "title": "Progress/Circular progress",
+   "name": "Presets",
+   "importPath": "../../packages/ui/CircularProgress.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-circular-progress--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-circular-progress--presets",
+   "title": "Progress/Circular progress",
+   "name": "Presets",
+   "importPath": "../../packages/ui/CircularProgress.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-circular-progress--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--indeterminate",
+   "title": "Progress/Progress bar",
+   "name": "Indeterminate",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--indeterminate--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--indeterminate",
+   "title": "Progress/Progress bar",
+   "name": "Indeterminate",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--indeterminate--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--meter",
+   "title": "Progress/Progress bar",
+   "name": "Meter",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--meter--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--meter",
+   "title": "Progress/Progress bar",
+   "name": "Meter",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--meter--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--playground",
+   "title": "Progress/Progress bar",
+   "name": "Playground",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--playground",
+   "title": "Progress/Progress bar",
+   "name": "Playground",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--presets",
+   "title": "Progress/Progress bar",
+   "name": "Presets",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-progress-bar--presets",
+   "title": "Progress/Progress bar",
+   "name": "Presets",
+   "importPath": "../../packages/ui/ProgressBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-progress-bar--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-rooftop-loader--playground",
+   "title": "Progress/Rooftop loader",
+   "name": "Playground",
+   "importPath": "../../packages/ui/TurbineLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-rooftop-loader--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-rooftop-loader--playground",
+   "title": "Progress/Rooftop loader",
+   "name": "Playground",
+   "importPath": "../../packages/ui/TurbineLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-rooftop-loader--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-rooftop-loader--presets",
+   "title": "Progress/Rooftop loader",
+   "name": "Presets",
+   "importPath": "../../packages/ui/TurbineLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-rooftop-loader--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-rooftop-loader--presets",
+   "title": "Progress/Rooftop loader",
+   "name": "Presets",
+   "importPath": "../../packages/ui/TurbineLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-rooftop-loader--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-rooftop-loader--with-value",
+   "title": "Progress/Rooftop loader",
+   "name": "With Value",
+   "importPath": "../../packages/ui/TurbineLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-rooftop-loader--with-value--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-rooftop-loader--with-value",
+   "title": "Progress/Rooftop loader",
+   "name": "With Value",
+   "importPath": "../../packages/ui/TurbineLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-rooftop-loader--with-value--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-window-loader--playground",
+   "title": "Progress/Window loader",
+   "name": "Playground",
+   "importPath": "../../packages/ui/RainLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-window-loader--playground--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-window-loader--playground",
+   "title": "Progress/Window loader",
+   "name": "Playground",
+   "importPath": "../../packages/ui/RainLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-window-loader--playground--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-window-loader--presets",
+   "title": "Progress/Window loader",
+   "name": "Presets",
+   "importPath": "../../packages/ui/RainLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-window-loader--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-window-loader--presets",
+   "title": "Progress/Window loader",
+   "name": "Presets",
+   "importPath": "../../packages/ui/RainLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-window-loader--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-window-loader--with-value",
+   "title": "Progress/Window loader",
+   "name": "With Value",
+   "importPath": "../../packages/ui/RainLoader.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-window-loader--with-value--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "progress-window-loader--with-value",
+   "title": "Progress/Window loader",
+   "name": "With Value",
+   "importPath": "../../packages/ui/RainLoader.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/progress-window-loader--with-value--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--default",
+   "title": "UI/AudioPlayer",
+   "name": "Default",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--default",
+   "title": "UI/AudioPlayer",
+   "name": "Default",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--presets",
+   "title": "UI/AudioPlayer",
+   "name": "Presets",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--presets",
+   "title": "UI/AudioPlayer",
+   "name": "Presets",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--recorder-on-web",
+   "title": "UI/AudioPlayer",
+   "name": "Recorder On Web",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--recorder-on-web--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--recorder-on-web",
+   "title": "UI/AudioPlayer",
+   "name": "Recorder On Web",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--recorder-on-web--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--unreadable",
+   "title": "UI/AudioPlayer",
+   "name": "Unreadable",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--unreadable--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--unreadable",
+   "title": "UI/AudioPlayer",
+   "name": "Unreadable",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--unreadable--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--with-levels",
+   "title": "UI/AudioPlayer",
+   "name": "With Levels",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--with-levels--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-audioplayer--with-levels",
+   "title": "UI/AudioPlayer",
+   "name": "With Levels",
+   "importPath": "../../packages/ui/AudioPlayer.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-audioplayer--with-levels--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--default",
+   "title": "UI/Avatar",
+   "name": "Default",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--default",
+   "title": "UI/Avatar",
+   "name": "Default",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--labs",
+   "title": "UI/Avatar",
+   "name": "Labs",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--labs--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--labs",
+   "title": "UI/Avatar",
+   "name": "Labs",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--labs--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--states",
+   "title": "UI/Avatar",
+   "name": "States",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--states",
+   "title": "UI/Avatar",
+   "name": "States",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--user-list",
+   "title": "UI/Avatar",
+   "name": "User List",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--user-list--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--user-list",
+   "title": "UI/Avatar",
+   "name": "User List",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--user-list--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--with-image",
+   "title": "UI/Avatar",
+   "name": "With Image",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--with-image--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-avatar--with-image",
+   "title": "UI/Avatar",
+   "name": "With Image",
+   "importPath": "../../packages/ui/Avatar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-avatar--with-image--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--danger",
+   "title": "UI/Banner",
+   "name": "Danger",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--danger--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--danger",
+   "title": "UI/Banner",
+   "name": "Danger",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--danger--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--info",
+   "title": "UI/Banner",
+   "name": "Info",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--info--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--info",
+   "title": "UI/Banner",
+   "name": "Info",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--info--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--states",
+   "title": "UI/Banner",
+   "name": "States",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--states",
+   "title": "UI/Banner",
+   "name": "States",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--with-action",
+   "title": "UI/Banner",
+   "name": "With Action",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--with-action--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-banner--with-action",
+   "title": "UI/Banner",
+   "name": "With Action",
+   "importPath": "../../packages/ui/Banner.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-banner--with-action--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bentogrid--states",
+   "title": "UI/BentoGrid",
+   "name": "States",
+   "importPath": "../../packages/ui/BentoGrid.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bentogrid--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bentogrid--states",
+   "title": "UI/BentoGrid",
+   "name": "States",
+   "importPath": "../../packages/ui/BentoGrid.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bentogrid--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--open",
+   "title": "UI/BottomSheet",
+   "name": "Open",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--open--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--open",
+   "title": "UI/BottomSheet",
+   "name": "Open",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--open--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--presets",
+   "title": "UI/BottomSheet",
+   "name": "Presets",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--presets",
+   "title": "UI/BottomSheet",
+   "name": "Presets",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--states",
+   "title": "UI/BottomSheet",
+   "name": "States",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--states",
+   "title": "UI/BottomSheet",
+   "name": "States",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--surface",
+   "title": "UI/BottomSheet",
+   "name": "Surface",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--surface--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--surface",
+   "title": "UI/BottomSheet",
+   "name": "Surface",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--surface--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--surface-without-title",
+   "title": "UI/BottomSheet",
+   "name": "Surface Without Title",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--surface-without-title--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--surface-without-title",
+   "title": "UI/BottomSheet",
+   "name": "Surface Without Title",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--surface-without-title--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--system-scheme",
+   "title": "UI/BottomSheet",
+   "name": "System Scheme",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--system-scheme--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-bottomsheet--system-scheme",
+   "title": "UI/BottomSheet",
+   "name": "System Scheme",
+   "importPath": "../../packages/ui/BottomSheet.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-bottomsheet--system-scheme--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--default",
+   "title": "UI/Card",
+   "name": "Default",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--default",
+   "title": "UI/Card",
+   "name": "Default",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--labs-night",
+   "title": "UI/Card",
+   "name": "Labs Night",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--labs-night--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--labs-night",
+   "title": "UI/Card",
+   "name": "Labs Night",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--labs-night--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--page-surface",
+   "title": "UI/Card",
+   "name": "Page Surface",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--page-surface--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--page-surface",
+   "title": "UI/Card",
+   "name": "Page Surface",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--page-surface--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--states",
+   "title": "UI/Card",
+   "name": "States",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-card--states",
+   "title": "UI/Card",
+   "name": "States",
+   "importPath": "../../packages/ui/Card.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-card--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--all-passing",
+   "title": "UI/Checklist",
+   "name": "All Passing",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--all-passing--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--all-passing",
+   "title": "UI/Checklist",
+   "name": "All Passing",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--all-passing--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--one-failing",
+   "title": "UI/Checklist",
+   "name": "One Failing",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--one-failing--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--one-failing",
+   "title": "UI/Checklist",
+   "name": "One Failing",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--one-failing--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--states",
+   "title": "UI/Checklist",
+   "name": "States",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--states",
+   "title": "UI/Checklist",
+   "name": "States",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--unavailable",
+   "title": "UI/Checklist",
+   "name": "Unavailable",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--unavailable--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-checklist--unavailable",
+   "title": "UI/Checklist",
+   "name": "Unavailable",
+   "importPath": "../../packages/ui/Checklist.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-checklist--unavailable--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-collapsible--presets",
+   "title": "UI/Collapsible",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Collapsible.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-collapsible--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-collapsible--presets",
+   "title": "UI/Collapsible",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Collapsible.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-collapsible--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-collapsible--states",
+   "title": "UI/Collapsible",
+   "name": "States",
+   "importPath": "../../packages/ui/Collapsible.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-collapsible--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-collapsible--states",
+   "title": "UI/Collapsible",
+   "name": "States",
+   "importPath": "../../packages/ui/Collapsible.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-collapsible--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--delete-room-project",
+   "title": "UI/ConfirmDestructive",
+   "name": "Delete Room Project",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--delete-room-project--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--delete-room-project",
+   "title": "UI/ConfirmDestructive",
+   "name": "Delete Room Project",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--delete-room-project--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--inline-error",
+   "title": "UI/ConfirmDestructive",
+   "name": "Inline Error",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--inline-error--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--inline-error",
+   "title": "UI/ConfirmDestructive",
+   "name": "Inline Error",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--inline-error--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--pending-state",
+   "title": "UI/ConfirmDestructive",
+   "name": "Pending State",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--pending-state--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--pending-state",
+   "title": "UI/ConfirmDestructive",
+   "name": "Pending State",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--pending-state--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--schedule-deletion",
+   "title": "UI/ConfirmDestructive",
+   "name": "Schedule Deletion",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--schedule-deletion--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-confirmdestructive--schedule-deletion",
+   "title": "UI/ConfirmDestructive",
+   "name": "Schedule Deletion",
+   "importPath": "../../packages/ui/ConfirmDestructive.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-confirmdestructive--schedule-deletion--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--empty-and-error",
+   "title": "UI/DataTable",
+   "name": "Empty And Error",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--empty-and-error--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--empty-and-error",
+   "title": "UI/DataTable",
+   "name": "Empty And Error",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--empty-and-error--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--labs-square-shell",
+   "title": "UI/DataTable",
+   "name": "Labs Square Shell",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--labs-square-shell--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--labs-square-shell",
+   "title": "UI/DataTable",
+   "name": "Labs Square Shell",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--labs-square-shell--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--loading",
+   "title": "UI/DataTable",
+   "name": "Loading",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--loading--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--loading",
+   "title": "UI/DataTable",
+   "name": "Loading",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--loading--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--neon",
+   "title": "UI/DataTable",
+   "name": "Neon",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--neon--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--neon",
+   "title": "UI/DataTable",
+   "name": "Neon",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--neon--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--page-surface",
+   "title": "UI/DataTable",
+   "name": "Page Surface",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--page-surface--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--page-surface",
+   "title": "UI/DataTable",
+   "name": "Page Surface",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--page-surface--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--page-surface-night",
+   "title": "UI/DataTable",
+   "name": "Page Surface Night",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--page-surface-night--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--page-surface-night",
+   "title": "UI/DataTable",
+   "name": "Page Surface Night",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--page-surface-night--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--priority-columns",
+   "title": "UI/DataTable",
+   "name": "Priority Columns",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--priority-columns--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--priority-columns",
+   "title": "UI/DataTable",
+   "name": "Priority Columns",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--priority-columns--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--record-rows",
+   "title": "UI/DataTable",
+   "name": "Record Rows",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--record-rows--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--record-rows",
+   "title": "UI/DataTable",
+   "name": "Record Rows",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--record-rows--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--row-links",
+   "title": "UI/DataTable",
+   "name": "Row Links",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--row-links--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--row-links",
+   "title": "UI/DataTable",
+   "name": "Row Links",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--row-links--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--selection",
+   "title": "UI/DataTable",
+   "name": "Selection",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--selection--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--selection",
+   "title": "UI/DataTable",
+   "name": "Selection",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--selection--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--server-sort",
+   "title": "UI/DataTable",
+   "name": "Server Sort",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--server-sort--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--server-sort",
+   "title": "UI/DataTable",
+   "name": "Server Sort",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--server-sort--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--sortable",
+   "title": "UI/DataTable",
+   "name": "Sortable",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--sortable--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--sortable",
+   "title": "UI/DataTable",
+   "name": "Sortable",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--sortable--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--states",
+   "title": "UI/DataTable",
+   "name": "States",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-datatable--states",
+   "title": "UI/DataTable",
+   "name": "States",
+   "importPath": "../../packages/ui/DataTable.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-datatable--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--labs-neon",
+   "title": "UI/Dialog",
+   "name": "Labs: neon facade (NeonBlade: Neon Modal)",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--labs-neon--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--labs-neon",
+   "title": "UI/Dialog",
+   "name": "Labs: neon facade (NeonBlade: Neon Modal)",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--labs-neon--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--modal-round-trip",
+   "title": "UI/Dialog",
+   "name": "Modal Round Trip",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--modal-round-trip--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--modal-round-trip",
+   "title": "UI/Dialog",
+   "name": "Modal Round Trip",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--modal-round-trip--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--open",
+   "title": "UI/Dialog",
+   "name": "Open",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--open--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--open",
+   "title": "UI/Dialog",
+   "name": "Open",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--open--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--states",
+   "title": "UI/Dialog",
+   "name": "States",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--states",
+   "title": "UI/Dialog",
+   "name": "States",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--surface",
+   "title": "UI/Dialog",
+   "name": "Surface",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--surface--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--surface",
+   "title": "UI/Dialog",
+   "name": "Surface",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--surface--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--surface-without-actions",
+   "title": "UI/Dialog",
+   "name": "Surface Without Actions",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--surface-without-actions--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dialog--surface-without-actions",
+   "title": "UI/Dialog",
+   "name": "Surface Without Actions",
+   "importPath": "../../packages/ui/Dialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dialog--surface-without-actions--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--basic",
+   "title": "UI/DropZone",
+   "name": "Basic",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--basic--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--basic",
+   "title": "UI/DropZone",
+   "name": "Basic",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--basic--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--custom-content",
+   "title": "UI/DropZone",
+   "name": "Custom Content",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--custom-content--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--custom-content",
+   "title": "UI/DropZone",
+   "name": "Custom Content",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--custom-content--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--presets",
+   "title": "UI/DropZone",
+   "name": "Presets",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--presets",
+   "title": "UI/DropZone",
+   "name": "Presets",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--states",
+   "title": "UI/DropZone",
+   "name": "States",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-dropzone--states",
+   "title": "UI/DropZone",
+   "name": "States",
+   "importPath": "../../packages/ui/DropZone.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-dropzone--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-editorialcard--states",
+   "title": "UI/EditorialCard",
+   "name": "States",
+   "importPath": "../../packages/ui/EditorialCard.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-editorialcard--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-editorialcard--states",
+   "title": "UI/EditorialCard",
+   "name": "States",
+   "importPath": "../../packages/ui/EditorialCard.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-editorialcard--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--basic",
+   "title": "UI/EmptyState",
+   "name": "Basic",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--basic--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--basic",
+   "title": "UI/EmptyState",
+   "name": "Basic",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--basic--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--presets",
+   "title": "UI/EmptyState",
+   "name": "Presets",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--presets",
+   "title": "UI/EmptyState",
+   "name": "Presets",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--states",
+   "title": "UI/EmptyState",
+   "name": "States",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--states",
+   "title": "UI/EmptyState",
+   "name": "States",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--with-action",
+   "title": "UI/EmptyState",
+   "name": "With Action",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-action--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--with-action",
+   "title": "UI/EmptyState",
+   "name": "With Action",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-action--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--with-illustration",
+   "title": "UI/EmptyState",
+   "name": "With Illustration",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-illustration--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--with-illustration",
+   "title": "UI/EmptyState",
+   "name": "With Illustration",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-illustration--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--with-scheme-art",
+   "title": "UI/EmptyState",
+   "name": "With Scheme Art",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-scheme-art--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--with-scheme-art",
+   "title": "UI/EmptyState",
+   "name": "With Scheme Art",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--with-scheme-art--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--without-illustration",
+   "title": "UI/EmptyState",
+   "name": "Without Illustration",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--without-illustration--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-emptystate--without-illustration",
+   "title": "UI/EmptyState",
+   "name": "Without Illustration",
+   "importPath": "../../packages/ui/EmptyState.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-emptystate--without-illustration--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-errormessage--collapses-when-empty",
+   "title": "UI/ErrorMessage",
+   "name": "Collapses When Empty",
+   "importPath": "../../packages/ui/ErrorMessage.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-errormessage--collapses-when-empty--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-errormessage--collapses-when-empty",
+   "title": "UI/ErrorMessage",
+   "name": "Collapses When Empty",
+   "importPath": "../../packages/ui/ErrorMessage.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-errormessage--collapses-when-empty--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-errormessage--states",
+   "title": "UI/ErrorMessage",
+   "name": "States",
+   "importPath": "../../packages/ui/ErrorMessage.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-errormessage--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-errormessage--states",
+   "title": "UI/ErrorMessage",
+   "name": "States",
+   "importPath": "../../packages/ui/ErrorMessage.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-errormessage--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-errormessage--visible",
+   "title": "UI/ErrorMessage",
+   "name": "Visible",
+   "importPath": "../../packages/ui/ErrorMessage.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-errormessage--visible--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-errormessage--visible",
+   "title": "UI/ErrorMessage",
+   "name": "Visible",
+   "importPath": "../../packages/ui/ErrorMessage.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-errormessage--visible--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--fill",
+   "title": "UI/Image",
+   "name": "Fill",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--fill--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--fill",
+   "title": "UI/Image",
+   "name": "Fill",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--fill--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--presets",
+   "title": "UI/Image",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--presets",
+   "title": "UI/Image",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--scheme-art",
+   "title": "UI/Image",
+   "name": "Scheme Art",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--scheme-art--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--scheme-art",
+   "title": "UI/Image",
+   "name": "Scheme Art",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--scheme-art--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--states",
+   "title": "UI/Image",
+   "name": "States",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-image--states",
+   "title": "UI/Image",
+   "name": "States",
+   "importPath": "../../packages/ui/Image.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-image--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--default",
+   "title": "UI/KeyValueList",
+   "name": "Default",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--default",
+   "title": "UI/KeyValueList",
+   "name": "Default",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--states",
+   "title": "UI/KeyValueList",
+   "name": "States",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--states",
+   "title": "UI/KeyValueList",
+   "name": "States",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--todo-canon",
+   "title": "UI/KeyValueList",
+   "name": "Todo Canon",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--todo-canon--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--todo-canon",
+   "title": "UI/KeyValueList",
+   "name": "Todo Canon",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--todo-canon--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--two-columns",
+   "title": "UI/KeyValueList",
+   "name": "Two Columns",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--two-columns--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--two-columns",
+   "title": "UI/KeyValueList",
+   "name": "Two Columns",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--two-columns--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--with-actions",
+   "title": "UI/KeyValueList",
+   "name": "With Actions",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--with-actions--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-keyvaluelist--with-actions",
+   "title": "UI/KeyValueList",
+   "name": "With Actions",
+   "importPath": "../../packages/ui/KeyValueList.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-keyvaluelist--with-actions--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-lightbox--gallery",
+   "title": "UI/Lightbox",
+   "name": "Gallery",
+   "importPath": "../../packages/ui/Lightbox.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-lightbox--gallery--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-lightbox--gallery",
+   "title": "UI/Lightbox",
+   "name": "Gallery",
+   "importPath": "../../packages/ui/Lightbox.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-lightbox--gallery--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-lightbox--open",
+   "title": "UI/Lightbox",
+   "name": "Open",
+   "importPath": "../../packages/ui/Lightbox.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-lightbox--open--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-lightbox--open",
+   "title": "UI/Lightbox",
+   "name": "Open",
+   "importPath": "../../packages/ui/Lightbox.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-lightbox--open--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-lightbox--single-image",
+   "title": "UI/Lightbox",
+   "name": "Single Image",
+   "importPath": "../../packages/ui/Lightbox.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-lightbox--single-image--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-lightbox--single-image",
+   "title": "UI/Lightbox",
+   "name": "Single Image",
+   "importPath": "../../packages/ui/Lightbox.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-lightbox--single-image--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--navigation",
+   "title": "UI/List",
+   "name": "Navigation",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--navigation--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--navigation",
+   "title": "UI/List",
+   "name": "Navigation",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--navigation--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--plain-rows",
+   "title": "UI/List",
+   "name": "Plain Rows",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--plain-rows--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--plain-rows",
+   "title": "UI/List",
+   "name": "Plain Rows",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--plain-rows--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--presets",
+   "title": "UI/List",
+   "name": "Presets",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--presets",
+   "title": "UI/List",
+   "name": "Presets",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--roster",
+   "title": "UI/List",
+   "name": "Roster",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--roster--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--roster",
+   "title": "UI/List",
+   "name": "Roster",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--roster--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--states",
+   "title": "UI/List",
+   "name": "States",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-list--states",
+   "title": "UI/List",
+   "name": "States",
+   "importPath": "../../packages/ui/List.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-list--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-loadingskeleton--presets",
+   "title": "UI/LoadingSkeleton",
+   "name": "Presets",
+   "importPath": "../../packages/ui/LoadingSkeleton.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-loadingskeleton--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-loadingskeleton--presets",
+   "title": "UI/LoadingSkeleton",
+   "name": "Presets",
+   "importPath": "../../packages/ui/LoadingSkeleton.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-loadingskeleton--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-loadingskeleton--states",
+   "title": "UI/LoadingSkeleton",
+   "name": "States",
+   "importPath": "../../packages/ui/LoadingSkeleton.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-loadingskeleton--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-loadingskeleton--states",
+   "title": "UI/LoadingSkeleton",
+   "name": "States",
+   "importPath": "../../packages/ui/LoadingSkeleton.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-loadingskeleton--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-loadingskeleton--variants",
+   "title": "UI/LoadingSkeleton",
+   "name": "Variants",
+   "importPath": "../../packages/ui/LoadingSkeleton.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-loadingskeleton--variants--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-loadingskeleton--variants",
+   "title": "UI/LoadingSkeleton",
+   "name": "Variants",
+   "importPath": "../../packages/ui/LoadingSkeleton.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-loadingskeleton--variants--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--long-value",
+   "title": "UI/MaskedValue",
+   "name": "Long Value",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--long-value--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--long-value",
+   "title": "UI/MaskedValue",
+   "name": "Long Value",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--long-value--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--masked",
+   "title": "UI/MaskedValue",
+   "name": "Masked",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--masked--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--masked",
+   "title": "UI/MaskedValue",
+   "name": "Masked",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--masked--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--revealed",
+   "title": "UI/MaskedValue",
+   "name": "Revealed",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--revealed--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--revealed",
+   "title": "UI/MaskedValue",
+   "name": "Revealed",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--revealed--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--states",
+   "title": "UI/MaskedValue",
+   "name": "States",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-maskedvalue--states",
+   "title": "UI/MaskedValue",
+   "name": "States",
+   "importPath": "../../packages/ui/MaskedValue.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-maskedvalue--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--default",
+   "title": "UI/Menu",
+   "name": "Default",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--default",
+   "title": "UI/Menu",
+   "name": "Default",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--focus",
+   "title": "UI/Menu",
+   "name": "Focus",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--focus--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--focus",
+   "title": "UI/Menu",
+   "name": "Focus",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--focus--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--open",
+   "title": "UI/Menu",
+   "name": "Open",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--open--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--open",
+   "title": "UI/Menu",
+   "name": "Open",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--open--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--with-title",
+   "title": "UI/Menu",
+   "name": "With Title",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--with-title--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-menu--with-title",
+   "title": "UI/Menu",
+   "name": "With Title",
+   "importPath": "../../packages/ui/Menu.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-menu--with-title--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--dark",
+   "title": "UI/NotificationPreview",
+   "name": "Dark",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--dark--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--dark",
+   "title": "UI/NotificationPreview",
+   "name": "Dark",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--dark--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--default",
+   "title": "UI/NotificationPreview",
+   "name": "Default",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--default",
+   "title": "UI/NotificationPreview",
+   "name": "Default",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--long-body",
+   "title": "UI/NotificationPreview",
+   "name": "Long Body",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--long-body--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--long-body",
+   "title": "UI/NotificationPreview",
+   "name": "Long Body",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--long-body--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--states",
+   "title": "UI/NotificationPreview",
+   "name": "States",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-notificationpreview--states",
+   "title": "UI/NotificationPreview",
+   "name": "States",
+   "importPath": "../../packages/ui/NotificationPreview.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-notificationpreview--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--compact",
+   "title": "UI/Pagination",
+   "name": "Compact",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--compact--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--compact",
+   "title": "UI/Pagination",
+   "name": "Compact",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--compact--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--default",
+   "title": "UI/Pagination",
+   "name": "Default",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--default",
+   "title": "UI/Pagination",
+   "name": "Default",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--first-page",
+   "title": "UI/Pagination",
+   "name": "First Page",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--first-page--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--first-page",
+   "title": "UI/Pagination",
+   "name": "First Page",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--first-page--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--last-page",
+   "title": "UI/Pagination",
+   "name": "Last Page",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--last-page--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--last-page",
+   "title": "UI/Pagination",
+   "name": "Last Page",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--last-page--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--states",
+   "title": "UI/Pagination",
+   "name": "States",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-pagination--states",
+   "title": "UI/Pagination",
+   "name": "States",
+   "importPath": "../../packages/ui/Pagination.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-pagination--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-photo--states",
+   "title": "UI/Photo",
+   "name": "States",
+   "importPath": "../../packages/ui/Photo.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-photo--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-photo--states",
+   "title": "UI/Photo",
+   "name": "States",
+   "importPath": "../../packages/ui/Photo.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-photo--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-responsivedialog--compact",
+   "title": "UI/ResponsiveDialog",
+   "name": "Compact",
+   "importPath": "../../packages/ui/ResponsiveDialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-responsivedialog--compact--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-responsivedialog--compact",
+   "title": "UI/ResponsiveDialog",
+   "name": "Compact",
+   "importPath": "../../packages/ui/ResponsiveDialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-responsivedialog--compact--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-responsivedialog--desktop",
+   "title": "UI/ResponsiveDialog",
+   "name": "Desktop",
+   "importPath": "../../packages/ui/ResponsiveDialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-responsivedialog--desktop--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-responsivedialog--desktop",
+   "title": "UI/ResponsiveDialog",
+   "name": "Desktop",
+   "importPath": "../../packages/ui/ResponsiveDialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-responsivedialog--desktop--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-responsivedialog--tabletop-fold",
+   "title": "UI/ResponsiveDialog",
+   "name": "Tabletop Fold",
+   "importPath": "../../packages/ui/ResponsiveDialog.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-responsivedialog--tabletop-fold--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-responsivedialog--tabletop-fold",
+   "title": "UI/ResponsiveDialog",
+   "name": "Tabletop Fold",
+   "importPath": "../../packages/ui/ResponsiveDialog.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-responsivedialog--tabletop-fold--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusdot--states",
+   "title": "UI/StatusDot",
+   "name": "States",
+   "importPath": "../../packages/ui/StatusDot.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusdot--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusdot--states",
+   "title": "UI/StatusDot",
+   "name": "States",
+   "importPath": "../../packages/ui/StatusDot.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusdot--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--both",
+   "title": "UI/StatusRow",
+   "name": "Both",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--both--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--both",
+   "title": "UI/StatusRow",
+   "name": "Both",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--both--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--focus",
+   "title": "UI/StatusRow",
+   "name": "Focus",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--focus--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--focus",
+   "title": "UI/StatusRow",
+   "name": "Focus",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--focus--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--offline",
+   "title": "UI/StatusRow",
+   "name": "Offline",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--offline--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--offline",
+   "title": "UI/StatusRow",
+   "name": "Offline",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--offline--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--pending",
+   "title": "UI/StatusRow",
+   "name": "Pending",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--pending--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--pending",
+   "title": "UI/StatusRow",
+   "name": "Pending",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--pending--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--states",
+   "title": "UI/StatusRow",
+   "name": "States",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--states",
+   "title": "UI/StatusRow",
+   "name": "States",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--with-action",
+   "title": "UI/StatusRow",
+   "name": "With Action",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--with-action--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-statusrow--with-action",
+   "title": "UI/StatusRow",
+   "name": "With Action",
+   "importPath": "../../packages/ui/StatusRow.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-statusrow--with-action--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--default",
+   "title": "UI/TabBar",
+   "name": "Default",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--default",
+   "title": "UI/TabBar",
+   "name": "Default",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--emphasized-center",
+   "title": "UI/TabBar",
+   "name": "Emphasized Center",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--emphasized-center--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--emphasized-center",
+   "title": "UI/TabBar",
+   "name": "Emphasized Center",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--emphasized-center--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--navigation",
+   "title": "UI/TabBar",
+   "name": "Navigation",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--navigation--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--navigation",
+   "title": "UI/TabBar",
+   "name": "Navigation",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--navigation--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--presets",
+   "title": "UI/TabBar",
+   "name": "Presets",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--presets",
+   "title": "UI/TabBar",
+   "name": "Presets",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--second-tab-active",
+   "title": "UI/TabBar",
+   "name": "Second Tab Active",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--second-tab-active--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--second-tab-active",
+   "title": "UI/TabBar",
+   "name": "Second Tab Active",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--second-tab-active--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--states",
+   "title": "UI/TabBar",
+   "name": "States",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbar--states",
+   "title": "UI/TabBar",
+   "name": "States",
+   "importPath": "../../packages/ui/TabBar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbar--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--accent-tone",
+   "title": "UI/TabBarAccessory",
+   "name": "Accent Tone",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--accent-tone--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--accent-tone",
+   "title": "UI/TabBarAccessory",
+   "name": "Accent Tone",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--accent-tone--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--default",
+   "title": "UI/TabBarAccessory",
+   "name": "Default",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--default",
+   "title": "UI/TabBarAccessory",
+   "name": "Default",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--presets",
+   "title": "UI/TabBarAccessory",
+   "name": "Presets",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--presets",
+   "title": "UI/TabBarAccessory",
+   "name": "Presets",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--pressable",
+   "title": "UI/TabBarAccessory",
+   "name": "Pressable",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--pressable--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--pressable",
+   "title": "UI/TabBarAccessory",
+   "name": "Pressable",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--pressable--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--states",
+   "title": "UI/TabBarAccessory",
+   "name": "States",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tabbaraccessory--states",
+   "title": "UI/TabBarAccessory",
+   "name": "States",
+   "importPath": "../../packages/ui/TabBarAccessory.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tabbaraccessory--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--absolute",
+   "title": "UI/Timestamp",
+   "name": "Absolute",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--absolute--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--absolute",
+   "title": "UI/Timestamp",
+   "name": "Absolute",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--absolute--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--both",
+   "title": "UI/Timestamp",
+   "name": "Both",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--both--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--both",
+   "title": "UI/Timestamp",
+   "name": "Both",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--both--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--relative",
+   "title": "UI/Timestamp",
+   "name": "Relative",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--relative--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--relative",
+   "title": "UI/Timestamp",
+   "name": "Relative",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--relative--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--states",
+   "title": "UI/Timestamp",
+   "name": "States",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-timestamp--states",
+   "title": "UI/Timestamp",
+   "name": "States",
+   "importPath": "../../packages/ui/Timestamp.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-timestamp--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--live-modal",
+   "title": "UI/Toast",
+   "name": "Live modal (notify.modal)",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-modal--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--live-modal",
+   "title": "UI/Toast",
+   "name": "Live modal (notify.modal)",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-modal--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--live-toasts",
+   "title": "UI/Toast",
+   "name": "Live toasts (sonner)",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-toasts--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--live-toasts",
+   "title": "UI/Toast",
+   "name": "Live toasts (sonner)",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--live-toasts--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--neon",
+   "title": "UI/Toast",
+   "name": "Labs: neon card (NeonBlade: Neon Modal)",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--neon--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--neon",
+   "title": "UI/Toast",
+   "name": "Labs: neon card (NeonBlade: Neon Modal)",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--neon--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--states",
+   "title": "UI/Toast",
+   "name": "States",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--states",
+   "title": "UI/Toast",
+   "name": "States",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--variants",
+   "title": "UI/Toast",
+   "name": "Variants",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--variants--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toast--variants",
+   "title": "UI/Toast",
+   "name": "Variants",
+   "importPath": "../../packages/ui/Toast.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toast--variants--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--actions-only",
+   "title": "UI/Toolbar",
+   "name": "Actions Only",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--actions-only--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--actions-only",
+   "title": "UI/Toolbar",
+   "name": "Actions Only",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--actions-only--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--default",
+   "title": "UI/Toolbar",
+   "name": "Default",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--default--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--default",
+   "title": "UI/Toolbar",
+   "name": "Default",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--default--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--presets",
+   "title": "UI/Toolbar",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--presets--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--presets",
+   "title": "UI/Toolbar",
+   "name": "Presets",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--presets--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--states",
+   "title": "UI/Toolbar",
+   "name": "States",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--states",
+   "title": "UI/Toolbar",
+   "name": "States",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--with-leading-and-actions",
+   "title": "UI/Toolbar",
+   "name": "With Leading And Actions",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--with-leading-and-actions--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-toolbar--with-leading-and-actions",
+   "title": "UI/Toolbar",
+   "name": "With Leading And Actions",
+   "importPath": "../../packages/ui/Toolbar.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-toolbar--with-leading-and-actions--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tooltip--contextual-help",
+   "title": "UI/Tooltip",
+   "name": "Contextual Help",
+   "importPath": "../../packages/ui/Tooltip.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tooltip--contextual-help--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tooltip--contextual-help",
+   "title": "UI/Tooltip",
+   "name": "Contextual Help",
+   "importPath": "../../packages/ui/Tooltip.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tooltip--contextual-help--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tooltip--shown",
+   "title": "UI/Tooltip",
+   "name": "Shown",
+   "importPath": "../../packages/ui/Tooltip.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tooltip--shown--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-tooltip--shown",
+   "title": "UI/Tooltip",
+   "name": "Shown",
+   "importPath": "../../packages/ui/Tooltip.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-tooltip--shown--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-virtuallist--five-thousand-rows",
+   "title": "UI/VirtualList",
+   "name": "Five Thousand Rows",
+   "importPath": "../../packages/ui/VirtualList.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-virtuallist--five-thousand-rows--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-virtuallist--five-thousand-rows",
+   "title": "UI/VirtualList",
+   "name": "Five Thousand Rows",
+   "importPath": "../../packages/ui/VirtualList.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-virtuallist--five-thousand-rows--light.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-virtuallist--states",
+   "title": "UI/VirtualList",
+   "name": "States",
+   "importPath": "../../packages/ui/VirtualList.stories.tsx",
+   "theme": "dark",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-virtuallist--states--dark.png",
+   "clipped": false,
+   "pageErrors": []
+  },
+  {
+   "id": "ui-virtuallist--states",
+   "title": "UI/VirtualList",
+   "name": "States",
+   "importPath": "../../packages/ui/VirtualList.stories.tsx",
+   "theme": "light",
+   "file": "docs/evidence/ui-pass/visual/w2-surfaces/ui-virtuallist--states--light.png",
+   "clipped": false,
+   "pageErrors": []
+  }
+ ]
+}

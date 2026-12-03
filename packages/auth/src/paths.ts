@@ -13,7 +13,7 @@ export const AUTH_BASE_PATH = `${PAYLOAD_API_PATH}/auth`;
 
 /**
  * The native app's URL scheme (`scheme` in apps/mobile/app.config.ts). Native
- * calls send `Origin: spatialstarter://` (CONTRACT.md, "Host and mount");
+ * calls send `Origin: spatialstarter://` (docs/AUTH-CONTRACT.md, "Host and mount");
  * the server trusts it through `AUTH_NATIVE_APP_ORIGIN`.
  */
 export const APP_SCHEME = 'spatialstarter';
@@ -22,7 +22,7 @@ export const APP_SCHEME = 'spatialstarter';
 export const APP_ORIGIN = `${APP_SCHEME}://`;
 
 /**
- * The SecureStore key for the native session token (CONTRACT.md,
+ * The SecureStore key for the native session token (docs/AUTH-CONTRACT.md,
  * "Sessions": the `bearer` plugin's `set-auth-token`). SecureStore keys allow
  * only letters, digits, `.`, `-` and `_`.
  */

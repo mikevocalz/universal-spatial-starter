@@ -1,0 +1,132 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:41:04.805Z",
+  "stories": [
+    {
+      "id": "ui-iconbutton--default",
+      "title": "UI/IconButton",
+      "name": "Default",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--looks-by-size",
+      "title": "UI/IconButton",
+      "name": "Looks By Size",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--looks-by-size--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--states",
+      "title": "UI/IconButton",
+      "name": "States",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--focus",
+      "title": "UI/IconButton",
+      "name": "Focus",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--ghost-nav-bar",
+      "title": "UI/IconButton",
+      "name": "Ghost Nav Bar",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--ghost-nav-bar--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--labs-cut",
+      "title": "UI/IconButton",
+      "name": "Labs (neon) cut",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--labs-cut--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--default",
+      "title": "UI/IconButton",
+      "name": "Default",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--looks-by-size",
+      "title": "UI/IconButton",
+      "name": "Looks By Size",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--looks-by-size--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--states",
+      "title": "UI/IconButton",
+      "name": "States",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--focus",
+      "title": "UI/IconButton",
+      "name": "Focus",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--ghost-nav-bar",
+      "title": "UI/IconButton",
+      "name": "Ghost Nav Bar",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--ghost-nav-bar--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-iconbutton--labs-cut",
+      "title": "UI/IconButton",
+      "name": "Labs (neon) cut",
+      "importPath": "../../packages/ui/IconButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-iconbutton--labs-cut--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:41:13.984Z"
+}

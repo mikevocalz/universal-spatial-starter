@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, type ComponentType } from 'react';
-import { View } from '@acme/ui/tw';
-import { useInstanceStore } from '@acme/ui';
+import { SceneFrame, useInstanceStore } from '@acme/ui';
 import { ProductModelScene, type ProductModelSource, type ViroLighting } from './ProductModelScene';
 import { Viro3DSceneNavigator } from './viro';
 
@@ -29,7 +28,7 @@ export function ProductModelStage({ model, label, lighting = null }: { model: Pr
     return Scene;
   }, [model, lightingStore]);
   return (
-    <View role="img" aria-label={label} className="relative aspect-square w-full bg-surface-sunken md:aspect-[4/3]">
+    <SceneFrame role="img" aria-label={label}>
       <WebViro3DSceneNavigator
         key={model.url}
         initialScene={{ scene }}
@@ -38,6 +37,6 @@ export function ProductModelStage({ model, label, lighting = null }: { model: Pr
         // Navigator host props are a style object, not a className target.
         style={{ flex: 1 }}
       />
-    </View>
+    </SceneFrame>
   );
 }

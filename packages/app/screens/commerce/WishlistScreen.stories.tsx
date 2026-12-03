@@ -17,8 +17,9 @@ type Story = StoryObj<typeof meta>;
 
 export const SignedOut: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { level: 1, name: wishlistCopy.title })).toBeVisible();
-    await expect(canvas.getByRole('heading', { name: wishlistCopy.signedOutHeading })).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 1, name: wishlistCopy.webTitle })).toBeVisible();
+    // The session read settles after the first render, which shows the skeleton.
+    await expect(await canvas.findByRole('heading', { name: wishlistCopy.signedOutHeading })).toBeVisible();
     await expect(canvas.getByText(wishlistCopy.signedOutBody)).toBeVisible();
     await expect(canvas.getByRole('link', { name: wishlistCopy.signIn })).toHaveAttribute('href', '/account/sign-in');
     await expect(globalThis.fetch).not.toHaveBeenCalled();

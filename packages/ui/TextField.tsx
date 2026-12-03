@@ -12,6 +12,7 @@ import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } 
 import { resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import { TYPE_SCALE_TV } from './type-scale';
+import { FIELD_FACE } from './control-look';
 
 const field = /*#__PURE__*/ tv({
   slots: {
@@ -30,47 +31,44 @@ const field = /*#__PURE__*/ tv({
 });
 
 /**
- * The light look (M03/M04/M05/M07 handoffs): a raised face with a
- * `text-muted` edge (stone-600 in light, silver by night) and the label
- * above it in type-label `text`. Every colour is a theme token, so the same
- * field reads on a light page and on night.
+ * The kit field (default): a raised face with a `border-strong` edge and the
+ * control radius, the label above it in type-label `text`. Every colour is a
+ * theme token, so the same field reads on a light page and on night.
  */
 const raised = /*#__PURE__*/ tv({
   slots: {
     root: 'gap-1.5',
-    label: 'self-start font-sans text-type-label text-text',
-    input:
-      'w-full min-h-11 rounded-none border-2 border-text-muted bg-surface-raised px-4 py-2.5 text-base text-text ' +
-      'placeholder:text-text-muted transition-colors duration-fast focus:border-focus focus:outline-none motion-reduce:transition-none',
-    message: NEON_FIELD.message,
+    label: FIELD_FACE.label,
+    input: FIELD_FACE.input,
+    message: FIELD_FACE.message,
   },
   variants: {
-    error: { true: { input: 'border-danger focus:border-danger' }, false: {} },
-    disabled: { true: { input: NEON_FIELD.disabled } },
+    error: { true: { input: FIELD_FACE.error }, false: {} },
+    disabled: { true: { input: FIELD_FACE.disabled } },
   },
   defaultVariants: { error: false },
 }, TYPE_SCALE_TV);
 
 export type { PasteEventPayload };
 
-/** `well`: the night well with a tone nameplate (default). `light`: a raised face that follows the scheme. */
-export type TextFieldSurface = 'well' | 'raised';
+/** `raised` (default): the kit field. `well`: the neon night well with a tone nameplate, for the labs routes only. */
+export type TextFieldSurface = 'raised' | 'well';
 
 export interface TextFieldProps extends React.ComponentProps<typeof Input> {
-  /** Opt-in rounded corners (rounded-soft). Default false: square. */
+  /** Soft corners on the labs `well`. Default true; the raised field always takes the control radius. */
   rounded?: boolean;
   label: string;
   hint?: string;
   error?: string;
   disabled?: boolean;
   containerClassName?: string;
-  /** The kit's field is the only look; `neon` and `default` are both accepted for older callers. */
+  /** `neon` draws the labs well, the same as `surface="well"`. */
   variant?: 'default' | 'neon';
-  /** Default `well`. `light` for screens on the light page (sign-in, onboarding forms). */
+  /** Default `raised`. `well` is the labs neon look. */
   surface?: TextFieldSurface;
-  /** Colour family for the nameplate and well border. Overrides `preset`. Ignored by `light`. */
+  /** Labs well only: colour family for the nameplate and border. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by preset. Default Amber (orange). Ignored by `light`. */
+  /** Labs well only: theme by preset. Default Amber (orange). */
   preset?: Preset;
   /** Rich paste (text / images / GIFs from the clipboard) via expo-paste-input — iOS, Android, and web. */
   onPaste?: (payload: PasteEventPayload) => void;
@@ -86,12 +84,14 @@ export interface TextFieldProps extends React.ComponentProps<typeof Input> {
 }
 
 export function TextField({
-  rounded = false, label, hint, error, disabled, className, containerClassName, variant: _variant,
-  surface = 'well', tone, preset, onPaste, clearable = false, clearButton, ...inputProps
+  rounded = true, label, hint, error, disabled, className, containerClassName, variant,
+  surface: surfaceProp, tone, preset, onPaste, clearable = false, clearButton, ...inputProps
 }: TextFieldProps) {
-  const s = surface === 'raised'
-    ? raised({ error: !!error, disabled })
-    : field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) });
+  const surface: TextFieldSurface = surfaceProp ?? (variant === 'neon' ? 'well' : 'raised');
+  const well = surface === 'well';
+  const s = well
+    ? field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) })
+    : raised({ error: !!error, disabled });
   const fieldRef = useRef<InputHandle>(null);
   // The field keeps its own ref for the clear button; a caller's ref (a form
   // moving focus to its first invalid field) gets the same focus handle.
@@ -108,7 +108,7 @@ export function TextField({
       aria-invalid={!!error}
       editable={!disabled}
       placeholderTextColor={undefined}
-      className={s.input({ className: `${rounded ? 'rounded-soft' : ''} ${trail} ${className ?? ''}` })}
+      className={s.input({ className: `${well && rounded ? 'rounded-control' : ''} ${trail} ${className ?? ''}` })}
       {...restInputProps}
       ref={fieldRef}
     />
@@ -124,7 +124,7 @@ export function TextField({
           // The button leaves with the text, so focus goes back to the field, not the page.
           fieldRef.current?.focus();
         }}
-        icon={<X size={18} strokeWidth={2.5} className={surface === 'raised' ? 'text-text-muted' : 'text-silver-300'} />}
+        icon={<X size={18} strokeWidth={2.5} className={well ? 'text-silver-300' : 'text-text-muted'} />}
       />
     </View>
   ) : null;
@@ -141,9 +141,9 @@ export function TextField({
             {onPaste ? (
               <View
                 aria-hidden
-                className={`absolute right-3 top-1/2 -translate-y-1/2 ${NEON_FIELD.chip}`}
+                className={`absolute right-3 top-1/2 -translate-y-1/2 ${well ? NEON_FIELD.chip : FIELD_FACE.chip}`}
               >
-                <TWText className={NEON_FIELD.chipText}>⌘V</TWText>
+                <TWText className={well ? NEON_FIELD.chipText : FIELD_FACE.chipText}>⌘V</TWText>
               </View>
             ) : null}
           </View>
@@ -152,7 +152,7 @@ export function TextField({
       {error ? (
         <Text role="alert" className={s.message()}>{error}</Text>
       ) : hint ? (
-        <Text className={NEON_FIELD.hint}>{hint}</Text>
+        <Text className={well ? NEON_FIELD.hint : FIELD_FACE.hint}>{hint}</Text>
       ) : null}
     </View>
   );

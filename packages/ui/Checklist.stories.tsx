@@ -43,3 +43,18 @@ export const Unavailable: Story = {
     </View>
   ),
 };
+
+/** States: every result kind in one list (pass, fail, info, pending, unavailable). A checklist always has rows, so it has no empty state. */
+export const States: Story = {
+  render: () => (
+    <View className="max-w-xl gap-6 p-4">
+      <Checklist>
+        <CheckRow label="Shared item ids" result={{ kind: 'pass', count: 0 }} />
+        <CheckRow label="Item ⇄ owner match" result={{ kind: 'fail', count: 3 }} detail="3 items point at missing owners." href="/admin/integrity" />
+        <CheckRow label="Stale pending items" result={{ kind: 'info', count: 12 }} />
+        <CheckRow label="Orphaned items" result={{ kind: 'pending' }} />
+        <CheckRow label="Media checksums" result={{ kind: 'unavailable', reason: 'integrity run in progress' }} />
+      </Checklist>
+    </View>
+  ),
+};

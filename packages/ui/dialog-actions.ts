@@ -12,6 +12,7 @@ export interface DialogActionSpec {
 interface ButtonLikeProps {
   title?: unknown;
   variant?: unknown;
+  destructive?: unknown;
   disabled?: unknown;
   loading?: unknown;
   onPress?: (() => void) | undefined;
@@ -39,7 +40,7 @@ export interface DialogActions {
  * show buttons; an element without a string `title` is not one, and
  * `complete` turns false so the Dialog can use the sheet instead of losing it.
  *
- * Roles: a `danger` Button is destructive. When a destructive action is
+ * Roles: a `destructive` Button is destructive. When a destructive action is
  * present, the first `ghost` Button is the cancel action, which is how the kit
  * pairs them (ConfirmDestructive, notify-modal's leading actions). SwiftUI
  * allows one cancel button per alert, and puts it where the platform expects.
@@ -47,11 +48,11 @@ export interface DialogActions {
 export function dialogActions(actions: ReactNode): DialogActions {
   const elements = flatten(actions);
   const buttons = elements.filter((props): props is ButtonLikeProps & { title: string } => typeof props.title === 'string');
-  const hasDestructive = buttons.some((props) => props.variant === 'danger');
+  const hasDestructive = buttons.some((props) => props.destructive === true);
   let cancelTaken = false;
   const specs = buttons.map((props) => {
     let role: DialogActionSpec['role'] = 'default';
-    if (props.variant === 'danger') role = 'destructive';
+    if (props.destructive === true) role = 'destructive';
     else if (hasDestructive && props.variant === 'ghost' && !cancelTaken) {
       role = 'cancel';
       cancelTaken = true;

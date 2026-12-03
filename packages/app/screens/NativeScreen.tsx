@@ -38,12 +38,13 @@ export function NativeScreen() {
 
   const list = (
     <Panel label="Surfaces" className="flex-1">
+      {/* The kit's tw TextInput, not SearchBar: SearchBar's variants and debounce would put /native over its JS budget (DECISIONS). */}
       <TextInput
         value={query}
         onChangeText={setQuery}
         placeholder="Search surfaces"
         aria-label="Search surfaces"
-        className="min-h-12 border border-ink-600 bg-ink-950 px-4 text-base text-silver-50 placeholder:text-silver-500 focus:border-royal-400"
+        className="min-h-12 rounded-control border border-ink-600 bg-ink-950 px-4 text-base text-silver-50 placeholder:text-silver-500 focus:border-royal-400"
       />
       {/* The empty state repeats what the visitor typed, so session replay masks it. */}
       {rows.length === 0 ? (
@@ -56,7 +57,7 @@ export function NativeScreen() {
               key={s.id}
               aria-pressed={s.id === selectedId}
               onPress={() => select(s.id)}
-              className={`min-h-14 justify-center border-l-2 px-4 ${s.id === selectedId ? 'border-royal-400 bg-royal-500/20' : 'border-transparent active:bg-ink-800 hover:bg-ink-800'}`}
+              className={`min-h-14 justify-center rounded-r-control border-l-2 px-4 ${s.id === selectedId ? 'border-royal-400 bg-royal-500/20' : 'border-transparent active:bg-ink-800 hover:bg-ink-800'}`}
             >
               <Text className={`text-base ${s.id === selectedId ? 'font-semibold text-silver-50' : 'text-silver-300'}`}>{s.name}</Text>
             </Pressable>
@@ -77,11 +78,11 @@ export function NativeScreen() {
         <Text className="text-base leading-7 text-silver-300">{selected.placement}.</Text>
       </View>
       <View className="flex-row gap-3">
-        <View className="flex-1 border border-ink-700 bg-ink-950 p-4">
+        <View className="flex-1 rounded-control border border-ink-700 bg-ink-950 p-4">
           <Text className="text-xs uppercase tracking-[0.14em] text-silver-500">Layout</Text>
           <Text className="mt-2 text-sm font-semibold text-silver-100">Adaptive</Text>
         </View>
-        <View className="flex-1 border border-ink-700 bg-ink-950 p-4">
+        <View className="flex-1 rounded-control border border-ink-700 bg-ink-950 p-4">
           <Text className="text-xs uppercase tracking-[0.14em] text-silver-500">Status</Text>
           <Text className="mt-2 text-sm font-semibold text-carolina-300">Configured</Text>
         </View>
@@ -114,7 +115,7 @@ export function NativeScreen() {
       </Panel>
     </View>
   ) : (
-    <BottomSheet open onClose={toggleInspector} closeLabel="Close inspector" title="Inspector" tone="royal">
+    <BottomSheet open onClose={toggleInspector} closeLabel="Close inspector" title="Inspector" scheme="night" tone="royal">
       <View className="gap-4 pb-4">{inspectorBody}</View>
     </BottomSheet>
   );

@@ -1,0 +1,252 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:40:05.152Z",
+  "stories": [
+    {
+      "id": "ui-button--solid",
+      "title": "UI/Button",
+      "name": "Solid",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--solid--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--outline",
+      "title": "UI/Button",
+      "name": "Outline",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--outline--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--ghost",
+      "title": "UI/Button",
+      "name": "Ghost",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--ghost--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--looks-by-size",
+      "title": "UI/Button",
+      "name": "Looks By Size",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--looks-by-size--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--states",
+      "title": "UI/Button",
+      "name": "States",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--focus",
+      "title": "UI/Button",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--destructive",
+      "title": "UI/Button",
+      "name": "Destructive",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--destructive--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--loading",
+      "title": "UI/Button",
+      "name": "Loading",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--loading--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--disabled",
+      "title": "UI/Button",
+      "name": "Disabled",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--disabled--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--full-width-wraps",
+      "title": "UI/Button",
+      "name": "Full Width Wraps",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--full-width-wraps--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--in-layout",
+      "title": "UI/Button",
+      "name": "In Layout",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--in-layout--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--labs-cut",
+      "title": "UI/Button",
+      "name": "Labs (neon) cut",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--labs-cut--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--solid",
+      "title": "UI/Button",
+      "name": "Solid",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--solid--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--outline",
+      "title": "UI/Button",
+      "name": "Outline",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--outline--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--ghost",
+      "title": "UI/Button",
+      "name": "Ghost",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--ghost--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--looks-by-size",
+      "title": "UI/Button",
+      "name": "Looks By Size",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--looks-by-size--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--states",
+      "title": "UI/Button",
+      "name": "States",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--focus",
+      "title": "UI/Button",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--destructive",
+      "title": "UI/Button",
+      "name": "Destructive",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--destructive--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--loading",
+      "title": "UI/Button",
+      "name": "Loading",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--loading--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--disabled",
+      "title": "UI/Button",
+      "name": "Disabled",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--disabled--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--full-width-wraps",
+      "title": "UI/Button",
+      "name": "Full Width Wraps",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--full-width-wraps--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--in-layout",
+      "title": "UI/Button",
+      "name": "In Layout",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--in-layout--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-button--labs-cut",
+      "title": "UI/Button",
+      "name": "Labs (neon) cut",
+      "importPath": "../../packages/ui/Button.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-button--labs-cut--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:40:27.792Z"
+}

@@ -11,6 +11,7 @@ import { productCopy } from '../../../storefront/copy/product';
 import { Price, directionLinks } from '../../../storefront/parts';
 import { useProductChoice } from './choice';
 import { Masthead, action, type, wide } from './index-parts';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 export function IndexProduct({ product, base }: { product: Product; base: string }) {
   const links = directionLinks(base);
@@ -69,7 +70,7 @@ export function IndexProduct({ product, base }: { product: Product; base: string
             {choice.added ? (
               <View aria-live="polite" className="flex-row flex-wrap items-center gap-3">
                 <Text className={`${type} text-base`}>{productCopy.added}</Text>
-                <Link href={links.bag}><Text className={`${type} min-h-11 py-3 text-base text-accent underline`}>{productCopy.viewBag}</Text></Link>
+                <Link href={links.bag}><Text className={`${type} min-h-11 py-3 text-base ${LINK_TEXT}`}>{productCopy.viewBag}</Text></Link>
               </View>
             ) : null}
           </View>

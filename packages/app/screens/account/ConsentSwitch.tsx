@@ -8,5 +8,5 @@ import { privacyCopy } from '../../copy/privacy';
  * loads alongside the analytics runtime, which the switch needs anyway.
  */
 export default function ConsentSwitch({ on, disabled, onChange }: { on: boolean; disabled: boolean; onChange: (next: boolean) => void }) {
-  return <Switch tone="leaf" label={privacyCopy.toggle} value={on} disabled={disabled} onChange={onChange} />;
+  return <Switch label={privacyCopy.toggle} value={on} disabled={disabled} onChange={onChange} />;
 }

@@ -9,6 +9,7 @@ import { entryPath } from '../navigation/registry';
 import { ActionButton, LiveStatus } from '../screens/account/parts';
 import type { ExportFailure, ExportResolution, ExportResult } from './client';
 import { saveExport } from './save';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 type Status = { readonly kind: 'idle' } | { readonly kind: 'working'; readonly resolution: ExportResolution } | { readonly kind: 'saved' } | { readonly kind: 'cancelled' } | { readonly kind: 'failed'; readonly failure: ExportFailure | 'save' };
 
@@ -56,7 +57,7 @@ export function ExportPanel({ run, disabled = false, note }: { run: (resolution:
         pending={<Text className="font-sans text-sm text-text-muted">{copy.checking}</Text>}
         locked={({ verifying, openPaywall }) => (
           <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? copy.checking : copy.highLocked}</Text>
+            <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{verifying ? copy.checking : copy.highLocked}</Text>
           </Pressable>
         )}
       >
@@ -73,7 +74,7 @@ export function ExportPanel({ run, disabled = false, note }: { run: (resolution:
             <Text className="font-sans text-sm text-danger">{copy.failed[status.failure]}</Text>
             {status.failure === 'signed-out' ? (
               <Link href={entryPath('sign-in')}>
-                <Text className="font-sans text-sm font-semibold text-accent underline">{copy.signIn}</Text>
+                <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{copy.signIn}</Text>
               </Link>
             ) : null}
           </View>

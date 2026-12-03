@@ -105,6 +105,10 @@ export interface PressBaseProps extends P {
   'aria-hidden'?: boolean;
   'aria-busy'?: boolean;
   'aria-describedby'?: string;
+  /** A toggle button's state. Without it, `accessibilityState.selected` on a plain button sets it. */
+  'aria-pressed'?: boolean;
+  /** Marks today in a date grid, the current page in a list of links. */
+  'aria-current'?: 'date' | 'page' | 'step' | boolean;
   /** Web only. `submit` makes the button submit its form; the default stays `button`. */
   type?: 'button' | 'submit' | 'reset';
   id?: string;
@@ -128,6 +132,8 @@ export const ButtonBase = ({
     disabled={props.disabled ?? accessibilityState?.disabled}
     aria-label={props['aria-label'] ?? accessibilityLabel}
     aria-description={accessibilityHint}
+    // React Native announces a selected plain button; on web that is a toggle button's aria-pressed.
+    aria-pressed={!role || role === 'button' ? accessibilityState?.selected : undefined}
     {...toDom(`inline-flex flex-col ${className ?? ''}`, style)}
     {...props}
   />
@@ -207,14 +213,17 @@ const TEXT_CONTENT_AUTO_COMPLETE: Record<string, string> = {
 export const InputBase = ({
   ref, onChangeText, onSubmitEditing, editable, secureTextEntry, returnKeyType,
   keyboardType, textContentType, autoCorrect, autoCapitalize,
-  placeholderTextColor: _ptc, numberOfLines: _n, role: _role, className, style, ...props
+  placeholderTextColor: _ptc, numberOfLines: _n, role, className, style, ...props
 }: InputBaseProps) => {
   const el = React.useRef<HTMLInputElement>(null);
+  // A native `role="searchbox"` becomes `type="search"`, whose implicit role is
+  // searchbox; every other role is left to the input type.
+  const type = secureTextEntry ? 'password' : role === 'searchbox' ? 'search' : keyboardType === 'email-address' ? 'email' : 'text';
   React.useImperativeHandle(ref, () => ({ focus: () => el.current?.focus() }), []);
   return (
   <input
     ref={el}
-    type={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'email' : 'text'}
+    type={type}
     readOnly={editable === false}
     enterKeyHint={returnKeyType ? ENTER_KEY_HINT[returnKeyType] : undefined}
     inputMode={keyboardType ? KEYBOARD_INPUT_MODE[keyboardType] : undefined}

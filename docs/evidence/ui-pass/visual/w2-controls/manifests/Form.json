@@ -1,0 +1,112 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:45:10.676Z",
+  "stories": [
+    {
+      "id": "ui-formfield--wrapping-custom-controls",
+      "title": "UI/FormField",
+      "name": "Wrapping Custom Controls",
+      "importPath": "../../packages/ui/FormField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-formfield--wrapping-custom-controls--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-formfield--states",
+      "title": "UI/FormField",
+      "name": "States",
+      "importPath": "../../packages/ui/FormField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-formfield--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-formfield--labs-neon",
+      "title": "UI/FormField",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/FormField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-formfield--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-form--profile",
+      "title": "UI/Form",
+      "name": "Profile",
+      "importPath": "../../packages/ui/form.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-form--profile--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-form--labs-neon",
+      "title": "UI/Form",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/form.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-form--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-formfield--wrapping-custom-controls",
+      "title": "UI/FormField",
+      "name": "Wrapping Custom Controls",
+      "importPath": "../../packages/ui/FormField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-formfield--wrapping-custom-controls--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-formfield--states",
+      "title": "UI/FormField",
+      "name": "States",
+      "importPath": "../../packages/ui/FormField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-formfield--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-formfield--labs-neon",
+      "title": "UI/FormField",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/FormField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-formfield--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-form--profile",
+      "title": "UI/Form",
+      "name": "Profile",
+      "importPath": "../../packages/ui/form.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-form--profile--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-form--labs-neon",
+      "title": "UI/Form",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/form.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-form--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:45:18.593Z"
+}

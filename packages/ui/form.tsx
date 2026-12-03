@@ -60,9 +60,12 @@ function NeonCheckbox(props: NeonOnly<Omit<NeonCheckboxProps, 'checked' | 'onCha
 }
 const NeonSwitch = (p: NeonOnly<Parameters<typeof FormSwitch>[0]>) => <FormSwitch {...p} variant="neon" />;
 
-function SubmitButton(props: Omit<ButtonProps, 'onPress' | 'loading' | 'disabled'>) {
+// Omit over each member of the ButtonProps union, so `cut` still narrows the neon options.
+type SubmitButtonProps = ButtonProps extends infer P ? (P extends ButtonProps ? Omit<P, 'onPress' | 'loading' | 'disabled'> : never) : never;
+
+function SubmitButton(props: SubmitButtonProps) {
   const binding = useSubmitBinding();
-  return <Button {...binding} {...props} />;
+  return <Button {...({ ...binding, ...props } as ButtonProps)} />;
 }
 
 export const { useAppForm, withForm } = createFormHook({

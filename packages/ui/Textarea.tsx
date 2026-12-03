@@ -7,6 +7,7 @@ import { Text } from './Text';
 import { NEON_FIELD, neonErrorVariant, neonFieldCompounds, neonLabelCompounds } from './cards/neon-field';
 import { resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
+import { FIELD_FACE } from './control-look';
 
 const field = /*#__PURE__*/ tv({
   slots: {
@@ -24,34 +25,45 @@ const field = /*#__PURE__*/ tv({
   defaultVariants: { error: false },
 });
 
+/** The kit field (default): TextField's raised face, grown for several lines. */
+const raised = /*#__PURE__*/ tv({
+  slots: { root: 'gap-1.5', label: FIELD_FACE.label, input: `${FIELD_FACE.input} min-h-24 align-top`, message: FIELD_FACE.message },
+  variants: {
+    error: { true: { input: FIELD_FACE.error }, false: {} },
+    disabled: { true: { input: FIELD_FACE.disabled } },
+  },
+  defaultVariants: { error: false },
+});
+
 export interface TextareaProps extends React.ComponentProps<typeof PrimitiveTextarea> {
-  /** Opt-in rounded corners (rounded-soft). Default false: square. */
+  /** Soft corners on the labs well. Default true; the kit field always takes the control radius. */
   rounded?: boolean;
   label: string;
   hint?: string;
   error?: string;
   disabled?: boolean;
   containerClassName?: string;
-  /** The kit's field is the only look; `neon` and `default` are both accepted for older callers. */
+  /** `default`: the kit field. `neon`: the labs night well with a tone nameplate. */
   variant?: 'default' | 'neon';
-  /** Colour family for the nameplate and well border. Overrides `preset`. */
+  /** Labs well only: colour family for the nameplate and border. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by preset. Default Amber (orange). */
+  /** Labs well only: theme by preset. Default Amber (orange). */
   preset?: Preset;
   /** Rich paste (text / images / GIFs from the clipboard) via expo-paste-input — iOS, Android, and web. */
   onPaste?: (payload: PasteEventPayload) => void;
 }
 
 export function Textarea({
-  rounded = false, label, hint, error, disabled, className, containerClassName, variant: _variant, tone, preset, onPaste, ...inputProps
+  rounded = true, label, hint, error, disabled, className, containerClassName, variant = 'default', tone, preset, onPaste, ...inputProps
 }: TextareaProps) {
-  const s = field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) });
+  const well = variant === 'neon';
+  const s = well ? field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) }) : raised({ error: !!error, disabled });
   const input = (
     <PrimitiveTextarea
       aria-label={label}
       aria-invalid={!!error}
       editable={!disabled}
-      className={s.input({ className: `${rounded ? 'rounded-soft' : ''} ${onPaste ? 'pr-12' : ''} ${className ?? ''}` })}
+      className={s.input({ className: `${well && rounded ? 'rounded-control' : ''} ${onPaste ? 'pr-12' : ''} ${className ?? ''}` })}
       {...inputProps}
     />
   );
@@ -64,9 +76,9 @@ export function Textarea({
             {input}
             <View
               aria-hidden
-              className={`absolute right-3 top-3 ${NEON_FIELD.chip}`}
+              className={`absolute right-3 top-3 ${well ? NEON_FIELD.chip : FIELD_FACE.chip}`}
             >
-              <TWText className={NEON_FIELD.chipText}>⌘V</TWText>
+              <TWText className={well ? NEON_FIELD.chipText : FIELD_FACE.chipText}>⌘V</TWText>
             </View>
           </View>
         </PasteWrapper>
@@ -74,7 +86,7 @@ export function Textarea({
       {error ? (
         <Text role="alert" className={s.message()}>{error}</Text>
       ) : hint ? (
-        <Text className={NEON_FIELD.hint}>{hint}</Text>
+        <Text className={well ? NEON_FIELD.hint : FIELD_FACE.hint}>{hint}</Text>
       ) : null}
     </View>
   );

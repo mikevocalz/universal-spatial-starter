@@ -1,0 +1,92 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:42:17.941Z",
+  "stories": [
+    {
+      "id": "ui-switch--default",
+      "title": "UI/Switch",
+      "name": "Default",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-switch--states",
+      "title": "UI/Switch",
+      "name": "States",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-switch--focus",
+      "title": "UI/Switch",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-switch--labs-neon",
+      "title": "UI/Switch",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-switch--default",
+      "title": "UI/Switch",
+      "name": "Default",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-switch--states",
+      "title": "UI/Switch",
+      "name": "States",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-switch--focus",
+      "title": "UI/Switch",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-switch--labs-neon",
+      "title": "UI/Switch",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Switch.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-switch--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:42:24.166Z"
+}

@@ -9,3 +9,12 @@ import type { ImageRef } from './model';
 export function photoSource(image: ImageRef): PhotoSource {
   return image.kind === 'bundled' ? imageByKey(image.key) : { src: image.url, placeholder: imageByKey('swatches/travertine').placeholder };
 }
+
+/** The photograph's pixel size: the bundled master's, or what Payload recorded for an upload. Null when unknown. */
+export function photoSize(image: ImageRef): { width: number; height: number } | null {
+  if (image.kind === 'bundled') {
+    const { width, height } = imageByKey(image.key);
+    return { width, height };
+  }
+  return image.width && image.height ? { width: image.width, height: image.height } : null;
+}

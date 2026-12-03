@@ -1,17 +1,18 @@
 'use client';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
-import { Banner, Select, Switch, TextField, Textarea, useInstanceStore, useStore } from '@acme/ui';
+import { Banner, Button, Select, Switch, TextField, Textarea, useInstanceStore, useStore } from '@acme/ui';
 import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
 import { auth, entitlementsTransport } from '../account/auth-client';
 import { contentOrigin } from '../content/origin';
 import { spacesCopy } from '../copy/spaces';
 import { entryPath } from '../navigation/registry';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../screens/account/parts';
+import { RouteButton } from '../screens/account/route-button';
 import { lightingCopy } from '../copy/lighting';
 import { exportRoom } from '../exports/client';
 import { ExportPanel } from '../exports/ExportPanel';
@@ -23,6 +24,7 @@ import { fetchPlaceable, type PlaceableLoad } from './placeable';
 import { ADVANCED_ROTATION_STEP, FREE_ROTATION_STEP, NUDGE_MM, emptyProject, overlapping, type MeasuredWith, type Placement, type RoomSize } from './room';
 import { roomsChanged } from './rooms-changed';
 import { deleteRoom, getRoom, saveRoom, type RoomsFailure } from './rooms-client';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 // The delete dialog and its motion load the first time it opens, not with the editor.
 const ConfirmDestructive = lazy(() => import('@acme/ui/ConfirmDestructive').then((m) => ({ default: m.ConfirmDestructive })));
@@ -40,8 +42,6 @@ export interface NewRoomSeed {
 }
 
 const BOX = 'gap-4 border-t border-border pt-8';
-const SMALL =
-  'min-h-11 items-center justify-center border border-border-strong bg-surface-raised px-3 py-2 active:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 const clampSide = (value: number | undefined, fallback: number, max: number) => (value !== undefined && Number.isInteger(value) && value >= 1000 && value <= max ? value : fallback);
 
@@ -114,6 +114,8 @@ export function RoomEditorScreen({ id, seed }: { id: string; seed?: NewRoomSeed 
 
   return (
     <ScrollView className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerClassName="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+      {/* Every state but the open editor (which titles itself with the room's name) carries the Spaces h1 on web, so the page always has one. */}
+      {Platform.OS === 'web' && !(load.state === 'ready' && signedIn && !session.isPending) ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{spacesCopy.webTitle}</H1> : null}
       {body}
     </ScrollView>
   );
@@ -124,11 +126,7 @@ function Notice({ heading, body, href, action }: { heading: string; body: string
     <Section aria-labelledby="room-notice" className={BOX}>
       <H2 id="room-notice" className="my-0 font-display text-2xl font-semibold text-text">{heading}</H2>
       <P className="my-0 max-w-content-measure font-sans text-lg text-text-muted">{body}</P>
-      <Link href={href}>
-        <View className="min-h-12 items-center justify-center self-start bg-cta px-7 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
-          <Text className="font-sans text-base font-semibold text-on-cta">{action}</Text>
-        </View>
-      </Link>
+      <RouteButton href={href} title={action} />
     </Section>
   );
 }
@@ -180,10 +178,11 @@ function RoomDetails({ store }: { store: Editor }) {
       <TextField surface="raised" label={spacesCopy.nameLabel} value={project.name} maxLength={120} onChangeText={(text: string) => editor.rename(store, text)} />
       <H2 id="room-size" className="my-0 font-display text-xl font-semibold text-text">{spacesCopy.sizeHeading}</H2>
       {project.measuredWith === 'ar-plane' ? <Text className="font-sans text-sm text-text-muted">{spacesCopy.measuredWithAr}</Text> : null}
-      <View className="gap-4 sm:flex-row">
-        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.widthLabel} hint={spacesCopy.lengthHint} value={draft.widthMm} error={errorFor('widthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { widthMm: text })} onBlur={() => editor.commitSize(store)} />
-        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.depthLabel} value={draft.depthMm} error={errorFor('depthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { depthMm: text })} onBlur={() => editor.commitSize(store)} />
-        <TextField containerClassName="sm:flex-1" surface="raised" label={spacesCopy.heightLabel} value={draft.heightMm} error={errorFor('heightMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { heightMm: text })} onBlur={() => editor.commitSize(store)} />
+      {/* Stacks again in the narrow editor column from lg, where three fields side by side ran past its edge. */}
+      <View className="gap-4 sm:flex-row lg:flex-col">
+        <TextField containerClassName="sm:flex-1 lg:w-full lg:flex-none" surface="raised" label={spacesCopy.widthLabel} hint={spacesCopy.lengthHint} value={draft.widthMm} error={errorFor('widthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { widthMm: text })} onBlur={() => editor.commitSize(store)} />
+        <TextField containerClassName="sm:flex-1 lg:w-full lg:flex-none" surface="raised" label={spacesCopy.depthLabel} value={draft.depthMm} error={errorFor('depthMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { depthMm: text })} onBlur={() => editor.commitSize(store)} />
+        <TextField containerClassName="sm:flex-1 lg:w-full lg:flex-none" surface="raised" label={spacesCopy.heightLabel} value={draft.heightMm} error={errorFor('heightMm')} onChangeText={(text: string) => editor.setSizeDraft(store, { heightMm: text })} onBlur={() => editor.commitSize(store)} />
       </View>
       <Textarea label={spacesCopy.notesLabel} maxLength={2000} value={project.notes} onChangeText={(text: string) => editor.setNotes(store, text)} />
       <View className="gap-1">
@@ -228,8 +227,8 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
     if (moved) editor.announce(store, `${moved.title}: ${spacesCopy.position(moved.xMm, moved.yMm, moved.rotationDeg)}`);
   };
   return (
-    <View role="listitem" className={`gap-3 border px-4 py-3 ${selected ? 'border-accent bg-surface-raised' : 'border-border bg-surface'}`}>
-      <Pressable role="button" aria-pressed={selected} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 justify-center gap-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+    <View role="listitem" className={`gap-3 rounded-media border px-4 py-3 ${selected ? 'border-accent bg-surface-raised' : 'border-border bg-surface'}`}>
+      <Pressable role="button" aria-pressed={selected} onPress={() => editor.select(store, selected ? null : piece.key)} className="min-h-11 justify-center gap-0.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         <Text className="font-display text-lg font-semibold text-text">{piece.title}</Text>
         <Text className="font-sans text-sm tabular-nums text-text-muted">{spacesCopy.position(piece.xMm, piece.yMm, piece.rotationDeg)}</Text>
         {clash ? <Text className="font-sans text-sm font-semibold text-danger">{spacesCopy.overlaps}</Text> : null}
@@ -252,8 +251,8 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
             onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
             pending={<Text className="font-sans text-sm text-text-muted">{spacesCopy.fineChecking}</Text>}
             locked={({ verifying, openPaywall }) => (
-              <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? spacesCopy.fineChecking : spacesCopy.fineLocked}</Text>
+              <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{verifying ? spacesCopy.fineChecking : spacesCopy.fineLocked}</Text>
               </Pressable>
             )}
           >
@@ -277,9 +276,7 @@ function PieceRow({ store, piece, selected, clash }: { store: Editor; piece: Pla
 
 function Small({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable role="button" onPress={onPress} className={SMALL}>
-      <Text className="font-sans text-sm font-semibold text-text">{label}</Text>
-    </Pressable>
+    <Button title={label} onPress={onPress} variant="outline" size="sm" />
   );
 }
 
@@ -300,7 +297,7 @@ function Picker({ store }: { store: Editor }) {
   }, [local, attempt]);
 
   return (
-    <View role="group" aria-label={spacesCopy.pickerHeading} className="gap-3 border border-border bg-surface-raised p-4">
+    <View role="group" aria-label={spacesCopy.pickerHeading} className="gap-3 rounded-media border border-border bg-surface-raised p-4">
       <Text className="font-display text-base font-semibold text-text">{spacesCopy.pickerHeading}</Text>
       {full ? <Banner tone="info" title={spacesCopy.pickerFull} /> : null}
       {load.state === 'loading' ? <Text aria-busy className="font-sans text-sm text-text-muted">{spacesCopy.pickerLoading}</Text> : null}
@@ -321,7 +318,7 @@ function Picker({ store }: { store: Editor }) {
                   if (editor.add(store, product)) editor.announce(store, spacesCopy.added(product.title));
                   else local.setState({ full: true });
                 }}
-                className="min-h-12 flex-row items-center justify-between gap-3 border border-border bg-surface px-3 py-2 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="min-h-12 flex-row items-center justify-between gap-3 rounded-control border border-border bg-surface px-3 py-2 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <View className="min-w-0 flex-1">
                   <Text className="font-sans text-base font-semibold text-text">{product.title}</Text>
@@ -344,11 +341,16 @@ function RoomActions({ store }: { store: Editor }) {
   const save = useStore(store, (s) => s.save);
   const bag = useStore(store, (s) => s.bag);
   const draft = useStore(store, (s) => s.sizeDraft);
-  const local = useInstanceStore<{ confirm: boolean; bagNote: string | null; deleteError: string | null }>(() => ({ confirm: false, bagNote: null, deleteError: null }));
+  const placementCount = useStore(store, (s) => s.project.placements.length);
+  const local = useInstanceStore<{ confirm: boolean; dialogLoaded: boolean; bagNote: string | null; deleteError: string | null }>(() => ({
+    confirm: false,
+    dialogLoaded: false,
+    bagNote: null,
+    deleteError: null,
+  }));
   const confirm = useStore(local, (s) => s.confirm);
   // Once opened, the dialog stays mounted so it can close with its own exit.
-  const [dialogLoaded, setDialogLoaded] = useState(false);
-  if (confirm && !dialogLoaded) setDialogLoaded(true);
+  const dialogLoaded = useStore(local, (s) => s.dialogLoaded);
   const bagNote = useStore(local, (s) => s.bagNote);
   const deleteError = useStore(local, (s) => s.deleteError);
   const sizeOk = sizeProblems(draft).length === 0;
@@ -443,7 +445,7 @@ function RoomActions({ store }: { store: Editor }) {
     <Section aria-label={spacesCopy.save} className={BOX}>
       <View className="gap-3">
         <ActionButton fullWidth title={save.kind === 'saving' ? spacesCopy.saving : spacesCopy.save} loading={save.kind === 'saving'} disabled={!sizeOk || (!dirty && projectId !== null)} onPress={() => void onSave()} />
-        <ActionButton fullWidth look="secondary" title={bag.kind === 'adding' ? spacesCopy.addingToBag : spacesCopy.addRoomToBag} loading={bag.kind === 'adding'} onPress={() => void onBag()} />
+        <ActionButton fullWidth look="secondary" title={bag.kind === 'adding' ? spacesCopy.addingToBag : spacesCopy.addRoomToBag(placementCount)} loading={bag.kind === 'adding'} onPress={() => void onBag()} />
       </View>
       <LiveStatus>
         {saveText ? <Text className="font-sans text-sm text-text-muted">{saveText}</Text> : null}
@@ -456,9 +458,9 @@ function RoomActions({ store }: { store: Editor }) {
             description={save.reason === 'invalid' ? save.message : undefined}
             action={
               save.reason === 'signed-out' ? (
-                <Link href={entryPath('sign-in')}><Text className="font-sans text-base font-semibold text-text underline">{spacesCopy.signIn}</Text></Link>
+                <Link href={entryPath('sign-in')}><Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{spacesCopy.signIn}</Text></Link>
               ) : save.reason === 'limit' || save.reason === 'premium-materials' || save.reason === 'lighting' ? (
-                <Link href={entryPath('account-membership-plans')}><Text className="font-sans text-base font-semibold text-text underline">{spacesCopy.limitAction}</Text></Link>
+                <Link href={entryPath('account-membership-plans')}><Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{spacesCopy.limitAction}</Text></Link>
               ) : undefined
             }
           />
@@ -468,13 +470,13 @@ function RoomActions({ store }: { store: Editor }) {
           <View className="flex-row flex-wrap items-center gap-3">
             <Text className="font-sans text-sm text-text">{spacesCopy.addedToBag(bag.added)}</Text>
             {bag.refused > 0 ? <Text className="font-sans text-sm text-danger">{spacesCopy.bagRefused(bag.refused)}</Text> : null}
-            <Link href={entryPath('bag')}><Text className="font-sans text-sm font-semibold text-accent underline">{spacesCopy.viewBag}</Text></Link>
+            <Link href={entryPath('bag')}><Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{spacesCopy.viewBag}</Text></Link>
           </View>
         ) : null}
       </LiveStatus>
       {projectId ? (
         <>
-          <ActionButton look="secondary" title={spacesCopy.deleteRoom} onPress={() => local.setState({ confirm: true, deleteError: null })} />
+          <ActionButton look="secondary" title={spacesCopy.deleteRoom} onPress={() => local.setState({ confirm: true, dialogLoaded: true, deleteError: null })} />
           {dialogLoaded ? <Suspense fallback={null}>
           <ConfirmDestructive
             open={confirm}
@@ -506,8 +508,8 @@ function RoomLightingSection({ store }: { store: Editor }) {
         onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
         pending={<Text className="font-sans text-sm text-text-muted">{lightingCopy.checking}</Text>}
         locked={({ verifying, openPaywall }) => (
-          <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
+          <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
           </Pressable>
         )}
       >

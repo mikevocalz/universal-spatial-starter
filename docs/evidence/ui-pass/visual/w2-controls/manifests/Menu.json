@@ -1,0 +1,92 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:41:25.388Z",
+  "stories": [
+    {
+      "id": "ui-menu--default",
+      "title": "UI/Menu",
+      "name": "Default",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-menu--with-title",
+      "title": "UI/Menu",
+      "name": "With Title",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--with-title--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-menu--open",
+      "title": "UI/Menu",
+      "name": "Open",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--open--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-menu--focus",
+      "title": "UI/Menu",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-menu--default",
+      "title": "UI/Menu",
+      "name": "Default",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-menu--with-title",
+      "title": "UI/Menu",
+      "name": "With Title",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--with-title--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-menu--open",
+      "title": "UI/Menu",
+      "name": "Open",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--open--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-menu--focus",
+      "title": "UI/Menu",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Menu.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-menu--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:41:31.572Z"
+}

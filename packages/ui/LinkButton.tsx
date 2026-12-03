@@ -1,76 +1,93 @@
 'use client';
-import { tv } from 'tailwind-variants';
 import { Link } from './html';
 import { Text } from './tw';
-import { CornerCutFrame } from './neon/CornerCutFrame';
-import { TONE_CLASSES, type ControlTone } from './preset/tones';
+import { lazy, Suspense } from 'react';
+import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
-import { controlLook, frameTone, type ButtonVariant } from './control-look';
+import {
+  CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, FOCUS_RING, LINK_TEXT, LOOK_FACE, cutCorner,
+  type ButtonVariant, type ControlSize, type CutOption,
+} from './control-look';
 
-const link = /*#__PURE__*/ tv({
-  slots: {
-    root:
-      'group inline-flex shrink-0 self-start flex-col items-stretch no-underline transition-transform duration-fast ' +
-      'active:translate-x-[3px] active:translate-y-[3px] ' +
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
-      'motion-reduce:transition-none',
-    label: 'whitespace-nowrap font-display tracking-wide',
-  },
-  variants: {
-    size: {
-      sm: { label: 'text-sm md:text-base' },
-      md: { label: 'text-sm md:text-base' },
-      lg: { label: 'text-base md:text-lg' },
-    },
-  },
-  defaultVariants: { size: 'md' },
-});
+// The labs corner-cut face loads only when a link sets `cut`.
+const CutLink = lazy(() => import('./button-cut').then((m) => ({ default: m.CutLinkFace })));
 
-// Same face padding and cut as Button, so a LinkButton and a Button line up.
-const CUT_FACE = {
-  sm: { className: 'px-5 py-2.5', cut: 10 },
-  md: { className: 'px-6 py-3 md:px-8 md:py-3.5', cut: 14 },
-  lg: { className: 'px-8 py-4 md:px-10 md:py-5', cut: 18 },
-} as const;
+/**
+ * Button's three looks, plus `link`: inline ink text with an underline, for
+ * links inside copy and quiet "View bag" style exits. Accent never marks a
+ * link (UI pass decision 4).
+ */
+export type LinkButtonVariant = ButtonVariant | 'link';
 
-/** Variants a link can take: the solid looks. Ghost and outline stay on Button. */
-export type LinkButtonVariant = Exclude<ButtonVariant, 'ghost' | 'outline'>;
-
-export interface LinkButtonProps {
+interface LinkButtonBaseProps {
   title: string;
   /** Where the link goes. A real `<a href>` on web, so it works without JavaScript and opens in a new tab. */
   href: string;
-  /** Same names as Button. `cta` is the page's one primary call to action. Default the solid preset face. */
+  /** Default `solid`, the CTA colour: the page's one primary call to action. */
   variant?: LinkButtonVariant;
-  size?: 'sm' | 'md' | 'lg';
-  tone?: ControlTone;
-  preset?: Preset;
+  /** Button heights: sm 36, md 44, lg 48 px. `link` takes the size's type only. */
+  size?: ControlSize;
   className?: string;
   'aria-label'?: string;
   testID?: string;
 }
 
+interface KitLinkButtonProps extends LinkButtonBaseProps {
+  cut?: false;
+  tone?: never;
+  preset?: never;
+}
+
+/** Labs only: the solid neon corner-cut face. */
+interface CutLinkButtonProps extends LinkButtonBaseProps {
+  cut: Exclude<CutOption, false>;
+  variant?: 'solid';
+  tone?: ControlTone;
+  preset?: Preset;
+}
+
+export type LinkButtonProps = KitLinkButtonProps | CutLinkButtonProps;
+
 /**
- * A link that looks like Button: the corner-cut face inside an anchor. Use it
- * when the action navigates (a CTA to another page); Button stays for actions
- * that happen in place. Press feedback is the same sink as Button's.
+ * A link that looks like Button. Use it when the action navigates; Button
+ * stays for actions that happen in place. Same heights, radius, focus ring
+ * and pressed state as Button.
  */
-export function LinkButton({ title, href, variant, size = 'md', tone: toneProp, preset, className, testID, ...a11y }: LinkButtonProps) {
-  const { look, tone } = controlLook(variant, toneProp, preset);
-  const s = link({ size });
-  const labelClass = s.label({ className: variant === 'cta' ? 'text-on-cta' : TONE_CLASSES[tone].onFace });
-  return (
-    <Link href={href} className={s.root({ className })} data-testid={testID} {...a11y}>
-      <CornerCutFrame
-        tone={frameTone(look, tone)}
-        variant="solid"
-        corner="bottom-right"
-        cut={CUT_FACE[size].cut}
-        depth={4}
-        className={`flex-row items-center justify-center gap-2 ${CUT_FACE[size].className}`}
+export function LinkButton(props: LinkButtonProps) {
+  const { title, href, variant = 'solid', size = 'md', className, testID } = props;
+  const a11y = { 'aria-label': props['aria-label'] };
+  const corner = cutCorner(props.cut);
+  if (corner) {
+    const { tone: toneProp, preset } = props as CutLinkButtonProps;
+    return (
+      <Link
+        href={href}
+        className={`group inline-flex shrink-0 self-start flex-col items-stretch no-underline transition-transform duration-fast active:translate-x-[3px] active:translate-y-[3px] ${FOCUS_RING} motion-reduce:transition-none ${className ?? ''}`}
+        data-testid={testID}
+        {...a11y}
       >
-        <Text className={labelClass}>{title}</Text>
-      </CornerCutFrame>
+        <Suspense fallback={null}>
+        <CutLink tone={toneProp} preset={preset} size={size} corner={corner} title={title} />
+        </Suspense>
+      </Link>
+    );
+  }
+  if (variant === 'link') {
+    return (
+      <Link href={href} className={`self-start rounded-xs ${FOCUS_RING} ${className ?? ''}`} data-testid={testID} {...a11y}>
+        <Text className={`font-sans font-semibold ${CONTROL_LABEL[size]} ${LINK_TEXT}`}>{title}</Text>
+      </Link>
+    );
+  }
+  const look = LOOK_FACE[variant];
+  return (
+    <Link
+      href={href}
+      className={`${CONTROL_BASE} inline-flex self-start no-underline ${CONTROL_HEIGHT[size]} ${CONTROL_PAD[size]} ${look.face} ${className ?? ''}`}
+      data-testid={testID}
+      {...a11y}
+    >
+      <Text className={`whitespace-nowrap font-display tracking-wide ${CONTROL_LABEL[size]} ${look.label}`}>{title}</Text>
     </Link>
   );
 }

@@ -11,7 +11,8 @@
     "./rive": "./rive/index.ts",
     "./images": "./images/index.ts",
     "./images/keys": "./images/keys.ts",
-    "./seed/catalog": "./seed/catalog.ts"
+    "./seed/catalog": "./seed/catalog.ts",
+    "./motif": "./motif/index.ts"
   },
   "scripts": {
     "lint": "eslint",

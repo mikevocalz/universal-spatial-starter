@@ -78,8 +78,12 @@ body {
    server-rendered tree paints them unstyled until hydration (the site header
    stacked its links at 378px → 114px = the page's largest layout shift).
    These rules mirror the atoms this RNW version emits — if the hashed names
-   ever stop matching, they degrade to no-ops and hydration still wins. */
-.css-g5y9jx {
+   ever stop matching, they degrade to no-ops and hydration still wins.
+   Each selector is wrapped in :where() (specificity zero), so RNW's own
+   atomic classes and inline styles always win over the mirror: without it
+   `position: relative` here beat the Modal portal's absolute fill and the
+   Lightbox scrim collapsed to zero height. */
+:where(.css-g5y9jx) {
   align-content: flex-start;
   align-items: stretch;
   background-color: rgba(0, 0, 0, 0);
@@ -98,7 +102,7 @@ body {
   text-decoration: none;
   z-index: 0;
 }
-.css-146c3p1 {
+:where(.css-146c3p1) {
   background-color: rgba(0, 0, 0, 0);
   border: 0 solid black;
   box-sizing: border-box;
@@ -114,7 +118,7 @@ body {
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
-.css-1jxf684 {
+:where(.css-1jxf684) {
   background-color: rgba(0, 0, 0, 0);
   border: 0 solid black;
   box-sizing: border-box;
@@ -130,7 +134,7 @@ body {
   white-space: inherit;
   overflow-wrap: break-word;
 }
-.css-9pa8cd {
+:where(.css-9pa8cd) {
   inset: 0;
   height: 100%;
   opacity: 0;

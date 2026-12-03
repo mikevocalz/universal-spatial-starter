@@ -22,6 +22,7 @@ import type { Payload } from 'payload';
 import { type ImageKey } from '@acme/assets/images/keys';
 import { SEED_PRODUCTS, type SeedProduct } from '@acme/assets/seed/catalog';
 import { homeCopy } from '@acme/app/storefront/copy/home';
+import { notFoundCopy } from '@acme/app/copy/not-found';
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets');
 
@@ -261,6 +262,42 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
           { blockType: 'productRail', heading: homeCopy.leadHeading, products: [...LEAD].flatMap((slug) => productIds.get(slug) ?? []) },
           { blockType: 'cta', heading: homeCopy.serviceHeading, body: homeCopy.serviceBody, action: { label: 'Visit the showroom', href: '/showroom' } },
         ],
+      } as never,
+      overrideAccess: true,
+    });
+    created.pages++;
+  }
+
+  // A Home page whose product rail lost its pieces (an editor removed a block
+  // above it, so the stored relations point at the wrong row) gets the six
+  // lead products back. Only an empty rail is filled; a curated one is kept.
+  const home = leadsReady ? await findOne('pages', 'slug', 'home') : undefined;
+  if (home && Array.isArray(home.layout)) {
+    const layout = home.layout as Record<string, unknown>[];
+    const rail = layout.find((block) => block.blockType === 'productRail');
+    if (rail && (!Array.isArray(rail.products) || rail.products.length === 0)) {
+      await payload.update({
+        collection: 'pages' as never,
+        id: home.id as Id,
+        data: { layout: layout.map((block) => (block === rail ? { ...block, products: [...LEAD].flatMap((slug) => productIds.get(slug) ?? []) } : block)), _status: 'published' } as never,
+        overrideAccess: true,
+      });
+      created.pages++;
+    }
+  }
+
+  // The 404's words (apps/web app/not-found.tsx reads this page; copy/not-found.ts is its offline fallback).
+  if (!(await findOne('pages', 'slug', 'not-found'))) {
+    const second = notFoundCopy.secondary;
+    await payload.create({
+      collection: 'pages' as never,
+      data: {
+        title: notFoundCopy.title,
+        slug: 'not-found',
+        surface: 'both',
+        _status: 'published',
+        hero: { impact: 'low', heading: notFoundCopy.heading, body: notFoundCopy.body, action: { label: notFoundCopy.action.label, href: notFoundCopy.action.href } },
+        layout: [{ blockType: 'cta', heading: second.heading, body: second.body, action: { label: second.label, href: second.href } }],
       } as never,
       overrideAccess: true,
     });

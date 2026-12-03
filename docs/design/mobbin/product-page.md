@@ -30,3 +30,7 @@ Also returned and not logged: Best Buy and Walmart AR entry screens (promo-heavy
 - `furniture product detail with fabric variant swatches` (ios, limit 6). Returned 2 results, so two variants were added:
 - `product detail page with view in your room AR button` (ios, limit 5).
 - `luxury fashion app product detail page` (ios, limit 5).
+
+### Re-check 2026-12-02
+
+re-check 2026-12-02: 6 unique Mobbin links probed with an HTTP GET following redirects (each `/screens/<id>` redirects to `/explore/screens/<id>`); all 6 return 200, so no link here has stopped resolving. A made-up screen id returns 404 under the same probe, so 200 means the screen exists. Content was not re-judged.

@@ -4,7 +4,7 @@
 // boundary, which also parses the whole file with readGlb).
 import { STAGED_CHUNK_BYTES, STAGED_UPLOAD_MAX_BYTES } from '../storage/stagedUpload.ts';
 
-/** Bunny and the viewers load the whole file, on phones too (docs/evidence/W4/DECISIONS.md row 13). */
+/** 25 MB: Bunny and the viewers load the whole file, on phones too. */
 export const MODEL_MAX_BYTES = STAGED_UPLOAD_MAX_BYTES;
 
 /**
