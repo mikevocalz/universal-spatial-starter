@@ -13,7 +13,8 @@ import { checkoutStore, useCheckout } from '../../storefront/checkout';
 import { stripePublishableKey } from '../../storefront/commerce-env';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { addressProblems, toStoreAddress, type AddressForm } from './address';
-import { Amount, Block, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, PressAction, StateBlock, SummaryAside, SummaryRow, amountText, formatDate, materialName } from './parts';
+import { Amount, Block, ChangeLink, LineThumbnail, PanelBlock, PressAction, SummaryAside, SummaryRow, amountText, formatDate, materialName } from './parts';
+import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 import { PaymentForm } from './payment-form';
 
 /** Medusa's built-in test provider; the server refuses it outside local development (apps/medusa/src/api/system-payment-guard.ts). */

@@ -1,6 +1,6 @@
 'use client';
 import { useImperativeHandle, useRef } from 'react';
-import { tv } from 'tailwind-variants/config';
+import { tv } from 'tailwind-variants/lite';
 import { PasteWrapper, type PasteEventPayload } from './paste-wrapper';
 import { View, Text as TWText } from './tw';
 import { Input, Label } from './html';

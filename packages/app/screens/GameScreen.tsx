@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { riveContract, riveFiles } from '@acme/assets/rive';
-import { RivePanel } from '@acme/spatial';
+import { GameRivePanel } from './game-rive-panel';
 import { SegmentedControl, useLayoutSize } from '@acme/ui';
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { BAND, pulsePhase, remainingMs, type PulseAction, type PulseStatus } from '../game/pulse-catch';
@@ -112,7 +112,7 @@ export function GameScreen() {
               accessibilityActions={[{ name: 'activate' }]}
               onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && pressPrimary()}
             >
-              <RivePanel
+              <GameRivePanel
                 source={riveFiles.gameControls}
                 contract={riveContract.gameControls}
                 values={{ status: game.status }}
@@ -136,7 +136,7 @@ export function GameScreen() {
           className="w-full max-w-[400px] items-center justify-center rounded-surface border border-ink-700 bg-ink-900/90 p-5 shadow-raised active:border-royal-500"
         >
           <View className="w-full max-w-[400px]">
-            <RivePanel
+            <GameRivePanel
               source={riveFiles.pulseCatch}
               contract={riveContract.pulseCatch}
               values={{
@@ -173,7 +173,7 @@ export function GameScreen() {
               </View>
             </View>
           ) : (
-            <RivePanel
+            <GameRivePanel
               source={riveFiles.gameHud}
               contract={riveContract.gameHud}
               values={{ score: game.score, misses: game.misses, secondsLeft: seconds }}

@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1, name: bagCopy.heading })).toBeVisible();
-    await expect(canvas.getByRole('heading', { name: bagCopy.emptyHeading })).toBeVisible();
+    await expect(await canvas.findByRole('heading', { name: bagCopy.emptyHeading })).toBeVisible();
     await expect(canvas.getByText(bagCopy.emptyBody)).toBeVisible();
     await expect(canvas.getByRole('link', { name: bagCopy.rootEmptyAction })).toHaveAttribute('href', '/shop');
     await expect(canvas.queryByRole('link', { name: bagCopy.checkout })).toBeNull();
