@@ -1,8 +1,7 @@
-// Ported from NYC-MON packages/payload/src/__tests__/migration-sql.test.ts.
-// Reads each migration's SQL without a database and checks the two failures
-// NYC-MON hit on a fresh Neon branch: a first migration that used the
-// "payload" schema before creating it, and a down() that dropped a
-// constraint an earlier CASCADE had already removed.
+// Reads each migration's SQL without a database and checks for two failures
+// that show up on a fresh Neon branch: a first migration that uses the
+// "payload" schema before creating it, and a down() that drops a
+// constraint an earlier CASCADE has already removed.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { migrations } from '../migrations/index.ts';

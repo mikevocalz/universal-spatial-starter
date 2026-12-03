@@ -1,6 +1,6 @@
 /**
  * Payload's API route. Better Auth and the wishlist endpoints hang off it
- * (spec §W4, NYC-MON ADR 0001). Must match `routes.api` in W4a's
+ * (docs/AUTH-CONTRACT.md). Must match `routes.api` in
  * `packages/payload/src/payload.config.ts`.
  */
 export const PAYLOAD_API_PATH = '/payload-api';

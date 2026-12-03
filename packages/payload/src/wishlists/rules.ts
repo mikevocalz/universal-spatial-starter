@@ -1,5 +1,5 @@
-// Wishlist rules (ATELIER Prompt 3, M5). A wishlist holds Medusa product ids;
-// the bag moved to Medusa carts (docs/evidence/M2/DECISIONS.md, decision 3).
+// Wishlist rules. A wishlist holds Medusa product ids; the bag moved to
+// Medusa carts.
 // Pure functions: the endpoints in ./endpoints.ts do the I/O.
 
 /** Most products one wishlist holds. */

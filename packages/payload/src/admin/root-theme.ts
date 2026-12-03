@@ -1,6 +1,6 @@
 // The part of RootThemeSync that does not need React, so node:test covers it.
 //
-// NYC-MON's console called `useTheme().setTheme('auto')`. In
+// `useTheme().setTheme('auto')` does not work here. In
 // @payloadcms/ui 4.0.0-beta.12 `useTheme()` reads the nearest
 // `ThemeProvider`, whose `setTheme` takes only 'light' | 'dark' and never
 // touches `<html>`; 'auto' moved to `useRootTheme()`, the one provider that

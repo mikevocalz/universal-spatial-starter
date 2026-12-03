@@ -3,7 +3,8 @@ import { useEffect, type ReactNode } from 'react';
 import { AppState, Linking } from 'react-native';
 import { useRouter } from 'solito/navigation';
 import { useInstanceStore, useStore } from '@acme/ui';
-import { H2, P, Pressable, ScrollView, Text, View } from '@acme/ui/tw';
+import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
+import { ScrollView } from '@acme/ui/scroll-view';
 import { arSupported, cameraGranted, requestCamera } from '@acme/spatial/ar';
 import { arCopy } from '../copy/ar';
 

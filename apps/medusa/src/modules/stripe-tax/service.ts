@@ -13,8 +13,8 @@ import { calculationParams, taxLinesFromCalculation } from "./calculation"
 export type StripeTaxOptions = { apiKey: string }
 
 /**
- * Medusa tax provider backed by Stripe Tax (ADR 0008, docs/evidence/P3-0/DECISIONS.md 6).
- * Medusa has no built-in Stripe Tax provider (AUDIT section 7), so this
+ * Medusa tax provider backed by Stripe Tax (ADR 0008, ADR 0015).
+ * Medusa has no built-in Stripe Tax provider, so this
  * implements ITaxProvider (@medusajs/types dist/tax/provider.d.ts). The Tax
  * Module's loader registers it as tp_<identifier>_<id>
  * (@medusajs/tax dist/loaders/providers.js), so with id "stripe" in

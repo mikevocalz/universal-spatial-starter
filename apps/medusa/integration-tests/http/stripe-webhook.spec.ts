@@ -7,7 +7,8 @@
 //
 // The key and signing secret below are generated for this run and are not
 // real Stripe credentials: Stripe is never called. A webhook from a real
-// Stripe account is NOT VERIFIED here (owner action O2 in docs/evidence/P3-0/DECISIONS.md).
+// Stripe account is NOT VERIFIED here: the owner must register the webhook in
+// Stripe and set STRIPE_WEBHOOK_SECRET.
 import { randomBytes } from "node:crypto"
 
 import Stripe from "stripe"

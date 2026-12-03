@@ -5,9 +5,8 @@ import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES, userHasRole } f
 import { medusaLinkEndpoint } from '../commerce/link.ts';
 
 // Better Auth owns sign-in. This collection is Better Auth's `user` model,
-// written by hand (as in NYC-MON packages/payload/src/collections/Users.ts)
-// so it carries ATELIER's role field; every field Better Auth or one of its
-// plugins writes must exist here under the plugin's name.
+// written by hand so it carries ATELIER's role field; every field Better Auth
+// or one of its plugins writes must exist here under the plugin's name.
 
 /** A user reads and edits their own row. */
 const self: Access = ({ req }) => {

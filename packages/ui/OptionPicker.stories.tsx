@@ -8,7 +8,7 @@ import { check } from './story-assert';
 const useReason = create<{ value?: string; set: (value: string) => void }>((set) => ({ set: (value) => set({ value }) }));
 const useFinish = create<{ value: string; set: (value: string) => void }>((set) => ({ value: 'oak', set: (value) => set({ value }) }));
 
-// Return reasons: six at most, the last one open (docs/design/mobbin/returns.md).
+// Return reasons: six at most, the last one open.
 const REASONS: PickerOption[] = [
   { value: 'size', label: 'It does not fit the room' },
   { value: 'colour', label: 'The colour is not what I expected' },
@@ -21,7 +21,7 @@ const REASONS: PickerOption[] = [
 // Swatches are palette steps, which stay the same in both schemes (a material does not change colour at night).
 const FINISH = (token: string) => <View className={`h-full w-full ${token}`} />;
 
-// Finishes as cards with a line each and the price difference (docs/design/mobbin/configurator.md).
+// Finishes as cards with a line each and the price difference.
 const FINISHES: PickerOption[] = [
   { value: 'oak', label: 'Natural oak', description: 'Oiled, shows the grain', detail: 'Included', preview: FINISH('bg-stone-200') },
   { value: 'walnut', label: 'Walnut', description: 'Darker, warmer, ages lighter', detail: '+ $240', preview: FINISH('bg-orange-900') },

@@ -12,8 +12,8 @@ export function commerceConfig() {
 export const stripePublishableKey = (): string => process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
 
 /**
- * The cart id is a guest's credential for their cart (docs/evidence/M2/DECISIONS.md
- * decision 11), so it goes to the Keychain or Keystore through SecureStore,
+ * The cart id is a guest's only credential for their cart (docs/AUTH-CONTRACT.md,
+ * "Guest cart merge"), so it goes to the Keychain or Keystore through SecureStore,
  * readable only while the device is unlocked and never synced off it.
  */
 export function commerceStorage(): StateStorage {

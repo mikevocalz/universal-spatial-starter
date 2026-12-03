@@ -194,7 +194,7 @@ const checkRoom: CollectionBeforeChangeHook = async ({ data, originalDoc, req, o
 // and the material chosen for each. Owners create, read, change and delete
 // their own; admins all; designers and sales reps read rooms shared with
 // them. The Free cap and the Studio+ rotation step are checked here, on the
-// server (docs/evidence/W7/DECISIONS.md, D2 and D3).
+// server, so a bypassed client gate saves nothing.
 export const RoomProjects: CollectionConfig = {
   slug: ROOM_PROJECTS_SLUG,
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'owner', 'sharedWithDesigner', 'updatedAt'], group: 'Customers' },

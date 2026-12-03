@@ -4,17 +4,17 @@ Date: 2026-11-28
 
 ## Status
 
-Accepted. Owner decision 9 in `docs/evidence/PR0/DECISIONS.md:15`. The transport is decided here; W8 builds it.
+Accepted (owner decision, 2026-11-28). The transport is decided here and built with the Inbox.
 
 ## Context
 
-The Inbox lets a customer chat with a sales representative and keeps consultation threads (master prompt v2 §1, W8). The registry routes are `/inbox` and `/inbox/[id]`, gated to customers and staff (AUDIT.md:138). Video consultations use Fishjam and are a separate channel (AUDIT.md:1368-1372).
+The Inbox lets a customer chat with a sales representative and keeps consultation threads. The registry routes are `/inbox` and `/inbox/[id]`, gated to customers and staff. Video consultations use Fishjam and are a separate channel.
 
 The forces:
 
 - One data store and one identity. Customers and staff already live in Payload behind Better Auth ([ADR 0005](0005-admin-topology.md)). A chat vendor would add a second user directory and a second copy of every message.
 - Live updates while a thread is open, and a notification when the app is in the background.
-- The packages exist for both platforms. `expo/fetch` is WinterCG-compliant, supports streaming responses with `Accept: text/event-stream`, and is the global `fetch` on Android and iOS (https://docs.expo.dev/versions/latest/sdk/expo/, "`expo/fetch` API", read 2026-11-28). For push, `expo-notifications` 58.1.10 and `expo-device` 58.0.5 match the SDK 58 bundled versions, and `expo-server-sdk` 8.0.0 sends from Node (AUDIT.md:1384-1386).
+- The packages exist for both platforms. `expo/fetch` is WinterCG-compliant, supports streaming responses with `Accept: text/event-stream`, and is the global `fetch` on Android and iOS (https://docs.expo.dev/versions/latest/sdk/expo/, "`expo/fetch` API", read 2026-11-28). For push, `expo-notifications` 58.1.10 and `expo-device` 58.0.5 match the SDK 58 bundled versions, and `expo-server-sdk` 8.0.0 sends from Node.
 
 ## Decision
 
@@ -23,7 +23,7 @@ The forces:
 3. **Background:** Expo push notifications. The app registers its Expo push token with `expo-notifications`, the server stores it against the user in Payload and sends with `expo-server-sdk`.
 4. **No third-party chat vendor.**
 
-How the SSE route learns that a message was written (a Payload `afterChange` hook calling it, a database notification, or polling Payload) is W8's call, recorded in W8's PR with a test.
+How the SSE route learns that a message was written (a Payload `afterChange` hook calling it, a database notification, or polling Payload) is decided when the Inbox is built, with a test.
 
 ## Alternatives considered
 
@@ -33,6 +33,6 @@ How the SSE route learns that a message was written (a Payload `afterChange` hoo
 
 ## Consequences
 
-- SSE needs a host that allows long-lived responses. The storefront's hosting limits for streaming routes are NOT VERIFIED and are checked in W8.
-- Push needs push credentials for iOS and Android. W8 reports delivery on a physical device or marks it NOT VERIFIED (law 13).
+- SSE needs a host that allows long-lived responses. The storefront's hosting limits for streaming routes are NOT VERIFIED and are checked when the Inbox is built.
+- Push needs push credentials for iOS and Android. Delivery is reported on a physical device or marked NOT VERIFIED.
 - Message history, read state and assignment live in Payload, so the merchant admin shows them without extra work.

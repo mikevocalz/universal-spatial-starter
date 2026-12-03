@@ -1,8 +1,7 @@
 /**
- * The Payload admin host (docs/adr/0005-admin-topology.md). Ported from
- * NYC-MON apps/admin-vite/vite.config.ts at 718994d8, without the
- * react-native-web and Viro halves: ATELIER's admin renders Payload's own
- * views and no @acme/ui console yet (W5 adds the model console).
+ * The Payload admin host (docs/adr/0005-admin-topology.md). It has no
+ * react-native-web or Viro setup: ATELIER's admin renders Payload's own
+ * views and no @acme/ui components.
  *
  * `withPayload` from `@payloadcms/tanstack-start` owns the base config in its
  * "guest mode": it aliases `@payload-config`, externalises what the RSC and

@@ -11,16 +11,16 @@ The Shop home and product pages read from `/payload-api`, so they show their ret
 
 | Piece | State | Decided in |
 | --- | --- | --- |
-| Payload v4 (`4.0.0-beta.12`) and Better Auth (`1.7.29`) at `/payload-api` and `/payload-api/auth` | Built (W4a). Email and password, passkey, Apple, Google, bearer sessions for native, JWKS | [ADR 0010](adr/0010-payload-and-auth-versions.md), [Auth contract](AUTH-CONTRACT.md) |
+| Payload v4 (`4.0.0-beta.12`) and Better Auth (`1.7.29`) at `/payload-api` and `/payload-api/auth` | Built. Email and password, passkey, Apple, Google, bearer sessions for native, JWKS | [ADR 0010](adr/0010-payload-and-auth-versions.md), [Auth contract](AUTH-CONTRACT.md) |
 | Postgres: local in development, [Neon](https://neon.com/) everywhere else | Built. One server-only `DATABASE_URL`, schema `payload`, migrations in `packages/payload/src/migrations` | [ADR 0011](adr/0011-neon-and-bunny-media.md) |
-| Auth client (`packages/auth`) and the account screens on web and native | Built (W4b), with the guest bag merge on sign-in | [Auth contract](AUTH-CONTRACT.md#guest-cart-merge) |
-| Payload admin (`apps/admin-vite`), staff two-factor (opt-in), `seed:admin` | Built (W4c) | [ADR 0005](adr/0005-admin-topology.md), [Auth contract](AUTH-CONTRACT.md#sign-in-methods) |
-| Products, options, materials, pages and 3D models in Payload; `seed:content` | Built (W5) | [W5 decisions](evidence/W5/DECISIONS.md) |
-| Medusa backend, Medusa to Payload product sync, one sign-in across both, the two admins linked | Built (M0 to M3) | [ADR 0012](adr/0012-medusa-backend.md), [M1](evidence/M1/DECISIONS.md), [M2](evidence/M2/DECISIONS.md), [M3](evidence/M3/DECISIONS.md) |
-| Commerce setup in Medusa: parcel and white-glove shipping with delivery slots, Stripe Tax (Medusa's system provider locally), promotions, returns and exchanges, quotes as draft orders, material samples | Built (M4). The Stripe Tax leg and a real Stripe webhook are not verified yet | [M4 decisions](evidence/M4/DECISIONS.md), [M4 evidence](evidence/M4/README.md) |
+| Auth client (`packages/auth`) and the account screens on web and native | Built, with the guest bag merge on sign-in | [Auth contract](AUTH-CONTRACT.md#guest-cart-merge) |
+| Payload admin (`apps/admin-vite`), staff two-factor (opt-in), `seed:admin` | Built | [ADR 0005](adr/0005-admin-topology.md), [Auth contract](AUTH-CONTRACT.md#sign-in-methods) |
+| Products, options, materials, pages and 3D models in Payload; `seed:content` | Built. Content only: no price, variant or stock field | [ADR 0015](adr/0015-commerce-and-stripe-boundary.md) |
+| Medusa backend, Medusa to Payload product sync, one sign-in across both, the two admins linked | Built | [ADR 0012](adr/0012-medusa-backend.md), [Auth contract](AUTH-CONTRACT.md#medusa-side-the-customer-session), [Merchant guide](MERCHANT-GUIDE.md) |
+| Commerce setup in Medusa: parcel and white-glove shipping with delivery slots, Stripe Tax (Medusa's system provider locally), promotions, returns and exchanges, quotes as draft orders, material samples | Built. The Stripe Tax leg and a real Stripe webhook are not verified yet | [ADR 0015](adr/0015-commerce-and-stripe-boundary.md) |
 | Media bytes in Bunny Storage and CDN | Built. Required in production | [ADR 0011](adr/0011-neon-and-bunny-media.md) |
 | Sentry on the web server (`packages/observability`) | Built | [ADR 0017](adr/0017-sentry-observability.md), [Sentry setup](observability/sentry.md) |
-| Stripe checkout, Studio+ (RevenueCat), PostHog | In open pull requests, not on main yet | [ADR 0008](adr/0008-tax-and-shipping.md), [DECISIONS.md](evidence/PR0/DECISIONS.md) #8 |
+| Stripe checkout, Studio+ (RevenueCat), PostHog | In open pull requests, not on main yet | [ADR 0008](adr/0008-tax-and-shipping.md), [ADR 0014](adr/0014-revenuecat-membership.md) |
 
 ## Run it locally
 
@@ -119,7 +119,7 @@ pnpm seed --target payload --standalone    # validate, then create the products 
 
 ## Not verified
 
-- The backend waves record their own runtime checks in [evidence](evidence/). None of this page's steps has been run against Neon, on Vercel or on a Medusa host.
+- None of this page's steps has been run against Neon, on Vercel or on a Medusa host.
 - The root `pnpm db:*` commands and `pnpm seed --target payload` have not been run against a database; they call the package scripts listed above.
 
 [Back to the docs index](README.md)

@@ -1,6 +1,7 @@
 'use client';
 import { tv } from 'tailwind-variants';
-import { View, Text, Pressable, ScrollView } from './tw';
+import { View, Text, Pressable } from './tw';
+import { ScrollView } from './scroll-view';
 import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { ScaleIn, SlideUp } from './motion';
 import { marqueeDelay, marqueeMotion } from './motion-recipes/kit-grammar.ts';

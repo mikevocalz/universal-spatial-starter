@@ -14,7 +14,8 @@ import { commerceClient, setCommerceSignedIn } from '../../storefront/bag';
 import { ordersCopy } from '../../storefront/copy/orders';
 import { DeliveryPromise } from './delivery-window';
 import { Tracker } from './tracker';
-import { Amount, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, SummaryRow, TextAction, formatDate, materialName } from './parts';
+import { Amount, ChangeLink, LineThumbnail, SummaryRow, TextAction, formatDate, materialName } from './parts';
+import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 
 export type OrdersMode = 'orders' | 'track' | 'returns' | 'detail';
 
@@ -71,7 +72,7 @@ function statusTone(order: StoreOrder): StatusDotTone {
  * requested through Medusa's `POST /store/returns`, with a reason from
  * `GET /store/return-reasons` when the shopper picks one.
  *
- * Layout (docs/design/ui-pass/orders/02-handoff.md): one rounded card per
+ * Layout: one rounded card per
  * order with a status line; the detail opens on a status, date, total and
  * number strip; Track delivery shows the four-step tracker.
  */

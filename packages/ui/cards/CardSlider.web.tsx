@@ -2,7 +2,8 @@
 import { useEffect, useRef } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Section } from '../html';
-import { ScrollView, View } from '../tw';
+import { View } from '../tw';
+import { ScrollView } from '../scroll-view';
 import { useInstanceStore, useStore } from '../use-instance-store';
 import { useLayoutSize } from '../use-layout-size';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';

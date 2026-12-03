@@ -1,15 +1,13 @@
-// Better Auth options for ATELIER, ported from NYC-MON
-// packages/payload/src/auth/options.ts. Shared by the collection generator
+// Better Auth options for ATELIER. Shared by the collection generator
 // (schema) and createAuth (runtime), so both see the same plugins and fields.
 //
-// Kept from NYC-MON: passkey, Apple, Google, email and password, Resend mail,
-// bearer sessions for the native app, account linking rules, the security
-// notices, the Vercel background-task handler, the `/payload-api/auth` mount.
-// Left behind (ATELIER master prompt law 11): age and social-age gates,
-// Amazon, SMS and phone, guardian consent, the app and admin allowlists, the
-// OAuth provider, username, device authorization and the handoff tokens.
-// Added for ATELIER: the `jwt` plugin, so `/payload-api/auth/jwks` and
-// `/payload-api/auth/token` exist for services that verify a session offline.
+// Enabled: passkey, Apple, Google, email and password, Resend mail, bearer
+// sessions for the native app, account linking rules, the security notices,
+// the Vercel background-task handler, the `/payload-api/auth` mount, and the
+// `jwt` plugin, so `/payload-api/auth/jwks` and `/payload-api/auth/token`
+// exist for services that verify a session offline.
+// Not offered: age gates, Amazon, SMS and phone, guardian consent, sign-in
+// allowlists, the OAuth provider, username and device authorization.
 import { passkey } from '@better-auth/passkey';
 import { waitUntil } from '@vercel/functions';
 import type { BetterAuthOptions } from 'better-auth';
@@ -30,7 +28,7 @@ const env = readAuthEnv(process.env);
 /** The Resend sender, or `undefined` when this environment cannot send mail. */
 export const sendMail = createAuthMailer(env);
 
-// Lockout guard (NYC-MON ADR 0001): requireEmailVerification with no working
+// Lockout guard: requireEmailVerification with no working
 // sender refuses every unverified sign-in forever. Fail the boot instead.
 if (env.requireEmailVerification && sendMail === undefined) {
   throw new Error(
@@ -145,7 +143,7 @@ const plugins = [
         const stripeCustomerId = (user as { stripeCustomerId?: unknown }).stripeCustomerId;
         return {
           email: user.email,
-          // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
+          // Medusa refuses unverified addresses in production (docs/AUTH-CONTRACT.md, "Verification").
           email_verified: user.emailVerified === true,
           name: typeof user.name === 'string' ? user.name : '',
           role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
