@@ -8,7 +8,7 @@
 // Banner, Carousel, Form and Three-item grid, and the other ATELIER blocks in
 // the master prompt (Editorial hero, Collection feature, Material story,
 // Lookbook, Showroom teaser, Consultation call to action, Studio+ plans, Store
-// locator, FAQ), are follow-ups in docs/evidence/W5/INVENTORY.md.
+// locator, FAQ), are not built yet.
 import type { Block, GroupField } from 'payload';
 import { BENTO_MAX_MODULES, BENTO_MIN_MODULES, BENTO_REGISTER, BENTO_SIZES, bentoProblems, bentoSpecFromRows, type BentoRegisterId, type BentoRow } from '@acme/ui/bento/rules';
 

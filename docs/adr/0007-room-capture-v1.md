@@ -4,7 +4,7 @@ Date: 2026-11-28
 
 ## Status
 
-Accepted. Owner decision 13 in `docs/evidence/PR0/DECISIONS.md:19`: RoomPlan and ARCore depth are DEFERRED to v1.1.
+Accepted (owner decision, 2026-11-28). RoomPlan and ARCore depth are DEFERRED to v1.1.
 
 ## Context
 
@@ -13,7 +13,7 @@ Spaces (W7) lets a customer design a room and place pieces in it. That needs the
 What the repo already has:
 
 - Viro 3.3.0-moyo.1, vendored at `vendor/reactvision-react-viro-3.3.0-moyo.1.tgz`, used for AR placement (master prompt v2 §1). Its typings give plane detection and hit tests: `ViroARScene` takes `anchorDetectionTypes` (`dist/components/AR/ViroARScene.d.ts:20`) and has `performARHitTestWithPoint(x, y)` and `createAnchoredNode(hitResult)` (`:102`, `:134`). `ViroARPlane` takes `minWidth`, `minHeight` and `alignment` (`"Horizontal" | "HorizontalUpward" | "HorizontalDownward" | "Vertical"`, `dist/components/AR/ViroARPlane.d.ts:17-19`), and a plane anchor reports `position`, `center`, `width` and `height` (`dist/components/Types/ViroEvents.d.ts:231-239`). `ViroARPlaneSelector` has `onPlaneDetected` and `onPlaneSelected` (`dist/components/AR/ViroARPlaneSelector.d.ts:57`, `:71`).
-- VisionCamera frames through the Nitro fork and `packages/camera/native-session.tsx`, which W7 can reuse (AUDIT.md:1303, :1328).
+- VisionCamera frames through the Nitro fork and `packages/camera/native-session.tsx`, which W7 can reuse.
 - No RoomPlan or ARCore depth integration anywhere outside `vendor/` (`git grep -n -i roomplan -- ':!vendor'` finds only decision 13).
 
 RoomPlan is iOS-only and needs a LiDAR device. An ARCore depth or scene-reconstruction path on Android would be a separate native seam, with its own [ADR 0004](0004-expo-module-or-nitro-per-seam.md) row. Neither fits v1 without new native code on both platforms.

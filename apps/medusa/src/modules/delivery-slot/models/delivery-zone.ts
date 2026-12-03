@@ -2,7 +2,7 @@ import { model } from "@medusajs/framework/utils"
 
 // A metro that gets white-glove delivery: which ZIP codes it covers, which
 // days crews run, and how far ahead a slot can be booked. Rows, not code, so
-// the merchant changes coverage without a release (docs/evidence/P3-0/DECISIONS.md, 7).
+// the merchant changes coverage without a release.
 export const DeliveryZone = model.define("delivery_zone", {
   id: model.id({ prefix: "dzone" }).primaryKey(),
   name: model.text(),

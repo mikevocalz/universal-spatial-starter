@@ -1,6 +1,6 @@
 # W4 patches: what each NYC-MON patch became
 
-[ADR 0010](../../adr/0010-payload-and-auth-versions.md) decision 3: test each NYC-MON patch's bug against the new pins, re-create the ones still needed with a regression test that fails without them, and drop the rest with a written reason. NYC-MON's patches were read from `~/nyc-mon/patches` at `718994d8`. The pins they were tested against: `payload` 4.0.0-beta.12, `@delmaredigital/payload-better-auth` 0.40.0-next.2, `better-auth` / `@better-auth/core` / `@better-auth/passkey` 1.7.29, `better-call` 1.4.6.
+[ADR 0010](../../../../docs/adr/0010-payload-and-auth-versions.md) decision 3: test each NYC-MON patch's bug against the new pins, re-create the ones still needed with a regression test that fails without them, and drop the rest with a written reason. NYC-MON's patches were read from `~/nyc-mon/patches` at `718994d8`. The pins they were tested against: `payload` 4.0.0-beta.12, `@delmaredigital/payload-better-auth` 0.40.0-next.2, `better-auth` / `@better-auth/core` / `@better-auth/passkey` 1.7.29, `better-call` 1.4.6.
 
 The bug's case, used for every row below: a Payload `APIError` (name `"APIError"`, numeric `status`, no `statusCode`) thrown while Better Auth writes through `payloadAdapter`. `packages/payload/src/__tests__/integration.test.ts` produces it with a test-only `users` `beforeChange` hook and drives two paths: sign-up (`POST /payload-api/auth/sign-up/email`) and profile update (`POST /payload-api/auth/update-user`).
 

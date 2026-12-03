@@ -116,7 +116,7 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
       // lookup, so it must be one Better Auth has verified. Development
       // without a mail sender cannot verify, so only strict mode requires it
       // unless BETTER_AUTH_REQUIRE_VERIFIED_EMAIL says otherwise
-      // (docs/evidence/M2/DECISIONS.md 10).
+      // (docs/AUTH-CONTRACT.md, "Verification").
       requireVerifiedEmail:
         env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() === "true" ||
         (env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() !== "false" && (production || !isLocalDatabase(databaseUrl))),

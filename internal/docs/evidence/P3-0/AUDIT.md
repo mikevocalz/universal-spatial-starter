@@ -137,7 +137,7 @@ Source for this section: docs: https://docs.medusajs.com/resources/integrations/
 | Secrets and CORS | `JWT_SECRET` and `COOKIE_SECRET` are required in production; `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | docs: https://docs.medusajs.com/learn/deployment/general | `src/env.ts` refuses to start production without them |
 
 - The deployment guide also asks for at least 2 GB of RAM, a `predeploy: medusa db:migrate` step and a `/health` check (docs: https://docs.medusajs.com/learn/deployment/general).
-- Historical (M0): a local boot with `REDIS_URL` set connected all five Redis-backed parts (`/Volumes/QNX/tmp/m0-dev-redis.log`). [ADR 0013](../../adr/0013-medusa-on-postgres-only.md) replaced every one of them with a Postgres module; the evidence is in [NOREDIS/VERIFICATION.md](../NOREDIS/VERIFICATION.md).
+- Historical (M0): a local boot with `REDIS_URL` set connected all five Redis-backed parts (`/Volumes/QNX/tmp/m0-dev-redis.log`). [ADR 0013](../../../../docs/adr/0013-medusa-on-postgres-only.md) replaced every one of them with a Postgres module; the evidence is in [NOREDIS/VERIFICATION.md](../NOREDIS/VERIFICATION.md).
 
 ## 7. Capability check
 

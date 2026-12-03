@@ -1,5 +1,5 @@
 {
-  "$comment": "ui-web-account (W3) route list for tooling/ui-sweep.mjs. Dynamic segments use records the lane created through the app's endpoints on its local database (docs/evidence/ui-pass/ui-web-account.md): conversation 1, booked consultation slot 1, room project 1. On another database these ids show the not-found state.",
+  "$comment": "Account route list for tooling/ui-sweep.mjs. Dynamic segments use records created through the app's endpoints on its local database (internal/docs/evidence/ui-pass/ui-web-account.md): conversation 1, booked consultation slot 1, room project 1. On another database these ids show the not-found state.",
   "routes": [
     {
       "id": "account",

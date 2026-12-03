@@ -1,6 +1,6 @@
 # W8 review: Inbox and consultations
 
-Branch `feat/w8-inbox`. Spec: master prompt v2, "W8. Inbox and consultations", section 8, and [ADR 0006](../../adr/0006-messaging-transport.md).
+Branch `feat/w8-inbox`. Spec: master prompt v2, "W8. Inbox and consultations", section 8, and [ADR 0006](../../../../docs/adr/0006-messaging-transport.md).
 
 ## What was built
 

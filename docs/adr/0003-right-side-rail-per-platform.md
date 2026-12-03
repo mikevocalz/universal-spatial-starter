@@ -4,7 +4,7 @@ Date: 2026-11-28
 
 ## Status
 
-Accepted. Owner decisions 11 and "Navigation: keep PR #19" in `docs/evidence/PR0/DECISIONS.md`, checked against the Phase 0 audit (`docs/evidence/PR0/AUDIT.md`, items 1 to 3).
+Accepted (owner decision, 2026-11-28). A SwiftUI rail the app owns counts as native on Apple, and the rail placement shipped in PR #19 stays.
 
 ## Context
 
@@ -12,23 +12,23 @@ The ATELIER navigation spec puts the rail on the right edge everywhere it appear
 
 What the installed packages offer:
 
-- `expo-router/native-tabs` has `preferredPlacement?: 'automatic' | 'sidebar' | 'tabBar'` (iOS 27+). It picks sidebar or tab bar, not an edge. react-native-screens maps it to `UITabBarController.sidebar.preferredPlacement` and pins each `UITab` to `UITabPlacementFixed`. The UIKit sidebar is a leading-edge control, and nothing installed moves it to the trailing edge (AUDIT.md:95, :101; `expo-router/build/native-tabs/types.d.ts:351-358`; `react-native-screens/ios/tabs/host/RNSTabsHostComponentView.mm:316-327`; `RNSTabBarController.mm:722-727`).
-- `sidebarAdaptable` exists (iOS 18+) and also shows the leading sidebar only (AUDIT.md:96).
-- No installed API renders an Android navigation rail. Native tabs on Android are a Material `BottomNavigationView`, capped at five items, and a search of every installed `.kt`, `.java`, `.swift` and `.d.ts` file for `NavigationRail` returned nothing (AUDIT.md:97, :100, finding 8 at :35).
-- `@expo/ui` 58.0.30 has `NavigationBar` in Compose and `NavigationSplitView` in SwiftUI, but no `NavigationRail`, `NavigationSuiteScaffold` or `ModalNavigationDrawer`. The `NavigationSplitView` sidebar is the leading column (AUDIT.md:115).
-- Compose can be extended through a local Expo module that registers an `ExpoUIView` (AUDIT.md:117, https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/extending/). The page covers Compose only.
+- `expo-router/native-tabs` has `preferredPlacement?: 'automatic' | 'sidebar' | 'tabBar'` (iOS 27+). It picks sidebar or tab bar, not an edge. react-native-screens maps it to `UITabBarController.sidebar.preferredPlacement` and pins each `UITab` to `UITabPlacementFixed`. The UIKit sidebar is a leading-edge control, and nothing installed moves it to the trailing edge (`expo-router/build/native-tabs/types.d.ts:351-358`; `react-native-screens/ios/tabs/host/RNSTabsHostComponentView.mm:316-327`; `RNSTabBarController.mm:722-727`).
+- `sidebarAdaptable` exists (iOS 18+) and also shows the leading sidebar only.
+- No installed API renders an Android navigation rail. Native tabs on Android are a Material `BottomNavigationView`, capped at five items, and a search of every installed `.kt`, `.java`, `.swift` and `.d.ts` file for `NavigationRail` returned nothing.
+- `@expo/ui` 58.0.30 has `NavigationBar` in Compose and `NavigationSplitView` in SwiftUI, but no `NavigationRail`, `NavigationSuiteScaffold` or `ModalNavigationDrawer`. The `NavigationSplitView` sidebar is the leading column.
+- Compose can be extended through a local Expo module that registers an `ExpoUIView` (https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/extending/). The page covers Compose only.
 
-The shipped placement policy is PR #19 (`87a8853`): `packages/ui/adaptive-navigation.ts:64-88` treats any fold, reserved hinge or hardware column as foldable (`:71`), gives every foldable, tablet and headset the rail on the physical right (`:75-82`), and sets `menuInRail: rail && foldable` (`:86`). The rail has `pt-5`, 20 px of top padding (`packages/app/screens/AppShell.tsx:119`). Tests `packages/ui/adaptive-navigation.test.ts:58-62` cover the menu placement (AUDIT.md:52-58, :71).
+The shipped placement policy is PR #19 (`87a8853`): `packages/ui/adaptive-navigation.ts:64-88` treats any fold, reserved hinge or hardware column as foldable (`:71`), gives every foldable, tablet and headset the rail on the physical right (`:75-82`), and sets `menuInRail: rail && foldable` (`:86`). The rail has `pt-5`, 20 px of top padding (`packages/app/screens/AppShell.tsx:119`). Tests `packages/ui/adaptive-navigation.test.ts:58-62` cover the menu placement.
 
-The master prompt's spec puts folded foldables on bottom tabs. Mike decided on 2026-11-28 to keep PR #19 instead: "leave what we just did with the rail etc! we can revisit if needed." (DECISIONS.md:23-27).
+The master prompt's spec puts folded foldables on bottom tabs. Mike decided on 2026-11-28 to keep PR #19 instead: "leave what we just did with the rail etc! we can revisit if needed."
 
 ## Decision
 
 1. **Placement policy: PR #19, unchanged.** Every native foldable, folded or open, shows the right rail with the menu button at the bottom of the rail and 20 px of top padding. Tablets and headsets keep the right rail with the menu in the header. Identified phones keep bottom tabs in every orientation. `resolveAdaptiveNavigationPlacement` stays the one policy, and the W2 hosts consume its output instead of re-deriving posture. W2 does not change folded-foldable behaviour unless Mike reopens it. This overrides the master prompt's "folded foldables get bottom tabs" row.
-2. **Android rail:** a Compose `NavigationRail` we own, hosted as an `@expo/ui` extension in a local Expo module, per the documented extension path (AUDIT.md:117). It sits on the physical right edge in LTR and RTL, as today (`adaptive-navigation.ts:30`, `AppShell.tsx:163-164`).
+2. **Android rail:** a Compose `NavigationRail` we own, hosted as an `@expo/ui` extension in a local Expo module, per the documented extension path. It sits on the physical right edge in LTR and RTL, as today (`adaptive-navigation.ts:30`, `AppShell.tsx:163-164`).
 3. **Apple rail:** a SwiftUI rail we own, built from SwiftUI system materials, SF Symbols and standard hit targets, in a local Expo module view (decision 11). It counts as native under law 7, because no system control places a sidebar or rail on the trailing edge.
-4. **Compact phones:** `NativeTabs` from `expo-router/native-tabs` with exactly five triggers: Shop, Spaces, Showroom, Inbox, Account. Labs stays out of the tab bar, since changing the visible tabs remounts the navigator (`NativeBottomTabsNavigator.js:108-122`, AUDIT.md:99, :103).
-5. **Web and desktop:** the right rail as a web `<nav>`, which is the one place the JS rail survives. This changes only the web branch of the policy (`adaptive-navigation.ts:67-70` gives web no rail today; AUDIT.md:85).
+4. **Compact phones:** `NativeTabs` from `expo-router/native-tabs` with exactly five triggers: Shop, Spaces, Showroom, Inbox, Account. Labs stays out of the tab bar, since changing the visible tabs remounts the navigator (`NativeBottomTabsNavigator.js:108-122`).
+5. **Web and desktop:** the right rail as a web `<nav>`, which is the one place the JS rail survives. This changes only the web branch of the policy (`adaptive-navigation.ts:67-70` gives web no rail today).
 6. Tab bar and rail never show together, and expanded layouts never get a second menu button in the header.
 
 ## Alternatives considered

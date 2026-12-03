@@ -1,6 +1,6 @@
 # ATELIER design system
 
-Status: W1 set the ATELIER direction, Index (docs/design/DIRECTIONS.md), and Archivo at two widths. The UI pass W1 (decisions 2 and 4) rounded the radius scale and split the colour roles: a paper page, white raised surfaces, stone image wells, ink type, an ink CTA and a sage accent kept for selection and focus (docs/design/ui-pass/ROLE-MAPS.md). `packages/theme/tokens.ts` is the only source of colour, type, space and motion values; `theme.css` and `theme-native.css` are generated from it by `node packages/theme/build-css.mjs`. The starter's hue families (`orange`, `royal`, `carolina`, `leaf`, `apple`) stay for the kit's tone presets, charts and status colours; ATELIER screens read the semantic roles.
+Status: ATELIER's direction is Index, set in Archivo at two widths. Three directions were built as real screens; Index was chosen over Plinth and Evening because its material rail runs on data that exists end to end. Every seed product carries `materialOptions`, and the chosen swatch travels into the bag line the server prices. It works in light and dark with one family. Plinth landed on the generic default for this brief (cream ground, Didone headline, brass accent), and Evening was dark-first, against the rule that the app follows the system theme with light and dark both finished. The radius scale was then rounded and the colour roles split: a paper page, white raised surfaces, stone image wells, ink type, an ink CTA and a sage accent kept for selection and focus ([docs/design/ROLE-MAPS.md](design/ROLE-MAPS.md)). `packages/theme/tokens.ts` is the only source of colour, type, space and motion values; `theme.css` and `theme-native.css` are generated from it by `node packages/theme/build-css.mjs`. The starter's hue families (`orange`, `royal`, `carolina`, `leaf`, `apple`) stay for the kit's tone presets, charts and status colours; ATELIER screens read the semantic roles.
 
 Every colour pair a component draws is measured in `packages/theme/contrast.ts` (law 10: a token without a measurement does not exist). `docs/design/CONTRAST.md` has the full table.
 
@@ -191,7 +191,7 @@ Sentence case everywhere, including buttons. Nothing is set below 13 pt. `type-s
 
 ## Radius
 
-Softly rounded, never pill-shaped (UI pass decision 2). The scale lives in `radius` in `tokens.ts`, and the role a component plays picks its step from `radiusRoles`:
+Softly rounded, never pill-shaped, by the owner's call. The scale lives in `radius` in `tokens.ts`, and the role a component plays picks its step from `radiusRoles`:
 
 | Token | Value | Used by |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 // Reads published content over Payload's REST API, on web and in the app.
 // The web routes are prerendered (ensureStatic = 'navigation' in
 // apps/web/app/layout.tsx), so the browser reads the content after load,
-// the same request the app makes (docs/evidence/W5/DECISIONS.md, D4).
+// the same request the app makes, and a publish shows on the next refresh.
 import { pageView, productView, type PageView, type ProductView, type Surface } from './model.ts';
 
 /** A read's outcome. "missing" (nothing published) and "error" (could not check) are different screens. */

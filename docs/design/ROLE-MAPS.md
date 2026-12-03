@@ -1,8 +1,8 @@
-# Colour role maps (UI pass W1, decision 4)
+# Colour role maps
 
-The owner's read of the W1 build was "one brown wash". At `d4876ef` the light scheme used one olive for `primary` (#4A5A42), `accent` (#4A5A42), `cta` (#4F6046) and `structure` (#4F6046), on a travertine page (#F3F2EE) that was also the surface colour. Nothing told an action apart from a selection or a rule.
+The owner's read of the first Index build was "one brown wash". At `d4876ef` the light scheme used one olive for `primary` (#4A5A42), `accent` (#4A5A42), `cta` (#4F6046) and `structure` (#4F6046), on a travertine page (#F3F2EE) that was also the surface colour. Nothing told an action apart from a selection or a rule.
 
-Decision 4 fixes the outcome: a paper page visibly lighter than the stone wells, white raised surfaces, ink type, one CTA colour shown only on a view's primary action, a quiet structure colour for rules and edges, and an accent used for selection and focus only. Light and dark both designed.
+The owner fixed the outcome: a paper page visibly lighter than the stone wells, white raised surfaces, ink type, one CTA colour shown only on a view's primary action, a quiet structure colour for rules and edges, and an accent used for selection and focus only. Light and dark both designed.
 
 ## The three maps
 
@@ -11,7 +11,7 @@ All three share the neutral half (`neutralRoles` in `packages/theme/tokens.ts`):
 | Map | CTA light / dark | Accent and focus light / dark | Idea |
 | --- | --- | --- | --- |
 | `ink` | ink `#1A1C19` / paper face `#EDEBE5` | sage leaf `#4F6A43`, focus `#617C54` / `#A9C49A` | The action is the darkest thing on a light page and the lightest on a dark one; colour is left to the cloth and the wood. |
-| `sage` | sage wool `#4F6046` / `#A9BE9A` | brushed brass `#7A5D24`, focus `#94742F` / `#D9B76E` | Keeps W1's sage, but on the action only; brass takes selection. |
+| `sage` | sage wool `#4F6046` / `#A9BE9A` | brushed brass `#7A5D24`, focus `#94742F` / `#D9B76E` | Keeps the first build's sage, but on the action only; brass takes selection. |
 | `walnut` | walnut `#5A3D2B` / oak `#D6B892` | slate `#3F6079`, focus `#567A97` / `#9CC0DD` | The action in the catalog's own timber; a cool slate for selection. |
 
 Every map clears every pair in `ROLE_MAP_PAIRS` (text roles on all four surfaces, each `on-*` on its fill, `cta`, `accent`, `focus`, `structure` and `border-strong` as 3:1 marks, focus on the kit's night controls), light and dark. The table is in `docs/design/CONTRAST.md` "Role maps".
@@ -26,7 +26,7 @@ Real screens behind the `labs` flag, the same Index screens as the shipped store
 | `/labs/directions/<map>/products/arc-sofa` | Product |
 | `/labs/directions/<map>/checkout` | Checkout: address form, server-priced order summary, delivery and payment closed until an address is sent. Added in this pass (`packages/app/screens/labs/directions/IndexCheckout.tsx`). |
 
-`node tooling/shoot-role-maps.mjs` against a production build with `ATELIER_LABS=1` writes 48 PNGs to `docs/evidence/ui-pass/visual/w1-directions/`: `<map>-<home|product|checkout>-<1440|390>-<light|dark>.png`, plus `<map>-rail-<1440|390>-<light|dark>.png`, the material rail with Sage wool selected and the keyboard focus on the next tile. Playwright Chromium 1.65.1, `reducedMotion: 'reduce'`. These are browser renders, not device evidence.
+`node tooling/shoot-role-maps.mjs` against a production build with `ATELIER_LABS=1` writes 48 PNGs, `<map>-<home|product|checkout>-<1440|390>-<light|dark>.png` plus `<map>-rail-<1440|390>-<light|dark>.png` (the material rail with Sage wool selected and the keyboard focus on the next tile), to `internal/docs/evidence/ui-pass/visual/w1-directions/`. That folder is kept out of the release. Playwright Chromium 1.65.1, `reducedMotion: 'reduce'`. These are browser renders, not device evidence.
 
 ## What the captures show
 
@@ -47,9 +47,9 @@ All 48 PNGs were opened.
 
 The two struck maps stay in `roleMaps` and in `contrast.test.ts` so the labs routes can still render them for comparison. Revisit if the catalog adds a near-black finish that competes with the ink CTA.
 
-## Follow-up for W2 and W3
+## Follow-up work the decision created
 
-- Links are drawn with `text-accent` in 26 places. Under this decision accent is selection and focus only; links become `text` with an underline (W2 for kit components, W3 for screens).
-- `TextField` and the commerce outline action draw their edge in `text-muted`; the field-edge role is `border-strong` (W2).
-- `CalendarMonthGrid` marks the selected day with `bg-primary`; a selected state takes `accent` (W2).
-- Not verified here: whether each real storefront route keeps to one `cta` fill per view. The shipped Home draws `bg-cta` on the hero action (`HomeLink featured`, `packages/app/screens/roots/HomeScreen.tsx:66`); W3 checks the rest route by route.
+- Links are drawn with `text-accent` in 26 places. Under this decision accent is selection and focus only; links become `text` with an underline, in the kit components and then in the screens.
+- `TextField` and the commerce outline action draw their edge in `text-muted`; the field-edge role is `border-strong` (kit components).
+- `CalendarMonthGrid` marks the selected day with `bg-primary`; a selected state takes `accent` (kit components).
+- Not verified here: whether each real storefront route keeps to one `cta` fill per view. The shipped Home draws `bg-cta` on the hero action (`HomeLink featured`, `packages/app/screens/roots/HomeScreen.tsx:66`); the screens work checks the rest route by route.

@@ -4,13 +4,13 @@ Date: 2026-11-29
 
 ## Status
 
-Accepted. Built in M0 (ATELIER prompt 3). Decisions 2 and 5 in [`docs/evidence/P3-0/DECISIONS.md`](../evidence/P3-0/DECISIONS.md) set the version and the hosting.
+Accepted (owner decision, 2026-11-29). Medusa is pinned to its newest stable release, 2.23.1, and self-hosted as a server and a worker with its own database in the same Neon project as Payload.
 
 Decision 3 (Redis in production) is superseded by [ADR 0013](0013-medusa-on-postgres-only.md): Medusa runs on Postgres only, with no Redis in any environment. The rest of this record stands.
 
 ## Context
 
-Prompt 3 moves commerce to Medusa: products, prices, stock, carts, orders and payments (prompt 3 section 1). Payload keeps content and identity. Medusa 2.23.1 runs on Postgres alone in development, with in-memory stand-ins for its infrastructure modules. Its deployment guide lists what production adds ([deployment guide](https://docs.medusajs.com/learn/deployment/general); [AUDIT.md section 6](../evidence/P3-0/AUDIT.md)):
+Commerce moves to Medusa: products, prices, stock, carts, orders and payments. Payload keeps content and identity. Medusa 2.23.1 runs on Postgres alone in development, with in-memory stand-ins for its infrastructure modules. Its deployment guide lists what production adds ([deployment guide](https://docs.medusajs.com/learn/deployment/general)):
 
 - A Redis-backed session store ([`projectConfig.redisUrl`](https://docs.medusajs.com/learn/configurations/medusa-config#redisurl)), plus Redis modules for:
   - the event bus ([event bus](https://docs.medusajs.com/resources/infrastructure-modules/event/redis));
@@ -62,7 +62,7 @@ Prompt 3 moves commerce to Medusa: products, prices, stock, carts, orders and pa
 
 ## Consequences
 
-- ~~Production Medusa needs a Redis host: owner action O4 in [DECISIONS.md](../evidence/P3-0/DECISIONS.md).~~ Withdrawn by ADR 0013.
+- ~~Production Medusa needs a Redis host, which the owner provisions.~~ Withdrawn by ADR 0013.
 - Historical (M0): a local boot with Redis connected all four modules and the session store. Since ADR 0013 the CI `medusa` job has a `postgres:18` service only.
 - NOT VERIFIED: the split `server` and `worker` deployment, and S3. Neither has run outside a single development process.
 - Stripe stays NOT VERIFIED until the owner sets a test key (owner action O1).

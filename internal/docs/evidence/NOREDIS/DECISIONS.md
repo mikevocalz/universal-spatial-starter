@@ -1,6 +1,6 @@
 # NOREDIS decisions: Medusa on Postgres only
 
-2026-11-29. Made with the `product-decisions` skill under the owner's "decide, don't ask" rule. The owner's requirement sets the goal: no Redis, and nothing Redis-compatible, in development, staging or production, with all of Medusa's commerce kept. It overrides decision 3 of [ADR 0012](../../adr/0012-medusa-backend.md). [ADR 0013](../../adr/0013-medusa-on-postgres-only.md) records the architecture.
+2026-11-29. Made with the `product-decisions` skill under the owner's "decide, don't ask" rule. The owner's requirement sets the goal: no Redis, and nothing Redis-compatible, in development, staging or production, with all of Medusa's commerce kept. It overrides decision 3 of [ADR 0012](../../../../docs/adr/0012-medusa-backend.md). [ADR 0013](../../../../docs/adr/0013-medusa-on-postgres-only.md) records the architecture.
 
 | # | Question | Decision | Why | Reopen when |
 | --- | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ All were past pnpm's 24-hour release-age gate on 2026-11-29, so `docs/DEPENDENCI
 | --- | --- | --- |
 | R1 | In the Medusa deployment, set `DATABASE_URL_UNPOOLED` to the direct host of Medusa's Neon database (the pooled URL without `-pooler`). | Production Medusa when `DATABASE_URL` is the pooler (`src/env.ts` refuses to start). |
 | R2 | Delete any Redis add-on or `REDIS_URL` provisioned for Medusa after ADR 0012 (owner action O4 there is withdrawn). | Nothing; cost only. |
-| R3 | Size Neon's compute for the connection counts in [the runbook](../../runbooks/medusa-postgres.md) before running more than three Medusa processes on one direct host. | Scaling past three processes. |
+| R3 | Size Neon's compute for the connection counts in [the runbook](../../../../docs/runbooks/medusa-postgres.md) before running more than three Medusa processes on one direct host. | Scaling past three processes. |
 
 ## Follow-ups
 

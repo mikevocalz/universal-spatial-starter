@@ -5,8 +5,8 @@ import { Timeline } from '@acme/ui/elements';
 import { ordersCopy } from '../../storefront/copy/orders';
 import { formatDate } from './parts';
 
-// The four-stop delivery tracker (Walmart's order tracker in
-// docs/design/mobbin/orders-account.md) on Track delivery, the order detail
+// The four-stop delivery tracker (modelled on Walmart's order tracker) on
+// Track delivery, the order detail
 // and the confirmation's "What happens next".
 
 type Step = keyof typeof ordersCopy.trackerSteps;

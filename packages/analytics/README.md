@@ -126,7 +126,7 @@ required and nobody has answered. Two screens use them:
   sanitizer or the SDK options change what is sent.
 
 Both are replay-sensitive (`SENSITIVE_ROUTES` and `useSensitiveScreen`).
-Design notes: `docs/design/mobbin/consent.md` and `docs/design/COPY.md`.
+Copy and voice: `docs/design/COPY.md`.
 
 ## Identity
 

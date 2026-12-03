@@ -4,7 +4,7 @@ Date: 2026-11-28
 
 ## Status
 
-Accepted. Owner decisions 6 and 7 in `docs/evidence/PR0/DECISIONS.md:12-13`.
+Accepted (owner decisions, 2026-11-28).
 
 **Note, 2026-11-29:** tax and shipping move to the commerce backend. Medusa owns shipping options, rates and Stripe Tax, so decisions 1, 2 and 4 are superseded by [ADR 0015](0015-commerce-and-stripe-boundary.md): no Payload shipping-methods collection and no Payload tax hook will be built. Decision 3 (integer minor units, computed on the server) and the contiguous-US scope still hold, now enforced in Medusa.
 
@@ -14,10 +14,10 @@ ATELIER sells physical furniture in the US only, in USD (decision 6). Law 9: pri
 
 What the audit found in the Payload ecommerce template at `9402c41`:
 
-- `ecommercePlugin` options in the template are `access`, `customers`, `orders`, `payments`, `products`; the plugin also accepts `addresses`, `carts`, `currencies`, `inventory`, `transactions` and `slugMap` (AUDIT.md:985-997, :1014). None is a tax or shipping option, and the template configures neither (DECISIONS.md:13, Phase 0 column).
-- Currencies default to USD only (`sanitizePluginConfig.ts:43-46`, AUDIT.md:1002).
-- Payments go through `stripeAdapter` from `@payloadcms/plugin-ecommerce/payments/stripe` with a secret key, publishable key and webhook secret (AUDIT.md:994, :1047). The webhook must be mounted where Payload REST is served ([ADR 0005](0005-admin-topology.md); AUDIT.md:1099, :1180).
-- The server SDK to add is `stripe` 23.2.0, API version `2026-11-18.endive` (AUDIT.md:1376, :1417).
+- `ecommercePlugin` options in the template are `access`, `customers`, `orders`, `payments`, `products`; the plugin also accepts `addresses`, `carts`, `currencies`, `inventory`, `transactions` and `slugMap`. None is a tax or shipping option, and the template configures neither.
+- Currencies default to USD only (`sanitizePluginConfig.ts:43-46`).
+- Payments go through `stripeAdapter` from `@payloadcms/plugin-ecommerce/payments/stripe` with a secret key, publishable key and webhook secret. The webhook must be mounted where Payload REST is served ([ADR 0005](0005-admin-topology.md)).
+- The server SDK to add is `stripe` 23.2.0, API version `2026-11-18.endive`.
 
 What Stripe documents (read 2026-11-28):
 

@@ -3,7 +3,7 @@
 // with it, W7 shoots AFTER.
 //
 //   (cd apps/storybook && npx storybook build --output-dir <dir>)
-//   node tooling/ui-sweep-storybook.mjs --static <dir> --out docs/evidence/ui-pass/visual/before/storybook
+//   node tooling/ui-sweep-storybook.mjs --static <dir> --out internal/docs/evidence/ui-pass/visual/before/storybook
 //
 // Options: --themes light,dark   --width 1024   --only <title prefix>
 //   --max-height <px> (default 3000)
@@ -27,7 +27,7 @@ for (let i = 0; i < argv.length; i += 2) {
 }
 if (!args.static) throw new Error('--static <storybook build dir> is required');
 const root = resolve(args.static);
-const outDir = resolve(repo, args.out ?? 'docs/evidence/ui-pass/visual/before/storybook');
+const outDir = resolve(repo, args.out ?? 'internal/docs/evidence/ui-pass/visual/before/storybook');
 const themes = (args.themes ?? 'light,dark').split(',').filter(Boolean);
 const width = Number(args.width ?? 1024);
 const maxHeight = Number(args['max-height'] ?? 3000);

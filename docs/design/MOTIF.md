@@ -1,12 +1,12 @@
 # Plainsawn: ATELIER's motif family
 
-UI pass W6, lane `ui-art` (D1). Skill: Anthropic `algorithmic-art` (`skills/anthropic/algorithmic-art/SKILL.md`, upstream `6e83444`), loaded through the Skill tool and read from the vendored copy; its `templates/viewer.html` was read at the pinned upstream URL in `skills/anthropic/SOURCE.md` and used as the starting point for the authoring viewer, outside the repo.
+Skill: Anthropic `algorithmic-art` (`skills/anthropic/algorithmic-art/SKILL.md`, upstream `6e83444`), loaded through the Skill tool and read from the vendored copy; its `templates/viewer.html` was read at the pinned upstream URL in `skills/anthropic/SOURCE.md` and used as the starting point for the authoring viewer, outside the repo.
 
 Files: `packages/assets/motif/` (exports in `packages/assets/motif/index.ts`, `@acme/assets/motif`). Provenance: `docs/SOURCE_PROVENANCE.md`, "Plainsawn motif".
 
 ## Why wood grain
 
-The spec offers grain, weave or contour, derived from the catalog's materials. In `packages/assets/seed/products.json` (50 products), 24 offer walnut or natural oak as a material option, and 38 carry wood either as an option or in their construction (`designNote` names oak, walnut, ash, timber or wood). The seven upholstery and leather materials are on 25 products, travertine on 10. Wood is on the most pieces, and it is also the one material whose pattern has a cause a buyer can see: a ring is a year. Decision recorded in `docs/evidence/ui-pass/DECISIONS.md`.
+The spec offers grain, weave or contour, derived from the catalog's materials. In `packages/assets/seed/products.json` (50 products), 24 offer walnut or natural oak as a material option, and 38 carry wood either as an option or in their construction (`designNote` names oak, walnut, ash, timber or wood). The seven upholstery and leather materials are on 25 products, travertine on 10. Wood is on the most pieces, and it is also the one material whose pattern has a cause a buyer can see: a ring is a year. Weave was struck because it is on fewer products and its pattern has no visible cause; free contour lines are the generic line background a slop audit flags.
 
 ## The philosophy
 
@@ -14,7 +14,7 @@ A log is a stack of annual cones. A board is a plane through that stack. What a 
 
 Nothing in a drawing is noise for its own sake. Every line is the boundary of one year's growth, and the faint line beside it is where that year's latewood began, so the spacing of the pairs is the tree's weather. Two seeds give two trees. The same seed always gives the same board.
 
-The interface stays neutral (tasteskill, `references/system.md` "Colour"; the ink map in `docs/design/ui-pass/ROLE-MAPS.md`), so the motif is drawn in one colour role, `structure`, the grey the kit already uses for rules that carry meaning. It never takes the CTA ink or the sage accent, which belong to the primary action and to selection.
+The interface stays neutral (tasteskill, `references/system.md` "Colour"; the ink map in [ROLE-MAPS.md](ROLE-MAPS.md)), so the motif is drawn in one colour role, `structure`, the grey the kit already uses for rules that carry meaning. It never takes the CTA ink or the sage accent, which belong to the primary action and to selection.
 
 ## The algorithm
 
@@ -73,7 +73,7 @@ No p5 runtime and no HTML file is in the repo or any bundle. The full authoring 
 
 `MOTIF[name]` gives `{ light, dark, width, height }`. A screen picks the PNG for its scheme; the transparent ground lets the surface under it show. The art is decorative: empty `alt`, no accessible name, nothing that a screen reader should announce. It never sits behind a product photograph or under body copy narrower than the art.
 
-The only kit component with an art slot today is `EmptyState` (`illustration`). The other four placements have no slot yet; `docs/evidence/ui-pass/ui-art.md` lists what each needs from the surfaces, web and dashboard lanes. Browser renders of all five, light and dark: `docs/evidence/ui-pass/visual/w6-art/`.
+The only kit component with an art slot today is `EmptyState` (`illustration`). The other four placements have no slot yet: storefront screens use the page-local `RootEmptyState`, `apps/web/app/not-found.tsx` redirects to `/`, the kit has no divider component or art slot on `Card`, and the dashboard sign-in is Payload's stock login. All five were checked in a browser, light and dark; those renders are kept out of the release.
 
 ## Source sketch (p5.js 1.7.0, authoring only, not shipped)
 

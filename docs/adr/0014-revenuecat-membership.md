@@ -4,7 +4,7 @@ Date: 2026-11-29
 
 ## Status
 
-Accepted. Owner decision 8 as revised on 2026-11-29 (`docs/evidence/PR0/DECISIONS.md`, dated note under the table): Studio+ is $79.99 a year, annual only, auto-renewing.
+Accepted (owner decision, 2026-11-29). Studio+ is $79.99 a year, annual only, auto-renewing.
 
 ## Context
 

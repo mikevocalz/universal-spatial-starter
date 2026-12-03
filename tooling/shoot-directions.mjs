@@ -1,5 +1,5 @@
 // Captures the W1 direction routes at desktop 1440 and web 320 in a real
-// browser (Playwright Chromium), into docs/evidence/W1/directions/.
+// browser (Playwright Chromium), into internal/docs/evidence/W1/directions/.
 // The bag is captured in a realistic state: the script adds three pieces
 // through the product pages' own Add to bag buttons first.
 //
@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = process.argv[2] ?? 'http://localhost:3311';
-const out = join(repo, 'docs/evidence/W1/directions');
+const out = join(repo, 'internal/docs/evidence/W1/directions');
 mkdirSync(out, { recursive: true });
 
 // Plinth and Evening were struck in W1 and their routes removed; their

@@ -123,7 +123,10 @@ The starter's existing Payload-backed Better Auth configuration now mounts
 these plugins only with `SQUARE_ENABLED=true` and complete Sandbox settings.
 Because the starter has no Better Auth organization schema, its host-owned
 private organization and membership tables are an explicit authority, not
-the user's global Payload role. See [host integration evidence](../../../../../docs/evidence/SQUARE-AUTH/HOST.md).
+the user's global Payload role. The host is off by default
+(`SQUARE_ENABLED=false`) and accepts Sandbox only; its private schema comes
+from `pnpm --filter @acme/payload migrate:square-host`, run separately on a
+migration-owner connection.
 Independent verification, Sandbox credentials and activation remain gated.
 
 ### Browser client

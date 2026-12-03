@@ -44,7 +44,7 @@ Also returned and not logged: Mailchimp (a website-builder setting for a cookie 
 
 ### Handoff (design-handoff pass)
 
-Built: web `apps/web/app/consent-prompt.tsx` (plain DOM, `@acme/theme` classes), native `packages/app/screens/consent/ConsentPrompt.tsx` with `ConsentButton.tsx` (`@acme/ui/tw` primitives), settings `packages/app/screens/account/PrivacyScreen.tsx` (kit `Switch`, loaded lazily). Copy: [COPY.md](../COPY.md), "Analytics and privacy". The web prompt and the native buttons redraw the kit's outline Button instead of importing it, for bundle cost: see `docs/analytics/posthog.md`, "Bundle cost".
+Built: web `apps/web/app/consent-prompt.tsx` (plain DOM, `@acme/theme` classes), native `packages/app/screens/consent/ConsentPrompt.tsx` with `ConsentButton.tsx` (`@acme/ui/tw` primitives), settings `packages/app/screens/account/PrivacyScreen.tsx` (kit `Switch`, loaded lazily). Copy: [COPY.md](../../../../docs/design/COPY.md), "Analytics and privacy". The web prompt and the native buttons redraw the kit's outline Button instead of importing it, for bundle cost: see `docs/analytics/posthog.md`, "Bundle cost".
 
 | Part | Spec |
 | --- | --- |

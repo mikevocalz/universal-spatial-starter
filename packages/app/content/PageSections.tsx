@@ -13,7 +13,7 @@ import { photoSource } from './photo-source';
 
 // Renders a Payload page on web (semantic HTML through react-native-web) and
 // in the app (React Native views), from the typed sections in ./model. The
-// type scale and spacing follow the W1 directions (docs/design/DIRECTIONS.md):
+// type scale and spacing follow the Index direction (docs/DESIGN_SYSTEM.md):
 // Archivo display for names and headings, the sans for reading, one CTA tone.
 
 const display = 'font-display text-text';

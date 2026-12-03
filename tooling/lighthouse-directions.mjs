@@ -7,7 +7,7 @@
 //   npm i lighthouse@13.6.0 puppeteer-core  (in a scratch folder)
 //   NODE_PATH=<scratch>/node_modules CHROME_PATH=<chromium> \
 //     node tooling/lighthouse-directions.mjs [origin]
-// Output: docs/evidence/W1/lighthouse/<direction>-<screen>.json (summary), plus
+// Output: internal/docs/evidence/W1/lighthouse/<direction>-<screen>.json (summary), plus
 // the full flow report as .html when LH_HTML=1 (about 1 MB each, not
 // committed). RUNS=3 repeats each page and keeps the median
 // run by LCP (a shared machine makes single runs noisy); DIRECTIONS=index
@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = process.argv[2] ?? 'http://localhost:3311';
-const out = join(repo, 'docs/evidence/W1/lighthouse');
+const out = join(repo, 'internal/docs/evidence/W1/lighthouse');
 mkdirSync(out, { recursive: true });
 
 const scratch = createRequire(join(process.env.NODE_PATH, 'noop.js'));
