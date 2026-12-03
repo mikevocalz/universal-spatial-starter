@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
-import { STRIPE_PROVIDER_ID, isWhiteGlove, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
+import { cartCredits } from '@acme/commerce/storefront/client';
+import { STRIPE_PROVIDER_ID, isCurbside, isPickup, isWhiteGlove, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
 import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/storefront/types';
 import { Button, ErrorMessage, OptionPicker, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
+import { auth } from '../../account/auth-client';
 import { entryPath } from '../../navigation/registry';
 import { bagStore, useBag } from '../../storefront/bag';
 import { checkoutStore, useCheckout } from '../../storefront/checkout';
@@ -63,7 +65,8 @@ export function CheckoutScreen() {
           <AddressBlock step={step} cart={cart} />
           <DeliveryBlock step={step} cart={cart} />
           <PromoBlock cart={cart} />
-          <PaymentBlock step={step} />
+          <GiftCardBlock cart={cart} />
+          <PaymentBlock step={step} cart={cart} />
           <StepError />
         </View>
       </View>
@@ -112,6 +115,7 @@ function Summary({ cart }: { cart: StoreCart }) {
             <SummaryRow label={checkoutCopy.delivery} amount={cart.shipping_total} currency={c} />
           )}
           {addressed ? <SummaryRow label={checkoutCopy.tax} amount={cart.tax_total} currency={c} /> : <SummaryRow label={checkoutCopy.tax} note={checkoutCopy.taxPending} />}
+          {creditTotal(cart) ? <SummaryRow label={checkoutCopy.credit} amount={creditTotal(cart)} currency={c} negative /> : null}
         </View>
         <View className={`border-t border-border pt-3 ${open ? '' : 'hidden lg:flex'}`}>
           <SummaryRow label={checkoutCopy.total} amount={cart.total} currency={c} strong />
@@ -120,6 +124,9 @@ function Summary({ cart }: { cart: StoreCart }) {
     </SummaryAside>
   );
 }
+
+/** What gift cards and store credit take off the total, as Medusa's cart reports it. */
+const creditTotal = (cart: StoreCart): number => Number((cart as { credit_line_total?: number | string | null }).credit_line_total ?? 0);
 
 const EditLink = ({ to, heading }: { to: Exclude<CheckoutStep, 'done'>; heading: string }) => (
   <ChangeLink label={checkoutCopy.edit} accessibilityLabel={`${checkoutCopy.edit}: ${heading}`} onPress={() => checkoutStore.getState().edit(to)} />
@@ -214,8 +221,29 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
   const slots = useCheckout((s) => s.slots);
   const hold = useCheckout((s) => s.hold);
   const busy = useCheckout((s) => s.busy);
-  const chosenId = cart.shipping_methods?.[0]?.shipping_option_id ?? null;
+  const method = cart.shipping_methods?.[0];
+  const chosenId = method?.shipping_option_id ?? null;
+  const savedCar = typeof (method?.data as { vehicle?: unknown } | undefined)?.vehicle === 'string' ? ((method!.data as { vehicle: string }).vehicle) : '';
+  // Curbside waits for the car before Medusa hears about the choice.
+  const curbside = useInstanceStore(() => ({ optionId: null as string | null, car: savedCar, problem: undefined as string | undefined }));
+  const pendingId = useStore(curbside, (s) => s.optionId);
+  const car = useStore(curbside, (s) => s.car);
+  const carProblem = useStore(curbside, (s) => s.problem);
+  const shownId = pendingId ?? chosenId;
   const chosen = options.find((o) => o.id === chosenId) ?? null;
+  const shown = options.find((o) => o.id === shownId) ?? null;
+  const choose = (id: string) => {
+    const option = options.find((o) => o.id === id);
+    if (isCurbside(option)) return curbside.setState({ optionId: id, problem: undefined });
+    curbside.setState({ optionId: null });
+    void checkoutStore.getState().chooseShipping(id);
+  };
+  const continueCurbside = () => {
+    const vehicle = car.replace(/\s+/g, ' ').trim();
+    if (vehicle.length < 3) return curbside.setState({ problem: checkoutCopy.curbsideCarMissing });
+    curbside.setState({ problem: undefined });
+    void checkoutStore.getState().chooseShipping(shown!.id, { vehicle });
+  };
 
   if (step === 'address') return <PanelBlock id="checkout-delivery" heading={checkoutCopy.deliveryHeading} body={checkoutCopy.deliveryBody} />;
   if (step === 'payment') {
@@ -224,6 +252,7 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
         <Text className="font-sans text-base text-text-muted">
           {chosen?.name}
           {hold ? ` · ${checkoutCopy.slotHeld(`${formatDate(`${hold.date}T12:00:00Z`, true)}, ${hold.window}`)}` : ''}
+          {isCurbside(chosen) && savedCar ? ` · ${checkoutCopy.curbsideCar(savedCar)}` : ''}
         </Text>
       </PanelBlock>
     );
@@ -235,13 +264,13 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
         <OptionPicker
           label={checkoutCopy.deliveryOptionsLabel}
           layout="list"
-          value={chosenId ?? undefined}
+          value={shownId ?? undefined}
           disabled={busy}
-          onValueChange={(id) => void checkoutStore.getState().chooseShipping(id)}
+          onValueChange={choose}
           options={options.map((option: StoreShippingOption) => ({
             value: option.id,
             label: option.name,
-            description: (option.type as { description?: string } | undefined)?.description,
+            description: (option.type as { description?: string } | undefined)?.description ?? (isPickup(option) ? checkoutCopy.pickupNote : undefined),
             detail: option.amount === 0 ? checkoutCopy.free : amountText(option.amount, cart.currency_code),
             disabled: isWhiteGlove(option) && slots?.available === false,
           }))}
@@ -250,7 +279,24 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
       {slots && !slots.available ? <Text className="font-sans text-base text-text-muted">{checkoutCopy.whiteGloveUnavailable(slots.reason)}</Text> : null}
       {isWhiteGlove(chosen) && slots?.available ? <SlotPicker slots={slots.slots} minutes={slots.zone.hold_minutes} heldId={hold?.slot_id ?? slots.hold?.slot_id ?? null} /> : null}
       {/* Back here through Change, the method Medusa already holds needs a way on: picking the chosen option again does nothing. */}
-      {chosen && !(isWhiteGlove(chosen) && !hold) ? (
+      {isCurbside(shown) ? (
+        <View className="gap-4 border-t border-border pt-5">
+          <TextField
+            surface="raised"
+            label={checkoutCopy.curbsideCarLabel}
+            hint={checkoutCopy.curbsideCarHint}
+            value={car}
+            maxLength={80}
+            onChangeText={(text: string) => curbside.setState({ car: text })}
+            error={carProblem}
+            autoCapitalize="sentences"
+            autoCorrect={false}
+            returnKeyType="done"
+            onSubmitEditing={continueCurbside}
+          />
+          <Button title={checkoutCopy.continueToPayment} size="lg" fullWidth loading={busy} onPress={continueCurbside} />
+        </View>
+      ) : chosen && !(isWhiteGlove(chosen) && !hold) ? (
         <Button title={checkoutCopy.continueToPayment} size="lg" fullWidth loading={busy} onPress={() => void checkoutStore.getState().chooseShipping(chosen.id)} />
       ) : null}
     </PanelBlock>
@@ -341,6 +387,64 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
   );
 }
 
+/**
+ * A gift card by its code, or the signed-in customer's store credit. Medusa
+ * works out how much it covers and shows it as a credit line; the balance is
+ * only spent when the order is placed.
+ */
+function GiftCardBlock({ cart }: { cart: StoreCart }) {
+  const form = useInstanceStore(() => ({ code: '', open: false }));
+  const code = useStore(form, (s) => s.code);
+  const open = useStore(form, (s) => s.open);
+  const busy = useCheckout((s) => s.busy);
+  // A guest bag also has a customer_id (Medusa files guests by email), so the session decides.
+  const signedIn = auth().useSession().user != null;
+  const applied = cartCredits(cart);
+  // A refusal (an unknown code, a used-up card) shows under the steps, where StepError reads it out.
+  const apply = async (withCode?: string) => {
+    if (await checkoutStore.getState().applyCredit(withCode)) form.setState({ code: '', open: false });
+  };
+  return (
+    <PanelBlock id="checkout-gift" heading={checkoutCopy.giftHeading}>
+      {applied.map((credit) => (
+        <View key={credit.id} className="flex-row flex-wrap items-center justify-between gap-4">
+          <View className="flex-row items-center gap-3">
+            <Text className="font-sans text-base text-text">{credit.kind === 'store_credit' ? checkoutCopy.storeCreditApplied : checkoutCopy.giftApplied(credit.last4)}</Text>
+            <Amount amount={-credit.amount} currency={cart.currency_code} />
+          </View>
+          <ChangeLink
+            label={credit.kind === 'store_credit' ? checkoutCopy.storeCreditRemove : checkoutCopy.giftRemove(credit.last4)}
+            onPress={() => void checkoutStore.getState().removeCredit(credit.reference_id)}
+          />
+        </View>
+      ))}
+      <View className="flex-row flex-wrap gap-x-6 gap-y-2">
+        <ChangeLink label={open ? checkoutCopy.giftClose : checkoutCopy.giftOpen} onPress={() => form.setState({ open: !open })} />
+        {signedIn && !applied.some((c) => c.kind === 'store_credit') ? <ChangeLink label={checkoutCopy.useStoreCredit} onPress={() => void apply()} /> : null}
+      </View>
+      {open ? (
+        <View className="gap-3 md:flex-row md:items-end">
+          <View className="md:flex-1">
+            <TextField
+              surface="raised"
+              label={checkoutCopy.giftLabel}
+              hint={checkoutCopy.giftHint}
+              value={code}
+              onChangeText={(text: string) => form.setState({ code: text })}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              autoComplete={'off' as never}
+              returnKeyType="done"
+              onSubmitEditing={() => void apply(code)}
+            />
+          </View>
+          <Button title={checkoutCopy.giftApply} variant="outline" size="lg" loading={busy} disabled={code.trim() === ''} onPress={() => void apply(code)} />
+        </View>
+      ) : null}
+    </PanelBlock>
+  );
+}
+
 /** Places the order and, once Medusa has it, opens the confirmation. */
 function usePlaceOrder(): () => Promise<void> {
   const router = useRouter();
@@ -349,7 +453,7 @@ function usePlaceOrder(): () => Promise<void> {
   };
 }
 
-function PaymentBlock({ step }: { step: CheckoutStep }) {
+function PaymentBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
   const paid = useCheckout((s) => s.paid);
   const error = useCheckout((s) => s.error);
   const place = usePlaceOrder();
@@ -360,15 +464,23 @@ function PaymentBlock({ step }: { step: CheckoutStep }) {
   const stripe = key !== '' && providers.includes(STRIPE_PROVIDER_ID);
   const test = !stripe && providers.includes(SYSTEM_PROVIDER_ID);
   const open = step === 'payment';
+  // Credit that covers the whole bag leaves nothing to charge: Medusa places
+  // the order without a payment session (core-flows validateCartPaymentsStep).
+  const covered = creditTotal(cart) > 0 && Number(cart.total) <= 0;
 
   useEffect(() => {
-    if (open && stripe && payment?.providerId !== STRIPE_PROVIDER_ID) void checkoutStore.getState().startPayment(STRIPE_PROVIDER_ID);
-  }, [open, stripe, payment?.providerId]);
+    if (open && stripe && !covered && payment?.providerId !== STRIPE_PROVIDER_ID) void checkoutStore.getState().startPayment(STRIPE_PROVIDER_ID);
+  }, [open, stripe, covered, payment?.providerId]);
 
   if (!open) return <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} />;
   return (
-    <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe ? checkoutCopy.paymentBody : undefined}>
-      {paid ? (
+    <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe && !covered ? checkoutCopy.paymentBody : undefined}>
+      {covered ? (
+        <View className="gap-3">
+          <Text className="font-sans text-base text-text">{checkoutCopy.coveredNote}</Text>
+          <PressAction label={busy ? checkoutCopy.placing : checkoutCopy.placeOrder} busy={busy} onPress={() => void place()} />
+        </View>
+      ) : paid ? (
         // Stripe has the payment; only placing the order is left to retry.
         <View className="gap-3">
           <Text className="font-sans text-base text-text">{checkoutCopy.paidNotPlaced}</Text>

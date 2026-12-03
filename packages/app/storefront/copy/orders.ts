@@ -69,6 +69,21 @@ export const ordersCopy = {
   tax: 'Tax',
   free: 'Free',
   returnAPiece: 'Return a piece',
+  // Collecting from a store: GET /store/identity/orders/:id/pickup.
+  pickupHeading: 'Collection',
+  pickupWhere: (place: string) => `Collect from ${place}`,
+  pickupStatus: {
+    preparing: 'We are getting your order ready. We email you when it is ready to collect.',
+    ready: 'Ready to collect. Bring your order number.',
+    arrived: 'We know you are here. Someone is on the way out with your order.',
+    collected: 'Collected. Enjoy your pieces.',
+    canceled: 'This collection was cancelled.',
+  } as Record<string, string>,
+  curbsideCar: (car: string) => `We will look for: ${car}`,
+  imHere: 'I’m here',
+  imHereBusy: 'Letting the store know',
+  imHereFailed: 'The store was not told. Try again, or call the store.',
+
   // The delivery promise: Medusa's white-glove booking for the order's cart.
   windowHeld: 'Delivery window held for you',
   windowBooked: 'Your white-glove delivery',

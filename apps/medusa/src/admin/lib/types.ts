@@ -57,3 +57,31 @@ export type ReconcileReportSummary = {
 }
 
 export type ReconcileReport = ReconcileReportSummary & { findings: ReconcileFinding[] }
+
+/** A row of GET /admin/pickups (src/pickup.ts describePickups). */
+export type PickupRow = {
+  id: string
+  order_id: string
+  location_id: string
+  mode: "pickup" | "curbside"
+  status: "preparing" | "ready" | "arrived" | "collected" | "canceled"
+  vehicle: string | null
+  needs_transfer: boolean
+  ready_at: string | null
+  arrived_at: string | null
+  collected_at: string | null
+  created_at: string
+  location: { id: string; name: string } | null
+  order: { id: string; display_id: number; email: string | null; status: string } | null
+}
+
+/** A gift card from GET /admin/gift-cards (src/store-credit.ts describeAccounts). */
+export type GiftCardRow = {
+  id: string
+  code_last4: string | null
+  currency_code: string
+  note: string | null
+  disabled_at: string | null
+  created_at: string
+  balance: number
+}

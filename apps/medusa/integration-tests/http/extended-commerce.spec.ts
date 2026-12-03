@@ -320,6 +320,24 @@ medusaIntegrationTestRunner({
         expect(await ledger().balanceOf(gift_card.id)).toBe(750)
       })
 
+      it("never spends more than the bag costs when the bag shrinks after the card was added", async () => {
+        const { gift_card, code } = await issue(2000)
+        const cart = await bag([{ variant_id: oak, quantity: 2 }])
+        await ship(cart.id, seeded.shippingOptionId)
+        await api.post(`/store/carts/${cart.id}/store-credit`, { code }, store)
+        expect(await cartTotals(cart.id)).toMatchObject({ total: 500, credit_line_total: 2000 })
+        const lineId = (await api.get(`/store/carts/${cart.id}`, store)).data.cart.items[0].id
+        await api.post(`/store/carts/${cart.id}/line-items/${lineId}`, { quantity: 1 }, store)
+        const refusal = await refused(complete(cart.id))
+        expect(refusal.data.message).toMatch(/bag changed/)
+        expect(await ledger().balanceOf(gift_card.id)).toBe(2000)
+        // Adding it again sizes the credit to the new total.
+        await api.post(`/store/carts/${cart.id}/store-credit`, { code }, store)
+        expect(await cartTotals(cart.id)).toMatchObject({ total: 0, credit_line_total: 1250 })
+        expect((await complete(cart.id)).data.order.total).toBe(0)
+        expect(await ledger().balanceOf(gift_card.id)).toBe(750)
+      })
+
       it("gives the balance back when the payment is declined, and when the order is cancelled", async () => {
         await api.post(`/admin/regions/${seeded.regionId}`, { payment_providers: [SYSTEM_PROVIDER_ID, DECLINE_PROVIDER_ID] }, admin)
         const { gift_card, code } = await issue(300)

@@ -12,6 +12,9 @@ import type { DeliverySlots, StoreAddress, StoreOrder, StoreShippingOption } fro
 /** Medusa names payment providers pp_<identifier>_<id> (apps/medusa/src/payment-providers.ts). */
 export const STRIPE_PROVIDER_ID = 'pp_stripe_stripe';
 export const WHITE_GLOVE_CODE = 'white-glove';
+/** Shipping option type codes for collecting from a store (apps/medusa/src/modules/pickup/rules.ts). */
+export const PICKUP_CODE = 'pickup';
+export const CURBSIDE_CODE = 'curbside';
 
 export type CheckoutStep = 'address' | 'delivery' | 'payment' | 'done';
 
@@ -49,7 +52,11 @@ export interface CheckoutState {
   readonly error: CommerceError | null;
 
   submitAddress(email: string, address: StoreAddress): Promise<boolean>;
-  chooseShipping(optionId: string): Promise<boolean>;
+  /** `data` is what the option asks for: `{ vehicle }` for curbside pickup. */
+  chooseShipping(optionId: string, data?: Record<string, string>): Promise<boolean>;
+  /** A gift card by its code, or with no code the signed-in customer's store credit. */
+  applyCredit(code?: string): Promise<boolean>;
+  removeCredit(accountId: string): Promise<boolean>;
   holdSlot(slotId: string): Promise<boolean>;
   startPayment(providerId: string): Promise<boolean>;
   /** Completes the cart. Call after Stripe confirms the PaymentIntent, or at once for a provider with no card form. */
@@ -73,6 +80,11 @@ export interface CheckoutStoreOptions {
 
 export const isWhiteGlove = (option: Pick<StoreShippingOption, 'type'> | null | undefined): boolean =>
   (option?.type as { code?: string } | undefined)?.code === WHITE_GLOVE_CODE;
+
+export const isCurbside = (option: Pick<StoreShippingOption, 'type'> | null | undefined): boolean =>
+  (option?.type as { code?: string } | undefined)?.code === CURBSIDE_CODE;
+export const isPickup = (option: Pick<StoreShippingOption, 'type'> | null | undefined): boolean =>
+  isCurbside(option) || (option?.type as { code?: string } | undefined)?.code === PICKUP_CODE;
 
 const EMPTY = { step: 'address', options: [], slots: null, hold: null, providers: [], payment: null, paid: false, busy: false, error: null } as const;
 
@@ -121,10 +133,10 @@ export function createCheckoutStore({ client, bag, storage, name = 'atelier-chec
               return { options, slots, hold: null, payment: null, step: 'delivery' };
             }),
 
-          chooseShipping: (optionId) =>
+          chooseShipping: (optionId, data) =>
             step(async (api) => {
               const id = cartId();
-              bag.getState().replace(await api.cart.chooseShipping(id, optionId));
+              bag.getState().replace(await api.cart.chooseShipping(id, optionId, data));
               const chosen = get().options.find((o) => o.id === optionId);
               // A slot is refreshed on every choice: another bag may have taken the last place meanwhile.
               const whiteGlove = isWhiteGlove(chosen);
@@ -141,6 +153,19 @@ export function createCheckoutStore({ client, bag, storage, name = 'atelier-chec
               const held = await api.cart.holdSlot(id, slotId);
               const slots = await api.cart.deliverySlots(id);
               return { hold: holdFrom(slots) ?? { slot_id: held.slot_id, date: held.date, window: held.window }, slots, payment: null, step: 'payment' };
+            }),
+
+          // A new total needs a new payment session: the open one was for the old amount.
+          applyCredit: (code) =>
+            step(async (api) => {
+              bag.getState().replace(await api.cart.applyCredit(cartId(), code?.trim() || undefined));
+              return { payment: null, paid: false };
+            }),
+
+          removeCredit: (accountId) =>
+            step(async (api) => {
+              bag.getState().replace(await api.cart.removeCredit(cartId(), accountId));
+              return { payment: null, paid: false };
             }),
 
           startPayment: (providerId) =>

@@ -1,6 +1,6 @@
 # Extended Medusa commerce workflows
 
-Status: implementation draft; catalog seed recovery implemented. The extended workflows are not complete. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #65–#76, #121; merged foundations must not be treated as completion.
+Status: implementation draft. Catalog seed recovery, multi-location pickup/curbside, gift cards/store credit, refund/exchange amounts and bundle kits are implemented (see "Extended workflows, pass 2" below). Digital fulfillment and recurring physical goods are not started, so the contract is not complete. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #65–#76, #121; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Audit installed Medusa core APIs before adding extensions. Implement end-to-end multi-location inventory, pickup/curbside, exchanges, refunds, gift cards/store credit (use core when supported), bundles, digital fulfillment and recurring physical goods. Keep Stripe checkout/RevenueCat digital entitlements separate, prevent double charges, ensure discounts/returns/stock reconciliation. Add actual admin and customer screens, workflows and persistence; no hard-coded fixtures or duplicated product ownership.
@@ -29,3 +29,64 @@ A failure between the product and inventory workflows could leave a published se
 - Loaded `docs/spec/prompts/SKILLS.md`, `skills/mattpocock/engineering/codebase-design/SKILL.md`, `skills/mattpocock/engineering/domain-modeling/SKILL.md` and `skills/no-ai-slop/SKILL.md`. Kept the change at the existing seed boundary; used Medusa stock data and workflows, without a storefront or provider dependency.
 - `node --test apps/medusa/scripts/seed-catalog-inventory.test.mjs`: three passing regressions. The real PostgreSQL regression is registered in `integration-tests/http/commerce.spec.ts`; it has not been run locally.
 - Medusa Admin already owns stock locations, sales-channel linkage and pickup options. This Starter seeds one warehouse and its web/native checkout does not yet expose pickup or curbside. This change does not implement multiple locations, order ledger acceptance, or the listed extended commerce workflows.
+
+## Extended workflows, pass 2 (2026-12-03)
+
+### Medusa 2.23.1 core audit
+Read from the installed `@medusajs/core-flows`, `@medusajs/medusa` and module declarations, not from memory:
+- Pickup: core fulfillment sets of type `pickup`, stock locations linked to sales channels, `createOrderFulfillmentWorkflow` (takes `location_id`) and `markOrderFulfillmentAsDeliveredWorkflow`. Used as is.
+- Reservations: `completeCartWorkflow` reserves each line at `location_ids[0]` of the channel's locations that hold enough for that line alone (`dist/cart/utils/prepare-confirm-inventory-input.js`). It does not pick the pickup location and does not sum lines that share a piece. Both gaps are closed in `checkout-guards.ts`.
+- Credit: cart credit lines (`createCartCreditLinesWorkflow`, a zero total skips payment in `validateCartPaymentsStep`) and order credit lines (`createOrderCreditLinesWorkflow`, bounded by `summary.pending_difference`). Core has no gift card or store credit ledger, so `src/modules/store-credit` adds one and spends through those core lines.
+- Bundles: core inventory kits (variant `inventory_items` with `required_quantity`). No bundle module was added.
+- Hooks: one handler per workflow hook (`create-hook.js`), so all checkout guards live in one file. `createOrderCreditLinesWorkflow`'s hook is not exported, so the refund uses a small workflow, `refund-to-store-credit.ts`, that runs it as a step.
+
+### Checklist
+Done, and verified against a real PostgreSQL 16 (local, `medusaIntegrationTestRunner`, `integration-tests/http/extended-commerce.spec.ts`, 17 tests):
+- [x] Second stock location (ATELIER Showroom) with core pickup and curbside options, seeded for both channels.
+- [x] A pickup order's reservation moves to the showroom. Ready, then handed over, creates the core fulfilment there, takes showroom stock and leaves warehouse stock untouched. A repeated handover is a no-op.
+- [x] Pickup is refused when the showroom lacks the piece, leaving no reservation. When stock sits elsewhere, the handover waits until the stock is transferred and checked again. Cancelling an order frees showroom stock.
+- [x] Curbside requires a car description. Only the order's own signed-in customer can say they have arrived: 401 with no token, 404 for another customer.
+- [x] Gift card: the code is shown once and stored as a SHA-256. Partial redemption works, a bag covered in full needs no payment, and a second bag that would spend the same balance is refused.
+- [x] A retried completion debits the card once. A declined payment restores the balance, and so does cancelling the order. If the bag gets cheaper after credit was added, completion is refused until the credit is added again, so a card never pays more than the order.
+- [x] Store credit is applied only with the customer's own sign-in. Staff adjustments are idempotent and never go below zero.
+- [x] Refunds:
+  - A card refund matches the received return exactly.
+  - Refund to store credit never exceeds the pending difference.
+  - Guest orders are refused (Medusa files them under a customer without an account).
+- [x] An exchange for a cheaper piece owes 400 until the chair comes back, then the difference (-850), and the refund settles it to 0.
+- [x] Bundle sold as an inventory kit beside its own component: reservations are summed across lines, and a bag whose lines each fit but together oversell is refused.
+- [x] Existing suites unchanged. `DB_HOST=localhost node scripts/test.mjs`: 23 of 24 suites, 198 tests pass (storefront.spec cannot load locally, see below). `test:infra`: 17 pass. Locally passing: commerce, checkout, identity, stripe-webhook, payload-sync, merchant-walkthrough. Medusa unit specs pass (115), including new specs for pickup rules, stock arithmetic, gift card codes and balances. `packages/commerce` node tests pass (16), including the client calls and the checkout store's credit steps.
+
+Built, but not verified in this environment:
+- [ ] Admin pages `src/admin/routes/pickups` (desk queue: Mark ready, Mark handed over, Check stock again) and `src/admin/routes/gift-cards` (issue, one-time code, stop or allow a card).
+  - Checked: typecheck and lint on the admin files.
+  - Not run: in a browser.
+- [ ] Customer UI in the shared web and native screens (`packages/app`): curbside car field and gift card / store credit block in `CheckoutScreen`, the "Gift card and credit" summary row, placing an order with no card when credit covers it, and the collection status with "I’m here" in `OrdersScreen`.
+  - Not checked locally: typecheck, because `@acme/ui` and Kinetrell cannot be installed here (GitHub tarball 403). CI is the check.
+  - No browser or device run. Native/web parity is unverified.
+- [ ] `integration-tests/http/storefront.spec.ts` could not run locally for the same install reason.
+- [ ] Prior Stripe checkout in Stripe test mode: the existing suites with the system provider pass, but no Stripe test key was used.
+
+Remaining (not started):
+- [ ] Digital fulfillment (codes and downloads, and gift cards sold as products), kept separate from RevenueCat entitlements.
+- [ ] Recurring physical goods: subscription lifecycle, renewal, cancellation and payment retry.
+- [ ] Admin screens for staff store-credit adjustments and refunds to store credit. The API exists: `POST /admin/customers/:id/store-credit` and `POST /admin/orders/:id/store-credit-refunds`.
+- [ ] Bundle reservation is conservative: a bag is refused if any location could be over-reserved under Medusa's per-line choice, even when another assignment would fit.
+- [ ] Shared `TextField` does not tie `hint` to the input with `aria-describedby`. Left as is, because it is the shared primitive.
+
+### Skill ledger (pass 2)
+- `engineering:testing-strategy`: applied. The plan above has pure rules in unit specs and every ledger effect against real Postgres.
+- `design:ux-copy` and `design:accessibility-review`, applied to the new screens:
+  - Buttons start with a verb.
+  - Errors say what happened and how to fix it.
+  - Empty states say why they are empty.
+  - Inputs are labelled.
+  - Row action buttons name their order or card.
+  - Status changes use live regions.
+  - The one-time code has a copy button and a role=status notice.
+  - Not done: a contrast check or a screen reader run.
+- `engineering:code-review`: run on this diff before the final push. It found two problems, both fixed:
+  - A credit line could exceed a bag that later shrank (guard and test added).
+  - "Use my store credit" keyed on the cart's customer_id, which guests also have (now keyed on the session).
+- Admin pages use `@medusajs/ui` with the semantic `host.web` elements, as the existing Payload settings page does. They do not use the TanStack DataTable that the release gate names. Not loaded or run: Web Designer Pro, Impeccable, Callstack native testing and a Payload skill (no Payload change).
+

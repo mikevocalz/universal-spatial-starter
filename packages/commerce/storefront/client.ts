@@ -29,8 +29,8 @@ import type {
 export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options.values,*payload_product';
 /** A product card: enough for a wishlist row. */
 export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
-/** Medusa's default cart plus each line's totals, which the bag and checkout lines show. */
-export const CART_FIELDS = '+items.total,+items.subtotal';
+/** Medusa's default cart plus each line's totals, which the bag and checkout lines show, and the gift card or store credit on it. */
+export const CART_FIELDS = '+items.total,+items.subtotal,+credit_line_total,*credit_lines';
 /** Orders with what tracking and returns read: fulfilments and per-item return counts. */
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
 /** A completed guest cart yields only this receipt, never full order data. */
@@ -193,8 +193,26 @@ export function createCommerceClient(config: CommerceConfig) {
     async shippingOptions(cartId: string): Promise<StoreShippingOption[]> {
       return call(async () => (await sdk.store.fulfillment.listCartOptions({ cart_id: cartId }, await headers())).shipping_options);
     },
-    async chooseShipping(cartId: string, optionId: string): Promise<StoreCart> {
-      return call(async () => (await sdk.store.cart.addShippingMethod(cartId, { option_id: optionId }, { fields: CART_FIELDS }, await headers())).cart);
+    /** `data` carries what an option asks of the shopper: the car for curbside pickup (`{ vehicle }`). */
+    async chooseShipping(cartId: string, optionId: string, data?: Record<string, string>): Promise<StoreCart> {
+      return call(async () => (await sdk.store.cart.addShippingMethod(cartId, { option_id: optionId, ...(data ? { data } : {}) }, { fields: CART_FIELDS }, await headers())).cart);
+    },
+    /**
+     * Puts a gift card on the bag by its code, or with no code the signed-in
+     * customer's store credit (apps/medusa/src/api/store/carts/[id]/store-credit).
+     * Medusa decides how much it covers; nothing is spent until the order is placed.
+     */
+    async applyCredit(cartId: string, code?: string): Promise<StoreCart> {
+      return call(async () => {
+        await sdk.client.fetch(`/store/carts/${encodeURIComponent(cartId)}/store-credit`, { method: 'POST', body: code ? { code } : {}, headers: await headers() });
+        return (await sdk.store.cart.retrieve(cartId, { fields: CART_FIELDS }, await headers())).cart;
+      });
+    },
+    async removeCredit(cartId: string, accountId: string): Promise<StoreCart> {
+      return call(async () => {
+        await sdk.client.fetch(`/store/carts/${encodeURIComponent(cartId)}/store-credit/${encodeURIComponent(accountId)}`, { method: 'DELETE', headers: await headers() });
+        return (await sdk.store.cart.retrieve(cartId, { fields: CART_FIELDS }, await headers())).cart;
+      });
     },
     async deliverySlots(cartId: string): Promise<DeliverySlots> {
       return call(async () => sdk.client.fetch<DeliverySlots>(`/store/carts/${encodeURIComponent(cartId)}/delivery-slots`, { headers: await headers() }));
@@ -243,6 +261,25 @@ export function createCommerceClient(config: CommerceConfig) {
       return call(async () => sdk.client.fetch<OrderStatus>(`/store/identity/orders/${encodeURIComponent(orderId)}/status`, { headers: await headers() }));
     },
     /** The store's return reasons (GET /store/return-reasons): Medusa data an admin keeps, never app copy. */
+    /** Where a pickup or curbside order stands (apps/medusa/src/api/store/identity/orders/[id]/pickup), or null for a delivered order. */
+    async pickup(orderId: string): Promise<OrderPickup | null> {
+      return call(async () => {
+        try {
+          return (await sdk.client.fetch<{ pickup: OrderPickup }>(`/store/identity/orders/${encodeURIComponent(orderId)}/pickup`, { headers: await headers() })).pickup;
+        } catch (error) {
+          if (toCommerceError(error).kind === 'not-found') return null;
+          throw error;
+        }
+      });
+    },
+    /** A curbside customer is outside. Saying it twice changes nothing. */
+    async arrived(orderId: string): Promise<OrderPickup> {
+      return call(async () => (await sdk.client.fetch<{ pickup: OrderPickup }>(`/store/identity/orders/${encodeURIComponent(orderId)}/pickup/arrived`, { method: 'POST', headers: await headers() })).pickup);
+    },
+    /** The signed-in customer's store credit and gift card balances. */
+    async storeCredit(): Promise<CreditAccount[]> {
+      return call(async () => (await sdk.client.fetch<{ accounts: CreditAccount[] }>('/store/identity/store-credit', { headers: await headers() })).accounts);
+    },
     async returnReasons(): Promise<ReturnReason[]> {
       return call(async () => (await sdk.client.fetch<{ return_reasons: ReturnReason[] }>('/store/return-reasons', { query: { fields: 'id,value,label,description' }, headers: await headers() })).return_reasons);
     },
@@ -292,6 +329,50 @@ export interface OrderStatus {
     readonly canceled_at: string | null;
     readonly additional_items: readonly { readonly title: string; readonly quantity: number }[];
   }[];
+}
+
+/** GET /store/identity/orders/:id/pickup. */
+export interface OrderPickup {
+  readonly id: string;
+  readonly mode: 'pickup' | 'curbside';
+  readonly status: 'preparing' | 'ready' | 'arrived' | 'collected' | 'canceled';
+  readonly vehicle: string | null;
+  readonly ready_at: string | null;
+  readonly arrived_at: string | null;
+  readonly collected_at: string | null;
+  readonly location: { readonly id: string; readonly name: string; readonly address?: { readonly address_1?: string | null; readonly city?: string | null; readonly postal_code?: string | null } | null } | null;
+}
+
+/** GET /store/identity/store-credit. */
+export interface CreditAccount {
+  readonly id: string;
+  readonly kind: 'gift_card' | 'store_credit';
+  readonly currency_code: string;
+  readonly code_last4: string | null;
+  readonly balance: number;
+}
+
+/** A gift card or store credit on the bag, as Medusa's cart credit line carries it. */
+export interface CartCredit {
+  readonly id: string;
+  readonly amount: number;
+  readonly reference_id: string;
+  readonly kind: 'gift_card' | 'store_credit';
+  readonly last4: string | null;
+}
+
+/** The gift cards and store credit on a cart (credit lines with reference "store-credit", apps/medusa/src/store-credit.ts). */
+export function cartCredits(cart: { credit_lines?: unknown } | null | undefined): CartCredit[] {
+  const lines = (cart?.credit_lines ?? []) as readonly { id: string; amount: number | string; reference?: string | null; reference_id?: string | null; metadata?: Record<string, unknown> | null }[];
+  return lines
+    .filter((l) => l.reference === 'store-credit' && l.reference_id)
+    .map((l) => ({
+      id: l.id,
+      amount: Number(l.amount),
+      reference_id: l.reference_id!,
+      kind: l.metadata?.kind === 'store_credit' ? 'store_credit' : 'gift_card',
+      last4: typeof l.metadata?.last4 === 'string' ? l.metadata.last4 : null,
+    }));
 }
 
 export type CommerceClient = ReturnType<typeof createCommerceClient>;

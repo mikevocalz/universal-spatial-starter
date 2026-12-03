@@ -207,10 +207,16 @@ export async function removeCreditFromCart(container: MedusaContainer, cartId: s
  */
 export async function redeemCartCredit(
   container: MedusaContainer,
-  cart: { id: string; credit_lines?: ({ id: string; amount: unknown; reference?: string | null; reference_id?: string | null } | null)[] | null },
+  cart: { id: string; total?: unknown; completed_at?: unknown; credit_lines?: ({ id: string; amount: unknown; reference?: string | null; reference_id?: string | null } | null)[] | null },
 ): Promise<string[]> {
   const lines = (cart.credit_lines ?? []).filter((l): l is NonNullable<typeof l> => Boolean(l && l.reference === STORE_CREDIT_REFERENCE && l.reference_id))
   if (!lines.length) return []
+  // A credit line keeps the amount it had when it was added. If the bag got
+  // cheaper since, Medusa's total goes below zero and the card would pay for
+  // more than the order: refuse until the credit is added again.
+  if (!cart.completed_at && Number(cart.total ?? 0) < 0) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Your bag changed after the gift card or store credit was added. Remove it and add it again.")
+  }
   const service = storeCredit(container)
   const accountIds = lines.map((l) => l.reference_id!)
   return withAccountLock(container, accountIds, async () => {
