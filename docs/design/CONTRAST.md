@@ -606,12 +606,12 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 
 <!-- contrast:forbidden:end -->
 
-## Native control roles (W3)
+## Native control roles
 
 `packages/theme/native-roles.ts` maps the semantic tokens to the colour roles the native toolkits read: Material 3 roles for Jetpack Compose (`MATERIAL_ROLES`, passed as `<Host colorOverrides>`) and SwiftUI colours for Apple (`SWIFTUI_COLORS`, with `tint` as `<Host seedColor>`). Rebranding means editing `semantic` in `tokens.ts`; this file only changes when a role should read a different token. `packages/theme/native-contrast.ts` lists the pairs the controls draw from those roles, and the tables below are generated from it like the ones above.
 
 - Each Material row links the Material 3 spec for the component whose roles it measures ([m3.material.io](https://m3.material.io/components)). SwiftUI rows follow how the kit applies `SWIFTUI_COLORS`.
-- Dynamic colour where supported, ATELIER as the fallback (spec W3). On Android 12 and later the Compose Host starts from the wallpaper palette (`isDynamicColorAvailable` in `@expo/ui/jetpack-compose` `colors.d.ts`), and the W2 navigation host leaves it in place (`AtelierNavigationTheme.kt`). Controls follow the same rule: `colorOverrides` goes on the Host only when `isDynamicColorAvailable` is false. The tables measure the ATELIER fallback. Contrast of the wallpaper palette comes from Material's tonal system and is NOT VERIFIED here.
+- Dynamic colour where supported, ATELIER as the fallback. On Android 12 and later the Compose Host starts from the wallpaper palette (`isDynamicColorAvailable` in `@expo/ui/jetpack-compose` `colors.d.ts`), and the native navigation host ([ADR 0018](../adr/0018-atelier-native-spatial-navigation.md)) leaves it in place (`AtelierNavigationTheme.kt`). Controls follow the same rule: `colorOverrides` goes on the Host only when `isDynamicColorAvailable` is false. The tables measure the ATELIER fallback. Contrast of the wallpaper palette comes from Material's tonal system and is NOT VERIFIED here.
 - AAA is WCAG 2.2 SC 1.4.6 (7:1 text, 4.5:1 large text). It is reported, not required. SC 1.4.11 (UI) has no AAA level.
 - SwiftUI's `Toggle` thumb is the system white and no token sets it. The on state is carried by the `tint` track against the page, which is measured.
 - Ratios here are rounded down to two decimals, so a row shown at 7.00 clears 7:1.

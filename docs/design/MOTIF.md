@@ -80,7 +80,7 @@ The only kit component with an art slot today is `EmptyState` (`illustration`). 
 `plainsawn.js`, sha256 `1f06d86985d90dd97d869d50ab244147c1a746650d009cc992fc52dd8dad249d`. It runs in global-mode p5.js 1.7.0 inside a viewer built from the skill's `templates/viewer.html`; `buildBoard(name)` and `boardSVG(board)` produced the committed masters.
 
 ```js
-// PLAINSAWN: the ATELIER motif family (UI pass W6, lane ui-art).
+// PLAINSAWN: the ATELIER motif family.
 //
 // A log is a stack of annual cones. A board is a plane through that stack.
 // What a buyer calls "grain" is the set of lines where the plane crosses each

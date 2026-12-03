@@ -13,8 +13,8 @@ The spec that storefront screens are built and critiqued against. Direction: Ind
 | 5 | Buy box | Add to bag; on success "Added to your bag" with a View bag link | The only filled button on the page |
 | 6 | Objections | View in your room (app only), dimensions in cm, delivery | One label and one line each |
 | 7 | Room | 3:2 lifestyle | Compact: last. From `lg`: under the packshot |
-| 8 | B3 bento | "View in your room" dominant, with dimensions, materials, care, delivery | Only once W7 approves a model for the product (decision 10); until then omitted |
-| 9 | Related | Same collection as a catalogue row | W5, when collection pages exist |
+| 8 | B3 bento | "View in your room" dominant, with dimensions, materials, care, delivery | Only once a 3D model for the product is approved (decision 10); until then omitted |
+| 9 | Related | Same collection as a catalogue row | When collection pages exist |
 
 Not yet shown, waiting on data: lead time per material (Medusa has no week count per variant, so the page says "Made to order") and the returns policy text (no Payload global holds it yet, and none is invented).
 
@@ -22,10 +22,10 @@ Not yet shown, waiting on data: lead time per material (Medusa has no week count
 
 - Face: Archivo at normal width (100%), never the expanded display width. Weight 500 on the product page, 400 in cards, 600 for the bag subtotal.
 - Figures: `tabular-nums lining-nums` everywhere a price appears (`packages/app/storefront/parts.tsx:Price`), so a column of prices aligns.
-- Format: `formatMoney` (`packages/app/storefront/money.ts`). Whole dollars when the amount has no cents (`$3,495`), two decimals otherwise (`$89.50`); minus is U+2212. Amounts are integers in minor units with a currency code (law 9); `formatMoney` throws on a fraction.
+- Format: `formatMoney` (`packages/app/storefront/money.ts`). Whole dollars when the amount has no cents (`$3,495`), two decimals otherwise (`$89.50`); minus is U+2212. Amounts are integers in minor units with a currency code; `formatMoney` throws on a fraction.
 - Sizes: card 16px, product page 24px, bag line 18px, bag subtotal 30px.
 - "From" precedes a product's base price until the material is chosen and Medusa returns the variant price.
-- The client never computes a total. The bag sends `{ slug, material, quantity }` lines and the server prices them (`packages/app/storefront/quote.ts:quoteBag`, called from a server action). Delivery and tax read "priced at checkout from your ZIP code" until Medusa's shipping options and Stripe Tax provider are wired (Prompt 3, M4).
+- The client never computes a total. The bag sends `{ slug, material, quantity }` lines and the server prices them (`packages/app/storefront/quote.ts:quoteBag`, called from a server action). Delivery and tax read "priced at checkout from your ZIP code" until Medusa's shipping options and Stripe Tax provider are wired ([ADR 0008](../adr/0008-tax-and-shipping.md)).
 
 ## 3. Swatch behaviour
 
@@ -35,7 +35,7 @@ Not yet shown, waiting on data: lead time per material (Medusa has no week count
 - Selected state: a 2px `accent-ink` border plus the bold name and "Selected" text, so it survives greyscale and High Contrast.
 - Targets: rail tiles 112pt wide, rows 56pt tall, both above 44pt.
 - The choice is carried into the bag line, where the chip crosses the thumbnail.
-- To do with the real catalog (W5 and M5): keep the choice in the URL on web (`?material=`), show lead time per material, explain unavailable combinations, and offer a free sample beside the rows.
+- To do with the real catalog: keep the choice in the URL on web (`?material=`), show lead time per material, explain unavailable combinations, and offer a free sample beside the rows.
 
 ## 4. Photography ratios
 
@@ -50,10 +50,10 @@ Not yet shown, waiting on data: lead time per material (Medusa has no week count
 
 | ID | Where | Dominant module | Status |
 | --- | --- | --- | --- |
-| B1 | Shop home, after the six pieces | Arc Modular Sofa lifestyle (Soft Forms) | Shipped in the Index home (`EditorialB1`, W1 part 4) |
-| B2 | Collection landing | Collection hero with designer note | W5 |
-| B3 | Product page, below the buy box | View in your room | W7, once a model is approved |
-| B4–B7 | Spaces, Showroom, Account, Studio+ | As in the master prompt W1 | Their workstreams |
+| B1 | Shop home, after the six pieces | Arc Modular Sofa lifestyle (Soft Forms) | Shipped in the Index home (`EditorialB1`) |
+| B2 | Collection landing | Collection hero with designer note | When collection pages exist |
+| B3 | Product page, below the buy box | View in your room | Once a model is approved |
+| B4–B7 | Spaces, Showroom, Account, Studio+ | Not specified here | Not tracked here |
 
 B1 modules, desktop 12 columns, as built (`packages/app/screens/labs/directions/IndexHome.tsx:EditorialB1`). Every action opens a live product page; the collection, delivery and material pages are not built yet, so no module links to them.
 
@@ -71,13 +71,13 @@ Never bento: catalog grids, search, the bag, checkout, forms, chat, spec tables,
 
 ## 6. Signature moments
 
-Built by the motion lane (W1b, Kinetrell); storyboards only here.
+Built with Kinetrell motion ([KINETRELL_MOTION.md](../KINETRELL_MOTION.md)); storyboards only here.
 
 | Screen | Signature |
 | --- | --- |
 | Home | Choosing a material: the tile's border draws in (120 ms, standard); cards leaving the grid fade out (200 ms), the rest close the gap (300 ms, emphasized); the grid heading changes in place. Reduced motion: the filtered grid appears in one frame. |
 | Product page | Choosing a row: the chip on the packshot crossfades to the new cloth and settles 8pt up into place (200 ms, emphasized); the caption updates with it. Reduced motion: the chip swaps with no travel. |
-| Showroom | W7 writes it; the rule is the same: the material, not the camera, is the moving part. |
+| Showroom | Not storyboarded yet; the rule is the same: the material, not the camera, is the moving part. |
 
 ## 7. States
 
@@ -85,7 +85,7 @@ Built by the motion lane (W1b, Kinetrell); storyboards only here.
 | --- | --- | --- |
 | Loading | Photos show their 16px blurred placeholder from the manifest; text is server-rendered | Server render shows the heading; lines arrive with the first quote; `aria-busy` while re-pricing, "Updating prices" in a live region |
 | Empty | n/a | "Your bag is empty", why it might be (session-only bag), and "Browse the six lead pieces" |
-| Error | Product not found: Next not-found | A failed quote keeps the lines and shows the last good subtotal (M5 adds the retry) |
+| Error | Product not found: Next not-found | A failed quote keeps the lines and shows the last good subtotal |
 | Offline | Bundled photos still render (`@acme/assets/images`) | Bag readable from session storage; checkout disabled with its reason |
 | Out of stock / lead time | Waits on Medusa inventory | Same |
 | Checkout | n/a | Disabled outline button with "Checkout opens with payments…" until payments go live |

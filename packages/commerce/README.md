@@ -28,12 +28,12 @@ const commerce = createCommerce(
     MEDUSA_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
     MEDUSA_REGION_ID: process.env.NEXT_PUBLIC_MEDUSA_REGION_ID,
   }),
-  // getAuthToken: async () => { const t = await commerceSession.token(); return t.ok ? t.data : null; },  // from M2 (#67)
+  // getAuthToken: async () => { const t = await commerceSession.token(); return t.ok ? t.data : null; },  // see below
   { onError: (domain, error, context) => report(domain, error, context) },
 );
 ```
 
-`getAuthToken` returns the signed-in shopper's Medusa customer token, or `null` for a guest. That token comes from M2's exchange ([#67](https://github.com/mikevocalz/universal-spatial-starter/pull/67)): `createCommerceSession(...).token()` in `packages/auth` trades the Better Auth JWT for a Medusa token at `POST /store/identity/session`. Never pass the Better Auth JWT itself: Medusa does not accept it as a bearer token. Without `getAuthToken`, every cart is a guest cart. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
+`getAuthToken` returns the signed-in shopper's Medusa customer token, or `null` for a guest. That token comes from the session exchange ([#67](https://github.com/mikevocalz/universal-spatial-starter/pull/67)): `createCommerceSession(...).token()` in `packages/auth` trades the Better Auth JWT for a Medusa token at `POST /store/identity/session`. Never pass the Better Auth JWT itself: Medusa does not accept it as a bearer token. Without `getAuthToken`, every cart is a guest cart. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
 
 ### New environment variables
 

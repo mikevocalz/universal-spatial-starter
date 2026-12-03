@@ -7,7 +7,7 @@
  *
  * `payloadApiHandlers` from the adapter is not used: it re-adds a hard-coded
  * `/api` prefix, so with `routes.api: '/payload-api'` Payload would answer
- * "Route not found" (NYC-MON apps/admin-vite/src/routes/_payload/payload-api.$.ts).
+ * "Route not found" for every request.
  *
  * `server.handlers` is a literal key on the options object because that is the
  * shape TanStack Start's client compiler strips; the dynamic import keeps the

@@ -7,8 +7,7 @@ import { readGlb } from '../models/glb.ts';
 import { checkModelFile, MODEL_FILE_MESSAGES } from '../models/modelFile.ts';
 import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunnyMediaBeforeDelete } from '../storage/bunnyMedia.ts';
 
-// One GLB per product, ported from NYC-MON packages/payload/src/collections/
-// MonModels.ts. Viro loads the same file on the web product page, in the
+// One GLB per product. Viro loads the same file on the web product page, in the
 // native configurator and in AR. Only approved models reach the storefront:
 // the read rule below hides the rest from customers, and a new file sends a
 // model back to review.

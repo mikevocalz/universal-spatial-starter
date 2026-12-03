@@ -12,7 +12,6 @@ WebBrowser.maybeCompleteAuthSession();
 /**
  * Google OAuth clients of type iOS and Android. They are public identifiers,
  * not secrets; the server lists the same ids as accepted ID-token audiences.
- * Ported from NYC-MON packages/app/features/onboarding/social-sign-in.native.ts.
  */
 const GOOGLE_CLIENT_ID = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID : process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
 

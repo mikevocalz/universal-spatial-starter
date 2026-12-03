@@ -8,7 +8,7 @@ Accepted (owner decision, 2026-11-28). The transport is decided here and built w
 
 ## Context
 
-The Inbox lets a customer chat with a sales representative and keeps consultation threads (master prompt v2 §1, W8). The registry routes are `/inbox` and `/inbox/[id]`, gated to customers and staff. Video consultations use Fishjam and are a separate channel.
+The Inbox lets a customer chat with a sales representative and keeps consultation threads. The registry routes are `/inbox` and `/inbox/[id]`, gated to customers and staff. Video consultations use Fishjam and are a separate channel.
 
 The forces:
 
@@ -23,7 +23,7 @@ The forces:
 3. **Background:** Expo push notifications. The app registers its Expo push token with `expo-notifications`, the server stores it against the user in Payload and sends with `expo-server-sdk`.
 4. **No third-party chat vendor.**
 
-How the SSE route learns that a message was written (a Payload `afterChange` hook calling it, a database notification, or polling Payload) is W8's call, recorded in W8's PR with a test.
+How the SSE route learns that a message was written (a Payload `afterChange` hook calling it, a database notification, or polling Payload) is decided when the Inbox is built, with a test.
 
 ## Alternatives considered
 
@@ -33,6 +33,6 @@ How the SSE route learns that a message was written (a Payload `afterChange` hoo
 
 ## Consequences
 
-- SSE needs a host that allows long-lived responses. The storefront's hosting limits for streaming routes are NOT VERIFIED and are checked in W8.
-- Push needs push credentials for iOS and Android. W8 reports delivery on a physical device or marks it NOT VERIFIED (law 13).
+- SSE needs a host that allows long-lived responses. The storefront's hosting limits for streaming routes are NOT VERIFIED and are checked when the Inbox is built.
+- Push needs push credentials for iOS and Android. Delivery is reported on a physical device or marked NOT VERIFIED.
 - Message history, read state and assignment live in Payload, so the merchant admin shows them without extra work.

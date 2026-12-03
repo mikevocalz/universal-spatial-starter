@@ -21,16 +21,16 @@ The starter pins exact versions (`.npmrc` `save-exact=true`) through the `pnpm-w
 ## Decision
 
 1. Every package ATELIER adds is pinned to the newest version on npm on the day its PR opens: the `latest` dist-tag, or the newest release line when `latest` is an older major (Payload v4 `beta`, payload-better-auth `next`, Nitro V1 `alpha-nightly`). Canary and internal tags are not releases and are not used.
-2. Existing dependencies move to their newest version too. W0 (part a) runs the repo-wide sweep.
+2. Existing dependencies move to their newest version too. A repo-wide sweep does this once, before other work.
 3. Expo-managed native modules move to the newest version their SDK accepts (`npx expo install --check`). The Expo SDK moves to the newest stable SDK when one is newer than 58.
 4. Each bump passes `pnpm typecheck`, `pnpm lint`, `pnpm test`, the web build, both `expo export` runs and the bundle-size guard before it merges.
-5. A package is held back only when its newest release breaks a build or a peer range. The hold goes in `docs/DEPENDENCIES-HELD.md` with the package, the held and newest versions, the exact error or peer range, and the date, and is re-checked at the start of each workstream. W0 part a creates that file with the first holds (TypeScript 7 is the first known one).
+5. A package is held back only when its newest release breaks a build or a peer range. The hold goes in `docs/DEPENDENCIES-HELD.md` with the package, the held and newest versions, the exact error or peer range, and the date, and is re-checked at the start of each workstream. The first sweep creates that file with the first holds (TypeScript 7 is the first known one).
 6. pnpm's release-age gate stays on. A release too new to install waits out the gate; nobody bypasses it.
-7. The Node floor rises to `^24.22.3`, and React to 19.3.1 in both the catalog and `overrides`. Both are W0 part a's changes.
+7. The Node floor rises to `^24.22.3`, and React to 19.3.1 in both the catalog and `overrides`. Both land in the first sweep.
 
 ## Alternatives considered
 
-- **Pin to whatever the template or NYC-MON uses.** NYC-MON is on Payload beta.6 and better-auth 1.7.28, both behind. Rejected by decision 15.
+- **Pin to whatever the template or the earlier reference stack uses.** That stack is on Payload beta.6 and better-auth 1.7.28, both behind. Rejected by decision 15.
 - **Ranges (`^`) instead of exact pins.** Lets installs drift between CI runs. Rejected; `save-exact` stays.
 - **Bypass the release-age gate for a needed release.** Rejected: the gate is supply-chain protection, and the cost is a one-day wait.
 
