@@ -57,3 +57,25 @@ index e0f4c2e..2a3c3e1 100644
    // Plugin sidecars. All are ALWAYS written — even `[]` — so removing a
    // plugin (or dropping its declaration) clears stale entries. Machine-local
    // absolute paths; gitignored + regenerated every sync.
+diff --git a/scripts/spm/spm-utils.js b/scripts/spm/spm-utils.js
+index fc53136..cbbb2a3 100644
+--- a/scripts/spm/spm-utils.js
++++ b/scripts/spm/spm-utils.js
+@@ -587,6 +587,17 @@
+     path.join(appRoot, 'build', 'generated', 'ios', 'ReactCodegen'),
+   );
+ 
++  // This combined include tree includes private and platform-specific headers.
++  // Never ask Clang to eagerly compile the whole farm when a consumer includes
++  // one codegen header. Keep the paths available as textual includes instead.
++  const textualHeaders = Array.from(linker.seen.keys())
++    .sort()
++    .map(name => '  textual header ' + JSON.stringify(name));
++  fs.writeFileSync(
++    path.join(tmpDir, 'module.modulemap'),
++    ['module ReactAppHeaders {', ...textualHeaders, '}', ''].join('\n'),
++  );
++
+   // Stub source so the farm is a valid SPM target (vended headers-only —
+   // see the ReactAppHeaders target in the codegen Package.swift template).
+   fs.writeFileSync(
