@@ -1,14 +1,62 @@
 'use client';
+import { lazy, Suspense, type ReactNode } from 'react';
+import type { CutCorner } from './neon/corner-cut';
 import { haptics } from './haptics';
 import { PressScale } from './press-scale';
-import { KitIconButton, type IconButtonBaseProps } from './KitIconButton';
-import { CutFace, cutLabelTone } from './neon/CutButton';
 import type { ControlTone } from './preset/tones';
+import { KitIconButton } from './KitIconButton';
 import type { Preset } from './preset/presets';
 import {
-  cutCorner, cutTone, type CutOption,
+  cutCorner, cutTone,
+  type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
 
+// The labs corner-cut face (and tailwind-variants with it) loads only when an
+// icon button asks for `cut`, so ATELIER routes do not carry it in first-load JS.
+const CutIconButton = lazy(() =>
+  import('./neon/CutButton').then(({ CutFace, cutLabelTone }) => ({
+    default: function CutIconButton({ look, tone, size, corner, rounded, disabled, press, label, className, icon }: {
+      look: ButtonVariant; tone: ControlTone; size: ControlSize; corner: CutCorner; rounded: boolean; disabled: boolean;
+      press: (() => void) | undefined; label: string | undefined; className: string | undefined; icon: ReactNode;
+    }) {
+      const iconColor = disabled ? 'text-ink-400' : cutLabelTone(look, tone);
+      // A frameless cut ghost is its own target: never under 44 pt.
+      const ghostBox = look === 'ghost' ? `relative items-center justify-center ${size === 'lg' ? 'h-12 w-12' : 'h-11 w-11'}` : '';
+      return (
+        <PressScale
+          onPress={press}
+          aria-disabled={disabled}
+          aria-label={label}
+          accessibilityState={{ disabled }}
+          className={`group shrink-0 self-start border-0 bg-transparent ${ghostBox} ${iconColor} ${className ?? ''}`}
+          outerClassName="self-start"
+        >
+          <CutFace look={look} tone={tone} size={size} corner={corner} rounded={rounded} disabled={disabled} tile className={iconColor}>
+            {icon}
+          </CutFace>
+        </PressScale>
+      );
+    },
+  })),
+);
+
+interface IconButtonBaseProps {
+  icon: React.ReactNode;
+  'aria-label': string;
+  onPress?: () => void;
+  className?: string;
+  /**
+   * `ghost` for nav bars, rows and the field clear button; `outline`; or
+   * `solid` (the CTA colour) when the icon is the view's primary action.
+   * Default `solid`, the same default as Button.
+   */
+  variant?: ButtonVariant;
+  /** A square of the button heights: sm 36, md 44, lg 48 px. */
+  size?: ControlSize;
+  /** The danger colour on the chosen look. */
+  destructive?: boolean;
+  disabled?: boolean;
+}
 
 interface KitIconButtonProps extends IconButtonBaseProps {
   cut?: false;
@@ -41,22 +89,13 @@ export function IconButton(props: IconButtonProps) {
   if (corner) {
     const { tone: toneProp, preset, rounded = true } = props as CutIconButtonProps;
     const tone = cutTone({ tone: toneProp, preset, destructive });
-    const iconColor = disabled ? 'text-ink-400' : cutLabelTone(variant, tone);
-    // A frameless cut ghost is its own target: never under 44 pt.
-    const ghostBox = variant === 'ghost' ? `relative items-center justify-center ${size === 'lg' ? 'h-12 w-12' : 'h-11 w-11'}` : '';
     return (
-      <PressScale
-        onPress={press}
-        aria-disabled={disabled}
-        aria-label={props['aria-label']}
-        accessibilityState={{ disabled: !!disabled }}
-        className={`group shrink-0 self-start border-0 bg-transparent ${ghostBox} ${iconColor} ${className ?? ''}`}
-        outerClassName="self-start"
-      >
-        <CutFace look={variant} tone={tone} size={size} corner={corner} rounded={rounded} disabled={!!disabled} tile className={iconColor}>
-          {icon}
-        </CutFace>
-      </PressScale>
+      <Suspense fallback={null}>
+        <CutIconButton
+          look={variant} tone={tone} size={size} corner={corner} rounded={rounded} disabled={!!disabled}
+          press={press} label={props['aria-label']} className={className} icon={icon}
+        />
+      </Suspense>
     );
   }
   return <KitIconButton {...props} />;

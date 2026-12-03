@@ -230,7 +230,7 @@ const USAGE: Pair[] = [
       { id: `${t} ghost label on hover tint`, fg: `tone-${t}-text`, bg: ['surface-sunken', TONE_SOFT[t]!], role: 'text', usedAt: [...at, 'packages/ui/neon/CutButton.tsx:55'], reason: 'tint layer fades in on group-hover; measured on the sunken page surface' },
     ];
   }),
-  { id: 'disabled ghost label on page', fg: 'ink-400', bg: ['stone-50'], role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:44'], reason: 'inactive control: aria-disabled, no press handler' },
+  { id: 'disabled ghost label on page', fg: 'ink-400', bg: ['stone-50'], role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:22'], reason: 'inactive control: aria-disabled, no press handler' },
   // Validation and recorder errors sit under the field well on the page, not
   // on night: the themed danger (apple-600 light, apple-400 night).
   { id: 'field error message on page', fg: 'danger', bg: ['bg'], role: 'text', usedAt: ['packages/ui/cards/neon-field.ts:22', 'packages/ui/ErrorMessage.tsx:21', 'packages/ui/cards/NeonCheckbox.tsx:80', 'packages/ui/audio/VoiceRecorder.native.tsx:288'] },
@@ -417,7 +417,7 @@ const USAGE: Pair[] = [
   { id: 'console: mono band detail', fg: 'mono-white/85', bg: ['mono-black'], role: 'text', usedAt: [] },
 
   // -- disabled ---------------------------------------------------------------
-  { id: 'disabled label', fg: 'ink-400', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:44', 'packages/ui/neon/NeonChevron.tsx:55', 'packages/ui/audio/PlayerShell.tsx:123'], reason: 'inactive control' },
+  { id: 'disabled label', fg: 'ink-400', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:22', 'packages/ui/neon/NeonChevron.tsx:55', 'packages/ui/audio/PlayerShell.tsx:123'], reason: 'inactive control' },
   { id: 'disabled slider icon', fg: 'ink-700', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/cards/CardSlider.shared.tsx:159'], reason: 'inactive control' },
 ];
 
