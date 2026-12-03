@@ -9,7 +9,8 @@ import { CornerCutFrame } from './CornerCutFrame';
 import { ROUND_RADIUS, type CutCorner } from './corner-cut';
 import type { GlowIntensity } from './glow';
 import { TONE_CLASSES, toneHex, type ControlTone } from '../preset/tones';
-import { DISABLED_FRAME_TONE, frameTone, outerLayout, type ButtonVariant, type ControlSize } from '../control-look';
+import { outerLayout, type ButtonVariant, type ControlSize } from '../control-look';
+import { DISABLED_FRAME_TONE, frameTone } from '../control-cut';
 
 /*
   Labs only (UI pass decision 1). The neon corner-cut face that Button,

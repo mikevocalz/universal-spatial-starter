@@ -306,7 +306,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 // Rolling back this first migration is dropping the "payload" schema (or
 // resetting the Neon branch): Payload's migrateDown deletes from
 // payload_migrations and payload_preferences after down() has dropped them,
-// so `payload migrate:down` fails here and rolls back (docs/evidence/W4/INVENTORY.md).
+// so `payload migrate:down` fails here and rolls back. Later migrations roll back normally.
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP TABLE "payload"."users" CASCADE;

@@ -18,6 +18,7 @@ export const bagCopy = {
   unitPrice: (price: string) => `${price} each`,
   removeLine: (title: string) => `Remove ${title} from your bag`,
   summaryHeading: 'Summary',
+  materialsHeading: 'Materials in this bag',
   subtotal: 'Subtotal',
   subtotalAfterDiscount: 'Total before delivery and tax',
   discount: 'Discount',

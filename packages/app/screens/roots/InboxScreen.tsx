@@ -1,16 +1,19 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { ErrorMessage, StatusDot, TextField, Textarea } from '@acme/ui';
-import { H2, P, Section, Text, View } from '@acme/ui/tw';
+import { LINK_TEXT } from '@acme/ui/control-look';
+import { H2, Section, Text, View } from '@acme/ui/tw';
 import { inboxCopy } from '../../copy/inbox';
 import { InboxError, listConversations, startConversation } from '../../inbox/api';
 import type { Conversation, Topic } from '../../inbox/types';
 import { usePushRegistration } from '../../inbox/use-push-registration';
 import { entryPath } from '../../navigation/registry';
 import { ActionButton, LiveStatus, SessionSkeleton, type FieldHandle } from '../account/parts';
-import { ChoiceChip, ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from '../inbox/parts';
+import { useFields } from '../inbox/local-state';
+import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from '../inbox/parts';
+import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 
 /** One thread in the list: who it is with, the last line, and an unread mark. */
 function ConversationRow({ conversation }: { conversation: Conversation }) {
@@ -18,7 +21,7 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
   const name = other?.name ?? inboxCopy.waitingForAdvisor;
   return (
     <Link href={`/inbox/${conversation.id}`}>
-      <View role="listitem" className="min-h-16 gap-1 border-b border-border py-4 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
+      <View role="listitem" className="min-h-16 gap-1 rounded-control border-b border-border px-2 py-4 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
         <View className="flex-row items-baseline justify-between gap-4">
           <View className="min-w-0 flex-1 flex-row items-center gap-2">
             {conversation.unread ? <StatusDot tone="ink" /> : null}
@@ -43,12 +46,16 @@ function ConversationRow({ conversation }: { conversation: Conversation }) {
 /** The new-conversation form. Staff also name the customer they are writing to. */
 function NewConversation({ staff, onCancel }: { staff: boolean; onCancel: () => void }) {
   const router = useRouter();
-  const [topic, setTopic] = useState<Topic>('design');
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  const [customerId, setCustomerId] = useState('');
-  const [errors, setErrors] = useState<{ subject?: string; body?: string; customerId?: string; form?: string }>({});
-  const [busy, setBusy] = useState(false);
+  const [{ topic, subject, body, customerId, errors, busy }, set] = useFields<{
+    topic: Topic;
+    subject: string;
+    body: string;
+    customerId: string;
+    errors: { subject?: string; body?: string; customerId?: string; form?: string };
+    busy: boolean;
+  }>(() => ({ topic: 'design', subject: '', body: '', customerId: '', errors: {}, busy: false }));
+  const setErrors = (value: { subject?: string; body?: string; customerId?: string; form?: string }) => set('errors', value);
+  const setBusy = (value: boolean) => set('busy', value);
   const subjectRef = useRef<FieldHandle>(null);
 
   useEffect(() => subjectRef.current?.focus(), []);
@@ -77,16 +84,17 @@ function NewConversation({ staff, onCancel }: { staff: boolean; onCancel: () => 
       <H2 id="inbox-new-heading" className="my-0 font-display text-2xl font-semibold text-text">
         {inboxCopy.newHeading}
       </H2>
-      <ChoiceGroup label={inboxCopy.topicLabel}>
-        {(['design', 'sales'] as const).map((value) => (
-          <ChoiceChip key={value} label={inboxCopy.topics[value].label} hint={inboxCopy.topics[value].hint} selected={topic === value} onPress={() => setTopic(value)} />
-        ))}
-      </ChoiceGroup>
+      <ChoiceGroup
+        label={inboxCopy.topicLabel}
+        options={(['design', 'sales'] as const).map((value) => ({ value, label: inboxCopy.topics[value].label, hint: inboxCopy.topics[value].hint }))}
+        value={topic}
+        onChange={(value) => set('topic', value as Topic)}
+      />
       {staff ? (
-        <TextField surface="raised" label={inboxCopy.customerIdLabel} hint={inboxCopy.customerIdHint} value={customerId} onChangeText={setCustomerId} error={errors.customerId} autoCapitalize="none" />
+        <TextField surface="raised" label={inboxCopy.customerIdLabel} hint={inboxCopy.customerIdHint} value={customerId} onChangeText={(value) => set('customerId', value)} error={errors.customerId} autoCapitalize="none" />
       ) : null}
-      <TextField ref={subjectRef} surface="raised" label={inboxCopy.subjectLabel} value={subject} onChangeText={setSubject} error={errors.subject} maxLength={160} />
-      <Textarea label={inboxCopy.messageLabel} value={body} onChangeText={setBody} error={errors.body} maxLength={4000} numberOfLines={5} />
+      <TextField ref={subjectRef} surface="raised" label={inboxCopy.subjectLabel} value={subject} onChangeText={(value) => set('subject', value)} error={errors.subject} maxLength={160} />
+      <Textarea label={inboxCopy.messageLabel} value={body} onChangeText={(value) => set('body', value)} error={errors.body} maxLength={4000} numberOfLines={5} />
       <LiveStatus>
         <ErrorMessage message={errors.form} />
       </LiveStatus>
@@ -105,9 +113,11 @@ function NewConversation({ staff, onCancel }: { staff: boolean; onCancel: () => 
  */
 export function InboxScreen() {
   const { signedIn, pending, role } = useInboxSession();
-  const [conversations, setConversations] = useState<Conversation[] | undefined>();
-  const [error, setError] = useState<string | undefined>();
-  const [composing, setComposing] = useState(false);
+  const [{ conversations, error, composing }, set] = useFields<{ conversations: Conversation[] | undefined; error: string | undefined; composing: boolean }>(() => ({
+    conversations: undefined,
+    error: undefined,
+    composing: false,
+  }));
   usePushRegistration(signedIn);
 
   useEffect(() => {
@@ -116,16 +126,16 @@ export function InboxScreen() {
     listConversations()
       .then((found) => {
         if (!live) return;
-        setConversations(found);
-        setError(undefined);
+        set('conversations', found);
+        set('error', undefined);
       })
       .catch((caught: unknown) => {
-        if (live) setError(caught instanceof InboxError ? caught.message : String(caught));
+        if (live) set('error', caught instanceof InboxError ? caught.message : String(caught));
       });
     return () => {
       live = false;
     };
-  }, [signedIn]);
+  }, [signedIn, set]);
 
   if (pending) {
     return (
@@ -149,13 +159,13 @@ export function InboxScreen() {
   return (
     <InboxPage title={inboxCopy.title}>
       {composing ? (
-        <NewConversation staff={staff} onCancel={() => setComposing(false)} />
+        <NewConversation staff={staff} onCancel={() => set('composing', false)} />
       ) : (
         <View className="flex-row flex-wrap items-center gap-x-6 gap-y-3">
-          {canStart ? <ActionButton title={inboxCopy.newOpen} onPress={() => setComposing(true)} /> : null}
+          {canStart ? <ActionButton title={inboxCopy.newOpen} onPress={() => set('composing', true)} /> : null}
           <Link href={entryPath('consultations')}>
-            <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
-              <Text className="font-sans text-base font-semibold text-text underline">{inboxCopy.consultationsLink}</Text>
+            <View className="min-h-11 justify-center rounded-xs in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
+              <Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{inboxCopy.consultationsLink}</Text>
             </View>
           </Link>
         </View>
@@ -169,10 +179,7 @@ export function InboxScreen() {
         </LiveStatus>
         {conversations === undefined && error === undefined ? <SessionSkeleton label={inboxCopy.loading} /> : null}
         {conversations !== undefined && conversations.length === 0 ? (
-          <View className="gap-2">
-            <Text className="font-display text-lg font-semibold text-text">{inboxCopy.emptyHeading}</Text>
-            <P className="my-0 font-sans text-base text-text-muted">{inboxCopy.emptyBody}</P>
-          </View>
+          <EmptyState motif="empty" title={inboxCopy.emptyHeading} description={inboxCopy.emptyBody} />
         ) : null}
         {conversations !== undefined && conversations.length > 0 ? (
           <View role="list" className="border-t border-border">

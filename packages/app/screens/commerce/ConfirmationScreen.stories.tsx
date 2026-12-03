@@ -23,9 +23,11 @@ export const OrderPlaced: Story = {
     checkoutStore.setState({ step: 'done', order, orderId: order.id });
   },
   play: async ({ canvas }) => {
-    const confirmed = await canvas.findByRole('region', { name: checkoutCopy.confirmedHeading(7) });
-    await expect(canvas.getByRole('heading', { name: 'Thank you. Order 7 is placed.' })).toBeVisible();
-    await expect(confirmed).toHaveTextContent(checkoutCopy.confirmedBody('ada@example.com'));
+    await expect(await canvas.findByRole('heading', { name: 'Thank you. Order 7 is placed.' })).toBeVisible();
+    await expect(canvas.getByText(checkoutCopy.confirmedBody('ada@example.com'))).toBeVisible();
+    await expect(canvas.getByText(checkoutCopy.confirmedFor('Ivory bouclé', 'Arc Modular Sofa'))).toBeVisible();
+    await expect(canvas.getByRole('heading', { name: checkoutCopy.confirmedNextHeading })).toBeVisible();
+    const confirmed = canvas.getByRole('region', { name: checkoutCopy.confirmedItems });
     await expect(confirmed).toHaveTextContent('Arc Modular Sofa, Ivory bouclé × 1$3,495');
     await expect(confirmed).toHaveTextContent(`${checkoutCopy.delivery}$250`);
     await expect(confirmed).toHaveTextContent(`${checkoutCopy.total}$3,745`);

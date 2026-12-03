@@ -52,3 +52,9 @@ Lightbox frame: `fitFrame(area, viewport, photo)` gives the largest box at the p
 | Signed-in (save) | switch "Save to wishlist" / "Remove from wishlist" |
 
 CTA for this view: "Add to bag" (`Button` solid, lg, full width). `ProductMissing` and `LoadFailed` each carry their own single solid button when they replace the body.
+
+## Round 3: first screen, room section, signature
+
+- First screen at 390: a sticky bar (`StickyBuyBar`, `lg:hidden`, `sticky bottom-0`, `surface-raised` with a `border` top rule) holds the live price and the solid Add to bag. The buy box's own button is hidden below `lg`, so the page keeps one solid action.
+- Room section: "In the room", the gallery's first landscape photograph (by `photoSize`), cropped 3:2 at full content width, after the details.
+- Signature (STORE-CONTRACT §6, Product row): the material sample sits on the packshot, now labelled with its name (`SWATCH_CHIP` tile, 1:1 photo, label). Storyboard for the Kinetrell lane: choosing a row crossfades the chip to the new cloth and settles it 8pt up into place (200 ms, emphasized); the label changes with it. Reduced motion: the chip swaps with no travel.

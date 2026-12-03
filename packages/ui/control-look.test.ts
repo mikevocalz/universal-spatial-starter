@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { palette } from '@acme/theme';
 import {
-  CHIP_FACE, CONTROL_BASE, CONTROL_HEIGHT, CONTROL_SQUARE, DISABLED_FRAME_TONE, FIELD_FACE, FOCUS_RING, LINK_TEXT, LOOK_FACE,
-  cutCorner, cutTone, frameTone, layoutClasses, lookClasses, outerLayout,
+  CHIP_FACE, CONTROL_BASE, CONTROL_HEIGHT, CONTROL_SQUARE, FIELD_FACE, FOCUS_RING, LINK_TEXT, LOOK_FACE,
+  cutCorner, layoutClasses, lookClasses, outerLayout,
 } from './control-look.ts';
+import { DISABLED_FRAME_TONE, cutTone, frameTone } from './control-cut.ts';
 
 const RADIUS = /\brounded-(none|full|\[|xl|2xl|3xl|4xl|soft|card|sheet)/;
 
