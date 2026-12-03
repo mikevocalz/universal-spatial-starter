@@ -2,7 +2,7 @@
   "base": "http://localhost:3420",
   "labsBase": null,
   "adminBase": null,
-  "startedAt": "2026-12-02T17:58:40.542Z",
+  "startedAt": "2026-12-02T18:46:38.728Z",
   "captures": [
     {
       "id": "root",
@@ -13,7 +13,7 @@
       "scheme": "light",
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/root--signed-in--390--light.png",
-      "clipped": false,
+      "clipped": true,
       "title": "ATELIER | Furniture & Interiors",
       "h1": [
         "Furniture made to stay"
@@ -21,7 +21,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4284,
+      "height": 7819,
       "consoleErrors": []
     },
     {
@@ -33,7 +33,7 @@
       "scheme": "light",
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/home--signed-in--390--light.png",
-      "clipped": false,
+      "clipped": true,
       "title": "ATELIER | Furniture & Interiors",
       "h1": [
         "Furniture made to stay"
@@ -41,7 +41,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4284,
+      "height": 7819,
       "consoleErrors": []
     },
     {
@@ -61,7 +61,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 7628,
+      "height": 7606,
       "consoleErrors": []
     },
     {
@@ -81,7 +81,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 7628,
+      "height": 7606,
       "consoleErrors": []
     },
     {
@@ -101,7 +101,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 7628,
+      "height": 7606,
       "consoleErrors": []
     },
     {
@@ -121,7 +121,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2720,
+      "height": 3095,
       "consoleErrors": []
     },
     {
@@ -214,14 +214,14 @@
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-in--390--light.png",
       "clipped": false,
-      "title": "Immersive Workspace | ATELIER",
+      "title": "In the round | ATELIER",
       "h1": [
-        "Immersive Workspace"
+        "In the round"
       ],
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1773,
+      "height": 1661,
       "consoleErrors": []
     },
     {
@@ -256,7 +256,7 @@
       "scheme": "dark",
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/root--signed-in--390--dark.png",
-      "clipped": false,
+      "clipped": true,
       "title": "ATELIER | Furniture & Interiors",
       "h1": [
         "Furniture made to stay"
@@ -264,7 +264,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4284,
+      "height": 7819,
       "consoleErrors": []
     },
     {
@@ -276,7 +276,7 @@
       "scheme": "dark",
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/home--signed-in--390--dark.png",
-      "clipped": false,
+      "clipped": true,
       "title": "ATELIER | Furniture & Interiors",
       "h1": [
         "Furniture made to stay"
@@ -284,7 +284,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4284,
+      "height": 7819,
       "consoleErrors": []
     },
     {
@@ -304,7 +304,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 7628,
+      "height": 7606,
       "consoleErrors": []
     },
     {
@@ -324,7 +324,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 7628,
+      "height": 7606,
       "consoleErrors": []
     },
     {
@@ -344,7 +344,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 7628,
+      "height": 7606,
       "consoleErrors": []
     },
     {
@@ -364,7 +364,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2720,
+      "height": 3095,
       "consoleErrors": []
     },
     {
@@ -457,14 +457,14 @@
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-in--390--dark.png",
       "clipped": false,
-      "title": "Immersive Workspace | ATELIER",
+      "title": "In the round | ATELIER",
       "h1": [
-        "Immersive Workspace"
+        "In the round"
       ],
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1773,
+      "height": 1661,
       "consoleErrors": []
     },
     {
@@ -507,7 +507,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3127,
+      "height": 5061,
       "consoleErrors": []
     },
     {
@@ -527,7 +527,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3047,
+      "height": 4981,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
       ]
@@ -549,8 +549,10 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4292,
-      "consoleErrors": []
+      "height": 4216,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ]
     },
     {
       "id": "search",
@@ -569,7 +571,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4292,
+      "height": 4296,
       "consoleErrors": []
     },
     {
@@ -589,7 +591,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4292,
+      "height": 4296,
       "consoleErrors": []
     },
     {
@@ -609,7 +611,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2805,
+      "height": 3433,
       "consoleErrors": []
     },
     {
@@ -702,9 +704,9 @@
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-in--768--light.png",
       "clipped": false,
-      "title": "Immersive Workspace | ATELIER",
+      "title": "In the round | ATELIER",
       "h1": [
-        "Immersive Workspace"
+        "In the round"
       ],
       "main": 1,
       "nav": 5,
@@ -752,7 +754,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3127,
+      "height": 5061,
       "consoleErrors": []
     },
     {
@@ -772,7 +774,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3127,
+      "height": 5061,
       "consoleErrors": []
     },
     {
@@ -792,7 +794,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4292,
+      "height": 4296,
       "consoleErrors": []
     },
     {
@@ -812,7 +814,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4292,
+      "height": 4296,
       "consoleErrors": []
     },
     {
@@ -832,7 +834,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 4292,
+      "height": 4296,
       "consoleErrors": []
     },
     {
@@ -852,7 +854,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 2805,
+      "height": 3433,
       "consoleErrors": []
     },
     {
@@ -945,9 +947,9 @@
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-in--768--dark.png",
       "clipped": false,
-      "title": "Immersive Workspace | ATELIER",
+      "title": "In the round | ATELIER",
       "h1": [
-        "Immersive Workspace"
+        "In the round"
       ],
       "main": 1,
       "nav": 5,
@@ -995,7 +997,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3195,
+      "height": 4412,
       "consoleErrors": []
     },
     {
@@ -1015,7 +1017,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3195,
+      "height": 4412,
       "consoleErrors": []
     },
     {
@@ -1095,7 +1097,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1715,
+      "height": 2704,
       "consoleErrors": []
     },
     {
@@ -1188,14 +1190,14 @@
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-in--1440--light.png",
       "clipped": false,
-      "title": "Immersive Workspace | ATELIER",
+      "title": "In the round | ATELIER",
       "h1": [
-        "Immersive Workspace"
+        "In the round"
       ],
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1406,
+      "height": 1335,
       "consoleErrors": []
     },
     {
@@ -1238,7 +1240,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3195,
+      "height": 4412,
       "consoleErrors": []
     },
     {
@@ -1258,7 +1260,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 3195,
+      "height": 4412,
       "consoleErrors": []
     },
     {
@@ -1338,7 +1340,7 @@
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1715,
+      "height": 2704,
       "consoleErrors": []
     },
     {
@@ -1431,14 +1433,14 @@
       "status": 200,
       "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-in--1440--dark.png",
       "clipped": false,
-      "title": "Immersive Workspace | ATELIER",
+      "title": "In the round | ATELIER",
       "h1": [
-        "Immersive Workspace"
+        "In the round"
       ],
       "main": 1,
       "nav": 5,
       "overflowX": false,
-      "height": 1406,
+      "height": 1335,
       "consoleErrors": []
     },
     {
@@ -1492,5 +1494,5 @@
       "result": "already on"
     }
   ],
-  "finishedAt": "2026-12-02T18:05:53.109Z"
+  "finishedAt": "2026-12-02T18:53:51.506Z"
 }

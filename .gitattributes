@@ -1,0 +1,3 @@
+# Build-process material: evidence, prompt packs, owner-specific setup.
+# Kept in the repository, left out of release archives (git archive).
+internal/ export-ignore

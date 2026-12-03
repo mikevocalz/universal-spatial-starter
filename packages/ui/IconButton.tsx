@@ -6,18 +6,20 @@ import { PressScale } from './press-scale';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import {
-  CONTROL_BASE, CONTROL_SQUARE, cutCorner, cutTone, lookClasses,
+  CONTROL_BASE, CONTROL_SQUARE, cutCorner, lookClasses,
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
 
 // The labs corner-cut face (and tailwind-variants with it) loads only when an
 // icon button asks for `cut`, so ATELIER routes do not carry it in first-load JS.
 const CutIconButton = lazy(() =>
-  import('./neon/CutButton').then(({ CutFace, cutLabelTone }) => ({
-    default: function CutIconButton({ look, tone, size, corner, rounded, disabled, press, label, className, icon }: {
-      look: ButtonVariant; tone: ControlTone; size: ControlSize; corner: CutCorner; rounded: boolean; disabled: boolean;
+  // control-cut rides in this chunk too: its palette and tone tables are labs-only.
+  Promise.all([import('./neon/CutButton'), import('./control-cut')]).then(([{ CutFace, cutLabelTone }, { cutTone }]) => ({
+    default: function CutIconButton({ look, tone: toneProp, preset, destructive, size, corner, rounded, disabled, press, label, className, icon }: {
+      look: ButtonVariant; tone: ControlTone | undefined; preset: Preset | undefined; destructive: boolean; size: ControlSize; corner: CutCorner; rounded: boolean; disabled: boolean;
       press: (() => void) | undefined; label: string | undefined; className: string | undefined; icon: ReactNode;
     }) {
+      const tone = cutTone({ tone: toneProp, preset, destructive });
       const iconColor = disabled ? 'text-ink-400' : cutLabelTone(look, tone);
       // A frameless cut ghost is its own target: never under 44 pt.
       const ghostBox = look === 'ghost' ? `relative items-center justify-center ${size === 'lg' ? 'h-12 w-12' : 'h-11 w-11'}` : '';
@@ -86,12 +88,11 @@ export function IconButton(props: IconButtonProps) {
   const corner = cutCorner(props.cut);
   const press = disabled ? undefined : () => { haptics.tap(); onPress?.(); };
   if (corner) {
-    const { tone: toneProp, preset, rounded = true } = props as CutIconButtonProps;
-    const tone = cutTone({ tone: toneProp, preset, destructive });
+    const { tone, preset, rounded = true } = props as CutIconButtonProps;
     return (
       <Suspense fallback={null}>
         <CutIconButton
-          look={variant} tone={tone} size={size} corner={corner} rounded={rounded} disabled={!!disabled}
+          look={variant} tone={tone} preset={preset} destructive={!!destructive} size={size} corner={corner} rounded={rounded} disabled={!!disabled}
           press={press} label={props['aria-label']} className={className} icon={icon}
         />
       </Suspense>

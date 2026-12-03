@@ -7,7 +7,8 @@ let cached: Auth | undefined;
 
 /**
  * The web origin that serves `/payload-api/auth`, from `EXPO_PUBLIC_APP_URL`
- * (apps/mobile/.env.example). A public URL, not a secret.
+ * (root .env.example and its staging and production copies). A
+ * public URL, not a secret.
  */
 export function authOrigin(): string {
   return process.env.EXPO_PUBLIC_APP_URL ?? 'http://localhost:3000';
