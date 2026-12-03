@@ -138,14 +138,16 @@ describe("1. concurrent checkout and inventory protection", () => {
 
     const orderId = orders[0]!.body.order.id as string
     const occurrences = await until("worker to capture the committed order", async () => {
-      const rows = await sql<{ order_id: string; event: string; occurrence_id: string }>(
+      const rows = await sql<{ subject_id: string; event: string; occurrence_id: string; channels: string[] }>(
         cluster.database,
-        "select order_id, event, occurrence_id from medusa_infra.business_order_occurrence where order_id = $1",
+        `select n.subject_id, n.event, n.occurrence_id, array_agg(d.channel order by d.channel) as channels
+         from medusa_infra.business_notification n join medusa_infra.business_notification_delivery d on d.notification_id = n.id
+         where n.subject_id = $1 group by n.id`,
         [orderId],
       )
       return rows.length ? rows : undefined
     })
-    expect(occurrences).toEqual([{ order_id: orderId, event: "order_accepted", occurrence_id: orderId }])
+    expect(occurrences).toEqual([{ subject_id: orderId, event: "order_accepted", occurrence_id: orderId, channels: ["email", "push", "sms"] }])
   })
 })
 

@@ -70,6 +70,13 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
     {
+      // Transactional notification choices and SMS consent
+      // (src/api/store/identity/notification-preferences/route.ts).
+      matcher: "/store/identity/notification-preferences",
+      method: ["GET", "POST"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer"])],
