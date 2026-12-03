@@ -498,4 +498,5 @@ patchedDependencies:
   '@fishjam-cloud/react-native-webrtc@0.31.2': patches/@fishjam-cloud__react-native-webrtc@0.31.2.patch
   react-native-pulsar@1.7.0: patches/react-native-pulsar@1.7.0.patch
   react-native-safe-area-context@5.11.1: patches/react-native-safe-area-context@5.11.1.patch
+  react-native-reanimated@4.7.1: patches/react-native-reanimated@4.7.1.patch
   '@stripe/stripe-react-native@0.81.0': patches/@stripe__stripe-react-native@0.81.0.patch
