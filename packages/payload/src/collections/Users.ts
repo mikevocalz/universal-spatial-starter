@@ -1,9 +1,20 @@
 import { betterAuthStrategy } from '@delmaredigital/payload-better-auth';
-import type { Access, CollectionConfig } from 'payload';
+import type { Access, CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionBeforeDeleteHook, CollectionConfig } from 'payload';
 import { adminOnlyFieldAccess, anyOf, hasRole, isAdmin } from '../access/helpers.ts';
 import { DEFAULT_ROLE, readRole, readUserId, ROLES, STAFF_ROLES, userHasRole } from '../access/roles.ts';
+import { writeAuditLog } from '../audit/log.ts';
 import { medusaLinkEndpoint } from '../commerce/link.ts';
 import { customerSummaryEndpoint } from '../crm/customer-summary.ts';
+import { crmEndpoints } from '../crm/endpoints.ts';
+import {
+  CONSENT_CHANNELS,
+  crmSelfOrStaffFieldRead,
+  crmStaffFieldRead,
+  CUSTOMER_SEGMENTS,
+  SEGMENT_LABELS,
+  selfOnlyFieldUpdate,
+  selfOrManagerFieldUpdate,
+} from '../crm/policy.ts';
 
 // Better Auth owns sign-in. This collection is Better Auth's `user` model,
 // written by hand so it carries ATELIER's role field; every field Better Auth
@@ -13,6 +24,67 @@ import { customerSummaryEndpoint } from '../crm/customer-summary.ts';
 const self: Access = ({ req }) => {
   const id = readUserId(req.user);
   return id === undefined ? false : { id: { equals: id } };
+};
+
+type Doc = Record<string, unknown>;
+
+function consentOf(doc: unknown): Record<string, boolean> {
+  const group = ((doc as Doc | undefined)?.communication ?? {}) as Doc;
+  return Object.fromEntries(CONSENT_CHANNELS.map((channel) => [channel, group[channel] === true]));
+}
+
+const consentChanged = (a: unknown, b: unknown) => CONSENT_CHANNELS.some((channel) => consentOf(a)[channel] !== consentOf(b)[channel]);
+
+/** Stamps when a customer last changed a communication choice; the stamp is never client-written. */
+const stampConsent: CollectionBeforeChangeHook = ({ data, originalDoc, operation }) => {
+  if (operation !== 'update' || data?.communication === undefined) return data;
+  const previous = (originalDoc?.communication ?? {}) as Doc;
+  const next = { ...previous, ...(data.communication as Doc) };
+  if (!consentChanged(originalDoc, { communication: next })) return data;
+  return { ...data, communication: { ...next, consentUpdatedAt: new Date().toISOString() } };
+};
+
+/** Records each consent change, with the channels before and after and nothing else, in the same transaction. */
+const auditConsent: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
+  if (operation !== 'update' || !consentChanged(previousDoc, doc)) return doc;
+  await writeAuditLog(req, {
+    action: 'crm.consent.changed',
+    actorType: req.user ? 'user' : 'system',
+    subjectType: 'users',
+    subjectId: doc.id as number,
+    before: consentOf(previousDoc),
+    after: consentOf(doc),
+  });
+  return doc;
+};
+
+/**
+ * Erases a customer's CRM record with the account (deletion and retention,
+ * PR #125): notes, Inbox threads with their messages, and quotes go; a booked
+ * consultation is cancelled and its customer fields cleared, so the advisor's
+ * calendar keeps the slot. Orders and returns stay in Medusa, which owns them
+ * as commercial records. One audit row records the counts, never the content.
+ */
+const eraseCrmRecord: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const by = (field: string) => ({ [field]: { equals: id } });
+  const threads = await req.payload.find({ collection: 'conversations', where: by('customer'), depth: 0, pagination: false, select: {}, overrideAccess: true, req });
+  const threadIds = threads.docs.map((doc) => doc.id);
+  if (threadIds.length > 0) await req.payload.delete({ collection: 'messages', where: { conversation: { in: threadIds } }, overrideAccess: true, req });
+  const quotes = await req.payload.delete({ collection: 'quotes', where: by('customer'), overrideAccess: true, req });
+  if (threadIds.length > 0) await req.payload.delete({ collection: 'conversations', where: { id: { in: threadIds } }, overrideAccess: true, req });
+  const notes = await req.payload.delete({ collection: 'customer-notes', where: by('customer'), overrideAccess: true, req });
+  const slots = await req.payload.update({
+    collection: 'consultation-slots',
+    where: by('customer'),
+    data: { status: 'cancelled', customer: null, conversation: null, customerNote: null },
+    depth: 0,
+    overrideAccess: true,
+    req,
+  });
+  const erased = { notes: notes.docs.length, conversations: threadIds.length, quotes: quotes.docs.length, appointments: slots.docs.length };
+  if (Object.values(erased).some((count) => count > 0)) {
+    await writeAuditLog(req, { action: 'crm.customer.erased', actorType: req.user ? 'user' : 'system', subjectType: 'users', subjectId: id, after: erased });
+  }
 };
 
 export const Users: CollectionConfig = {
@@ -44,8 +116,12 @@ export const Users: CollectionConfig = {
   },
   // POST /payload-api/users/medusa-link (prompt 3 M2): records the Medusa
   // customer id after Medusa confirms the token is this user's.
-  endpoints: [medusaLinkEndpoint(), customerSummaryEndpoint],
+  // The CRM (PR #125) extends this collection rather than adding a second
+  // customer record; its static paths come before the `/:id` ones.
+  endpoints: [medusaLinkEndpoint(), ...crmEndpoints, customerSummaryEndpoint],
   hooks: {
+    beforeChange: [stampConsent],
+    afterChange: [auditConsent],
     // The foreign keys on wishlists, room projects, billing rows, consent, sessions,
     // accounts and passkeys are NOT NULL
     // with ON DELETE SET NULL (Payload's default for a required
@@ -67,6 +143,7 @@ export const Users: CollectionConfig = {
           await req.payload.delete({ collection, where: { [field]: { equals: id } }, overrideAccess: true, req });
         }
       },
+      eraseCrmRecord,
     ],
   },
   fields: [
@@ -126,6 +203,61 @@ export const Users: CollectionConfig = {
         read: ({ req, doc }) => userHasRole(req.user, ['admin', 'ops']) || (doc !== undefined && readUserId(req.user) === doc.id),
       },
       admin: { position: 'sidebar', readOnly: true },
+    },
+    // CRM (PR #125). The advisor and segments are written only by
+    // PATCH /users/:id/crm, which checks scope and writes an audit row.
+    {
+      name: 'advisor',
+      type: 'relationship',
+      relationTo: 'users',
+      index: true,
+      // No filterOptions: Payload validates them as the saving user, and a
+      // customer cannot read their advisor's row, so their own profile edits
+      // would fail. PATCH /users/:id/crm checks the role instead.
+      access: { read: crmSelfOrStaffFieldRead, create: () => false, update: () => false },
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => data?.role === 'customer', description: 'The sales rep or designer who looks after this customer. Changed from the CRM panel.' },
+    },
+    {
+      name: 'segments',
+      type: 'select',
+      hasMany: true,
+      options: CUSTOMER_SEGMENTS.map((value) => ({ label: SEGMENT_LABELS[value], value })),
+      access: { read: crmStaffFieldRead, create: () => false, update: () => false },
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => data?.role === 'customer' },
+    },
+    // The customer's own choices. Off until they opt in; only they change them.
+    {
+      name: 'communication',
+      type: 'group',
+      access: { read: crmSelfOrStaffFieldRead, create: () => false, update: selfOnlyFieldUpdate },
+      admin: { condition: (data) => data?.role === 'customer', description: 'Set by the customer. Staff cannot opt a customer in.' },
+      fields: [
+        { name: 'email', type: 'checkbox', defaultValue: false, label: 'Email updates' },
+        { name: 'sms', type: 'checkbox', defaultValue: false, label: 'Text messages' },
+        { name: 'push', type: 'checkbox', defaultValue: false, label: 'Push notifications' },
+        { name: 'consentUpdatedAt', type: 'date', access: { create: () => false, update: () => false }, admin: { readOnly: true } },
+      ],
+    },
+    // Coarse location for routing to a showroom and scheduling across time zones; never a street address.
+    {
+      name: 'location',
+      type: 'group',
+      access: { read: crmSelfOrStaffFieldRead, create: () => false, update: selfOrManagerFieldUpdate },
+      admin: { condition: (data) => data?.role === 'customer' },
+      fields: [
+        { name: 'city', type: 'text', maxLength: 80 },
+        { name: 'region', type: 'text', maxLength: 80 },
+        { name: 'country', type: 'text', maxLength: 2 },
+        { name: 'timeZone', type: 'text', maxLength: 64 },
+      ],
+    },
+    {
+      name: 'crmPanel',
+      type: 'ui',
+      admin: {
+        condition: (data) => data?.role === 'customer',
+        components: { Field: './admin/CustomerCrmPanel.tsx#CustomerCrmPanel' },
+      },
     },
   ],
 };

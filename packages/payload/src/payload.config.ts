@@ -19,6 +19,7 @@ import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
 import { Conversations } from './collections/Conversations.ts';
+import { CustomerNotes } from './collections/CustomerNotes.ts';
 import { Entitlements } from './collections/Entitlements.ts';
 import { pieceExportEndpoint } from './exports/endpoints.ts';
 import { Materials } from './collections/Materials.ts';
@@ -133,6 +134,8 @@ export default buildConfig({
     Quotes,
     ConsultationSlots,
     PushTokens,
+    // PR #125: staff notes on a customer; the CRM itself lives on `users`.
+    CustomerNotes,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
   endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint],
