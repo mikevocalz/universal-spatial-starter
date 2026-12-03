@@ -22,10 +22,10 @@ let draining: Promise<void> | undefined
 
 export default async function job(container: MedusaContainer) {
   if (!dispatchEnabled(process.env)) return
-  // Scheduled jobs run on the workflow engine's queue, whose batches also
-  // carry workflow retries and timeouts (src/modules/workflow-engine-postgres).
-  // The drain runs beside that queue, so a slow provider never holds it up;
-  // one drain per process at a time, and leases keep processes apart.
+  // Every scheduled job shares one pg-boss queue whose batches run one at a
+  // time (src/modules/workflow-engine-postgres/storage.ts). The drain runs
+  // beside that queue, so a slow provider never delays the other jobs; one
+  // drain per process at a time, and leases keep processes apart.
   draining ??= drain(container)
     .catch((error: unknown) => container.resolve("logger").warn(redactText(`business-notifications: dispatch run failed: ${(error as Error).message}`)))
     .finally(() => {
