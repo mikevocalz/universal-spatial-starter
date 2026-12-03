@@ -6,7 +6,7 @@ Date: 2026-11-28
 
 Accepted. Owner decision 3 in `docs/evidence/PR0/DECISIONS.md:9`, confirmed by the Phase 0 build check (AUDIT.md item 6, Part B).
 
-Amended 2026-11-29 by W4c: `apps/admin-vite` hosts the admin at `/admin` and serves `/payload-api` for it, while `apps/web` keeps its `/payload-api` mount and stays the Better Auth `baseURL` until the hosting lane picks production domains. Decision 2 below is deferred, not dropped (`docs/evidence/W4/DECISIONS.md` C1). Decision 4 landed as `RootThemeSync` (C2).
+Amended 2026-11-29 by W4c: `apps/admin-vite` hosts the admin at `/admin` and serves `/payload-api` for it, while `apps/web` keeps its `/payload-api` mount and stays the Better Auth `baseURL` until the hosting lane picks production domains. Decision 2 below is deferred, not dropped: moving the Better Auth `baseURL` to the admin host would send customers' social callbacks, reset links and session cookies there ([Auth contract](../AUTH-CONTRACT.md#host-and-mount)). Decision 4 landed as `RootThemeSync` (C2).
 
 ## Context
 

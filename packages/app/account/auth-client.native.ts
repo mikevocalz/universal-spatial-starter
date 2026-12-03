@@ -24,7 +24,7 @@ const tokenStore: SessionTokenStore = {
   clear: () => SecureStore.deleteItemAsync(NATIVE_TOKEN_KEY),
 };
 
-/** The shared auth client: bearer token and app origin per CONTRACT.md "Sessions". */
+/** The shared auth client: bearer token and app origin per docs/AUTH-CONTRACT.md "Sessions". */
 export function auth(): Auth {
   cached ??= createAuth({
     baseURL: authOrigin(),
@@ -40,7 +40,7 @@ export function isPasskeySupported(): boolean {
 }
 
 
-/** The entitlements check from native: the bearer token and app origin, no cookies (CONTRACT.md, "Sessions"). */
+/** The entitlements check from native: the bearer token and app origin, no cookies (docs/AUTH-CONTRACT.md, "Sessions"). */
 export function entitlementsTransport(): EntitlementsTransport {
   return { baseUrl: authOrigin(), credentials: 'omit', headers: () => auth().sessionHeaders() };
 }

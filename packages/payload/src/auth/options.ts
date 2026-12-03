@@ -115,7 +115,7 @@ const plugins = [
     // not the API host, so every Payload origin is accepted.
     origin: PAYLOAD_ORIGINS,
   }),
-  // Staff two-factor (docs/evidence/W4/DECISIONS.md C3). TOTP with backup
+  // Staff two-factor, opt-in for every role (docs/AUTH-CONTRACT.md). TOTP with backup
   // codes; any account may enrol from its admin account page, and once
   // enrolled every password sign-in stops at `twoFactorRedirect` until the
   // second factor is verified. Passkey sign-in already proves two factors.
@@ -125,7 +125,7 @@ const plugins = [
     skipVerificationOnEnable: false,
   }),
   // Native sessions: sign-in answers with `set-auth-token`, and the app sends
-  // `Authorization: Bearer` afterwards (docs/evidence/W4/CONTRACT.md).
+  // `Authorization: Bearer` afterwards (docs/AUTH-CONTRACT.md).
   bearer(),
   jwt({
     jwks: { keyPairConfig: { alg: 'EdDSA', crv: 'Ed25519' } },

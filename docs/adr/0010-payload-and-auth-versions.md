@@ -46,8 +46,8 @@ What the audit found on 2026-11-28:
 ## Outcome in W4a (2026-11-29)
 
 - Dist-tags re-checked the day W4 started: `payload` `beta` is still `4.0.0-beta.12` (no newer beta; `canary` is not a release), payload-better-auth `next` is still `0.40.0-next.2`, `better-auth` `latest` is 1.7.29. Installed once pnpm's release-age gate cleared it (published 2026-11-28T16:30:57Z).
-- Patches: two re-created (`@better-auth__core@1.7.29.patch`, the `isAPIError` half of `better-call@1.4.6.patch`); the envelope, error-translation and JWKS hunks dropped. Each has a regression test or a written reason. Details, red-green results and the upstream report text: [`docs/evidence/W4/PATCHES.md`](../evidence/W4/PATCHES.md).
+- Patches: two re-created (`@better-auth__core@1.7.29.patch`, the `isAPIError` half of `better-call@1.4.6.patch`); the envelope, error-translation and JWKS hunks dropped. Each has a regression test or a written reason. What each patch changes, its tests and when to drop it: [`patches/README.md`](../../patches/README.md).
 - `better-call` 1.4.6 has a catalog pin. `drizzle-orm` 0.45.2 is a declared dependency of `packages/payload` (`docs/DEPENDENCIES-HELD.md`).
 - `@better-auth/api-key` is not installed: the plugin marks it an optional peer, and ATELIER uses no API keys.
-- Runtime against Postgres is verified (local Postgres 18 and CI's service container); see `docs/evidence/W4/INVENTORY.md`.
+- Runtime against Postgres is verified (local Postgres 18 and CI's service container): `packages/payload/src/__tests__/integration.test.ts` runs in CI against a throwaway Postgres.
 - The `useRootTheme` fix is W4c's: W4a ports no admin code.

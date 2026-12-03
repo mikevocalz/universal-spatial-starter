@@ -11,10 +11,10 @@ The Shop home and product pages read from `/payload-api`, so they show their ret
 
 | Piece | State | Decided in |
 | --- | --- | --- |
-| Payload v4 (`4.0.0-beta.12`) and Better Auth (`1.7.29`) at `/payload-api` and `/payload-api/auth` | Built (W4a). Email and password, passkey, Apple, Google, bearer sessions for native, JWKS | [ADR 0010](adr/0010-payload-and-auth-versions.md), [W4 endpoint contract](evidence/W4/CONTRACT.md) |
+| Payload v4 (`4.0.0-beta.12`) and Better Auth (`1.7.29`) at `/payload-api` and `/payload-api/auth` | Built (W4a). Email and password, passkey, Apple, Google, bearer sessions for native, JWKS | [ADR 0010](adr/0010-payload-and-auth-versions.md), [Auth contract](AUTH-CONTRACT.md) |
 | Postgres: local in development, [Neon](https://neon.com/) everywhere else | Built. One server-only `DATABASE_URL`, schema `payload`, migrations in `packages/payload/src/migrations` | [ADR 0011](adr/0011-neon-and-bunny-media.md) |
-| Auth client (`packages/auth`) and the account screens on web and native | Built (W4b), with the guest bag merge on sign-in | [W4b decisions](evidence/W4/DECISIONS-W4b.md) |
-| Payload admin (`apps/admin-vite`), staff two-factor (opt-in), `seed:admin` | Built (W4c) | [ADR 0005](adr/0005-admin-topology.md), [W4 decisions](evidence/W4/DECISIONS.md) C3, C4 |
+| Auth client (`packages/auth`) and the account screens on web and native | Built (W4b), with the guest bag merge on sign-in | [Auth contract](AUTH-CONTRACT.md#guest-cart-merge) |
+| Payload admin (`apps/admin-vite`), staff two-factor (opt-in), `seed:admin` | Built (W4c) | [ADR 0005](adr/0005-admin-topology.md), [Auth contract](AUTH-CONTRACT.md#sign-in-methods) |
 | Products, options, materials, pages and 3D models in Payload; `seed:content` | Built (W5) | [W5 decisions](evidence/W5/DECISIONS.md) |
 | Medusa backend, Medusa to Payload product sync, one sign-in across both, the two admins linked | Built (M0 to M3) | [ADR 0012](adr/0012-medusa-backend.md), [M1](evidence/M1/DECISIONS.md), [M2](evidence/M2/DECISIONS.md), [M3](evidence/M3/DECISIONS.md) |
 | Commerce setup in Medusa: parcel and white-glove shipping with delivery slots, Stripe Tax (Medusa's system provider locally), promotions, returns and exchanges, quotes as draft orders, material samples | Built (M4). The Stripe Tax leg and a real Stripe webhook are not verified yet | [M4 decisions](evidence/M4/DECISIONS.md), [M4 evidence](evidence/M4/README.md) |
@@ -35,7 +35,7 @@ docker run -d --name atelier-pg -p 5432:5432 \
 2. `pnpm db:migrate` creates the `payload` schema. `pnpm db:migrate:status` shows what ran.
 3. `pnpm seed --target payload --standalone` loads the 50 products, materials, photographs and the home page. Without Medusa, `--standalone` creates the product documents in Payload itself.
 4. `pnpm dev:web`, then check the API: `curl http://localhost:3000/payload-api/auth/ok`.
-5. Sign up in the storefront's Account tab, or through `POST /payload-api/auth/sign-up/email` ([endpoint contract](evidence/W4/CONTRACT.md)). Every sign-up is a `customer`.
+5. Sign up in the storefront's Account tab, or through `POST /payload-api/auth/sign-up/email` ([Auth contract](AUTH-CONTRACT.md)). Every sign-up is a `customer`.
 6. Make yourself staff and open the admin:
 
    ```bash
@@ -92,7 +92,7 @@ To sync products into Payload, give Medusa a Payload service account key (`PAYLO
 | `pnpm --filter @acme/payload seed:admin --email <address>` | Makes an account staff (`--role`, `--name`, `--allow-unverified`) |
 | `pnpm --filter medusa db:migrate` | Runs Medusa's migrations against `apps/medusa/.env`'s database |
 
-Each one loads the root env files first (through `tooling/with-env.mjs`), then runs the matching script in `packages/payload`. The first migration cannot be rolled back with `migrate:down`; reset the database or the Neon branch instead ([W4 inventory](evidence/W4/INVENTORY.md)).
+Each one loads the root env files first (through `tooling/with-env.mjs`), then runs the matching script in `packages/payload`. The first migration cannot be rolled back with `migrate:down`; reset the database or the Neon branch instead: Payload's `migrateDown` deletes from `payload_migrations` after the first migration's `down()` has dropped that table. Later migrations roll back normally.
 
 ## Seed data
 
