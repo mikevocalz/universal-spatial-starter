@@ -123,6 +123,21 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     await payload?.destroy();
   });
 
+  it('records the business that owns the database and refuses another business against it', async () => {
+    const { DEPLOYMENT_MARKER_KEY, DeploymentMismatchError, claimDeployment } = await import('../business/claim.ts');
+    // getPayload ran before the migrations above, so start-up skipped the claim; run it now as a restart would.
+    await payload.kv.delete(DEPLOYMENT_MARKER_KEY);
+    await config.onInit?.(payload);
+    const marker = await payload.kv.get<{ slug: string; industry: string }>(DEPLOYMENT_MARKER_KEY);
+    assert.deepEqual([marker?.slug, marker?.industry], ['atelier', 'furniture']);
+    assert.equal(await claimDeployment(payload.kv, { slug: 'atelier', industry: 'furniture' }), 'confirmed');
+    await assert.rejects(claimDeployment(payload.kv, { slug: 'lunch-counter', industry: 'restaurant' }), DeploymentMismatchError);
+    assert.equal((await payload.kv.get<{ slug: string }>(DEPLOYMENT_MARKER_KEY))?.slug, 'atelier');
+    // The marker is not reachable over REST: Payload's KV collection denies every access.
+    const response = await call('/payload-api/payload-kv');
+    assert.notEqual(response.status, 200);
+  });
+
   it('answers the health check', async () => {
     const response = await call('/payload-api/auth/ok');
     assert.equal(response.status, 200);
