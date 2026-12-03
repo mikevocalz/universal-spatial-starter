@@ -71,7 +71,7 @@ function statusTone(order: StoreOrder): StatusDotTone {
  * requested through Medusa's `POST /store/returns`, with a reason from
  * `GET /store/return-reasons` when the shopper picks one.
  *
- * Layout (docs/design/ui-pass/orders/02-handoff.md): one rounded card per
+ * Layout: one rounded card per
  * order with a status line; the detail opens on a status, date, total and
  * number strip; Track delivery shows the four-step tracker.
  */

@@ -67,7 +67,7 @@ The other fields follow the same voice; the file is the source of truth.
 
 ## Analytics and privacy (`privacyCopy`, `accountCopy.privacyRow`)
 
-Module: `packages/app/copy/privacy.ts`; W5 moves it to the `account-privacy` global. The lists are a promise: they must match what `packages/analytics` sends (registry, sanitizer, SDK options). References: [consent.md](mobbin/consent.md).
+Module: `packages/app/copy/privacy.ts`, until it moves to a planned `account-privacy` Payload global. The lists are a promise: they must match what `packages/analytics` sends (registry, sanitizer, SDK options). The person decides freely: accept and decline look the same, and nothing is pre-ticked.
 
 | Field | Copy | Why |
 | --- | --- | --- |

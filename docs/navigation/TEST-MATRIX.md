@@ -10,7 +10,7 @@
 | Mobile and desktop web | local browser: correct website masthead, footer and document scroll at five widths; no web rail or tab bar; keyboard menu, B1 Kinetrell reveal and room detail | NOT VERIFIED on physical mobile or against production |
 | Every device | automated coverage checks the branch passes typed navigation, path parity and layout where runs are recorded | NOT VERIFIED: performance measurements, full accessibility, cross-posture continuation, sensitive journeys and signed payments |
 
-Before release, capture an identified build, OS, posture, screen, and command/result on [W2's device checklist](../evidence/W2/DEVICES.md). Do not use the earlier handoff's iPhone screenshot as proof of this change or of system navigation. No performance number is inferred from source.
+Before release, record an identified build, OS, posture, screen, and command/result for each row above. Do not use the earlier handoff's iPhone screenshot as proof of this change or of system navigation. No performance number is inferred from source.
 
 ## Earlier November 30, 2026 navigation run (web rail superseded)
 

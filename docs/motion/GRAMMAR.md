@@ -52,7 +52,7 @@ All in `packages/ui/motion-recipes/`, exported from `@acme/ui/motion-recipes` (b
 | Expandable panels (web) | `disclosureMotion` | `@expo/ui` `Collapsible` (platform) | `Collapsible.web.tsx` through `presence.web.ts` | `ExpandablePanels` | "disclosure opens to its content height" |
 | Scroll-driven home hero (web) | `scrollHeroMotion` | none: native scroll stays native | `ScrollHero.web.tsx` in `SmoothScrollArea`; on `/` through `packages/app/screens/ShowcaseScroll.web.tsx` | `ScrollDrivenHero` | "scroll hero rests on its first frame…" |
 
-Each story is also driven in Chromium by `tooling/verify-motion-browser.mjs`, which checks that the recipe plays and lands (full motion) and lands without playing (reduced motion). Results: [docs/evidence/W1/MOTION-A11Y.md](../evidence/W1/MOTION-A11Y.md).
+Each story is also driven in Chromium by `tooling/verify-motion-browser.mjs`, which checks that the recipe plays and lands (full motion) and lands without playing (reduced motion).
 
 ### Using them
 
@@ -125,7 +125,7 @@ In the Timing column, `kit` is `kitMotion`.
 | chart intros | `barIntroMotion`, `donutIntroMotion`, `lineIntroMotion` | Reanimated `withTiming` (native), a `requestAnimationFrame` loop (web) | 700, 800, 900 ms, `cubic.out` |
 | chart selection dot (native) | `selectionDotTransition` | Reanimated `withSpring` 50 / 900 | `kit.spring.selectionDot` |
 
-`tooling/verify-motion-browser.mjs` drives the kit too: the entrance presets start offset and come to rest, a badge status light breathes on GSAP's ticker with no other loop running, the switch thumb slides and stops, and under reduced motion the presets are at rest at once. Run output: [kit-motion-browser-run.txt](../evidence/W1/kit-motion-browser-run.txt) (38 of 38 PASS).
+`tooling/verify-motion-browser.mjs` drives the kit too: the entrance presets start offset and come to rest, a badge status light breathes on GSAP's ticker with no other loop running, the switch thumb slides and stops, and under reduced motion the presets are at rest at once. The last recorded run passed 38 of 38 checks.
 
 Two behaviours changed on purpose, both to follow rule 4: the kit motions take `reducedMotion: 'system'`, so the reticle, the beam frame and the full-motion presets rest at their end under the OS setting (they used to keep moving unless the caller passed a flag), and the presets' authored reduced siblings take `'never'`, since they are the reduced-motion version.
 
@@ -150,7 +150,7 @@ Since Kinetrell #31 the native playhead advances linearly. Before, `useMotion` m
 
 The app shell fixes the body (`h-dvh overflow-hidden`), so pages scroll inside an element, and Lenis gets that element as its `wrapper`; `ScrollHero` reads the same element from `SmoothScrollerContext` for ScrollTrigger's `scroller`.
 
-The proof is a browser run, not a unit test: `tooling/verify-motion-browser.mjs` instruments `requestAnimationFrame` before any page script, tags each callback with the loop it belongs to, and records which loop is running when Lenis writes the scroll position and when GSAP writes a transform. On `/` and on the Storybook hero, one loop does all of it. ScrollTrigger also keeps an empty keep-alive loop (`gsap/ScrollTrigger.js:61-62`, `_rafBugFix`) that does no work; the check identifies it and requires it to stay idle. Numbers and the loop origins: [MOTION-A11Y.md](../evidence/W1/MOTION-A11Y.md).
+The proof is a browser run, not a unit test: `tooling/verify-motion-browser.mjs` instruments `requestAnimationFrame` before any page script, tags each callback with the loop it belongs to, and records which loop is running when Lenis writes the scroll position and when GSAP writes a transform. On `/` and on the Storybook hero, one loop does all of it. ScrollTrigger also keeps an empty keep-alive loop (`gsap/ScrollTrigger.js:61-62`, `_rafBugFix`) that does no work; the check identifies it and requires it to stay idle. In the recorded run, all 76 Lenis scroll writes on each page and every GSAP style write ran on GSAP's ticker loop.
 
 What Lenis must not break, and how each is kept:
 

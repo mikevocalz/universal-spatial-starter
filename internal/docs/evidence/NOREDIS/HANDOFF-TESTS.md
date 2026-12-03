@@ -65,7 +65,7 @@ None of these exist yet. Each is NOT VERIFIED.
 | Item | Why it is not in CI | How to verify |
 | --- | --- | --- |
 | A Stripe webhook from a real Stripe test account | Needs the owner's Stripe keys (P3-0 owner actions O1 and O2) | Deploy, register `{MEDUSA_BACKEND_URL}/hooks/payment/stripe_stripe`, send a test event from the Stripe dashboard, then send it again; the order and payment must not change |
-| Neon pooler and direct host | Needs a Neon project | Set `DATABASE_URL` to the `-pooler` host and `DATABASE_URL_UNPOOLED` to the direct host. Boot one server and one worker, then run item 6's workflow-notification scenario and item 8's load against them. Use Neon's monitoring page to confirm pooled and direct connection counts against [the runbook](../../runbooks/medusa-postgres.md) |
+| Neon pooler and direct host | Needs a Neon project | Set `DATABASE_URL` to the `-pooler` host and `DATABASE_URL_UNPOOLED` to the direct host. Boot one server and one worker, then run item 6's workflow-notification scenario and item 8's load against them. Use Neon's monitoring page to confirm pooled and direct connection counts against [the runbook](../../../../docs/runbooks/medusa-postgres.md) |
 | Neon scale-to-zero | Needs a Neon project | Let the compute suspend with no worker running, then emit an event; it must be delivered once a worker starts. With a worker running, expect the compute to stay awake (0.5 s polling) |
 | Split server and worker on a real host | Needs a host | Deploy one `MEDUSA_WORKER_MODE=worker` and two `server` instances from one build. Start one instance first when a release adds a payment provider (NOREDIS follow-up F6) |
 | Device work | Owner rule: devices last | None of this lane touches a client app |

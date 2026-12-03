@@ -4,7 +4,7 @@ Measured against `packages/theme/tokens.ts`, the only hex source (`theme.css` an
 
 The registry lives in `packages/theme/contrast.ts`, and `packages/theme/contrast.test.ts` runs it (`pnpm --filter @acme/theme test`). Every table between `<!-- contrast:... -->` markers is written by `node packages/theme/contrast-docs.ts` from that registry, and the theme tests fail when a table is stale. If the two disagree, the code is right: regenerate rather than editing a number by hand.
 
-The UI pass W1 (decision 4) split the colour roles: a paper page lighter than the stone image wells, white raised surfaces, ink type, one CTA colour, a quiet structure grey, and an accent kept for selection and focus. Three role maps were built (`roleMaps` in `packages/theme/tokens.ts`) and the ink map ships as `semantic` (`ROLE_MAP`); `docs/design/ui-pass/ROLE-MAPS.md` has the captures and the decision. Every row below the role-map table is measured on the shipped map; a new token lands with its rows.
+The colour roles are split: a paper page lighter than the stone image wells, white raised surfaces, ink type, one CTA colour, a quiet structure grey, and an accent kept for selection and focus. Three role maps were built (`roleMaps` in `packages/theme/tokens.ts`) and the ink map ships as `semantic` (`ROLE_MAP`); [ROLE-MAPS.md](ROLE-MAPS.md) has the comparison and the decision. Every row below the role-map table is measured on the shipped map; a new token lands with its rows.
 
 ## Role maps
 

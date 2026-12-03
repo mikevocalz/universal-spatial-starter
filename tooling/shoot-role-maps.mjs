@@ -2,7 +2,7 @@
 // on the labs direction routes, Home, Product (arc-sofa) and Checkout, plus
 // Home's material rail with a cloth selected and the focus ring on the next
 // tile, at 390 and 1440, light and dark, in Playwright Chromium, into
-// docs/evidence/ui-pass/visual/w1-directions/. These are browser renders, not
+// internal/docs/evidence/ui-pass/visual/w1-directions/. These are browser renders, not
 // device evidence.
 //
 // Checkout is shot with three pieces in the bag, added through the product
@@ -17,7 +17,7 @@ import { chromium } from 'playwright';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = process.argv[2] ?? 'http://localhost:3311';
-const out = join(repo, 'docs/evidence/ui-pass/visual/w1-directions');
+const out = join(repo, 'internal/docs/evidence/ui-pass/visual/w1-directions');
 mkdirSync(out, { recursive: true });
 
 const MAPS = ['ink', 'sage', 'walnut'];

@@ -91,7 +91,7 @@ export const SpatialModels: CollectionConfig = {
         { label: 'In review', value: 'in-review' },
         { label: 'Approved', value: 'approved' },
       ],
-      // Designers upload and replace; approval is a catalog call (docs/evidence/W5/DECISIONS.md, D11).
+      // Designers upload and replace; approval is a catalog call, so no designer approves their own upload.
       access: { update: ({ req }) => userHasRole(req.user, MODEL_APPROVERS) },
       // A new file always goes back to review, whoever uploads it. Set here as
       // well as in inspectUpload: field access drops the collection hook's

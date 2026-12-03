@@ -8,7 +8,6 @@
 | nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz`, sha256 `3ac3538aa4502b56c7d72593ba7fb6bd79d375f3718a938bc9fd06a0c2a9b64b`, npm pack of the release staging of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `7894142b2a08` |
 | License | MIT, `LICENSE` kept unchanged (copyright Gursel Cakar) |
 | Third-party notices | `packages/ui/THIRD-PARTY-NOTICES.md` kept unchanged (NeonBlade attribution) |
-| Spec | `docs/spec/` holds the v5 bundle: master prompt, roster, skills, subagents, full pack, Viro External playbook and archived v1–v4 packs |
 
 The fork keeps the full NYC-MON git history. Do not publish it as a public template until the history has been audited for secrets and NYC-MON IP (pack §12, step 9).
 
@@ -77,7 +76,7 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 ### Processing
 
 - Renditions: sharp 0.35.5 (resolved from Next.js), Lanczos3 resize, webp quality 80, plus a 16 px webp placeholder per image in `images/manifest.ts` and `images/manifest.native.ts`. Native ships the first width listed, web the last.
-- Hero upscale: the three heroes are 1536 px wide in the pack. The 3072 px web renditions come from super-resolved masters: Real-ESRGAN x4plus (BSD-3), official weights from github.com/xinntao/Real-ESRGAN release v0.1.0 (`RealESRGAN_x4plus.pth`, sha256 `4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1`), run through spandrel 0.4.2 and torch 2.15.0 on MPS, tiled at 256 px with 16 px padding, 4x, then Lanczos down to 3072x1728. Each master is a 60% ESRGAN / 40% Lanczos blend (the Lanczos half resampled from the 1536 px original), because pure ESRGAN smoothed away the limewash and plaster texture; the ratio was checked against the files (a 0.6 weight reproduces each blend to a mean error of 0.4/255). Upscaled on the coordinator's machine at `/Volumes/QNX/tools/esrgan/upscale.py` plus the blend step; the 6 MB PNG masters stay outside the repo. `seed/media/heroes/<hero>-3072.webp` keeps each master as webp quality 92 for the W5 seed, and `node tooling/build-starter-images.mjs <pack> <masters dir>` builds the bundled 3072 rendition from the PNG. Native keeps the pack's 1536 px. Lanczos, ESRGAN and blend crops side by side: `docs/evidence/W1/hero-upscale/`.
+- Hero upscale: the three heroes are 1536 px wide in the pack. The 3072 px web renditions come from super-resolved masters: Real-ESRGAN x4plus (BSD-3), official weights from github.com/xinntao/Real-ESRGAN release v0.1.0 (`RealESRGAN_x4plus.pth`, sha256 `4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1`), run through spandrel 0.4.2 and torch 2.15.0 on MPS, tiled at 256 px with 16 px padding, 4x, then Lanczos down to 3072x1728. Each master is a 60% ESRGAN / 40% Lanczos blend (the Lanczos half resampled from the 1536 px original), because pure ESRGAN smoothed away the limewash and plaster texture; the ratio was checked against the files (a 0.6 weight reproduces each blend to a mean error of 0.4/255). Upscaled on the coordinator's machine at `/Volumes/QNX/tools/esrgan/upscale.py` plus the blend step; the 6 MB PNG masters stay outside the repo. `seed/media/heroes/<hero>-3072.webp` keeps each master as webp quality 92 for the seed, and `node tooling/build-starter-images.mjs <pack> <masters dir>` builds the bundled 3072 rendition from the PNG. Native keeps the pack's 1536 px.
 - Halo floor lamp: its lifestyle scene is 4:5, not 3:2, as generated.
 
 | Original (`seed/media/`) | Size | Source | Model | Source id | Bundled renditions (`images/`) |
@@ -193,7 +192,7 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 
 ## Plainsawn motif
 
-The files in `packages/assets/motif/` are new work authored for ATELIER in the UI pass W6 (2026-12-02), not taken from any image or pack. The geometry comes from a seeded p5.js 1.7.0 sketch written for this repo and run headless outside it, from the Anthropic `algorithmic-art` skill's template (`skills/anthropic/algorithmic-art`); no p5 runtime ships. Seeds, parameters and method: `docs/design/ui-pass/MOTIF.md`. `node tooling/build-motif.mjs` paints the PNGs from the masters with sharp (from `apps/web`) and the theme tokens.
+The files in `packages/assets/motif/` are new work authored for ATELIER on 2026-12-02, not taken from any image or pack. The geometry comes from a seeded p5.js 1.7.0 sketch written for this repo and run headless outside it, from the Anthropic `algorithmic-art` skill's template (`skills/anthropic/algorithmic-art`); no p5 runtime ships. Seeds, parameters and method: `docs/design/MOTIF.md`. `node tooling/build-motif.mjs` paints the PNGs from the masters with sharp (from `apps/web`) and the theme tokens.
 
 | File (`packages/assets/`) | Size | Built from | Colour |
 | --- | --- | --- | --- |

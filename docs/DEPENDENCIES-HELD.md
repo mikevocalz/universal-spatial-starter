@@ -1,6 +1,6 @@
 # Dependencies held below npm's newest
 
-Decision 15 (`docs/evidence/PR0/DECISIONS.md`) moves every dependency to its newest version on npm. A package stays behind only when its newest release breaks a build or a peer range, or when pnpm's 24-hour release-age gate has not cleared it yet. Each row says why and when it was checked. Re-check every row at the start of each workstream, and delete a row in the PR that moves the package.
+The dependency policy ([ADR 0009](adr/0009-dependency-policy.md)) moves every dependency to its newest version on npm. A package stays behind only when its newest release breaks a build or a peer range, or when pnpm's 24-hour release-age gate has not cleared it yet. Each row says why and when it was checked. Re-check every row at the start of each workstream, and delete a row in the PR that moves the package.
 
 Initial compatibility checks on 2026-11-28 used `pnpm outdated -r`, `npx expo install --check` in `apps/mobile`, `npm view <pkg> dist-tags time peerDependencies`, and `node_modules/expo/bundledNativeModules.json` from expo 58.1.0.
 
@@ -17,7 +17,7 @@ The Dec 1, 2026 [registry candidate run 46589401846](https://github.com/mikevoca
 | `drizzle-orm` | 0.45.2 | 0.45.4 | Added in W4 for `@delmaredigital/payload-better-auth` 0.40.0-next.2's Postgres adapter (`dist/adapter/atomic-postgres.js:1`). The plugin and `@payloadcms/drizzle` 4.0.0-beta.12 both depend on exactly 0.45.2, so they hand the adapter tables built by 0.45.2; declaring 0.45.4 would install a second copy that neither uses ([ADR 0010](adr/0010-payload-and-auth-versions.md) decision 4). Moves when `@payloadcms/drizzle` does. | 2026-11-29 |
 
 | `react-native-purchases` and `react-native-purchases-ui` | 11.1.0 | 12.0.0 | v12 uses SwiftPM-only iOS integration; the starter's production Expo iOS setup uses CocoaPods (including Nitro V1 podspec integration and Stripe's `disableSPM`). Keep both RevenueCat packages on the same compatible 11.x version until an isolated SwiftPM experiment proves native builds, purchases and restore. [RevenueCat's current migration guide](https://www.revenuecat.com/docs/sdk-guides/react-native-cocoapods-to-spm-migration) explicitly identifies Expo Router as lacking SPM support in SDK 58; the migration is not currently viable for this production Expo app. Existing CocoaPods releases remain available after trunk becomes read-only on 2026-12-02. The registry also reports `hotfix` 11.1.1 for both packages; evaluate that matched pair's publication age and pod compatibility independently of v12. | 2026-12-01 (registry); native migration unverified |
-| `react-native-get-random-values` | 1.11.0 | 2.1.0 | `@fishjam-cloud/react-native-client` 0.31.2 declares 1.11.0 as an exact peer; see `docs/evidence/W8/REVIEW.md`. Do not override the peer simply to bump the number. | 2026-12-01 (registry) |
+| `react-native-get-random-values` | 1.11.0 | 2.1.0 | `@fishjam-cloud/react-native-client` 0.31.2 declares 1.11.0 as an exact peer. Do not override the peer simply to bump the number. | 2026-12-01 (registry) |
 
 ## Expo SDK 58 pins
 

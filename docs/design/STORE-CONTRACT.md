@@ -1,6 +1,6 @@
 # Store contract: Index
 
-The spec that storefront screens are built and critiqued against. Direction: Index (DIRECTIONS.md). Template: `atelier-designer-pro/references/store-contract.md`. Copy lives in `packages/app/storefront/copy/` (one module per screen) until W5 moves each object into its Payload global (`shop-home`, `product-page`, `bag`).
+The spec that storefront screens are built and critiqued against. Direction: Index, the material-library direction ([DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) says why it was chosen). Template: `atelier-designer-pro/references/store-contract.md`. Copy lives in `packages/app/storefront/copy/` (one module per screen) until each object moves into a planned Payload global (`shop-home`, `product-page`, `bag`).
 
 ## 1. Product page anatomy
 
@@ -16,7 +16,7 @@ The spec that storefront screens are built and critiqued against. Direction: Ind
 | 8 | B3 bento | "View in your room" dominant, with dimensions, materials, care, delivery | Only once W7 approves a model for the product (decision 10); until then omitted |
 | 9 | Related | Same collection as a catalogue row | W5, when collection pages exist |
 
-Not yet shown, waiting on data: lead time per material and returns (BRIEF.md "Open").
+Not yet shown, waiting on data: lead time per material (Medusa has no week count per variant, so the page says "Made to order") and the returns policy text (no Payload global holds it yet, and none is invented).
 
 ## 2. Price typography
 

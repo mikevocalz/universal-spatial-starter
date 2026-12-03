@@ -4,13 +4,13 @@ The owner deferred every test suite and every device run in the ATELIER program 
 
 It was written against `main` at `2502aeb` (W7, #78). Nothing on this page was run to write it except reading CI logs that already existed. Every status is copied from the evidence file named in the row, except the CI snapshot in [section 2.8](#28-what-ci-already-shows-on-main), which comes from the job logs of run [46352935256](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46352935256).
 
-[Docs index](README.md) · [Testing](TESTING.md) · [Testing strategy](release/TESTING-STRATEGY.md) · [Test mode](release/TEST-MODE.md) · [Operations](OPERATIONS.md)
+[Docs index](../../docs/README.md) · [Testing](../../docs/TESTING.md) · [Testing strategy](../../docs/release/TESTING-STRATEGY.md) · [Test mode](../../docs/release/TEST-MODE.md) · [Operations](../../docs/OPERATIONS.md)
 
 ## How to read this page
 
 - **Status words.** `NOT VERIFIED` means the evidence file records no run on the merged code. `PASSED-on-<sha>` means the evidence file records a passing run on that commit only; it says nothing about later commits. `FAIL` means a run on `main` failed, with the run named.
 - **Order of work.** Fix and confirm the P0 items in section 2 first, then the suites in section 3, then the device pass in section 4. The owner's rule is devices last: build and test everything first, then run simulators, emulators, phones and headsets in one final pass.
-- **Recording results.** When an item passes, change its status in its own evidence file (for example `docs/evidence/M5/HANDOFF-TESTS.md`) to `PASSED-on-<sha>` with the command and a log path, and keep simulator results apart from physical-device results (master prompt section 8). Device claims need the device, OS version, build and permission state ([docs/README.md](README.md#reading-rules)).
+- **Recording results.** When an item passes, change its status in its own evidence file (for example `docs/evidence/M5/HANDOFF-TESTS.md`) to `PASSED-on-<sha>` with the command and a log path, and keep simulator results apart from physical-device results (master prompt section 8). Device claims need the device, OS version, build and permission state ([docs/README.md](../../docs/README.md#reading-rules)).
 - **Secrets.** Never print, paste or commit a key. Every value on this page is a placeholder.
 
 ## Contents
@@ -38,7 +38,7 @@ On this machine the earlier lanes used Postgres 18 on `localhost:54329`, user `a
 
 ### 1.2 One-time setup
 
-From [README.md](../README.md#run-the-whole-stack-locally):
+From [README.md](../../README.md#run-the-whole-stack-locally):
 
 ```bash
 git clone https://github.com/mikevocalz/universal-spatial-starter.git
@@ -58,7 +58,7 @@ pnpm --filter medusa seed && pnpm --filter medusa seed:catalog
 pnpm --filter @acme/payload seed:content
 ```
 
-For Medusa's products to appear in Payload, create a Payload service account (Payload admin, Settings, Service accounts, Enable API key), put its key in `apps/medusa/.env` as `PAYLOAD_API_KEY` with `PAYLOAD_SERVER_URL=http://localhost:3000/payload-api`, and run `pnpm seed --target payload` once ([BACKEND.md](BACKEND.md)).
+For Medusa's products to appear in Payload, create a Payload service account (Payload admin, Settings, Service accounts, Enable API key), put its key in `apps/medusa/.env` as `PAYLOAD_API_KEY` with `PAYLOAD_SERVER_URL=http://localhost:3000/payload-api`, and run `pnpm seed --target payload` once ([BACKEND.md](../../docs/BACKEND.md)).
 
 ### 1.3 Every day
 
@@ -81,7 +81,7 @@ Native apps are development builds, not Expo Go. Build one once with `pnpm ios`,
 
 ### 1.4 Environment variables
 
-Names only. Values are placeholders such as `<sk_test_...>`; take real ones from the owner (section 5), never from a chat or a doc. Root variables live in `.env.local` (from `.env.example`); Medusa's in `apps/medusa/.env` (from `apps/medusa/.env.example`). Staging and production templates are `.env.staging.example` and `.env.production.example`; [ENVIRONMENT.md](ENVIRONMENT.md) explains each.
+Names only. Values are placeholders such as `<sk_test_...>`; take real ones from the owner (section 5), never from a chat or a doc. Root variables live in `.env.local` (from `.env.example`); Medusa's in `apps/medusa/.env` (from `apps/medusa/.env.example`). Staging and production templates are `.env.staging.example` and `.env.production.example`; [ENVIRONMENT.md](../../docs/ENVIRONMENT.md) explains each.
 
 **Needed for the local stack**
 
@@ -150,7 +150,7 @@ Fix these before anything else. Items 2.1 to 2.5 are the ones the program alread
 
 | | |
 | --- | --- |
-| Source | [ADR 0013, Verification](adr/0013-medusa-on-postgres-only.md#verification) |
+| Source | [ADR 0013, Verification](../../docs/adr/0013-medusa-on-postgres-only.md#verification) |
 | Status in the sources | NOT VERIFIED on the final head. PASSED-on-`2fdee84` (CI run 46330828933: `test:infra` 17/17, `test` 123/123). `fe91b8a` (grouped events in one transaction, serialised LISTEN reconnects) and the review fixes came after |
 | What CI shows since | The `test:infra` step reported `Tests: 17 passed, 17 total` on `2502aeb` (run 46352935256), `8099258` (run 46350770161) and `500b70b` (run 46348991986). The step is `continue-on-error`, so its green tick alone proves nothing; the counts come from the job logs |
 | Still to do | (a) Run `test:infra` locally on the head you test, with nothing on 6379: `DB_HOST=localhost DB_PORT=54329 DB_USERNAME=atelier pnpm --filter medusa test:infra`. (b) Write the tests NOREDIS listed as next (section 3, NOREDIS N-rows); none exists, so the `fe91b8a` fixes have no test. (c) Item 8's bound reads `3 × (4 + 4 + 1)` in HANDOFF-TESTS.md and `3 × (4 + 3 + 1)` in VERIFICATION.md; read the assertion in `postgres-only.spec.ts` and correct the doc that is wrong. (d) Change each row in VERIFICATION.md to `PASSED-on-<sha>` |
@@ -249,7 +249,7 @@ These lanes ran their own suites before the owner's override. What remains is mo
 | M3-1 | Merchant walkthrough over HTTP against real Medusa and Payload | `DB_HOST=… pnpm --filter medusa test` (`merchant-walkthrough.spec.ts`) | PASSED-on-`fadff64` (66/66, `/Volumes/QNX/work/atelier-m3-logs/gates3.out`); FAIL on `2502aeb` (2.6) |
 | M4-1 | Shipping and slots, tax fallback, promotions, inventory, returns and exchanges, quotes, samples, webhooks with a generated secret, the four failure cases, the sales-channel guard | `DB_HOST=… pnpm --filter medusa test` (`commerce.spec.ts`, `checkout.spec.ts`, `stripe-webhook.spec.ts`) | PASSED-on-`414d7d8` (106/106, M4/gates.txt); intermittent C1 (2.1) |
 | M4-2 | The Stripe Tax leg | Owner action O1 plus Stripe Tax registrations | NOT VERIFIED (M4/README.md) |
-| M4-3 | A webhook from a real Stripe account | Owner action O2, or `stripe listen` ([TEST-MODE.md](release/TEST-MODE.md#stripe)) | NOT VERIFIED |
+| M4-3 | A webhook from a real Stripe account | Owner action O2, or `stripe listen` ([TEST-MODE.md](../../docs/release/TEST-MODE.md#stripe)) | NOT VERIFIED |
 | M4-4 | Failed payment with a Stripe test card | M4 F5, once a test key exists | NOT VERIFIED |
 
 ### 3.3 M5: storefront on web and native
@@ -337,7 +337,7 @@ Prompt 3 section 8 also lists "Medusa down during browse" as a failure drill; no
 
 ### 3.6 NOREDIS: Medusa on Postgres only
 
-Source: [ADR 0013, Verification](adr/0013-medusa-on-postgres-only.md#verification). Setup: Postgres 13 or newer, a role that can create databases, nothing on 6379, ports 9411, 9412 and 9413 free. All items are in `apps/medusa/integration-tests/infra/postgres-only.spec.ts`. Run one item with `cd apps/medusa && TEST_TYPE=integration:infra DB_HOST=… node --experimental-vm-modules node_modules/jest/bin/jest --runInBand --forceExit integration-tests/infra/postgres-only.spec.ts -t "^1\. "`.
+Source: [ADR 0013, Verification](../../docs/adr/0013-medusa-on-postgres-only.md#verification). Setup: Postgres 13 or newer, a role that can create databases, nothing on 6379, ports 9411, 9412 and 9413 free. All items are in `apps/medusa/integration-tests/infra/postgres-only.spec.ts`. Run one item with `cd apps/medusa && TEST_TYPE=integration:infra DB_HOST=… node --experimental-vm-modules node_modules/jest/bin/jest --runInBand --forceExit integration-tests/infra/postgres-only.spec.ts -t "^1\. "`.
 
 | Id | What it proves | Status |
 | --- | --- | --- |
@@ -371,7 +371,7 @@ Needs an environment the lane did not have:
 | Id | Item | How |
 | --- | --- | --- |
 | E1 | Webhook from a real Stripe test account | Deploy, register `{MEDUSA_BACKEND_URL}/hooks/payment/stripe_stripe`, send a test event from the dashboard, send it again; order and payment unchanged |
-| E2 | Neon pooler and direct host | `DATABASE_URL` on `-pooler`, `DATABASE_URL_UNPOOLED` direct; one server and one worker; item 6's notification scenario and item 8's load; compare connection counts with [medusa-postgres.md](runbooks/medusa-postgres.md) |
+| E2 | Neon pooler and direct host | `DATABASE_URL` on `-pooler`, `DATABASE_URL_UNPOOLED` direct; one server and one worker; item 6's notification scenario and item 8's load; compare connection counts with [medusa-postgres.md](../../docs/runbooks/medusa-postgres.md) |
 | E3 | Neon scale-to-zero | Let the compute suspend with no worker, emit an event, start a worker: delivered once. With a worker running the compute stays awake (0.5 s polling) |
 | E4 | Split server and worker on a real host | One `MEDUSA_WORKER_MODE=worker` and two `server` from one build; start one first when a release adds a payment provider (F6) |
 
@@ -672,7 +672,7 @@ Nothing here can be done by the tester. Ask the owner, and record when each is d
 | A3 | Stripe Tax registrations for each state ATELIER collects in | M4-2 | M4 O1 |
 | A4 | Register `{MEDUSA_BACKEND_URL}/hooks/payment/stripe_stripe` in Stripe and set `STRIPE_WEBHOOK_SECRET` after the first deploy | M4-3, NOREDIS E1, M7 D2 on staging | P3-0 O2 |
 | A5 | Neon: create Medusa's database in the same Neon project as Payload's; set `DATABASE_URL` (pooler), `DATABASE_URL_UNPOOLED` (direct host, the same URL without `-pooler`), `JWT_SECRET`, `COOKIE_SECRET` and the three CORS origins on the Medusa deployment. Production refuses to start on a pooler URL without `DATABASE_URL_UNPOOLED` | NOREDIS E2, E3, E4; M7 M4, M5; Prompt 3 section 8 end-to-end runs on throwaway Neon branches | P3-0 O3, NOREDIS R1 |
-| A6 | Size Neon compute for the connection counts in [medusa-postgres.md](runbooks/medusa-postgres.md) before more than three Medusa processes share one direct host | NOREDIS E4 at scale | NOREDIS R3 |
+| A6 | Size Neon compute for the connection counts in [medusa-postgres.md](../../docs/runbooks/medusa-postgres.md) before more than three Medusa processes share one direct host | NOREDIS E4 at scale | NOREDIS R3 |
 | A7 | `NEON_PREVIEW_PARENT` for `neon-preview.yml` (not `main` or `production`) | Per-PR Neon branches | W4/REVIEW.md row 3 |
 | A8 | Payload service-account key: Payload admin, Settings, Service accounts, Enable API key; put it in `PAYLOAD_API_KEY` for Medusa | M1 sync on a running stack, M3, M6 scale check, M7 reconcile | M1, BACKEND.md |
 | A9 | Revalidate secret: one `REVALIDATE_SECRET` (32 characters or more in production) and `STOREFRONT_REVALIDATE_URL` on Medusa, Payload and web | M5 S3 | M5 HANDOFF S3, REVIEW S6 |

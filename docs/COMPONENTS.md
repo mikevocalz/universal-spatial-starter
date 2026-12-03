@@ -90,7 +90,7 @@ Takes no props. One box orbits in front of the viewer; a tap or click cycles its
 
 ## Kit controls (`@acme/ui`)
 
-UI pass W2 (decisions 1, 3 and 5). Every control below shares the tokens in `packages/ui/control-look.ts`: the control radius (`rounded-control`, 8px), the `focus` ring offset 2px from the page, one pressed state (the pressed tone on web, PressScale's spring on native), `border-strong` edges, `accent` for selection only, and the CTA colour for the one `solid` action per view. The neon corner cut and night well survive only as opt-ins for the labs routes. Stories for every look, size and state are in `packages/ui/<Component>.stories.tsx`; captures are in `docs/evidence/ui-pass/visual/w2-controls/`.
+Rounded is the default and there is one button system: three looks, three sizes, one focus ring, one pressed state. Every control below shares the tokens in `packages/ui/control-look.ts`: the control radius (`rounded-control`, 8px), the `focus` ring offset 2px from the page, one pressed state (the pressed tone on web, PressScale's spring on native), `border-strong` edges, `accent` for selection only, and the CTA colour for the one `solid` action per view. The neon corner cut and night well survive only as opt-ins for the labs routes. Stories for every look, size and state are in `packages/ui/<Component>.stories.tsx`.
 
 Heights, shared by Button, LinkButton, IconButton (as a square) and AuthProviderButton:
 
@@ -146,7 +146,7 @@ The kit field by default: a raised face, a `border-strong` edge, the control rad
 
 ### OptionPicker (new)
 
-Single choice with every option on view: the radio group `docs/design/mobbin/returns.md` and `configurator.md` call for. Part of the Select family: options are `SelectOption` plus `description` and `detail`.
+Single choice with every option on view: the radio group a return-reason step and a configurator's option cards need. Part of the Select family: options are `SelectOption` plus `description` and `detail`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |

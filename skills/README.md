@@ -2,7 +2,7 @@
 
 The skill packs from §3 of the ATELIER master prompt, vendored so an agent in this checkout loads them by path, with no network or user profile. Point the agent at a pack's `SKILL.md`, for example `skills/margelo/build-nitro-modules/SKILL.md`, and read that pack's own instructions first: Impeccable, agent-device and the Callstack performance skill expect a tool on `PATH` and say so in their first lines.
 
-Each pack folder has the upstream licence file, where upstream ships one, and a `SOURCE.md` with the upstream URL, commit, vendoring date, subpaths and licence. A re-copy repeats that record. Nothing under `skills/` is edited after copying. The registry that says which lane loads which skill, and the artifact it must produce, is [`docs/spec/prompts/SKILLS.md`](../docs/spec/prompts/SKILLS.md).
+Each pack folder has the upstream licence file, where upstream ships one, and a `SOURCE.md` with the upstream URL, commit, vendoring date, subpaths and licence. A re-copy repeats that record. Nothing under `skills/` is edited after copying. The registry that says which lane loads which skill, and the artifact it must produce, is [`internal/docs/spec/prompts/SKILLS.md`](../internal/docs/spec/prompts/SKILLS.md).
 
 ## Vendored
 
@@ -41,5 +41,5 @@ Each pack folder has the upstream licence file, where upstream ships one, and a 
 | ReactVision `viroreact-*` (premium-spatial-design, spatial-layout-system, scene-composition, comfort-safety-privacy, device-quality-profiles, enterprise-xr-polish, prompt-patterns) | The Claude plugin bundle they ship in | No public upstream. They are not in https://github.com/ReactVision/viro or any other ReactVision repo (`gh api orgs/ReactVision/repos`, 2026-11-28), and carry no licence. |
 | Web Designer Pro (`atelier-designer-pro`) | Installed user skill `~/.claude/skills/web-designer-pro` | Private pack, never committed (§3 E). |
 | Payload official skill | `node_modules/payload/skills/payload/SKILL.md` once `payload` is installed (W4) | Ships inside the `payload` package; see `AGENTS.md`. |
-| `design:*`, `engineering:*`, `figma:*` | Claude plugin bundles | Not published as repos; see the availability rule in `docs/spec/prompts/SKILLS.md`. |
+| `design:*`, `engineering:*`, `figma:*` | Claude plugin bundles | Not published as repos; see the availability rule in `internal/docs/spec/prompts/SKILLS.md`. |
 | everything-claude-code | Installed as the `ecc:*` Claude Code plugin, https://github.com/WorldFlowAI/everything-claude-code | Plugin, not a skill folder. |

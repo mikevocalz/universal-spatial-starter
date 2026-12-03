@@ -145,7 +145,7 @@ const plugins = [
         const stripeCustomerId = (user as { stripeCustomerId?: unknown }).stripeCustomerId;
         return {
           email: user.email,
-          // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
+          // Medusa refuses unverified addresses in production (docs/AUTH-CONTRACT.md, "Verification").
           email_verified: user.emailVerified === true,
           name: typeof user.name === 'string' ? user.name : '',
           role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,

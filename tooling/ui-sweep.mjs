@@ -2,14 +2,14 @@
 // each width and colour scheme, signed out and signed in, in Playwright
 // Chromium. W0 shoots BEFORE with it and W7 shoots AFTER with the same list.
 //
-//   node tooling/ui-sweep.mjs --base http://localhost:3410 --out docs/evidence/ui-pass/visual/before
+//   node tooling/ui-sweep.mjs --base http://localhost:3410 --out internal/docs/evidence/ui-pass/visual/before
 //
 // Options (all optional):
 //   --routes <file>      route list, default tooling/ui-sweep.routes.json
 //   --base <url>         storefront origin (default http://localhost:3000)
 //   --labs-base <url>    origin of a build with ATELIER_LABS=1; labs routes are skipped without it
 //   --admin-base <url>   dashboard origin (apps/admin-vite); dashboard routes are skipped without it
-//   --out <dir>          output folder, default docs/evidence/ui-pass/visual/before
+//   --out <dir>          output folder, default internal/docs/evidence/ui-pass/visual/before
 //   --widths 390,768,1440   --schemes light,dark   --states signed-out,signed-in,staff
 //   --only <id,id>       route ids to shoot
 //   --max-height <px>    clip full-page captures to this height (default 6000)
@@ -50,7 +50,7 @@ function parseArgs(argv) {
 const args = parseArgs(process.argv.slice(2));
 const list = (value, fallback) => (value ?? fallback).split(',').map((item) => item.trim()).filter(Boolean);
 const routesFile = resolve(repo, args.routes ?? 'tooling/ui-sweep.routes.json');
-const outDir = resolve(repo, args.out ?? 'docs/evidence/ui-pass/visual/before');
+const outDir = resolve(repo, args.out ?? 'internal/docs/evidence/ui-pass/visual/before');
 const base = args.base ?? 'http://localhost:3000';
 const labsBase = args['labs-base'];
 const adminBase = args['admin-base'];
