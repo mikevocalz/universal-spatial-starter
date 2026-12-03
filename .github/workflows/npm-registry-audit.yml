@@ -6,7 +6,7 @@ on:
       - pnpm-workspace.yaml
       - pnpm-lock.yaml
       - docs/DEPENDENCIES-HELD.md
-      - tooling/audit-npm-registry.py
+      - internal/tooling/audit-npm-registry.py
       - .github/workflows/npm-registry-audit.yml
   workflow_dispatch:
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - id: install
         run: pnpm install --frozen-lockfile
       - name: Audit npm dist-tags and the resolved lockfile
-        run: python3 tooling/audit-npm-registry.py
+        run: python3 internal/tooling/audit-npm-registry.py
       - name: Check Expo SDK dependency compatibility
         if: always() && steps.install.outcome == 'success'
         run: pnpm --filter mobile exec expo install --check

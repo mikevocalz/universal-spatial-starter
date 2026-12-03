@@ -7,8 +7,9 @@ export const metadata: Metadata = { title: showroomCopy.title };
 
 type Params = { params: Promise<{ slug: string }> };
 
-// Rooms are read in the browser like products (docs/evidence/W5/DECISIONS.md, D4);
-// a slug published later is generated on its first request.
+// Rooms are read in the browser like products, so the route stays prerendered
+// and a publish shows on refresh; a slug published later is generated on its
+// first request.
 export function generateStaticParams() {
   return [{ slug: 'index' }];
 }

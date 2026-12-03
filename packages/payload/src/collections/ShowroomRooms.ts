@@ -36,7 +36,7 @@ function presentedPiece(value: unknown) {
  * any of them: the gate covers stepping into the curated room on a headset.
  * The pieces' models stay public on their product pages and the CDN, as every
  * customer's 3D preview needs them; what this gates is the presentation, the
- * curated room assembled for a headset (docs/evidence/W9/REVIEW.md).
+ * curated room assembled for a headset.
  */
 export const showroomPresentationEndpoint: Endpoint = {
   path: '/presentation/:slug',

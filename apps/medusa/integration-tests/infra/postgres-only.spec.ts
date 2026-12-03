@@ -2,7 +2,7 @@
 // Three real `medusa start` processes share one Postgres database: servers A
 // and B (MEDUSA_WORKER_MODE=server) and worker W (worker). No Redis server
 // exists anywhere in this run. Each `describe` is one item of the
-// verification list in docs/evidence/NOREDIS/VERIFICATION.md, and they run in
+// verification list in docs/adr/0013-medusa-on-postgres-only.md, and they run in
 // order because later items kill and restart the processes the earlier ones
 // started.
 import { createHmac, randomBytes } from "node:crypto"

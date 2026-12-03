@@ -4,10 +4,10 @@ import { IMAGE_KEYS } from '@acme/assets/images/keys';
 import { anyone, hasRole } from '../access/helpers.ts';
 import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunnyMediaBeforeDelete } from '../storage/bunnyMedia.ts';
 
-// Ported from NYC-MON packages/payload/src/collections/Media.ts. Bytes live in
-// Bunny Storage and are served from Bunny CDN; Postgres keeps the metadata
-// (docs/adr/0011-neon-and-bunny-media.md). The admin redirects NYC-MON added
-// for its console are not ported; W4c owns the admin views.
+// Product and room photographs. Bytes live in Bunny Storage and are served
+// from Bunny CDN; Postgres keeps the metadata
+// (docs/adr/0011-neon-and-bunny-media.md). The admin uses Payload's own
+// upload views for this collection.
 
 /**
  * Raster photographs only. SVG and HTML can carry script, and the CDN serves

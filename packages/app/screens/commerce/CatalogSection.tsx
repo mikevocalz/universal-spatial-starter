@@ -4,19 +4,17 @@ import { Platform } from 'react-native';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { Button } from '@acme/ui/Button';
-import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
-import { LinkButton } from '@acme/ui/LinkButton';
 import { SearchBar } from '@acme/ui/SearchBar';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { CHIP_FACE } from '@acme/ui/control-look';
 import { H1, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { catalogCopy } from '../../copy/catalog';
-import { entryPath } from '../../navigation/registry';
 import { commerceClient } from '../../storefront/bag';
 
 const loadGrid = () => import('./CatalogGrid');
 const CatalogGrid = lazy(() => loadGrid().then((m) => ({ default: m.CatalogGrid })));
+const CatalogEmpty = lazy(() => import('./CatalogEmpty').then((m) => ({ default: m.CatalogEmpty })));
 
 const SORTS: { id: CatalogOrder; title: string }[] = [
   { id: 'newest', title: catalogCopy.sortNewest },
@@ -98,7 +96,7 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
       </View>
       <View className="gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
         {categories.length > 0 ? (
-          <View role="group" aria-label={catalogCopy.categoryLabel} className="min-w-0 flex-row flex-wrap gap-2 lg:flex-1">
+          <View role="group" aria-label={catalogCopy.categoryLabel} className="-mx-4 min-w-0 flex-row flex-nowrap gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 lg:flex-1">
             <Choice title={catalogCopy.allCategories} active={!filters.categoryId} onPress={() => apply({ categoryId: '' })} />
             {categories.map(({ id, name }) => <Choice key={id} title={name} active={filters.categoryId === id} onPress={() => apply({ categoryId: id })} />)}
           </View>
@@ -119,23 +117,9 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
       {page.status === 'loading' ? <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.loading}</P> : null}
       {page.status === 'ready' && page.products.length === 0 ? (
         <View accessibilityLiveRegion="polite">
-          {filtered ? (
-            <EmptyState
-              titleLevel={2}
-              motif="empty"
-              title={catalogCopy.noMatchHeading}
-              description={catalogCopy.noMatchBody}
-              action={<Button variant="outline" title={catalogCopy.clearFilters} onPress={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '' }); }} />}
-            />
-          ) : (
-            <EmptyState
-              titleLevel={2}
-              motif="empty"
-              title={catalogCopy.emptyHeading}
-              description={catalogCopy.emptyBody}
-              action={<LinkButton variant="outline" href={entryPath('showroom')} title={catalogCopy.emptyAction} />}
-            />
-          )}
+          <Suspense fallback={null}>
+            <CatalogEmpty filtered={filtered} onClear={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '' }); }} />
+          </Suspense>
         </View>
       ) : null}
       {page.status === 'error' ? (

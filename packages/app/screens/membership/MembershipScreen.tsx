@@ -3,8 +3,8 @@
 // Out of the React Compiler: this renders a few times per visit, and its memo
 // caches added about a quarter to this file in the iOS bundle, which is at its
 // budget (docs/perf/budgets.json, ADR 0014).
-import { useState } from 'react';
 import { Platform } from 'react-native';
+import { Banner, useInstanceStore, useStore } from '@acme/ui';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
 import type { EntitlementView } from '@acme/entitlements';
@@ -12,7 +12,7 @@ import { useEntitlementAccess, useEntitlementsStore, useMembership } from '@acme
 import { formatMembershipDate, membershipCopy as copy } from '../../copy/membership';
 import { entryPath } from '../../navigation/registry';
 import { useMembershipSignIn } from '../../providers/membership';
-import { ActionButton, ActionLink, DetailsList, LiveNote, Notice, PLAN, RestoreNote, type DetailRow, PlanComparison, openExternal, storeKindForSurface, storeKindForView } from './parts';
+import { ActionButton, ActionLink, DetailsList, LiveNote, PLAN, RestoreNote, type DetailRow, PlanComparison, openExternal, storeKindForSurface, storeKindForView } from './parts';
 
 const date = (ms: number | null) => (ms === null ? null : formatMembershipDate(ms));
 
@@ -60,8 +60,11 @@ export function MembershipScreen() {
   // Actions never change, so they are read once rather than subscribed to.
   const { restore, manage, refreshServer } = useEntitlementsStore().getState();
   const signIn = useMembershipSignIn();
-  const [manageNote, setManageNote] = useState<string | null>(null);
-  const [managing, setManaging] = useState(false);
+  const local = useInstanceStore<{ manageNote: string | null; managing: boolean }>(() => ({ manageNote: null, managing: false }));
+  const manageNote = useStore(local, (s) => s.manageNote);
+  const managing = useStore(local, (s) => s.managing);
+  const setManageNote = (note: string | null) => local.setState({ manageNote: note });
+  const setManaging = (value: boolean) => local.setState({ managing: value });
 
   const surface = capabilities?.surface;
   const headset = surface === 'xr_account_only';
@@ -89,7 +92,7 @@ export function MembershipScreen() {
       {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{copy.title}</H1> : null}
 
       {view.state === 'billing_issue' || view.state === 'grace_period' ? (
-        <Notice
+        <Banner
           tone={view.state === 'billing_issue' ? 'danger' : 'info'}
           title={copy.status[view.state].bannerTitle}
           description={body ?? undefined}
@@ -103,7 +106,11 @@ export function MembershipScreen() {
           {unconfigured ? copy.unconfigured.heading : checking ? copy.title : heading}
         </H2>
         {unconfigured ? (
-          <P className="my-0 font-sans text-lg text-text-secondary">{copy.unconfigured.body}</P>
+          <>
+            <P className="my-0 font-sans text-lg text-text-secondary">{copy.unconfigured.body}</P>
+            {/* Billing being off is no reason to hide what the plan adds. */}
+            <ActionLink href={entryPath('account-membership-plans')} label={copy.actions.seePlans} variant="secondary" />
+          </>
         ) : checking ? (
           <LiveNote>{copy.details.checking}</LiveNote>
         ) : (

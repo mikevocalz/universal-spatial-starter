@@ -1,6 +1,6 @@
 # Mobile, iPhone Duo concepts, Android dual-screen and foldables
 
-> **Status:** the [Moyo Learn AdaptivePanes implementation](https://github.com/mikevocalz/moyolearn/tree/main/packages/ui/adaptive-panes) is ported to `packages/ui/adaptive-panes` (see its [README](../packages/ui/adaptive-panes/README.md)), with the navigation placement policy in `packages/ui/adaptive-navigation.ts` and the `ReservedRegions` module in `apps/mobile/modules/reserved-regions`. Device behaviour is NOT VERIFIED ([W2 device checks](evidence/W2/DEVICES.md)). An “iPhone Duo” layout is a **future hardware/design target**, not a claim of a generally available Apple dual-screen device or public hinge API.
+> **Status:** the [Moyo Learn AdaptivePanes implementation](https://github.com/mikevocalz/moyolearn/tree/main/packages/ui/adaptive-panes) is ported to `packages/ui/adaptive-panes` (see its [README](../packages/ui/adaptive-panes/README.md)), with the navigation placement policy in `packages/ui/adaptive-navigation.ts` and the `ReservedRegions` module in `apps/mobile/modules/reserved-regions`. Device behaviour is NOT VERIFIED. An “iPhone Duo” layout is a **future hardware/design target**, not a claim of a generally available Apple dual-screen device or public hinge API.
 
 [Docs index](README.md) · [Components](COMPONENTS.md) · [Camera](CAMERA_AND_XR.md)
 

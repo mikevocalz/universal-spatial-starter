@@ -1,13 +1,15 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useRouter } from 'solito/navigation';
 import { AUTH_SCREENS, PASSWORD_MIN_LENGTH, appURL } from '@acme/auth';
-import { ErrorMessage, TextField } from '@acme/ui';
+import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth, authOrigin } from '../../account/auth-client';
 import { authErrorMessage, fieldCopy, signUpCopy } from '../../copy/account';
 import { emailFieldError, newPasswordFieldError } from './form-checks';
 import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
+
+type SignUpForm = { name: string; email: string; password: string; errors: { name?: string; email?: string; password?: string; form?: string }; busy: boolean };
 
 /**
  * Email sign-up: name, address, password. The verification link returns to
@@ -16,11 +18,13 @@ import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type 
  */
 export function SignUpScreen() {
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: string }>({});
-  const [busy, setBusy] = useState(false);
+  const form = useInstanceStore<SignUpForm>(() => ({ name: '', email: '', password: '', errors: {}, busy: false }));
+  const { name, email, password, errors, busy } = useStore(form);
+  const setName = (value: string) => form.setState({ name: value });
+  const setEmail = (value: string) => form.setState({ email: value });
+  const setPassword = (value: string) => form.setState({ password: value });
+  const setErrors = (value: SignUpForm['errors']) => form.setState({ errors: value });
+  const setBusy = (value: boolean) => form.setState({ busy: value });
   const nameRef = useRef<FieldHandle>(null);
   const emailRef = useRef<FieldHandle>(null);
   const passwordRef = useRef<FieldHandle>(null);

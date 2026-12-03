@@ -90,7 +90,7 @@ Takes no props. One box orbits in front of the viewer; a tap or click cycles its
 
 ## Kit controls (`@acme/ui`)
 
-UI pass W2 (decisions 1, 3 and 5). Every control below shares the tokens in `packages/ui/control-look.ts`: the control radius (`rounded-control`, 8px), the `focus` ring offset 2px from the page, one pressed state (the pressed tone on web, PressScale's spring on native), `border-strong` edges, `accent` for selection only, and the CTA colour for the one `solid` action per view. The neon corner cut and night well survive only as opt-ins for the labs routes. Stories for every look, size and state are in `packages/ui/<Component>.stories.tsx`; captures are in `docs/evidence/ui-pass/visual/w2-controls/`.
+Rounded is the default and there is one button system: three looks, three sizes, one focus ring, one pressed state. Every control below shares the tokens in `packages/ui/control-look.ts`: the control radius (`rounded-control`, 8px), the `focus` ring offset 2px from the page, one pressed state (the pressed tone on web, PressScale's spring on native), `border-strong` edges, `accent` for selection only, and the CTA colour for the one `solid` action per view. The neon corner cut and night well survive only as opt-ins for the labs routes. Stories for every look, size and state are in `packages/ui/<Component>.stories.tsx`.
 
 Heights, shared by Button, LinkButton, IconButton (as a square) and AuthProviderButton:
 
@@ -114,7 +114,7 @@ Heights, shared by Button, LinkButton, IconButton (as a square) and AuthProvider
 | `onPress`, `className`, `aria-label`, `accessibilityHint` | | | Layout classes (`flex-1`, `w-full`, `self-*`) reach the native outer pressable |
 | `cut` | `true \| CutCorner` | off | Labs only. Unlocks `tone`, `preset`, `accent`, `glow` and `rounded` (default `true`), and draws the neon corner cut (`packages/ui/neon/CutButton.tsx`) |
 
-States: rest, hover (pressed tone), pressed (pressed tone and a 0.98 scale), focus (`focus` ring), disabled, loading, destructive. Removed in W2: the variants `cornerCut`, `neon`, `primary`, `accent`, `danger`, `cta` (use `solid`, `destructive`, or `cut` in labs) and `corner` (pass the corner to `cut`).
+States: rest, hover (pressed tone), pressed (pressed tone and a 0.98 scale), focus (`focus` ring), disabled, loading, destructive. Removed when the kit moved to the ATELIER face: the variants `cornerCut`, `neon`, `primary`, `accent`, `danger`, `cta` (use `solid`, `destructive`, or `cut` in labs) and `corner` (pass the corner to `cut`).
 
 ```tsx
 <Button title="Add to bag" onPress={add} />
@@ -142,11 +142,11 @@ A ghost `sm` IconButton that copies `value` and reports through `notify`. Props:
 
 ### TextField and Textarea
 
-The kit field by default: a raised face, a `border-strong` edge, the control radius, the label above in type-label `text`, `focus` edge on focus, `danger` edge and message on error, a sunken face with a `border` edge when disabled. TextField keeps `clearable`, `clearButton` and `onPaste` (the ⌘V hint is a kit chip). The neon night well is the labs opt-in: TextField `surface="well"` (or `variant="neon"`), Textarea `variant="neon"`; `tone`, `preset` and `rounded` (default `true`) apply to the well only. Changed in W2: TextField's default `surface` was `well` and is now `raised`.
+The kit field by default: a raised face, a `border-strong` edge, the control radius, the label above in type-label `text`, `focus` edge on focus, `danger` edge and message on error, a sunken face with a `border` edge when disabled. TextField keeps `clearable`, `clearButton` and `onPaste` (the ⌘V hint is a kit chip). The neon night well is the labs opt-in: TextField `surface="well"` (or `variant="neon"`), Textarea `variant="neon"`; `tone`, `preset` and `rounded` (default `true`) apply to the well only. Changed in the same move: TextField's default `surface` was `well` and is now `raised`.
 
 ### OptionPicker (new)
 
-Single choice with every option on view: the radio group `docs/design/mobbin/returns.md` and `configurator.md` call for. Part of the Select family: options are `SelectOption` plus `description` and `detail`.
+Single choice with every option on view: the radio group a return-reason step and a configurator's option cards need. Part of the Select family: options are `SelectOption` plus `description` and `detail`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -194,11 +194,11 @@ Day and year cells take the control radius and the `focus` ring, with a 1px edge
 - Badge: softly rounded, never a pill. md uses the control radius; xs and sm (20 and 24px tall) use `rounded-sm`, because 8px on a 20px chip reads as a pill. Tones: neutral, primary, success, info, danger and inverse; `accent` draws an outline chip, because accent marks selection. `variant="neon"` keeps the labs sports chip. Removed: `shape` and `rounded`.
 - FilterBar: chips use `CHIP_FACE` (control radius, `border` edge on a raised face); the remove button is `rounded-xs` inside the chip. "Add filter" and "Clear all" are text actions with the link look. Removed: `surface`, `tone` and `preset` on FilterBar and FilterChip.
 - Menu (web): a raised panel at `rounded-lg` with `p-1`, items at `rounded-sm` that sink on hover and focus, labels in `text`, destructive items in `danger`. Behaviour and roles unchanged; Android and iOS stay native. Removed: `tone` and `preset`.
-## Surface components (`@acme/ui`, UI pass W2)
+## Surface components (`@acme/ui`)
 
 Every surface below takes its corner from a radius role in `packages/theme/tokens.ts` `radiusRoles`, never from a page: `rounded-media` (10px) for pictures, cards, tables and toasts, `rounded-surface` (10px) for dialogs, sheets, the lightbox, bento tiles and 3D stages, `rounded-control` (8px) for the controls drawn inside a surface, and `rounded-full` only for `Avatar`, `StatusDot`, the skeleton's avatar block and `progress/`. A box nested inside a rounded one takes `nestedRadius(outer, gap)` from `packages/ui/surface-look.ts`: the outer radius minus the gap, snapped down to a step, never below `rounded-xs`. Where a component has a `rounded` prop it defaults to `true`; `rounded={false}` is the square or corner-cut look kept for the labs routes. Stories: the component's `*.stories.tsx` in `packages/ui`, each with a `States` story; light and dark come from the Storybook Theme toolbar.
 
-Every surface defaults to the ATELIER face on the W1 semantic roles: `surface-raised` and `surface-sunken` grounds, `border` edges, `structure` rules, the `text` steps, and `accent` only for selection, the current item and focus. The NeonBlade look (night faces, tone fills, glows, cornices) stays behind an explicit prop for the labs routes: `surface="night"` (Card, EditorialCard, StatCard, DataTable), `variant="neon"` (the Dialog family), `scheme="night"` (BottomSheet), `appearance="neon"` (Toast), `variant="cornerCut" | "bracket"` or `gradient` (Avatar), and `preset`, `tone` or `color` on the rest. The chart family and `progress/` loaders still default to their neon presets; no route renders them.
+Every surface defaults to the ATELIER face on the semantic colour roles ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)): `surface-raised` and `surface-sunken` grounds, `border` edges, `structure` rules, the `text` steps, and `accent` only for selection, the current item and focus. The NeonBlade look (night faces, tone fills, glows, cornices) stays behind an explicit prop for the labs routes: `surface="night"` (Card, EditorialCard, StatCard, DataTable), `variant="neon"` (the Dialog family), `scheme="night"` (BottomSheet), `appearance="neon"` (Toast), `variant="cornerCut" | "bracket"` or `gradient` (Avatar), and `preset`, `tone` or `color` on the rest. The chart family and `progress/` loaders still default to their neon presets; no route renders them.
 
 | Export | Corner | Props that matter | States | Accessibility |
 | --- | --- | --- | --- | --- |
@@ -251,7 +251,7 @@ API changes in this pass, typed first and compiled at their call sites:
 | `rounded` default `false` → `true` on `Card`, `EditorialCard`, `DataTable`, `Avatar`, `StatCard`, `NeonCheckbox`, `NeonSwitch`; new `rounded` on `CardSliderImageItem`; new `radius` on `cards/NotchFrame` and `cards/BeamFrame` | `apps/web/app/(shell)/account/square/SquareSettings.tsx` (`Card surface="page"`), `packages/payload/src/admin/{SemanticCollectionList,OverviewTables,HealthTable}.tsx` (`DataTable`): no edit, they now render rounded |
 | `DialogCard` gains `rounded` (default `true`) | `Dialog`, `ResponsiveDialog`, `ConfirmDestructive` and their callers (`RoomEditorScreen.tsx`, `SquareSettings.tsx`) |
 | New `StatusDot` | `ErrorMessage` (17 route call sites), `packages/app/screens/roots/InboxScreen.tsx` unread mark |
-| New `Divider`; `Image` `darkSrc`; `EmptyState` `art`; exported type `SchemeArt` | none on routes (W3 wires the motif); stories `Layout/Divider` · States, `UI/Image` · Scheme Art, `UI/EmptyState` · With Scheme Art |
+| New `Divider`; `Image` `darkSrc`; `EmptyState` `art`; exported type `SchemeArt` | none on routes when added; stories `Layout/Divider` · States, `UI/Image` · Scheme Art, `UI/EmptyState` · With Scheme Art |
 | New `SceneFrame` | `packages/app/configurator/ConfiguratorScreen.tsx`, `packages/app/content/ModelStage.tsx`, `packages/spatial/ProductModelStage.web.tsx`, `ProductModelStage.native.tsx`, `packages/app/screens/ImmersiveScreen.tsx` |
 | Package exports `./StatusDot`, `./charts`, `./charts/StatCard` | `packages/ui/package.json` |
 

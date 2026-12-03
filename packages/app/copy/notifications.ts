@@ -7,6 +7,6 @@
 export const notificationsCopy = {
   title: 'Notifications',
   emptyHeading: 'No notifications',
-  emptyBody: 'Delivery updates and replies from our designers arrive here.',
+  emptyBody: 'Delivery updates for your orders will arrive here. Messages from our designers are in your Inbox.',
   emptyAction: 'Browse the shop',
 } as const;

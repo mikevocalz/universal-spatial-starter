@@ -1,8 +1,7 @@
-// Reads what the model console and the storefront need from a GLB upload,
-// ported from NYC-MON packages/payload/src/collections/glb.ts (readGlb): the
-// container check (an upload is a trust boundary), the animation clip names,
-// and, for ATELIER, the material slot names, the world-space bounding box and
-// the triangle count. Facts are read from the file on every upload and never
+// Reads what the model console and the storefront need from a GLB upload
+// (readGlb): the container check (an upload is a trust boundary), the
+// animation clip names, the material slot names, the world-space bounding box
+// and the triangle count. Facts are read from the file on every upload and never
 // typed by hand.
 
 const GLB_MAGIC = 0x46546c67; // 'glTF'
