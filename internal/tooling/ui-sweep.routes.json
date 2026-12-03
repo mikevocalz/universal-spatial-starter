@@ -1,0 +1,343 @@
+{
+  "$comment": "Route list for internal/tooling/ui-sweep.mjs (ATELIER UI pass, spec INVENTORY A). `path` is what the browser opens; dynamic segments use real local seed values. `labs: true` routes need a build with ATELIER_LABS=1 and are opened on --labs-base. `dashboard: true` routes are opened on --admin-base.",
+  "populate": [
+    {
+      "path": "/products/arc-sofa",
+      "press": [
+        {
+          "role": "button",
+          "name": "Add to bag"
+        }
+      ]
+    },
+    {
+      "path": "/products/form-lounge-chair",
+      "press": [
+        {
+          "role": "button",
+          "name": "Add to bag"
+        },
+        {
+          "role": "switch",
+          "name": "Save to wishlist",
+          "on": "Remove from wishlist"
+        }
+      ]
+    },
+    {
+      "path": "/products/terra-dining-table",
+      "press": [
+        {
+          "role": "switch",
+          "name": "Save to wishlist",
+          "on": "Remove from wishlist"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/"
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home"
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop"
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search"
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa"
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa"
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure"
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom"
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room"
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist"
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag"
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout"
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order"
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders"
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing"
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track"
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns"
+    },
+    {
+      "id": "account",
+      "pattern": "/account",
+      "path": "/account"
+    },
+    {
+      "id": "account-sign-in",
+      "pattern": "/account/sign-in",
+      "path": "/account/sign-in"
+    },
+    {
+      "id": "account-sign-up",
+      "pattern": "/account/sign-up",
+      "path": "/account/sign-up"
+    },
+    {
+      "id": "account-forgot-password",
+      "pattern": "/account/forgot-password",
+      "path": "/account/forgot-password"
+    },
+    {
+      "id": "account-reset-password",
+      "pattern": "/account/reset-password",
+      "path": "/account/reset-password"
+    },
+    {
+      "id": "account-verify-email",
+      "pattern": "/account/verify-email",
+      "path": "/account/verify-email"
+    },
+    {
+      "id": "account-privacy",
+      "pattern": "/account/privacy",
+      "path": "/account/privacy"
+    },
+    {
+      "id": "account-membership",
+      "pattern": "/account/membership",
+      "path": "/account/membership"
+    },
+    {
+      "id": "account-membership-plans",
+      "pattern": "/account/membership/plans",
+      "path": "/account/membership/plans"
+    },
+    {
+      "id": "account-square",
+      "pattern": "/account/square",
+      "path": "/account/square"
+    },
+    {
+      "id": "inbox",
+      "pattern": "/inbox",
+      "path": "/inbox"
+    },
+    {
+      "id": "inbox-conversation",
+      "pattern": "/inbox/[id]",
+      "path": "/inbox/conversation_ui_sweep_missing"
+    },
+    {
+      "id": "notifications",
+      "pattern": "/notifications",
+      "path": "/notifications"
+    },
+    {
+      "id": "consultations",
+      "pattern": "/consultations",
+      "path": "/consultations"
+    },
+    {
+      "id": "consultation-call",
+      "pattern": "/consultations/[id]/call",
+      "path": "/consultations/consultation_ui_sweep_missing/call"
+    },
+    {
+      "id": "spaces",
+      "pattern": "/spaces",
+      "path": "/spaces"
+    },
+    {
+      "id": "space-detail",
+      "pattern": "/spaces/[id]",
+      "path": "/spaces/space_ui_sweep_missing"
+    },
+    {
+      "id": "native",
+      "pattern": "/native",
+      "path": "/native"
+    },
+    {
+      "id": "hybrid",
+      "pattern": "/hybrid",
+      "path": "/hybrid"
+    },
+    {
+      "id": "game",
+      "pattern": "/game",
+      "path": "/game"
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive"
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist"
+    },
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "labs": true,
+      "states": [
+        "signed-out"
+      ]
+    },
+    {
+      "id": "labs-direction",
+      "pattern": "/labs/directions/[direction]",
+      "path": "/labs/directions/index",
+      "labs": true,
+      "states": [
+        "signed-out"
+      ]
+    },
+    {
+      "id": "labs-direction-bag",
+      "pattern": "/labs/directions/[direction]/bag",
+      "path": "/labs/directions/index/bag",
+      "labs": true,
+      "states": [
+        "signed-out"
+      ]
+    },
+    {
+      "id": "labs-direction-product",
+      "pattern": "/labs/directions/[direction]/products/[slug]",
+      "path": "/labs/directions/index/products/arc-sofa",
+      "labs": true,
+      "states": [
+        "signed-out"
+      ]
+    },
+    {
+      "id": "dashboard-sign-in",
+      "pattern": "admin sign-in",
+      "path": "/admin/login",
+      "dashboard": true,
+      "states": [
+        "signed-out"
+      ]
+    },
+    {
+      "id": "dashboard-overview",
+      "pattern": "admin overview",
+      "path": "/admin",
+      "dashboard": true,
+      "states": [
+        "staff"
+      ]
+    },
+    {
+      "id": "dashboard-collection-products",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/products",
+      "dashboard": true,
+      "states": [
+        "staff"
+      ]
+    },
+    {
+      "id": "dashboard-document-product",
+      "pattern": "admin document edit",
+      "path": "/admin/collections/products/1",
+      "dashboard": true,
+      "states": [
+        "staff"
+      ]
+    },
+    {
+      "id": "dashboard-media",
+      "pattern": "admin media",
+      "path": "/admin/collections/media",
+      "dashboard": true,
+      "states": [
+        "staff"
+      ]
+    },
+    {
+      "id": "dashboard-showroom-rooms",
+      "pattern": "admin collection list",
+      "path": "/admin/collections/showroom-rooms",
+      "dashboard": true,
+      "states": [
+        "staff"
+      ]
+    },
+    {
+      "id": "dashboard-consultation-slots",
+      "pattern": "admin ConsultationCalendar",
+      "path": "/admin/collections/consultation-slots",
+      "dashboard": true,
+      "states": [
+        "staff"
+      ]
+    },
+    {
+      "id": "dashboard-account",
+      "pattern": "admin account",
+      "path": "/admin/account",
+      "dashboard": true,
+      "states": [
+        "staff"
+      ]
+    }
+  ]
+}

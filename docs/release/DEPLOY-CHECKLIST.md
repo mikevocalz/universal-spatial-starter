@@ -28,7 +28,7 @@ The starter runs every provider in **test or sandbox mode**. Going live is a sep
 
 - [ ] CI is green on the release commit. Jobs in [ci.yml](../../.github/workflows/ci.yml): `ci`, `medusa`, `swift-native-navigation`, `bundle-size-native` (ios, android), `bundle-size`.
 - [ ] The `ci` job's test step ran every workspace package's tests, the provider packages included: `pnpm --filter web --filter './packages/**' test`, with Postgres for the Payload integration test ([TESTING-STRATEGY.md](TESTING-STRATEGY.md)). The same command runs locally; set `ATELIER_TEST_DATABASE_URL` to a `_test` database or the integration test skips.
-- [ ] Bundle budgets: the `bundle-size` job compares against [budgets.json](../perf/budgets.json). ADR 0017 and ADR 0013 record that the native Hermes budgets need an owner decision after Sentry and PostHog; confirm the decision is recorded before release.
+- [ ] Bundle budgets: the `bundle-size` job compares against [budgets.json](../perf/budgets.json). ADR 0017 and ADR 0019 record that the native Hermes budgets need an owner decision after Sentry and PostHog; confirm the decision is recorded before release.
 - [ ] No `.env` file is committed (the `ci` job fails on one) and no secret is under a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` name. Payload refuses to start if one is (`publicLeaks` in [env.ts](../../packages/payload/src/env.ts)).
 - [ ] Every Stripe key in every environment is a test key (`sk_test_...`, `rk_test_...`, `pk_test_...`) and the RevenueCat web key is a sandbox key (`rcb_sb_...`). The code refuses the others; check anyway.
 - [ ] Rollback triggers in [section 8](#8-rollback-triggers) are agreed with the on-call person.

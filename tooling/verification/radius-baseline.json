@@ -1,8 +1,6 @@
 {
-  "total": 3,
+  "total": 1,
   "entries": {
-    "packages/camera/lab-ui.tsx|rounded-full|className={`min-h-12 min-w-12 items-center justify-center rounded-full px-6 focus-visible:outline-2 focus-visible:outline-royal-300 ${": 1,
-    "packages/camera/lab-ui.tsx|rounded-full|<View className=\"rounded-full bg-ink-950/75 px-4 py-2\">": 1,
     "packages/ui/cursors/shapes.tsx|rounded-full|dot: 'absolute left-[44%] top-[44%] h-[12%] w-[12%] rounded-full border-2',": 1
   }
 }

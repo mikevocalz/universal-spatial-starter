@@ -9,8 +9,8 @@ import {
   useMicrophonePermissions,
   usePeers,
 } from '@fishjam-cloud/react-native-client';
-import { useEffect, useState } from 'react';
-import { ErrorMessage } from '@acme/ui';
+import { useEffect } from 'react';
+import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import { callCopy } from '../../copy/consultations';
 import { ActionButton, LiveStatus } from '../account/parts';
@@ -23,9 +23,9 @@ export interface CallRoomProps {
 
 function Tile({ stream, label, mirror = false }: { stream: Parameters<typeof RTCView>[0]['mediaStream'] | null | undefined; label: string; mirror?: boolean }) {
   return (
-    <View className="aspect-video w-full overflow-hidden bg-surface-sunken" aria-label={label}>
+    <View className="aspect-video w-full overflow-hidden rounded-media bg-surface-sunken" aria-label={label}>
       {stream ? <RTCView mediaStream={stream} objectFit="cover" mirror={mirror} style={{ flex: 1 }} /> : null}
-      <View className="absolute bottom-2 left-2 bg-bg px-2 py-1">
+      <View className="absolute bottom-2 left-2 rounded-control bg-bg px-2 py-1">
         <Text className="font-sans text-sm font-semibold text-text">{label}</Text>
       </View>
     </View>
@@ -40,7 +40,9 @@ function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {
   const { peers } = usePeers<{ name?: string }>();
   const [, requestCamera] = useCameraPermissions();
   const [, requestMicrophone] = useMicrophonePermissions();
-  const [error, setError] = useState<string | undefined>();
+  const errorStore = useInstanceStore<{ error: string | undefined }>(() => ({ error: undefined }));
+  const error = useStore(errorStore, (s) => s.error);
+  const setError = (value: string) => errorStore.setState({ error: value });
 
   useEffect(() => {
     let cancelled = false;

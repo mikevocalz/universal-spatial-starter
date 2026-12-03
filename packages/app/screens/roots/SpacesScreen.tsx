@@ -14,13 +14,13 @@ import { roomSummary, type RoomProject } from '../../spaces/room';
 import { useRoomsChanged } from '../../spaces/rooms-changed';
 import { listRooms, type RoomsFailure } from '../../spaces/rooms-client';
 import { ActionButton, SessionSkeleton } from '../account/parts';
+import { RouteButton } from '../account/route-button';
+import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 
 type ListLoad = { readonly state: 'loading' } | { readonly state: 'ready'; readonly rooms: readonly RoomProject[] } | { readonly state: 'failed'; readonly failure: RoomsFailure };
 
 const ROW =
-  'min-h-16 justify-center gap-1 border border-border bg-surface-raised px-4 py-3 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus';
-const CTA =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus';
+  'min-h-16 justify-center gap-1 rounded-media border border-border bg-surface-raised px-4 py-3 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus';
 
 /**
  * The Spaces tab: the signed-in person's saved rooms, and the ways to start
@@ -43,11 +43,7 @@ function SignedOut() {
     <Section aria-labelledby="spaces-signed-out" className="max-w-content-measure gap-4 border-t border-border pt-8">
       <H2 id="spaces-signed-out" className="my-0 font-display text-2xl font-semibold text-text">{spacesCopy.signedOutHeading}</H2>
       <P className="my-0 font-sans text-lg text-text-muted">{spacesCopy.signedOutBody}</P>
-      <Link href={entryPath('sign-in')}>
-        <View className={CTA}>
-          <Text className="font-sans text-base font-semibold text-on-cta">{spacesCopy.signIn}</Text>
-        </View>
-      </Link>
+      <RouteButton href={entryPath('sign-in')} title={spacesCopy.signIn} />
     </Section>
   );
 }
@@ -85,8 +81,8 @@ function RoomList() {
   return (
     <>
       <Section aria-labelledby="spaces-list" className="gap-4 border-t border-border pt-8">
-        <H2 id="spaces-list" className="my-0 font-display text-2xl font-semibold text-text">{rooms.length > 0 ? spacesCopy.listHeading : spacesCopy.emptyHeading}</H2>
-        {rooms.length === 0 ? <P className="my-0 max-w-content-measure font-sans text-lg text-text-muted">{spacesCopy.emptyBody}</P> : null}
+        <H2 id="spaces-list" className="my-0 font-display text-2xl font-semibold text-text">{spacesCopy.listHeading}</H2>
+        {rooms.length === 0 ? <EmptyState motif="empty" title={spacesCopy.emptyHeading} description={spacesCopy.emptyBody} className="max-w-content-measure p-0" /> : null}
         {rooms.length > 0 ? (
           <View role="list" className="gap-3">
             {rooms.map((room) => (
@@ -113,8 +109,9 @@ function StartRoom({ hasRoom }: { hasRoom: boolean }) {
   const router = useRouter();
   const starts = (
     <View className="gap-6 md:flex-row">
-      <StartOption href="/spaces/new" title={spacesCopy.newRoom} hint={spacesCopy.newRoomHint} />
-      {Platform.OS !== 'web' ? <StartOption href={entryPath('spaces-measure')} title={spacesCopy.measureRoom} hint={spacesCopy.measureRoomHint} /> : null}
+      {/* One solid action per view: a new room is it until a room exists; after that the list leads and both starts are outline. */}
+      <StartOption href="/spaces/new" title={spacesCopy.newRoom} hint={spacesCopy.newRoomHint} look={hasRoom ? 'secondary' : 'primary'} />
+      {Platform.OS !== 'web' ? <StartOption href={entryPath('spaces-measure')} title={spacesCopy.measureRoom} hint={spacesCopy.measureRoomHint} look="secondary" /> : null}
     </View>
   );
   if (!hasRoom) return starts;
@@ -137,14 +134,10 @@ function StartRoom({ hasRoom }: { hasRoom: boolean }) {
   );
 }
 
-function StartOption({ href, title, hint }: { href: string; title: string; hint: string }) {
+function StartOption({ href, title, hint, look }: { href: string; title: string; hint: string; look: 'primary' | 'secondary' }) {
   return (
     <View className="gap-2 md:flex-1">
-      <Link href={href}>
-        <View className={CTA}>
-          <Text className="font-sans text-base font-semibold text-on-cta">{title}</Text>
-        </View>
-      </Link>
+      <RouteButton href={href} title={title} look={look} />
       <Text className="font-sans text-sm text-text-muted">{hint}</Text>
     </View>
   );

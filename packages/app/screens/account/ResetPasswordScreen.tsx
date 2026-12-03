@@ -1,14 +1,16 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, PASSWORD_MIN_LENGTH } from '@acme/auth';
-import { Banner, ErrorMessage, TextField } from '@acme/ui';
+import { Banner, ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth } from '../../account/auth-client';
 import { authErrorCopy, authErrorMessage, resetPasswordCopy } from '../../copy/account';
 import { newPasswordFieldError } from './form-checks';
 import { ActionButton, AuthPage, AuthSection, TextLink, focusFirstInvalid, type FieldHandle } from './parts';
+
+type ResetForm = { token: string; password: string; confirm: string; errors: { password?: string; confirm?: string; form?: string }; busy: boolean; done: boolean };
 
 /**
  * Where the reset mail lands: Better Auth redirects here with `?token=`, or
@@ -21,19 +23,25 @@ export function ResetPasswordScreen() {
   const linkError = params?.get('error');
   // Web: read the token once, then take it out of the address bar and history,
   // so it does not linger in the URL or leave in a Referer.
-  const [token, setToken] = useState(tokenParam);
-  if (tokenParam !== '' && tokenParam !== token) setToken(tokenParam);
+  const form = useInstanceStore<ResetForm>(() => ({ token: tokenParam, password: '', confirm: '', errors: {}, busy: false, done: false }));
+  const { password, confirm, errors, busy, done } = useStore(form);
+  const storedToken = useStore(form, (s) => s.token);
+  // The address bar loses the token below; the store keeps the last one it carried.
+  const token = tokenParam !== '' ? tokenParam : storedToken;
+  useEffect(() => {
+    if (tokenParam !== '') form.setState({ token: tokenParam });
+  }, [form, tokenParam]);
   useEffect(() => {
     if (Platform.OS !== 'web' || tokenParam === '' || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     url.searchParams.delete('token');
     window.history.replaceState(window.history.state, '', url.toString());
   }, [tokenParam]);
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [errors, setErrors] = useState<{ password?: string; confirm?: string; form?: string }>({});
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const setPassword = (value: string) => form.setState({ password: value });
+  const setConfirm = (value: string) => form.setState({ confirm: value });
+  const setErrors = (value: ResetForm['errors']) => form.setState({ errors: value });
+  const setBusy = (value: boolean) => form.setState({ busy: value });
+  const setDone = (value: boolean) => form.setState({ done: value });
   const passwordRef = useRef<FieldHandle>(null);
   const confirmRef = useRef<FieldHandle>(null);
 

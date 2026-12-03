@@ -1,7 +1,7 @@
 // A horizontal strip of the rail that no destination may overlap: an active
 // fold (division region) or a front camera (occlusion region) crossing the
 // rail column. Rail coordinates: y grows downward from the rail's top edge.
-// SOT: skills/swiftui-iphone-duo/reference.md (Reserved regions)
+// SOT: https://github.com/FloWritesCode/fwc-swiftui-skills/blob/3a6c74b/skills/swiftui-iphone-duo/reference.md (Reserved regions)
 // SOT-KEYWORDS: rail hinge fold camera occlusion band
 struct RailBand: Equatable, Sendable {
   let minY: Double

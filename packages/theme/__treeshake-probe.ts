@@ -3,7 +3,8 @@
 // bundle, unused exports are not being removed for that target.
 // No Platform.OS branches here: the @acme/theme root entry is also loaded by
 // Node (apps/mobile/app.config.ts, node --test suites), where importing
-// react-native fails. See docs/perf/BLOCKERS.md. Do not import this module.
+// react-native fails, so this probe checks unused-export removal only. Do not
+// import this module.
 export function treeshakeProbeTheme(): string {
   return 'TREESHAKE_PROBE_THEME_01a5';
 }

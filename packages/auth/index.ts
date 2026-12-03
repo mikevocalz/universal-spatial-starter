@@ -1,4 +1,4 @@
-// @acme/auth: the one auth client web and native share (spec §W4, ported from NYC-MON packages/auth).
+// @acme/auth: the one auth client web and native share (docs/AUTH-CONTRACT.md).
 export { AuthError } from './src/AuthError.ts';
 export type { AuthDataResult, AuthResult } from './src/AuthResult.ts';
 export { createAuth } from './src/createAuth.ts';
