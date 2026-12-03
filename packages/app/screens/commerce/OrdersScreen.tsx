@@ -15,7 +15,8 @@ import { ordersCopy } from '../../storefront/copy/orders';
 import { DeliveryPromise } from './delivery-window';
 import { Tracker } from './tracker';
 import { useBusinessModule } from '../../business/modules-context';
-import { Amount, ChangeLink, CommercePage, LineThumbnail, LinesSkeleton, StateBlock, SummaryRow, TextAction, formatDate, materialName } from './parts';
+import { Amount, ChangeLink, LineThumbnail, SummaryRow, TextAction, formatDate, materialName } from './parts';
+import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 
 export type OrdersMode = 'orders' | 'track' | 'returns' | 'detail';
 
