@@ -179,10 +179,14 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     await assert.rejects(service.disconnect(actor), /Square API request failed/);
     assert.equal((await store.get(actor.organizationId))?.token?.refresh_token, 'fake-refresh-token');
     succeed = true;
-    await service.disconnect(actor);
+    // Repeated clicks or several workers serialize on the organization lock:
+    // the first revokes at the provider, the rest see the disconnected row.
+    await Promise.all(Array.from({ length: 4 }, () => service.disconnect(actor)));
     assert.equal(calls, 2);
     assert.equal((await rotated.get(actor.organizationId))?.state, 'disconnected');
     assert.equal((await rotated.get(actor.organizationId))?.token, null);
+    const stored = await pool.query('SELECT encrypted_token FROM square_merchant_connection WHERE namespace=$1 AND organization_id=$2', [store.namespace, actor.organizationId]);
+    assert.equal(stored.rows[0]?.encrypted_token, null);
     assert.deepEqual((await service.status(actor)).scopes, []);
   });
 

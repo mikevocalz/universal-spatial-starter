@@ -1,6 +1,6 @@
 # Square merchant authorization release gate
 
-PR #97 merged at `d4876ef4aac96fe4a02e13eaa7f1849fd162940a`. Historical CI: https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46691871084 — 32 dedicated real PostgreSQL/host tests, 23 standalone package tests and consumer smoke, all seven primary jobs passed. This does not validate the current follow-up head.
+The base merchant authorization implementation merged at `d4876ef4aac96fe4a02e13eaa7f1849fd162940a`. Historical CI: https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46691871084: 32 dedicated real PostgreSQL/host tests, 23 standalone package tests and consumer smoke, all seven primary jobs passed. This does not validate the current follow-up head.
 
 ## Code follow-up
 

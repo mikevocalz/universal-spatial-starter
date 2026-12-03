@@ -221,7 +221,7 @@ review before enabling production.
 The [dedicated CI run](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46589797714)
 passed 27 Square tests with no skips, including isolation, concurrency, rollback
 and revocation against a disposable PostgreSQL database. The provider fixtures
-are mocked. The merged PR #97 later passed 32/32 dedicated PostgreSQL and host
+are mocked. The merged base commit `d4876ef` later passed 32/32 dedicated PostgreSQL and host
 checks and 23/23 standalone checks ([CI run](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46691871084)). These are historical results, not evidence for subsequent commits. Real Square Sandbox validation remains outstanding (issue #110).
 
 A failed revoke request (including general 401, 403 or 404) does not confirm grant removal. Retain credentials for a retry; only confirmed successful revocation or a verified full-grant webhook clears them. Webhook revocation ordering uses the provider's `data.object.revocation.revoked_at`, not delivery creation time. See [Square RevokeToken](https://developer.squareup.com/reference/square/o-auth/revoke-token) and [revocation webhook](https://developer.squareup.com/reference/square/o-auth-api/webhooks/oauth.authorization.revoked).
