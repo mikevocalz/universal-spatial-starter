@@ -9,7 +9,7 @@
 // pixels, and build.json holds a hash of the role values it used so the test
 // in packages/assets/motif/motif.test.ts fails when the tokens move on.
 //
-// How the masters were made (seed, parameters, method): docs/design/ui-pass/MOTIF.md.
+// How the masters were made (seed, parameters, method): docs/design/MOTIF.md.
 //
 // Usage: node tooling/build-motif.mjs
 // sharp is resolved from apps/web (a Next.js dependency); no new package.

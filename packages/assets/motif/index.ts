@@ -1,6 +1,6 @@
 // Plainsawn, ATELIER's motif family: the grain of a board sawn from one seeded
 // log, drawn as the lines where the board crosses each year's latewood.
-// How it was made, the seeds and the parameters: docs/design/ui-pass/MOTIF.md.
+// How it was made, the seeds and the parameters: docs/design/MOTIF.md.
 //
 // Each motif ships as a colour-free SVG master (`plainsawn-<name>.svg`,
 // `currentColor` strokes, for inline drawing) and one PNG per colour scheme,

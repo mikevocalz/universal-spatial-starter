@@ -4,11 +4,11 @@
 // law 2); this endpoint asks Medusa each time the panel opens.
 //
 // It reads Medusa's Store API with the web channel's publishable key, the
-// same key and the same names M2's customer link uses (MEDUSA_BACKEND_URL,
+// same key and the same names the customer link uses (MEDUSA_BACKEND_URL,
 // MEDUSA_PUBLISHABLE_KEY). The key is public by design and read-only, so
 // Payload holds no Medusa admin credential. The panel therefore shows what a
 // shopper sees: a draft product, or one outside the web channel, reads as
-// "not on sale" (docs/evidence/M3/DECISIONS.md, D2). The browser calls this
+// "not on sale". The browser calls this
 // endpoint, never Medusa.
 //
 // Store API routes used: GET /store/regions and GET /store/products/:id with

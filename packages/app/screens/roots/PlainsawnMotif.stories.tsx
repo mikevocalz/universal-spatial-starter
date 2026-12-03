@@ -7,7 +7,7 @@ import { MOTIF, type MotifName } from '@acme/assets/motif';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
 
 /**
- * The Plainsawn motif (docs/design/ui-pass/MOTIF.md) on kit components, in
+ * The Plainsawn motif (docs/design/MOTIF.md) on kit components, in
  * both schemes side by side. Each column scopes its scheme with the
  * `scheme-*` class, so the light and dark PNGs sit on the ground they were
  * painted for. The art is decorative: every image has empty alt text.
@@ -15,7 +15,7 @@ import { wishlistCopy } from '../../storefront/copy/wishlist';
  * Only EmptyState has an art slot today (`illustration`). The other four
  * placements (404, section divider, Studio+ card, dashboard sign-in) have no
  * kit slot yet; they are shown here as bare kit Images so the art can be
- * judged, and the missing slots are listed in docs/evidence/ui-pass/ui-art.md.
+ * judged; each needs a kit art slot before it can go on a route.
  */
 const meta = {
   title: 'App/Motif/Plainsawn',

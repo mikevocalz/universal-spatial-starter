@@ -8,8 +8,8 @@
 // Read-only. The server asks Payload (GET /admin/payload/products/:id,
 // src/payload-content.ts); the links open the Payload admin, where the
 // merchant writes the copy, adds photographs and uploads the 3D model.
-// Model upload and approval happen in Payload's edit view: the 3D model
-// console was deferred (docs/evidence/W5/DECISIONS.md, D7).
+// Model upload and approval happen in Payload's edit view; there is no
+// separate 3D model console.
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { AdminProduct, DetailWidgetProps } from "@medusajs/framework/types"
 import { Button, Container, Heading, Skeleton, StatusBadge, Text } from "@medusajs/ui"

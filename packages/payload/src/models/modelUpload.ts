@@ -1,5 +1,4 @@
-// Browser half of the staged model upload (storage/stagedUpload.ts), ported
-// from NYC-MON packages/payload/src/admin/console/views/modelUpload.ts. Files
+// Browser half of the staged model upload (storage/stagedUpload.ts). Files
 // up to MODEL_CHUNK_BYTES keep the single multipart request; larger files go
 // up as raw chunks so no request reaches Vercel's 4.5 MB function body limit.
 import { MODEL_CHUNK_BYTES } from './modelFile.ts';

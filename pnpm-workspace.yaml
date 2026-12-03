@@ -4,7 +4,7 @@ packages:
 
 # Expo SDK 58 stable owns the React Native / Metro compatibility matrix.
 # React is the one exception: SDK 58 bundles 19.3.0, but Payload 4.0.0-beta.12
-# peers react ^19.3.1 (docs/evidence/PR0/AUDIT.md finding 1) and RN 0.88.1
+# peers react ^19.3.1 (every React-peered @payloadcms/* package) and RN 0.88.1
 # peers ^19.3.0, so 19.3.1 is forced here and in the catalog for every importer.
 # apps/mobile excludes react and react-dom from `expo install --check`.
 overrides:
@@ -128,12 +128,12 @@ catalog:
   react-dom: 19.3.1
   react-native: 0.88.1
   react-native-web: 0.21.4
-  expo: 58.1.0
+  expo: 58.1.1
   "@expo/env": 2.6.0
-  "@expo/metro-runtime": 58.0.17
+  "@expo/metro-runtime": 58.0.18
   expo-asset: 58.0.21
   # Reads bundled .riv bytes for ViroRivePanel (packages/spatial/useRiveBytes).
-  expo-file-system: 58.0.15
+  expo-file-system: 58.0.16
   expo-constants: 58.0.16
   # Native build number for @acme/observability/runtime (Sentry release, PostHog).
   expo-application: 58.1.2
@@ -145,7 +145,7 @@ catalog:
   expo-device: 58.0.5
   # Inbox push (docs/adr/0006, W8): expo-notifications is SDK 58's bundled
   # version; expo-server-sdk sends from Payload.
-  expo-notifications: 58.1.10
+  expo-notifications: 58.1.11
   expo-server-sdk: 8.0.0
   # Fishjam video consultations (W8). The server SDK mints peer tokens in
   # Payload; the React and React Native clients join the room.
@@ -154,7 +154,7 @@ catalog:
   "@fishjam-cloud/react-native-client": 0.31.2
   "@fishjam-cloud/react-native-webrtc": 0.31.2
   # Held at 1.11.0, not npm latest 2.1.0: @fishjam-cloud/react-native-client
-  # 0.31.2 declares it as an exact peer (docs/evidence/W8/REVIEW.md).
+  # 0.31.2 declares it as an exact peer.
   react-native-get-random-values: 1.11.0
   expo-localization: 58.0.5
   "@expo/dom-webview": 58.0.2
@@ -169,7 +169,7 @@ catalog:
   expo-secure-store: 58.0.3
   expo-web-browser: 58.1.0
   react-native-passkey: 3.6.2
-  expo-router: 58.0.33
+  expo-router: 58.0.34
   expo-splash-screen: 58.0.15
   expo-status-bar: 58.0.5
   expo-symbols: 58.0.5
@@ -202,7 +202,7 @@ catalog:
   react-native-svg: 15.16.0
   react-native-pulsar: 1.7.0
   "@expo/html-elements": 58.0.3
-  "@expo/ui": 58.0.30
+  "@expo/ui": 58.1.0
   expo-paste-input: 0.2.2
   expo-drag-drop-content-view: 0.9.2
 
@@ -348,7 +348,7 @@ catalog:
   # installs one copy.
   stripe: 23.2.0
   "@vercel/functions": 3.12.0
-  # product analytics, flags and experiments (docs/adr/0013). One SDK per
+  # product analytics, flags and experiments (docs/adr/0019). One SDK per
   # runtime behind @acme/analytics; posthog-js is imported lazily after consent.
   posthog-js: 1.455.4
   posthog-react-native: 4.87.3
@@ -469,7 +469,7 @@ patchedDependencies:
   # isAPIError checks match on the name alone, so a Payload error thrown while
   # Better Auth writes through the Payload adapter answers 200 with an empty
   # body. Regression tests: packages/payload/src/__tests__/patches.test.ts and
-  # integration.test.ts. Notes and upstream text: docs/evidence/W4/PATCHES.md.
+  # integration.test.ts. Why each patch exists and when to drop it: patches/README.md.
   "@better-auth/core@1.7.29": patches/@better-auth__core@1.7.29.patch
   better-call@1.4.6: patches/better-call@1.4.6.patch
   '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch

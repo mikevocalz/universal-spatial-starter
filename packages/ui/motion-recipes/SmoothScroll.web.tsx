@@ -8,8 +8,8 @@ import { View as DomView } from '../html/elements.web';
  * requestAnimationFrame loop, GSAP's, drives both.
  *
  * The page scrolls inside this element (the app shell fixes the body), so
- * Lenis gets it as `wrapper`. Accessibility, checked in a browser
- * (docs/evidence/W1/MOTION-A11Y.md):
+ * Lenis gets it as `wrapper`. Accessibility, checked in Chromium against a
+ * production build:
  * - keyboard: the region is focusable and Lenis does not bind keys, so arrows,
  *   Page Up/Down, Home/End and Space scroll it natively;
  * - screen readers and find-in-page scroll natively; Lenis follows the

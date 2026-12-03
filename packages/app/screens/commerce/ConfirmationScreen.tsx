@@ -1,13 +1,17 @@
 'use client';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
-import { Text, View } from '@acme/ui/tw';
+import { Card, Divider, ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
+import { H2, Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
 import { bagStore, restoreBag } from '../../storefront/bag';
 import { checkoutStore, restoreCheckout, useCheckout } from '../../storefront/checkout';
 import { checkoutCopy } from '../../storefront/copy/checkout';
-import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, StateBlock, SummaryRow, TextAction, materialName } from './parts';
+import { MOTIF } from '@acme/assets/motif';
+import type { StoreOrder } from '@acme/commerce/storefront/types';
+import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, StateBlock, SummaryRow, TextAction, lineMaterial, materialName } from './parts';
+import { DeliveryPromise } from './delivery-window';
+import { Tracker } from './tracker';
 
 /**
  * After the order: its number, where the confirmation went, what was bought
@@ -19,6 +23,7 @@ import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBl
  */
 export function ConfirmationScreen() {
   const order = useCheckout((s) => s.order);
+  const receiptCartId = useCheckout((s) => s.receiptCartId);
   const busy = useCheckout((s) => s.busy);
   const error = useCheckout((s) => s.error);
   const ready = useInstanceStore(() => ({ done: false }));
@@ -54,10 +59,27 @@ export function ConfirmationScreen() {
     );
   }
   const c = order.currency_code;
+  // The first piece the catalog can picture leads the sample-book card.
+  const lead = (order.items ?? []).find((item) => lineMaterial(item.variant_title) !== null) ?? null;
+  const cartId = receiptCartId ?? (order as { cart?: { id?: string } | null }).cart?.id ?? null;
   return (
     <CommercePage title={checkoutCopy.confirmedTitle}>
-      <PanelBlock id="confirmed" heading={checkoutCopy.confirmedHeading(order.display_id ?? order.id)} body={order.email ? checkoutCopy.confirmedBody(order.email) : undefined}>
-        <View role="list" aria-label={checkoutCopy.confirmedItems} className="gap-3 border-t border-border pt-4">
+      <View className="gap-8 md:flex-row md:items-center md:gap-12">
+        {lead ? <LineThumbnail handle={lead.product_handle} variantTitle={lead.variant_title} alt={lead.product_title ?? lead.title} size="lg" /> : null}
+        <View className="min-w-0 flex-1 gap-3">
+          <H2 className="my-0 font-display text-3xl font-semibold leading-tight text-text md:text-4xl">{checkoutCopy.confirmedHeading(order.display_id ?? order.id)}</H2>
+          {lead ? <Text className="font-display text-xl text-text">{checkoutCopy.confirmedFor(materialName(lead.variant_title), lead.product_title ?? lead.title)}</Text> : null}
+          {order.email ? <Text className="font-sans text-base text-text-muted">{checkoutCopy.confirmedBody(order.email)}</Text> : null}
+          <DeliveryPromise cartId={cartId} />
+        </View>
+      </View>
+      <Divider art={MOTIF.divider} spacing="none" />
+      <Card size="md" aria-labelledby="confirmed-next-heading" className="gap-4">
+        <H2 id="confirmed-next-heading" className="my-0 font-display text-xl font-semibold text-text">{checkoutCopy.confirmedNextHeading}</H2>
+        <Tracker order={{ ...order, fulfillment_status: order.fulfillment_status ?? 'not_fulfilled' } as StoreOrder} status={null} />
+      </Card>
+      <PanelBlock id="confirmed" heading={checkoutCopy.confirmedItems}>
+        <View role="list" aria-label={checkoutCopy.confirmedItems} className="gap-3">
           {(order.items ?? []).map((item) => (
             <View role="listitem" key={item.id} className="flex-row items-center gap-3">
               <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" size="sm" />

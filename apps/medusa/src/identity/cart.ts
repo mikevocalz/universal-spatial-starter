@@ -1,5 +1,5 @@
-// One bag per customer across web and native (prompt 3 M2;
-// docs/evidence/M2/DECISIONS.md 2 and 3).
+// One bag per customer across web and native (docs/AUTH-CONTRACT.md,
+// "Guest cart merge").
 //
 // The customer's bag is their newest Medusa cart that has not completed. On
 // sign-in the client hands over the guest cart it held:
@@ -9,7 +9,7 @@
 //   dist/api/store/carts/[id]/customer/route.js);
 // - a customer cart already exists (signed in on the other device): the guest
 //   lines are added to it with addToCartWorkflow, quantities adding up the way
-//   W4's bag merge did (docs/evidence/W4/CONTRACT.md, "Guest bag merge"), and
+//   docs/AUTH-CONTRACT.md describes ("Guest cart merge"), and
 //   then removed from the guest cart with deleteLineItemsWorkflow, so a retry
 //   of the same merge adds nothing twice.
 // Any caller who knows a guest cart's id can claim it, exactly as with

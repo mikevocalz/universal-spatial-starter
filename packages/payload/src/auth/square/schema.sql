@@ -32,6 +32,12 @@ CREATE TABLE IF NOT EXISTS square_merchant_connection (
   UNIQUE (namespace, merchant_id),
   CHECK ((state = 'active') = (encrypted_token IS NOT NULL))
 );
+-- Keep consent ordering separate from the approved callback exchange time.
+-- Legacy rows stored the consent start in authorized_at: backfill that
+-- value before enforcing NOT NULL. Reapplying is safe on populated tables.
+ALTER TABLE square_merchant_connection ADD COLUMN IF NOT EXISTS consent_intent_at timestamptz;
+UPDATE square_merchant_connection SET consent_intent_at=authorized_at WHERE consent_intent_at IS NULL;
+ALTER TABLE square_merchant_connection ALTER COLUMN consent_intent_at SET NOT NULL;
 CREATE INDEX IF NOT EXISTS square_connection_refresh ON square_merchant_connection (namespace, refreshed_at, expires_at) WHERE state = 'active';
 
 CREATE TABLE IF NOT EXISTS square_revocation_event (
