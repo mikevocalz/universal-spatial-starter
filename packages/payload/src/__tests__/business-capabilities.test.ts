@@ -41,7 +41,7 @@ test('disabled modules deny every operation and 404 every custom endpoint, even 
     const disabled = collection(slug);
     assert.equal(disabled.admin.hidden, true, slug);
     for (const operation of ['read', 'create', 'update', 'delete'] as const) {
-      assert.equal(await disabled.access[operation]?.({ req: admin }), false, `${slug} ${operation}`);
+      assert.equal(await disabled.access[operation]?.({ req: admin, slug }), false, `${slug} ${operation}`);
     }
     const registered = Array.isArray(disabled.endpoints) ? disabled.endpoints : [];
     for (const own of customEndpoints(raw)) {
@@ -51,7 +51,7 @@ test('disabled modules deny every operation and 404 every custom endpoint, even 
     }
   }
   assert.equal(customEndpoints(ConsultationSlots).length, 5, 'open, mine, book, cancel and join');
-  assert.equal(await collection('showroom-rooms').access.readVersions?.({ req: admin }), false);
+  assert.equal(await collection('showroom-rooms').access.readVersions?.({ req: admin, slug: 'showroom-rooms' }), false);
 
   assert.ok(Array.isArray(config.endpoints));
   const pieceExport = config.endpoints.find((entry) => entry.path === '/exports/piece');
@@ -63,6 +63,6 @@ test('modules the restaurant runs keep their own access rules', async () => {
   for (const slug of ['wishlists', 'conversations', 'messages', 'quotes']) {
     const enabled = collection(slug);
     assert.notEqual(enabled.admin.hidden, true, slug);
-    assert.notEqual(await enabled.access.read({ req: admin }), false, `${slug} read`);
+    assert.notEqual(await enabled.access.read({ req: admin, slug }), false, `${slug} read`);
   }
 });
