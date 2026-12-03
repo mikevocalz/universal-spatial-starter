@@ -1,9 +1,9 @@
 diff --git a/Package.swift b/Package.swift
 new file mode 100644
-index 0000000..8e5b44e
+index 0000000..a9197cd
 --- /dev/null
 +++ b/Package.swift
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,39 @@
 +// swift-tools-version: 6.0
 +import PackageDescription
 +
@@ -32,6 +32,8 @@ index 0000000..8e5b44e
 +            sources: ["Haptics.mm"],
 +            publicHeadersPath: ".",
 +            cxxSettings: [
++                // Xcode disables C++ modules by default, but Haptics.mm imports Pulsar’s Swift interface.
++                .unsafeFlags(["-fcxx-modules"]),
 +                .define("RN_PULSAR_SWIFTPM", to: "1"),
 +                .define("DEBUG", .when(configuration: .debug)),
 +                .define("NDEBUG", .when(configuration: .release)),
