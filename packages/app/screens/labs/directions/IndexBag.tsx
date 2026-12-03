@@ -1,19 +1,21 @@
 'use client';
+import { lazy, Suspense } from 'react';
 import { Link } from 'solito/link';
-import { productImage, swatchImage } from '@acme/assets/images';
-import { Photo } from '@acme/ui/Photo';
 import { H1, Main, Pressable, Section, Text, View } from '@acme/ui/tw';
-import { useBagStore } from '../../../storefront/bag-store';
 import { bagCopy } from '../../../storefront/copy/bag';
 import { pieceCount } from '../../../storefront/bag-count';
-import { Price, QuantityStepper, directionLinks, useBagQuote, type QuoteAction } from '../../../storefront/parts';
-import { Masthead, action, type, wide } from './index-parts';
+import { Price, useBagQuote, type QuoteAction } from '../../../storefront/parts';
+import { directionLinks } from '../../../storefront/direction-links';
+import { Masthead } from './index-parts';
+import { action, type, wide } from './index-style';
+
+// An empty bag only needs totals and navigation, not the product-photo
+// and quantity-control code for rows. Fetch those once a server quote has lines.
+const IndexBagLines = lazy(() => import('./IndexBagLines').then((m) => ({ default: m.IndexBagLines })));
 
 export function IndexBag({ base, quoteAction }: { base: string; quoteAction: QuoteAction }) {
   const links = directionLinks(base);
   const { quote, pending, hydrated } = useBagQuote(quoteAction);
-  const setQuantity = useBagStore((s) => s.setQuantity);
-  const remove = useBagStore((s) => s.remove);
   const empty = hydrated && !pending && quote.lines.length === 0;
   return (
     <View className="min-h-screen w-full bg-bg">
@@ -30,31 +32,11 @@ export function IndexBag({ base, quoteAction }: { base: string; quoteAction: Quo
             <Link href={links.home}><View className={`${action} self-start`}><Text className="font-sans text-base font-semibold text-on-cta">{bagCopy.emptyAction}</Text></View></Link>
           </View>
         ) : (
-          <View className="border-t border-border">
-            {quote.lines.map((line) => (
-              <View key={line.key} className="flex-row gap-4 border-b border-border py-5">
-                <View className="relative w-24 self-start md:w-32">
-                  <Photo image={productImage(line.product.slug, 'packshot')} alt={line.product.title} className="aspect-[4/5] w-full bg-surface-sunken" sizes="128px" />
-                  <View className="absolute -bottom-2 -right-2 w-10 border-2 border-bg md:w-12">
-                    <Photo image={swatchImage(line.material.id)} alt="" className="aspect-square w-full" sizes="48px" />
-                  </View>
-                </View>
-                <View className="min-w-0 flex-1 gap-2">
-                  <View className="gap-1 md:flex-row md:items-baseline md:justify-between">
-                    <Link href={links.product(line.product.slug)}><Text className={`${wide} text-lg font-semibold`}>{line.product.title}</Text></Link>
-                    <Price money={line.total} className={`${type} text-lg font-medium`} />
-                  </View>
-                  <Text className={`${type} text-base text-text-muted`}>{bagCopy.materialLabel}: {line.material.name}</Text>
-                  <View className="flex-row flex-wrap items-center gap-4 pt-1">
-                    <QuantityStepper quantity={line.quantity} label={line.product.title} onChange={(q) => setQuantity(line.product.slug, line.material.id, q)} />
-                    <Pressable role="button" aria-label={`${bagCopy.remove}: ${line.product.title}`} onPress={() => remove(line.product.slug, line.material.id)} className="min-h-11 justify-center px-1">
-                      <Text className={`${type} text-base underline`}>{bagCopy.remove}</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-            ))}
-          </View>
+          quote.lines.length > 0 ? (
+            <Suspense fallback={<Text aria-live="polite" className={`${type} text-sm text-text-muted`}>{bagCopy.updating}</Text>}>
+              <IndexBagLines lines={quote.lines} links={links} />
+            </Suspense>
+          ) : null
         )}
         <Section aria-label={bagCopy.subtotal} className="gap-3 bg-surface-raised p-6 md:ml-auto md:w-[28rem]">
           <View className="flex-row items-baseline justify-between">

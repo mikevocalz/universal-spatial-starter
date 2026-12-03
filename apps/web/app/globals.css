@@ -8,6 +8,7 @@
 
 @source '../../../packages/ui';
 @source '../../../packages/app/screens';
+@source '../../../packages/app/showroom';
 @source '../../../packages/app/storefront';
 /* The room editor and the panels it hosts (/spaces/[id]). */
 @source '../../../packages/app/spaces';
