@@ -24,11 +24,11 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 | Mobile and web apps, adaptive shell, ATELIER Shop, Spaces, Showroom, Inbox, Account, Search, Bag, Notifications, product pages | Built: 14 live storefront routes on both apps, plus 3 web-only design-direction routes |
 | Starter labs: Showcase, Native, Hybrid (Rive), Game, Immersive (Viro) | Built. On in development, off in production unless `ATELIER_LABS=1` |
 | Camera Lab, Rive, Viro, Quest and PICO variants | Built. Hardware checks are listed in [PLATFORMS.md](docs/PLATFORMS.md) |
-| W4a: Payload v4 and Better Auth on Postgres (Neon outside development) at `/payload-api` | Built: users, sign-in, media and the bag merge |
-| W4b: `@acme/auth` and the account screens (sign in, sign up, forgot and reset password, verify email) on web and native | Built, with the guest bag merged on sign-in |
-| W4c: the Payload admin (`apps/admin-vite`), opt-in staff two-factor, `seed:admin` | Built |
-| W5: products, options, materials, pages and 3D models in Payload; the Shop home and product pages read them | Built, with `seed:content` |
-| M0 to M4: Medusa (`apps/medusa`), the Medusa to Payload product sync, one sign-in, the two admins linked, and the commerce setup (parcel and white-glove delivery slots, Stripe Tax, promotions, returns, quotes, material samples) | Built. See [ADR 0012](docs/adr/0012-medusa-backend.md) and the [merchant guide](docs/MERCHANT-GUIDE.md) |
+| Payload v4 and Better Auth on Postgres (Neon outside development) at `/payload-api` | Built: users, sign-in, media and the bag merge |
+| `@acme/auth` and the account screens (sign in, sign up, forgot and reset password, verify email) on web and native | Built, with the guest bag merged on sign-in |
+| The Payload admin (`apps/admin-vite`), opt-in staff two-factor, `seed:admin` | Built |
+| Products, options, materials, pages and 3D models in Payload; the Shop home and product pages read them | Built, with `seed:content` |
+| Medusa (`apps/medusa`), the Medusa to Payload product sync, one sign-in, the two admins linked, and the commerce setup (parcel and white-glove delivery slots, Stripe Tax, promotions, returns, quotes, material samples) | Built. See [ADR 0012](docs/adr/0012-medusa-backend.md) and the [merchant guide](docs/MERCHANT-GUIDE.md) |
 | Sentry crash reporting, tracing and release monitoring (`packages/observability`) on web, server and native | Built. See [docs/observability/sentry.md](docs/observability/sentry.md) |
 | Stripe checkout (#63), Studio+ with RevenueCat (#64, #70), PostHog (#69) | Planned, in open pull requests |
 

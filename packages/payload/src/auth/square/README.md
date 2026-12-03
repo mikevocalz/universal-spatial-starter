@@ -123,7 +123,10 @@ The starter's existing Payload-backed Better Auth configuration now mounts
 these plugins only with `SQUARE_ENABLED=true` and complete Sandbox settings.
 Because the starter has no Better Auth organization schema, its host-owned
 private organization and membership tables are an explicit authority, not
-the user's global Payload role. See [host integration evidence](../../../../../docs/evidence/SQUARE-AUTH/HOST.md).
+the user's global Payload role. The host is off by default
+(`SQUARE_ENABLED=false`) and accepts Sandbox only; its private schema comes
+from `pnpm --filter @acme/payload migrate:square-host`, run separately on a
+migration-owner connection.
 Independent verification, Sandbox credentials and activation remain gated.
 
 ### Browser client
@@ -184,7 +187,19 @@ POS devices are not provided by this auth plugin.
   keys until credentials are re-encrypted or renewed; new writes use active key.
 - Postgres advisory and row locks serialize refresh/connect/disconnect.
   Signed revocation events have durable deduplication and timestamp guards;
-  older revocations do not clear a newer grant.
+  older revocations do not clear a newer grant. The authorization timestamp
+  is captured when the approved callback begins exchange, before verification;
+  the original consent-start timestamp is persisted separately in
+  consent_intent_at to order overlapping flows. The idempotent schema upgrade
+  backfills legacy rows from authorized_at. A confirmed disconnect advances
+  the intent watermark, blocking callbacks that consumed state before it.
+  Synchronize host and PostgreSQL clocks; apply the private schema migration
+  before enabling the updated plugin.
+- The PostgreSQL store can revoke a full grant by locked merchant metadata
+  even when an old encryption key is unavailable. Provider errors retain
+  ciphertext and the retry path. A confirmed disconnect clears pending grants.
+  Status distinguishes the full grant from the access-token status; inactive
+  grants return no current scopes, permitting reduced-scope consent.
 - If exchange succeeds but storage fails, do not automatically revoke the entire
   merchant grant (it may belong to an existing authorized tenant). Return
   failure, alert securely and require a fresh authorization/reconciliation.
@@ -209,6 +224,7 @@ review before enabling production.
 The [dedicated CI run](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46589797714)
 passed 27 Square tests with no skips, including isolation, concurrency, rollback
 and revocation against a disposable PostgreSQL database. The provider fixtures
-are mocked: Square Sandbox and host mount verification are still outstanding.
+are mocked. The merged base commit `d4876ef` later passed 32/32 dedicated PostgreSQL and host
+checks and 23/23 standalone checks ([CI run](https://github.com/mikevocalz/universal-spatial-starter/actions/runs/46691871084)). These are historical results, not evidence for subsequent commits. Real Square Sandbox validation remains outstanding (issue #110).
 
 A failed revoke request (including general 401, 403 or 404) does not confirm grant removal. Retain credentials for a retry; only confirmed successful revocation or a verified full-grant webhook clears them. Webhook revocation ordering uses the provider's `data.object.revocation.revoked_at`, not delivery creation time. See [Square RevokeToken](https://developer.squareup.com/reference/square/o-auth/revoke-token) and [revocation webhook](https://developer.squareup.com/reference/square/o-auth-api/webhooks/oauth.authorization.revoked).

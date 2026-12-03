@@ -1,15 +1,14 @@
-// M5 done-when (Prompt 3): the storefront's own code, packages/commerce and
+// The storefront's own code, packages/commerce and
 // packages/app's product page model, driven against a real Medusa
 // (medusaIntegrationTestRunner on a throwaway Postgres database) and a real
 // Payload (packages/payload's sync-server.ts over HTTP). No mocks of either,
 // and no Redis: Medusa runs its in-memory event bus and default locking.
 //
 // A guest and a signed-in customer each buy through the Store API with the
-// system payment provider; the failed payment uses M4's test-only provider,
+// system payment provider; the failed payment uses the test-only provider,
 // pp_decline_decline (src/modules/test-decline-payment). The Stripe legs, the
 // Payment Element and PaymentSheet confirming a real PaymentIntent, are NOT
-// VERIFIED here: they need the owner's Stripe test key
-// (docs/evidence/M5/DECISIONS.md).
+// VERIFIED here: they need the owner's Stripe test key.
 //
 // Better Auth is stood in for by a JWKS served from this process, as in
 // identity.spec.ts; its tokens have the shape Better Auth's jwt plugin issues.

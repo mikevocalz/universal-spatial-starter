@@ -81,6 +81,8 @@ export const checkoutCopy = {
   confirmedBody: (email: string) => `A confirmation is on its way to ${email}.`,
   confirmedDelivery: 'Delivery',
   confirmedItems: 'In this order',
+  confirmedFor: (material: string, piece: string) => `${material}, for your ${piece}`,
+  confirmedNextHeading: 'What happens next',
   confirmedOrders: 'See your orders',
   confirmedShop: 'Back to the shop',
   paymentReturnFailed: 'The order was not placed after your bank confirmed the payment. Your bag is kept; open checkout to try again, or ask customer care.',

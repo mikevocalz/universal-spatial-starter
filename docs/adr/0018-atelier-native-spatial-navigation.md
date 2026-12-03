@@ -4,7 +4,7 @@ Date: 2026-11-30
 
 ## Decision
 
-This supersedes points 1 and 4 of [ADR 0003](0003-right-side-rail-per-platform.md) only as described below. The native modules and the physical-left drawer remain; see [ADR 0004](0004-expo-module-or-nitro-per-seam.md) and the original [owner decisions](../evidence/PR0/DECISIONS.md).
+This supersedes points 1 and 4 of [ADR 0003](0003-right-side-rail-per-platform.md) only as described below. The native modules and the physical-left drawer remain; see [ADR 0004](0004-expo-module-or-nitro-per-seam.md).
 
 1. **The target on iPhone Duo is one system navigator:** the system's right rail when closed or unfolded landscape; native bottom tabs in unfolded portrait when the system places them there. Partially open and multitasking are observation cases, not inferred from width. **NOT VERIFIED:** the app still uses its existing SwiftUI rail on the Duo. The pure policy can represent verified system ownership, but no app caller selects it. Do not enable ownership until on-screen proof shows all destinations, the toolbar and the left drawer with no overlapping rail. A preferred edge is not a rendered control.
 2. **Every app-owned foldable or tablet rail puts Menu at its foot.** Keep 20 pt/dp above the safe bottom and 40 pt/dp between the primary group and Menu. Ordinary phones use native bottom tabs. The headset fallback stays unchanged. The [browser storefront contract](../design/ATELIER-WEBSITE.md) supersedes the old web rail and tab layout; it does not change native placement. **automated:** placement and layout tests establish the rule and geometry math; device spacing and interaction remain **NOT VERIFIED**.

@@ -20,7 +20,7 @@ const EVENT_BATCH = 4
 // Defaults where this bus departs from the Redis bus (attempts: 1 there):
 // a failing subscriber runs three times with exponential backoff, and an
 // event that still fails goes to the dead-letter queue instead of vanishing.
-// docs/evidence/NOREDIS/DECISIONS.md, decision N6.
+// A subscriber that is not safe to re-run gets `attempts: 1` on its emit.
 const DEFAULT_JOB_OPTIONS: EmitJobOptions = { attempts: 3, backoff: { type: "exponential", delay: 2000 } }
 
 /**

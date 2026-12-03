@@ -1,4 +1,4 @@
-// Makes or promotes a staff account (docs/evidence/W4/DECISIONS.md C4). No
+// Makes or promotes a staff account (docs/BACKEND.md, "Run it locally"). No
 // sign-up ever becomes staff (A5); this is the bootstrap path an operator
 // runs against a database they own, through `pnpm --filter @acme/payload
 // seed:admin` (src/seed/cli.ts).

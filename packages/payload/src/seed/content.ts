@@ -268,6 +268,24 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
     created.pages++;
   }
 
+  // A Home page whose product rail lost its pieces (an editor removed a block
+  // above it, so the stored relations point at the wrong row) gets the six
+  // lead products back. Only an empty rail is filled; a curated one is kept.
+  const home = leadsReady ? await findOne('pages', 'slug', 'home') : undefined;
+  if (home && Array.isArray(home.layout)) {
+    const layout = home.layout as Record<string, unknown>[];
+    const rail = layout.find((block) => block.blockType === 'productRail');
+    if (rail && (!Array.isArray(rail.products) || rail.products.length === 0)) {
+      await payload.update({
+        collection: 'pages' as never,
+        id: home.id as Id,
+        data: { layout: layout.map((block) => (block === rail ? { ...block, products: [...LEAD].flatMap((slug) => productIds.get(slug) ?? []) } : block)), _status: 'published' } as never,
+        overrideAccess: true,
+      });
+      created.pages++;
+    }
+  }
+
   // The 404's words (apps/web app/not-found.tsx reads this page; copy/not-found.ts is its offline fallback).
   if (!(await findOne('pages', 'slug', 'not-found'))) {
     const second = notFoundCopy.secondary;

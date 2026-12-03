@@ -1,7 +1,7 @@
-// Ported from NYC-MON packages/payload/src/admin/console/__tests__/
-// modelUpload.test.ts (vitest) to node:test. Same cases; the Mon species
-// target becomes a model title, the console roles become ATELIER's
-// MODEL_EDITORS, and the routes move under /payload-api/spatial-models.
+// The staged model upload end to end: the chunk plan, the signed upload
+// token, chunk checks, uploadModelInChunks against a fake fetch, and the
+// endpoints under /payload-api/spatial-models/uploads with their role and
+// file rules.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it, mock } from 'node:test';
 import type { PayloadRequest } from 'payload';

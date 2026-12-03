@@ -16,7 +16,7 @@ import { STORE } from "./seed"
 export const SAMPLES = {
   handle: "material-samples",
   title: "Material samples",
-  /** $5.00 in Medusa's main unit (docs/evidence/M4/DECISIONS.md). */
+  /** $5.00 in Medusa's main unit. */
   amount: 5,
   typeValue: "Material sample",
 } as const
