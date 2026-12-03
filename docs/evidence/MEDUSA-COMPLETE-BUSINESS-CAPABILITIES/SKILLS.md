@@ -1,6 +1,6 @@
 # Modular business capabilities and industry templates
 
-Status: implementation draft; the consultation access slice is implemented. The release scope is still open. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96; merged foundations must not be treated as completion.
+Status: implementation draft. The capability registry, server gates, route guards, database claim and docs are implemented (see the implementation ledger below). Release gates that need devices, browsers or a second live stack are still open. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Feature registry and business configuration in existing Payload config and shared app navigation. Scope capability evaluation on server to the owning business and deployment; deny disabled routes and writes, not just hidden menu items. Add migrations, provisioning/seed paths and theme/schema configuration; preserve ATELIER as furniture demo. Cover restaurant, furniture, apparel, grocery, education, services, wholesale and digital stores; optional modules may be independently enabled subject to prerequisites.
@@ -15,18 +15,42 @@ Provision two distinctly configured businesses; prove API and navigation isolati
 - Require unit, real PostgreSQL integration, typecheck, lint, build, checkout/identity regression and relevant browser/native acceptance. No continue-on-error, skipped gates or invented evidence. Verify main compatibility and resolve review threads before ready-for-review.
 
 ## Skill ledger — scope authoring only
-- Read `skills/mattpocock/engineering/codebase-design/SKILL.md` for seams and real callers; scope above names ownership and acceptance through interfaces.
-- Read `skills/mattpocock/engineering/domain-modeling/SKILL.md` for authority and domain constraints; scope names distinct business concepts and invariants. No glossary changes yet.
-- Read `skills/expo/expo-ui/SKILL.md` and canonical `docs/spec/prompts/SKILLS.md` for shared/native design requirements. No UI changes yet.
+- Read `internal/skills/mattpocock/engineering/codebase-design/SKILL.md` for seams and real callers; scope above names ownership and acceptance through interfaces.
+- Read `internal/skills/mattpocock/engineering/domain-modeling/SKILL.md` for authority and domain constraints; scope names distinct business concepts and invariants. No glossary changes yet.
+- Read `internal/skills/expo/expo-ui/SKILL.md` and canonical `docs/spec/prompts/SKILLS.md` for shared/native design requirements. No UI changes yet.
 - Installed Payload skill, provider docs, Web Designer Pro, Impeccable and runtime/device validation: pending implementation, not claimed loaded or run.
 
-## Deployment profile and consultation access
+## Implementation ledger (this pass)
 
-- `codebase-design` · `skills/mattpocock/engineering/codebase-design/SKILL.md` · `readDeploymentBusiness` supplies the same startup policy to the capability endpoint and existing consultation collection.
-- `domain-modeling` · `skills/mattpocock/engineering/domain-modeling/SKILL.md` · recorded the distinction between a deployment's business profile and database-level tenant isolation in `docs/ENVIRONMENT.md`.
-- `payload` · `packages/payload/node_modules/payload/skills/payload/SKILL.md` (pinned 4.0.0-beta.12; initially inspected from its tarball) · exercised the built configuration, including Payload’s base-access wrapper and five custom handlers. The collection schema is unchanged.
-- Medusa official documentation · [Publishable API Keys with Sales Channels](https://docs.medusajs.com/resources/commerce-modules/sales-channel/publishable-api-keys) · sales channel scope is not a shared-database tenant isolation boundary; no provider or Medusa module was added.
-- `expo-ui` · `skills/expo/expo-ui/SKILL.md` · loaded before checking the shared navigation seams. No native or web UI was changed in this slice.
-- `no-ai-slop` · `skills/no-ai-slop/SKILL.md` · reviewed the operator notes for accurate configuration, limitations, and recovery. No simulator, browser, or UI-design skill validation claimed.
+Skills and sources read for this pass:
 
-Verification: Payload package lint and typecheck passed. Four focused tests verify the default furniture preset, a separate restaurant profile, invalid configuration, and denial of all registered consultation operations on a disabled deployment. The latter runs the built Payload configuration without a database or external provider. Provisioning, database isolation, enabled-path end-to-end behavior, and web/native navigation remain unmet release gates.
+- `codebase-design` · `internal/skills/mattpocock/engineering/codebase-design/SKILL.md` · one deep module: `resolveBusinessProfile(settings)` in `packages/app/business/capabilities.ts` (imports nothing) is the only way a profile is made; Payload, Next, Metro and the navigation registry call it instead of reading flags themselves. Dependencies are passed in (`claimDeployment(store, business, now)`), so the claim is tested with an in-memory store and with Postgres.
+- `domain-modeling` · `internal/skills/mattpocock/engineering/domain-modeling/SKILL.md` · business = deployment, module, industry template and prerequisite are the terms used in code and in `docs/BUSINESS-PROFILES.md`.
+- `expo-router` · `internal/skills/expo/expo-router/SKILL.md`, plus the published `expo-router` 58.0.34 type declarations for `NativeTabs.Trigger hidden` and `Stack.Protected guard` (read from the npm tarball, since the local install is blocked).
+- `payload` · the `skills/payload/SKILL.md`, `ACCESS-CONTROL` and `ENDPOINTS` references inside the published `payload` 4.0.0-beta.12 npm tarball · Local API defaults to `overrideAccess: false`; `payload.kv` is the KV store already migrated as `payload_kv`, so no new migration was needed.
+- `no-ai-slop` · `internal/skills/no-ai-slop/SKILL.md` · edited the operator doc and error messages.
+- `engineering:code-review` run on the diff before pushing; it found an empty footer heading for businesses with no services links (fixed, with a test).
+- Not loaded or run: Margelo react-native-skills (no native module or native code was added; only Expo Router JS), `engineering:testing-strategy`, `design:ux-copy` and `design:accessibility-review` (no new screen or copy; disabled controls are removed from the tree, not visually hidden, so no orphaned focus targets), Web Designer Pro, Impeccable, Callstack native testing.
+
+### Acceptance checklist
+
+Done and verified locally:
+
+- Registry, eight industry templates, prerequisites (`consultations` needs `inbox`, `membership` needs `spaces`) and fail-closed parsing: `node --test packages/app/business/capabilities.test.ts` (5 pass).
+- Navigation for two distinct businesses (furniture vs restaurant): tabs, rail, drawer, header actions, website menu and footer drop disabled modules; native guarded screens listed per stack; nested screens must share their parent's module: `registry.test.ts` and `web-site-model.test.ts` (18 pass).
+- Database ownership claim (claimed, confirmed, industry change, mismatch refused, malformed marker, race): `node --test packages/payload/src/business/claim.test.ts` (6 pass).
+- Every web module route has its `requireBusinessModule` guard: `apps/web/lib/business-routes.test.ts` (2 pass, run on a copy because the local install is blocked).
+
+Built, verified only in CI (local `pnpm install` is blocked, see below):
+
+- Restaurant deployment's built Payload config: disabled collections deny read/create/update/delete/readVersions even for an admin, their custom endpoints and `/exports/piece` answer 404, enabled collections keep their rules, and `/business-capabilities` ignores request headers (`packages/payload/src/__tests__/business-capabilities.test.ts`).
+- Real Postgres: `onInit` claims the database, a second business is refused with the marker unchanged, and `payload-kv` is not exposed over REST (`integration.test.ts`).
+- Typecheck, lint, jest native, web build and furniture checkout regressions.
+
+Remaining:
+
+- Browser and device evidence of enabled/disabled routes on web, iOS and Android (needs a running stack and simulators; not run).
+- Two live stacks side by side, end to end; the documented two-database provisioning was not executed here.
+- Per-business theme, brand and copy; Medusa-side ownership marker and per-module store API gates; seed catalogs for industries other than furniture; industry-specific modules.
+
+Blocked locally: `pnpm install` cannot fetch two git-hosted dependencies (codeload.github.com answers 403 through the sandbox proxy), so full typecheck, lint, jest and Payload tests run only in CI.
