@@ -18,6 +18,7 @@ import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROU
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
+import { SchedulingEvents } from './collections/SchedulingEvents.ts';
 import { Conversations } from './collections/Conversations.ts';
 import { Entitlements } from './collections/Entitlements.ts';
 import { pieceExportEndpoint } from './exports/endpoints.ts';
@@ -132,6 +133,8 @@ export default buildConfig({
     Messages,
     Quotes,
     ConsultationSlots,
+    // #107: the appointment outbox the messaging lane reads.
+    SchedulingEvents,
     PushTokens,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
