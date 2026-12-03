@@ -26,7 +26,7 @@ No layer talks to a real Stripe, RevenueCat, PostHog or Sentry account. Provider
 | Swift | The native navigation module | `apps/mobile/modules/native-navigation` | `swift test --package-path apps/mobile/modules/native-navigation` | `swift-native-navigation` (Ubuntu, Swift toolchain, no Xcode) | A Swift toolchain |
 | Playwright, theme | Scheme scoping in headless Chromium | [scheme-scope.test.ts](../../packages/theme/scheme-scope.test.ts) | `pnpm --filter @acme/theme test` | `ci` (installs Chromium first) | `pnpm exec playwright install chromium` |
 | Playwright, Storybook | Stories in Vitest browser mode with `@vitest/browser-playwright` | [vitest.config.ts](../../apps/storybook/vitest.config.ts) | `pnpm --filter storybook test` | none | Chromium |
-| Playwright, manual | Motion, Lighthouse and screenshots of the design directions | [verify-motion-browser.mjs](../../tooling/verify-motion-browser.mjs), [lighthouse-directions.mjs](../../tooling/lighthouse-directions.mjs), [shoot-directions.mjs](../../tooling/shoot-directions.mjs) | `node tooling/<script>.mjs` | none | A running web build, Chromium |
+| Playwright, manual | Motion: one animation loop, reduced motion, Lenis scrolling | [verify-motion-browser.mjs](../../tooling/verify-motion-browser.mjs) | `node tooling/verify-motion-browser.mjs --storybook <url> [--web <url>]` | none | A served Storybook build (and optionally a running web build), Chromium |
 | Devices and stores | Sandbox purchases, restore, crash reporting, analytics consent, XR | [docs/TESTING.md](../TESTING.md), [TEST-MODE.md](TEST-MODE.md) | by hand | none | Real devices, sandbox testers, provider test projects |
 
 ## What covers each provider

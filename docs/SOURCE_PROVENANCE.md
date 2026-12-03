@@ -192,7 +192,7 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 
 ## Plainsawn motif
 
-The files in `packages/assets/motif/` are new work authored for ATELIER on 2026-12-02, not taken from any image or pack. The geometry comes from a seeded p5.js 1.7.0 sketch written for this repo and run headless outside it, from the Anthropic `algorithmic-art` skill's template (`skills/anthropic/algorithmic-art`); no p5 runtime ships. Seeds, parameters and method: `docs/design/MOTIF.md`. `node tooling/build-motif.mjs` paints the PNGs from the masters with sharp (from `apps/web`) and the theme tokens.
+The files in `packages/assets/motif/` are new work authored for ATELIER on 2026-12-02, not taken from any image or pack. The geometry comes from a seeded p5.js 1.7.0 sketch written for this repo and run headless outside it, from the Anthropic `algorithmic-art` skill's template (https://github.com/anthropics/skills, commit `6e83444`); no p5 runtime ships. Seeds, parameters and method: `docs/design/MOTIF.md`. `node internal/tooling/build-motif.mjs` paints the PNGs from the masters with sharp (from `apps/web`) and the theme tokens.
 
 | File (`packages/assets/`) | Size | Built from | Colour |
 | --- | --- | --- | --- |
@@ -220,4 +220,4 @@ The files in `packages/assets/motif/` are new work authored for ATELIER on 2026-
 | `ArchivoExpanded-Variable.ttf`, `.woff2` | Same source file | SIL OFL 1.1 | ttf `60a54e4c…58aa`, woff2 `df73f25c…dfee` |
 | `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it since W1 | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
 
-`tooling/cut-archivo.py` makes both Archivo faces with fontTools: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed in W1.
+Both Archivo faces were cut with fontTools, by a script kept with the build-process material under `internal/tooling/`: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed in W1.

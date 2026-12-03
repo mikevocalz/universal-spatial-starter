@@ -9,9 +9,9 @@
 - Skills are read, then applied, then **evidenced**: each skill named for a PR has a line in `docs/evidence/<PR>/SKILLS.md` → `skill · loaded from · applied to files/symbols · artifact produced`.
 - Skill outputs live in sensible docs per PR (`docs/design/`, `docs/evidence/`, `docs/api/`), never as dozens of root-level generated markdown files.
 
-- **Vendored packs (ATELIER W0).** The packs in [`skills/`](../../../../skills/README.md) load by path from this checkout, for example `skills/margelo/build-nitro-modules/SKILL.md`. Each has its upstream licence and a `SOURCE.md` (repo, commit, date). A pack listed in `skills/README.md` under "Not vendored" loads from its upstream link, and the ledger says so.
+- **Vendored packs (ATELIER W0).** The packs in [`internal/skills/`](../../../skills/README.md) load by path from this checkout, for example `internal/skills/margelo/build-nitro-modules/SKILL.md`. Each has its upstream licence and a `SOURCE.md` (repo, commit, date). A pack listed in `internal/skills/README.md` under "Not vendored" loads from its upstream link, and the ledger says so.
 
-Install shorthand used below: **`skills`** = `npx skills add <repo>` (any agent); **`plugin`** = Claude Code `/plugin marketplace add <repo>` then `/plugin install <name>@<marketplace>`; **`bundle`** = session plugin bundle (Claude chat / Cowork); **`read`** = read `SKILL.md` from the linked path; **`vendored`** = read `SKILL.md` from `skills/` in this repo.
+Install shorthand used below: **`skills`** = `npx skills add <repo>` (any agent); **`plugin`** = Claude Code `/plugin marketplace add <repo>` then `/plugin install <name>@<marketplace>`; **`bundle`** = session plugin bundle (Claude chat / Cowork); **`read`** = read `SKILL.md` from the linked path; **`vendored`** = read `SKILL.md` from `internal/skills/` in this repo.
 
 ---
 
@@ -160,7 +160,7 @@ Figma (`figma:*` bundle; Figma MCP server: https://help.figma.com/hc/en-us/artic
 | Skill | Link | Owner | Required output |
 |---|---|---|---|
 | Matt Pocock skills (TypeScript) | https://github.com/mattpocock/skills | E12 | Discriminated unions, type tests, library ergonomics review |
-| Argent `agent-device` | https://github.com/callstackincubator/agent-device (the earlier `github.com/Argent/agent-device` link returns 404); vendored at `skills/agent-device/SKILL.md` | E20, E16, E17, D10 | Repeatable device flows, screenshots/video/logs as evidence |
+| Argent `agent-device` | https://github.com/callstackincubator/agent-device (the earlier `github.com/Argent/agent-device` link returns 404); vendored at `internal/skills/agent-device/SKILL.md` | E20, E16, E17, D10 | Repeatable device flows, screenshots/video/logs as evidence |
 | Impeccable | https://github.com/pbakaus/impeccable | D1, D6 | Design-quality pass per screen |
 | marketingskills (Corey Haines) | https://github.com/coreyhaines31/marketingskills | E19 | README/demo positioning copy **only** |
 | Next.js official upgrade codemods | https://nextjs.org/docs/app/guides/upgrading | E11 | `@next/codemod` run log in `UPGRADE_MATRIX.md` |
@@ -213,7 +213,7 @@ Stored in the starter repo under `.claude/skills/` (and mirrored for other agent
 
 ## M. ATELIER skills (master prompt v2 §3)
 
-Merged 2026-11-28 in W0. For ATELIER PRs (W0–W9) these tables say which skill runs and what it must produce; §A–§K stay in force for the starter lanes they name. Every artifact goes in the ledger format of §L, at `docs/evidence/<PR>/SKILLS.md`. Where a `design:*` or `engineering:*` skill is not callable, produce its artifact by hand to the same structure and write "run manually" in the ledger. "Loaded from" is the path an agent reads in this checkout; `skills/README.md` gives the commit and licence of each.
+Merged 2026-11-28 in W0. For ATELIER PRs (W0–W9) these tables say which skill runs and what it must produce; §A–§K stay in force for the starter lanes they name. Every artifact goes in the ledger format of §L, at `docs/evidence/<PR>/SKILLS.md`. Where a `design:*` or `engineering:*` skill is not callable, produce its artifact by hand to the same structure and write "run manually" in the ledger. "Loaded from" is the path an agent reads in this checkout; `internal/skills/README.md` gives the commit and licence of each.
 
 ### M.A UX and design sequence (in this order, per screen)
 
@@ -235,19 +235,19 @@ Mobbin queries, one set per screen: furniture storefront home · product detail 
 
 | Skill | Source | Loaded from | Output it must produce |
 |---|---|---|---|
-| Margelo `build-nitro-modules` | https://github.com/margelo/react-native-skills/tree/main/skills | `skills/margelo/build-nitro-modules/SKILL.md` | Any C++ is a Nitro HybridObject; Nitrogen output committed before Swift or Kotlin. Per-file conformance notes in the PR. |
+| Margelo `build-nitro-modules` | https://github.com/margelo/react-native-skills/tree/main/skills | `internal/skills/margelo/build-nitro-modules/SKILL.md` | Any C++ is a Nitro HybridObject; Nitrogen output committed before Swift or Kotlin. Per-file conformance notes in the PR. |
 | Margelo `api-design`, `cpp`, `swift`, `kotlin`, `react-native-vision-camera`, `react-native-vision-camera-realtime` | https://github.com/margelo/react-native-skills/tree/main/skills | upstream (`npx skills add margelo/react-native-skills`); not vendored, no licence | Governs every line of native code and every public API. Per-file conformance notes in the PR. |
-| `react-native-nitro-fetch` | https://github.com/margelo/react-native-nitro-fetch | `skills/react-native-nitro-fetch/SKILL.md` | Prefetch plan for catalog and 3D assets; cold-start trace |
-| Expo `expo-overview`, `expo-router`, `expo-native-ui`, `expo-animation`, `expo-module`, `expo-ui` (SwiftUI reference at `expo-ui/references/swift-ui.md`), `expo-upgrade` | https://github.com/expo/skills | `skills/expo/<skill>/SKILL.md` | Native tabs shell, SwiftUI and Compose hosts, the "Expo Module or Nitro" decision per native seam ([ADR 0004](../../../../docs/adr/0004-expo-module-or-nitro-per-seam.md)). §3 B's `expo-ui-swift-ui` and `upgrading-expo` are `expo-ui` and `expo-upgrade` upstream today. |
-| Software Mansion skills | https://github.com/software-mansion-labs/skills/tree/main/skills | `skills/software-mansion/react-native-best-practices/SKILL.md` and its `references/{animations,gestures,multithreading}/SKILL.md` | Reanimated, Gesture Handler and Worklets usage checked against installed types |
-| `gesture-handler-3-migration` | https://github.com/software-mansion/react-native-gesture-handler | `skills/gesture-handler-3-migration/SKILL.md` | Hook-based RNGH 3 gestures for drawer, swatches and configurator |
-| `swiftui-iphone-duo` | https://github.com/FloWritesCode/fwc-swiftui-skills | `skills/swiftui-iphone-duo/SKILL.md` | Hinge-safe layout notes for the Apple rail |
-| `mikevocalz-foldable-layouts` | https://github.com/mikevocalz/universal-spatial-starter (via NYC-MON `skills/`) | `skills/mikevocalz-foldable-layouts/SKILL.md` | Posture, dual-screen, tablet and inspector rules applied to the shell |
-| Callstack `react-native-best-practices` | https://github.com/callstackincubator/agent-skills | `skills/callstack-react-native-best-practices/SKILL.md` | Before and after numbers mapped to FPS and TTI |
-| Callstack `react-native-testing` | https://github.com/callstack/react-native-testing-library | `skills/callstack-react-native-testing/SKILL.md` | Interaction tests for bag, checkout and navigation |
-| Callstack `create-react-native-library` | https://github.com/callstackincubator/agent-skills | `skills/callstack-create-react-native-library/SKILL.md` | Scaffold only for a new publishable package |
-| `agent-device` | https://github.com/callstackincubator/agent-device | `skills/agent-device/SKILL.md` | Scripted device gestures and screenshots as evidence |
-| `vercel-react-native-skills` | https://github.com/vercel-labs/agent-skills | `skills/vercel-react-native-skills/SKILL.md` | Animation and monorepo native-dependency rules applied in the performance pass |
+| `react-native-nitro-fetch` | https://github.com/margelo/react-native-nitro-fetch | `internal/skills/react-native-nitro-fetch/SKILL.md` | Prefetch plan for catalog and 3D assets; cold-start trace |
+| Expo `expo-overview`, `expo-router`, `expo-native-ui`, `expo-animation`, `expo-module`, `expo-ui` (SwiftUI reference at `expo-ui/references/swift-ui.md`), `expo-upgrade` | https://github.com/expo/skills | `internal/skills/expo/<skill>/SKILL.md` | Native tabs shell, SwiftUI and Compose hosts, the "Expo Module or Nitro" decision per native seam ([ADR 0004](../../../../docs/adr/0004-expo-module-or-nitro-per-seam.md)). §3 B's `expo-ui-swift-ui` and `upgrading-expo` are `expo-ui` and `expo-upgrade` upstream today. |
+| Software Mansion skills | https://github.com/software-mansion-labs/skills/tree/main/skills | `internal/skills/software-mansion/react-native-best-practices/SKILL.md` and its `references/{animations,gestures,multithreading}/SKILL.md` | Reanimated, Gesture Handler and Worklets usage checked against installed types |
+| `gesture-handler-3-migration` | https://github.com/software-mansion/react-native-gesture-handler | `internal/skills/gesture-handler-3-migration/SKILL.md` | Hook-based RNGH 3 gestures for drawer, swatches and configurator |
+| `swiftui-iphone-duo` | https://github.com/FloWritesCode/fwc-swiftui-skills | `internal/skills/swiftui-iphone-duo/SKILL.md` | Hinge-safe layout notes for the Apple rail |
+| `mikevocalz-foldable-layouts` | https://github.com/mikevocalz/universal-spatial-starter (via NYC-MON `internal/skills/`) | `internal/skills/mikevocalz-foldable-layouts/SKILL.md` | Posture, dual-screen, tablet and inspector rules applied to the shell |
+| Callstack `react-native-best-practices` | https://github.com/callstackincubator/agent-skills | `internal/skills/callstack-react-native-best-practices/SKILL.md` | Before and after numbers mapped to FPS and TTI |
+| Callstack `react-native-testing` | https://github.com/callstack/react-native-testing-library | `internal/skills/callstack-react-native-testing/SKILL.md` | Interaction tests for bag, checkout and navigation |
+| Callstack `create-react-native-library` | https://github.com/callstackincubator/agent-skills | `internal/skills/callstack-create-react-native-library/SKILL.md` | Scaffold only for a new publishable package |
+| `agent-device` | https://github.com/callstackincubator/agent-device | `internal/skills/agent-device/SKILL.md` | Scripted device gestures and screenshots as evidence |
+| `vercel-react-native-skills` | https://github.com/vercel-labs/agent-skills | `internal/skills/vercel-react-native-skills/SKILL.md` | Animation and monorepo native-dependency rules applied in the performance pass |
 
 ### M.C Payload, auth and commerce skills
 
@@ -257,42 +257,42 @@ Mobbin queries, one set per screen: furniture storefront home · product detail 
 | Payload ecommerce template | https://github.com/payloadcms/payload/tree/main/templates/ecommerce (read at `9402c41`) | upstream | The structural guide for W5 and W6. The adopt / change / reject table is `docs/evidence/PR0/AUDIT.md` item 7. |
 | Payload ecommerce plugin docs | https://payloadcms.com/docs/v4/ecommerce/overview.md · https://payloadcms.com/docs/v4/ecommerce/plugin.md · https://payloadcms.com/docs/v4/ecommerce/payments.md | upstream | Plugin config cited option by option |
 | `@delmaredigital/payload-better-auth` docs | https://delmaredigital.github.io/payload-better-auth/ · https://github.com/delmaredigital/payload-better-auth | upstream | Auth wiring cited against the installed package |
-| `mattpocock/skills` | https://github.com/mattpocock/skills | `skills/mattpocock/engineering/domain-modeling/SKILL.md`, `codebase-design/SKILL.md` | Type-level API and domain model review for commerce types |
+| `mattpocock/skills` | https://github.com/mattpocock/skills | `internal/skills/mattpocock/engineering/domain-modeling/SKILL.md`, `codebase-design/SKILL.md` | Type-level API and domain model review for commerce types |
 
 ### M.D three.js and XR skills
 
 | Skill | Source | Loaded from | Output it must produce |
 |---|---|---|---|
-| `three-best-practices` | https://github.com/emalorenzo/three-agent-skills | `skills/three-agent-skills/three-best-practices/SKILL.md` | WebGPU, TSL, instancing and memory rules applied to configurator and showroom. `r3f-best-practices` ships with the pack and stays unused. |
-| `threejs-*` (fundamentals, geometry, materials, textures, lighting, shaders, animation, interaction, loaders, postprocessing) | https://github.com/CloudAI-X/threejs-skills | `skills/threejs-skills/threejs-<topic>/SKILL.md` | Material-swap and lighting notes for the fabric and finish configurator |
-| `threejs-gltf-loading`, `performance-optimization`, `camera-systems` | https://github.com/gamedev-skills/awesome-gamedev-agent-skills | `skills/awesome-gamedev/<skill>/SKILL.md` | GLB loading budget and orbit-camera spec |
+| `three-best-practices` | https://github.com/emalorenzo/three-agent-skills | `internal/skills/three-agent-skills/three-best-practices/SKILL.md` | WebGPU, TSL, instancing and memory rules applied to configurator and showroom. `r3f-best-practices` ships with the pack and stays unused. |
+| `threejs-*` (fundamentals, geometry, materials, textures, lighting, shaders, animation, interaction, loaders, postprocessing) | https://github.com/CloudAI-X/threejs-skills | `internal/skills/threejs-skills/threejs-<topic>/SKILL.md` | Material-swap and lighting notes for the fabric and finish configurator |
+| `threejs-gltf-loading`, `performance-optimization`, `camera-systems` | https://github.com/gamedev-skills/awesome-gamedev-agent-skills | `internal/skills/awesome-gamedev/<skill>/SKILL.md` | GLB loading budget and orbit-camera spec |
 | `viroreact-premium-spatial-design`, `-spatial-layout-system`, `-scene-composition`, `-comfort-safety-privacy`, `-device-quality-profiles`, `-enterprise-xr-polish`, `-prompt-patterns` | ReactVision ViroReact skill pack (bundle; no public repo, see §E), engine source https://github.com/ReactVision/viro | bundle; not vendored | Placement sheet, consent and tracking-loss flow, per-device budget table for AR placement and showroom |
-| `blender-skills` | https://github.com/arjun988/blender-skills | `skills/blender-skills/blender-director/SKILL.md` | Furniture GLB production notes: LODs, UVs, material slots named for swatches |
+| `blender-skills` | https://github.com/arjun988/blender-skills | `internal/skills/blender-skills/blender-director/SKILL.md` | Furniture GLB production notes: LODs, UVs, material slots named for swatches |
 
 ### M.E Design craft, hygiene and orchestration
 
 | Skill | Source | Loaded from | Output it must produce |
 |---|---|---|---|
 | `atelier-designer-pro` (Web Designer Pro, tailored in W1) | Private pack | `~/.claude/skills/web-designer-pro`; never committed | Brief, three directions on real screens, store contract, device matrix, critique |
-| Impeccable | https://github.com/pbakaus/impeccable | `skills/impeccable/SKILL.md` | Layout, motion and adaptation audit passes |
+| Impeccable | https://github.com/pbakaus/impeccable | `internal/skills/impeccable/SKILL.md` | Layout, motion and adaptation audit passes |
 | Kinetrell docs | https://github.com/mikevocalz/Kinetrell and `docs/KINETRELL_MOTION.md` | read | Motion grammar and recipe list (W1) |
 | `figma:*` skills | Figma plugin, https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server | bundle | Token library and Code Connect maps when a Figma file is in play |
 | `everything-claude-code` | https://github.com/WorldFlowAI/everything-claude-code | plugin (`ecc:*`) | Task plan with gates; subagent coordination and review loop |
-| `no-ai-slop` | https://github.com/petergyang/no-ai-slop | `skills/no-ai-slop/SKILL.md` | Final pass on every touched file and PR body; zero findings |
+| `no-ai-slop` | https://github.com/petergyang/no-ai-slop | `internal/skills/no-ai-slop/SKILL.md` | Final pass on every touched file and PR body; zero findings |
 | `engineering:architecture`, `system-design`, `testing-strategy`, `debug`, `documentation`, `deploy-checklist` | Claude plugin bundle | bundle | ADRs (`docs/adr/`), data model, test matrix, runbook, release checklist |
 
 ### M.F UI consistency pass (2026-12-02)
 
-Vendored in the UI-pass W0 PR. The spec is the owner's ATELIER UI consistency prompt; lane names are in `.claude/agents/ui-*.md` and `review-*.md`. Every artifact lands in the ledger at `docs/evidence/ui-pass/SKILLS.md`.
+Vendored in the UI-pass W0 PR. The spec is the owner's ATELIER UI consistency prompt; lane names are in `internal/.claude/agents/ui-*.md` and `review-*.md`. Every artifact lands in the ledger at `docs/evidence/ui-pass/SKILLS.md`.
 
 | Skill | Source | Loaded from | Output it must produce |
 |---|---|---|---|
-| Meng To `no-ai-design-slop` | https://github.com/MengTo/Skills (`5521c16`) | `skills/mengto/ui/no-ai-design-slop/SKILL.md` | Passive gate on every UI edit; findings logged in the lane handoff |
-| Meng To `audit-ai-design-slop` | same | `skills/mengto/ui/audit-ai-design-slop/SKILL.md` | `docs/design/ui-pass/SLOP-AUDIT.md`: evidence-backed findings per route, removal first |
-| Meng To `design-first-ui-prompting` | same | `skills/mengto/ui/design-first-ui-prompting/SKILL.md` | The per-screen spec format every UI subagent receives |
-| Meng To `build-awwwards-quality-sites` | same | `skills/mengto/web-design/build-awwwards-quality-sites/SKILL.md` | Finish bar for Home, Shop, Product and Showroom |
-| Meng To `image-first-grid-layout`, `beautiful-shadows`, `landing-page`, `pricing-page`, `tailwindcss` | same | `skills/mengto/web-design/<skill>/SKILL.md` | Applied notes per screen in `docs/design/ui-pass/<screen>/02-handoff.md` (`pricing-page` for the Studio+ plans) |
-| Meng To `cinematic-gsap-lenis-motion-system`, `gsap`, `animation-on-scroll` | same | `skills/mengto/web-design/<skill>/SKILL.md` | Read for choreography only; every effect ships as a Kinetrell recipe, never a GSAP or Lenis import |
-| Taste Skill (`design-taste-frontend`, tasteskill 2.5.1) | https://github.com/Leonxlnx/taste-skill (`952435f`) | `skills/taste-skill/SKILL.md` | `docs/design/ui-pass/TASTE.md`: the inferred design language and the VARIANCE / MOTION / DENSITY settings for storefront and dashboard, with a reason for each. Its HTML kit (`assets/`) is not vendored; see `skills/taste-skill/SOURCE.md` |
-| Anthropic `algorithmic-art` | https://github.com/anthropics/skills (`6e83444`) | `skills/anthropic/algorithmic-art/SKILL.md` | One seeded motif family (grain, weave or contour from catalog materials) with seed and parameters recorded, exported as static SVG/PNG into `packages/assets`; no p5 runtime in any shipped bundle |
-| `no-ai-slop` | https://github.com/petergyang/no-ai-slop (`000650b`) | `skills/no-ai-slop/SKILL.md` | Zero findings on every touched file, every UI string and the PR body |
+| Meng To `no-ai-design-slop` | https://github.com/MengTo/Skills (`5521c16`) | `internal/skills/mengto/ui/no-ai-design-slop/SKILL.md` | Passive gate on every UI edit; findings logged in the lane handoff |
+| Meng To `audit-ai-design-slop` | same | `internal/skills/mengto/ui/audit-ai-design-slop/SKILL.md` | `docs/design/ui-pass/SLOP-AUDIT.md`: evidence-backed findings per route, removal first |
+| Meng To `design-first-ui-prompting` | same | `internal/skills/mengto/ui/design-first-ui-prompting/SKILL.md` | The per-screen spec format every UI subagent receives |
+| Meng To `build-awwwards-quality-sites` | same | `internal/skills/mengto/web-design/build-awwwards-quality-sites/SKILL.md` | Finish bar for Home, Shop, Product and Showroom |
+| Meng To `image-first-grid-layout`, `beautiful-shadows`, `landing-page`, `pricing-page`, `tailwindcss` | same | `internal/skills/mengto/web-design/<skill>/SKILL.md` | Applied notes per screen in `docs/design/ui-pass/<screen>/02-handoff.md` (`pricing-page` for the Studio+ plans) |
+| Meng To `cinematic-gsap-lenis-motion-system`, `gsap`, `animation-on-scroll` | same | `internal/skills/mengto/web-design/<skill>/SKILL.md` | Read for choreography only; every effect ships as a Kinetrell recipe, never a GSAP or Lenis import |
+| Taste Skill (`design-taste-frontend`, tasteskill 2.5.1) | https://github.com/Leonxlnx/taste-skill (`952435f`) | `internal/skills/taste-skill/SKILL.md` | `docs/design/ui-pass/TASTE.md`: the inferred design language and the VARIANCE / MOTION / DENSITY settings for storefront and dashboard, with a reason for each. Its HTML kit (`assets/`) is not vendored; see `internal/skills/taste-skill/SOURCE.md` |
+| Anthropic `algorithmic-art` | https://github.com/anthropics/skills (`6e83444`) | `internal/skills/anthropic/algorithmic-art/SKILL.md` | One seeded motif family (grain, weave or contour from catalog materials) with seed and parameters recorded, exported as static SVG/PNG into `packages/assets`; no p5 runtime in any shipped bundle |
+| `no-ai-slop` | https://github.com/petergyang/no-ai-slop (`000650b`) | `internal/skills/no-ai-slop/SKILL.md` | Zero findings on every touched file, every UI string and the PR body |

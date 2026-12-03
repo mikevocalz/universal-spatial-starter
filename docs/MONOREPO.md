@@ -23,7 +23,7 @@ universal-spatial-starter/
 ├── tooling/           Install hooks, CI verifiers, asset builders, the seed runner and the `pnpm gen` scaffolder
 ├── vendor/            Vendored tarballs pnpm cannot fetch from a registry (Viro fork, nitro-canvas)
 ├── patches/           pnpm patches, applied on install
-├── skills/            Agent skill packs loaded by path (see skills/README.md)
+├── internal/          Build-process material, left out of release archives (see .gitattributes)
 └── docs/              You are here
 ```
 

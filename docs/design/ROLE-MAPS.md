@@ -26,7 +26,7 @@ Real screens behind the `labs` flag, the same Index screens as the shipped store
 | `/labs/directions/<map>/products/arc-sofa` | Product |
 | `/labs/directions/<map>/checkout` | Checkout: address form, server-priced order summary, delivery and payment closed until an address is sent. Added in this pass (`packages/app/screens/labs/directions/IndexCheckout.tsx`). |
 
-`node tooling/shoot-role-maps.mjs` against a production build with `ATELIER_LABS=1` writes 48 PNGs, `<map>-<home|product|checkout>-<1440|390>-<light|dark>.png` plus `<map>-rail-<1440|390>-<light|dark>.png` (the material rail with Sage wool selected and the keyboard focus on the next tile), to `internal/docs/evidence/ui-pass/visual/w1-directions/`. That folder is kept out of the release. Playwright Chromium 1.65.1, `reducedMotion: 'reduce'`. These are browser renders, not device evidence.
+A Playwright capture script in `internal/tooling/`, run against a production build with `ATELIER_LABS=1`, writes 48 PNGs, `<map>-<home|product|checkout>-<1440|390>-<light|dark>.png` plus `<map>-rail-<1440|390>-<light|dark>.png` (the material rail with Sage wool selected and the keyboard focus on the next tile), to `internal/docs/evidence/ui-pass/visual/w1-directions/`. That folder is kept out of the release. Playwright Chromium 1.65.1, `reducedMotion: 'reduce'`. These are browser renders, not device evidence.
 
 ## What the captures show
 
