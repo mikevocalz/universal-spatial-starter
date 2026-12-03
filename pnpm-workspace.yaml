@@ -469,7 +469,7 @@ patchedDependencies:
   # isAPIError checks match on the name alone, so a Payload error thrown while
   # Better Auth writes through the Payload adapter answers 200 with an empty
   # body. Regression tests: packages/payload/src/__tests__/patches.test.ts and
-  # integration.test.ts. Notes and upstream text: docs/evidence/W4/PATCHES.md.
+  # integration.test.ts. Why each patch exists and when to drop it: patches/README.md.
   "@better-auth/core@1.7.29": patches/@better-auth__core@1.7.29.patch
   better-call@1.4.6: patches/better-call@1.4.6.patch
   '@rive-app/react-native@0.5.20-nitro-v1.0': patches/@rive-app__react-native@0.5.20-nitro-v1.0.patch

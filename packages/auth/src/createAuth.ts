@@ -14,7 +14,7 @@ export interface CreateAuthOptions {
   /** Origin of the host that serves `/payload-api/auth`, for example `https://atelier.example`. */
   baseURL: string;
   /**
-   * Native only (docs/evidence/W4/CONTRACT.md, "Sessions"): the server's
+   * Native only (docs/AUTH-CONTRACT.md, "Sessions"): the server's
    * `bearer` plugin answers a sign-in with a `set-auth-token` header; the
    * token is kept here and sent as `Authorization: Bearer`. The app backs it
    * with SecureStore. This package never imports a native module itself, so
@@ -294,7 +294,7 @@ export function createAuth({ baseURL, tokenStore, appOrigin, passkeyAuthenticato
 
   /**
    * A short-lived session JWT from `GET /payload-api/auth/token`
-   * (CONTRACT.md, "Session JWT"): what Medusa takes to sign the person in
+   * (docs/AUTH-CONTRACT.md, "Session JWT"): what Medusa takes to sign the person in
    * (prompt 3 M2, ./commerce.ts). Fails when signed out.
    */
   async function sessionJwt(): Promise<AuthDataResult<string>> {

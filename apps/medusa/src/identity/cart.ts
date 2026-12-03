@@ -9,7 +9,7 @@
 //   dist/api/store/carts/[id]/customer/route.js);
 // - a customer cart already exists (signed in on the other device): the guest
 //   lines are added to it with addToCartWorkflow, quantities adding up the way
-//   W4's bag merge did (docs/evidence/W4/CONTRACT.md, "Guest bag merge"), and
+//   docs/AUTH-CONTRACT.md describes ("Guest cart merge"), and
 //   then removed from the guest cart with deleteLineItemsWorkflow, so a retry
 //   of the same merge adds nothing twice.
 // Any caller who knows a guest cart's id can claim it, exactly as with

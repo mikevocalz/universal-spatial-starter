@@ -61,7 +61,7 @@ Source: `packages/app/copy/account.ts`, one object per screen (`accountCopy`, `s
 | `forgotPasswordCopy.sentBody(email)` | If <email> has an ATELIER account, a reset link is on its way. It works for one hour. | Same answer for every address (account enumeration) |
 | `authErrorCopy.INVALID_EMAIL_OR_PASSWORD` | That email and password do not match. Check both, or reset your password. | Never says which half was wrong |
 | `authErrorCopy.NETWORK` | We could not reach ATELIER. Check your connection, then try again. | Status 0: no reply arrived |
-| `fieldCopy.passwordShort(min)` | Use at least <min> characters. | 10, the server minimum in CONTRACT.md |
+| `fieldCopy.passwordShort(min)` | Use at least <min> characters. | 10, the server minimum in [AUTH-CONTRACT.md](../AUTH-CONTRACT.md) |
 
 The other fields follow the same voice; the file is the source of truth.
 
