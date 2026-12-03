@@ -1,6 +1,6 @@
 # Complete Square POS and Medusa synchronization
 
-Status: implementation draft; **not implemented by this commit**. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #95, #97, #113/#114 and issue #110; merged foundations must not be treated as completion.
+Status: implementation draft. Server-side sync is implemented and tested on PostgreSQL ([EVIDENCE.md](EVIDENCE.md)); the provider credential bridge, POS register and all device paths are **not implemented**, and no Square Sandbox or hardware verification is claimed. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #95, #97, #113/#114 and issue #110; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Build on existing Square merchant authorization (do not duplicate fixes in #113/#114) and reconciliation.ts. Implement registered catalog/variation/location mapping, inventory ownership and delta synchronization, order/customer import, idempotent webhook inbox/outbox, version-aware conflict handling, replay and reconciliation dashboard. Add actual POS register workflow, checkout, receipts, refunds, cash closeout, scanner, Terminal and eligible native reader/Tap to Pay behind verified device/provider capabilities. Keep Square payments separate from Stripe, never recharge imported POS orders, never duplicate stock changes.
