@@ -106,7 +106,7 @@ export default buildConfig({
     // Better Auth's bearer session for the native app, and Payload's `me`
     // operation (payload/dist/auth/operations/me.js:49) decodes any token it
     // extracted as a JWT, which answered 500 for every native `users/me`
-    // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
+    // (docs/AUTH-CONTRACT.md, "Sessions"). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
   collections: [

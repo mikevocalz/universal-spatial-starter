@@ -1,5 +1,5 @@
 // Verifies the Better Auth session JWT a signed-in client holds
-// (docs/evidence/W4/CONTRACT.md, "Session JWT"): EdDSA over Ed25519, keys at
+// (docs/AUTH-CONTRACT.md, "Session JWT"): EdDSA over Ed25519, keys at
 // `/payload-api/auth/jwks`, `iss` and `aud` the API origin, 15 minutes.
 // Claims: `sub` (the Better Auth user id), `email`, `email_verified`, `name`
 // and `role`.

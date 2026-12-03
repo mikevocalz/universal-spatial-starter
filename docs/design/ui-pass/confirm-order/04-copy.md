@@ -26,3 +26,13 @@ Order display number, email, product and variant titles, quantities and every am
 ## Voice check
 
 Sentence case, no exclamation marks, none of "elevate / seamless / curated" (COPY.md voice rules): pass by reading every row above.
+
+## Round 4 keys
+
+| Key | String | Where |
+|---|---|---|
+| `confirmedFor` (new) | "<material>, for your <piece>" ("Ivory bouclé, for your Arc Modular Sofa") | Under the order heading; both names are data (`MATERIALS`, Medusa) |
+| `confirmedNextHeading` (new) | What happens next | Card holding the tracker |
+| `confirmedItems` | In this order | Now the receipt card heading |
+| `ordersCopy.windowBooked` / `windowHeld` (new) | Your white-glove delivery / Delivery window held for you | Delivery promise label, booked or held |
+| `ordersCopy.windowValue` (new) | "<weekday>, <window>" ("Friday, 8 am to 12 pm") | Window from Medusa |

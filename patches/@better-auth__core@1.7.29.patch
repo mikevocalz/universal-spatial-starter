@@ -6,7 +6,7 @@ diff --git a/dist/utils/is-api-error.mjs b/dist/utils/is-api-error.mjs
  // src/utils/is-api-error.ts
  function isAPIError(error) {
 -	return error instanceof APIError || error instanceof APIError$1 || error?.name === "APIError";
-+	// ATELIER patch (docs/evidence/W4/PATCHES.md): name match only with a
++	// ATELIER patch (patches/README.md): name match only with a
 +	// numeric statusCode. Payload's APIError is also named "APIError" but
 +	// carries a numeric `status` and no `statusCode`; rendering it as ours
 +	// answers `200` with an empty body for a write that failed.

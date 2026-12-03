@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import { useColorScheme, type GestureResponderEvent } from 'react-native';
-import { semantic } from '@acme/theme';
+import { mono, semantic } from '@acme/theme';
 import { useInstanceStore, useLayoutSize, useStore } from '@acme/ui';
 import { FloorPlanCanvas, type FloorPlanColors, type FloorPlanLight, type FloorPlanPiece } from '@acme/ui/floor-plan';
 import { View } from '@acme/ui/tw';
@@ -20,7 +20,8 @@ function planColors(scheme: 'light' | 'dark'): FloorPlanColors {
     wall: semantic.text[scheme],
     piece: semantic['surface-sunken'][scheme],
     pieceStroke: semantic['border-strong'][scheme],
-    selected: withAlpha(semantic.cta[scheme], 0.22),
+    // Selection is the accent's job; the CTA colour belongs to the primary action.
+    selected: withAlpha(semantic.accent[scheme], 0.22),
     selectedStroke: semantic.accent[scheme],
     clash: semantic.danger[scheme],
   };
@@ -33,7 +34,8 @@ function planLight(setting: LightingSetting, scheme: 'light' | 'dark'): FloorPla
   return {
     shadowX: shadow.dx,
     shadowY: shadow.dy,
-    shadowColor: withAlpha(scheme === 'dark' ? '#000000' : '#1c1a17', shadow.opacity),
+    // Light: the ink of the text role; dark: black, since the dark text role is pale.
+    shadowColor: withAlpha(scheme === 'dark' ? mono.black : semantic.text.light, shadow.opacity),
     wash: withAlpha(rgbHex(rig.sun.color), 0.1 + 0.18 * rig.sun.elevation),
     tint: withAlpha(rgbHex(rig.fill.sky), scheme === 'dark' ? 0.08 : 0.06),
   };
@@ -134,7 +136,8 @@ export function FloorPlan({
   });
 
   return (
-    <View onLayout={onLayout} className="w-full">
+    // The plan is a large surface: its Skia canvas clips to the surface radius like any other stage.
+    <View onLayout={onLayout} className="w-full overflow-hidden rounded-surface">
       {width > 0 ? (
         <View
           role="img"

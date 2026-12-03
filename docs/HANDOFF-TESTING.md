@@ -150,7 +150,7 @@ Fix these before anything else. Items 2.1 to 2.5 are the ones the program alread
 
 | | |
 | --- | --- |
-| Source | `docs/evidence/NOREDIS/VERIFICATION.md`, `docs/evidence/NOREDIS/HANDOFF-TESTS.md` |
+| Source | [ADR 0013, Verification](adr/0013-medusa-on-postgres-only.md#verification) |
 | Status in the sources | NOT VERIFIED on the final head. PASSED-on-`2fdee84` (CI run 46330828933: `test:infra` 17/17, `test` 123/123). `fe91b8a` (grouped events in one transaction, serialised LISTEN reconnects) and the review fixes came after |
 | What CI shows since | The `test:infra` step reported `Tests: 17 passed, 17 total` on `2502aeb` (run 46352935256), `8099258` (run 46350770161) and `500b70b` (run 46348991986). The step is `continue-on-error`, so its green tick alone proves nothing; the counts come from the job logs |
 | Still to do | (a) Run `test:infra` locally on the head you test, with nothing on 6379: `DB_HOST=localhost DB_PORT=54329 DB_USERNAME=atelier pnpm --filter medusa test:infra`. (b) Write the tests NOREDIS listed as next (section 3, NOREDIS N-rows); none exists, so the `fe91b8a` fixes have no test. (c) Item 8's bound reads `3 × (4 + 4 + 1)` in HANDOFF-TESTS.md and `3 × (4 + 3 + 1)` in VERIFICATION.md; read the assertion in `postgres-only.spec.ts` and correct the doc that is wrong. (d) Change each row in VERIFICATION.md to `PASSED-on-<sha>` |
@@ -337,7 +337,7 @@ Prompt 3 section 8 also lists "Medusa down during browse" as a failure drill; no
 
 ### 3.6 NOREDIS: Medusa on Postgres only
 
-Sources: `docs/evidence/NOREDIS/HANDOFF-TESTS.md`, `VERIFICATION.md`. Setup: Postgres 13 or newer, a role that can create databases, nothing on 6379, ports 9411, 9412 and 9413 free. All items are in `apps/medusa/integration-tests/infra/postgres-only.spec.ts`. Run one item with `cd apps/medusa && TEST_TYPE=integration:infra DB_HOST=… node --experimental-vm-modules node_modules/jest/bin/jest --runInBand --forceExit integration-tests/infra/postgres-only.spec.ts -t "^1\. "`.
+Source: [ADR 0013, Verification](adr/0013-medusa-on-postgres-only.md#verification). Setup: Postgres 13 or newer, a role that can create databases, nothing on 6379, ports 9411, 9412 and 9413 free. All items are in `apps/medusa/integration-tests/infra/postgres-only.spec.ts`. Run one item with `cd apps/medusa && TEST_TYPE=integration:infra DB_HOST=… node --experimental-vm-modules node_modules/jest/bin/jest --runInBand --forceExit integration-tests/infra/postgres-only.spec.ts -t "^1\. "`.
 
 | Id | What it proves | Status |
 | --- | --- | --- |

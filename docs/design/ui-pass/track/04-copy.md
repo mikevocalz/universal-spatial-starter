@@ -26,3 +26,10 @@ The status label "Packed" and the stop "Packed" say the same thing in two words;
 ## Voice check
 
 Sentence case, no exclamation marks, none of "elevate / seamless / curated" (COPY.md voice rules): pass by reading every row above.
+
+## Round 4 keys
+
+| Key | String | Where |
+|---|---|---|
+| `windowBooked` / `windowHeld` (new) | Your white-glove delivery / Delivery window held for you | Delivery promise band, only when Medusa holds a white-glove booking for the order's cart |
+| `windowValue` (new) | "<weekday>, <window>" | Window label from Medusa |

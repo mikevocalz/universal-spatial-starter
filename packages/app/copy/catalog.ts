@@ -26,4 +26,6 @@ export const catalogCopy = {
   listLabel: 'Furniture',
   noPhoto: 'No photograph yet',
   fromPrefix: 'From',
+  materials: (names: readonly string[]) => `Comes in ${names.join(', ')}`,
+  moreMaterials: (count: number) => `+${count}`,
 } as const;
