@@ -7,7 +7,9 @@ import { View } from '@acme/ui/tw';
 // module load after first paint, outside the route's first-load JS. The box
 // is sized from the start, so nothing moves when the art arrives.
 const Art = lazy(() =>
-  Promise.all([import('@acme/ui'), import('@acme/assets/motif')]).then(([kit, motif]) => ({
+  // The subpath, never the barrel: a dynamic import escapes the barrel rewrite, and on native
+  // Metro inlines it, so `import('@acme/ui')` put the whole kit (three.js included) in the Hermes bundle.
+  Promise.all([import('@acme/ui/Image'), import('@acme/assets/motif')]).then(([kit, motif]) => ({
     default: ({ name }: { name: MotifName }) => {
       const art = motif.motifImage(name);
       return (
