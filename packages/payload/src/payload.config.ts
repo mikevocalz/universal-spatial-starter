@@ -1,11 +1,9 @@
-// ATELIER's Payload config, wired as NYC-MON wires packages/payload/src/
-// payload.config.ts: Postgres on Neon through `postgresAdapter`, Better Auth
-// on Payload through @delmaredigital/payload-better-auth, Bunny for media
-// bytes (docs/adr/0011-neon-and-bunny-media.md). W5 added the storefront
-// content collections (pages, products, materials, 3D models). M1 added the
-// Medusa sync's service account and the option collections it fills. W8
-// added the Inbox: conversations, messages, quotes, consultation slots and
-// push tokens.
+// ATELIER's Payload config: Postgres on Neon through `postgresAdapter`, Better
+// Auth on Payload through @delmaredigital/payload-better-auth, Bunny for media
+// bytes (docs/adr/0011-neon-and-bunny-media.md). The collections cover
+// storefront content (pages, products, materials, 3D models), the Medusa
+// sync's service account and the option collections it fills, and the Inbox:
+// conversations, messages, quotes, consultation slots and push tokens.
 // apps/admin-vite renders the admin from this config.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

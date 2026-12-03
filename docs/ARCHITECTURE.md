@@ -47,7 +47,7 @@ Each fact has one owner ([merchant guide](MERCHANT-GUIDE.md), [ADR 0012](adr/001
 
 | Source repo | Reuse | Engineering caution |
 | --- | --- | --- |
-| NYC-Mon | Expo SDK 58 app, Next.js, Rive Nitro, Viro fork, theme foundation, Storybook, the admin host and auth wiring (ported in W4 as `apps/admin-vite`, `packages/payload` and `packages/auth`) | Remove game IP and private data from the public starter |
+| NYC-Mon | Expo SDK 58 app, Next.js, Rive Nitro, Viro fork, theme foundation, Storybook, the admin host and auth wiring (now `apps/admin-vite`, `packages/payload` and `packages/auth`) | Remove game IP and private data from the public starter |
 | Moyo Learn | `AdaptivePanes`, fold-safe reserved regions, right rail policy, inspector | Audit patches against Expo Router version before porting |
 | viro-external | layout capabilities, Meta resolver, Viro UI, Rive session contract | Keep backwards compatibility; validate native Rive host actually renders |
 | Kinetrell | portable motion model and Reanimated/GSAP/Lenis runtime integrations | Resolve SDK peer compatibility; do not handwrite imaginary exports |
