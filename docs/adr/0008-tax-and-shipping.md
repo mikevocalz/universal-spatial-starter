@@ -10,7 +10,7 @@ Accepted (owner decisions, 2026-11-28).
 
 ## Context
 
-ATELIER sells physical furniture in the US only, in USD (decision 6). Law 9: prices are integer minor units with a currency code, and totals, tax, discounts and stock are computed on the server; the client never sends a price.
+ATELIER sells physical furniture in the US only, in USD (decision 6). Prices are integer minor units with a currency code, and totals, tax, discounts and stock are computed on the server; the client never sends a price.
 
 What the audit found in the Payload ecommerce template at `9402c41`:
 
@@ -29,8 +29,8 @@ What Stripe documents (read 2026-11-28):
 
 1. **Tax:** the server calls the Stripe Tax Calculations API with the bag's line items, the shipping cost and the shipping address, before payment. The total shown at checkout and charged includes that tax. The calculation is attached to the PaymentIntent with the simplified integration, so Stripe records the tax transaction and refund reversals.
 2. **Shipping:** contiguous US only. Parcel rates by delivery class, plus a white-glove fee per order with a delivery-slot picker. Rates live in a Payload **Shipping methods** collection, so the merchant edits them in the admin. The server picks the rate from the collection; the client sends only the chosen method's id.
-3. **Money:** every amount, including tax and shipping, is an integer in cents with `currency: 'usd'`, computed on the server (law 9).
-4. Tax and shipping run in a Payload hook or endpoint around the ecommerce plugin's cart and order flow, since the plugin has no option for them. W6 names the exact hook against the installed plugin before writing it (law 1).
+3. **Money:** every amount, including tax and shipping, is an integer in cents with `currency: 'usd'`, computed on the server.
+4. Tax and shipping run in a Payload hook or endpoint around the ecommerce plugin's cart and order flow, since the plugin has no option for them. The exact hook is named against the installed plugin before it is written.
 
 ## Alternatives considered
 
@@ -40,7 +40,7 @@ What Stripe documents (read 2026-11-28):
 
 ## Consequences
 
-- The merchant adds a Stripe tax registration for each state where it must collect tax; without one, Stripe returns zero tax for that state. Setup notes for this go in W6's runbook.
+- The merchant adds a Stripe tax registration for each state where it must collect tax; without one, Stripe returns zero tax for that state. Setup notes for this go in the checkout runbook.
 - Each checkout makes one Stripe Tax call before payment, and a new one whenever the address, bag or shipping method changes.
 - Alaska, Hawaii and US territories are excluded in v1 (contiguous US). The address form says so before the customer reaches payment.
-- The Stripe Tax calls and the shipping rules are NOT VERIFIED until W6 runs them in Stripe test mode.
+- The Stripe Tax calls and the shipping rules are NOT VERIFIED until they run in Stripe test mode.

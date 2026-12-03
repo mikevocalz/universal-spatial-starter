@@ -34,13 +34,13 @@ The root `package.json` declares Node `>=24.15.0 <26`. The baseline ran on 26.8.
 | District scene, district store, home copy, spatial audio in `packages/spatial` | NYC-MON world content. Orbit Lab replaces the scene. |
 | `docs/` (canon, ADRs, briefs, design research), `.devin`, `tooling/site-qa`, `scripts/shoot-home.mjs` | NYC-MON planning and marketing-site tooling |
 
-`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. W0 rewrote both for ATELIER.
+`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. Both were rewritten for ATELIER.
 
 ## Removed in the IP cleanup
 
 The NYC-MON logo, creature art, NYC photos, H-Lynk chrome, nav header and footer, signage, the city backgrounds and the `nyc-carousel` native module are gone from `packages/ui` and `packages/assets`. The app and web icons are a neutral orbit mark.
 
-## Removed in the W0 law 11 pass
+## Removed from the fork
 
 - The `District` tone presets are now `Preset` (`cobalt | amber | clay | azure`) in `packages/ui/preset`, with the `district` prop renamed `preset` and the NYC place names gone from comments, story copy and fixtures.
 - `packages/theme` no longer exports `hlynk`, `led` or `hud`, or the device motion tokens that went with them. `concrete` is now `stone` and `signage` is now `mono`, with the same values.
@@ -67,7 +67,7 @@ The OFL allows embedding the font in a document. None of the files carry scripts
 
 Every photograph below is original: generated on 2026-11-28 from text prompts written for ATELIER (templates in the asset pack's `catalog/build_catalog.py`), with no reference images and no third-party photography. The products are original designs. The source logs are the asset pack's `PROVENANCE-pilot.md` and `PROVENANCE-catalog.md`; this table copies their generator, model and source id for every image marked OK. Figma AI images are also in the Figma file "ATELIER pilot imagery" (https://www.figma.com/design/AwILfVadXDN4A9FnWRqAkH); ElevenLabs images are in the flow https://elevenlabs.io/app/flows/6JzlY7XuUxlrsqk3ED2p; ReactVision images are in the ReactVision team asset library.
 
-Paths are under `packages/assets/`. `seed/media/` holds the originals for the W5 seed and the Bunny upload; nothing imports them, so no bundle carries them. `images/` is the bundled starter set, built by `node tooling/build-starter-images.mjs <pack>`.
+Paths are under `packages/assets/`. `seed/media/` holds the originals for the content seed (`seed:content`) and the Bunny upload; nothing imports them, so no bundle carries them. `images/` is the bundled starter set, built by `node tooling/build-starter-images.mjs <pack>`.
 
 ### Not shipped
 
@@ -218,6 +218,6 @@ The files in `packages/assets/motif/` are new work authored for ATELIER on 2026-
 | --- | --- | --- | --- |
 | `Archivo-Variable.ttf`, `.woff2` | `ofl/archivo/Archivo[wdth,wght].ttf` in https://github.com/google/fonts at commit `6c70c829f09ea345d3590406693220ea35c6553f` (2021-02-04), Omnibus-Type's Archivo | SIL OFL 1.1, `OFL-archivo.txt` | ttf `3ac64452…0d6b`, woff2 `fd6aeacd…db96` |
 | `ArchivoExpanded-Variable.ttf`, `.woff2` | Same source file | SIL OFL 1.1 | ttf `60a54e4c…58aa`, woff2 `df73f25c…dfee` |
-| `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it since W1 | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
+| `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
 
-`tooling/cut-archivo.py` makes both Archivo faces with fontTools: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed in W1.
+`tooling/cut-archivo.py` makes both Archivo faces with fontTools: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed.

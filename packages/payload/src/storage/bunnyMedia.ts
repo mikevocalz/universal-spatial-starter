@@ -1,6 +1,5 @@
-// Ported from NYC-MON packages/payload/src/storage/bunnyMedia.ts: Bunny
-// Storage's HTTP API for upload, replace and delete, and the CDN URL as the
-// record's public `url`. The storage password only leaves this module in a
+// Bunny Storage's HTTP API for upload, replace and delete, and the CDN URL as
+// the record's public `url`. The storage password only leaves this module in a
 // server-to-server request.
 import type {
   CollectionAfterChangeHook,
