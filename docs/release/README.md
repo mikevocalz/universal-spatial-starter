@@ -9,7 +9,6 @@ What to set, test and change before this starter ships as your own product. Host
 | [Deploy checklist](DEPLOY-CHECKLIST.md) | Set every environment variable per host and environment, run migrations in order, register the three webhooks, upload Sentry symbols, set up store products, and agree rollback triggers. Includes the owner-only switch to live mode. |
 | [Testing strategy](TESTING-STRATEGY.md) | See each test layer, how to run it, what it needs, and what CI does not cover. |
 | [Test mode](TEST-MODE.md) | Run Stripe, RevenueCat, PostHog and Sentry against test and sandbox accounts, and read the admin Health view. |
-| [ATELIER local setup](ATELIER-LOCAL-SETUP.md) | See the connected development projects, start the local storefront, and distinguish verification from production readiness. |
 | [Rebranding](REBRANDING.md) | Replace the ATELIER name, theme, membership ids, seeds and release names. |
 
 ## Provider status
