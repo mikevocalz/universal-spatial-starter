@@ -36,8 +36,10 @@
     "./motion-recipes": "./motion-recipes/index.ts",
     "./motion-recipes/web": "./motion-recipes/web.ts",
     "./Photo": "./Photo.tsx",
+    "./FixedPhoto": "./FixedPhoto.tsx",
     "./StatusDot": "./StatusDot.tsx",
     "./Button": "./Button.tsx",
+    "./KitIconButton": "./KitIconButton.tsx",
     "./BottomSheet": "./BottomSheet.tsx",
     "./LinkButton": "./LinkButton.tsx",
     "./Card": "./Card.tsx",
@@ -58,6 +60,10 @@
     "./PlainSelect": {
       "react-native": "./PlainSelect.native.tsx",
       "default": "./PlainSelect.web.tsx"
+    },
+    "./FixedSemanticSelect": {
+      "react-native": "./FixedSemanticSelect.native.tsx",
+      "default": "./FixedSemanticSelect.web.tsx"
     },
     "./SemanticSelect": {
       "react-native": "./SemanticSelect.native.tsx",

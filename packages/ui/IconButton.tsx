@@ -1,31 +1,14 @@
 'use client';
 import { haptics } from './haptics';
 import { PressScale } from './press-scale';
+import { KitIconButton, type IconButtonBaseProps } from './KitIconButton';
 import { CutFace, cutLabelTone } from './neon/CutButton';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import {
-  CONTROL_BASE, CONTROL_SQUARE, cutCorner, cutTone, lookClasses,
-  type ButtonVariant, type ControlSize, type CutOption,
+  cutCorner, cutTone, type CutOption,
 } from './control-look';
 
-interface IconButtonBaseProps {
-  icon: React.ReactNode;
-  'aria-label': string;
-  onPress?: () => void;
-  className?: string;
-  /**
-   * `ghost` for nav bars, rows and the field clear button; `outline`; or
-   * `solid` (the CTA colour) when the icon is the view's primary action.
-   * Default `solid`, the same default as Button.
-   */
-  variant?: ButtonVariant;
-  /** A square of the button heights: sm 36, md 44, lg 48 px. */
-  size?: ControlSize;
-  /** The danger colour on the chosen look. */
-  destructive?: boolean;
-  disabled?: boolean;
-}
 
 interface KitIconButtonProps extends IconButtonBaseProps {
   cut?: false;
@@ -76,17 +59,5 @@ export function IconButton(props: IconButtonProps) {
       </PressScale>
     );
   }
-  const look = lookClasses(variant, { disabled, destructive });
-  return (
-    <PressScale
-      onPress={press}
-      aria-disabled={disabled}
-      aria-label={props['aria-label']}
-      accessibilityState={{ disabled: !!disabled }}
-      className={`${CONTROL_BASE} ${CONTROL_SQUARE[size]} self-start p-0 ${look.face} ${look.label} ${className ?? ''}`}
-      outerClassName="self-start"
-    >
-      {icon}
-    </PressScale>
-  );
+  return <KitIconButton {...props} />;
 }

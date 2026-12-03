@@ -5,7 +5,7 @@ import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
 import { bagStore, useBag } from '../../storefront/bag';
 import { bagCopy } from '../../storefront/copy/bag';
-import { QuantityStepper } from '../../storefront/parts';
+import { QuantityStepper } from '../../storefront/QuantityStepper';
 import { Amount, Block, ChangeLink, LineThumbnail, SummaryAside, SummaryRow, amountText, materialName } from '../commerce/parts';
 import { ActionLink, CommercePage, LinesSkeleton, StateBlock } from '../commerce/surface';
 
