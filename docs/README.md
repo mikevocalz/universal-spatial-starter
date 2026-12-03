@@ -23,7 +23,6 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | [Operations](OPERATIONS.md) | Deploy topology, secrets per service, backups of both Neon databases, the nightly reconcile, and runbooks for sync, webhook and sign-in failures |
 | [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |
 | [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |
-| [Testing handoff](HANDOFF-TESTING.md) | Every deferred ATELIER test and device check, the known failures on `main`, and the owner actions that block them |
 | [Upgrading](UPGRADING.md) | Pulling starter releases into your project and moving dependencies forward |
 | [Release readiness](release/README.md) | The deploy checklist, test strategy, provider test mode and rebranding for Sentry, PostHog, RevenueCat and Stripe |
 
@@ -60,8 +59,7 @@ Labs are on in development and off in production unless `ATELIER_LABS=1`. The we
 
 - [Architecture decisions](adr/): one dated ADR per decision. Each records what was true when it was written; where a newer page differs, the newer page wins.
 - [Dependencies held back](DEPENDENCIES-HELD.md), and the [source provenance](SOURCE_PROVENANCE.md) of every image and model.
-- [Performance budgets and baselines](perf/), and device and CI [evidence](evidence/) per workstream.
-- The coding-agent program: [MASTER_PROMPT_V5.md](spec/prompts/MASTER_PROMPT_V5.md) (the prompt to start from), [ROSTER.md](spec/prompts/ROSTER.md), [SUBAGENTS.md](spec/prompts/SUBAGENTS.md) and [SKILLS.md](spec/prompts/SKILLS.md). Earlier spec versions are in [spec/archive](spec/archive/).
+- [Performance budgets and baselines](perf/).
 
 ## Reading rules
 

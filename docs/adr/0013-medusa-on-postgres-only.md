@@ -4,7 +4,7 @@ Date: 2026-11-29
 
 ## Status
 
-Accepted. Replaces decision 3 of [ADR 0012](0012-medusa-backend.md) ("Redis in production") and its owner action O4. The rest of ADR 0012 stands. The nine checks that prove it are under [Verification](#verification).
+Accepted. Replaces decision 3 of [ADR 0012](0012-medusa-backend.md) ("Redis in production") and the owner action to provision Redis that came with it. The rest of ADR 0012 stands. The nine checks that prove it are under [Verification](#verification).
 
 ## Context
 

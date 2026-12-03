@@ -7,10 +7,9 @@
 // `handleEndpoints` without a `path` reads the request pathname and matches it
 // against `config.routes.api` ('/payload-api'), so the prefix stays a property
 // of the config. Better Auth arrives through the same call: the
-// payload-better-auth plugin mounts its handler as Payload endpoints. Ported
-// from NYC-MON apps/admin-vite/src/routes/_payload/payload-api.$.ts, which
-// explains why the adapter's `handleAPIRoute` is not used (it re-adds a
-// hard-coded `/api` prefix).
+// payload-better-auth plugin mounts its handler as Payload endpoints. The
+// adapter's `handleAPIRoute` is not used because it re-adds a hard-coded
+// `/api` prefix.
 
 const PRIVATE_HEADERS: Readonly<Record<string, string>> = {
   // A 200 GET with no Cache-Control is heuristically cacheable, and a cached

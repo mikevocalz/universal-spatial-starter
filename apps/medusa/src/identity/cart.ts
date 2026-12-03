@@ -1,5 +1,5 @@
-// One bag per customer across web and native (prompt 3 M2;
-// docs/evidence/M2/DECISIONS.md 2 and 3).
+// One bag per customer across web and native (docs/AUTH-CONTRACT.md,
+// "Guest cart merge").
 //
 // The customer's bag is their newest Medusa cart that has not completed. On
 // sign-in the client hands over the guest cart it held:

@@ -1,5 +1,4 @@
-// Transactional email through Resend (ported from NYC-MON
-// packages/payload/src/auth/email.ts). One sender for every Better Auth mail;
+// Transactional email through Resend. One sender for every Better Auth mail;
 // the words live in ./templates.ts.
 import { Resend } from 'resend';
 import type { AuthEnv } from './env.ts';

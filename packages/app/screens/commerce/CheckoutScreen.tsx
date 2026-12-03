@@ -25,7 +25,7 @@ const SYSTEM_PROVIDER_ID = 'pp_system_default';
  * window, a promotion code, payment. Each block sends its choice to Medusa and
  * the summary shows the cart Medusa answers with.
  *
- * Layout (docs/design/ui-pass/checkout/02-handoff.md): each step a rounded
+ * Layout: each step a rounded
  * card with one solid action while it is open and a Change link once it is
  * done; the summary card sits beside the steps from 1024 px and above them on
  * phones.

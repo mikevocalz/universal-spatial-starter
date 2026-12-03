@@ -11,12 +11,12 @@ import { ActionLink, CommercePage, LinesSkeleton, StateBlock } from '../commerce
 
 /**
  * The bag behind the header action: the Medusa cart this device holds
- * (docs/evidence/M2/DECISIONS.md decision 3). Every amount is Medusa's; a
+ * (a guest cart moves to the customer on sign-in). Every amount is Medusa's; a
  * change sends the line and the new quantity and shows the cart Medusa
  * answers with. A failed change keeps the last cart on screen and says so.
  * Delivery and tax are priced at checkout, from the ZIP code.
  *
- * Layout (docs/design/ui-pass/bag/02-handoff.md): material-first lines
+ * Layout: material-first lines
  * (the swatch crosses the packshot and the material name leads), the
  * summary card opening on the bag's sample card, beside the lines from
  * 1024 px. One solid action, Continue to checkout: in the summary from

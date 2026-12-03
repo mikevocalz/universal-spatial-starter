@@ -1,7 +1,6 @@
 // The typed model the native Shop tab and product screen render, from the
 // REST JSON Payload answers (shape checked against the live API in
-// packages/payload/src/__tests__/content.integration.test.ts). Renders on
-// a device are in docs/evidence/W5/DEVICES.md.
+// packages/payload/src/__tests__/content.integration.test.ts).
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fetchPage, fetchProduct } from './load.ts';

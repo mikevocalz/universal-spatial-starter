@@ -8,8 +8,7 @@ import localFont from 'next/font/local';
 // preload: false on both. A preload puts 70 KiB of fonts at High priority ahead
 // of the LCP photograph on every route; without it the browser asks for a face
 // when the stylesheet first lays out text in it, and the size-adjusted fallback
-// (next/font's adjustFontFallback) holds the layout until it swaps
-// (docs/evidence/W1/PERF.md, "Gate re-measure").
+// (next/font's adjustFontFallback) holds the layout until it swaps.
 export const display = localFont({
   src: [{ path: '../../../packages/assets/fonts/ArchivoExpanded-Variable.woff2', style: 'normal' }],
   variable: '--font-display',

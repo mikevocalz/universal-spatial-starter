@@ -19,7 +19,7 @@ export type BetterAuthVerifierOptions = {
   maxTokenAgeSeconds?: number
   /** Clock skew allowed on `exp`, `nbf` and `iat`, in seconds. */
   clockToleranceSeconds?: number
-  /** Refuse tokens whose `email_verified` is not true (docs/evidence/M2/DECISIONS.md 10). Default true. */
+  /** Refuse tokens whose `email_verified` is not true (docs/AUTH-CONTRACT.md, "Verification"). Default true. */
   requireVerifiedEmail?: boolean
 }
 

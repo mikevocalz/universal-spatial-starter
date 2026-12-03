@@ -4,7 +4,7 @@ Date: 2026-11-28
 
 ## Status
 
-Accepted. Decided under the owner's standing "decide, don't ask" rule with the product-decisions skill; recorded as D3 and D4 in `docs/perf/DECISIONS.md`.
+Accepted (owner decision, 2026-11-28), made under the owner's standing "decide, don't ask" rule with the product-decisions skill. The public `exports` maps keep every existing key, and `@acme/app` gains additive subpaths for screens.
 
 ## Context
 
