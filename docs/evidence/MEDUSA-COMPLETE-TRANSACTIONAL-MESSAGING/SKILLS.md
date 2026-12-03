@@ -1,6 +1,6 @@
 # Twilio, Resend and Expo transactional notifications
 
-Status: partial implementation draft; durable order-acceptance capture only. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
+Status: partial implementation draft; Medusa outbox, worker, providers, webhooks and preferences API built and tested against test doubles; sandbox, appointments producer, Better Auth phone plugin and preferences screen remain (see checklist). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Replace policy-only business-notifications/events.ts with a registered, persistent PostgreSQL transactional outbox and worker; use the existing event bus/workflows, stable occurrence keys and channel delivery attempts. Route transactional order accepted, pickup ready, dispatched/delivered and appointment booking/move/cancel events. Integrate Twilio (not Sent.dm), existing Resend email, Expo push. Better Auth phone verification separate from consent. Signed status and inbound STOP webhook, retries/backoff, failure queue, PII redaction and preferences UI.
@@ -20,50 +20,112 @@ End-to-end test from committed order/booking through provider sandbox or control
 - Read `skills/expo/expo-ui/SKILL.md` and canonical `docs/spec/prompts/SKILLS.md` for shared/native design requirements. No UI changes yet.
 - Installed Payload skill, provider docs, Web Designer Pro, Impeccable and runtime/device validation: pending implementation, not claimed loaded or run.
 
-## Implemented slice: durable accepted-order occurrence
+## Implementation pass 2 (2026-12-03): outbox, worker, providers, webhooks
 
-The existing Medusa 2.23.1 PostgreSQL event bus loads an `order.placed`
-subscriber with a stable subscriber ID. It writes at most one
-`order_accepted` occurrence per persisted order. Capture is explicitly off
-unless `BUSINESS_NOTIFICATION_CAPTURE_ENABLED=true`; no provider or dispatch
-worker is initialized. The forward-only Medusa infrastructure schema adds an
-order ID, event, repeated occurrence ID and creation time only. It stores no
-email, phone, token, or message content. Future producers may reserve an
-occurrence with their own PostgreSQL transaction via the same adapter.
+The occurrence-only table from pass 1 (never on main) is replaced in place by
+migration 2 `business_notification_outbox` in `apps/medusa/src/infra/postgres/schema.ts`
+(medusa_infra, forward-only; a local database that applied the old v2 must be recreated).
 
-This listener runs after the commerce operation, not inside its transaction.
-It is a replay-safe handoff from the existing event bus, **not** yet the full
-domain-transaction outbox. The existing consent policy still makes verification,
-opt-in, and STOP separate signals; no recipients or channels are resolved by
-the collector.
+What exists now (all in `apps/medusa`):
 
-### Evidence and remaining requirements
+- `src/modules/business-notifications/outbox.ts`: the producer API for this
+  PR and for #129 (delivery), #130 (kitchen) and #131 (loyalty):
+  `enqueueNotification(db, { event, subjectId, occurrenceId, customerId?, context?, channels? })`.
+  Takes the producer's own Knex connection or transaction, so it commits or rolls
+  back with the producer's change; idempotent on (event, subject, occurrence);
+  inserts one delivery row per channel in the same statement; stores ids and
+  template references only (context keys are allow-listed), never contact
+  details or text.
+- Producers: `order.placed` → order_accepted; `order.fulfillment_created` on a
+  pickup fulfilment set → ready_for_pickup; `shipment.created` →
+  out_for_delivery; `delivery.created` → delivered (fulfilment id is the
+  occurrence; Medusa's `no_notification` is honoured). They run on the existing
+  Postgres event bus, which releases workflow events only after commit and
+  records per-subscriber completion. Off unless `BUSINESS_NOTIFICATION_CAPTURE_ENABLED=true`.
+- `dispatcher.ts` + `jobs/dispatch-business-notifications.ts`: lease-based
+  multi-worker claim (`FOR UPDATE SKIP LOCKED`), expired-lease reclaim (crash
+  recovery), lease-fenced completion, consent re-checked at send time,
+  exponential backoff with jitter, failure queue (`failed`), attempt audit rows
+  with redacted errors. Off unless `BUSINESS_NOTIFICATION_DISPATCH_ENABLED=true`.
+- `providers.ts`: Twilio Messages REST over fetch (the repo has no Twilio SDK);
+  Resend through the `resend` SDK and Expo through `expo-server-sdk`, the same
+  catalog versions Payload already uses for auth mail
+  (`packages/payload/src/auth/email.ts`) and Inbox pushes
+  (`packages/payload/src/inbox/push.ts`), so there is no parallel client. Resend
+  gets the delivery id as its idempotency key. Missing settings close the
+  channel: eligible messages go to the failure queue with
+  `provider_not_configured`, never sent.
+- Health: `GET /admin/notifications/health` (Medusa admin auth) reports each
+  channel as configured / unconfigured / invalid from the same config readers
+  the worker uses, plus the capture/dispatch switches and the failure count.
+  Payload's admin Health widget asks it with `MEDUSA_ADMIN_API_KEY` and adds
+  Twilio, Resend and Expo push rows (`packages/payload/src/admin/notification-health.ts`);
+  when Medusa cannot be asked the rows say "Can’t check", never "Configured".
+  Medusa's notification settings stay in `apps/medusa/.env.example`; the three
+  root templates point there from the `MEDUSA_ADMIN_API_KEY` entry, because
+  Payload never reads them.
+- Webhooks: `POST /hooks/notifications/twilio/status` and `/inbound`, Twilio
+  signature verified over the configured public URL, replay-safe
+  (`business_notification_webhook_event`), monotonic status, STOP/START per number;
+  503 when Twilio is not configured.
+- Preferences: `GET/POST /store/identity/notification-preferences` (customer
+  bearer). SMS consent is recorded for the number Better Auth verified (customer
+  metadata `better_auth_verified_phone`, written only by the sign-in exchange from
+  the token's `phone_number`/`phone_number_verified`), with time and source;
+  verification alone never enables SMS; STOP wins until START.
+- Failure queue: `GET /admin/notifications/failures`, `POST /admin/notifications/failures/:id/retry`.
+- Payload `definePayload` adds `phone_number`/`phone_number_verified` to the
+  JWT only when the user has a phone number (no plugin change yet).
 
-- Actual local disposable PostgreSQL 19 development build and Knex, from the
-  unchanged production helper and migration: first migrate applied 1 and 2,
-  second was a no-op; 16 simultaneous identical writes created one row; the
-  persisted fields were exact, malformed IDs failed, and a caller-rolled-back
-  reservation left no row and could be retried. Strict targeted TypeScript
-  compilation passed.
-- Added a check to the existing multi-process Medusa infrastructure suite:
-  after one of six real checkout requests succeeds, its worker must capture
-  exactly that order with the opt-in enabled only on the test worker. This
-  registered application-level test awaits hosted execution. No live migration,
-  sandbox delivery, or provider calls were made.
-- Remaining: true producer-transaction wiring (including appointments and
-  fulfillment stages), provider dispatch and independent per-channel attempts,
-  rechecking consent/STOP before send, signed/replay-safe webhook handling,
-  retry/claim/dead-letter, retention, preference UI and complete end-to-end gates.
-  Do not enable this accumulator for real traffic before retention and dispatch
-  ownership are agreed.
+## Acceptance checklist (honest state)
 
-### Implementation skill ledger
+| Item | State | Evidence |
+| --- | --- | --- |
+| E2E committed order → outbox → send (test doubles) | Done, verified | `integration-tests/http/business-notifications.spec.ts`: real checkout, real fulfilment/shipment/delivered workflows |
+| Pickup ready | Built, unit-verified only | `fulfillmentNotificationEvent`; the seed has no pickup fulfilment set |
+| Appointment booked/moved/cancelled | Event types, templates and enqueue API only | No producer: consultations live in Payload; needs a Payload → Medusa producer (remaining) |
+| Multi-worker claim | Verified | 4 concurrent workers, every delivery sent once |
+| Crash recovery / lease fencing | Verified | expired lease reclaimed; stalled worker's write refused (`lost_lease`) |
+| Duplicate webhook / replayed event | Verified | status callback replay = `duplicate`; late `sent` does not undo `delivered`; replayed `order.placed` = no new notification |
+| Rollback | Verified | enqueue inside a rolled-back transaction leaves nothing; 8 racing enqueues → one row |
+| STOP / START | Verified | signed inbound STOP suppresses queued SMS; START re-enables |
+| Consent revocation | Verified | revoked after enqueue, SMS suppressed at send |
+| Invalid phone | Verified | Twilio 21211 → failed at once, no retry, redacted error |
+| No double notification | Verified (one documented window) | Twilio/Expo have no idempotency key: a worker dying after provider accept and before its write can resend once after lease expiry |
+| Credentials server-only | Verified | unit scan of client packages; settings read only in Medusa |
+| Missing config fails closed | Verified | unit (provider registry) + integration (`provider_not_configured`), hooks 503 |
+| Health rows (Medusa route + Payload widget) | Verified (route integration, Payload unit) | integration: 401 unauthenticated, channel states, no secret in body; `packages/payload/src/__tests__/notification-health.test.ts`. Payload typecheck/lint of the `.tsx` changes left to CI (Payload deps not installable here) |
+| PII redaction | Verified | unit; integration asserts no email/phone in outbox rows and failure queue |
+| Multi-process Medusa capture | Updated, hosted run pending | `integration-tests/infra/postgres-only.spec.ts` (CI `test:infra`) |
+| Better Auth phone verification (plugin, OTP send) | Not done | Medusa side ready; Payload phoneNumber plugin + migration remain |
+| Push tokens from Payload | Built, unverified | Payload service account cannot read `push-tokens` today; needs an access decision |
+| Preferences UI (web/native) | Not done | API exists; screen remains (design:ux-copy, design:accessibility-review to run) |
+| Retention of outbox/webhook rows | Not done | owner decision on retention period |
+| Provider sandbox evidence | Not done | needs owner's Twilio test credentials, Resend test domain, Expo project; release gate stays open |
 
-- Repo `AGENTS.md`, `docs/spec/prompts/SKILLS.md`, and vendored
-  `skills/mattpocock/engineering/{codebase-design,domain-modeling,tdd}/SKILL.md`:
-  used the current event/connection seam; isolated capture from outbound
-  delivery; tested uniqueness and rollback at the database interface.
-- [Medusa events and subscribers](https://docs.medusajs.com/learn/fundamentals/events-and-subscribers)
-  and installed repository contract in `apps/medusa/src/subscribers/delivery-slot-order.ts`:
-  reused the current Medusa 2.23.1 subscriber and connection conventions.
-- No Payload file or communications provider setup in this slice.
+Commands run locally (PostgreSQL 16, Node 24.22.3): `pnpm --filter medusa test`
+with DB_HOST (unit + HTTP integration), `tsc --noEmit`, `eslint`. No provider was
+called; no message was sent.
+
+### Implementation skill ledger (pass 2)
+
+- `engineering:testing-strategy` (Claude Code skill): test plan split into unit
+  (signature vector from [Twilio webhook security](https://www.twilio.com/docs/usage/webhooks/webhooks-security),
+  keywords, backoff, redaction, adapters, config) and real-Postgres HTTP integration for every concurrency/consent gate.
+- `engineering:code-review` on the diff before push.
+- Provider docs used: [Twilio Message resource](https://www.twilio.com/docs/messaging/api/message-resource),
+  [Twilio error codes](https://www.twilio.com/docs/api/errors),
+  [Twilio opt-out keywords](https://help.twilio.com/articles/223134027),
+  [Resend send email](https://resend.com/docs/api-reference/emails/send-email),
+  [Resend idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys),
+  [Expo push HTTP API](https://docs.expo.dev/push-notifications/sending-notifications/),
+  [Medusa scheduled jobs](https://docs.medusajs.com/learn/fundamentals/scheduled-jobs),
+  [Medusa events and subscribers](https://docs.medusajs.com/learn/fundamentals/events-and-subscribers).
+- `design:ux-copy` on the Health rows: status labels stay text (never color
+  alone), "Can’t check" replaces a bare "Unknown", and each detail says what
+  happened and which variable to check.
+- Provider SDK references: [Resend Node SDK](https://resend.com/docs/send-with-nodejs),
+  [expo-server-sdk-node](https://github.com/expo/expo-server-sdk-node).
+- Not loaded in this pass: Web Designer Pro, Impeccable, Callstack native testing,
+  design:accessibility-review (the Health change adds rows and one text label to an
+  existing table; no new interaction); installed Payload skill not read.
