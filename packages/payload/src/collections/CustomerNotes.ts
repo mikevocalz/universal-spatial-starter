@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { isAdmin, nobody } from '../access/helpers.ts';
-import { crmNotesRead, MAX_NOTE_LENGTH, NOTE_KINDS } from '../crm/policy.ts';
+import { crmNotesRead } from '../crm/policy.ts';
+import { MAX_NOTE_LENGTH, NOTE_KINDS } from '../crm/vocabulary.ts';
 
 // Staff notes and logged contacts on a customer (PR #125). Written only by
 // POST /users/:id/crm/notes (crm/endpoints.ts), which checks the customer is

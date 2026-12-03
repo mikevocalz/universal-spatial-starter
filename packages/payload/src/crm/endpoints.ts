@@ -17,26 +17,21 @@ import { readUserId, userHasRole } from '../access/roles.ts';
 import { writeAuditLog } from '../audit/log.ts';
 import { relId } from '../inbox/access.ts';
 import { fail, inTransaction, json, readBody, routeId, text } from '../inbox/http.ts';
+import { ADVISOR_ROLES } from '../inbox/limits.ts';
 import { readMedusaAdminEnv } from '../inbox/medusa-admin.ts';
 import { scrubText } from '../webhooks/scrub.ts';
 import { readCommerceHistory, type CommerceHistory } from './medusa-history.ts';
 import {
-  CONSENT_CHANNELS,
   CRM_EXPORT_ROLES,
   crmPermissions,
   crmScope,
-  CUSTOMER_SEGMENTS,
   customerWhere,
   isAdvisorRole,
   MAX_EXPORT_ROWS,
   MAX_LIST_PAGE,
-  MAX_NOTE_LENGTH,
-  NOTE_KINDS,
-  type ConsentChannel,
   type CrmScope,
-  type CustomerSegment,
-  type NoteKind,
 } from './policy.ts';
+import { CONSENT_CHANNELS, CUSTOMER_SEGMENTS, MAX_NOTE_LENGTH, NOTE_KINDS, type ConsentChannel, type CustomerSegment, type NoteKind } from './vocabulary.ts';
 
 type Doc = Record<string, unknown>;
 
@@ -77,6 +72,63 @@ export interface ActivityEntry {
   id: string;
   at: string;
   label: string;
+}
+
+export interface CrmQuoteView {
+  id: string;
+  title: string;
+  status: string;
+  total: number | null;
+  currencyCode: string;
+  expiresAt: string | null;
+  acceptedAt: string | null;
+  createdAt: string;
+  staff: PersonRef | null;
+}
+
+export interface CrmAppointmentView {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  status: string;
+  staff: PersonRef | null;
+}
+
+export interface CrmConversationView {
+  id: string;
+  subject: string;
+  topic: string;
+  status: string;
+  lastMessageAt: string | null;
+  createdAt: string;
+  staff: PersonRef | null;
+}
+
+export interface CrmNoteView {
+  id: string;
+  kind: NoteKind;
+  body: string;
+  createdAt: string;
+  author: PersonRef | null;
+}
+
+interface Page<T> {
+  items: T[];
+  hasMore: boolean;
+}
+
+/** The `GET /users/:id/crm` answer, which the admin panel (admin/CustomerCrmPanel.tsx) reads. */
+export interface CrmProfileResponse {
+  customer: CustomerProfile;
+  commerce: CommerceHistory;
+  quotes: Page<CrmQuoteView>;
+  appointments: Page<CrmAppointmentView>;
+  conversations: Page<CrmConversationView>;
+  notes: Page<CrmNoteView>;
+  activity: ActivityEntry[];
+  permissions: ReturnType<typeof crmPermissions>;
+  /** Sales reps and designers to assign; empty unless the caller may assign advisors. */
+  advisors: PersonRef[];
 }
 
 /** A user id from the route: Payload's PostgreSQL adapter uses serial integer ids. */
@@ -367,6 +419,12 @@ function commerceLog(req: PayloadRequest) {
   return (message: string) => req.payload.logger.warn(`crm: medusa history: ${scrubText(message).replace(/\bcus_[A-Za-z0-9]+/g, '[customer]')}`);
 }
 
+/** Sales reps and designers, by name, for a manager's advisor picker. */
+async function advisorChoices(req: PayloadRequest): Promise<PersonRef[]> {
+  const found = await req.payload.find({ collection: 'users', where: { role: { in: [...ADVISOR_ROLES] } }, sort: 'name', limit: 200, depth: 0, overrideAccess: true, req, select: { name: true, email: true } });
+  return (found.docs as unknown as Doc[]).map((d) => ({ id: String(d.id), name: str(d.name) ?? str(d.email) ?? `User ${String(d.id)}` }));
+}
+
 /** `GET /users/:id/crm`: the profile, its history and what the caller may change. */
 export const customerProfileEndpoint: Endpoint = {
   path: '/:id/crm',
@@ -430,7 +488,10 @@ export const customerProfileEndpoint: Endpoint = {
       location,
       consentUpdatedAt: str(((customer.communication ?? {}) as Doc).consentUpdatedAt),
     };
-    return json({
+    const permissions = crmPermissions(req.user);
+    // Managers pick an advisor from the sales reps and designers; staff names are work facts.
+    const advisors = permissions.canAssignAdvisor ? await advisorChoices(req) : [];
+    const answer: CrmProfileResponse = {
       customer: profile,
       commerce,
       quotes: { items: quoteViews, hasMore: quotes.hasNextPage },
@@ -438,8 +499,10 @@ export const customerProfileEndpoint: Endpoint = {
       conversations: { items: conversationViews, hasMore: conversations.hasNextPage },
       notes: { items: noteViews, hasMore: notes.hasNextPage },
       activity: buildActivity({ orders, returns, quotes: quoteViews, appointments: appointmentViews, conversations: conversationViews, notes: noteViews }),
-      permissions: crmPermissions(req.user),
-    });
+      permissions,
+      advisors,
+    };
+    return json(answer);
   },
 };
 

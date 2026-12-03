@@ -7,14 +7,12 @@ import { medusaLinkEndpoint } from '../commerce/link.ts';
 import { customerSummaryEndpoint } from '../crm/customer-summary.ts';
 import { crmEndpoints } from '../crm/endpoints.ts';
 import {
-  CONSENT_CHANNELS,
   crmSelfOrStaffFieldRead,
   crmStaffFieldRead,
-  CUSTOMER_SEGMENTS,
-  SEGMENT_LABELS,
   selfOnlyFieldUpdate,
   selfOrManagerFieldUpdate,
 } from '../crm/policy.ts';
+import { CONSENT_CHANNELS, CUSTOMER_SEGMENTS, SEGMENT_LABELS } from '../crm/vocabulary.ts';
 
 // Better Auth owns sign-in. This collection is Better Auth's `user` model,
 // written by hand so it carries ATELIER's role field; every field Better Auth

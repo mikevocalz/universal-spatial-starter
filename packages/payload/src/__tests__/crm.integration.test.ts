@@ -239,6 +239,10 @@ describe('CRM customer records on Postgres', { skip: databaseUrl === undefined ?
     assert.equal((await getJson(`/payload-api/users/${bo.id}/crm`, rep.jar)).status, 404);
     const boProfile = await getJson(`/payload-api/users/${bo.id}/crm`, ops.jar);
     assert.deepEqual(boProfile.body.commerce.orders.map((o: Json) => o.id), ['order_01BO1']);
+    // Managers get the advisors they can assign (sales reps and designers only); advisors get none.
+    assert.ok(boProfile.body.advisors.some((a: Json) => a.id === String(rep.id)));
+    assert.ok(boProfile.body.advisors.every((a: Json) => a.id !== String(merchandiser.id) && a.id !== String(ops.id)));
+    assert.deepEqual(profile.body.advisors, []);
     // A staff account is not a customer record, and customers have no CRM view.
     assert.equal((await getJson(`/payload-api/users/${rep.id}/crm`, admin.jar)).status, 404);
     assert.equal((await getJson(`/payload-api/users/${ada.id}/crm`, ada.jar)).status, 403);

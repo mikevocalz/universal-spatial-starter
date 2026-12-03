@@ -21,27 +21,6 @@ export const CRM_ROLES = [...CRM_MANAGER_ROLES, ...ADVISOR_ROLES] as const;
 /** Staff who may download a customer export. Advisors never can. */
 export const CRM_EXPORT_ROLES = ['admin', 'ops'] as const;
 
-/** Labels staff put on a customer. Fixed, so filters and exports agree. */
-export const CUSTOMER_SEGMENTS = ['trade', 'vip', 'design-client', 'first-purchase', 'lapsed'] as const;
-export type CustomerSegment = (typeof CUSTOMER_SEGMENTS)[number];
-
-export const SEGMENT_LABELS: Record<CustomerSegment, string> = {
-  trade: 'Trade',
-  vip: 'VIP',
-  'design-client': 'Design client',
-  'first-purchase': 'First purchase',
-  lapsed: 'Lapsed',
-};
-
-/** What a CRM note records. */
-export const NOTE_KINDS = ['note', 'call', 'email', 'visit'] as const;
-export type NoteKind = (typeof NOTE_KINDS)[number];
-
-/** Channels a customer opts in to. All are off until the customer turns one on. */
-export const CONSENT_CHANNELS = ['email', 'sms', 'push'] as const;
-export type ConsentChannel = (typeof CONSENT_CHANNELS)[number];
-
-export const MAX_NOTE_LENGTH = 2000;
 /** Rows one export may hold; a larger export must be narrowed by filters. */
 export const MAX_EXPORT_ROWS = 5000;
 /** Rows per list page. */
