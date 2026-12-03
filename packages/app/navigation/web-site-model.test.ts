@@ -27,4 +27,5 @@ test('a business without the furniture modules gets a website without their link
   assert.deepEqual(model.primary.map(({ path }) => path), ['/shop']);
   for (const path of ['/showroom', '/spaces', '/consultations', '/account/membership/plans', '/returns']) assert.ok(!paths.includes(path), path);
   for (const path of ['/wishlist', '/inbox', '/track']) assert.ok(paths.includes(path), path);
+  assert.deepEqual(model.footer.map(({ title }) => title), ['Explore', 'Customer services']);
 });

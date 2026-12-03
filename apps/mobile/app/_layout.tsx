@@ -7,6 +7,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
 import { APP_BUSINESS } from "@acme/app/business/app-profile";
+import { BusinessModulesProvider } from "@acme/app/business/modules-context";
 import { nativeRootScreens } from "@acme/app/navigation/registry";
 import { NativeShell } from "@acme/app/screens/shell/NativeShell";
 import { SafeAreaProvider } from "@acme/app/providers/safe-area";
@@ -59,6 +60,7 @@ function RootLayout() {
       <KeyboardProvider>
         <SafeAreaProvider>
           <MembershipProvider>
+            <BusinessModulesProvider modules={APP_BUSINESS.modules}>
             <NativeShell>
               <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -69,6 +71,7 @@ function RootLayout() {
                 ))}
               </Stack>
             </NativeShell>
+            </BusinessModulesProvider>
           </MembershipProvider>
         </SafeAreaProvider>
       </KeyboardProvider>

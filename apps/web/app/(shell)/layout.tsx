@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { BusinessModulesProvider } from '@acme/app/business/modules-context';
 import { webSiteModel } from '@acme/app/navigation/web-site-model';
 import { WebShell } from '@acme/app/screens/shell/WebShell';
 import { webBusiness } from '../../lib/business';
@@ -20,7 +21,9 @@ export default function ShellLayout({ children }: Readonly<{ children: React.Rea
   return (
     <>
       <TopLoader />
-      <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
+      <BusinessModulesProvider modules={webBusiness.modules}>
+        <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
+      </BusinessModulesProvider>
     </>
   );
 }
