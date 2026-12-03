@@ -1,4 +1,4 @@
-// Regression tests for patches/ (docs/evidence/W4/PATCHES.md). Each test is
+// Regression tests for patches/ (patches/README.md). Each test is
 // the bug's case run against the installed, patched package; with the patch
 // removed it fails. The end-to-end case, a Payload APIError thrown while
 // Better Auth writes a user, is in integration.test.ts.

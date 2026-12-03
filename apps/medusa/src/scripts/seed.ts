@@ -45,14 +45,13 @@ export const STORE = {
   serviceZone: "United States",
   shippingProfile: "Default Shipping Profile",
   // Medusa v2 stores amounts in the currency's main unit: 0 here is $0.00.
-  // Parcel stays free until it is priced per product class (follow-up in
-  // docs/evidence/M4/DECISIONS.md).
+  // Parcel stays free until it is priced per product class.
   parcel: { name: "Parcel", code: "parcel", amount: 0 },
-  // M4 (docs/evidence/M4/DECISIONS.md). Room-of-choice delivery and assembly
-  // by a two-person crew, New York City only.
+  // $250 flat. Room-of-choice delivery and assembly by a two-person crew,
+  // New York City only.
   whiteGlove: { name: "White-glove delivery", code: WHITE_GLOVE_CODE, amount: 250, description: "Delivered to the room of your choice and assembled, in a four-hour slot." },
   returnOption: { name: "Return by carrier", code: "return-parcel", amount: 0, description: "Prepaid return label." },
-  // docs/evidence/P3-0/DECISIONS.md, decision 7.
+  // Launch zone: New York City ZIP prefixes, four deliveries per four-hour window.
   deliveryZone: {
     name: "New York City",
     postal_prefixes: ["100", "101", "102", "103", "104", "110", "111", "112", "113", "114", "115", "116"],

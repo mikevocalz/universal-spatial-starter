@@ -1,7 +1,6 @@
 // Every Better Auth mail ATELIER sends. Pure functions: input in, subject,
-// HTML and text out. The structure is NYC-MON's (packages/payload/src/auth/
-// templates.ts); the copy and colours are ATELIER's: a rebrand edits
-// BRAND, and the colours follow `semantic` in packages/theme/tokens.ts. A
+// HTML and text out. A rebrand edits BRAND, and the colours follow
+// `semantic` in packages/theme/tokens.ts. A
 // link is always written out in the text part too, for clients that show
 // text only.
 import { semantic } from '@acme/theme';

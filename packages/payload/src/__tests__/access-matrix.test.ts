@@ -63,7 +63,7 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
   'audit-logs': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
   // A customer's own projects; the Free cap is a beforeChange hook, tested
   // against Postgres. Designers and sales reps read a room once its owner
-  // shares it (W7, docs/evidence/W7/DECISIONS.md D1).
+  // shares it (`sharedWithDesigner`).
   'room-projects': {
     create: allFor([...ROLES], 'none'),
     read: { ...allFor(['admin'], 'own'), designer: 'own-or-shared', 'sales-rep': 'own-or-shared' },

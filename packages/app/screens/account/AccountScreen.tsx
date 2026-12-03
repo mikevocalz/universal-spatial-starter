@@ -1,11 +1,11 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { semantic } from '@acme/theme';
 import { KeyRound, Mail } from '@acme/ui/icons';
 import { Link } from 'solito/link';
 import { useRouter, useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, appURL, type AuthError, type SessionUser } from '@acme/auth';
-import { AppleMark, AuthProviderButton, Banner, ErrorMessage, GoogleMark } from '@acme/ui';
+import { AppleMark, AuthProviderButton, Banner, ErrorMessage, GoogleMark, useInstanceStore, useStore } from '@acme/ui';
 import { P, Text, View } from '@acme/ui/tw';
 import { auth, authOrigin, isPasskeySupported } from '../../account/auth-client';
 import { isSocialProviderSupported, startSocialSignIn } from '../../account/social-sign-in';
@@ -52,7 +52,7 @@ export function AccountScreen() {
 }
 
 const ROW =
-  'min-h-14 justify-center gap-0.5 border border-border bg-surface-raised px-4 py-3 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus';
+  'min-h-14 justify-center gap-0.5 rounded-media border border-border bg-surface-raised px-4 py-3 hover:bg-surface-sunken in-focus-visible:outline-2 in-focus-visible:-outline-offset-2 in-focus-visible:outline-focus';
 
 /** A plain link row under the account sections, shown signed in and signed out. */
 function AccountRow({ href, label, note }: { href: string; label: string; note: string }) {
@@ -86,8 +86,14 @@ function SignedOut() {
   const params = useSearchParams();
   // Web: the provider round trip lands here with ?error=<code> when it fails.
   const returnedWithError = params?.get('error') != null;
-  const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState<string | undefined>(returnedWithError ? accountCopy.providerFailed : undefined);
+  const store = useInstanceStore<{ busy: Busy; error: string | undefined }>(() => ({
+    busy: null,
+    error: returnedWithError ? accountCopy.providerFailed : undefined,
+  }));
+  const busy = useStore(store, (s) => s.busy);
+  const error = useStore(store, (s) => s.error);
+  const setBusy = useCallback((value: Busy) => store.setState({ busy: value }), [store]);
+  const setError = useCallback((value: string | undefined) => store.setState({ error: value }), [store]);
   const passkey = isPasskeySupported();
   // The Apple face is the inverse of the page (bg-text), so its mark takes the page colour.
   const scheme = useEffectiveScheme();
@@ -98,7 +104,7 @@ function SignedOut() {
     const result = await auth().signIn({ method: 'passkey' });
     setBusy(null);
     if (!result.ok && result.error.code !== 'CANCELLED') setError(authErrorMessage(result.error));
-  }, []);
+  }, [setBusy, setError]);
 
   const onSocial = useCallback(async (provider: SocialSignInProvider) => {
     setBusy(provider);
@@ -112,7 +118,7 @@ function SignedOut() {
     if (outcome.kind === 'redirecting') return;
     setBusy(null);
     if (outcome.kind === 'failed') setError(outcome.error ? authErrorMessage(outcome.error) : accountCopy.providerFailed);
-  }, []);
+  }, [setBusy, setError]);
 
   return (
     <AuthSection id="account-sign-in" heading={accountCopy.signedOutHeading} body={accountCopy.signedOutBody}>
@@ -195,7 +201,9 @@ function SignedIn({ user }: { user: SessionUser }) {
 }
 
 function UnverifiedNotice({ email }: { email: string }) {
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | AuthError>('idle');
+  const store = useInstanceStore<{ state: 'idle' | 'sending' | 'sent' | AuthError }>(() => ({ state: 'idle' }));
+  const state = useStore(store, (s) => s.state);
+  const setState = (value: 'idle' | 'sending' | 'sent' | AuthError) => store.setState({ state: value });
   const onResend = async () => {
     setState('sending');
     const result = await auth().resendVerification(email, appURL(authOrigin(), AUTH_SCREENS.account, { verified: '1' }));
@@ -204,7 +212,7 @@ function UnverifiedNotice({ email }: { email: string }) {
   return (
     <View className="gap-3">
       <Banner
-        tone="info"
+        tone="neutral"
         title={accountCopy.unverifiedTitle}
         description={accountCopy.unverifiedBody(email)}
         action={
@@ -222,25 +230,30 @@ type PasskeyList = { kind: 'loading' } | { kind: 'ready'; count: number } | { ki
 
 function PasskeySection() {
   const supported = isPasskeySupported();
-  const [list, setList] = useState<PasskeyList>({ kind: 'loading' });
-  const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState(false);
-  const [error, setError] = useState<string | undefined>();
-
-  // Bumped after an enrolment so the count is read again.
-  const [version, setVersion] = useState(0);
+  // `version` is bumped after an enrolment so the count is read again.
+  const store = useInstanceStore<{ list: PasskeyList; adding: boolean; added: boolean; error: string | undefined; version: number }>(() => ({
+    list: { kind: 'loading' },
+    adding: false,
+    added: false,
+    error: undefined,
+    version: 0,
+  }));
+  const { list, adding, added, error, version } = useStore(store);
+  const setAdding = (value: boolean) => store.setState({ adding: value });
+  const setAdded = (value: boolean) => store.setState({ added: value });
+  const setError = (value: string | undefined) => store.setState({ error: value });
 
   useEffect(() => {
     let live = true;
     void auth()
       .listPasskeys()
       .then((result) => {
-        if (live) setList(result.ok ? { kind: 'ready', count: result.data.length } : { kind: 'unreadable' });
+        if (live) store.setState({ list: result.ok ? { kind: 'ready', count: result.data.length } : { kind: 'unreadable' } });
       });
     return () => {
       live = false;
     };
-  }, [version]);
+  }, [store, version]);
 
   const onAdd = async () => {
     setAdding(true);
@@ -250,7 +263,7 @@ function PasskeySection() {
     setAdding(false);
     if (result.ok) {
       setAdded(true);
-      setVersion((v) => v + 1);
+      store.setState((s) => ({ version: s.version + 1 }));
     } else if (result.error.code !== 'CANCELLED') {
       setError(authErrorMessage(result.error));
     }
@@ -280,8 +293,11 @@ function PasskeySection() {
 }
 
 function SignOutSection() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | undefined>();
+  const store = useInstanceStore<{ busy: boolean; error: string | undefined }>(() => ({ busy: false, error: undefined }));
+  const busy = useStore(store, (s) => s.busy);
+  const error = useStore(store, (s) => s.error);
+  const setBusy = (value: boolean) => store.setState({ busy: value });
+  const setError = (value: string | undefined) => store.setState({ error: value });
   const onSignOut = async () => {
     setBusy(true);
     setError(undefined);

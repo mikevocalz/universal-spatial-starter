@@ -14,7 +14,7 @@ export function MembershipConfirmed() {
     <ConfirmationReveal>
       <Section aria-labelledby="membership-confirmed" className="max-w-content-measure gap-4 border-t border-border pt-8">
         <ConfirmationTarget target="mark">
-          <Text aria-hidden className="font-display text-5xl text-accent">+</Text>
+          <Text aria-hidden className="font-display text-5xl text-text">+</Text>
         </ConfirmationTarget>
         <ConfirmationTarget target="heading">
           <View role="status" className="gap-3">

@@ -2,15 +2,15 @@
 import { Link } from './html';
 import { Text } from './tw';
 import { lazy, Suspense } from 'react';
-import { TONE_CLASSES, type ControlTone } from './preset/tones';
+import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import {
-  CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, FOCUS_RING, LINK_TEXT, LOOK_FACE, cutCorner, cutTone,
+  CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, FOCUS_RING, LINK_TEXT, LOOK_FACE, cutCorner,
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
 
 // The labs corner-cut face loads only when a link sets `cut`.
-const CutFace = lazy(() => import('./neon/CutButton').then((m) => ({ default: m.CutFace })));
+const CutLink = lazy(() => import('./button-cut').then((m) => ({ default: m.CutLinkFace })));
 
 /**
  * Button's three looks, plus `link`: inline ink text with an underline, for
@@ -59,7 +59,6 @@ export function LinkButton(props: LinkButtonProps) {
   const corner = cutCorner(props.cut);
   if (corner) {
     const { tone: toneProp, preset } = props as CutLinkButtonProps;
-    const tone = cutTone({ tone: toneProp, preset });
     return (
       <Link
         href={href}
@@ -68,9 +67,7 @@ export function LinkButton(props: LinkButtonProps) {
         {...a11y}
       >
         <Suspense fallback={null}>
-        <CutFace look="solid" tone={tone} size={size} corner={corner} rounded disabled={false}>
-          <Text className={`whitespace-nowrap font-display tracking-wide ${CONTROL_LABEL[size]} ${TONE_CLASSES[tone].onFace}`}>{title}</Text>
-        </CutFace>
+        <CutLink tone={toneProp} preset={preset} size={size} corner={corner} title={title} />
         </Suspense>
       </Link>
     );

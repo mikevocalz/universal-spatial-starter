@@ -97,7 +97,7 @@ The owner chose [PostHog](https://posthog.com/) for product analytics and [Sentr
 
 Use a separate PostHog project and separate Sentry projects for production, so staging traffic never mixes with customer data.
 
-## Payload and Better Auth (built in W4a)
+## Payload and Better Auth
 
 [`packages/payload`](../packages/payload) reads these. Both `apps/web` (for the storefront) and `apps/admin-vite` (for the admin) serve its API at `/payload-api`, so both hosts need them. Every one is server-only unless its name starts with `EXPO_PUBLIC_`; [Backend](BACKEND.md) covers setup.
 
