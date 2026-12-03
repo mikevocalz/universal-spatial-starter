@@ -3,18 +3,17 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { Button } from '@acme/ui/Button';
-import { SearchBar } from '@acme/ui/SearchBar';
+import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
-import { SemanticSelect } from '@acme/ui/SemanticSelect';
-import { CHIP_FACE } from '@acme/ui/control-look';
-import { H1, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
+import { H1, P, Section, Text, View } from '@acme/ui/tw';
 import { catalogCopy } from '../../copy/catalog';
 import { commerceClient } from '../../storefront/bag';
+import { CatalogCategoryChips, CatalogFeedback } from './catalog-feedback-entry';
+import { CatalogSubmit } from './CatalogSubmit';
 
 const loadGrid = () => import('./CatalogGrid');
 const CatalogGrid = lazy(() => loadGrid().then((m) => ({ default: m.CatalogGrid })));
-const CatalogEmpty = lazy(() => import('./CatalogEmpty').then((m) => ({ default: m.CatalogEmpty })));
 
 const SORTS: { id: CatalogOrder; title: string }[] = [
   { id: 'newest', title: catalogCopy.sortNewest },
@@ -27,15 +26,6 @@ type PageState = { readonly products: readonly StoreProductWithContent[]; readon
 type CatalogState = { draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
-
-/** A category filter: the kit chip, pressed while it is the active filter. */
-function Choice({ title, active, onPress }: { title: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable role="button" aria-pressed={active} onPress={onPress} className={`${CHIP_FACE.base} ${active ? CHIP_FACE.selected : CHIP_FACE.rest}`}>
-      <Text className={`${CHIP_FACE.label} ${active ? 'font-semibold' : ''}`}>{title}</Text>
-    </Pressable>
-  );
-}
 
 export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   const store = useInstanceStore<CatalogState>(() => ({ draft: '', request: { filters: INITIAL_FILTERS, offset: 0 }, page: INITIAL_PAGE, categories: [] }));
@@ -84,25 +74,24 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
       <View className="flex-row items-center gap-3">
-        <SearchBar
+        <SemanticSearchBar
+          fill
           aria-label={catalogCopy.searchLabel}
           placeholder={catalogCopy.searchLabel}
           value={draft}
           onChangeText={(next) => store.setState({ draft: next })}
           onSubmit={search}
-          className="flex-1"
         />
-        <Button variant="outline" title={catalogCopy.searchAction} onPress={search} />
+        <CatalogSubmit title={catalogCopy.searchAction} onPress={search} />
       </View>
       <View className="gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
         {categories.length > 0 ? (
-          <View role="group" aria-label={catalogCopy.categoryLabel} className="-mx-4 min-w-0 flex-row flex-nowrap gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 lg:flex-1">
-            <Choice title={catalogCopy.allCategories} active={!filters.categoryId} onPress={() => apply({ categoryId: '' })} />
-            {categories.map(({ id, name }) => <Choice key={id} title={name} active={filters.categoryId === id} onPress={() => apply({ categoryId: id })} />)}
-          </View>
+          <Suspense fallback={null}>
+            <CatalogCategoryChips categories={categories} selected={filters.categoryId} onSelect={(categoryId) => apply({ categoryId })} />
+          </Suspense>
         ) : null}
         <View className="w-full max-w-44 lg:shrink-0">
-          <SemanticSelect skin="semantic" label={catalogCopy.sortLabel} value={filters.order}
+          <FixedSemanticSelect label={catalogCopy.sortLabel} value={filters.order}
             options={SORTS.map(({ id, title: label }) => ({ value: id, label }))}
             onValueChange={(value) => {
               const sort = SORTS.find(({ id }) => id === value);
@@ -115,22 +104,13 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
         <Suspense fallback={null}><CatalogGrid products={page.products} /></Suspense>
       ) : null}
       {page.status === 'loading' ? <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.loading}</P> : null}
-      {page.status === 'ready' && page.products.length === 0 ? (
-        <View accessibilityLiveRegion="polite">
-          <Suspense fallback={null}>
-            <CatalogEmpty filtered={filtered} onClear={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '' }); }} />
-          </Suspense>
-        </View>
+      {page.status === 'error' || (page.status === 'ready' && (page.products.length === 0 || page.nextOffset !== null)) ? (
+        <Suspense fallback={null}>
+          <CatalogFeedback status={page.status} hasProducts={page.products.length > 0} filtered={filtered} nextOffset={page.nextOffset}
+            onClear={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '' }); }}
+            onRetry={() => fetchPage(request.offset)} onMore={fetchPage} />
+        </Suspense>
       ) : null}
-      {page.status === 'error' ? (
-        <View className="gap-3">
-          <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.failed}</P>
-          <Button variant="outline" title={catalogCopy.retry} onPress={() => fetchPage(request.offset)} className="self-start" />
-        </View>
-      ) : null}
-      {page.status === 'ready' && page.nextOffset !== null
-        ? <Button variant="outline" title={catalogCopy.more} onPress={() => fetchPage(page.nextOffset ?? 0)} className="self-start" />
-        : null}
     </Section>
   );
 }

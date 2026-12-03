@@ -8,6 +8,7 @@
   "exports": {
     ".": "./index.ts",
     "./tw": "./tw.tsx",
+    "./scroll-view": "./scroll-view.tsx",
     "./control-look": "./control-look.ts",
     "./primitives": "./primitives/index.tsx",
     "./html": "./html/index.tsx",
@@ -35,8 +36,11 @@
     "./motion-recipes": "./motion-recipes/index.ts",
     "./motion-recipes/web": "./motion-recipes/web.ts",
     "./Photo": "./Photo.tsx",
+    "./FixedPhoto": "./FixedPhoto.tsx",
     "./StatusDot": "./StatusDot.tsx",
     "./Button": "./Button.tsx",
+    "./KitIconButton": "./KitIconButton.tsx",
+    "./BottomSheet": "./BottomSheet.tsx",
     "./LinkButton": "./LinkButton.tsx",
     "./Card": "./Card.tsx",
     "./Badge": "./Badge.tsx",
@@ -44,7 +48,9 @@
     "./Image": "./Image.tsx",
     "./ErrorMessage": "./ErrorMessage.tsx",
     "./SearchBar": "./SearchBar.tsx",
+    "./SemanticSearchBar": "./SemanticSearchBar.tsx",
     "./LoadingSkeleton": "./LoadingSkeleton.tsx",
+    "./LoadingSkeletonBlock": "./LoadingSkeletonBlock.tsx",
     "./Lightbox": "./Lightbox.tsx",
     "./OptionPicker": "./OptionPicker.tsx",
     "./use-instance-store": "./use-instance-store.ts",
@@ -55,6 +61,10 @@
     "./PlainSelect": {
       "react-native": "./PlainSelect.native.tsx",
       "default": "./PlainSelect.web.tsx"
+    },
+    "./FixedSemanticSelect": {
+      "react-native": "./FixedSemanticSelect.native.tsx",
+      "default": "./FixedSemanticSelect.web.tsx"
     },
     "./SemanticSelect": {
       "react-native": "./SemanticSelect.native.tsx",

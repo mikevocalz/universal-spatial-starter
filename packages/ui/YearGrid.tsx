@@ -1,6 +1,6 @@
 'use client';
 import { useInstanceStore, useStore } from './use-instance-store';
-import { tv } from 'tailwind-variants/config';
+import { tv } from 'tailwind-variants/lite';
 import { FOCUS_RING } from './control-look';
 import { Pressable, Text, View } from './tw';
 import { TYPE_SCALE_TV } from './type-scale';

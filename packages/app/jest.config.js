@@ -43,6 +43,8 @@ module.exports = {
     ...preset.moduleNameMapper,
     ...Object.fromEntries(NATIVE_ONLY.map((name) => [`^${name}(/.*)?$`, '<rootDir>/screens/__native_tests__/mocks/native-views.tsx'])),
     '^react-native-keyboard-controller$': keyboardControllerMock,
+    // Keep the app's real press handlers; the simulated host has no vibration binding.
+    '^react-native-pulsar$': '<rootDir>/screens/__native_tests__/mocks/pulsar.ts',
     '^kinetrell$': `${kinetrell}/dist/index.mjs`,
     '^kinetrell/(core|native)$': `${kinetrell}/dist/$1/index.mjs`,
     '^kinetrell/(.+)$': `${kinetrell}/dist/$1.mjs`,
