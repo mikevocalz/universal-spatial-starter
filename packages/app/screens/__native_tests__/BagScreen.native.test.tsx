@@ -35,7 +35,7 @@ describe('BagScreen (native)', () => {
 
     for (const line of BAG_LINES) {
       expect(screen.getByText(line.title)).toBeOnTheScreen();
-      expect(screen.getByText(`${bagCopy.materialLabel}: ${line.variant}`)).toBeOnTheScreen();
+      expect(screen.getByText(line.variant)).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: bagCopy.removeLine(line.title) })).toBeOnTheScreen();
     }
     // Line totals, then the subtotal and the pieces total (both $4,745).

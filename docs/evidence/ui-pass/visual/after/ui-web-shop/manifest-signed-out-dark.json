@@ -1,0 +1,740 @@
+{
+  "base": "http://localhost:3420",
+  "labsBase": null,
+  "adminBase": null,
+  "startedAt": "2026-12-02T17:58:40.543Z",
+  "captures": [
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/root--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4164,
+      "consoleErrors": []
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/home--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4164,
+      "consoleErrors": []
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/shop--signed-out--390--dark.png",
+      "clipped": true,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7508,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/search--signed-out--390--dark.png",
+      "clipped": true,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7508,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/search-query--signed-out--390--dark.png",
+      "clipped": true,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 7508,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/product--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2576,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/product-configure--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [
+        "No 3D model yet"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1494,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/showroom--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1494,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/showroom-room--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3515,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/wishlist--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1494,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1653,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/not-found--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Page not found | Spatial Starter",
+      "h1": [
+        "This page is not here"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1494,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/root--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3047,
+      "consoleErrors": []
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/home--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3047,
+      "consoleErrors": []
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/shop--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4212,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/search--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4212,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/search-query--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4212,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/product--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2705,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/product-configure--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [
+        "No 3D model yet"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1577,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/showroom--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1577,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/showroom-room--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4889,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/wishlist--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1577,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1577,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/not-found--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Page not found | Spatial Starter",
+      "h1": [
+        "This page is not here"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1577,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "id": "root",
+      "pattern": "/",
+      "path": "/",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/root--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3161,
+      "consoleErrors": []
+    },
+    {
+      "id": "home",
+      "pattern": "/home",
+      "path": "/home",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/home--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Furniture made to stay"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3161,
+      "consoleErrors": []
+    },
+    {
+      "id": "shop",
+      "pattern": "/shop",
+      "path": "/shop",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/shop--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Shop | ATELIER",
+      "h1": [
+        "Shop"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2977,
+      "consoleErrors": []
+    },
+    {
+      "id": "search",
+      "pattern": "/search",
+      "path": "/search",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/search--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2977,
+      "consoleErrors": []
+    },
+    {
+      "id": "search-query",
+      "pattern": "/search",
+      "path": "/search?q=sofa",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/search-query--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Search | ATELIER",
+      "h1": [
+        "Find furniture"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2977,
+      "consoleErrors": []
+    },
+    {
+      "id": "product",
+      "pattern": "/products/[slug]",
+      "path": "/products/arc-sofa",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/product--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Arc Modular Sofa | ATELIER",
+      "h1": [
+        "Arc Modular Sofa"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1661,
+      "consoleErrors": []
+    },
+    {
+      "id": "product-configure",
+      "pattern": "/products/[slug]/configure",
+      "path": "/products/arc-sofa/configure",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/product-configure--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Configure the Arc Modular Sofa | ATELIER",
+      "h1": [
+        "No 3D model yet"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1269,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom",
+      "pattern": "/showroom",
+      "path": "/showroom",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/showroom--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Showroom"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1269,
+      "consoleErrors": []
+    },
+    {
+      "id": "showroom-room",
+      "pattern": "/showroom/[slug]",
+      "path": "/showroom/soft-forms-living-room",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/showroom-room--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Showroom | ATELIER",
+      "h1": [
+        "Soft Forms Living Room"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 4318,
+      "consoleErrors": []
+    },
+    {
+      "id": "wishlist",
+      "pattern": "/wishlist",
+      "path": "/wishlist",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/wishlist--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Wishlist | ATELIER",
+      "h1": [
+        "Saved"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1269,
+      "consoleErrors": []
+    },
+    {
+      "id": "immersive",
+      "pattern": "/immersive",
+      "path": "/immersive",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/immersive--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Immersive Workspace | ATELIER",
+      "h1": [
+        "Immersive Workspace"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1372,
+      "consoleErrors": []
+    },
+    {
+      "id": "not-found",
+      "pattern": "not-found",
+      "path": "/this-page-does-not-exist",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 404,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-shop/not-found--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Page not found | Spatial Starter",
+      "h1": [
+        "This page is not here"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1269,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    }
+  ],
+  "skipped": [],
+  "populate": [],
+  "finishedAt": "2026-12-02T17:59:57.836Z"
+}

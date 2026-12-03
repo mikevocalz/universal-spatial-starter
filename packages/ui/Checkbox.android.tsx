@@ -4,14 +4,11 @@ import { Checkbox as ComposeCheckbox, Row, Text, TriStateCheckbox, useMaterialCo
 import { defaultMinSize, semantics, toggleable } from '@expo/ui/jetpack-compose/modifiers';
 import { haptics } from './haptics';
 import { MaterialHost } from './material-host.android.tsx';
-import { NEON_FIELD } from './cards/neon-field';
+import { FIELD_FACE } from './control-look';
 import { Text as KitText, View } from './tw';
-import type { NeonCheckboxProps } from './cards/NeonCheckbox';
+import type { CheckboxProps } from './Checkbox.web';
 
-export interface CheckboxProps extends NeonCheckboxProps {
-  /** Kept for the shared API; Android always draws the Material 3 checkbox. */
-  variant?: 'default' | 'neon';
-}
+export type { CheckboxProps };
 
 /**
  * Android, PICO and Quest: the Material 3 Compose `Checkbox` leading its label
@@ -25,8 +22,9 @@ export interface CheckboxProps extends NeonCheckboxProps {
  * alone with `label` as its content description; the box keeps Material's
  * 48 dp minimum touch target.
  *
- * Colours come from the Host theme, so `tone`, `preset`, `rounded` and
- * `variant` do not change the Material control.
+ * Colours come from the Host theme. `variant` (including the labs `neon`),
+ * `tone`, `preset` and `rounded` describe the drawn kit box and do not
+ * change the Material control.
  */
 export function Checkbox({ checked, onChange, label, disabled, className, error, indeterminate, hideLabel }: CheckboxProps) {
   const props = { checked, onChange, label, disabled, error, indeterminate };
@@ -35,7 +33,7 @@ export function Checkbox({ checked, onChange, label, disabled, className, error,
       <MaterialHost matchContents>
         {hideLabel || indeterminate ? <TriStateBox {...props} showLabel={!hideLabel} /> : <CheckboxRow {...props} />}
       </MaterialHost>
-      {error ? <KitText role="alert" className={NEON_FIELD.message}>{error}</KitText> : null}
+      {error ? <KitText role="alert" className={FIELD_FACE.message}>{error}</KitText> : null}
     </View>
   );
 }

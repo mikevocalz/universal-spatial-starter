@@ -2,6 +2,7 @@
 import { Pressable, Text, View } from '@acme/ui/tw';
 import { lightingCopy as copy } from '../copy/lighting';
 import { clampHour, DEFAULT_LIGHTING, FIRST_HOUR, LAST_HOUR, LIGHTING_PRESETS, type LightingSetting } from './model';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 const CHIP =
   'min-h-11 items-center justify-center border px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -69,7 +70,7 @@ export function LightingControls({ value, onChange }: { value: LightingSetting |
         </View>
       </View>
       <Pressable role="button" onPress={() => onChange(null)} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-        <Text className="font-sans text-base text-accent underline">{copy.turnOff}</Text>
+        <Text className={`font-sans text-base ${LINK_TEXT}`}>{copy.turnOff}</Text>
       </Pressable>
     </View>
   );

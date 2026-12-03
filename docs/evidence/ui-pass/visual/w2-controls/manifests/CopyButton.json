@@ -1,0 +1,52 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:40:43.892Z",
+  "stories": [
+    {
+      "id": "ui-copybutton--default",
+      "title": "UI/CopyButton",
+      "name": "Default",
+      "importPath": "../../packages/ui/CopyButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-copybutton--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-copybutton--in-key-value-list",
+      "title": "UI/CopyButton",
+      "name": "In Key Value List",
+      "importPath": "../../packages/ui/CopyButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-copybutton--in-key-value-list--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-copybutton--default",
+      "title": "UI/CopyButton",
+      "name": "Default",
+      "importPath": "../../packages/ui/CopyButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-copybutton--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-copybutton--in-key-value-list",
+      "title": "UI/CopyButton",
+      "name": "In Key Value List",
+      "importPath": "../../packages/ui/CopyButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-copybutton--in-key-value-list--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:40:47.202Z"
+}

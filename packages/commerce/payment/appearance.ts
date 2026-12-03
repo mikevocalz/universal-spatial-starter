@@ -1,6 +1,6 @@
 // Stripe's form colours from @acme/theme tokens, so the Payment Element and
 // the PaymentSheet read as part of the app in both schemes.
-import { fontFamilies, semantic } from '@acme/theme';
+import { controlShape, fontFamilies, semantic } from '@acme/theme';
 
 type Scheme = 'light' | 'dark';
 
@@ -17,8 +17,8 @@ export function webAppearance(scheme: Scheme) {
       colorTextSecondary: color('text-muted', scheme),
       colorDanger: color('danger', scheme),
       fontFamily: fontFamilies.sans,
-      // The design system is square by default (radius tokens are 0px).
-      borderRadius: '0px',
+      // Inputs and the pay button take the kit's control radius.
+      ...controlShape.web,
     },
   };
 }

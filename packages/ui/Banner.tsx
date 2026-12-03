@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
  */
 const banner = /*#__PURE__*/ tv({
   slots: {
-    root: 'w-full flex-row items-start gap-3 border-2 px-4 py-3',
+    root: 'w-full flex-row items-start gap-3 rounded-media border px-4 py-3',
     icon: 'mt-0.5 shrink-0',
     body: 'min-w-0 flex-1 gap-1',
     title: 'font-display text-base leading-tight',

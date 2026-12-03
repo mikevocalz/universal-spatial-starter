@@ -15,7 +15,7 @@ const meta = {
   title: 'Elements/Timeline',
   component: Timeline,
   args: {
-    items: LINE, preset: 'amber', variant: 'default', lineStyle: 'solid', dotStyle: 'square', dotAnim: 'ping',
+    items: LINE, variant: 'default', lineStyle: 'solid', dotStyle: 'square', dotAnim: 'ping',
     align: 'left', animate: true, accessibilityLabel: 'Route progress',
   },
   argTypes: {
@@ -41,6 +41,7 @@ export const Playground: Story = {};
 /** Alternates on wide screens, stacks left on phones. */
 export const Alternate: Story = { args: { align: 'alternate', variant: 'stepped' } };
 
+/** Labs only: `preset` opts into the night subway line in the preset tone, one variant per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <PresetGrid>

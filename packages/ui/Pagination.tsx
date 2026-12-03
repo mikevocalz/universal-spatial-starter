@@ -32,9 +32,9 @@ export interface PaginationProps {
   pageSizeOptions?: readonly number[];
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
-  /** Colour family for the buttons. Overrides `preset`. */
+  /** Labs look: tone passed to the page-size select; overrides `preset`. Leave out for the ATELIER face. */
   tone?: ControlTone;
-  /** Theme by preset. Default amber (orange). */
+  /** Labs look by preset, passed to the page-size select. Leave out for the ATELIER face. */
   preset?: Preset;
   className?: string;
 }
@@ -65,8 +65,6 @@ export function Pagination({
           title="Previous"
           variant="outline"
           size="sm"
-          tone={tone}
-          preset={preset}
           disabled={current <= 1}
           onPress={() => onPageChange(current - 1)}
         />
@@ -74,8 +72,6 @@ export function Pagination({
           title="Next"
           variant="outline"
           size="sm"
-          tone={tone}
-          preset={preset}
           disabled={current >= safeCount}
           onPress={() => onPageChange(current + 1)}
         />

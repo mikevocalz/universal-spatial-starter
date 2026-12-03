@@ -1,51 +1,72 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, type ComponentProps } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { SolitoImage } from 'solito/image';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { tv } from 'tailwind-variants';
 import { useSafeInsets } from './use-safe-insets';
 import { Modal } from './Modal';
+import { FOCUS_RING } from './control-look';
 import { View, Text, Pressable } from './tw';
 import { ChevronLeft, ChevronRight, X } from './icons';
 import { TONE_CLASSES, resolveControlTone, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 
 /**
- * Lightbox chrome: square night tiles with a heavy keyline for close
- * and the arrows (the keyline brightens on hover and takes the tone on
- * keyboard focus), square
- * pips for the position, and a counter in the display face. The photo
- * itself is never tinted.
+ * The chrome sits on a dark scrim in both schemes and is built from the
+ * semantic tokens, so it follows the page: close and the arrows are raised
+ * controls at the control radius with a `border-strong` edge and the kit
+ * focus ring; the position pips and the counter sit on a raised plate, the
+ * current pip in `accent` (selection); the counter is in the display face.
+ * The photo sits in a sunken frame at the large-surface radius, inset from
+ * the screen edges, and is never tinted. Given its width and height, the
+ * frame takes the photo's own proportions, so the picture itself carries the
+ * rounded corner; a bare URL is letterboxed inside the frame. `preset` or `tone` (labs) colour the current pip and
+ * the keyboard focus edge in the neon tone instead.
  */
 const box = /*#__PURE__*/ tv({
   slots: {
     scrim: 'flex-1 bg-ink-950/95',
     tile:
-      'h-11 w-11 items-center justify-center border-2 border-ink-700 bg-ink-900 transition-colors duration-fast hover:border-ink-400 ' +
+      'h-11 w-11 items-center justify-center rounded-control border border-border-strong bg-surface-raised transition-colors duration-fast hover:bg-surface-sunken ' +
       'active:opacity-80 motion-reduce:transition-none',
     close: 'absolute z-20',
     side: 'absolute z-10 w-16 justify-center',
     disabled: 'opacity-30',
-    footer: 'absolute inset-x-0 bottom-6 items-center gap-3',
+    footer: 'absolute inset-x-0 bottom-6 items-center',
+    plate: 'flex-row items-center gap-3 rounded-control border border-border bg-surface-raised px-3 py-1.5',
     pips: 'flex-row justify-center gap-1.5',
-    pip: 'h-2 w-2',
-    counter: 'font-display text-sm text-ink-50',
+    pip: 'h-2 w-2 rounded-xs',
+    counter: 'font-display text-sm text-text',
+    stage: 'absolute overflow-hidden rounded-surface bg-surface-sunken',
   },
 });
 
+/** A photograph with its pixel size, so the frame can take its shape. */
+export interface LightboxImage {
+  /** A URL, Next's StaticImageData on web or a Metro asset id on native (the `PhotoSource` shape). */
+  src: string | number | { readonly src: string; readonly width: number; readonly height: number };
+  width: number;
+  height: number;
+  /** Describes the photograph to a screen reader. Default empty (decorative). */
+  alt?: string;
+}
+
 export interface LightboxProps {
-  images: string[];
+  /** URLs, or images with their size (preferred: the photo then rounds, not just its frame). */
+  images: readonly (string | LightboxImage)[];
   initialIndex?: number;
   open: boolean;
   onClose: () => void;
-  /** Accent (hover/focus ring, active pip) by preset. Default amber. */
+  /** Labs: the current pip and focus edge in a neon tone by preset. Default none (the semantic accent and the kit focus ring). */
   preset?: Preset;
-  /** Accent tone; overrides the preset. */
+  /** Labs: neon tone; overrides the preset. */
   tone?: ControlTone;
 }
 
 export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone }: LightboxProps) {
   const insets = useSafeInsets();
+  const viewport = useWindowDimensions();
   const store = useInstanceStore<{ index: number }>(() => ({ index: initialIndex }));
   const index = useStore(store, (s) => s.index);
   const setIndex = (updater: (i: number) => number) =>
@@ -75,16 +96,26 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
   if (!images.length) return null;
   const current = images[index] ?? '';
   const hasMultiple = images.length > 1;
+  // The area the chrome leaves for the photo: below the close row, above the pips, between the arrows.
+  const area = {
+    top: insets.top + 72,
+    bottom: insets.bottom + (hasMultiple ? 88 : 24),
+    left: insets.left + (hasMultiple ? 80 : 16),
+    right: insets.right + (hasMultiple ? 80 : 16),
+  };
+  const frame = typeof current === 'string' ? area : fitFrame(area, viewport, current);
+  const src = typeof current === 'string' ? current : current.src;
+  const alt = typeof current === 'string' ? '' : current.alt ?? '';
 
-  const t = TONE_CLASSES[resolveControlTone(tone, preset)];
+  const t = tone || preset ? TONE_CLASSES[resolveControlTone(tone, preset)] : undefined;
   const s = box();
-  const tile = s.tile({ className: t.focusBorder });
+  const tile = s.tile({ className: t ? t.focusBorder : FOCUS_RING });
 
   return (
     <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
       <View className={s.scrim()}>
         <Pressable style={{ top: insets.top + 16, right: insets.right + 16 }} onPress={onClose} accessibilityLabel="Close image" role="button" className={`${s.close()} ${tile}`}>
-          <X size={20} className="text-ink-50" />
+          <X size={20} className="text-text" />
         </Pressable>
 
         {hasMultiple ? (
@@ -96,12 +127,25 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
               role="button"
               className={`${tile} ${index === 0 ? s.disabled() : ''}`}
             >
-              <ChevronLeft size={22} className="text-ink-50" />
+              <ChevronLeft size={22} className="text-text" />
             </Pressable>
           </View>
         ) : null}
 
-        <SolitoImage src={current} alt="" fill unoptimized contentFit="contain" sizes="100vw" />
+        <View
+          className={s.stage()}
+          // Computed geometry: the frame clears the safe area and the chrome, at the photo's proportions when known.
+          style={frame}
+        >
+          <SolitoImage
+            src={src as ComponentProps<typeof SolitoImage>['src']}
+            alt={alt}
+            fill
+            unoptimized
+            contentFit={typeof current === 'string' ? 'contain' : 'cover'}
+            sizes="100vw"
+          />
+        </View>
 
         {hasMultiple ? (
           <View pointerEvents="box-none" style={{ right: insets.right, top: insets.top + 80, bottom: insets.bottom + 80 }} className={`${s.side()} items-end pr-4`}>
@@ -112,22 +156,37 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
               role="button"
               className={`${tile} ${index === images.length - 1 ? s.disabled() : ''}`}
             >
-              <ChevronRight size={22} className="text-ink-50" />
+              <ChevronRight size={22} className="text-text" />
             </Pressable>
           </View>
         ) : null}
 
         {hasMultiple ? (
           <View pointerEvents="box-none" className={s.footer()}>
-            <View aria-hidden className={s.pips()}>
-              {images.map((_, i) => (
-                <View key={i} className={s.pip({ className: i === index ? t.face : 'bg-ink-600' })} />
-              ))}
+            <View className={s.plate()}>
+              <View aria-hidden className={s.pips()}>
+                {images.map((_, i) => (
+                  <View key={i} className={s.pip({ className: i === index ? (t ? t.face : 'bg-accent') : 'bg-border-strong' })} />
+                ))}
+              </View>
+              <Text className={s.counter()}>{`${index + 1} / ${count}`}</Text>
             </View>
-            <Text className={s.counter()}>{`${index + 1} / ${count}`}</Text>
           </View>
         ) : null}
       </View>
     </Modal>
   );
+}
+
+type Box = { top: number; bottom: number; left: number; right: number };
+
+/** The largest box of the photo's proportions inside `area`, centred in it. Offsets in px from the viewport edges. */
+export function fitFrame(area: Box, viewport: { width: number; height: number }, photo: { width: number; height: number }): Box {
+  const w = Math.max(0, viewport.width - area.left - area.right);
+  const h = Math.max(0, viewport.height - area.top - area.bottom);
+  if (!photo.width || !photo.height || !w || !h) return area;
+  const scale = Math.min(w / photo.width, h / photo.height);
+  const dx = (w - photo.width * scale) / 2;
+  const dy = (h - photo.height * scale) / 2;
+  return { top: area.top + dy, bottom: area.bottom + dy, left: area.left + dx, right: area.right + dx };
 }

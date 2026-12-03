@@ -27,19 +27,19 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive', '/labs',
-    '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag',
+    '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag', '/labs/directions/[direction]/checkout',
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
     '/search', '/notifications',
     '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
-    '/account/membership', '/account/membership/plans',
+    '/account/membership', '/account/membership/plans', '/account/square',
     '/account/privacy',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
     '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
-  assert.equal(labs.length, 9);
+  assert.equal(labs.length, 10);
   for (const entry of labs.slice(0, 6)) {
     assert.equal(entry.group, 'labs');
     assert.deepEqual(entry.surfaces, ['drawer']);
@@ -50,8 +50,17 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   }
   for (const entry of live.filter((e) => !e.flag)) {
     const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar';
-    assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : ['mobile', 'web'], entry.id);
+    const webOnly = entry.id === 'account-square';
+    assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
+});
+
+test('Square merchant connection is a signed-in web stack route', () => {
+  const square = NAV_REGISTRY.find((entry) => entry.id === 'account-square');
+  assert.ok(square);
+  assert.deepEqual(square.apps, ['web']);
+  assert.deepEqual(square.surfaces, ['stack']);
+  assert.equal(square.auth, 'signed-in');
 });
 
 test('tab entries carry no gate, because native tabs are static', () => {

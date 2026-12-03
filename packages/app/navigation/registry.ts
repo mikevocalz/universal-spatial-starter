@@ -73,6 +73,7 @@ export const NAV_REGISTRY = [
   { id: 'labs-directions-home', contentGlobal: 'labs-directions-home', path: '/labs/directions/[direction]', status: 'live', surfaces: ['stack'], label: 'Direction: home', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-product', contentGlobal: 'labs-directions-product', path: '/labs/directions/[direction]/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction: product', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-bag', contentGlobal: 'labs-directions-bag', path: '/labs/directions/[direction]/bag', status: 'live', surfaces: ['stack'], label: 'Direction: bag', apps: ['web'], flag: 'labs' },
+  { id: 'labs-directions-checkout', contentGlobal: 'labs-directions-checkout', path: '/labs/directions/[direction]/checkout', status: 'live', surfaces: ['stack'], label: 'Direction: checkout', apps: ['web'], flag: 'labs' },
 
   // Primary destinations share the same static order in tabs and the rail.
   // Content may ask for sign-in, but the destinations themselves never hide.
@@ -126,6 +127,7 @@ export const NAV_REGISTRY = [
   { id: 'account-membership', contentGlobal: 'membership', path: '/account/membership', status: 'live', surfaces: ['stack'], label: 'Membership', apps: BOTH },
   { id: 'account-membership-plans', contentGlobal: 'membership-plans', path: '/account/membership/plans', status: 'live', surfaces: ['stack'], label: 'Studio+', apps: BOTH },
   { id: 'account-addresses', contentGlobal: 'addresses', path: '/account/addresses', status: 'planned', surfaces: ['stack'], label: 'Addresses', apps: BOTH, roles: ['customer'] },
+  { id: 'account-square', contentGlobal: 'account-square', path: '/account/square', status: 'live', surfaces: ['stack'], label: 'Square merchant connection', apps: ['web'], auth: 'signed-in' },
   { id: 'account-privacy', contentGlobal: 'account-privacy', path: '/account/privacy', status: 'live', surfaces: ['stack'], label: 'Analytics and privacy', apps: BOTH },
   { id: 'account-settings', contentGlobal: 'account-settings', path: '/account/settings', status: 'planned', surfaces: ['stack'], label: 'Account settings', apps: BOTH, auth: 'signed-in' },
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },

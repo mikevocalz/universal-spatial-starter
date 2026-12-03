@@ -16,6 +16,7 @@
     "./screens/HybridScreen": "./screens/HybridScreen.tsx",
     "./screens/GameScreen": "./screens/GameScreen.tsx",
     "./screens/ImmersiveScreen": "./screens/ImmersiveScreen.tsx",
+    "./screens/NotFoundScreen": "./screens/NotFoundScreen.tsx",
     "./providers/safe-area": {
       "react-native": "./providers/safe-area/index.native.ts",
       "default": "./providers/safe-area/index.web.tsx"
@@ -28,6 +29,7 @@
     "./screens/labs/directions/IndexHome": "./screens/labs/directions/IndexHome.tsx",
     "./screens/labs/directions/IndexProduct": "./screens/labs/directions/IndexProduct.tsx",
     "./screens/labs/directions/IndexBag": "./screens/labs/directions/IndexBag.tsx",
+    "./screens/labs/directions/IndexCheckout": "./screens/labs/directions/IndexCheckout.tsx",
     "./storefront/copy/bag": "./storefront/copy/bag.ts",
     "./screens/shell/WebShell": "./screens/shell/WebShell.tsx",
     "./screens/roots/HomeScreen": "./screens/roots/HomeScreen.tsx",
@@ -47,6 +49,8 @@
     "./screens/membership/MembershipScreen": "./screens/membership/MembershipScreen.tsx",
     "./screens/membership/MembershipPlansScreen": "./screens/membership/MembershipPlansScreen.tsx",
     "./copy/shop-home": "./copy/shop-home.ts",
+    "./copy/not-found": "./copy/not-found.ts",
+    "./copy/immersive": "./copy/immersive.ts",
     "./copy/spaces": "./copy/spaces.ts",
     "./copy/showroom": "./copy/showroom.ts",
     "./copy/inbox": "./copy/inbox.ts",

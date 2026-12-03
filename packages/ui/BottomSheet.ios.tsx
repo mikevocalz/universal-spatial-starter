@@ -21,7 +21,7 @@ export function BottomSheet({ open, onClose, closeLabel, ...surfaceProps }: Bott
   return (
     <ExpoBottomSheet isPresented={open} onDismiss={onClose} snapPoints={SNAP_POINTS}>
       <RNHostView>
-        <SheetSurface {...surfaceProps} onClose={onClose} closeLabel={closeLabel} />
+        <SheetSurface {...surfaceProps} onClose={onClose} closeLabel={closeLabel} inSheet />
       </RNHostView>
     </ExpoBottomSheet>
   );

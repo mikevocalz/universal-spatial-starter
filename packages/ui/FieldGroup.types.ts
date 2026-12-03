@@ -8,12 +8,18 @@ export interface FieldGroupProps {
 
 export interface FieldSectionProps {
   children?: ReactNode;
-  /** Section heading, set in the display face in the panel's header strip. */
+  /** Section heading, set in the panel's header strip. */
   title?: string;
-  /** Kept for older callers; the display face already carries the weight, so it defaults to false. */
+  /** Kept for older callers. Default false. */
   titleUppercase?: boolean;
-  /** Colour family of the cap bar and title. Overrides `preset`. */
+  /**
+   * Default: the kit panel (raised surface, `border` edge, card radius).
+   * `neon` draws the labs night panel with a tone cap bar; keep it to the
+   * labs routes.
+   */
+  variant?: 'default' | 'neon';
+  /** Labs (`variant="neon"`) only: colour family of the cap bar and title. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by preset. Default Amber (orange). */
+  /** Labs (`variant="neon"`) only: theme by preset. Default Amber (orange). */
   preset?: Preset;
 }

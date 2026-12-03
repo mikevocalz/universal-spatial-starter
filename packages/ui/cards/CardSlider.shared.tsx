@@ -21,10 +21,10 @@ export { CardSliderImageItem, type CardSliderImageItemProps } from './slider-ite
 const controls = /*#__PURE__*/ tv({
   slots: {
     bar: 'mt-4 flex-row items-center gap-3',
-    track: 'h-2 flex-1 overflow-hidden bg-ink-800',
+    track: 'h-2 flex-1 overflow-hidden rounded-xs bg-ink-800',
     fill: 'h-full',
     dots: 'flex-1 flex-row flex-wrap items-center gap-1.5',
-    dot: 'h-2.5 w-2.5',
+    dot: 'h-2.5 w-2.5 rounded-xs',
     counter: 'flex-1 font-display text-sm tracking-wide',
   },
   variants: { tone: toneVariants(() => ({})) },
@@ -92,10 +92,9 @@ export function SliderControls({
     <View className={s.bar()}>
       {autoplay ? (
         <IconButton
-          variant="cornerCut"
+          cut="top-right"
           tone={tone}
           size="sm"
-          corner="top-right"
           aria-label={autoplay.playing ? 'Pause autoplay' : 'Start autoplay'}
           onPress={autoplay.onToggle}
           icon={autoplay.playing
@@ -150,9 +149,8 @@ export function NavButton({
   const Icon = dir === 'prev' ? ChevronLeft : ChevronRight;
   return (
     <IconButton
-      variant="cornerCut"
+      cut={corner}
       tone={tone}
-      corner={corner}
       aria-label={dir === 'prev' ? 'Previous card' : 'Next card'}
       disabled={disabled}
       onPress={onPress}
@@ -212,10 +210,10 @@ export function EdgeFades({ color }: { color?: string }) {
 }
 
 const FRAME_CORNERS = [
-  'left-0 top-0 border-l-[3px] border-t-[3px]',
-  'right-0 top-0 border-r-[3px] border-t-[3px]',
-  'bottom-0 left-0 border-b-[3px] border-l-[3px]',
-  'bottom-0 right-0 border-b-[3px] border-r-[3px]',
+  'left-0 top-0 rounded-tl-media border-l-[3px] border-t-[3px]',
+  'right-0 top-0 rounded-tr-media border-r-[3px] border-t-[3px]',
+  'bottom-0 left-0 rounded-bl-media border-b-[3px] border-l-[3px]',
+  'bottom-0 right-0 rounded-br-media border-b-[3px] border-r-[3px]',
 ] as const;
 const PLUS_CORNERS = ['-left-2 -top-2', '-right-2 -top-2', '-bottom-2 -left-2', '-bottom-2 -right-2'] as const;
 

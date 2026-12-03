@@ -22,6 +22,7 @@ import type { Payload } from 'payload';
 import { type ImageKey } from '@acme/assets/images/keys';
 import { SEED_PRODUCTS, type SeedProduct } from '@acme/assets/seed/catalog';
 import { homeCopy } from '@acme/app/storefront/copy/home';
+import { notFoundCopy } from '@acme/app/copy/not-found';
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets');
 
@@ -261,6 +262,24 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
           { blockType: 'productRail', heading: homeCopy.leadHeading, products: [...LEAD].flatMap((slug) => productIds.get(slug) ?? []) },
           { blockType: 'cta', heading: homeCopy.serviceHeading, body: homeCopy.serviceBody, action: { label: 'Visit the showroom', href: '/showroom' } },
         ],
+      } as never,
+      overrideAccess: true,
+    });
+    created.pages++;
+  }
+
+  // The 404's words (apps/web app/not-found.tsx reads this page; copy/not-found.ts is its offline fallback).
+  if (!(await findOne('pages', 'slug', 'not-found'))) {
+    const second = notFoundCopy.secondary;
+    await payload.create({
+      collection: 'pages' as never,
+      data: {
+        title: notFoundCopy.title,
+        slug: 'not-found',
+        surface: 'both',
+        _status: 'published',
+        hero: { impact: 'low', heading: notFoundCopy.heading, body: notFoundCopy.body, action: { label: notFoundCopy.action.label, href: notFoundCopy.action.href } },
+        layout: [{ blockType: 'cta', heading: second.heading, body: second.body, action: { label: second.label, href: second.href } }],
       } as never,
       overrideAccess: true,
     });

@@ -1,0 +1,92 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:41:56.448Z",
+  "stories": [
+    {
+      "id": "ui-select--default",
+      "title": "UI/Select",
+      "name": "Default",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-select--states",
+      "title": "UI/Select",
+      "name": "States",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-select--focus",
+      "title": "UI/Select",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-select--labs-neon",
+      "title": "UI/Select",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-select--default",
+      "title": "UI/Select",
+      "name": "Default",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-select--states",
+      "title": "UI/Select",
+      "name": "States",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-select--focus",
+      "title": "UI/Select",
+      "name": "Focus",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-select--labs-neon",
+      "title": "UI/Select",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Select.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-select--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:42:02.816Z"
+}

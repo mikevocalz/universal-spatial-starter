@@ -34,7 +34,9 @@ export const PayloadContent: Story = {
     await expect(canvas.getByText(ARC_PAYLOAD_DOC.designNote)).toBeVisible();
 
     // Payload names the option and its values; Medusa stores opt_material / ivory-boucle.
-    const material = canvas.getByRole('combobox', { name: /^Upholstery,/ });
+    // The picture select loads lazily; until it arrives, the Suspense fallback is a
+    // native select named "Upholstery" alone, so wait for the picture select's name.
+    const material = await canvas.findByRole('combobox', { name: /^Upholstery,/ });
     await expect(material).toBeVisible();
     // Ivory is sold out, so the page opens on sage wool: Medusa's $3,295, four in stock.
     await expect(material).toHaveAccessibleName('Upholstery, Sage wool');
@@ -48,7 +50,7 @@ export const PayloadContent: Story = {
 export const SoldOutMaterial: Story = {
   play: async ({ canvas, userEvent }) => {
     await refreshed();
-    await userEvent.click(canvas.getByRole('combobox', { name: /^Upholstery,/ }));
+    await userEvent.click(await canvas.findByRole('combobox', { name: /^Upholstery,/ }));
     await userEvent.click(canvas.getByRole('option', { name: 'Ivory bouclé' }));
 
     await expect(canvas.getByRole('combobox', { name: 'Upholstery, Ivory bouclé' })).toBeVisible();
@@ -64,7 +66,7 @@ export const MedusaFallback: Story = {
     await refreshed();
     await expect(canvas.getByRole('heading', { level: 1, name: 'Arc Modular Sofa (Medusa)' })).toBeVisible();
     await expect(canvas.getByText('Medusa description')).toBeVisible();
-    await expect(canvas.getByRole('combobox', { name: 'Material, Sage wool' })).toBeVisible();
+    await expect(await canvas.findByRole('combobox', { name: 'Material, Sage wool' })).toBeVisible();
     await expect(canvas.getByText('$3,295')).toBeVisible();
   },
 };

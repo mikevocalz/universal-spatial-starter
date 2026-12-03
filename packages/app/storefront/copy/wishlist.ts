@@ -7,7 +7,7 @@ export const wishlistCopy = {
   saved: 'Saved to your wishlist',
   unsave: 'Remove from wishlist',
   signInToSave: 'Sign in to save pieces',
-  signedOutHeading: 'Sign in to keep a wishlist',
+  signedOutHeading: 'Sign in to save pieces',
   signedOutBody: 'Saved pieces follow you to every device you sign in on.',
   signIn: 'Sign in',
   loading: 'Loading your wishlist',

@@ -46,7 +46,7 @@ function AllElements({ preset }: { preset: Preset }) {
               <Badge variant="neon" preset={preset} label={name} size="md" />
               <Badge variant="neon" preset={preset} label="Live" dot="pulse" />
               <Badge variant="neon" preset={preset} label="Outline" fill="outline" />
-              <Badge variant="neon" preset={preset} label="Ghost" fill="ghost" shape="rectangle" />
+              <Badge variant="neon" preset={preset} label="Ghost" fill="ghost" />
             </View>
           </Section>
 

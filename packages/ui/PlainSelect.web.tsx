@@ -5,19 +5,22 @@ import { Text, View } from './tw';
 import { Select as PrimitiveSelect, Label, Option } from './html';
 import { NeonChevron } from './neon/NeonChevron';
 import { SelectIndicator } from './SelectIndicator';
-import { NEON_FIELD } from './cards/neon-field';
 import { resolveControlTone } from './preset/tones';
-import { selectField, selectPicker } from './select-look';
+import { neonSelectField, neonSelectPicker, selectField, selectPicker } from './select-look';
 import { collectOptions } from './select-semantic';
 import { SemanticField } from './SemanticSelect.web';
 import type { SelectProps } from './Select.types';
 
 /**
- * Web Select: a real `<select>` in the neon well. The browser owns the
+ * Web Select: a real `<select>` on the kit field face. The browser owns the
  * keyboard, type-ahead, the picker and what a screen reader hears. Where the
  * customizable select ships (`appearance: base-select`) its picker is drawn
- * as the kit dropdown panel; elsewhere the OS picker opens over the same
- * well. The kit chevron is decoration on top and lets clicks through.
+ * as a raised panel with the checked row in the selection colour; elsewhere
+ * the OS picker opens over the same field. The chevron is decoration on top
+ * and lets clicks through.
+ *
+ * `variant="neon"` draws the labs night well instead: tone nameplate, tone
+ * border, the neon picker and the NeonChevron.
  *
  * A `value` with no `onValueChange` acts as the starting value.
  */
@@ -26,11 +29,14 @@ export function PlainSelect(props: SelectProps) {
 }
 
 function KitSelect({
-  label, hint, error, disabled, className, rounded = false, containerClassName, variant: _variant, tone, preset, skin: _skin,
+  label, hint, error, disabled, className, rounded = true, containerClassName, variant, tone, preset, skin: _skin,
   options, children, value, onValueChange, 'aria-label': ariaLabel, ...selectProps
 }: SelectProps) {
+  const neon = variant === 'neon';
   const toneName = resolveControlTone(tone, preset);
-  const s = selectField({ error: !!error, disabled, tone: toneName });
+  const s = neon
+    ? neonSelectField({ error: !!error, disabled, tone: toneName })
+    : selectField({ error: !!error, disabled });
   const items = collectOptions(options, children);
   const id = useId();
   const messageId = `${id}-message`;
@@ -56,26 +62,27 @@ function KitSelect({
           value={controlled ? current : undefined}
           defaultValue={controlled ? undefined : current}
           onValueChange={onValueChange}
-          className={twMerge(
-            s.select({ className: rounded ? 'rounded-soft' : '' }),
-            selectPicker({ tone: toneName, rounded }),
-            className,
-            'pr-16',
-          )}
+          className={neon
+            ? twMerge(s.select({ className: rounded ? 'rounded-control' : '' }), neonSelectPicker({ tone: toneName, rounded }), className, 'pr-16')
+            : twMerge(s.select(), selectPicker, className)}
         >
           {unmatched ? <Option value={current} disabled hidden /> : null}
           {items.map((o, i) => (
             <Option key={`${o.value}-${i}`} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</Option>
           ))}
         </PrimitiveSelect>
-        <SelectIndicator disabled={disabled}>
-          <NeonChevron tone={toneName} disabled={disabled} />
-        </SelectIndicator>
+        {neon ? (
+          <SelectIndicator disabled={disabled}>
+            <NeonChevron tone={toneName} disabled={disabled} />
+          </SelectIndicator>
+        ) : (
+          <SelectIndicator disabled={disabled} />
+        )}
       </View>
       {error ? (
         <Text id={messageId} role="alert" className={s.message()}>{error}</Text>
       ) : hint ? (
-        <Text id={messageId} className={NEON_FIELD.hint}>{hint}</Text>
+        <Text id={messageId} className={s.hint()}>{hint}</Text>
       ) : null}
     </View>
   );

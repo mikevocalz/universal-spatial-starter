@@ -41,8 +41,8 @@ function PresetRow({ preset }: { preset: Preset }) {
         </View>
       </View>
       <View className="flex-row flex-wrap items-center gap-4">
-        <Button variant="cornerCut" preset={preset} title="Add to bag" onPress={() => {}} />
-        <IconButton variant="cornerCut" preset={preset} aria-label="Add a room" icon={<Text className={`font-display ${TONE_CLASSES[PRESET_TONE[preset]].onFace}`}>＋</Text>} />
+        <Button cut preset={preset} title="Add to bag" onPress={() => {}} />
+        <IconButton cut preset={preset} aria-label="Add a room" icon={<Text className={`font-display ${TONE_CLASSES[PRESET_TONE[preset]].onFace}`}>＋</Text>} />
       </View>
     </Section>
   );
@@ -105,7 +105,7 @@ function SignupForm() {
           {(field) => <field.NeonCheckbox tone={tone} label="I accept the sharing terms" />}
         </form.AppField>
         <form.AppForm>
-          <form.SubmitButton variant="cornerCut" tone={tone} title="Save room" />
+          <form.SubmitButton cut tone={tone} title="Save room" />
         </form.AppForm>
       </Form>
       {submitted ? (

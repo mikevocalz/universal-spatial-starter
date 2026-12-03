@@ -49,8 +49,9 @@ describe('CheckoutScreen (native)', () => {
 
     expect(screen.getByRole('header', { name: checkoutCopy.summaryHeading })).toBeOnTheScreen();
     expect(screen.getByText(checkoutCopy.deliveryPending)).toBeOnTheScreen();
-    // Subtotal and total are both Medusa's $4,745 before delivery and tax.
-    expect(screen.getAllByText('$4,745')).toHaveLength(2);
+    // Medusa's $4,745 three times: the total beside the summary heading on a
+    // phone, then the subtotal and the total rows, before delivery and tax.
+    expect(screen.getAllByText('$4,745')).toHaveLength(3);
   });
 
   it('lists the delivery options, and the white-glove windows with places left', async () => {
@@ -73,6 +74,7 @@ describe('CheckoutScreen (native)', () => {
     expect(screen.getByRole('radio', { name: /12 pm to 4 pm/ })).toHaveTextContent(new RegExp(checkoutCopy.slotRemaining(1)));
     // The address step is done: it shows as a summary with a way back.
     expect(screen.queryByRole('button', { name: checkoutCopy.continueToDelivery })).not.toBeOnTheScreen();
-    expect(screen.getByText(/ada@example\.com · Ada Lovelace, 12 Crosby Street, New York NY 10013/)).toBeOnTheScreen();
+    expect(screen.getByText('ada@example.com')).toBeOnTheScreen();
+    expect(screen.getByText(/Ada Lovelace, 12 Crosby Street, New York NY 10013/)).toBeOnTheScreen();
   });
 });

@@ -10,16 +10,38 @@ import type { SegmentedControlProps } from './SegmentedControl.types';
 
 const isWeb = Platform.OS === 'web';
 
-// The kit's segmented control: a night well behind a heavy ink keyline;
-// the active segment is a solid tone face with its own keyline, labels in
-// the display face. Inactive segments tint on hover. Shared by both forks.
+// The kit's segmented control: a sunken track at the control radius under a
+// quiet `border` edge, segments at the small radius inside it (the track's
+// radius minus its padding). The selected segment is the raised surface with
+// an `accent` edge, the selection colour, and a `text` label; the others
+// carry `text-muted` labels and tint raised on hover. Shared by web and the
+// native targets without their own fork.
 //
 // Semantics: a single-select radio group (WAI-ARIA APG). On web only the
 // checked segment is a Tab stop; arrows move and select (wrapping), Home/End
-// jump. The well wraps onto extra rows instead of overflowing a narrow
-// parent, and segments grow so a wrapped row still fills the well. Every
+// jump. The track wraps onto extra rows instead of overflowing a narrow
+// parent, and segments grow so a wrapped row still fills the track. Every
 // segment is at least 44px tall (WCAG 2.5.5).
 const segmented = /*#__PURE__*/ tv({
+  slots: {
+    root: 'max-w-full flex-row flex-wrap gap-1 self-start rounded-control border border-border bg-surface-sunken p-1',
+    segment:
+      'min-h-11 grow items-center justify-center rounded-sm border px-3 py-1.5 transition-colors duration-fast md:px-4 md:py-2 ' +
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus motion-reduce:transition-none',
+    label: 'font-sans text-sm font-semibold md:text-base',
+  },
+  variants: {
+    active: {
+      true: { segment: 'border-accent bg-surface-raised', label: 'text-text' },
+      false: { segment: 'border-transparent hover:bg-surface-raised', label: 'text-text-muted' },
+    },
+  },
+});
+
+// Labs only (`variant="neon"`): a night well behind a heavy ink keyline; the
+// active segment is a solid tone face with its own keyline, labels in the
+// display face.
+const neonSegmented = /*#__PURE__*/ tv({
   slots: {
     root: 'max-w-full flex-row flex-wrap gap-1 self-start border-2 border-ink-800 bg-ink-950 p-1',
     segment:
@@ -40,10 +62,12 @@ const segmented = /*#__PURE__*/ tv({
 });
 
 export function SegmentedControl<T extends string>({
-  options, value, onChange, className, segmentClassName, tone, preset, rounded = false,
+  options, value, onChange, className, segmentClassName, variant, tone, preset, rounded = true,
   'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy,
 }: SegmentedControlProps<T>) {
+  const neon = variant === 'neon';
   const resolved = resolveControlTone(tone, preset);
+  const look = (active?: boolean) => (neon ? neonSegmented({ tone: resolved, active }) : segmented({ active }));
   const checkedIndex = options.findIndex((option) => option.value === value);
 
   const select = (next: T) => {
@@ -71,11 +95,11 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      className={segmented({ tone: resolved }).root({ className: `${rounded ? 'rounded-soft' : ''} overflow-hidden ${className ?? ''}` })}
+      className={look().root({ className: `${neon && rounded ? 'rounded-control' : ''} overflow-hidden ${className ?? ''}` })}
     >
       {options.map((option, index) => {
         const active = option.value === value;
-        const s = segmented({ tone: resolved, active });
+        const s = look(active);
         return (
           <Pressable
             key={option.value}

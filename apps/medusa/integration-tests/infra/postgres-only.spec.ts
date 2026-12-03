@@ -331,12 +331,18 @@ describe("5b. scheduled jobs", () => {
     expect(ids).toEqual(expect.arrayContaining(["job-cancel-expired-authorizations", "job-release-expired-delivery-holds", "job-infra-probe-tick"]))
     for (const id of ["job-cancel-expired-authorizations", "job-release-expired-delivery-holds"]) {
       // A run queued for its next slot (or running now, with the one after it queued).
-      const next = await sql<{ state: string; start_after: Date }>(
-        cluster.database,
-        `select state, start_after from medusa_jobs.job where name = 'medusa-workflows-jobs' and data->>'jobId' = $1 and state in ('created', 'active')`,
-        [id]
-      )
-      expect(next.filter((j) => j.state === "created")).toHaveLength(1)
+      // pg-boss moves the row to active while it runs and queues the next slot
+      // when it finishes, so a single-shot read can land inside that gap; poll.
+      const next = await until(`a queued run of ${id}`, async () => {
+        const rows = await sql<{ state: string; start_after: Date }>(
+          cluster.database,
+          `select state, start_after from medusa_jobs.job where name = 'medusa-workflows-jobs' and data->>'jobId' = $1 and state in ('created', 'active')`,
+          [id]
+        )
+        const created = rows.filter((j) => j.state === "created")
+        return created.length === 1 ? created : undefined
+      }, 60_000)
+      expect(next).toHaveLength(1)
     }
   })
 

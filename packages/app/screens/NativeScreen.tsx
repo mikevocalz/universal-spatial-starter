@@ -114,7 +114,7 @@ export function NativeScreen() {
       </Panel>
     </View>
   ) : (
-    <BottomSheet open onClose={toggleInspector} closeLabel="Close inspector" title="Inspector" tone="royal">
+    <BottomSheet open onClose={toggleInspector} closeLabel="Close inspector" title="Inspector" scheme="night" tone="royal">
       <View className="gap-4 pb-4">{inspectorBody}</View>
     </BottomSheet>
   );

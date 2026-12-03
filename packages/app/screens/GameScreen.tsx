@@ -99,7 +99,7 @@ export function GameScreen() {
       <View onLayout={onLayout} className="gap-4" style={{ flexDirection: split ? 'row' : 'column', alignItems: split ? 'flex-start' : 'stretch' }}>
         <View style={{ width: split ? 224 : '100%' }}>
         <Panel label="Controls">
-          <SegmentedControl tone="royal" aria-label="Interface" options={INTERFACES} value={ui} onChange={setUi} />
+          <SegmentedControl aria-label="Interface" options={INTERFACES} value={ui} onChange={setUi} />
           {ui === 'mixed' ? (
             <ActionButton tone={game.status === 'running' ? 'quiet' : 'solid'} label={primary} onPress={pressPrimary} />
           ) : (

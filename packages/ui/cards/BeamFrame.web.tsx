@@ -58,13 +58,17 @@ function Rotor({ box, variant, periodMs, still, startAngle, children }: {
 export function BeamFrame({
   children, className, corner = 'bottom-right', cut = 20, borderWidth = 3,
   fill, track, beam, tail, beamB, depthColor, depth = 6,
-  variant = 'single', duration = 4, durationB = 6, still = false,
+  variant = 'single', duration = 4, durationB = 6, still = false, radius = 0,
 }: BeamFrameProps) {
   const { size, onLayout } = useLayoutSize();
   const s = rotorSize(size.width, size.height);
   const bar = beamWidth(size.width, size.height);
-  const outer = corner === 'none' ? undefined : cornerCutClipPath(cut, corner);
-  const inner = corner === 'none' ? undefined : cornerCutClipPath(insetCut(cut, borderWidth), corner);
+  // A radius replaces the cut: rounded layers instead of clip polygons.
+  const round = radius > 0;
+  const outer = round || corner === 'none' ? undefined : cornerCutClipPath(cut, corner);
+  const inner = round || corner === 'none' ? undefined : cornerCutClipPath(insetCut(cut, borderWidth), corner);
+  const outerRadius = round ? radius : undefined;
+  const innerRadius = round ? Math.max(0, radius - borderWidth) : undefined;
   const rotorBox = { position: 'absolute', left: (size.width - s) / 2, top: (size.height - s) / 2, width: s, height: s } as const;
 
   const rotor = (color: string, tailColor: string, variant: 'spin' | 'back' | 'pulse', seconds: number, startAngle: string) => (
@@ -82,19 +86,19 @@ export function BeamFrame({
           aria-hidden
           className="pointer-events-none absolute inset-0"
           // Computed: depth offset, colour and clip polygon from props.
-          style={{ transform: [{ translateX: depth }, { translateY: depth }], backgroundColor: depthColor, clipPath: outer } as object}
+          style={{ transform: [{ translateX: depth }, { translateY: depth }], backgroundColor: depthColor, clipPath: outer, borderRadius: outerRadius } as object}
         />
       ) : null}
       <View
         onLayout={onLayout}
         className="relative overflow-hidden"
         // Computed: track width, colour and clip polygon from props.
-        style={{ padding: borderWidth, backgroundColor: track, clipPath: outer } as object}
+        style={{ padding: borderWidth, backgroundColor: track, clipPath: outer, borderRadius: outerRadius } as object}
       >
         {rotor(beam, tail, variant === 'pulse' ? 'pulse' : 'spin', duration, STILL_ANGLE)}
         {variant === 'dual' && beamB ? rotor(beamB, 'transparent', 'back', durationB, '215deg') : null}
         {/* Computed: face colour and inset clip polygon from props. */}
-        <View className={`relative ${className ?? ''}`} style={{ backgroundColor: fill, clipPath: inner } as object}>
+        <View className={`relative ${className ?? ''}`} style={{ backgroundColor: fill, clipPath: inner, borderRadius: innerRadius, overflow: round ? 'hidden' : undefined } as object}>
           {children}
         </View>
       </View>

@@ -1,0 +1,112 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:45:02.477Z",
+  "stories": [
+    {
+      "id": "ui-badge--default",
+      "title": "UI/Badge",
+      "name": "Default",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--tones-by-size",
+      "title": "UI/Badge",
+      "name": "Tones By Size",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--tones-by-size--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--status-lights",
+      "title": "UI/Badge",
+      "name": "Status Lights",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--status-lights--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--text-floor",
+      "title": "UI/Badge",
+      "name": "Text Floor",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--text-floor--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--labs-neon",
+      "title": "UI/Badge",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--default",
+      "title": "UI/Badge",
+      "name": "Default",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--tones-by-size",
+      "title": "UI/Badge",
+      "name": "Tones By Size",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--tones-by-size--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--status-lights",
+      "title": "UI/Badge",
+      "name": "Status Lights",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--status-lights--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--text-floor",
+      "title": "UI/Badge",
+      "name": "Text Floor",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--text-floor--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-badge--labs-neon",
+      "title": "UI/Badge",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/Badge.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-badge--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:45:10.209Z"
+}

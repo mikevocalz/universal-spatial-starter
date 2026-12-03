@@ -10,9 +10,12 @@ import {
   contrastRatio,
   measure,
   measureForbidden,
+  measureRoleMaps,
   relativeLuminance,
 } from './contrast.ts';
-import { motion, motionTokens, semantic, typeRamp, type MotionToken } from './tokens.ts';
+import {
+  RADIUS_CEILING_REM, ROLE_MAP, motion, motionTokens, radius, radiusRoles, roleMaps, semantic, typeRamp, type MotionToken,
+} from './tokens.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -43,6 +46,45 @@ test('every used text and UI pair clears its WCAG threshold', async (t) => {
       });
     }
   }
+});
+
+test('decision 4: every candidate role map clears its pairs, light and dark', async (t) => {
+  for (const m of measureRoleMaps()) {
+    await t.test(`${m.map} ${m.pair.id} [${m.mode}]`, () => {
+      assert.ok(m.pass, `${m.map}: ${m.pair.fg} ${m.fgHex} on ${m.pair.bg.join(' + ')} ${m.bgHex} is ${m.ratio.toFixed(2)}:1, needs ${m.threshold}:1`);
+    });
+  }
+});
+
+test('decision 4: the roles are separated', () => {
+  for (const [id, map] of Object.entries(roleMaps)) {
+    for (const mode of ['light', 'dark'] as const) {
+      const v = (role: keyof typeof map) => map[role][mode];
+      // Paper page lighter than the stone wells; raised surfaces lighter than the page.
+      assert.ok(relativeLuminance(v('bg')) > relativeLuminance(v('surface-sunken')), `${id} ${mode}: page is not lighter than the wells`);
+      assert.ok(relativeLuminance(v('surface-raised')) > relativeLuminance(v('bg')), `${id} ${mode}: raised is not lighter than the page`);
+      // One CTA colour: nothing else in the map shares its value except the ink it may be made of.
+      assert.notEqual(v('cta'), v('accent'), `${id} ${mode}: CTA and accent share a colour`);
+      assert.notEqual(v('cta'), v('structure'), `${id} ${mode}: CTA and structure share a colour`);
+      assert.notEqual(v('accent'), v('structure'), `${id} ${mode}: accent and structure share a colour`);
+    }
+  }
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(roleMaps[ROLE_MAP]).map((k) => [k, semantic[k as keyof typeof semantic]])),
+    roleMaps[ROLE_MAP],
+    'semantic does not carry the chosen role map',
+  );
+});
+
+test('decision 2: no radius token above the 10px ceiling', () => {
+  const rem = (v: string) => (v.endsWith('rem') ? Number.parseFloat(v) : Number.NaN);
+  for (const [name, value] of Object.entries({ ...radius, ...radiusRoles })) {
+    if (name === 'full') continue;
+    assert.ok(rem(value) <= RADIUS_CEILING_REM, `radius ${name} is ${value}`);
+  }
+  assert.equal(radiusRoles.control, '0.5rem');
+  assert.equal(radiusRoles.media, '0.625rem');
+  assert.equal(radiusRoles.surface, '0.625rem');
 });
 
 test('exempt pairs say why', () => {

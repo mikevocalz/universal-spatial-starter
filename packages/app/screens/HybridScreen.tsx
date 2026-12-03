@@ -42,9 +42,9 @@ export function HybridScreen() {
               <Text className="mt-1 font-display text-xl text-royal-300">{intensity}%</Text>
             </View>
           </View>
-          <SegmentedControl tone="royal" aria-label="Mode" options={MODES} value={mode} onChange={setMode} />
-          <Slider tone="royal" label="Intensity" value={intensity} min={0} max={100} step={1} onValueChange={setIntensity} />
-          <Switch tone="royal" label="Playing" value={playing} onChange={setPlaying} />
+          <SegmentedControl aria-label="Mode" options={MODES} value={mode} onChange={setMode} />
+          <Slider label="Intensity" value={intensity} min={0} max={100} step={1} onValueChange={setIntensity} />
+          <Switch label="Playing" value={playing} onChange={setPlaying} />
           {reduceMotion ? (
             <Text className="text-sm leading-6 text-silver-400">Reduce motion is on, so the rings hold still.</Text>
           ) : null}

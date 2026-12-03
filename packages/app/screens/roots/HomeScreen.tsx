@@ -1,9 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { H1, H2, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { Button } from '@acme/ui/Button';
+import { Card } from '@acme/ui/Card';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { StorefrontPage } from '../StorefrontPage';
 import { contentOrigin } from '../../content/origin';
 import { PageSections, SectionList } from '../../content/PageSections';
@@ -18,23 +21,15 @@ import { LoadFailed, PageSkeleton } from '../../content/states';
 import { useLoad } from '../../content/use-load';
 import { commerceClient } from '../../storefront/bag';
 import { HomeBentoMotion, HomeEditorialMotion, HomeMaterialMotion } from './HomeMotion';
-import { availableHomeMaterials, fetchHome, hasShowroomAction, matchesHomeMaterial, type HomeView } from './home-model';
+import { availableHomeMaterials, fetchHome, matchesHomeMaterial, type HomeView } from './home-model';
+import { LINK_TEXT, SWATCH_CHIP } from '@acme/ui/control-look';
 
-const action = 'min-h-12 justify-center self-start border border-border px-6 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
-function HomeLink({ href, label, featured = false }: { href: string; label: string; featured?: boolean }) {
-  return (
-    <Link href={href}>
-      <View className={featured ? `${action} bg-cta hover:bg-cta/90` : action}>
-        <Text className={`font-sans text-base font-semibold ${featured ? 'text-on-cta' : 'text-text'}`}>{label}</Text>
-      </View>
-    </Link>
-  );
-}
 
 /** The selected Index direction, populated by the published storefront rather than the labs fixture. */
 function MaterialIndex({ home }: { home: HomeView }) {
-  const [selected, setSelected] = useState<MaterialId | null>(null);
+  const picker = useInstanceStore<{ selected: MaterialId | null }>(() => ({ selected: null }));
+  const selected = useStore(picker, (s) => s.selected);
+  const setSelected = (next: MaterialId | null) => picker.setState({ selected: next });
   const web = Platform.OS === 'web';
   const featured = home.page.sections.find((section) => section.kind === 'productRail');
   const hero = home.page.hero;
@@ -55,15 +50,16 @@ function MaterialIndex({ home }: { home: HomeView }) {
           </HomeEditorialMotion>
         ) : <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] max-h-96 w-full bg-surface-sunken sm:aspect-[21/9] sm:max-h-none" sizes="100vw" priority />
       ) : null}
-      <Section aria-labelledby="atelier-editorial-title" className={`relative z-10 mx-4 min-w-0 gap-6 border-t border-border bg-surface-raised px-4 pb-8 pt-6 md:mx-10 md:px-9 md:pt-9 ${image ? '-mt-16 sm:-mt-24' : 'mt-6'}`}>
+      <Section aria-labelledby="atelier-editorial-title" className={`relative z-10 mx-4 min-w-0 md:mx-10 ${image ? '-mt-16 sm:-mt-24' : 'mt-6'}`}>
+      <Card padded={false} className="min-w-0 gap-6 px-4 pb-8 pt-6 md:px-9 md:pt-9">
         <View className={web ? 'min-w-0 gap-4 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-6' : 'gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10'}>
           <View className="min-w-0 gap-3">
-            {materials.length ? <Text className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">{homeCopy.materialsHeading}</Text> : null}
+            {materials.length ? <Text className="font-sans text-sm font-semibold text-text-muted">{homeCopy.materialsHeading}</Text> : null}
             <H1 id="atelier-editorial-title" className="my-0 max-w-[14ch] font-display text-4xl font-bold leading-none text-text md:text-5xl xl:text-7xl">{hero.heading}</H1>
           </View>
           <View className="min-w-0 max-w-content-narrow gap-3 lg:pb-1">
             {hero.body ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted md:text-lg">{hero.body}</P> : null}
-            {hero.action ? <HomeLink featured={web} href={hero.action.href} label={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
+            {hero.action ? <LinkButton variant={web ? 'solid' : 'outline'} href={hero.action.href} title={hero.action.href === '/products/arc-sofa' && hero.action.label === homeCopy.previousSeedHeroAction ? homeCopy.heroAction : hero.action.label} /> : null}
           </View>
         </View>
         {materials.length ? (
@@ -74,13 +70,14 @@ function MaterialIndex({ home }: { home: HomeView }) {
                   setSelected(active?.id === id ? null : id);
                   if (web) document.getElementById('atelier-featured-heading')?.scrollIntoView({ block: 'start' });
                 }}
-                className={`w-28 shrink-0 gap-2 border-2 p-1 focus-visible:outline-2 focus-visible:outline-focus ${active?.id === id ? 'border-accent bg-bg' : 'border-transparent hover:bg-surface-sunken'}`}>
-                <Photo image={swatchImage(id)} alt="" className="aspect-[4/3] w-full bg-surface-sunken" sizes="112px" />
-                <Text className={`font-sans text-sm text-text ${active?.id === id ? 'font-semibold' : ''}`}>{name}</Text>
+                className={`w-28 ${SWATCH_CHIP.base} ${active?.id === id ? SWATCH_CHIP.selected : SWATCH_CHIP.rest}`}>
+                <Photo image={swatchImage(id)} alt="" className={`aspect-[4/3] ${SWATCH_CHIP.photo}`} sizes="112px" />
+                <Text className={`${SWATCH_CHIP.label} ${active?.id === id ? 'font-semibold' : ''}`}>{name}</Text>
               </Pressable>
             ))}
           </ScrollView>
         ) : null}
+      </Card>
       </Section>
       <View className="w-full max-w-content-wide gap-16 self-center px-4 pt-12 md:px-10">
         {collection ? (
@@ -91,7 +88,7 @@ function MaterialIndex({ home }: { home: HomeView }) {
             <H2 id="atelier-featured-heading" aria-live="polite" className="my-0 font-display text-2xl font-semibold text-text">
               {active ? `${homeCopy.materialsShowing} ${active.name.toLowerCase()}` : featured.heading}
             </H2>
-            {active ? <Pressable role="button" onPress={() => setSelected(null)} className="min-h-11 justify-center"><Text className="font-sans text-base text-accent underline">{homeCopy.materialsClear}</Text></Pressable> : null}
+            {active ? <Pressable role="button" onPress={() => setSelected(null)} className="min-h-11 justify-center"><Text className={`font-sans text-base ${LINK_TEXT}`}>{homeCopy.materialsClear}</Text></Pressable> : null}
           </View>
           <HomeMaterialMotion selection={active?.id ?? null}>
             <View className="gap-y-8 sm:-mx-3 sm:flex-row sm:flex-wrap">
@@ -150,22 +147,23 @@ export function HomeScreen() {
       <View className="w-full max-w-content-wide gap-4 self-center px-4 pb-24 pt-8 md:px-10">
         {load.state === 'missing' ? (
           <>
-            <H1 className="my-0 font-display text-4xl font-bold text-text">Atelier</H1>
-            <P className="my-0 font-sans text-base text-text-muted">The latest edit is not published yet.</P>
+            <H1 className="my-0 font-display text-4xl font-bold text-text">{homeCopy.missingHeading}</H1>
+            <P className="my-0 font-sans text-base text-text-muted">{homeCopy.missingBody}</P>
           </>
         ) : null}
         {home?.incompleteFeaturedProducts ? (
           <>
-            <P accessibilityLiveRegion="polite" className="my-0 font-sans text-base text-text-muted">Some featured pieces couldn’t load.</P>
-            <Pressable role="button" onPress={retry} className={action}>
-              <Text className="font-sans text-base font-semibold text-text">Retry featured pieces</Text>
-            </Pressable>
+            <P accessibilityLiveRegion="polite" className="my-0 font-sans text-base text-text-muted">{homeCopy.featuredFailed}</P>
+            <Button variant="outline" title={homeCopy.featuredRetry} onPress={retry} className="self-start" />
           </>
         ) : null}
-        <View className="flex-row flex-wrap gap-3">
-          <HomeLink href="/shop" label="Shop furniture" />
-          {home && hasShowroomAction(home.page) ? null : <HomeLink href="/showroom" label="Visit the showroom" />}
-        </View>
+        {/* The exits stand in for the page only when it is missing or failed; a loaded Home has its own actions. */}
+        {home ? null : (
+          <View className="flex-row flex-wrap gap-3">
+            <LinkButton variant="outline" href="/shop" title={homeCopy.shopAction} />
+            <LinkButton variant="outline" href="/showroom" title={homeCopy.showroomAction} />
+          </View>
+        )}
       </View>
     </StorefrontPage>
   );

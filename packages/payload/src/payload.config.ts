@@ -46,6 +46,7 @@ import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
 import { stripeAuthPlugins } from './stripe/plugin.ts';
+import { getSquareHost } from './square-host/host.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 // Throws before anything connects when production is missing Bunny, the
@@ -55,6 +56,8 @@ const env = readServerEnv(process.env);
 // Stripe stays off, with an explicit state on the admin Health view, until
 // both its values are set; a live key without STRIPE_ALLOW_LIVE_MODE is refused.
 const stripeEnv = readStripeEnv(process.env);
+// No connection or plugin endpoints unless the host explicitly enables Sandbox.
+const squareHost = getSquareHost();
 
 export default buildConfig({
   admin: {
@@ -190,7 +193,8 @@ export default buildConfig({
       createAuth: (payload) =>
         betterAuth({
           ...betterAuthOptions,
-          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv, { onError: reportError })],
+          rateLimit: { ...betterAuthOptions.rateLimit, ...(squareHost ? { enabled: true } : {}) },
+          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv, { onError: reportError }), ...(squareHost?.plugins ?? [])],
           database: payloadAdapter({ payloadClient: payload }),
         }),
     }),

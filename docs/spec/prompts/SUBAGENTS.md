@@ -124,3 +124,26 @@ tools: Read, Grep, Glob, Bash
 ---
 You are lane E20 (Quality & Device Verification) acting as reviewer. For every claim of PASS in the PR, find the evidence file, the exact command, the device and OS, the build identifier, the permission state and the media. If any is missing, change the status to NOT VERIFIED in your review and list what evidence would turn it into PASS. Hardware you cannot observe is NOT VERIFIED, never FAIL and never PASS. Write docs/evidence/<PR>/REVIEW-devices.md.
 ```
+
+## 7. ATELIER UI consistency pass (2026-12-02)
+
+The spec is [`ATELIER_UI_CONSISTENCY.md`](ATELIER_UI_CONSISTENCY.md). Its agents are defined in `.claude/agents/`, in the §6 template format, and every definition carries the owner's two standing rules from 2026-12-02: build from the existing kit (`packages/ui`, `packages/ui/html`), extended only by the W2 kit lanes and never in a page; and no raw HTML (no lowercase JSX intrinsics, no `dangerouslySetInnerHTML`, no HTML strings, no `.html` files; raw tags only in `packages/ui/html/{dom,host,elements}.web.tsx`). Handoffs go to `docs/evidence/ui-pass/<agent>.md` with the sections the spec lists.
+
+| Agent | Wave | Lanes | Owns |
+|---|---|---|---|
+| `ui-orchestrator` | all | plans only | `docs/evidence/ui-pass/ORCHESTRATOR.md`, the run plan |
+| `ui-tokens` | W1 | D7, E12 | `packages/theme/**`, `docs/design/CONTRAST.md`, `docs/DESIGN_SYSTEM.md` |
+| `ui-kit-controls` | W2 | D7, E12 | Buttons, form controls, `control-look.ts` in `packages/ui` |
+| `ui-kit-surfaces` | W2 | D7, E10 | Cards, media, dialogs, sheets, tables, states, `bento/`, `cards/`, `layout/` |
+| `ui-web-shop` | W3 | D1, D2, E11 | Home, shop, search, product, configure, showroom, wishlist |
+| `ui-web-purchase` | W3 | D2, E11 | Bag, checkout, confirm-order, orders, track, returns |
+| `ui-web-account` | W3 | D2, E11 | Account routes, inbox, notifications, consultations, spaces |
+| `ui-mobile` | W4 | E1, D2 | `apps/mobile/app` routes through `packages/app` |
+| `ui-dashboard` | W5 | D7, E11 | `apps/admin-vite`, `packages/payload/src/admin`, `packages/ui/admin` |
+| `ui-copy` | W6 | D8 | `docs/design/COPY.md`, every `04-copy.md` |
+| `ui-art` | W6 | D1 | Motif exports in `packages/assets` |
+| `ui-docs` | each wave | E19 | `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `skills/README.md`, `SKILLS.md` |
+
+Reviewers get the diff and one skill and never review their own work: `review-design` (Taste Skill and Meng To `audit-ai-design-slop`), `review-a11y` (`design:accessibility-review`), `review-slop` (`no-ai-slop`), `review-semantic` (`verify-semantic-ui` strict), `review-perf` (Callstack), `review-code` (`/code-review`). Within this pass these names replace the §3 reviewers of the same name.
+
+`.claude/` is in this machine's global git ignore, so these files were added with `git add -f`; a contributor whose ignore file also lists `.claude/` sees them tracked as usual.

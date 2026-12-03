@@ -3,6 +3,7 @@ import { Badge } from './Badge';
 import { controlA11y } from './a11y';
 import { Text } from './Text';
 import { Pressable, View } from './tw';
+import { LINK_TEXT } from './control-look';
 import type { LegacyBadgeTone } from './surface-look';
 
 /**
@@ -50,7 +51,7 @@ const row = /*#__PURE__*/ tv({
     actionItem: 'w-full flex-row flex-wrap items-center gap-x-3 gap-y-1',
     actionLabel: 'flex-1 basis-48',
     actionLink:
-      'min-h-11 items-center justify-center rounded-none px-2 ' +
+      'min-h-11 items-center justify-center rounded-control px-2 ' +
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ' +
       'focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
   },
@@ -91,7 +92,7 @@ export function StatusRow({ items }: StatusRowProps) {
               onPress={item.action.onPress}
               className={s.actionLink()}
             >
-              <Text variant="label" tone="accent" className="underline">
+              <Text variant="label" className={LINK_TEXT}>
                 {item.action.label}
               </Text>
             </Pressable>

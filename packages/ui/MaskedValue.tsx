@@ -2,8 +2,6 @@
 import { tv } from 'tailwind-variants';
 import { View, Text } from './tw';
 import { Button } from './Button';
-import type { ControlTone } from './preset/tones';
-import type { Preset } from './preset/presets';
 
 /**
  * Masked PII with a reveal affordance (04-components.md G6). A discriminated
@@ -25,7 +23,7 @@ const masked = /*#__PURE__*/ tv({
   defaultVariants: { surface: 'page' },
 });
 
-export type MaskedValueProps = { surface?: 'page' | 'night'; tone?: ControlTone; preset?: Preset; className?: string } & (
+export type MaskedValueProps = { surface?: 'page' | 'night'; className?: string } & (
   | {
       state: 'masked';
       /** The mask string the server sent, e.g. "d•••@g•••.com" or "Hidden". */
@@ -52,8 +50,6 @@ export function MaskedValue(props: MaskedValueProps) {
             title="Show"
             variant="ghost"
             size="sm"
-            tone={props.tone}
-            preset={props.preset}
             onPress={props.onRevealRequest}
             aria-label="Show value"
           />
@@ -65,8 +61,6 @@ export function MaskedValue(props: MaskedValueProps) {
             title="Hide"
             variant="ghost"
             size="sm"
-            tone={props.tone}
-            preset={props.preset}
             onPress={props.onHide}
             aria-label="Hide value"
           />
