@@ -21,3 +21,12 @@ test('the admin workspace and its descendants are excluded from replay', async (
   assert.equal(sensitiveReason('/admin/customers/fixture'), 'account');
   assert.equal(sensitiveReason('/showroom'), undefined);
 });
+
+test('the admin workspace is a separate root from native shopper screens', async () => {
+  const { NAV_REGISTRY, nativeRootScreens } = await import('../../../packages/app/navigation/registry.ts');
+  const admin = NAV_REGISTRY.find(entry => entry.id === 'admin-workspace');
+  assert.deepEqual(admin?.roles, ['admin']);
+  assert.deepEqual(admin?.surfaces, ['stack']);
+  assert.equal(admin?.auth, 'signed-in');
+  assert.ok(!nativeRootScreens().some(route => route.name === 'admin'));
+});

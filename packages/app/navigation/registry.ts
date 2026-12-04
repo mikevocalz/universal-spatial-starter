@@ -269,6 +269,8 @@ export function nestedStackScreens(stackId: NavEntryId, app: AppTarget = 'mobile
 /** Root stack screens exclude tab routes and children handled by nested layouts. */
 export function nativeRootScreens(): readonly { readonly name: string; readonly title: string; readonly headerShown: boolean }[] {
   const rootEntries = NAV_REGISTRY.filter((entry) => {
+    // /admin is owned by the top-level app router, not the shopper stack.
+    if (entry.id === 'admin-workspace') return false;
     if (entry.status !== 'live' || !(entry.apps as readonly AppTarget[]).includes('mobile')) return false;
     if ((entry.surfaces as readonly NavSurface[]).includes('tab')) return false;
     return !NAV_REGISTRY.some((parent) =>
