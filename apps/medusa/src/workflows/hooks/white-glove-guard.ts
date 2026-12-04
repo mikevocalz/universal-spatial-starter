@@ -5,6 +5,7 @@ import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs
 import { slotId, zoneCovers } from "../../modules/delivery-slot/schedule"
 import type { Booking, Window, Zone } from "../../modules/delivery-slot/service"
 import { deliverySlots, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
+import { assertEntitledPrices } from "../../b2b/price-guard"
 
 type CartShape = {
   id: string
@@ -35,9 +36,12 @@ type Confirmed = { id: string; expires_at: Date | string | null } | null
 // payment puts the hold back as it was, and the shopper can retry while it
 // lasts. The order id is attached by the order.placed subscriber
 // (src/subscribers/delivery-slot-order.ts).
+// It first refuses business prices the customer is no longer entitled to
+// (src/b2b/price-guard.ts); Medusa allows one handler per hook.
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
+    await assertEntitledPrices(container, c.id)
     const whiteGlove = await whiteGloveOptionIds(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id))
     if (!whiteGlove.size) return
     const service = deliverySlots(container)
