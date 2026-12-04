@@ -2,8 +2,7 @@
 // they hand a send to the outbox in the same transaction that marks it
 // enqueued, so a rolled-back mark never reaches a customer.
 //
-// The #126 draft (feat/medusa-complete-transactional-messaging,
-// src/modules/business-notifications/outbox.ts) exposes
+// #126's outbox (src/modules/business-notifications/outbox.ts) exposes
 // `enqueueNotification(db, { event, subjectId, occurrenceId, customerId })`
 // for transactional events only. An adapter for this port maps `kind` to a
 // marketing event there once that outbox has one, and its dispatcher must

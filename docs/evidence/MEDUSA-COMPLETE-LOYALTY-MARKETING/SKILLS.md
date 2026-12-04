@@ -1,6 +1,6 @@
 # Loyalty, membership and marketing automation
 
-Status: implementation draft. The Medusa ledger, its order/refund/cancel/expiry wiring, the Store and Admin APIs, marketing consent and abandoned-cart reminders are built and tested against real PostgreSQL (see "Implementation status" below). No program exists until staff create one, so loyalty is off for every store until then. Customer screens, the #124/#126 adapters and provider sandbox runs remain. Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and existing Stripe/RevenueCat; merged foundations must not be treated as completion.
+Status: finished for merge. The Medusa ledger, its order/refund/cancel/expiry wiring, the Store and Admin APIs, marketing consent, abandoned-cart reminders and the customer Rewards section on Account (web and native) are built and tested against real PostgreSQL (see "Implementation status" below). No program exists until staff create one, so loyalty is off for every store until then. The #124 store-credit and #126 marketing adapters, an admin screen and provider sandbox runs are not in this PR (see "Not in this PR"). Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and existing Stripe/RevenueCat; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Implement merchant-scoped loyalty points ledger, earn/redeem/expire/adjust rules, refund reversal, tiered rewards, membership eligibility and gift/store-credit coordination with #124. Keep commercial loyalty distinct from Studio+ app entitlements and recurring goods. Add real abandoned-cart detection, opt-in campaign segmentation, customer offers and workflows routed through #126; marketing consent separate from transactional consent. Extend CRM #125 and customer wallet/rewards screens; provider-independent business data, audit trail and analytics.
@@ -53,7 +53,8 @@ Verified locally against PostgreSQL 16 through `@medusajs/test-utils` (real Medu
 - [x] Opt-out prevents campaigns and pending sends.
 - [x] No duplicate marketing sends: repeated and concurrent runs, campaign re-queues, and a port failure then retry each send once.
 - [x] Fail closed: no store-credit adapter -> redemption refused, points returned; no messaging adapter -> sends held pending.
-- [ ] Customer wallet/rewards screens (web, native) and an admin screen: not built. The Store and Admin APIs they need exist.
+- [x] Customer rewards screen: `packages/app/screens/account/Rewards.tsx`, shared by web and native Account. Shows balance, tier, next tier, next expiry and recent activity from `GET /store/identity/loyalty`; join, leave (two-step, names the points lost) and the marketing opt-in. It renders nothing when the store has no program. Client calls in `packages/auth/src/commerce.ts` (`rewards`, `rewardsMembership`, `marketingConsent`), covered by `commerce.test.ts`. Not run on a device or simulator.
+- [ ] Admin screen: not in this PR; the CRM panel (#125) reads `GET /admin/loyalty/customers/:id`.
 - [ ] #124 and #126 adapters: not built (ports only; both drafts are unmerged).
 - [ ] Gift-card coordination beyond store-credit issue, recurring-goods exclusions and per-product eligibility: not built (eligible spend is all items after discounts).
 - [ ] Analytics events: not built; the ledger and consent event tables are the audit trail.
@@ -69,6 +70,12 @@ Verified locally against PostgreSQL 16 through `@medusajs/test-utils` (real Medu
 - `pnpm --filter medusa test` with `DB_HOST` set: 183 of 194 tests pass, including the 17 new loyalty integration tests and 17 new unit tests. The 11 failures are the three suites that need packages this environment could not install (`payload` for `payload-sync` and `merchant-walkthrough`, `zustand` for `storefront`); they fail before any loyalty code runs and are left to CI.
 - `pnpm --filter medusa test:infra`: 17 of 17 pass.
 - `tsc --noEmit` and `eslint` in `apps/medusa`: clean.
+
+## Not in this PR
+- Redeeming points for store credit from the screen, and the #124 adapter: store credit lives on #124, which is not merged. Until an adapter registers `STORE_CREDIT_PORT`, redemption is refused and the points stay (tested). The screen offers no redeem button.
+- The #126 marketing adapter: #126 is merged, but its outbox accepts transactional order and appointment events only (`business_notification.event` and `subject_type` check constraints). Marketing sends need a new event family and a dispatcher that checks `marketing_consent`; that is a change to #126's module and belongs in its own PR. Until then marketing sends stay pending (tested).
+- Admin screen: the #125 CRM panel owns it.
+- Provider sandbox sends and device runs: no adapter calls a provider, so there is nothing to send; no simulator or device was used.
 
 ## Earlier slice: order-grant storage (superseded)
 
