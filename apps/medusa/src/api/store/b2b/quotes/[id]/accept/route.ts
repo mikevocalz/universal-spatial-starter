@@ -15,5 +15,5 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   }
   const result = await acceptQuote(req.scope, { quote_id: req.params.id!, customer_id: actor(req, "customer"), po_number: poNumber })
   res.set("Cache-Control", "no-store")
-  res.json({ order_id: result.order_id, replayed: result.replayed, quote: { id: result.quote.id, status: result.quote.status, payment_terms: result.quote.payment_terms, po_number: result.quote.po_number } })
+  res.json({ order_id: result.order_id, replayed: result.replayed, quote: { id: result.quote.id, status: result.quote.status, payment_terms: result.quote.payment_terms, po_number: result.quote.po_number }, invoice: result.invoice })
 }

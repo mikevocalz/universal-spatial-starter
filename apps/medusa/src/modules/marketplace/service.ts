@@ -5,7 +5,14 @@ import { Vendor } from "./models/vendor"
 import { VendorAdmin } from "./models/vendor-admin"
 
 export type VendorRow = { id: string; handle: string; name: string; commission_rate_bps: number; status: "active" | "suspended" }
-export type VendorAdminRow = { id: string; vendor_id: string; email: string }
+export type VendorAdminRow = {
+  id: string
+  vendor_id: string
+  email: string
+  auth_identity_id?: string | null
+  invite_token_hash?: string | null
+  invite_expires_at?: Date | string | null
+}
 export type Entry = {
   id: string
   vendor_id: string

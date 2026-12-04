@@ -6,7 +6,8 @@ import { amount, commissionOn, fromMinor, reversalShare, toMinor, type Amount } 
 import { marketplace, ownersOf } from "./vendors"
 
 // The commission ledger: accrue when an order is placed, reverse what comes
-// back on a return, and reconcile the two against the order. Writes run under
+// back on a return or the rest when the order is canceled, and reconcile the
+// entries against the order. Writes run under
 // a lock per order and skip what is already written, so a redelivered event
 // adds nothing. Nothing here pays anyone.
 
@@ -17,10 +18,11 @@ type OrderItem = {
   unit_price: Amount
   adjustments?: ({ amount: Amount } | null)[] | null
 }
-type OrderShape = { id: string; currency_code: string; items?: (OrderItem | null)[] | null }
+type OrderShape = { id: string; status: string; currency_code: string; items?: (OrderItem | null)[] | null }
 type ReturnShape = { id: string; order_id: string; status: string; items?: ({ item_id: string; received_quantity?: Amount } | null)[] | null }
 
 export const PLACED = "placed"
+export const CANCELED = "canceled"
 
 const withOrderLock = <T>(container: MedusaContainer, orderId: string, job: () => Promise<T>) =>
   container.resolve(Modules.LOCKING).execute(`commission-order:${orderId}`, job, { timeout: 10 })
@@ -28,7 +30,7 @@ const withOrderLock = <T>(container: MedusaContainer, orderId: string, job: () =
 async function readOrder(container: MedusaContainer, orderId: string): Promise<OrderShape | null> {
   const { data } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({
     entity: "order",
-    fields: ["id", "currency_code", "items.id", "items.product_id", "items.quantity", "items.unit_price", "items.adjustments.amount"],
+    fields: ["id", "status", "currency_code", "items.id", "items.product_id", "items.quantity", "items.unit_price", "items.adjustments.amount"],
     filters: { id: orderId },
   })
   return (data[0] as OrderShape | undefined) ?? null
@@ -81,6 +83,39 @@ export async function accrueOrder(container: MedusaContainer, orderId: string): 
   })
 }
 
+type Reversed = { grossMinor: number; commissionMinor: number; quantity: number }
+
+function reversedSoFar(entries: Entry[], lineItemId: string): Reversed {
+  const earlier = entries.filter((e) => e.kind === "reversal" && e.line_item_id === lineItemId)
+  return {
+    grossMinor: -earlier.reduce((sum, e) => sum + toMinor(e.gross_amount), 0),
+    commissionMinor: -earlier.reduce((sum, e) => sum + toMinor(e.commission_amount), 0),
+    quantity: earlier.reduce((sum, e) => sum + amount(e.quantity), 0),
+  }
+}
+
+/** A reversal of `quantity` more units of an accrued line, or null when nothing is left to reverse. */
+function reversalRow(accrual: Entry, entries: Entry[], quantity: number, reference: string) {
+  const share = reversalShare(
+    { grossMinor: toMinor(accrual.gross_amount), commissionMinor: toMinor(accrual.commission_amount), quantity: amount(accrual.quantity) },
+    reversedSoFar(entries, accrual.line_item_id),
+    quantity,
+  )
+  if (!share.quantity) return null
+  return {
+    vendor_id: accrual.vendor_id,
+    order_id: accrual.order_id,
+    line_item_id: accrual.line_item_id,
+    kind: "reversal" as const,
+    reference,
+    quantity: share.quantity,
+    currency_code: accrual.currency_code,
+    gross_amount: fromMinor(share.grossMinor),
+    rate_bps: accrual.rate_bps,
+    commission_amount: fromMinor(share.commissionMinor),
+  }
+}
+
 /** Reverses the commission on what a received return brought back. Returns the entries written now. */
 export async function reverseReturn(container: MedusaContainer, returnId: string): Promise<Entry[]> {
   const { data } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({
@@ -99,29 +134,29 @@ export async function reverseReturn(container: MedusaContainer, returnId: string
       const accrual = entries.find((e) => e.kind === "accrual" && e.line_item_id === item.item_id)
       if (!accrual) continue
       if (entries.some((e) => e.kind === "reversal" && e.line_item_id === item.item_id && e.reference === ret.id)) continue
-      const earlier = entries.filter((e) => e.kind === "reversal" && e.line_item_id === item.item_id)
-      const share = reversalShare(
-        { grossMinor: toMinor(accrual.gross_amount), commissionMinor: toMinor(accrual.commission_amount), quantity: amount(accrual.quantity) },
-        {
-          grossMinor: -earlier.reduce((sum, e) => sum + toMinor(e.gross_amount), 0),
-          commissionMinor: -earlier.reduce((sum, e) => sum + toMinor(e.commission_amount), 0),
-          quantity: earlier.reduce((sum, e) => sum + amount(e.quantity), 0),
-        },
-        received,
-      )
-      if (!share.quantity) continue
-      rows.push({
-        vendor_id: accrual.vendor_id,
-        order_id: accrual.order_id,
-        line_item_id: accrual.line_item_id,
-        kind: "reversal" as const,
-        reference: ret.id,
-        quantity: share.quantity,
-        currency_code: accrual.currency_code,
-        gross_amount: fromMinor(share.grossMinor),
-        rate_bps: accrual.rate_bps,
-        commission_amount: fromMinor(share.commissionMinor),
-      })
+      const row = reversalRow(accrual, entries, received, ret.id)
+      if (row) rows.push(row)
+    }
+    if (!rows.length) return []
+    return (await marketplace(container).createCommissionEntries(rows)) as unknown as Entry[]
+  })
+}
+
+/**
+ * Reverses everything still accrued on a canceled order (order.canceled).
+ * Returns the entries written now; a redelivered event writes nothing.
+ */
+export async function reverseCanceledOrder(container: MedusaContainer, orderId: string): Promise<Entry[]> {
+  return withOrderLock(container, orderId, async () => {
+    const order = await readOrder(container, orderId)
+    if (!order || order.status !== "canceled") return []
+    const entries = await entriesFor(container, { order_id: orderId })
+    const rows = []
+    for (const accrual of entries.filter((e) => e.kind === "accrual")) {
+      if (entries.some((e) => e.kind === "reversal" && e.line_item_id === accrual.line_item_id && e.reference === CANCELED)) continue
+      const left = amount(accrual.quantity) - reversedSoFar(entries, accrual.line_item_id).quantity
+      const row = left > 0 ? reversalRow(accrual, entries, left, CANCELED) : null
+      if (row) rows.push(row)
     }
     if (!rows.length) return []
     return (await marketplace(container).createCommissionEntries(rows)) as unknown as Entry[]
@@ -162,8 +197,9 @@ export async function reconcileOrder(container: MedusaContainer, orderId: string
   }
   for (const accrual of entries.filter((e) => e.kind === "accrual")) {
     const reversed = entries.filter((e) => e.kind === "reversal" && e.line_item_id === accrual.line_item_id).reduce((sum, e) => sum + amount(e.quantity), 0)
-    const expected = Math.min(receivedByLine.get(accrual.line_item_id) ?? 0, amount(accrual.quantity))
-    if (reversed !== expected) discrepancies.push(`line ${accrual.line_item_id}: ${reversed} reversed, ${expected} received back`)
+    const expected = order.status === "canceled" ? amount(accrual.quantity) : Math.min(receivedByLine.get(accrual.line_item_id) ?? 0, amount(accrual.quantity))
+    const why = order.status === "canceled" ? "on a canceled order" : "received back"
+    if (reversed !== expected) discrepancies.push(`line ${accrual.line_item_id}: ${reversed} reversed, ${expected} ${why}`)
   }
 
   const totals = new Map<string, { gross: number; commission: number }>()

@@ -1,6 +1,6 @@
 // Approved business accounts (PR #132): negotiated prices on Medusa customer
 // groups and price lists, refused to anyone not approved, and quote to order
-// at the agreed terms exactly once. Runs on a throwaway Postgres database.
+// at the agreed terms exactly once, invoiced on those terms. Runs on a throwaway Postgres database.
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { generateJwtToken, Modules } from "@medusajs/framework/utils"
@@ -247,6 +247,45 @@ medusaIntegrationTestRunner({
         expect(orders[0].items).toEqual([expect.objectContaining({ unit_price: BULK, quantity: BULK_FROM })])
         const [stored] = await b2b(container).listB2BQuotes({ id: quote.id })
         expect(stored).toMatchObject({ status: "converted", order_id: draft.id, po_number: "PO-7781", accepted_by_customer_id: approver.id })
+      })
+
+      it("issues one numbered invoice per accepted quote, due on its terms, and reconciles it with the order's payments", async () => {
+        const { acct, buyer, approver, draft, quote } = await quoted()
+        const accepted = (await api.post(`/store/b2b/quotes/${quote.id}/accept`, { po_number: "PO-9001" }, approver.headers)).data
+        expect(accepted.invoice).toMatchObject({ number: "INV-000001", quote_id: quote.id, order_id: draft.id, payment_terms: "net_30", po_number: "PO-9001" })
+        const issued = new Date(accepted.invoice.issued_at).getTime()
+        expect(new Date(accepted.invoice.due_at).getTime() - issued).toBe(30 * 24 * 60 * 60_000)
+        // A repeat accept answers the same invoice.
+        expect((await api.post(`/store/b2b/quotes/${quote.id}/accept`, {}, approver.headers)).data.invoice.id).toBe(accepted.invoice.id)
+
+        const { order } = (await api.get(`/admin/orders/${draft.id}?fields=id,total,*payment_collections`, admin)).data
+        expect(accepted.invoice.amount).toBe(order.total)
+        let [standing] = (await api.get(`/admin/b2b/invoices?account_id=${acct.id}`, admin)).data.invoices
+        expect(standing).toMatchObject({ status: "open", paid: 0, balance: order.total, order_total: order.total, discrepancies: [] })
+
+        // The buyers of the account see it; another customer sees none.
+        const mine = (await api.get("/store/b2b/invoices", buyer.headers)).data.invoices
+        expect(mine).toEqual([expect.objectContaining({ id: accepted.invoice.id, number: "INV-000001", status: "open", balance: order.total })])
+        const stranger = await customer("stranger@elsewhere.test")
+        expect((await api.get("/store/b2b/invoices", stranger.headers)).data.invoices).toEqual([])
+        expect((await refused(api.get("/store/b2b/invoices", store))).status).toBe(401)
+
+        // Past the due date and unpaid, it is overdue.
+        await b2b(container).updateB2BInvoices({ id: accepted.invoice.id, due_at: new Date(Date.now() - 1000) })
+        ;[standing] = (await api.get(`/admin/b2b/invoices?account_id=${acct.id}`, admin)).data.invoices
+        expect(standing.status).toBe("overdue")
+
+        // Staff record the payment in Medusa Admin; the invoice is then paid.
+        let collectionId = order.payment_collections?.[0]?.id as string | undefined
+        if (!collectionId) collectionId = (await api.post("/admin/payment-collections", { order_id: draft.id, amount: order.total }, admin)).data.payment_collection.id
+        await api.post(`/admin/payment-collections/${collectionId}/mark-as-paid`, { order_id: draft.id }, admin)
+        ;[standing] = (await api.get(`/admin/b2b/invoices?account_id=${acct.id}`, admin)).data.invoices
+        expect(standing).toMatchObject({ status: "paid", paid: order.total, balance: 0, discrepancies: [] })
+
+        // An invoice that no longer matches its order is reported.
+        await b2b(container).updateB2BInvoices({ id: accepted.invoice.id, amount: order.total + 1 })
+        ;[standing] = (await api.get(`/admin/b2b/invoices?account_id=${acct.id}`, admin)).data.invoices
+        expect(standing.discrepancies).toEqual([expect.stringMatching(/its order totals/)])
       })
 
       it("refuses an acceptance that would not be at the agreed terms", async () => {

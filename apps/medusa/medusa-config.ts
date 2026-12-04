@@ -92,9 +92,12 @@ module.exports = defineConfig({
       // (P3-0 DECISIONS.md 4). The map limits which provider each actor may
       // use (https://docs.medusajs.com/learn/configurations/medusa-config#httpauthmethodsperactor),
       // so POST /auth/customer/emailpass/register, a second sign-up, is refused.
+      // Marketplace vendor people sign in with emailpass too, and only after
+      // redeeming a staff invite (src/marketplace/vendor-invites.ts).
       authMethodsPerActor: {
         user: ["emailpass"],
         customer: [BETTER_AUTH_PROVIDER],
+        vendor: ["emailpass"],
       },
     },
   },

@@ -5,6 +5,7 @@ import { MARKETPLACE_MODULE } from "../modules/marketplace"
 import type MarketplaceModuleService from "../modules/marketplace/service"
 import type { VendorAdminRow, VendorRow } from "../modules/marketplace/service"
 import { assertRate } from "./commission"
+import { newInvite } from "./vendor-invites"
 
 // Vendor ownership. A vendor's products are those linked to it; its orders
 // are those with a ledger entry for it (src/marketplace/ledger.ts), so what a
@@ -29,11 +30,23 @@ export async function createVendor(container: MedusaContainer, input: { handle: 
   return (await marketplace(container).createVendors(input)) as unknown as VendorRow
 }
 
-export async function addVendorAdmin(container: MedusaContainer, vendorId: string, email: string): Promise<VendorAdminRow> {
+/** Adds a vendor person with a fresh invite. The invite token is returned once and only its hash is kept. */
+export async function addVendorAdmin(
+  container: MedusaContainer,
+  vendorId: string,
+  email: string,
+): Promise<{ vendor_admin: VendorAdminRow; invite_token: string; invite_expires_at: Date }> {
   await retrieveVendor(container, vendorId)
   const [taken] = await marketplace(container).listVendorAdmins({ email })
   if (taken) throw new MedusaError(MedusaError.Types.DUPLICATE_ERROR, "That email already works for a vendor.")
-  return (await marketplace(container).createVendorAdmins({ vendor_id: vendorId, email })) as unknown as VendorAdminRow
+  const invite = newInvite()
+  const vendorAdmin = await marketplace(container).createVendorAdmins({
+    vendor_id: vendorId,
+    email,
+    invite_token_hash: invite.hash,
+    invite_expires_at: invite.expires_at,
+  })
+  return { vendor_admin: vendorAdmin, invite_token: invite.token, invite_expires_at: invite.expires_at }
 }
 
 export async function retrieveVendor(container: MedusaContainer, id: string): Promise<VendorRow> {

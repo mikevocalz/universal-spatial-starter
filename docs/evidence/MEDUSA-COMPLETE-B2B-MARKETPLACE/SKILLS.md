@@ -1,6 +1,6 @@
 # B2B wholesale and marketplace workflows
 
-Status: implementation draft; **business accounts, negotiated pricing, quote-to-order, vendor isolation and the commission ledger are wired and tested on PostgreSQL; invoices, vendor sign-in, screens and every payout gate remain** ([EVIDENCE.md](EVIDENCE.md) has the checklist). Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and #80 quotes; merged foundations must not be treated as completion.
+Status: **business accounts, negotiated pricing, quote-to-order, invoices, vendor isolation and sign-in, and the commission ledger are wired and tested on PostgreSQL; screens, the Payload quote builder, tax exemption and every payout gate are not in this PR** ([EVIDENCE.md](EVIDENCE.md) has the checklist). Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and #80 quotes; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Extend Medusa core customer groups/price lists and existing Payload quotes/CRM for approved business accounts, buyer roles, purchase orders, negotiated pricing, tax/payment terms, minimum quantities, bulk ordering, quote acceptance and invoices with appropriate authority. Marketplace vendor ownership/permissions, scoped catalog/order/fulfillment and commissions with audited reconciliation. Vendor payouts only after a separate reviewed payment architecture and explicit authorization; no real disbursements. Use industry module controls #123 and shared tables/forms.

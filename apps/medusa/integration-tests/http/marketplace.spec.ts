@@ -1,12 +1,12 @@
 // Marketplace vendors (PR #132): a vendor reaches only its own products and
-// its own lines of an order, ships them separately, and the commission
-// ledger accrues on order.placed, reverses on received returns, and
-// reconciles. Runs on a throwaway Postgres database. No payouts exist.
+// its own lines of an order, ships them separately, signs in only through a
+// staff invite, and the commission ledger accrues on order.placed, reverses
+// on received returns and cancellation, and reconciles. Runs on a throwaway Postgres database. No payouts exist.
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { generateJwtToken, Modules } from "@medusajs/framework/utils"
 
-import { accrueOrder, reverseReturn } from "../../src/marketplace/ledger"
+import { accrueOrder, reverseCanceledOrder, reverseReturn } from "../../src/marketplace/ledger"
 import { marketplace } from "../../src/marketplace/vendors"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
@@ -187,6 +187,68 @@ medusaIntegrationTestRunner({
       const tampered = (await api.get(`/admin/marketplace/orders/${order.id}/commissions`, admin)).data.reconciliation
       expect(tampered.balanced).toBe(false)
       expect(tampered.discrepancies).toEqual([expect.stringMatching(/does not follow from its rate/)])
+    })
+
+    it("signs a vendor person in with emailpass only after they redeem their staff invite", async () => {
+      const created = (await api.post("/admin/marketplace/vendors", { handle: "lumen", name: "Lumen", commission_rate_bps: 1500 }, admin)).data.vendor
+      const added = (await api.post(`/admin/marketplace/vendors/${created.id}/admins`, { email: "Ops@Lumen.test" }, admin)).data
+      expect(added.vendor_admin).toEqual({ id: expect.any(String), vendor_id: created.id, email: "ops@lumen.test", signed_up: false })
+      expect(added.invite_token).toMatch(/^[A-Za-z0-9_-]{43}$/)
+      expect(JSON.stringify(added)).not.toContain("hash")
+
+      const register = async (email: string) =>
+        (await api.post("/auth/vendor/emailpass/register", { email, password: "correct horse battery" })).data.token as string
+      const signIn = (email: string) => api.post("/auth/vendor/emailpass", { email, password: "correct horse battery" })
+      const bearer = (token: string) => ({ headers: { authorization: `Bearer ${token}` } }) as Headers
+
+      // Registering grants nothing: the token is not a vendor's.
+      const registration = await register("ops@lumen.test")
+      expect((await refused(api.get("/vendors/me", bearer(registration)))).status).toBe(401)
+      const unlinked = (await signIn("ops@lumen.test")).data.token as string
+      expect((await refused(api.get("/vendors/me", bearer(unlinked)))).status).toBe(401)
+
+      // A wrong invite, or the right invite from someone else's sign-up, is refused alike.
+      const wrong = await refused(api.post("/vendor-invites/accept", { invite_token: "x".repeat(43) }, bearer(registration)))
+      expect(wrong.status).toBe(400)
+      expect(wrong.data.message).toMatch(/not valid/)
+      const intruder = await register("intruder@elsewhere.test")
+      expect((await refused(api.post("/vendor-invites/accept", { invite_token: added.invite_token }, bearer(intruder)))).data.message).toMatch(/not valid/)
+      expect((await refused(api.post("/vendor-invites/accept", { invite_token: added.invite_token }))).status).toBe(401)
+      expect((await refused(api.post("/vendor-invites/accept", { invite_token: added.invite_token }, admin))).status).toBe(401)
+
+      const redeemed = (await api.post("/vendor-invites/accept", { invite_token: added.invite_token }, bearer(registration))).data.vendor_admin
+      expect(redeemed).toEqual({ ...added.vendor_admin, signed_up: true })
+      // The invite works once.
+      expect((await refused(api.post("/vendor-invites/accept", { invite_token: added.invite_token }, bearer(registration)))).data.message).toMatch(/not valid/)
+
+      const vendorToken = (await signIn("ops@lumen.test")).data.token as string
+      expect((await api.get("/vendors/me", bearer(vendorToken))).data.vendor).toMatchObject({ id: created.id, handle: "lumen" })
+      expect((await refused(api.get("/admin/orders", bearer(vendorToken)))).status).toBe(401)
+
+      // An expired invite is refused.
+      const late = (await api.post(`/admin/marketplace/vendors/${created.id}/admins`, { email: "late@lumen.test" }, admin)).data
+      await marketplace(container).updateVendorAdmins({ id: late.vendor_admin.id, invite_expires_at: new Date(Date.now() - 1000) })
+      const lateToken = await register("late@lumen.test")
+      expect((await refused(api.post("/vendor-invites/accept", { invite_token: late.invite_token }, bearer(lateToken)))).data.message).toMatch(/not valid/)
+    })
+
+    it("reverses the commission still accrued when an order is canceled, once", async () => {
+      const lamp = await product("atelier-lamp", 200)
+      const a = await vendor("lumen", 1500, "ops@lumen.test")
+      await api.post(`/admin/marketplace/vendors/${a.id}/products`, { product_ids: [lamp.id] }, admin)
+      const order = await placeOrder([{ variant_id: lamp.variantId, quantity: 2 }])
+      const ledger = async () => (await api.get(`/admin/marketplace/orders/${order.id}/commissions`, admin)).data
+      await until(container, async () => (await ledger()).entries.length >= 1)
+
+      await api.post(`/admin/orders/${order.id}/cancel`, {}, admin)
+      await until(container, async () => (await ledger()).entries.some((e: { kind: string }) => e.kind === "reversal"))
+      expect(await reverseCanceledOrder(container, order.id)).toEqual([])
+
+      const after = await ledger()
+      expect(after.entries.filter((e: { kind: string }) => e.kind === "reversal")).toEqual([
+        expect.objectContaining({ vendor_id: a.id, reference: "canceled", quantity: 2, gross_amount: -400, commission_amount: -60 }),
+      ])
+      expect(after.reconciliation).toMatchObject({ balanced: true, discrepancies: [], vendors: [{ vendor_id: a.id, gross: 0, commission: 0, vendor_net: 0 }] })
     })
 
     it("refuses a suspended vendor and an unknown vendor person", async () => {

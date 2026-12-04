@@ -1,5 +1,6 @@
 import { MedusaService } from "@medusajs/framework/utils"
 
+import { B2BInvoice } from "./models/b2b-invoice"
 import { B2BQuote } from "./models/b2b-quote"
 import { BusinessAccount } from "./models/business-account"
 import { BusinessBuyer } from "./models/business-buyer"
@@ -40,9 +41,23 @@ export type Quote = {
   converted_at: Date | string | null
 }
 
+export type Invoice = {
+  id: string
+  number: string
+  account_id: string
+  quote_id: string
+  order_id: string
+  currency_code: string
+  amount: number
+  payment_terms: PaymentTerms
+  po_number: string | null
+  issued_at: Date | string
+  due_at: Date | string
+}
+
 // CRUD (listBusinessAccounts, createB2BQuotes, ...) from Medusa's service
 // factory (https://docs.medusajs.com/learn/fundamentals/modules/service-factory).
 // The rules that span modules (customer groups, draft orders) live in src/b2b.
-class B2BModuleService extends MedusaService({ BusinessAccount, BusinessBuyer, B2BQuote }) {}
+class B2BModuleService extends MedusaService({ BusinessAccount, BusinessBuyer, B2BQuote, B2BInvoice }) {}
 
 export default B2BModuleService

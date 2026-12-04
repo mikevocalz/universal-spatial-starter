@@ -56,6 +56,13 @@ export default defineMiddlewares({
     // Marketplace vendors (PR #132): a vendor token (actor_type "vendor") reaches
     // only /vendors, and every route there scopes to its own vendor.
     { matcher: "/vendors{*splat}", middlewares: [authenticate("vendor", ["bearer"])] },
+    // A vendor person's emailpass registration token redeems their staff invite
+    // here; it reaches nothing else (src/marketplace/vendor-invites.ts).
+    {
+      matcher: "/vendor-invites/accept",
+      method: ["POST"],
+      middlewares: [authenticate("vendor", ["bearer"], { allowUnregistered: true })],
+    },
     // M5: an order is read, and a return requested, only by the customer who placed it.
     {
       matcher: "/store/orders/:id",

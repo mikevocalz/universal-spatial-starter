@@ -2,8 +2,9 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { convertDraftOrderWorkflow } from "@medusajs/medusa/core-flows"
 
-import type { PaymentTerms, Quote } from "../modules/b2b/service"
+import type { Invoice, PaymentTerms, Quote } from "../modules/b2b/service"
 import { ACCEPTING_ROLES, b2b, buyerOf, retrieveAccount } from "./accounts"
+import { issueInvoice } from "./invoices"
 import { linesDrift, linesSubtotal, snapshotLines } from "./terms"
 
 // Quote to order at the agreed terms, exactly once.
@@ -84,7 +85,7 @@ export async function withdrawQuote(container: MedusaContainer, id: string): Pro
   )
 }
 
-export type Acceptance = { quote: Quote; order_id: string; replayed: boolean }
+export type Acceptance = { quote: Quote; order_id: string; replayed: boolean; invoice: Invoice }
 
 /**
  * A buyer with authority (approver or admin of the quote's account) accepts
@@ -107,7 +108,9 @@ export async function acceptQuote(
     `b2b-quote:${input.quote_id}`,
     async () => {
       const quote = (await retrieveQuote(container, input.quote_id))!
-      if (quote.status === "converted") return { quote, order_id: quote.order_id!, replayed: true }
+      if (quote.status === "converted") {
+        return { quote, order_id: quote.order_id!, replayed: true, invoice: await issueInvoice(container, quote, quote.order_id!) }
+      }
       if (quote.status === "withdrawn") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote was withdrawn.")
       if (new Date(quote.expires_at).getTime() <= Date.now()) {
         throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote has expired. Ask for a new one.")
@@ -138,7 +141,8 @@ export async function acceptQuote(
         if (draft.metadata?.b2b_quote_id !== quote.id) {
           throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote's order changed in the store. Ask for a new one.")
         }
-        return { quote: await markConverted(container, quote, draft.metadata as typeof terms), order_id: draft.id, replayed: true }
+        const converted = await markConverted(container, quote, draft.metadata as typeof terms)
+        return { quote: converted, order_id: draft.id, replayed: true, invoice: await issueInvoice(container, converted, draft.id) }
       }
       if (draft.customer_id !== quote.customer_id || draft.currency_code !== quote.currency_code) {
         throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote's order changed in the store. Ask for a new one.")
@@ -150,7 +154,8 @@ export async function acceptQuote(
       // subscribers and a recovering retry read them.
       await container.resolve(Modules.ORDER).updateOrders(draft.id, { metadata: { ...(draft.metadata ?? {}), ...terms } })
       await convertDraftOrderWorkflow(container).run({ input: { id: draft.id } })
-      return { quote: await markConverted(container, quote, terms), order_id: draft.id, replayed: false }
+      const converted = await markConverted(container, quote, terms)
+      return { quote: converted, order_id: draft.id, replayed: false, invoice: await issueInvoice(container, converted, draft.id) }
     },
     { timeout: 30 },
   )
