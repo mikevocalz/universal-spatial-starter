@@ -1,13 +1,15 @@
 // Extended commerce on Medusa core, against a real Medusa on a throwaway
 // Postgres database (medusaIntegrationTestRunner): two stock locations with
 // showroom and curbside pickup, gift cards and store credit on Medusa's
-// credit lines, refunds and exchanges with their amounts, and bundles as
-// inventory kits. Every order here is placed through the Store API the
-// storefront uses, paid with Medusa's system provider (no Stripe key).
+// credit lines, refunds and exchanges with their amounts, bundles as
+// inventory kits, and downloads and gift cards sold as products. Every order
+// here is placed through the Store API the storefront uses, paid with
+// Medusa's system provider (no Stripe key).
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { generateJwtToken, Modules } from "@medusajs/framework/utils"
 
+import { grantOrder } from "../../src/digital"
 import { BETTER_AUTH_PROVIDER } from "../../src/modules/better-auth/service"
 import type { Pickup } from "../../src/modules/pickup/service"
 import { advancePickup, pickups } from "../../src/pickup"
@@ -119,13 +121,13 @@ medusaIntegrationTestRunner({
       (await api.get(`/store/carts/${cartId}?fields=total,credit_line_total,*credit_lines`, store)).data.cart as { total: number; credit_line_total: number; credit_lines: { reference_id: string; amount: number }[] }
 
     const reservations = async (itemId: string) =>
-      (await api.get(`/admin/reservations?inventory_item_id[]=${itemId}`, admin)).data.reservations as { quantity: number; location_id: string; line_item_id: string }[]
+      (await api.get(`/admin/reservations?inventory_item_id[]=${itemId}`, admin)).data.reservations as { id: string; quantity: number; location_id: string; line_item_id: string }[]
     const level = async (itemId: string, locationId: string) =>
       ((await api.get(`/admin/inventory-items/${itemId}/location-levels`, admin)).data.inventory_levels as { location_id: string; stocked_quantity: number; reserved_quantity: number }[]).find(
         (l) => l.location_id === locationId,
       )
     const pickupFor = async (orderId: string): Promise<Pickup> =>
-      (await until(async () => ((await pickups(container).listPickupOrders({ order_id: orderId })) as unknown as Pickup[])[0], Boolean, `pickup record for ${orderId}`))!
+      (await until(async () => ((await pickups(container).listPickupOrders({ order_id: orderId })))[0], Boolean, `pickup record for ${orderId}`))!
     const ledger = () => storeCredit(container)
 
     async function customer(email: string) {
@@ -234,7 +236,7 @@ medusaIntegrationTestRunner({
         const [reservation] = await until(() => reservations(oakItem), (r) => r[0]?.location_id === seeded.showroomLocationId, "showroom reservation")
 
         // The reservation ends up at the warehouse and the showroom sells its last chairs elsewhere.
-        await api.post(`/admin/reservations/${(reservation as unknown as { id: string }).id}`, { location_id: seeded.stockLocationId }, admin)
+        await api.post(`/admin/reservations/${reservation!.id}`, { location_id: seeded.stockLocationId }, admin)
         await restock(oakItem, seeded.showroomLocationId, 0)
         expect((await api.post(`/admin/pickups/${pickup.id}/assign-stock`, {}, admin)).data.pickup.needs_transfer).toBe(true)
         await api.post(`/admin/pickups/${pickup.id}/status`, { action: "ready" }, admin)
@@ -258,7 +260,7 @@ medusaIntegrationTestRunner({
         const pickup = await pickupFor(order.id)
         await until(() => reservations(oakItem), (r) => r.every((x) => x.location_id === seeded.showroomLocationId) && r.length > 0, "showroom reservation")
         await api.post(`/admin/orders/${order.id}/cancel`, {}, admin)
-        await until(async () => ((await pickups(container).listPickupOrders({ id: pickup.id })) as unknown as Pickup[])[0]!.status, (s) => s === "canceled", "cancelled pickup")
+        await until(async () => ((await pickups(container).listPickupOrders({ id: pickup.id })))[0]!.status, (s) => s === "canceled", "cancelled pickup")
         expect(await level(oakItem, seeded.showroomLocationId)).toMatchObject({ stocked_quantity: 2, reserved_quantity: 0 })
         await expect(advancePickup(container, pickup.id, "ready")).rejects.toThrow(/cancelled/)
       })
@@ -510,6 +512,124 @@ medusaIntegrationTestRunner({
         expect((await complete(tooMany.id)).data.type).toBe("order")
         expect(sum(await reservations(oakItem))).toBe(3)
         expect(sum(await reservations(walnutItem))).toBe(2)
+      })
+    })
+
+    describe("digital goods", () => {
+      let guide: string
+      let card: string
+      let fileId: string
+
+      beforeEach(async () => {
+        // No shipping profile: Medusa ships every line of a product that has one.
+        const made = (
+          await api.post(
+            "/admin/products",
+            {
+              title: "Care guide and gift card",
+              handle: "care-guide",
+              status: "published",
+              options: [{ title: "Format", values: ["Care guide", "Gift card"] }],
+              variants: [
+                { title: "Care guide", sku: "CARE-GUIDE", manage_inventory: false, options: { Format: "Care guide" }, prices: [{ currency_code: "usd", amount: 15 }] },
+                { title: "Gift card", sku: "GIFT-100", manage_inventory: false, options: { Format: "Gift card" }, prices: [{ currency_code: "usd", amount: 100 }] },
+              ],
+              sales_channels: [{ id: seeded.salesChannels.web }],
+            },
+            admin,
+          )
+        ).data.product as { variants: { id: string; title: string }[] }
+        guide = made.variants.find((v) => v.title === "Care guide")!.id
+        card = made.variants.find((v) => v.title === "Gift card")!.id
+        const [file] = await container.resolve(Modules.FILE).createFiles([
+          { filename: "care-guide.pdf", mimeType: "application/pdf", content: Buffer.from("%PDF-1.4 care guide").toString("base64"), access: "private" },
+        ])
+        fileId = file!.id
+        const set = await api.post(`/admin/digital/variants/${guide}`, { kind: "download", file_id: fileId }, admin)
+        expect(set.data.digital).toMatchObject({ kind: "download", file_id: fileId, requires_shipping: false })
+        expect((await api.post(`/admin/digital/variants/${card}`, { kind: "gift_card" }, admin)).data.digital).toMatchObject({ kind: "gift_card", requires_shipping: false })
+      })
+
+      const grantsOf = async (headers: Headers, orderId: string, n: number) =>
+        (await until(
+          async () => ((await api.get("/store/identity/digital", headers)).data.grants as { id: string; order_id: string; kind: string; code: string | null; balance: number | null; revoked: boolean }[]).filter((g) => g.order_id === orderId),
+          (g) => g.length === n,
+          `${n} grants for ${orderId}`,
+        ))
+
+      it("asks staff for a file, refuses a product Medusa ships, and can turn a variant back", async () => {
+        expect((await refused(api.post(`/admin/digital/variants/${guide}`, { kind: "download" }, admin))).data.message).toMatch(/Upload the file/)
+        expect((await refused(api.post(`/admin/digital/variants/${guide}`, { kind: "ebook" }, admin))).status).toBe(400)
+        // The oak chair's product has a shipping profile.
+        expect((await refused(api.post(`/admin/digital/variants/${oak}`, { kind: "gift_card" }, admin))).data.message).toMatch(/has a shipping profile/)
+        const back = (await api.post(`/admin/digital/variants/${card}`, { kind: "none" }, admin)).data.digital
+        expect(back).toMatchObject({ kind: null })
+      })
+
+      it("places a bag of downloads and gift cards with no shipping method and grants each once", async () => {
+        const shopper = await customer("cleo@atelier.test")
+        const cart = await bag([{ variant_id: guide, quantity: 1 }, { variant_id: card, quantity: 2 }], shopper.headers)
+        const lines = (await api.get(`/store/carts/${cart.id}?fields=+items.requires_shipping`, shopper.headers)).data.cart.items as { requires_shipping: boolean }[]
+        expect(lines.every((l) => l.requires_shipping === false)).toBe(true)
+        await pay(cart.id, SYSTEM_PROVIDER_ID, shopper.headers)
+        const order = (await complete(cart.id, shopper.headers)).data.order
+        expect(order.total).toBe(215)
+        expect(order.shipping_methods ?? []).toHaveLength(0)
+
+        const grants = await grantsOf(shopper.headers, order.id, 3)
+        const cards = grants.filter((g) => g.kind === "gift_card")
+        expect(cards).toHaveLength(2)
+        for (const g of cards) {
+          expect(g.code).toMatch(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/)
+          expect(g.balance).toBe(100)
+        }
+        expect(new Set(cards.map((g) => g.code)).size).toBe(2)
+
+        // A redelivered order.placed grants nothing more.
+        expect(await grantOrder(container, order.id)).toHaveLength(0)
+        expect(await grantsOf(shopper.headers, order.id, 3)).toHaveLength(3)
+
+        // The download serves the variant's file, to its buyer only.
+        const download = grants.find((g) => g.kind === "download")!
+        const served = (await api.get(`/store/identity/digital/${download.id}/download`, shopper.headers)).data.download
+        expect(served.url).toBe((await container.resolve(Modules.FILE).retrieveFile(fileId)).url)
+        const other = await customer("dag@atelier.test")
+        expect((await refused(api.get(`/store/identity/digital/${download.id}/download`, other.headers))).status).toBe(404)
+        expect((await api.get("/store/identity/digital", other.headers)).data.grants).toHaveLength(0)
+        expect((await refused(api.get("/store/identity/digital", store))).status).toBe(401)
+
+        // A bought gift card pays for the next bag like one issued by staff.
+        const next = await bag([{ variant_id: ottoman, quantity: 1 }])
+        await ship(next.id, seeded.shippingOptionId)
+        await api.post(`/store/carts/${next.id}/store-credit`, { code: cards[0]!.code }, store)
+        expect(await cartTotals(next.id)).toMatchObject({ total: 300, credit_line_total: 100 })
+      })
+
+      it("refuses digital goods to a guest, who would have nowhere to read them", async () => {
+        const cart = await bag([{ variant_id: guide, quantity: 1 }])
+        await pay(cart.id)
+        expect((await refused(complete(cart.id))).data.message).toMatch(/Sign in to buy downloads and gift cards/)
+      })
+
+      it("closes the download and stops the gift card when the order is cancelled", async () => {
+        const shopper = await customer("eve@atelier.test")
+        const cart = await bag([{ variant_id: guide, quantity: 1 }, { variant_id: card, quantity: 1 }], shopper.headers)
+        await pay(cart.id, SYSTEM_PROVIDER_ID, shopper.headers)
+        const order = (await complete(cart.id, shopper.headers)).data.order
+        const code = (await grantsOf(shopper.headers, order.id, 2)).find((g) => g.kind === "gift_card")!.code!
+
+        await api.post(`/admin/orders/${order.id}/cancel`, {}, admin)
+        const revoked = await until(
+          () => grantsOf(shopper.headers, order.id, 2),
+          (g) => g.every((x) => x.revoked),
+          "revoked grants",
+        )
+        expect(revoked.every((g) => g.code === null)).toBe(true)
+        const download = revoked.find((g) => g.kind === "download")!
+        expect((await refused(api.get(`/store/identity/digital/${download.id}/download`, shopper.headers))).data.message).toMatch(/cancelled/)
+        const next = await bag([{ variant_id: ottoman, quantity: 1 }])
+        await ship(next.id, seeded.shippingOptionId)
+        expect((await refused(api.post(`/store/carts/${next.id}/store-credit`, { code }, store))).status).toBeGreaterThanOrEqual(400)
       })
     })
   },

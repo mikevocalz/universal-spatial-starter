@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
-import { STRIPE_PROVIDER_ID, isCurbside, isPickup, isWhiteGlove, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
+import { STRIPE_PROVIDER_ID, isCurbside, isPickup, isWhiteGlove, needsShipping, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
 import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/storefront/types';
 import { Button, ErrorMessage, OptionPicker, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
@@ -115,7 +115,9 @@ function Summary({ cart }: { cart: StoreCart }) {
         <View className={`border-t border-border pt-3 ${open ? '' : 'hidden lg:flex'}`}>
           <SummaryRow label={checkoutCopy.subtotal} amount={cart.item_subtotal} currency={c} />
           {cart.discount_total ? <SummaryRow label={checkoutCopy.discount} amount={cart.discount_total} currency={c} negative /> : null}
-          {!shipped ? (
+          {!needsShipping(cart) ? (
+            <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.noDelivery} />
+          ) : !shipped ? (
             <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.deliveryPending} />
           ) : cart.shipping_total === 0 ? (
             <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.free} />
@@ -253,6 +255,7 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
     void checkoutStore.getState().chooseShipping(shown!.id, { vehicle });
   };
 
+  if (!needsShipping(cart)) return <PanelBlock id="checkout-delivery" heading={checkoutCopy.deliveryHeading} body={checkoutCopy.nothingToShip} />;
   if (step === 'address') return <PanelBlock id="checkout-delivery" heading={checkoutCopy.deliveryHeading} body={checkoutCopy.deliveryBody} />;
   if (step === 'payment') {
     return (

@@ -1,11 +1,12 @@
 // Every guard on adding a shipping method and on placing an order, in one
 // place: Medusa allows one handler per workflow hook
 // (@medusajs/workflows-sdk dist/utils/composer/create-hook.js, "Cannot define
-// multiple hook handlers"), so white-glove, pickup, store credit and ticket
-// holds share these two.
+// multiple hook handlers"), so white-glove, pickup, store credit, digital
+// goods and ticket holds share these two.
 import { StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs/medusa/core-flows"
 
+import { assertDigitalBuyer } from "../../digital"
 import { curbsideVehicle } from "../../modules/pickup/rules"
 import { assertSharedStock, needsFor, notInShowroom, pickupOptions, shortAt } from "../../pickup"
 import { redeemCartCredit, storeCredit } from "../../store-credit"
@@ -14,6 +15,7 @@ import { assertWhiteGloveOffered, confirmWhiteGloveSlot, restoreWhiteGloveSlot, 
 
 type CartShape = {
   id: string
+  customer_id?: string | null
   completed_at?: Date | string | null
   sales_channel_id?: string | null
   items?: ({ quantity: number; variant_id?: string | null } | null)[] | null
@@ -73,6 +75,7 @@ completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
     await assertStock(container, c)
+    if (!c.completed_at) await assertDigitalBuyer(container, c)
     const tickets = await confirmCartTickets(container, c.id)
     let slot: ConfirmedSlot = null
     try {

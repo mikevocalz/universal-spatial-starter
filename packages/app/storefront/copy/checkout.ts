@@ -40,6 +40,9 @@ export const checkoutCopy = {
 
   deliveryHeading: 'Delivery',
   deliveryBody: 'Priced for your ZIP code.',
+  // A bag of downloads and gift cards only: Medusa ships none of its lines.
+  nothingToShip: 'Nothing to deliver. Your downloads and gift cards will be in Orders once you pay.',
+  noDelivery: 'None',
   free: 'Free',
   whiteGloveSlotsHeading: 'Choose a delivery window',
   whiteGloveSlotsBody: (minutes: number) => `We hold the window for ${minutes} minutes while you pay.`,

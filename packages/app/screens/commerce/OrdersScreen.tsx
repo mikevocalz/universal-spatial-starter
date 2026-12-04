@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { Linking } from 'react-native';
-import type { OrderPickup, OrderStatus, ReturnReason } from '@acme/commerce/storefront/client';
+import type { DigitalGrant, OrderPickup, OrderStatus, ReturnReason } from '@acme/commerce/storefront/client';
 import type { StoreOrder } from '@acme/commerce/storefront/types';
 import { Button, Card, OptionPicker, useInstanceStore, useStore } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
@@ -259,6 +259,7 @@ function OrderDetail({ row }: { row: Row }) {
           <SummaryRow label={ordersCopy.total} amount={order.total} currency={order.currency_code} strong />
         </View>
       </Card>
+      <DigitalPanel orderId={order.id} />
       <Card size="md" aria-labelledby="order-delivery-heading" className="gap-4">
         <H2 id="order-delivery-heading" className="my-0 font-display text-xl font-semibold text-text">{ordersCopy.deliveryHeading}</H2>
         <PickupPanel orderId={order.id} />
@@ -317,6 +318,75 @@ function PickupPanel({ orderId }: { orderId: string }) {
       {canArrive ? <Button title={busy ? ordersCopy.imHereBusy : ordersCopy.imHere} size="lg" loading={busy} onPress={() => void arrive()} /> : null}
       <View aria-live="assertive" className="empty:hidden">{failed ? <Text className="font-sans text-base text-text">{ordersCopy.imHereFailed}</Text> : null}</View>
     </View>
+  );
+}
+
+/**
+ * What the order granted that is not shipped: downloads, and gift cards with
+ * their code and what is left on them. Nothing shows for an order without
+ * any.
+ */
+function DigitalPanel({ orderId }: { orderId: string }) {
+  const view = useInstanceStore<{ grants: readonly DigitalGrant[]; opening: string | null; failed: string | null }>(() => ({ grants: [], opening: null, failed: null }));
+  const grants = useStore(view, (s) => s.grants);
+  const opening = useStore(view, (s) => s.opening);
+  const failed = useStore(view, (s) => s.failed);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const all = await (await commerceClient()).orders.digital().catch(() => []);
+      if (live) view.setState({ grants: all.filter((g) => g.order_id === orderId) });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [orderId, view]);
+  if (!grants.length) return null;
+  const open = async (grant: DigitalGrant) => {
+    view.setState({ opening: grant.id, failed: null });
+    try {
+      const { url } = await (await commerceClient()).orders.download(grant.id);
+      await Linking.openURL(url);
+    } catch {
+      view.setState({ failed: grant.id });
+    } finally {
+      view.setState({ opening: null });
+    }
+  };
+  return (
+    <Card size="md" aria-labelledby="order-digital-heading" className="gap-4">
+      <H2 id="order-digital-heading" className="my-0 font-display text-xl font-semibold text-text">{ordersCopy.digitalHeading}</H2>
+      <View role="list" className="gap-4">
+        {grants.map((grant) => (
+          <View role="listitem" key={grant.id} className="gap-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
+            <Text className="font-sans text-base font-semibold text-text">{grant.title}</Text>
+            {grant.revoked ? (
+              <Text className="font-sans text-base text-text-muted">{ordersCopy.revoked}</Text>
+            ) : grant.kind === 'download' ? (
+              <>
+                <Button title={opening === grant.id ? ordersCopy.downloadBusy : ordersCopy.download(grant.title)} size="lg" loading={opening === grant.id} onPress={() => void open(grant)} />
+                <View aria-live="assertive" className="empty:hidden">{failed === grant.id ? <Text className="font-sans text-base text-text">{ordersCopy.downloadFailed}</Text> : null}</View>
+              </>
+            ) : (
+              <DescriptionList className="m-0 flex-row flex-wrap gap-x-8 gap-y-2">
+                <View className="gap-1">
+                  <DescriptionTerm className="font-sans text-sm text-text-muted">{ordersCopy.giftCardCode}</DescriptionTerm>
+                  <DescriptionDetails className="m-0">
+                    <Text selectable className="font-mono text-base tracking-wide text-text">{grant.code}</Text>
+                  </DescriptionDetails>
+                </View>
+                <View className="gap-1">
+                  <DescriptionTerm className="font-sans text-sm text-text-muted">{ordersCopy.giftCardLeft}</DescriptionTerm>
+                  <DescriptionDetails className="m-0">
+                    <Amount amount={grant.balance} currency={grant.currency_code} className="text-base" />
+                  </DescriptionDetails>
+                </View>
+              </DescriptionList>
+            )}
+          </View>
+        ))}
+      </View>
+    </Card>
   );
 }
 

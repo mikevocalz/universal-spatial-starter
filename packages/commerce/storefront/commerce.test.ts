@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import type { StateStorage } from 'zustand/middleware';
 import { createBagStore } from './bag-store.ts';
-import { createCheckoutStore } from './checkout-store.ts';
+import { createCheckoutStore, needsShipping } from './checkout-store.ts';
 import { createCommerceClient } from './client.ts';
 import { cartCredits } from './credit.ts';
 
@@ -302,6 +302,36 @@ describe('gift cards, store credit and pickup', () => {
     reply = () => new Response(JSON.stringify({ message: 'That gift card code is not valid.' }), { status: 404 });
     assert.equal(await checkout.getState().applyCredit('NOPE'), false);
     assert.equal(checkout.getState().error?.message, 'That gift card code is not valid.');
+  });
+
+  it('skips delivery for a bag with nothing to ship and asks Medusa which lines ship', async () => {
+    const storage = memoryStorage();
+    const bag = createBagStore({ client: async () => client(), storage });
+    const checkout = createCheckoutStore({ client: async () => client(), bag, storage });
+    const download = { ...line('a', 1), requires_shipping: false };
+    bag.setState({ cartId: 'cart_1', count: 1, cart: cartWith([download]) as never });
+    reply = (request) => request.path.includes('payment-providers')
+      ? { payment_providers: [{ id: 'pp_stripe_stripe' }] }
+      : { cart: cartWith([download]) };
+    assert.equal(await checkout.getState().submitAddress('a@example.com', { first_name: 'A', last_name: 'B', address_1: '1 Main St', city: 'New York', postal_code: '10001', country_code: 'us' } as never), true);
+    assert.equal(checkout.getState().step, 'payment');
+    assert.deepEqual(checkout.getState().options, []);
+    assert.ok(!calls.some((c) => c.path.includes('shipping-options')));
+    const update = calls.find((c) => c.method === 'POST' && c.path === '/store/carts/cart_1')!;
+    assert.ok(update.query.get('fields')!.split(',').includes('+items.requires_shipping'));
+    assert.equal(needsShipping({ items: [download, { ...line('b', 1), requires_shipping: true }] }), true);
+    assert.equal(needsShipping({ items: [download] }), false);
+  });
+
+  it('reads the customer\'s downloads and gift cards and asks for one download by id', async () => {
+    reply = (request) => request.path.endsWith('/download')
+      ? { download: { url: 'https://files.example/guide.pdf', title: 'Care guide' } }
+      : { grants: [{ id: 'dgrant_1', order_id: 'order_1', kind: 'download', title: 'Care guide', revoked: false, code: null, balance: null, currency_code: null, created_at: '2026-12-04' }] };
+    const api = client('medusa-token');
+    assert.equal((await api.orders.digital())[0]!.id, 'dgrant_1');
+    assert.equal(calls.at(-1)!.path, '/store/identity/digital');
+    assert.equal((await api.orders.download('dgrant_1')).url, 'https://files.example/guide.pdf');
+    assert.equal(calls.at(-1)!.path, '/store/identity/digital/dgrant_1/download');
   });
 
   it('treats an order that is not collected from a store as no pickup', async () => {

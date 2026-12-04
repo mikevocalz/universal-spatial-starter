@@ -86,6 +86,15 @@ export const isCurbside = (option: Pick<StoreShippingOption, 'type'> | null | un
 export const isPickup = (option: Pick<StoreShippingOption, 'type'> | null | undefined): boolean =>
   isCurbside(option) || (option?.type as { code?: string } | undefined)?.code === PICKUP_CODE;
 
+/**
+ * Whether anything in the bag is shipped. Medusa marks a line
+ * requires_shipping false when its inventory item says so (downloads and
+ * gift cards, apps/medusa/src/digital.ts), and completes such a bag with no
+ * shipping method.
+ */
+export const needsShipping = (cart: { items?: readonly { requires_shipping?: boolean | null }[] | null } | null | undefined): boolean =>
+  (cart?.items ?? []).some((i) => i.requires_shipping !== false);
+
 const EMPTY = { step: 'address', options: [], slots: null, hold: null, providers: [], payment: null, paid: false, busy: false, error: null } as const;
 
 /** The bag's live hold as the slots route reports it, with the window's label from the same answer. */
@@ -127,7 +136,13 @@ export function createCheckoutStore({ client, bag, storage, name = 'atelier-chec
           submitAddress: (email, address) =>
             step(async (api) => {
               const id = cartId();
-              bag.getState().replace(await api.cart.setAddress(id, email.trim(), address));
+              const addressed = await api.cart.setAddress(id, email.trim(), address);
+              bag.getState().replace(addressed);
+              // Nothing to deliver: straight to payment, with no shipping method.
+              if (!needsShipping(addressed)) {
+                const providers = await api.cart.paymentProviders(addressed.region_id ?? (await api.region()).id);
+                return { options: [], slots: null, hold: null, providers, payment: null, paid: false, step: 'payment' };
+              }
               const options = await api.cart.shippingOptions(id);
               const slots = options.some(isWhiteGlove) ? await api.cart.deliverySlots(id) : null;
               return { options, slots, hold: null, payment: null, step: 'delivery' };

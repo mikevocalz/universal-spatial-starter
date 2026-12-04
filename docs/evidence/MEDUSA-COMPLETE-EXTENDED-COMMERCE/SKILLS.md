@@ -1,6 +1,6 @@
 # Extended Medusa commerce workflows
 
-Status: implementation draft. Catalog seed recovery, multi-location pickup/curbside, gift cards/store credit, refund/exchange amounts and bundle kits are implemented (see "Extended workflows, pass 2" below). Digital fulfillment and recurring physical goods are not started, so the contract is not complete. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #65–#76, #121; merged foundations must not be treated as completion.
+Status: finished for merge. Catalog seed recovery, multi-location pickup/curbside, gift cards/store credit, refund/exchange amounts, bundle kits, digital fulfillment and the staff store-credit screens are implemented and tested on real PostgreSQL. Recurring physical goods are cut from this PR (see "Pass 3" below). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #65–#76, #121; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Audit installed Medusa core APIs before adding extensions. Implement end-to-end multi-location inventory, pickup/curbside, exchanges, refunds, gift cards/store credit (use core when supported), bundles, digital fulfillment and recurring physical goods. Keep Stripe checkout/RevenueCat digital entitlements separate, prevent double charges, ensure discounts/returns/stock reconciliation. Add actual admin and customer screens, workflows and persistence; no hard-coded fixtures or duplicated product ownership.
@@ -67,12 +67,12 @@ Built, but not verified in this environment:
 - [ ] `integration-tests/http/storefront.spec.ts` could not run locally for the same install reason.
 - [ ] Prior Stripe checkout in Stripe test mode: the existing suites with the system provider pass, but no Stripe test key was used.
 
-Remaining (not started):
-- [ ] Digital fulfillment (codes and downloads, and gift cards sold as products), kept separate from RevenueCat entitlements.
-- [ ] Recurring physical goods: subscription lifecycle, renewal, cancellation and payment retry.
-- [ ] Admin screens for staff store-credit adjustments and refunds to store credit. The API exists: `POST /admin/customers/:id/store-credit` and `POST /admin/orders/:id/store-credit-refunds`.
-- [ ] Bundle reservation is conservative: a bag is refused if any location could be over-reserved under Medusa's per-line choice, even when another assignment would fit.
-- [ ] Shared `TextField` does not tie `hint` to the input with `aria-describedby`. Left as is, because it is the shared primitive.
+Remaining after pass 2 (pass 3 below closes or cuts each):
+- Digital fulfillment: done in pass 3.
+- Recurring physical goods: cut, see pass 3.
+- Admin screens for store-credit adjustments and refunds to store credit: done in pass 3.
+- Bundle reservation is conservative: a bag is refused if any location could be over-reserved under Medusa's per-line choice, even when another assignment would fit. Kept on purpose: refusing a bag that might fit is safer than overselling one that does not.
+- Shared `TextField` does not tie `hint` to the input with `aria-describedby`. Not changed here, because it is the shared primitive in `packages/ui`.
 
 ### Skill ledger (pass 2)
 - `engineering:testing-strategy`: applied. The plan above has pure rules in unit specs and every ledger effect against real Postgres.
@@ -89,4 +89,42 @@ Remaining (not started):
   - A credit line could exceed a bag that later shrank (guard and test added).
   - "Use my store credit" keyed on the cart's customer_id, which guests also have (now keyed on the session).
 - Admin pages use `@medusajs/ui` with the semantic `host.web` elements, as the existing Payload settings page does. They do not use the TanStack DataTable that the release gate names. Not loaded or run: Web Designer Pro, Impeccable, Callstack native testing and a Payload skill (no Payload change).
+
+## Pass 3 (2026-12-04): digital goods, staff credit screens, merge
+
+### Medusa 2.23.1 behaviour checked
+- A cart line ships when its product has a shipping profile or any of its inventory items has `requires_shipping` (`@medusajs/core-flows` `dist/cart/utils/prepare-line-item-data.js`). The Medusa docs page "Configure Selling Products" says the inventory item overrides the profile; the installed code does not. So a digital variant must sit on a product with no shipping profile, and the admin route refuses one that has a profile.
+- A cart whose lines all have `requires_shipping` false completes with no shipping method.
+- Medusa allows one handler per workflow hook. Main's ticket holds moved into the single `completeCartWorkflow.hooks.validate` handler in `src/workflows/hooks/checkout-guards.ts`, beside white-glove, pickup stock, store credit and the digital buyer check. `white-glove-guard.ts` is gone.
+
+### Digital fulfillment
+- `src/modules/digital` keeps one `digital_grant` row per download line and per gift card unit. The `(line_item_id, unit_index)` index is unique, and `grantOrder` runs under a per-order lock, so a redelivered `order.placed` grants nothing twice.
+- A variant is a download or a gift card by its metadata (`digital`, `digital_file_id`). Staff set it in the variant page widget `src/admin/widgets/digital-variant.tsx`, which uploads the file through Medusa's `POST /admin/uploads` and calls `POST /admin/digital/variants/:id`.
+- Gift cards bought as products are issued into the existing store-credit ledger for the line's unit price. The ledger keeps only the code's hash. The grant keeps the code so the buyer can read it again, and serves it only to the order's own signed-in customer.
+- Guests cannot buy downloads or gift cards: checkout refuses with "Sign in to buy downloads and gift cards. They are kept in your account." They would have nowhere to read them.
+- A cancelled order revokes its grants, closes the download and disables the gift card.
+- Store API: `GET /store/identity/digital` and `GET /store/identity/digital/:id/download`, both with the customer's token. Another customer's download is a 404.
+- Storefront: a bag with nothing to ship skips the delivery step (`needsShipping` in `packages/commerce/storefront/checkout-store.ts`), and the order detail shows "Downloads and gift cards" with a download button or the gift card code and balance.
+- RevenueCat: nothing here reads or writes RevenueCat. In-app entitlements stay where they were.
+- The download URL is what the configured File Module provider returns. With the local provider that is a plain static URL; a private bucket provider would return a signed one. No provider change in this PR.
+
+### Staff store-credit screens
+- `src/admin/widgets/customer-store-credit.tsx` (customer page): balance, last five movements, add or take away credit with a reason. One idempotency key per submitted form.
+- `src/admin/widgets/order-store-credit-refund.tsx` (order page): refund an amount to store credit. The server's refusals (more than is owed, guest order) are shown as they come.
+
+### Not in this PR
+- Recurring physical goods (subscriptions, renewals, cancellation, payment retry). A renewal has to charge a saved card off-session. The only real payment provider wired here is Stripe, and no Stripe test key exists for this work; the system test provider cannot store a card. Shipping a renewal job that places orders without collecting money would be a fake, so the item is cut and left for a PR that has a Stripe test account.
+- Prior Stripe checkout in Stripe test mode, for the same reason: no Stripe test key. The checkout suites pass with the system provider.
+- Browser and device runs of the admin widgets and the shared screens. No browser, simulator or device was used.
+
+### Verification (pass 3, local)
+- Real PostgreSQL 18 (throwaway cluster), `integration-tests/http/extended-commerce.spec.ts`: 21 tests, including 4 for digital goods (configure a variant, a bag with no shipping method granting one download and two gift cards once, guest refusal, cancellation revoking access).
+- Medusa unit specs: 24 suites, 204 tests, including `digital-rules.unit.spec.ts`.
+- `packages/commerce` node tests: 104, including the shipless checkout step and the digital client calls (mocked fetch).
+- `pnpm typecheck` across the repo: 20 tasks pass. ESLint on `apps/medusa`: no errors.
+- The PR's own `as unknown as` casts on Medusa service results were removed; `MedusaService`'s inferred types cover them.
+
+### Skill ledger (pass 3)
+- Loaded `no-ai-slop`, `design:ux-copy` and `verification-before-completion`. Copy follows ux-copy: buttons start with a verb ("Save delivery", "Update store credit", "Refund to store credit"), errors say what happened and what to do.
+- Medusa docs MCP (`ask_medusa_question`) for selling products without shipping. The answer was checked against the installed core-flows source, which differs (above).
 

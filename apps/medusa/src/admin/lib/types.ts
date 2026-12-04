@@ -85,3 +85,21 @@ export type GiftCardRow = {
   created_at: string
   balance: number
 }
+
+/** GET and POST /admin/digital/variants/:id (src/digital.ts VariantDigital). */
+export type VariantDigital = {
+  variant_id: string
+  kind: "download" | "gift_card" | null
+  file_id: string | null
+  file_url: string | null
+  requires_shipping: boolean
+}
+
+/** One store credit account as GET /admin/customers/:id/store-credit describes it (src/store-credit.ts describeAccounts). */
+export type CreditAccountRow = {
+  id: string
+  kind: "gift_card" | "store_credit"
+  currency_code: string
+  balance: number
+  entries: { id: string; amount: number; kind: string; note: string | null; created_at: string }[]
+}

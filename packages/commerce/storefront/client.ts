@@ -29,8 +29,8 @@ import type {
 export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options.values,*payload_product';
 /** A product card: enough for a wishlist row. */
 export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
-/** Medusa's default cart plus each line's totals, which the bag and checkout lines show, and the gift card or store credit on it. */
-export const CART_FIELDS = '+items.total,+items.subtotal,+credit_line_total,*credit_lines';
+/** Medusa's default cart plus each line's totals and whether it is shipped, which the bag and checkout read, and the gift card or store credit on it. */
+export const CART_FIELDS = '+items.total,+items.subtotal,+items.requires_shipping,+credit_line_total,*credit_lines';
 /** Orders with what tracking and returns read: fulfilments and per-item return counts. */
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
 /** A completed guest cart yields only this receipt, never full order data. */
@@ -280,6 +280,14 @@ export function createCommerceClient(config: CommerceConfig) {
     async storeCredit(): Promise<CreditAccount[]> {
       return call(async () => (await sdk.client.fetch<{ accounts: CreditAccount[] }>('/store/identity/store-credit', { headers: await headers() })).accounts);
     },
+    /** The signed-in customer's downloads and gift cards bought as products (apps/medusa/src/api/store/identity/digital). */
+    async digital(): Promise<DigitalGrant[]> {
+      return call(async () => (await sdk.client.fetch<{ grants: DigitalGrant[] }>('/store/identity/digital', { headers: await headers() })).grants);
+    },
+    /** Where one of the customer's downloads is served from. */
+    async download(grantId: string): Promise<{ url: string; title: string }> {
+      return call(async () => (await sdk.client.fetch<{ download: { url: string; title: string } }>(`/store/identity/digital/${encodeURIComponent(grantId)}/download`, { headers: await headers() })).download);
+    },
     async returnReasons(): Promise<ReturnReason[]> {
       return call(async () => (await sdk.client.fetch<{ return_reasons: ReturnReason[] }>('/store/return-reasons', { query: { fields: 'id,value,label,description' }, headers: await headers() })).return_reasons);
     },
@@ -350,6 +358,21 @@ export interface CreditAccount {
   readonly currency_code: string;
   readonly code_last4: string | null;
   readonly balance: number;
+}
+
+/** GET /store/identity/digital: a download or a gift card an order granted. */
+export interface DigitalGrant {
+  readonly id: string;
+  readonly order_id: string;
+  readonly kind: 'download' | 'gift_card';
+  readonly title: string;
+  /** A cancelled order's grant: its download is closed and its gift card stopped. */
+  readonly revoked: boolean;
+  /** Gift cards only. */
+  readonly code: string | null;
+  readonly balance: number | null;
+  readonly currency_code: string | null;
+  readonly created_at: string;
 }
 
 export type CommerceClient = ReturnType<typeof createCommerceClient>;

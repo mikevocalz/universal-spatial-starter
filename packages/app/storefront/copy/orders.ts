@@ -69,6 +69,14 @@ export const ordersCopy = {
   tax: 'Tax',
   free: 'Free',
   returnAPiece: 'Return a piece',
+  // Downloads and gift cards bought on an order: GET /store/identity/digital.
+  digitalHeading: 'Downloads and gift cards',
+  download: (title: string) => `Download ${title}`,
+  downloadBusy: 'Opening the download',
+  downloadFailed: 'The download did not open. Try again, or contact the store.',
+  giftCardCode: 'Gift card code',
+  giftCardLeft: 'Left to spend',
+  revoked: 'This order was cancelled, so this is no longer available.',
   // Collecting from a store: GET /store/identity/orders/:id/pickup.
   pickupHeading: 'Collection',
   pickupWhere: (place: string) => `Collect from ${place}`,

@@ -78,6 +78,12 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"])],
     },
     {
+      // Downloads and gift cards bought as products (src/digital.ts): the buyer's own only.
+      matcher: "/store/identity/digital{*splat}",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
       // "Add this room to bag" (src/api/store/carts/[id]/room-lines): a guest
       // calls it with no token; a signed-in customer's token proves their cart.
       matcher: "/store/carts/:id/room-lines",
