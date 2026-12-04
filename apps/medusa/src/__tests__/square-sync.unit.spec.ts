@@ -123,7 +123,9 @@ describe("Square API client", () => {
     expect(calls[0]!.headers["square-version"]).toBe(SQUARE_API_VERSION)
     const body = JSON.parse(calls[0]!.body!)
     expect(body.idempotency_key).toBe("key-1")
-    expect(body.changes[0]).toMatchObject({ type: "ADJUSTMENT", adjustment: { catalog_object_id: "VAR1", from_state: "IN_STOCK", to_state: "SOLD" } })
+    expect(body.changes[0]).toMatchObject({ type: "ADJUSTMENT", adjustment: { catalog_object_id: "VAR1", from_state: "IN_STOCK", to_state: "SOLD", from_location_id: "LOC1", to_location_id: "LOC1" } })
+    // Retired at API version 2026-07-15: sending it fails with API_VERSION_INCOMPATIBLE.
+    expect(body.changes[0].adjustment).not.toHaveProperty("location_id")
   })
 
   it("pages the catalog with Square's cursor", async () => {

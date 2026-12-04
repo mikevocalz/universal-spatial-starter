@@ -57,7 +57,7 @@ Sandbox API, Sandbox seller only) and **hardware** (none in this pass).
 | Catalog export (Medusa-owned) | Verified: objects created in the Sandbox seller's catalog and mapped back | **Square Sandbox** |
 | Terminal checkout | Verified against the double only | real Postgres; **not** run on a Sandbox Terminal device |
 | Real OAuth grant through Payload for these calls | **Not verified.** The Sandbox suite uses the seller's personal Sandbox token, not a merchant grant through the token route. The token route itself is verified on real Postgres in `host.integration.test.ts` | real Postgres |
-| Real signed webhooks from Square | **Not verified.** Signature checks run on locally signed bodies; receiving Square's deliveries needs a public HTTPS URL | mocked, real Postgres |
+| Real signed webhooks from Square | Verified: a Sandbox subscription (13 event types) delivered to a local Medusa through a tunnel. 27 real deliveries (catalog, inventory, order, payment, refund, customer create/update/delete) became 27 inbox rows with 27 distinct event ids, all applied; unsigned probes were refused 401; about 20 events Square redelivered itself after the dev server restarted mid-burst each landed once; three real Square-signed deliveries replayed byte for byte answered `duplicate: true` and only raised `duplicate_count` | **Square Sandbox** (manual run, local recording proxy between the tunnel and Medusa) |
 | Hardware (Terminal, readers, Tap to Pay) | **Not started in this lane; no device support is claimed** | none |
 
 ## Commands run (local Postgres 18 on port 55438, Node 24, macOS)
@@ -71,15 +71,19 @@ Sandbox API, Sandbox seller only) and **hardware** (none in this pass).
 | `jest src/__tests__/square-pos.unit.spec.ts src/__tests__/square-sync.unit.spec.ts` | 29/29 | mocked |
 | `jest integration-tests/http/square-pos.spec.ts integration-tests/http/square-sync.spec.ts` | 14/14 | real Postgres |
 | `SQUARE_TEST_DATABASE_URL=… node --test src/auth/square/*.test.ts src/square-host/*.test.ts` (packages/payload) | 40/40 | real Postgres; OAuth provider mocked |
-| `pnpm --filter medusa test:square-sandbox` (reads the Keychain service `square-sandbox`) | 5/5 | **Square Sandbox** |
+| `pnpm --filter medusa test:square-sandbox` (reads the Keychain service `square-sandbox`) | 5/5, including an outbox inventory adjustment sent once | **Square Sandbox** |
 
-The Sandbox suite found one bug the double did not: PayOrder with the
-`order_version` CreateOrder returned answers 409 once payments are attached,
-because attaching a payment moves the order's version. PayOrder is now sent
-without it.
+The Sandbox runs found two bugs the double did not:
+
+- PayOrder with the `order_version` CreateOrder returned answers 409 once
+  payments are attached, because attaching a payment moves the order's
+  version. PayOrder is now sent without it.
+- Square retired `adjustment.location_id` at API version 2026-07-15, so every
+  outbound inventory adjustment answered `API_VERSION_INCOMPATIBLE`. The
+  client now sends `from_location_id` and `to_location_id`.
 
 ## Open
 
 - Real merchant OAuth through Payload end to end (issue #110), then rerun the Sandbox suite with the token route instead of the seller token.
-- A public HTTPS URL for the Medusa webhook subscription, to verify Square's own deliveries.
+- `terminal.checkout.updated` and `terminal.refund.updated` deliveries (subscribed, not triggered: no Terminal device).
 - Terminal checkout on a Sandbox Terminal device code, and every hardware path (native lane).
