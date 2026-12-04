@@ -43,6 +43,8 @@ import { reportError } from './hooks.ts';
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
+import { JournalAuthors } from './blog/author-collection.ts';
+import { JournalPosts } from './blog/article-collection.ts';
 import { stripeAuthPlugins } from './stripe/plugin.ts';
 import { getSquareHost } from './square-host/host.ts';
 
@@ -125,6 +127,7 @@ export default buildConfig({
     AnalyticsConsent,
     WebhookEvents,
     AuditLogs,
+    ...(process.env.ATELIER_JOURNAL_READ === '1' ? [JournalAuthors, JournalPosts] : []),
     // W7: curated showroom galleries.
     ShowroomRooms,
     // W8: the Inbox and video consultations (docs/adr/0006-messaging-transport.md).
