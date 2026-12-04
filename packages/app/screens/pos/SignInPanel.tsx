@@ -3,14 +3,8 @@ import { useAppTextForm } from '@acme/ui/form/text';
 import { P, Section, View } from '@acme/ui/tw';
 import { posCopy as copy } from './copy';
 import { PanelHeading } from './parts';
-import { usePosSession, type SignInProblem } from './session-store';
-
-const PROBLEM: Readonly<Record<SignInProblem, string>> = {
-  bad_credentials: copy.signIn.badCredentials,
-  network: copy.signIn.network,
-  unknown: copy.signIn.unknown,
-  session_ended: copy.signIn.sessionEnded,
-};
+import { usePosSession } from './session-store';
+import { signInProblemCopy } from './sign-in-problems';
 
 /** Staff email and password against Medusa's admin auth. Field values live in TanStack Form's store, never in the session. */
 export function SignInPanel({ baseUrl }: { baseUrl: string }) {
@@ -57,7 +51,7 @@ export function SignInPanel({ baseUrl }: { baseUrl: string }) {
           )}
         </form.AppField>
       </View>
-      {problem ? <Banner tone="danger" live="alert" title={PROBLEM[problem]} /> : null}
+      {problem ? <Banner tone="danger" live="alert" title={signInProblemCopy[problem]} /> : null}
       <form.AppForm>
         <form.SubmitButton title={copy.signIn.submit} size="lg" fullWidth />
       </form.AppForm>
