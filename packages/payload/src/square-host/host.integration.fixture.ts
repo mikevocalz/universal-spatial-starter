@@ -113,6 +113,16 @@ try {
   const renewal = await call(refreshPath, { body: {}, headers: { authorization: 'Bearer ' + refreshSecret } });
   assert.equal(renewal.status, 200);
   assert.deepEqual(await renewal.json(), { examined: 0, failed: 0 });
+  const healthPath = '/payload-api/square/health';
+  assert.equal((await call(healthPath)).status, 401);
+  assert.equal((await call(healthPath, { body: {}, headers: { authorization: 'Bearer ' + refreshSecret } })).status, 405);
+  const health = await call(healthPath, { headers: { authorization: 'Bearer ' + refreshSecret } });
+  assert.equal(health.status, 200);
+  const report = await health.json();
+  assert.equal(report.status, 'ok');
+  assert.equal(report.active, 0);
+  assert.equal(typeof report.lastRevocationReceivedAt, 'string');
+  assert.doesNotMatch(JSON.stringify(report), /tenant-|fixture-merchant/);
 
   // Actual locked disconnects under a saturated ONE-connection pool. The
   // authoritative membership lookup must reuse the in-flight transaction.

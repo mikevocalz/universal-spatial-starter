@@ -46,6 +46,20 @@ function fixture() {
     async purgeExpiredGrants(now) {
       for (const [key, grant] of pending) if (grant.expiresAt <= now) pending.delete(key);
     },
+    async health(input) {
+      const all = [...connections.values()];
+      const active = all.filter((c) => c.state === 'active');
+      return {
+        active: active.length,
+        disconnected: all.filter((c) => c.state === 'disconnected').length,
+        revoked: all.filter((c) => c.state === 'revoked').length,
+        refreshDue: active.filter((c) => c.refreshedAt <= input.refreshedBefore || c.expiresAt <= input.expiresBefore).length,
+        renewalOverdue: active.filter((c) => c.refreshedAt <= input.overdueBefore).length,
+        expired: active.filter((c) => c.expiresAt <= input.now).length,
+        pendingGrants: [...pending.values()].filter((g) => g.expiresAt > input.now).length,
+        lastRevocationReceivedAt: events.size ? input.now : null,
+      };
+    },
     async recordRevocation(e) {
       if (events.has(e.eventId)) return false;
       events.set(e.eventId, e);
@@ -278,4 +292,72 @@ test('disconnect reports no active grant or granted scopes', async () => {
   const status = await f.service.status(actor);
   assert.equal(status.grantActive, false);
   assert.deepEqual(status.scopes, []);
+});
+
+test('scope upgrade keeps granted scopes; a reduced scope set needs a confirmed disconnect first', async () => {
+  const f = fixture();
+  await f.connect();
+  const scopesOf = (url: string) => new URL(url).searchParams.get('scope')?.split(' ');
+  const upgrade = await f.service.begin(actor, ['ORDERS_READ']);
+  assert.deepEqual(scopesOf(upgrade.authorizationURL), ['ITEMS_READ', 'MERCHANT_PROFILE_READ', 'ORDERS_READ']);
+  const unchanged = await f.service.begin(actor, []);
+  assert.deepEqual(scopesOf(unchanged.authorizationURL), ['ITEMS_READ', 'MERCHANT_PROFILE_READ']);
+  await f.service.disconnect(actor);
+  const reduced = await f.service.begin(actor, []);
+  assert.deepEqual(scopesOf(reduced.authorizationURL), ['MERCHANT_PROFILE_READ']);
+  await assert.rejects(f.service.begin(actor, ['PAYMENTS_WRITE']), /not enabled/);
+});
+
+test('status reports renewal as current, due at six days and overdue at eight', async () => {
+  const f = fixture();
+  await f.connect();
+  assert.equal((await f.service.status(actor)).renewal, 'current');
+  f.advance(REFRESH_INTERVAL_MS);
+  assert.equal((await f.service.status(actor)).renewal, 'due');
+  f.advance(2 * 24 * 60 * 60 * 1000);
+  assert.equal((await f.service.status(actor)).renewal, 'overdue');
+  await f.service.disconnect(actor);
+  assert.equal((await f.service.status(actor)).renewal, undefined);
+});
+
+test('operational health counts connections without organization or merchant identifiers', async () => {
+  const f = fixture();
+  await f.connect();
+  const healthy = await f.service.health();
+  assert.deepEqual(healthy, { status: 'ok', active: 1, disconnected: 0, revoked: 0, refreshDue: 0, renewalOverdue: 0,
+    expired: 0, pendingGrants: 0, lastRevocationReceivedAt: null });
+  assert.doesNotMatch(JSON.stringify(healthy), /org-a|merchant-a|token-a|refresh-a/);
+  f.advance(8 * 24 * 60 * 60 * 1000);
+  const stale = await f.service.health();
+  assert.equal(stale.status, 'attention');
+  assert.equal(stale.refreshDue, 1);
+  assert.equal(stale.renewalOverdue, 1);
+  await f.service.disconnect(actor);
+  const after = await f.service.health();
+  assert.equal(after.status, 'ok');
+  assert.equal(after.active, 0);
+  assert.equal(after.disconnected, 1);
+});
+
+test('organization health reports scopes, renewal and discovery without credentials, for permitted actors only', async () => {
+  const f = fixture();
+  const diagnostics = { webhookConfigured: true, configuration: [{ name: 'SQUARE_APPLICATION_SECRET', present: true, valid: true }] };
+  const empty = await f.service.organizationHealth(actor, diagnostics);
+  assert.equal(empty.connection.status, 'not_connected');
+  assert.equal(empty.merchant, null);
+  assert.deepEqual(empty.renewal, { lastRenewedAt: null, nextDueAt: null, status: null, lastFailureAt: null });
+  await f.connect();
+  const health = await f.service.organizationHealth(actor, diagnostics);
+  assert.equal(health.connection.status, 'valid');
+  assert.deepEqual(health.merchant, { id: token.merchant_id, businessName: 'Test Store' });
+  assert.deepEqual(health.locations, [{ id: 'L1', name: 'Harlem', status: null }]);
+  assert.deepEqual(health.scopes.granted, ['ITEMS_READ', 'MERCHANT_PROFILE_READ']);
+  assert.deepEqual(health.scopes.notGranted, ['INVENTORY_READ', 'ORDERS_READ']);
+  assert.equal(health.renewal.status, 'current');
+  assert.equal(health.renewal.lastRenewedAt, '2026-12-01T00:00:00.000Z');
+  assert.equal(health.renewal.nextDueAt, '2026-12-07T00:00:00.000Z');
+  assert.equal(health.webhook.configured, true);
+  assert.equal(health.detailsUnavailable, false);
+  assert.doesNotMatch(JSON.stringify(health), /token-a|refresh-a|test-secret/);
+  await assert.rejects(f.service.organizationHealth({ ...actor, organizationId: 'org-b' }, diagnostics), /permission required/);
 });

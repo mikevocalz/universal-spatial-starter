@@ -3,11 +3,14 @@ import {
   refreshSquareToken, resolveSquareScopes, revokeSquareMerchant, SquareProviderError,
   squareAuthorizationURL, squareStateDigest, validateSquareConfig, type SquareOAuthConfig,
 } from './oauth.ts';
-import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore } from './store.ts';
+import type { SquareConfigCheck, SquareOrganizationHealth } from './public-types.ts';
+import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore, SquareStoreHealth } from './store.ts';
 
 // Six-day target leaves a day of scheduling slack before Square's seven-day recommendation.
 export const REFRESH_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
 const REFRESH_BEFORE_EXPIRY_MS = 24 * 60 * 60 * 1000;
+// Square's best practices suggest alerting on an access token older than eight days.
+export const RENEWAL_OVERDUE_MS = 8 * 24 * 60 * 60 * 1000;
 export type SquareServiceOptions = {
   config: SquareOAuthConfig;
   store: SquareConnectionStore;
@@ -25,7 +28,16 @@ export type SquarePublicStatus = {
   scopes: string[];
   expiresAt?: string;
   refreshedAt?: string;
+  /** Renewal schedule for an active grant: due at six days, overdue at eight. */
+  renewal?: 'current' | 'due' | 'overdue';
 };
+export type SquareHealth = Omit<SquareStoreHealth, 'lastRevocationReceivedAt'> & {
+  /** 'attention' when any active grant is overdue for renewal or already expired. */
+  status: 'ok' | 'attention';
+  lastRevocationReceivedAt: string | null;
+};
+/** Host facts for the organization health view; the service has no environment access. */
+export type SquareHealthDiagnostics = { webhookConfigured: boolean; configuration: SquareConfigCheck[] };
 export class SquareAccessError extends Error {
   constructor() { super('Square merchant permission required'); this.name = 'SquareAccessError'; }
 }
@@ -42,13 +54,19 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
   async function authorize(actor: MerchantActor) {
     if (!(await options.canManageMerchant(actor))) throw new SquareAccessError();
   }
-  function due(connection: SquareConnection, now: Date) {
+  function due(connection: Pick<SquareConnection, 'refreshedAt' | 'expiresAt'>, now: Date) {
     return now.getTime() - connection.refreshedAt.getTime() >= REFRESH_INTERVAL_MS ||
       connection.expiresAt.getTime() - now.getTime() <= REFRESH_BEFORE_EXPIRY_MS;
   }
+  function renewal(connection: Omit<SquareConnection, 'token'>, now: Date): SquarePublicStatus['renewal'] {
+    if (now.getTime() - connection.refreshedAt.getTime() >= RENEWAL_OVERDUE_MS) return 'overdue';
+    return due(connection, now) ? 'due' : 'current';
+  }
   function publicStatus(connection: Omit<SquareConnection, 'token'>, status: SquarePublicStatus['status']): SquarePublicStatus {
-    return { status, grantActive: connection.state === 'active', merchantId: connection.merchantId, scopes: connection.state === 'active' ? [...connection.scopes] : [],
-      expiresAt: connection.expiresAt.toISOString(), refreshedAt: connection.refreshedAt.toISOString() };
+    const active = connection.state === 'active';
+    return { status, grantActive: active, merchantId: connection.merchantId, scopes: active ? [...connection.scopes] : [],
+      expiresAt: connection.expiresAt.toISOString(), refreshedAt: connection.refreshedAt.toISOString(),
+      ...(active ? { renewal: renewal(connection, clock()) } : {}) };
   }
   async function refresh(organizationId: string, force = false) {
     return store.mutate(organizationId, async (current) => {
@@ -65,11 +83,46 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       return { ...current, token, scopes: inspected.scopes, refreshedAt, expiresAt: new Date(inspected.expires_at) };
     });
   }
+  async function recordRefreshFailure(organizationId: string) {
+    try { await store.recordRefreshFailure?.(organizationId, clock()); } catch { /* health timestamp is best-effort */ }
+  }
+  async function refreshTracked(organizationId: string, force = false) {
+    try { return await refresh(organizationId, force); }
+    catch (error) {
+      await recordRefreshFailure(organizationId);
+      throw error;
+    }
+  }
+  function nextDueAt(connection: Pick<SquareConnection, 'refreshedAt' | 'expiresAt'>): Date {
+    return new Date(Math.min(connection.refreshedAt.getTime() + REFRESH_INTERVAL_MS, connection.expiresAt.getTime() - REFRESH_BEFORE_EXPIRY_MS));
+  }
+  async function readStatus(actor: MerchantActor): Promise<SquarePublicStatus> {
+    await authorize(actor);
+    let connection: SquareConnection | null;
+    try { connection = await store.get(actor.organizationId); }
+    catch (error) {
+      // Reauthorization can recover a corrupt or old-key ciphertext without
+      // exposing it. If the metadata lookup also fails, propagate the error.
+      if (!store.getMetadata) throw error;
+      const metadata = await store.getMetadata(actor.organizationId);
+      if (!metadata || metadata.state !== 'active') throw error;
+      return publicStatus(metadata, 'reauthorization_required');
+    }
+    return connectionStatus(connection);
+  }
+  async function activeConnection(actor: MerchantActor) {
+    await authorize(actor);
+    const connection = await store.get(actor.organizationId);
+    if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
+      !connection.scopes.includes('MERCHANT_PROFILE_READ')) throw new Error('Square connection unavailable');
+    await authorize(actor);
+    return connection.token;
+  }
   async function connectionStatus(connection: SquareConnection | null): Promise<SquarePublicStatus> {
     if (!connection) return { status: 'not_connected', scopes: [] };
     if (connection.state !== 'active') return publicStatus(connection, connection.state);
     if (!connection.token) return publicStatus(connection, 'unknown');
-    if (clock().getTime() - connection.refreshedAt.getTime() >= 8 * 24 * 60 * 60 * 1000) {
+    if (clock().getTime() - connection.refreshedAt.getTime() >= RENEWAL_OVERDUE_MS) {
       try { await options.onRefreshFailure?.(connection.organizationId); } catch { /* host alerting is best-effort */ }
     }
     if (connection.expiresAt <= clock()) return publicStatus(connection, 'expired');
@@ -128,39 +181,56 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
         state: 'active', token, scopes: inspected.scopes, authorizedAt,
         refreshedAt: now, expiresAt: new Date(inspected.expires_at) }, grant.startedAt);
     },
-    async status(actor: MerchantActor) {
-      await authorize(actor);
-      let connection: SquareConnection | null;
-      try { connection = await store.get(actor.organizationId); }
-      catch (error) {
-        // Reauthorization can recover a corrupt or old-key ciphertext without
-        // exposing it. If the metadata lookup also fails, propagate the error.
-        if (!store.getMetadata) throw error;
-        const metadata = await store.getMetadata(actor.organizationId);
-        if (!metadata || metadata.state !== 'active') throw error;
-        return publicStatus(metadata, 'reauthorization_required');
-      }
-      return connectionStatus(connection);
-    },
+    status: readStatus,
     async refresh(actor: MerchantActor) {
       await authorize(actor);
-      return connectionStatus(await refresh(actor.organizationId, true));
+      return connectionStatus(await refreshTracked(actor.organizationId, true));
     },
     async locations(actor: MerchantActor) {
-      await authorize(actor);
-      const connection = await store.get(actor.organizationId);
-      if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
-        !connection.scopes.includes('MERCHANT_PROFILE_READ')) throw new Error('Square connection unavailable');
-      await authorize(actor);
-      return listSquareLocations(config, connection.token.access_token, request);
+      return listSquareLocations(config, (await activeConnection(actor)).access_token, request);
     },
     async merchant(actor: MerchantActor) {
-      await authorize(actor);
-      const connection = await store.get(actor.organizationId);
-      if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
-        !connection.scopes.includes('MERCHANT_PROFILE_READ')) throw new Error('Square connection unavailable');
-      await authorize(actor);
-      return getSquareMerchant(config, connection.token, request);
+      return getSquareMerchant(config, await activeConnection(actor), request);
+    },
+    /** Read-only health for one organization. Never returns token or secret values. */
+    async organizationHealth(actor: MerchantActor, diagnostics: SquareHealthDiagnostics): Promise<SquareOrganizationHealth> {
+      const connection = await readStatus(actor);
+      const allowed = [...(config.allowedScopes ?? ['MERCHANT_PROFILE_READ'])].sort();
+      let merchant: SquareOrganizationHealth['merchant'] = null;
+      let locations: SquareOrganizationHealth['locations'] = null;
+      let detailsUnavailable = false;
+      if (connection.status === 'valid' && connection.scopes.includes('MERCHANT_PROFILE_READ')) {
+        try {
+          const token = await activeConnection(actor);
+          const [profile, found] = await Promise.all([getSquareMerchant(config, token, request),
+            listSquareLocations(config, token.access_token, request)]);
+          merchant = { id: profile.id, businessName: profile.business_name ?? null };
+          locations = found.map((location) => ({ id: location.id, name: location.name ?? null, status: location.status ?? null }));
+        } catch { detailsUnavailable = true; }
+      }
+      const signals = store.signals ? await store.signals(actor.organizationId) : null;
+      const lastRenewedAt = connection.grantActive === true ? connection.refreshedAt ?? null : null;
+      const dueAt = lastRenewedAt && connection.expiresAt
+        ? nextDueAt({ refreshedAt: new Date(lastRenewedAt), expiresAt: new Date(connection.expiresAt) }).toISOString() : null;
+      const iso = (value: Date | null | undefined) => value ? value.toISOString() : null;
+      return {
+        organizationId: actor.organizationId,
+        checkedAt: clock().toISOString(),
+        connection,
+        merchant,
+        scopes: { granted: [...connection.scopes].sort(), allowed, notGranted: allowed.filter((scope) => !connection.scopes.includes(scope)) },
+        locations,
+        detailsUnavailable,
+        renewal: {
+          lastRenewedAt,
+          nextDueAt: dueAt,
+          status: connection.renewal ?? null,
+          lastFailureAt: iso(signals?.lastRefreshFailureAt),
+        },
+        webhook: { configured: diagnostics.webhookConfigured, lastVerifiedDeliveryAt: iso(signals?.lastVerifiedDeliveryAt),
+          lastRevocationAt: iso(signals?.lastRevocationAt) },
+        configuration: diagnostics.configuration.map(({ name, present, valid }) => ({ name, present, valid })),
+      };
     },
     async disconnect(actor: MerchantActor) {
       await authorize(actor);
@@ -186,12 +256,22 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       // and makes Square calls inside the transaction.
       const current = await store.get(organizationId);
       const connection = current?.state === 'active' && current.token && due(current, clock())
-        ? await refresh(organizationId) : current;
+        ? await refreshTracked(organizationId) : current;
       if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
         requiredScopes.some((scope) => !connection.scopes.includes(scope))) {
         throw new Error('Square connection or permission unavailable');
       }
       return connection.token.access_token;
+    },
+    /** Operator monitoring: aggregate counts for this application and environment.
+     * Server-only; the host must authenticate the caller (never a merchant session). */
+    async health(): Promise<SquareHealth> {
+      if (!store.health) throw new Error('Square store does not report health');
+      const now = clock();
+      const counts = await store.health({ now, refreshedBefore: new Date(now.getTime() - REFRESH_INTERVAL_MS),
+        expiresBefore: new Date(now.getTime() + REFRESH_BEFORE_EXPIRY_MS), overdueBefore: new Date(now.getTime() - RENEWAL_OVERDUE_MS) });
+      return { status: counts.renewalOverdue > 0 || counts.expired > 0 ? 'attention' : 'ok', ...counts,
+        lastRevocationReceivedAt: counts.lastRevocationReceivedAt?.toISOString() ?? null };
     },
     /** Run from a durable scheduler at least daily. Each organization is locked
      * during refresh, so concurrent workers re-check the due threshold. */
@@ -210,6 +290,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
           try { await refresh(organizationId); }
           catch {
             failed++;
+            await recordRefreshFailure(organizationId);
             try { await options.onRefreshFailure?.(organizationId); } catch { /* alerting must not interrupt other merchants */ }
           }
         }
