@@ -51,7 +51,7 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
   const [confirming, setConfirming] = useState<Confirming | null>(null);
   const [reason, setReason] = useState('');
   const byLane = lanes(tickets);
-  const late = tickets.filter((t) => minutesLate(t, now) > 0).length;
+  const lateCount = tickets.filter((t) => minutesLate(t, now) > 0).length;
   const ask = (next: Confirming | null) => {
     const closing = !next && confirming;
     setConfirming(next);
@@ -67,7 +67,7 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
           <Heading>{title}</Heading>
           <Paragraph role="status" className="acme-muted">
             {byLane.new.length === 1 ? '1 new order' : `${byLane.new.length} new orders`}, {byLane.cooking.length} cooking, {byLane.ready.length} ready
-            {late ? `. ${late} running late` : ''}
+            {lateCount ? `. ${lateCount} running late` : ''}
           </Paragraph>
         </View>
         <View className="acme-row">
@@ -93,14 +93,14 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
             {!byLane[lane.id].length ? <Paragraph className="acme-muted">No orders here.</Paragraph> : null}
             <List className="acme-kds-tickets">
               {byLane[lane.id].map((ticket) => {
-                const late = minutesLate(ticket, now);
+                const lateBy = minutesLate(ticket, now);
                 const pending = busy.has(ticket.id);
                 const open = confirming?.ticketId === ticket.id ? confirming : null;
                 return (
-                  <ListItem key={ticket.id} className={`acme-panel acme-kds-ticket${late ? ' acme-kds-late' : ''}`}>
+                  <ListItem key={ticket.id} className={`acme-panel acme-kds-ticket${lateBy ? ' acme-kds-late' : ''}`}>
                     <View className="acme-key-value">
                       <Text id={`kds-ticket-${ticket.id}`} tabIndex={-1} className="acme-title acme-kds-ticket-name">{ticketName(ticket)}, {MODE_LABEL[ticket.fulfillment_mode]}</Text>
-                      <Text className={late ? 'acme-warning' : 'acme-muted'}>{late ? `${late} min late` : ticket.status === 'preparing' ? 'Cooking' : ticket.status === 'accepted' ? 'Accepted' : ''}</Text>
+                      <Text className={lateBy ? 'acme-warning' : 'acme-muted'}>{lateBy ? `${lateBy} min late` : ticket.status === 'preparing' ? 'Cooking' : ticket.status === 'accepted' ? 'Accepted' : ''}</Text>
                     </View>
                     {ticket.handoff_detail ? (
                       <Paragraph>{ticket.fulfillment_mode === 'dine_in' ? `Table ${ticket.handoff_detail}` : ticket.handoff_detail}</Paragraph>
