@@ -49,7 +49,7 @@ export async function listVendorOrders(container: MedusaContainer, vendorId: str
   const byOrder = await vendorLines(container, vendorId)
   if (!byOrder.size) return []
   const { data } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({ entity: "order", fields: ORDER_FIELDS, filters: { id: [...byOrder.keys()] } })
-  return (data as OrderShape[]).map((order) => view(order, byOrder.get(order.id)!)).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+  return (data as unknown as OrderShape[]).map((order) => view(order, byOrder.get(order.id)!)).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
 }
 
 export async function retrieveVendorOrder(container: MedusaContainer, vendorId: string, orderId: string) {
@@ -57,7 +57,7 @@ export async function retrieveVendorOrder(container: MedusaContainer, vendorId: 
   if (!entries) throw notFound()
   const { data } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({ entity: "order", fields: ORDER_FIELDS, filters: { id: orderId } })
   if (!data[0]) throw notFound()
-  return view(data[0] as OrderShape, entries)
+  return view(data[0] as unknown as OrderShape, entries)
 }
 
 /** Ships some of the vendor's own lines of an order: a split fulfillment, through Medusa's createOrderFulfillmentWorkflow. */
