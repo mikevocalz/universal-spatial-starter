@@ -15,6 +15,7 @@
     "lint": "eslint",
     "test": "node scripts/test.mjs",
     "seed:catalog": "medusa exec ./src/scripts/seed-catalog.ts",
+    "seed:ticketing": "medusa exec ./src/scripts/seed-ticketing.ts",
     "test:infra": "node scripts/test.mjs --infra",
     "test:square-sandbox": "node scripts/square-sandbox.mjs"
   },
