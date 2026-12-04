@@ -2,11 +2,13 @@ import type { BetterAuthPlugin } from 'better-auth';
 import { APIError, createAuthEndpoint, sensitiveSessionMiddleware } from 'better-auth/api';
 import { z } from 'zod';
 import { validateSquareURL } from './oauth.ts';
-import { createSquareMerchantService, SquareAccessError, SquareGrantError, type SquareServiceOptions } from './service.ts';
+import { createSquareMerchantService, SquareAccessError, SquareGrantError, type SquareHealthDiagnostics, type SquareServiceOptions } from './service.ts';
 
 export type SquarePluginOptions = SquareServiceOptions & {
   /** Fixed first-party merchant settings page, never supplied by the browser. */
   returnURL: string;
+  /** Host facts for GET /square/health: webhook setup and overall setting validity (never values). */
+  diagnostics?: () => SquareHealthDiagnostics;
 };
 const org = z.object({ organizationId: z.string().min(1).max(128) });
 const scopes = z.array(z.string().regex(/^[A-Z][A-Z0-9_]{1,79}$/)).max(50).optional();
@@ -46,7 +48,7 @@ export function squareMerchant(options: SquarePluginOptions) {
     id: 'square-merchant',
     rateLimit: [
       { pathMatcher: (path) => ['/square/connect', '/square/callback', '/square/refresh', '/square/disconnect'].includes(path), window: 60, max: 10 },
-      { pathMatcher: (path) => ['/square/status', '/square/locations', '/square/merchant'].includes(path), window: 60, max: 30 },
+      { pathMatcher: (path) => ['/square/status', '/square/locations', '/square/merchant', '/square/health'].includes(path), window: 60, max: 30 },
     ],
     endpoints: {
       squareConnect: createAuthEndpoint('/square/connect', {
@@ -94,6 +96,14 @@ export function squareMerchant(options: SquarePluginOptions) {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
         ctx.setHeader('Cache-Control', 'no-store');
         return ctx.json(await safe(() => service.merchant(actor)));
+      }),
+      squareHealth: createAuthEndpoint('/square/health', {
+        method: 'GET', query: org, use: [sensitiveSessionMiddleware],
+      }, async (ctx) => {
+        const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
+        ctx.setHeader('Cache-Control', 'no-store');
+        const diagnostics = options.diagnostics?.() ?? { webhookConfigured: false, configurationValid: false };
+        return ctx.json(await safe(() => service.organizationHealth(actor, diagnostics)));
       }),
       squareRefresh: createAuthEndpoint('/square/refresh', {
         method: 'POST', body: org, use: [sensitiveSessionMiddleware],

@@ -15,7 +15,9 @@
     "lint": "eslint",
     "test": "node scripts/test.mjs",
     "seed:catalog": "medusa exec ./src/scripts/seed-catalog.ts",
-    "test:infra": "node scripts/test.mjs --infra"
+    "seed:ticketing": "medusa exec ./src/scripts/seed-ticketing.ts",
+    "test:infra": "node scripts/test.mjs --infra",
+    "test:square-sandbox": "node scripts/square-sandbox.mjs"
   },
   "dependencies": {
     "@acme/ui": "workspace:*",
@@ -39,6 +41,7 @@
     "stripe": "catalog:"
   },
   "devDependencies": {
+    "@acme/commerce": "workspace:*",
     "@acme/config": "workspace:*",
     "@medusajs/test-utils": "catalog:",
     "@swc/core": "catalog:",

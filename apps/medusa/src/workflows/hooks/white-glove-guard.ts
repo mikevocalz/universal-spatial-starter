@@ -1,9 +1,11 @@
+import type { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
 import { StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs/medusa/core-flows"
 
 import { slotId, zoneCovers } from "../../modules/delivery-slot/schedule"
 import type { Booking, Window, Zone } from "../../modules/delivery-slot/service"
+import { confirmCartTickets, undoCartTickets, type ConfirmedCartHold } from "../../ticketing-online"
 import { deliverySlots, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
 
 type CartShape = {
@@ -27,6 +29,30 @@ addShippingMethodToCartWorkflow.hooks.validate(async ({ input, cart }, { contain
 })
 
 type Confirmed = { id: string; expires_at: Date | string | null } | null
+type Compensation = { slot: Confirmed; tickets: ConfirmedCartHold[] }
+
+async function confirmWhiteGloveSlot(container: MedusaContainer, c: CartShape): Promise<Confirmed> {
+  const whiteGlove = await whiteGloveOptionIds(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id))
+  if (!whiteGlove.size) return null
+  const service = deliverySlots(container)
+  const booking = await service.activeBookingForCart(c.id)
+  if (!booking) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Choose a delivery slot for white-glove delivery.")
+  }
+  if (booking.status === "confirmed") return null
+  const [window] = (await service.listDeliveryWindows({ id: booking.window_id })) as unknown as Window[]
+  const [zone] = window ? ((await service.listDeliveryZones({ id: window.zone_id })) as unknown as Zone[]) : []
+  if (!zone || !zoneCovers(zone, c.shipping_address?.postal_code)) throw notOffered()
+
+  return await withSlotLock(container, slotId(booking.window_id, booking.slot_date), async () => {
+    const [current] = (await service.listDeliveryBookings({ id: booking.id })) as unknown as Booking[]
+    if (!current || current.status !== "held" || !current.expires_at || new Date(current.expires_at).getTime() <= Date.now()) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Your delivery slot hold has expired. Choose a slot again.")
+    }
+    await service.updateDeliveryBookings({ id: current.id, status: "confirmed", expires_at: null })
+    return { id: current.id, expires_at: current.expires_at }
+  })
+}
 
 // A held slot is confirmed with the order. completeCartWorkflow's `validate`
 // hook runs inside the workflow, before the order is created and before
@@ -35,31 +61,28 @@ type Confirmed = { id: string; expires_at: Date | string | null } | null
 // payment puts the hold back as it was, and the shopper can retry while it
 // lasts. The order id is attached by the order.placed subscriber
 // (src/subscribers/delivery-slot-order.ts).
+//
+// The hook takes one handler, so it also confirms the cart's ticket holds
+// (src/ticketing-online.ts) under the same rule: confirmed here, put back by
+// the compensation, sold by the order.placed subscriber
+// (src/subscribers/ticketing-order.ts).
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
-    const whiteGlove = await whiteGloveOptionIds(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id))
-    if (!whiteGlove.size) return
-    const service = deliverySlots(container)
-    const booking = await service.activeBookingForCart(c.id)
-    if (!booking) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Choose a delivery slot for white-glove delivery.")
+    const tickets = await confirmCartTickets(container, c.id)
+    let slot: Confirmed
+    try {
+      slot = await confirmWhiteGloveSlot(container, c)
+    } catch (error) {
+      await undoCartTickets(container, tickets)
+      throw error
     }
-    if (booking.status === "confirmed") return
-    const [window] = (await service.listDeliveryWindows({ id: booking.window_id })) as unknown as Window[]
-    const [zone] = window ? ((await service.listDeliveryZones({ id: window.zone_id })) as unknown as Zone[]) : []
-    if (!zone || !zoneCovers(zone, c.shipping_address?.postal_code)) throw notOffered()
-
-    return await withSlotLock(container, slotId(booking.window_id, booking.slot_date), async () => {
-      const [current] = (await service.listDeliveryBookings({ id: booking.id })) as unknown as Booking[]
-      if (!current || current.status !== "held" || !current.expires_at || new Date(current.expires_at).getTime() <= Date.now()) {
-        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Your delivery slot hold has expired. Choose a slot again.")
-      }
-      await service.updateDeliveryBookings({ id: current.id, status: "confirmed", expires_at: null })
-      return new StepResponse(undefined, { id: current.id, expires_at: current.expires_at } as Confirmed)
-    })
+    return new StepResponse(undefined, { slot, tickets } as Compensation)
   },
-  async (confirmed: Confirmed | undefined, { container }) => {
+  async (compensation: Compensation | undefined, { container }) => {
+    if (!compensation) return
+    await undoCartTickets(container, compensation.tickets ?? [])
+    const confirmed = compensation.slot
     if (!confirmed) return
     await deliverySlots(container).updateDeliveryBookings({
       id: confirmed.id,

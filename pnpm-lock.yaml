@@ -643,8 +643,8 @@ catalogs:
       specifier: 7.3.0
       version: 7.3.0
     skia-wasm:
-      specifier: 0.1.0
-      version: 0.1.0
+      specifier: 0.2.0
+      version: 0.2.0
     solito:
       specifier: 5.0.0
       version: 5.0.0
@@ -890,6 +890,9 @@ importers:
         specifier: 'catalog:'
         version: 23.2.0(@types/node@26.6.11)
     devDependencies:
+      '@acme/commerce':
+        specifier: workspace:*
+        version: link:../../packages/commerce
       '@acme/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -2150,6 +2153,40 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  packages/square-pos:
+    dependencies:
+      '@acme/commerce':
+        specifier: workspace:*
+        version: link:../commerce
+      expo:
+        specifier: 'catalog:'
+        version: 58.1.1(2e9c2acc61724aaafa7271c41561cbf3)
+    devDependencies:
+      '@acme/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
+      eslint-config-expo:
+        specifier: 'catalog:'
+        version: 58.0.4(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-native:
+        specifier: 'catalog:'
+        version: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
   packages/theme:
     devDependencies:
       '@acme/config':
@@ -2256,7 +2293,7 @@ importers:
         version: 0.26.0(51bc15eb533c0df50aa79e195f4a45de)
       skia-wasm:
         specifier: 'catalog:'
-        version: 0.1.0
+        version: 0.2.0
       solito:
         specifier: 'catalog:'
         version: 5.0.0
@@ -14627,8 +14664,8 @@ packages:
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
 
-  skia-wasm@0.1.0:
-    resolution: {integrity: sha512-+3tdLYRsQ774bPq9i/zQ39VW3HWFCaDMNrkx6fLEgg/3ZAPPhsR8JDyY2sMk3oPpxBTXfhJ8pkv2giA0ft6mIA==}
+  skia-wasm@0.2.0:
+    resolution: {integrity: sha512-ULS56Ra8LyUgkS9wy02rtu6SjVQqCRB7iOJM0vqX6LOAORwOCfvf7bXjklHL70cD0oDBCX0xwrRzxLPV1GBgjQ==}
 
   slash@3.0.0:
     resolution: {integrity: sha512-g9Q1haeby36OSStwb4ntCGGGaKsaVSjQ68fBxoQcutl5fS1vuY18H3wSt3jFyFtrkx+Kz0V1G85A4MyAdDMi2Q==}
@@ -30819,7 +30856,7 @@ snapshots:
 
   sisteransi@1.0.5: {}
 
-  skia-wasm@0.1.0:
+  skia-wasm@0.2.0:
     dependencies:
       '@webgpu/types': 0.1.74
 

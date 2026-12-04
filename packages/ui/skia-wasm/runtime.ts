@@ -6,7 +6,7 @@ import type { Skia, Surface } from 'skia-wasm';
  * writes them to public/skia-wasm/<version>/, and runtime.test.ts fails when
  * this constant and the installed package disagree.
  */
-export const SKIA_WASM_VERSION = '0.1.0';
+export const SKIA_WASM_VERSION = '0.2.0';
 
 /** URL of the Emscripten module; skia-wasm.wasm is fetched from the same folder. */
 export function skiaWasmModuleUrl(base = '/skia-wasm'): string {
