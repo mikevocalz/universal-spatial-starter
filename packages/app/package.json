@@ -8,6 +8,9 @@
   "exports": {
     ".": "./index.ts",
     "./navigation/registry": "./navigation/registry.ts",
+    "./business/capabilities": "./business/capabilities.ts",
+    "./business/app-profile": "./business/app-profile.ts",
+    "./business/modules-context": "./business/modules-context.tsx",
     "./navigation/native-nav.types": "./navigation/native-nav.types.ts",
     "./navigation/nav-symbols": "./navigation/nav-symbols.ts",
     "./screens/commerce/CatalogSection": "./screens/commerce/CatalogSection.tsx",
@@ -131,6 +134,7 @@
     "@acme/ui": "workspace:*",
     "@fishjam-cloud/react-client": "catalog:",
     "@fishjam-cloud/react-native-client": "catalog:",
+    "livekit-client": "catalog:",
     "@stripe/react-stripe-js": "catalog:",
     "@stripe/stripe-js": "catalog:",
     "@stripe/stripe-react-native": "catalog:",

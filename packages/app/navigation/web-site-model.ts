@@ -1,10 +1,10 @@
-import { NAV_REGISTRY, type NavContext, type NavEntry } from './registry.ts';
+import { NAV_REGISTRY, entryEnabled, type NavContext, type NavEntry } from './registry.ts';
 
 export type WebSiteModel = ReturnType<typeof webSiteModel>;
 
 /** Native ordering stays in shellModel; the public website has editorial navigation. */
 export function webSiteModel(context: NavContext, registry: readonly NavEntry[] = NAV_REGISTRY) {
-  const byId = new Map(registry.filter(({ apps, status, flag, auth, roles }) =>
+  const byId = new Map(registry.filter((entry) => entryEnabled(entry, context.modules)).filter(({ apps, status, flag, auth, roles }) =>
     apps.includes('web') && status === 'live' && (!flag || context.flags[flag]) &&
     (!auth || (auth === 'signed-in' ? !!context.session : !context.session)) &&
     (!roles || (context.session && roles.some((role) => context.session?.roles.includes(role)))),
@@ -16,10 +16,11 @@ export function webSiteModel(context: NavContext, registry: readonly NavEntry[] 
     primary,
     utilities: entries('search', 'wishlist', 'account', 'bag'),
     mobile: entries('shop', 'showroom', 'spaces', 'search', 'wishlist', 'account', 'bag', 'inbox'),
+    // A business without a group's modules gets no empty footer heading.
     footer: [
       { title: 'Explore', entries: entries('shop', 'showroom', 'wishlist') },
       { title: 'ATELIER Studio', entries: entries('spaces', 'account-membership-plans', 'consultations') },
       { title: 'Customer services', entries: services },
-    ],
+    ].filter((group) => group.entries.length > 0),
   };
 }

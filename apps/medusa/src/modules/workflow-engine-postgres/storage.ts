@@ -147,6 +147,10 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
   private queues_: Promise<PgBoss> | undefined
   private workerIds_: string[] = []
   private cleaner_: NodeJS.Timeout | undefined
+  /** Schedule registrations still being written. */
+  private readonly registering_ = new Set<Promise<void>>()
+  /** Schedules whose last registration failed, by job id. */
+  private readonly failedSchedules_ = new Map<string, Error>()
 
   constructor({ workflowExecutionService, workflowPgInfra, workflowEnginePostgresOptions, logger, isWorkerMode }: Dependencies) {
     this.workflowExecutionService_ = workflowExecutionService
@@ -195,6 +199,17 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
 
   async onApplicationStart(): Promise<void> {
     if (!this.isWorkerMode_) return
+    // The jobs loader registers every scheduled workflow just before this
+    // hook, and WorkflowManager does not await those writes. Waiting for them
+    // here means the app only counts as started once its schedules are
+    // stored, so nothing that follows the start (a deploy's health check, a
+    // test harness copying the database) races them. A schedule that could
+    // not be stored fails the start instead of going missing.
+    while (this.registering_.size) await Promise.all(this.registering_)
+    if (this.failedSchedules_.size) {
+      const failed = [...this.failedSchedules_].map(([jobId, error]) => `${jobId}: ${error.message}`)
+      throw new Error(`[workflow-engine-postgres] could not store scheduled jobs (${failed.join("; ")})`)
+    }
     const boss = await this.queues()
     const allowedJobs = new Set<string>([JobType.RETRY, JobType.STEP_TIMEOUT, JobType.TRANSACTION_TIMEOUT])
     // Batches handled side by side; see the event bus for why batch size 1
@@ -599,6 +614,20 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
     }
     // As in the Redis storage, only worker-mode processes keep the schedule.
     if (!this.isWorkerMode_) return
+    // WorkflowManager.register calls this without awaiting it, so the write is
+    // tracked here and onApplicationStart waits for it (see there).
+    const write = this.storeSchedule(jobId, schedulerOptions)
+    const tracked: Promise<void> = write
+      .then(
+        () => void this.failedSchedules_.delete(jobId),
+        (error: Error) => void this.failedSchedules_.set(jobId, error)
+      )
+      .finally(() => this.registering_.delete(tracked))
+    this.registering_.add(tracked)
+    await write
+  }
+
+  private async storeSchedule(jobId: string, schedulerOptions: SchedulerOptions): Promise<void> {
     const boss = await this.queues()
     // Same job id, same row: re-registering replaces the options, as
     // upsertJobScheduler does for the same key.
