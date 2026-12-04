@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "catalog": "atelier",
+  "assets": [
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "ivory-boucle",
+      "sku": "sample-ivory-boucle",
+      "file": "swatches/ivory-boucle.jpg",
+      "sha256": "0ae7a7a92559539601803787d19465295395ad2df3f00adaff642f71ed173b5b",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "oatmeal-linen",
+      "sku": "sample-oatmeal-linen",
+      "file": "swatches/oatmeal-linen.jpg",
+      "sha256": "3a6d31f6076fc36872a79772636fa884580348baa0012986e1afcdb6395082cb",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "sage-wool",
+      "sku": "sample-sage-wool",
+      "file": "swatches/sage-wool.jpg",
+      "sha256": "9c3a28a7755ed7446350a0d8ab63127b2017a17bc02a5808d3b4f5b92d340fad",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "charcoal-felt",
+      "sku": "sample-charcoal-felt",
+      "file": "swatches/charcoal-felt.jpg",
+      "sha256": "c6c35baa2eaeae6c4693f8a3cf407f5222aa4349743720428c8a8a6e1085004c",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "terracotta-velvet",
+      "sku": "sample-terracotta-velvet",
+      "file": "swatches/terracotta-velvet.jpg",
+      "sha256": "6f778ebc30b4c4170baedc5db968eca7f652b077386a793740595ea8f8a520a8",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "cognac-leather",
+      "sku": "sample-cognac-leather",
+      "file": "swatches/cognac-leather.jpg",
+      "sha256": "bcab8545d9412e6aba7e9c3eeeb9434e7ddc0431fbc8ee802869eac52ce9a67b",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "espresso-leather",
+      "sku": "sample-espresso-leather",
+      "file": "swatches/espresso-leather.jpg",
+      "sha256": "87e180f2022b857c1d08687877acc74151d6dfcbba7f6c53f5cbc19eb8eb7a11",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "travertine",
+      "sku": "sample-travertine",
+      "file": "swatches/travertine.jpg",
+      "sha256": "62a3406ac7f05c6e8062bb08cca853bad52c2c921e9952e7d08476f9a390d19b",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "walnut",
+      "sku": "sample-walnut",
+      "file": "swatches/walnut.jpg",
+      "sha256": "1d9cc29ade967c1994651513f802aae6d65d41ebab933b52e3f0fac8df9d9201",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "swatch",
+      "handle": "material-samples",
+      "material": "natural-oak",
+      "sku": "sample-natural-oak",
+      "file": "swatches/natural-oak.jpg",
+      "sha256": "047eb3beb2b059d8ea2d38e3046749a7e139f0546054742d41dc6fefba467edf",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "arc-sofa",
+      "material": "ivory-boucle",
+      "sku": "arc-sofa-ivory-boucle",
+      "file": "products/arc-sofa/ivory-boucle.jpg",
+      "sha256": "48fc504da0b0e6edf158e01661af899944c14c6a5e33ae55c1c121487e7ed85e",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "arc-sofa",
+      "material": "oatmeal-linen",
+      "sku": "arc-sofa-oatmeal-linen",
+      "file": "products/arc-sofa/oatmeal-linen.jpg",
+      "sha256": "775f4c57f469245a2bb859b175ad6bb6eaf166a7d0f25fba6d07d4d4c99a2010",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "arc-sofa",
+      "material": "sage-wool",
+      "sku": "arc-sofa-sage-wool",
+      "file": "products/arc-sofa/sage-wool.jpg",
+      "sha256": "6ae750509296901ddff78d85786c48de13b3045ee2188ea32f48d9730cc0076b",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "arc-sofa",
+      "material": "charcoal-felt",
+      "sku": "arc-sofa-charcoal-felt",
+      "file": "products/arc-sofa/charcoal-felt.jpg",
+      "sha256": "831196f15078849a6076ab755e5a1964b485700b6f147f2f2c4382d26f3eebc6",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "arc-sofa",
+      "material": "terracotta-velvet",
+      "sku": "arc-sofa-terracotta-velvet",
+      "file": "products/arc-sofa/terracotta-velvet.jpg",
+      "sha256": "ae28568c8b23aed8fb0afe2a38c038820e6499c6cf7030d83cf02b84f4086f17",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "ridge-armchair",
+      "material": "cognac-leather",
+      "sku": "ridge-armchair-cognac-leather",
+      "file": "products/ridge-armchair/cognac-leather.jpg",
+      "sha256": "8c9d0021f845f3831053ebb67222d64e8abc6c6e4aa6b9fa29e152af9617a77b",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "ridge-armchair",
+      "material": "espresso-leather",
+      "sku": "ridge-armchair-espresso-leather",
+      "file": "products/ridge-armchair/espresso-leather.jpg",
+      "sha256": "df396b45f7ba464cc87b227e71b7c2d4637a6994a0f1a4ae28b5b90db99af7c5",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "mesa-coffee-table",
+      "material": "travertine",
+      "sku": "mesa-coffee-table-travertine",
+      "file": "products/mesa-coffee-table/travertine.jpg",
+      "sha256": "55cb13f973979e4995ed177750c054f1baa7830799ba5e6803524a1f46fa6f93",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "slate-desk",
+      "material": "walnut",
+      "sku": "slate-desk-walnut",
+      "file": "products/slate-desk/walnut.jpg",
+      "sha256": "11d770b9a5b602531416c17c68d675071aebea9c0204661c7d6b9baa745de204",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "slate-desk",
+      "material": "natural-oak",
+      "sku": "slate-desk-natural-oak",
+      "file": "products/slate-desk/natural-oak.jpg",
+      "sha256": "42c62645708777d80e4afbf2be5bb711d9de9f11ccc301ec94014fa30752b9fd",
+      "width": 1254,
+      "height": 1254,
+      "review": "generated-preview"
+    }
+  ]
+}

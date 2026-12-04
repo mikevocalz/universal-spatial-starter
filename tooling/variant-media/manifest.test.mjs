@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { expectedCatalog, validateManifest, flags } from './manifest.mjs';
+import { fileURLToPath } from 'node:url';
+import { expectedCatalog, validateManifest, flags, readPack } from './manifest.mjs';
 const expected = expectedCatalog();
 const row = { kind:'product',handle:'arc-sofa',material:'sage-wool',sku:'arc-sofa-sage-wool',file:'products/arc-sofa/sage-wool.jpg',sha256:'a'.repeat(64),width:1254,height:1254,review:'generated-preview' };
 const doc = assets => ({version:1,catalog:'atelier',assets});
@@ -18,4 +19,12 @@ test('default is dry-run and writes require review', () => {
   assert.equal(flags(['manifest.json']).apply,false);
   assert.throws(()=>flags(['manifest.json','--apply']));
   assert.equal(flags(['manifest.json','--apply','--reviewed']).apply,true);
+});
+
+test('committed demo preview assets match their SHA-256 manifest', () => {
+  const pack = readPack(fileURLToPath(new URL('../../packages/assets/seed/variant-media/manifest.json', import.meta.url)));
+  assert.equal(pack.expected, expected.size);
+  assert.equal(pack.assets.length + pack.missing.length, expected.size);
+  assert.ok(pack.assets.length >= 20);
+  assert.equal(pack.assets.filter(asset => asset.kind === 'swatch').length, 10);
 });
