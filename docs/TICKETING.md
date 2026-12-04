@@ -1,6 +1,6 @@
 # Ticketing and box office
 
-**Status: backend built; the admin and register screens belong to the Square POS admin UI work.** Medusa sells event tickets online and at the box office from one capacity count in Postgres. Square takes box-office card payments, Sandbox only. The code is in [`apps/medusa/src/modules/ticketing`](../apps/medusa/src/modules/ticketing), with the flows in `apps/medusa/src/box-office.ts`, `apps/medusa/src/ticketing-online.ts` and `apps/medusa/src/ticketing-catalog.ts`. Every route and response type is in [`packages/commerce/ticketing/contract.ts`](../packages/commerce/ticketing/contract.ts) (`@acme/commerce/ticketing`), which the Medusa routes are typed against.
+**Status: backend built.** The web storefront does not yet expose event discovery or booking screens; the storefront API and box-office routes share one capacity count in Postgres. The admin and register screens belong to the Square POS admin UI work. Square takes box-office card payments, Sandbox only. The code is in [`apps/medusa/src/modules/ticketing`](../apps/medusa/src/modules/ticketing), with the flows in `apps/medusa/src/box-office.ts`, `apps/medusa/src/ticketing-online.ts` and `apps/medusa/src/ticketing-catalog.ts`. Every route and response type is in [`packages/commerce/ticketing/contract.ts`](../packages/commerce/ticketing/contract.ts) (`@acme/commerce/ticketing`), which the Medusa routes are typed against.
 
 ## How it follows Medusa's recipe
 
@@ -31,7 +31,7 @@ Two choices differ from the example:
 3. In one transaction the hold is confirmed and the payment recorded (unique per hold and per Square payment id). The Medusa order is created once: it is looked up by `metadata.ticketing_hold_id` first, so a retry after a crash finds it. The `expire-ticket-holds` job finishes any paid sale left without an order.
 4. One credential per ticket is issued and a `ticketing_delivery` row queued in the same transaction.
 
-**Online.** `POST /store/ticketing/holds` holds the tickets for 15 minutes and adds them to the cart. Checkout runs as usual through Stripe; the cart's validate hook confirms the hold before payment and the compensation puts it back if payment fails. On `order.placed` the tickets are sold, credentials issued and delivery queued.
+**Online API.** `GET /store/ticketing/sessions/:id/availability` shows how many tickets can actually be booked, including zero for sessions that are cancelled or whose sales have closed. `POST /store/ticketing/holds` holds the tickets for 15 minutes and adds them to the cart. Checkout runs as usual through Stripe; the cart's validate hook confirms the hold before payment and the compensation puts it back if payment fails. On `order.placed` the tickets are sold, credentials issued and delivery queued.
 
 Both flows call the same `holdTickets`, so online and box-office sales never sell the same place twice.
 
@@ -95,6 +95,7 @@ A sale of comps only (total 0) takes no payment: the hold is confirmed and the o
 
 ## Not built
 
+- Customer event discovery and booking screens on the storefront.
 - Admin and register screens (Events & Ticketing, the box-office register, the door scanner): the Square POS admin UI work, against the contract.
 - The delivery sender (transactional messaging).
 

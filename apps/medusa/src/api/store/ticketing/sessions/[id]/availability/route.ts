@@ -8,6 +8,6 @@ import type { TicketingStoreAvailabilityResponse } from "../../../../../ticketin
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const db = ticketingDb(req.scope)
   const sessionId = req.params.id ?? ""
-  const left = await availability(db, await sessionBusinessId(db, sessionId), sessionId)
+  const left = await availability(db, await sessionBusinessId(db, sessionId), sessionId, new Date(), { sellableOnly: true })
   res.json({ ticket_types: left.map((a) => ({ id: a.ticketTypeId, remaining_tickets: a.remainingTickets })) } satisfies TicketingStoreAvailabilityResponse)
 }
