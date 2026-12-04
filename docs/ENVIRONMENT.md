@@ -148,6 +148,8 @@ Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs
 
 Medusa keeps its own file and its own database. [`apps/medusa/.env.example`](../apps/medusa/.env.example) lists every variable with its default: `DATABASE_URL` (a database that is never Payload's) and `DATABASE_URL_UNPOOLED` (its direct host), the pool sizes, `JWT_SECRET` and `COOKIE_SECRET` (required in production), the CORS origins, `MEDUSA_WORKER_MODE`, the Better Auth JWKS settings that let Medusa trust a storefront sign-in, Stripe (`STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`; test keys only unless `STRIPE_LIVE_MODE=true`), and the Payload sync key. [ADR 0012](adr/0012-medusa-backend.md) and [ADR 0013](adr/0013-medusa-on-postgres-only.md) explain each. There is no Redis variable.
 
+Delivery fulfillment (`src/fulfillment-providers.ts`): manual fulfillment is always on. Uber Direct registers only when `UBER_DIRECT_CLIENT_ID`, `UBER_DIRECT_CLIENT_SECRET`, `UBER_DIRECT_CUSTOMER_ID` and `UBER_DIRECT_WEBHOOK_SIGNING_KEY` are all set and `UBER_DIRECT_MODE=test`; with some but not all set, Medusa refuses to start rather than run half configured. There is no live mode. `DELIVERY_OWN_DRIVER_ENABLED=true` offers the store's own drivers. `DELIVERY_QUOTE_SECRET` signs courier quotes (derived from `JWT_SECRET` when empty). `GET /admin/delivery-providers` reports which are on and which variable names are missing, never their values.
+
 ## Planned for later waves
 
 No code reads these yet. They are in the templates so each environment can be provisioned ahead of time.
