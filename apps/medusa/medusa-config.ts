@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, Modules } from "@medusajs/framework/utils"
 
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
+import { deliveryFulfillmentProviders } from "./src/fulfillment-providers"
 import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
 import { ticketDeliveryEmailModule } from "./src/modules/ticket-delivery-email"
@@ -140,12 +141,28 @@ module.exports = defineConfig({
         providers: stripeTax ? [{ resolve: "./src/modules/stripe-tax", id: "stripe", options: stripeTax }] : [],
       },
     },
+    // Fulfillment providers. Listing providers replaces Medusa's default
+    // list, so the manual provider (parcel and white-glove) is named again.
+    // Own-driver local delivery is added only when switched on
+    // (src/fulfillment-providers.ts).
+    {
+      resolve: "@medusajs/medusa/fulfillment",
+      options: { providers: deliveryFulfillmentProviders() },
+    },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
     // Approved business accounts, buyers and quote terms (B2B, PR #132).
     { resolve: "./src/modules/b2b" },
     // Marketplace vendors and the commission ledger (PR #132). No payouts.
     { resolve: "./src/modules/marketplace" },
+    // Showroom and curbside pickup handovers (src/pickup.ts).
+    { resolve: "./src/modules/pickup" },
+    // Gift cards and store credit: a balance ledger redeemed through Medusa's
+    // cart and order credit lines (src/store-credit.ts).
+    { resolve: "./src/modules/store-credit" },
+    // Downloads and gift cards sold as products: what an order granted its
+    // customer (src/digital.ts).
+    { resolve: "./src/modules/digital" },
     // Square POS synchronization and point-of-sale ledger (src/modules/square-sync).
     // Inert until a binding exists; provider calls stay off until Payload's
     // Square host hands out merchant tokens (SQUARE_ACCESS_TOKEN_URL).
@@ -158,6 +175,8 @@ module.exports = defineConfig({
     // registered under TICKET_DELIVERY_SENDER. Only with RESEND_API_KEY and
     // BUSINESS_NOTIFICATION_EMAIL_FROM; without them deliveries wait.
     ...ticketDeliveryEmailModule(),
+    // Local delivery jobs, drivers and tracking timeline (src/modules/delivery-dispatch).
+    { resolve: "./src/modules/delivery-dispatch" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.

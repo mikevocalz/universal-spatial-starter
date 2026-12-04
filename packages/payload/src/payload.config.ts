@@ -23,6 +23,7 @@ import { postgresMarkerStore } from './business/marker-postgres.ts';
 import { readDeploymentBusiness } from './business/deployment.ts';
 import { gateCollection, gateEndpoint } from './business/gate.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
+import { SchedulingEvents } from './collections/SchedulingEvents.ts';
 import { Conversations } from './collections/Conversations.ts';
 import { Entitlements } from './collections/Entitlements.ts';
 import { pieceExportEndpoint } from './exports/endpoints.ts';
@@ -45,6 +46,8 @@ import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { Wishlists } from './collections/Wishlists.ts';
 import { readServerEnv } from './env.ts';
 import { reportError } from './hooks.ts';
+import { conciergeTextEndpoints } from './inbox/concierge-text-endpoints.ts';
+import { conciergeAvatarEndpoints } from './inbox/concierge-avatar-endpoints.ts';
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
@@ -150,6 +153,10 @@ export default buildConfig({
     gateCollection(Messages, on('inbox')),
     gateCollection(Quotes, on('inbox')),
     gateCollection(ConsultationSlots, on('consultations')),
+    // #107: the appointment outbox Medusa's relay reads. Not gated: with
+    // consultations off nothing writes it, and the relay finds it empty
+    // instead of failing every minute.
+    SchedulingEvents,
     PushTokens,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
@@ -158,6 +165,8 @@ export default buildConfig({
     revenueCatWebhookEndpoint,
     gateEndpoint(pieceExportEndpoint, on('configurator')),
     businessCapabilitiesEndpoint(business),
+    ...conciergeTextEndpoints(),
+    ...conciergeAvatarEndpoints(),
   ],
   // Records this business as the database's owner, and refuses to start
   // against another business's database (business/claim.ts).

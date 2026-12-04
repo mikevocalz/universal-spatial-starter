@@ -47,3 +47,10 @@ export const MAX_QUOTES_PER_HOUR = 30;
 export const MAX_STREAMS_PER_USER = 5;
 /** Days a sent quote stays acceptable. */
 export const QUOTE_VALID_DAYS = 30;
+
+/** Appointment transitions written to the scheduling outbox (collections/SchedulingEvents.ts). */
+export const SCHEDULING_EVENT_TYPES = ['appointment.booked', 'appointment.moved', 'appointment.cancelled', 'appointment.reopened'] as const;
+export type SchedulingEventType = (typeof SCHEDULING_EVENT_TYPES)[number];
+/** Weeks one recurring offer may span, and the slots it may create. */
+export const MAX_SERIES_WEEKS = 12;
+export const MAX_SERIES_SLOTS = 60;

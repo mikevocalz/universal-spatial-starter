@@ -80,6 +80,32 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"])],
     },
     {
+      matcher: "/store/identity/orders/:id/pickup",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      matcher: "/store/identity/orders/:id/pickup/arrived",
+      method: ["POST"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      // Gift card codes need no account; the customer's own store credit needs their token.
+      matcher: "/store/carts/:id/store-credit{*splat}",
+      middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    {
+      matcher: "/store/identity/store-credit",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      // Downloads and gift cards bought as products (src/digital.ts): the buyer's own only.
+      matcher: "/store/identity/digital{*splat}",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
       // "Add this room to bag" (src/api/store/carts/[id]/room-lines): a guest
       // calls it with no token; a signed-in customer's token proves their cart.
       matcher: "/store/carts/:id/room-lines",
@@ -93,6 +119,15 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
+    // Loyalty and marketing consent (src/api/store/identity/loyalty, marketing-consent): the signed-in customer's own account only.
+    {
+      matcher: "/store/identity/loyalty{*splat}",
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      matcher: "/store/identity/marketing-consent",
+        middlewares: [authenticate("customer", ["bearer"])],
+      },
     // The Square sync webhook's signature covers the exact bytes (src/api/hooks/square-sync).
     { matcher: "/hooks/square-sync", method: ["POST"], bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
     {
@@ -101,6 +136,12 @@ export default defineMiddlewares({
       matcher: "/store/identity/notification-preferences",
       method: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer"])],
+    },
+    // Local delivery tracking is read only by the customer who placed the order.
+    {
+      matcher: "/store/orders/:id/delivery-tracking",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner("params")],
     },
     {
       matcher: "/store/identity/cart",

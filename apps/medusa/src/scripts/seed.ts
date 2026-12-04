@@ -1,6 +1,7 @@
 // Store setup for ATELIER (M0, M4): one region (United States, USD), two sales
-// channels (web, app) with a publishable key each, one stock location with
-// parcel, white-glove and return shipping options, the US tax region on Stripe
+// channels (web, app) with a publishable key each, a warehouse with parcel,
+// white-glove and return shipping options, a showroom with showroom and
+// curbside pickup (a Medusa "pickup" fulfillment set), the US tax region on Stripe
 // Tax (or Medusa's system provider locally), and the New York City
 // white-glove delivery zone. Products are not seeded here; M1 seeds the
 // catalog through the Payload sync.
@@ -28,6 +29,7 @@ import {
 import type { Zone } from "../modules/delivery-slot/service"
 import { regionPaymentProviders } from "../payment-providers"
 import { taxProviderId } from "../tax-providers"
+import { CURBSIDE_CODE, PICKUP_CODE } from "../modules/pickup/rules"
 import { deliverySlots, WHITE_GLOVE_CODE } from "../white-glove"
 
 export const STORE = {
@@ -42,6 +44,16 @@ export const STORE = {
     address: { address_1: "", city: "New York", province: "NY", country_code: "US" },
   },
   fulfillmentSet: "ATELIER Warehouse delivery",
+  // The second stock location: customers collect here. Its stock is its own
+  // inventory level, which the merchant keeps in Medusa Admin like any other.
+  showroom: {
+    name: "ATELIER Showroom",
+    address: { address_1: "", city: "New York", province: "NY", country_code: "US" },
+    fulfillmentSet: "ATELIER Showroom pickup",
+    serviceZone: "Showroom collection",
+  },
+  pickup: { name: "Showroom pickup", code: PICKUP_CODE, amount: 0, description: "Collect from the showroom desk once we say it is ready." },
+  curbside: { name: "Curbside pickup", code: CURBSIDE_CODE, amount: 0, description: "We bring it to your car outside the showroom. Tell us the car when you choose this." },
   serviceZone: "United States",
   shippingProfile: "Default Shipping Profile",
   // Medusa v2 stores amounts in the currency's main unit: 0 here is $0.00.
@@ -77,6 +89,9 @@ export type SeedResult = {
   whiteGloveOptionId: string
   returnOptionId: string
   deliveryZoneId: string
+  showroomLocationId: string
+  pickupOptionId: string
+  curbsideOptionId: string
 }
 
 const MANUAL_FULFILLMENT = "manual_manual"
@@ -230,8 +245,8 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
   if (!serviceZone) throw new Error(`Fulfillment set ${STORE.fulfillmentSet} has no ${STORE.serviceZone} zone.`)
 
   // Shipping options. Prices are in the currency's main unit.
-  const ensureOption = async (spec: { name: string; code: string; amount: number; description: string }, isReturn: boolean) => {
-    const [existing] = await fulfillmentService.listShippingOptions({ name: spec.name, service_zone: { id: serviceZone.id } })
+  const ensureOption = async (spec: { name: string; code: string; amount: number; description: string }, isReturn: boolean, zoneId = serviceZone.id) => {
+    const [existing] = await fulfillmentService.listShippingOptions({ name: spec.name, service_zone: { id: zoneId } })
     if (existing) return existing
     const { result } = await createShippingOptionsWorkflow(container).run({
       input: [
@@ -239,7 +254,7 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
           name: spec.name,
           price_type: "flat",
           provider_id: MANUAL_FULFILLMENT,
-          service_zone_id: serviceZone.id,
+          service_zone_id: zoneId,
           shipping_profile_id: profile.id,
           type: { label: spec.name, description: spec.description, code: spec.code },
           prices: [
@@ -258,9 +273,54 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
   }
   const parcel = await ensureOption({ ...STORE.parcel, description: "Boxed delivery by carrier." }, false)
   // White-glove sits in the same US zone as parcel. Which addresses may use it
-  // is the delivery-slot module's zone (src/workflows/hooks/white-glove-guard.ts).
+  // is the delivery-slot module's zone (src/workflows/hooks/checkout-guards.ts).
   const whiteGlove = await ensureOption(STORE.whiteGlove, false)
   const returnOption = await ensureOption(STORE.returnOption, true)
+
+  // The showroom: a second stock location with a pickup fulfillment set
+  // (https://docs.medusajs.com/resources/commerce-modules/fulfillment/fulfillment-set,
+  // type "pickup"). Its options are offered for any US address; which
+  // location holds the stock for a pickup order is src/modules/pickup.
+  let [showroom] = await stockLocationService.listStockLocations({ name: STORE.showroom.name })
+  if (!showroom) {
+    const { result } = await createStockLocationsWorkflow(container).run({
+      input: { locations: [{ name: STORE.showroom.name, address: { ...STORE.showroom.address } }] },
+    })
+    showroom = result[0]!
+    logger.info(`seed: created stock location ${STORE.showroom.name}`)
+  }
+  const {
+    data: [showroomLinks],
+  } = await query.graph({
+    entity: "stock_location",
+    fields: ["id", "fulfillment_providers.id", "fulfillment_sets.id", "sales_channels.id"],
+    filters: { id: showroom.id },
+  })
+  if (!(showroomLinks?.fulfillment_providers ?? []).some((p: { id?: string } | null) => p?.id === MANUAL_FULFILLMENT)) {
+    await link.create({
+      [Modules.STOCK_LOCATION]: { stock_location_id: showroom.id },
+      [Modules.FULFILLMENT]: { fulfillment_provider_id: MANUAL_FULFILLMENT },
+    })
+  }
+  let [pickupSet] = await fulfillmentService.listFulfillmentSets({ name: STORE.showroom.fulfillmentSet }, { relations: ["service_zones"] })
+  if (!pickupSet) {
+    pickupSet = await fulfillmentService.createFulfillmentSets({
+      name: STORE.showroom.fulfillmentSet,
+      type: "pickup",
+      service_zones: [{ name: STORE.showroom.serviceZone, geo_zones: [{ type: "country", country_code: "us" }] }],
+    })
+    logger.info(`seed: created fulfillment set ${STORE.showroom.fulfillmentSet}`)
+  }
+  if (!(showroomLinks?.fulfillment_sets ?? []).some((s: { id?: string } | null) => s?.id === pickupSet!.id)) {
+    await link.create({
+      [Modules.STOCK_LOCATION]: { stock_location_id: showroom.id },
+      [Modules.FULFILLMENT]: { fulfillment_set_id: pickupSet.id },
+    })
+  }
+  const pickupZone = pickupSet.service_zones.find((z) => z.name === STORE.showroom.serviceZone)
+  if (!pickupZone) throw new Error(`Fulfillment set ${STORE.showroom.fulfillmentSet} has no ${STORE.showroom.serviceZone} zone.`)
+  const pickupOption = await ensureOption(STORE.pickup, false, pickupZone.id)
+  const curbsideOption = await ensureOption(STORE.curbside, false, pickupZone.id)
 
   // White-glove delivery zone and its windows (src/modules/delivery-slot)
   const slots = deliverySlots(container)
@@ -280,13 +340,15 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
     await slots.createDeliveryWindows(missingWindows.map((w) => ({ ...w, zone_id: zone!.id })))
   }
 
-  // Both channels sell from the one warehouse
-  const linkedChannels = new Set((locationLinks?.sales_channels ?? []).map((c: { id?: string } | null) => c?.id))
-  const missingChannels = Object.values(channelIds).filter((id) => !linkedChannels.has(id))
-  if (missingChannels.length) {
-    await linkSalesChannelsToStockLocationWorkflow(container).run({
-      input: { id: location.id, add: missingChannels },
-    })
+  // Both channels sell from the warehouse and the showroom
+  for (const [locationId, links] of [[location.id, locationLinks], [showroom.id, showroomLinks]] as const) {
+    const linkedChannels = new Set((links?.sales_channels ?? []).map((c: { id?: string } | null) => c?.id))
+    const missingChannels = Object.values(channelIds).filter((id) => !linkedChannels.has(id))
+    if (missingChannels.length) {
+      await linkSalesChannelsToStockLocationWorkflow(container).run({
+        input: { id: locationId, add: missingChannels },
+      })
+    }
   }
 
   // One publishable key per channel, each scoped to its own channel only
@@ -319,6 +381,9 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
     whiteGloveOptionId: whiteGlove.id,
     returnOptionId: returnOption.id,
     deliveryZoneId: zone.id,
+    showroomLocationId: showroom.id,
+    pickupOptionId: pickupOption.id,
+    curbsideOptionId: curbsideOption.id,
   }
 }
 
