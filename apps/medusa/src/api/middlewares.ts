@@ -115,6 +115,12 @@ export default defineMiddlewares({
       method: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer"])],
     },
+    // Local delivery tracking is read only by the customer who placed the order.
+    {
+      matcher: "/store/orders/:id/delivery-tracking",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner("params")],
+    },
     {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],
