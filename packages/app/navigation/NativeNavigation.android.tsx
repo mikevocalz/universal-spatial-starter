@@ -14,7 +14,8 @@
  *   full-window Compose view would still sit over the content.
  */
 import { requireNativeView } from 'expo';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { useColorScheme } from 'react-native';
 import { navChrome } from '@acme/theme';
 import { useSafeInsets } from '@acme/ui';
@@ -81,8 +82,11 @@ function AndroidNavigation({
   );
 
   // True from the moment the drawer opens until Compose reports the close animation settled.
-  const [drawerShown, setDrawerShown] = useState(menuOpen);
-  if (menuOpen && !drawerShown) setDrawerShown(true);
+  const drawerLifecycle = useInstanceStore(() => ({ shown: menuOpen }));
+  const drawerShown = useStore(drawerLifecycle, (state) => state.shown);
+  useLayoutEffect(() => {
+    if (menuOpen) drawerLifecycle.setState({ shown: true });
+  }, [drawerLifecycle, menuOpen]);
 
   const railWidth = rail ? hardwareWidth || (expanded ? EXPANDED_RAIL_WIDTH : RAIL_WIDTH) + right : 0;
   const select = ({ nativeEvent }: IdEvent) => onSelect(nativeEvent.id as Parameters<typeof onSelect>[0]);
@@ -117,7 +121,7 @@ function AndroidNavigation({
             palette={palette}
             onSelect={select}
             onDrawerClose={onDrawerClose}
-            onDrawerHidden={() => setDrawerShown(false)}
+            onDrawerHidden={() => drawerLifecycle.setState({ shown: false })}
           />
         </Host>
       ) : null}
