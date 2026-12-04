@@ -7,16 +7,12 @@ import { Text, View } from '@acme/ui/tw';
 import { callCopy } from '../../copy/consultations';
 import { ActionButton, LiveStatus } from '../account/parts';
 
-import { selectCallPeerTracks } from './call-peer-tracks';
-
 export interface CallRoomProps {
   /** The Fishjam app id the server returned with the token. */
   fishjamId: string;
   /** A peer token minted by POST /consultation-slots/:id/join. */
   peerToken: string;
   onLeave: () => void;
-  /** From the authenticated concierge join response only. Human calls omit this. */
-  conciergePeerId?: string;
 }
 
 function Video({ stream, label, muted = false }: { stream: MediaStream | null | undefined; label: string; muted?: boolean }) {
@@ -44,12 +40,12 @@ function Audio({ stream }: { stream: MediaStream | null | undefined }) {
   return <DomAudio ref={ref} autoPlay />;
 }
 
-function Room({ peerToken, onLeave, conciergePeerId }: Omit<CallRoomProps, 'fishjamId'>) {
+function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {
   const { joinRoom, leaveRoom, peerStatus } = useConnection();
   const { initializeDevices } = useInitializeDevices();
   const { cameraStream, isCameraOn, toggleCamera } = useCamera();
   const { isMicrophoneMuted, toggleMicrophoneMute } = useMicrophone();
-  const { peers } = usePeers<{ name?: string }, { kind?: string }>();
+  const { peers } = usePeers<{ name?: string }>();
   const errorStore = useInstanceStore<{ error: string | undefined }>(() => ({ error: undefined }));
   const error = useStore(errorStore, (s) => s.error);
   const setError = (value: string) => errorStore.setState({ error: value });
@@ -80,15 +76,12 @@ function Room({ peerToken, onLeave, conciergePeerId }: Omit<CallRoomProps, 'fish
         <Text className="font-sans text-base text-text-muted">{!connected ? callCopy.connecting : peers.length === 0 ? callCopy.waiting : ''}</Text>
       </LiveStatus>
       <View className="gap-4 md:flex-row">
-        {peers.map((peer) => {
-          const tracks = selectCallPeerTracks(peer, conciergePeerId);
-          return (
-            <View key={peer.id} className="md:flex-1">
-              <Video stream={tracks.video} label={tracks.concierge ? callCopy.concierge : (peer.metadata?.peer?.name ?? '')} muted={tracks.concierge} />
-              <Audio stream={tracks.audio} />
-            </View>
-          );
-        })}
+        {peers.map((peer) => (
+          <View key={peer.id} className="md:flex-1">
+            <Video stream={peer.cameraTrack?.stream} label={peer.metadata?.peer?.name ?? ''} />
+            <Audio stream={peer.microphoneTrack?.stream} />
+          </View>
+        ))}
         <View className="md:flex-1">
           <Video stream={cameraStream} label={callCopy.you} muted />
         </View>
@@ -109,10 +102,10 @@ function Room({ peerToken, onLeave, conciergePeerId }: Omit<CallRoomProps, 'fish
 }
 
 /** The web call: Fishjam's React client in the browser, with the token the server minted. */
-export function CallRoom({ fishjamId, peerToken, onLeave, conciergePeerId }: CallRoomProps) {
+export function CallRoom({ fishjamId, peerToken, onLeave }: CallRoomProps) {
   return (
     <FishjamProvider fishjamId={fishjamId}>
-      <Room peerToken={peerToken} onLeave={onLeave} conciergePeerId={conciergePeerId} />
+      <Room peerToken={peerToken} onLeave={onLeave} />
     </FishjamProvider>
   );
 }

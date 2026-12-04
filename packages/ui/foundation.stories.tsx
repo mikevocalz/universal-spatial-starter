@@ -304,11 +304,13 @@ export const ContentWidths: Story = {
   ),
 };
 
+const families: Readonly<Record<string, Readonly<Record<string, string>> | string>> = palette;
+
 // '<prefix>-<family>-<step>' class from the tone table, read back to its palette hex.
 const classHex = (cls: string) => {
   const m = /-(\w+)-(\d+)$/.exec(cls.split(' ')[0] ?? '');
-  const fam = m ? (palette as unknown as Record<string, Record<string, string>>)[m[1]!] : undefined;
-  if (m && fam?.[m[2]!]) return fam[m[2]!]!;
+  const fam = m ? families[m[1]!] : undefined;
+  if (m && typeof fam === 'object' && fam[m[2]!]) return fam[m[2]!]!;
   return cls.endsWith('white') ? '#FFFFFF' : brand.night;
 };
 

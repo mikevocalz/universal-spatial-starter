@@ -18,7 +18,7 @@ type Setup = NonNullable<ReturnType<typeof setup>>;
 
 export function conciergeTextEndpoints(
   readSetup: () => Setup | undefined = () => setup(process.env),
-  getPool: (req: PayloadRequest) => Pool | undefined = (req) => (req.payload.db as unknown as { pool?: Pool }).pool,
+  getPool: (req: PayloadRequest) => Pool | undefined = (req) => req.payload.db.pool,
 ): Endpoint[] {
   const endpoint = (method: 'get' | 'post' | 'delete', run: (req: PayloadRequest, user: number, settings: Setup | undefined) => Promise<Response>): Endpoint => ({
     path: '/atelier-concierge/text',

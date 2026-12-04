@@ -57,7 +57,9 @@ export function runCommerceContract(name: string, make: () => ContractFixture | 
     assert.equal(quote.lines.length, 1);
     assert.ok(isMinor(quote.subtotal) && isMinor(quote.total));
     assert.equal(quote.lines[0]?.subtotal.amount, (quote.lines[0]?.unitPrice.amount ?? 0) * 1);
-    const smuggled = [{ variantId: f.variantA, quantity: 1, unitPrice: 1 }] as unknown as { variantId: string; quantity: number }[];
+    // Typed as a plain line, so the extra unitPrice reaches the provider the way an untyped caller would send it.
+    const lineWithPrice = { variantId: f.variantA, quantity: 1, unitPrice: 1 };
+    const smuggled: { variantId: string; quantity: number }[] = [lineWithPrice];
     await rejectsWith(f.provider.createCart(smuggled), 'invalid_input');
     await rejectsWith(f.provider.setLines(quote.cartId, smuggled), 'invalid_input');
   });

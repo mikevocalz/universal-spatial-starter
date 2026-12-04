@@ -2,12 +2,17 @@
 // and photography, never overwrites an existing room, and refuses remote DBs.
 import { getPayload } from 'payload';
 import config from '../payload.config.ts';
+import { readDeploymentBusiness } from '../business/deployment.ts';
 import { readServerEnv } from '../env.ts';
 
 const serverEnv = readServerEnv(process.env);
 const database = new URL(serverEnv.databaseUrl ?? 'postgresql://invalid');
 if (serverEnv.isProduction ||!['localhost', '127.0.0.1', '[::1]'].includes(database.hostname)) {
   throw new Error('The showroom demo is for a local development database only.');
+}
+
+if (!readDeploymentBusiness(process.env).modules.includes('showroom')) {
+  throw new Error('This business has the showroom module off; the demo room would be unreachable.');
 }
 
 const payload = await getPayload({ config });

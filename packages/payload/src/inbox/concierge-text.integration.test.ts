@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import pg from 'pg';
-import type { PayloadRequest } from 'payload';
 import { schemaSql } from '../migrations/20261204_034000_atelier_concierge.ts';
 import { textSchemaSql } from '../migrations/20261204_040000_concierge_text.ts';
 import { conciergeTextEndpoints } from './concierge-text-endpoints.ts';
@@ -11,7 +10,7 @@ const customer = (id: number) => ({ collection: 'users', role: 'customer', id })
 const request = (method: string, user: unknown, body?: unknown) => Object.assign(new Request('https://atelier.invalid/payload-api/atelier-concierge/text', {
   method: method.toUpperCase(), body: body ? JSON.stringify(body) : undefined,
   headers: body ? { 'Content-Type': 'application/json' } : undefined,
-}), { user }) as unknown as PayloadRequest;
+}), { user }) as never;
 
 test('custom endpoint refuses anonymous and service accounts; feature defaults off', async () => {
   const endpoint = conciergeTextEndpoints(() => undefined, () => { throw Error('do not use a database'); });

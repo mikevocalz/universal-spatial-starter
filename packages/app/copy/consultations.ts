@@ -42,7 +42,6 @@ export const consultationsCopy = {
 } as const;
 
 export const callCopy = {
-  concierge: 'Atelier AI concierge',
   title: 'Video call',
   connecting: 'Connecting…',
   waiting: 'Waiting for the other person to join',
