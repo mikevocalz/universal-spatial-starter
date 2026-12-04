@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS square_merchant_connection (
 ALTER TABLE square_merchant_connection ADD COLUMN IF NOT EXISTS consent_intent_at timestamptz;
 UPDATE square_merchant_connection SET consent_intent_at=authorized_at WHERE consent_intent_at IS NULL;
 ALTER TABLE square_merchant_connection ALTER COLUMN consent_intent_at SET NOT NULL;
+-- Health view: last failed renewal. Ordinary writes leave it untouched.
+ALTER TABLE square_merchant_connection ADD COLUMN IF NOT EXISTS last_refresh_failure_at timestamptz;
 CREATE INDEX IF NOT EXISTS square_connection_refresh ON square_merchant_connection (namespace, refreshed_at, expires_at) WHERE state = 'active';
 
 CREATE TABLE IF NOT EXISTS square_revocation_event (
@@ -47,4 +49,13 @@ CREATE TABLE IF NOT EXISTS square_revocation_event (
   created_at timestamptz NOT NULL,
   PRIMARY KEY (namespace, event_id)
 );
+-- Delivery time for operator health (webhook last seen). Existing rows keep
+-- the migration time; the restricted role never writes this column.
+ALTER TABLE square_revocation_event ADD COLUMN IF NOT EXISTS received_at timestamptz NOT NULL DEFAULT clock_timestamp();
 CREATE INDEX IF NOT EXISTS square_revocation_merchant ON square_revocation_event (namespace, merchant_id, created_at DESC);
+
+-- Health view: last webhook delivery whose signature verified, per application.
+CREATE TABLE IF NOT EXISTS square_webhook_delivery (
+  namespace text PRIMARY KEY,
+  last_verified_at timestamptz NOT NULL
+);

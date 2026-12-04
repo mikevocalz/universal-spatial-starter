@@ -314,4 +314,20 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     await store.recordRevocation({ eventId: 'evt-2', merchantId: 'merchant-a', createdAt: new Date(fresh.getTime() + 1000) });
     assert.equal((await store.get('org-a'))?.token, null);
   });
+  await t.test('health aggregates one namespace and records webhook delivery time', async () => {
+    const scoped = createSquarePostgresStore(db, { environment: 'sandbox', clientId: 'health-app' }, cipher);
+    const window = { now, refreshedBefore: new Date(now.getTime() - 6 * 86400000),
+      expiresBefore: new Date(now.getTime() + 86400000), overdueBefore: new Date(now.getTime() - 8 * 86400000) };
+    assert.deepEqual(await scoped.health!(window), { active: 0, disconnected: 0, revoked: 0, refreshDue: 0, renewalOverdue: 0,
+      expired: 0, pendingGrants: 0, lastRevocationReceivedAt: null });
+    await scoped.connect(connection('health-current', 'health-merchant-1'));
+    const stale = new Date(now.getTime() - 9 * 86400000);
+    await scoped.connect(connection('health-stale', 'health-merchant-2', stale));
+    await scoped.begin({ ...grant('health-digest'), organizationId: 'health-current' });
+    await scoped.recordRevocation({ eventId: 'health-event', merchantId: 'health-merchant-3', createdAt: now });
+    const health = await scoped.health!(window);
+    assert.deepEqual({ ...health, lastRevocationReceivedAt: null }, { active: 2, disconnected: 0, revoked: 0, refreshDue: 1,
+      renewalOverdue: 1, expired: 0, pendingGrants: 1, lastRevocationReceivedAt: null });
+    assert.ok(health.lastRevocationReceivedAt instanceof Date);
+  });
 });

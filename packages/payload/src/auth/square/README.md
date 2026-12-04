@@ -25,11 +25,22 @@ standalone build does not prove Square Sandbox or host integration.
 - GET /square/status — check live token status and granted scopes.
 - GET /square/merchant — merchant profile.
 - GET /square/locations — list authorized merchant locations.
+- GET /square/health — read-only health for one organization: connection status,
+  merchant, granted versus allowed scopes, locations, last renewal and next due
+  time, last renewal failure, webhook setup and last verified delivery, and the
+  host's per-setting checks (presence and validity, never values). Owner/admin
+  of that organization only. Response type `SquareOrganizationHealth`, exported
+  from the client entry point.
 - POST /square/refresh — renew the merchant token.
 - POST /square/disconnect — revoke the full merchant grant and clear credentials.
 - Dedicated POST webhook handler (raw bytes); handles oauth.authorization.revoked.
 - Server-only getAccessToken(organizationId, requiredScopes) for authorized jobs.
 - Scheduled refreshDueConnections() for proactive token renewal and expired grant cleanup.
+- Server-only health() for operator monitoring: aggregate counts (active,
+  disconnected, revoked, renewal due, renewal overdue, expired, pending
+  consents) and the last revocation delivery time, with no tenant identifiers.
+  Status responses also carry `renewal`: `current`, `due` (six days) or
+  `overdue` (eight days, Square's alert threshold).
 
 The server plugin uses Better Auth's authoritative sensitive-session middleware.
 The host must provide an organization membership lookup from Better Auth's
@@ -209,6 +220,30 @@ POS devices are not provided by this auth plugin.
 - Webhook handler validates the exact subscription URL and raw body with
   constant-time HMAC comparison, limits body size and acknowledges only
   persisted revocations. HTTPS and server-level request timeouts are required.
+
+## Sandbox acceptance run
+
+`node packages/payload/scripts/square-sandbox-lifecycle.mjs` drives a running
+local Payload (default `http://localhost:3000`) through the real Square Sandbox
+and prints one JSON line per step, with no tokens, codes or secrets. It reads
+the Sandbox application ID, secret, webhook signature key and location ID from
+the macOS Keychain (service `square-sandbox`), and `SQUARE_REFRESH_SECRET`,
+`SQUARE_WEBHOOK_NOTIFICATION_URL` and `SQUARE_HOST_MIGRATION_DATABASE_URL`
+from the environment. Steps: provision a test organization, cross-organization
+denial, consent and callback (one-use state replay), token introspection,
+merchant and location discovery, manual refresh, scheduled renewal through
+`/payload-api/square/refresh-due`, scope upgrade, disconnect, reduced-scope
+reconnection, revocation outside the app confirmed by Square's signed webhook,
+signature and replay checks, and organization health. The header comment of
+the script describes the consent handoff.
+
+Square allows an `http://localhost` redirect URL in Sandbox only
+([OAuth overview](https://developer.squareup.com/docs/oauth-api/overview),
+"For testing purposes using the Square Sandbox, you can use HTTP with localhost";
+[OAuth walkthrough](https://developer.squareup.com/docs/oauth-api/walkthrough)).
+In the code flow a refresh returns the same refresh token; only PKCE rotates it
+([ObtainToken](https://developer.squareup.com/reference/square/oauth-api/obtain-token)).
+The store keeps a new refresh token whenever Square returns one.
 
 ## Verification before enabling
 
