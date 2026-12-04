@@ -32,7 +32,7 @@ describe("assertPostgresInfrastructure", () => {
 
   it("loads medusa-config.ts without throwing", () => {
     // The real config runs the guard at the end of the file.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.isolateModules runs its callback synchronously
     expect(() => jest.isolateModules(() => require("../../medusa-config"))).not.toThrow()
   })
 })

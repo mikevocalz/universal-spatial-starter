@@ -27,7 +27,7 @@ async function writeClipboard(text: string): Promise<boolean> {
 }
 
 /**
- * Copies `value` and reports through `notify` (04-components.md G7): "Copied"
+ * Copies `value` and reports through `notify`: "Copied"
  * on success, "Couldn't copy. Select the id and copy it." on failure.
  */
 export function CopyButton({ value, label, className }: CopyButtonProps) {

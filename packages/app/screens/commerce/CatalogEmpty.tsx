@@ -4,6 +4,7 @@ import { Button } from '@acme/ui/Button';
 import { LinkButton } from '@acme/ui/LinkButton';
 import { motifImage } from '@acme/assets/motif';
 import { catalogCopy } from '../../copy/catalog';
+import { useBusinessModule } from '../../business/modules-context';
 import { entryPath } from '../../navigation/registry';
 
 /**
@@ -14,6 +15,7 @@ import { entryPath } from '../../navigation/registry';
  * the catalog's first load.
  */
 export function CatalogEmpty({ filtered, onClear }: { filtered: boolean; onClear: () => void }) {
+  const showroom = useBusinessModule('showroom');
   return filtered ? (
     <EmptyState
       titleLevel={2}
@@ -28,7 +30,7 @@ export function CatalogEmpty({ filtered, onClear }: { filtered: boolean; onClear
       art={motifImage('empty')}
       title={catalogCopy.emptyHeading}
       description={catalogCopy.emptyBody}
-      action={<LinkButton variant="outline" href={entryPath('showroom')} title={catalogCopy.emptyAction} />}
+      action={showroom ? <LinkButton variant="outline" href={entryPath('showroom')} title={catalogCopy.emptyAction} /> : undefined}
     />
   );
 }

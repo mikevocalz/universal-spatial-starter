@@ -18,7 +18,7 @@ function assertThrowaway(url: string): void {
   }
 }
 
-type Execute = (query: unknown) => Promise<{ rows: Record<string, unknown>[] }>;
+type Execute = (query: Parameters<Payload['db']['drizzle']['execute']>[0]) => Promise<{ rows: Record<string, unknown>[] }>;
 
 describe('M5 wishlist migration on Postgres', { skip: databaseUrl === undefined ? 'ATELIER_TEST_DATABASE_URL is not set' : false }, () => {
   let payload: Payload;
@@ -61,7 +61,8 @@ describe('M5 wishlist migration on Postgres', { skip: databaseUrl === undefined 
     const { default: built } = await import('../payload.config.ts');
     payload = await payloadModule.getPayload({ config: await built });
     ({ sql } = await import('@payloadcms/db-postgres'));
-    execute = (payload.db as unknown as { drizzle: { execute: Execute } }).drizzle.execute.bind((payload.db as unknown as { drizzle: object }).drizzle) as Execute;
+    const drizzle = payload.db.drizzle;
+    execute = (query) => drizzle.execute<Record<string, unknown>>(query);
     await execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
     await payload.db.migrate({ migrations: migrations as never });
@@ -75,8 +76,7 @@ describe('M5 wishlist migration on Postgres', { skip: databaseUrl === undefined 
 
   /** Runs one migration step in its own transaction, as `payload migrate` does. */
   async function step(direction: 'up' | 'down'): Promise<void> {
-    const db = (payload.db as unknown as { drizzle: { transaction: (run: (tx: unknown) => Promise<void>) => Promise<void> } }).drizzle;
-    await db.transaction(async (tx) => {
+    await payload.db.drizzle.transaction(async (tx) => {
       await migration[direction]({ db: tx, payload, req: {} } as never);
     });
   }

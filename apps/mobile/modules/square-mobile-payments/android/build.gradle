@@ -1,0 +1,29 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.spatialstarter'
+version = '0.1.0'
+
+expoModule {
+  canBePublished false
+}
+
+android {
+  namespace "dev.spatialstarter.squaremobilepayments"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    // Square's SDK floor (https://developer.squareup.com/docs/mobile-payments-sdk/android).
+    minSdkVersion 28
+  }
+}
+
+dependencies {
+  // Square Mobile Payments SDK, official artifact from Square's Maven repository
+  // (https://sdk.squareup.com/public/android/, added to the app's repositories by
+  // apps/mobile/plugins/withSquareMobilePayments.js). 2.7.0 needs compileSdk 37
+  // and AGP 9.1+, which React Native 0.88 already uses.
+  implementation 'com.squareup.sdk:mobile-payments-sdk:2.7.0'
+}

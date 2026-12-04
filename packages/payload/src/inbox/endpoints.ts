@@ -41,7 +41,7 @@ export async function writeMessage(
   thread: Doc,
   data: { author?: number | string; authorSide?: 'customer' | 'staff'; kind: string; body?: string; product?: number | string; quote?: number | string; roomProject?: number | string },
 ): Promise<Doc> {
-  const message = (await req.payload.create({
+  const message = await req.payload.create({
     collection: 'messages',
     data: {
       conversation: thread.id as number,
@@ -55,7 +55,7 @@ export async function writeMessage(
     depth: 0,
     overrideAccess: true,
     req,
-  })) as unknown as Doc;
+  });
   const at = String(message.createdAt ?? new Date().toISOString());
   const summary = data.body ? preview(data.body) : data.kind === 'product' ? 'Shared a product' : data.kind === 'room' ? 'Shared a room project' : data.kind === 'quote' ? 'Sent a quote' : '';
   await req.payload.update({
@@ -148,13 +148,13 @@ const startEndpoint: Endpoint = {
     }
 
     const result = await inTransaction(req, async () => {
-      const thread = (await req.payload.create({
+      const thread = await req.payload.create({
         collection: 'conversations',
         data: { subject, topic, customer: customer as number, staff: staff as number | undefined, status: 'open' },
         depth: 0,
         overrideAccess: true,
         req,
-      })) as unknown as Doc;
+      });
       await writeMessage(req, thread, { author: me, authorSide: role === 'customer' ? 'customer' : 'staff', kind: 'text', body });
       return thread;
     });
@@ -173,7 +173,7 @@ const inboxEndpoint: Endpoint = {
     if (me === undefined) return fail(401, 'Sign in first.');
     const where: Where = readRole(req.user) === 'admin' ? {} : { or: [{ customer: { equals: me } }, { staff: { equals: me } }] };
     const found = await req.payload.find({ collection: 'conversations', where, sort: '-lastMessageAt', limit: 100, depth: 0, overrideAccess: true, req });
-    return json({ conversations: await conversationViews(req, found.docs as unknown as Doc[], me) });
+    return json({ conversations: await conversationViews(req, found.docs, me) });
   },
 };
 
@@ -207,7 +207,7 @@ export async function readMessages(req: PayloadRequest, conversationId: unknown,
     overrideAccess: true,
     req,
   });
-  const docs = found.docs as unknown as Doc[];
+  const docs = found.docs;
   return options.after ? docs : docs.reverse();
 }
 
@@ -323,7 +323,7 @@ const assignEndpoint: Endpoint = {
       await req.payload.update({ collection: 'conversations', id: doc.id, data: { staff: advisor.id, staffReadAt: null }, depth: 0, overrideAccess: true, req });
       // Quotes follow the thread, so the new advisor can withdraw the old ones.
       await req.payload.update({ collection: 'quotes', where: { conversation: { equals: doc.id } }, data: { staff: advisor.id }, depth: 0, overrideAccess: true, req });
-      await writeMessage(req, doc as unknown as Doc, { kind: 'system', body: `${String(advisor.name ?? 'A new advisor')} has joined the conversation.` });
+      await writeMessage(req, doc, { kind: 'system', body: `${String(advisor.name ?? 'A new advisor')} has joined the conversation.` });
     });
     return json({ ok: true });
   },

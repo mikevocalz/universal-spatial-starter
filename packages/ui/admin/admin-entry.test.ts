@@ -1,5 +1,4 @@
-// The console entry must never reach Skia, three.js or WebGPU (04-components.md
-// G19, 08-handoff.md P3). This walks the import graph of admin/index.ts the way
+// The console entry must never reach Skia, three.js or WebGPU. This walks the import graph of admin/index.ts the way
 // the web bundlers resolve it (`.web.*` first, then the plain file, then
 // index.*) and fails on any forbidden bare specifier. Type-only imports are
 // skipped because they never reach a bundle. Dynamic `import()` is followed:

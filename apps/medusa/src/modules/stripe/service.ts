@@ -46,7 +46,7 @@ export class AtelierStripeProviderService extends StripeProviderService {
       throw this.buildError("An error occurred in createAccountHolder when reading the Better Auth Stripe customer", e as Error)
     }
     if ("deleted" in found && found.deleted) return super.createAccountHolder(input)
-    return { id: found.id, data: { ...found, [SHARED_CUSTOMER_FLAG]: true } as unknown as Record<string, unknown> }
+    return { id: found.id, data: { ...found, [SHARED_CUSTOMER_FLAG]: true } }
   }
 
   /**

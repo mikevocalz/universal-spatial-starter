@@ -42,6 +42,20 @@ export interface CommerceCart {
   [field: string]: unknown;
 }
 
+/**
+ * The signed-in customer's order update choices
+ * (apps/medusa/src/api/store/identity/notification-preferences/route.ts).
+ * SMS can be turned on only for a phone number Better Auth has verified;
+ * `stopped` means the phone replied STOP and must send START first.
+ */
+export interface NotificationPreferences {
+  email: boolean;
+  push: boolean;
+  sms: { enabled: boolean; phone: string | null; verified: boolean; stopped: boolean };
+}
+
+export type NotificationPreferenceChange = Partial<{ email: boolean; push: boolean; sms: boolean }>;
+
 export type CommerceFailure = 'signed-out' | 'refused' | 'unavailable';
 
 export type CommerceResult<T> = { ok: true; data: T } | { ok: false; reason: CommerceFailure };
@@ -155,12 +169,20 @@ export function createCommerceSession(options: CommerceSessionOptions) {
     return reply.ok ? { ok: true, data: reply.data.cart } : reply;
   }
 
+  async function notificationPreferences(change?: NotificationPreferenceChange): Promise<CommerceResult<NotificationPreferences>> {
+    const reply = await medusaCall<{ preferences: NotificationPreferences }>(
+      '/store/identity/notification-preferences',
+      change === undefined ? { method: 'GET' } : { method: 'POST', body: change },
+    );
+    return reply.ok ? { ok: true, data: reply.data.preferences } : reply;
+  }
+
   /** Forget the Medusa session. Call it with Better Auth's signOut. */
   function signOut(): void {
     session = null;
   }
 
-  return { signIn, cart, token, signOut };
+  return { signIn, cart, token, notificationPreferences, signOut };
 }
 
 export type CommerceSession = ReturnType<typeof createCommerceSession>;

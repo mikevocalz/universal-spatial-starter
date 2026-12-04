@@ -1,0 +1,11 @@
+{
+  "name": "square-mobile-payments",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Square Mobile Payments SDK (iOS 2.6.0, Android 2.7.0) for in-person card payments: readers and Tap to Pay, behind a capability check.",
+  "private": true,
+  "platforms": [
+    "ios",
+    "android"
+  ]
+}

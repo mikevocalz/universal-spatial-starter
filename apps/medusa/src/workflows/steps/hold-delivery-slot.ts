@@ -2,7 +2,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
 import { isBookableDate, parseSlotId, remainingCapacity, slotId } from "../../modules/delivery-slot/schedule"
-import type { Booking, Window, Zone } from "../../modules/delivery-slot/service"
+import type { Zone } from "../../modules/delivery-slot/service"
 import { deliverySlots, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
 
 export type HoldDeliverySlotInput = {
@@ -30,7 +30,7 @@ export const holdDeliverySlotStep = createStep(
     const parsed = parseSlotId(input.slot_id)
     if (!parsed) throw new MedusaError(MedusaError.Types.INVALID_DATA, "That delivery slot does not exist.")
 
-    const [window] = (await service.listDeliveryWindows({ id: parsed.window_id })) as unknown as Window[]
+    const [window] = await service.listDeliveryWindows({ id: parsed.window_id })
     const zone = window ? ((await service.listDeliveryZones({ id: window.zone_id })) as unknown as Zone[])[0] : undefined
     if (!window || !zone) throw new MedusaError(MedusaError.Types.INVALID_DATA, "That delivery slot does not exist.")
     if (!(await whiteGloveOptionIds(container, input.shipping_option_ids)).size) {
@@ -42,7 +42,7 @@ export const holdDeliverySlotStep = createStep(
     }
 
     return await withSlotLock(container, slotId(window.id, parsed.slot_date), async () => {
-      const previous = (await service.listDeliveryBookings({ cart_id: input.cart_id, status: "held" })) as unknown as Booking[]
+      const previous = await service.listDeliveryBookings({ cart_id: input.cart_id, status: "held" })
       const same = previous.find(
         (b) => b.window_id === window.id && b.slot_date === parsed.slot_date && b.expires_at && new Date(b.expires_at).getTime() > now.getTime(),
       )
@@ -59,13 +59,13 @@ export const holdDeliverySlotStep = createStep(
       }
       if (previous.length) await service.updateDeliveryBookings(previous.map((b) => ({ id: b.id, status: "released" as const })))
       const expires_at = new Date(now.getTime() + zone.hold_minutes * 60_000)
-      const created = (await service.createDeliveryBookings({
+      const created = await service.createDeliveryBookings({
         window_id: window.id,
         slot_date: parsed.slot_date,
         cart_id: input.cart_id,
         status: "held",
         expires_at,
-      })) as unknown as Booking
+      })
       const compensation: Compensation | undefined = { created: created.id, restored: previous.map((b) => ({ id: b.id, expires_at: b.expires_at })) }
       return new StepResponse(
         { id: created.id, slot_id: slotId(window.id, parsed.slot_date), date: parsed.slot_date, window: window.label, expires_at },

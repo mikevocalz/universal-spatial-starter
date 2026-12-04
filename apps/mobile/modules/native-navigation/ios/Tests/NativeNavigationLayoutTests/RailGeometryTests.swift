@@ -40,7 +40,7 @@ final class RailGeometryTests: XCTestCase {
   }
 
   func testFlatFoldReportedAtZeroHeightStillCrossesTheRail() {
-    // A separating fold with no width is still a boundary (foldable-layouts §4).
+    // A separating fold with no width is still a boundary.
     XCTAssertEqual(RailBand(x: -500, y: 400, width: 1000, height: 0, railWidth: 80, railHeight: 800), RailBand(minY: 400, maxY: 400))
   }
 

@@ -31,7 +31,9 @@ test('text on every control face holds AA (4.5:1)', async () => {
   const hex = (cls: string): string => {
     const m = /(?:bg|text)-(\w+)-(\d+)$/.exec(cls);
     if (cls === 'text-white') return '#FFFFFF';
-    const fam = (palette as unknown as Record<string, Record<string, string>>)[m![1]!]!;
+    const families: Readonly<Record<string, Readonly<Record<string, string>> | string>> = palette;
+    const fam = families[m![1]!];
+    if (typeof fam !== 'object') throw new Error(`${cls} does not name a palette family`);
     return fam[m![2]!]!;
   };
   const lum = (h: string) => {
@@ -61,7 +63,10 @@ test('page text is the themed tone token: the night step in dark, a page-safe st
   const sem = semantic as Record<string, { light: string; dark: string }>;
   const step = (cls: string): string => {
     const m = /^text-(\w+)-(\d+)$/.exec(cls)!;
-    return (palette as unknown as Record<string, Record<string, string>>)[m[1]!]![m[2]!]!;
+    const families: Readonly<Record<string, Readonly<Record<string, string>> | string>> = palette;
+    const fam = families[m[1]!];
+    if (typeof fam !== 'object') throw new Error(`${cls} does not name a palette family`);
+    return fam[m[2]!]!;
   };
   for (const t of CONTROL_TONES) {
     const c = TONE_CLASSES[t];

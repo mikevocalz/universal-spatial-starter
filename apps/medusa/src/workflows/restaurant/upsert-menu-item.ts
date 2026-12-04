@@ -3,7 +3,7 @@ import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@med
 
 import { restaurant } from "../../restaurant"
 import { assertGroupRule, type GroupRule, type ModifierRule } from "../../modules/restaurant/menu"
-import type { MenuItemRow } from "../../modules/restaurant/service"
+import { type MenuItemRow, toModifierRule } from "../../modules/restaurant/service"
 
 export type UpsertMenuItemInput = {
   product_id: string
@@ -57,7 +57,7 @@ export const upsertMenuItemStep = createStep(
     }
 
     const service = restaurant(container)
-    const [existing] = (await service.listMenuItems({ product_id: input.product_id })) as unknown as MenuItemRow[]
+    const [existing] = (await service.listMenuItems({ product_id: input.product_id }))
     const undo: Undo = {
       menu_item: existing ? { id: existing.id, created: false, prep_minutes: existing.prep_minutes } : { id: "", created: true, prep_minutes: null },
       removed_groups: [],
@@ -66,12 +66,12 @@ export const upsertMenuItemStep = createStep(
       added_modifiers: [],
     }
     const item = existing
-      ? ((await service.updateMenuItems({ id: existing.id, prep_minutes: input.prep_minutes ?? null })) as unknown as MenuItemRow)
-      : ((await service.createMenuItems({ product_id: input.product_id, prep_minutes: input.prep_minutes ?? null })) as unknown as MenuItemRow)
+      ? ((await service.updateMenuItems({ id: existing.id, prep_minutes: input.prep_minutes ?? null })))
+      : ((await service.createMenuItems({ product_id: input.product_id, prep_minutes: input.prep_minutes ?? null })))
     undo.menu_item.id = item.id
 
-    const oldGroups = (await service.listModifierGroups({ product_id: input.product_id })) as unknown as GroupRule[]
-    const oldModifiers = oldGroups.length ? ((await service.listModifiers({ group_id: oldGroups.map((g) => g.id) })) as unknown as ModifierRule[]) : []
+    const oldGroups = (await service.listModifierGroups({ product_id: input.product_id }))
+    const oldModifiers = oldGroups.length ? ((await service.listModifiers({ group_id: oldGroups.map((g) => g.id) })).map(toModifierRule)) : []
     if (oldModifiers.length) await service.softDeleteModifiers(oldModifiers.map((m) => m.id))
     if (oldGroups.length) await service.softDeleteModifierGroups(oldGroups.map((g) => g.id))
     undo.removed_groups = oldGroups.map((g) => g.id)
@@ -84,11 +84,11 @@ export const upsertMenuItemStep = createStep(
         min_select: group.min_select,
         max_select: group.max_select,
         sort_order: group.sort_order ?? index,
-      })) as unknown as GroupRule
+      }))
       undo.added_groups.push(created.id)
       const modifiers = (await service.createModifiers(
         group.modifiers.map((m, i) => ({ group_id: created.id, name: m.name.trim(), prices: m.prices, is_available: m.is_available ?? true, sort_order: m.sort_order ?? i })),
-      )) as unknown as ModifierRule[]
+      )).map(toModifierRule)
       undo.added_modifiers.push(...modifiers.map((m) => m.id))
     }
     return new StepResponse({ menu_item: item }, undo)

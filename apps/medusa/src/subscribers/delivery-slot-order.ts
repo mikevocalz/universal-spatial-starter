@@ -1,7 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 
-import type { Booking } from "../modules/delivery-slot/service"
 import { deliverySlots } from "../white-glove"
 
 // Writes the order id onto the slot booking the cart confirmed at checkout
@@ -14,7 +13,7 @@ export default async function deliverySlotOrder({ event, container }: Subscriber
   const cartId = (data[0] as { cart?: { id?: string } | null } | undefined)?.cart?.id
   if (!cartId) return
   const service = deliverySlots(container)
-  const bookings = (await service.listDeliveryBookings({ cart_id: cartId, status: "confirmed", order_id: null })) as unknown as Booking[]
+  const bookings = await service.listDeliveryBookings({ cart_id: cartId, status: "confirmed", order_id: null })
   if (bookings.length) await service.updateDeliveryBookings(bookings.map((b) => ({ id: b.id, order_id: event.data.id })))
 }
 

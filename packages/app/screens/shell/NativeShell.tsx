@@ -13,11 +13,13 @@ import { useShellStore } from '../../navigation/shell-store';
 import { SessionEffects } from '../../account/session-effects';
 import { railSelection } from '../../navigation/rail-selection';
 import { useBagCount } from '../../storefront/bag';
+import { APP_BUSINESS } from '../../business/app-profile';
 
 const NAV_CONTEXT: NavContext = {
   app: 'mobile',
   flags: featureFlags({ production: process.env.NODE_ENV === 'production' }),
   session: null,
+  modules: APP_BUSINESS.modules,
 };
 
 /** The registry, filtered for this build; read by the tabs layout, the header and the host. */

@@ -42,16 +42,18 @@ export function beforeSendSpan<S extends { name: string; attributes?: Record<str
     return scrubStreamedSpan(span);
   } catch {
     // Keep the span's ids and timings, drop everything descriptive.
-    const safe: Record<string, unknown> = {};
-    for (const key of Object.keys(span)) {
+    const safe: Partial<S> = {};
+    for (const key of Object.keys(span) as (keyof S)[]) {
       if (key === 'name' || key === 'attributes') continue;
       try {
-        safe[key] = (span as Record<string, unknown>)[key];
+        safe[key] = span[key];
       } catch {
         // unreadable field: leave it out
       }
     }
-    return { ...safe, name: 'span', attributes: {} } as unknown as S;
+    // Partial only because an unreadable field is left out; the hook's
+    // signature still has to hand the span type back to the SDK.
+    return { ...safe, name: 'span', attributes: {} } as S;
   }
 }
 

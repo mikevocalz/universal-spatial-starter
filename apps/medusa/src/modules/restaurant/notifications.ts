@@ -5,9 +5,10 @@
 // occurrence id, stable across retries, so handing the same event over twice
 // is harmless on that side.
 //
-// The default adapter hands nothing over and leaves events pending, so they
-// are delivered once a real adapter is registered (setKitchenNotifier) and
-// the retry job (src/jobs/flush-kitchen-notifications.ts) runs.
+// With BUSINESS_NOTIFICATION_CAPTURE_ENABLED=true the flush hands events to
+// that outbox (outboxKitchenNotifier in src/workflows/restaurant/kitchen-notifications.ts).
+// Without it, and with no notifier registered here, events stay pending and
+// the retry job (src/jobs/flush-kitchen-notifications.ts) offers them again.
 import type { CustomerOrderEvent } from "./kitchen-state"
 
 export type KitchenNotification = {

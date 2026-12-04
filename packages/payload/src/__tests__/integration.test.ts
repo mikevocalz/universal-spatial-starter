@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { createHmac, createPublicKey, verify } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import type { Payload, SanitizedConfig } from 'payload';
+import type { MarkerStore } from '../business/claim.ts';
 import { parseEntitlementCheck } from '@acme/entitlements/contract';
 import { applyTestEnv, TEST_ENV } from './load-config.ts';
 
@@ -113,7 +114,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     ];
     payload = await payloadModule.getPayload({ config });
     const { sql } = await import('@payloadcms/db-postgres');
-    const db = payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<unknown> } };
+    const db = payload.db;
     await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
     await payload.db.migrate({ migrations: migrations as never });
@@ -121,6 +122,56 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
 
   after(async () => {
     await payload?.destroy();
+  });
+
+  it('records the business that owns the database and refuses another business against it', async () => {
+    const { DEPLOYMENT_MARKER_KEY, DeploymentMismatchError, claimDeployment } = await import('../business/claim.ts');
+    const { postgresMarkerStore } = await import('../business/marker-postgres.ts');
+    const store = postgresMarkerStore(payload.db);
+    // getPayload ran before the migrations above, so start-up skipped the claim; run it now as a restart would.
+    await payload.kv.delete(DEPLOYMENT_MARKER_KEY);
+    await config.onInit?.(payload);
+    const marker = await payload.kv.get<{ slug: string; industry: string }>(DEPLOYMENT_MARKER_KEY);
+    assert.deepEqual([marker?.slug, marker?.industry], ['atelier', 'furniture']);
+    assert.equal(await claimDeployment(store, { slug: 'atelier', industry: 'furniture' }), 'confirmed');
+    await assert.rejects(claimDeployment(store, { slug: 'lunch-counter', industry: 'restaurant' }), DeploymentMismatchError);
+    assert.equal((await payload.kv.get<{ slug: string }>(DEPLOYMENT_MARKER_KEY))?.slug, 'atelier');
+    // The marker is not reachable over REST: Payload's KV collection denies every access.
+    const response = await call('/payload-api/payload-kv');
+    assert.notEqual(response.status, 200);
+  });
+
+  it('atomically claims one business even when both startup readers saw no marker', async () => {
+    const { DEPLOYMENT_MARKER_KEY, DeploymentMismatchError, claimDeployment, readDeploymentMarker } = await import('../business/claim.ts');
+    const { postgresMarkerStore } = await import('../business/marker-postgres.ts');
+    const store = postgresMarkerStore(payload.db);
+    await payload.kv.delete(DEPLOYMENT_MARKER_KEY);
+    try {
+      let arrivals = 0;
+      let release!: () => void;
+      const barrier = new Promise<void>((resolve) => { release = resolve; });
+      const racing: MarkerStore = {
+        async get() {
+          const marker = await store.get();
+          if (++arrivals <= 2) {
+            if (arrivals === 2) release();
+            await barrier;
+          }
+          return marker;
+        },
+        compareAndSet: store.compareAndSet,
+      };
+      const businesses = [{ slug: 'atelier', industry: 'furniture' }, { slug: 'lunch-counter', industry: 'restaurant' }] as const;
+      const results = await Promise.allSettled(businesses.map((profile) => claimDeployment(racing, profile)));
+      const winners = results.flatMap((result, i) => result.status === 'fulfilled' ? [i] : []);
+      assert.equal(winners.length, 1);
+      const loser = results[1 - winners[0]!];
+      assert.ok(loser?.status === 'rejected' && loser.reason instanceof DeploymentMismatchError);
+      assert.equal((await readDeploymentMarker(store))?.slug, businesses[winners[0]!]?.slug);
+    } finally {
+      await payload.kv.delete(DEPLOYMENT_MARKER_KEY);
+      await config.onInit?.(payload);
+    }
   });
 
   it('answers the health check', async () => {

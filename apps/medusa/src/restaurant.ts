@@ -18,7 +18,7 @@ import {
   type FulfillmentMode,
   type MenuLineMetadata,
 } from "./modules/restaurant/menu"
-import type { Location, MenuRules } from "./modules/restaurant/service"
+import { type Location, type MenuRules, toLocation } from "./modules/restaurant/service"
 import type RestaurantModuleService from "./modules/restaurant/service"
 
 export { restaurantEnabled }
@@ -53,7 +53,7 @@ export async function checkedContext(container: MedusaContainer, input: { locati
   if (!isFulfillmentMode(input.fulfillment_mode)) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "fulfillment_mode must be dine_in, takeout, pickup, curbside or delivery.")
   }
-  const [location] = (await restaurant(container).listRestaurantLocations({ id: input.location_id })) as unknown as Location[]
+  const [location] = (await restaurant(container).listRestaurantLocations({ id: input.location_id })).map(toLocation)
   if (!location) throw new MedusaError(MedusaError.Types.INVALID_DATA, "That location does not exist.")
   if (!location.accepting_orders) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `${location.name} is not taking orders right now.`)
   if (!location.fulfillment_modes.includes(input.fulfillment_mode)) {

@@ -1,12 +1,12 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
 import { STRIPE_PROVIDER_ID, isWhiteGlove, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
 import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/storefront/types';
 import { Button, ErrorMessage, OptionPicker, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
-import { bagStore, useBag } from '../../storefront/bag';
+import { bagStore, isCommerceSignedIn, useBag } from '../../storefront/bag';
 import { checkoutStore, useCheckout } from '../../storefront/checkout';
 import { stripePublishableKey } from '../../storefront/commerce-env';
 import { checkoutCopy } from '../../storefront/copy/checkout';
@@ -14,6 +14,9 @@ import { addressProblems, toStoreAddress, type AddressForm } from './address';
 import { Amount, Block, ChangeLink, LineThumbnail, PanelBlock, PressAction, SummaryAside, SummaryRow, amountText, formatDate, materialName } from './parts';
 import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 import { PaymentForm } from './payment-form';
+
+// Signed-in shoppers only; a guest's checkout never loads the Medusa session client.
+const CheckoutSmsOptIn = lazy(() => import('../account/NotificationPreferences'));
 
 /** Medusa's built-in test provider; the server refuses it outside local development (apps/medusa/src/api/system-payment-guard.ts). */
 const SYSTEM_PROVIDER_ID = 'pp_system_default';
@@ -369,6 +372,11 @@ function PaymentBlock({ step }: { step: CheckoutStep }) {
   if (!open) return <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} />;
   return (
     <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe ? checkoutCopy.paymentBody : undefined}>
+      {isCommerceSignedIn() ? (
+        <Suspense fallback={null}>
+          <CheckoutSmsOptIn />
+        </Suspense>
+      ) : null}
       {paid ? (
         // Stripe has the payment; only placing the order is left to retry.
         <View className="gap-3">

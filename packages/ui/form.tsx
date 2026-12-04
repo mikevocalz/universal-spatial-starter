@@ -11,21 +11,15 @@
  *   <form.AppForm><form.SubmitButton title="Save" /></form.AppForm>
  */
 import { createFormHook } from '@tanstack/react-form';
-import { fieldContext, formContext, useTextBinding, useSelectBinding, useBooleanBinding, useSubmitBinding } from './form-bindings';
-import { TextField, type TextFieldProps } from './TextField';
+import { fieldContext, formContext, useTextBinding, useSelectBinding, useBooleanBinding } from './form-bindings';
+import { FormTextField, SubmitButton } from './form-text-controls';
 import { Textarea, type TextareaProps } from './Textarea';
 import { Checkbox, type CheckboxProps } from './Checkbox';
 import { Switch, type SwitchProps } from './Switch';
 import { Select, type SelectProps } from './Select';
 import { NeonCheckbox as NeonCheckboxControl, type NeonCheckboxProps } from './cards/NeonCheckbox';
-import { Button, type ButtonProps } from './Button';
 
 export { useFieldContext, useFormContext, fieldContext, formContext } from './form-bindings';
-
-function FormTextField(props: Omit<TextFieldProps, 'value' | 'onChangeText' | 'error'>) {
-  const binding = useTextBinding();
-  return <TextField {...binding} {...props} />;
-}
 
 function FormTextarea(props: Omit<TextareaProps, 'value' | 'onChangeText' | 'error'>) {
   const binding = useTextBinding();
@@ -59,14 +53,6 @@ function NeonCheckbox(props: NeonOnly<Omit<NeonCheckboxProps, 'checked' | 'onCha
   return <NeonCheckboxControl checked={value} onChange={onChange} error={error} {...props} />;
 }
 const NeonSwitch = (p: NeonOnly<Parameters<typeof FormSwitch>[0]>) => <FormSwitch {...p} variant="neon" />;
-
-// Omit over each member of the ButtonProps union, so `cut` still narrows the neon options.
-type SubmitButtonProps = ButtonProps extends infer P ? (P extends ButtonProps ? Omit<P, 'onPress' | 'loading' | 'disabled'> : never) : never;
-
-function SubmitButton(props: SubmitButtonProps) {
-  const binding = useSubmitBinding();
-  return <Button {...({ ...binding, ...props } as ButtonProps)} />;
-}
 
 export const { useAppForm, withForm } = createFormHook({
   fieldContext,

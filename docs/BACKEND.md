@@ -18,6 +18,7 @@ The Shop home and product pages read from `/payload-api`, so they show their ret
 | Products, options, materials, pages and 3D models in Payload; `seed:content` | Built. Content only: no price, variant or stock field | [ADR 0015](adr/0015-commerce-and-stripe-boundary.md) |
 | Medusa backend, Medusa to Payload product sync, one sign-in across both, the two admins linked | Built | [ADR 0012](adr/0012-medusa-backend.md), [Auth contract](AUTH-CONTRACT.md#medusa-side-the-customer-session), [Merchant guide](MERCHANT-GUIDE.md) |
 | Commerce setup in Medusa: parcel and white-glove shipping with delivery slots, Stripe Tax (Medusa's system provider locally), promotions, returns and exchanges, quotes as draft orders, material samples | Built. The Stripe Tax leg and a real Stripe webhook are not verified yet | [ADR 0015](adr/0015-commerce-and-stripe-boundary.md) |
+| Ticketing and box office: venues, seating, sessions, holds, Square box-office payments (Sandbox), QR admission, refunds, reports | Backend built; no admin or register screens yet | [Ticketing](TICKETING.md) |
 | Media bytes in Bunny Storage and CDN | Built. Required in production | [ADR 0011](adr/0011-neon-and-bunny-media.md) |
 | Sentry on the web server (`packages/observability`) | Built | [ADR 0017](adr/0017-sentry-observability.md), [Sentry setup](observability/sentry.md) |
 | Stripe checkout, Studio+ (RevenueCat), PostHog | In open pull requests, not on main yet | [ADR 0008](adr/0008-tax-and-shipping.md), [ADR 0014](adr/0014-revenuecat-membership.md) |

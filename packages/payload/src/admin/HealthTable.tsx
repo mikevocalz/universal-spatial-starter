@@ -3,7 +3,7 @@ import { DataTable, type ColumnDef } from '@acme/ui/admin/table';
 import { Link, Section } from '@acme/ui/html/host';
 import type { ProviderHealth } from './providers.ts';
 
-const LABEL = { configured: 'Configured', unconfigured: 'Not configured', invalid: 'Misconfigured' } as const;
+const LABEL = { configured: 'Configured', unconfigured: 'Not configured', invalid: 'Misconfigured', unknown: 'Can’t check' } as const;
 const columns: ColumnDef<ProviderHealth>[] = [
   { accessorKey: 'label', header: 'Provider' },
   { accessorKey: 'status', header: 'State', cell: ({ row }) => LABEL[row.original.status] },

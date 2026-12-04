@@ -16,7 +16,7 @@ type Body = { action?: unknown; expected_version?: unknown; request_id?: unknown
 export async function POST(req: AuthenticatedMedusaRequest<Body>, res: MedusaResponse) {
   const body = req.body ?? {}
   const service = restaurant(req.scope)
-  const [ticket] = (await service.listKitchenTickets({ id: req.params.id! })) as unknown as Ticket[]
+  const [ticket] = (await service.listKitchenTickets({ id: req.params.id! }))
   if (!ticket) throw notFound("Ticket not found")
   await assertStaffLocation(req.scope, req.auth_context.actor_id, ticket.location_id)
   if (typeof body.action !== "string") throw new MedusaError(MedusaError.Types.INVALID_DATA, "action is required.")
@@ -46,7 +46,7 @@ export async function POST(req: AuthenticatedMedusaRequest<Body>, res: MedusaRes
     },
   )
   if (!outcome.ok) {
-    const [current] = (await service.listKitchenTickets({ id: ticket.id })) as unknown as Ticket[]
+    const [current] = (await service.listKitchenTickets({ id: ticket.id }))
     res.status(409).json({ type: "conflict", message: outcome.message, ticket: staffTicketView(current!, await service.ticketItems([ticket.id])) })
     return
   }

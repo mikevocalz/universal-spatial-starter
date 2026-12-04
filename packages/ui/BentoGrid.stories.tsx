@@ -22,7 +22,7 @@ function Module({ image, alt, title, body }: { image: ImageAsset; alt: string; t
   );
 }
 
-// B1 exactly as docs/design/STORE-CONTRACT.md §5 lists it (bento/rules.test.ts uses the same spans).
+// B1 exactly as docs/design/STORE-CONTRACT.md lists it (bento/rules.test.ts uses the same spans).
 const B1: BentoModule[] = [
   { id: 'soft-forms-room', span: { cols: 7, rows: 2 }, dominant: true, compactOrder: 1, action: { label: 'Shop Soft Forms', href: '/collections/soft-forms' },
     content: <Module image={productImage('arc-sofa', 'lifestyle')} alt="Arc sofa in a living room" title="Soft Forms" body="Low, deep seats in bouclé and linen." /> },

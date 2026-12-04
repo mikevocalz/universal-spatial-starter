@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect } from 'react';
+import { Suspense, lazy, useCallback, useEffect } from 'react';
 import { semantic } from '@acme/theme';
 import { KeyRound, Mail } from '@acme/ui/icons';
 import { Link } from 'solito/link';
@@ -12,9 +12,13 @@ import { isSocialProviderSupported, startSocialSignIn } from '../../account/soci
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
 import { membershipEntryCopy } from '../../copy/membership-entry';
+import { useBusinessModule } from '../../business/modules-context';
 import { entryPath } from '../../navigation/registry';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
 import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
+
+// Loads the Medusa session client only once someone is signed in.
+const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
 
 /**
  * The Account tab. Signed out it is the sign-in chooser (passkey, Apple,
@@ -72,9 +76,10 @@ function AccountRow({ href, label, note }: { href: string; label: string; note: 
  * without an account: the consent choice is stored on this device.
  */
 function AccountRows() {
+  const membership = useBusinessModule('membership');
   return (
     <View className="gap-3">
-      <AccountRow href={entryPath('account-membership')} label={membershipEntryCopy.rowLabel} note={membershipEntryCopy.planName} />
+      {membership ? <AccountRow href={entryPath('account-membership')} label={membershipEntryCopy.rowLabel} note={membershipEntryCopy.planName} /> : null}
       <AccountRow href={entryPath('account-privacy')} label={accountCopy.privacyRow} note={accountCopy.privacyRowNote} />
     </View>
   );
@@ -195,6 +200,9 @@ function SignedIn({ user }: { user: SessionUser }) {
         {user.emailVerified ? null : <UnverifiedNotice email={user.email} />}
       </AuthSection>
       <PasskeySection />
+      <Suspense fallback={null}>
+        <NotificationPreferencesSection />
+      </Suspense>
       <SignOutSection />
     </>
   );

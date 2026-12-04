@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/util
 
 import { restaurant, soldOutVariants } from "../../../../restaurant"
 import { modifierPrice } from "../../../../modules/restaurant/menu"
-import type { Location } from "../../../../modules/restaurant/service"
+import { type Location, toLocation } from "../../../../modules/restaurant/service"
 
 // GET /store/restaurant/menu?location_id=&currency_code=: the menu items sold
 // on this publishable key's sales channels, with their modifier groups,
@@ -14,11 +14,11 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   if (typeof location_id !== "string" || !location_id) throw new MedusaError(MedusaError.Types.INVALID_DATA, "location_id is required.")
   const currency = typeof currency_code === "string" && /^[a-z]{3}$/i.test(currency_code) ? currency_code.toLowerCase() : "usd"
   const service = restaurant(req.scope)
-  const [location] = (await service.listRestaurantLocations({ id: location_id })) as unknown as Location[]
+  const [location] = (await service.listRestaurantLocations({ id: location_id })).map(toLocation)
   if (!location) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Location not found")
 
   const channels = (req as MedusaRequest & { publishable_key_context?: { sales_channel_ids?: string[] } }).publishable_key_context?.sales_channel_ids ?? []
-  const items = (await service.listMenuItems({})) as unknown as { product_id: string; prep_minutes: number | null }[]
+  const items = (await service.listMenuItems({}))
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = items.length
     ? await query.graph({

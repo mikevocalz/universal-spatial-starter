@@ -3,7 +3,7 @@ import { MedusaError, Modules } from "@medusajs/framework/utils"
 
 import { restaurant, staffLocations } from "../../../../restaurant"
 import { isFulfillmentMode } from "../../../../modules/restaurant/menu"
-import type { Location } from "../../../../modules/restaurant/service"
+import { type Location, toLocation } from "../../../../modules/restaurant/service"
 
 export function checkLocationFields(body: { name?: unknown; fulfillment_modes?: unknown; default_prep_minutes?: unknown; accepting_orders?: unknown }, partial: boolean) {
   const out: Record<string, unknown> = {}
@@ -33,7 +33,7 @@ export function checkLocationFields(body: { name?: unknown; fulfillment_modes?: 
 // GET /admin/restaurant/locations: the kitchens this staff member may see.
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const allowed = await staffLocations(req.scope, req.auth_context.actor_id)
-  const locations = (await restaurant(req.scope).listRestaurantLocations(allowed ? { id: allowed } : {}, { order: { name: "ASC" } })) as unknown as Location[]
+  const locations = (await restaurant(req.scope).listRestaurantLocations(allowed ? { id: allowed } : {}, { order: { name: "ASC" } })).map(toLocation)
   res.json({ locations })
 }
 

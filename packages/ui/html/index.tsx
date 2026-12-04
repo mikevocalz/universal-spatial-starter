@@ -1,6 +1,6 @@
 'use client';
 /**
- * §7 semantic primitives over Expo HTML Elements — packages/ui/primitives.
+ * Semantic primitives over Expo HTML Elements — packages/ui/primitives.
  * Real semantic HTML on web; RN primitives with correct accessibility roles
  * on native. Pure props→view (the css() shim is the one styling boundary).
  *

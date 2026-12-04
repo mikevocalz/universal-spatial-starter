@@ -57,7 +57,7 @@ const payload = await getPayload({ config: await config });
 
 if (process.env.SYNC_SERVER_FRESH === '1') {
   const { sql } = await import('@payloadcms/db-postgres');
-  const db = payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<unknown> } };
+  const db = payload.db;
   await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
   const { migrations } = await import('../migrations/index.ts');
   await payload.db.migrate({ migrations: migrations as never });

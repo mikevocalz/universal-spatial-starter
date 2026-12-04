@@ -10,6 +10,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | [Commands](COMMANDS.md) | You want to know what a script does, or which one to run |
 | [Monorepo map](MONOREPO.md) | You need to know which package owns something, or where new code goes |
 | [Environments](ENVIRONMENT.md) | You are setting variables for development, staging or production |
+| [Business profiles](BUSINESS-PROFILES.md) | You are running a business other than the furniture demo, or several businesses from one codebase |
 | [Customizing](CUSTOMIZING.md) | You are turning the starter into your own product |
 | [Troubleshooting](TROUBLESHOOTING.md) | Something fails and you want the cause and the fix |
 
@@ -21,6 +22,8 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | [Backend](BACKEND.md) | Payload and Better Auth (content, accounts, the admin) and Medusa (prices, stock, orders) on their own Postgres databases: running them, migrations, the sync and the seed data |
 | [Auth contract](AUTH-CONTRACT.md) | The sign-in endpoints, sessions on web and native, the session JWT, how Medusa verifies it, and the guest cart merge |
 | [Operations](OPERATIONS.md) | Deploy topology, secrets per service, backups of both Neon databases, the nightly reconcile, and runbooks for sync, webhook and sign-in failures |
+| [Square](integrations/square.md) | Connecting a Square merchant: Sandbox app setup, every `SQUARE_*` variable, OAuth scopes per capability, the point of sale, Terminal, readers and Tap to Pay, sync, the box office, troubleshooting and what has been verified |
+| [Ticketing](TICKETING.md) | Event tickets online and at the box office: capacity, holds, Square card payments, QR admission, refunds, reports and the ATELIER showroom seed |
 | [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |
 | [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |
 | [Upgrading](UPGRADING.md) | Pulling starter releases into your project and moving dependencies forward |
@@ -57,7 +60,7 @@ Labs are on in development and off in production unless `ATELIER_LABS=1`. The we
 
 ## Records
 
-- [Architecture decisions](adr/): one dated ADR per decision. Each records what was true when it was written; where a newer page differs, the newer page wins.
+- [Architecture decisions](adr/): one dated ADR per decision, such as [ADR 0020](adr/0020-square-token-routes.md) on how Payload hands Square tokens to Medusa. Each records what was true when it was written; where a newer page differs, the newer page wins.
 - [Dependencies held back](DEPENDENCIES-HELD.md), and the [source provenance](SOURCE_PROVENANCE.md) of every image and model.
 - [Performance budgets and baselines](perf/).
 

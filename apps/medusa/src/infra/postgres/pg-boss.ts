@@ -4,7 +4,7 @@
 // resolution-mode attribute TypeScript needs for a CommonJS file.
 import type * as PgBossTypes from "pg-boss" with { "resolution-mode": "import" }
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- the ES-module-only package is loaded through require, as described above
 const pgBoss = require("pg-boss") as typeof PgBossTypes
 
 // A value and a type of the same name, as a class declaration would give.

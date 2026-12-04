@@ -23,7 +23,7 @@ export interface ListItemProps {
   /** Marks the current row: the accent tint (a tone bar on the labs look). Web only. */
   selected?: boolean;
   /**
-   * The page this row points at is the one on screen (04-components.md G14):
+   * The page this row points at is the one on screen:
    * `aria-current="page"` plus the selected look. Nav items are Links —
    * pair with `href`, not `onPress`.
    */

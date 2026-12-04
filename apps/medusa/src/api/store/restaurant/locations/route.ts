@@ -1,11 +1,11 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { restaurant } from "../../../../restaurant"
-import type { Location } from "../../../../modules/restaurant/service"
+import { type Location, toLocation } from "../../../../modules/restaurant/service"
 
 // GET /store/restaurant/locations: the kitchens a shopper can order from.
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const locations = (await restaurant(req.scope).listRestaurantLocations({}, { order: { name: "ASC" } })) as unknown as Location[]
+  const locations = (await restaurant(req.scope).listRestaurantLocations({}, { order: { name: "ASC" } })).map(toLocation)
   res.json({
     locations: locations.map((l) => ({
       id: l.id,

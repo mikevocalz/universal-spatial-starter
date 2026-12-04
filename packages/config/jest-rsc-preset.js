@@ -1,4 +1,4 @@
-// Shared jest-expo RSC preset (§4.1) — patched for pnpm's hoisted layout
+// Shared jest-expo RSC preset, patched for pnpm's hoisted layout
 // (jest-expo's own rsc-expect.ts must be in the transform allowlist).
 const preset = require('jest-expo/rsc/jest-preset');
 preset.projects = preset.projects.map((p) => ({

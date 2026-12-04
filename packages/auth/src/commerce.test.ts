@@ -17,6 +17,10 @@ function harness(options: { signedIn?: () => boolean; expiresInMs?: number } = {
       return Response.json({ token: `medusa-${issued}`, customer_id: 'cus_1', expires_at: new Date(Date.now() + (options.expiresInMs ?? 900_000)).toISOString() });
     }
     if (url.endsWith('/store/identity/cart')) return Response.json({ cart: { id: 'cart_1', items: [] } });
+    if (url.endsWith('/store/identity/notification-preferences')) {
+      const sms = typeof init?.body === 'string' && JSON.parse(init.body).sms === true;
+      return Response.json({ preferences: { email: true, push: true, sms: { enabled: sms, phone: '+1*******309', verified: true, stopped: false } } });
+    }
     if (url.endsWith('/payload-api/users/medusa-link')) return Response.json({ medusaCustomerId: 'cus_1' });
     return new Response(null, { status: 404 });
   }) as typeof fetch;
@@ -70,6 +74,18 @@ describe('createCommerceSession', () => {
     signedIn = false;
     assert.deepEqual(await session.token(), { ok: false, reason: 'signed-out' });
     assert.deepEqual(await session.cart(), { ok: false, reason: 'signed-out' });
+  });
+
+  it('reads and changes order update choices with the Medusa customer token', async () => {
+    const { calls, session } = harness();
+    const read = await session.notificationPreferences();
+    assert.deepEqual(read, { ok: true, data: { email: true, push: true, sms: { enabled: false, phone: '+1*******309', verified: true, stopped: false } } });
+    const changed = await session.notificationPreferences({ sms: true });
+    assert.equal(changed.ok && changed.data.sms.enabled, true);
+    const posted = calls.filter((c) => c.url.endsWith('/notification-preferences'));
+    assert.deepEqual(posted.map((c) => c.method), ['GET', 'POST']);
+    assert.deepEqual(posted[1]!.body, { sms: true });
+    assert.equal(posted[1]!.headers.authorization, 'Bearer medusa-1');
   });
 
   it('forgets the token on sign-out', async () => {

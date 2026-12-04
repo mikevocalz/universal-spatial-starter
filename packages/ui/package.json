@@ -80,6 +80,7 @@
     "./html/elements": "./html/elements.web.tsx",
     "./admin/table": "./DataTable.host.tsx",
     "./form": "./form.tsx",
+    "./form/text": "./form-text.ts",
     "./admin/form": "./form.host.tsx",
     "./admin/form-controls": "./form-controls.host.tsx"
   },

@@ -88,7 +88,7 @@ export interface TabBarProps {
   preset?: Preset;
   /**
    * 'tabs' (default) is the tab widget: `role="tablist"` with `role="tab"`
-   * items and `aria-selected`. 'navigation' (04-components.md G15) is route
+   * items and `aria-selected`. 'navigation' is route
    * nav: links with `aria-current="page"` and no tab roles — navigating to a
    * section is not switching a tab panel.
    */

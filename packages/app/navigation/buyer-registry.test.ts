@@ -14,7 +14,7 @@ const entries = [
 const studio: readonly NavEntry[] = entries.map((entry) => ({ ...entry, status: 'live', apps: ['mobile', 'web'] }));
 
 test('a buyer registry carries different destination ids through both native mappers and the web-model contract', () => {
-  const context = { flags: { labs: false }, session: null };
+  const context = { flags: { labs: false }, session: null, modules: [] };
   const web = shellModel({ ...context, app: 'web' }, studio);
   const mobile = shellModel({ ...context, app: 'mobile' }, studio);
   const native = nativeNavModel(mobile);

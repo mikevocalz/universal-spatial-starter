@@ -145,7 +145,7 @@ export interface ServerAnalyticsOptions {
 const defaultClient = (key: string, host: string): PostHogNodeLike =>
   // flushAt 1 / flushInterval 0: what PostHog's Next.js guide gives for
   // short-lived server code. captureImmediate awaits each send anyway.
-  new PostHog(key, { host, flushAt: 1, flushInterval: 0 }) as unknown as PostHogNodeLike;
+  new PostHog(key, { host, flushAt: 1, flushInterval: 0 });
 
 export function createServerAnalytics(options: ServerAnalyticsOptions = {}): ServerAnalyticsClient {
   const env = options.env ?? serverAnalyticsEnv();

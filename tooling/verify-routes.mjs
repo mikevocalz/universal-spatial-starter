@@ -1,6 +1,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expoRoutes, nextRoutes, routeProblems } from './routes.mjs';
+import { BUSINESS_MODULES } from '../packages/app/business/capabilities.ts';
 import { NAV_REGISTRY, navigationFor, registryProblems } from '../packages/app/navigation/registry.ts';
 
 /**
@@ -21,7 +22,7 @@ for (const app of Object.keys(routesByApp)) {
   for (const labs of [true, false]) {
     for (const session of sessions) {
       for (const surface of ['tab', 'rail', 'drawer', 'action']) {
-        for (const entry of navigationFor(surface, { app, flags: { labs }, session })) navItems.push({ app, surface, entry });
+        for (const entry of navigationFor(surface, { app, flags: { labs }, session, modules: BUSINESS_MODULES })) navItems.push({ app, surface, entry });
       }
     }
   }

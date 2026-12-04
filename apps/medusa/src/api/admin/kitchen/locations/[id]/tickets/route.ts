@@ -2,7 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 
 import { assertStaffLocation, notFound, restaurant } from "../../../../../../restaurant"
 import { ACTIVE_STATUSES } from "../../../../../../modules/restaurant/kitchen-state"
-import type { Location, Ticket } from "../../../../../../modules/restaurant/service"
+import { type Location, type Ticket, toLocation } from "../../../../../../modules/restaurant/service"
 import { staffTicketView } from "../../../../../../modules/restaurant/views"
 
 // GET /admin/kitchen/locations/:id/tickets?scope=active|done: one kitchen's
@@ -12,13 +12,13 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   const id = req.params.id!
   await assertStaffLocation(req.scope, req.auth_context.actor_id, id)
   const service = restaurant(req.scope)
-  const [location] = (await service.listRestaurantLocations({ id })) as unknown as Location[]
+  const [location] = (await service.listRestaurantLocations({ id })).map(toLocation)
   if (!location) throw notFound("Location not found")
   const done = (req.query as { scope?: string }).scope === "done"
   const tickets = (await service.listKitchenTickets(
     { location_id: id, status: done ? ["handed_off", "rejected", "cancelled"] : [...ACTIVE_STATUSES] },
     done ? { order: { updated_at: "DESC" }, take: 50 } : { order: { received_at: "ASC" }, take: 200 },
-  )) as unknown as Ticket[]
+  ))
   const items = await service.ticketItems(tickets.map((t) => t.id))
   res.set("Cache-Control", "no-store")
   res.json({

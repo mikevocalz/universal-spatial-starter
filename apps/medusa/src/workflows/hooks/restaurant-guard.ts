@@ -11,7 +11,7 @@ import {
   restaurantEnabled,
 } from "../../restaurant"
 
-// Restaurant checks on Medusa's cart workflows (#130). A workflow hook takes
+// Restaurant checks on Medusa's cart workflows. A workflow hook takes
 // one handler (@medusajs/workflows-sdk dist/utils/composer/create-hook.js),
 // so the add-to-cart, create-cart and complete-cart checks are called from
 // the handlers that already exist (sales-channel-guard.ts and

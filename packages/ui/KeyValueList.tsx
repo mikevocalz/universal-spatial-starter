@@ -7,7 +7,7 @@ import { useLayoutSize } from './use-layout-size';
 import type { ReactNode } from 'react';
 
 /**
- * Record key/value pairs for the console detail pane (04-components.md G5): a
+ * Record key/value pairs for the console detail pane: a
  * semantic <dl>, two columns from 600 px of pane width and one below, a pair
  * never splitting across a column or a fold segment (CSS break-inside).
  * A null value renders the `TODO(canon)` badge — the record is on file but

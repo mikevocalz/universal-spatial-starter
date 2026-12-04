@@ -131,7 +131,7 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     const { default: built } = await import('../payload.config.ts');
     payload = await payloadModule.getPayload({ config: await built });
     const { sql } = await import('@payloadcms/db-postgres');
-    const db = payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<unknown> } };
+    const db = payload.db;
     await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
     await payload.db.migrate({ migrations: migrations as never });
@@ -470,9 +470,9 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     const { migrations } = await import('../migrations/index.ts');
     const names = ['_w7_room_layout_showroom', '_inbox_and_consultations', '_w9_studio_plus'];
     const path = names.map((suffix) => migrations.find((migration) => migration.name.endsWith(suffix))!);
-    const drizzle = (payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<{ rows: { found: boolean }[] }> } }).drizzle;
+    const drizzle = payload.db.drizzle;
     const { sql } = await import('@payloadcms/db-postgres');
-    const present = async (query: unknown) => (await drizzle.execute(query)).rows[0]?.found;
+    const present = async (query: Parameters<typeof drizzle.execute>[0]) => (await drizzle.execute<{ found: boolean }>(query)).rows[0]?.found;
     const schema = async () => [
       await present(sql`SELECT to_regclass('payload.showroom_rooms') IS NOT NULL AS found`),
       await present(sql`SELECT to_regclass('payload.conversations') IS NOT NULL AS found`),
@@ -492,9 +492,9 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     // down() alters, so the order down is M5, M1, W5, and up the reverse.
     const m1 = migrations.find((m) => m.name.endsWith('_service_accounts_and_product_sync'))!;
     const m5 = migrations.find((m) => m.name.endsWith('_m5_wishlists_drop_bags'))!;
-    const drizzle = (payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: unknown[] }> } }).drizzle;
+    const drizzle = payload.db.drizzle;
     const { sql } = await import('@payloadcms/db-postgres');
-    const table = async (name: string) => ((await drizzle.execute(sql.raw(`SELECT to_regclass('payload.${name}') AS t`))).rows[0] as { t: unknown }).t;
+    const table = async (name: string) => (await drizzle.execute<{ t: unknown }>(sql.raw(`SELECT to_regclass('payload.${name}') AS t`))).rows[0]?.t;
     await m5.down({ db: drizzle, payload, req: {} } as never);
     await m1.down({ db: drizzle, payload, req: {} } as never);
     assert.equal(await table('product_options'), null);

@@ -25,6 +25,7 @@ export async function migrateSquareHost(db: SquareDatabase, role: string): Promi
     await tx.query('GRANT SELECT ON square_host_organization, square_host_membership TO ' + quotedRole);
     await tx.query('GRANT SELECT, INSERT, UPDATE, DELETE ON square_oauth_grant, square_merchant_connection, square_revocation_event TO ' + quotedRole);
     await tx.query('GRANT SELECT, INSERT, UPDATE ON square_host_refresh_alert TO ' + quotedRole);
+    await tx.query('GRANT SELECT, INSERT, UPDATE ON square_webhook_delivery TO ' + quotedRole);
     const check = await tx.query(`SELECT NOT has_schema_privilege($1, 'square_private', 'CREATE')
       AND NOT has_table_privilege($1, 'square_private.square_host_organization', 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
       AND NOT has_table_privilege($1, 'square_private.square_host_membership', 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS restricted`, [role]);

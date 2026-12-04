@@ -2,15 +2,17 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { createAuthEndpoint, sensitiveSessionMiddleware } from 'better-auth/api';
 import type { BetterAuthPlugin } from 'better-auth';
 import pg from 'pg';
+import { z } from 'zod';
 import { createSquareOrganizationAuthorizer } from '../auth/square/authorization.ts';
 import { createSquareTokenCipher } from '../auth/square/crypto.ts';
 import { squareMerchant } from '../auth/square/plugin.ts';
 import { createSquarePostgresStore } from '../auth/square/postgres.ts';
 import { createSquareMerchantService } from '../auth/square/service.ts';
 import { createSquareWebhookHandler } from '../auth/square/webhook.ts';
+import type { SquareConfigCheck } from '../auth/square/public-types.ts';
 import { reportError } from '../hooks.ts';
 import { squareHostDatabase } from './database.ts';
-import { readSquareHostEnv, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
+import { checkSquareHostEnv, readSquareHostEnv, squareConfigurationValid, SQUARE_ACCESS_TOKEN_PATH, SQUARE_DEVICE_TOKEN_PATH, SQUARE_HEALTH_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
 
 const ownerRoles = ['owner', 'admin'] as const;
 const userId = (value: string): number | null => {
@@ -22,9 +24,15 @@ function sameSecret(value: string, expected: string): boolean {
   const digest = (text: string) => createHash('sha256').update(text).digest();
   return timingSafeEqual(digest(value), digest(expected));
 }
+const accessTokenRequest = z.object({
+  organizationId: z.string().min(1).max(128),
+  merchantId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  scopes: z.array(z.string().regex(/^[A-Z_]{1,64}$/)).max(50),
+}).strict();
+const deviceTokenRequest = accessTokenRequest.omit({ scopes: true });
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
 
-export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
+export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, configuration: SquareConfigCheck[] = []) {
   // pg emits connection loss on idle clients outside request handlers. Never
   // let that event terminate the host, and never report the raw DB error.
   const onIdleError = () => reportError('webhooks', new Error('Square database idle connection failed'), {});
@@ -66,6 +74,9 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
   });
   const options = {
     config: config.oauth, store, returnURL: config.returnURL, canManageMerchant,
+    // A running host passed readSquareHostEnv, so the webhook URL and key are set.
+    diagnostics: () => ({ webhookConfigured: Boolean(config.webhookURL && config.webhookKey),
+      configurationValid: squareConfigurationValid(configuration) }),
     async onRefreshFailure(organizationId: string) {
       const result = await db.query(`INSERT INTO square_private.square_host_refresh_alert (namespace, organization_id, last_alert_day)
         VALUES ($1,$2,CURRENT_DATE) ON CONFLICT (namespace,organization_id)
@@ -99,8 +110,20 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
     plugins: [squareMerchant(options), organizations],
     async handle(request: Request): Promise<Response> {
       const pathname = new URL(request.url).pathname;
-      if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: 'POST' } });
+      const method = pathname === SQUARE_HEALTH_PATH ? 'GET' : 'POST';
+      if (request.method !== method) return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: method } });
       try {
+        if (pathname === SQUARE_HEALTH_PATH) {
+          // Monitoring shares the scheduler's private bearer secret, so that
+          // secret can also read these aggregate counts (never tenant identifiers).
+          if (!sameSecret(request.headers.get('authorization') ?? '', 'Bearer ' + config.refreshSecret)) {
+            return new Response(null, { status: 401, headers: privateHeaders });
+          }
+          await ready();
+          const health = await service.health();
+          // Per-setting checks are platform-level, so only this operator route shows them.
+          return Response.json({ ...health, configuration }, { status: health.status === 'ok' ? 200 : 503, headers: privateHeaders });
+        }
         if (pathname === SQUARE_WEBHOOK_PATH) {
           await ready();
           const response = await webhook(request);
@@ -112,6 +135,39 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
           await ready();
           const result = await service.refreshDueConnections();
           return Response.json(result, { status: result.failed === 0 ? 200 : 503, headers: privateHeaders });
+        }
+        if (pathname === SQUARE_ACCESS_TOKEN_PATH && config.serviceSecret) {
+          const authorization = request.headers.get('authorization') ?? '';
+          if (!sameSecret(authorization, 'Bearer ' + config.serviceSecret)) return new Response(null, { status: 401, headers: privateHeaders });
+          const body = accessTokenRequest.safeParse(await request.json().catch(() => null));
+          if (!body.success) return new Response(null, { status: 400, headers: privateHeaders });
+          await ready();
+          const { organizationId, merchantId, scopes } = body.data;
+          // The caller names the merchant it expects, so a binding that went
+          // stale on the caller's side never receives another merchant's token.
+          const before = await store.get(organizationId);
+          if (before?.state !== 'active' || before.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          let accessToken: string;
+          try { accessToken = await service.getAccessToken(organizationId, scopes); }
+          catch { return new Response(null, { status: 403, headers: privateHeaders }); }
+          const after = await store.getMetadata?.(organizationId) ?? await store.get(organizationId);
+          if (after?.state !== 'active' || after.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          return Response.json({ accessToken, merchantId, scopes: after.scopes, expiresAt: after.expiresAt.toISOString() }, { headers: privateHeaders });
+        }
+        if (pathname === SQUARE_DEVICE_TOKEN_PATH && config.serviceSecret) {
+          const authorization = request.headers.get('authorization') ?? '';
+          if (!sameSecret(authorization, 'Bearer ' + config.serviceSecret)) return new Response(null, { status: 401, headers: privateHeaders });
+          const body = deviceTokenRequest.safeParse(await request.json().catch(() => null));
+          if (!body.success) return new Response(null, { status: 400, headers: privateHeaders });
+          await ready();
+          const { organizationId, merchantId } = body.data;
+          const binding = await store.get(organizationId);
+          if (binding?.state !== 'active' || binding.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          let device: Awaited<ReturnType<typeof service.getDeviceToken>>;
+          try { device = await service.getDeviceToken(organizationId); }
+          catch { return new Response(null, { status: 403, headers: privateHeaders }); }
+          if (device.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          return Response.json({ accessToken: device.accessToken, merchantId, expiresAt: device.expiresAt.toISOString() }, { headers: privateHeaders });
         }
         return new Response(null, { status: 404, headers: privateHeaders });
       } catch {
@@ -135,7 +191,7 @@ export function getSquareHost() {
     if (!config) return undefined;
     const pool = new pg.Pool({ connectionString: config.databaseURL, max: 4,
       options: '-c search_path=square_private,pg_catalog', connectionTimeoutMillis: 5000, query_timeout: 30000 });
-    singleton = createSquareHost(config, pool);
+    singleton = createSquareHost(config, pool, checkSquareHostEnv(process.env));
   }
   return singleton;
 }

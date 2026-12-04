@@ -24,9 +24,9 @@ Place restaurant test order with required/optional modifiers, check exact totals
 
 Status after this pass: **backend and staff kitchen display implemented and tested on real PostgreSQL; customer screens, native controls and several scope items remain.** Still a draft; not ready to merge.
 
-Dependencies: none stacked. Industry configuration (#123) and messaging (#126) are reached through narrow ports in this branch so it stands on main:
-- `apps/medusa/src/modules/restaurant/feature.ts` reads `BUSINESS_INDUSTRY` (restaurant or grocery), `BUSINESS_ENABLE` / `BUSINESS_DISABLE` (module id `kitchen`; disable wins). Swap for #123's resolver once merged.
-- `apps/medusa/src/modules/restaurant/notifications.ts` `KitchenNotifier` port. The default adapter sends nothing and leaves events pending; `src/jobs/flush-kitchen-notifications.ts` retries every minute. #126's `enqueueNotification` is the adapter to plug in once merged.
+Dependencies: none stacked. Industry configuration and business notifications are reached through narrow ports:
+- `apps/medusa/src/modules/restaurant/feature.ts` reads `BUSINESS_INDUSTRY` (restaurant or grocery), `BUSINESS_ENABLE` / `BUSINESS_DISABLE` (module id `kitchen`; disable wins).
+- `apps/medusa/src/modules/restaurant/notifications.ts` `KitchenNotifier` port. With `BUSINESS_NOTIFICATION_CAPTURE_ENABLED=true`, `flushKitchenNotifications` hands each event to the business notification outbox (`outboxKitchenNotifier`, `enqueueNotification`). Order accepted reuses the order id as its occurrence, so it does not repeat the `order.placed` capture; the hand-over fulfilment and shipment are created with `no_notification`, so Medusa's fulfilment capture does not repeat ready or on-its-way. Without capture, events stay pending and `src/jobs/flush-kitchen-notifications.ts` retries every minute.
 
 ### What exists
 - Custom Medusa module `restaurant` (`src/modules/restaurant`, migration `Migration20261204001632`): locations bound to stock locations, menu items on Medusa products, modifier groups/modifiers with per-currency minor-unit prices, kitchen tickets, ticket items and a ticket event timeline (unique `(ticket_id, request_id)` for retries).
@@ -44,7 +44,7 @@ Dependencies: none stacked. Industry configuration (#123) and messaging (#126) a
 | Kitchen receives once | Done, verified | spec: three concurrent reruns, one ticket |
 | Staff progresses valid states, timestamps | Done, verified | spec + `restaurant-kitchen-state.unit.spec.ts` |
 | Customer sees status | API done, verified; customer screen not built | spec (kitchen-status) |
-| Customer notification | Port + retry verified with a test double; real messaging (#126) not wired | spec (pending then flushed) |
+| Customer notification | Enqueued in the business notification outbox, once per occurrence, on real Postgres; retry verified with a test double. Sending through Twilio, Resend or Expo is the outbox dispatcher's job and is not exercised here | spec (outbox rows; pending then flushed) |
 | Pickup / delivery fulfilment completes | Done, verified | spec (delivered; shipped + out_for_delivery) |
 | Rejected items, reject/cancel with refund | Done, verified against Medusa's system payment provider | spec (14.24 total, refund 7; refund 3.5) |
 | Two locations, staff scoping | Done, verified | spec |
@@ -64,7 +64,7 @@ Dependencies: none stacked. Industry configuration (#123) and messaging (#126) a
 - `node --test packages/ui/kitchen/kitchen-model.test.ts packages/ui/admin/semantic-jsx.test.ts` pass.
 
 ### Skill ledger (this pass)
-- Read `internal/skills/mattpocock/engineering/codebase-design/SKILL.md`: ports for #123/#126 are the seams; the transition is one deep module behind one route.
+- Read `internal/skills/mattpocock/engineering/codebase-design/SKILL.md`: the feature gate and the notifier port are the seams; the transition is one deep module behind one route.
 - Read `internal/skills/mattpocock/engineering/domain-modeling/SKILL.md`: no glossary file exists; no glossary or ADR change made.
 - Used Claude plugin skills `engineering:testing-strategy`, `design:ux-copy`, `design:accessibility-review`, `engineering:code-review` on this diff.
 - `docs/spec/prompts/SKILLS.md` named above does not exist on main. `internal/skills/expo/expo-ui` and `internal/skills/impeccable` not loaded (no native or visual design work in this pass). Web Designer Pro, Callstack native testing and the Payload skill: not used (no Payload change).

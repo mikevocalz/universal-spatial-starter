@@ -12,6 +12,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   res.set("Cache-Control", "private, no-store")
   const { orderId } = await completedCartOrder(req, req.params.id)
   const service = restaurant(req.scope)
-  const [ticket] = (await service.listKitchenTickets({ order_id: orderId })) as unknown as Ticket[]
+  const [ticket] = (await service.listKitchenTickets({ order_id: orderId }))
   res.json({ kitchen: ticket ? customerTicketView(ticket, await service.ticketItems([ticket.id])) : null })
 }

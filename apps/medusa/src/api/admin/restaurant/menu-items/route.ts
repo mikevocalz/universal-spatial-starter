@@ -7,7 +7,7 @@ import { upsertMenuItemWorkflow, type UpsertMenuItemInput } from "../../../../wo
 // GET /admin/restaurant/menu-items: menu configuration for every menu item.
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const service = restaurant(req.scope)
-  const items = (await service.listMenuItems({})) as unknown as { product_id: string }[]
+  const items = (await service.listMenuItems({}))
   const rules = await service.menuRules(items.map((i) => i.product_id))
   res.json({ menu_items: rules.items, modifier_groups: rules.groups, modifiers: rules.modifiers })
 }

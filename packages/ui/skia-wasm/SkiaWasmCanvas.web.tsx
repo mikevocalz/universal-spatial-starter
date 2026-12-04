@@ -208,7 +208,7 @@ export function SkiaWasmCanvas<P>({
     const query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
     query.addEventListener('change', resize);
     return () => query.removeEventListener('change', resize);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- draw and invalidate read state through the runtime ref
   }, [hasSize, size.width, size.height, maxPixelRatio, status]);
 
   const running = status.state === 'running' && !paused && !reducedMotion;
@@ -231,7 +231,7 @@ export function SkiaWasmCanvas<P>({
       rt.running = false;
       rt.last = 0;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- draw and invalidate read state through the runtime ref, so only `running` restarts the loop
   }, [running]);
 
   // Keep the callback ref stable so ordinary layout/status renders do not

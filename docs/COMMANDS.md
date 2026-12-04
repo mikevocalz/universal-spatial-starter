@@ -48,6 +48,9 @@ Store builds of the native app go through EAS; see [Deployment](DEPLOYMENT.md).
 | `pnpm seed --target payload --standalone` | The same, but creates the product documents in Payload itself, for a setup with no Medusa |
 | `pnpm db:migrate` | Runs pending Payload migrations against `DATABASE_URL` for the current `APP_ENV` |
 | `pnpm db:migrate:status` | Lists migrations and whether each ran |
+| `pnpm business:status` | Shows the business `BUSINESS_*` resolves to and the business that owns `DATABASE_URL` ([Business profiles](BUSINESS-PROFILES.md)) |
+| `pnpm business:provision` | After `pnpm db:migrate` on a new business's database: records that business as its owner |
+| `pnpm business:reassign --from <slug>` | Recovery after renaming a business: moves the database's owner from `<slug>` to `BUSINESS_SLUG` |
 | `pnpm db:migrate:create <name>` | Writes a new migration from collection changes |
 | `pnpm db:types` | Regenerates Payload's TypeScript types |
 | `pnpm --filter @acme/payload seed:admin --email <address>` | Makes an existing account staff (`--role` picks the staff role, `--name` sets a name). It creates the account only when `ADMIN_SEED_PASSWORD` is set in the environment. An unverified address is refused unless you pass `--allow-unverified` |

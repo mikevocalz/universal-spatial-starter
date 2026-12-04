@@ -8,7 +8,7 @@ import {
 } from './index';
 import { TONE_CLASSES } from '../preset/tones';
 
-// §7: every primitive rendered semantically; the a11y addon audits each story.
+// Every primitive rendered semantically; the a11y addon audits each story.
 // The primitives are unstyled semantic hosts. These stories dress them in the
 // The grammar the kit components use: night surfaces, heavy ink keylines,
 // square corners, solid orange faces on a depth plate, the display face for

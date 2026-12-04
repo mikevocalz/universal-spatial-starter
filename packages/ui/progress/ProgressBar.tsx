@@ -56,7 +56,7 @@ export interface ProgressBarProps {
   accessibilityLabel?: string;
   /**
    * 'progressbar' (default) for work that finishes; 'meter' for a level read
-   * off a scale — the console's care meters and bond (04-components.md G18).
+   * off a scale — the console's care meters and bond.
    * Both carry aria-valuemin/max/now; a meter has no "done" state.
    */
   role?: 'progressbar' | 'meter';

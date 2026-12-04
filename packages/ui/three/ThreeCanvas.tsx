@@ -262,7 +262,7 @@ export function ThreeCanvas<P>({
   useEffect(() => {
     applySize();
     invalidate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reruns on the size values applySize reads; invalidate reads the runtime ref
   }, [size.width, size.height, maxPixelRatio]);
 
   // The frame loop: on screen, unpaused, motion allowed.
@@ -285,7 +285,7 @@ export function ThreeCanvas<P>({
       rt.running = false;
       rt.last = 0;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- draw and invalidate read state through the runtime ref, so only `running` restarts the loop
   }, [running]);
 
   const setPointer = (event: PointerLike) => {

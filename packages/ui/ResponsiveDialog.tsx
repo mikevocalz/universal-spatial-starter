@@ -8,7 +8,7 @@ import { useReservedRegions } from './reserved-regions';
 import type { SheetScheme } from './BottomSheet';
 
 /**
- * One dialog contract, two vessels (04-components.md G9): the kit `Dialog`
+ * One dialog contract, two vessels: the kit `Dialog`
  * from the `medium` window class up, the `BottomSheet` at `compact`. On a
  * tabletop fold (a horizontal separating hinge) the desktop dialog pins to
  * the window's foot — the bottom segment — instead of centring across the

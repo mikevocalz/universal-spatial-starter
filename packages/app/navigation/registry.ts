@@ -9,9 +9,17 @@
  * to a nav surface, so navigation never links to a screen that is not built.
  * When a planned route lands, flip it to `live` in the same PR.
  *
+ * An entry with `module` belongs to an optional business module
+ * (`../business/capabilities.ts`): when the deployment's business has the
+ * module off, no surface shows the entry and the route itself is denied on
+ * web (`requireBusinessModule` in its layout) and native (a hidden tab or a
+ * guarded stack screen).
+ *
  * This module is imported by Node (the guard and `node --test`) as well as
- * Metro and Next, so it imports nothing.
+ * Metro and Next, so it imports only types.
  */
+
+import type { BusinessModule } from '../business/capabilities.ts';
 
 export type NavSurface = 'tab' | 'rail' | 'drawer' | 'action' | 'stack';
 export type DrawerGroup = 'shopping' | 'design' | 'customer' | 'labs';
@@ -47,6 +55,8 @@ export interface NavEntry {
   readonly roles?: readonly Role[];
   readonly auth?: AuthGate;
   readonly flag?: FeatureFlag;
+  /** The optional business module the screen belongs to. Omitted: commerce core, always on. */
+  readonly module?: BusinessModule;
 }
 
 export const DRAWER_GROUPS: readonly { readonly id: DrawerGroup; readonly label: string }[] = [
@@ -79,8 +89,8 @@ export const NAV_REGISTRY = [
   // Content may ask for sign-in, but the destinations themselves never hide.
   { id: 'home', contentGlobal: 'home', path: '/home', status: 'live', surfaces: PRIMARY, label: 'Home', icon: 'Home', apps: BOTH },
   { id: 'shop', contentGlobal: 'shop-home', path: '/shop', status: 'live', surfaces: PRIMARY, label: 'Shop', icon: 'Sofa', apps: BOTH },
-  { id: 'spaces', contentGlobal: 'spaces', path: '/spaces', status: 'live', surfaces: PRIMARY, label: 'Studio', icon: 'LayoutGrid', apps: BOTH },
-  { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: PRIMARY, label: 'Saved', icon: 'Heart', apps: BOTH },
+  { id: 'spaces', contentGlobal: 'spaces', path: '/spaces', status: 'live', surfaces: PRIMARY, label: 'Studio', icon: 'LayoutGrid', apps: BOTH, module: 'spaces' },
+  { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: PRIMARY, label: 'Saved', icon: 'Heart', apps: BOTH, module: 'wishlist' },
   { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: PRIMARY, label: 'Bag', icon: 'ShoppingBag', badge: 'bagCount', apps: BOTH },
 
   // Global actions.
@@ -91,31 +101,31 @@ export const NAV_REGISTRY = [
   // Drawer: shopping services.
   { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },
   // M5: a drawer row needs a fixed path; /track lists the deliveries of every order still on its way.
-  { id: 'order-tracking', contentGlobal: 'delivery-tracking', path: '/track', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Track delivery', icon: 'Truck', apps: BOTH, auth: 'signed-in' },
-  { id: 'returns', contentGlobal: 'returns', path: '/returns', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Returns and exchanges', shortLabel: 'Returns', icon: 'Undo2', apps: BOTH, auth: 'signed-in' },
+  { id: 'order-tracking', contentGlobal: 'delivery-tracking', path: '/track', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Track delivery', icon: 'Truck', apps: BOTH, auth: 'signed-in', module: 'delivery-tracking' },
+  { id: 'returns', contentGlobal: 'returns', path: '/returns', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'Returns and exchanges', shortLabel: 'Returns', icon: 'Undo2', apps: BOTH, auth: 'signed-in', module: 'returns' },
   { id: 'samples', contentGlobal: 'material-samples', path: '/samples', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Material samples', shortLabel: 'Samples', icon: 'Palette', apps: BOTH },
   { id: 'recently-viewed', contentGlobal: 'recently-viewed', path: '/recently-viewed', status: 'planned', surfaces: ['drawer'], group: 'shopping', label: 'Recently viewed', icon: 'Eye', apps: BOTH },
 
   // Drawer: design services.
-  { id: 'consultations', contentGlobal: 'consultations', path: '/consultations', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Consultations', icon: 'Video', apps: BOTH, auth: 'signed-in' },
-  { id: 'quotes', contentGlobal: 'quotes', path: '/quotes', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'My quotes', shortLabel: 'Quotes', icon: 'FileText', apps: BOTH, roles: ['customer', 'designer', 'sales-rep'] },
+  { id: 'consultations', contentGlobal: 'consultations', path: '/consultations', status: 'live', surfaces: ['drawer'], group: 'design', label: 'Consultations', icon: 'Video', apps: BOTH, auth: 'signed-in', module: 'consultations' },
+  { id: 'quotes', contentGlobal: 'quotes', path: '/quotes', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'My quotes', shortLabel: 'Quotes', icon: 'FileText', apps: BOTH, roles: ['customer', 'designer', 'sales-rep'], module: 'inbox' },
   { id: 'stores', contentGlobal: 'store-locator', path: '/stores', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Store locator', shortLabel: 'Stores', icon: 'MapPin', apps: BOTH },
-  { id: 'studio-plus', contentGlobal: 'studio-plus', path: '/studio-plus', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Studio+', icon: 'Sparkles', apps: BOTH },
+  { id: 'studio-plus', contentGlobal: 'studio-plus', path: '/studio-plus', status: 'planned', surfaces: ['drawer'], group: 'design', label: 'Studio+', icon: 'Sparkles', apps: BOTH, module: 'membership' },
 
   // Drawer: customer services. Account and Inbox gate their content, not their entry points.
   { id: 'account', contentGlobal: 'account', path: '/account', status: 'live', surfaces: ['drawer'], group: 'customer', label: 'Account', icon: 'User', apps: BOTH },
-  { id: 'inbox', contentGlobal: 'inbox', path: '/inbox', status: 'live', surfaces: ['drawer'], group: 'customer', label: 'Inbox', icon: 'MessageCircle', apps: BOTH },
+  { id: 'inbox', contentGlobal: 'inbox', path: '/inbox', status: 'live', surfaces: ['drawer'], group: 'customer', label: 'Inbox', icon: 'MessageCircle', apps: BOTH, module: 'inbox' },
   { id: 'gift-cards', contentGlobal: 'gift-cards', path: '/gift-cards', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Gift cards', icon: 'Gift', apps: BOTH },
   { id: 'care', contentGlobal: 'customer-care', path: '/care', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Customer care', shortLabel: 'Care', icon: 'LifeBuoy', apps: BOTH },
   { id: 'settings', contentGlobal: 'settings', path: '/settings', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Settings', icon: 'Settings', apps: BOTH },
 
   // Pushed screens.
-  { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'live', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in' },
+  { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'live', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in', module: 'spaces' },
   // Room capture (docs/adr/0007): measure a room's floor with AR planes. Phones only.
-  { id: 'spaces-measure', contentGlobal: 'room-measure', path: '/spaces/measure', status: 'live', surfaces: ['stack'], label: 'Measure a room', apps: ['mobile'], auth: 'signed-in' },
-  { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: ['stack'], label: 'Showroom', apps: BOTH },
-  { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'live', surfaces: ['stack'], label: 'Showroom room', apps: BOTH },
-  { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'live', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in' },
+  { id: 'spaces-measure', contentGlobal: 'room-measure', path: '/spaces/measure', status: 'live', surfaces: ['stack'], label: 'Measure a room', apps: ['mobile'], auth: 'signed-in', module: 'spaces' },
+  { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: ['stack'], label: 'Showroom', apps: BOTH, module: 'showroom' },
+  { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'live', surfaces: ['stack'], label: 'Showroom room', apps: BOTH, module: 'showroom' },
+  { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'live', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in', module: 'inbox' },
   // Account and sign-in (W4b). They share the Account stack so sign-in
   // can dismiss back to its Account root.
   { id: 'sign-in', contentGlobal: 'sign-in', path: '/account/sign-in', status: 'live', surfaces: ['stack'], label: 'Sign in', apps: BOTH, auth: 'signed-out' },
@@ -124,8 +134,8 @@ export const NAV_REGISTRY = [
   { id: 'forgot-password', contentGlobal: 'forgot-password', path: '/account/forgot-password', status: 'live', surfaces: ['stack'], label: 'Reset password', apps: BOTH, auth: 'signed-out' },
   { id: 'reset-password', contentGlobal: 'reset-password', path: '/account/reset-password', status: 'live', surfaces: ['stack'], label: 'New password', apps: BOTH },
   // Membership (docs/adr/0014): pushed inside the Account stack.
-  { id: 'account-membership', contentGlobal: 'membership', path: '/account/membership', status: 'live', surfaces: ['stack'], label: 'Membership', apps: BOTH },
-  { id: 'account-membership-plans', contentGlobal: 'membership-plans', path: '/account/membership/plans', status: 'live', surfaces: ['stack'], label: 'Studio+', apps: BOTH },
+  { id: 'account-membership', contentGlobal: 'membership', path: '/account/membership', status: 'live', surfaces: ['stack'], label: 'Membership', apps: BOTH, module: 'membership' },
+  { id: 'account-membership-plans', contentGlobal: 'membership-plans', path: '/account/membership/plans', status: 'live', surfaces: ['stack'], label: 'Studio+', apps: BOTH, module: 'membership' },
   { id: 'account-addresses', contentGlobal: 'addresses', path: '/account/addresses', status: 'planned', surfaces: ['stack'], label: 'Addresses', apps: BOTH, roles: ['customer'] },
   { id: 'account-square', contentGlobal: 'account-square', path: '/account/square', status: 'live', surfaces: ['stack'], label: 'Square merchant connection', apps: ['web'], auth: 'signed-in' },
   { id: 'account-privacy', contentGlobal: 'account-privacy', path: '/account/privacy', status: 'live', surfaces: ['stack'], label: 'Analytics and privacy', apps: BOTH },
@@ -133,15 +143,17 @@ export const NAV_REGISTRY = [
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
   { id: 'collection', contentGlobal: 'collection-page', path: '/collections/[slug]', status: 'planned', surfaces: ['stack'], label: 'Collection', apps: BOTH },
   { id: 'product', contentGlobal: 'product-page', path: '/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Product', apps: BOTH },
-  { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH },
-  { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'] },
+  { id: 'product-configure', contentGlobal: 'configurator', path: '/products/[slug]/configure', status: 'live', surfaces: ['stack'], label: 'Configure', apps: BOTH, module: 'configurator' },
+  { id: 'product-ar', contentGlobal: 'ar-placement', path: '/products/[slug]/ar', status: 'live', surfaces: ['stack'], label: 'View in your room', apps: ['mobile'], module: 'ar' },
   { id: 'checkout', contentGlobal: 'checkout', path: '/checkout', status: 'live', surfaces: ['stack'], label: 'Checkout', apps: BOTH },
   { id: 'checkout-confirm', contentGlobal: 'order-confirmation', path: '/checkout/confirm-order', status: 'live', surfaces: ['stack'], label: 'Order placed', apps: BOTH },
   { id: 'order', contentGlobal: 'order-detail', path: '/orders/[id]', status: 'live', surfaces: ['stack'], label: 'Order details', apps: BOTH, auth: 'signed-in' },
   { id: 'find-order', contentGlobal: 'find-order', path: '/find-order', status: 'planned', surfaces: ['stack'], label: 'Find an order', apps: BOTH, auth: 'signed-out' },
-  { id: 'consultation', contentGlobal: 'consultation-detail', path: '/consultations/[id]', status: 'planned', surfaces: ['stack'], label: 'Consultation', apps: BOTH, auth: 'signed-in' },
-  { id: 'consultation-call', contentGlobal: 'video-call', path: '/consultations/[id]/call', status: 'live', surfaces: ['stack'], label: 'Video call', apps: BOTH, auth: 'signed-in' },
-  { id: 'quote', contentGlobal: 'quote-detail', path: '/quotes/[id]', status: 'planned', surfaces: ['stack'], label: 'Quote', apps: BOTH, roles: ['customer', ...STAFF] },
+  { id: 'consultation', contentGlobal: 'consultation-detail', path: '/consultations/[id]', status: 'planned', surfaces: ['stack'], label: 'Consultation', apps: BOTH, auth: 'signed-in', module: 'consultations' },
+  { id: 'consultation-call', contentGlobal: 'video-call', path: '/consultations/[id]/call', status: 'live', surfaces: ['stack'], label: 'Video call', apps: BOTH, auth: 'signed-in', module: 'consultations' },
+  // Staff register (Square POS through Medusa). Mobile only; it signs staff in with their Medusa account on the screen itself.
+  { id: 'pos', contentGlobal: 'pos-register', path: '/pos', status: 'live', surfaces: ['stack'], label: 'Register', apps: ['mobile'], roles: STAFF },
+  { id: 'quote', contentGlobal: 'quote-detail', path: '/quotes/[id]', status: 'planned', surfaces: ['stack'], label: 'Quote', apps: BOTH, roles: ['customer', ...STAFF], module: 'inbox' },
   { id: 'onboarding', contentGlobal: 'onboarding', path: '/onboarding', status: 'planned', surfaces: ['stack'], label: 'Welcome', apps: BOTH },
   { id: 'content-page', contentGlobal: 'content-page', path: '/[slug]', status: 'planned', surfaces: ['stack'], label: 'Page', apps: BOTH },
 ] as const satisfies readonly NavEntry[];
@@ -162,13 +174,21 @@ export function featureFlags({ production }: { production: boolean }): FeatureFl
 export interface NavContext {
   readonly app: AppTarget;
   readonly flags: FeatureFlags;
+  /** The deployment business's enabled optional modules (`resolveBusinessProfile(...).modules`). */
+  readonly modules: readonly BusinessModule[];
   /** `null` when signed out. */
   readonly session: { readonly roles: readonly Role[] } | null;
+}
+
+/** Whether the business runs the module an entry belongs to; core entries always are. */
+export function entryEnabled(entry: NavEntry, modules: readonly BusinessModule[]): boolean {
+  return entry.module === undefined || modules.includes(entry.module);
 }
 
 function entryVisible(entry: NavEntry, context: NavContext): boolean {
   if (entry.status !== 'live') return false;
   if (!entry.apps.includes(context.app)) return false;
+  if (!entryEnabled(entry, context.modules)) return false;
   if (entry.flag && !context.flags[entry.flag]) return false;
   if (entry.auth === 'signed-in' && !context.session) return false;
   if (entry.auth === 'signed-out' && context.session) return false;
@@ -240,7 +260,11 @@ export function registryProblems(registry: readonly NavEntry[] = NAV_REGISTRY): 
     if (entry.surfaces.includes('stack') && entry.surfaces.length > 1) problems.push(`${entry.id}: a stack screen is on no other surface`);
   }
   for (const entry of registry) {
+    // A business module is fixed for a build, so a module tab is still static.
     if (entry.surfaces.includes('tab') && (entry.auth || entry.roles || entry.flag)) problems.push(`${entry.id}: a tab entry cannot be gated; native tabs are static`);
+    // Denying a module's screen denies the stack under it, so a child cannot belong to another module.
+    const parent = registry.find((other) => other !== entry && other.module && entry.path.startsWith(`${other.path}/`));
+    if (parent && entry.module !== parent.module) problems.push(`${entry.id}: nested under ${parent.id}, so it must belong to module ${parent.module}`);
   }
   const tabs = registry.filter((entry) => entry.surfaces.includes('tab'));
   if (tabs.length > MAX_TABS) problems.push(`${tabs.length} tab entries; native tabs allow ${MAX_TABS}`);
@@ -253,18 +277,26 @@ export function registryProblems(registry: readonly NavEntry[] = NAV_REGISTRY): 
  */
 const NATIVE_PUSHED_STACKS = ['account', 'inbox', 'showroom'] as const;
 
+export interface NativeStackScreen {
+  /** Route name relative to the stack layout. */
+  readonly name: string;
+  readonly title: string;
+  /** False when the business has the screen's module off; the layout must guard the screen so no link reaches it. */
+  readonly enabled: boolean;
+}
+
 /** Child screens a native stack layout registers by its relative name. */
-export function nestedStackScreens(stackId: NavEntryId, app: AppTarget = 'mobile'): readonly { readonly name: string; readonly title: string }[] {
+export function nestedStackScreens(stackId: NavEntryId, modules: readonly BusinessModule[], app: AppTarget = 'mobile'): readonly NativeStackScreen[] {
   const stack = NAV_REGISTRY.find((e) => e.id === stackId);
   if (!stack) return [];
   const prefix = `${stack.path}/`;
   return NAV_REGISTRY.filter(
     (e) => e.status === 'live' && e.path.startsWith(prefix) && (e.surfaces as readonly NavSurface[]).includes('stack') && (e.apps as readonly AppTarget[]).includes(app),
-  ).map((e) => ({ name: e.path.slice(prefix.length), title: e.label }));
+  ).map((e) => ({ name: e.path.slice(prefix.length), title: e.label, enabled: entryEnabled(e, modules) }));
 }
 
 /** Root stack screens exclude tab routes and children handled by nested layouts. */
-export function nativeRootScreens(): readonly { readonly name: string; readonly title: string; readonly headerShown: boolean }[] {
+export function nativeRootScreens(modules: readonly BusinessModule[]): readonly (NativeStackScreen & { readonly headerShown: boolean })[] {
   const rootEntries = NAV_REGISTRY.filter((entry) => {
     if (entry.status !== 'live' || !(entry.apps as readonly AppTarget[]).includes('mobile')) return false;
     if ((entry.surfaces as readonly NavSurface[]).includes('tab')) return false;
@@ -278,7 +310,19 @@ export function nativeRootScreens(): readonly { readonly name: string; readonly 
     name: entry.path === '/' ? 'index' : entry.path.slice(1),
     title: entry.label,
     headerShown: !(NATIVE_PUSHED_STACKS as readonly NavEntryId[]).includes(entry.id),
+    enabled: entryEnabled(entry, modules),
   }));
+}
+
+/**
+ * Native tab routes with whether this business shows them. The tabs layout
+ * declares every one, marking the disabled ones `hidden`, which Expo Router
+ * documents as unreachable by any navigation.
+ */
+export function nativeTabRoutes(modules: readonly BusinessModule[]): readonly { readonly entry: NavEntry; readonly enabled: boolean }[] {
+  return NAV_REGISTRY.filter(
+    (entry) => entry.status === 'live' && (entry.surfaces as readonly NavSurface[]).includes('tab') && (entry.apps as readonly AppTarget[]).includes('mobile'),
+  ).map((entry) => ({ entry, enabled: entryEnabled(entry, modules) }));
 }
 
 /** The route path of a registry entry, for links that name their target by id. */

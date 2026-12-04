@@ -13,10 +13,14 @@ module.exports = {
   setupFiles: ["./integration-tests/setup.js"],
   // integration:infra is its own run (`pnpm test:infra`): it starts real
   // Medusa processes, so it never shares a jest process with the in-process suites.
+  // integration:sandbox calls the real Square Sandbox and runs only from
+  // scripts/ticketing-sandbox-acceptance.sh, which supplies the credentials.
   testMatch:
     process.env.TEST_TYPE === "unit"
       ? ["**/src/**/__tests__/*.unit.spec.[jt]s"]
       : process.env.TEST_TYPE === "integration:infra"
         ? ["**/integration-tests/infra/*.spec.[jt]s"]
-        : ["**/src/**/__tests__/*.unit.spec.[jt]s", "**/integration-tests/http/*.spec.[jt]s"],
+        : process.env.TEST_TYPE === "integration:sandbox"
+          ? ["**/integration-tests/sandbox/*.spec.[jt]s"]
+          : ["**/src/**/__tests__/*.unit.spec.[jt]s", "**/integration-tests/http/*.spec.[jt]s"],
 }

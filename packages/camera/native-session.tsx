@@ -37,7 +37,7 @@ import { dispatchLab, useCameraLabStore } from './lab-store';
 
 // Stored as .bin: apps/mobile/metro.config.js already registers `bin` as an
 // asset extension. Byte-identical to the upstream .tflite (see assets/MODEL.md).
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- a Metro asset reference, which resolves to a numeric module id
 const MODEL_ASSET: number = require('./assets/efficientdet_lite0.bin');
 
 interface DetectorResources {

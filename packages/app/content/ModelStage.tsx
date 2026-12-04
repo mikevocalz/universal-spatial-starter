@@ -8,6 +8,7 @@ import type { ViroLightingValues } from '../lighting/model';
 import type { ApprovedModel } from './model';
 import { contentCopy } from './copy';
 import { useProductRouteHandle } from './product-route';
+import { useBusinessModule } from '../business/modules-context';
 
 // The Viro renderer is large, so it loads only when a screen has an approved
 // model to show: a page or product without one never downloads it.
@@ -20,15 +21,17 @@ const ProductModelStage = lazy(() => import('@acme/spatial/product-model').then(
  */
 export function ModelStage({ model, title, lighting = null }: { model: ApprovedModel; title: string; lighting?: ViroLightingValues | null }) {
   const handle = useProductRouteHandle();
+  const configurator = useBusinessModule('configurator');
+  const ar = useBusinessModule('ar');
   return (
     <View className="gap-3">
       <Suspense fallback={<SceneFrame aria-busy />}>
         <ProductModelStage model={model} label={contentCopy.modelLabel(title)} unavailable={contentCopy.modelUnavailable} lighting={lighting} />
       </Suspense>
-      {handle ? (
+      {handle && (configurator || (ar && Platform.OS !== 'web')) ? (
         <View className="flex-row flex-wrap gap-3">
-          <LinkButton variant="outline" href={`/products/${handle}/configure`} title={contentCopy.configure} />
-          {Platform.OS !== 'web' ? (
+          {configurator ? <LinkButton variant="outline" href={`/products/${handle}/configure`} title={contentCopy.configure} /> : null}
+          {ar && Platform.OS !== 'web' ? (
             <LinkButton variant="outline" href={`/products/${handle}/ar`} title={contentCopy.viewInRoom} />
           ) : null}
         </View>

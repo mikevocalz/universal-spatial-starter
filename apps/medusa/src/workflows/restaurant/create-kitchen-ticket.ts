@@ -3,7 +3,7 @@ import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@med
 
 import { readRestaurantContext, restaurant, restaurantEnabled } from "../../restaurant"
 import { readMenuLine } from "../../modules/restaurant/menu"
-import type { Location, MenuItemRow, Ticket } from "../../modules/restaurant/service"
+import { type Location, type MenuItemRow, type Ticket, toLocation } from "../../modules/restaurant/service"
 
 export type CreateKitchenTicketInput = { order_id: string; now?: Date }
 
@@ -33,7 +33,7 @@ export const createKitchenTicketStep = createStep(
     const none: Created = { ticket: null, created: false, stock_location_id: null, item_ids: [] }
     if (!restaurantEnabled()) return new StepResponse(none, undefined as string | undefined)
     const service = restaurant(container)
-    const [existing] = (await service.listKitchenTickets({ order_id: input.order_id })) as unknown as Ticket[]
+    const [existing] = (await service.listKitchenTickets({ order_id: input.order_id }))
     if (existing) return new StepResponse({ ...none, ticket: existing }, undefined as string | undefined)
 
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
@@ -45,11 +45,11 @@ export const createKitchenTicketStep = createStep(
     const order = data[0] as OrderRow | undefined
     const context = readRestaurantContext(order?.metadata)
     if (!order || !context || order.status === "canceled") return new StepResponse(none, undefined as string | undefined)
-    const [location] = (await service.listRestaurantLocations({ id: context.location_id })) as unknown as Location[]
+    const [location] = (await service.listRestaurantLocations({ id: context.location_id })).map(toLocation)
     if (!location) return new StepResponse(none, undefined as string | undefined)
 
     const items = (order.items ?? []).filter((i): i is NonNullable<typeof i> => Boolean(i))
-    const menu = (await service.listMenuItems({ product_id: items.map((i) => i.product_id ?? "").filter(Boolean) })) as unknown as MenuItemRow[]
+    const menu = (await service.listMenuItems({ product_id: items.map((i) => i.product_id ?? "").filter(Boolean) }))
     const prep = Math.max(location.default_prep_minutes, ...menu.map((m) => m.prep_minutes ?? location.default_prep_minutes))
     const now = input.now ?? new Date()
 
@@ -66,10 +66,10 @@ export const createKitchenTicketStep = createStep(
         received_at: now,
         promised_at: new Date(now.getTime() + prep * 60_000),
         handoff_detail: context.handoff_detail ?? null,
-      })) as unknown as Ticket
+      }))
     } catch (error) {
       if (!isUniqueViolation(error)) throw error
-      const [winner] = (await service.listKitchenTickets({ order_id: input.order_id })) as unknown as Ticket[]
+      const [winner] = (await service.listKitchenTickets({ order_id: input.order_id }))
       return new StepResponse({ ...none, ticket: winner ?? null }, undefined as string | undefined)
     }
     await service.createKitchenTicketItems(
@@ -97,7 +97,7 @@ export const createKitchenTicketStep = createStep(
     const service = restaurant(container)
     const items = await service.ticketItems([ticketId])
     if (items.length) await service.deleteKitchenTicketItems(items.map((i) => i.id))
-    const events = (await service.listKitchenTicketEvents({ ticket_id: ticketId })) as unknown as { id: string }[]
+    const events = (await service.listKitchenTicketEvents({ ticket_id: ticketId }))
     if (events.length) await service.deleteKitchenTicketEvents(events.map((e) => e.id))
     await service.deleteKitchenTickets([ticketId])
   },

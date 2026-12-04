@@ -3,6 +3,7 @@ import { Stack, useRouter, type Href } from 'expo-router';
 import { navigationCopy } from '@acme/app/copy/navigation';
 import { isNavSymbolName } from '@acme/app/navigation/nav-symbols';
 import { featureFlags, nativeToolbarActions, type NativeToolbarScreen } from '@acme/app/navigation/registry';
+import { APP_BUSINESS } from '@acme/app/business/app-profile';
 import { useShellStore } from '@acme/app/navigation/shell-store';
 import { useNativeShellSurfaces } from '@acme/app/screens/shell/NativeShell';
 import { materialToolbarSource } from './material-symbols';
@@ -24,6 +25,7 @@ function ContextActions({ screen }: { screen: NativeToolbarScreen }) {
   const actions = nativeToolbarActions(screen, {
     flags: FLAGS,
     session: signedIn ? { roles: [] } : null,
+    modules: APP_BUSINESS.modules,
   }).map((entry) => {
     if (!isNavSymbolName(entry.icon)) throw new Error(`${entry.id}: icon ${entry.icon} has no platform symbol`);
     return { entry, symbol: CHECKED_NAV_SYMBOLS[entry.icon] };

@@ -15,6 +15,13 @@ export type SquareConnection = {
   token: SquareToken | null;
 };
 export type RevocationEvent = { eventId: string; merchantId: string; createdAt: Date };
+/** Aggregate counts only: no organization, merchant or credential values. */
+export type SquareStoreHealth = {
+  active: number; disconnected: number; revoked: number;
+  refreshDue: number; renewalOverdue: number; expired: number; pendingGrants: number;
+  lastRevocationReceivedAt: Date | null;
+};
+export type SquareHealthWindow = { now: Date; refreshedBefore: Date; expiresBefore: Date; overdueBefore: Date };
 
 /** Each store instance is bound to one Square application and environment.
  * Consume is atomic, grant scopes immutable; save and mutate serialize against
@@ -36,4 +43,15 @@ export interface SquareConnectionStore {
   listDue(now: Date, refreshedBefore: Date, expiresBefore: Date, limit: number, afterOrganizationId?: string): Promise<string[]>;
   recordRevocation(event: RevocationEvent): Promise<boolean>;
   purgeExpiredGrants(now: Date): Promise<void>;
+  /** Optional aggregate read for operator monitoring. */
+  health?(window: SquareHealthWindow): Promise<SquareStoreHealth>;
+  /** Optional: remember the last failed renewal for an organization's health view. */
+  recordRefreshFailure?(organizationId: string, at: Date): Promise<void>;
+  /** Optional: remember the last webhook delivery whose signature verified. */
+  recordWebhookDelivery?(at: Date): Promise<void>;
+  /** Optional: monitoring timestamps for one organization. */
+  signals?(organizationId: string): Promise<SquareOrganizationSignals>;
 }
+export type SquareOrganizationSignals = {
+  lastRefreshFailureAt: Date | null; lastVerifiedDeliveryAt: Date | null; lastRevocationAt: Date | null;
+};

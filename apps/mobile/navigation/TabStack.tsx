@@ -1,16 +1,18 @@
 import { useColorScheme } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { HeaderBackButton } from 'expo-router/react-navigation';
-import { entryPath } from '@acme/app/navigation/registry';
+import { entryPath, type NativeStackScreen } from '@acme/app/navigation/registry';
 import { semantic } from '@acme/theme';
 
 /**
  * Each tab root (and compound drawer destination) owns a native stack.
  * Tab stacks survive tab switches, folding and rotation. The title is the screen's
  * copy title; header items come from `ShellHeader` in the root page.
- * `screens` are the tab's pushed screens from the registry (`nestedStackScreens`).
+ * `screens` are the tab's pushed screens from the registry (`nestedStackScreens`);
+ * one whose business module is off sits behind a closed `Stack.Protected`, so
+ * a deep link cannot open it.
  */
-export function TabStack({ title, parentBack = false, screens = [] }: { title: string; parentBack?: boolean; screens?: readonly { readonly name: string; readonly title: string }[] }) {
+export function TabStack({ title, parentBack = false, screens = [] }: { title: string; parentBack?: boolean; screens?: readonly NativeStackScreen[] }) {
   const router = useRouter();
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   return (
@@ -27,7 +29,9 @@ export function TabStack({ title, parentBack = false, screens = [] }: { title: s
         } : {}),
       }} />
       {screens.map((screen) => (
-        <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title }} />
+        <Stack.Protected key={screen.name} guard={screen.enabled}>
+          <Stack.Screen name={screen.name} options={{ title: screen.title }} />
+        </Stack.Protected>
       ))}
     </Stack>
   );

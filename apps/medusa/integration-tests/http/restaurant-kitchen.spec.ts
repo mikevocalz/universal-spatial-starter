@@ -1,4 +1,4 @@
-// Restaurant ordering and the kitchen display (#130) against a real Medusa on
+// Restaurant ordering and the kitchen display against a real Medusa on
 // a throwaway Postgres database: menu items with required and optional
 // modifiers priced exactly, stock at the chosen kitchen, one kitchen ticket
 // per order, staff transitions with versions and retries, two kitchens,
@@ -12,13 +12,13 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 
 import { setKitchenNotifier, type KitchenNotification } from "../../src/modules/restaurant/notifications"
-import type { Ticket, TicketEvent } from "../../src/modules/restaurant/service"
+import { NOTIFICATION_TABLE, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { restaurant } from "../../src/restaurant"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { flushKitchenNotifications } from "../../src/workflows/restaurant/kitchen-notifications"
 import { createKitchenTicketWorkflow } from "../../src/workflows/restaurant/create-kitchen-ticket"
-import { address, adminSession, refused, type Api, type Headers } from "../helpers"
+import { address, adminSession, eventQueueDrained, refused, type Api, type Headers } from "../helpers"
 
 jest.setTimeout(240 * 1000)
 
@@ -135,7 +135,7 @@ medusaIntegrationTestRunner({
 
     async function ticketFor(orderId: string): Promise<Ticket> {
       for (let i = 0; i < 80; i++) {
-        const [ticket] = (await restaurant(container).listKitchenTickets({ order_id: orderId })) as unknown as Ticket[]
+        const [ticket] = (await restaurant(container).listKitchenTickets({ order_id: orderId }))
         if (ticket) return ticket
         await new Promise((r) => setTimeout(r, 250))
       }
@@ -335,7 +335,7 @@ medusaIntegrationTestRunner({
         expect(first.replayed).toBe(false)
         expect(retry.replayed).toBe(true)
         expect(retry.ticket.version).toBe(first.ticket.version)
-        const events = (await restaurant(container).listKitchenTicketEvents({ ticket_id: ticket.id })) as unknown as TicketEvent[]
+        const events = (await restaurant(container).listKitchenTicketEvents({ ticket_id: ticket.id }))
         expect(events.filter((e) => e.action === "accept")).toHaveLength(1)
         expect(sent.filter((n) => n.event === "order_accepted")).toHaveLength(1)
       })
@@ -368,6 +368,45 @@ medusaIntegrationTestRunner({
         expect((await refused(api.get(`/admin/kitchen/locations/${uptown}/tickets`, downtownStaff))).status).toBe(404)
         expect((await refused(api.post(`/admin/kitchen/tickets/${up.ticket.id}/transitions`, { action: "accept", expected_version: 0 }, downtownStaff))).status).toBe(404)
         expect((await api.get("/admin/restaurant/locations", downtownStaff)).data.locations.map((l: { id: string }) => l.id)).toEqual([downtown])
+      })
+    })
+
+    describe("business notification outbox", () => {
+      const register = () => setKitchenNotifier({ notify: async (n) => (accepting ? (sent.push(n), true) : false) })
+      beforeEach(() => {
+        setKitchenNotifier(null)
+        process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED = "true"
+      })
+      afterEach(() => {
+        delete process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED
+        register()
+      })
+
+      const outbox = async (orderId: string) => {
+        const db = container.resolve<OutboxConnection>("__pg_connection__")
+        const { rows } = await db.raw(
+          `select event, occurrence_id from ${NOTIFICATION_TABLE} where subject_id = ?`,
+          [orderId],
+        )
+        return rows.map((r) => `${String(r.event)}:${String(r.occurrence_id) === orderId ? "order" : "stage"}`)
+      }
+
+      it("enqueues a pickup order's kitchen notifications once, without repeating order accepted or ready", async () => {
+        const { order, ticket } = await placed([{ variant_id: lemonade }])
+        await walk(ticket.id, ["accept", "start", "ready", "handoff"])
+        await eventQueueDrained(container)
+        expect((await outbox(order.id)).sort()).toEqual(["delivered:stage", "order_accepted:order", "ready_for_pickup:stage"].sort())
+        // Everything handed over: a later flush finds nothing pending.
+        expect(await flushKitchenNotifications(container)).toBe(0)
+      })
+
+      it("enqueues on its way once for a delivery order", async () => {
+        const { order, ticket } = await placed([{ variant_id: lemonade }], { location_id: uptown, fulfillment_mode: "delivery" })
+        await walk(ticket.id, ["accept", "start", "ready", "handoff"])
+        await eventQueueDrained(container)
+        const rows = await outbox(order.id)
+        expect(rows.filter((r) => r.startsWith("order_accepted"))).toEqual(["order_accepted:order"])
+        expect(rows.filter((r) => r.startsWith("out_for_delivery"))).toEqual(["out_for_delivery:stage"])
       })
     })
 
@@ -440,7 +479,7 @@ medusaIntegrationTestRunner({
         await api.post(`/admin/orders/${order.id}/cancel`, {}, admin)
         let status = ""
         for (let i = 0; i < 40 && status !== "cancelled"; i++) {
-          status = ((await restaurant(container).listKitchenTickets({ id: ticket.id })) as unknown as Ticket[])[0]!.status
+          status = ((await restaurant(container).listKitchenTickets({ id: ticket.id }))[0]!.status
           if (status !== "cancelled") await new Promise((r) => setTimeout(r, 250))
         }
         expect(status).toBe("cancelled")

@@ -47,6 +47,7 @@ test('mounted Square host: isolated PostgreSQL grants, session authority, raw we
         SQUARE_WEBHOOK_NOTIFICATION_URL: origin + '/payload-api/square/webhook',
         SQUARE_WEBHOOK_SIGNATURE_KEY: 'fixture-webhook-key',
         SQUARE_REFRESH_SECRET: 'fixture-scheduler-secret-000000000000',
+        SQUARE_SERVICE_SECRET: 'fixture-service-secret-0000000000000',
         SQUARE_TOKEN_ACTIVE_KEY_ID: 'v1',
         SQUARE_TOKEN_KEYS: JSON.stringify({ v1: Buffer.alloc(32, 8).toString('base64') }),
         SQUARE_ALLOWED_SCOPES: 'ITEMS_READ,MERCHANT_PROFILE_READ',

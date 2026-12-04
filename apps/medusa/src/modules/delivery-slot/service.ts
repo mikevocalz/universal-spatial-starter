@@ -28,13 +28,13 @@ class DeliverySlotModuleService extends MedusaService({ DeliveryZone, DeliveryWi
   }
 
   async listWindows(zoneId: string): Promise<Window[]> {
-    const windows = (await this.listDeliveryWindows({ zone_id: zoneId })) as unknown as Window[]
+    const windows = await this.listDeliveryWindows({ zone_id: zoneId })
     return windows.sort((a, b) => a.start_hour - b.start_hour)
   }
 
   async bookingsFor(windowIds: string[], dates: string[]): Promise<Booking[]> {
     if (!windowIds.length || !dates.length) return []
-    return (await this.listDeliveryBookings({ window_id: windowIds, slot_date: dates, status: ["held", "confirmed"] })) as unknown as Booking[]
+    return await this.listDeliveryBookings({ window_id: windowIds, slot_date: dates, status: ["held", "confirmed"] })
   }
 
   /** Every bookable slot for a postcode, with what is left of its capacity. A slot the cart already holds counts as open to it. */
@@ -61,7 +61,7 @@ class DeliverySlotModuleService extends MedusaService({ DeliveryZone, DeliveryWi
 
   /** The cart's held or confirmed booking, if any. */
   async activeBookingForCart(cartId: string): Promise<Booking | null> {
-    const [booking] = (await this.listDeliveryBookings({ cart_id: cartId, status: ["held", "confirmed"] }, { order: { created_at: "DESC" } })) as unknown as Booking[]
+    const [booking] = await this.listDeliveryBookings({ cart_id: cartId, status: ["held", "confirmed"] }, { order: { created_at: "DESC" } })
     return booking ?? null
   }
 }

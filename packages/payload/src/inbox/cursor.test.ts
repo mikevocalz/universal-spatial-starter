@@ -44,8 +44,8 @@ test('Postgres returns every same-millisecond message across both page boundarie
   const payload = await getPayload({ config });
   try {
     await payload.db.migrate({ migrations: migrations as never });
-    const db = payload.db as unknown as { drizzle: { execute(query: unknown): Promise<{ rows: { id: number }[] }> } };
-    const [thread] = (await db.drizzle.execute(sql`
+    const db = payload.db;
+    const [thread] = (await db.drizzle.execute<{ id: number }>(sql`
       WITH person AS (
         INSERT INTO "payload"."users" ("name", "email")
         VALUES ('Cursor Test', ${`cursor-${globalThis.crypto.randomUUID()}@example.invalid`}) RETURNING id

@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["SquareMobilePaymentsModule"],
+    "appDelegateSubscribers": ["SquareMobilePaymentsAppDelegate"]
+  },
+  "android": {
+    "modules": ["dev.spatialstarter.squaremobilepayments.SquareMobilePaymentsModule"]
+  }
+}

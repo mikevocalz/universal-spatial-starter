@@ -16,7 +16,7 @@ import {
 import { notFound, restaurant, withTicketLock } from "../../restaurant"
 import { canRejectItems, isTicketAction, nextStatus, notificationFor, STATUS_TIMESTAMP, type TicketAction, type TicketStatus } from "../../modules/restaurant/kitchen-state"
 import { cleanNote, fromMinor, toMinor } from "../../modules/restaurant/menu"
-import type { Location, Ticket, TicketEvent, TicketItem } from "../../modules/restaurant/service"
+import { type Location, type Ticket, type TicketEvent, type TicketItem, toLocation } from "../../modules/restaurant/service"
 import { flushKitchenNotifications } from "./kitchen-notifications"
 
 export type KitchenAction = TicketAction | "reject_items"
@@ -65,6 +65,8 @@ type OrderFacts = {
   } | null)[] | null
 }
 
+type HandoverFulfillment = { id: string; delivered_at?: Date | string | null; shipped_at?: Date | string | null }
+
 async function orderFacts(container: MedusaContainer, orderId: string): Promise<OrderFacts> {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = await query.graph({
@@ -100,8 +102,9 @@ async function cancelOrder(container: MedusaContainer, ticket: Ticket, actor?: s
 /** Fulfils the order's remaining items from the kitchen's stock location: delivered for pickup modes, shipped for delivery. */
 async function handOver(container: MedusaContainer, ticket: Ticket, items: TicketItem[], location: Location, actor?: string): Promise<void> {
   const order = await orderFacts(container, ticket.order_id)
-  let fulfillment = (order.fulfillments ?? []).find((f) => f && !f.canceled_at && f.metadata?.kitchen_ticket_id === ticket.id) ?? undefined
   const lines = items.filter((i) => i.status === "active").map((i) => ({ id: i.line_item_id, quantity: i.quantity }))
+  let fulfillment: HandoverFulfillment | undefined =
+    (order.fulfillments ?? []).find((f) => f && !f.canceled_at && f.metadata?.kitchen_ticket_id === ticket.id) ?? undefined
   if (!fulfillment) {
     if (!lines.length) return
     const { result } = await createOrderFulfillmentWorkflow(container).run({
@@ -111,18 +114,20 @@ async function handOver(container: MedusaContainer, ticket: Ticket, items: Ticke
         location_id: location.stock_location_id,
         ...(actor ? { created_by: actor } : {}),
         metadata: { kitchen_ticket_id: ticket.id },
+        // The kitchen sends its own ready and on-its-way notifications (kitchen-notifications.ts).
+        no_notification: true,
       },
     })
-    fulfillment = result as unknown as NonNullable<typeof fulfillment>
+    fulfillment = result
   }
   if (ticket.fulfillment_mode === "delivery") {
-    if (fulfillment!.shipped_at) return
+    if (fulfillment.shipped_at) return
     await createOrderShipmentWorkflow(container).run({
-      input: { order_id: ticket.order_id, fulfillment_id: fulfillment!.id, items: lines, ...(actor ? { created_by: actor } : {}) },
+      input: { order_id: ticket.order_id, fulfillment_id: fulfillment.id, items: lines, no_notification: true, ...(actor ? { created_by: actor } : {}) },
     })
   } else {
-    if (fulfillment!.delivered_at) return
-    await markOrderFulfillmentAsDeliveredWorkflow(container).run({ input: { orderId: ticket.order_id, fulfillmentId: fulfillment!.id } })
+    if (fulfillment.delivered_at) return
+    await markOrderFulfillmentAsDeliveredWorkflow(container).run({ input: { orderId: ticket.order_id, fulfillmentId: fulfillment.id } })
   }
 }
 
@@ -168,16 +173,16 @@ export async function transitionKitchenTicket(container: MedusaContainer, input:
   checkInput(input)
   const service = restaurant(container)
   const result = await withTicketLock(container, input.ticket_id, async () => {
-    const [ticket] = (await service.listKitchenTickets({ id: input.ticket_id })) as unknown as Ticket[]
+    const [ticket] = (await service.listKitchenTickets({ id: input.ticket_id }))
     if (!ticket) throw notFound("Ticket not found")
     if (input.request_id) {
-      const [done] = (await service.listKitchenTicketEvents({ ticket_id: ticket.id, request_id: input.request_id })) as unknown as TicketEvent[]
+      const [done] = (await service.listKitchenTicketEvents({ ticket_id: ticket.id, request_id: input.request_id }))
       if (done) return { ticket, replayed: true }
     }
     if (ticket.version !== input.expected_version) {
       throw new MedusaError(MedusaError.Types.CONFLICT, "This order changed on another screen. Refresh to see the latest.")
     }
-    const [location] = (await service.listRestaurantLocations({ id: ticket.location_id })) as unknown as Location[]
+    const [location] = (await service.listRestaurantLocations({ id: ticket.location_id })).map(toLocation)
     if (!location) throw notFound("Location not found")
     const items = await service.ticketItems([ticket.id])
     const reason = input.reason === undefined ? undefined : cleanNote(input.reason)
@@ -211,7 +216,7 @@ export async function transitionKitchenTicket(container: MedusaContainer, input:
       changes[STATUS_TIMESTAMP[to]] = now
       if (to === "rejected" || to === "cancelled") changes.reason = reason ?? null
     }
-    const updated = (await service.updateKitchenTickets(changes)) as unknown as Ticket
+    const updated = (await service.updateKitchenTickets(changes))
     const notify = to !== ticket.status ? notificationFor(to, ticket.fulfillment_mode) : undefined
     await service.createKitchenTicketEvents({
       ticket_id: ticket.id,

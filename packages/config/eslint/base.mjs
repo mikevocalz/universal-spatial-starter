@@ -9,7 +9,7 @@ export function baseConfig(extraBoundaryPatterns = []) {
     expoConfig,
     boundaries(extraBoundaryPatterns),
     {
-      // §4: query keys come from <domain>.keys.ts factories, never inline
+      // Query keys come from <domain>.keys.ts factories so a fetch and its invalidation use the same key.
       files: ['**/*.ts', '**/*.tsx'],
       ignores: ['**/*.keys.ts'],
       rules: {

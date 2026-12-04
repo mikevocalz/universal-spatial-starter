@@ -6,6 +6,8 @@ import { AnalyticsRoot } from "@acme/analytics/client/expo";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
+import { APP_BUSINESS } from "@acme/app/business/app-profile";
+import { BusinessModulesProvider } from "@acme/app/business/modules-context";
 import { nativeRootScreens } from "@acme/app/navigation/registry";
 import { NativeShell } from "@acme/app/screens/shell/NativeShell";
 import { SafeAreaProvider } from "@acme/app/providers/safe-area";
@@ -27,7 +29,8 @@ const GestureRoot = withUniwind(GestureHandlerRootView);
 /** The tabs sit under every other screen, so a deep link to a pushed screen still has a way back. */
 export const unstable_settings = { initialRouteName: "(tabs)" };
 
-const PUSHED = nativeRootScreens();
+/** Pushed screens; those of a module this business has off stay behind a closed guard. */
+const PUSHED = nativeRootScreens(APP_BUSINESS.modules);
 
 /**
  * Shown in place of a route that threw while rendering. Sentry's wrapper
@@ -57,14 +60,18 @@ function RootLayout() {
       <KeyboardProvider>
         <SafeAreaProvider>
           <MembershipProvider>
+            <BusinessModulesProvider modules={APP_BUSINESS.modules}>
             <NativeShell>
               <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 {PUSHED.map((screen) => (
-                  <Stack.Screen key={screen.name} name={screen.name} options={{ title: screen.title, headerShown: screen.headerShown }} />
+                  <Stack.Protected key={screen.name} guard={screen.enabled}>
+                    <Stack.Screen name={screen.name} options={{ title: screen.title, headerShown: screen.headerShown }} />
+                  </Stack.Protected>
                 ))}
               </Stack>
             </NativeShell>
+            </BusinessModulesProvider>
           </MembershipProvider>
         </SafeAreaProvider>
       </KeyboardProvider>

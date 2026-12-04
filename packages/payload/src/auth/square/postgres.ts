@@ -90,7 +90,7 @@ export function createSquarePostgresStore(
     }
     await tx.query(
       'INSERT INTO square_merchant_connection (namespace, organization_id, merchant_id, state, encrypted_token, scopes, authorized_at, refreshed_at, expires_at, consent_intent_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ' +
-      'ON CONFLICT (namespace, organization_id) DO UPDATE SET merchant_id=EXCLUDED.merchant_id, state=EXCLUDED.state, encrypted_token=EXCLUDED.encrypted_token, scopes=EXCLUDED.scopes, authorized_at=EXCLUDED.authorized_at, refreshed_at=EXCLUDED.refreshed_at, expires_at=EXCLUDED.expires_at, consent_intent_at=EXCLUDED.consent_intent_at',
+      'ON CONFLICT (namespace, organization_id) DO UPDATE SET merchant_id=EXCLUDED.merchant_id, state=EXCLUDED.state, encrypted_token=EXCLUDED.encrypted_token, scopes=EXCLUDED.scopes, authorized_at=EXCLUDED.authorized_at, refreshed_at=EXCLUDED.refreshed_at, expires_at=EXCLUDED.expires_at, consent_intent_at=EXCLUDED.consent_intent_at, last_refresh_failure_at=NULL',
       [namespace, value.organizationId, value.merchantId, value.state, encrypted, value.scopes, value.authorizedAt, value.refreshedAt, value.expiresAt, consentIntentAt],
     );
   }
@@ -199,6 +199,46 @@ export function createSquarePostgresStore(
         );
         return true;
       });
+    },
+    async health(window) {
+      const counts = await database.query(
+        "SELECT count(*) FILTER (WHERE state='active')::int AS active, count(*) FILTER (WHERE state='disconnected')::int AS disconnected, " +
+        "count(*) FILTER (WHERE state='revoked')::int AS revoked, " +
+        "count(*) FILTER (WHERE state='active' AND (refreshed_at <= $2 OR expires_at <= $3))::int AS refresh_due, " +
+        "count(*) FILTER (WHERE state='active' AND refreshed_at <= $4)::int AS renewal_overdue, " +
+        "count(*) FILTER (WHERE state='active' AND expires_at <= $5)::int AS expired, " +
+        '(SELECT count(*)::int FROM square_oauth_grant WHERE namespace=$1 AND expires_at > $5) AS pending_grants, ' +
+        '(SELECT max(received_at) FROM square_revocation_event WHERE namespace=$1) AS last_revocation_received_at ' +
+        'FROM square_merchant_connection WHERE namespace=$1',
+        [namespace, window.refreshedBefore, window.expiresBefore, window.overdueBefore, window.now],
+      );
+      const count = z.number().int().nonnegative();
+      const row = z.object({ active: count, disconnected: count, revoked: count, refresh_due: count, renewal_overdue: count,
+        expired: count, pending_grants: count, last_revocation_received_at: date.nullable() }).parse(counts.rows[0]);
+      return { active: row.active, disconnected: row.disconnected, revoked: row.revoked, refreshDue: row.refresh_due,
+        renewalOverdue: row.renewal_overdue, expired: row.expired, pendingGrants: row.pending_grants,
+        lastRevocationReceivedAt: row.last_revocation_received_at };
+    },
+    async recordRefreshFailure(organizationId, at) {
+      await database.query('UPDATE square_merchant_connection SET last_refresh_failure_at=$3 WHERE namespace=$1 AND organization_id=$2',
+        [namespace, organizationId, at]);
+    },
+    async recordWebhookDelivery(at) {
+      await database.query('INSERT INTO square_webhook_delivery (namespace,last_verified_at) VALUES ($1,$2) ' +
+        'ON CONFLICT (namespace) DO UPDATE SET last_verified_at=GREATEST(square_webhook_delivery.last_verified_at, EXCLUDED.last_verified_at)',
+        [namespace, at]);
+    },
+    async signals(organizationId) {
+      const result = await database.query(
+        'SELECT (SELECT last_refresh_failure_at FROM square_merchant_connection WHERE namespace=$1 AND organization_id=$2) AS last_refresh_failure_at, ' +
+        '(SELECT last_verified_at FROM square_webhook_delivery WHERE namespace=$1) AS last_verified_delivery_at, ' +
+        '(SELECT max(e.created_at) FROM square_revocation_event e JOIN square_merchant_connection c ON c.namespace=e.namespace AND c.merchant_id=e.merchant_id ' +
+        'WHERE c.namespace=$1 AND c.organization_id=$2) AS last_revocation_at',
+        [namespace, organizationId],
+      );
+      const row = z.object({ last_refresh_failure_at: date.nullable(), last_verified_delivery_at: date.nullable(), last_revocation_at: date.nullable() })
+        .parse(result.rows[0]);
+      return { lastRefreshFailureAt: row.last_refresh_failure_at, lastVerifiedDeliveryAt: row.last_verified_delivery_at, lastRevocationAt: row.last_revocation_at };
     },
     async purgeExpiredGrants(now) {
       await database.query('DELETE FROM square_oauth_grant WHERE namespace=$1 AND expires_at <= $2', [namespace, now]);

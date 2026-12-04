@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bentoLayout, bentoProblems, type BentoModuleSpec } from './rules.ts';
 
-// B1 exactly as docs/design/STORE-CONTRACT.md §5 lists it, in desktop reading order.
+// B1 exactly as docs/design/STORE-CONTRACT.md lists it, in desktop reading order.
 const B1: readonly BentoModuleSpec[] = [
   { id: 'soft-forms-room', span: { cols: 7, rows: 2 }, dominant: true, compactOrder: 1, action: { label: 'Shop Soft Forms', href: '/collections/soft-forms' } },
   { id: 'material-close-up', span: { cols: 5, rows: 1 }, compactOrder: 2, action: { label: 'See pieces in ivory bouclé', href: '/shop?material=ivory-boucle' } },

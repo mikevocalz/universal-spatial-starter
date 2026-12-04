@@ -63,7 +63,7 @@ export function applyTransfer(
             return ACTIVE.includes(row.status) ? { ...row, status: 'uploading' } : row;
           case 'progress':
             // Bytes at 100% stays `uploading` — `done` is an event, never an
-            // inference from a byte count (doc 29 §4).
+            // inference from a byte count.
             return ACTIVE.includes(row.status)
               ? { ...row, status: 'uploading', bytesSent: event.bytesSent, bytesTotal: event.bytesTotal }
               : row;
@@ -73,7 +73,7 @@ export function applyTransfer(
             return { ...row, status: 'done', bytesSent: row.bytesTotal ?? row.bytesSent, error: null };
           case 'failed':
             // Bytes are KEPT: TUS retains its fingerprint, so retry resumes
-            // from here rather than from zero (doc 30 §4).
+            // from here rather than from zero.
             return { ...row, status: 'failed', error: event.error };
           case 'retried':
             return row.status === 'failed' ? { ...row, status: 'queued', error: null } : row;

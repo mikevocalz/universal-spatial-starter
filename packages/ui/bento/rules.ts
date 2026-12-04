@@ -1,7 +1,7 @@
 /**
- * The bento register (master prompt W1; docs/design/STORE-CONTRACT.md §5) as
- * data checks. `BentoGrid` throws on these in development, and the Payload
- * Bento block (W5) runs the same checks server-side, so this file imports no
+ * The bento register (docs/design/STORE-CONTRACT.md) as data checks.
+ * `BentoGrid` throws on these in development, and the Payload Bento block
+ * runs the same checks server-side, so this file imports no
  * React or React Native.
  *
  * Layout model. Spans sit on a 12-column desktop grid, read in module order
