@@ -584,8 +584,8 @@ export const motion = {
 } as const;
 
 /**
- * Page choreography for the marketing site (GSAP/Kinetrell timelines,
- * docs/design/site/PREMIUM_SITE_MOTION.md). {@linkcode motion} stays the UI
+ * Page choreography for the marketing site (GSAP/Kinetrell timelines).
+ * {@linkcode motion} stays the UI
  * scale; these are the slower section beats. Seconds for durations (GSAP's
  * unit), px for distances, percent of the element's own height for parallax.
  * Each ease carries its GSAP name and the CSS curve that draws the same shape.
