@@ -65,7 +65,7 @@ export function SignInPanel({ baseUrl }: { baseUrl: string }) {
           error={emailTouched && !trimmedEmail ? copy.signIn.emailRequired : undefined}
           disabled={busy}
           keyboardType="email-address"
-          textContentType="username"
+          autoComplete="username"
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="next"
@@ -81,7 +81,7 @@ export function SignInPanel({ baseUrl }: { baseUrl: string }) {
           error={passwordTouched && !password ? copy.signIn.passwordRequired : undefined}
           disabled={busy}
           secureTextEntry
-          textContentType="password"
+          autoComplete="current-password"
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="go"

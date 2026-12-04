@@ -5,6 +5,17 @@ import { usePosSession } from '../pos/session-store';
 import { SignInPanel } from '../pos/SignInPanel';
 import { renderScreen } from './render';
 
+// Jest has no Expo native text view. Keep the real Kit TextField chrome and
+// field props, but give its host input an editable React Native test surface.
+jest.mock('../../../ui/html/native-input.native', () => {
+  const { createElement } = jest.requireActual('react');
+  const { TextInput } = jest.requireActual('react-native');
+  return {
+    NativeInput: (props: Record<string, unknown>) =>
+      createElement(TextInput, { ...props, accessibilityLabel: props['aria-label'] }),
+  };
+});
+
 jest.mock('../pos/session-store', () => {
   const { create } = jest.requireActual('zustand');
   return { usePosSession: create(() => ({ problem: null, signIn: jest.fn() })) };
