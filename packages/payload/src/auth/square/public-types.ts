@@ -21,11 +21,13 @@ export type SquareOrganizationHealth = {
     lastRenewedAt: string | null;
     nextDueAt: string | null;
     status: 'current' | 'due' | 'overdue' | null;
+    /** Last failed renewal since the last successful connect or renewal. */
     lastFailureAt: string | null;
   };
   webhook: {
     configured: boolean;
-    /** Last delivery to this application whose signature verified, any event type. */
+    /** Application-wide (shared by every organization): last delivery whose
+     * signature verified, any event type. A replayed signed body also advances it. */
     lastVerifiedDeliveryAt: string | null;
     /** Last verified revocation for this organization's merchant. */
     lastRevocationAt: string | null;

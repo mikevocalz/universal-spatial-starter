@@ -38,7 +38,7 @@ export function readSquareHostEnv(env: Env): SquareHostConfig | undefined {
   const base = new URL(required('BETTER_AUTH_URL'));
   // Square accepts an http://localhost redirect URL in Sandbox only. This host
   // is Sandbox-only (checked above), so a loopback origin is a local run.
-  const loopback = base.protocol === 'http:' && loopbackHosts.includes(base.hostname);
+  const loopback = env.SQUARE_ENVIRONMENT === 'sandbox' && base.protocol === 'http:' && loopbackHosts.includes(base.hostname);
   if ((base.protocol !== 'https:' && !loopback) || base.username || base.password || base.search || base.hash || base.pathname !== '/') {
     throw new Error('Square host requires an HTTPS Better Auth origin (or http://localhost in Sandbox)');
   }
@@ -103,7 +103,7 @@ export function checkSquareHostEnv(env: Env): SquareConfigCheck[] {
   let base: URL | undefined;
   try {
     const url = new URL(value('BETTER_AUTH_URL') ?? '');
-    const local = url.protocol === 'http:' && loopbackHosts.includes(url.hostname);
+    const local = value('SQUARE_ENVIRONMENT') === 'sandbox' && url.protocol === 'http:' && loopbackHosts.includes(url.hostname);
     if ((url.protocol === 'https:' || local) && !url.username && !url.password && !url.search && !url.hash && url.pathname === '/') base = url;
   } catch { base = undefined; }
   const loopback = base?.protocol === 'http:';

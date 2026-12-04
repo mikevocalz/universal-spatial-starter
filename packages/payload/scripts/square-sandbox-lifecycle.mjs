@@ -24,7 +24,9 @@
 //   SQUARE_ACCEPTANCE_URL               optional, default http://localhost:3000
 //   SQUARE_ACCEPTANCE_EMAIL / _PASSWORD optional existing user; otherwise the
 //                                       run signs up a new user
-//   SQUARE_ACCEPTANCE_CALLBACK_FILE     optional, where to wait for the callback URL
+//   SQUARE_ACCEPTANCE_ALLOW_REMOTE=1    required to target a non-loopback origin or
+//                                       database (the run sends the scheduler secret,
+//                                       a signed webhook and owner-level SQL there)
 //   SQUARE_ACCEPTANCE_WEBHOOK_WAIT_MS   optional, default 120000
 //
 // Consent handoff: Square redirects the browser to
@@ -39,6 +41,7 @@
 //   node packages/payload/scripts/square-sandbox-lifecycle.mjs
 import { execFileSync } from 'node:child_process';
 import { createHmac, randomBytes } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
 import { readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,7 +54,9 @@ const square = auth + '/square';
 const runId = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14) + '-' + randomBytes(3).toString('hex');
 const organizationId = 'square-acceptance';
 const otherOrganizationId = 'square-acceptance-other';
-const callbackFile = process.env.SQUARE_ACCEPTANCE_CALLBACK_FILE ?? join(tmpdir(), 'square-acceptance-callback-' + runId + '.txt');
+// A private directory (mode 0700) holds the callback URL, which carries the code.
+const callbackDir = mkdtempSync(join(tmpdir(), 'square-acceptance-'));
+const callbackFile = join(callbackDir, 'callback-url.txt');
 const webhookWaitMs = Number(process.env.SQUARE_ACCEPTANCE_WEBHOOK_WAIT_MS ?? 120_000);
 const results = [];
 
@@ -185,6 +190,9 @@ try {
       SQUARE_HOST_MIGRATION_DATABASE_URL: !!ownerURL };
     check(Object.values(present).every(Boolean), 'missing Keychain entries: ' + JSON.stringify(present));
     check(Object.values(environment).every(Boolean), 'missing environment: ' + JSON.stringify(environment));
+    const loopback = (host) => ['localhost', '127.0.0.1', '[::1]'].includes(host);
+    check(process.env.SQUARE_ACCEPTANCE_ALLOW_REMOTE === '1' || (loopback(new URL(origin).hostname) && loopback(new URL(ownerURL).hostname)),
+      'target and database must be loopback; set SQUARE_ACCEPTANCE_ALLOW_REMOTE=1 to override');
     const ok = await json(auth + '/ok', { cookies: false });
     check(ok.status === 200, 'Payload at ' + origin + ' answered ' + ok.status + ' on /payload-api/auth/ok');
     return { origin, keychain: present, environment };
@@ -369,7 +377,7 @@ try {
 } catch (error) {
   if (!(error instanceof StepFailure)) emit({ step: 'run', result: 'fail', reason: 'unexpected ' + (error?.name ?? 'error') });
 } finally {
-  await rm(callbackFile, { force: true });
+  await rm(callbackDir, { recursive: true, force: true });
   await owner?.end();
   const failed = results.filter((r) => r.result === 'fail').map((r) => r.step);
   const skipped = results.filter((r) => r.result === 'skipped').map((r) => r.step);

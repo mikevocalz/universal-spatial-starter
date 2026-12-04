@@ -106,8 +106,8 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, config
       if (request.method !== method) return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: method } });
       try {
         if (pathname === SQUARE_HEALTH_PATH) {
-          // Monitoring shares the scheduler's private bearer secret; the
-          // response holds aggregate counts only, never tenant identifiers.
+          // Monitoring shares the scheduler's private bearer secret, so that
+          // secret can also read these aggregate counts (never tenant identifiers).
           if (!sameSecret(request.headers.get('authorization') ?? '', 'Bearer ' + config.refreshSecret)) {
             return new Response(null, { status: 401, headers: privateHeaders });
           }
