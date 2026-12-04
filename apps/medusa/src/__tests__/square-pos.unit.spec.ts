@@ -3,7 +3,7 @@ import { createSquareApi, SquareAccessError, SquareApiError, type FetchLike } fr
 import { toMinorUnits } from "../modules/square-sync/engine"
 import { expectedCash, planTenders, POS_PERMISSIONS, PosError, squareKey, squareOrderFor, type PosCartSnapshot } from "../modules/square-sync/pos"
 import { squarePosProofKeyFrom } from "../square-pos-proof"
-import { createTokenBroker, squareCapabilities, squareTokenRouteConfig } from "../square-sync"
+import { createTokenBroker, squareCapabilities, squareSyncApi, squareTokenBroker, squareTokenRouteConfig } from "../square-sync"
 import type { SyncDb } from "../modules/square-sync/sql"
 
 // Mocked: no database, no Square. These pin the rules the point of sale and
@@ -159,6 +159,24 @@ describe("the token seam to Payload's Square host", () => {
     expect(() => squareTokenRouteConfig({ SQUARE_ACCESS_TOKEN_URL: "https://auth.example.test/other", SQUARE_SERVICE_SECRET: SECRET })).toThrow()
     expect(squareTokenRouteConfig({ SQUARE_ACCESS_TOKEN_URL: URL_, SQUARE_SERVICE_SECRET: SECRET })).toEqual({ url: URL_, secret: SECRET })
   })
+  it("refuses a secret reused from the refresh scheduler or the sync webhook", () => {
+    expect(() => squareTokenRouteConfig({ SQUARE_ACCESS_TOKEN_URL: URL_, SQUARE_SERVICE_SECRET: SECRET, SQUARE_REFRESH_SECRET: SECRET })).toThrow(/differ/)
+    expect(() => squareTokenRouteConfig({ SQUARE_ACCESS_TOKEN_URL: URL_, SQUARE_SERVICE_SECRET: SECRET, SQUARE_SYNC_WEBHOOK_SIGNATURE_KEY: ` ${SECRET} ` })).toThrow(/differ/)
+    expect(squareTokenRouteConfig({ SQUARE_ACCESS_TOKEN_URL: URL_, SQUARE_SERVICE_SECRET: SECRET, SQUARE_REFRESH_SECRET: "r".repeat(40) })).toEqual({ url: URL_, secret: SECRET })
+  })
+  it("makes no Square client and no token call when the route is unconfigured", () => {
+    const saved = { url: process.env.SQUARE_ACCESS_TOKEN_URL, secret: process.env.SQUARE_SERVICE_SECRET }
+    delete process.env.SQUARE_ACCESS_TOKEN_URL
+    delete process.env.SQUARE_SERVICE_SECRET
+    try {
+      const container = { hasRegistration: () => false, resolve: () => { throw new Error("nothing is resolved") } }
+      expect(squareTokenBroker(container as never)).toBeNull()
+      expect(squareSyncApi(container as never)).toBeNull()
+    } finally {
+      if (saved.url !== undefined) process.env.SQUARE_ACCESS_TOKEN_URL = saved.url
+      if (saved.secret !== undefined) process.env.SQUARE_SERVICE_SECRET = saved.secret
+    }
+  })
 
   const db = (organization: string | null): SyncDb => ({
     query: async <R,>() => (organization ? [{ organization_id: organization }] : []) as R[],
@@ -194,6 +212,22 @@ describe("the token seam to Payload's Square host", () => {
     await expect(none.token("M1", [])).rejects.toMatchObject({ reason: "not_connected" })
     const denied = createTokenBroker(db("org_a"), { url: URL_, secret: SECRET }, reply(403, {}).fetch)
     await expect(denied.token("M1", ["PAYMENTS_WRITE"])).rejects.toMatchObject({ reason: "missing_permission" })
+    // A 403 with no scopes asked means the merchant is not (or no longer) the organization's.
+    await expect(denied.token("M1", [])).rejects.toMatchObject({ reason: "not_connected" })
+  })
+  it("treats a refused bearer or a malformed answer as unavailable and caches no failure", async () => {
+    const expiresAt = new Date(Date.now() + 86_400_000).toISOString()
+    let status = 401
+    let body: unknown = {}
+    const fetch: FetchLike = async () => ({ ok: status < 300, status, json: async () => body })
+    const broker = createTokenBroker(db("org_a"), { url: URL_, secret: SECRET }, fetch)
+    await expect(broker.token("M1", ["ITEMS_READ"])).rejects.toMatchObject({ reason: "unavailable" })
+    status = 200
+    body = { accessToken: 42, merchantId: "M1", scopes: [], expiresAt }
+    await expect(broker.token("M1", ["ITEMS_READ"])).rejects.toMatchObject({ reason: "unavailable" })
+    body = { accessToken: "tok", merchantId: "M1", scopes: ["ITEMS_READ"], expiresAt }
+    expect(await broker.token("M1", ["ITEMS_READ"])).toBe("tok")
+    expect(await broker.grantedScopes("M1")).toEqual(["ITEMS_READ"])
   })
 })
 
@@ -214,5 +248,13 @@ describe("Square API client for the point of sale", () => {
     expect((error as Error).message).not.toContain("card detail")
     await api.payOrder("M", "O", "k", ["P1"]).catch(() => undefined)
     expect(scopes).toEqual([["PAYMENTS_WRITE"], ["ORDERS_WRITE", "PAYMENTS_WRITE"]])
+  })
+  it("asks for DEVICE_CREDENTIAL_MANAGEMENT to list Terminal device codes and DEVICES_READ to list devices", async () => {
+    const scopes: string[][] = []
+    const fetch: FetchLike = async () => ({ ok: true, status: 200, json: async () => ({}) })
+    const api = createSquareApi({ getAccessToken: async (_m, s) => (scopes.push([...s]), "t"), fetch })
+    await api.listDeviceCodes("M", "L")
+    await api.listDevices("M", "L")
+    expect(scopes).toEqual([["DEVICE_CREDENTIAL_MANAGEMENT"], ["DEVICES_READ"]])
   })
 })

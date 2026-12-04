@@ -201,11 +201,34 @@ export const SCOPES = {
   customersRead: ["CUSTOMERS_READ"],
   giftCardsRead: ["GIFTCARDS_READ"],
   devicesRead: ["DEVICES_READ"],
-  // CreateDeviceCode (https://developer.squareup.com/reference/square/devices-api/create-device-code).
+  // Both ListDeviceCodes and CreateDeviceCode require the credential scope;
+  // listing associated devices themselves requires DEVICES_READ.
+  deviceCodesRead: ["DEVICE_CREDENTIAL_MANAGEMENT"],
   deviceCodesWrite: ["DEVICE_CREDENTIAL_MANAGEMENT"],
   cashDrawerRead: ["CASH_DRAWER_READ"],
   merchantRead: ["MERCHANT_PROFILE_READ"],
 } as const
+
+/**
+ * The scopes a merchant grant needs for Medusa's Square sync: locations,
+ * catalog import and (Medusa-owned catalog) export, inventory both ways,
+ * order and customer import, and the read scopes Square requires before it
+ * delivers inventory, order, payment, refund, customer and catalog webhooks.
+ * The Square host's SQUARE_ALLOWED_SCOPES must include them (.env.example).
+ */
+export const SQUARE_SYNC_SCOPES = [
+  "MERCHANT_PROFILE_READ",
+  "ITEMS_READ",
+  "ITEMS_WRITE",
+  "INVENTORY_READ",
+  "INVENTORY_WRITE",
+  "ORDERS_READ",
+  "PAYMENTS_READ",
+  "CUSTOMERS_READ",
+] as const
+
+/** What the point of sale adds to SQUARE_SYNC_SCOPES: checkouts, refunds, gift cards, Terminal devices and drawer shifts. */
+export const SQUARE_POS_SCOPES = ["ORDERS_WRITE", "PAYMENTS_WRITE", "GIFTCARDS_READ", "DEVICES_READ", "DEVICE_CREDENTIAL_MANAGEMENT", "CASH_DRAWER_READ"] as const
 
 export interface SquareApi {
   listLocations(merchantId: string): Promise<SquareLocation[]>
@@ -387,7 +410,7 @@ export function createSquareApi(options: { baseUrl?: string; getAccessToken: Squ
       return field<SquareDevice[]>(await call(merchantId, SCOPES.devicesRead, "GET", `/v2/devices?location_id=${seg(locationId)}`), "devices") ?? []
     },
     async listDeviceCodes(merchantId, locationId) {
-      return field<DeviceCodeRecord[]>(await call(merchantId, SCOPES.devicesRead, "GET", `/v2/devices/codes?location_id=${seg(locationId)}&product_type=TERMINAL_API`), "device_codes") ?? []
+      return field<DeviceCodeRecord[]>(await call(merchantId, SCOPES.deviceCodesRead, "GET", `/v2/devices/codes?location_id=${seg(locationId)}&product_type=TERMINAL_API`), "device_codes") ?? []
     },
     async createDeviceCode(merchantId, idempotencyKey, input) {
       const body = { idempotency_key: idempotencyKey, device_code: { name: input.name, location_id: input.location_id, product_type: "TERMINAL_API" } }
