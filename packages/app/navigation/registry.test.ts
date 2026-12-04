@@ -29,7 +29,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/', '/native', '/hybrid', '/game', '/immersive', '/labs',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag', '/labs/directions/[direction]/checkout',
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
-    '/search', '/notifications',
+    '/search', '/notifications', '/admin',
     '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
@@ -49,7 +49,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     assert.deepEqual(entry.apps, ['web']);
   }
   for (const entry of live.filter((e) => !e.flag)) {
-    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar';
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'admin-workspace';
     const webOnly = entry.id === 'account-square';
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
@@ -192,4 +192,19 @@ test('native Home actions are real routes, with no Bag or Notifications action',
   }
   // Preserve existing links until Notifications has a real feed to open.
   assert.ok(nativeRootScreens().some((route) => route.name === 'notifications'));
+});
+
+test('admin route is a signed-in administrator-only native workspace outside the shopper stack', () => {
+  const admin: NavEntry | undefined = NAV_REGISTRY.find(entry => entry.id === 'admin-workspace');
+  assert.ok(admin);
+  assert.deepEqual(admin.apps, ['mobile']);
+  assert.deepEqual(admin.roles, ['admin']);
+  assert.equal(admin.auth, 'signed-in');
+  assert.deepEqual(admin.surfaces, ['stack']);
+  assert.ok(!nativeRootScreens().some(screen => screen.name === 'admin'));
+  for (const session of [null, { roles: ['customer'] as const }, { roles: ['ops'] as const }, { roles: ['admin'] as const }]) {
+    for (const surface of ['tab', 'rail'] as const) {
+      assert.ok(!navigationFor(surface, { ...prod, session }).some(entry => entry.id === 'admin-workspace'));
+    }
+  }
 });
