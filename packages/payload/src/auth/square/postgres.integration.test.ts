@@ -329,5 +329,12 @@ test('Square migration, isolation, concurrency, rollback and revocation on real 
     assert.deepEqual({ ...health, lastRevocationReceivedAt: null }, { active: 2, disconnected: 0, revoked: 0, refreshDue: 1,
       renewalOverdue: 1, expired: 0, pendingGrants: 1, lastRevocationReceivedAt: null });
     assert.ok(health.lastRevocationReceivedAt instanceof Date);
+    await scoped.recordRefreshFailure!('health-current', now);
+    await scoped.recordWebhookDelivery!(now);
+    const failed = await scoped.signals!('health-current');
+    assert.equal(failed.lastRefreshFailureAt?.getTime(), now.getTime());
+    assert.equal(failed.lastVerifiedDeliveryAt?.getTime(), now.getTime());
+    await scoped.mutate('health-current', async (current) => ({ ...current, refreshedAt: new Date(now.getTime() + 1000) }));
+    assert.equal((await scoped.signals!('health-current')).lastRefreshFailureAt, null);
   });
 });

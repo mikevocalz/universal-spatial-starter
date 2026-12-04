@@ -90,7 +90,7 @@ export function createSquarePostgresStore(
     }
     await tx.query(
       'INSERT INTO square_merchant_connection (namespace, organization_id, merchant_id, state, encrypted_token, scopes, authorized_at, refreshed_at, expires_at, consent_intent_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ' +
-      'ON CONFLICT (namespace, organization_id) DO UPDATE SET merchant_id=EXCLUDED.merchant_id, state=EXCLUDED.state, encrypted_token=EXCLUDED.encrypted_token, scopes=EXCLUDED.scopes, authorized_at=EXCLUDED.authorized_at, refreshed_at=EXCLUDED.refreshed_at, expires_at=EXCLUDED.expires_at, consent_intent_at=EXCLUDED.consent_intent_at',
+      'ON CONFLICT (namespace, organization_id) DO UPDATE SET merchant_id=EXCLUDED.merchant_id, state=EXCLUDED.state, encrypted_token=EXCLUDED.encrypted_token, scopes=EXCLUDED.scopes, authorized_at=EXCLUDED.authorized_at, refreshed_at=EXCLUDED.refreshed_at, expires_at=EXCLUDED.expires_at, consent_intent_at=EXCLUDED.consent_intent_at, last_refresh_failure_at=NULL',
       [namespace, value.organizationId, value.merchantId, value.state, encrypted, value.scopes, value.authorizedAt, value.refreshedAt, value.expiresAt, consentIntentAt],
     );
   }
