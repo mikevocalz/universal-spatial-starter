@@ -78,10 +78,10 @@ type Undo = { slot: ConfirmedSlot; credit: string[]; tickets: ConfirmedCartHold[
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
-    // Restaurant checks are read-only and run before checkout side effects.
-    if (!c.completed_at) await assertRestaurantCheckout(container, c.id)
     // The address may have changed since local delivery was chosen.
     await assertLocalDeliveryOffered(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id), cart)
+    // Restaurant checks are read-only and run before checkout side effects.
+    if (!c.completed_at) await assertRestaurantCheckout(container, c.id)
     await assertStock(container, c)
     if (!c.completed_at) await assertDigitalBuyer(container, c)
     const tickets = await confirmCartTickets(container, c.id)
