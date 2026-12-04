@@ -139,6 +139,14 @@ module.exports = defineConfig({
     },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Showroom and curbside pickup handovers (src/pickup.ts).
+    { resolve: "./src/modules/pickup" },
+    // Gift cards and store credit: a balance ledger redeemed through Medusa's
+    // cart and order credit lines (src/store-credit.ts).
+    { resolve: "./src/modules/store-credit" },
+    // Downloads and gift cards sold as products: what an order granted its
+    // customer (src/digital.ts).
+    { resolve: "./src/modules/digital" },
     // Square POS synchronization and point-of-sale ledger (src/modules/square-sync).
     // Inert until a binding exists; provider calls stay off until Payload's
     // Square host hands out merchant tokens (SQUARE_ACCESS_TOKEN_URL).
