@@ -14,6 +14,7 @@ import { commerceClient, setCommerceSignedIn } from '../../storefront/bag';
 import { ordersCopy } from '../../storefront/copy/orders';
 import { DeliveryPromise } from './delivery-window';
 import { Tracker } from './tracker';
+import { useBusinessModule } from '../../business/modules-context';
 import { Amount, ChangeLink, LineThumbnail, SummaryRow, TextAction, formatDate, materialName } from './parts';
 import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 
@@ -227,6 +228,7 @@ function ItemLines({ items, currency, amounts = false }: { items: readonly Item[
 /** The order detail: the status, date, total and number strip, the pieces, then delivery and after-sales. */
 function OrderDetail({ row }: { row: Row }) {
   const { order, status } = row;
+  const returns = useBusinessModule('returns');
   const n = order.display_id ?? order.id;
   const facts = [
     { key: 'status', label: ordersCopy.stripStatus, value: <StatusLine order={order} /> },
@@ -265,7 +267,7 @@ function OrderDetail({ row }: { row: Row }) {
         <Tracker order={order} status={status} />
         {status ? <Shipments status={status} /> : null}
         {status ? <AfterSales status={status} /> : null}
-        {RETURNABLE.has(order.fulfillment_status ?? '') ? <TextAction href={entryPath('returns')} label={ordersCopy.returnAPiece} /> : null}
+        {returns && RETURNABLE.has(order.fulfillment_status ?? '') ? <TextAction href={entryPath('returns')} label={ordersCopy.returnAPiece} /> : null}
       </Card>
     </View>
   );

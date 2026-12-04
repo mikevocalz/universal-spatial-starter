@@ -17,6 +17,11 @@ import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
+import { businessCapabilitiesEndpoint } from './business/endpoint.ts';
+import { claimDeploymentOnInit } from './business/claim.ts';
+import { postgresMarkerStore } from './business/marker-postgres.ts';
+import { readDeploymentBusiness } from './business/deployment.ts';
+import { gateCollection, gateEndpoint } from './business/gate.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
 import { SchedulingEvents } from './collections/SchedulingEvents.ts';
 import { Conversations } from './collections/Conversations.ts';
@@ -52,6 +57,11 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // database URL or the Payload secret, or when a server-only value sits under
 // a NEXT_PUBLIC_ or EXPO_PUBLIC_ name.
 const env = readServerEnv(process.env);
+// The business this deployment serves (docs/BUSINESS-PROFILES.md). A module
+// it has off keeps its tables, but its collections deny every access and its
+// endpoints answer 404 (business/gate.ts).
+const business = readDeploymentBusiness(process.env);
+const on = (module: (typeof business.modules)[number]) => business.modules.includes(module);
 // Stripe stays off, with an explicit state on the admin Health view, until
 // both its values are set; a live key without STRIPE_ALLOW_LIVE_MODE is refused.
 const stripeEnv = readStripeEnv(process.env);
@@ -120,33 +130,43 @@ export default buildConfig({
     Users,
     ServiceAccounts,
     Media,
-    Wishlists,
+    gateCollection(Wishlists, on('wishlist')),
     Pages,
     Products,
     ProductOptions,
     OptionValues,
     Materials,
     SpatialModels,
-    RoomProjects,
-    MembershipPlans,
+    gateCollection(RoomProjects, on('spaces')),
+    gateCollection(MembershipPlans, on('membership')),
     SubscriptionProjections,
     Entitlements,
     AnalyticsConsent,
     WebhookEvents,
     AuditLogs,
     // W7: curated showroom galleries.
-    ShowroomRooms,
+    gateCollection(ShowroomRooms, on('showroom')),
     // W8: the Inbox and video consultations (docs/adr/0006-messaging-transport.md).
-    Conversations,
-    Messages,
-    Quotes,
-    ConsultationSlots,
-    // #107: the appointment outbox the messaging lane reads.
+    gateCollection(Conversations, on('inbox')),
+    gateCollection(Messages, on('inbox')),
+    gateCollection(Quotes, on('inbox')),
+    gateCollection(ConsultationSlots, on('consultations')),
+    // #107: the appointment outbox Medusa's relay reads. Not gated: with
+    // consultations off nothing writes it, and the relay finds it empty
+    // instead of failing every minute.
     SchedulingEvents,
     PushTokens,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
-  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint],
+  endpoints: [
+    stripeCustomerEndpoint,
+    revenueCatWebhookEndpoint,
+    gateEndpoint(pieceExportEndpoint, on('configurator')),
+    businessCapabilitiesEndpoint(business),
+  ],
+  // Records this business as the database's owner, and refuses to start
+  // against another business's database (business/claim.ts).
+  onInit: (payload) => claimDeploymentOnInit(postgresMarkerStore(payload.db), business, payload.logger),
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.

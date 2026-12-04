@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { BusinessModulesProvider } from '@acme/app/business/modules-context';
 import { webSiteModel } from '@acme/app/navigation/web-site-model';
 import { WebShell } from '@acme/app/screens/shell/WebShell';
+import { webBusiness } from '../../lib/business';
 import { labsEnabled } from '../../lib/labs';
 import { TopLoader } from './top-loader';
 import '../globals.css';
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Furniture, materials and rooms from ATELIER Studio.',
 };
 
-const context = { app: 'web' as const, flags: { labs: labsEnabled } };
+const context = { app: 'web' as const, flags: { labs: labsEnabled }, modules: webBusiness.modules };
 const model = webSiteModel({ ...context, session: null });
 const signedInModel = webSiteModel({ ...context, session: { roles: [] } });
 
@@ -19,7 +21,9 @@ export default function ShellLayout({ children }: Readonly<{ children: React.Rea
   return (
     <>
       <TopLoader />
-      <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
+      <BusinessModulesProvider modules={webBusiness.modules}>
+        <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
+      </BusinessModulesProvider>
     </>
   );
 }
