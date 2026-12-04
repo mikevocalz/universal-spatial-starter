@@ -38,6 +38,10 @@ export function squareTokenRouteConfig(env: NodeJS.ProcessEnv = process.env): Sq
   if (!url && !secret) return null
   if (!url || !secret) throw new Error("SQUARE_ACCESS_TOKEN_URL and SQUARE_SERVICE_SECRET are set together")
   if (secret.length < 32) throw new Error("SQUARE_SERVICE_SECRET must be at least 32 characters")
+  // Its own secret: the scheduler's bearer and the sync webhook's signature key
+  // must not open the token route (Payload refuses the same reuse on its side).
+  const others = [env.SQUARE_REFRESH_SECRET, env.SQUARE_SYNC_WEBHOOK_SIGNATURE_KEY].map((value) => value?.trim())
+  if (others.includes(secret)) throw new Error("SQUARE_SERVICE_SECRET must differ from every other Square secret")
   const parsed = new URL(url)
   if (parsed.protocol !== "https:" || parsed.pathname !== "/payload-api/square/access-token" || parsed.search || parsed.hash || parsed.username || parsed.password) {
     throw new Error("SQUARE_ACCESS_TOKEN_URL must be the HTTPS /payload-api/square/access-token route of Payload's Square host")
@@ -134,7 +138,7 @@ const CAPABILITY_SCOPES: Record<SquareCapabilityName, string[]> = {
   orders: ["ORDERS_READ", "ORDERS_WRITE"],
   payments_card: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
   payments_cash: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
-  payments_terminal: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "DEVICES_READ"],
+  payments_terminal: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "DEVICES_READ", "DEVICE_CREDENTIAL_MANAGEMENT"],
   payments_mobile_sdk: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
   payments_gift_card: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "GIFTCARDS_READ"],
   split_tender: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],

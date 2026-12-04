@@ -488,7 +488,7 @@ export interface SquarePosCashDrawerShiftListResponse {
 
 // ------------------------------------------------------------------ devices
 
-/** GET /admin/square-pos/devices?square_location_id=… (Square Devices API, DEVICES_READ). */
+/** GET /admin/square-pos/devices?square_location_id=… (Square Devices API: DEVICES_READ, and DEVICE_CREDENTIAL_MANAGEMENT for device codes). */
 export interface SquarePosDeviceListResponse {
   devices: { id: string; name: string | null; status: string | null; product_type: string | null }[];
 }
