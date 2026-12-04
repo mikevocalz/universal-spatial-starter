@@ -1,12 +1,10 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
-import { cartCredits } from '@acme/commerce/storefront/client';
 import { STRIPE_PROVIDER_ID, isCurbside, isPickup, isWhiteGlove, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
 import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/storefront/types';
 import { Button, ErrorMessage, OptionPicker, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
-import { auth } from '../../account/auth-client';
 import { entryPath } from '../../navigation/registry';
 import { bagStore, useBag } from '../../storefront/bag';
 import { checkoutStore, useCheckout } from '../../storefront/checkout';
@@ -16,6 +14,11 @@ import { addressProblems, toStoreAddress, type AddressForm } from './address';
 import { Amount, Block, ChangeLink, LineThumbnail, PanelBlock, PressAction, SummaryAside, SummaryRow, amountText, formatDate, materialName } from './parts';
 import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 import { PaymentForm } from './payment-form';
+
+// Gift cards and store credit are a minority path, and the block reads the
+// sign-in session (Better Auth's client), so it loads after the first paint,
+// as the owner-only Square card does on /account. Its heading holds the place.
+const GiftCardBlock = lazy(() => import('./GiftCardBlock'));
 
 /** Medusa's built-in test provider; the server refuses it outside local development (apps/medusa/src/api/system-payment-guard.ts). */
 const SYSTEM_PROVIDER_ID = 'pp_system_default';
@@ -66,7 +69,9 @@ export function CheckoutScreen() {
           <AddressBlock step={step} cart={cart} />
           <DeliveryBlock step={step} cart={cart} />
           <PromoBlock cart={cart} />
-          <GiftCardBlock cart={cart} />
+          <Suspense fallback={<PanelBlock id="checkout-gift" heading={checkoutCopy.giftHeading} />}>
+            <GiftCardBlock cart={cart} />
+          </Suspense>
           <PaymentBlock step={step} cart={cart} />
           <StepError />
         </View>
@@ -384,64 +389,6 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
       </View>
       ) : null}
       <ErrorMessage message={error?.kind === 'refused' && code ? error.message : undefined} />
-    </PanelBlock>
-  );
-}
-
-/**
- * A gift card by its code, or the signed-in customer's store credit. Medusa
- * works out how much it covers and shows it as a credit line; the balance is
- * only spent when the order is placed.
- */
-function GiftCardBlock({ cart }: { cart: StoreCart }) {
-  const form = useInstanceStore(() => ({ code: '', open: false }));
-  const code = useStore(form, (s) => s.code);
-  const open = useStore(form, (s) => s.open);
-  const busy = useCheckout((s) => s.busy);
-  // A guest bag also has a customer_id (Medusa files guests by email), so the session decides.
-  const signedIn = auth().useSession().user != null;
-  const applied = cartCredits(cart);
-  // A refusal (an unknown code, a used-up card) shows under the steps, where StepError reads it out.
-  const apply = async (withCode?: string) => {
-    if (await checkoutStore.getState().applyCredit(withCode)) form.setState({ code: '', open: false });
-  };
-  return (
-    <PanelBlock id="checkout-gift" heading={checkoutCopy.giftHeading}>
-      {applied.map((credit) => (
-        <View key={credit.id} className="flex-row flex-wrap items-center justify-between gap-4">
-          <View className="flex-row items-center gap-3">
-            <Text className="font-sans text-base text-text">{credit.kind === 'store_credit' ? checkoutCopy.storeCreditApplied : checkoutCopy.giftApplied(credit.last4)}</Text>
-            <Amount amount={-credit.amount} currency={cart.currency_code} />
-          </View>
-          <ChangeLink
-            label={credit.kind === 'store_credit' ? checkoutCopy.storeCreditRemove : checkoutCopy.giftRemove(credit.last4)}
-            onPress={() => void checkoutStore.getState().removeCredit(credit.reference_id)}
-          />
-        </View>
-      ))}
-      <View className="flex-row flex-wrap gap-x-6 gap-y-2">
-        <ChangeLink label={open ? checkoutCopy.giftClose : checkoutCopy.giftOpen} onPress={() => form.setState({ open: !open })} />
-        {signedIn && !applied.some((c) => c.kind === 'store_credit') ? <ChangeLink label={checkoutCopy.useStoreCredit} onPress={() => void apply()} /> : null}
-      </View>
-      {open ? (
-        <View className="gap-3 md:flex-row md:items-end">
-          <View className="md:flex-1">
-            <TextField
-              surface="raised"
-              label={checkoutCopy.giftLabel}
-              hint={checkoutCopy.giftHint}
-              value={code}
-              onChangeText={(text: string) => form.setState({ code: text })}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              autoComplete={'off' as never}
-              returnKeyType="done"
-              onSubmitEditing={() => void apply(code)}
-            />
-          </View>
-          <Button title={checkoutCopy.giftApply} variant="outline" size="lg" loading={busy} disabled={code.trim() === ''} onPress={() => void apply(code)} />
-        </View>
-      ) : null}
     </PanelBlock>
   );
 }
