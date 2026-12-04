@@ -11,7 +11,7 @@ import { businessGroupIds, entitledBusinessGroups } from "./accounts"
 // the customer's groups as of now, keeping a business group only while its
 // account is approved, and refuses a line that is cheaper than that.
 // Medusa takes one handler per hook, so completeCartWorkflow's `validate`
-// handler in src/workflows/hooks/white-glove-guard.ts calls this first.
+// handler in src/workflows/hooks/checkout-guards.ts calls this first.
 
 type CartLine = { id: string; variant_id: string | null; quantity: number; unit_price: number; is_custom_price?: boolean | null }
 type CartShape = {
