@@ -15,10 +15,14 @@ import { Text, View } from '@acme/ui/tw';
 import { callCopy } from '../../copy/consultations';
 import { ActionButton, LiveStatus } from '../account/parts';
 
+import { selectCallPeerTracks } from './call-peer-tracks';
+
 export interface CallRoomProps {
   fishjamId: string;
   peerToken: string;
   onLeave: () => void;
+  /** From the authenticated concierge join response only. Human calls omit this. */
+  conciergePeerId?: string;
 }
 
 function Tile({ stream, label, mirror = false }: { stream: Parameters<typeof RTCView>[0]['mediaStream'] | null | undefined; label: string; mirror?: boolean }) {
@@ -32,12 +36,12 @@ function Tile({ stream, label, mirror = false }: { stream: Parameters<typeof RTC
   );
 }
 
-function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {
+function Room({ peerToken, onLeave, conciergePeerId }: Omit<CallRoomProps, 'fishjamId'>) {
   const { joinRoom, leaveRoom, peerStatus } = useConnection();
   const { initializeDevices } = useInitializeDevices();
   const { cameraStream, isCameraOn, toggleCamera } = useCamera();
   const { isMicrophoneOn, toggleMicrophone } = useMicrophone();
-  const { peers } = usePeers<{ name?: string }>();
+  const { peers } = usePeers<{ name?: string }, { kind?: string }>();
   const [, requestCamera] = useCameraPermissions();
   const [, requestMicrophone] = useMicrophonePermissions();
   const errorStore = useInstanceStore<{ error: string | undefined }>(() => ({ error: undefined }));
@@ -75,9 +79,11 @@ function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {
         <ErrorMessage message={error} />
         <Text className="font-sans text-base text-text-muted">{!connected ? callCopy.connecting : peers.length === 0 ? callCopy.waiting : ''}</Text>
       </LiveStatus>
-      {peers.map((peer) => (
-        <Tile key={peer.id} stream={peer.cameraTrack?.stream} label={peer.metadata?.peer?.name ?? ''} />
-      ))}
+      {peers.map((peer) => {
+        const tracks = selectCallPeerTracks(peer, conciergePeerId);
+        // Native Fishjam plays remote audio tracks itself. Never start a second player.
+        return <Tile key={peer.id} stream={tracks.video} label={tracks.concierge ? callCopy.concierge : (peer.metadata?.peer?.name ?? '')} />;
+      })}
       <Tile stream={cameraStream} label={callCopy.you} mirror />
       <View className="flex-row flex-wrap gap-3">
         <ActionButton title={isCameraOn ? callCopy.cameraOn : callCopy.cameraOff} look="secondary" onPress={() => void toggleCamera()} />
@@ -95,10 +101,10 @@ function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {
 }
 
 /** The native call: Fishjam's React Native client over WebRTC, with the token the server minted. */
-export function CallRoom({ fishjamId, peerToken, onLeave }: CallRoomProps) {
+export function CallRoom({ fishjamId, peerToken, onLeave, conciergePeerId }: CallRoomProps) {
   return (
     <FishjamProvider fishjamId={fishjamId}>
-      <Room peerToken={peerToken} onLeave={onLeave} />
+      <Room peerToken={peerToken} onLeave={onLeave} conciergePeerId={conciergePeerId} />
     </FishjamProvider>
   );
 }

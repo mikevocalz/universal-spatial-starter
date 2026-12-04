@@ -9,3 +9,7 @@ Local proof: PostgreSQL 18.7 on an isolated socket with no TCP listener; test cr
 ## Text transport
 
 The server-side adapter uses the normal [Gemini text generation API](https://ai.google.dev/api/generate-content), not Gemini Live or any avatar session. The test transport verified the exact request and locale prompt, model/server credential scoping, output bounds, hidden reasoning omission, and sanitized errors without retry. This is a provider boundary, not a registered storefront endpoint. Real bilingual response, Inbox persistence, role and consent enforcement at the endpoint, and shop tools are not claimed.
+
+## Existing call receiver
+
+The existing web and native Fishjam call surfaces now accept an optional, server-issued concierge peer ID. A custom avatar stream is rendered only for that exact peer with matching server-owned metadata. Ordinary human calls continue using the camera and microphone tracks. Web mutes the avatar video element and uses one separate audio element; native uses Fishjam's automatic remote audio. Tested three selector scenarios plus strict type compatibility against Fishjam React and React Native 0.31.2. No provider-issued peer or native/audio playback was simulated as real proof.
