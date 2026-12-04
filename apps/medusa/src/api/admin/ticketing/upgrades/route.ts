@@ -1,4 +1,4 @@
-import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 
 import { holdTickets, upgradeQuote } from "../../../../modules/ticketing/capacity"
@@ -11,7 +11,7 @@ import type { TicketingHoldResponse } from "../../../ticketing-output"
 // Holds one ticket of the better type, priced at the difference. Paying it
 // through POST /admin/ticketing/holds/:id/checkout issues the new ticket,
 // revokes the old one and returns its place to sale.
-export async function POST(req: MedusaRequest, res: MedusaResponse) {
+export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { businessId, userId } = await staffBusinessId(req)
   const input = body(req)
   const db = ticketingDb(req.scope)

@@ -1,4 +1,4 @@
-import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { checkoutBoxOffice } from "../../../../../../box-office"
 import { staffBusinessId } from "../../../../../../ticketing"
@@ -11,7 +11,7 @@ import type { TicketingCheckoutResponse } from "../../../../../ticketing-output"
 // payment back from Square, issues the tickets. source_id comes from Square's
 // Web Payments SDK, Mobile Payments SDK or a Terminal checkout; card numbers
 // never reach this server.
-export async function POST(req: MedusaRequest, res: MedusaResponse) {
+export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { businessId } = await staffBusinessId(req)
   const input = body(req)
   const sale = await checkoutBoxOffice(req.scope, {

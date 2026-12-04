@@ -56,6 +56,74 @@ type SeedEvent = {
   addOns: string[]
 }
 
+const SEED_EVENTS: SeedEvent[] = [
+  {
+    handle: "event-spring-collection-launch",
+    title: "Spring collection launch",
+    kind: "collection_launch",
+    description: "The first look at the spring pieces, on the gallery floor and the runway.",
+    inDays: 14,
+    hours: 3,
+    capacity: 150,
+    types: [
+      { name: "General admission", kind: "general_admission", section: "floor", price: 45, allotment: 100, upgrade_to: ["VIP"] },
+      { name: "VIP", kind: "vip", section: "runway", price: 120, allotment: 30, refund_policy: "no_restock" },
+      { name: "Press and guest list", kind: "comp", section: "floor", price: 0, allotment: 20, refund_policy: "non_refundable" },
+    ],
+    addOns: ["atelier-parking", "atelier-coat-check", "atelier-event-tote", "atelier-champagne"],
+  },
+  {
+    handle: "event-material-studies-exhibition",
+    title: "Material studies: a design exhibition",
+    kind: "exhibition",
+    description: "Samples, drawings and prototypes from the material library.",
+    inDays: 21,
+    hours: 6,
+    capacity: 120,
+    types: [
+      { name: "General admission", kind: "general_admission", section: "floor", price: 20, allotment: 110 },
+      { name: "Group of six", kind: "group", section: "floor", price: 100, admits: 6, allotment: 60 },
+    ],
+    addOns: ["atelier-coat-check", "atelier-event-tote"],
+  },
+  {
+    handle: "event-private-designer-showcase",
+    title: "Private designer showcase",
+    kind: "private_showcase",
+    description: "An evening with the design team, seated by the runway.",
+    inDays: 28,
+    hours: 2,
+    capacity: 30,
+    types: [
+      { name: "Reserved seat", kind: "vip", section: "runway", price: 95, allotment: 26 },
+      { name: "Designer guest", kind: "comp", section: "runway", price: 0, allotment: 4, refund_policy: "non_refundable" },
+    ],
+    addOns: ["atelier-parking", "atelier-champagne"],
+  },
+  {
+    handle: "event-vip-evening",
+    title: "VIP evening",
+    kind: "vip_evening",
+    description: "Late opening for collectors, with champagne on the gallery floor.",
+    inDays: 35,
+    hours: 3,
+    capacity: 60,
+    types: [{ name: "VIP", kind: "vip", section: "floor", price: 150, allotment: 60, refund_policy: "no_restock" }],
+    addOns: ["atelier-parking", "atelier-coat-check", "atelier-champagne"],
+  },
+  {
+    handle: "event-upholstery-workshop",
+    title: "Upholstery workshop",
+    kind: "workshop",
+    description: "A hands-on morning re-covering a stool seat with the workshop team.",
+    inDays: 42,
+    hours: 3,
+    capacity: 16,
+    types: [{ name: "Workshop place", kind: "general_admission", section: "floor", price: 85, allotment: 16 }],
+    addOns: ["atelier-event-tote"],
+  },
+]
+
 export const TICKETING_SEED = {
   venue: {
     name: "ATELIER Showroom Exhibition Hall",
@@ -73,73 +141,7 @@ export const TICKETING_SEED = {
     "atelier-event-tote": { title: "ATELIER canvas tote", kind: "merchandise" as AddOnKind, price: 35, stock: 60 },
     "atelier-champagne": { title: "Glass of champagne", kind: "food_and_beverage" as AddOnKind, price: 18, stock: 200 },
   },
-  events: [
-    {
-      handle: "event-spring-collection-launch",
-      title: "Spring collection launch",
-      kind: "collection_launch",
-      description: "The first look at the spring pieces, on the gallery floor and the runway.",
-      inDays: 14,
-      hours: 3,
-      capacity: 150,
-      types: [
-        { name: "General admission", kind: "general_admission", section: "floor", price: 45, allotment: 100, upgrade_to: ["VIP"] },
-        { name: "VIP", kind: "vip", section: "runway", price: 120, allotment: 30, refund_policy: "no_restock" },
-        { name: "Press and guest list", kind: "comp", section: "floor", price: 0, allotment: 20, refund_policy: "non_refundable" },
-      ],
-      addOns: ["atelier-parking", "atelier-coat-check", "atelier-event-tote", "atelier-champagne"],
-    },
-    {
-      handle: "event-material-studies-exhibition",
-      title: "Material studies: a design exhibition",
-      kind: "exhibition",
-      description: "Samples, drawings and prototypes from the material library.",
-      inDays: 21,
-      hours: 6,
-      capacity: 120,
-      types: [
-        { name: "General admission", kind: "general_admission", section: "floor", price: 20, allotment: 110 },
-        { name: "Group of six", kind: "group", section: "floor", price: 100, admits: 6, allotment: 60 },
-      ],
-      addOns: ["atelier-coat-check", "atelier-event-tote"],
-    },
-    {
-      handle: "event-private-designer-showcase",
-      title: "Private designer showcase",
-      kind: "private_showcase",
-      description: "An evening with the design team, seated by the runway.",
-      inDays: 28,
-      hours: 2,
-      capacity: 30,
-      types: [
-        { name: "Reserved seat", kind: "vip", section: "runway", price: 95, allotment: 26 },
-        { name: "Designer guest", kind: "comp", section: "runway", price: 0, allotment: 4, refund_policy: "non_refundable" },
-      ],
-      addOns: ["atelier-parking", "atelier-champagne"],
-    },
-    {
-      handle: "event-vip-evening",
-      title: "VIP evening",
-      kind: "vip_evening",
-      description: "Late opening for collectors, with champagne on the gallery floor.",
-      inDays: 35,
-      hours: 3,
-      capacity: 60,
-      types: [{ name: "VIP", kind: "vip", section: "floor", price: 150, allotment: 60, refund_policy: "no_restock" }],
-      addOns: ["atelier-parking", "atelier-coat-check", "atelier-champagne"],
-    },
-    {
-      handle: "event-upholstery-workshop",
-      title: "Upholstery workshop",
-      kind: "workshop",
-      description: "A hands-on morning re-covering a stool seat with the workshop team.",
-      inDays: 42,
-      hours: 3,
-      capacity: 16,
-      types: [{ name: "Workshop place", kind: "general_admission", section: "floor", price: 85, allotment: 16 }],
-      addOns: ["atelier-event-tote"],
-    },
-  ] satisfies SeedEvent[],
+  events: SEED_EVENTS,
 }
 
 export type TicketingSeedResult = {
@@ -229,7 +231,7 @@ export async function seedTicketing(container: MedusaContainer, businessId = pro
         },
       })
       const { data } = await query.graph({ entity: "product_variant", fields: ["id", "inventory_items.inventory_item_id"], filters: { product_id: result[0]!.id } })
-      const levels = data.flatMap((v) => (v.inventory_items ?? []).flatMap((i) => (i ? [{ inventory_item_id: i.inventory_item_id, location_id: showroom.id, stocked_quantity: spec.stock }] : [])))
+      const levels = data.flatMap((v) => (v.inventory_items ?? []).flatMap((i: { inventory_item_id: string } | null) => (i ? [{ inventory_item_id: i.inventory_item_id, location_id: showroom.id, stocked_quantity: spec.stock }] : [])))
       if (levels.length) await createInventoryLevelsWorkflow(container).run({ input: { inventory_levels: levels } })
       ;[product] = await products.listProducts({ handle }, { relations: ["variants"] })
     }
@@ -312,7 +314,7 @@ export async function seedTicketing(container: MedusaContainer, businessId = pro
     for (const t of spec.types) {
       if (!t.upgrade_to?.length) continue
       const targets = t.upgrade_to.map((name) => typeIds[name]?.id).filter((id): id is string => Boolean(id))
-      await ticketing.updateTicketTypes({ id: typeIds[t.name]!.id, upgrade_to: targets })
+      await ticketing.updateTicketTypes({ id: typeIds[t.name]!.id, upgrade_to: { ids: targets } })
     }
 
     const offered = await ticketing.listEventAddOns({ event_id: event.id })

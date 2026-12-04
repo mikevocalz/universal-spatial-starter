@@ -5,7 +5,7 @@
 // writes in the same transaction. Two sales of the last place therefore run
 // one after the other, and the second one sees the first. A partial unique
 // index on (session_id, seat_id) for live reservations backs this up for
-// reserved seats (migrations/Migration20261203120100.ts).
+// reserved seats (migrations/Migration20261204030000.ts).
 //
 // A reservation counts against capacity when it is sold, when it was
 // refunded without being restocked, or when it is held by a hold that has
@@ -50,6 +50,8 @@ export type HoldInput = {
   upgradeOfReservationId?: string | null
   /** Box office only: add-ons paid together with the tickets. Online, add-ons are ordinary cart lines. */
   addOns?: AddOnLine[]
+  /** A promoter of this business credited with the sale. */
+  promoterId?: string | null
   now?: Date
 }
 
@@ -77,6 +79,8 @@ export type Hold = {
   currencyCode: string
   amountMinor: number
   email: string | null
+  promoterId: string | null
+  createdAt: Date
   addOns: AddOnLine[]
   tickets: HoldTicket[]
 }
@@ -84,6 +88,11 @@ export type Hold = {
 export const MAX_TICKETS_PER_HOLD = 20
 
 const notFound = (what: string) => new MedusaError(MedusaError.Types.NOT_FOUND, `${what} was not found.`)
+
+/** A MedusaError with a domain `code` (packages/commerce/ticketing/contract.ts, TicketingErrorCode). */
+export function ticketingError(type: string, code: string, message: string): MedusaError {
+  return new MedusaError(type, message, code)
+}
 
 type SessionRow = { id: string; capacity: number; status: string; startsAt: Date; salesCloseAt: Date | null }
 
@@ -117,10 +126,12 @@ async function lockSession(trx: Sql, businessId: string, sessionId: string): Pro
   }
 }
 
-function upgradeList(value: unknown): string[] {
+/** upgrade_to is stored as { ids: [...] } (a DML json column holds an object). */
+export function upgradeList(value: unknown): string[] {
   if (value === null || value === undefined) return []
   const parsed: unknown = typeof value === "string" ? JSON.parse(value) : value
-  return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : []
+  const ids: unknown = typeof parsed === "object" && parsed !== null && "ids" in parsed ? parsed.ids : parsed
+  return Array.isArray(ids) ? ids.filter((v): v is string => typeof v === "string") : []
 }
 
 async function ticketTypes(trx: Sql, businessId: string, sessionId: string, ids: string[]): Promise<Map<string, TypeRow>> {
@@ -267,7 +278,8 @@ async function assertSeatsBelong(trx: Sql, businessId: string, tickets: Planned[
 /** Throws when the planned tickets do not fit what is left of the session. */
 async function assertFits(trx: Sql, session: SessionRow, types: Map<string, TypeRow>, tickets: Planned[], now: Date, excludeHoldId?: string): Promise<void> {
   const used = await usage(trx, session.id, now, excludeHoldId)
-  const soldOut = () => new MedusaError(MedusaError.Types.NOT_ALLOWED, "Not enough places are left for this selection. Choose fewer tickets or another session.")
+  const soldOut = () =>
+    ticketingError(MedusaError.Types.NOT_ALLOWED, "sold_out", "Not enough places are left for this selection. Choose fewer tickets or another session.")
   const wantedByType = new Map<string, number>()
   const wantedBySection = new Map<string, number>()
   let wanted = 0
@@ -288,14 +300,14 @@ async function assertFits(trx: Sql, session: SessionRow, types: Map<string, Type
   const seats = tickets.map((t) => t.seatId).filter((id): id is string => id !== null)
   const taken = await takenSeats(trx, session.id, seats, now, excludeHoldId)
   if (taken.size) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "One of these seats was just taken. Pick another seat.")
+    throw ticketingError(MedusaError.Types.NOT_ALLOWED, "seat_taken", "One of these seats was just taken. Pick another seat.")
   }
 }
 
 function assertOnSale(session: SessionRow, now: Date): void {
   const closes = session.salesCloseAt ?? session.startsAt
   if (session.status !== "scheduled" || closes.getTime() <= now.getTime()) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Sales for this session have closed.")
+    throw ticketingError(MedusaError.Types.NOT_ALLOWED, "sales_closed", "Sales for this session have closed.")
   }
 }
 
@@ -320,12 +332,16 @@ export async function holdTickets(db: SqlDatabase, input: HoldInput): Promise<Ho
     await assertFits(trx, session, types, tickets, now)
 
     const addOns = await offeredAddOns(trx, input.businessId, session.id, input.addOns ?? [])
+    if (input.promoterId) {
+      const promoter = await trx.raw(`select id from ticketing_promoter where id = ? and business_id = ? and deleted_at is null`, [input.promoterId, input.businessId])
+      if (!promoter.rows[0]) throw ticketingError(MedusaError.Types.NOT_FOUND, "promoter_unknown", "This promoter was not found.")
+    }
     const id = generateEntityId(undefined, "thold")
     const amount =
       tickets.reduce((sum, t) => sum + t.unitAmountMinor, 0) + addOns.reduce((sum, a) => sum + a.unitAmountMinor * a.quantity, 0)
     await trx.raw(
-      `insert into ticketing_hold (id, business_id, session_id, channel, status, expires_at, cart_id, staff_user_id, stock_location_id, currency_code, amount_minor, email, add_ons)
-       values (?, ?, ?, ?, 'held', ?, ?, ?, ?, ?, ?, ?, ?::jsonb)`,
+      `insert into ticketing_hold (id, business_id, session_id, channel, status, expires_at, cart_id, staff_user_id, stock_location_id, currency_code, amount_minor, email, add_ons, promoter_id)
+       values (?, ?, ?, ?, 'held', ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?)`,
       [
         id,
         input.businessId,
@@ -339,6 +355,7 @@ export async function holdTickets(db: SqlDatabase, input: HoldInput): Promise<Ho
         amount,
         input.email ?? null,
         JSON.stringify(addOns),
+        input.promoterId ?? null,
       ],
     )
     for (const t of tickets) {
@@ -407,6 +424,8 @@ function holdFromRow(row: Record<string, unknown>, tickets: HoldTicket[]): Hold 
     currencyCode: text(row, "currency_code"),
     amountMinor: int(row, "amount_minor"),
     email: nullableText(row, "email"),
+    promoterId: nullableText(row, "promoter_id"),
+    createdAt: date(row, "created_at"),
     addOns: addOnsFrom(row.add_ons),
     tickets,
   }
@@ -505,7 +524,7 @@ export async function confirmHold(trx: Sql, businessId: string, holdId: string, 
     try {
       await assertFits(trx, session, types, planned, now, hold.id)
     } catch {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The hold on these tickets ran out and the places were sold. The payment must be refunded.")
+      throw ticketingError(MedusaError.Types.NOT_ALLOWED, "hold_lapsed_refunded", "The hold on these tickets ran out and the places sold during payment. The payment is refunded.")
     }
   }
   await trx.raw(`update ticketing_hold set status = 'confirmed', updated_at = now() where id = ?`, [hold.id])
@@ -615,9 +634,9 @@ export async function upgradeQuote(db: Sql, businessId: string, credentialId: st
   )
   const row = rows[0]
   if (!row) throw notFound("This ticket")
-  if (text(row, "status") !== "active") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Only an unused, valid ticket can be upgraded.")
+  if (text(row, "status") !== "active") throw ticketingError(MedusaError.Types.NOT_ALLOWED, "ticket_inactive", "Only an unused, valid ticket can be upgraded.")
   if (!upgradeList(row.upgrade_to).includes(toTypeId)) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This ticket cannot be upgraded to that ticket type.")
+    throw ticketingError(MedusaError.Types.NOT_ALLOWED, "upgrade_not_allowed", "This ticket cannot be upgraded to that ticket type.")
   }
   return { reservationId: text(row, "reservation_id"), fromTypeId: text(row, "ticket_type_id"), toTypeId, sessionId: text(row, "session_id") }
 }
@@ -656,11 +675,12 @@ export async function planRefund(db: Sql, businessId: string, credentialIds: str
   if (paymentIds.size !== 1) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Refund tickets from one sale at a time.")
   for (const row of rows) {
     const status = text(row, "status")
-    if (status === "admitted") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "A ticket that was already used to enter cannot be refunded.")
-    if (status !== "active") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "One of these tickets is already refunded or replaced.")
-    if (text(row, "refund_policy") === "non_refundable") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This ticket type is non-refundable.")
+    if (status === "admitted") throw ticketingError(MedusaError.Types.NOT_ALLOWED, "ticket_used", "A ticket that was already used to enter cannot be refunded.")
+    if (status !== "active") throw ticketingError(MedusaError.Types.NOT_ALLOWED, "ticket_inactive", "One of these tickets is already refunded or replaced.")
+    if (text(row, "refund_policy") === "non_refundable") throw ticketingError(MedusaError.Types.NOT_ALLOWED, "not_refundable", "This ticket type is non-refundable.")
   }
   const first = rows[0]
+  if (!first) throw notFound("One of these tickets")
   const amount = rows.reduce((sum, row) => sum + int(row, "unit_amount_minor"), 0)
   if (amount > int(first, "refundable")) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This refund is more than what is left to refund on the sale.")
   const provider = text(first, "provider")

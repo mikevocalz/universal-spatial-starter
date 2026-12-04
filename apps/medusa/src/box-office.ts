@@ -11,7 +11,7 @@ import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { refundPaymentWorkflow } from "@medusajs/medusa/core-flows"
 import { createHash } from "node:crypto"
 
-import { applyRefund, confirmHold, getHold, planRefund, recordPayment, type Hold } from "./modules/ticketing/capacity"
+import { applyRefund, confirmHold, getHold, planRefund, recordPayment, ticketingError, type Hold } from "./modules/ticketing/capacity"
 import { signCredential } from "./modules/ticketing/credentials"
 import { paymentMatches, squareIdempotencyKey, SquareUnavailableError, type BoxOfficePayments } from "./modules/ticketing/square-payments"
 import { int, text } from "./modules/ticketing/sql"
@@ -26,7 +26,7 @@ function withHoldLock<T>(container: MedusaContainer, holdId: string, job: () => 
 function payments(container: MedusaContainer): BoxOfficePayments {
   const gateway = boxOfficePayments(container)
   if (!gateway) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Card payments at the box office need a connected Square account. Connect Square in Integrations, then try again.")
+    throw ticketingError(MedusaError.Types.NOT_ALLOWED, "square_not_connected", "Card payments at the box office need a connected Square account. Connect Square in Integrations, then try again.")
   }
   return gateway
 }
@@ -71,7 +71,7 @@ export async function checkoutBoxOffice(
     if (hold.channel !== "box_office") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This hold belongs to an online cart.")
     if (hold.status === "confirmed") return saleOf(container, input.businessId, hold.id)
     if (hold.status !== "held" || hold.expiresAt.getTime() <= Date.now()) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This hold has run out and no card was charged. Start the sale again.")
+      throw ticketingError(MedusaError.Types.NOT_ALLOWED, "hold_expired", "This hold has run out and no card was charged. Start the sale again.")
     }
     if (input.email) await db.raw(`update ticketing_hold set email = ? where id = ?`, [input.email, hold.id])
 
@@ -90,13 +90,14 @@ export async function checkoutBoxOffice(
       })
     } catch (error) {
       if (error instanceof SquareUnavailableError) {
-        throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Square did not answer. Check the Square status page, then retry with the same card.")
+        throw ticketingError(MedusaError.Types.UNEXPECTED_STATE, "square_unavailable", "Square did not answer. Check the Square status page, then retry with the same card.")
       }
       throw error
     }
     if (outcome.kind === "declined") {
-      throw new MedusaError(
+      throw ticketingError(
         MedusaError.Types.PAYMENT_AUTHORIZATION_ERROR,
+        "payment_declined",
         `The card was declined${outcome.code ? ` (${outcome.code})` : ""}. Ask for another card or payment method. The tickets stay held until the hold runs out.`,
       )
     }
@@ -113,7 +114,7 @@ export async function checkoutBoxOffice(
           reason: "Payment did not match the box-office sale",
         })
       }
-      throw new MedusaError(MedusaError.Types.PAYMENT_AUTHORIZATION_ERROR, "Square has not completed this payment, so no tickets were issued. Try the card again.")
+      throw ticketingError(MedusaError.Types.PAYMENT_AUTHORIZATION_ERROR, "payment_unverified", "Square has not completed this payment, so no tickets were issued. Try the card again.")
     }
 
     try {
@@ -185,7 +186,7 @@ export async function refundTickets(
         reason: input.reason,
       })
       if (outcome.kind === "rejected") {
-        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `Square refused the refund${outcome.code ? ` (${outcome.code})` : ""}. The tickets are still valid.`)
+        throw ticketingError(MedusaError.Types.NOT_ALLOWED, "refund_rejected", `Square refused the refund${outcome.code ? ` (${outcome.code})` : ""}. The tickets are still valid.`)
       }
       providerRefundId = outcome.refundId
     } else {

@@ -1,4 +1,4 @@
-import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 
 import { isReportGroup, REPORT_GROUPS, salesReport } from "../../../../modules/ticketing/reports"
@@ -12,8 +12,8 @@ function dateParam(value: unknown, name: string): Date | undefined {
   return parsed
 }
 
-// GET /admin/ticketing/reports?group_by=event|venue|staff|location|channel&from=&to=
-export async function GET(req: MedusaRequest, res: MedusaResponse) {
+// GET /admin/ticketing/reports?group_by=event|venue|staff|location|channel|promoter&from=&to=
+export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { businessId } = await staffBusinessId(req)
   const group = req.query.group_by ?? "event"
   if (!isReportGroup(group)) throw new MedusaError(MedusaError.Types.INVALID_DATA, `group_by must be one of ${REPORT_GROUPS.join(", ")}.`)
@@ -29,6 +29,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       people: r.people,
       gross_minor: r.grossMinor,
       refunded_minor: r.refundedMinor,
+      ...(r.commissionMinor !== undefined ? { commission_minor: r.commissionMinor } : {}),
     })),
   } satisfies TicketingReportResponse)
 }

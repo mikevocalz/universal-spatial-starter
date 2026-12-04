@@ -6,6 +6,7 @@ import { TicketDelivery } from "./models/delivery"
 import { EventSession } from "./models/event-session"
 import { TicketHold } from "./models/hold"
 import { TicketPayment } from "./models/payment"
+import { TicketPromoter } from "./models/promoter"
 import { TicketRefund } from "./models/refund"
 import { TicketReservation } from "./models/reservation"
 import { Seat } from "./models/seat"
@@ -33,6 +34,7 @@ class TicketingModuleService extends MedusaService({
   TicketPayment,
   TicketRefund,
   TicketDelivery,
+  TicketPromoter,
 }) {}
 
 export default TicketingModuleService

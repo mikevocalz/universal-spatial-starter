@@ -1,7 +1,7 @@
 // Wiring between the ticketing module and the rest of Medusa: which business
 // a staff member works for, server-side prices, box-office payments, and the
 // Medusa order a paid sale becomes.
-import type { MedusaRequest } from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest } from "@medusajs/framework/http"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, Modules, QueryContext } from "@medusajs/framework/utils"
 import { createOrderPaymentCollectionWorkflow, createOrderWorkflow, markPaymentCollectionAsPaid } from "@medusajs/medusa/core-flows"
@@ -48,13 +48,13 @@ export function boxOfficePayments(container: MedusaContainer): BoxOfficePayments
  * Staff without one are refused every ticketing route, so a user of one
  * business can never act on another's events.
  */
-export async function staffBusinessId(req: MedusaRequest): Promise<{ businessId: string; userId: string }> {
+export async function staffBusinessId(req: AuthenticatedMedusaRequest): Promise<{ businessId: string; userId: string }> {
   const userId = req.auth_context?.actor_type === "user" ? req.auth_context.actor_id : undefined
   if (!userId) throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Sign in as staff to use the box office.")
   const user = await req.scope.resolve(Modules.USER).retrieveUser(userId)
   const businessId = user.metadata?.business_id
   if (typeof businessId !== "string" || !businessId) {
-    throw new MedusaError(MedusaError.Types.FORBIDDEN, "Your staff account is not assigned to a business. Ask an owner to assign you.")
+    throw new MedusaError(MedusaError.Types.FORBIDDEN, "Your staff account is not assigned to a business. Ask an owner to assign you.", "business_not_assigned")
   }
   return { businessId, userId }
 }
