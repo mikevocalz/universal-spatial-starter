@@ -5,7 +5,11 @@
   "globalEnv": [
     "APP_ENV",
     "VERCEL_ENV",
-    "EAS_BUILD_PROFILE"
+    "EAS_BUILD_PROFILE",
+    "BUSINESS_SLUG",
+    "BUSINESS_INDUSTRY",
+    "BUSINESS_ENABLE",
+    "BUSINESS_DISABLE"
   ],
   "tasks": {
     "build": {
