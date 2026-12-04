@@ -118,3 +118,43 @@ it.each(["cron changed", "limit changed", "removed"] as const)("does not run or 
     await storage.onApplicationPrepareShutdown()
   }
 })
+
+// WorkflowManager.register starts schedule() without awaiting it, right
+// before the app's onApplicationStart. The start has to wait for those writes:
+// otherwise whatever follows it (the test harness copying and recreating the
+// database before each test) cuts their connections mid-write.
+it("starts only after every schedule registered without await is stored", async () => {
+  const { storage, send, boss } = fixture()
+  let release!: () => void
+  const sendGate = new Promise<void>((resolve) => (release = resolve))
+  const original = send.getMockImplementation()!
+  send.mockImplementationOnce(async (...args: Parameters<typeof original>) => {
+    await sendGate
+    return original(...args)
+  })
+  void storage.schedule(jobId, opts)
+  let started = false
+  const start = storage.onApplicationStart().then(() => (started = true))
+  await jest.advanceTimersByTimeAsync(0)
+  expect(started).toBe(false)
+  expect(boss.work).not.toHaveBeenCalled()
+  release()
+  await start
+  expect(started).toBe(true)
+  expect(send).toHaveBeenCalledTimes(1)
+  await storage.onApplicationPrepareShutdown()
+})
+
+it("fails the start when a schedule registered without await could not be stored", async () => {
+  const { storage, send, boss } = fixture()
+  send.mockRejectedValueOnce(new Error("terminating connection due to administrator command"))
+  const registration = storage.schedule(jobId, opts)
+  await expect(registration).rejects.toThrow("administrator command")
+  await expect(storage.onApplicationStart()).rejects.toThrow(`${jobId}: terminating connection due to administrator command`)
+  expect(boss.work).not.toHaveBeenCalled()
+  // Registering it again (the next boot) clears the failure.
+  await storage.schedule(jobId, opts)
+  await storage.onApplicationStart()
+  expect(boss.work).toHaveBeenCalled()
+  await storage.onApplicationPrepareShutdown()
+})

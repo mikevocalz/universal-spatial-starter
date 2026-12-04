@@ -22,7 +22,7 @@ export class InboxError extends Error {
 
 const NETWORK_MESSAGE = 'We could not reach ATELIER. Check your connection and try again.';
 
-async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const transport = payloadTransport();
   const headers: Record<string, string> = { accept: 'application/json', ...(transport.headers ? await transport.headers() : {}) };
   if (body !== undefined) headers['content-type'] = 'application/json';
@@ -108,3 +108,14 @@ export async function listCustomerRooms(customerId: string): Promise<RoomRef[]> 
 
 /** Registers this device's Expo push token for the signed-in user. */
 export const registerPushToken = (token: string, platform: 'ios' | 'android') => call<{ ok: true }>('POST', '/push-tokens/register', { token, platform });
+
+export type ConciergeTextTurn = { requestId: string; prompt: string; reply: string; createdAt: string };
+export const fetchConciergeText = () => call<{ available: boolean; turns: ConciergeTextTurn[] }>('GET', '/atelier-concierge/text');
+export const sendConciergeText = async (message: { prompt: string; requestId: string; language: string }) =>
+  (await call<{ turn: ConciergeTextTurn }>('POST', '/atelier-concierge/text', { ...message, consent: true })).turn;
+export const clearConciergeText = () => call<{ cleared: true }>('DELETE', '/atelier-concierge/text');
+
+/** Whether the concierge video avatar is switched on for this deployment. Customers only. */
+export const fetchConciergeAvatar = () => call<{ available: boolean }>('GET', '/atelier-concierge/avatar');
+/** Starts a concierge video session: a room URL and a participant token, valid for 60 seconds. */
+export const startConciergeAvatar = () => call<{ url: string; token: string }>('POST', '/atelier-concierge/avatar');

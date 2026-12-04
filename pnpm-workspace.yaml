@@ -154,6 +154,8 @@ catalog:
   "@fishjam-cloud/react-client": 0.31.2
   "@fishjam-cloud/react-native-client": 0.31.2
   "@fishjam-cloud/react-native-webrtc": 0.31.2
+  # Browser client for the Synthesia-hosted avatar room (a LiveKit room).
+  livekit-client: 2.25.0
   # Held at 1.11.0, not npm latest 2.1.0: @fishjam-cloud/react-native-client
   # 0.31.2 declares it as an exact peer.
   react-native-get-random-values: 1.11.0

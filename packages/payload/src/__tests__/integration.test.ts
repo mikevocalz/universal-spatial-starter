@@ -115,6 +115,8 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     payload = await payloadModule.getPayload({ config });
     const { sql } = await import('@payloadcms/db-postgres');
     const db = payload.db;
+    // The concierge migrations create a schema outside "payload"; drop it too so they rerun.
+    await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "atelier_concierge" CASCADE`);
     await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
     await payload.db.migrate({ migrations: migrations as never });

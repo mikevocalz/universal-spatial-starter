@@ -134,6 +134,7 @@
     "@acme/ui": "workspace:*",
     "@fishjam-cloud/react-client": "catalog:",
     "@fishjam-cloud/react-native-client": "catalog:",
+    "livekit-client": "catalog:",
     "@stripe/react-stripe-js": "catalog:",
     "@stripe/stripe-js": "catalog:",
     "@stripe/stripe-react-native": "catalog:",

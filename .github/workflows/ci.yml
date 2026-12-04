@@ -208,6 +208,18 @@ jobs:
       - run: swift --version
       - run: swift test --package-path apps/mobile/modules/native-navigation
 
+  # The concierge avatar worker (apps/concierge-avatar) is Python. Its tests
+  # import only worker.py, so aiohttp is the one install; no provider is called.
+  concierge-avatar-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 --version
+      - run: python3 -m venv /tmp/venv && /tmp/venv/bin/pip install 'aiohttp~=3.14'
+      - run: /tmp/venv/bin/python -m unittest -v test_worker.py
+        working-directory: apps/concierge-avatar
+
   # Tree-shaking Phase 6 (docs/perf/BUNDLE-BASELINE.md, "CI guard"): production
   # builds of web, iOS and Android (and Storybook), sizes checked against
   # docs/perf/budgets.json, and every web client file and native bundle searched

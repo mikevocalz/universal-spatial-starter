@@ -63,6 +63,8 @@ describe('M5 wishlist migration on Postgres', { skip: databaseUrl === undefined 
     ({ sql } = await import('@payloadcms/db-postgres'));
     const drizzle = payload.db.drizzle;
     execute = (query) => drizzle.execute<Record<string, unknown>>(query);
+    // The concierge migrations create a schema outside "payload"; drop it too so they rerun.
+    await execute(sql`DROP SCHEMA IF EXISTS "atelier_concierge" CASCADE`);
     await execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
     await payload.db.migrate({ migrations: migrations as never });
