@@ -100,6 +100,16 @@ export interface SquarePosCapabilitiesResponse {
   square_location_id: string;
   environment: 'sandbox';
   capabilities: SquareCapability[];
+  /**
+   * What the Web Payments SDK needs to load on this register, or null unless
+   * `payments_card` is enabled. The application id and location id are public
+   * identifiers in Square's design; they are served only through this
+   * authenticated route, never through a public build variable. `script_url`
+   * follows the server's Square environment (Sandbox:
+   * https://sandbox.web.squarecdn.com/v1/square.js, per
+   * https://developer.squareup.com/docs/web-payments/take-card-payment).
+   */
+  web_payments: { application_id: string; location_id: string; script_url: string } | null;
 }
 
 // ------------------------------------------------------------------ catalog
@@ -599,3 +609,75 @@ export interface SquareSyncSettings {
   /** Import Square POS orders, payments and refunds as records. */
   orders: 'import' | 'none';
 }
+
+// ------------------------------------------------------------------ carts
+
+/**
+ * A Medusa cart built by staff for a POS sale. Medusa's cart workflows price
+ * it; the region and sales channel come from the Square location's mapping,
+ * never from the caller. A cart belongs to the organization whose staff
+ * member created it; another organization's cart id answers 404. All routes
+ * need `sell`; promotions need `manual_discount`.
+ *
+ * POST   /admin/square-pos/carts                         SquarePosCartCreateRequest
+ * GET    /admin/square-pos/carts/:id
+ * POST   /admin/square-pos/carts/:id/lines               SquarePosCartLineAddRequest
+ * POST   /admin/square-pos/carts/:id/lines/:line_id      SquarePosCartLineUpdateRequest (quantity 0 removes the line)
+ * POST   /admin/square-pos/carts/:id/promotions          SquarePosCartPromotionRequest
+ * DELETE /admin/square-pos/carts/:id/promotions/:code
+ * POST   /admin/square-pos/carts/:id/customer            SquarePosCartCustomerRequest
+ * All answer SquarePosCartResponse.
+ */
+export interface SquarePosCartLine {
+  id: string;
+  variant_id: string;
+  product_title: string;
+  variant_title: string | null;
+  sku: string | null;
+  quantity: number;
+  unit_price: MoneyMinor;
+  /** Line total after discounts, tax included. */
+  total: MoneyMinor;
+}
+
+export interface SquarePosCart {
+  id: string;
+  square_location_id: string;
+  region_id: string;
+  currency: CurrencyCode;
+  lines: SquarePosCartLine[];
+  subtotal: MoneyMinor;
+  discount_total: MoneyMinor;
+  tax_total: MoneyMinor;
+  total: MoneyMinor;
+  promo_codes: string[];
+  customer: { customer_id: string | null; email: string | null; square_customer_id: string | null } | null;
+  /** Set once a checkout completed the cart; the cart is then read only. */
+  completed_at: string | null;
+}
+
+export interface SquarePosCartResponse {
+  cart: SquarePosCart;
+}
+
+export interface SquarePosCartCreateRequest {
+  square_location_id: string;
+}
+
+export interface SquarePosCartLineAddRequest {
+  variant_id: string;
+  /** 1 to 999. */
+  quantity: number;
+}
+
+export interface SquarePosCartLineUpdateRequest {
+  /** 0 to 999; 0 removes the line. */
+  quantity: number;
+}
+
+export interface SquarePosCartPromotionRequest {
+  code: string;
+}
+
+/** Exactly one of the two. An email that matches no Medusa customer is set on the cart only. */
+export type SquarePosCartCustomerRequest = { square_customer_id: string; email?: never } | { email: string; square_customer_id?: never };
