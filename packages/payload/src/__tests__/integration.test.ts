@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { createHmac, createPublicKey, verify } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import type { Payload, SanitizedConfig } from 'payload';
+import type { MarkerStore } from '../business/claim.ts';
 import { parseEntitlementCheck } from '@acme/entitlements/contract';
 import { applyTestEnv, TEST_ENV } from './load-config.ts';
 
@@ -141,7 +142,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
   });
 
   it('atomically claims one business even when both startup readers saw no marker', async () => {
-    const { DEPLOYMENT_MARKER_KEY, DeploymentMismatchError, claimDeployment, readDeploymentMarker, type MarkerStore } = await import('../business/claim.ts');
+    const { DEPLOYMENT_MARKER_KEY, DeploymentMismatchError, claimDeployment, readDeploymentMarker } = await import('../business/claim.ts');
     const { postgresMarkerStore } = await import('../business/marker-postgres.ts');
     const store = postgresMarkerStore(payload.db);
     await payload.kv.delete(DEPLOYMENT_MARKER_KEY);
