@@ -3,7 +3,7 @@ import type React from 'react';
 import { Time } from './html';
 
 /**
- * One timestamp everywhere the console prints a date (04-components.md G17):
+ * One timestamp everywhere the console prints a date:
  * a semantic <time> with an ISO `dateTime`. `relative` reads "2 min ago" with
  * the absolute value in the accessible name; `absolute` and `both` print the
  * formatted value. Intl only — no date library (same rule as the split-view

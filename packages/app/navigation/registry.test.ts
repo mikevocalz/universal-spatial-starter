@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BUSINESS_MODULES, resolveBusinessProfile } from '../business/capabilities.ts';
 import {
   DRAWER_GROUPS,
   MAX_TABS,
@@ -7,6 +8,7 @@ import {
   drawerSections,
   featureFlags,
   nativeRootScreens,
+  nativeTabRoutes,
   nativeToolbarActions,
   navigationFor,
   registryProblems,
@@ -15,7 +17,7 @@ import {
   type NavEntry,
 } from './registry.ts';
 
-const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
+const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null, modules: BUSINESS_MODULES };
 const prod: NavContext = { ...dev, flags: featureFlags({ production: true }) };
 const ids = (entries: readonly NavEntry[]) => entries.map((entry) => entry.id);
 
@@ -36,7 +38,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/account/membership', '/account/membership/plans', '/account/square',
     '/account/privacy',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
-    '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call',
+    '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call', '/pos',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
   assert.equal(labs.length, 10);
@@ -49,7 +51,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     assert.deepEqual(entry.apps, ['web']);
   }
   for (const entry of live.filter((e) => !e.flag)) {
-    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'admin-workspace';
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'admin-workspace' || entry.id === 'pos';
     const webOnly = entry.id === 'account-square';
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
@@ -94,7 +96,7 @@ test('planned routes reach no nav surface, whatever the flags or session', () =>
     for (const labs of [true, false]) {
       for (const session of [null, { roles: ['admin', 'customer', 'designer'] as const }]) {
         for (const surface of ['tab', 'rail', 'drawer', 'action'] as const) {
-          for (const entry of navigationFor(surface, { app, flags: { labs }, session })) assert.equal(entry.status, 'live', `${surface} rendered ${entry.id}`);
+          for (const entry of navigationFor(surface, { app, flags: { labs }, session, modules: BUSINESS_MODULES })) assert.equal(entry.status, 'live', `${surface} rendered ${entry.id}`);
         }
       }
     }
@@ -132,7 +134,7 @@ test('role and sign-in gates hide entries from the wrong session', () => {
     live({ id: 'join', path: '/join', auth: 'signed-out' }),
     live({ id: 'web-only', path: '/web', apps: ['web'] }),
   ];
-  const at = (session: NavContext['session'], app: NavContext['app'] = 'mobile') => ids(navigationFor('drawer', { app, flags: { labs: true }, session }, registry));
+  const at = (session: NavContext['session'], app: NavContext['app'] = 'mobile') => ids(navigationFor('drawer', { app, flags: { labs: true }, session, modules: BUSINESS_MODULES }, registry));
   assert.deepEqual(at(null), ['join']);
   assert.deepEqual(at({ roles: ['customer'] }), ['mine']);
   assert.deepEqual(at({ roles: ['ops'] }), ['staff', 'mine']);
@@ -164,7 +166,8 @@ test('registryProblems catches malformed entries', () => {
 });
 
 test('the sign-in and account screens stay in the pushed Account stack, not the tab or root stack', () => {
-  assert.deepEqual(nestedStackScreens('account'), [
+  const screens = (id: Parameters<typeof nestedStackScreens>[0]) => nestedStackScreens(id, BUSINESS_MODULES).map(({ name, title }) => ({ name, title }));
+  assert.deepEqual(screens('account'), [
     { name: 'sign-in', title: 'Sign in' },
     { name: 'sign-up', title: 'Create an account' },
     { name: 'verify-email', title: 'Check your email' },
@@ -174,24 +177,53 @@ test('the sign-in and account screens stay in the pushed Account stack, not the 
     { name: 'membership/plans', title: 'Studio+' },
     { name: 'privacy', title: 'Analytics and privacy' },
   ]);
-  assert.deepEqual(nestedStackScreens('shop'), []);
-  assert.deepEqual(nestedStackScreens('inbox'), [{ name: '[id]', title: 'Conversation' }]);
-  assert.deepEqual(nestedStackScreens('showroom'), [{ name: '[slug]', title: 'Showroom room' }]);
-  assert.deepEqual(nestedStackScreens('spaces'), [
+  assert.deepEqual(screens('shop'), []);
+  assert.deepEqual(screens('inbox'), [{ name: '[id]', title: 'Conversation' }]);
+  assert.deepEqual(screens('showroom'), [{ name: '[slug]', title: 'Showroom room' }]);
+  assert.deepEqual(screens('spaces'), [
     { name: '[id]', title: 'Room project' },
     { name: 'measure', title: 'Measure a room' },
   ]);
-  const root = nativeRootScreens();
+  const root = nativeRootScreens(BUSINESS_MODULES);
+  assert.ok(root.every((screen) => screen.enabled), 'the furniture demo guards no screen');
   assert.deepEqual(root.filter((screen) => !screen.headerShown).map((screen) => screen.name), ['account', 'inbox', 'showroom']);
   assert.ok(root.every((screen) => !/^(home|shop|spaces|wishlist|bag)(?:\/|$)|^(account|inbox|showroom)\//.test(screen.name)));
 });
 
 test('native Home actions are real routes, with no Bag or Notifications action', () => {
   for (const session of [null, { roles: [] }]) {
-    assert.deepEqual(ids(nativeToolbarActions('home', { flags: prod.flags, session })), ['search']);
+    assert.deepEqual(ids(nativeToolbarActions('home', { flags: prod.flags, session, modules: BUSINESS_MODULES })), ['search']);
   }
   // Preserve existing links until Notifications has a real feed to open.
-  assert.ok(nativeRootScreens().some((route) => route.name === 'notifications'));
+  assert.ok(nativeRootScreens(BUSINESS_MODULES).some((route) => route.name === 'notifications'));
+});
+
+test('a business with modules off loses their entries on every surface and guards their native screens', () => {
+  const restaurant = resolveBusinessProfile({ slug: 'lunch-counter', industry: 'restaurant' });
+  const furniture = resolveBusinessProfile({});
+  const context = (modules: NavContext['modules'], app: NavContext['app']): NavContext => ({ app, flags: { labs: false }, session: { roles: ['customer'] }, modules });
+  for (const app of ['mobile', 'web'] as const) {
+    const shown = (modules: NavContext['modules']) =>
+      (['tab', 'rail', 'drawer', 'action'] as const).flatMap((surface) => ids(navigationFor(surface, context(modules, app))));
+    assert.deepEqual(shown(restaurant.modules).filter((id) => !shown(furniture.modules).includes(id)), [], 'a restaurant shows nothing the furniture demo hides');
+    for (const id of ['spaces', 'consultations', 'returns']) {
+      assert.ok(shown(furniture.modules).includes(id), `furniture shows ${id}`);
+      assert.ok(!shown(restaurant.modules).includes(id), `restaurant hides ${id}`);
+    }
+    assert.deepEqual(ids(navigationFor('tab', context(restaurant.modules, app))), ['home', 'shop', 'wishlist', 'bag']);
+  }
+  const tabs = nativeTabRoutes(restaurant.modules);
+  assert.deepEqual(tabs.map(({ entry, enabled }) => [entry.id, enabled]), [['home', true], ['shop', true], ['spaces', false], ['wishlist', true], ['bag', true]]);
+  const guarded = (screens: readonly { name: string; enabled: boolean }[]) => screens.filter((screen) => !screen.enabled).map((screen) => screen.name);
+  assert.deepEqual(guarded(nativeRootScreens(restaurant.modules)), ['returns', 'consultations', 'showroom', 'products/[slug]/configure', 'products/[slug]/ar', 'consultations/[id]/call']);
+  assert.deepEqual(guarded(nestedStackScreens('account', restaurant.modules)), ['membership', 'membership/plans']);
+  assert.deepEqual(guarded(nestedStackScreens('inbox', restaurant.modules)), []);
+});
+
+test('a screen nested under a module screen belongs to the same module', () => {
+  const parent = live({ id: 'parent', path: '/parent', module: 'spaces' });
+  assert.match(registryProblems([parent, live({ id: 'child', path: '/parent/child', surfaces: ['stack'], group: undefined, icon: undefined })]).join(), /nested under parent, so it must belong to module spaces/);
+  assert.deepEqual(registryProblems([parent, live({ id: 'child', path: '/parent/child', surfaces: ['stack'], group: undefined, icon: undefined, module: 'spaces' })]), []);
 });
 
 test('admin route is a signed-in administrator-only native workspace outside the shopper stack', () => {

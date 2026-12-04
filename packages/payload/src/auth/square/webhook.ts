@@ -52,6 +52,8 @@ export function createSquareWebhookHandler(options: {
     if (!verifySquareWebhook(request.headers.get('x-square-hmacsha256-signature'), raw, options.notificationURL, options.signatureKey)) {
       return new Response(null, { status: 401 });
     }
+    // Monitoring only: a failed write must not change the delivery outcome.
+    try { await options.store.recordWebhookDelivery?.(new Date()); } catch { /* health timestamp is best-effort */ }
     let payload: unknown;
     try { payload = JSON.parse(raw.toString('utf8')); }
     catch { return new Response(null, { status: 400 }); }

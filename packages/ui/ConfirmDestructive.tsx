@@ -10,7 +10,7 @@ import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 
 /**
- * Type-to-confirm destructive actions (04-components.md G8): the consequences
+ * Type-to-confirm destructive actions: the consequences
  * listed plainly, the record's last-six typed into a field, an optional
  * reason Select, and a danger Button that stays disabled until the text
  * matches and a reason is chosen. `onConfirm` is async — the button shows

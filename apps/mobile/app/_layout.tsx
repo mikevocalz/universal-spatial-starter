@@ -6,6 +6,8 @@ import { AnalyticsRoot } from "@acme/analytics/client/expo";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { withUniwind } from "uniwind";
+import { APP_BUSINESS } from "@acme/app/business/app-profile";
+import { BusinessModulesProvider } from "@acme/app/business/modules-context";
 import { SafeAreaProvider } from "@acme/app/providers/safe-area";
 import { RecoveryScreen } from "@acme/app/screens/RecoveryScreen";
 import { setObservabilityRoute } from "@acme/observability";
@@ -19,6 +21,10 @@ const GestureRoot = withUniwind(GestureHandlerRootView);
 
 export const unstable_settings = { initialRouteName: "(storefront)" };
 
+/**
+ * Shown in place of a route that threw while rendering. Sentry's wrapper
+ * reports the error with the route; `retry` re-renders the route.
+ */
 function RouteRecovery({ retry }: ErrorBoundaryProps) {
   return <RecoveryScreen retry={() => void retry()} />;
 }
@@ -40,11 +46,13 @@ function RootLayout() {
       <KeyboardProvider>
         <SafeAreaProvider>
           <MembershipProvider>
-            {/* The admin sibling checks server access before mounting its separate drawer. */}
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.bg[scheme] } }}>
-              <Stack.Screen name="(storefront)" />
-              <Stack.Screen name="admin" />
-            </Stack>
+            <BusinessModulesProvider modules={APP_BUSINESS.modules}>
+              {/* The admin sibling checks server access before mounting its separate drawer. */}
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.bg[scheme] } }}>
+                <Stack.Screen name="(storefront)" />
+                <Stack.Screen name="admin" />
+              </Stack>
+            </BusinessModulesProvider>
           </MembershipProvider>
         </SafeAreaProvider>
       </KeyboardProvider>

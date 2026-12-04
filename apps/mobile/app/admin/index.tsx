@@ -1,5 +1,5 @@
 import { use } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView } from '@acme/ui/scroll-view';
 import { H1, H2, Text, View } from '@acme/ui/tw';
 import { AdminOverviewContext } from '../../admin/context';
 

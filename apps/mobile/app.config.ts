@@ -149,6 +149,12 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     // video consultations (camera, microphone and audio permissions).
     'expo-notifications',
     '@fishjam-cloud/react-native-client',
+    // Square Mobile Payments SDK (modules/square-mobile-payments, packages/square-pos):
+    // usage strings, the SDK's setup build phase, Square's Maven repository and
+    // the public application id (SQUARE_APPLICATION_ID at prebuild). Tap to Pay on
+    // iPhone and the Square Stand accessory protocols stay off until Apple grants
+    // them to the owner's team.
+    ['./plugins/withSquareMobilePayments', { tapToPayIPhone: process.env.SQUARE_TAP_TO_PAY_IPHONE === 'true', squareStand: false }],
     // Pods the Nitro V1 podspecs need that CocoaPods trunk does not serve
     // (SimdUTF, RiveRuntime 6.31.0). See plugins/withNitroV1Pods.js.
     './plugins/withNitroV1Pods',
@@ -245,7 +251,18 @@ const config: ExpoConfig & { newArchEnabled: true } = {
     reactCompiler: true,
   },
   runtimeVersion: { policy: 'appVersion' },
-  extra: { appEnv, spatialMainWindow },
+  // The deployment's business profile (docs/BUSINESS-PROFILES.md): the same
+  // BUSINESS_* settings its Payload server reads, fixed into this build.
+  extra: {
+    appEnv,
+    spatialMainWindow,
+    business: {
+      slug: process.env.BUSINESS_SLUG,
+      industry: process.env.BUSINESS_INDUSTRY,
+      enable: process.env.BUSINESS_ENABLE,
+      disable: process.env.BUSINESS_DISABLE,
+    },
+  },
   newArchEnabled: true,
 };
 

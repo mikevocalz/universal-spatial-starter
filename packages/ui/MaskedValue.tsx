@@ -4,8 +4,8 @@ import { View, Text } from './tw';
 import { Button } from './Button';
 
 /**
- * Masked PII with a reveal affordance (04-components.md G6). A discriminated
- * state — the component holds no business state (Law 4): the screen's store
+ * Masked PII with a reveal affordance. A discriminated state; the component
+ * holds no business state: the screen's store
  * owns which fields are revealed, the reveal goes through the reason dialog
  * and the `console/reveal` endpoint, and navigation away re-masks.
  */
