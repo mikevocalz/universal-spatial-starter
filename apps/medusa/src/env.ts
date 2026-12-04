@@ -93,7 +93,7 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     dbPoolMax: positiveInt(env, "MEDUSA_DB_POOL_MAX", 10),
     infraPoolMax: positiveInt(env, "MEDUSA_INFRA_POOL_MAX", 8),
     // Shorter than Medusa's 1-day default: a staff bearer token cannot be
-    // revoked before it expires (docs/evidence/NOREDIS/DECISIONS.md N7).
+    // revoked before it expires: Medusa has no JWT revocation (docs/adr/0013-medusa-on-postgres-only.md).
     jwtExpiresIn: env.MEDUSA_JWT_EXPIRES_IN?.trim() || "8h",
     jobHeartbeatSeconds: Math.max(10, positiveInt(env, "MEDUSA_JOB_HEARTBEAT_SECONDS", 30)),
     jwtSecret: env.JWT_SECRET?.trim() || DEV_SECRET,
@@ -107,7 +107,7 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
     workerMode,
     disableAdmin: env.MEDUSA_DISABLE_ADMIN === "true",
     // Development default: apps/web serves /payload-api on :3000, and Better
-    // Auth sets iss and aud to that origin (docs/evidence/W4/CONTRACT.md).
+    // Auth sets iss and aud to that origin (docs/AUTH-CONTRACT.md).
     betterAuth: {
       jwksUrl: env.BETTER_AUTH_JWKS_URL?.trim() || "http://localhost:3000/payload-api/auth/jwks",
       issuer: env.BETTER_AUTH_ISSUER?.trim() || "http://localhost:3000",
@@ -116,7 +116,7 @@ export function readMedusaEnv(env: NodeJS.ProcessEnv = process.env): MedusaEnv {
       // lookup, so it must be one Better Auth has verified. Development
       // without a mail sender cannot verify, so only strict mode requires it
       // unless BETTER_AUTH_REQUIRE_VERIFIED_EMAIL says otherwise
-      // (docs/evidence/M2/DECISIONS.md 10).
+      // (docs/AUTH-CONTRACT.md, "Verification").
       requireVerifiedEmail:
         env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() === "true" ||
         (env.BETTER_AUTH_REQUIRE_VERIFIED_EMAIL?.trim() !== "false" && (production || !isLocalDatabase(databaseUrl))),

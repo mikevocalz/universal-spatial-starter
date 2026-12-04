@@ -1,8 +1,8 @@
-// The bag is a Medusa cart (docs/evidence/M2/DECISIONS.md decision 3). The
+// The bag is a Medusa cart (docs/AUTH-CONTRACT.md, "Guest cart merge"). The
 // device keeps the cart id and the piece count, so the global action shows a
 // count at first paint and a reload or relaunch finds the same bag; the cart
-// itself is always read back from Medusa. The id is a guest's credential for
-// their cart (M2 decision 11), so native storage is the keychain or keystore.
+// itself is always read back from Medusa. The id is a guest's only credential
+// for their cart, so native storage is the keychain or keystore.
 import { createStore } from 'zustand/vanilla';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { CommerceClient } from './client.ts';

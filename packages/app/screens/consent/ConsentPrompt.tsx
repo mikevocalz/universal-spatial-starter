@@ -12,7 +12,7 @@ import { LINK_TEXT } from '@acme/ui/control-look';
 const HEADING_ID = 'consent-prompt-heading';
 
 /**
- * The first-visit consent prompt (docs/design/mobbin/consent.md). A docked
+ * The first-visit consent prompt. A docked
  * panel in the shell's column, never an overlay: it covers nothing, takes no
  * focus and does not block the page, which stays fully usable while it is
  * up. Both answers are the same component, size and tone, side by side, and

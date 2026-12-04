@@ -69,6 +69,10 @@ export const ordersCopy = {
   tax: 'Tax',
   free: 'Free',
   returnAPiece: 'Return a piece',
+  // The delivery promise: Medusa's white-glove booking for the order's cart.
+  windowHeld: 'Delivery window held for you',
+  windowBooked: 'Your white-glove delivery',
+  windowValue: (weekday: string, window: string) => `${weekday}, ${window}`,
   // The four-step tracker on Track delivery and the order detail.
   trackerLabel: (n: number | string) => `Delivery progress for order ${n}`,
   trackerSteps: {

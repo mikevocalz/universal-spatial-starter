@@ -4,7 +4,7 @@ Measured against `packages/theme/tokens.ts`, the only hex source (`theme.css` an
 
 The registry lives in `packages/theme/contrast.ts`, and `packages/theme/contrast.test.ts` runs it (`pnpm --filter @acme/theme test`). Every table between `<!-- contrast:... -->` markers is written by `node packages/theme/contrast-docs.ts` from that registry, and the theme tests fail when a table is stale. If the two disagree, the code is right: regenerate rather than editing a number by hand.
 
-The UI pass W1 (decision 4) split the colour roles: a paper page lighter than the stone image wells, white raised surfaces, ink type, one CTA colour, a quiet structure grey, and an accent kept for selection and focus. Three role maps were built (`roleMaps` in `packages/theme/tokens.ts`) and the ink map ships as `semantic` (`ROLE_MAP`); `docs/design/ui-pass/ROLE-MAPS.md` has the captures and the decision. Every row below the role-map table is measured on the shipped map; a new token lands with its rows.
+The colour roles are split: a paper page lighter than the stone image wells, white raised surfaces, ink type, one CTA colour, a quiet structure grey, and an accent kept for selection and focus. Three role maps were built (`roleMaps` in `packages/theme/tokens.ts`) and the ink map ships as `semantic` (`ROLE_MAP`); [ROLE-MAPS.md](ROLE-MAPS.md) has the comparison and the decision. Every row below the role-map table is measured on the shipped map; a new token lands with its rows.
 
 ## Role maps
 
@@ -185,8 +185,8 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | grid tab label active | both | `orange-400` #FD9D40 | `stone-50 + ink-950/95 + orange-500/15` #302021 | 7.42 | text (4.5) | pass | token contract |
 | grid tab selected edge | both | `orange-500/60` #AA570D | `stone-50 + ink-950/95 + orange-500/15` #302021 | 3.02 | ui (3) | pass | token contract |
 | grid rail label idle | both | `silver-300` #DFE0E1 | `ink-950` #00041C | 15.36 | text (4.5) | pass | token contract |
-| focus ring on offset band | light | `focus` #617C54 | `bg` #F8F7F4 | 4.34 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/IconButton.tsx:86`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
-| focus ring on offset band | dark | `focus` #A9C49A | `bg` #161714 | 9.47 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/IconButton.tsx:86`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
+| focus ring on offset band | light | `focus` #617C54 | `bg` #F8F7F4 | 4.34 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/KitIconButton.tsx:34`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
+| focus ring on offset band | dark | `focus` #A9C49A | `bg` #161714 | 9.47 | ui (3) | pass | `packages/ui/control-look.ts:35`, `packages/ui/Button.tsx:113`, `packages/ui/KitIconButton.tsx:34`, `packages/ui/cards/NeonSwitch.tsx:19`, `packages/ui/cards/NeonCheckbox.tsx:13`, `packages/ui/cards/CardSlider.web.tsx:144`; ring-offset-2 ring-offset-bg paints the page colour between the control and the ring |
 | focus ring on night control | light | `focus` #617C54 | `ink-950` #00041C | 4.37 | ui (3) | pass | `packages/ui/SearchBar.tsx:39`, `packages/ui/SegmentedControl.web.tsx:49`; no offset: the ring touches the night control face |
 | focus ring on night control | dark | `focus` #A9C49A | `ink-950` #00041C | 10.68 | ui (3) | pass | `packages/ui/SearchBar.tsx:39`, `packages/ui/SegmentedControl.web.tsx:49`; no offset: the ring touches the night control face |
 | focus outline on highlighted picker row | light | `focus` #617C54 | `ink-800` #25293D | 3.09 | ui (3) | pass | `packages/ui/select-look.ts:105`; customizable select: the outline sits inside the row, on its ink-800 highlight |
@@ -229,7 +229,7 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | brick ghost label on page | dark | `tone-brick-text` #FEBE80 | `bg` #161714 | 11.05 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/neon/CutButton.tsx:75`, `packages/ui/cards/CardSlider.shared.tsx:33` |
 | brick ghost label on hover tint | light | `tone-brick-text` #602F00 | `surface-sunken + orange-800/25` #D0BDA7 | 6.03 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/neon/CutButton.tsx:75`, `packages/ui/neon/CutButton.tsx:55`; tint layer fades in on group-hover; measured on the sunken page surface |
 | brick ghost label on hover tint | dark | `tone-brick-text` #FEBE80 | `surface-sunken + orange-800/25` #2D1C0A | 10.07 | text (4.5) | pass | `packages/ui/preset/tones.ts:160`, `packages/ui/neon/CutButton.tsx:75`, `packages/ui/neon/CutButton.tsx:55`; tint layer fades in on group-hover; measured on the sunken page surface |
-| disabled ghost label on page | both | `ink-400` #90929C | `stone-50` #F3F4F4 | 2.81 | disabled (0) | exempt | `packages/ui/neon/CutButton.tsx:42`, `packages/ui/IconButton.tsx:61`; inactive control: aria-disabled, no press handler |
+| disabled ghost label on page | both | `ink-400` #90929C | `stone-50` #F3F4F4 | 2.81 | disabled (0) | exempt | `packages/ui/neon/CutButton.tsx:42`, `packages/ui/IconButton.tsx:22`; inactive control: aria-disabled, no press handler |
 | field error message on page | light | `danger` #AE0000 | `bg` #F8F7F4 | 7.00 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
 | field error message on page | dark | `danger` #FC8080 | `bg` #161714 | 7.32 | text (4.5) | pass | `packages/ui/cards/neon-field.ts:22`, `packages/ui/ErrorMessage.tsx:21`, `packages/ui/cards/NeonCheckbox.tsx:80`, `packages/ui/audio/VoiceRecorder.native.tsx:288` |
 | raised field edge on page | light | `border-strong` #6E6A62 | `bg` #F8F7F4 | 5.02 | ui (3) | pass | `packages/ui/control-look.ts:92`; the 1px edge is the field boundary (SC 1.4.11) |
@@ -416,7 +416,7 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 | scene plate selected tab face | both | `orange-500` #FC7C00 | `ink-800` #25293D | 5.48 | ui (3) | pass | token contract |
 | console: mono band headline | both | `mono-white` #FFFFFF | `mono-black` #000000 | 21.00 | text (4.5) | pass | token contract |
 | console: mono band detail | both | `mono-white/85` #D9D9D9 | `mono-black` #000000 | 14.84 | text (4.5) | pass | token contract |
-| disabled label | both | `ink-400` #90929C | `ink-950` #00041C | 6.55 | disabled (0) | exempt | `packages/ui/neon/CutButton.tsx:42`, `packages/ui/IconButton.tsx:61`, `packages/ui/neon/NeonChevron.tsx:55`, `packages/ui/audio/PlayerShell.tsx:123`; inactive control |
+| disabled label | both | `ink-400` #90929C | `ink-950` #00041C | 6.55 | disabled (0) | exempt | `packages/ui/neon/CutButton.tsx:42`, `packages/ui/IconButton.tsx:22`, `packages/ui/neon/NeonChevron.tsx:55`, `packages/ui/audio/PlayerShell.tsx:123`; inactive control |
 | disabled slider icon | both | `ink-700` #3C3F51 | `ink-950` #00041C | 1.96 | disabled (0) | exempt | `packages/ui/cards/CardSlider.shared.tsx:159`; inactive control |
 
 <!-- contrast:usage:end -->
@@ -606,12 +606,12 @@ Each candidate map measured on the same pairs, light and dark (`ROLE_MAP_PAIRS` 
 
 <!-- contrast:forbidden:end -->
 
-## Native control roles (W3)
+## Native control roles
 
 `packages/theme/native-roles.ts` maps the semantic tokens to the colour roles the native toolkits read: Material 3 roles for Jetpack Compose (`MATERIAL_ROLES`, passed as `<Host colorOverrides>`) and SwiftUI colours for Apple (`SWIFTUI_COLORS`, with `tint` as `<Host seedColor>`). Rebranding means editing `semantic` in `tokens.ts`; this file only changes when a role should read a different token. `packages/theme/native-contrast.ts` lists the pairs the controls draw from those roles, and the tables below are generated from it like the ones above.
 
 - Each Material row links the Material 3 spec for the component whose roles it measures ([m3.material.io](https://m3.material.io/components)). SwiftUI rows follow how the kit applies `SWIFTUI_COLORS`.
-- Dynamic colour where supported, ATELIER as the fallback (spec W3). On Android 12 and later the Compose Host starts from the wallpaper palette (`isDynamicColorAvailable` in `@expo/ui/jetpack-compose` `colors.d.ts`), and the W2 navigation host leaves it in place (`AtelierNavigationTheme.kt`). Controls follow the same rule: `colorOverrides` goes on the Host only when `isDynamicColorAvailable` is false. The tables measure the ATELIER fallback. Contrast of the wallpaper palette comes from Material's tonal system and is NOT VERIFIED here.
+- Dynamic colour where supported, ATELIER as the fallback. On Android 12 and later the Compose Host starts from the wallpaper palette (`isDynamicColorAvailable` in `@expo/ui/jetpack-compose` `colors.d.ts`), and the native navigation host ([ADR 0018](../adr/0018-atelier-native-spatial-navigation.md)) leaves it in place (`AtelierNavigationTheme.kt`). Controls follow the same rule: `colorOverrides` goes on the Host only when `isDynamicColorAvailable` is false. The tables measure the ATELIER fallback. Contrast of the wallpaper palette comes from Material's tonal system and is NOT VERIFIED here.
 - AAA is WCAG 2.2 SC 1.4.6 (7:1 text, 4.5:1 large text). It is reported, not required. SC 1.4.11 (UI) has no AAA level.
 - SwiftUI's `Toggle` thumb is the system white and no token sets it. The on state is carried by the `tint` track against the page, which is measured.
 - Ratios here are rounded down to two decimals, so a row shown at 7.00 clears 7:1.

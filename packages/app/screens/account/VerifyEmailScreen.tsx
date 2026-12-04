@@ -1,8 +1,7 @@
 'use client';
-import { useState } from 'react';
 import { useSearchParams } from 'solito/navigation';
 import { AUTH_SCREENS, appURL, type AuthError } from '@acme/auth';
-import { Banner, ErrorMessage } from '@acme/ui';
+import { Banner, ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { auth, authOrigin } from '../../account/auth-client';
 import { authErrorMessage, verifyEmailCopy } from '../../copy/account';
@@ -12,7 +11,9 @@ import { ActionButton, AuthPage, AuthSection, LiveStatus, TextLink } from './par
 export function VerifyEmailScreen() {
   const params = useSearchParams();
   const email = params?.get('email')?.trim() ?? '';
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | AuthError>('idle');
+  const store = useInstanceStore<{ state: 'idle' | 'sending' | 'sent' | AuthError }>(() => ({ state: 'idle' }));
+  const state = useStore(store, (s) => s.state);
+  const setState = (value: 'idle' | 'sending' | 'sent' | AuthError) => store.setState({ state: value });
 
   const onResend = async () => {
     setState('sending');

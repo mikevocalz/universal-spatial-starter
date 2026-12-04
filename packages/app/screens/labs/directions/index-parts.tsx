@@ -1,7 +1,8 @@
 'use client';
 import { Link } from 'solito/link';
 import { Header, Text } from '@acme/ui/tw';
-import { BagLink, type DirectionLinks } from '../../../storefront/parts';
+import { BagLink } from '../../../storefront/parts';
+import { type DirectionLinks } from '../../../storefront/direction-links';
 
 // Direction C, "Index": a material library where you choose the cloth first
 // and the furniture follows. Cool travertine ground, Archivo at two widths
@@ -9,10 +10,7 @@ import { BagLink, type DirectionLinks } from '../../../storefront/parts';
 // accent. The signature is the material rail on the first screen: choose a
 // cloth and the index below narrows to the pieces made in it.
 
-export const wide = 'font-display text-text';
-export const type = 'font-sans text-text';
-export const action =
-  'min-h-12 items-center justify-center bg-cta px-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:opacity-90';
+import { type, wide } from './index-style';
 
 export function Masthead({ links }: { links: DirectionLinks }) {
   return (

@@ -1,0 +1,6 @@
+# Build-process material: evidence, prompt packs, owner-specific setup,
+# vendored agent skills and subagents, capture and audit scripts.
+# Kept in the repository, left out of release archives (git archive).
+internal/ export-ignore
+# Runs internal/tooling/audit-npm-registry.py, which the archive leaves out.
+.github/workflows/npm-registry-audit.yml export-ignore

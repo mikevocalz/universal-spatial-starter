@@ -12,9 +12,9 @@ import type {
 
 // The Payload module from Medusa's Payload guide
 // (https://docs.medusajs.com/resources/integrations/guides/payload, steps 3c
-// and 4b), changed where ATELIER differs (Prompt 3, section 1):
+// and 4b), changed where ATELIER differs:
 // - `serverUrl` already ends in Payload's API route (`/payload-api`), so no
-//   `/api` is appended (docs/evidence/P3-0/AUDIT.md, section 3).
+//   `/api` is appended.
 // - No `is_from_medusa` query flag. The API key belongs to a service account,
 //   and Payload's access rules check that account (law 5).
 // - `update` and `delete` act on one document by id, which Payload serves at

@@ -1,19 +1,22 @@
 'use client';
-import { PressScale } from './press-scale';
-import { Text } from './tw';
-import { haptics } from './haptics';
-import { ControlSpinner, type SpinnerRole } from './control-spinner';
 import { lazy, Suspense } from 'react';
+import { Platform } from 'react-native';
+import { PressScale } from './press-scale';
+import { Text, View } from './tw';
+import { haptics } from './haptics';
+import type { SpinnerRole } from './control-spinner';
 import type { GlowIntensity } from './neon/glow';
 import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 import {
-  CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, cutCorner, cutTone, lookClasses, outerLayout,
+  CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, cutCorner, lookClasses, outerLayout,
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
 
+// The spinner (ActivityIndicator) loads the first time a button shows `loading`.
+const ControlSpinner = lazy(() => import('./control-spinner').then((m) => ({ default: m.ControlSpinner })));
 // The labs corner-cut face loads only when a button sets `cut`.
-const CutButton = lazy(() => import('./neon/CutButton').then((m) => ({ default: m.CutButton })));
+const CutButton = lazy(() => import('./button-cut').then((m) => ({ default: m.ToneCutButton })));
 
 interface ButtonBaseProps {
   title: string;
@@ -83,11 +86,15 @@ export function Button(props: ButtonProps) {
   if (corner) {
     const { tone, preset, accent, glow, rounded = true } = props as CutButtonOptions;
     return (
-      <Suspense fallback={null}>
+      // The box holds the control's height while the labs face loads, so nothing below it moves.
+      <Suspense fallback={<Text aria-hidden className={`${CONTROL_HEIGHT[size]} ${fullWidth ? 'w-full' : 'self-start'}`}> </Text>}>
       <CutButton
         title={title}
         look={variant}
-        tone={cutTone({ tone, preset, accent, destructive })}
+        tone={tone}
+        preset={preset}
+        accent={accent}
+        destructive={destructive}
         size={size}
         corner={corner}
         rounded={rounded}
@@ -114,11 +121,13 @@ export function Button(props: ButtonProps) {
       aria-busy={loading || undefined}
       aria-label={rest['aria-label']}
       accessibilityHint={rest.accessibilityHint}
-      accessibilityState={{ disabled: off }}
+      // Web carries `aria-disabled` only: the `disabled` attribute would drop keyboard focus when a button
+      // disables itself after a press (a sent message, a one-shot resend). Presses are blocked above either way.
+      accessibilityState={Platform.OS === 'web' ? undefined : { disabled: !!disabled }}
       className={`${CONTROL_BASE} ${CONTROL_HEIGHT[size]} ${CONTROL_PAD[size]} ${look.face} ${width} ${className ?? ''}`}
       outerClassName={fullWidth ? 'w-full' : outerLayout(className)}
     >
-      {loading ? <ControlSpinner role={disabled ? 'text-muted' : labelRole(variant, destructive)} /> : null}
+      {loading ? <Suspense fallback={<View aria-hidden className="h-5 w-5" />}><ControlSpinner role={disabled ? 'text-muted' : labelRole(variant, destructive)} /></Suspense> : null}
       <Text
         className={`font-display tracking-wide ${CONTROL_LABEL[size]} ${look.label} ${fullWidth ? 'min-w-0 shrink whitespace-normal text-center' : 'whitespace-nowrap'}`}
       >

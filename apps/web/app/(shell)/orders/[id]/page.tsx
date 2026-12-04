@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { P } from '@acme/ui/tw';
-import { OrdersScreen } from '@acme/app/screens/commerce/OrdersScreen';
+import { WebOrdersScreen } from '@acme/app/screens/commerce/WebOrdersScreen';
 import { ordersCopy } from '@acme/app/storefront/copy/orders';
 
 // Static shell only: a real order is fetched in the browser with its owner's session.
@@ -19,5 +19,5 @@ export default function Page({ params }: Params) {
 
 async function OrderRoute({ params }: Params) {
   const { id } = await params;
-  return <OrdersScreen key={id} mode="detail" orderId={id} />;
+  return <WebOrdersScreen key={id} mode="detail" orderId={id} />;
 }

@@ -1,6 +1,5 @@
-// Staged uploads for files over Vercel's 4.5 MB request-body limit, ported
-// from NYC-MON packages/payload/src/storage/stagedUpload.ts. The W5 3D model
-// console uploads GLBs (25 MB cap, DECISIONS row 13) through it.
+// Staged uploads for files over Vercel's 4.5 MB request-body limit. The 3D
+// model console uploads GLBs (25 MB cap) through it.
 //
 // The browser sends a file in raw chunks, each under the limit; the server
 // writes each chunk to Bunny Storage under _staging/, then reads them back,

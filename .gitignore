@@ -45,3 +45,8 @@ apps/mobile/modules/**/android/build/
 
 # Copied from node_modules/skia-wasm by tooling/copy-skia-web-assets.mjs (postinstall)
 apps/*/public/skia-wasm/
+
+# Copied from node_modules by tooling/copy-skia-web-assets.mjs and
+# tooling/copy-viro-web-assets.mjs (postinstall); `pnpm install` recreates them.
+apps/*/public/canvaskit/
+apps/*/public/viro/
