@@ -35,6 +35,17 @@ export const CART_FIELDS = '+items.total,+items.subtotal,+items.requires_shippin
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
 /** A completed guest cart yields only this receipt, never full order data. */
 export type CheckoutReceipt = Pick<StoreOrder, 'id' | 'display_id' | 'status' | 'payment_status' | 'total' | 'currency_code'>;
+/** Minimal kitchen view for the owner or capability holder of a completed cart. */
+export type CheckoutKitchenStatus = {
+  status: 'received' | 'accepted' | 'preparing' | 'ready' | 'handed_off' | 'rejected' | 'cancelled';
+  status_text: string;
+  fulfillment_mode: 'dine_in' | 'takeout' | 'pickup' | 'curbside' | 'delivery';
+  received_at: string | null;
+  promised_at: string | null;
+  ready_at: string | null;
+  handed_off_at: string | null;
+  rejected_items: { title: string; quantity: number }[];
+};
 
 export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
 export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
@@ -242,6 +253,9 @@ export function createCommerceClient(config: CommerceConfig) {
     /** Places the order. A refusal (declined payment, a slot that lapsed, stock gone) comes back as `type: 'cart'`. */
     async complete(cartId: string): Promise<CompleteResult> {
       return call(async () => (await sdk.store.cart.complete(cartId, {}, await headers())) as CompleteResult);
+    },
+    async kitchenStatus(cartId: string): Promise<CheckoutKitchenStatus | null> {
+      return call(async () => (await sdk.client.fetch<{ kitchen: CheckoutKitchenStatus | null }>(`/store/carts/${encodeURIComponent(cartId)}/kitchen-status`, { headers: await headers() })).kitchen);
     },
     async checkoutReceipt(cartId: string): Promise<CheckoutReceipt> {
       return call(async () => (await sdk.client.fetch<{ order: CheckoutReceipt }>(`/store/carts/${encodeURIComponent(cartId)}/checkout-status`, { headers: await headers() })).order);

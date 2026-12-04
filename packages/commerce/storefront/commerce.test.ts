@@ -62,6 +62,19 @@ function keys(value: unknown, out = new Set<string>()): Set<string> {
 const MONEY_KEYS = ['price', 'amount', 'unit_price', 'total', 'subtotal', 'discount_total', 'tax_total', 'calculated_price'];
 
 describe('createCommerceClient', () => {
+  it('reads kitchen status through the completed cart, using account auth only when present', async () => {
+    const kitchen = { status: 'ready', status_text: 'Ready for pickup', fulfillment_mode: 'pickup', received_at: '2026-12-04T17:00:00.000Z', promised_at: null, ready_at: null, handed_off_at: null, rejected_items: [] };
+    reply = () => ({ kitchen });
+    assert.deepEqual(await client().cart.kitchenStatus('cart_1'), kitchen);
+    assert.equal(calls.at(-1)?.path, '/store/carts/cart_1/kitchen-status');
+    assert.equal(calls.at(-1)?.method, 'GET');
+    assert.equal(calls.at(-1)?.headers.get('authorization'), null);
+    assert.deepEqual(await client('customer-test').cart.kitchenStatus('cart_1'), kitchen);
+    assert.equal(calls.at(-1)?.headers.get('authorization'), 'Bearer customer-test');
+    reply = () => new Response(JSON.stringify({ message: 'Not found' }), { status: 404 });
+    await assert.rejects(client().cart.kitchenStatus('cart_1'), { kind: 'not-found' });
+  });
+
   it('sends catalog search, sort and category before paging', async () => {
     reply = (request) => request.path === '/store/product-categories'
       ? { product_categories: [{ id: 'pcat_living', name: 'Living' }] }
