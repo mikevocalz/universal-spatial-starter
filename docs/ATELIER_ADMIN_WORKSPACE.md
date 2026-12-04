@@ -101,6 +101,8 @@ namespace is excluded from storefront session replay.
 
 The native storefront opens the workspace from its existing drawer only after
 the server verifies the current admin account. This is not a full native CRM.
-The web storefront entry, real Better Auth tests, domain setup and the rest of
-the required operations still need separate verification. No production domain, account,
+The web storefront only displays its server-verified admin link when
+NEXT_PUBLIC_ADMIN_URL identifies the approved HTTPS admin host. Real Better
+Auth tests, live domain setup and the rest of the required operations still need
+separate verification. No production domain, account,
 payments or provider settings were touched.
