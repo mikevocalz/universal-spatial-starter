@@ -1,5 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
+import { MedusaError } from "@medusajs/framework/utils"
+import { refetchCart } from "@medusajs/medusa/api/store/carts/helpers"
+import { defaultStoreCartFields } from "@medusajs/medusa/api/store/carts/query-config"
 
 import { writableRestaurantCart } from "../../restaurant-cart-access"
 
@@ -19,12 +21,8 @@ export async function POST(req: MedusaRequest<Body>, res: MedusaResponse) {
   await addMenuItemToCartWorkflow(req.scope).run({
     input: { cart_id: cart.id, variant_id: body.variant_id, quantity: body.quantity === undefined ? 1 : Number(body.quantity), modifiers, note: body.note },
   })
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const { data } = await query.graph({
-    entity: "cart",
-    fields: ["id", "currency_code", "total", "subtotal", "item_total", "items.id", "items.variant_id", "items.title", "items.quantity", "items.unit_price", "items.subtotal", "items.metadata"],
-    filters: { id: cart.id },
-  })
+  // Use the same pricing/line projection as Medusa's normal add-line route.
+  const result = await refetchCart(cart.id, req.scope, [...defaultStoreCartFields, "items.total", "items.subtotal"])
   res.set("Cache-Control", "private, no-store")
-  res.json({ cart: data[0] })
+  res.json({ cart: result })
 }

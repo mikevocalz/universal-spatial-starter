@@ -242,7 +242,11 @@ medusaIntegrationTestRunner({
 
         const added = (await api.post(`/store/carts/${cart.id}/menu-items`, { variant_id: burger, modifiers: [mods.Single!] }, store)).data.cart
         const line = added.items[0]
-        expect(line.unit_price).toBe(12.99)
+        expect(added).toMatchObject({ id: cart.id, region_id: seeded.regionId, currency_code: "usd", subtotal: 12.99 })
+        expect(line).toMatchObject({
+          variant_id: burger, quantity: 1, unit_price: 12.99,
+          metadata: { restaurant: { v: 1, modifiers: [{ name: "Single" }] } },
+        })
         const tamper = await refused(api.post(`/store/carts/${cart.id}/line-items/${line.id}`, { quantity: 1, metadata: { restaurant: { v: 1, modifiers: [], base_minor: 1 } } }, store))
         expect(tamper.data.message).toBe("To change the choices, remove the item and add it again from the menu.")
         // A quantity change keeps the menu price.

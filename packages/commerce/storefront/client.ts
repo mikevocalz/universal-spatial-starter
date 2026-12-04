@@ -6,6 +6,7 @@
 import { Client } from '@medusajs/js-sdk/dist/esm/client.js';
 import { Store } from '@medusajs/js-sdk/dist/esm/store/index.js';
 import { CommerceError, toCommerceError } from './errors.ts';
+import type { MenuChoice, RestaurantContext, RestaurantLocation, RestaurantMenu } from './restaurant.ts';
 import type {
   CompleteResult,
   DeliverySlots,
@@ -155,6 +156,29 @@ export function createCommerceClient(config: CommerceConfig) {
     },
   };
 
+  const restaurant = {
+    async locations(): Promise<RestaurantLocation[]> {
+      return call(async () => (await sdk.client.fetch<{ locations: RestaurantLocation[] }>('/store/restaurant/locations', { cache: 'no-store' })).locations);
+    },
+    async menu(locationId: string): Promise<{ menu: RestaurantMenu; products: StoreProductWithContent[] }> {
+      const { id: region_id, currency_code } = await usRegion();
+      return call(async () => {
+        const menu = await sdk.client.fetch<RestaurantMenu>('/store/restaurant/menu', {
+          query: { location_id: locationId, currency_code },
+          cache: 'no-store',
+        });
+        const ids = Array.from(new Set(menu.items.map(({ product_id }) => product_id)));
+        const products: StoreProductWithContent[] = [];
+        for (let index = 0; index < ids.length; index += 25) {
+          const page = ids.slice(index, index + 25);
+          const reply = await sdk.store.product.list({ id: page, region_id, fields: PRODUCT_FIELDS, limit: page.length });
+          products.push(...reply.products as StoreProductWithContent[]);
+        }
+        return { menu, products };
+      });
+    },
+  };
+
   const cart = {
     async retrieve(id: string): Promise<StoreCart> {
       return call(async () => (await sdk.store.cart.retrieve(id, { fields: CART_FIELDS }, await headers())).cart);
@@ -180,6 +204,19 @@ export function createCommerceClient(config: CommerceConfig) {
         });
         return reply.cart;
       });
+    },
+    async setRestaurant(cartId: string, context: RestaurantContext): Promise<void> {
+      return call(async () => {
+        await sdk.client.fetch(`/store/carts/${encodeURIComponent(cartId)}/restaurant`, {
+          method: 'POST', body: context, headers: await headers(),
+        });
+      });
+    },
+    async addMenuItem(cartId: string, choice: MenuChoice): Promise<StoreCart> {
+      return call(async () => (await sdk.client.fetch<{ cart: StoreCart }>(
+        `/store/carts/${encodeURIComponent(cartId)}/menu-items`,
+        { method: 'POST', body: choice, headers: await headers() },
+      )).cart);
     },
     async setQuantity(cartId: string, lineId: string, quantity: number): Promise<StoreCart> {
       return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, { fields: CART_FIELDS }, await headers())).cart);
@@ -323,7 +360,7 @@ export function createCommerceClient(config: CommerceConfig) {
     },
   };
 
-  return { sdk, region: usRegion, products, cart, orders };
+  return { sdk, region: usRegion, products, cart, orders, restaurant };
 }
 
 /** One row of GET /store/return-reasons, with the fields the storefront asks for. */

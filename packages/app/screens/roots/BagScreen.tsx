@@ -1,5 +1,6 @@
 'use client';
 import type { StoreCart, StoreCartLineItem } from '@acme/commerce/storefront/types';
+import { menuLineDetails, readRestaurantContext, RESTAURANT_MODES } from '@acme/commerce/storefront/restaurant';
 import { ErrorMessage } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
@@ -81,12 +82,13 @@ function BagLines({ items, currency, count }: { items: readonly StoreCartLineIte
 
 function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string }) {
   const title = item.product_title ?? item.title;
+  const menu = menuLineDetails(item.metadata);
   const { setQuantity, remove } = bagStore.getState();
   return (
     <View role="listitem" className="flex-row gap-4 border-b border-border py-5 md:gap-6">
       <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" />
       <View className="min-w-0 flex-1 gap-2">
-        {item.variant_title ? <Text className="font-sans text-sm font-semibold text-text">{materialName(item.variant_title)}</Text> : null}
+        {item.variant_title ? <Text className="font-sans text-sm font-semibold text-text">{menu ? item.variant_title : materialName(item.variant_title)}</Text> : null}
         <View className="flex-row items-baseline justify-between gap-4">
           <Text className="min-w-0 flex-1 font-display text-lg font-semibold text-text">{title}</Text>
           <View className="items-end">
@@ -94,6 +96,8 @@ function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string
             {item.quantity > 1 ? <Text className="font-sans text-sm tabular-nums lining-nums text-text-muted">{bagCopy.unitPrice(amountText(item.unit_price, currency))}</Text> : null}
           </View>
         </View>
+        {menu?.names.length ? <Text className="font-sans text-sm text-text-muted">{menu.names.join(' · ')}</Text> : null}
+        {menu?.note ? <Text className="font-sans text-sm text-text-muted">{menu.note}</Text> : null}
         <View className="flex-row flex-wrap items-center justify-between gap-3 pt-1">
           <QuantityStepper quantity={item.quantity} label={title} onChange={(next) => void setQuantity(item.id, next)} />
           <ChangeLink label={bagCopy.remove} accessibilityLabel={bagCopy.removeLine(title)} onPress={() => void remove(item.id)} />
@@ -105,9 +109,14 @@ function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string
 
 function BagSummary({ cart }: { cart: StoreCart }) {
   const currency = cart.currency_code;
+  const restaurant = readRestaurantContext(cart.metadata);
   return (
     <SummaryAside labelledBy="bag-summary-heading">
-      <MaterialCard heading={bagCopy.materialsHeading} variantTitles={(cart.items ?? []).map((item) => item.variant_title)} />
+      {restaurant ? (
+        <Block id="restaurant-handoff" heading="Order handoff" body={RESTAURANT_MODES[restaurant.fulfillment_mode]}>
+          {restaurant.handoff_detail ? <Text className="font-sans text-sm text-text-muted">{restaurant.handoff_detail}</Text> : null}
+        </Block>
+      ) : <MaterialCard heading={bagCopy.materialsHeading} variantTitles={(cart.items ?? []).map((item) => item.variant_title)} />}
       <Block id="bag-summary" heading={bagCopy.summaryHeading}>
         <View>
           <SummaryRow label={bagCopy.subtotal} amount={cart.item_subtotal} currency={currency} />
