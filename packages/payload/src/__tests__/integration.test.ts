@@ -149,7 +149,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     try {
       let arrivals = 0;
       let release!: () => void;
-    const barrier = new Promise<void>((resolve) => { release = resolve; });
+      const barrier = new Promise<void>((resolve) => { release = resolve; });
       const racing: MarkerStore = {
         async get() {
           const marker = await store.get();
@@ -161,7 +161,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
         },
         compareAndSet: store.compareAndSet,
       };
-      const businesses = [{ slug: 'atelier', industry: 'furniture' }, { slug: 'lunch-counter', industry: 'restaurant' }];
+      const businesses = [{ slug: 'atelier', industry: 'furniture' }, { slug: 'lunch-counter', industry: 'restaurant' }] as const;
       const results = await Promise.allSettled(businesses.map((profile) => claimDeployment(racing, profile)));
       const winners = results.flatMap((result, i) => result.status === 'fulfilled' ? [i] : []);
       assert.equal(winners.length, 1);

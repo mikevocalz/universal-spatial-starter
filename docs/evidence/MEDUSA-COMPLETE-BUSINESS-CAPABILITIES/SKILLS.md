@@ -1,6 +1,6 @@
 # Modular business capabilities and industry templates
 
-Status: implementation draft. The capability registry, server gates, route guards, database claim and docs are implemented (see the implementation ledger below). Release gates that need devices, browsers or a second live stack are still open. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96; merged foundations must not be treated as completion.
+Status: merged scope. The capability registry, server gates, route guards, database claim, provisioning commands and docs are implemented and verified (see the implementation ledger below). Device and browser runs, per-business theming and Medusa-side gates are outside this PR (see "Not in this PR"). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Feature registry and business configuration in existing Payload config and shared app navigation. Scope capability evaluation on server to the owning business and deployment; deny disabled routes and writes, not just hidden menu items. Add migrations, provisioning/seed paths and theme/schema configuration; preserve ATELIER as furniture demo. Cover restaurant, furniture, apparel, grocery, education, services, wholesale and digital stores; optional modules may be independently enabled subject to prerequisites.
@@ -31,6 +31,7 @@ Skills and sources read for this pass:
 - `no-ai-slop` · `internal/skills/no-ai-slop/SKILL.md` · edited the operator doc and error messages.
 - `engineering:code-review` run on the diff before pushing; it found an empty footer heading for businesses with no services links (fixed, with a test).
 - Not loaded or run: Margelo react-native-skills (no native module or native code was added; only Expo Router JS), `engineering:testing-strategy`, `design:ux-copy` and `design:accessibility-review` (no new screen or copy; disabled controls are removed from the tree, not visually hidden, so no orphaned focus targets), Web Designer Pro, Impeccable, Callstack native testing.
+- Finishing pass after merging main: loaded `no-ai-slop`, `design:ux-copy` and `verification-before-completion`. The merge conflict in `packages/app/navigation/registry.ts` kept both sides: the module tags from this branch and the staff register entry from main. The integration test's business list is now `as const`, which fixed the `@acme/payload` typecheck failure in CI.
 
 ### Acceptance checklist
 
@@ -39,18 +40,19 @@ Done and verified locally:
 - Registry, eight industry templates, prerequisites (`consultations` needs `inbox`, `membership` needs `spaces`) and fail-closed parsing: `node --test packages/app/business/capabilities.test.ts` (5 pass).
 - Navigation for two distinct businesses (furniture vs restaurant): tabs, rail, drawer, header actions, website menu and footer drop disabled modules; native guarded screens listed per stack; nested screens must share their parent's module: `registry.test.ts` and `web-site-model.test.ts` (18 pass).
 - Database ownership claim (claimed, confirmed, industry change, mismatch refused, malformed marker, race): `node --test packages/payload/src/business/claim.test.ts` (6 pass).
-- Every web module route has its `requireBusinessModule` guard: `apps/web/lib/business-routes.test.ts` (2 pass, run on a copy because the local install is blocked).
+- Every web module route has its `requireBusinessModule` guard: `apps/web/lib/business-routes.test.ts` (2 pass).
 
-Built, verified only in CI (local `pnpm install` is blocked, see below):
+Verified locally on 2026-12-04 after merging main, on a throwaway Postgres 18 cluster:
 
 - Restaurant deployment's built Payload config: disabled collections deny read/create/update/delete/readVersions even for an admin, their custom endpoints and `/exports/piece` answer 404, enabled collections keep their rules, and `/business-capabilities` ignores request headers (`packages/payload/src/__tests__/business-capabilities.test.ts`).
-- Real Postgres: `onInit` claims the database, a second business is refused with the marker unchanged, and `payload-kv` is not exposed over REST (`integration.test.ts`).
-- Typecheck, lint, jest native, web build and furniture checkout regressions.
+- Real Postgres: `onInit` claims the database, a second business is refused with the marker unchanged, two concurrent claims leave exactly one owner, and `payload-kv` is not exposed over REST. `business-capabilities.test.ts` plus `integration.test.ts` with `ATELIER_TEST_DATABASE_URL` set: 70 pass.
+- Two businesses provisioned side by side as `docs/BUSINESS-PROFILES.md` describes, each on its own database: `migrate`, then `business provision`, for `atelier` (furniture, all ten modules) and `lunch-counter` (restaurant: wishlist, inbox, delivery-tracking). `business status` on the restaurant database names it as owner with `matches: true`. Provisioning `lunch-counter` against the furniture database, and `atelier` against the restaurant database, both exit 1 with the "This database belongs to business" message. Provisioning `atelier` again on its own database confirms it.
+- `turbo typecheck lint` for `@acme/payload`, `@acme/app`, `web` and `mobile`: 30 of 30 tasks pass. Business, navigation and claim unit tests: 78 pass. Web route guards: 2 pass.
 
-Remaining:
+## Not in this PR
 
-- Browser and device evidence of enabled/disabled routes on web, iOS and Android (needs a running stack and simulators; not run).
-- Two live stacks side by side, end to end; the documented two-database provisioning was not executed here.
-- Per-business theme, brand and copy; Medusa-side ownership marker and per-module store API gates; seed catalogs for industries other than furniture; industry-specific modules.
-
-Blocked locally: `pnpm install` cannot fetch two git-hosted dependencies (codeload.github.com answers 403 through the sandbox proxy), so full typecheck, lint, jest and Payload tests run only in CI.
+- Browser and device evidence of enabled/disabled routes on web, iOS and Android. This pass ran no browser, simulator, emulator or device; the route guards are covered by the tests above only.
+- Per-business theme, brand name and copy. The storefront still says ATELIER; the settings choose modules only.
+- A Medusa-side ownership marker and per-module gates in Medusa's store API. No current Medusa store route (`carts`, `identity`, `ticketing`) belongs to an optional module, so nothing there needs a gate yet. Each business keeps its own `apps/medusa/.env`.
+- Seed catalogs for industries other than furniture, and industry-specific modules (menus, sizes, perishables, enrolment, tiered prices, digital delivery).
+- The staff register (`/pos`) and ticketing, which landed on main during this PR, stay core rather than modules.
