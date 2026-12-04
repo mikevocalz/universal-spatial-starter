@@ -114,3 +114,8 @@ export const fetchConciergeText = () => call<{ available: boolean; turns: Concie
 export const sendConciergeText = async (message: { prompt: string; requestId: string; language: string }) =>
   (await call<{ turn: ConciergeTextTurn }>('POST', '/atelier-concierge/text', { ...message, consent: true })).turn;
 export const clearConciergeText = () => call<{ cleared: true }>('DELETE', '/atelier-concierge/text');
+
+/** Whether the concierge video avatar is switched on for this deployment. Customers only. */
+export const fetchConciergeAvatar = () => call<{ available: boolean }>('GET', '/atelier-concierge/avatar');
+/** Starts a concierge video session: a room URL and a participant token, valid for 60 seconds. */
+export const startConciergeAvatar = () => call<{ url: string; token: string }>('POST', '/atelier-concierge/avatar');

@@ -1,4 +1,9 @@
-import type { Pool } from 'pg';
+/** The pool methods the store uses. Payload's adapter and this package resolve
+ * different @types/pg copies, so the store takes this shape, not pg's Pool. */
+type Queryable = {
+  query<R extends Record<string, unknown> = Record<string, unknown>>(text: string, values?: unknown[]): Promise<{ rows: R[]; rowCount: number | null }>;
+};
+export type ConciergePool = Queryable & { connect(): Promise<Queryable & { release(): void }> };
 
 export type TextTurn = { requestId: string; prompt: string; reply: string; createdAt: string };
 type Row = { request_id: string; prompt: string; reply: string; created_at: Date };
@@ -15,7 +20,7 @@ const read = `SELECT request_id, prompt, reply, created_at FROM atelier_concierg
   AND EXISTS (SELECT FROM payload.users WHERE id=$1 AND role='customer')
   ORDER BY created_at DESC, request_id DESC LIMIT $2`;
 
-export function createConciergeTextStore(pool: Pool) {
+export function createConciergeTextStore(pool: ConciergePool) {
   return {
     async history(user: number): Promise<TextTurn[]> {
       return (await pool.query<Row>(read, [user, 24])).rows.reverse().map(show);

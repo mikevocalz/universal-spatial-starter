@@ -17,6 +17,7 @@ import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInbo
 import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
 
 const ConciergeText = lazy(() => import('../inbox/ConciergeText').then((module) => ({ default: module.ConciergeText })));
+const ConciergeAvatar = lazy(() => import('../inbox/ConciergeAvatar').then((module) => ({ default: module.ConciergeAvatar })));
 
 /** One thread in the list: who it is with, the last line, and an unread mark. */
 function ConversationRow({ conversation }: { conversation: Conversation }) {
@@ -175,6 +176,7 @@ export function InboxScreen() {
         </View>
       )}
       {role === 'customer' && customerId ? <Suspense fallback={null}><ConciergeText key={customerId} instance="inbox" /></Suspense> : null}
+      {role === 'customer' && customerId ? <Suspense fallback={null}><ConciergeAvatar key={customerId} /></Suspense> : null}
       <Section aria-labelledby="inbox-list-heading" className="gap-2 border-t border-border pt-8">
         <H2 id="inbox-list-heading" className="my-0 font-display text-2xl font-semibold text-text">
           {inboxCopy.listHeading}

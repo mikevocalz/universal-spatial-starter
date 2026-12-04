@@ -20,25 +20,30 @@ Status: proposed implementation in progress. This PR does not establish a workin
 - `docs/adr/0006-messaging-transport.md`, `docs/AUTH-CONTRACT.md`: keep existing Inbox/SSE and Better Auth contracts; update docs with any actual change. Respect ADRs 0012/0013/0015 commerce boundaries (Postgres-only, Medusa owns commerce) and 0017/0019 monitoring/analytics.
 - Coordinate with open PR #127 for transactional calendar and appointment scheduling; inspect current booking/ticketing/CRM branches before modifying those contracts. No duplicate scheduling engine. Preserve pnpm catalog, frozen lockfile and SDK compatibility policy.
 
-## Media architecture and mandatory gate
+## Media architecture (as built: Synthesia hosted room)
 
 ```mermaid
 flowchart LR
-  A[Authenticated storefront] <-->|existing WebRTC| F[Fishjam room]
-  F -->|authorized customer audio and opt-in vision| W[Long-lived agent worker]
-  W <-->|audio and tool calls| G[Gemini Live]
-  G -->|generated PCM speech| W
-  W -->|speech to avatar| S[Synthesia via private LiveKit relayed session]
-  S -->|synchronized audio and video frames| W
-  W -->|verified custom media publisher| F
-  W <-->|scoped tool RPC| P[Payload and Medusa]
+  B[Signed-in customer, web Inbox] -->|POST /payload-api/atelier-concierge/avatar| P[Payload, Better Auth session]
+  P -->|customer id + shared secret| W[apps/concierge-avatar worker]
+  W -->|POST /sessions with deployment id| S[Synthesia]
+  S -->|room URL, agent token, participant token| W
+  W -->|room URL + participant token only| P --> B
+  W -->|agent joins with agent token| R[Synthesia-hosted LiveKit room]
+  B -->|livekit-client joins| R
+  W <-->|speech in and out| G[Gemini Live, voice Charon]
+  W -->|speech over a data stream| A[Avatar participant]
+  A -->|lip-synced audio and video| R
 ```
 
-Fishjam's Gemini tutorial documents server-agent audio bridging and 16 kHz input / 24 kHz output. Use the supported SDK version and correct PCM format, resample only when the avatar adapter requires it. Do not feed the AI its own output, duplicate audio, publish muted input, or forward other participants' private media without authorization. Keep speech interruption and barge-in generation-aware: flush interrupted output, stop stale frames, cancel obsolete tool responses when safe, prevent replay, and synchronize timestamps. Bound audio/video queues and camera sampling, test backpressure and reconnects.
+The avatar call does not go through Fishjam. Synthesia hosts the room, and the worker runs the LiveKit Agents hosted-room pattern from Synthesia's quickstart with Gemini Live in place of OpenAI Realtime. The earlier plan (a private LiveKit room relayed into Fishjam through Pipecat) was dropped: `pipecat-synthesia` always creates its own session and cannot join a hosted room, it needs a LiveKit project nobody has, and the Fishjam custom-track publisher spike never got past a synthetic loopback. Human consultations stay on Fishjam, unchanged.
 
-Synthesia's Pipecat plugin documents relayed join / private LiveKit room; both join modes still need a LiveKit project. The private LiveKit room is an implementation detail, never a second customer-facing room. Fishjam client custom track support does not prove a server-side video publishing API. **Gate zero**: produce a runnable, credential-gated integration spike receiving Synthesia frames and publishing synchronized tracks into a Fishjam room viewed by an existing web/native client. Inspect actual Fishjam API, use a supported dedicated publisher if necessary; no invented methods, browser scraping or unsupported server API. Measure first audio/frame, end-to-end latency, lip sync, interruption, loss recovery, resource cleanup and cost. If unsupported, block video launch and document the precise missing capability; voice/text may remain available, never substitute Gemini avatars. Test selected SDK/model/avatar and account entitlement. No paid provisioning without owner approval.
-
-Use a long-lived authenticated worker (Python 3.11+ if Pipecat) separate from Next request lifetime; evaluate worker hosting and cost before provisioning. A server-to-server short-lived signed job identifies tenant/customer/conversation/room and permitted tools. Authenticate callbacks, rotate keys, reject replay, expire leases, prevent orphan sessions. All provider secrets stay server-side. Environment configuration must be optional and fail closed when absent; only expose a safe availability flag. No secrets committed. Pin dependencies to verified compatible versions and document configuration/health/runbook, no silent dependency churn.
+- Keys: `SYNTHESIA_API_KEY`, `SYNTHESIA_DEPLOYMENT_ID` and `GOOGLE_API_KEY` exist only in the worker's environment. Payload holds `ATELIER_AVATAR_WORKER_SECRET` (server-only in `packages/payload/src/env.ts`). The browser gets the room URL and the participant token, nothing else.
+- Auth: the Payload endpoint accepts only a Better Auth session on the `users` collection with the `customer` role. Service accounts, staff and anonymous callers get 401 before the worker is called.
+- Caps: the worker runs at most `ATELIER_AVATAR_MAX_SESSIONS` agents (default 2; keep it at or below the Synthesia workspace limit) and one per customer. Requests over the cap get 429; a second call from the same customer gets 409. Synthesia's own `concurrency_limit` maps to the same 429.
+- Teardown: the agent leaves when the customer leaves for any reason, when the room closes, or 60 seconds after the start if either side never joins. Leaving ends billing. Session length and inactivity limits are set on the deployment in Synthesia Studio.
+- Language: Gemini Live hears and answers in the customer's language and switches when they do. The agent has no store tools, so it tells customers it cannot see stock, prices, orders or bookings and points them to an advisor in the Inbox.
+- Switch: off unless `ATELIER_CONCIERGE_AVATAR_ENABLED=true` and the worker URL and secret are set. When off, `GET /atelier-concierge/avatar` answers `{ available: false }` and the Inbox shows no video panel.
 
 ## Language requirements
 

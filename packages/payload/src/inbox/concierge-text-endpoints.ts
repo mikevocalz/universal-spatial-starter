@@ -1,9 +1,8 @@
 import type { Endpoint, PayloadRequest } from 'payload';
-import type { Pool } from 'pg';
 import { readRole, readUserId } from '../access/roles.ts';
 import { fail, json, readBody, text } from './http.ts';
 import { ConciergeTextError, createGeminiConciergeText } from './concierge-gemini-text.ts';
-import { createConciergeTextStore } from './concierge-text-store.ts';
+import { createConciergeTextStore, type ConciergePool } from './concierge-text-store.ts';
 
 const KEY = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 function setup(env: NodeJS.ProcessEnv) {
@@ -18,7 +17,7 @@ type Setup = NonNullable<ReturnType<typeof setup>>;
 
 export function conciergeTextEndpoints(
   readSetup: () => Setup | undefined = () => setup(process.env),
-  getPool: (req: PayloadRequest) => Pool | undefined = (req) => req.payload.db.pool,
+  getPool: (req: PayloadRequest) => ConciergePool | undefined = (req) => req.payload.db.pool,
 ): Endpoint[] {
   const endpoint = (method: 'get' | 'post' | 'delete', run: (req: PayloadRequest, user: number, settings: Setup | undefined) => Promise<Response>): Endpoint => ({
     path: '/atelier-concierge/text',

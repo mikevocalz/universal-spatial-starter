@@ -8,6 +8,8 @@ The architecture contract is in [docs/ATELIER_AI_CONCIERGE.md](../../ATELIER_AI_
 | Fishjam platform | `internal/skills/software-mansion/fishjam/references/platform/SKILL.md` | Room/peer/track domain model, backend-only management tokens, authorized conference design |
 | Fishjam JS server SDK | `internal/skills/software-mansion/fishjam/references/js-server-sdk/SKILL.md` | Existing Node backend, audio agent versus custom video publishing gate |
 | Fishjam Python server SDK | `internal/skills/software-mansion/fishjam/references/python-server-sdk/SKILL.md` | Proposed long-lived async worker, notifier reconnect, private relay |
+| synthesia-interactive-avatar (hosted-room reference) | local skill, `references/hosted-room.md` | Worker and agent in `apps/concierge-avatar`; auth, cap and token rules |
+| ecc:security-review | ECC plugin skill | Customer-only endpoint, server-only secrets, error hiding |
 | Official Fishjam Gemini and MoQ docs; Synthesia Pipecat reference; Gemini Live session/tools docs | Official URLs in the contract | Media topology and language/session requirements; explicit unverified relay gate |
 
 The repository AGENTS.md, vendored skill inventory and canonical SKILLS.md were read. Domain-modeling and no-ai-slop skill files were also consulted; independent review and complete skill artifacts remain pending. The pure admission/teardown policy and its unit tests have been committed; no claim is made that they are wired into endpoints or that the tests have executed.
