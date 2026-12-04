@@ -82,8 +82,36 @@ The Sandbox runs found two bugs the double did not:
   outbound inventory adjustment answered `API_VERSION_INCOMPATIBLE`. The
   client now sends `from_location_id` and `to_location_id`.
 
+## Pass 3 (2026-12-04): token route hardening and the scopes the grant needs
+
+This pass checked the scopes that each call sends to Payload's token route
+against Square's permission reference. A merchant grant through Payload
+carries only the scopes the merchant ticked, unlike the seller's personal
+token, so a wrong scope there fails only under real OAuth. This pass also
+prepared the real OAuth run.
+
+- **Fix:** listing Terminal device codes now asks for `DEVICE_CREDENTIAL_MANAGEMENT`, which [ListDeviceCodes](https://developer.squareup.com/reference/square/devices-api/list-device-codes) requires, instead of `DEVICES_READ`. With a real grant, `GET /admin/square-pos/devices` would have been refused. The `payments_terminal` capability now requires both scopes.
+- **Own secret on both sides:** Medusa now refuses a `SQUARE_SERVICE_SECRET` equal to its `SQUARE_REFRESH_SECRET` or `SQUARE_SYNC_WEBHOOK_SIGNATURE_KEY`. Payload already refused reuse on the host.
+- **Scope lists:** `SQUARE_SYNC_SCOPES` and `SQUARE_POS_SCOPES` (`src/modules/square-sync/api.ts`) are documented in `.env.example` and in [SANDBOX-RUNBOOK.md](SANDBOX-RUNBOOK.md). A unit test keeps the lists equal to every scope the client asks for, and to both documents.
+- **New tests:**
+
+| Where | What it pins | Label |
+| --- | --- | --- |
+| `packages/payload/src/square-host/host.test.ts` | Token route answers 404 without `SQUARE_SERVICE_SECRET`, even for the scheduler's bearer. With the secret: 401 for no bearer, the refresh secret, the webhook key, a near miss or a non-Bearer scheme; 405 for GET; 400 for malformed bodies. All before any database work. | mocked (no database) |
+| `apps/medusa/src/__tests__/square-pos.unit.spec.ts` | No broker and no Square client when unconfigured. Reused secrets refused. A 401 or malformed answer from the host is `unavailable` and is not cached. A 403 with no scope asked is `not_connected` (merchant not the organization's). The device-code and device scopes. | mocked |
+| `host.integration.fixture.ts` (pass 2, rerun) | 403 for another merchant, another organization or a missing scope; 200 with no-store headers for the right one | real Postgres |
+
+| Command (Node 24.22.3, local Postgres 16) | Result |
+| --- | --- |
+| `jest src/__tests__/square-pos.unit.spec.ts src/__tests__/square-sync.unit.spec.ts` | 35/35 (mocked) |
+| `jest integration-tests/http/square-sync.spec.ts integration-tests/http/square-pos.spec.ts` | 14/14 (real Postgres) |
+| `SQUARE_TEST_DATABASE_URL=… node --test 'src/auth/square/*.test.ts' 'src/square-host/*.test.ts'` (packages/payload) | 42/42 (real Postgres; OAuth provider mocked) |
+| `apps/medusa` `tsc --noEmit`, `eslint` on changed files; `packages/payload` `eslint src/square-host` | clean |
+
+Nothing in this pass ran against Square, deployed anything or changed a Vercel setting.
+
 ## Open
 
-- Real merchant OAuth through Payload end to end (issue #110), then rerun the Sandbox suite with the token route instead of the seller token.
+- Real merchant OAuth through Payload end to end (issue #110), then rerun the Sandbox suite with the token route instead of the seller token. The steps are in [SANDBOX-RUNBOOK.md](SANDBOX-RUNBOOK.md).
 - `terminal.checkout.updated` and `terminal.refund.updated` deliveries (subscribed, not triggered: no Terminal device).
 - Terminal checkout on a Sandbox Terminal device code, and every hardware path (native lane).
