@@ -138,6 +138,14 @@ try {
     assert.equal(issued.headers.get('cache-control'), 'private, no-store, max-age=0');
     const json = await issued.json();
     assert.deepEqual({ ...json, expiresAt: undefined }, { accessToken: 'fixture-host-access', merchantId: 'merchant-token', scopes: ['MERCHANT_PROFILE_READ', 'ITEMS_READ'], expiresAt: undefined });
+    // Device-token route: this grant lacks the Mobile Payments SDK scopes, so it
+    // refuses before any Square call; another merchant or organization too.
+    const device = (body: unknown) => call('/payload-api/square/device-token', { body, headers: { authorization: 'Bearer ' + serviceSecret } });
+    for (const body of [{ organizationId: 'tenant-a', merchantId: 'merchant-token' }, { organizationId: 'tenant-a', merchantId: 'merchant-other' }, { organizationId: 'tenant-b', merchantId: 'merchant-token' }]) {
+      const refused = await device(body);
+      assert.equal(refused.status, 403);
+      assert.equal(refused.headers.get('cache-control'), 'private, no-store, max-age=0');
+    }
     await owner.query("DELETE FROM square_private.square_merchant_connection WHERE organization_id='tenant-a'");
   }
 

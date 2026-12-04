@@ -1,7 +1,7 @@
 import { squarePosProof, verifySquarePosProof } from "../modules/square-pos-payment"
 import { createSquareApi, SquareAccessError, SquareApiError, type FetchLike } from "../modules/square-sync/api"
 import { toMinorUnits } from "../modules/square-sync/engine"
-import { expectedCash, planTenders, POS_PERMISSIONS, PosError, squareKey, squareOrderFor, type PosCartSnapshot } from "../modules/square-sync/pos"
+import { expectedCash, issueMobileCredential, planTenders, POS_PERMISSIONS, PosError, squareKey, squareOrderFor, type PosCartSnapshot } from "../modules/square-sync/pos"
 import { squarePosProofKeyFrom } from "../square-pos-proof"
 import { createTokenBroker, squareCapabilities, squareSyncApi, squareTokenBroker, squareTokenRouteConfig } from "../square-sync"
 import type { SyncDb } from "../modules/square-sync/sql"
@@ -228,6 +228,72 @@ describe("the token seam to Payload's Square host", () => {
     body = { accessToken: "tok", merchantId: "M1", scopes: ["ITEMS_READ"], expiresAt }
     expect(await broker.token("M1", ["ITEMS_READ"])).toBe("tok")
     expect(await broker.grantedScopes("M1")).toEqual(["ITEMS_READ"])
+  })
+})
+
+describe("the Mobile Payments SDK credential", () => {
+  const URL_ = "https://auth.example.test/payload-api/square/access-token"
+  const SECRET = "s".repeat(40)
+  const expiresAt = new Date(Date.now() + 86_400_000).toISOString()
+  // Answers staffAt's lookup, the open-session lookup and the audit insert by their SQL.
+  function posDb(role: string | null, location: boolean, sessionOpen: boolean) {
+    const audits: unknown[][] = []
+    const db: SyncDb = {
+      query: async <R,>(sql: string, params: unknown[] = []) => {
+        if (sql.includes("FROM square_location_map")) {
+          return (location ? [{ binding_id: "b1", organization_id: "org_a", merchant_id: "M1", stock_location_id: "sl", region_id: null, sales_channel_id: null, role }] : []) as R[]
+        }
+        if (sql.includes("FROM square_register_session")) return (sessionOpen ? [{ id: "sqreg_1" }] : []) as R[]
+        if (sql.includes("INSERT INTO square_audit_event")) audits.push(params)
+        return [] as R[]
+      },
+      tx: async (fn) => fn(db),
+    }
+    return { db, audits }
+  }
+  const broker = () => {
+    const asked: string[] = []
+    return { asked, deviceToken: async (merchantId: string) => { asked.push(merchantId); return { accessToken: "device-tok", expiresAt } } }
+  }
+  const refusal = async (run: Promise<unknown>) => run.then(() => "none", (error) => (error instanceof PosError ? error.code : "other"))
+
+  it("refuses viewers, staff of other organizations, unknown locations and a closed register before asking for a token", async () => {
+    for (const [role, location, open, expected] of [["viewer", true, true, "forbidden"], [null, true, true, "not_found"], ["manager", false, true, "not_found"], ["cashier", true, false, "register_closed"], ["manager", true, false, "register_closed"]] as const) {
+      const b = broker()
+      expect(await refusal(issueMobileCredential(posDb(role, location, open).db, b, "u1", "L1"))).toBe(expected)
+      expect(b.asked).toEqual([])
+    }
+  })
+  it("passes the token through for a cashier or manager with a register open, and audits without it", async () => {
+    for (const role of ["cashier", "manager"]) {
+      const { db, audits } = posDb(role, true, true)
+      const b = broker()
+      expect(await issueMobileCredential(db, b, "u1", "L1")).toEqual({ access_token: "device-tok", location_id: "L1", expires_at: expiresAt })
+      expect(b.asked).toEqual(["M1"])
+      expect(audits).toHaveLength(1)
+      expect(JSON.stringify(audits)).not.toContain("device-tok")
+    }
+  })
+  it("asks Payload's device-token route for the binding's organization and merchant, never caches, and maps refusals", async () => {
+    const seen: { url: string; body: unknown }[] = []
+    let status = 200
+    let body: unknown = { accessToken: "device-tok", merchantId: "M1", expiresAt }
+    const fetch: FetchLike = async (url, init) => {
+      seen.push({ url, body: JSON.parse(init.body!) })
+      return { ok: status < 300, status, json: async () => body }
+    }
+    const db: SyncDb = { query: async <R,>() => [{ organization_id: "org_a" }] as R[], tx: async (fn) => fn(db) }
+    const b = createTokenBroker(db, { url: URL_, secret: SECRET }, fetch)
+    expect(await b.deviceToken("M1")).toEqual({ accessToken: "device-tok", expiresAt })
+    expect(await b.deviceToken("M1")).toEqual({ accessToken: "device-tok", expiresAt })
+    expect(seen).toEqual([0, 1].map(() => ({ url: "https://auth.example.test/payload-api/square/device-token", body: { organizationId: "org_a", merchantId: "M1" } })))
+    status = 403
+    await expect(b.deviceToken("M1")).rejects.toMatchObject({ reason: "missing_permission" })
+    status = 200
+    body = { accessToken: "device-tok", merchantId: "M2", expiresAt }
+    await expect(b.deviceToken("M1")).rejects.toMatchObject({ reason: "unavailable" })
+    body = { accessToken: "device-tok", merchantId: "M1", expiresAt: new Date(Date.now() - 1000).toISOString() }
+    await expect(b.deviceToken("M1")).rejects.toMatchObject({ reason: "unavailable" })
   })
 })
 

@@ -21,6 +21,7 @@ import {
   type SquarePaymentRecord,
   type SquareRefundRecord,
   type TerminalCheckout,
+  type TerminalRefundRecord,
 } from "../src/modules/square-sync/api"
 
 export class FakeSquare implements SquareApi {
@@ -38,6 +39,7 @@ export class FakeSquare implements SquareApi {
   payments = new Map<string, SquarePaymentRecord>()
   refunds = new Map<string, SquareRefundRecord>()
   terminal = new Map<string, TerminalCheckout>()
+  terminalRefunds = new Map<string, TerminalRefundRecord>()
   private keys = new Map<string, unknown>()
   private seq = 0
   private id = (prefix: string) => `${prefix}${++this.seq}`
@@ -229,8 +231,50 @@ export class FakeSquare implements SquareApi {
   async listDevices() {
     return [{ id: "DEV1", attributes: { name: "Counter", type: "TERMINAL" }, status: { category: "AVAILABLE" } }]
   }
+  deviceCodes: { id: string; name: string; status: string; device_id?: string; location_id: string; product_type: string }[] = []
   async listDeviceCodes() {
-    return []
+    return this.deviceCodes
+  }
+  async createDeviceCode(_merchantId: string, key: string, input: { name: string; location_id: string }) {
+    return this.once(`device-code:${key}`, () => {
+      this.calls.push(`deviceCode:${input.location_id}`)
+      const code = { id: this.id("DC"), name: input.name, location_id: input.location_id, product_type: "TERMINAL_API", status: "UNPAIRED" }
+      this.deviceCodes.push(code)
+      return { ...code, code: "EMXBKP", pair_by: "2026-12-04T10:05:00Z" }
+    })
+  }
+  /** Square: Terminal refunds are for Interac payments only; anything else is a 400. */
+  async createTerminalRefund(_merchantId: string, key: string, input: { payment_id: string; amount_money: { amount: number; currency: string }; device_id: string; reason: string }) {
+    return this.once(`terminal-refund:${key}`, () => {
+      this.calls.push(`terminalRefund:${input.payment_id}:${input.amount_money.amount}`)
+      if (input.amount_money.currency !== "CAD") throw new SquareApiError(400, "INVALID_REQUEST_ERROR")
+      const refund: TerminalRefundRecord = { id: this.id("TR"), status: "PENDING", payment_id: input.payment_id, amount_money: input.amount_money, device_id: input.device_id }
+      this.terminalRefunds.set(refund.id, refund)
+      return refund
+    })
+  }
+  /** What the Terminal reports when the buyer taps (COMPLETED) or walks away (CANCELED). */
+  finishTerminalRefund(id: string, status: "COMPLETED" | "CANCELED") {
+    const r = this.terminalRefunds.get(id)!
+    r.status = status
+    if (status === "COMPLETED") r.refund_id = `REF-${id}`
+  }
+  async getTerminalRefund(_merchantId: string, id: string) {
+    const r = this.terminalRefunds.get(id)
+    if (!r) throw new SquareApiError(404, "NOT_FOUND")
+    return r
+  }
+  async cancelTerminalRefund(_merchantId: string, id: string) {
+    const r = this.terminalRefunds.get(id)
+    if (!r) throw new SquareApiError(404, "NOT_FOUND")
+    if (r.status === "PENDING") r.status = "CANCELED"
+    return r
+  }
+  /** What Square does when the Terminal checkout times out or the buyer cancels. */
+  cancelTerminalAs(checkoutId: string, reason: "TIMED_OUT" | "BUYER_CANCELED") {
+    const tc = this.terminal.get(checkoutId)!
+    tc.status = "CANCELED"
+    tc.cancel_reason = reason
   }
   async listCashDrawerShifts() {
     return { shifts: [] }
