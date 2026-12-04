@@ -76,10 +76,27 @@ function search(query: Query | undefined): string {
   return text ? `?${text}` : '';
 }
 
+/** Medusa's own error types, for refusals that carry no POS `code`. */
+const MEDUSA_TYPES: Readonly<Record<string, SquarePosClientErrorCode>> = {
+  invalid_data: 'invalid_input',
+  not_found: 'not_found',
+  not_allowed: 'forbidden',
+  unauthorized: 'unauthorized',
+  conflict: 'conflict',
+  payment_authorization_error: 'payment_declined',
+};
+
 function readError(status: number, body: unknown): SquarePosRequestError {
   const record = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
   const message = typeof record.message === 'string' && record.message ? record.message : `Medusa answered ${status}.`;
-  if (typeof record.code === 'string' && ERROR_CODES.has(record.code)) return new SquarePosRequestError(record.code as SquarePosErrorCode, status, message);
+  // Medusa's error body is `{ type, message }` with an optional `code`; the
+  // POS routes put their own code in `code` (or, before that change, `type`).
+  for (const key of ['code', 'type'] as const) {
+    const value = record[key];
+    if (typeof value === 'string' && ERROR_CODES.has(value)) return new SquarePosRequestError(value as SquarePosErrorCode, status, message);
+  }
+  const medusaType = typeof record.type === 'string' ? MEDUSA_TYPES[record.type] : undefined;
+  if (medusaType) return new SquarePosRequestError(medusaType, status, message);
   if (status === 401) return new SquarePosRequestError('unauthorized', status, message);
   if (status === 403) return new SquarePosRequestError('forbidden', status, message);
   if (status === 404) return new SquarePosRequestError('not_found', status, message);

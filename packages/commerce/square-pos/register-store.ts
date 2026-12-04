@@ -83,6 +83,10 @@ export interface RegisterState {
   cancelAwaiting(): Promise<void>;
   /** Clears the cart and the finished sale for the next customer. */
   newSale(): void;
+  /** Leaves a failed or canceled sale and returns to the same cart. */
+  backToCart(): void;
+  /** Forgets the location, its role, capabilities, register and cart. */
+  leaveLocation(): void;
   openRegister(openingFloatMinor: number): Promise<boolean>;
   moveCash(type: 'paid_in' | 'paid_out', amountMinor: number, reason: string): Promise<boolean>;
   closeRegister(countedCashMinor: number, note?: string): Promise<boolean>;
@@ -320,6 +324,20 @@ export function createRegisterStore(options: RegisterStoreOptions): StoreApi<Reg
 
       newSale() {
         set({ cart: null, cartError: null, checkout: null, sale: 'idle', saleError: null, attemptKey: null, scanMiss: null });
+      },
+
+      backToCart() {
+        if (get().sale === 'paid' || get().sale === 'submitting' || get().sale === 'awaiting_payment') return;
+        set({ sale: 'idle', saleError: null, checkout: null });
+      },
+
+      leaveLocation() {
+        generation += 1;
+        set({
+          locationId: null, status: 'idle', error: null, me: null, capabilities: null, devices: [], session: null, query: '',
+          variants: [], catalogStatus: 'idle', catalogError: null, scanMiss: null, cart: null, cartError: null,
+          checkout: null, sale: 'idle', saleError: null, attemptKey: null,
+        });
       },
 
       async openRegister(openingFloatMinor) {

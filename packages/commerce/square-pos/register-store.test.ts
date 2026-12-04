@@ -98,10 +98,19 @@ beforeEach(() => {
 
 describe('square-pos client', () => {
   it('sends the bearer header and reads the server error code', async () => {
-    routes = { 'GET /admin/square-pos/me': () => ({ status: 403, body: { code: 'forbidden', message: 'No POS role' } }) };
+    routes = { 'GET /admin/square-pos/me': () => ({ status: 403, body: { type: 'not_allowed', code: 'forbidden', message: 'No POS role' } }) };
     await assert.rejects(client.me('L1'), (error: unknown) => error instanceof SquarePosRequestError && error.code === 'forbidden' && error.status === 403);
     assert.equal(calls[0]?.headers.get('authorization'), 'Bearer staff');
     assert.equal(calls[0]?.query.get('square_location_id'), 'L1');
+  });
+
+  it('reads a code sent as Medusa\'s `type` and falls back to the status', async () => {
+    routes = {
+      'GET /admin/square-pos/me': () => ({ status: 409, body: { type: 'register_closed', message: 'Closed' } }),
+      'GET /admin/square-pos/staff': () => ({ status: 401, body: { type: 'unauthorized', message: 'Unauthorized' } }),
+    };
+    await assert.rejects(client.me('L1'), (error: unknown) => error instanceof SquarePosRequestError && error.code === 'register_closed');
+    await assert.rejects(client.staff('L1'), (error: unknown) => error instanceof SquarePosRequestError && error.code === 'unauthorized');
   });
 
   it('turns a dropped connection into a network error', async () => {
@@ -160,6 +169,23 @@ describe('register store', () => {
     assert.notEqual(sent[2], sent[1], 'a new attempt after a decline gets a new key');
     assert.equal(store.getState().sale, 'paid');
     assert.equal(store.getState().checkout?.medusa_order_id, 'order_1');
+  });
+
+  it('returns to the same cart after a decline, and leaving the location forgets it', async () => {
+    baseRoutes(['payments_card']);
+    routes['POST /admin/square-pos/checkouts'] = () => ({ status: 402, body: { type: 'payment_authorization_error', code: 'payment_declined', message: 'Declined' } });
+    const store = newStore();
+    await store.getState().selectLocation('L1');
+    await store.getState().add('var_0001');
+    await store.getState().pay([{ type: 'card', source_id: 'cnon:1' }]);
+    assert.equal(store.getState().sale, 'failed');
+    store.getState().backToCart();
+    assert.equal(store.getState().sale, 'idle');
+    assert.equal(store.getState().saleError, null);
+    assert.equal(store.getState().cart?.lines.length, 1);
+    store.getState().leaveLocation();
+    assert.equal(store.getState().locationId, null);
+    assert.equal(store.getState().cart, null);
   });
 
   it('treats awaiting_payment as unpaid until verify says completed', async () => {
