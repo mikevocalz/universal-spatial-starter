@@ -21,7 +21,11 @@
     "./storefront/spatial": "./storefront/spatial.ts",
     "./storefront/selection-store": "./storefront/selection-store.ts",
     "./storefront/room-bag": "./storefront/room-bag.ts",
-    "./square-pos": "./square-pos/contract.ts"
+    "./square-pos": "./square-pos/contract.ts",
+    "./square-pos/client": "./square-pos/client.ts",
+    "./square-pos/register-store": "./square-pos/register-store.ts",
+    "./square-pos/tenders": "./square-pos/tenders.ts",
+    "./square-pos/copy": "./square-pos/copy.ts"
   },
   "scripts": {
     "lint": "eslint",
