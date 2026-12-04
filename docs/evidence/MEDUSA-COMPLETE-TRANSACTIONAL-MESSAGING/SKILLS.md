@@ -1,6 +1,6 @@
 # Twilio, Resend and Expo transactional notifications
 
-Status: partial implementation draft; Medusa outbox, worker, providers, webhooks and preferences API built and tested against test doubles; sandbox, appointments producer, Better Auth phone plugin and preferences screen remain (see checklist). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
+Status: order messaging complete for the four order events (see checklist); appointments producer and the Better Auth phone plugin remain. Decision record: [ADR 0020](../../adr/0020-order-messaging-outbox.md). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Replace policy-only business-notifications/events.ts with a registered, persistent PostgreSQL transactional outbox and worker; use the existing event bus/workflows, stable occurrence keys and channel delivery attempts. Route transactional order accepted, pickup ready, dispatched/delivered and appointment booking/move/cancel events. Integrate Twilio (not Sent.dm), existing Resend email, Expo push. Better Auth phone verification separate from consent. Signed status and inbound STOP webhook, retries/backoff, failure queue, PII redaction and preferences UI.
@@ -93,15 +93,19 @@ What exists now (all in `apps/medusa`):
 | Invalid phone | Verified | Twilio 21211 → failed at once, no retry, redacted error |
 | No double notification | Verified (one documented window) | Twilio/Expo have no idempotency key: a worker dying after provider accept and before its write can resend once after lease expiry |
 | Credentials server-only | Verified | unit scan of client packages; settings read only in Medusa |
-| Missing config fails closed | Verified | unit (provider registry) + integration (`provider_not_configured`), hooks 503 |
+| Missing config fails closed | Verified | unit (provider registry) + integration (`provider_not_configured` for email and push), hooks 503 |
+| No Twilio: SMS skipped, email and push sent | Verified | integration: `suppressed:sms_not_configured` and one JSON log line with ids only |
+| Consent blocks only SMS | Verified | integration: no opt-in, STOP and unverified number each suppress SMS while email and push send |
+| Ticket email (`TICKET_DELIVERY_SENDER`) | Verified (real Postgres, Resend client stand-in) | `src/modules/ticket-delivery-email`, registered when Resend is configured; `ticketing.spec.ts` admits with the code from the email |
 | Health rows (Medusa route + Payload widget) | Verified (route integration, Payload unit) | integration: 401 unauthenticated, channel states, no secret in body; `packages/payload/src/__tests__/notification-health.test.ts`. Payload typecheck/lint of the `.tsx` changes left to CI (Payload deps not installable here) |
 | PII redaction | Verified | unit; integration asserts no email/phone in outbox rows and failure queue |
 | Multi-process Medusa capture | Updated, hosted run pending | `integration-tests/infra/postgres-only.spec.ts` (CI `test:infra`) |
 | Better Auth phone verification (plugin, OTP send) | Not done | Medusa side ready; Payload phoneNumber plugin + migration remain |
 | Push tokens from Payload | Built, unverified | Payload service account cannot read `push-tokens` today; needs an access decision |
-| Preferences UI (web/native) | Not done | API exists; screen remains (design:ux-copy, design:accessibility-review to run) |
+| Preferences UI (web/native) | Built, typechecked | Account > Order updates (email, push, text switches) and the checkout text opt-in for a signed-in shopper with a verified number; `packages/app/screens/account/NotificationPreferences.tsx`. Not run on a device or browser |
 | Retention of outbox/webhook rows | Not done | owner decision on retention period |
-| Provider sandbox evidence | Not done | needs owner's Twilio test credentials, Resend test domain, Expo project; release gate stays open |
+| Twilio test credentials | Verified | `scripts/notifications-twilio-acceptance.sh`: real order, Twilio Messages API in test mode (no SMS sent), invalid number fails at once, signed status callback marks delivered |
+| Resend and Expo sandbox evidence | Not done | needs a Resend test domain and an Expo project |
 
 Commands run locally (PostgreSQL 16, Node 24.22.3): `pnpm --filter medusa test`
 with DB_HOST (unit + HTTP integration), `tsc --noEmit`, `eslint`. No provider was

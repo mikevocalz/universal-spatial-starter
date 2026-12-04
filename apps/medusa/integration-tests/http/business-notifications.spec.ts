@@ -355,6 +355,44 @@ medusaIntegrationTestRunner({
       expect(refusal.data.message).toBe("Verify your phone number before turning on text messages.")
     })
 
+    it("blocks SMS for no opt-in, STOP and an unverified number, and still sends email and push", async () => {
+      const inbound = "/hooks/notifications/twilio/inbound"
+      // No opt-in: a verified number alone.
+      const noOptIn = await placeOrder("no-opt-in@atelier.test")
+      await signIn(noOptIn.customer_id, PHONE)
+      // STOP: opted in, then the phone sent STOP.
+      const stopped = await placeOrder("stopped@atelier.test")
+      await api.post("/store/identity/notification-preferences", { sms: true }, await signIn(stopped.customer_id, "+15558670001"))
+      await twilioPost(inbound, { MessageSid: "SM" + randomBytes(16).toString("hex"), From: "+15558670001", To: "+15550001111", Body: "STOP" })
+      // Unverified: opted in, then a later sign-in no longer carries a verified number.
+      const unverified = await placeOrder("unverified@atelier.test")
+      await api.post("/store/identity/notification-preferences", { sms: true }, await signIn(unverified.customer_id, "+15558670002"))
+      await getContainer().resolve(Modules.CUSTOMER).updateCustomers(unverified.customer_id, { metadata: { better_auth_user_id: USER_ID, better_auth_verified_phone: "" } })
+
+      const { sent, providers } = doubles()
+      await dispatchDueNotifications(deps(providers))
+      expect(statusOf(await deliveries(noOptIn.id), "order_accepted")).toEqual({ email: "sent", push: "sent", sms: "suppressed:no_sms_consent" })
+      expect(statusOf(await deliveries(stopped.id), "order_accepted")).toEqual({ email: "sent", push: "sent", sms: "suppressed:sms_stopped" })
+      expect(statusOf(await deliveries(unverified.id), "order_accepted")).toEqual({ email: "sent", push: "sent", sms: "suppressed:phone_unverified" })
+      expect(sent.filter((m) => m.channel === "sms")).toEqual([])
+    })
+
+    it("skips SMS with one log line when Twilio is not configured, and still sends email and push", async () => {
+      const order = await placeOrder("no-twilio@atelier.test")
+      await api.post("/store/identity/notification-preferences", { sms: true }, await signIn(order.customer_id, PHONE))
+      const { sent, providers } = doubles()
+      const lines: string[] = []
+      const logger = { info: (line: string) => void lines.push(line), warn: (line: string) => void lines.push(line) }
+      await dispatchDueNotifications({ ...deps({ email: providers.email, push: providers.push }), logger })
+      const rows = await deliveries(order.id)
+      expect(statusOf(rows, "order_accepted")).toEqual({ email: "sent", push: "sent", sms: "suppressed:sms_not_configured" })
+      expect(sent.map((m) => m.channel).sort()).toEqual(["email", "push"])
+      expect(lines.map((line) => JSON.parse(line))).toEqual([
+        { msg: "business-notifications: sms skipped", reason: "sms_not_configured", delivery_id: rows.find((r) => r.channel === "sms")!.id, event: "order_accepted" },
+      ])
+      expect(lines.join("\n")).not.toContain(PHONE)
+    })
+
     it("fails an invalid number at once, retries transient errors into the failure queue, and requeues on request", async () => {
       const order = await placeOrder()
       const customer = await signIn(order.customer_id, PHONE)

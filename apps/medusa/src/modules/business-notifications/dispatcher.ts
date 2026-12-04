@@ -28,6 +28,8 @@ import { ATTEMPT_TABLE, DELIVERY_TABLE, NOTIFICATION_TABLE, type NotificationCon
 import { setSmsStopped } from "./preferences"
 
 export const MAX_ATTEMPTS = 6
+/** Delivery reason for an SMS skipped because Twilio is not configured. */
+export const SMS_NOT_CONFIGURED = "sms_not_configured"
 export const DEFAULT_LEASE_SECONDS = 120
 
 /** Seconds before retry `attempt` (1-based): 30 s doubling to at most an hour, ±20% jitter. */
@@ -151,8 +153,11 @@ async function deliver(deps: DispatchDeps, row: Claimed): Promise<Outcome> {
   const eligible = channelEligibility(row.channel, recipient)
   if (!eligible.ok) return { kind: "suppressed", reason: eligible.reason }
   const provider = deps.providers[row.channel]
-  // Fail closed: an eligible message with no configured provider is never
-  // sent and never silently dropped; it waits in the failure queue.
+  // SMS is optional: with no Twilio settings it is skipped (and logged), so a
+  // starter without Twilio still emails and pushes.
+  if (!provider && row.channel === "sms") return { kind: "suppressed", reason: SMS_NOT_CONFIGURED }
+  // Fail closed: an eligible email or push with no configured provider is
+  // never sent and never silently dropped; it waits in the failure queue.
   if (!provider) return { kind: "failed", reason: "provider_not_configured" }
 
   const message = renderMessage(row.event, row.channel, row.context ?? {}, { type: row.subject_type, id: row.subject_id }, deps.timeZone)
@@ -204,6 +209,10 @@ export async function dispatchDueNotifications(deps: DispatchDeps, limit = 25): 
     else if (outcome.kind === "failed") summary.failed++
     else summary.suppressed++
     if (outcome.kind === "failed") deps.logger?.warn(`business-notifications: ${row.id} (${row.channel}) failed: ${outcome.reason}`)
+    if (outcome.kind === "suppressed" && outcome.reason === SMS_NOT_CONFIGURED) {
+      // One structured line per skipped SMS: ids only, never the number or the text.
+      deps.logger?.info(JSON.stringify({ msg: "business-notifications: sms skipped", reason: SMS_NOT_CONFIGURED, delivery_id: row.id, event: row.event }))
+    }
   }
   return summary
 }

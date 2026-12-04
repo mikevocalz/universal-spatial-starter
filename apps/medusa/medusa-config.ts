@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, Modules } from "@medusajs/framework/utils"
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
 import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
+import { ticketDeliveryEmailModule } from "./src/modules/ticket-delivery-email"
 import { squarePosProofKeyFrom } from "./src/square-pos-proof"
 import { stripeTaxOptions } from "./src/tax-providers"
 
@@ -146,6 +147,10 @@ module.exports = defineConfig({
     // types, holds and admission credentials, on Medusa's ticket booking
     // recipe (https://docs.medusajs.com/resources/recipes/ticket-booking).
     { resolve: "./src/modules/ticketing" },
+    // Issued tickets by email through Resend (src/modules/ticket-delivery-email),
+    // registered under TICKET_DELIVERY_SENDER. Only with RESEND_API_KEY and
+    // BUSINESS_NOTIFICATION_EMAIL_FROM; without them deliveries wait.
+    ...ticketDeliveryEmailModule(),
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.

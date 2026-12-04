@@ -6,7 +6,7 @@ import type { ExpoPushMessage, ExpoPushTicket } from "expo-server-sdk" with { "r
 import { backoffSeconds, dispatchEnabled, MAX_ATTEMPTS } from "../modules/business-notifications/dispatcher"
 import { channelEligibility, orderNotificationChannels, type ChannelEligibilityInput } from "../modules/business-notifications/events"
 import { notificationHealth } from "../modules/business-notifications/health"
-import { notificationCaptureEnabled } from "../modules/business-notifications/outbox"
+import { enqueueNotification, notificationCaptureEnabled } from "../modules/business-notifications/outbox"
 import { fulfillmentNotificationEvent } from "../modules/business-notifications/producers"
 import {
   expoPushProvider,
@@ -76,6 +76,20 @@ describe("business notifications: consent policy", () => {
     expect(channelEligibility("email", { ...base, email: undefined })).toEqual({ ok: false, reason: "no_email" })
     expect(channelEligibility("push", { ...base, pushTokens: [] })).toEqual({ ok: false, reason: "no_push_token" })
     expect(channelEligibility("push", { ...base, pushEnabled: false })).toEqual({ ok: false, reason: "push_disabled" })
+  })
+})
+
+describe("business notifications: occurrence key", () => {
+  it("refuses an empty or free-text occurrence before touching the database, so distinct occurrences never collapse", async () => {
+    const statements: string[] = []
+    const db = { raw: async (sql: string) => (statements.push(sql), { rows: [{ id: "bnot_1", created: true }] }) }
+    for (const occurrenceId of ["", " ", "a b", "x".repeat(129)]) {
+      await expect(enqueueNotification(db, { event: "delivered", subjectId: "order_1", occurrenceId })).rejects.toThrow("short non-empty ids")
+    }
+    expect(statements).toEqual([])
+    await enqueueNotification(db, { event: "delivered", subjectId: "order_1", occurrenceId: "ful_1" })
+    // The key is the unique (event, subject_type, subject_id, occurrence_id) the insert conflicts on.
+    expect(statements[0]).toContain("on conflict (event, subject_type, subject_id, occurrence_id) do nothing")
   })
 })
 

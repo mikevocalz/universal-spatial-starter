@@ -14,6 +14,7 @@ import { sweepTicketHolds } from "../../src/jobs/expire-ticket-holds"
 import { TICKETING_MODULE } from "../../src/modules/ticketing"
 import { availability, confirmHold, getHold, holdTickets, recordPayment, type PriceList } from "../../src/modules/ticketing/capacity"
 import { readCredentialKeys, signCredential } from "../../src/modules/ticketing/credentials"
+import { ticketEmailSender } from "../../src/modules/ticket-delivery-email/service"
 import { dispatchTicketDeliveries } from "../../src/modules/ticketing/delivery"
 import type TicketingModuleService from "../../src/modules/ticketing/service"
 import type { BoxOfficePayments, ChargeRequest, SquarePaymentView } from "../../src/modules/ticketing/square-payments"
@@ -657,11 +658,25 @@ medusaIntegrationTestRunner({
         // Delivery hand-off: pending until a sender is registered, then sent with signed QR payloads.
         const keys = credentialKeys()
         expect((await dispatchTicketDeliveries(db, keys, null)).waiting).toBeGreaterThanOrEqual(1)
-        const sent: { email: string; tickets: { qrPayload: string }[] }[] = []
-        await dispatchTicketDeliveries(db, keys, { send: async (m) => void sent.push(m) })
-        const online = sent.find((m) => m.email === "online@atelier.test")
-        expect(online?.tickets).toHaveLength(1)
-        expect((await api.post("/admin/ticketing/admissions", { payload: online!.tickets[0]!.qrPayload }, staff)).data.admitted).toBe(true)
+        // The registered sender is the Resend email path (src/modules/ticket-delivery-email);
+        // a stand-in Resend client records each email instead of calling Resend.
+        const emails: { to: string[]; subject: string; text: string; idempotencyKey: string }[] = []
+        const resend = {
+          emails: {
+            send: async (mail: { to: string[]; subject: string; text: string }, options: { idempotencyKey: string }) => {
+              emails.push({ ...mail, idempotencyKey: options.idempotencyKey })
+              return { data: { id: `email_${emails.length}` }, error: null }
+            },
+          },
+        }
+        await dispatchTicketDeliveries(db, keys, ticketEmailSender({ apiKey: "re_test", from: "tickets@atelier.test" }, resend))
+        const online = emails.find((m) => m.to[0] === "online@atelier.test")
+        expect(online?.subject).toBe("ATELIER: Your ticket")
+        const code = online!.text.match(/Code: (\S+)/)?.[1]
+        expect(code).toMatch(/^ATQ1\./)
+        expect(online!.idempotencyKey).toMatch(/^ticket-/)
+        expect(await count(`select count(*)::int as n from ticketing_delivery where hold_id = ? and status = 'sent'`, [hold.id])).toBe(1)
+        expect((await api.post("/admin/ticketing/admissions", { payload: code }, staff)).data.admitted).toBe(true)
       })
 
       it("puts the hold back when the cart's payment fails", async () => {
