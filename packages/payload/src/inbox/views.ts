@@ -85,7 +85,7 @@ export async function loadPeople(req: PayloadRequest, ids: Iterable<unknown>): P
     overrideAccess: true,
     req,
   });
-  return new Map((found.docs as unknown as Doc[]).map((doc) => [String(doc.id), doc]));
+  return new Map(found.docs.map((doc) => [String(doc.id), doc]));
 }
 
 export function personView(people: Map<string, Doc>, value: unknown): PersonView | null {
@@ -101,7 +101,7 @@ async function loadRooms(req: PayloadRequest, ids: Iterable<unknown>): Promise<M
   const wanted = [...new Set([...ids].map(relId).filter((id): id is number | string => id !== undefined).map(String))];
   if (wanted.length === 0) return new Map();
   const found = await req.payload.find({ collection: 'room-projects', where: { id: { in: wanted } }, limit: wanted.length, depth: 0, overrideAccess: true, req });
-  return new Map((found.docs as unknown as Doc[]).map((doc) => [String(doc.id), { id: String(doc.id), title: str(doc.name) ?? 'Room project' }]));
+  return new Map(found.docs.map((doc) => [String(doc.id), { id: String(doc.id), title: str(doc.name) ?? 'Room project' }]));
 }
 
 function quoteView(doc: Doc, rooms: Map<string, RoomView>): QuoteView {
@@ -147,12 +147,12 @@ export async function messageViews(req: PayloadRequest, docs: Doc[]): Promise<Me
       ? Promise.resolve([] as Doc[])
       : req.payload
           .find({ collection: 'products', where: { id: { in: productIds } }, limit: productIds.length, depth: 0, overrideAccess: true, req, select: { title: true, slug: true } as never })
-          .then((result) => result.docs as unknown as Doc[]),
+          .then((result) => result.docs),
     quoteIds.length === 0
       ? Promise.resolve([] as Doc[])
       : req.payload
           .find({ collection: 'quotes', where: { id: { in: quoteIds } }, limit: quoteIds.length, depth: 0, overrideAccess: true, req })
-          .then((result) => result.docs as unknown as Doc[]),
+          .then((result) => result.docs),
   ]);
   const productById = new Map(products.map((doc) => [String(doc.id), doc]));
   const quoteById = new Map(quotes.map((doc) => [String(doc.id), doc]));

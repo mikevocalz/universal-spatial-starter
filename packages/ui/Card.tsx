@@ -102,7 +102,7 @@ export function Card({ variant = 'cornerCut', surface = 'page', ...props }: Card
 }
 
 /**
- * The default face (G1): one raised panel, themed type, no frame, plate,
+ * The default face: one raised panel, themed type, no frame, plate,
  * glow or cut. Separate component so the NeonBlade hooks stay
  * unconditional.
  */

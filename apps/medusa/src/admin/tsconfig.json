@@ -13,6 +13,9 @@
     "skipLibCheck": true,
     "noEmit": true,
     "isolatedModules": true,
+    // Shared packages (packages/ui, packages/theme, packages/commerce) import
+    // their own modules with explicit .ts extensions; Vite resolves them.
+    "allowImportingTsExtensions": true,
     "types": ["vite/client"]
   },
   "include": ["."]

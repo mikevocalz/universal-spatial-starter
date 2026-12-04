@@ -118,14 +118,14 @@ test('the rendered kit icon uses the measured focus ring', () => {
   assert.match(source('packages/ui/control-look.ts'), /export const CONTROL_BASE\s*=[^;]*\$\{FOCUS_RING\}/s);
 });
 
-test('Law 10: every semantic token is measured', () => {
+test('every semantic token is measured', () => {
   const measured = new Set(PAIRS.flatMap((p) => [p.fg, ...p.bg]).map((n) => n.split('/')[0]));
   for (const token of Object.keys(semantic)) {
     assert.ok(measured.has(token), `semantic token "${token}" has no contrast measurement`);
   }
 });
 
-test('§0A.2: every motion token has an authored reduced-motion sibling', () => {
+test('every motion token has an authored reduced-motion sibling', () => {
   const durations = new Set(Object.values(motion.duration).map((d) => Number.parseInt(d, 10)));
   for (const [name, { full, reduced }] of Object.entries(motionTokens) as [string, MotionToken][]) {
     assert.notDeepEqual(reduced, full, `${name}: reduced is a copy of full`);
@@ -160,7 +160,7 @@ test('type ramp: nothing under 13 pt, line height at least the size', () => {
   }
 });
 
-test('§1.3 forbidden pairs still measure under threshold', () => {
+test('forbidden pairs still measure under threshold', () => {
   for (const f of FORBIDDEN) {
     const { ratio, threshold } = measureForbidden(f);
     assert.ok(ratio < threshold, `${f.id} now measures ${ratio.toFixed(2)}:1; the rule is stale`);
@@ -186,7 +186,7 @@ function* sourceFiles(dir: string): Generator<string> {
   }
 }
 
-test('§1.3: no white-on-orange or orange-on-royal in component code', () => {
+test('no white-on-orange or orange-on-royal in component code', () => {
   const hits: string[] = [];
   for (const d of SCAN_DIRS) {
     const dir = join(ROOT, d);
