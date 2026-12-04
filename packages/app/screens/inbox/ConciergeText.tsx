@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { randomUUID } from 'expo-crypto';
+import { conciergeRequestId } from './concierge-request-id';
 import { Link } from 'solito/link';
 import { useSensitiveScreen } from '@acme/analytics/client';
 import { ErrorMessage, OptionPicker, Textarea } from '@acme/ui';
@@ -40,11 +40,11 @@ export function ConciergeText({ instance, heading = 'Atelier AI Concierge', init
     if (!value || busy.current) return;
     busy.current = true;
     const token = active.current;
-    const work = retry.current?.prompt === value && retry.current.language === language ? retry.current : { prompt: value, requestId: randomUUID(), language };
-    retry.current = work;
     set('sending', true);
     set('error', undefined);
     try {
+      const work = retry.current?.prompt === value && retry.current.language === language ? retry.current : { prompt: value, requestId: conciergeRequestId(), language };
+      retry.current = work;
       const turn = await sendConciergeText(work);
       if (active.current === token) {
         set('turns', (history) => [...history.filter((item) => item.requestId !== turn.requestId), turn].slice(-24));
