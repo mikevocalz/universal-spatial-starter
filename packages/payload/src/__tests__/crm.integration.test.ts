@@ -104,7 +104,7 @@ describe('CRM customer records on Postgres', { skip: databaseUrl === undefined ?
     const { default: built } = await import('../payload.config.ts');
     payload = await payloadModule.getPayload({ config: await built });
     const { sql } = await import('@payloadcms/db-postgres');
-    await (payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<unknown> } }).drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
+    await payload.db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
     await payload.db.migrate({ migrations: migrations as never });
   });

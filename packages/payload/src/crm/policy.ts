@@ -51,29 +51,29 @@ export function customerWhere(scope: CrmScope, extra: Where[] = []): Where | und
 }
 
 /** True when `user` is staff with `doc` in their CRM scope. */
-export function staffSeesCustomer(user: unknown, doc: { role?: unknown; advisor?: unknown } | undefined): boolean {
-  if (doc === undefined || doc.role !== 'customer') return false;
+export function staffSeesCustomer(user: unknown, doc: unknown): boolean {
+  if (typeof doc !== 'object' || doc === null || !('role' in doc) || doc.role !== 'customer') return false;
   const scope = crmScope(user);
   if (scope.kind === 'all') return true;
-  return scope.kind === 'assigned' && sameId(relId(doc.advisor), scope.advisorId);
+  return scope.kind === 'assigned' && 'advisor' in doc && sameId(relId(doc.advisor), scope.advisorId);
 }
 
 /** True when `user` is the customer `doc` describes. */
-export function isSelf(user: unknown, doc: { id?: unknown } | undefined): boolean {
+export function isSelf(user: unknown, doc: unknown): boolean {
   const id = readUserId(user);
-  return id !== undefined && doc !== undefined && sameId(doc.id, id);
+  return id !== undefined && typeof doc === 'object' && doc !== null && 'id' in doc && sameId(doc.id, id);
 }
 
 /** Field read: staff with the customer in scope. Customers never read it, even their own. */
-export const crmStaffFieldRead: FieldAccess = ({ req, doc }) => staffSeesCustomer(req.user, doc as never);
+export const crmStaffFieldRead: FieldAccess = ({ req, doc }) => staffSeesCustomer(req.user, doc);
 
 /** Field read: the customer themself, or staff with the customer in scope. */
-export const crmSelfOrStaffFieldRead: FieldAccess = ({ req, doc }) => isSelf(req.user, doc as never) || staffSeesCustomer(req.user, doc as never);
+export const crmSelfOrStaffFieldRead: FieldAccess = ({ req, doc }) => isSelf(req.user, doc) || staffSeesCustomer(req.user, doc);
 
 /** Field update: only the customer themself. Consent is the customer's to give. */
 export const selfOnlyFieldUpdate: FieldAccess = ({ req, doc, id }) => {
   const me = readUserId(req.user);
-  return me !== undefined && (sameId(id, me) || isSelf(req.user, doc as never));
+  return me !== undefined && (sameId(id, me) || isSelf(req.user, doc));
 };
 
 /** Field update: the customer themself, or a CRM manager. */

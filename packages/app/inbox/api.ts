@@ -22,7 +22,7 @@ export class InboxError extends Error {
 
 const NETWORK_MESSAGE = 'We could not reach ATELIER. Check your connection and try again.';
 
-async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<T> {
   const transport = payloadTransport();
   const headers: Record<string, string> = { accept: 'application/json', ...(transport.headers ? await transport.headers() : {}) };
   if (body !== undefined) headers['content-type'] = 'application/json';
@@ -41,6 +41,9 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Pr
   if (!response.ok) throw new InboxError(data.errors?.[0]?.message ?? `Something went wrong (${response.status}).`, response.status);
   return data;
 }
+
+/** A call to any endpoint under /payload-api, with the Inbox's transport and errors. The CRM screens use it too. */
+export const payloadCall = call;
 
 /** The signed-in person's role, or `undefined` when signed out. */
 export async function fetchMyRole(): Promise<Role | undefined> {

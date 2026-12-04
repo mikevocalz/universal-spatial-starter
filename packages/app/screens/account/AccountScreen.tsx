@@ -18,6 +18,8 @@ import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextL
 
 // Loads the Medusa session client only once someone is signed in.
 const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
+// A customer's marketing choices, or for staff the link to customer records; read from Payload once signed in.
+const AccountCrmSection = lazy(() => import('../crm/AccountCrm').then((m) => ({ default: m.AccountCrmSection })));
 
 /**
  * The Account tab. Signed out it is the sign-in chooser (passkey, Apple,
@@ -200,6 +202,9 @@ function SignedIn({ user }: { user: SessionUser }) {
       <PasskeySection />
       <Suspense fallback={null}>
         <NotificationPreferencesSection />
+      </Suspense>
+      <Suspense fallback={null}>
+        <AccountCrmSection />
       </Suspense>
       <SignOutSection />
     </>

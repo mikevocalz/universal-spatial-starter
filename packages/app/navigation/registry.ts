@@ -108,8 +108,8 @@ export const NAV_REGISTRY = [
   { id: 'gift-cards', contentGlobal: 'gift-cards', path: '/gift-cards', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Gift cards', icon: 'Gift', apps: BOTH },
   { id: 'care', contentGlobal: 'customer-care', path: '/care', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Customer care', shortLabel: 'Care', icon: 'LifeBuoy', apps: BOTH },
   { id: 'settings', contentGlobal: 'settings', path: '/settings', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Settings', icon: 'Settings', apps: BOTH },
-  // Staff CRM (PR #125). The Payload admin's customer record carries it today; these app screens are not built yet.
-  { id: 'crm-customers', contentGlobal: 'crm-customers', path: '/customers', status: 'planned', surfaces: ['stack'], label: 'Customers', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
+  // Staff CRM: customer records. Staff reach the list from Account; the server scopes every read.
+  { id: 'crm-customers', contentGlobal: 'crm-customers', path: '/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
 
   // Pushed screens.
   { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'live', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in' },
@@ -118,7 +118,7 @@ export const NAV_REGISTRY = [
   { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: ['stack'], label: 'Showroom', apps: BOTH },
   { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'live', surfaces: ['stack'], label: 'Showroom room', apps: BOTH },
   { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'live', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in' },
-  { id: 'crm-customer', contentGlobal: 'crm-customer', path: '/customers/[id]', status: 'planned', surfaces: ['stack'], label: 'Customer', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
+  { id: 'crm-customer', contentGlobal: 'crm-customer', path: '/customers/[id]', status: 'live', surfaces: ['stack'], label: 'Customer', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
   // Account and sign-in (W4b). They share the Account stack so sign-in
   // can dismiss back to its Account root.
   { id: 'sign-in', contentGlobal: 'sign-in', path: '/account/sign-in', status: 'live', surfaces: ['stack'], label: 'Sign in', apps: BOTH, auth: 'signed-out' },

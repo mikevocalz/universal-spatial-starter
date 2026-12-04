@@ -37,7 +37,7 @@ function returnsPath(orderIds: string[]): string {
 medusaIntegrationTestRunner({
   env: {},
   testSuite: ({ api: rawApi, getContainer }) => {
-    const api = rawApi as unknown as Api
+    const api: Api = rawApi
     let container: MedusaContainer
     let seeded: SeedResult
     let admin: Headers

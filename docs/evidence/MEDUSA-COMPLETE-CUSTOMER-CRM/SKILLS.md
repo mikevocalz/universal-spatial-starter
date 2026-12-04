@@ -1,6 +1,6 @@
 # Complete CRM and customer management
 
-Status: implementation draft. Backend CRM, admin panel and Medusa history implemented and tested locally (see "Implementation evidence" below); app (mobile/web) CRM screens not built. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #80, #96; merged foundations must not be treated as completion.
+Status: implemented. Backend CRM, admin panel, Medusa history, and the staff and customer screens in the mobile and web apps are built and tested (see "Implementation evidence" and "App screens" below). Device, simulator and browser runs were not done. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #80, #96; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Extend existing Payload Users, Conversations, Quotes and ConsultationSlots, not a second customer identity. Provide customer profile/detail, searchable lists, segmentation, communication preferences, location context, order/return history from Medusa, appointments, assigned advisors, activity and notes with scoped permissions. Link via immutable IDs; no duplicating authoritative prices or orders. Use shared Form, DataTable, semantic UI and native adapters.
@@ -59,7 +59,7 @@ live from the Medusa Admin API by the immutable `users.medusaCustomerId` link.
 | Export | `GET /payload-api/users/crm/export` | CSV, admin/ops only, at most 5000 rows, formula cells neutralised, every export audited (`crm.customers.exported`, search text recorded only as `set`). |
 | Deletion | `Users.ts` `beforeDelete` | deleting a customer deletes their conversations, messages, quotes and notes, frees their consultation slots, and writes `crm.customer.erased` with counts. |
 | Admin route | `packages/payload/src/admin/CustomerCrmPanel.tsx` (Users `crmPanel` ui field, import map regenerated) | shared `@acme/ui/admin/table` DataTable, `@acme/ui/admin/form-controls` and `@acme/ui/html/host`; segment, advisor and note controls only when `permissions` allow. |
-| App routes | `packages/app/navigation/registry.ts` | `/customers` and `/customers/[id]` registered as `planned` (staff roles, signed in). Not built. |
+| App routes | `packages/app/navigation/registry.ts`, `apps/mobile/app/customers*`, `apps/web/app/(shell)/customers` | `/customers` and `/customers/[id]` are `live` on mobile and web (staff roles, signed in). See "App screens". |
 
 ### Acceptance checklist
 
@@ -70,11 +70,12 @@ live from the Medusa Admin API by the immutable `users.medusaCustomerId` link.
 - [x] Consent: customer-only opt in, stamped and audited; staff cannot opt a customer in.
 - [x] Export permissions, CSV injection guard and audit.
 - [x] Deletion/retention on account delete, with audit.
-- [ ] End-to-end with a real Better Auth customer whose `medusaCustomerId` is linked by the live link flow and a real Medusa running beside Payload. The two halves are tested separately (Payload with a fake Medusa, Medusa with the same queries); the joined run is not done.
-- [ ] Medusa-side anonymisation of the customer on deletion (Medusa keeps its order records; Payload erases its own).
-- [ ] Customer-facing communication-preferences screen in the app (the fields and access exist; no screen).
-- [ ] Staff CRM list/detail screens in the mobile and web apps (registry entries only). Not verified on any device or browser.
-- [ ] Admin panel rendered in a browser. It is written against the shared components and regenerated import map but was not opened here: `@acme/ui` dependencies could not be installed in this environment (git-hosted packages blocked), so CI is its first typecheck and build.
+- [x] Payload's history reader against a booted Medusa: `packages/payload/src/crm/medusa-history.live.test.ts` places two orders through the Store API, makes a secret key, and runs `readCommerceHistory` (the function the profile endpoint calls) against the real server. Each shopper gets only their own order. CI's `medusa` job runs it after `pnpm seed` and `medusa develop`. Local run on PostgreSQL 18: 2/2 pass.
+- [x] Customer-facing marketing choices in the app: Account shows email, text and push switches for a signed-in customer (`screens/crm/AccountCrm.tsx`), written to `users.communication` with the customer's own session.
+- [x] Staff list and record screens in the mobile and web apps (`screens/crm/CustomersScreen.tsx`, `CustomerScreen.tsx`), reached from Account by staff roles. Jest render tests only; not opened on a device, simulator or browser.
+- [ ] The Payload endpoint and a real Medusa in one run. The endpoint is tested on Postgres with Better Auth sessions and an HTTP fake of Medusa; the reader it calls is tested against a real Medusa. The live `users/medusa-link` flow is not part of either run.
+- [ ] Admin panel and web routes opened in a browser. CI typechecks and builds them; nobody has looked at them.
+- Decision: deleting a customer erases their Payload CRM record (notes, threads, quotes, booked slots) and leaves Medusa's customer and orders in place. Orders are commercial and tax records that Medusa owns; erasing them is a Medusa admin action, outside the CRM.
 
 ### Commands run (local, PostgreSQL 16, Node 24)
 
@@ -85,6 +86,23 @@ live from the Medusa Admin API by the immutable `users.medusaCustomerId` link.
 - `eslint src` in `packages/payload`: clean. `tsc --noEmit`: no new errors outside the ones caused by the missing `@acme/ui` install.
 - `node tooling/verify-routes.mjs` and `packages/app/navigation` tests: same results as main.
 
+### App screens (2026-12-04)
+
+| Screen | Where | Notes |
+| --- | --- | --- |
+| Customers | `packages/app/screens/crm/CustomersScreen.tsx`; `apps/mobile/app/customers.tsx`, `apps/web/app/(shell)/customers/page.tsx` | Search by name or email, segment filter, "Only my customers", pages of 25. Reads `GET /users/crm`. |
+| Customer | `packages/app/screens/crm/CustomerScreen.tsx`; `apps/mobile/app/customers/[id].tsx`, `apps/web/app/(shell)/customers/[id]/page.tsx` | Profile, Medusa orders and returns, quotes, appointments, conversations and notes, plus the add-note form when `permissions.canAddNote`. A 404 reads as "Customer not available", so scope is not disclosed. |
+| Account | `packages/app/screens/crm/AccountCrm.tsx`, lazy in `AccountScreen.tsx` | A customer gets "News from ATELIER" with email, text and push switches; staff get a "Customers" row. A refused save leaves the switch as it was. |
+
+The screens gate on the role from `users/me` for what to show; the server checks role and advisor assignment on every call. Client types live in `packages/app/crm/types.ts`, so the app never imports the Payload package. State is Zustand (`useFields`, `useInstanceStore`); UI is `@acme/ui` and `@acme/ui/tw`.
+
+### Commands run (2026-12-04, PostgreSQL 18, Node 26)
+
+- `packages/payload`: `ATELIER_TEST_DATABASE_URL=… pnpm test`: 481 tests, 478 pass, 3 skipped (suites that need an env var), 0 fail. CRM: 13 unit and 11 Postgres integration.
+- `packages/payload`: `ATELIER_MEDUSA_TEST_URL=http://localhost:9125 … node --test src/crm/medusa-history.live.test.ts` against `medusa develop` on a migrated, seeded throwaway database: 2 pass.
+- `packages/app`: `node --test crm/model.test.ts`: 5 pass. `jest screens/__native_tests__/CrmScreens.native.test.tsx`: 9 pass (signed out, customer refused, list and "mine" filter, record with orders and quotes, add note, 404, Medusa down, marketing opt-in, refused save, staff row).
+- `node tooling/verify-routes.mjs`: 47 live routes match the registry, `/customers` and `/customers/[id]` included. `node tooling/verify-semantic-ui.mjs --strict`: 0 raw intrinsics.
+
 ### Skill ledger (implementation)
 
 - `engineering:testing-strategy`: unit tests for the pure scope/filter/CSV/history parts, Postgres integration tests through the mounted endpoints with real sessions, and a real-Medusa contract test for the two Admin API reads.
@@ -92,4 +110,5 @@ live from the Medusa Admin API by the immutable `users.medusaCustomerId` link.
 - `design:ux-copy`: panel copy says what is empty and why (for example "No store account is linked to this customer yet"), errors say what failed and what to do.
 - `design:accessibility-review`: one labelled section, `h2`/`h3` headings, every table captioned, every control labelled through the shared form controls, `role="status"`/`role="alert"` for async states, and no pointer-only actions. Not checked with a screen reader or in a browser.
 - `engineering:code-review`: run on this diff before the push.
+- `no-ai-slop`, `design:ux-copy`, `verification-before-completion`, `ecc:security-review` (2026-12-04): screen copy says what is empty and why, and errors say what to do next; every claim above names the command that produced it.
 - Not loaded or not available here: Web Designer Pro, Impeccable, Callstack native testing, device runs.

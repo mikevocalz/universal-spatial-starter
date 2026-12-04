@@ -35,6 +35,9 @@ import { CONSENT_CHANNELS, CUSTOMER_SEGMENTS, MAX_NOTE_LENGTH, NOTE_KINDS, type 
 
 type Doc = Record<string, unknown>;
 
+/** A Payload row as a plain record, read field by field below. */
+const toDoc = (value: object): Doc => ({ ...value });
+
 /** Items per history section on a profile. */
 const HISTORY_LIMIT = 20;
 /** Entries on the merged activity timeline. */
@@ -285,7 +288,7 @@ export const listCustomersEndpoint: Endpoint = {
       overrideAccess: true,
       req,
     });
-    const docs = found.docs as unknown as Doc[];
+    const docs = found.docs.map(toDoc);
     const names = await namesOf(req, docs.map((doc) => doc.advisor));
     return json({
       customers: docs.map((doc) => rowOf(doc, names)),
@@ -330,7 +333,7 @@ export const exportCustomersEndpoint: Endpoint = {
       overrideAccess: true,
       req,
     });
-    const docs = found.docs as unknown as Doc[];
+    const docs = found.docs.map(toDoc);
     const names = await namesOf(req, docs.map((doc) => doc.advisor));
     const lines = [EXPORT_COLUMNS.join(',')];
     for (const doc of docs) {
@@ -388,7 +391,7 @@ async function loadCustomer(req: PayloadRequest, scope: Exclude<CrmScope, { kind
     overrideAccess: true,
     req,
   });
-  return docs[0] as unknown as Doc | undefined;
+  return docs[0] === undefined ? undefined : toDoc(docs[0]);
 }
 
 function sortDesc(entries: ActivityEntry[]): ActivityEntry[] {
@@ -422,7 +425,7 @@ function commerceLog(req: PayloadRequest) {
 /** Sales reps and designers, by name, for a manager's advisor picker. */
 async function advisorChoices(req: PayloadRequest): Promise<PersonRef[]> {
   const found = await req.payload.find({ collection: 'users', where: { role: { in: [...ADVISOR_ROLES] } }, sort: 'name', limit: 200, depth: 0, overrideAccess: true, req, select: { name: true, email: true } });
-  return (found.docs as unknown as Doc[]).map((d) => ({ id: String(d.id), name: str(d.name) ?? str(d.email) ?? `User ${String(d.id)}` }));
+  return found.docs.map(toDoc).map((d) => ({ id: String(d.id), name: str(d.name) ?? str(d.email) ?? `User ${String(d.id)}` }));
 }
 
 /** `GET /users/:id/crm`: the profile, its history and what the caller may change. */
@@ -444,10 +447,10 @@ export const customerProfileEndpoint: Endpoint = {
       req.payload.find({ ...read, collection: 'customer-notes', where, sort: ['-createdAt', '-id'], select: { kind: true, body: true, author: true, createdAt: true } }),
       readCommerceHistory(readMedusaAdminEnv(process.env), customer.medusaCustomerId, { onError: commerceLog(req) }) as Promise<CommerceHistory>,
     ]);
-    const qDocs = quotes.docs as unknown as Doc[];
-    const aDocs = appointments.docs as unknown as Doc[];
-    const cDocs = conversations.docs as unknown as Doc[];
-    const nDocs = notes.docs as unknown as Doc[];
+    const qDocs = quotes.docs.map(toDoc);
+    const aDocs = appointments.docs.map(toDoc);
+    const cDocs = conversations.docs.map(toDoc);
+    const nDocs = notes.docs.map(toDoc);
     const names = await namesOf(req, [customer.advisor, ...qDocs.map((d) => d.staff), ...aDocs.map((d) => d.staff), ...cDocs.map((d) => d.staff), ...nDocs.map((d) => d.author)]);
 
     const quoteViews = qDocs.map((d) => ({

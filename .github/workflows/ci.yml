@@ -195,6 +195,8 @@ jobs:
             || { tail -n 50 "$RUNNER_TEMP/medusa-user.log"; exit 1; }
           # A failed live checkout must fail the job, not merely emit a warning.
           ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/commerce/src/__tests__/medusa.live.test.ts
+          # Payload's CRM order history reader against the same server: real orders, a real secret key.
+          ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/payload/src/crm/medusa-history.live.test.ts
       - if: ${{ failure() }}
         run: tail -n 200 "$RUNNER_TEMP/medusa.log" || true
 
