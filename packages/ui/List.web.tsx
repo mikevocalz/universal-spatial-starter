@@ -88,7 +88,7 @@ export function ListItem({
   // `current` is the page marker: same look as selected, aria-current="page".
   const state = selected || current ? `${bar.bar} ${bar.tint}` : '';
 
-  // Nav items are real links (G14): an anchor with aria-current, not a pressable.
+  // Nav items are real links: an anchor with aria-current, not a pressable.
   if (href) {
     return (
       <Link
