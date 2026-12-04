@@ -3,6 +3,7 @@ import { DrawerContentScrollView, DrawerItem, useDrawerStatus, type DrawerConten
 import { useColorScheme } from 'react-native';
 import { semantic } from '@acme/theme';
 import { H2, Text, View } from '@acme/ui/tw';
+import { APP_BUSINESS } from '@acme/app/business/app-profile';
 import { NAV_REGISTRY, featureFlags } from '@acme/app/navigation/registry';
 import { selectedEntryId, shellModel } from '@acme/app/navigation/shell-model';
 import { useShellStore } from '@acme/app/navigation/shell-store';
@@ -21,7 +22,7 @@ export function StorefrontDrawer({ navigation }: DrawerContentComponentProps) {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const adminAllowed = useAdminMenuAccess(useDrawerStatus() === 'open');
   const adminEntry = NAV_REGISTRY.find((entry) => entry.id === 'admin-workspace');
-  const model = shellModel({ app: 'mobile', flags, session: signedIn ? { roles: [] } : null });
+  const model = shellModel({ app: 'mobile', flags, modules: APP_BUSINESS.modules, session: signedIn ? { roles: [] } : null });
   const sections = model.drawer;
   const selected = selectedEntryId(pathname ?? '/', sections.flatMap((section) => section.entries));
 
