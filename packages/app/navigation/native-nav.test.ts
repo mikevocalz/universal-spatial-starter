@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { semantic, swiftUIColors } from '@acme/theme';
+import { BUSINESS_MODULES } from '../business/capabilities.ts';
 import { NAV_REGISTRY, drawerSections, featureFlags, navigationFor, type NavContext, type NavEntry } from './registry.ts';
 import { NAV_SYMBOLS } from './nav-symbols.ts';
 import { nativeNavPalette, nativeNavTint, selectedNavId, toNativeNavItems, toNativeNavRecords, toNativeNavSections } from './native-nav.ts';
 
-const context: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
+const context: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null, modules: BUSINESS_MODULES };
 const entry = (patch: Partial<NavEntry> & Pick<NavEntry, 'id' | 'path'>): NavEntry => ({
   status: 'live', surfaces: ['rail'], label: patch.id, contentGlobal: patch.id, icon: 'Star', apps: ['mobile'], ...patch,
 });
