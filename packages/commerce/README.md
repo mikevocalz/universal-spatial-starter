@@ -61,7 +61,7 @@ Every name below is in the three root templates (`.env.example`, `.env.staging.e
 
 ## White-glove delivery
 
-A parcel order needs no slot. A white-glove order does: `apps/medusa` refuses to complete a cart whose shipping method is the white-glove option without a live slot hold (`src/workflows/hooks/white-glove-guard.ts`), and offers that option only in its New York City zone. Checkout does this in order:
+A parcel order needs no slot. A white-glove order does: `apps/medusa` refuses to complete a cart whose shipping method is the white-glove option without a live slot hold (`src/workflows/hooks/checkout-guards.ts`), and offers that option only in its New York City zone. Checkout does this in order:
 
 1. `startCheckout` with the white-glove option, which sets the address and the shipping method.
 2. `getDeliverySlots(cartId)`. Outside the zone it answers `available: false` with a reason to show before payment. Inside it lists slots (a window on a date, with places left) and any hold the cart already has.

@@ -50,7 +50,7 @@ test('disabled modules deny every operation and 404 every custom endpoint, even 
       assert.equal((await endpoint.handler(admin)).status, 404, `${slug} ${own.method} ${own.path}`);
     }
   }
-  assert.equal(customEndpoints(ConsultationSlots).length, 5, 'open, mine, book, cancel and join');
+  assert.equal(customEndpoints(ConsultationSlots).length, 7, 'open, mine, series, book, cancel, join and move');
   assert.equal(await collection('showroom-rooms').access.readVersions?.({ req: admin, slug: 'showroom-rooms' }), false);
 
   assert.ok(Array.isArray(config.endpoints));

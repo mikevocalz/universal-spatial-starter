@@ -15,7 +15,7 @@ import {
 // one handler (@medusajs/workflows-sdk dist/utils/composer/create-hook.js),
 // so the add-to-cart, create-cart and complete-cart checks are called from
 // the handlers that already exist (sales-channel-guard.ts and
-// white-glove-guard.ts); the line-item update hook is registered here.
+// checkout-guards.ts); the line-item update hook is registered here.
 
 type CartRow = {
   id: string

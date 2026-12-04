@@ -4,7 +4,7 @@ import { createCommerceSession } from './commerce.ts';
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 
-function harness(options: { signedIn?: () => boolean; expiresInMs?: number } = {}) {
+function harness(options: { signedIn?: () => boolean; expiresInMs?: number; program?: boolean } = {}) {
   const calls: Call[] = [];
   let issued = 0;
   const fetchStub = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -20,6 +20,27 @@ function harness(options: { signedIn?: () => boolean; expiresInMs?: number } = {
     if (url.endsWith('/store/identity/notification-preferences')) {
       const sms = typeof init?.body === 'string' && JSON.parse(init.body).sms === true;
       return Response.json({ preferences: { email: true, push: true, sms: { enabled: sms, phone: '+1*******309', verified: true, stopped: false } } });
+    }
+    if (options.program && url.endsWith('/store/identity/loyalty')) {
+      return Response.json({
+        program: { currency_code: 'usd', points_per_unit: 1, expiry_days: 365, min_redeem_points: 500 },
+        account: {
+          membership: { status: 'active', enrolled_at: '2026-12-01T00:00:00.000Z', cancelled_at: null },
+          balance: 120,
+          lifetime_points: 120,
+          tier: null,
+          next_tier: { code: 'gold', points_needed: 880 },
+          expiring: { points: 120, expires_at: '2027-12-01T00:00:00.000Z' },
+          history: [{ id: 'lle_1', kind: 'earn', points: 120, order_id: 'order_1', occurred_at: '2026-12-01T00:00:00.000Z', expires_at: '2027-12-01T00:00:00.000Z' }],
+        },
+        marketing_consent: 'none',
+      });
+    }
+    if (options.program && url.endsWith('/store/identity/loyalty/membership')) {
+      return Response.json({ membership: { status: init?.method === 'DELETE' ? 'cancelled' : 'active' } });
+    }
+    if (url.endsWith('/store/identity/marketing-consent')) {
+      return Response.json({ marketing_consent: { status: JSON.parse(String(init?.body)).opted_in ? 'opted_in' : 'opted_out', updated_at: '2026-12-04T00:00:00.000Z' } });
     }
     if (url.endsWith('/payload-api/users/medusa-link')) return Response.json({ medusaCustomerId: 'cus_1' });
     return new Response(null, { status: 404 });
@@ -86,6 +107,29 @@ describe('createCommerceSession', () => {
     assert.deepEqual(posted.map((c) => c.method), ['GET', 'POST']);
     assert.deepEqual(posted[1]!.body, { sms: true });
     assert.equal(posted[1]!.headers.authorization, 'Bearer medusa-1');
+  });
+
+  it('reads rewards, and answers null when the store runs no rewards program', async () => {
+    const withProgram = harness({ program: true });
+    const read = await withProgram.session.rewards();
+    assert.equal(read.ok && read.data?.account.balance, 120);
+    const call = withProgram.calls.find((c) => c.url.endsWith('/store/identity/loyalty'));
+    assert.equal(call?.headers.authorization, 'Bearer medusa-1');
+    assert.equal(call?.headers['x-publishable-api-key'], 'pk_test');
+
+    const without = harness();
+    assert.deepEqual(await without.session.rewards(), { ok: true, data: null });
+    // A 404 anywhere else is still a failure.
+    assert.deepEqual(await without.session.rewardsMembership(true), { ok: false, reason: 'unavailable' });
+  });
+
+  it('joins and leaves the program and records the marketing choice', async () => {
+    const { calls, session } = harness({ program: true });
+    assert.deepEqual(await session.rewardsMembership(true), { ok: true, data: { status: 'active' } });
+    assert.deepEqual(await session.rewardsMembership(false), { ok: true, data: { status: 'cancelled' } });
+    assert.deepEqual(calls.filter((c) => c.url.endsWith('/membership')).map((c) => c.method), ['POST', 'DELETE']);
+    assert.deepEqual(await session.marketingConsent(true), { ok: true, data: { status: 'opted_in' } });
+    assert.deepEqual(calls.find((c) => c.url.endsWith('/marketing-consent'))?.body, { opted_in: true });
   });
 
   it('forgets the token on sign-out', async () => {

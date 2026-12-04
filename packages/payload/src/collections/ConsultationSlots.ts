@@ -2,7 +2,9 @@ import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from
 import { APIError } from 'payload';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import { consultationEndpoints } from '../inbox/consultations.ts';
+import { relId } from '../inbox/access.ts';
 import { ADVISOR_ROLES, MAX_SLOT_MINUTES, MIN_SLOT_MINUTES } from '../inbox/limits.ts';
+import { bookedOverlap, lockAdvisors, lockCustomers, lockSlots } from '../inbox/scheduling.ts';
 
 const SLOT_OWNERS = [...ADVISOR_ROLES, 'admin'] as const;
 
@@ -46,6 +48,36 @@ const checkSlot: CollectionBeforeChangeHook = ({ data, req, operation, originalD
   return next;
 };
 
+/**
+ * A time change made outside the consultation endpoints (an advisor or admin
+ * editing the row) takes the same locks as a move and refuses to overlap a
+ * booking of either participant. The endpoints set `context.scheduling` after
+ * doing this themselves.
+ */
+const guardTimeChange: CollectionBeforeChangeHook = async ({ data, req, operation, originalDoc, context }) => {
+  if (operation !== 'update' || originalDoc === undefined || context?.scheduling === true) return data;
+  const startsAt = new Date(String(data.startsAt ?? originalDoc.startsAt));
+  const endsAt = new Date(String(data.endsAt ?? originalDoc.endsAt));
+  const moved = startsAt.getTime() !== new Date(String(originalDoc.startsAt)).getTime() || endsAt.getTime() !== new Date(String(originalDoc.endsAt)).getTime();
+  if (!moved || originalDoc.status !== 'booked') return data;
+  const customer = relId(originalDoc.customer);
+  const staff = relId(originalDoc.staff);
+  await lockCustomers(req, [customer]);
+  await lockSlots(req, [originalDoc.id as number]);
+  await lockAdvisors(req, [staff]);
+  if (startsAt.getTime() <= Date.now()) throw new APIError('A booked consultation can only move to a future time.', 409);
+  const clash = await bookedOverlap(req, { start: startsAt, end: endsAt }, { staff: staff === undefined ? [] : [staff], customers: customer === undefined ? [] : [customer] }, [originalDoc.id as number]);
+  if (clash !== undefined) throw new APIError('This time overlaps another consultation.', 409);
+  return data;
+};
+
+/** Bumps on every change, so a client holding an older copy gets a 409 instead of overwriting. */
+const nextRevision = ({ operation, originalDoc }: { operation?: string; originalDoc?: Record<string, unknown> }) => {
+  if (operation !== 'update') return 0;
+  const current = Number(originalDoc?.revision ?? 0);
+  return (Number.isInteger(current) && current >= 0 ? current : 0) + 1;
+};
+
 // A time an advisor offers for a video consultation (W8). A customer books it
 // with POST /consultation-slots/:id/book; both join the Fishjam room with
 // POST /consultation-slots/:id/join, which mints a peer token on the server.
@@ -65,7 +97,7 @@ export const ConsultationSlots: CollectionConfig = {
     update: ownOpenSlot,
     delete: ownOpenSlot,
   },
-  hooks: { beforeChange: [checkSlot] },
+  hooks: { beforeChange: [checkSlot, guardTimeChange] },
   endpoints: consultationEndpoints,
   fields: [
     { name: 'staff', type: 'relationship', relationTo: 'users', required: true, index: true, access: { update: () => false } },
@@ -90,6 +122,20 @@ export const ConsultationSlots: CollectionConfig = {
       access: { create: () => false, update: () => false },
     },
     { name: 'customer', type: 'relationship', relationTo: 'users', index: true, access: { create: () => false, update: () => false } },
+    // Optimistic concurrency (#107): every write bumps it, and a move or a
+    // calendar drag names the revision it saw.
+    {
+      name: 'revision',
+      type: 'number',
+      required: true,
+      defaultValue: 0,
+      min: 0,
+      access: { create: () => false, update: () => false },
+      admin: { readOnly: true, position: 'sidebar' },
+      hooks: { beforeChange: [nextRevision] },
+    },
+    // The recurring offer this slot came from (POST /consultation-slots/series).
+    { name: 'seriesId', type: 'text', maxLength: 64, index: true, access: { create: () => false, update: () => false }, admin: { readOnly: true, position: 'sidebar' } },
     { name: 'conversation', type: 'relationship', relationTo: 'conversations', access: { create: () => false, update: () => false } },
     // The Fishjam room, created on the first join. Never sent to clients.
     {

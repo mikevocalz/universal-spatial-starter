@@ -40,6 +40,9 @@ export const checkoutCopy = {
 
   deliveryHeading: 'Delivery',
   deliveryBody: 'Priced for your ZIP code.',
+  // A bag of downloads and gift cards only: Medusa ships none of its lines.
+  nothingToShip: 'Nothing to deliver. Your downloads and gift cards will be in Orders once you pay.',
+  noDelivery: 'None',
   free: 'Free',
   whiteGloveSlotsHeading: 'Choose a delivery window',
   whiteGloveSlotsBody: (minutes: number) => `We hold the window for ${minutes} minutes while you pay.`,
@@ -56,6 +59,26 @@ export const checkoutCopy = {
   promoApply: 'Apply',
   promoApplied: (code: string) => `${code} applied`,
   promoRemove: (code: string) => `Remove ${code}`,
+
+  curbsideCarLabel: 'Your car',
+  curbsideCarHint: 'Colour, make and plate, so we can find you. For example: grey Volvo estate, ABC 1234.',
+  curbsideCarMissing: 'Describe your car so we can bring the order out to you.',
+  curbsideCar: (car: string) => `Car: ${car}`,
+  pickupNote: 'Free. We email you when your order is ready to collect.',
+
+  giftHeading: 'Gift card',
+  giftOpen: 'Add a gift card',
+  giftClose: 'Close the gift card',
+  giftLabel: 'Gift card code',
+  giftHint: '16 characters, as printed on the card. Dashes and spaces are optional.',
+  giftApply: 'Apply gift card',
+  giftApplied: (last4: string | null) => (last4 ? `Gift card ending ${last4}` : 'Gift card'),
+  storeCreditApplied: 'Your store credit',
+  giftRemove: (last4: string | null) => (last4 ? `Remove gift card ending ${last4}` : 'Remove gift card'),
+  storeCreditRemove: 'Remove store credit',
+  useStoreCredit: 'Use my store credit',
+  credit: 'Gift card and credit',
+  coveredNote: 'Your gift card or store credit covers this order. Nothing is charged to a card.',
 
   paymentHeading: 'Payment',
   paymentBody: 'Card details go straight to Stripe. ATELIER never sees them.',

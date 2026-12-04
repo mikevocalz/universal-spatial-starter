@@ -1,10 +1,14 @@
 'use client';
+import { useId, useState, type DragEvent } from 'react';
 import { CalendarDatePicker } from '../CalendarDatePicker';
-import { Section, Header, View, Text, Paragraph, Link, Details, Summary, List, ListItem } from '../html/elements.web';
+import { Section, Header, View, Text, Paragraph, Link, Details, Summary, List, ListItem, Label, Input } from '../html/elements.web';
 import { Heading, Button } from '../html/host.web';
-import { layoutEntries, wallTime, type CalendarEntry } from './layout';
+import { dropMinute, layoutEntries, parseWallTime, wallTime, type CalendarEntry } from './layout';
 import './admin-schedule.css';
 export type { CalendarEntry } from './layout';
+
+/** Moves `entry` to start at `startMinute` on the shown day. Resolves to an error message, or undefined once saved. */
+export type ScheduleMove = (entry: CalendarEntry, startMinute: number) => Promise<string | undefined>;
 
 export interface AdminScheduleProps {
   day: string;
@@ -16,10 +20,20 @@ export interface AdminScheduleProps {
   truncated?: boolean;
   onRefresh: () => void;
   description: string;
+  /** When set, entries with a `revision` can be dragged, or moved from the list with the keyboard. */
+  onMove?: ScheduleMove;
+  /** Snap for drags and the time field, in minutes. */
+  moveStep?: number;
 }
 
+const DRAG_TYPE = 'application/x-acme-schedule-entry';
+
 /** Browser-only calendar, shared by both admin hosts. Only computed event geometry uses inline styles. */
-export function AdminSchedule({ day, onDayChange, title, entries, loading, error, truncated, onRefresh, description }: AdminScheduleProps) {
+export function AdminSchedule({ day, onDayChange, title, entries, loading, error, truncated, onRefresh, description, onMove, moveStep = 15 }: AdminScheduleProps) {
+  const listId = useId();
+  const [pending, setPending] = useState<string>();
+  const [notice, setNotice] = useState<{ tone: 'status' | 'alert'; text: string }>();
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const columns = Array.from(new Map(entries.map((entry) => [entry.resourceId, {
     id: entry.resourceId, label: entry.resourceLabel, timeZone: entry.timeZone,
   }])).values());
@@ -27,8 +41,51 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
   const endHour = Math.max(20, ...entries.map((entry) => Math.ceil(entry.endMinute / 60)));
   const scale = 1.05;
   const height = (endHour - startHour) * 60 * scale;
+  const movable = (entry: CalendarEntry) => onMove !== undefined && entry.revision !== undefined;
+  const busy = loading === true || pending !== undefined;
+
+  async function move(entry: CalendarEntry, startMinute: number) {
+    if (!onMove || busy || startMinute === entry.startMinute) return;
+    const target = wallTime(startMinute);
+    setPending(entry.id);
+    setNotice({ tone: 'status', text: 'Moving ' + entry.title + ' to ' + target + '…' });
+    try {
+      const problem = await onMove(entry, startMinute);
+      setNotice(problem
+        ? { tone: 'alert', text: problem + ' ' + entry.title + ' stays at ' + wallTime(entry.startMinute) + '.' }
+        : { tone: 'status', text: entry.title + ' moved to ' + target + '.' });
+      if (!problem) setDrafts(({ [entry.id]: _dropped, ...rest }) => rest);
+    } catch {
+      setNotice({ tone: 'alert', text: 'The move was not saved. ' + entry.title + ' stays at ' + wallTime(entry.startMinute) + '.' });
+    } finally {
+      setPending(undefined);
+    }
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>, resourceId: string) {
+    const id = event.dataTransfer.getData(DRAG_TYPE);
+    const entry = entries.find((candidate) => candidate.id === id);
+    if (!entry) return;
+    event.preventDefault();
+    if (entry.resourceId !== resourceId) {
+      setNotice({ tone: 'alert', text: 'Move ' + entry.title + ' within its own column.' });
+      return;
+    }
+    const offset = event.clientY - event.currentTarget.getBoundingClientRect().top;
+    void move(entry, dropMinute(offset, scale, startHour, moveStep, entry.endMinute - entry.startMinute));
+  }
+
+  function submitDraft(entry: CalendarEntry) {
+    const minute = parseWallTime(drafts[entry.id] ?? wallTime(entry.startMinute));
+    if (minute === undefined || minute + entry.endMinute - entry.startMinute > 1440) {
+      setNotice({ tone: 'alert', text: 'Enter a start time for ' + entry.title + ' that ends on this day, as HH:MM.' });
+      return;
+    }
+    void move(entry, minute);
+  }
+
   return (
-    <Section aria-label={title} aria-busy={loading} className="acme-admin acme-panel acme-schedule">
+    <Section aria-label={title} aria-busy={busy} className="acme-admin acme-panel acme-schedule">
       <Header className="acme-schedule-header">
         <View className="acme-stack">
           <Heading>{title}</Heading>
@@ -36,15 +93,21 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
         </View>
         <View className="acme-schedule-controls">
           <CalendarDatePicker label="Calendar date" value={day} onChange={onDayChange} />
-          <Button type="button" onPress={onRefresh} disabled={loading} className="acme-action">Refresh</Button>
+          <Button type="button" onPress={onRefresh} disabled={busy} className="acme-action">Refresh</Button>
         </View>
       </Header>
-      <Paragraph className="acme-muted">Read-only preview. Drag-to-reschedule will be enabled after the booking service supports atomic moves and conflict checks.</Paragraph>
+      {onMove
+        ? <Paragraph className="acme-muted">Drag an appointment to a new time, or change its start in the appointment list below. If the time is taken or the appointment changed elsewhere, it stays where it was.</Paragraph>
+        : <Paragraph className="acme-muted">View only. Change a booking from its own page.</Paragraph>}
+      {/* Kept mounted so screen readers announce each change of progress. */}
+      {onMove ? <Paragraph role="status" className="acme-schedule-live">{notice?.tone === 'status' ? notice.text : ''}</Paragraph> : null}
+      {notice?.tone === 'alert' ? <Paragraph role="alert" className="acme-warning">{notice.text}</Paragraph> : null}
       {error ? <Paragraph role="alert" className="acme-warning">{error}</Paragraph> : null}
       {truncated ? <Paragraph role="alert" className="acme-warning">More bookings exist than shown. This calendar is incomplete.</Paragraph> : null}
       {loading ? <Paragraph role="status">Loading appointments…</Paragraph> : null}
       {!loading && !error && !entries.length ? <Paragraph role="status">No appointments for this date.</Paragraph> : null}
-      {!error && !loading && columns.length > 0 ? (
+      {/* A host may keep showing the last entries while it reloads, so focus in the list survives a move. */}
+      {!error && columns.length > 0 ? (
         <View className="acme-schedule-scroll">
           <View className="acme-schedule-grid" style={{ gridTemplateColumns: '64px repeat(' + columns.length + ', minmax(170px, 1fr))', minWidth: 64 + columns.length * 170 }}>
             <View className="acme-schedule-time-label">Time</View>
@@ -62,11 +125,15 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
               ))}
             </View>
             {columns.map((column) => (
-              <View key={column.id} className="acme-schedule-lane" style={{ height }}>
+              <View key={column.id} className="acme-schedule-lane" style={{ height }}
+                onDragOver={onMove ? (event: DragEvent<HTMLDivElement>) => { if (event.dataTransfer.types.includes(DRAG_TYPE)) event.preventDefault(); } : undefined}
+                onDrop={onMove ? (event: DragEvent<HTMLDivElement>) => onDrop(event, column.id) : undefined}>
                 {layoutEntries(entries.filter((entry) => entry.resourceId === column.id)).map((entry) => {
                   const time = wallTime(entry.startMinute) + '–' + wallTime(entry.endMinute);
+                  const canDrag = movable(entry) && !busy;
                   return (
-                    <View key={entry.id} className="acme-schedule-entry"
+                    <View key={entry.id}
+                      className={'acme-schedule-entry' + (canDrag ? ' acme-schedule-entry-movable' : '') + (pending === entry.id ? ' acme-schedule-entry-pending' : '')}
                       style={{
                         top: (entry.startMinute - startHour * 60) * scale,
                         height: Math.max(16, (entry.endMinute - entry.startMinute) * scale),
@@ -74,8 +141,10 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
                         width: (100 / entry.laneCount) + '%',
                       }}
                       title={entry.title + ' · ' + time + ' · ' + entry.status}
+                      draggable={canDrag}
+                      onDragStart={canDrag ? (event: DragEvent<HTMLDivElement>) => { event.dataTransfer.setData(DRAG_TYPE, entry.id); event.dataTransfer.effectAllowed = 'move'; } : undefined}
                     >
-                      {entry.href ? <Link className="acme-title" href={entry.href}>{entry.title}</Link> : <Text className="acme-title">{entry.title}</Text>}
+                      {entry.href ? <Link className="acme-title" href={entry.href} draggable={false}>{entry.title}</Link> : <Text className="acme-title">{entry.title}</Text>}
                       <Paragraph>{time} · {entry.status}</Paragraph>
                     </View>
                   );
@@ -83,15 +152,30 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
               </View>
             ))}
           </View>
-          <Details className="acme-schedule-alternative">
-            <Summary>Appointment list (accessible alternative)</Summary>
+          <Details className="acme-schedule-alternative" open={onMove ? true : undefined}>
+            <Summary>{onMove ? 'Appointment list (move with the keyboard)' : 'Appointment list (accessible alternative)'}</Summary>
             <List>
-              {entries.map((entry) => (
-                <ListItem key={entry.id}>
-                  {entry.href ? <Link href={entry.href}>{entry.title}</Link> : entry.title}
-                  {' · '}{entry.resourceLabel}{' · '}{wallTime(entry.startMinute)}–{wallTime(entry.endMinute)} · {entry.status}
-                </ListItem>
-              ))}
+              {entries.map((entry) => {
+                const field = listId + '-' + entry.id;
+                return (
+                  <ListItem key={entry.id}>
+                    {entry.href ? <Link href={entry.href}>{entry.title}</Link> : entry.title}
+                    {' · '}{entry.resourceLabel}{' · '}{wallTime(entry.startMinute)}–{wallTime(entry.endMinute)} · {entry.status}
+                    {movable(entry) ? (
+                      <View className="acme-schedule-move">
+                        <Label htmlFor={field}>New start for {entry.title}, now {wallTime(entry.startMinute)}</Label>
+                        <Input id={field} type="time" step={moveStep * 60} className="acme-control" disabled={busy}
+                          value={drafts[entry.id] ?? wallTime(entry.startMinute)}
+                          onChange={(event) => { const value = event.currentTarget.value; setDrafts((current) => ({ ...current, [entry.id]: value })); }}
+                          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); submitDraft(entry); } }} />
+                        <Button type="button" onPress={() => submitDraft(entry)} disabled={busy} className="acme-action">
+                          {pending === entry.id ? 'Moving…' : 'Move'}
+                        </Button>
+                      </View>
+                    ) : null}
+                  </ListItem>
+                );
+              })}
             </List>
           </Details>
         </View>

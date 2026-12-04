@@ -3,6 +3,7 @@ import { join } from "node:path"
 
 import type { ExpoPushMessage, ExpoPushTicket } from "expo-server-sdk" with { "resolution-mode": "import" }
 
+import { appointmentNotificationEvent, relayAppointmentEvents, type SchedulingEventSource } from "../modules/business-notifications/appointments"
 import { backoffSeconds, dispatchEnabled, MAX_ATTEMPTS } from "../modules/business-notifications/dispatcher"
 import { channelEligibility, orderNotificationChannels, type ChannelEligibilityInput } from "../modules/business-notifications/events"
 import { notificationHealth } from "../modules/business-notifications/health"
@@ -336,5 +337,59 @@ describe("business notifications: verified phone from Better Auth", () => {
     expect(identityMetadata({ better_auth_verified_phone: PHONE }, { sub: "7" })).toEqual({ better_auth_user_id: "7", better_auth_verified_phone: "" })
     expect(identityMetadataIsStale({ better_auth_user_id: "7" }, { sub: "7", verifiedPhone: PHONE })).toBe(true)
     expect(identityMetadataIsStale({ better_auth_user_id: "7", better_auth_verified_phone: PHONE }, { sub: "7", verifiedPhone: PHONE })).toBe(false)
+  })
+})
+
+describe("business notifications: appointment relay", () => {
+  it("maps Payload transitions to customer messages, and tells nobody about a reopened time", () => {
+    expect(appointmentNotificationEvent("appointment.booked")).toBe("appointment_booked")
+    expect(appointmentNotificationEvent("appointment.moved")).toBe("appointment_moved")
+    expect(appointmentNotificationEvent("appointment.cancelled")).toBe("appointment_cancelled")
+    expect(appointmentNotificationEvent("appointment.reopened")).toBeUndefined()
+    expect(appointmentNotificationEvent(7)).toBeUndefined()
+  })
+
+  it("reads nothing while Payload is not configured", async () => {
+    const source: SchedulingEventSource = {
+      isConfigured: () => false,
+      find: async () => {
+        throw new Error("must not be called")
+      },
+      update: async () => undefined,
+    }
+    const db = { raw: async () => ({ rows: [] }) }
+    expect(await relayAppointmentEvents({ source, db, customerFor: async () => undefined, warn: () => undefined })).toEqual({ read: 0, enqueued: 0, skipped: 0, failed: 0 })
+  })
+
+  it("stamps a row only after its enqueue, and leaves a failed enqueue for the next run", async () => {
+    const order: string[] = []
+    const source: SchedulingEventSource = {
+      isConfigured: () => true,
+      find: async (_collection, options) => {
+        expect(options).toMatchObject({ where: { dispatchedAt: { exists: false } }, sort: "createdAt" })
+        return {
+          docs: [
+            { id: 1, occurrenceKey: "appointment.booked:5:1", type: "appointment.booked", slot: 5, customer: 9, startsAt: "2027-01-04T15:00:00.000Z" },
+            { id: 2, occurrenceKey: "appointment.booked:6:1", type: "appointment.booked", slot: 6, customer: 9, startsAt: "2027-01-05T15:00:00.000Z" },
+          ],
+        }
+      },
+      update: async (_collection, id) => {
+        order.push(`stamp:${id}`)
+      },
+    }
+    const db = {
+      raw: async (_sql: string, bindings?: readonly unknown[]) => {
+        const subject = bindings?.[3]
+        order.push(`enqueue:${String(subject)}`)
+        if (subject === "consultation_6") throw new Error("connection reset")
+        return { rows: [{ id: "bnot_1", created: true }] }
+      },
+    }
+    const warnings: string[] = []
+    const summary = await relayAppointmentEvents({ source, db, customerFor: async (user) => (user === "9" ? "cus_9" : undefined), warn: (m) => warnings.push(m) })
+    expect(summary).toEqual({ read: 2, enqueued: 1, skipped: 0, failed: 1 })
+    expect(order).toEqual(["enqueue:consultation_5", "stamp:1", "enqueue:consultation_6"])
+    expect(warnings).toEqual(["business-notifications: scheduling event 2 was not relayed: connection reset"])
   })
 })

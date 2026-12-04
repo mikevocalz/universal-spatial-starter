@@ -19,6 +19,8 @@ import { bookableDates } from "../../src/modules/delivery-slot/schedule"
 import type { Booking } from "../../src/modules/delivery-slot/service"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, STORE, type SeedResult } from "../../src/scripts/seed"
+import { seedCatalog } from "../../src/scripts/seed-catalog"
+import { SEED_INVENTORY_LOCATION } from "../../src/scripts/seed-catalog-inventory"
 import { SAMPLES, seedSamples } from "../../src/scripts/seed-samples"
 import { SYSTEM_TAX_PROVIDER_ID } from "../../src/tax-providers"
 import { deliverySlots } from "../../src/white-glove"
@@ -80,6 +82,56 @@ medusaIntegrationTestRunner({
       const samples = await seedSamples(container, [{ materialOptions: ["oiled-oak", "ivory-boucle"] }])
       const sampleProduct = (await api.get(`/admin/products/${samples.productId}?fields=*variants`, admin)).data.product
       sample = sampleProduct.variants.find((v: { sku: string }) => v.sku === "sample-oiled-oak").id
+    })
+
+    it("resumes a catalog draft with incomplete warehouse stock without restocking existing levels", async () => {
+      const handle = "interrupted-seed-chair"
+      const [profile] = await container.resolve(Modules.FULFILLMENT).listShippingProfiles({ type: "default" })
+      const product = (await api.post("/admin/products", {
+        title: "Interrupted Seed Chair",
+        handle,
+        status: "draft",
+        metadata: { [SEED_INVENTORY_LOCATION]: seeded.stockLocationId, merchantNote: "retain" },
+        shipping_profile_id: profile!.id,
+        sales_channels: [{ id: seeded.salesChannels.web }],
+        options: [{ title: "Material", values: ["oak", "walnut"] }],
+        variants: ["oak", "walnut"].map((material) => ({
+          title: material,
+          sku: `${handle}-${material}`,
+          manage_inventory: true,
+          options: { Material: material },
+          prices: [{ currency_code: "usd", amount: 250 }],
+        })),
+      }, admin)).data.product
+      const bySku = Object.fromEntries(product.variants.map((v: { sku: string; id: string }) => [v.sku, v.id]))
+      const inventoryId = async (key: string) => {
+        const variant = (await api.get(`/admin/products/${product.id}/variants/${bySku[`${handle}-${key}`]}?fields=*inventory_items`, admin)).data.variant
+        return variant.inventory_items[0].inventory_item_id as string
+      }
+      const oakId = await inventoryId("oak")
+      const walnutId = await inventoryId("walnut")
+      await api.post(`/admin/inventory-items/${oakId}/location-levels`, { location_id: seeded.stockLocationId, stocked_quantity: 0 }, admin)
+
+      const draft = { slug: handle, title: "Interrupted Seed Chair", priceFromUSDCents: 25000, dimensionsMm: { width: 500, depth: 500, height: 500 }, materialOptions: ["oak", "walnut"] }
+      const products = container.resolve(Modules.PRODUCT)
+      const inventory = container.resolve(Modules.INVENTORY)
+      const readLevels = () => inventory.listInventoryLevels({ inventory_item_id: [oakId, walnutId], location_id: seeded.stockLocationId })
+      const levelsBefore = await readLevels()
+      expect(levelsBefore.map((level) => level.inventory_item_id)).toEqual([oakId])
+
+      expect(await seedCatalog(container, [draft])).toEqual({ created: 0, skipped: 1 })
+      const after = await products.retrieveProduct(product.id)
+      expect(after.status).toBe("published")
+      expect(after.metadata?.merchantNote).toBe("retain")
+      expect(after.metadata?.[SEED_INVENTORY_LOCATION] ?? null).toBeNull()
+      expect(Object.fromEntries((await readLevels()).map((level) => [level.inventory_item_id, Number(level.stocked_quantity)]))).toEqual({
+        [oakId]: 0, [walnutId]: 10,
+      })
+
+      const [walnutLevel] = await inventory.listInventoryLevels({ inventory_item_id: walnutId, location_id: seeded.stockLocationId })
+      await inventory.deleteInventoryLevels(walnutLevel!.id)
+      expect(await seedCatalog(container, [draft])).toEqual({ created: 0, skipped: 1 })
+      expect((await readLevels()).map((level) => level.inventory_item_id)).toEqual([oakId])
     })
 
     // A bag on the web channel with an address, ready for shipping and payment.

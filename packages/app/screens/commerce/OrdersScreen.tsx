@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { Linking } from 'react-native';
-import type { OrderStatus, ReturnReason } from '@acme/commerce/storefront/client';
+import type { DigitalGrant, OrderPickup, OrderStatus, ReturnReason } from '@acme/commerce/storefront/client';
 import type { StoreOrder } from '@acme/commerce/storefront/types';
 import { Button, Card, OptionPicker, useInstanceStore, useStore } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
@@ -195,6 +195,7 @@ function OrderCard({ row, mode, store }: { row: Row; mode: Exclude<OrdersMode, '
         <Amount amount={order.total} currency={order.currency_code} className="text-lg font-semibold" />
       </View>
       {mode === 'returns' ? <ReturnLines order={order} store={store} /> : <ItemLines items={order.items ?? []} currency={order.currency_code} />}
+      {mode === 'track' ? <PickupPanel orderId={order.id} /> : null}
       {mode === 'track' ? <DeliveryPromise cartId={(order as { cart?: { id?: string } | null }).cart?.id} /> : null}
       {mode === 'track' ? <Tracker order={order} status={status} /> : null}
       {mode === 'track' && status ? <Shipments status={status} /> : null}
@@ -260,8 +261,10 @@ function OrderDetail({ row }: { row: Row }) {
           <SummaryRow label={ordersCopy.total} amount={order.total} currency={order.currency_code} strong />
         </View>
       </Card>
+      <DigitalPanel orderId={order.id} />
       <Card size="md" aria-labelledby="order-delivery-heading" className="gap-4">
         <H2 id="order-delivery-heading" className="my-0 font-display text-xl font-semibold text-text">{ordersCopy.deliveryHeading}</H2>
+        <PickupPanel orderId={order.id} />
         <DeliveryPromise cartId={(order as { cart?: { id?: string } | null }).cart?.id} />
         <DeliveryFacts order={order} />
         <Tracker order={order} status={status} />
@@ -270,6 +273,122 @@ function OrderDetail({ row }: { row: Row }) {
         {returns && RETURNABLE.has(order.fulfillment_status ?? '') ? <TextAction href={entryPath('returns')} label={ordersCopy.returnAPiece} /> : null}
       </Card>
     </View>
+  );
+}
+
+/**
+ * A pickup or curbside order's place in the store's queue, and for curbside
+ * the one action the customer takes: saying they are outside. Nothing shows
+ * for an order that is delivered.
+ */
+function PickupPanel({ orderId }: { orderId: string }) {
+  const view = useInstanceStore<{ pickup: OrderPickup | null; busy: boolean; failed: boolean }>(() => ({ pickup: null, busy: false, failed: false }));
+  const pickup = useStore(view, (s) => s.pickup);
+  const busy = useStore(view, (s) => s.busy);
+  const failed = useStore(view, (s) => s.failed);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const found = await (await commerceClient()).orders.pickup(orderId).catch(() => null);
+      if (live) view.setState({ pickup: found });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [orderId, view]);
+  if (!pickup) return null;
+  const arrive = async () => {
+    view.setState({ busy: true, failed: false });
+    try {
+      view.setState({ pickup: await (await commerceClient()).orders.arrived(orderId) });
+    } catch {
+      view.setState({ failed: true });
+    } finally {
+      view.setState({ busy: false });
+    }
+  };
+  const canArrive = pickup.mode === 'curbside' && (pickup.status === 'preparing' || pickup.status === 'ready');
+  return (
+    <View className="gap-3 border-t border-border pt-4">
+      <Text className="font-sans text-sm font-semibold text-text">{ordersCopy.pickupWhere(pickup.location?.name ?? ordersCopy.pickupHeading)}</Text>
+      <View aria-live="polite">
+        <Text className="font-sans text-base text-text">{ordersCopy.pickupStatus[pickup.status] ?? ''}</Text>
+      </View>
+      {pickup.mode === 'curbside' && pickup.vehicle && pickup.status !== 'collected' && pickup.status !== 'canceled' ? (
+        <Text className="font-sans text-base text-text-muted">{ordersCopy.curbsideCar(pickup.vehicle)}</Text>
+      ) : null}
+      {canArrive ? <Button title={busy ? ordersCopy.imHereBusy : ordersCopy.imHere} size="lg" loading={busy} onPress={() => void arrive()} /> : null}
+      <View aria-live="assertive" className="empty:hidden">{failed ? <Text className="font-sans text-base text-text">{ordersCopy.imHereFailed}</Text> : null}</View>
+    </View>
+  );
+}
+
+/**
+ * What the order granted that is not shipped: downloads, and gift cards with
+ * their code and what is left on them. Nothing shows for an order without
+ * any.
+ */
+function DigitalPanel({ orderId }: { orderId: string }) {
+  const view = useInstanceStore<{ grants: readonly DigitalGrant[]; opening: string | null; failed: string | null }>(() => ({ grants: [], opening: null, failed: null }));
+  const grants = useStore(view, (s) => s.grants);
+  const opening = useStore(view, (s) => s.opening);
+  const failed = useStore(view, (s) => s.failed);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const all = await (await commerceClient()).orders.digital().catch(() => []);
+      if (live) view.setState({ grants: all.filter((g) => g.order_id === orderId) });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [orderId, view]);
+  if (!grants.length) return null;
+  const open = async (grant: DigitalGrant) => {
+    view.setState({ opening: grant.id, failed: null });
+    try {
+      const { url } = await (await commerceClient()).orders.download(grant.id);
+      await Linking.openURL(url);
+    } catch {
+      view.setState({ failed: grant.id });
+    } finally {
+      view.setState({ opening: null });
+    }
+  };
+  return (
+    <Card size="md" aria-labelledby="order-digital-heading" className="gap-4">
+      <H2 id="order-digital-heading" className="my-0 font-display text-xl font-semibold text-text">{ordersCopy.digitalHeading}</H2>
+      <View role="list" className="gap-4">
+        {grants.map((grant) => (
+          <View role="listitem" key={grant.id} className="gap-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
+            <Text className="font-sans text-base font-semibold text-text">{grant.title}</Text>
+            {grant.revoked ? (
+              <Text className="font-sans text-base text-text-muted">{ordersCopy.revoked}</Text>
+            ) : grant.kind === 'download' ? (
+              <>
+                <Button title={opening === grant.id ? ordersCopy.downloadBusy : ordersCopy.download(grant.title)} size="lg" loading={opening === grant.id} onPress={() => void open(grant)} />
+                <View aria-live="assertive" className="empty:hidden">{failed === grant.id ? <Text className="font-sans text-base text-text">{ordersCopy.downloadFailed}</Text> : null}</View>
+              </>
+            ) : (
+              <DescriptionList className="m-0 flex-row flex-wrap gap-x-8 gap-y-2">
+                <View className="gap-1">
+                  <DescriptionTerm className="font-sans text-sm text-text-muted">{ordersCopy.giftCardCode}</DescriptionTerm>
+                  <DescriptionDetails className="m-0">
+                    <Text selectable className="font-mono text-base tracking-wide text-text">{grant.code}</Text>
+                  </DescriptionDetails>
+                </View>
+                <View className="gap-1">
+                  <DescriptionTerm className="font-sans text-sm text-text-muted">{ordersCopy.giftCardLeft}</DescriptionTerm>
+                  <DescriptionDetails className="m-0">
+                    <Amount amount={grant.balance} currency={grant.currency_code} className="text-base" />
+                  </DescriptionDetails>
+                </View>
+              </DescriptionList>
+            )}
+          </View>
+        ))}
+      </View>
+    </Card>
   );
 }
 

@@ -2,6 +2,8 @@
 export interface CalendarEntry {
   id:string; resourceId:string; resourceLabel:string; title:string; status:string;
   startMinute:number; endMinute:number; href?:string; timeZone?:string;
+  /** Present when the host can move this entry; sent back as the expected revision. */
+  revision?:number;
 }
 export interface LayoutEntry extends CalendarEntry { lane:number; laneCount:number; }
 export function layoutEntries(events:readonly CalendarEntry[]):LayoutEntry[]{
@@ -24,4 +26,20 @@ export function layoutEntries(events:readonly CalendarEntry[]):LayoutEntry[]{
 export function wallTime(minutes:number):string{
   const h=Math.floor(minutes/60),m=minutes%60;
   return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+}
+
+/** Minutes past midnight for an `HH:MM` value, or undefined. */
+export function parseWallTime(value:string):number|undefined{
+  const match=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  return match?Number(match[1])*60+Number(match[2]):undefined;
+}
+/**
+ * The start minute for a drop `offset` pixels below the top of a lane that
+ * begins at `startHour`, snapped to `step` and kept inside the day so the
+ * whole `duration` fits.
+ */
+export function dropMinute(offset:number,scale:number,startHour:number,step:number,duration:number):number{
+  const raw=startHour*60+offset/scale;
+  const snapped=Math.round(raw/step)*step;
+  return Math.min(Math.max(0,snapped),Math.max(0,1440-duration));
 }

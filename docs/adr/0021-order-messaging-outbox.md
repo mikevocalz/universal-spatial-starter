@@ -30,7 +30,7 @@ Medusa 2.23.1 ships a Notification Module. What the install does:
 
 - Medusa's `notification` table and Admin notification list stay empty. Staff read order messages through `/admin/notifications/failures` and `/admin/notifications/health` instead.
 - Twilio and Expo take no idempotency key. A worker that dies after the provider accepted and before its own write can send once more after the lease (120 s) expires. Resend gets the delivery id as its key and does not repeat.
-- Appointment events have templates but no producer yet: consultations live in Payload.
+- Appointment events come from Payload. Each consultation booking, move or cancel writes a `scheduling-events` row in the slot's own transaction; the `relay-appointment-notifications` job (`src/modules/business-notifications/appointments.ts`) reads undispatched rows with the service account, enqueues them keyed on the row's occurrence key, then sets `dispatchedAt`. A notification therefore lags its booking by up to a minute, and the service account can read the scheduling log and stamp `dispatchedAt` on it.
 
 ## References
 
