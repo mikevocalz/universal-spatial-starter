@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { deliverySlots } from "../../../white-glove"
 import { takesCapacity } from "../../../modules/delivery-slot/schedule"
-import type { Window, Zone } from "../../../modules/delivery-slot/service"
+import type { Zone } from "../../../modules/delivery-slot/service"
 
 const LIMIT = 200
 function validDay(day: unknown): day is string {
