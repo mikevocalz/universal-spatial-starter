@@ -152,6 +152,15 @@ medusaIntegrationTestRunner({
         expect(data[0]?.product_variant?.id).toBe(launch().ticketTypes["VIP"]!.variantId)
       })
 
+      it("lists the seeded events with prices from the store's default region", async () => {
+        // Regression: the default region is read from the store record the real seed writes.
+        const list = await ok(api.get("/admin/ticketing/events", staff))
+        expect(list.count).toBe(5)
+        const event = list.events.find((e: { id: string }) => e.id === launch().eventId)
+        expect(event.ticket_types.find((t: { name: string }) => t.name === "VIP").price).toEqual({ amount: 12000, currency: "USD" })
+        expect((await ok(api.get("/admin/ticketing/venues", staff))).venues).toHaveLength(1)
+      })
+
       it("changes nothing when it runs again", async () => {
         const again = await seedTicketing(container(), BUSINESS)
         expect(again).toEqual(seeded)
