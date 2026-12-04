@@ -19,6 +19,7 @@ import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
 import { AuditLogs } from './collections/AuditLogs.ts';
 import { businessCapabilitiesEndpoint } from './business/endpoint.ts';
 import { claimDeploymentOnInit } from './business/claim.ts';
+import { postgresMarkerStore } from './business/marker-postgres.ts';
 import { readDeploymentBusiness } from './business/deployment.ts';
 import { gateCollection, gateEndpoint } from './business/gate.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
@@ -152,7 +153,7 @@ export default buildConfig({
   ],
   // Records this business as the database's owner, and refuses to start
   // against another business's database (business/claim.ts).
-  onInit: (payload) => claimDeploymentOnInit(payload.kv, business, payload.logger),
+  onInit: (payload) => claimDeploymentOnInit(postgresMarkerStore(payload.db), business, payload.logger),
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.

@@ -12,7 +12,8 @@
 // mismatch is reported instead of stopping the command.
 import { parseArgs } from 'node:util';
 import { getPayload } from 'payload';
-import { DEPLOYMENT_MARKER_KEY, claimDeployment, type DeploymentMarker } from './claim.ts';
+import { claimDeployment, readDeploymentMarker, reassignDeployment } from './claim.ts';
+import { postgresMarkerStore } from './marker-postgres.ts';
 import { readDeploymentBusiness } from './deployment.ts';
 
 const { positionals, values } = parseArgs({ options: { from: { type: 'string' } }, allowPositionals: true });
@@ -26,16 +27,15 @@ const business = readDeploymentBusiness(process.env);
 const { default: config } = await import('../payload.config.ts');
 const payload = await getPayload({ config, disableOnInit: true });
 try {
-  const marker = await payload.kv.get<DeploymentMarker>(DEPLOYMENT_MARKER_KEY);
+  const store = postgresMarkerStore(payload.db);
   if (command === 'status') {
+    const marker = await readDeploymentMarker(store);
     console.log(JSON.stringify({ configured: business, owner: marker, matches: marker === null ? null : marker.slug === business.slug }, null, 2));
   } else if (command === 'provision') {
-    const result = await claimDeployment(payload.kv, business);
+    const result = await claimDeployment(store, business);
     console.log(`${result === 'claimed' ? 'Claimed' : 'Confirmed'} this database for "${business.slug}" (${business.industry}): ${business.modules.join(', ') || 'no optional modules'}.`);
   } else {
-    if (marker === null) throw new Error('This database has no owner yet. Run business:provision instead.');
-    if (values.from !== marker.slug) throw new Error(`--from must name the current owner, "${marker.slug}".`);
-    await payload.kv.set(DEPLOYMENT_MARKER_KEY, { ...marker, slug: business.slug, industry: business.industry } satisfies DeploymentMarker);
+    const marker = await reassignDeployment(store, values.from, business);
     console.log(`Moved this database from "${marker.slug}" to "${business.slug}".`);
   }
 } catch (error) {

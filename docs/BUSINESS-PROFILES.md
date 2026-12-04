@@ -12,7 +12,7 @@ A business is a deployment, not a row. Each business has:
 - its own Medusa database and Medusa server (`apps/medusa/.env`);
 - its own Better Auth secret and URL, its own provider accounts in test mode (Stripe, RevenueCat, PostHog, Sentry, Bunny), and its own mobile builds.
 
-Nothing partitions rows inside a shared database, so two businesses must never share one. Payload enforces this at start-up. The first start after the migrations records the business slug in Payload's key-value table (`payload_kv`, key `business:deployment`). Every later start compares, and a deployment whose `BUSINESS_SLUG` differs from the recorded owner refuses to start. See [Recovery](#recovery) for the message and the fix. Medusa has no such marker yet: keep `apps/medusa/.env` per business.
+Nothing partitions rows inside a shared database, so two businesses must never share one. Payload enforces this at start-up. The first start after the migrations atomically records the business slug in Payload's key-value table (`payload_kv`, key `business:deployment`). Every later start compares, and a deployment whose `BUSINESS_SLUG` differs from the recorded owner refuses to start. See [Recovery](#recovery) for the message and the fix. Medusa has no such marker yet: keep `apps/medusa/.env` per business.
 
 The profile comes only from deployment settings. No request header, cookie, query string or user field can select another business; `GET /payload-api/business-capabilities` answers the same profile to every caller.
 

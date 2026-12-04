@@ -14,10 +14,9 @@ export interface DeploymentMarker {
   readonly claimedAt: string;
 }
 
-/** The two calls of Payload's KV adapter (`payload.kv`) the marker needs. */
 export interface MarkerStore {
-  get<T extends NonNullable<unknown>>(key: string): Promise<T | null>;
-  set(key: string, value: NonNullable<unknown>): Promise<void>;
+  get(): Promise<unknown>;
+  compareAndSet(expected: DeploymentMarker | null, next: DeploymentMarker): Promise<boolean>;
 }
 
 export class DeploymentMismatchError extends Error {
@@ -30,27 +29,39 @@ export class DeploymentMismatchError extends Error {
 }
 
 function isMarker(value: unknown): value is DeploymentMarker {
-  return typeof value === 'object' && value !== null && typeof (value as { slug?: unknown }).slug === 'string';
+  if (typeof value !== 'object' || value === null) return false;
+  const marker = value as Partial<DeploymentMarker>;
+  return typeof marker.slug === 'string' && typeof marker.industry === 'string' &&
+    typeof marker.claimedAt === 'string' && Number.isFinite(Date.parse(marker.claimedAt));
 }
 
-/**
- * Records `business` as the database's owner, or confirms it already is.
- * Throws {@link DeploymentMismatchError} when another business owns it. An
- * industry change for the same business only updates the marker.
- */
-export async function claimDeployment(store: MarkerStore, business: Pick<BusinessProfile, 'slug' | 'industry'>, now = new Date()): Promise<'claimed' | 'confirmed'> {
-  const current = await store.get<NonNullable<unknown>>(DEPLOYMENT_MARKER_KEY);
-  if (current !== null && !isMarker(current)) throw new Error(`The ${DEPLOYMENT_MARKER_KEY} marker is malformed; see docs/BUSINESS-PROFILES.md, "Recovery".`);
-  if (current !== null && current.slug !== business.slug) throw new DeploymentMismatchError(current.slug, business.slug);
-  if (current !== null && current.industry === business.industry) return 'confirmed';
+export async function readDeploymentMarker(store: MarkerStore): Promise<DeploymentMarker | null> {
+  const current = await store.get();
+  if (current === null || isMarker(current)) return current;
+  throw new Error(`The ${DEPLOYMENT_MARKER_KEY} marker is malformed; see docs/BUSINESS-PROFILES.md, "Recovery".`);
+}
 
-  const marker: DeploymentMarker = { slug: business.slug, industry: business.industry, claimedAt: current?.claimedAt ?? now.toISOString() };
-  await store.set(DEPLOYMENT_MARKER_KEY, marker);
-  // Two deployments starting against one fresh database: the later write wins
-  // and the earlier one sees it here.
-  const after = await store.get<NonNullable<unknown>>(DEPLOYMENT_MARKER_KEY);
-  if (!isMarker(after) || after.slug !== business.slug) throw new DeploymentMismatchError(isMarker(after) ? after.slug : 'unknown', business.slug);
-  return current === null ? 'claimed' : 'confirmed';
+/** Claim only an unowned database, or refresh metadata for its current owner. */
+export async function claimDeployment(store: MarkerStore, business: Pick<BusinessProfile, 'slug' | 'industry'>, now = new Date()): Promise<'claimed' | 'confirmed'> {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const current = await readDeploymentMarker(store);
+    if (current !== null && current.slug !== business.slug) throw new DeploymentMismatchError(current.slug, business.slug);
+    if (current !== null && current.industry === business.industry) return 'confirmed';
+    const next = { slug: business.slug, industry: business.industry, claimedAt: current?.claimedAt ?? now.toISOString() };
+    if (await store.compareAndSet(current, next)) return current === null ? 'claimed' : 'confirmed';
+  }
+  throw new Error('The business ownership marker is changing; retry after configuration is stable.');
+}
+
+/** A deliberate rename must not overwrite an intervening ownership change. */
+export async function reassignDeployment(store: MarkerStore, from: string | undefined, business: Pick<BusinessProfile, 'slug' | 'industry'>): Promise<DeploymentMarker> {
+  const previous = await readDeploymentMarker(store);
+  if (!previous) throw new Error('This database has no owner yet. Run business:provision instead.');
+  if (from !== previous.slug) throw new Error(`--from must name the current owner, "${previous.slug}".`);
+  if (!await store.compareAndSet(previous, { ...previous, slug: business.slug, industry: business.industry })) {
+    throw new Error('Business ownership changed during the rename; rerun business:status before retrying.');
+  }
+  return previous;
 }
 
 /** Postgres `undefined_table`, anywhere in the cause chain. */
