@@ -48,6 +48,22 @@ function scoped<T>(rows: JsonRecord[], locationId: string, project: (row: JsonRe
   return rows.map(project)
 }
 function page(body: JsonRecord) { return { cursor: str(body.cursor) } }
+function hasLocation(value: unknown, locationId: string): boolean {
+  return Array.isArray(value) && value.includes(locationId)
+}
+function presentAt(row: JsonRecord, locationId: string): boolean {
+  if (row.is_deleted === true || hasLocation(row.absent_at_location_ids, locationId)) return false
+  return row.present_at_all_locations === true || hasLocation(row.present_at_location_ids, locationId)
+}
+function shiftView(row: JsonRecord, locationId: string) {
+  const details = row.published_shift_details
+  if (!object(details) || details.location_id !== locationId || details.is_deleted === true) throw new SquareApiError(502, "LOCATION_MISMATCH")
+  return {
+    id: required(str(row.id)), version: num(row.version), location_id: locationId,
+    team_member_id: str(details.team_member_id), job_id: required(str(details.job_id)),
+    start_at: required(str(details.start_at)), end_at: required(str(details.end_at)),
+  }
+}
 function range(start: string, end: string) {
   const from = Date.parse(start), to = Date.parse(end)
   if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from || to - from > 31 * 86400_000) {
@@ -109,6 +125,81 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
       return { ...page(body), appointments: scoped(items(body, "bookings"), locationId, (row) => ({
         id: required(str(row.id)), version: num(row.version), start_at: required(str(row.start_at)), status: str(row.status),
         location_id: locationId, appointment_segments: segments(row.appointment_segments),
+      })) }
+    },
+    async bookableServices(merchantId: string, locationId: string, cursor?: string) {
+      const body = await call(merchantId, BUSINESS_SCOPES.catalog, "/v2/catalog/search-catalog-items", {
+        product_types: ["APPOINTMENTS_SERVICE"], ...(cursor ? { cursor } : {}),
+      })
+      return { ...page(body), services: items(body, "items").flatMap((row) => {
+        const item = row.item_data
+        if (!object(item) || item.product_type !== "APPOINTMENTS_SERVICE" || !presentAt(row, locationId)) return []
+        return items(item, "variations").flatMap((variation) => {
+          const details = variation.item_variation_data
+          if (!object(details) || details.available_for_booking !== true || !presentAt(variation, locationId)) return []
+          const duration = num(details.service_duration)
+          const version = num(variation.version)
+          if (duration === null || duration <= 0 || version === null) throw new SquareApiError(502, "INVALID_SERVICE")
+          // Do not advertise a price: location-specific overrides and taxes must be resolved by checkout.
+          return [{
+            item_id: required(str(row.id)), service_variation_id: required(str(variation.id)), service_variation_version: version,
+            name: required(str(item.name)), variation_name: str(details.name), duration_ms: duration,
+          }]
+        })
+      }) }
+    },
+    async teamMembers(merchantId: string, locationId: string, cursor?: string) {
+      const body = await call(merchantId, BUSINESS_SCOPES.team, "/v2/team-members/search", {
+        query: { filter: { location_ids: [locationId], status: "ACTIVE" } }, limit: 50, ...(cursor ? { cursor } : {}),
+      })
+      return { ...page(body), team: items(body, "team_members").map((row) => {
+        const assignment = row.assigned_locations
+        if (!object(assignment) || (assignment.assignment_type !== "ALL_CURRENT_AND_FUTURE_LOCATIONS" && !hasLocation(assignment.location_ids, locationId))) {
+          throw new SquareApiError(502, "LOCATION_MISMATCH")
+        }
+        return { id: required(str(row.id)), given_name: str(row.given_name), family_name: str(row.family_name), status: str(row.status) }
+      }) }
+    },
+    async publishedShifts(merchantId: string, locationId: string, start: string, end: string, cursor?: string) {
+      range(start, end)
+      const body = await call(merchantId, BUSINESS_SCOPES.labor, "/v2/labor/scheduled-shifts/search", {
+        query: { filter: { location_ids: [locationId], scheduled_shift_statuses: ["PUBLISHED"], start: { start_at: start, end_at: end } } },
+        limit: 50, ...(cursor ? { cursor } : {}),
+      })
+      return { ...page(body), shifts: items(body, "scheduled_shifts").map((row) => shiftView(row, locationId)) }
+    },
+    async subscriptions(merchantId: string, locationId: string, cursor?: string) {
+      const body = await call(merchantId, BUSINESS_SCOPES.subscriptions, "/v2/subscriptions/search", {
+        query: { filter: { location_ids: [locationId] } }, limit: 50, ...(cursor ? { cursor } : {}),
+      })
+      return { ...page(body), subscriptions: scoped(items(body, "subscriptions"), locationId, (row) => ({
+        id: required(str(row.id)), location_id: locationId, plan_variation_id: str(row.plan_variation_id),
+        version: num(row.version), status: str(row.status), start_date: str(row.start_date), charged_through_date: str(row.charged_through_date),
+      })) }
+    },
+    async invoices(merchantId: string, locationId: string, cursor?: string) {
+      const query = new URLSearchParams({ location_id: locationId, limit: "50" })
+      if (cursor) query.set("cursor", cursor)
+      const body = await call(merchantId, BUSINESS_SCOPES.invoices, "/v2/invoices?" + query)
+      return { ...page(body), invoices: scoped(items(body, "invoices"), locationId, (row) => ({
+        id: required(str(row.id)), version: num(row.version), location_id: locationId, order_id: str(row.order_id),
+        invoice_number: str(row.invoice_number), status: str(row.status),
+      })) }
+    },
+    async loyaltyProgram(merchantId: string, locationId: string) {
+      const body = await call(merchantId, BUSINESS_SCOPES.loyalty, "/v2/loyalty/programs/main")
+      const program = body.program
+      if (!object(program)) throw new SquareApiError(502, "INVALID_RESPONSE")
+      if (!hasLocation(program.location_ids, locationId)) return { program: null }
+      return { program: { id: required(str(program.id)), status: str(program.status), reward_tiers: items(program, "reward_tiers").map((row) => ({
+        id: required(str(row.id)), name: str(row.name), points: num(row.points),
+      })) } }
+    },
+    /** Vendors belong to the merchant, not a location; manager role is mandatory at the route. */
+    async vendors(merchantId: string, cursor?: string) {
+      const body = await call(merchantId, BUSINESS_SCOPES.vendors, "/v2/vendors/search", { ...(cursor ? { cursor } : {}) })
+      return { ...page(body), vendors: items(body, "vendors").map((row) => ({
+        id: required(str(row.id)), name: str(row.name), status: str(row.status), version: num(row.version),
       })) }
     },
     async availability(merchantId: string, input: AppointmentSearch) {

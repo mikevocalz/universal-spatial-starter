@@ -38,3 +38,32 @@ test("pagination is preserved and encoded; invalid dates never call the provider
 test("booking profile cannot cross a merchant boundary", async () => {
   await expect(fixture({ business_booking_profile: { seller_id: "foreign", booking_enabled: true } }).api.bookingSettings("merchant")).rejects.toMatchObject({ code: "MERCHANT_MISMATCH" })
 })
+
+test("bookable services require both item and variation location visibility", async () => {
+  const variation = { id: "variation", version: 42, present_at_all_locations: true, item_variation_data: { available_for_booking: true, service_duration: 1800000, name: "Classic" } }
+  const item = { id: "service", present_at_all_locations: true, item_data: { name: "Haircut", product_type: "APPOINTMENTS_SERVICE", variations: [variation, { ...variation, id: "foreign", absent_at_location_ids: ["location"] }] } }
+  const { api, fetcher } = fixture({ items: [item, { ...item, id: "hidden", present_at_all_locations: false, present_at_location_ids: ["foreign"] }] })
+  await expect(api.bookableServices("merchant", "location")).resolves.toEqual({ cursor: null, services: [{ item_id: "service", service_variation_id: "variation", service_variation_version: 42, name: "Haircut", variation_name: "Classic", duration_ms: 1800000 }] })
+  expect(fetcher).toHaveBeenCalledWith(expect.stringContaining("/v2/catalog/search-catalog-items"), expect.objectContaining({ method: "POST" }))
+})
+test("team and published shift discovery exclude private details and foreign locations", async () => {
+  const member = { id: "staff", given_name: "Sam", family_name: "Example", status: "ACTIVE", assigned_locations: { assignment_type: "EXPLICIT_LOCATIONS", location_ids: ["location"] }, email_address: "private@example.test" }
+  await expect(fixture({ team_members: [member] }).api.teamMembers("merchant", "location")).resolves.toEqual({ cursor: null, team: [{ id: "staff", given_name: "Sam", family_name: "Example", status: "ACTIVE" }] })
+  await expect(fixture({ team_members: [member] }).api.teamMembers("merchant", "foreign")).rejects.toMatchObject({ code: "LOCATION_MISMATCH" })
+  const shift = { id: "shift", version: 2, published_shift_details: { location_id: "location", team_member_id: "staff", job_id: "job", start_at: start, end_at: end, notes: "private" }, draft_shift_details: { location_id: "foreign" } }
+  await expect(fixture({ scheduled_shifts: [shift] }).api.publishedShifts("merchant", "location", start, end)).resolves.toEqual({ cursor: null, shifts: [{ id: "shift", version: 2, location_id: "location", team_member_id: "staff", job_id: "job", start_at: start, end_at: end }] })
+})
+test("subscription and invoice reads redact payment credentials and private recipients", async () => {
+  const { api } = fixture({ subscriptions: [{ id: "sub", location_id: "location", status: "ACTIVE", card_id: "private" }], cursor: "next" })
+  const result = await api.subscriptions("merchant", "location")
+  expect(result.cursor).toBe("next")
+  expect(result.subscriptions[0]?.status).toBe("ACTIVE")
+  expect(JSON.stringify(result)).not.toContain("private")
+  await expect(fixture({ invoices: [{ id: "invoice", location_id: "foreign" }] }).api.invoices("merchant", "location")).rejects.toMatchObject({ code: "LOCATION_MISMATCH" })
+})
+test("loyalty only returns program for selected location, vendors return merchant summary", async () => {
+  const program = { id: "program", status: "ACTIVE", location_ids: ["location"], reward_tiers: [{ id: "tier", points: 10, name: "Reward" }] }
+  await expect(fixture({ program }).api.loyaltyProgram("merchant", "foreign")).resolves.toEqual({ program: null })
+  await expect(fixture({ program }).api.loyaltyProgram("merchant", "location")).resolves.toEqual({ program: { id: "program", status: "ACTIVE", reward_tiers: [{ id: "tier", points: 10, name: "Reward" }] } })
+  await expect(fixture({ vendors: [{ id: "vendor", name: "Supplier", status: "ACTIVE", version: 1, contacts: [{ email_address: "private" }] }] }).api.vendors("merchant")).resolves.toEqual({ cursor: null, vendors: [{ id: "vendor", name: "Supplier", status: "ACTIVE", version: 1 }] })
+})

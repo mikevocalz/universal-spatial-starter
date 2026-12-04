@@ -19,10 +19,6 @@ const square: Ownership = {
   labor: 'square', loyalty: 'square', giftCards: 'square', subscriptions: 'square',
   invoices: 'square', vendors: 'square',
 };
-const allowedOwners: Readonly<Record<BusinessDomain, readonly Owner[]>> = Object.fromEntries(
-  BUSINESS_DOMAINS.map((domain) => [domain, [internal[domain], 'square']]),
-) as Record<BusinessDomain, readonly Owner[]>;
-
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -76,7 +72,7 @@ export function parseAdaptation(value: unknown): AdaptationProposal {
     for (const domain of BUSINESS_DOMAINS) {
       const owner = value.ownership[domain];
       if (owner !== 'square' && owner !== 'medusa' && owner !== 'payload') throw new Error('Missing owner: ' + domain);
-      if (!allowedOwners[domain].includes(owner)) throw new Error('Invalid owner: ' + domain);
+      if (owner !== internal[domain] && owner !== 'square') throw new Error('Invalid owner: ' + domain);
       ownership[domain] = owner;
     }
     if (!Object.values(ownership).includes('square') || Object.values(ownership).every((owner) => owner === 'square')) throw new Error('Hybrid requires Square and internal ownership');

@@ -13,6 +13,13 @@ const query = z.discriminatedUnion("resource", [
   base.extend({ resource: z.literal("booking-settings") }).strict(),
   base.extend({ resource: z.literal("bookable-staff"), cursor }).strict(),
   base.extend({ resource: z.literal("appointments"), ...dates, cursor }).strict(),
+  base.extend({ resource: z.literal("bookable-services"), cursor }).strict(),
+  base.extend({ resource: z.literal("team-members"), cursor }).strict(),
+  base.extend({ resource: z.literal("published-shifts"), ...dates, cursor }).strict(),
+  base.extend({ resource: z.literal("subscriptions"), cursor }).strict(),
+  base.extend({ resource: z.literal("invoices"), cursor }).strict(),
+  base.extend({ resource: z.literal("loyalty-program") }).strict(),
+  base.extend({ resource: z.literal("vendors"), cursor }).strict(),
 ])
 const search = base.extend({ ...dates, service_variation_id: ids.location, team_member_ids: z.array(ids.location).max(20).optional() }).strict()
 
@@ -35,6 +42,13 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     }
     if (input.resource === "booking-settings") return api.bookingSettings(staff.merchantId)
     if (input.resource === "bookable-staff") return api.bookableStaff(staff.merchantId, staff.squareLocationId, input.cursor)
+    if (input.resource === "bookable-services") return api.bookableServices(staff.merchantId, staff.squareLocationId, input.cursor)
+    if (input.resource === "team-members") return api.teamMembers(staff.merchantId, staff.squareLocationId, input.cursor)
+    if (input.resource === "published-shifts") return api.publishedShifts(staff.merchantId, staff.squareLocationId, input.start, input.end, input.cursor)
+    if (input.resource === "subscriptions") return api.subscriptions(staff.merchantId, staff.squareLocationId, input.cursor)
+    if (input.resource === "invoices") return api.invoices(staff.merchantId, staff.squareLocationId, input.cursor)
+    if (input.resource === "loyalty-program") return api.loyaltyProgram(staff.merchantId, staff.squareLocationId)
+    if (input.resource === "vendors") return api.vendors(staff.merchantId, input.cursor)
     return api.appointments(staff.merchantId, staff.squareLocationId, input.start, input.end, input.cursor)
   })
 }
