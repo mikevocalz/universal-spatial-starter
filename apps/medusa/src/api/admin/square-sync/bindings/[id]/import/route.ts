@@ -2,32 +2,34 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "@medusajs/framework/zod"
 
 import { importCatalog, importCustomers, importOrders } from "../../../../../../modules/square-sync/engine"
+import { audit, PosError } from "../../../../../../modules/square-sync/pos"
 import { medusaPorts, squareSyncApi, squareSyncDb } from "../../../../../../square-sync"
-import { sendSyncError } from "../../../errors"
+import { actorId, handle, parse, requireManager } from "../../../../../../api/admin/square-pos/http"
 
 const body = z.object({ catalog: z.boolean().default(true), customers: z.boolean().default(false), orders: z.boolean().default(false) })
 
 /**
- * POST /admin/square-sync/bindings/:id/import: pulls the Sandbox catalog
- * (registering variations by SKU), customers (linked to existing customers by
- * email, never created) and POS orders (records only, never charged). 503
- * while no Square API client is registered (src/square-sync.ts).
+ * POST /admin/square-sync/bindings/:id/import: pulls a Square-owned catalog
+ * (variations by SKU, categories by name, modifier lists for reference),
+ * customers (linked to existing customers by email, never created) and POS
+ * orders (records only, never charged). Each part follows the binding's
+ * settings and the scopes the merchant granted.
  */
-export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
-  const parsed = body.safeParse(req.body ?? {})
-  if (!parsed.success) return void res.status(400).json({ message: "Choose what to import." })
-  const api = squareSyncApi(req.scope)
-  if (!api) return void res.status(503).json({ code: "square_api_unavailable", message: "Square credentials are not available to Medusa yet." })
-  const db = squareSyncDb(req.scope)
-  const ports = medusaPorts(req.scope)
-  const id = req.params.id as string
-  try {
-    res.json({
-      catalog: parsed.data.catalog ? await importCatalog(db, api, ports, id) : null,
-      customers: parsed.data.customers ? await importCustomers(db, api, ports, id) : null,
-      orders: parsed.data.orders ? await importOrders(db, api, id) : null,
-    })
-  } catch (error) {
-    sendSyncError(res, error)
-  }
-}
+export const POST = async (req: MedusaRequest, res: MedusaResponse) =>
+  handle(res, async () => {
+    const input = parse(body, req.body ?? {})
+    const db = squareSyncDb(req.scope)
+    const userId = actorId(req)
+    const id = req.params.id as string
+    await requireManager(db, userId, id)
+    const api = squareSyncApi(req.scope)
+    if (!api) throw new PosError("square_unavailable", "Square credentials are not available to Medusa.")
+    const ports = medusaPorts(req.scope)
+    const result = {
+      catalog: input.catalog ? await importCatalog(db, api, ports, id) : null,
+      customers: input.customers ? await importCustomers(db, api, ports, id) : null,
+      orders: input.orders ? await importOrders(db, api, id) : null,
+    }
+    await audit(db, id, userId, "sync.import", null, result)
+    return result
+  })

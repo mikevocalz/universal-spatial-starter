@@ -19,6 +19,10 @@ export const SquareBinding = model
     disconnected_at: model.dateTime().nullable(),
     /** Set by catalog.version.updated; cleared by a completed catalog import. */
     catalog_stale_at: model.dateTime().nullable(),
+    /** Which side owns products, variants and prices: `medusa` pushes to Square, `square` maps by SKU only. */
+    catalog_source: model.enum(["medusa", "square", "none"]).default("square"),
+    customers_mode: model.enum(["link_by_email", "none"]).default("link_by_email"),
+    orders_mode: model.enum(["import", "none"]).default("import"),
   })
   .indexes([
     { on: ["merchant_id"], unique: true, where: "state = 'active' AND deleted_at IS NULL" },
@@ -33,6 +37,9 @@ export const SquareLocationMap = model
     square_location_id: model.text(),
     stock_location_id: model.text(),
     inventory_direction: model.enum(["square_to_medusa", "medusa_to_square", "none"]),
+    /** Region (currency, tax) and sales channel the point of sale sells from at this location. */
+    region_id: model.text().nullable(),
+    sales_channel_id: model.text().nullable(),
   })
   .indexes([
     { on: ["binding_id", "square_location_id"], unique: true },
@@ -51,7 +58,7 @@ export const SquareVariationMap = model
     sku: model.text().nullable(),
     variant_id: model.text(),
     inventory_item_id: model.text().nullable(),
-    source: model.enum(["sku_match", "manual"]),
+    source: model.enum(["sku_match", "manual", "medusa_export"]),
   })
   .indexes([
     { on: ["binding_id", "square_variation_id"], unique: true },
@@ -123,7 +130,11 @@ export const SquareExternalOrder = model
     state: model.text(),
     square_customer_id: model.text().nullable(),
     total_minor: model.number().nullable(),
+    tax_minor: model.number().nullable(),
+    discount_minor: model.number().nullable(),
     currency: model.text().nullable(),
+    /** Set when the order came from this starter's point of sale and Medusa holds it. */
+    medusa_order_id: model.text().nullable(),
   })
   .indexes([{ on: ["binding_id", "square_order_id"], unique: true }])
 
@@ -182,3 +193,34 @@ export const SquareConflict = model
     occurrences: model.number().default(1),
   })
   .indexes([{ on: ["binding_id", "kind", "subject"], unique: true }])
+
+/** A Square object other than a variation, mapped to its Medusa counterpart (categories) or kept for reference (modifier lists). */
+export const SquareObjectMap = model
+  .define("square_object_map", {
+    id: model.id({ prefix: "sqobj" }).primaryKey(),
+    binding_id: model.text(),
+    kind: model.enum(["item", "category", "modifier_list"]),
+    square_object_id: model.text(),
+    square_version: model.text(),
+    /** Medusa product or product category id; null for a modifier list, which Medusa has no model for. */
+    medusa_id: model.text().nullable(),
+    name: model.text().nullable(),
+    detail: model.json().nullable(),
+  })
+  .indexes([
+    { on: ["binding_id", "kind", "square_object_id"], unique: true },
+    { on: ["binding_id", "kind", "medusa_id"], unique: true, where: "medusa_id IS NOT NULL AND deleted_at IS NULL" },
+  ])
+
+/** Who or what changed sync or point-of-sale state. Append only. */
+export const SquareAuditEvent = model
+  .define("square_audit_event", {
+    id: model.id({ prefix: "sqaud" }).primaryKey(),
+    binding_id: model.text().nullable(),
+    /** A Medusa user id, or `system` for jobs and webhooks. */
+    actor: model.text(),
+    action: model.text(),
+    subject: model.text().nullable(),
+    detail: model.json(),
+  })
+  .indexes([{ on: ["binding_id", "created_at"] }])

@@ -1,6 +1,7 @@
 import { MedusaService } from "@medusajs/framework/utils"
 
 import {
+  SquareAuditEvent,
   SquareBinding,
   SquareConflict,
   SquareCustomerMap,
@@ -9,18 +10,29 @@ import {
   SquareExternalRefund,
   SquareInboxEvent,
   SquareLocationMap,
+  SquareObjectMap,
   SquareOutbox,
   SquareStockWatermark,
   SquareVariationMap,
 } from "./models/ledger"
+import {
+  SquareCashMovement,
+  SquarePosCart,
+  SquarePosCheckout,
+  SquarePosPayment,
+  SquarePosRefund,
+  SquarePosStaff,
+  SquareRegisterSession,
+} from "./models/pos"
 
-// Registers the sync ledger's tables (and their migration) with Medusa. Reads
-// for the dashboard use these generated list methods; every write that has an
-// idempotency or ordering rule goes through ../square-sync/engine.ts instead.
+// Registers the sync and point-of-sale tables (and their migrations) with
+// Medusa. Every write that has an idempotency or ordering rule goes through
+// ./engine.ts or ./pos.ts with SQL instead of these generated methods.
 class SquareSyncModuleService extends MedusaService({
   SquareBinding,
   SquareLocationMap,
   SquareVariationMap,
+  SquareObjectMap,
   SquareInboxEvent,
   SquareStockWatermark,
   SquareOutbox,
@@ -29,6 +41,14 @@ class SquareSyncModuleService extends MedusaService({
   SquareExternalRefund,
   SquareCustomerMap,
   SquareConflict,
+  SquareAuditEvent,
+  SquarePosStaff,
+  SquarePosCart,
+  SquarePosCheckout,
+  SquarePosPayment,
+  SquarePosRefund,
+  SquareRegisterSession,
+  SquareCashMovement,
 }) {}
 
 export default SquareSyncModuleService

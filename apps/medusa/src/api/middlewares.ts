@@ -8,6 +8,7 @@ import {
 } from "./identity-guards"
 import { requireOrderOwner } from "./return-guard"
 import { refuseProcessMemorySessions } from "./session-guard"
+import { refuseAdminSquarePosRefund, refuseStoreSquarePosSession } from "./square-pos-guard"
 import { systemPaymentGuard } from "./system-payment-guard"
 
 // Matchers use the path syntax of Medusa's own route middlewares
@@ -23,8 +24,9 @@ export default defineMiddlewares({
     {
       matcher: "/store/payment-collections/:id/payment-sessions",
       method: ["POST"],
-      middlewares: [systemPaymentGuard()],
+      middlewares: [systemPaymentGuard(), refuseStoreSquarePosSession()],
     },
+    { matcher: "/admin/payments/:id/refund", method: ["POST"], middlewares: [refuseAdminSquarePosRefund()] },
     // One identity (prompt 3 M2). See src/api/identity-guards.ts.
     { matcher: "/auth/:actor_type/better-auth{*splat}", middlewares: [closeGenericProviderRoute()] },
     { matcher: "/auth/:actor_type/:auth_provider{/*splat}", middlewares: [closeGenericProviderRoute()] },
