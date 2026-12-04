@@ -97,9 +97,9 @@ test('surfaces per fixture, with the platform hosts installed', () => {
   }
 });
 
-test('without a native host, native keeps the tab bar everywhere and shows no menu button', () => {
+test('without a native rail host, native keeps tabs and the Expo drawer header trigger', () => {
   for (const [name, platform, placement] of FIXTURES.filter(([, platform]) => platform === 'native')) {
-    assert.deepEqual(shellSurfaces({ placement, platform, hasNativeHost: false, hasDrawerEntries: true }), { tabBar: true, rail: false, menu: null }, name);
+    assert.deepEqual(shellSurfaces({ placement, platform, hasNativeHost: false, hasDrawerEntries: true }), { tabBar: true, rail: false, menu: 'header' }, name);
   }
 });
 

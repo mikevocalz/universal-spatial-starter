@@ -30,7 +30,7 @@ test('a buyer registry carries different destination ids through both native map
   const calls: string[] = [];
   const ios = railNativeProps({
     ...native, selectedId: 'classes', badges, menuOpen: false, rail: true, menuInRail: true,
-    expanded: false, hardwareWidth: 0, onSelect: (id) => calls.push(id), onMenuPress() {}, onDrawerClose() {},
+    expanded: false, hardwareWidth: 0, onSelect: (id) => calls.push(id), onMenuPress() {},
   }, '#000');
   assert.equal(ios.items[0]?.systemImage, 'house');
   assert.equal(ios.badges.reservations, 2);

@@ -44,22 +44,4 @@ final class RailGeometryTests: XCTestCase {
     XCTAssertEqual(RailBand(x: -500, y: 400, width: 1000, height: 0, railWidth: 80, railHeight: 800), RailBand(minY: 400, maxY: 400))
   }
 
-  func testDrawerPanelWidth() {
-    XCTAssertEqual(DrawerMetrics.panelWidth(containerWidth: 1000), 360)
-    XCTAssertEqual(DrawerMetrics.panelWidth(containerWidth: 360), 306)
-    XCTAssertEqual(DrawerMetrics.panelWidth(containerWidth: 300), 280)
-    XCTAssertEqual(DrawerMetrics.panelWidth(containerWidth: 250), 250)
-  }
-
-  func testDrawerFollowsLeftwardDragOnly() {
-    XCTAssertEqual(DrawerMetrics.offset(translation: -50), -50)
-    XCTAssertEqual(DrawerMetrics.offset(translation: 50), 0)
-  }
-
-  func testDrawerSwipeDismissal() {
-    XCTAssertFalse(DrawerMetrics.shouldDismiss(translation: -100, predictedEnd: -120, panelWidth: 360))
-    XCTAssertTrue(DrawerMetrics.shouldDismiss(translation: -121, predictedEnd: -121, panelWidth: 360))
-    XCTAssertTrue(DrawerMetrics.shouldDismiss(translation: -40, predictedEnd: -200, panelWidth: 360))
-    XCTAssertFalse(DrawerMetrics.shouldDismiss(translation: 80, predictedEnd: 200, panelWidth: 360))
-  }
 }

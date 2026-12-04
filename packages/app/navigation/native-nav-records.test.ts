@@ -6,8 +6,6 @@ import { nativeNavTint } from './native-nav.ts';
 import {
   NATIVE_NAV_COPY,
   badgeRecord,
-  drawerNativeProps,
-  drawerSectionRecords,
   navItemRecord,
   railNativeProps,
   selectedId,
@@ -17,21 +15,18 @@ const shop = { id: 'shop', label: 'Shop', symbol: NAV_SYMBOLS.ShoppingBag } as c
 const inbox = { id: 'inbox', label: 'Inbox', symbol: NAV_SYMBOLS.MessageCircle } as const;
 const returns = { id: 'returns', label: 'Returns and exchanges', shortLabel: 'Returns', symbol: NAV_SYMBOLS.Undo2 } as const;
 const TINT = '#4A5A42';
-const wishlist = { id: 'wishlist', label: 'Wishlist', symbol: NAV_SYMBOLS.Heart } as const;
 
 interface Calls {
   selected: string[];
   menu: number;
-  closed: number;
 }
 
 function props(overrides: Partial<NativeNavProps> = {}): { props: NativeNavProps; calls: Calls } {
-  const calls: Calls = { selected: [], menu: 0, closed: 0 };
+  const calls: Calls = { selected: [], menu: 0 };
   return {
     calls,
     props: {
       items: [shop, inbox],
-      drawerSections: [{ id: 'shopping', label: 'Shopping services', items: [wishlist, returns] }],
       selectedId: 'inbox',
       badges: { inbox: 3 },
       menuOpen: false,
@@ -41,7 +36,6 @@ function props(overrides: Partial<NativeNavProps> = {}): { props: NativeNavProps
       hardwareWidth: 0,
       onSelect: (id) => calls.selected.push(id),
       onMenuPress: () => { calls.menu += 1; },
-      onDrawerClose: () => { calls.closed += 1; },
       ...overrides,
     },
   };
@@ -50,19 +44,6 @@ function props(overrides: Partial<NativeNavProps> = {}): { props: NativeNavProps
 test('items carry the SF Symbol, and a short label only when the registry sets one', () => {
   assert.deepEqual(navItemRecord(shop), { id: 'shop', label: 'Shop', systemImage: 'bag' });
   assert.deepEqual(navItemRecord(returns), { id: 'returns', label: 'Returns and exchanges', shortLabel: 'Returns', systemImage: 'arrow.uturn.backward' });
-});
-
-test('drawer sections keep their order, labels and rows', () => {
-  assert.deepEqual(drawerSectionRecords(props().props.drawerSections), [
-    {
-      id: 'shopping',
-      label: 'Shopping services',
-      items: [
-        { id: 'wishlist', label: 'Wishlist', systemImage: 'heart' },
-        { id: 'returns', label: 'Returns and exchanges', shortLabel: 'Returns', systemImage: 'arrow.uturn.backward' },
-      ],
-    },
-  ]);
 });
 
 test('badges keep whole positive counts only', () => {
@@ -105,25 +86,10 @@ test('rail events reach the shell callbacks', () => {
   assert.equal(calls.menu, 1);
 });
 
-test('the drawer follows menuOpen and reports selection and dismissal', () => {
-  const { props: shell, calls } = props({ menuOpen: true });
-  const native = drawerNativeProps(shell, TINT);
-  assert.equal(native.isOpen, true);
-  assert.equal(native.title, NATIVE_NAV_COPY.drawerTitle);
-  assert.equal(native.closeLabel, NATIVE_NAV_COPY.closeLabel);
-  native.onItemSelect({ nativeEvent: { id: 'returns' } });
-  native.onItemSelect({ nativeEvent: { id: 'shop' } });
-  native.onClose();
-  assert.deepEqual(calls.selected, ['returns']);
-  assert.equal(calls.closed, 1);
-  assert.equal(drawerNativeProps(props({ menuOpen: false }).props, TINT).isOpen, false);
-});
-
-test('the rail and drawer carry the SwiftUI tint for the scheme', () => {
+test('the rail carries the SwiftUI tint for the scheme', () => {
   const { props: shell } = props();
   for (const scheme of ['light', 'dark'] as const) {
     const tint = nativeNavTint(scheme);
     assert.equal(railNativeProps(shell, tint).tint, tint);
-    assert.equal(drawerNativeProps(shell, tint).tint, tint);
   }
 });
