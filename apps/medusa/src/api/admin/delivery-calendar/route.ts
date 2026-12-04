@@ -17,7 +17,7 @@ export async function GET(req: MedusaRequest,res: MedusaResponse) {
   const [bookings,count] = await service.listAndCountDeliveryBookings({slot_date:day,status:["held","confirmed"]},{take:LIMIT,order:{created_at:"ASC"}})
   const active = bookings.filter(b=>takesCapacity(b,new Date()))
   const ids = [...new Set(active.map(b=>b.window_id))]
-  const windows = ids.length ? await service.listDeliveryWindows({id:ids},{take:ids.length}) as unknown as Window[] : []
+  const windows = ids.length ? await service.listDeliveryWindows({id:ids},{take:ids.length}) : []
   const zoneIds = [...new Set(windows.map(w=>w.zone_id))]
   const zones = zoneIds.length ? await service.listDeliveryZones({id:zoneIds},{take:zoneIds.length}) as unknown as Zone[] : []
   const entries = active.flatMap(booking=>{
