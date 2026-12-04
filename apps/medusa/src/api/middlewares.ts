@@ -69,6 +69,20 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
+    // Delivery (PR #129). The courier webhook is verified over the exact bytes
+    // Uber signed, so its raw body is kept (src/api/hooks/delivery/uber-direct).
+    {
+      matcher: "/hooks/delivery/uber-direct",
+      method: ["POST"],
+      bodyParser: { preserveRawBody: true },
+      middlewares: [],
+    },
+    // Tracking is read only by the customer who placed the order.
+    {
+      matcher: "/store/orders/:id/delivery-tracking",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner("params")],
+    },
     {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],

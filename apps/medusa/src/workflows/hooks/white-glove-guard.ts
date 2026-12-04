@@ -2,6 +2,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs/medusa/core-flows"
 
+import { assertCourierQuotesFresh } from "../../delivery/checkout-guard"
 import { slotId, zoneCovers } from "../../modules/delivery-slot/schedule"
 import type { Booking, Window, Zone } from "../../modules/delivery-slot/service"
 import { deliverySlots, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
@@ -38,6 +39,8 @@ type Confirmed = { id: string; expires_at: Date | string | null } | null
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
+    // Medusa allows one handler per hook, so the courier quote check (PR #129) runs here too.
+    await assertCourierQuotesFresh(container, c.id)
     const whiteGlove = await whiteGloveOptionIds(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id))
     if (!whiteGlove.size) return
     const service = deliverySlots(container)

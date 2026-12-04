@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, Modules } from "@medusajs/framework/utils"
 
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
+import { deliveryFulfillmentProviders } from "./src/fulfillment-providers"
 import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
 import { stripeTaxOptions } from "./src/tax-providers"
@@ -129,8 +130,18 @@ module.exports = defineConfig({
         providers: stripeTax ? [{ resolve: "./src/modules/stripe-tax", id: "stripe", options: stripeTax }] : [],
       },
     },
+    // Fulfillment providers (PR #129). Listing providers replaces Medusa's
+    // default list, so the manual provider (parcel and white-glove) is named
+    // again. Courier providers are added only when configured
+    // (src/fulfillment-providers.ts).
+    {
+      resolve: "@medusajs/medusa/fulfillment",
+      options: { providers: deliveryFulfillmentProviders() },
+    },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Courier and own-driver dispatch records (PR #129).
+    { resolve: "./src/modules/delivery-dispatch" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.
