@@ -133,6 +133,8 @@ module.exports = defineConfig({
     { resolve: "./src/modules/delivery-slot" },
     // Approved business accounts, buyers and quote terms (B2B, PR #132).
     { resolve: "./src/modules/b2b" },
+    // Marketplace vendors and the commission ledger (PR #132). No payouts.
+    { resolve: "./src/modules/marketplace" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.

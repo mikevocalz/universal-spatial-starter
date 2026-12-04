@@ -51,6 +51,9 @@ export default defineMiddlewares({
     { matcher: "/admin/customer-groups/:id/customers", method: ["POST"], middlewares: [refuseBusinessGroupChange("param")] },
     { matcher: "/admin/customer-groups/:id", method: ["DELETE"], middlewares: [refuseBusinessGroupChange("param")] },
     { matcher: "/admin/customers/:id/customer-groups", method: ["POST"], middlewares: [refuseBusinessGroupChange("body")] },
+    // Marketplace vendors (PR #132): a vendor token (actor_type "vendor") reaches
+    // only /vendors, and every route there scopes to its own vendor.
+    { matcher: "/vendors{*splat}", middlewares: [authenticate("vendor", ["bearer"])] },
     // M5: an order is read, and a return requested, only by the customer who placed it.
     {
       matcher: "/store/orders/:id",
