@@ -96,6 +96,7 @@ Remaining after pass 2 (pass 3 below closes or cuts each):
 - A cart line ships when its product has a shipping profile or any of its inventory items has `requires_shipping` (`@medusajs/core-flows` `dist/cart/utils/prepare-line-item-data.js`). The Medusa docs page "Configure Selling Products" says the inventory item overrides the profile; the installed code does not. So a digital variant must sit on a product with no shipping profile, and the admin route refuses one that has a profile.
 - A cart whose lines all have `requires_shipping` false completes with no shipping method.
 - Medusa allows one handler per workflow hook. Main's ticket holds moved into the single `completeCartWorkflow.hooks.validate` handler in `src/workflows/hooks/checkout-guards.ts`, beside white-glove, pickup stock, store credit and the digital buyer check. `white-glove-guard.ts` is gone.
+- Main's ticketing seed and this PR's store seed both create the "ATELIER Showroom" stock location. The ticketing seed linked its box-office channel only when it created the location, so after the store seed the box office had no stock location and a box-office sale failed in CI. It now links any missing channel to the showroom it finds.
 
 ### Digital fulfillment
 - `src/modules/digital` keeps one `digital_grant` row per download line and per gift card unit. The `(line_item_id, unit_index)` index is unique, and `grantOrder` runs under a per-order lock, so a redelivered `order.placed` grants nothing twice.
