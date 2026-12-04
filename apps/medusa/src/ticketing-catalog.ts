@@ -197,7 +197,7 @@ export async function seatMap(db: SqlDatabase, businessId: string, sessionId: st
   if (!sessions[0]) throw notFound("This session")
   const { rows: seats } = await db.raw(
     `select sec.id as section_id, sec.name as section_name, seat.id, seat.row_label, seat.seat_number,
-            (select case when bool_or(r.status = 'held' and h.status = 'held') and not bool_or(r.status <> 'held' or h.status = 'confirmed') then 'held' else 'sold' end
+            (select case when count(*) = 0 then null when bool_and(r.status = 'held' and h.status = 'held') then 'held' else 'sold' end
                from ticketing_reservation r join ticketing_hold h on h.id = r.hold_id
               where r.session_id = ? and r.seat_id = seat.id and r.deleted_at is null and ${LIVE_SEAT}) as state
        from ticketing_section sec join ticketing_seat seat on seat.section_id = sec.id and seat.deleted_at is null
@@ -300,20 +300,20 @@ export async function createVenue(
   input: { name: string; address: string | null; timeZone: string; stockLocationId: string | null; sections: SectionInput[] },
 ): Promise<TicketingVenue> {
   const svc = service(container)
-  const created = await svc.createVenues({ business_id: businessId, name: input.name, address: input.address, time_zone: input.timeZone, stock_location_id: input.stockLocationId })
+  const created = await svc.createTicketingVenues({ business_id: businessId, name: input.name, address: input.address, time_zone: input.timeZone, stock_location_id: input.stockLocationId })
   for (const section of input.sections) {
     if (section.kind === "general_admission") {
-      await svc.createSeatingSections({ business_id: businessId, venue_id: created.id, name: section.name, kind: "general_admission", capacity: section.capacity })
+      await svc.createTicketingSections({ business_id: businessId, venue_id: created.id, name: section.name, kind: "general_admission", capacity: section.capacity })
       continue
     }
-    const made = await svc.createSeatingSections({
+    const made = await svc.createTicketingSections({
       business_id: businessId,
       venue_id: created.id,
       name: section.name,
       kind: "reserved",
       capacity: section.rows.length * section.seatsPerRow,
     })
-    await svc.createSeats(
+    await svc.createTicketingSeats(
       section.rows.flatMap((row) => Array.from({ length: section.seatsPerRow }, (_, i) => ({ business_id: businessId, section_id: made.id, row_label: row, seat_number: String(i + 1) }))),
     )
   }
@@ -328,7 +328,7 @@ export async function updateVenue(
 ): Promise<TicketingVenue> {
   const db = ticketingDb(container)
   await venue(db, businessId, id)
-  await service(container).updateVenues({ id, ...update })
+  await service(container).updateTicketingVenues({ id, ...update })
   return venue(db, businessId, id)
 }
 
@@ -339,14 +339,14 @@ async function salesChannelIds(container: MedusaContainer): Promise<{ id: string
 
 async function setAddOns(container: MedusaContainer, businessId: string, eventId: string, addOns: { variant_id: string; kind: TicketingAddOnKind }[]): Promise<void> {
   const svc = service(container)
-  const existing = await svc.listEventAddOns({ event_id: eventId })
+  const existing = await svc.listTicketingAddOns({ event_id: eventId })
   const wanted = new Map(addOns.map((a) => [a.variant_id, a.kind]))
   const remove = existing.filter((a) => !wanted.has(a.product_variant_id)).map((a) => a.id)
-  if (remove.length) await svc.softDeleteEventAddOns(remove)
+  if (remove.length) await svc.softDeleteTicketingAddOns(remove)
   const variants = addOns.length ? await container.resolve(Modules.PRODUCT).listProductVariants({ id: addOns.map((a) => a.variant_id) }) : []
   if (variants.length !== new Set(addOns.map((a) => a.variant_id)).size) throw notFound("One of these add-on products")
   const add = addOns.filter((a) => !existing.some((e) => e.product_variant_id === a.variant_id))
-  if (add.length) await svc.createEventAddOns(add.map((a) => ({ business_id: businessId, event_id: eventId, product_variant_id: a.variant_id, kind: oneOf(ADD_ON_KINDS, a.kind, "kind") })))
+  if (add.length) await svc.createTicketingAddOns(add.map((a) => ({ business_id: businessId, event_id: eventId, product_variant_id: a.variant_id, kind: oneOf(ADD_ON_KINDS, a.kind, "kind") })))
 }
 
 export async function createEvent(
@@ -374,7 +374,7 @@ export async function createEvent(
   })
   const product = result[0]
   if (!product) throw new Error("The event's product was not created")
-  const created = await service(container).createTicketEvents({ business_id: businessId, venue_id: input.venueId, product_id: product.id, title: input.title, kind, status })
+  const created = await service(container).createTicketingEvents({ business_id: businessId, venue_id: input.venueId, product_id: product.id, title: input.title, kind, status })
   await container.resolve("link").create({ [TICKETING_MODULE]: { ticketing_event_id: created.id }, [Modules.PRODUCT]: { product_id: product.id } })
   await setAddOns(container, businessId, created.id, input.addOns)
   return event(container, businessId, created.id)
@@ -387,7 +387,7 @@ export async function updateEvent(
   update: { title?: string; status?: string; addOns?: { variant_id: string; kind: TicketingAddOnKind }[] },
 ): Promise<TicketingEvent> {
   const current = await event(container, businessId, id)
-  await service(container).updateTicketEvents({
+  await service(container).updateTicketingEvents({
     id,
     ...(update.title ? { title: update.title } : {}),
     ...(update.status ? { status: oneOf(EVENT_STATUSES, update.status, "status") } : {}),
@@ -426,7 +426,7 @@ export async function createSession(
 ): Promise<TicketingSession> {
   await event(container, businessId, eventId)
   validDates(input.startsAt, input.endsAt, input.salesCloseAt)
-  const created = await service(container).createEventSessions({
+  const created = await service(container).createTicketingSessions({
     business_id: businessId,
     event_id: eventId,
     starts_at: input.startsAt,
@@ -458,7 +458,7 @@ export async function updateSession(
   if (update.capacity !== undefined && update.capacity < (await usedPeople(db, businessId, id)).total) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Capacity cannot drop below the places already sold or held.")
   }
-  await service(container).updateEventSessions({
+  await service(container).updateTicketingSessions({
     id,
     starts_at: startsAt,
     ends_at: endsAt,
@@ -531,7 +531,7 @@ export async function createTicketType(
   })
   const variant = result[0]
   if (!variant) throw new Error("The ticket type's variant was not created")
-  const created = await service(container).createTicketTypes({
+  const created = await service(container).createTicketingTicketTypes({
     business_id: businessId,
     session_id: sessionId,
     section_id: input.sectionId,
@@ -559,7 +559,7 @@ export async function updateTicketType(
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The allotment cannot drop below the places already sold or held.")
   }
   if (update.upgradeTo) await assertUpgradeTargets(db, businessId, current.session_id, update.upgradeTo)
-  await service(container).updateTicketTypes({
+  await service(container).updateTicketingTicketTypes({
     id,
     ...(update.name ? { name: update.name } : {}),
     ...(update.allotment !== undefined ? { allotment: update.allotment } : {}),
@@ -625,7 +625,7 @@ export async function createPromoter(container: MedusaContainer, businessId: str
   checkPromoter(input)
   const db = ticketingDb(container)
   if (await codeTaken(db, businessId, input.tracking_code)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Another promoter already uses this tracking code.")
-  const created = await service(container).createTicketPromoters({
+  const created = await service(container).createTicketingPromoters({
     business_id: businessId,
     name: input.name,
     contact_email: input.contact_email ?? null,
@@ -642,11 +642,11 @@ export async function updatePromoter(container: MedusaContainer, businessId: str
   if (input.tracking_code && (await codeTaken(db, businessId, input.tracking_code, id))) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "Another promoter already uses this tracking code.")
   }
-  await service(container).updateTicketPromoters({ id, ...input })
+  await service(container).updateTicketingPromoters({ id, ...input })
   return promoter(db, businessId, id)
 }
 
 export async function deletePromoter(container: MedusaContainer, businessId: string, id: string): Promise<void> {
   await promoter(ticketingDb(container), businessId, id)
-  await service(container).softDeleteTicketPromoters([id])
+  await service(container).softDeleteTicketingPromoters([id])
 }

@@ -20,21 +20,23 @@ import { Venue } from "./models/venue"
 // TicketBookingModuleService does (step 2c). Holds, sales, refunds and
 // admissions change capacity, so they go through capacity.ts and
 // credentials.ts in one SQL transaction each, never through these methods.
+// The keys match the model names (ticketing_venue -> TicketingVenue, ...):
+// Query and module links call list<Key>s by the model name.
 class TicketingModuleService extends MedusaService({
-  Venue,
-  SeatingSection,
-  Seat,
-  TicketEvent,
-  EventSession,
-  TicketType,
-  EventAddOn,
-  TicketHold,
-  TicketReservation,
-  TicketCredential,
-  TicketPayment,
-  TicketRefund,
-  TicketDelivery,
-  TicketPromoter,
+  TicketingVenue: Venue,
+  TicketingSection: SeatingSection,
+  TicketingSeat: Seat,
+  TicketingEvent: TicketEvent,
+  TicketingSession: EventSession,
+  TicketingTicketType: TicketType,
+  TicketingAddOn: EventAddOn,
+  TicketingHold: TicketHold,
+  TicketingReservation: TicketReservation,
+  TicketingCredential: TicketCredential,
+  TicketingPayment: TicketPayment,
+  TicketingRefund: TicketRefund,
+  TicketingDelivery: TicketDelivery,
+  TicketingPromoter: TicketPromoter,
 }) {}
 
 export default TicketingModuleService

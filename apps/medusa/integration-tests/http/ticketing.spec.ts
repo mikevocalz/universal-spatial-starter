@@ -97,10 +97,21 @@ medusaIntegrationTestRunner({
     const prices = (typeId: string, unitAmountMinor = 1000): PriceList => new Map([[typeId, { unitAmountMinor, currencyCode: "usd" }]])
     const count = async (sql: string, bindings: unknown[] = []) => Number((await db.raw(sql, bindings)).rows[0]?.n ?? 0)
 
+    /** The response data, or an error that carries the API's answer instead of Axios's status line. */
+    async function ok<T = any>(request: Promise<{ data: T }>): Promise<T> {
+      try {
+        return (await request).data
+      } catch (error) {
+        const response = (error as { response?: { status: number; data: unknown } }).response
+        if (response) throw new Error(`${response.status} ${JSON.stringify(response.data)}`)
+        throw error
+      }
+    }
+
     /** A box-office sale through the HTTP routes, as the register makes it. */
     async function sell(sessionId: string, tickets: { ticket_type_id: string; quantity: number; seat_ids?: string[] }[], source = "ok", extra: object = {}) {
-      const hold = (await api.post("/admin/ticketing/holds", { session_id: sessionId, tickets, email: "guest@atelier.test", ...extra }, staff)).data.hold
-      const sale = (await api.post(`/admin/ticketing/holds/${hold.id}/checkout`, { source_id: source, idempotency_key: `${hold.id}-1` }, staff)).data
+      const hold = (await ok(api.post("/admin/ticketing/holds", { session_id: sessionId, tickets, email: "guest@atelier.test", ...extra }, staff))).hold
+      const sale = await ok(api.post(`/admin/ticketing/holds/${hold.id}/checkout`, { source_id: source, idempotency_key: `${hold.id}-1` }, staff))
       return { hold, sale }
     }
 
@@ -123,9 +134,9 @@ medusaIntegrationTestRunner({
           "event-vip-evening",
           "event-upholstery-workshop",
         ])
-        const venues = await ticketing().listVenues({ business_id: BUSINESS })
+        const venues = await ticketing().listTicketingVenues({ business_id: BUSINESS })
         expect(venues.map((v) => v.name)).toEqual(["ATELIER Showroom Exhibition Hall"])
-        expect(await ticketing().listSeats({ section_id: seeded.sections.runway })).toHaveLength(30)
+        expect(await ticketing().listTicketingSeats({ section_id: seeded.sections.runway })).toHaveLength(30)
         expect(Object.keys(seeded.addOns).sort()).toEqual(["atelier-champagne", "atelier-coat-check", "atelier-event-tote", "atelier-parking"])
         // Recipe links: event to product, ticket type to variant.
         const query = container().resolve(ContainerRegistrationKeys.QUERY)
@@ -136,14 +147,14 @@ medusaIntegrationTestRunner({
       it("changes nothing when it runs again", async () => {
         const again = await seedTicketing(container(), BUSINESS)
         expect(again).toEqual(seeded)
-        expect(await ticketing().listEventSessions({ business_id: BUSINESS })).toHaveLength(5)
+        expect(await ticketing().listTicketingSessions({ business_id: BUSINESS })).toHaveLength(5)
       })
     })
 
     describe("capacity under contention (real Postgres)", () => {
       it("sells the last place exactly once when 20 holds race for it from both channels", async () => {
         const w = workshop()
-        await ticketing().updateEventSessions({ id: w.sessionId, capacity: 1 })
+        await ticketing().updateTicketingSessions({ id: w.sessionId, capacity: 1 })
         const typeId = w.ticketTypes["Workshop place"]!.id
         const attempts = Array.from({ length: 20 }, (_, i) =>
           holdTickets(db, {
@@ -168,7 +179,7 @@ medusaIntegrationTestRunner({
       it("gives one reserved seat to exactly one of 20 racing holds", async () => {
         const s = showcase()
         const typeId = s.ticketTypes["Reserved seat"]!.id
-        const [seat] = await ticketing().listSeats({ section_id: seeded.sections.runway, row_label: "A", seat_number: "1" })
+        const [seat] = await ticketing().listTicketingSeats({ section_id: seeded.sections.runway, row_label: "A", seat_number: "1" })
         const results = await Promise.allSettled(
           Array.from({ length: 20 }, (_, i) =>
             holdTickets(db, {
@@ -188,7 +199,7 @@ medusaIntegrationTestRunner({
       it("backs the seat rule with a unique index on live reservations", async () => {
         const s = showcase()
         const typeId = s.ticketTypes["Reserved seat"]!.id
-        const [seat] = await ticketing().listSeats({ section_id: seeded.sections.runway, row_label: "B", seat_number: "2" })
+        const [seat] = await ticketing().listTicketingSeats({ section_id: seeded.sections.runway, row_label: "B", seat_number: "2" })
         const hold = await holdTickets(db, { businessId: BUSINESS, sessionId: s.sessionId, channel: "box_office", tickets: [{ ticketTypeId: typeId, quantity: 1, seatIds: [seat!.id] }], prices: prices(typeId), holdSeconds: 600 })
         await expect(
           db.raw(
@@ -202,7 +213,7 @@ medusaIntegrationTestRunner({
     describe("hold expiry", () => {
       it("stops counting a hold the moment it lapses, and the sweep job marks it expired", async () => {
         const w = workshop()
-        await ticketing().updateEventSessions({ id: w.sessionId, capacity: 1 })
+        await ticketing().updateTicketingSessions({ id: w.sessionId, capacity: 1 })
         const typeId = w.ticketTypes["Workshop place"]!.id
         const t0 = new Date()
         const first = await holdTickets(db, { businessId: BUSINESS, sessionId: w.sessionId, channel: "online", tickets: [{ ticketTypeId: typeId, quantity: 1 }], prices: prices(typeId), holdSeconds: 60, now: t0 })
@@ -226,11 +237,12 @@ medusaIntegrationTestRunner({
 
       it("refuses to charge a box-office hold that has run out", async () => {
         const typeId = launch().ticketTypes["General admission"]!.id
-        const hold = (await api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }] }, staff)).data.hold
+        const hold = (await ok(api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }] }, staff))).hold
         await db.raw(`update ticketing_hold set expires_at = now() - interval '1 second' where id = ?`, [hold.id])
         const res = await refused(api.post(`/admin/ticketing/holds/${hold.id}/checkout`, { source_id: "ok", idempotency_key: "a" }, staff))
         expect(res.status).toBe(400)
         expect(res.data.message).toMatch(/run out and no card was charged/)
+        expect(res.data.code).toBe("hold_expired")
         expect(square.charges).toHaveLength(0)
       })
     })
@@ -260,7 +272,7 @@ medusaIntegrationTestRunner({
 
       it("returns the same sale for a repeated or concurrent checkout of one hold", async () => {
         const ga = launch().ticketTypes["General admission"]!.id
-        const hold = (await api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: ga, quantity: 1 }] }, staff)).data.hold
+        const hold = (await ok(api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: ga, quantity: 1 }] }, staff))).hold
         const body = { source_id: "ok", idempotency_key: "tap-1" }
         const [a, b] = await Promise.all([
           api.post(`/admin/ticketing/holds/${hold.id}/checkout`, body, staff),
@@ -279,7 +291,7 @@ medusaIntegrationTestRunner({
         ["short", 422, /has not completed this payment/],
       ])("issues no ticket and no order when the payment is %s", async (source, status, message) => {
         const ga = launch().ticketTypes["General admission"]!.id
-        const hold = (await api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: ga, quantity: 1 }] }, staff)).data.hold
+        const hold = (await ok(api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: ga, quantity: 1 }] }, staff))).hold
         const res = await refused(api.post(`/admin/ticketing/holds/${hold.id}/checkout`, { source_id: source, idempotency_key: "x" }, staff))
         expect(res.status).toBe(status)
         expect(res.data.message).toMatch(message)
@@ -293,7 +305,7 @@ medusaIntegrationTestRunner({
 
       it("finishes a paid sale whose worker stopped before the order was created", async () => {
         const ga = launch().ticketTypes["General admission"]!.id
-        const hold = (await api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: ga, quantity: 1 }] }, staff)).data.hold
+        const hold = (await ok(api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: ga, quantity: 1 }] }, staff))).hold
         await db.transaction(async (trx) => {
           await confirmHold(trx, BUSINESS, hold.id)
           await recordPayment(trx, BUSINESS, hold.id, { provider: "square", providerPaymentId: "sqpay_crash", amountMinor: hold.amount_minor, currencyCode: "usd" })
@@ -364,7 +376,7 @@ medusaIntegrationTestRunner({
 
       it("keeps a no_restock ticket's place out of sale and refuses non-refundable comps", async () => {
         const l = launch()
-        const [seat] = await ticketing().listSeats({ section_id: seeded.sections.runway, row_label: "C", seat_number: "5" })
+        const [seat] = await ticketing().listTicketingSeats({ section_id: seeded.sections.runway, row_label: "C", seat_number: "5" })
         const vip = l.ticketTypes["VIP"]!.id
         const { sale } = await sell(l.sessionId, [{ ticket_type_id: vip, quantity: 1, seat_ids: [seat!.id] }])
         const vipLeft = async () =>
@@ -389,7 +401,7 @@ medusaIntegrationTestRunner({
       it("upgrades general admission to VIP for the difference, revoking the old ticket", async () => {
         const l = launch()
         const { sale } = await sell(l.sessionId, [{ ticket_type_id: l.ticketTypes["General admission"]!.id, quantity: 1 }])
-        const [seat] = await ticketing().listSeats({ section_id: seeded.sections.runway, row_label: "A", seat_number: "9" })
+        const [seat] = await ticketing().listTicketingSeats({ section_id: seeded.sections.runway, row_label: "A", seat_number: "9" })
         const upgrade = (await api.post("/admin/ticketing/upgrades", { credential_id: sale.tickets[0].credential_id, ticket_type_id: l.ticketTypes["VIP"]!.id, seat_id: seat!.id }, staff)).data.hold
         expect(upgrade.amount_minor).toBe(7500)
         const paid = (await api.post(`/admin/ticketing/holds/${upgrade.id}/checkout`, { source_id: "ok", idempotency_key: "up-1" }, staff)).data
@@ -452,12 +464,89 @@ medusaIntegrationTestRunner({
       })
     })
 
+    describe("catalogue and promoters", () => {
+      it("lets staff build a venue, event, session and ticket type, then sell from it", async () => {
+        const venue = (
+          await api.post(
+            "/admin/ticketing/venues",
+            {
+              name: "Studio annex",
+              time_zone: "America/New_York",
+              sections: [
+                { name: "Floor", kind: "general_admission", capacity: 40 },
+                { name: "Bench", kind: "reserved", rows: ["A"], seats_per_row: 4 },
+              ],
+            },
+            staff,
+          )
+        ).data.venue
+        expect(venue.sections.map((x: { seat_count: number }) => x.seat_count)).toEqual([0, 4])
+        const event = (await api.post("/admin/ticketing/events", { venue_id: venue.id, title: "Lighting talk", kind: "workshop", status: "on_sale" }, staff)).data.event
+        const starts = new Date(Date.now() + 7 * 86_400_000)
+        const session = (
+          await api.post(`/admin/ticketing/events/${event.id}/sessions`, { starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + 7_200_000).toISOString(), capacity: 40 }, staff)
+        ).data.session
+        const floor = venue.sections.find((x: { kind: string }) => x.kind === "general_admission")
+        const type = (
+          await api.post(`/admin/ticketing/sessions/${session.id}/ticket-types`, { section_id: floor.id, name: "Seat at the talk", kind: "general_admission", price_minor: 2500, allotment: 40 }, staff)
+        ).data.ticket_type
+        expect(type.price).toEqual({ amount: 2500, currency: "USD" })
+
+        const read = (await api.get(`/admin/ticketing/events/${event.id}`, staff)).data.event
+        expect(read.sessions).toHaveLength(1)
+        expect(read.ticket_types.map((t: { name: string }) => t.name)).toEqual(["Seat at the talk"])
+        const { sale } = await sell(session.id, [{ ticket_type_id: type.id, quantity: 2 }])
+        expect(sale.tickets).toHaveLength(2)
+        expect(square.charges.at(-1)!.amount.amountMinor).toBe(5000)
+
+        const updated = (await api.post(`/admin/ticketing/ticket-types/${type.id}`, { price_minor: 3000 }, staff)).data.ticket_type
+        expect(updated.price.amount).toBe(3000)
+        const shrink = await refused(api.post(`/admin/ticketing/sessions/${session.id}`, { capacity: 1 }, staff))
+        expect(shrink.status).toBe(400)
+        // Another business sees none of it.
+        expect((await refused(api.get(`/admin/ticketing/events/${event.id}`, otherStaff))).status).toBe(404)
+        expect((await api.get("/admin/ticketing/venues", otherStaff)).data.venues).toEqual([])
+      })
+
+      it("shows the seat map, the attendee list and the sales list", async () => {
+        const s = showcase()
+        const [seat] = await ticketing().listTicketingSeats({ section_id: seeded.sections.runway, row_label: "B", seat_number: "7" })
+        const { sale } = await sell(s.sessionId, [{ ticket_type_id: s.ticketTypes["Reserved seat"]!.id, quantity: 1, seat_ids: [seat!.id] }])
+        const map = (await api.get(`/admin/ticketing/sessions/${s.sessionId}/seats`, staff)).data
+        const states = map.sections[0].seats
+        expect(states).toHaveLength(30)
+        expect(states.find((x: { id: string }) => x.id === seat!.id).state).toBe("sold")
+        expect(states.filter((x: { state: string }) => x.state === "available")).toHaveLength(29)
+
+        const people = (await api.get(`/admin/ticketing/sessions/${s.sessionId}/attendees?q=guest@atelier.test`, staff)).data
+        expect(people.count).toBe(1)
+        expect(people.attendees[0]).toMatchObject({ credential_id: sale.tickets[0].credential_id, seat: { row: "B", number: "7" }, status: "active", channel: "box_office" })
+
+        const list = (await api.get(`/admin/ticketing/sales?session_id=${s.sessionId}&channel=box_office`, staff)).data
+        expect(list.sales.map((h: { id: string }) => h.id)).toEqual([sale.hold.id])
+      })
+
+      it("credits sales to a promoter by tracking code or id and reports the commission", async () => {
+        const promoter = (await api.post("/admin/ticketing/promoters", { name: "Studio Nord", tracking_code: "studio-nord", commission_bps: 1000 }, staff)).data.promoter
+        expect((await refused(api.post("/admin/ticketing/promoters", { name: "Copy", tracking_code: "studio-nord" }, staff))).status).toBe(400)
+        const ga = launch().ticketTypes["General admission"]!.id
+        await sell(launch().sessionId, [{ ticket_type_id: ga, quantity: 2 }], "ok", { promoter_id: promoter.id })
+        const other = (await api.post("/admin/ticketing/promoters", { name: "Elsewhere", tracking_code: "elsewhere" }, otherStaff)).data.promoter
+        const res = await refused(api.post("/admin/ticketing/holds", { session_id: launch().sessionId, tickets: [{ ticket_type_id: ga, quantity: 1 }], promoter_id: other.id }, staff))
+        expect(res.status).toBe(404)
+        expect(res.data.code).toBe("promoter_unknown")
+
+        const rows = (await api.get("/admin/ticketing/reports?group_by=promoter", staff)).data.rows
+        expect(rows).toEqual([expect.objectContaining({ key: promoter.id, label: "Studio Nord", tickets_sold: 2, gross_minor: 9000, commission_minor: 900 })])
+      })
+    })
+
     describe("online checkout", () => {
       const storeHeaders = () => ({ headers: { "x-publishable-api-key": store.publishableKeys.web } })
 
       it("sells from the same capacity as the box office and issues tickets on order.placed", async () => {
         const w = workshop()
-        await ticketing().updateEventSessions({ id: w.sessionId, capacity: 2 })
+        await ticketing().updateTicketingSessions({ id: w.sessionId, capacity: 2 })
         const typeId = w.ticketTypes["Workshop place"]!.id
 
         const cart = (await api.post("/store/carts", { region_id: store.regionId, email: "online@atelier.test" }, storeHeaders())).data.cart
@@ -465,8 +554,14 @@ medusaIntegrationTestRunner({
         const direct = await refused(api.post(`/store/carts/${cart.id}/line-items`, { variant_id: w.ticketTypes["Workshop place"]!.variantId, quantity: 1 }, storeHeaders()))
         expect(direct.status).toBe(400)
 
-        const hold = (await api.post("/store/ticketing/holds", { cart_id: cart.id, session_id: w.sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }] }, storeHeaders())).data.hold
+        const unknownCode = await refused(api.post("/store/ticketing/holds", { cart_id: cart.id, session_id: w.sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }], promoter_code: "nobody" }, storeHeaders()))
+        expect(unknownCode.data.code).toBe("promoter_unknown")
+        const promoter = (await api.post("/admin/ticketing/promoters", { name: "Online partner", tracking_code: "online-partner" }, staff)).data.promoter
+        const hold = (
+          await api.post("/store/ticketing/holds", { cart_id: cart.id, session_id: w.sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }], promoter_code: "online-partner" }, storeHeaders())
+        ).data.hold
         expect(hold.channel).toBe("online")
+        expect(hold.promoter_id).toBe(promoter.id)
         // The box office sells the other place; the session is then full for both channels.
         await sell(w.sessionId, [{ ticket_type_id: typeId, quantity: 1 }])
         expect((await refused(api.post("/admin/ticketing/holds", { session_id: w.sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }] }, staff))).data.message).toMatch(/Not enough places/)

@@ -189,23 +189,23 @@ export async function seedTicketing(container: MedusaContainer, businessId = pro
   const [profile] = await fulfillment.listShippingProfiles({ type: "default" })
 
   // Venue and seating map.
-  let [venue] = await ticketing.listVenues({ business_id: businessId, name: TICKETING_SEED.venue.name })
+  let [venue] = await ticketing.listTicketingVenues({ business_id: businessId, name: TICKETING_SEED.venue.name })
   if (!venue) {
-    venue = await ticketing.createVenues({ ...TICKETING_SEED.venue, business_id: businessId, stock_location_id: showroom.id })
+    venue = await ticketing.createTicketingVenues({ ...TICKETING_SEED.venue, business_id: businessId, stock_location_id: showroom.id })
   }
   const sectionId = async (key: "floor" | "runway"): Promise<string> => {
     const spec = TICKETING_SEED.sections[key]
-    const [found] = await ticketing.listSeatingSections({ venue_id: venue.id, name: spec.name })
+    const [found] = await ticketing.listTicketingSections({ venue_id: venue.id, name: spec.name })
     if (found) return found.id
     const capacity = spec.kind === "reserved" ? TICKETING_SEED.sections.runway.rows.length * TICKETING_SEED.sections.runway.seatsPerRow : TICKETING_SEED.sections.floor.capacity
-    const created = await ticketing.createSeatingSections({ business_id: businessId, venue_id: venue.id, name: spec.name, kind: spec.kind, capacity })
+    const created = await ticketing.createTicketingSections({ business_id: businessId, venue_id: venue.id, name: spec.name, kind: spec.kind, capacity })
     return created.id
   }
   const sections = { floor: await sectionId("floor"), runway: await sectionId("runway") }
-  const seats = await ticketing.listSeats({ section_id: sections.runway })
+  const seats = await ticketing.listTicketingSeats({ section_id: sections.runway })
   if (!seats.length) {
     const { rows, seatsPerRow } = TICKETING_SEED.sections.runway
-    await ticketing.createSeats(
+    await ticketing.createTicketingSeats(
       rows.flatMap((row) => Array.from({ length: seatsPerRow }, (_, i) => ({ business_id: businessId, section_id: sections.runway, row_label: row, seat_number: String(i + 1) }))),
     )
   }
@@ -272,30 +272,30 @@ export async function seedTicketing(container: MedusaContainer, businessId = pro
     }
     if (!product) throw new Error(`Event product ${spec.handle} was not created`)
 
-    let [event] = await ticketing.listTicketEvents({ product_id: product.id })
+    let [event] = await ticketing.listTicketingEvents({ product_id: product.id })
     if (!event) {
-      event = await ticketing.createTicketEvents({ business_id: businessId, venue_id: venue.id, product_id: product.id, title: spec.title, kind: spec.kind, status: "on_sale" })
+      event = await ticketing.createTicketingEvents({ business_id: businessId, venue_id: venue.id, product_id: product.id, title: spec.title, kind: spec.kind, status: "on_sale" })
       await link.create({ [TICKETING_MODULE]: { ticketing_event_id: event.id }, [Modules.PRODUCT]: { product_id: product.id } })
     }
 
-    let [session] = await ticketing.listEventSessions({ event_id: event.id })
+    let [session] = await ticketing.listTicketingSessions({ event_id: event.id })
     if (!session) {
       const starts = new Date(now)
       starts.setUTCDate(starts.getUTCDate() + spec.inDays)
       starts.setUTCHours(23, 30, 0, 0)
       const ends = new Date(starts.getTime() + spec.hours * 3600_000)
-      session = await ticketing.createEventSessions({ business_id: businessId, event_id: event.id, starts_at: starts, ends_at: ends, capacity: spec.capacity })
+      session = await ticketing.createTicketingSessions({ business_id: businessId, event_id: event.id, starts_at: starts, ends_at: ends, capacity: spec.capacity })
     }
 
     const variantByName = new Map((product.variants ?? []).map((v) => [v.title, v.id]))
-    const existingTypes = await ticketing.listTicketTypes({ session_id: session.id })
+    const existingTypes = await ticketing.listTicketingTicketTypes({ session_id: session.id })
     const typeIds: Record<string, { id: string; variantId: string }> = {}
     for (const t of spec.types) {
       const variantId = variantByName.get(t.name)
       if (!variantId) throw new Error(`Event ${spec.handle} has no variant for ${t.name}`)
       let type = existingTypes.find((e) => e.product_variant_id === variantId)
       if (!type) {
-        type = await ticketing.createTicketTypes({
+        type = await ticketing.createTicketingTicketTypes({
           business_id: businessId,
           session_id: session.id,
           section_id: sections[t.section],
@@ -314,13 +314,13 @@ export async function seedTicketing(container: MedusaContainer, businessId = pro
     for (const t of spec.types) {
       if (!t.upgrade_to?.length) continue
       const targets = t.upgrade_to.map((name) => typeIds[name]?.id).filter((id): id is string => Boolean(id))
-      await ticketing.updateTicketTypes({ id: typeIds[t.name]!.id, upgrade_to: { ids: targets } })
+      await ticketing.updateTicketingTicketTypes({ id: typeIds[t.name]!.id, upgrade_to: { ids: targets } })
     }
 
-    const offered = await ticketing.listEventAddOns({ event_id: event.id })
+    const offered = await ticketing.listTicketingAddOns({ event_id: event.id })
     const missingAddOns = spec.addOns.filter((handle) => !offered.some((o) => o.product_variant_id === addOns[handle]?.variantId))
     if (missingAddOns.length) {
-      await ticketing.createEventAddOns(
+      await ticketing.createTicketingAddOns(
         missingAddOns.map((handle) => ({
           business_id: businessId,
           event_id: event.id,
