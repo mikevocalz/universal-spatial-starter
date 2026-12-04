@@ -188,6 +188,10 @@ goes:
 - The shell lives in `packages/app/screens/shell/`: `WebShell.tsx` draws the web header, tabs, rail and drawer, and `NativeShell.tsx` places the hardware rail or compact spatial tab rail beside the stack; Expo Router owns the drawer. Both read `packages/app/navigation/shell-model.ts`.
 - The starter's Native Workspace measures its available content: 40/60 columns at 600dp and above, a 30% right inspector overlay, one full-width pane below that. Inspector visibility never changes column geometry. This is a screen recipe, not a forced policy for every adaptive-pane consumer.
 
+### Spatial context workspace
+
+For the headset shell only, use detached left tab rail + primary workspace + on-demand right context panel with 12pt/dp gaps. The panel has an explicit Close control, is measured within the actual content row and defaults closed. This tiled route-level layout does not change AdaptivePanes' trailing overlay behavior on phones/tablets/foldables. See the product configuration vertical slice and acceptance gates in `docs/ATELIER_ADMIN_WORKSPACE.md`.
+
 ## Back behaviour (Android)
 
 Order, highest first (`resolveSearchBack` in `pane-search.ts`):

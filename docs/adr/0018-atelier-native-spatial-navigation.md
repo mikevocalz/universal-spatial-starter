@@ -17,3 +17,7 @@ Expo Router owns native route selection, and Next/Solito own web. Change the exi
 ## Proof and rollback
 
 Use [the compatibility matrix](../navigation/NATIVE-API-COMPATIBILITY.md) and [test matrix](../navigation/TEST-MATRIX.md). Do not reclassify a normal phone because it rotates, a tablet because it is split, or an Android foldable because its cover is narrow. If any Duo renderer does not meet the target, keep the existing native rail. There is no JavaScript imitation.
+
+## Spatial surface spacing and contextual panel
+
+Owner addition (December 3): left tab rail is a detached surface with 12pt/dp margin on its physical right; the same gap separates the optional right context panel from the main workspace. No automatic panel on every route. A selected task may open it, with an explicit Close button and no route change on dismissal. Product configuration is the initial real use case; the center stays the product and the existing option/price/stock/bag controls move into the right panel on demand, with inline fallback when measured content cannot fit. Shared Zustand selection persists through close. Follow the detailed scope and verification gates in [Atelier admin workspace](../ATELIER_ADMIN_WORKSPACE.md). The in-app tiled presentation is not proof of independent XR windows on any headset.

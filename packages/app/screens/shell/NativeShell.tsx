@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { I18nManager } from 'react-native';
 import { useNavigation, useNavigationContainerRef, usePathname, useRouter, type Href } from 'expo-router';
 import { useDrawerStatus } from 'expo-router/drawer';
-import { useAdaptiveNavigationPlacement } from '@acme/ui';
+import { useAdaptiveNavigationPlacement, useSafeInsets } from '@acme/ui';
+import { SpatialWorkspaceContext } from './spatial-workspace-context';
 import { SpatialTabRail } from './SpatialTabRail';
 import { View } from '@acme/ui/tw';
 import { ConsentSlot } from '../consent/ConsentSlot';
@@ -70,6 +71,7 @@ export function NativeShell({ children }: { children: ReactNode }) {
   const Host = nativeNavigation?.Navigation;
   const select = useSelectStorefrontEntry();
   const spatial = placement.kind === 'spatial-tab-rail';
+  const { right } = useSafeInsets();
   const onSelect = (id: string) => {
     const entry = entries.find(candidate => candidate.id === id);
     if (entry) { drawer.closeDrawer(); select(entry); }
@@ -89,7 +91,9 @@ export function NativeShell({ children }: { children: ReactNode }) {
         />
       ) : null}
       <View style={{ direction: I18nManager.isRTL ? 'rtl' : 'ltr' }} className="min-h-0 min-w-0 flex-1">
-        <View className="min-h-0 flex-1">{children}</View>
+        <SpatialWorkspaceContext value={{ enabled: spatial, rightInset: spatial ? right : 0 }}>
+          <View className="min-h-0 flex-1">{children}</View>
+        </SpatialWorkspaceContext>
         {/* Docked under the navigator (and its tab bar), so it covers nothing. */}
         <ConsentSlot hidden={pathname === entryPath('account-privacy')} />
       </View>

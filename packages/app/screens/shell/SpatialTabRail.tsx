@@ -7,6 +7,7 @@ import { Pressable, Text, View } from '@acme/ui/tw';
 import { ScrollView } from '@acme/ui/scroll-view';
 import { navigationCopy } from '../../copy/navigation';
 import type { NavEntry } from '../../navigation/registry';
+import { SPATIAL_SURFACE_GAP } from './spatial-workspace-layout';
 
 const icons: Partial<Record<string, typeof Home>> = { Home, Sofa, LayoutGrid, Heart, ShoppingBag, Compass, Star, Box, Layers, Gamepad2, Navigation, User, MessageCircle, Search, Bell, Package, Truck, Undo2, Palette, Eye, Video, Settings };
 
@@ -26,7 +27,7 @@ interface SpatialTabRailProps {
 export function SpatialTabRail({ entries, selectedId, badges, onSelect, menuOpen, onMenuPress }: SpatialTabRailProps) {
   const insets = useSafeInsets();
   return (
-    <View style={{ width: 64 + insets.left, paddingLeft: insets.left + 4, paddingRight: 4, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }} className="min-h-0 shrink-0 items-center border-r border-border bg-surface-raised">
+    <View style={{ width: 64 + insets.left, paddingLeft: insets.left + 4, paddingRight: 4, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12, marginRight: SPATIAL_SURFACE_GAP, marginVertical: SPATIAL_SURFACE_GAP }} className="min-h-0 shrink-0 items-center rounded-surface border border-border bg-surface-raised">
       <ScrollView className="min-h-0 w-full flex-1" contentContainerClassName="grow justify-center gap-2">
         <View role="tablist" aria-label={navigationCopy.primaryNav} className="items-center gap-2">
           {entries.map(entry => {
