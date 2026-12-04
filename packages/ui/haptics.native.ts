@@ -10,7 +10,7 @@ import { createSystemHaptics, type PulsarPlayer } from './system-haptics';
 type PulsarModule = TurboModule & PulsarPlayer;
 
 export const haptics = createSystemHaptics(
-  () => TurboModuleRegistry.get<PulsarModule>('RNPulsar'),
+  () => TurboModuleRegistry.get<PulsarModule>('RNPulsar') ?? null,
   (error) => {
     console.warn(
       '[haptics] react-native-pulsar is unavailable, haptics are disabled. Rebuild the native app to link it.',
