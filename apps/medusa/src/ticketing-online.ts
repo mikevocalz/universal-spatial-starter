@@ -20,9 +20,9 @@ import { linkHoldToOrder, ONLINE_HOLD_SECONDS, sessionBusinessId, ticketingDb, t
 
 export const HOLD_METADATA_KEY = "ticketing_hold_id"
 
-type CartRow = { id: string; region_id: string; currency_code: string; email: string | null; items: { variant_id: string | null; quantity: number; metadata: Record<string, unknown> | null }[] }
+type CartRow = { id: string; region_id: string; currency_code: string; email: string | null; completed: boolean; items: { variant_id: string | null; quantity: number; metadata: Record<string, unknown> | null }[] }
 
-async function cart(container: MedusaContainer, cartId: string): Promise<CartRow> {
+async function cart(container: MedusaContainer, cartId: string, allowCompleted = false): Promise<CartRow> {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = await query.graph({
     entity: "cart",
@@ -30,12 +30,13 @@ async function cart(container: MedusaContainer, cartId: string): Promise<CartRow
     filters: { id: cartId },
   })
   const found = data[0]
-  if (!found || found.completed_at || !found.region_id) throw new MedusaError(MedusaError.Types.NOT_FOUND, "This bag was not found.")
+  if (!found || (found.completed_at && !allowCompleted) || !found.region_id) throw new MedusaError(MedusaError.Types.NOT_FOUND, "This bag was not found.")
   return {
     id: found.id,
     region_id: found.region_id,
     currency_code: found.currency_code,
     email: found.email ?? null,
+    completed: Boolean(found.completed_at),
     items: (found.items ?? []).flatMap((item: { variant_id?: string | null; quantity: unknown; metadata?: Record<string, unknown> | null } | null) =>
       item ? [{ variant_id: item.variant_id ?? null, quantity: Number(item.quantity), metadata: item.metadata ?? null }] : [],
     ),
@@ -183,7 +184,10 @@ export type ConfirmedCartHold = { holdId: string; businessId: string; expiresAt:
  * ticket lines, after checking the lines still match the holds.
  */
 export async function confirmCartTickets(container: MedusaContainer, cartId: string): Promise<ConfirmedCartHold[]> {
-  const bag = await cart(container, cartId)
+  // completeCartWorkflow on a completed cart answers its existing order (the
+  // Square POS recovery job relies on this); its holds were confirmed then.
+  const bag = await cart(container, cartId, true)
+  if (bag.completed) return []
   const tickets = await ticketVariants(container, bag.items.map((i) => i.variant_id ?? "").filter(Boolean))
   const wanted = new Map<string, Map<string, number>>()
   for (const item of bag.items) {

@@ -99,10 +99,15 @@ export async function variantPrices(container: MedusaContainer, variantIds: stri
     filters: { id: variantIds },
     context: { calculated_price: QueryContext({ region_id: region.id, currency_code: region.currencyCode }) },
   })
+  // calculated_price is a Query context field, absent from the generated
+  // ProductVariant type, so each row is read as unknown and narrowed.
+  const rows: unknown[] = data
   const prices = new Map<string, number>()
-  for (const variant of data) {
-    const amount = variant.calculated_price?.calculated_amount
-    if (typeof amount === "number") prices.set(variant.id, toMinor(amount))
+  for (const row of rows) {
+    if (typeof row !== "object" || row === null || !("id" in row) || typeof row.id !== "string" || !("calculated_price" in row)) continue
+    const price = row.calculated_price
+    const amount = typeof price === "object" && price !== null && "calculated_amount" in price ? price.calculated_amount : undefined
+    if (typeof amount === "number") prices.set(row.id, toMinor(amount))
   }
   return prices
 }

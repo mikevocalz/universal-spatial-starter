@@ -15,7 +15,7 @@ import type {
   TicketingSession,
   TicketingTicketType,
   TicketingVenue,
-} from "../../../packages/commerce/ticketing/contract.js" with { "resolution-mode": "import" }
+} from "@acme/commerce/ticketing" with { "resolution-mode": "import" }
 import { TICKETING_MODULE } from "./modules/ticketing"
 import { getHold, ticketingError, upgradeList, type Hold } from "./modules/ticketing/capacity"
 import type TicketingModuleService from "./modules/ticketing/service"
