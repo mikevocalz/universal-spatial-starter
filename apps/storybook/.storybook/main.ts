@@ -17,7 +17,7 @@ const WEB_EXTENSIONS = ['.web.tsx', '.web.ts', '.web.jsx', '.web.js'];
 // Vite's built-in `resolve.extensions` default.
 const VITE_DEFAULT_EXTENSIONS = ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'];
 
-// Stories live co-located with components in packages/* (§3.2);
+// Stories live co-located with components in packages/*;
 // this app only configures and aggregates.
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
