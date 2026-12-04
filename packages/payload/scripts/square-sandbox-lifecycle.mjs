@@ -24,6 +24,9 @@
 //   SQUARE_ACCEPTANCE_URL               optional, default http://localhost:3000
 //   SQUARE_ACCEPTANCE_EMAIL / _PASSWORD optional existing user; otherwise the
 //                                       run signs up a new user
+//   SQUARE_ACCEPTANCE_SCOPES            optional scopes for the first consent: `all` for
+//                                       every scope in SQUARE_ALLOWED_SCOPES, or a
+//                                       comma-separated list (default: profile only)
 //   SQUARE_ACCEPTANCE_CONNECT_ONLY=1    stop after consent, introspection and discovery,
 //                                       leaving the Sandbox seller connected
 //   SQUARE_ACCEPTANCE_ALLOW_REMOTE=1    required to target a non-loopback origin or
@@ -253,13 +256,22 @@ try {
     return { previousStatus: current.status, disconnected: true };
   });
 
-  const first = await step('consent-and-callback', () => consent(1, []));
+  const first = await step('consent-and-callback', async () => {
+    const wanted = process.env.SQUARE_ACCEPTANCE_SCOPES?.trim();
+    const allowed = wanted ? (await json(square + '/organizations')).data.allowedScopes : [];
+    const scopes = !wanted ? [] : wanted === 'all' ? allowed : wanted.split(',').map((scope) => scope.trim()).filter(Boolean);
+    const round = await consent(1, scopes);
+    check(scopes.every((scope) => round.requested.includes(scope)), 'consent did not request ' + scopes.join(' '));
+    return round;
+  });
   let connected;
   await step('introspection-and-discovery', async () => {
     connected = await status();
     check(connected.status === 'valid' && connected.grantActive === true, 'status is ' + connected.status);
     check(connected.scopes.includes('MERCHANT_PROFILE_READ'), 'MERCHANT_PROFILE_READ missing from introspected scopes');
     check(connected.renewal === 'current', 'renewal is ' + connected.renewal);
+    const missing = first.requested.filter((scope) => !connected.scopes.includes(scope));
+    check(missing.length === 0, 'introspected token lacks requested scopes: ' + missing.join(' '));
     const merchant = await json(query('/merchant'));
     check(merchant.status === 200 && merchant.data.id === connected.merchantId, 'merchant profile does not match the introspected merchant');
     const locations = await json(query('/locations'));
