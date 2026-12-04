@@ -97,8 +97,8 @@ const nextConfig: NextConfig = {
   },
   // AVIF first: the storefront's photographs (fabric close-ups, limewash walls)
   // come out smaller than WebP at the same quality, and every byte ahead of
-  // the LCP photo counts under Lighthouse's simulated Slow 4G
-  // (docs/evidence/W1/PERF.md). Browsers without AVIF get WebP.
+  // the LCP photo counts under Lighthouse's simulated Slow 4G. Browsers
+  // without AVIF get WebP.
   images: {
     formats: ['image/avif', 'image/webp'],
   },

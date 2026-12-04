@@ -19,6 +19,8 @@ export type SquareServiceOptions = {
 };
 export type SquarePublicStatus = {
   status: 'not_connected' | 'valid' | 'expired' | 'revoked' | 'disconnected' | 'unknown' | 'reauthorization_required';
+  /** True until the stored full merchant grant is disconnected or revoked. */
+  grantActive?: boolean;
   merchantId?: string;
   scopes: string[];
   expiresAt?: string;
@@ -45,7 +47,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       connection.expiresAt.getTime() - now.getTime() <= REFRESH_BEFORE_EXPIRY_MS;
   }
   function publicStatus(connection: Omit<SquareConnection, 'token'>, status: SquarePublicStatus['status']): SquarePublicStatus {
-    return { status, merchantId: connection.merchantId, scopes: [...connection.scopes],
+    return { status, grantActive: connection.state === 'active', merchantId: connection.merchantId, scopes: connection.state === 'active' ? [...connection.scopes] : [],
       expiresAt: connection.expiresAt.toISOString(), refreshedAt: connection.refreshedAt.toISOString() };
   }
   async function refresh(organizationId: string, force = false) {
@@ -107,6 +109,11 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     async complete(grant: PendingGrant, code: string) {
       await authorize(grant);
       if (grant.expiresAt <= clock()) throw new SquareGrantError();
+      // The approved code arrived after consent. Use the start of exchange,
+      // not the time the seller merely opened the consent page, and never a
+      // timestamp after token verification (which could hide a racing revoke).
+      // Keep the grant start separately for stale callback ordering.
+      const authorizedAt = clock();
       const token = await exchangeSquareCode(config, code, request);
       const inspected = await inspectSquareToken(config, token, request);
       if (grant.scopes.some((scope) => !inspected.scopes.includes(scope)) ||
@@ -118,8 +125,8 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
       const now = clock();
       if (new Date(inspected.expires_at) <= now) throw new Error('Square returned an expired access token');
       await store.connect({ organizationId: grant.organizationId, merchantId: token.merchant_id,
-        state: 'active', token, scopes: inspected.scopes, authorizedAt: grant.startedAt,
-        refreshedAt: now, expiresAt: new Date(inspected.expires_at) });
+        state: 'active', token, scopes: inspected.scopes, authorizedAt,
+        refreshedAt: now, expiresAt: new Date(inspected.expires_at) }, grant.startedAt);
     },
     async status(actor: MerchantActor) {
       await authorize(actor);
@@ -157,13 +164,17 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
     },
     async disconnect(actor: MerchantActor) {
       await authorize(actor);
-      await store.mutate(actor.organizationId, async (current) => {
-        if (current.state !== 'active') return null;
+      const revoke = async (merchantId: string) => {
         await authorize(actor);
         // A general 401/403/404 does not prove the application grant is gone.
         // Preserve the connection on any unsuccessful revoke; a signed full
         // revocation webhook can also establish that the grant was removed.
-        await revokeSquareMerchant(config, current.merchantId, request);
+        await revokeSquareMerchant(config, merchantId, request);
+      };
+      if (store.disconnect) await store.disconnect(actor.organizationId, revoke);
+      else await store.mutate(actor.organizationId, async (current) => {
+        if (current.state !== 'active') return null;
+        await revoke(current.merchantId);
         return { ...current, state: 'disconnected', token: null };
       });
       return { connected: false };

@@ -1,8 +1,9 @@
 /**
  * Payload's REST API and Better Auth on this origin, at `/payload-api/*` and
- * `/payload-api/auth/*` (docs/evidence/W4/CONTRACT.md). apps/admin-vite
+ * `/payload-api/auth/*` (docs/AUTH-CONTRACT.md). apps/admin-vite
  * serves the same handler for the admin; this mount stays the Better Auth
- * origin until the hosting lane moves it (docs/evidence/W4/DECISIONS.md C1).
+ * origin (BETTER_AUTH_URL), so social callbacks, email links and session
+ * cookies stay on the storefront's host.
  * The handler is @acme/payload's, shared by every host.
  */
 async function handler(request: Request): Promise<Response> {

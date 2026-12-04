@@ -4,7 +4,6 @@ import { membershipEntryCopy } from './membership-entry';
  * docs/design/COPY.md: plain, specific, unhurried, sentence case. No urgency,
  * no discounts, no exclamation marks. Prices are never written here: every
  * price string comes from the store through the RevenueCat offering.
- * Deck and rationale: docs/design/membership.md.
  */
 
 export type MembershipStoreKind = 'app_store' | 'play_store' | 'web' | 'other';

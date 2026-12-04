@@ -337,6 +337,6 @@ function HeroDemo() {
 /**
  * The home hero scrubbed by scroll, inside the Lenis scroll area. The page
  * below has an anchor target and a nested scroller, for the keyboard,
- * anchor and nested-scroll checks in docs/evidence/W1/MOTION-A11Y.md.
+ * anchor and nested-scroll checks run against this story in Chromium.
  */
 export const ScrollDrivenHero: Story = { render: () => <HeroDemo /> };

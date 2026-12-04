@@ -1,12 +1,11 @@
 'use client';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { useSensitiveScreen } from '@acme/analytics/client';
-import { KeyboardAwareScroll, PressScale } from '@acme/ui';
-import { semantic } from '@acme/theme';
+import { Button, KeyboardAwareScroll } from '@acme/ui';
+import { LINK_TEXT } from '@acme/ui/control-look';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
-import { useEffectiveScheme } from '../../providers/effective-scheme';
 
 /**
  * The frame every account and sign-in screen shares. Native shows the title
@@ -54,40 +53,41 @@ export function TextLink({ href, children, prefix }: { href: string; children: s
       {prefix ? <Text className="font-sans text-base text-text-muted">{prefix}</Text> : null}
       <Link href={href}>
         {/* The anchor takes focus, so the ring is drawn from inside it (in-focus-visible). */}
-        <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
-          <Text className="font-sans text-base font-semibold text-text underline">{children}</Text>
+        <View className="min-h-11 justify-center rounded-xs in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
+          <Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{children}</Text>
         </View>
       </Link>
     </View>
   );
 }
 
-/** Quiet placeholder blocks in the page's own tokens while the session is read. */
+/**
+ * Still blocks in the shape of an account section while the session is read:
+ * the ATELIER face of the kit LoadingSkeleton (sunken tone, the corner of
+ * what each block stands for). The component itself is not imported here: it
+ * carries the labs shimmer's Kinetrell motion code, which these shell routes
+ * would load on first paint for a state that has no motion (DECISIONS).
+ */
 export function SessionSkeleton({ label }: { label: string }) {
   return (
     <View role="status" aria-label={label} className="gap-4 border-t border-border pt-8">
       {/* A text node, so screen readers announce the status itself, not only its label. */}
       {Platform.OS === 'web' ? <Text className="sr-only">{label}</Text> : null}
-      <View className="h-8 w-2/3 bg-surface-sunken" />
-      <View className="h-4 w-full bg-surface-sunken" />
-      <View className="h-4 w-5/6 bg-surface-sunken" />
-      <View className="mt-4 h-12 w-full bg-surface-sunken" />
-      <View className="h-12 w-full bg-surface-sunken" />
+      <View className="h-8 w-2/3 rounded-sm bg-surface-sunken" />
+      <View className="h-4 w-full rounded-sm bg-surface-sunken" />
+      <View className="h-4 w-5/6 rounded-sm bg-surface-sunken" />
+      <View className="mt-4 h-11 w-full rounded-control bg-surface-sunken" />
+      <View className="h-11 w-full rounded-control bg-surface-sunken" />
     </View>
   );
 }
 
-const ACTION_BASE =
-  'min-h-12 flex-row items-center justify-center gap-2 px-7 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
 /**
- * The screen's action buttons, drawn from the semantic tokens the contrast
- * table measures: `primary` is `bg-cta` with `text-on-cta` (the same face as
- * RootEmptyState's action), `secondary` a raised face with a `text-muted`
- * edge (5.9:1 on the page). The kit Button's `cta` variant is not used here:
- * it still draws the old orange-500 face under the W1 `on-cta` linen label,
- * which the "no white on orange" rule forbids (open item in
- * docs/evidence/W4/REVIEW.md, W4b).
+ * The account, inbox and spaces screens' action button: the kit Button
+ * (control radius, one focus ring, one pressed state). `primary` is the
+ * `solid` CTA face, one per view; `secondary` is `outline`. Kept as a name so
+ * the screens that share it (showroom rooms, exports) take the kit face with
+ * no edit of their own.
  */
 export function ActionButton({
   title,
@@ -104,24 +104,16 @@ export function ActionButton({
   disabled?: boolean;
   fullWidth?: boolean;
 }) {
-  const scheme = useEffectiveScheme();
-  const off = loading || disabled;
-  const face = look === 'primary' ? 'bg-cta active:bg-cta-pressed' : 'border-2 border-text-muted bg-surface-raised';
-  const label = look === 'primary' ? 'text-on-cta' : 'text-text';
   return (
-    <PressScale
-      onPress={off ? undefined : onPress}
-      aria-disabled={off}
-      aria-busy={loading}
-      // Web: no `disabled` attribute while busy or after a one-shot action, so
-      // keyboard focus stays on the button instead of dropping to the page.
-      {...(Platform.OS === 'web' ? {} : { accessibilityState: { disabled: off } })}
-      className={`${ACTION_BASE} ${face} ${fullWidth ? 'w-full' : 'self-start'} ${off && !loading ? 'opacity-60' : ''}`}
-      outerClassName={fullWidth ? 'w-full' : 'self-start'}
-    >
-      {loading ? <ActivityIndicator size="small" color={look === 'primary' ? semantic['on-cta'][scheme] : semantic.text[scheme]} /> : null}
-      <Text className={`font-sans text-base font-semibold ${label}`}>{title}</Text>
-    </PressScale>
+    <Button
+      title={title}
+      onPress={onPress}
+      variant={look === 'primary' ? 'solid' : 'outline'}
+      size="lg"
+      loading={loading}
+      disabled={disabled}
+      fullWidth={fullWidth}
+    />
   );
 }
 

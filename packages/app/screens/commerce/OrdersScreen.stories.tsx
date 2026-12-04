@@ -19,7 +19,8 @@ type Story = StoryObj<typeof meta>;
 const signedOut = (title: string): Story['play'] =>
   async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1, name: title })).toBeVisible();
-    await expect(canvas.getByRole('heading', { name: ordersCopy.signedOutHeading })).toBeVisible();
+    // The state block's artwork and copy load on demand on web.
+    await expect(await canvas.findByRole('heading', { name: ordersCopy.signedOutHeading })).toBeVisible();
     await expect(canvas.getByText(ordersCopy.signedOutBody)).toBeVisible();
     await expect(canvas.getByRole('link', { name: ordersCopy.signIn })).toHaveAttribute('href', '/account/sign-in');
     // Signed out, the screen never asks Medusa for orders.

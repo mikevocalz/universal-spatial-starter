@@ -11,7 +11,7 @@ export type { YearGridProps, YearGridStep } from './YearGrid.tsx';
  * has no year-only picker. Its `DatePicker` returns a full date, so using it
  * would make the user pick a day that this component then throws away. A
  * menu of years is the Material control for choosing one value from an
- * ordered set (decision recorded in docs/evidence/W3/INVENTORY.md, row 10).
+ * ordered set.
  *
  * `value: null` still means nothing is chosen: the menu opens on a first
  * entry that names the group and selects nothing. The decade step has no

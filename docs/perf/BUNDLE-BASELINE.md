@@ -9,7 +9,7 @@ Step 1 of the tree-shaking work (§0 of the brief). Nothing in bundler config, `
   - `~/.claude/skills/callstack-react-native-best-practices/references/bundle-analyze-js.md`
   - `~/.claude/skills/callstack-react-native-best-practices/references/bundle-tree-shaking.md`
 
-Large outputs (treemaps, analyzer UI, the bundles themselves, build logs) live outside the repo in `/Volumes/QNX/work/artifacts/uss-perf/baseline/`. The small summaries next to this file in `docs/perf/baseline/` are copies of the files the tables below were built from, and `docs/perf/scripts/` holds the scripts that produced them.
+Large outputs (treemaps, analyzer UI, the bundles themselves, build logs) live outside the repo in `/Volumes/QNX/work/artifacts/uss-perf/baseline/`. The small summaries the tables below were built from are not shipped with the starter; `docs/perf/scripts/` holds the scripts that produced them.
 
 ## Targets and bundlers
 
@@ -51,7 +51,7 @@ Shared chunks (loaded by all six routes, 184,157 gzip bytes together):
 | `122fp6ks92r7o.js` | 14,268 | 3,602 |
 | `3lphq0so_ptw7.js` | 5,362 | 1,965 |
 
-The largest non-shared chunk is `2fdixh-i5n0p4.js` (478,785 raw, 129,486 gzip), loaded by `/game`, `/hybrid` and `/immersive`. All 26 JS files under `static/chunks` total 2,153,443 raw and 662,975 gzip bytes. The full per-chunk list is in `docs/perf/baseline/web-sizes.json`. Chunk hashes change every build, so compare by route, not by chunk name.
+The largest non-shared chunk is `2fdixh-i5n0p4.js` (478,785 raw, 129,486 gzip), loaded by `/game`, `/hybrid` and `/immersive`. All 26 JS files under `static/chunks` total 2,153,443 raw and 662,975 gzip bytes. Chunk hashes change every build, so compare by route, not by chunk name.
 
 ### apps/mobile (Metro, Hermes)
 
@@ -184,7 +184,7 @@ All six runtime packages are consumed as TypeScript source (no build step). Ever
 
 ### Large dependencies
 
-From each package's own `package.json`, resolved from the workspace that depends on it. Full rows, including `exports` condition names, are in `docs/perf/baseline/deps-format.tsv`.
+From each package's own `package.json`, resolved from the workspace that depends on it. `docs/perf/scripts/dep-format.mjs` prints the full rows, including `exports` condition names.
 
 | Package | Version | Format | `sideEffects` | Notes |
 | --- | --- | --- | --- | --- |
@@ -221,7 +221,7 @@ From each package's own `package.json`, resolved from the workspace that depends
 
 ## Barrel files
 
-Every `index.ts`/`index.tsx` under `apps/` and `packages/` that re-exports. "Local files reachable" follows static `import`/`export ... from` specifiers from the barrel through relative paths, counting every platform variant (`.native`, `.web`, `.ios`, `.android`) that exists, so it is an upper bound on what one import through the barrel can pull in. "Importers" counts files that import the public specifier; for internal barrels it counts files in the same package that import the directory by relative path. Script: `docs/perf/scripts/barrels.mjs`; raw output: `docs/perf/baseline/barrels.tsv`.
+Every `index.ts`/`index.tsx` under `apps/` and `packages/` that re-exports. "Local files reachable" follows static `import`/`export ... from` specifiers from the barrel through relative paths, counting every platform variant (`.native`, `.web`, `.ios`, `.android`) that exists, so it is an upper bound on what one import through the barrel can pull in. "Importers" counts files that import the public specifier; for internal barrels it counts files in the same package that import the directory by relative path. Script: `docs/perf/scripts/barrels.mjs`.
 
 | Barrel | Re-export statements (`export *`) | Local files reachable | External specifiers | Public specifier | Importers |
 | --- | ---: | ---: | ---: | --- | ---: |
@@ -390,7 +390,7 @@ Probes after this PR: unchanged from D4. Platform check (Phase 4): the iOS `.js`
 
 ### PR "chore(lint): ban barrel imports in app code" (D10)
 
-Base `065428d` (main after D5). Lint configuration only: `eslint-plugin-no-barrel-files` 2.3.0 (exact pin in the catalog, dev dependency of `@acme/config`), a shared `packages/config/eslint/barrels.mjs`, and a `no-restricted-imports` entry for the `@acme/app` root in both apps. No file in any bundle graph changed. The rebuild below ran on this branch when its base was `065428d`; the branch was then rebased onto `62dcfc7` (D1, `sideEffects`, which changed web route sizes; see Phase 1) and not rebuilt, since the rebase brought in only that PR's files. Decisions are in `docs/perf/DECISIONS.md`; the import shape is `docs/adr/0002-ui-package-import-shape.md`, whose decision 5 (app code moves to a subpath in the PR that adds it) is what the `@acme/app` root rule enforces.
+Base `065428d` (main after the per-icon lucide imports). Lint configuration only: `eslint-plugin-no-barrel-files` 2.3.0 (exact pin in the catalog, dev dependency of `@acme/config`), a shared `packages/config/eslint/barrels.mjs`, and a `no-restricted-imports` entry for the `@acme/app` root in both apps. No file in any bundle graph changed. The rebuild below ran on this branch when its base was `065428d`; the branch was then rebased onto `62dcfc7` (the `sideEffects` fields, which changed web route sizes; see Phase 1) and not rebuilt, since the rebase brought in only that PR's files. The import shape is `docs/adr/0002-ui-package-import-shape.md`, whose decision 5 (app code moves to a subpath in the PR that adds it) is what the `@acme/app` root rule enforces.
 
 | Target | Metric | Before (D5 merge) | After | Delta |
 | --- | --- | ---: | ---: | ---: |

@@ -1,14 +1,18 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Link } from 'solito/link';
-import { ErrorMessage, TextField, Textarea } from '@acme/ui';
-import { H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { ErrorMessage, IconButton, TextField, Textarea } from '@acme/ui';
+import { Card } from '@acme/ui/Card';
+import { X } from '@acme/ui/icons';
+import { LINK_TEXT } from '@acme/ui/control-look';
+import { H2, P, Section, Text, View } from '@acme/ui/tw';
 import { threadCopy } from '../../copy/inbox';
 import { acceptQuote, buildQuote, fetchConversation, InboxError, listCustomerRooms, markRead, searchCatalog, sendMessage, withdrawQuote, type Outgoing } from '../../inbox/api';
 import type { CatalogProduct, Conversation, Message, Quote, RoomRef } from '../../inbox/types';
 import { useConversation } from '../../inbox/use-conversation';
 import { ActionButton, LiveStatus, SessionSkeleton } from '../account/parts';
-import { ChoiceChip, ChoiceGroup, formatMoney, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
+import { useFields } from './local-state';
+import { ChoiceGroup, formatMoney, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from './parts';
 
 const message = (error: unknown) => (error instanceof InboxError ? error.message : String(error));
 
@@ -28,10 +32,16 @@ async function addQuoteToBag(quote: Quote): Promise<boolean> {
 }
 
 function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' | 'staff'; onChanged: (quote: Quote) => void }) {
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState<'accept' | 'withdraw' | undefined>();
-  const [error, setError] = useState<string | undefined>();
-  const [bagFailed, setBagFailed] = useState(false);
+  const [{ confirming, busy, error, bagFailed }, set] = useFields<{ confirming: boolean; busy: 'accept' | 'withdraw' | undefined; error: string | undefined; bagFailed: boolean }>(() => ({
+    confirming: false,
+    busy: undefined,
+    error: undefined,
+    bagFailed: false,
+  }));
+  const setConfirming = (value: boolean) => set('confirming', value);
+  const setBusy = (value: 'accept' | 'withdraw' | undefined) => set('busy', value);
+  const setError = (value: string | undefined) => set('error', value);
+  const setBagFailed = (value: boolean) => set('bagFailed', value);
   const total = formatMoney(quote.total, quote.currencyCode);
   const status = side === 'customer' ? threadCopy.quoteStatus[quote.status] : threadCopy.quoteStatusStaff[quote.status];
 
@@ -66,7 +76,7 @@ function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' 
   };
 
   return (
-    <View className="gap-3 border-2 border-border bg-surface-raised p-4">
+    <Card size="sm" className="gap-3">
       <View className="flex-row flex-wrap items-baseline justify-between gap-2">
         <Text className="font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">{threadCopy.quoteCard}</Text>
         <Text className="font-sans text-sm font-semibold text-text">{status}</Text>
@@ -110,8 +120,8 @@ function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' 
         <View className="flex-row flex-wrap items-center gap-4">
           {bagFailed ? <ActionButton title={busy === 'accept' ? threadCopy.accepting : threadCopy.retryBag} loading={busy === 'accept'} onPress={() => void accept()} /> : null}
           <Link href="/bag">
-            <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-focus">
-              <Text className="font-sans text-base font-semibold text-text underline">{threadCopy.goToBag}</Text>
+            <View className="min-h-11 justify-center rounded-xs in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
+              <Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{threadCopy.goToBag}</Text>
             </View>
           </Link>
         </View>
@@ -119,7 +129,7 @@ function QuoteCard({ quote, side, onChanged }: { quote: Quote; side: 'customer' 
       {quote.status === 'sent' && side === 'staff' ? (
         <ActionButton title={busy === 'withdraw' ? threadCopy.withdrawing : threadCopy.withdraw} look="secondary" loading={busy === 'withdraw'} onPress={() => void withdraw()} />
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -140,23 +150,23 @@ function MessageItem({ item, mine, side, onQuoteChanged }: { item: Message; mine
       </Text>
       <View className={`w-full max-w-prose gap-3 ${mine ? 'items-end' : 'items-start'}`}>
         {item.product ? (
-          <View className="w-full gap-1 border-2 border-border bg-surface-raised p-4">
+          <Card size="sm" className="w-full gap-1">
             <Text className="font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">{threadCopy.productCard}</Text>
             <Text className="font-display text-lg font-semibold text-text">{item.product.title}</Text>
             {item.product.slug ? (
               <Link href={`/products/${item.product.slug}`}>
-                <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-focus">
-                  <Text className="font-sans text-base font-semibold text-text underline">{threadCopy.viewProduct}</Text>
+                <View className="min-h-11 justify-center rounded-xs in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
+                  <Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{threadCopy.viewProduct}</Text>
                 </View>
               </Link>
             ) : null}
-          </View>
+          </Card>
         ) : null}
         {item.room ? (
-          <View className="w-full gap-1 border-2 border-border bg-surface-raised p-4">
+          <Card size="sm" className="w-full gap-1">
             <Text className="font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">{threadCopy.roomCard}</Text>
             <Text className="font-display text-lg font-semibold text-text">{item.room.title}</Text>
-          </View>
+          </Card>
         ) : null}
         {item.quote ? (
           <View className="w-full">
@@ -164,8 +174,9 @@ function MessageItem({ item, mine, side, onQuoteChanged }: { item: Message; mine
           </View>
         ) : null}
         {item.body ? (
-          <View className={`px-4 py-3 ${mine ? 'bg-cta' : 'bg-surface-raised'}`}>
-            <Text className={`font-sans text-base ${mine ? 'text-on-cta' : 'text-text'}`}>{item.body}</Text>
+          // Own messages sit on the sunken step, the other side's on a raised face with a keyline; the CTA colour stays on the view's primary action.
+          <View className={`rounded-media px-4 py-3 ${mine ? 'bg-surface-sunken' : 'border border-border bg-surface-raised'}`}>
+            <Text className="font-sans text-base text-text">{item.body}</Text>
           </View>
         ) : null}
       </View>
@@ -175,24 +186,22 @@ function MessageItem({ item, mine, side, onQuoteChanged }: { item: Message; mine
 
 /** Search the published catalog; used by the product share and the quote builder. */
 function ProductSearch({ onPick, pickLabel }: { onPick: (product: CatalogProduct) => void; pickLabel: string }) {
-  const [term, setTerm] = useState('');
-  const [results, setResults] = useState<CatalogProduct[] | undefined>();
-  const [error, setError] = useState<string | undefined>();
+  const [{ term, results, error }, set] = useFields<{ term: string; results: CatalogProduct[] | undefined; error: string | undefined }>(() => ({ term: '', results: undefined, error: undefined }));
   useEffect(() => {
     let live = true;
     const timer = setTimeout(() => {
       searchCatalog(term)
-        .then((found) => live && (setResults(found), setError(undefined)))
-        .catch((caught: unknown) => live && setError(message(caught)));
+        .then((found) => live && (set('results', found), set('error', undefined)))
+        .catch((caught: unknown) => live && set('error', message(caught)));
     }, 250);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [term]);
+  }, [term, set]);
   return (
     <View className="gap-3">
-      <TextField surface="raised" label={threadCopy.searchLabel} value={term} onChangeText={setTerm} autoCapitalize="none" />
+      <TextField surface="raised" label={threadCopy.searchLabel} value={term} onChangeText={(value) => set('term', value)} autoCapitalize="none" />
       <ErrorMessage message={error} />
       {results !== undefined && results.length === 0 ? <Text className="font-sans text-base text-text-muted">{threadCopy.noResults}</Text> : null}
       <View role="list" className="gap-2">
@@ -209,31 +218,31 @@ function ProductSearch({ onPick, pickLabel }: { onPick: (product: CatalogProduct
 
 /** The thread customer's room projects as a single choice; `none` adds a "None" option. */
 function RoomPicker({ customerId, label, selected, onSelect, none }: { customerId: string; label: string; selected: string | undefined; onSelect: (id: string | undefined) => void; none?: string }) {
-  const [rooms, setRooms] = useState<RoomRef[] | undefined>();
-  const [error, setError] = useState<string | undefined>();
+  const [{ rooms, error }, set] = useFields<{ rooms: RoomRef[] | undefined; error: string | undefined }>(() => ({ rooms: undefined, error: undefined }));
   useEffect(() => {
     let live = true;
     listCustomerRooms(customerId)
       .then((found) => {
-        if (live) setRooms(found);
+        if (live) set('rooms', found);
       })
       .catch((caught: unknown) => {
-        if (live) setError(message(caught));
+        if (live) set('error', message(caught));
       });
     return () => {
       live = false;
     };
-  }, [customerId]);
+  }, [customerId, set]);
   if (error) return <ErrorMessage message={error} />;
   if (rooms === undefined) return <SessionSkeleton label={threadCopy.roomsLoading} />;
   if (rooms.length === 0) return <Text className="font-sans text-base text-text-muted">{threadCopy.noRooms}</Text>;
   return (
-    <ChoiceGroup label={label}>
-      {none ? <ChoiceChip label={none} selected={selected === undefined} onPress={() => onSelect(undefined)} /> : null}
-      {rooms.map((room) => (
-        <ChoiceChip key={room.id} label={room.title} selected={selected === room.id} onPress={() => onSelect(room.id)} />
-      ))}
-    </ChoiceGroup>
+    <ChoiceGroup
+      label={label}
+      // '' stands for "no room" in the picker; the caller gets undefined.
+      options={[...(none ? [{ value: '', label: none }] : []), ...rooms.map((room) => ({ value: room.id, label: room.title }))]}
+      value={selected ?? ''}
+      onChange={(value) => onSelect(value === '' ? undefined : value)}
+    />
   );
 }
 
@@ -241,14 +250,20 @@ type Line = { variantId: string; title: string; quantity: number };
 
 /** The advisor's proposal builder: catalog lines, a title, a note and an optional room. Medusa prices it. */
 function QuoteBuilder({ conversationId, customerId, onSent, onCancel }: { conversationId: string; customerId: string; onSent: (message: Message) => void; onCancel: () => void }) {
-  const [title, setTitle] = useState('');
-  const [note, setNote] = useState('');
-  const [room, setRoom] = useState<string | undefined>();
-  const [lines, setLines] = useState<Line[]>([]);
-  const [picked, setPicked] = useState<CatalogProduct | undefined>();
-  const [quantity, setQuantity] = useState('1');
-  const [error, setError] = useState<string | undefined>();
-  const [busy, setBusy] = useState(false);
+  const [{ title, note, room, lines, picked, quantity, error, busy }, set] = useFields<{
+    title: string;
+    note: string;
+    room: string | undefined;
+    lines: Line[];
+    picked: CatalogProduct | undefined;
+    quantity: string;
+    error: string | undefined;
+    busy: boolean;
+  }>(() => ({ title: '', note: '', room: undefined, lines: [], picked: undefined, quantity: '1', error: undefined, busy: false }));
+  const setLines = (value: Line[] | ((current: Line[]) => Line[])) => set('lines', value);
+  const setPicked = (value: CatalogProduct | undefined) => set('picked', value);
+  const setError = (value: string | undefined) => set('error', value);
+  const setBusy = (value: boolean) => set('busy', value);
 
   const addVariant = (product: CatalogProduct, variant: CatalogProduct['variants'][number]) => {
     const count = Math.max(1, Math.min(50, Number.parseInt(quantity, 10) || 1));
@@ -258,7 +273,7 @@ function QuoteBuilder({ conversationId, customerId, onSent, onCancel }: { conver
       return [...current, { variantId: variant.medusaId, title: `${product.title}, ${variant.title}`, quantity: count }];
     });
     setPicked(undefined);
-    setQuantity('1');
+    set('quantity', '1');
   };
 
   const send = async () => {
@@ -281,7 +296,7 @@ function QuoteBuilder({ conversationId, customerId, onSent, onCancel }: { conver
       <H2 id="quote-builder-heading" className="my-0 font-display text-2xl font-semibold text-text">
         {threadCopy.buildQuote}
       </H2>
-      <TextField surface="raised" label={threadCopy.quoteTitleLabel} value={title} onChangeText={setTitle} maxLength={160} />
+      <TextField surface="raised" label={threadCopy.quoteTitleLabel} value={title} onChangeText={(value) => set('title', value)} maxLength={160} />
       <Text className="font-sans text-sm font-semibold text-text">{threadCopy.quoteLines}</Text>
       {lines.length > 0 ? (
         <View role="list" className="border-t border-border">
@@ -290,35 +305,32 @@ function QuoteBuilder({ conversationId, customerId, onSent, onCancel }: { conver
               <Text className="min-w-0 flex-1 font-sans text-base text-text">
                 {line.quantity} × {line.title}
               </Text>
-              <Pressable
+              <IconButton
+                variant="ghost"
                 aria-label={threadCopy.removeLine(line.title)}
+                icon={<X size={18} className="text-text-muted" />}
                 onPress={() => setLines((current) => current.filter((candidate) => candidate !== line))}
-                className="min-h-11 min-w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-focus"
-              >
-                <Text aria-hidden className="font-sans text-xl text-text-muted">
-                  ×
-                </Text>
-              </Pressable>
+              />
             </View>
           ))}
         </View>
       ) : null}
       {picked ? (
-        <View className="gap-3 border-2 border-border p-4">
+        <Card size="sm" className="gap-3">
           <Text className="font-display text-lg font-semibold text-text">{picked.title}</Text>
-          <TextField surface="raised" label={threadCopy.quantityLabel} value={quantity} onChangeText={setQuantity} keyboardType="number-pad" />
+          <TextField surface="raised" label={threadCopy.quantityLabel} value={quantity} onChangeText={(value) => set('quantity', value)} keyboardType="number-pad" />
           <View className="flex-row flex-wrap gap-2">
             {picked.variants.map((variant) => (
               <ActionButton key={variant.medusaId} title={`${threadCopy.addLine}: ${variant.title}`} look="secondary" onPress={() => addVariant(picked, variant)} />
             ))}
           </View>
           <ActionButton title={threadCopy.cancel} look="secondary" onPress={() => setPicked(undefined)} />
-        </View>
+        </Card>
       ) : (
         <ProductSearch pickLabel={threadCopy.addLine} onPick={setPicked} />
       )}
-      <Textarea label={threadCopy.quoteNoteLabel} value={note} onChangeText={setNote} maxLength={2000} numberOfLines={3} />
-      <RoomPicker customerId={customerId} label={threadCopy.quoteRoomLabel} selected={room} onSelect={setRoom} none={threadCopy.noRoom} />
+      <Textarea label={threadCopy.quoteNoteLabel} value={note} onChangeText={(value) => set('note', value)} maxLength={2000} numberOfLines={3} />
+      <RoomPicker customerId={customerId} label={threadCopy.quoteRoomLabel} selected={room} onSelect={(value) => set('room', value)} none={threadCopy.noRoom} />
       <LiveStatus>
         <ErrorMessage message={error} />
       </LiveStatus>
@@ -339,24 +351,29 @@ type Panel = 'none' | 'product' | 'room' | 'quote';
  */
 export function ConversationScreen({ id }: { id: string }) {
   const { signedIn, pending, role } = useInboxSession();
-  const [conversation, setConversation] = useState<Conversation | undefined>();
-  const [loadError, setLoadError] = useState<string | undefined>();
+  const [{ conversation, loadError, draft, panel, sendError, busy }, set] = useFields<{
+    conversation: Conversation | undefined;
+    loadError: string | undefined;
+    draft: string;
+    panel: Panel;
+    sendError: string | undefined;
+    busy: boolean;
+  }>(() => ({ conversation: undefined, loadError: undefined, draft: '', panel: 'none', sendError: undefined, busy: false }));
   const thread = useConversation(id, signedIn);
-  const [draft, setDraft] = useState('');
-  const [panel, setPanel] = useState<Panel>('none');
-  const [sendError, setSendError] = useState<string | undefined>();
-  const [busy, setBusy] = useState(false);
+  const setDraft = (value: string) => set('draft', value);
+  const setPanel = (value: Panel) => set('panel', value);
+  const setSendError = (value: string | undefined) => set('sendError', value);
 
   useEffect(() => {
     if (!signedIn) return;
     let live = true;
     fetchConversation(id)
-      .then((found) => live && setConversation(found))
-      .catch((caught: unknown) => live && setLoadError(message(caught)));
+      .then((found) => live && set('conversation', found))
+      .catch((caught: unknown) => live && set('loadError', message(caught)));
     return () => {
       live = false;
     };
-  }, [id, signedIn]);
+  }, [id, signedIn, set]);
 
   // Reading the thread marks it read, again whenever a new message arrives.
   const newest = thread.messages[thread.messages.length - 1]?.id;
@@ -367,19 +384,19 @@ export function ConversationScreen({ id }: { id: string }) {
   const post = useCallback(
     async (outgoing: Outgoing) => {
       if (busy) return;
-      setBusy(true);
-      setSendError(undefined);
+      set('busy', true);
+      set('sendError', undefined);
       try {
         thread.add([await sendMessage(id, outgoing)]);
-        setDraft('');
-        setPanel('none');
+        set('draft', '');
+        set('panel', 'none');
       } catch (caught) {
-        setSendError(message(caught));
+        set('sendError', message(caught));
       } finally {
-        setBusy(false);
+        set('busy', false);
       }
     },
-    [busy, id, thread],
+    [busy, id, thread, set],
   );
 
   const onQuoteChanged = useCallback(
@@ -397,7 +414,7 @@ export function ConversationScreen({ id }: { id: string }) {
   if (!signedIn) {
     return (
       <InboxPage title={threadCopy.title}>
-        <SignedOutNotice id="thread-signed-out" heading={threadCopy.signedOutHeading} action="Sign in" />
+        <SignedOutNotice id="thread-signed-out" heading={threadCopy.signedOutHeading} action={threadCopy.signIn} />
       </InboxPage>
     );
   }
@@ -407,13 +424,15 @@ export function ConversationScreen({ id }: { id: string }) {
   const closed = conversation?.status === 'closed';
   const error = loadError ?? thread.error;
   const me = side === 'customer' ? conversation?.customer.id : conversation?.staff?.id;
+  // A quote waiting on the customer carries the view's one solid action (Accept), so Send steps down to outline.
+  const quoteWaiting = side === 'customer' && thread.messages.some((item) => item.quote?.status === 'sent');
 
   return (
     <InboxPage title={conversation?.subject ?? threadCopy.title}>
       <View className="gap-1">
         {other ? <Text className="font-sans text-base font-semibold text-text">{threadCopy.with(other.name)}</Text> : null}
         <View role="status" aria-live="polite">
-          <Text className="font-sans text-sm text-text-muted">{thread.state === 'live' ? threadCopy.live : thread.state === 'reconnecting' ? threadCopy.reconnecting : ''}</Text>
+          <Text className="font-sans text-sm text-text-muted">{thread.state === 'reconnecting' ? threadCopy.reconnecting : ''}</Text>
         </View>
       </View>
       <LiveStatus>
@@ -451,7 +470,7 @@ export function ConversationScreen({ id }: { id: string }) {
                 <ErrorMessage message={sendError} />
               </LiveStatus>
               <View className="flex-row flex-wrap gap-3">
-                <ActionButton title={busy ? threadCopy.sending : threadCopy.send} loading={busy} disabled={draft.trim() === ''} onPress={() => void post({ body: draft.trim() })} />
+                <ActionButton title={busy ? threadCopy.sending : threadCopy.send} look={quoteWaiting ? 'secondary' : 'primary'} loading={busy} disabled={draft.trim() === ''} onPress={() => void post({ body: draft.trim() })} />
                 <ActionButton title={panel === 'product' ? threadCopy.cancel : threadCopy.shareProduct} look="secondary" onPress={() => setPanel(panel === 'product' ? 'none' : 'product')} />
                 <ActionButton title={panel === 'room' ? threadCopy.cancel : threadCopy.shareRoom} look="secondary" onPress={() => setPanel(panel === 'room' ? 'none' : 'room')} />
                 {side === 'staff' && isAdvisor(role) ? <ActionButton title={threadCopy.buildQuote} look="secondary" onPress={() => setPanel('quote')} /> : null}

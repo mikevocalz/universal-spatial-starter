@@ -111,6 +111,13 @@ test('pair ids are unique and every cited file exists', () => {
   }
 });
 
+test('the rendered kit icon uses the measured focus ring', () => {
+  const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+  assert.match(source('packages/ui/IconButton.tsx'), /return <KitIconButton\s/);
+  assert.match(source('packages/ui/KitIconButton.tsx'), /className=\{\x60\$\{CONTROL_BASE\}/);
+  assert.match(source('packages/ui/control-look.ts'), /export const CONTROL_BASE\s*=[^;]*\$\{FOCUS_RING\}/s);
+});
+
 test('Law 10: every semantic token is measured', () => {
   const measured = new Set(PAIRS.flatMap((p) => [p.fg, ...p.bg]).map((n) => n.split('/')[0]));
   for (const token of Object.keys(semantic)) {
