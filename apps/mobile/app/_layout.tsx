@@ -40,9 +40,10 @@ function RootLayout() {
       <KeyboardProvider>
         <SafeAreaProvider>
           <MembershipProvider>
-            {/* The future protected admin workspace is a separate sibling, not a shopper drawer destination. */}
+            {/* The admin sibling checks server access before mounting its separate drawer. */}
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.bg[scheme] } }}>
               <Stack.Screen name="(storefront)" />
+              <Stack.Screen name="admin" />
             </Stack>
           </MembershipProvider>
         </SafeAreaProvider>

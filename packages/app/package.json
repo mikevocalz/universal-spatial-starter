@@ -23,6 +23,10 @@
       "default": "./providers/safe-area/index.web.tsx"
     },
     "./providers/membership": "./providers/membership.tsx",
+    "./account/auth-client": {
+      "react-native": "./account/auth-client.native.ts",
+      "default": "./account/auth-client.web.ts"
+    },
     "./storefront/catalog": "./storefront/catalog.ts",
     "./storefront/quote": "./storefront/quote.ts",
     "./storefront/parts": "./storefront/parts.tsx",

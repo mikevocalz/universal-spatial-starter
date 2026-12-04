@@ -88,6 +88,9 @@ export const NAV_REGISTRY = [
   // Keep old links working; do not surface a button until there is a notification feed.
   { id: 'notifications', contentGlobal: 'notifications', path: '/notifications', status: 'live', surfaces: ['stack'], label: 'Notifications', icon: 'Bell', apps: BOTH, auth: 'signed-in' },
 
+  // A separate protected workspace; never a shopper tab, rail or drawer item.
+  { id: 'admin-workspace', contentGlobal: 'admin-workspace', path: '/admin', status: 'live', surfaces: ['stack'], label: 'Atelier Admin', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
+
   // Drawer: shopping services.
   { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },
   // M5: a drawer row needs a fixed path; /track lists the deliveries of every order still on its way.

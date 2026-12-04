@@ -87,3 +87,19 @@ Skill evidence: foldable-layouts, Expo native UI and Callstack RNTL v14 guidance
 ## Owner correction — configured main spatial aspect ratio
 
 Both Expo Horizon Core and Expo Pico's defaultWidth/defaultHeight are derived from apps/mobile/spatial-window.json (currently 1280 × 800dp, 16:10). The native storefront shell reads that SAME configuration and owns the ratio-constrained primary frame for every tab and pushed route, including loading/error states. A screen registers its optional contextual panel with the shell, outside the main navigator. Only the matching current route/owner can show that panel. Keep the left tab rail and 12dp gaps external to the configured main surface; no panel may arbitrarily resize one axis. When enough space is available, opening/closing leaves the primary dimensions unchanged. In a bounded single-window fallback, uniformly scale both axes to maintain the exact configured ratio, or close/fall back to inline controls if the context panel cannot fit. Never overwrite platform default window dimensions to make space for the rail/panel. Product configuration continues to use the existing product store and real Medusa buy controls. Apply the same shared configuration/frame to the future protected CRM shell; standalone native XR windows must use actual SDK support and preserve primary size, not assume a widened OS window. Verify both flavor manifests/prebuild, all spatial screens and real headset rendering; geometry tests alone do not prove native multiwindow support.
+
+## First native admin overview
+
+The admin route is a sibling of the storefront drawer, and does not render its
+own drawer or counts until the current authenticated account matches the
+server-authorized response. The admin overview endpoint rechecks the stored
+administrator role before making collection-scoped counts, excludes machine
+identities, and returns only the matching principal and booked consultation
+and failed webhook totals. Requests and responses are not cached; displayed
+details are cleared on background, blur and account change. The admin
+namespace is excluded from storefront session replay.
+
+This is a direct URL for local verification, not a full native CRM. Storefront
+entry links, real Better Auth tests, domain setup and the rest of the required
+operations still need separate verification. No production domain, account,
+payments or provider settings were touched.

@@ -160,6 +160,39 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(me.user?.email, 'native@example.com');
   });
 
+  it('protects the admin workspace for cookie and bearer sessions and revokes a live session after demotion', async () => {
+    const path = '/payload-api/admin-workspace/overview';
+    assert.equal((await call(path)).status, 401);
+    const email = 'workspace-fixture@example.com';
+    const { jar, response: signedUp } = await signUp(email);
+    assert.equal(signedUp.status, 200, await signedUp.clone().text());
+    const me = await (await call('/payload-api/users/me', { jar })).json() as { user: { id: number } };
+    assert.equal((await call(path, { jar })).status, 403);
+    const setRole = (role: 'admin' | 'ops') => payload.update({
+      collection: 'users', id: me.user.id, data: { role }, overrideAccess: true,
+    });
+    await setRole('ops');
+    assert.equal((await call(path, { jar })).status, 403);
+    await setRole('admin');
+    const signIn = await call('/payload-api/auth/sign-in/email', {
+      body: { email, password: 'correct horse battery' }, headers: { origin: 'spatialstarter://' },
+    });
+    const token = signIn.headers.get('set-auth-token');
+    assert.ok(token);
+    const native = { authorization: `Bearer ${token}`, origin: 'spatialstarter://' };
+    for (const client of [{ jar }, { headers: native }]) {
+      const authorized = await call(path, client);
+      assert.equal(authorized.status, 200, await authorized.clone().text());
+      assert.match(authorized.headers.get('cache-control') ?? '', /no-store/);
+      const result = await authorized.json() as Record<string, unknown>;
+      assert.deepEqual(Object.keys(result).sort(), ['bookedConsultations', 'failedWebhookEvents', 'principalId']);
+      assert.equal(result.principalId, String(me.user.id));
+    }
+    await setRole('ops');
+    assert.equal((await call(path, { jar })).status, 403);
+    assert.equal((await call(path, { headers: native })).status, 403);
+  });
+
   it('refuses a cookie-carrying auth call from an untrusted origin', async () => {
     const { jar } = await signUp('origin@example.com');
     const response = await call('/payload-api/auth/sign-out', { jar, body: {}, headers: { origin: 'https://evil.example' } });

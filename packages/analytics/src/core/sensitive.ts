@@ -17,6 +17,7 @@ export const SENSITIVE_ROUTES = [
   { path: '/account/forgot-password', reason: 'auth' },
   { path: '/account/reset-password', reason: 'auth' },
   { path: '/account/**', reason: 'account' },
+  { path: '/admin/**', reason: 'account' },
   { path: '/checkout/**', reason: 'payment' },
   { path: '/studio-plus/**', reason: 'payment' },
   { path: '/gift-cards/**', reason: 'payment' },
