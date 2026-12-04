@@ -28,9 +28,12 @@ export type CapabilityReport = {
   methods: Record<PaymentMethod, Capability>;
 };
 
-/** The credential the Mobile Payments SDK signs in with, or why the server will not issue one. */
+/**
+ * The credential the Mobile Payments SDK signs in with, or why the server will not issue one.
+ * `accessToken` is a 24-hour token scoped to in-person payments; it lives in memory only.
+ */
 export type MobileCredential =
-  | { status: 'issued'; accessToken: string; locationId: string }
+  | { status: 'issued'; accessToken: string; locationId: string; expiresAt: string }
   | { status: 'unsupported'; reason: string; message: string };
 
 /** The Square POS routes of @acme/commerce/square-pos. Injected so tests and other hosts can supply their own. */
@@ -64,6 +67,8 @@ export interface DeviceSide {
   platform: 'ios' | 'android' | 'web' | 'other';
   capabilities(): Promise<DeviceCapabilities>;
   authorize(credential: { accessToken: string; locationId: string }): Promise<void>;
+  /** Signs the Mobile Payments SDK out. Safe to call when it is not signed in. */
+  deauthorize(): Promise<void>;
   collectCard(input: {
     amount: MoneyMinor;
     paymentAttemptId: string;

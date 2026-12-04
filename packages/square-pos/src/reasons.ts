@@ -8,8 +8,7 @@ const MESSAGES: Record<string, string> = {
   location_not_mapped: 'This Square location is not set up for payments. Select it in the Square settings.',
   square_api_unavailable: 'The server cannot reach Square with this connection yet. Ask an admin to finish the Square setup.',
   application_id_missing: 'The Square application id is not configured for this build.',
-  device_credential_not_issued:
-    "Card readers and Tap to Pay need Square's mobile SDK to sign in with the merchant's access token, and this server does not send that token to devices. Use a Square Terminal instead.",
+  device_credential_expired: "Square's sign-in on this device expired. Close and reopen the register.",
   order_has_payment: 'This order already has a Square payment in progress or paid.',
   device_required: 'Choose the Square Terminal that takes this payment.',
   // Server: @acme/commerce/square-pos error codes and capability reasons
@@ -30,7 +29,7 @@ const MESSAGES: Record<string, string> = {
   terminal_canceled: 'The payment was canceled on the Square Terminal.',
   // Device: SDK and hardware
   sdk_not_initialized: "Square's mobile SDK did not start on this device. Rebuild the app with the Square application id set.",
-  sdk_not_authorized: "Square's mobile SDK is not signed in on this device.",
+  sdk_not_authorized: "Square's mobile SDK is not signed in on this device. Open the register to sign it in.",
   sandbox_has_no_physical_readers: 'Square Sandbox does not accept physical card readers. Test with a Square Terminal test device instead.',
   not_an_iphone: 'Tap to Pay on iPhone runs on iPhone only.',
   ios_version_too_old: 'Tap to Pay on iPhone needs iOS 16.7 or later.',

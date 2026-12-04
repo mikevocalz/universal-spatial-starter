@@ -62,6 +62,9 @@ export function createNativeDevice(platform: 'ios' | 'android', native: SquareMo
       if (!native) throw Object.assign(new Error('native_module_missing'), { reason: 'native_module_missing' });
       await native.authorize(credential.accessToken, credential.locationId);
     },
+    async deauthorize() {
+      if (native) await native.deauthorize();
+    },
     async collectCard(input) {
       if (!native) return { kind: 'failed', code: 'native_module_missing', message: '' };
       const outcome = await native.startPayment({

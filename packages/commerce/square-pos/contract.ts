@@ -530,6 +530,32 @@ export interface SquarePosDeviceListResponse {
   devices: { id: string; name: string | null; status: string | null; product_type: string | null }[];
 }
 
+/**
+ * POST /admin/square-pos/devices/mobile-credential: what a staff device's
+ * Square Mobile Payments SDK signs in with
+ * (https://developer.squareup.com/docs/mobile-payments-sdk/ios/configure-authorize).
+ * Needs the `cashier` or `manager` role at the location and an open register
+ * session there; a location of another organization answers 404, no open
+ * register 409 `register_closed`. Answered with `Cache-Control: no-store`.
+ */
+export interface SquarePosMobileCredentialRequest {
+  square_location_id: string;
+}
+
+/**
+ * A 24-hour OAuth access token holding only MERCHANT_PROFILE_READ,
+ * PAYMENTS_WRITE and PAYMENTS_WRITE_IN_PERSON (ObtainToken `short_lived` and
+ * `scopes`). Keep it in memory only: never in storage, the Keychain or logs.
+ * Sign the SDK out when the register closes, the staff member signs out or
+ * `expires_at` passes.
+ */
+export interface SquarePosMobileCredentialResponse {
+  access_token: string;
+  location_id: string;
+  /** ISO 8601. */
+  expires_at: string;
+}
+
 // ------------------------------------------------------------------ synchronization (admin)
 
 /** Query string shared by the /admin/square-sync list routes. */

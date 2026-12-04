@@ -52,7 +52,7 @@ class FakeClient implements PosClient {
   created = checkout();
   verifies: SquarePosCheckout[] = [];
   canceled = checkout({ status: 'canceled', failure_code: 'terminal_canceled' });
-  credential: MobileCredential = { status: 'issued', accessToken: 'token-not-real', locationId: 'L1' };
+  credential: MobileCredential = { status: 'issued', accessToken: 'token-not-real', locationId: 'L1', expiresAt: '1970-01-02T00:00:00.000Z' };
   async capabilities() {
     this.calls.push('capabilities');
     return this.caps;
@@ -87,6 +87,9 @@ class FakeDevice implements DeviceSide {
   async authorize() {
     this.calls.push('authorize');
   }
+  async deauthorize() {
+    this.calls.push('deauthorize');
+  }
   async collectCard(input: { amount: { amount: number }; paymentAttemptId: string; referenceId: string; orderId: string; method: string }) {
     this.calls.push(`collect:${input.method}:${input.amount.amount}:${input.paymentAttemptId}:${input.referenceId}:${input.orderId}`);
     return this.outcome;
@@ -97,7 +100,15 @@ function setup() {
   const client = new FakeClient();
   const device = new FakeDevice();
   let clock = 0;
+  const timers: { at: number; run: () => void; canceled: boolean }[] = [];
   const pos = createSquarePos({
+    schedule: (ms, run) => {
+      const timer = { at: clock + ms, run, canceled: false };
+      timers.push(timer);
+      return () => {
+        timer.canceled = true;
+      };
+    },
     client,
     device,
     pollIntervalMs: 1000,
@@ -107,7 +118,14 @@ function setup() {
       clock += ms;
     },
   });
-  return { client, device, pos };
+  const advance = (ms: number) => {
+    clock += ms;
+    for (const t of timers) if (!t.canceled && t.at <= clock) {
+      t.canceled = true;
+      t.run();
+    }
+  };
+  return { client, device, pos, advance };
 }
 
 const base = { cartId: 'cart_1', squareLocationId: 'L1', idempotencyKey: 'attempt-key-1' };
@@ -182,33 +200,76 @@ describe('takePayment: capability gate', () => {
 });
 
 describe('takePayment: Mobile Payments SDK', () => {
-  it('signs in, collects against the Square order, and returns what verify settled', async () => {
-    const { client, device, pos } = setup();
+  // Mobile tests start with the register open, as the register screen does.
+  async function opened() {
+    const s = setup();
+    assert.deepEqual(await s.pos.openRegister('L1'), { status: 'signed_in', squareLocationId: 'L1', expiresAt: '1970-01-02T00:00:00.000Z' });
+    s.device.calls = [];
+    s.client.calls = [];
+    return s;
+  }
+
+  it('signs in when the register opens, collects against the Square order, and returns what verify settled', async () => {
+    const { client, device, pos } = await opened();
     client.verifies = [paid()];
     const result = await pos.takePayment({ ...base, method: 'reader' });
     assert.equal(result.status, 'paid');
-    assert.deepEqual(device.calls, ['authorize', 'collect:reader:1250:attempt-key-1:sqchk_1:ORDER1']);
-    assert.deepEqual(client.calls, ['capabilities', 'credential', 'create:mobile_payments_sdk', 'verify:PAY1']);
+    assert.deepEqual(device.calls, ['collect:reader:1250:attempt-key-1:sqchk_1:ORDER1']);
+    assert.deepEqual(client.calls, ['capabilities', 'create:mobile_payments_sdk', 'verify:PAY1']);
+  });
+
+  it('opening the register signs out any earlier sign-in before signing in with the new credential', async () => {
+    const { client, device, pos } = setup();
+    await pos.openRegister('L1');
+    assert.deepEqual(device.calls, ['deauthorize', 'authorize']);
+    assert.deepEqual(client.calls, ['credential']);
+  });
+
+  it('closing the register or signing out signs the SDK out, and later payments are refused before a checkout', async () => {
+    for (const end of ['closeRegister', 'signOut'] as const) {
+      const { client, device, pos } = await opened();
+      await pos[end]();
+      assert.deepEqual(device.calls, ['deauthorize']);
+      const result = await pos.takePayment({ ...base, method: 'reader' });
+      assert.equal(result.status === 'unsupported' && result.reason, 'register_closed');
+      assert.equal(client.calls.some((c) => c.startsWith('create')), false);
+    }
+  });
+
+  it('the SDK is signed out when the credential expires', async () => {
+    const { device, pos, advance } = await opened();
+    advance(86_400_000);
+    assert.deepEqual(device.calls, ['deauthorize']);
+    const result = await pos.takePayment({ ...base, method: 'tap_to_pay' });
+    assert.equal(result.status === 'unsupported' && result.reason, 'register_closed');
+  });
+
+  it('a register opened at another location does not sign in payments here', async () => {
+    const { client, pos } = await opened();
+    const result = await pos.takePayment({ ...base, squareLocationId: 'L2', method: 'reader' });
+    assert.equal(result.status === 'unsupported' && result.reason, 'register_closed');
+    assert.equal(client.calls.some((c) => c.startsWith('create')), false);
   });
 
   it('a device success the server rejects is declined, not paid', async () => {
-    const { client, pos } = setup();
+    const { client, pos } = await opened();
     client.verifies = [checkout({ status: 'failed', failure_code: 'amount_mismatch' })];
     const result = await pos.takePayment({ ...base, method: 'tap_to_pay' });
     assert.equal(result.status === 'declined' && result.reason, 'amount_mismatch');
   });
 
-  it('no credential from the server: unsupported, and neither the SDK nor a checkout is touched', async () => {
+  it('no credential from the server: the SDK stays signed out, and payments are refused before a checkout', async () => {
     const { client, device, pos } = setup();
-    client.credential = { status: 'unsupported', reason: 'device_credential_not_issued', message: 'm' };
+    client.credential = { status: 'unsupported', reason: 'forbidden', message: 'm' };
+    assert.deepEqual(await pos.openRegister('L1'), client.credential);
+    assert.deepEqual(device.calls, ['deauthorize']);
     const result = await pos.takePayment({ ...base, method: 'reader' });
     assert.equal(result.status, 'unsupported');
-    assert.deepEqual(device.calls, []);
     assert.equal(client.calls.some((c) => c.startsWith('create')), false);
   });
 
   it('cancel and failure on the device cancel the checkout on the server', async () => {
-    const { client, device, pos } = setup();
+    const { client, device, pos } = await opened();
     device.outcome = { kind: 'canceled' };
     assert.equal((await pos.takePayment({ ...base, method: 'reader' })).status, 'canceled');
     device.outcome = { kind: 'failed', code: 'TIMEOUT', message: 'Timed out' };
@@ -218,7 +279,7 @@ describe('takePayment: Mobile Payments SDK', () => {
   });
 
   it('an offline payment stays pending until it uploads', async () => {
-    const { device, pos } = setup();
+    const { device, pos } = await opened();
     device.outcome = { kind: 'offline', localId: 'local-1' };
     const result = await pos.takePayment({ ...base, method: 'reader' });
     assert.equal(result.status === 'pending' && result.reason, 'offline_payment_not_uploaded');

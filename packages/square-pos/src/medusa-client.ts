@@ -56,6 +56,21 @@ export function parseCapabilities(body: unknown): SquarePosCapabilitiesResponse 
   return body;
 }
 
+/** The device credential, only for the location asked about and only while it has time left. */
+export function parseMobileCredential(body: unknown, squareLocationId: string): MobileCredential {
+  if (
+    !isObject(body) ||
+    typeof body.access_token !== 'string' ||
+    !body.access_token ||
+    body.location_id !== squareLocationId ||
+    typeof body.expires_at !== 'string' ||
+    !(Date.parse(body.expires_at) > Date.now())
+  ) {
+    throw new PosClientError(502, 'unexpected_response');
+  }
+  return { status: 'issued', accessToken: body.access_token, locationId: body.location_id, expiresAt: body.expires_at };
+}
+
 type Headers = Record<string, string>;
 
 export function createMedusaPosClient(options: { baseUrl: string; headers: Headers | (() => Headers | Promise<Headers>); fetch?: FetchLike }): PosClient {
@@ -100,10 +115,16 @@ export function createMedusaPosClient(options: { baseUrl: string; headers: Heade
     async cancelCheckout(id) {
       return parseCheckout(await call('POST', `/checkouts/${seg(id)}/cancel`, {}));
     },
-    async issueMobileCredential(): Promise<MobileCredential> {
-      // No route issues one: Square's Mobile Payments SDK signs in with the merchant's
-      // OAuth access token, and the server keeps merchant tokens off devices.
-      return { status: 'unsupported', reason: 'device_credential_not_issued', message: reasonMessage('device_credential_not_issued') };
+    async issueMobileCredential(squareLocationId): Promise<MobileCredential> {
+      let body: unknown;
+      try {
+        body = await call('POST', '/devices/mobile-credential', { square_location_id: squareLocationId });
+      } catch (error) {
+        // A refusal (role, closed register, missing Square permission) is a reason to show, not a crash.
+        if (error instanceof PosClientError && error.status !== 0) return { status: 'unsupported', reason: error.reason, message: reasonMessage(error.reason) };
+        throw error;
+      }
+      return parseMobileCredential(body, squareLocationId);
     },
   };
 }

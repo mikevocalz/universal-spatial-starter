@@ -4,6 +4,7 @@ import type {
   SquarePosCashMovement,
   SquarePosCheckout,
   SquarePosCheckoutStatus,
+  SquarePosMobileCredentialResponse,
   SquarePosPayment,
   SquarePosPermission,
   SquarePosRefund,
@@ -126,6 +127,31 @@ export async function staffAt(db: SyncDb, userId: string, squareLocationId: stri
   const needed = Array.isArray(need) ? need : [need]
   if (!needed.some((p) => permissions.includes(p))) throw new PosError("forbidden", "Your role does not allow this.")
   return context
+}
+
+/**
+ * The Mobile Payments SDK credential for a staff device: a cashier or manager
+ * at the location, with a register session open there. The token comes from
+ * Payload's Square host (24 hours, device scopes only) and passes straight
+ * through; this function never logs, caches or stores it. The audit row names
+ * the session and expiry, not the token.
+ */
+export async function issueMobileCredential(
+  db: SyncDb,
+  broker: { deviceToken(merchantId: string): Promise<{ accessToken: string; expiresAt: string }> },
+  userId: string,
+  squareLocationId: string
+): Promise<SquarePosMobileCredentialResponse> {
+  const staff = await staffAt(db, userId, squareLocationId, "sell")
+  if (staff.role !== "cashier" && staff.role !== "manager") throw new PosError("forbidden", "Your role does not allow this.")
+  const [session] = await db.query<{ id: string }>(
+    `SELECT id FROM square_register_session WHERE binding_id = $1 AND square_location_id = $2 AND status = 'open' AND deleted_at IS NULL ORDER BY opened_at DESC LIMIT 1`,
+    [staff.bindingId, squareLocationId]
+  )
+  if (!session) throw new PosError("register_closed", "Open the register first.")
+  const token = await broker.deviceToken(staff.merchantId)
+  await audit(db, staff.bindingId, userId, "pos.mobile_credential.issued", session.id, { square_location_id: squareLocationId, expires_at: token.expiresAt })
+  return { access_token: token.accessToken, location_id: squareLocationId, expires_at: token.expiresAt }
 }
 
 /** Staff context for a row (checkout, cart, register session) the user names by id. */

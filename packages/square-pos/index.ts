@@ -3,9 +3,9 @@
 // the checkout (@acme/commerce/square-pos) from Square's record of the payment.
 // The platform half is a separate entry, `@acme/square-pos/device`, so server
 // code and Node tests load no native module.
-export { createSquarePos, resultFromCheckout, type SquarePos, type SquarePosOptions } from './src/take-payment.ts';
+export { createSquarePos, resultFromCheckout, type DeviceSignIn, type SquarePos, type SquarePosOptions } from './src/take-payment.ts';
 export { combineCapabilities, serverCapability } from './src/capabilities.ts';
-export { createMedusaPosClient, parseCapabilities, parseCheckout, PosClientError, type FetchLike } from './src/medusa-client.ts';
+export { createMedusaPosClient, parseCapabilities, parseCheckout, parseMobileCredential, PosClientError, type FetchLike } from './src/medusa-client.ts';
 export { reasonMessage } from './src/reasons.ts';
 export type {
   Capability,

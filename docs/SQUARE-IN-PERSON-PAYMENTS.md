@@ -10,7 +10,7 @@ Test results and their labels (mocked, real Postgres, Square Sandbox, hardware) 
 |---|---|---|
 | `terminal` | A paired Square Terminal; the server sends a Terminal checkout (`terminal` tender) | Works against Square's Sandbox Terminal test devices. No physical Terminal tested. |
 | `web_card` | Square's card fields in the browser; the server charges the one-time token (`card` tender) | Works against Square Sandbox test nonces through the POS checkout. |
-| `reader` | Square Reader or Stand through the Mobile Payments SDK (`mobile_payments_sdk` tender) | Module compiles for iOS and Android. Reported **unsupported** at run time: `device_credential_not_issued` (see below). |
+| `reader` | Square Reader or Stand through the Mobile Payments SDK (`mobile_payments_sdk` tender) | Module compiles for iOS and Android. Signs in when the register opens, with a 24-hour device token (see below). Physical readers do not work in Sandbox, and no reader or phone has been tested. |
 | `tap_to_pay` | Tap to Pay on iPhone or Android through the Mobile Payments SDK | Same as `reader`, plus the device checks in the table further down. |
 
 A sale is paid only when the server says so. `takePayment` returns `paid` only for a checkout the server moved to `paid` or `completed`, which happens after it read the order and payment back from Square. A Terminal webhook, a checkout status or the SDK's success callback never settles a sale by itself.
@@ -43,11 +43,17 @@ The application id is public (Square's browser and mobile SDKs are initialized w
 
 Square supports production payments for sellers in the US, Canada, the UK and Australia, and every Square Reader and Square Stand model. Sources: https://developer.squareup.com/docs/mobile-payments-sdk, https://developer.squareup.com/docs/mobile-payments-sdk/ios, https://developer.squareup.com/docs/mobile-payments-sdk/ios/tap-to-pay, https://developer.squareup.com/docs/mobile-payments-sdk/android, https://developer.squareup.com/docs/mobile-payments-sdk/android/tap-to-pay, https://github.com/square/mobile-payments-sdk-ios (podspecs at tags 2.6.0 and 2.7.0), https://github.com/square/mobile-payments-sdk-android.
 
-### Why readers and Tap to Pay report unsupported
+### How a staff device signs in
 
-The SDK signs in with the merchant's OAuth access token and a location id (`authorize(withAccessToken:locationID:)` on iOS, `authorize(accessToken, locationId)` on Android). Square offers no exchange that gives a device anything narrower: `POST /mobile/authorization-code` belongs to the retired Reader SDK. This server keeps merchant tokens off devices, so the `@acme/square-pos` Medusa client answers `issueMobileCredential` with `device_credential_not_issued`, and `takePayment` stops before the SDK or a checkout is touched.
+The SDK signs in with an OAuth access token and a location id (`authorize(withAccessToken:locationID:)` on iOS, `authorize(accessToken, locationId)` on Android); the Reader SDK's `POST /mobile/authorization-code` is retired. The device never gets the merchant's full-scope token or the refresh token.
 
-Turning this on is an owner decision with a security cost. One option is a separate OAuth grant limited to `MERCHANT_PROFILE_READ`, `PAYMENTS_WRITE` and `PAYMENTS_WRITE_IN_PERSON`, issued only to signed-in staff devices through an authenticated route. Everything after the credential is in place: the module, its device checks, and the `mobile_payments_sdk` tender with `verify`.
+1. When the register opens, `pos.openRegister(squareLocationId)` calls `POST /admin/square-pos/devices/mobile-credential`. Medusa answers only a `cashier` or `manager` at that location with a register session open there (another organization's location is 404, no open register is 409 `register_closed`), with `Cache-Control: no-store`.
+2. Medusa asks Payload's Square host (`POST /payload-api/square/device-token`, the same `SQUARE_SERVICE_SECRET` bearer as the access-token route). The host refuses unless the stored grant holds `MERCHANT_PROFILE_READ`, `PAYMENTS_WRITE` and `PAYMENTS_WRITE_IN_PERSON`, then calls ObtainToken with `grant_type: refresh_token`, `short_lived: true` and those three `scopes` (https://developer.squareup.com/reference/square/o-auth-api/obtain-token). Square returns a token that expires in 24 hours and holds the intersection of the requested and granted scopes; the host checks both with the token status call before answering.
+3. The facade hands the token to the SDK and keeps only the location and expiry. `closeRegister()`, `signOut()` and the expiry time each sign the SDK out.
+
+Minting leaves the server's grant alone. With the code flow the refresh token is multi-use and comes back unchanged, and one refresh token can back several active access tokens (https://developer.squareup.com/docs/oauth-api/overview), so the stored token and refresh token stay valid. Neither Medusa nor Payload logs, caches or stores the device token; the audit row `pos.mobile_credential.issued` records the register session and expiry only.
+
+The merchant must have approved `PAYMENTS_WRITE_IN_PERSON` (add it to `SQUARE_ALLOWED_SCOPES` and reconnect); until then the route answers 409 `missing_permission` and the `payments_mobile_sdk` capability reports `missing_scopes`.
 
 ## Web Payments SDK
 
@@ -60,6 +66,7 @@ import { createMedusaPosClient, createSquarePos } from '@acme/square-pos';
 import { createDevice } from '@acme/square-pos/device';
 
 const pos = createSquarePos({ client: createMedusaPosClient({ baseUrl, headers }), device: createDevice() });
+await pos.openRegister(squareLocationId); // readers and Tap to Pay: signs the SDK in; pos.closeRegister() and pos.signOut() sign it out
 const report = await pos.capabilities(squareLocationId); // per method: available, or unsupported with a reason and staff copy
 const result = await pos.takePayment({ cartId, squareLocationId, method: 'terminal', deviceId, idempotencyKey });
 // result.status: 'paid' | 'pending' | 'canceled' | 'declined' | 'unsupported' | 'error'

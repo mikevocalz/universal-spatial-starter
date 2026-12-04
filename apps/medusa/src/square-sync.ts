@@ -56,6 +56,12 @@ export type TokenBroker = {
   token(merchantId: string, scopes: readonly string[]): Promise<string>
   /** Scopes the merchant granted, as Payload's host reported them. */
   grantedScopes(merchantId: string): Promise<string[]>
+  /**
+   * A 24-hour token holding only MERCHANT_PROFILE_READ, PAYMENTS_WRITE and
+   * PAYMENTS_WRITE_IN_PERSON, for one staff device's Mobile Payments SDK
+   * (Payload's /payload-api/square/device-token). Never cached, logged or stored.
+   */
+  deviceToken(merchantId: string): Promise<{ accessToken: string; expiresAt: string }>
 }
 
 /** Turns a merchant id into its organization (active binding) and asks Payload for the token. */
@@ -94,12 +100,35 @@ export function createTokenBroker(db: SyncDb, config: SquareTokenRouteConfig, fe
     cache.set(key, value)
     return value
   }
+  const deviceURL = new URL("/payload-api/square/device-token", config.url).href
   return {
     async token(merchantId, scopes) {
       return (await grant(merchantId, scopes)).accessToken
     },
     async grantedScopes(merchantId) {
       return (await grant(merchantId, [])).scopes
+    },
+    async deviceToken(merchantId) {
+      const [binding] = await db.query<{ organization_id: string }>(
+        `SELECT organization_id FROM square_binding WHERE merchant_id = $1 AND state = 'active' AND deleted_at IS NULL`,
+        [merchantId]
+      )
+      if (!binding) throw new SquareAccessError("not_connected")
+      const response = await fetchImpl(deviceURL, {
+        method: "POST",
+        headers: { authorization: `Bearer ${config.secret}`, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ organizationId: binding.organization_id, merchantId }),
+        redirect: "error",
+        signal: AbortSignal.timeout(15_000),
+      })
+      // 403: the grant is inactive, belongs to another merchant or lacks a device scope.
+      if (response.status === 403) throw new SquareAccessError("missing_permission")
+      if (!response.ok) throw new SquareAccessError("unavailable")
+      const body = (await response.json()) as { accessToken?: unknown; merchantId?: unknown; expiresAt?: unknown }
+      if (typeof body.accessToken !== "string" || body.merchantId !== merchantId || typeof body.expiresAt !== "string" || !(Date.parse(body.expiresAt) > now())) {
+        throw new SquareAccessError("unavailable")
+      }
+      return { accessToken: body.accessToken, expiresAt: body.expiresAt }
     },
   }
 }
@@ -139,7 +168,7 @@ const CAPABILITY_SCOPES: Record<SquareCapabilityName, string[]> = {
   payments_card: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
   payments_cash: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
   payments_terminal: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "DEVICES_READ", "DEVICE_CREDENTIAL_MANAGEMENT"],
-  payments_mobile_sdk: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
+  payments_mobile_sdk: ["MERCHANT_PROFILE_READ", "ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "PAYMENTS_WRITE_IN_PERSON"],
   payments_gift_card: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "GIFTCARDS_READ"],
   split_tender: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
   refunds: ["PAYMENTS_READ", "PAYMENTS_WRITE"],

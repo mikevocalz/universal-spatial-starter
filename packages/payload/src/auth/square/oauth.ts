@@ -146,7 +146,24 @@ export async function refreshSquareToken(config: SquareOAuthConfig, refreshToken
   });
   return { ...token, refresh_token: token.refresh_token ?? refreshToken };
 }
-export async function inspectSquareToken(config: SquareOAuthConfig, token: SquareToken, request: typeof fetch = fetch) {
+/** Scopes a staff device's Mobile Payments SDK needs: location lookup and in-person card payments
+ * (https://developer.squareup.com/docs/mobile-payments-sdk/ios/configure-authorize). */
+export const squareDeviceScopes = ['MERCHANT_PROFILE_READ', 'PAYMENTS_WRITE', 'PAYMENTS_WRITE_IN_PERSON'] as const;
+/** A 24-hour access token holding only `scopes`, minted from the grant's refresh token (ObtainToken with
+ * `short_lived: true` and `scopes`: https://developer.squareup.com/reference/square/o-auth-api/obtain-token).
+ * In the code flow the refresh token is multi-use and comes back unchanged, and one refresh token can back
+ * several active access tokens (https://developer.squareup.com/docs/oauth-api/overview), so the stored grant
+ * is untouched. Square still echoes the refresh token; it is dropped here and never returned. */
+export async function mintShortLivedSquareToken(config: SquareOAuthConfig, refreshToken: string, scopes: readonly string[], request: typeof fetch = fetch) {
+  const token = await squareJSON(config, '/oauth2/token', refreshSchema, {
+    method: 'POST', request, body: {
+      client_id: config.clientId, client_secret: config.clientSecret,
+      refresh_token: refreshToken, grant_type: 'refresh_token', short_lived: true, scopes: [...scopes],
+    },
+  });
+  return { access_token: token.access_token, merchant_id: token.merchant_id, expires_at: token.expires_at };
+}
+export async function inspectSquareToken(config: SquareOAuthConfig, token: Pick<SquareToken, 'access_token' | 'merchant_id'>, request: typeof fetch = fetch) {
   const result = await squareJSON(config, '/oauth2/token/status', introspectionSchema, {
     method: 'POST', request, authorization: 'Bearer ' + token.access_token,
   });

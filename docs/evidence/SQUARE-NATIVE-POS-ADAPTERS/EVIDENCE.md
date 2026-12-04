@@ -40,6 +40,6 @@ iOS 2.7.0 (2026-10-23) needs iOS 17.1; 2.6.0 needs 16.0 (podspecs at both tags i
 
 ## Open
 
-- Readers and Tap to Pay stay `unsupported` (`device_credential_not_issued`) until the owner decides how a device gets a Square credential; see the page above.
+- Readers and Tap to Pay sign in when the register opens, with a 24-hour token scoped to `MERCHANT_PROFILE_READ`, `PAYMENTS_WRITE` and `PAYMENTS_WRITE_IN_PERSON`; see the page above. The Square Sandbox check of that token (`packages/payload/src/square-host/device-token.sandbox.test.ts`) waits on a Sandbox seller connected through OAuth.
 - No hardware run: a paired Square Terminal, a Square Reader, an iPhone with the Tap to Pay entitlement, an NFC Android phone.
 - The full app (`xcodebuild` of the app scheme, `assembleMobileDebug`) was not built on this branch; only the module targets with all their dependencies.

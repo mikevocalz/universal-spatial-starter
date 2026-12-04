@@ -14,11 +14,27 @@ export type SquarePosOptions = {
   /** Injected for tests. */
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   now?: () => number;
+  /** Runs `run` after `ms`; returns a cancel. Injected for tests. Default setTimeout. */
+  schedule?: (ms: number, run: () => void) => () => void;
 };
+
+/** What opening the register did to the Mobile Payments SDK on this device. */
+export type DeviceSignIn = { status: 'signed_in'; squareLocationId: string; expiresAt: string } | { status: 'unsupported'; reason: string; message: string };
 
 export interface SquarePos {
   capabilities(squareLocationId: string): Promise<CapabilityReport>;
   takePayment(request: TakePaymentRequest): Promise<TakePaymentResult>;
+  /**
+   * Call once the register is open at the location: asks the server for the
+   * device credential and signs the Mobile Payments SDK in with it. The token
+   * is handed to the SDK and kept nowhere else. Terminal and card-form
+   * payments do not need this.
+   */
+  openRegister(squareLocationId: string): Promise<DeviceSignIn>;
+  /** Signs the SDK out. Call when the register closes. */
+  closeRegister(): Promise<void>;
+  /** Signs the SDK out. Call when the staff member signs out. */
+  signOut(): Promise<void>;
 }
 
 const defaultSleep = (ms: number, signal?: AbortSignal) =>
@@ -67,6 +83,35 @@ export function createSquarePos(options: SquarePosOptions): SquarePos {
   const now = options.now ?? Date.now;
   const pollIntervalMs = options.pollIntervalMs ?? 2_000;
   const terminalWaitMs = options.terminalWaitMs ?? 6 * 60_000;
+  const schedule =
+    options.schedule ??
+    ((ms: number, run: () => void) => {
+      const timer = setTimeout(run, ms);
+      return () => clearTimeout(timer);
+    });
+
+  // The SDK's sign-in: which location and until when. The token itself is not kept.
+  let signedIn: { squareLocationId: string; expiresAt: number; cancelExpiry: () => void } | null = null;
+
+  async function signOutDevice() {
+    signedIn?.cancelExpiry();
+    signedIn = null;
+    await device.deauthorize();
+  }
+
+  async function openRegister(squareLocationId: string): Promise<DeviceSignIn> {
+    // Drop any earlier sign-in first, including one the SDK kept from a previous run.
+    await signOutDevice();
+    const credential = await client.issueMobileCredential(squareLocationId);
+    if (credential.status !== 'issued') return credential;
+    const expiresAt = Date.parse(credential.expiresAt);
+    await device.authorize({ accessToken: credential.accessToken, locationId: credential.locationId });
+    const cancelExpiry = schedule(Math.max(0, expiresAt - now()), () => {
+      void signOutDevice();
+    });
+    signedIn = { squareLocationId, expiresAt, cancelExpiry };
+    return { status: 'signed_in', squareLocationId, expiresAt: credential.expiresAt };
+  }
 
   async function capabilities(squareLocationId: string): Promise<CapabilityReport> {
     const [server, local] = await Promise.all([client.capabilities(squareLocationId), device.capabilities()]);
@@ -102,9 +147,13 @@ export function createSquarePos(options: SquarePosOptions): SquarePos {
   }
 
   async function mobile(request: TakePaymentRequest, method: 'reader' | 'tap_to_pay'): Promise<TakePaymentResult> {
-    const credential = await client.issueMobileCredential(request.squareLocationId);
-    if (credential.status !== 'issued') return { status: 'unsupported', method, reason: credential.reason, message: credential.message };
-    await device.authorize({ accessToken: credential.accessToken, locationId: credential.locationId });
+    if (!signedIn || signedIn.squareLocationId !== request.squareLocationId) {
+      return { status: 'unsupported', method, reason: 'register_closed', message: reasonMessage('register_closed') };
+    }
+    if (signedIn.expiresAt <= now()) {
+      await signOutDevice();
+      return { status: 'unsupported', method, reason: 'device_credential_expired', message: reasonMessage('device_credential_expired') };
+    }
     const checkout = await checkoutFor(request, { type: 'mobile_payments_sdk' });
     if (checkout.status !== 'awaiting_payment' || !checkout.square_order_id) return resultFromCheckout(checkout, method);
     const outcome = await device.collectCard({
@@ -157,5 +206,5 @@ export function createSquarePos(options: SquarePosOptions): SquarePos {
     }
   }
 
-  return { capabilities, takePayment };
+  return { capabilities, takePayment, openRegister, closeRegister: signOutDevice, signOut: signOutDevice };
 }

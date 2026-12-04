@@ -15,6 +15,7 @@ export function createWebDevice(): DeviceSide {
       };
     },
     authorize: notHere,
+    deauthorize: () => Promise.resolve(),
     collectCard: notHere,
   };
 }

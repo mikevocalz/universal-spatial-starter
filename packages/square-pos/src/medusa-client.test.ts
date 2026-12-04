@@ -60,10 +60,27 @@ describe('Medusa Square POS client', () => {
     await assert.rejects(client.verifyCheckout('a'), (e: unknown) => e instanceof PosClientError && e.reason === 'request_failed');
   });
 
-  it('never issues a device credential', async () => {
-    const client = createMedusaPosClient({ baseUrl: 'https://commerce.example.test', headers: {}, fetch: async () => Promise.reject(new Error('no call expected')) });
-    const credential = await client.issueMobileCredential('L1');
-    assert.equal(credential.status === 'unsupported' && credential.reason, 'device_credential_not_issued');
+  it('asks for the device credential for one location and passes refusals back as reasons', async () => {
+    const expiresAt = new Date(Date.now() + 86_400_000).toISOString();
+    const { requests, fetch } = recorder([
+      { status: 200, body: { access_token: 'device-token', location_id: 'L1', expires_at: expiresAt } },
+      { status: 409, body: { type: 'conflict', code: 'register_closed', message: 'x' } },
+      { status: 403, body: { type: 'not_allowed', code: 'forbidden', message: 'x' } },
+      { status: 200, body: { access_token: 'device-token', location_id: 'L2', expires_at: expiresAt } },
+      { status: 200, body: { access_token: 'device-token', location_id: 'L1', expires_at: new Date(Date.now() - 1000).toISOString() } },
+    ]);
+    const client = createMedusaPosClient({ baseUrl: 'https://commerce.example.test', headers: {}, fetch });
+    assert.deepEqual(await client.issueMobileCredential('L1'), { status: 'issued', accessToken: 'device-token', locationId: 'L1', expiresAt });
+    assert.equal(requests[0]?.url, 'https://commerce.example.test/admin/square-pos/devices/mobile-credential');
+    assert.equal(requests[0]?.method, 'POST');
+    assert.deepEqual(JSON.parse(requests[0]?.body ?? ''), { square_location_id: 'L1' });
+    const closed = await client.issueMobileCredential('L1');
+    assert.equal(closed.status === 'unsupported' && closed.reason, 'register_closed');
+    const forbidden = await client.issueMobileCredential('L1');
+    assert.equal(forbidden.status === 'unsupported' && forbidden.reason, 'forbidden');
+    // Another location's or an expired credential is never handed to the SDK.
+    await assert.rejects(client.issueMobileCredential('L1'), PosClientError);
+    await assert.rejects(client.issueMobileCredential('L1'), PosClientError);
   });
 
   it('rejects responses without the fields it branches on', () => {
