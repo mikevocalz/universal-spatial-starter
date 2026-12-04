@@ -33,9 +33,11 @@
     "@medusajs/ui": "catalog:",
     "@medusajs/workflow-engine-redis": "catalog:",
     "cron-parser": "catalog:",
+    "expo-server-sdk": "catalog:",
     "jose": "catalog:",
     "pg": "catalog:",
     "pg-boss": "catalog:",
+    "resend": "catalog:",
     "stripe": "catalog:"
   },
   "devDependencies": {

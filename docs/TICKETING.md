@@ -68,7 +68,7 @@ Every ticketing row carries `business_id`, the Payload organization id the Squar
 
 ## Delivery
 
-Main has no transactional email path in Medusa. Deliveries wait in `ticketing_delivery` until a sender is registered in the container under `TICKET_DELIVERY_SENDER` (`src/modules/ticketing/delivery.ts`); the `dispatch-ticket-deliveries` job then sends each one with its QR payloads, retrying up to eight times. The transactional messaging work registers that sender.
+Issued tickets are emailed through Resend. `src/modules/ticket-delivery-email` registers the sender under `TICKET_DELIVERY_SENDER` (`src/modules/ticketing/delivery.ts`) when `RESEND_API_KEY` and `BUSINESS_NOTIFICATION_EMAIL_FROM` are set; the `dispatch-ticket-deliveries` job then sends one email per sale listing each ticket and its signed code, retrying up to eight times, with the delivery id as the Resend idempotency key. Without those settings deliveries wait in `ticketing_delivery` and the job reports how many are waiting.
 
 ## Seed: the ATELIER showroom
 
@@ -97,6 +97,6 @@ A sale of comps only (total 0) takes no payment: the hold is confirmed and the o
 
 - Customer event discovery and booking screens on the storefront.
 - Admin and register screens (Events & Ticketing, the box-office register, the door scanner): the Square POS admin UI work, against the contract.
-- The delivery sender (transactional messaging).
+- A QR image in the ticket email: the email carries the signed code as text.
 
 [Back to the docs index](README.md)

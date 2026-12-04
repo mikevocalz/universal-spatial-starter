@@ -6,10 +6,9 @@
 // message (QR payloads are re-signed from the credential rows, never stored)
 // and gives it to a TicketDeliverySender.
 //
-// Main has no transactional email path in Medusa yet. The messaging work
-// (business-notifications outbox) registers a sender under
-// TICKET_DELIVERY_SENDER; until it does, deliveries stay pending and the
-// dispatch job reports how many are waiting.
+// src/modules/ticket-delivery-email registers the Resend email sender under
+// TICKET_DELIVERY_SENDER when Resend is configured; without it, deliveries
+// stay pending and the dispatch job reports how many are waiting.
 import { signCredential, type CredentialKeys } from "./credentials"
 import { int, nullableText, text, type Sql, type SqlDatabase } from "./sql"
 

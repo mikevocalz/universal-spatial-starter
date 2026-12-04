@@ -74,6 +74,13 @@ export default defineMiddlewares({
     // The Square sync webhook's signature covers the exact bytes (src/api/hooks/square-sync).
     { matcher: "/hooks/square-sync", method: ["POST"], bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
     {
+      // Transactional notification choices and SMS consent
+      // (src/api/store/identity/notification-preferences/route.ts).
+      matcher: "/store/identity/notification-preferences",
+      method: ["GET", "POST"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],
       middlewares: [authenticate("customer", ["bearer"])],
