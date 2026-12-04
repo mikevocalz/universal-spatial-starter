@@ -3,14 +3,16 @@ import { useEffect } from 'react';
 import { Link } from 'solito/link';
 import { analytics } from '@acme/analytics/client';
 import { productImage, swatchImage } from '@acme/assets/images';
-import { Photo } from '@acme/ui/Photo';
+import { FixedPhoto as Photo } from '@acme/ui/FixedPhoto';
 import { H1, Main, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import type { Product } from '../../../storefront/catalog';
 import { formatDimensions } from '../../../storefront/dimensions';
 import { productCopy } from '../../../storefront/copy/product';
-import { Price, directionLinks } from '../../../storefront/parts';
+import { Price } from '../../../storefront/parts';
+import { directionLinks } from '../../../storefront/direction-links';
 import { useProductChoice } from './choice';
-import { Masthead, action, type, wide } from './index-parts';
+import { Masthead } from './index-parts';
+import { action, type, wide } from './index-style';
 import { LINK_TEXT } from '@acme/ui/control-look';
 
 export function IndexProduct({ product, base }: { product: Product; base: string }) {

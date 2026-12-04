@@ -16,10 +16,20 @@ Universal Spatial Starter is a working pnpm + Turborepo monorepo: an Expo app (p
 2. Apply [Margelo's API Design skill](https://github.com/margelo/react-native-skills/tree/main/skills/api-design): sketch TypeScript contracts; write success/error/disposal examples; use discriminated unions; typed listeners and correct cleanup; separate preference from hard requirements.
 3. Verify current official API docs and the actual installed dependency versions. “Latest npm” means **latest compatible and tested stable** for Expo's native graph, not a blanket forced install.
 4. Keep UI components and their stories in shared packages. Navigation routes are thin. Avoid extra architecture files, unrelated generated prompts and markdown clutter in code directories.
-5. Apply the full skill set in [`docs/spec/prompts/SKILLS.md`](docs/spec/prompts/SKILLS.md): the standing toolkit (Margelo react-native-skills, Callstack agent-skills, WorldFlowAI everything-claude-code, no-ai-slop, Kinetrell docs, Mobbin per screen), the ordered per-screen UX/design sequence (user-research → design-handoff → design-system → ux-copy → accessibility-review → design-critique → code-review → frontend-design), the `engineering:*` bundle, the ReactVision `viroreact-*` XR pack, Expo / Vercel / Anthropic / Figma skills, and the project-local `uss-*` skills. Record every skill in the PR's skill ledger; mark unavailable ones honestly.
-6. Work from the roster in [`docs/spec/prompts/ROSTER.md`](docs/spec/prompts/ROSTER.md): state which Fellow-level lane you speak from; "Senior" and bare "Principal" are banned role words; oracles are the bar and the reading list, never the reviewers.
-7. Use subagents per [`docs/spec/prompts/SUBAGENTS.md`](docs/spec/prompts/SUBAGENTS.md): one lane, one agent, one evidence file; adversarial reviewers never sign their own work; a handoff missing a section is returned.
-8. Standards: no invented APIs (cite installed file + symbol); `tsc --noEmit` is a hard gate; "C++ is Nitro" with Nitrogen output committed first; Zustand is the only app-state authority (bare `useState`/`useReducer` banned for app state); no AI slop and the repo must not read as LLM-authored.
+5. Standards: no invented APIs (cite installed file + symbol); `tsc --noEmit` is a hard gate; "C++ is Nitro" with Nitrogen output committed first; Zustand is the only app-state authority (bare `useState`/`useReducer` banned for app state); write docs and comments in plain, specific language.
+
+## Branches and checks
+
+Branch from `main` and open the pull request against `main`. Before you open it, run from the repo root:
+
+```sh
+pnpm check        # turbo typecheck, lint and test, then verify:routes, verify:rive, verify:radius and verify:colour
+pnpm build:web    # Next.js production build
+```
+
+CI (`.github/workflows/ci.yml`) also runs `node tooling/verify-semantic-ui.mjs --strict`, `pnpm verify:nitro-pods`, `pnpm spatial:verify-android` after an Android prebuild, `pnpm turbo build typecheck lint`, the Medusa app's own `typecheck`, `lint`, `test` and `build`, and native bundle-size and PICO graph checks (`pnpm verify:pico-graph`). Run the ones your change touches. Several tests need Postgres; [Testing](docs/TESTING.md) has the setup.
+
+A pull request carries one change, its tests, and the docs that change with it (`docs/COMPONENTS.md` for a kit component, `docs/design/CONTRAST.md` for a new colour pair). Fill in the template below; say which checks you ran and on what, and name anything you could not verify.
 
 ## Pull request description template
 
@@ -34,8 +44,6 @@ Universal Spatial Starter is a working pnpm + Turborepo monorepo: an Expo app (p
 ### Performance and accessibility effects
 ### Migration / deprecations / license notes
 ### Known blockers / intentionally unverified targets
-### Lanes (from docs/spec/prompts/ROSTER.md) and sign-off chain status
-### Skills ledger (docs/evidence/<PR>/SKILLS.md) and subagent run plan executed
 ```
 
 ## Non-negotiable engineering expectations

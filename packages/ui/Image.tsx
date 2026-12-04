@@ -1,6 +1,5 @@
 'use client';
 import type { ComponentProps } from 'react';
-import { tv } from 'tailwind-variants';
 import { Platform, useColorScheme } from 'react-native';
 import { SolitoImage } from 'solito/image';
 import { View } from './tw';
@@ -17,17 +16,12 @@ type SolitoImageProps = ComponentProps<typeof SolitoImage>;
  * both fit inside the box the caller sizes, so the image never spills into
  * the layout around it.
  */
-const frame = /*#__PURE__*/ tv({
-  slots: {
-    root: 'relative',
-    plate: 'absolute bottom-0 left-1.5 right-0 top-1.5',
-    face: 'absolute bottom-1.5 left-0 right-1.5 top-0 overflow-hidden border-2 bg-ink-900',
-  },
-  variants: {
-    // Plate and face sit side by side, offset, not nested: both take the media radius.
-    rounded: { true: { plate: 'rounded-media', face: 'rounded-media' } },
-  },
-});
+// Plain class strings rather than tailwind-variants: Image sits on routes
+// whose first-load JS has no other use for that runtime.
+const FRAME = {
+  plate: 'absolute bottom-0 left-1.5 right-0 top-1.5',
+  face: 'absolute bottom-1.5 left-0 right-1.5 top-0 overflow-hidden border-2 bg-ink-900',
+} as const;
 
 export interface ImageProps extends Omit<SolitoImageProps, 'fill'> {
   /** Tailwind classes for the wrapper (size the image here when using fill). */
@@ -117,16 +111,17 @@ export function Image({ className, fill, width, height, framed = false, preset, 
 
   const coloured = tone ?? preset;
   const t = coloured ? TONE_CLASSES[resolveControlTone(tone, preset)] : undefined;
-  const s = frame({ rounded });
+  // Plate and face sit side by side, offset, not nested: both take the media radius.
+  const corner = rounded ? ' rounded-media' : '';
 
   return (
     <View
-      className={s.root({ className })}
+      className={`relative ${className ?? ''}`}
       // Computed geometry: a fixed-size image keeps its width/height and adds the plate offset.
       style={sized ? { width: Number(width) + DEPTH, height: Number(height) + DEPTH } : undefined}
     >
-      <View aria-hidden className={s.plate({ className: t ? t.plate : 'bg-ink-800' })} />
-      <View className={s.face({ className: t ? t.border : 'border-ink-950' })}><SolitoImage fill contentFit="cover" {...props} /></View>
+      <View aria-hidden className={`${FRAME.plate}${corner} ${t ? t.plate : 'bg-ink-800'}`} />
+      <View className={`${FRAME.face}${corner} ${t ? t.border : 'border-ink-950'}`}><SolitoImage fill contentFit="cover" {...props} /></View>
     </View>
   );
 }

@@ -8,8 +8,8 @@
  * on web, native views with correct accessibility roles on native. Interactive
  * controls (Pressable, TextInput) come from the primitives dom fork: real
  * <button>/<input> elements on web, the platform's Pressable/TextInput on
- * native. The ONLY react-native value import left is ScrollView (behavioral,
- * no HTML counterpart — renders an overflow <div> on web).
+ * native. The behavioral ScrollView lives in its own leaf; this entry still
+ * re-exports it for existing consumers.
  *
  * Wrappers go through the forked css() shim rather than calling the styling
  * library directly: on native that is Uniwind's withUniwind HOC, on web it is
@@ -19,7 +19,6 @@
 import './rn-globals-shim';
 import React from 'react';
 import type { Role } from 'react-native';
-import { ScrollView as RNScrollView } from 'react-native';
 import { css, type CN } from './html/css';
 import { ButtonBase, InputBase } from './html/dom';
 import { withBodyFace } from './html/body-font';
@@ -65,13 +64,6 @@ export const Pressable = /*#__PURE__*/ css(ButtonBase, 'Pressable');
 // Real <input> on web; the platform's TextInput on native.
 export const TextInput = /*#__PURE__*/ css(InputBase, 'TextInput');
 
-// Behavioral, not semantic — RNW renders an overflow <div>.
-export const ScrollView = /*#__PURE__*/ css(RNScrollView, 'ScrollView', {
-  contentContainerClassName: 'contentContainerStyle',
-}) as React.FC<
-  React.ComponentProps<typeof RNScrollView> & CN & { contentContainerClassName?: string }
->;
-
 // ---- semantic landmarks (@expo/html-elements) --------------------------------
 // Real HTML landmarks on web, correct accessibility roles on native.
 
@@ -91,3 +83,6 @@ const PWithRole = (props: React.ComponentProps<typeof EP>) => (
   <EP role={'paragraph' as Role} {...props} />
 );
 export const P = withBodyText(/*#__PURE__*/ css(PWithRole, 'P'), 'CSS(P)');
+
+// Public compatibility with the original UI kit subpath.
+export { ScrollView } from './scroll-view';

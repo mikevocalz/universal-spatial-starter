@@ -81,6 +81,6 @@ Every process sweeps expired rows every 5 minutes, one at a time across processe
 | Symptom | Check | Fix |
 | --- | --- | --- |
 | Events pile up in `created` | Is a `worker` (or `shared`) process running? | Start one. Nothing is lost while none runs. |
-| An event keeps failing | `medusa-events-failed`, its `output.failedSubscribers` | Fix the subscriber, then move the job back with pg-boss `redrive('medusa-events-failed')` (follow-up F4 in NOREDIS/DECISIONS.md adds a command). |
+| An event keeps failing | `medusa-events-failed`, its `output.failedSubscribers` | Fix the subscriber, then move the job back with pg-boss `redrive('medusa-events-failed')` (no repo command wraps this yet). |
 | A cart cannot complete: "Failed to acquire lock" | `select * from locking where id = '<cart id>'` | An expired row is reclaimed on the next attempt (decision N5). A row with no expiry needs `delete from locking where id = '<cart id>'`. |
 | A workflow sits in `invoking` | `workflow_execution.state`, and its `medusa-workflows` job | Steps with a `timeout` compensate when it passes; steps with retries resume on any worker. |

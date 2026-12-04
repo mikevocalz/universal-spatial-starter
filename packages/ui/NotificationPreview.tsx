@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants/config';
+import { tv } from 'tailwind-variants/lite';
 import { hiddenA11y } from './a11y';
 import { Text, View } from './tw';
 import { TYPE_SCALE_TV } from './type-scale';

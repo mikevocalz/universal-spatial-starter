@@ -2,12 +2,12 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
-import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
 import { bagStore, restoreBag } from '../../storefront/bag';
 import { checkoutStore, restoreCheckout, useCheckout } from '../../storefront/checkout';
 import { checkoutCopy } from '../../storefront/copy/checkout';
-import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBlock, StateBlock, SummaryRow, TextAction, materialName } from './parts';
+import { CommercePage, LinesSkeleton, StateBlock } from './surface';
+import { ConfirmedOrder } from './confirmed-order';
 
 /**
  * After the order: its number, where the confirmation went, what was bought
@@ -19,6 +19,7 @@ import { ActionLink, Amount, CommercePage, LineThumbnail, LinesSkeleton, PanelBl
  */
 export function ConfirmationScreen() {
   const order = useCheckout((s) => s.order);
+  const receiptCartId = useCheckout((s) => s.receiptCartId);
   const busy = useCheckout((s) => s.busy);
   const error = useCheckout((s) => s.error);
   const ready = useInstanceStore(() => ({ done: false }));
@@ -53,35 +54,9 @@ export function ConfirmationScreen() {
       </CommercePage>
     );
   }
-  const c = order.currency_code;
   return (
     <CommercePage title={checkoutCopy.confirmedTitle}>
-      <PanelBlock id="confirmed" heading={checkoutCopy.confirmedHeading(order.display_id ?? order.id)} body={order.email ? checkoutCopy.confirmedBody(order.email) : undefined}>
-        <View role="list" aria-label={checkoutCopy.confirmedItems} className="gap-3 border-t border-border pt-4">
-          {(order.items ?? []).map((item) => (
-            <View role="listitem" key={item.id} className="flex-row items-center gap-3">
-              <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" size="sm" />
-              <Text className="min-w-0 flex-1 font-sans text-base text-text">
-                {item.product_title ?? item.title}
-                {item.variant_title ? `, ${materialName(item.variant_title)}` : ''} × {item.quantity}
-              </Text>
-              <Amount amount={item.total} currency={c} />
-            </View>
-          ))}
-        </View>
-        <View className="border-t border-border pt-3">
-          {order.discount_total ? <SummaryRow label={checkoutCopy.discount} amount={order.discount_total} currency={c} negative /> : null}
-          {typeof order.shipping_total === 'number' ? <SummaryRow label={checkoutCopy.delivery} amount={order.shipping_total} currency={c} /> : null}
-          {typeof order.tax_total === 'number' ? <SummaryRow label={checkoutCopy.tax} amount={order.tax_total} currency={c} /> : null}
-        </View>
-        <View className="border-t border-border pt-3">
-          <SummaryRow label={checkoutCopy.total} amount={order.total} currency={c} strong />
-        </View>
-      </PanelBlock>
-      <View className="flex-row flex-wrap items-center gap-6">
-        <ActionLink href={entryPath('orders')} label={checkoutCopy.confirmedOrders} />
-        <TextAction href={entryPath('shop')} label={checkoutCopy.confirmedShop} />
-      </View>
+      <ConfirmedOrder order={order} receiptCartId={receiptCartId} />
     </CommercePage>
   );
 }

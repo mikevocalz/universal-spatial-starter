@@ -3,10 +3,8 @@ import { adminOnlyFieldAccess, anyOf, hasRole, isAdmin, isDocumentOwner } from '
 import { mineEndpoint, toggleEndpoint } from '../wishlists/endpoints.ts';
 import { isProductId, itemsProblem, MAX_WISHLIST_ITEMS } from '../wishlists/rules.ts';
 
-// A signed-in customer's saved products, keyed by Medusa product id (ATELIER
-// Prompt 3, M5). The bag left Payload for Medusa carts
-// (docs/evidence/M2/DECISIONS.md, decision 3); wishlists stayed because
-// Medusa has none.
+// A signed-in customer's saved products, keyed by Medusa product id. The bag
+// left Payload for Medusa carts; wishlists stayed because Medusa has none.
 export const Wishlists: CollectionConfig = {
   slug: 'wishlists',
   admin: {

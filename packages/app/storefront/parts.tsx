@@ -1,13 +1,11 @@
 'use client';
 import { startTransition, useActionState, useEffect } from 'react';
 import { Link } from 'solito/link';
-import { IconButton } from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
+import { Text, View } from '@acme/ui/tw';
 import { useBagStore } from './bag-store.ts';
 import { pieceCount, useBagCount, useHydratedBag } from './bag-count.ts';
 import { bagCopy } from './copy/bag.ts';
 import { productCopy } from './copy/product.ts';
-import type { Product } from './catalog.ts';
 import { formatMoney, type Money } from './money.ts';
 import type { BagLineInput, BagQuote } from './quote.ts';
 
@@ -37,22 +35,6 @@ export function Price({ money, from, className }: { money: Money; from?: boolean
   );
 }
 
-export function QuantityStepper({ quantity, onChange, label }: { quantity: number; onChange: (next: number) => void; label: string }) {
-  return (
-    <View role="group" aria-label={`${bagCopy.quantityLabel}, ${label}`} className="flex-row items-center gap-1">
-      <IconButton
-        variant="outline"
-        aria-label={`${bagCopy.decrease}: ${label}`}
-        disabled={quantity <= 1}
-        onPress={() => onChange(quantity - 1)}
-        icon={<Text aria-hidden className="text-lg text-text">{'−'}</Text>}
-      />
-      <Text aria-live="polite" className="w-10 text-center font-sans tabular-nums lining-nums text-base text-text">{quantity}</Text>
-      <IconButton variant="outline" aria-label={`${bagCopy.increase}: ${label}`} onPress={() => onChange(quantity + 1)} icon={<Text aria-hidden className="text-lg text-text">+</Text>} />
-    </View>
-  );
-}
-
 /** The bag link every direction's header carries, with the live piece count. */
 export function BagLink({ href, className, labelClassName }: { href: string; className?: string; labelClassName?: string }) {
   const count = useBagCount();
@@ -66,14 +48,4 @@ export function BagLink({ href, className, labelClassName }: { href: string; cla
   );
 }
 
-export interface DirectionLinks {
-  home: string;
-  bag: string;
-  product: (slug: Product['slug']) => string;
-}
-
-export const directionLinks = (base: string): DirectionLinks => ({
-  home: base,
-  bag: `${base}/bag`,
-  product: (slug) => `${base}/products/${slug}`,
-});
+export { directionLinks, type DirectionLinks } from './direction-links';
