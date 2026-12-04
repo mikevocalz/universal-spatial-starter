@@ -1,30 +1,40 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Button, Card, Checkbox, Heading, LinkButton, ErrorMessage } from '@acme/ui';
+import { Badge, Banner, Button, Card, Checkbox, ErrorMessage, Heading, KeyValueList, LinkButton, LoadingSkeleton, Timestamp } from '@acme/ui';
 import { ConfirmDestructive } from '@acme/ui/ConfirmDestructive';
 import { View, Text } from '@acme/ui/tw';
-import { basicSquareScope, changeConnection, getOrganizations, getSnapshot, hasSquareGrant, initialSquareScopes, isSquareScopeLocked, startConnection, type SquareOrganizations, type SquareSnapshot } from './api';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
+import {
+  configProblems, createSquareSettingsApi, hasSquareGrant, initialSquareSettings, isSquareScopeLocked, RENEWAL_LABEL, renewalKind, scopeRows,
+  squareSettingsActions, STATUS_LABEL, type SelectionMemory, type SquareSnapshot,
+} from '@acme/payload/square/settings';
 
-const labels: Record<SquareSnapshot['status']['status'], string> = {
-  not_connected: 'Not connected', valid: 'Connected', expired: 'Expired', revoked: 'Revoked',
-  disconnected: 'Disconnected', unknown: 'Status unavailable', reauthorization_required: 'Reconnect required',
-};
-const basicScope = basicSquareScope;
 const storageKey = 'square-selected-business';
-function message(error: unknown) {
-  return error instanceof Error ? error.message : 'Square could not complete the request.';
-}
+const memory: SelectionMemory = {
+  read() {
+    try { return sessionStorage.getItem(storageKey) ?? ''; } catch { return ''; }
+  },
+  write(id) {
+    try { sessionStorage.setItem(storageKey, id); } catch { /* optional UI preference */ }
+  },
+};
+
+const STATUS_TONE: Record<SquareSnapshot['connection']['status'], 'success' | 'danger' | 'neutral' | 'info'> = {
+  valid: 'success', not_connected: 'neutral', disconnected: 'neutral', unknown: 'info',
+  expired: 'danger', revoked: 'danger', reauthorization_required: 'danger',
+};
 
 export function SquareAccountEntry() {
-  const [visible, setVisible] = useState(false);
+  const store = useInstanceStore(() => ({ visible: false }));
+  const visible = useStore(store, (s) => s.visible);
   useEffect(() => {
     const abort = new AbortController();
-    void getOrganizations(abort.signal).then((result) => {
-      if (!abort.signal.aborted) setVisible(result.organizations.length > 0);
+    void createSquareSettingsApi().organizations(abort.signal).then((result) => {
+      if (!abort.signal.aborted) store.setState({ visible: result.organizations.length > 0 });
     }).catch(() => {});
     return () => abort.abort();
-  }, []);
+  }, [store]);
   return visible ? (
     <View className="mx-auto w-full max-w-3xl gap-2 px-4 pb-6">
       <Card surface="page">
@@ -39,113 +49,135 @@ export function SquareAccountEntry() {
 export function SquareSettings() {
   const params = useSearchParams();
   const outcome = params.get('square');
-  const [access, setAccess] = useState<SquareOrganizations>();
-  const [selected, setSelected] = useState('');
-  const [snapshot, setSnapshot] = useState<{ id: string; value: SquareSnapshot }>();
-  const [scopes, setScopes] = useState<string[]>([basicScope]);
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  const [confirm, setConfirm] = useState(false);
-  const [revision, setRevision] = useState(0);
+  const store = useInstanceStore(initialSquareSettings);
+  const actions = useMemo(() => squareSettingsActions(store, createSquareSettingsApi(), memory), [store]);
+  const { access, selected, snapshot, scopes, error, busy, confirm } = useStore(store);
 
   useEffect(() => {
     const abort = new AbortController();
-    void getOrganizations(abort.signal).then((result) => {
-      if (abort.signal.aborted) return;
-      setAccess(result);
-      let previous = '';
-      try { previous = sessionStorage.getItem(storageKey) ?? ''; } catch { /* optional UI preference */ }
-      setSelected(result.organizations.some((org) => org.id === previous) ? previous : result.organizations[0]?.id ?? '');
-    }).catch((cause: unknown) => { if (!abort.signal.aborted) setError(message(cause)); });
+    void actions.load(abort.signal);
     return () => abort.abort();
-  }, []);
-  useEffect(() => {
-    if (!selected) return;
-    const abort = new AbortController();
-    void getSnapshot(selected, abort.signal).then((value) => {
-      if (abort.signal.aborted) return;
-      setSnapshot({ id: selected, value });
-      setScopes(initialSquareScopes(value.status));
-    }).catch((cause: unknown) => { if (!abort.signal.aborted) setError(message(cause)); });
-    return () => abort.abort();
-  }, [selected, revision]);
+  }, [actions]);
 
   const current = snapshot?.id === selected ? snapshot.value : undefined;
   const org = access?.organizations.find((item) => item.id === selected);
-  const allowed = access?.allowedScopes ?? [];
-  const connected = current?.status.status === 'valid';
-  const hasGrant = current !== undefined && hasSquareGrant(current.status);
+  const hasGrant = current !== undefined && hasSquareGrant(current.connection);
   const locked = busy || confirm || !current;
-  function choose(id: string) {
-    setError(undefined);
-    setSnapshot(undefined);
-    setSelected(id);
-    try { sessionStorage.setItem(storageKey, id); } catch { /* optional UI preference */ }
-  }
+  const renewal = current?.renewal;
+  const rows = scopeRows(access?.allowedScopes ?? [], current);
+  const problems = current ? configProblems(current.configuration) : [];
+  const at = (iso: string | null | undefined, label: string, key: string) => iso ? [{ key, label, value: <Timestamp at={new Date(iso)} format="both" /> }] : [];
+
   async function connect() {
-    if (!org || locked) return;
-    setBusy(true); setError(undefined);
-    try {
-      const destination = await startConnection(org.id, scopes.filter((scope) => allowed.includes(scope)));
-      window.location.assign(destination);
-    } catch (cause) { setError(message(cause)); setBusy(false); }
-  }
-  async function mutate(action: 'refresh' | 'disconnect') {
-    if (!org || busy) return;
-    setBusy(true); setError(undefined);
-    try {
-      await changeConnection(action, org.id);
-      setSnapshot(undefined);
-      setRevision((value) => value + 1);
-    } catch (cause) {
-      if (action === 'disconnect') throw cause;
-      setError(message(cause));
-    } finally { setBusy(false); }
+    const destination = await actions.connect();
+    if (destination) window.location.assign(destination);
   }
 
   return (
     <View className="mx-auto w-full max-w-3xl gap-5 p-4 md:p-8">
-      <Heading>Square merchant connection</Heading>
-      <Text className="text-text-muted">Sandbox only. Connect an authorized business, not your personal login. Payment and merchant access tokens stay on the server.</Text>
+      <View className="gap-1">
+        <Heading>Square</Heading>
+        <Text className="text-text-muted">Sandbox only. Connect a business you manage, not your personal login. Access tokens stay on the server.</Text>
+      </View>
       <LinkButton title="Back to account" href="/account" />
-      {outcome === 'connected' ? <Text accessibilityLiveRegion="polite">Square authorization returned successfully. Check the connection below.</Text> : null}
-      {outcome === 'denied' || outcome === 'failed' ? <Text accessibilityLiveRegion="polite">Authorization was not completed. You can try again.</Text> : null}
+      {outcome === 'connected' ? <Banner tone="success" title="Square authorization returned" description="Check the connection below." /> : null}
+      {outcome === 'denied' || outcome === 'failed' ? <Banner tone="danger" title="Authorization was not completed" description="Nothing changed. You can try again." /> : null}
       <ErrorMessage message={error} />
-      {!access && !error ? <Text accessibilityLiveRegion="polite">Checking business permissions…</Text> : null}
-      {access && !access.organizations.length ? <Text>No businesses are assigned to you for Square management. Contact your business administrator.</Text> : null}
+      {!access && !error ? <View accessibilityLabel="Checking business permissions"><LoadingSkeleton variant="card" count={2} /></View> : null}
+      {access && !access.organizations.length ? (
+        <Banner tone="neutral" title="No business to manage" description="Square is managed by a business owner or admin. Ask your business administrator to add you." />
+      ) : null}
       {org ? <>
+        {access && access.organizations.length > 1 ? (
+          <Card surface="page">
+            <Heading level={2} size="title">Business</Heading>
+            <View className="flex-row flex-wrap gap-2">
+              {access.organizations.map((item) => (
+                <Button key={item.id} title={item.name} variant={selected === item.id ? 'solid' : 'outline'}
+                  disabled={busy || confirm || selected === item.id} onPress={() => void actions.choose(item.id)} />
+              ))}
+            </View>
+          </Card>
+        ) : null}
+
         <Card surface="page">
-          <Heading level={2} size="title">Business</Heading>
-          <View className="gap-2">
-            {access?.organizations.map((item) => <Button key={item.id} title={item.name + (selected === item.id ? ' (selected)' : '')} variant="outline" disabled={busy || confirm || selected === item.id} onPress={() => choose(item.id)} />)}
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <Heading level={2} size="title">Connection</Heading>
+            {current ? <Badge label={STATUS_LABEL[current.connection.status]} tone={STATUS_TONE[current.connection.status]} /> : null}
+          </View>
+          {!current ? <View accessibilityLabel="Checking connection"><LoadingSkeleton variant="line" count={3} /></View> : (
+            <KeyValueList items={[
+              { key: 'business', label: 'Business', value: current.merchant?.businessName ?? org.name },
+              ...(current.connection.merchantId ? [{ key: 'merchant', label: 'Square merchant ID', value: <Text selectable>{current.connection.merchantId}</Text> }] : []),
+              { key: 'renewal', label: 'Token renewal', value: RENEWAL_LABEL[renewalKind(current)] },
+              ...at(current.connection.expiresAt, 'Token expires', 'expires'),
+              ...at(renewal?.lastRenewedAt, 'Last renewed', 'renewed'),
+              ...at(renewal?.nextDueAt, 'Next renewal due', 'due'),
+              ...at(renewal?.lastFailureAt, 'Last renewal failure', 'failure'),
+              ...at(current.checkedAt, 'Checked', 'checked'),
+            ]} />
+          )}
+          {current?.detailsUnavailable ? <Text className="text-text-muted">Square did not return the merchant details. Check the connection to try again.</Text> : null}
+          <View className="flex-row flex-wrap gap-3">
+            <Button title="Check connection" variant="outline" disabled={busy || confirm} onPress={() => void actions.check()} />
+            {hasGrant ? <Button title="Renew now" variant="outline" disabled={locked} onPress={() => void actions.renew()} /> : null}
           </View>
         </Card>
+
+        {current?.locations ? (
+          <Card surface="page">
+            <Heading level={2} size="title">Locations</Heading>
+            {current.locations.length ? (
+              <KeyValueList columns={1} items={current.locations.map((location) => ({
+                key: location.id,
+                label: location.name ?? 'Unnamed location',
+                value: <Text selectable>{[location.id, location.status].filter(Boolean).join(', ')}</Text>,
+              }))} />
+            ) : <Text className="text-text-muted">Square returned no locations for this business.</Text>}
+            <Text className="text-text-muted">Map each location to a stock location in Medusa Admin, under Square sync.</Text>
+          </Card>
+        ) : null}
+
+        {current ? (
+          <Card surface="page">
+            <Heading level={2} size="title">Webhooks</Heading>
+            <KeyValueList items={[
+              { key: 'configured', label: 'Signature verification', value: current.webhook.configured ? 'Set up on this server' : 'Not set up. Revocations from Square are not received.' },
+              { key: 'delivery', label: 'Last verified delivery', value: current.webhook.lastVerifiedDeliveryAt ? <Timestamp at={new Date(current.webhook.lastVerifiedDeliveryAt)} format="both" /> : 'None received yet' },
+              ...at(current.webhook.lastRevocationAt, 'Last revocation from Square', 'revocation'),
+            ]} />
+          </Card>
+        ) : null}
+
+        {current ? (
+          <Card surface="page">
+            <Heading level={2} size="title">Server configuration</Heading>
+            {problems.length ? (
+              <Banner tone="danger" title={problems.length === 1 ? '1 setting needs attention' : `${problems.length} settings need attention`}
+                description={problems.map((check) => `${check.name}: ${check.present ? 'invalid' : 'missing'}`).join('. ') + '. Ask whoever runs the server to fix it.'} />
+            ) : <Text className="text-text-muted">All {current.configuration.length} Square settings are present and valid. Values are never shown here.</Text>}
+          </Card>
+        ) : null}
+
         <Card surface="page">
-          <Heading level={2} size="title">Connection</Heading>
-          <Text accessibilityLiveRegion="polite">{current ? labels[current.status.status] : 'Checking connection…'}</Text>
-          {current?.status.merchantId ? <Text>Merchant: {current.merchant?.business_name ?? current.status.merchantId}</Text> : null}
-          {current?.status.expiresAt ? <Text>Token expiry: {new Date(current.status.expiresAt).toLocaleString()}</Text> : null}
-          {current?.status.refreshedAt ? <Text>Last renewal: {new Date(current.status.refreshedAt).toLocaleString()}</Text> : null}
-          {hasGrant && current?.status.scopes.length ? <Text>Granted permissions: {current.status.scopes.join(', ')}</Text> : null}
-          {current?.detailsUnavailable ? <Text>Merchant details are temporarily unavailable. Refresh the connection to try again.</Text> : null}
-          {current?.locations ? <View className="gap-2"><Heading level={3} size="title">Locations</Heading>
-            {current.locations.length ? current.locations.map((location) => <Text key={location.id}>{location.name ?? location.id} {location.status ?? ''}</Text>) : <Text>No locations returned.</Text>}
-          </View> : null}
-          <Button title="Check connection" variant="outline" disabled={busy || confirm} onPress={() => { setError(undefined); setSnapshot(undefined); setRevision((value) => value + 1); }} />
-        </Card>
-        <Card surface="page">
-          <Heading level={2} size="title">Requested permissions</Heading>
-          <Text>Existing permissions remain granted on reconnect. Disconnect first to remove them.</Text>
+          <Heading level={2} size="title">Permissions</Heading>
+          <Text className="text-text-muted">Granted permissions stay granted when you reconnect. To remove one, disconnect and connect again.</Text>
           <View className="gap-3">
-            {allowed.map((scope) => <Checkbox key={scope} label={scope} checked={scopes.includes(scope)} disabled={locked || isSquareScopeLocked(current?.status, scope)} onChange={(checked: boolean) => setScopes((previous) => checked ? [...new Set([...previous, scope])] : previous.filter((value) => value !== scope))} />)}
+            {rows.map((row) => (
+              <Checkbox key={row.scope} label={row.granted ? `${row.scope} (granted)` : row.scope}
+                checked={scopes.includes(row.scope)} disabled={locked || isSquareScopeLocked(current?.connection, row.scope)}
+                onChange={(checked: boolean) => actions.toggleScope(row.scope, checked)} />
+            ))}
           </View>
           <View className="flex-row flex-wrap gap-3">
-            <Button title={hasGrant ? 'Reconnect / change permissions' : 'Connect Square'} disabled={locked} onPress={() => void connect()} />
-            {hasGrant ? <Button title="Renew now" variant="outline" disabled={locked} onPress={() => void mutate('refresh')} /> : null}
-            {hasGrant || connected ? <Button title="Disconnect" variant="outline" disabled={locked} onPress={() => setConfirm(true)} /> : null}
+            <Button title={hasGrant ? 'Reconnect with these permissions' : 'Connect Square'} disabled={locked} onPress={() => void connect()} />
+            {hasGrant ? <Button title="Disconnect" variant="outline" disabled={locked} onPress={() => actions.setConfirm(true)} /> : null}
           </View>
         </Card>
-        <ConfirmDestructive open={confirm} title={'Disconnect ' + org.name + '?'} consequences={['Revoke the business grant with Square.', 'Remove stored credentials and stop automatic renewal.']} confirmText="DISCONNECT" confirmLabel="Disconnect Square" onClose={() => setConfirm(false)} onConfirm={() => mutate('disconnect')} />
+
+        <ConfirmDestructive open={confirm} title={'Disconnect ' + org.name + '?'}
+          consequences={['Revoke the business grant with Square.', 'Remove stored credentials and stop automatic renewal.', 'Stop Square sync and POS sales for this business.']}
+          confirmText="DISCONNECT" confirmLabel="Disconnect Square" onClose={() => actions.setConfirm(false)} onConfirm={() => actions.disconnect()} />
       </> : null}
     </View>
   );
