@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS square_merchant_connection (
 ALTER TABLE square_merchant_connection ADD COLUMN IF NOT EXISTS consent_intent_at timestamptz;
 UPDATE square_merchant_connection SET consent_intent_at=authorized_at WHERE consent_intent_at IS NULL;
 ALTER TABLE square_merchant_connection ALTER COLUMN consent_intent_at SET NOT NULL;
+-- Health view: last failed renewal since the last successful connect or renewal.
+ALTER TABLE square_merchant_connection ADD COLUMN IF NOT EXISTS last_refresh_failure_at timestamptz;
 CREATE INDEX IF NOT EXISTS square_connection_refresh ON square_merchant_connection (namespace, refreshed_at, expires_at) WHERE state = 'active';
 
 CREATE TABLE IF NOT EXISTS square_revocation_event (
@@ -47,4 +49,17 @@ CREATE TABLE IF NOT EXISTS square_revocation_event (
   created_at timestamptz NOT NULL,
   PRIMARY KEY (namespace, event_id)
 );
+-- Delivery time for operator health. Existing rows take the revocation time;
+-- the store's INSERT leaves it to the default.
+ALTER TABLE square_revocation_event ADD COLUMN IF NOT EXISTS received_at timestamptz;
+UPDATE square_revocation_event SET received_at=created_at WHERE received_at IS NULL;
+ALTER TABLE square_revocation_event ALTER COLUMN received_at SET DEFAULT clock_timestamp();
+ALTER TABLE square_revocation_event ALTER COLUMN received_at SET NOT NULL;
 CREATE INDEX IF NOT EXISTS square_revocation_merchant ON square_revocation_event (namespace, merchant_id, created_at DESC);
+
+-- Health view: last webhook delivery whose signature verified, per application
+-- (all tenants share it). A replayed signed body also advances it.
+CREATE TABLE IF NOT EXISTS square_webhook_delivery (
+  namespace text PRIMARY KEY,
+  last_verified_at timestamptz NOT NULL
+);

@@ -39,8 +39,22 @@ export const BETTER_AUTH_USER_KEY = "better_auth_user_id"
  */
 export const STRIPE_CUSTOMER_KEY = "stripe_customer_id"
 
+/**
+ * The customer metadata key holding the phone number Better Auth has
+ * verified (E.164), copied from the token's `phone_number` only when its
+ * `phone_number_verified` is true. Verification is not SMS consent: the
+ * notification dispatcher also needs a recorded opt-in for this same number
+ * (src/modules/business-notifications/preferences.ts).
+ */
+export const VERIFIED_PHONE_KEY = "better_auth_verified_phone"
+
 /** The keys only sign-in writes (src/api/identity-guards.ts). */
-export const IDENTITY_METADATA_KEYS = [BETTER_AUTH_USER_KEY, STRIPE_CUSTOMER_KEY] as const
+export const IDENTITY_METADATA_KEYS = [BETTER_AUTH_USER_KEY, STRIPE_CUSTOMER_KEY, VERIFIED_PHONE_KEY] as const
+
+/** A verified E.164 number from the token, or undefined. */
+export function readVerifiedPhone(phone: unknown, verified: unknown): string | undefined {
+  return verified === true && typeof phone === "string" && /^\+[1-9]\d{6,14}$/.test(phone) ? phone : undefined
+}
 
 /** A Stripe customer id (https://docs.stripe.com/api/customers/object#customer_object-id), or undefined. */
 export function readStripeCustomerId(value: unknown): string | undefined {
@@ -54,7 +68,7 @@ export type CustomerSession = {
   expires_at: string
 }
 
-type Claims = { sub: string; email: string; name?: string; exp: number; stripeCustomerId?: string }
+type Claims = { sub: string; email: string; name?: string; exp: number; stripeCustomerId?: string; verifiedPhone?: string }
 
 /**
  * The payload of a token the provider has already verified. Call it only
@@ -69,6 +83,7 @@ export function readVerifiedClaims(token: string): Claims {
     name: typeof claims.name === "string" && claims.name.trim() ? claims.name.trim().slice(0, 120) : undefined,
     exp: Number(claims.exp),
     stripeCustomerId: readStripeCustomerId(claims.stripe_customer_id),
+    verifiedPhone: readVerifiedPhone(claims.phone_number, claims.phone_number_verified),
   }
 }
 
@@ -78,16 +93,29 @@ export function readVerifiedClaims(token: string): Claims {
  * webhook cleared it) is unset with "", Medusa's way to remove a metadata
  * key; readStripeCustomerId reads "" as none either way.
  */
-export function identityMetadata(existing: Record<string, unknown> | null | undefined, claims: Pick<Claims, "sub" | "stripeCustomerId">): Record<string, unknown> {
+export function identityMetadata(
+  existing: Record<string, unknown> | null | undefined,
+  claims: Pick<Claims, "sub" | "stripeCustomerId" | "verifiedPhone">,
+): Record<string, unknown> {
   const next: Record<string, unknown> = { ...(existing ?? {}), [BETTER_AUTH_USER_KEY]: claims.sub }
   if (claims.stripeCustomerId) next[STRIPE_CUSTOMER_KEY] = claims.stripeCustomerId
   else if (STRIPE_CUSTOMER_KEY in next) next[STRIPE_CUSTOMER_KEY] = ""
+  if (claims.verifiedPhone) next[VERIFIED_PHONE_KEY] = claims.verifiedPhone
+  else if (VERIFIED_PHONE_KEY in next) next[VERIFIED_PHONE_KEY] = ""
   return next
 }
 
 /** Whether the identity keys in the customer's metadata differ from the token's. */
-export function identityMetadataIsStale(existing: Record<string, unknown> | null | undefined, claims: Pick<Claims, "sub" | "stripeCustomerId">): boolean {
-  return existing?.[BETTER_AUTH_USER_KEY] !== claims.sub || readStripeCustomerId(existing?.[STRIPE_CUSTOMER_KEY]) !== claims.stripeCustomerId
+export function identityMetadataIsStale(
+  existing: Record<string, unknown> | null | undefined,
+  claims: Pick<Claims, "sub" | "stripeCustomerId" | "verifiedPhone">,
+): boolean {
+  const phone = readVerifiedPhone(existing?.[VERIFIED_PHONE_KEY], true)
+  return (
+    existing?.[BETTER_AUTH_USER_KEY] !== claims.sub ||
+    readStripeCustomerId(existing?.[STRIPE_CUSTOMER_KEY]) !== claims.stripeCustomerId ||
+    phone !== claims.verifiedPhone
+  )
 }
 
 /** "Ada Lovelace" to first and last name; one word is a first name only. */

@@ -16,6 +16,7 @@ import { ConsultationCalendar as ConsultationCalendar_35f37ec6950eb0bef6f085080d
 import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { RootThemeSync as RootThemeSync_2fd873128db650fcd2b9ac8c85454556 } from '../../../../../packages/payload/src/admin/RootThemeSync.ts'
 import { ResetPasswordView as ResetPasswordView_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
+import { SquareIntegrationView as SquareIntegrationView_771dc7fbc02096bebe9d049de8f5d492 } from '../../../../../packages/payload/src/admin/square/SquareIntegrationView.tsx'
 import { LoginViewWrapperWithPasskey as LoginViewWrapperWithPasskey_32122ff130abf1886fc6ac22c8c20952 } from '@delmaredigital/payload-better-auth/components/login-passkey'
 import { OverviewWidget as OverviewWidget_e29d4807d15325ea4b608bc6ebda933d } from '../../../../../packages/payload/src/admin/OverviewWidget.tsx'
 import { HealthWidget as HealthWidget_2886af9744c80d3124b64612ba8d455c } from '../../../../../packages/payload/src/admin/HealthWidget.tsx'
@@ -49,6 +50,7 @@ export const importMap = {
   "@delmaredigital/payload-better-auth/components#LogoutButton": LogoutButton_aa8e4427b70b37c7820895ace344eb78,
   "./admin/RootThemeSync.ts#RootThemeSync": RootThemeSync_2fd873128db650fcd2b9ac8c85454556,
   "@delmaredigital/payload-better-auth/components#ResetPasswordView": ResetPasswordView_aa8e4427b70b37c7820895ace344eb78,
+  "./admin/square/SquareIntegrationView.tsx#SquareIntegrationView": SquareIntegrationView_771dc7fbc02096bebe9d049de8f5d492,
   "@delmaredigital/payload-better-auth/components/login-passkey#LoginViewWrapperWithPasskey": LoginViewWrapperWithPasskey_32122ff130abf1886fc6ac22c8c20952,
   "/admin/OverviewWidget.tsx#OverviewWidget": OverviewWidget_e29d4807d15325ea4b608bc6ebda933d,
   "/admin/HealthWidget.tsx#HealthWidget": HealthWidget_2886af9744c80d3124b64612ba8d455c,
