@@ -36,7 +36,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/account/membership', '/account/membership/plans', '/account/square',
     '/account/privacy',
     '/products/[slug]', '/products/[slug]/configure', '/products/[slug]/ar',
-    '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call',
+    '/checkout', '/checkout/confirm-order', '/orders/[id]', '/consultations/[id]/call', '/pos',
   ]);
   const labs = live.filter((entry) => entry.flag === 'labs');
   assert.equal(labs.length, 10);
@@ -49,7 +49,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     assert.deepEqual(entry.apps, ['web']);
   }
   for (const entry of live.filter((e) => !e.flag)) {
-    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar';
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'pos';
     const webOnly = entry.id === 'account-square';
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }

@@ -8,6 +8,7 @@ import {
 } from "./identity-guards"
 import { requireOrderOwner } from "./return-guard"
 import { refuseProcessMemorySessions } from "./session-guard"
+import { refuseAdminSquarePosRefund, refuseStoreSquarePosSession } from "./square-pos-guard"
 import { systemPaymentGuard } from "./system-payment-guard"
 
 // Matchers use the path syntax of Medusa's own route middlewares
@@ -23,8 +24,9 @@ export default defineMiddlewares({
     {
       matcher: "/store/payment-collections/:id/payment-sessions",
       method: ["POST"],
-      middlewares: [systemPaymentGuard()],
+      middlewares: [systemPaymentGuard(), refuseStoreSquarePosSession()],
     },
+    { matcher: "/admin/payments/:id/refund", method: ["POST"], middlewares: [refuseAdminSquarePosRefund()] },
     // One identity (prompt 3 M2). See src/api/identity-guards.ts.
     { matcher: "/auth/:actor_type/better-auth{*splat}", middlewares: [closeGenericProviderRoute()] },
     { matcher: "/auth/:actor_type/:auth_provider{/*splat}", middlewares: [closeGenericProviderRoute()] },
@@ -69,7 +71,17 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
-    // Delivery (PR #129). The courier webhook is verified over the exact bytes
+    // The Square sync webhook's signature covers the exact bytes (src/api/hooks/square-sync).
+    { matcher: "/hooks/square-sync", method: ["POST"], bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
+    {
+      // Transactional notification choices and SMS consent
+      // (src/api/store/identity/notification-preferences/route.ts).
+      matcher: "/store/identity/notification-preferences",
+      method: ["GET", "POST"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+
+    // The courier webhook is verified over the exact bytes
     // Uber signed, so its raw body is kept (src/api/hooks/delivery/uber-direct).
     {
       matcher: "/hooks/delivery/uber-direct",

@@ -6,10 +6,11 @@ import { clean, type Env } from '../env.ts';
 import { readRevenueCatEnv } from '../revenuecat/env.ts';
 import { readStripeEnv } from '../stripe/env.ts';
 
-export type ProviderStatus = 'configured' | 'unconfigured' | 'invalid';
+/** `unknown`: Health could not find out, as when Medusa, which holds a provider's settings, cannot be asked. */
+export type ProviderStatus = 'configured' | 'unconfigured' | 'invalid' | 'unknown';
 
 export interface ProviderHealth {
-  readonly provider: 'stripe' | 'medusa' | 'revenuecat' | 'sentry' | 'posthog';
+  readonly provider: 'stripe' | 'medusa' | 'revenuecat' | 'sentry' | 'posthog' | 'twilio' | 'resend' | 'expo-push';
   readonly label: string;
   readonly status: ProviderStatus;
   /** Why it is not configured, naming the variables to set. Never holds a value. */

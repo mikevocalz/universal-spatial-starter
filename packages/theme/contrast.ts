@@ -1,5 +1,5 @@
 /**
- * WCAG 2.2 contrast for the starter palette (BUILD_PROMPT_v3 §0B Law 10, §1.3).
+ * WCAG 2.2 contrast for the starter palette.
  *
  * Pure TypeScript, no dependencies. Colours are never written here as hex:
  * every pair names Tailwind colour tokens (`orange-500`, `text-muted`,
@@ -61,7 +61,7 @@ export type Mode = 'light' | 'dark';
 
 type SemanticTable = Record<string, { light: string; dark: string }>;
 const SEMANTIC = semantic as SemanticTable;
-const FAMILIES = palette as unknown as Record<string, Record<string, string> | string>;
+const FAMILIES: Readonly<Record<string, Readonly<Record<string, string>> | string>> = palette;
 
 /** True when the name is a light/dark semantic token (its hex depends on the theme). */
 export function isSemantic(name: string): boolean {
@@ -412,7 +412,7 @@ const USAGE: Pair[] = [
   { id: 'scene plate selected tab label', fg: 'ink-950', bg: ['orange-500'], role: 'text', usedAt: [] },
   { id: 'scene plate selected tab face', fg: 'orange-500', bg: ['ink-800'], role: 'ui', usedAt: [] },
 
-  // -- admin console (08-handoff §9): label bands and the page-surface cards -
+  // -- admin console: label bands and the page-surface cards ----------------
   { id: 'console: mono band headline', fg: 'mono-white', bg: ['mono-black'], role: 'text', usedAt: [] },
   { id: 'console: mono band detail', fg: 'mono-white/85', bg: ['mono-black'], role: 'text', usedAt: [] },
 
@@ -424,7 +424,7 @@ const USAGE: Pair[] = [
 export const PAIRS: readonly Pair[] = [...CONTRACT, ...USAGE];
 
 /**
- * §1.3 rules: combinations that must never be drawn. Each still has to measure
+ * Combinations that must never be drawn. Each still has to measure
  * under its role's threshold, or the rule has gone stale and should be dropped.
  */
 export interface Forbidden {
