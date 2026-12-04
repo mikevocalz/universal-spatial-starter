@@ -132,7 +132,7 @@ const buildEndpoint: Endpoint = {
           depth: 0,
           overrideAccess: true,
           req,
-        })) as unknown as Doc;
+        }));
         const message = await writeMessage(req, thread.doc, { author: me, authorSide: 'staff', kind: 'quote', quote: quote.id as number, body: note });
         return { quote, message };
       });
@@ -177,11 +177,11 @@ const acceptEndpoint: Endpoint = {
     const env = medusaEnv();
     if (env === undefined) return fail(503, NOT_CONFIGURED);
     const me = readUserId(req.user)!;
-    const user = (await req.payload.findByID({ collection: 'users', id: me, depth: 0, overrideAccess: true, req })) as unknown as Doc;
+    const user = (await req.payload.findByID({ collection: 'users', id: me, depth: 0, overrideAccess: true, req }));
 
     const outcome = await inTransaction(req, async () => {
       await lockKey(req, `quote:${String(loaded.doc.id)}`);
-      const quote = (await req.payload.findByID({ collection: 'quotes', id: loaded.doc.id as number, depth: 0, overrideAccess: true, req })) as unknown as Doc;
+      const quote = (await req.payload.findByID({ collection: 'quotes', id: loaded.doc.id as number, depth: 0, overrideAccess: true, req }));
       if (quote.status === 'accepted') return { kind: 'done' as const, quote };
       if (quote.status !== 'sent') return { kind: 'refused' as const, response: fail(409, 'This quote was withdrawn.') };
       if (new Date(String(quote.expiresAt)).getTime() < Date.now()) return { kind: 'refused' as const, response: fail(409, 'This quote has expired. Ask your advisor for a new one.') };
@@ -192,8 +192,8 @@ const acceptEndpoint: Endpoint = {
       } catch (error) {
         return { kind: 'refused' as const, response: medusaFailure(req, error, `accept quote ${String(quote.id)}`, 'customer') };
       }
-      const updated = (await req.payload.update({ collection: 'quotes', id: quote.id as number, data: { status: 'accepted', acceptedAt: new Date().toISOString() }, depth: 0, overrideAccess: true, req })) as unknown as Doc;
-      const thread = (await req.payload.findByID({ collection: 'conversations', id: relId(quote.conversation)!, depth: 0, overrideAccess: true, req })) as unknown as Doc;
+      const updated = (await req.payload.update({ collection: 'quotes', id: quote.id as number, data: { status: 'accepted', acceptedAt: new Date().toISOString() }, depth: 0, overrideAccess: true, req }));
+      const thread = (await req.payload.findByID({ collection: 'conversations', id: relId(quote.conversation)!, depth: 0, overrideAccess: true, req }));
       await writeMessage(req, thread, { kind: 'system', body: `Quote accepted into the bag: ${String(quote.title)}.` });
       return { kind: 'accepted' as const, quote: updated, thread };
     });
@@ -219,11 +219,11 @@ const withdrawEndpoint: Endpoint = {
     if (!loaded.ok) return loaded.response;
     const outcome = await inTransaction(req, async () => {
       await lockKey(req, `quote:${String(loaded.doc.id)}`);
-      const quote = (await req.payload.findByID({ collection: 'quotes', id: loaded.doc.id as number, depth: 0, overrideAccess: true, req })) as unknown as Doc;
+      const quote = (await req.payload.findByID({ collection: 'quotes', id: loaded.doc.id as number, depth: 0, overrideAccess: true, req }));
       if (quote.status === 'accepted') return { ok: false as const, response: fail(409, 'The customer has accepted this quote into their bag.') };
       if (quote.status === 'withdrawn') return { ok: true as const, quote };
-      const updated = (await req.payload.update({ collection: 'quotes', id: quote.id as number, data: { status: 'withdrawn' }, depth: 0, overrideAccess: true, req })) as unknown as Doc;
-      const thread = (await req.payload.findByID({ collection: 'conversations', id: relId(quote.conversation)!, depth: 0, overrideAccess: true, req })) as unknown as Doc;
+      const updated = (await req.payload.update({ collection: 'quotes', id: quote.id as number, data: { status: 'withdrawn' }, depth: 0, overrideAccess: true, req }));
+      const thread = (await req.payload.findByID({ collection: 'conversations', id: relId(quote.conversation)!, depth: 0, overrideAccess: true, req }));
       await writeMessage(req, thread, { kind: 'system', body: `Quote withdrawn: ${String(quote.title)}.` });
       return { ok: true as const, quote: updated };
     });

@@ -1,5 +1,5 @@
-// How an open stream learns that a message was written (W8, the question
-// docs/adr/0006-messaging-transport.md leaves to this workstream): Postgres
+// How an open stream learns that a message was written (the question
+// docs/adr/0006-messaging-transport.md leaves open): Postgres
 // LISTEN/NOTIFY on the database Payload already uses. No Redis, no broker.
 //
 // The Messages afterChange hook runs `pg_notify` on the request's own
@@ -15,30 +15,14 @@ import { relId } from './access.ts';
 /** The channel name. Payload ids are digits, so the payload needs no escaping. */
 export const INBOX_CHANNEL = 'atelier_inbox';
 
-interface Executor {
-  execute: (query: unknown) => Promise<unknown>;
-}
-interface PostgresAdapter {
-  drizzle?: Executor;
-  pool?: PgPool;
-  sessions?: Record<string | number, { db?: Executor } | undefined>;
-}
-interface PgClient {
-  query: (text: string) => Promise<unknown>;
-  on: (event: 'notification' | 'error' | 'end', listener: (message?: { channel: string; payload?: string }) => void) => void;
-  release: (error?: Error | boolean) => void;
-}
-interface PgPool {
-  connect: () => Promise<PgClient>;
-}
-
 /** The executor for `req`'s open transaction, or the adapter's own connection. */
-async function executorFor(req: PayloadRequest): Promise<Executor | undefined> {
-  const db = req.payload.db as unknown as PostgresAdapter;
+async function executorFor(req: PayloadRequest) {
+  const db = req.payload.db;
   const transactionID = await req.transactionID;
   if (transactionID !== undefined) {
     const session = db.sessions?.[transactionID]?.db;
-    if (session !== undefined) return session;
+    // The adapter types sessions for SQLite too; only a Postgres transaction has execute.
+    if (session !== undefined && 'execute' in session) return session;
   }
   return db.drizzle;
 }
@@ -60,9 +44,14 @@ export const announceMessage: CollectionAfterChangeHook = async ({ doc, operatio
 
 type Listener = () => void;
 
+// The client the adapter's own node-postgres pool hands out. Its @types/pg can
+// be a different version from this package's, so the type is read off the pool.
+const connectListenClient = (pool: Payload['db']['pool']) => pool.connect();
+type ListenClient = Awaited<ReturnType<typeof connectListenClient>>;
+
 /** One LISTEN connection per process, shared by every stream it serves. */
 class InboxListener {
-  private client: PgClient | undefined;
+  private client: ListenClient | undefined;
   private connecting: Promise<boolean> | undefined;
   private readonly listeners = new Map<string, Set<Listener>>();
 
@@ -99,11 +88,11 @@ class InboxListener {
   private ensureConnected(): Promise<boolean> {
     if (this.client !== undefined) return Promise.resolve(true);
     if (this.connecting !== undefined) return this.connecting;
-    const pool = (this.payload.db as unknown as PostgresAdapter).pool;
+    const pool = this.payload.db.pool;
     if (pool === undefined) return Promise.resolve(false);
     this.connecting = (async () => {
       try {
-        const client = await pool.connect();
+        const client = await connectListenClient(pool);
         client.on('notification', (message) => {
           if (message?.channel !== INBOX_CHANNEL || message.payload === undefined) return;
           for (const listener of this.listeners.get(message.payload) ?? []) listener();

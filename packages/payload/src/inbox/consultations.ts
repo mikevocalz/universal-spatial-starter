@@ -81,7 +81,7 @@ const openEndpoint: Endpoint = {
       and.push({ staff: { in: advisors.docs.map((doc) => doc.id) } });
     }
     const found = await req.payload.find({ collection: 'consultation-slots', where: { and }, sort: 'startsAt', limit: 60, depth: 0, overrideAccess: true, req });
-    return json({ slots: await slotViews(req, found.docs as unknown as Doc[]) });
+    return json({ slots: await slotViews(req, found.docs) });
   },
 };
 
@@ -102,7 +102,7 @@ const mineEndpoint: Endpoint = {
       overrideAccess: true,
       req,
     });
-    return json({ slots: await slotViews(req, found.docs as unknown as Doc[]) });
+    return json({ slots: await slotViews(req, found.docs) });
   },
 };
 
@@ -117,7 +117,7 @@ async function threadFor(req: PayloadRequest, customer: number | string, staff: 
     overrideAccess: true,
     req,
   });
-  if (found.docs[0]) return found.docs[0] as unknown as Doc;
+  if (found.docs[0]) return found.docs[0];
   const advisor = await req.payload.findByID({ collection: 'users', id: staff, depth: 0, overrideAccess: true, req });
   const topic = readRole(advisor) === 'designer' ? 'design' : 'sales';
   return (await req.payload.create({
@@ -126,7 +126,7 @@ async function threadFor(req: PayloadRequest, customer: number | string, staff: 
     depth: 0,
     overrideAccess: true,
     req,
-  })) as unknown as Doc;
+  }));
 }
 
 const when = (iso: unknown) =>
@@ -174,7 +174,7 @@ const bookEndpoint: Endpoint = {
         depth: 0,
         overrideAccess: true,
         req,
-      })) as unknown as Doc;
+      }));
       await writeMessage(req, thread, { kind: 'system', body: `Video consultation booked for ${when(slot.startsAt)}.` });
       return { ok: true as const, slot: updated, thread };
     });
@@ -212,7 +212,7 @@ const cancelEndpoint: Endpoint = {
         depth: 0,
         overrideAccess: true,
         req,
-      })) as unknown as Doc;
+      }));
       const threadId = relId(slot.conversation);
       const thread = threadId === undefined ? undefined : ((await req.payload.findByID({ collection: 'conversations', id: threadId, depth: 0, overrideAccess: true, req }).catch(() => null)) as Doc | null) ?? undefined;
       if (thread && slot.status === 'booked') await writeMessage(req, thread, { kind: 'system', body: `The video consultation for ${when(slot.startsAt)} was cancelled.` });
