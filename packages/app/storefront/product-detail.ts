@@ -197,7 +197,15 @@ export function galleryForChoice(detail: ProductDetail, chosen: Readonly<Record<
   const matches = tagged.filter((entry) => entry.materialKey !== null && values.has(entry.materialKey));
   const shared = entries.filter((entry) => entry.materialKey === null).map((entry) => entry.image);
   if (matches.length) return { images: [...matches.map((entry) => entry.image), ...shared], matchedMaterial: true };
+  if (variant?.images?.length) {
+    const editorial = detail.contentSource === 'payload' ? (tagged.length ? shared : detail.content.gallery) : [];
+    const unique = new Map<string, ImageRef>();
+    for (const image of [...variant.images, ...editorial]) {
+      const key = image.kind === 'bundled' ? 'bundled:' + image.key : image.url;
+      if (!unique.has(key)) unique.set(key, image);
+    }
+    return { images: [...unique.values()], matchedMaterial: false };
+  }
   if (tagged.length) return { images: shared, matchedMaterial: false };
-  if (variant?.images?.length) return { images: variant.images, matchedMaterial: false };
   return { images: detail.content.gallery, matchedMaterial: false };
 }

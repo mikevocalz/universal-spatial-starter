@@ -16,7 +16,7 @@ const seen=new Set();
 const assets=source.assets.map(row=>{
   const entry=expected.get(row.sku);
   const url=new URL(row.url);
-  if(!entry||seen.has(row.sku)||entry.handle!==row.handle||entry.material!==row.material||entry.kind!==row.kind||url.origin!==cdn.origin||url.username||url.password||url.search||url.hash||!url.pathname.endsWith('.jpg')||!url.pathname.includes(row.sha256?.slice(0,16)??'!')) throw Error('Invalid CDN mapping.');
+  if(!entry||seen.has(row.sku)||entry.handle!==row.handle||entry.material!==row.material||entry.kind!==row.kind||url.origin!==cdn.origin||url.username||url.password||url.search||url.hash||!url.pathname.endsWith('.jpg')||typeof row.sha256!=='string'||!/^[a-f0-9]{64}$/.test(row.sha256)||!url.pathname.includes(row.sha256.slice(0,16))) throw Error('Invalid CDN mapping.');
   seen.add(row.sku);
   return {...entry,url:url.href};
 });

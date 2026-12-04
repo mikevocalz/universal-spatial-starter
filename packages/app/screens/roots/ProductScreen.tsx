@@ -127,6 +127,9 @@ function WebProductBody({ detail, store, swatch }: {
   const gallery = galleryForChoice(detail, chosen);
   const view = useInstanceStore<{ index: number; enlarged: boolean; choiceKey: string }>(() => ({ index: 0, enlarged: false, choiceKey }));
   const selection = useStore(view);
+  useEffect(() => {
+    if (view.getState().choiceKey !== choiceKey) view.setState({ choiceKey, index: 0, enlarged: false });
+  }, [choiceKey, view]);
   // Reset the photo index and close any previous variant's lightbox without
   // remounting the option picker or losing keyboard focus.
   const index = selection.choiceKey === choiceKey ? Math.min(selection.index, Math.max(0, gallery.images.length - 1)) : 0;
