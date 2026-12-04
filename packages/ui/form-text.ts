@@ -5,7 +5,7 @@ import { FormTextField, SubmitButton } from './form-text-controls';
 
 /** The same Kit/TanStack form state and controls for text-only forms, without
  * pulling unrelated selectors, checkbox variants, and textarea UI. */
-export const { useAppTextForm } = createFormHook({
+export const { useAppForm: useAppTextForm } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: { TextField: FormTextField },
