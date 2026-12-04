@@ -4,7 +4,9 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Alert, Button, Container, Heading, Input, Label, Skeleton, StatusBadge, Table, Text, toast } from "@medusajs/ui"
 import { useCallback, useEffect, useId, useState } from "react"
-import { Form, View } from "../../../../../../packages/ui/html/host.web"
+import { View } from "../../../../../../packages/ui/html/host.web"
+// host.web re-exports the styled kit only; the plain semantic <form> lives in elements.web.
+import { Form } from "../../../../../../packages/ui/html/elements.web"
 
 import { errorText, sdk } from "../../lib/sdk"
 import type { GiftCardRow } from "../../lib/types"

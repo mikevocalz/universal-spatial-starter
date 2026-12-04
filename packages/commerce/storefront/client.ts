@@ -362,8 +362,9 @@ export interface CartCredit {
 }
 
 /** The gift cards and store credit on a cart (credit lines with reference "store-credit", apps/medusa/src/store-credit.ts). */
-export function cartCredits(cart: { credit_lines?: unknown } | null | undefined): CartCredit[] {
-  const lines = (cart?.credit_lines ?? []) as readonly { id: string; amount: number | string; reference?: string | null; reference_id?: string | null; metadata?: Record<string, unknown> | null }[];
+export function cartCredits(cart: object | null | undefined): CartCredit[] {
+  // Medusa's StoreCart type (HttpTypes 2.23) does not declare credit_lines, though the Store API returns them when asked.
+  const lines = ((cart as { credit_lines?: unknown } | null | undefined)?.credit_lines ?? []) as readonly { id: string; amount: number | string; reference?: string | null; reference_id?: string | null; metadata?: Record<string, unknown> | null }[];
   return lines
     .filter((l) => l.reference === 'store-credit' && l.reference_id)
     .map((l) => ({
