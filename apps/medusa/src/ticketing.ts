@@ -74,13 +74,12 @@ export const toMinor = (amount: number) => Math.round(amount * MINOR_PER_MAJOR)
 export const toMajor = (minor: number) => minor / MINOR_PER_MAJOR
 
 export async function defaultRegion(container: MedusaContainer): Promise<{ id: string; currencyCode: string }> {
-  const query = container.resolve(ContainerRegistrationKeys.QUERY)
-  const { data } = await query.graph({ entity: "store", fields: ["default_region_id", "default_region.currency_code"] })
-  const store = data[0]
-  if (!store?.default_region_id || !store.default_region?.currency_code) {
+  const [store] = await container.resolve(Modules.STORE).listStores({}, { select: ["id", "default_region_id"] })
+  if (!store?.default_region_id) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The store has no default region. Run the store seed first.")
   }
-  return { id: store.default_region_id, currencyCode: store.default_region.currency_code }
+  const region = await container.resolve(Modules.REGION).retrieveRegion(store.default_region_id)
+  return { id: region.id, currencyCode: region.currency_code }
 }
 
 /** Calculated prices of these variants in a region, in minor units, keyed by variant id. */
@@ -176,9 +175,10 @@ export async function ensureBoxOfficeOrder(container: MedusaContainer, businessI
   if (hold.status !== "confirmed") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Only a paid sale gets an order.")
   if (hold.orderId) return hold
   const { rows } = await db.raw(`select provider_payment_id, amount_minor from ticketing_payment where hold_id = ?`, [holdId])
-  if (!rows[0]) throw new Error(`Hold ${holdId} is confirmed without a payment`)
-  const paymentId = text(rows[0], "provider_payment_id")
-  const paid = int(rows[0], "amount_minor")
+  const payment = rows[0]
+  if (!payment && hold.amountMinor !== 0) throw new Error(`Hold ${holdId} is confirmed without a payment`)
+  const paymentId = payment ? text(payment, "provider_payment_id") : null
+  const paid = payment ? int(payment, "amount_minor") : 0
 
   let orderId = await existingOrderFor(db, holdId)
   if (!orderId) {
@@ -205,8 +205,8 @@ export async function ensureBoxOfficeOrder(container: MedusaContainer, businessI
       },
     })
     orderId = result.id
-    const { result: collections } = await createOrderPaymentCollectionWorkflow(container).run({ input: { order_id: orderId, amount: toMajor(paid) } })
-    const collection = collections[0]
+    // A sale of comps only has nothing to pay; Medusa refuses a zero capture.
+    const collection = paid > 0 ? (await createOrderPaymentCollectionWorkflow(container).run({ input: { order_id: orderId, amount: toMajor(paid) } })).result[0] : undefined
     if (collection) {
       await markPaymentCollectionAsPaid(container).run({
         input: { payment_collection_id: collection.id, order_id: orderId, captured_by: hold.staffUserId ?? undefined },

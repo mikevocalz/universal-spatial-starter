@@ -22,7 +22,7 @@ import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { seedTicketing, type TicketingSeedResult } from "../../src/scripts/seed-ticketing"
 import { BOX_OFFICE_PAYMENTS, credentialKeys } from "../../src/ticketing"
-import { adminSession, eventQueueDrained, refused, type Headers } from "../helpers"
+import { adminSession, refused, type Headers } from "../helpers"
 
 jest.setTimeout(240 * 1000)
 
@@ -488,8 +488,8 @@ medusaIntegrationTestRunner({
         ).data.session
         const floor = venue.sections.find((x: { kind: string }) => x.kind === "general_admission")
         const type = (
-          await api.post(`/admin/ticketing/sessions/${session.id}/ticket-types`, { section_id: floor.id, name: "Seat at the talk", kind: "general_admission", price_minor: 2500, allotment: 40 }, staff)
-        ).data.ticket_type
+          await ok(api.post(`/admin/ticketing/sessions/${session.id}/ticket-types`, { section_id: floor.id, name: "Seat at the talk", kind: "general_admission", price_minor: 2500, allotment: 40 }, staff))
+        ).ticket_type
         expect(type.price).toEqual({ amount: 2500, currency: "USD" })
 
         const read = (await api.get(`/admin/ticketing/events/${event.id}`, staff)).data.event
@@ -571,9 +571,13 @@ medusaIntegrationTestRunner({
         const completed = (await api.post(`/store/carts/${cart.id}/complete`, {}, storeHeaders())).data
         expect(completed.type).toBe("order")
         expect(completed.order.total).toBe(85)
-        await eventQueueDrained(container())
-
-        const sold = await getHold(db, BUSINESS, hold.id)
+        // order.placed reaches the subscriber through the Postgres event bus;
+        // poll as commerce.spec.ts does for the delivery-slot subscriber.
+        let sold = await getHold(db, BUSINESS, hold.id)
+        for (let i = 0; i < 80 && !sold.orderId; i++) {
+          await new Promise((r) => setTimeout(r, 250))
+          sold = await getHold(db, BUSINESS, hold.id)
+        }
         expect(sold.status).toBe("confirmed")
         expect(sold.orderId).toBe(completed.order.id)
         expect(sold.tickets.map((t) => t.status)).toEqual(["sold"])

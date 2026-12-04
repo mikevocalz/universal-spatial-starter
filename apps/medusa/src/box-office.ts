@@ -32,7 +32,8 @@ function payments(container: MedusaContainer): BoxOfficePayments {
 }
 
 export type IssuedTicket = { credentialId: string; qrPayload: string; admits: number }
-export type BoxOfficeSale = { hold: Hold; orderId: string; squarePaymentId: string; tickets: IssuedTicket[] }
+/** squarePaymentId is null for a sale of comps only, which takes no payment. */
+export type BoxOfficeSale = { hold: Hold; orderId: string; squarePaymentId: string | null; tickets: IssuedTicket[] }
 
 async function issuedTickets(container: MedusaContainer, hold: Hold): Promise<IssuedTicket[]> {
   const { rows } = await ticketingDb(container).raw(
@@ -51,8 +52,8 @@ async function issuedTickets(container: MedusaContainer, hold: Hold): Promise<Is
 async function saleOf(container: MedusaContainer, businessId: string, holdId: string): Promise<BoxOfficeSale> {
   const hold = await ensureBoxOfficeOrder(container, businessId, holdId)
   const { rows } = await ticketingDb(container).raw(`select provider_payment_id from ticketing_payment where hold_id = ?`, [holdId])
-  if (!hold.orderId || !rows[0]) throw new Error(`Hold ${holdId} has no order after ensureBoxOfficeOrder`)
-  return { hold, orderId: hold.orderId, squarePaymentId: text(rows[0], "provider_payment_id"), tickets: await issuedTickets(container, hold) }
+  if (!hold.orderId) throw new Error(`Hold ${holdId} has no order after ensureBoxOfficeOrder`)
+  return { hold, orderId: hold.orderId, squarePaymentId: rows[0] ? text(rows[0], "provider_payment_id") : null, tickets: await issuedTickets(container, hold) }
 }
 
 /**
@@ -74,6 +75,12 @@ export async function checkoutBoxOffice(
       throw ticketingError(MedusaError.Types.NOT_ALLOWED, "hold_expired", "This hold has run out and no card was charged. Start the sale again.")
     }
     if (input.email) await db.raw(`update ticketing_hold set email = ? where id = ?`, [input.email, hold.id])
+
+    // A sale of comps only costs nothing: there is no payment to take or verify.
+    if (hold.amountMinor === 0 && !hold.addOns.length) {
+      await db.transaction((trx) => confirmHold(trx, input.businessId, hold.id))
+      return saleOf(container, input.businessId, hold.id)
+    }
 
     const gateway = payments(container)
     const amount = { amountMinor: hold.amountMinor, currencyCode: hold.currencyCode }
@@ -151,8 +158,10 @@ export async function checkoutBoxOffice(
  */
 export async function completeConfirmedHolds(container: MedusaContainer, limit = 20): Promise<number> {
   const { rows } = await ticketingDb(container).raw(
-    `select h.id, h.business_id from ticketing_hold h join ticketing_payment p on p.hold_id = h.id
-      where h.status = 'confirmed' and h.order_id is null and h.channel = 'box_office' and h.updated_at < now() - interval '1 minute'
+    `select h.id, h.business_id from ticketing_hold h
+      where h.status = 'confirmed' and h.order_id is null and h.channel = 'box_office' and h.cart_id is null
+        and (h.amount_minor = 0 or exists (select 1 from ticketing_payment p where p.hold_id = h.id))
+        and h.updated_at < now() - interval '1 minute'
       order by h.updated_at limit ?`,
     [limit],
   )

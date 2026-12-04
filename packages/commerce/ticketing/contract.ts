@@ -136,7 +136,8 @@ export interface IssuedTicket {
 export interface TicketingCheckoutResponse {
   hold: TicketingHold;
   order_id: string;
-  square_payment_id: string;
+  /** Null for a sale of comps only, which takes no payment. */
+  square_payment_id: string | null;
   tickets: IssuedTicket[];
 }
 
