@@ -1,8 +1,11 @@
-import { Article, Header, Heading, Link, LocalizedArticle, Paragraph, Section, Time } from '@acme/ui/html';
+import { Article, Header, Heading, Link, List, ListItem, LocalizedArticle, Paragraph, Section, Text, Time } from '@acme/ui/html';
 import type { projectJournalArticle, projectJournalAuthor } from '../../../../packages/payload/src/blog/public-projection';
 
 type ArticleData = NonNullable<ReturnType<typeof projectJournalArticle>>;
 type AuthorData = NonNullable<ReturnType<typeof projectJournalAuthor>>;
+export type ThreadComment = { id: string; parentId: string | null; depth: number; body: string; createdAt: string;
+  author: { name: string; initials: string } };
+export type ThreadData = { comments: readonly ThreadComment[]; locked: boolean };
 const date = new Intl.DateTimeFormat('en', { timeZone: 'UTC', dateStyle: 'long' });
 const title = 'font-serif text-4xl leading-[1.05] sm:text-6xl';
 const reading = 'mx-auto max-w-3xl space-y-8 px-6 py-16 sm:px-12 sm:py-24';
@@ -30,7 +33,7 @@ export function JournalIndex({ stories }: { stories: readonly ArticleData[] }) {
     <Stories stories={stories} />
   </Section>;
 }
-export function JournalArticle({ story }: { story: ArticleData }) {
+export function JournalArticle({ story, thread }: { story: ArticleData; thread?: ThreadData | null }) {
   return <LocalizedArticle className={reading} lang={story.language}>
     <Header className="space-y-5">
       <Link href="/blog" className={navLink}>Atelier Journal</Link>
@@ -49,6 +52,7 @@ export function JournalArticle({ story }: { story: ArticleData }) {
       {!!section.heading && <Heading level={2} className="font-serif text-3xl">{section.heading}</Heading>}
       <Paragraph className="whitespace-pre-line text-lg leading-relaxed">{section.paragraph}</Paragraph>
     </Section>)}
+    {thread && <Discussion thread={thread}/>}
   </LocalizedArticle>;
 }
 export function JournalAuthor({ author, stories }: { author: AuthorData; stories: readonly ArticleData[] }) {
@@ -61,5 +65,32 @@ export function JournalAuthor({ author, stories }: { author: AuthorData; stories
       {author.website && <Link href={author.website} className={navLink}>Author website</Link>}
     </Header>
     <Stories stories={stories.filter(story => story.authors.some(item => item.slug === author.slug))} />
+  </Section>;
+}
+
+function Replies({ comments, parentId }: { comments: readonly ThreadComment[]; parentId: string | null }) {
+  const level = comments.filter(comment => comment.parentId === parentId);
+  if (!level.length) return null;
+  return <List className={parentId ? 'mt-4 space-y-4 border-l border-current/20 pl-4 sm:pl-6' : 'space-y-6'}>
+    {level.map(comment => <ListItem key={comment.id} className="space-y-1">
+      <Paragraph>
+        <Text className="font-semibold">{comment.author.name}</Text>
+        {' · '}<Time dateTime={comment.createdAt}>{date.format(new Date(comment.createdAt))}</Time>
+      </Paragraph>
+      <Paragraph className="whitespace-pre-line">{comment.body}</Paragraph>
+      <Replies comments={comments} parentId={comment.id}/>
+    </ListItem>)}
+  </List>;
+}
+
+function Discussion({ thread }: { thread: ThreadData }) {
+  const count = thread.comments.length;
+  return <Section className="space-y-6 border-t border-current/20 pt-10" aria-labelledby="discussion">
+    <Heading level={2} id="discussion" className="font-serif text-3xl">
+      {count === 1 ? '1 comment' : `${count} comments`}
+    </Heading>
+    {thread.locked && <Paragraph>Comments are closed on this story.</Paragraph>}
+    {count ? <Replies comments={thread.comments} parentId={null}/>
+      : !thread.locked && <Paragraph>No comments yet.</Paragraph>}
   </Section>;
 }

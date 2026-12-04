@@ -234,5 +234,5 @@ test('Journal reading routes stay web-only and do not expose navigation before l
     assert.deepEqual(entry.apps, ['web']);
     assert.deepEqual(entry.surfaces, ['stack']);
   }
-  assert.ok(nativeRootScreens().every(screen => !screen.name.startsWith('blog')));
+  assert.ok(nativeRootScreens(BUSINESS_MODULES).every(screen => !screen.name.startsWith('blog')));
 });

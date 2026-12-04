@@ -1,9 +1,12 @@
 import type { CollectionConfig } from 'payload';
-import { isAdmin, nobody, hasRole, CONTENT_EDITORS } from '../access/helpers.ts';
+import { adminOnlyFieldAccess, isAdmin, nobody, hasRole, CONTENT_EDITORS } from '../access/helpers.ts';
 import { kebabSlug } from '../fields/slug.ts';
+import { journalAssistEndpoint } from './ai-assist.ts';
+import { approveJournalRevision, journalPublishGate } from './editorial.ts';
 
-// Minimum draft/read slice. This collection and the endpoint remain opt-in
-// until the versioned migrations and full editorial workflow are complete.
+// Journal stories. Editors save drafts; a publisher approves one revision and
+// can publish only that revision (editorial.ts). Any later edit needs a new
+// approval. The storefront reads published snapshots through public-query.ts.
 export const JournalPosts: CollectionConfig = {
   slug: 'blog-posts',
   labels: { singular: 'Journal story', plural: 'Journal stories' },
@@ -31,14 +34,10 @@ export const JournalPosts: CollectionConfig = {
     ] },
     { name:'publishedAt', type:'date', index:true, admin:{ readOnly:true } },
     { name:'contentModifiedAt', type:'date', admin:{ readOnly:true } },
+    { name:'approvedFingerprint', type:'text', maxLength:64, access:{ read:adminOnlyFieldAccess }, admin:{ hidden:true } },
+    { name:'discussionLocked', type:'checkbox', defaultValue:false,
+      admin:{ description:'Close comments on this story. Existing comments stay visible.' } },
   ],
-  hooks: {
-    beforeChange: [({ data, originalDoc }) => {
-      // Never let a generic client set publication clocks. This draft-only
-      // schema deliberately refuses publishing until revision approval lands.
-      const { publishedAt: _publishedAt, contentModifiedAt: _contentModifiedAt, ...fields } = data;
-      if (fields._status === 'published') throw new Error('Journal publishing requires the editorial approval workflow.');
-      return { ...fields, publishedAt: originalDoc?.publishedAt, contentModifiedAt: originalDoc?.contentModifiedAt };
-    }],
-  },
+  endpoints: [approveJournalRevision, journalAssistEndpoint],
+  hooks: { beforeChange: [journalPublishGate] },
 };

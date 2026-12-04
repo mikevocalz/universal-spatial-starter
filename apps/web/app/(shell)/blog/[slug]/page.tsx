@@ -2,7 +2,9 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JournalArticle } from '../../../../components/journal/JournalRead';
-import { journalReadEnabled, journalPost } from '../../../../lib/journal';
+import { Script } from '@acme/ui/html/elements';
+import { journalArticleJsonLd, journalOrigin } from '@acme/payload/journal/seo';
+import { journalReadEnabled, journalPost, journalThread } from '../../../../lib/journal';
 
 type Props = { params: Promise<{slug:string}> };
 export function generateStaticParams() {
@@ -15,9 +17,12 @@ export default function Page(props: Props) {
 }
 async function ArticleRoute({ params }: Props) {
   const { slug } = await params;
-  const story = await journalPost(slug);
+  const [story, thread] = await Promise.all([journalPost(slug), journalThread(slug)]);
   if (!story) notFound();
-  return <JournalArticle story={story}/>;
+  return <>
+    <Script type="application/ld+json">{journalArticleJsonLd(story, journalOrigin(process.env.ATELIER_SITE_ORIGIN))}</Script>
+    <JournalArticle story={story} thread={thread}/>
+  </>;
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

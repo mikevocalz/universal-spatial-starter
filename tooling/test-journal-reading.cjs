@@ -19,7 +19,10 @@ const articles=[story,draft].map(entry=>projectJournalArticle(entry,new Date('20
 export function render(url) {
  if(url==='/blog') return renderToStaticMarkup(<JournalIndex stories={articles}/>);
  const article = articles.find(item=>url==='/blog/'+item.slug);
- if(article) return renderToStaticMarkup(<JournalArticle story={article}/>);
+ const thread={locked:false,comments:[
+  {id:'1',parentId:null,depth:0,body:'Lovely oak.',createdAt:'2026-12-01T00:00:00Z',author:{name:'Ana',initials:'A'}},
+  {id:'2',parentId:'1',depth:1,body:'<b>Agreed</b>',createdAt:'2026-12-02T00:00:00Z',author:{name:'Ben',initials:'B'}}]};
+ if(article) return renderToStaticMarkup(<JournalArticle story={article} thread={thread}/>);
  const profile = articles.flatMap(item=>item.authors).find(item=>url==='/blog/author/'+item.slug);
  if(profile) return renderToStaticMarkup(<JournalAuthor author={profile} stories={articles}/>);
  return null;
@@ -54,11 +57,14 @@ async function run() {
     assert.equal(await page.locator('article').getAttribute('lang'), 'es');
     assert.match(await page.content(), /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
     assert.doesNotMatch(await page.content(), /private-not-for-web/);
+    await page.getByRole('heading',{name:'2 comments',exact:true}).waitFor();
+    assert.equal(await page.locator('li li').count(), 1);
+    assert.match(await page.content(), /&lt;b&gt;Agreed&lt;\/b&gt;/);
     await page.getByRole('link',{name:'Atelier editorial',exact:true}).click();
     await page.getByRole('heading',{name:'Atelier editorial',exact:true}).waitFor();
     assert.equal(await page.getByRole('link',{name:'A room in daylight',exact:true}).count(),1);
     assert.equal((await page.goto(base+'/blog/unreleased')).status(),404);
-    console.log('Journal index → article → author works with JavaScript off; private profile data and unpublished article not rendered.');
+    process.stdout.write('Journal index → article (with discussion) → author works with JavaScript off; private profile data and unpublished article not rendered.\n');
   } finally {
     await browser?.close();
     await new Promise(resolve=>server.close(resolve));
