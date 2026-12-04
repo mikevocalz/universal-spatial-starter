@@ -35,6 +35,13 @@ standalone build does not prove Square Sandbox or host integration.
 - POST /square/disconnect — revoke the full merchant grant and clear credentials.
 - Dedicated POST webhook handler (raw bytes); handles oauth.authorization.revoked.
 - Server-only getAccessToken(organizationId, requiredScopes) for authorized jobs.
+- The starter's host (not the plugin) exposes getAccessToken to one other
+  server: POST /payload-api/square/access-token, closed unless
+  SQUARE_SERVICE_SECRET is set. Medusa's Square sync and point of sale call it
+  with a bearer secret, the organization, the merchant they expect and the
+  scopes of the Square call; the host answers 403 for an inactive grant,
+  another merchant or a missing scope. No browser or session can reach it,
+  and Medusa keeps a token in memory for at most five minutes.
 - Scheduled refreshDueConnections() for proactive token renewal and expired grant cleanup.
 - Server-only health() for operator monitoring: aggregate counts (active,
   disconnected, revoked, renewal due, renewal overdue, expired, pending
@@ -235,7 +242,9 @@ merchant and location discovery, manual refresh, scheduled renewal through
 `/payload-api/square/refresh-due`, scope upgrade, disconnect, reduced-scope
 reconnection, revocation outside the app confirmed by Square's signed webhook,
 signature and replay checks, and organization health. The header comment of
-the script describes the consent handoff.
+the script describes the consent handoff. `SQUARE_ACCEPTANCE_CONNECT_ONLY=1` stops
+after consent and discovery and leaves the Sandbox seller connected, for suites
+that call `/payload-api/square/access-token` afterwards.
 
 Square allows an `http://localhost` redirect URL in Sandbox only
 ([OAuth overview](https://developer.squareup.com/docs/oauth-api/overview),

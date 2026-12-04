@@ -24,6 +24,8 @@
 //   SQUARE_ACCEPTANCE_URL               optional, default http://localhost:3000
 //   SQUARE_ACCEPTANCE_EMAIL / _PASSWORD optional existing user; otherwise the
 //                                       run signs up a new user
+//   SQUARE_ACCEPTANCE_CONNECT_ONLY=1    stop after consent, introspection and discovery,
+//                                       leaving the Sandbox seller connected
 //   SQUARE_ACCEPTANCE_ALLOW_REMOTE=1    required to target a non-loopback origin or
 //                                       database (the run sends the scheduler secret,
 //                                       a signed webhook and owner-level SQL there)
@@ -57,6 +59,7 @@ const otherOrganizationId = 'square-acceptance-other';
 // A private directory (mode 0700) holds the callback URL, which carries the code.
 const callbackDir = mkdtempSync(join(tmpdir(), 'square-acceptance-'));
 const callbackFile = join(callbackDir, 'callback-url.txt');
+const connectOnly = process.env.SQUARE_ACCEPTANCE_CONNECT_ONLY === '1';
 const webhookWaitMs = Number(process.env.SQUARE_ACCEPTANCE_WEBHOOK_WAIT_MS ?? 120_000);
 const results = [];
 
@@ -243,6 +246,7 @@ try {
 
   await step('reset-previous-run', async () => {
     const current = await status();
+    if (connectOnly) return { previousStatus: current.status, disconnected: false };
     if (!current.grantActive) return { previousStatus: current.status, disconnected: false };
     const result = await json(square + '/disconnect', { method: 'POST', body: { organizationId } });
     check(result.status === 200, 'disconnect returned HTTP ' + result.status);
@@ -266,6 +270,10 @@ try {
       merchantCountry: merchant.data.country, locationCount: ids.length, keychainLocationFound: true, expiresAt: connected.expiresAt };
   });
 
+  if (connectOnly) {
+    await step('connect-only', async () => ({ organizationId, merchantId: connected.merchantId, bindingActive: connected.grantActive === true,
+      note: 'stopped before refresh, disconnect and revocation; the seller stays connected' }));
+  } else {
   await step('manual-refresh', async () => {
     const before = await status();
     await delay(1100);
@@ -368,12 +376,14 @@ try {
   await step('organization-health', async () => {
     const health = await json(query('/health'));
     check(health.status === 200, 'health returned HTTP ' + health.status);
-    const invalid = health.data.configuration.filter((c) => c.name !== 'SQUARE_REFRESH_URL' && !c.valid).map((c) => c.name);
+    const optional = ['SQUARE_REFRESH_URL', 'SQUARE_SERVICE_SECRET'];
+    const invalid = health.data.configuration.filter((c) => !c.valid && (c.present || !optional.includes(c.name))).map((c) => c.name);
     check(invalid.length === 0, 'invalid settings: ' + invalid.join(', '));
     check(health.data.webhook.configured === true, 'webhook not configured');
     return { connection: health.data.connection.status, scopes: health.data.scopes, renewal: health.data.renewal,
       webhook: health.data.webhook, settingsChecked: health.data.configuration.length };
   });
+  }
 } catch (error) {
   if (!(error instanceof StepFailure)) emit({ step: 'run', result: 'fail', reason: 'unexpected ' + (error?.name ?? 'error') });
 } finally {

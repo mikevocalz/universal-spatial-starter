@@ -32,6 +32,8 @@ test('Square host is opt-in and fail-closed, with fixed Sandbox URLs', () => {
     { SQUARE_TOKEN_KEYS: '{}' },
     { SQUARE_REFRESH_SECRET: 'short' },
     { NEXT_PUBLIC_SQUARE_WEBHOOK_SIGNATURE_KEY: 'leaked' },
+    { SQUARE_SERVICE_SECRET: 'short' },
+    { SQUARE_SERVICE_SECRET: fixture.SQUARE_REFRESH_SECRET },
   ]) assert.throws(() => readSquareHostEnv({ ...fixture, ...change }));
 });
 
@@ -62,7 +64,7 @@ test('setting checks report presence and validity per name, never values', () =>
   const byName = (env: Record<string, string>) => Object.fromEntries(checkSquareHostEnv(env).map((c) => [c.name, c]));
   const valid = byName(fixture);
   for (const [name, check] of Object.entries(valid)) {
-    if (name === 'SQUARE_REFRESH_URL') assert.deepEqual(check, { name, present: false, valid: false });
+    if (name === 'SQUARE_REFRESH_URL' || name === 'SQUARE_SERVICE_SECRET') assert.deepEqual(check, { name, present: false, valid: false });
     else assert.deepEqual(check, { name, present: true, valid: true }, name);
   }
   const broken = byName({ ...fixture, SQUARE_TOKEN_ACTIVE_KEY_ID: 'v9', SQUARE_REFRESH_SECRET: 'short',
@@ -71,8 +73,17 @@ test('setting checks report presence and validity per name, never values', () =>
   assert.equal(broken.SQUARE_TOKEN_KEYS?.valid, true);
   assert.equal(broken.SQUARE_REFRESH_SECRET?.valid, false);
   assert.equal(broken.SQUARE_REFRESH_URL?.valid, true);
+  const service = byName({ ...fixture, SQUARE_SERVICE_SECRET: 'fixture-service-secret-0000000000000' });
+  assert.equal(service.SQUARE_SERVICE_SECRET?.valid, true);
+  assert.equal(byName({ ...fixture, SQUARE_SERVICE_SECRET: fixture.SQUARE_REFRESH_SECRET }).SQUARE_SERVICE_SECRET?.valid, false);
   const serialized = JSON.stringify(checkSquareHostEnv(fixture));
   for (const secret of [fixture.SQUARE_APPLICATION_SECRET, fixture.SQUARE_WEBHOOK_SIGNATURE_KEY, fixture.SQUARE_REFRESH_SECRET, fixture.SQUARE_DATABASE_URL]) {
     assert.ok(!serialized.includes(secret));
   }
+});
+
+test('the server-to-server access-token route stays closed without its own secret', () => {
+  assert.equal(readSquareHostEnv(fixture)!.serviceSecret, undefined);
+  const secret = 'fixture-service-secret-0000000000000';
+  assert.equal(readSquareHostEnv({ ...fixture, SQUARE_SERVICE_SECRET: secret })!.serviceSecret, secret);
 });

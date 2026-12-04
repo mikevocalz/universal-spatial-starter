@@ -20,7 +20,8 @@
     "./storefront/types": "./storefront/types.ts",
     "./storefront/spatial": "./storefront/spatial.ts",
     "./storefront/selection-store": "./storefront/selection-store.ts",
-    "./storefront/room-bag": "./storefront/room-bag.ts"
+    "./storefront/room-bag": "./storefront/room-bag.ts",
+    "./square-pos": "./square-pos/contract.ts"
   },
   "scripts": {
     "lint": "eslint",
