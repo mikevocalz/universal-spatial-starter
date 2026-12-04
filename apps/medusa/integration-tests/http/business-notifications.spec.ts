@@ -17,6 +17,7 @@ import { randomBytes } from "node:crypto"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { ContainerRegistrationKeys, Modules, generateJwtToken } from "@medusajs/framework/utils"
 
+import { customerByBetterAuthUser, relayAppointmentEvents, type SchedulingEventRow, type SchedulingEventSource } from "../../src/modules/business-notifications/appointments"
 import { dispatchDueNotifications, type DispatchDeps } from "../../src/modules/business-notifications/dispatcher"
 import { enqueueNotification, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
 import { ProviderError, type ChannelProvider, type OutboundMessage, type ProviderSet } from "../../src/modules/business-notifications/providers"
@@ -435,6 +436,63 @@ medusaIntegrationTestRunner({
       await dispatchDueNotifications(deps(providers))
       expect(sent.map((m) => m.deliveryId)).toEqual([emailId])
       expect((await refused(api.post(`/admin/notifications/failures/${emailId}/retry`, {}, admin))).status).toBe(404)
+    })
+
+    it("relays Payload's consultation events into the outbox once and sends them to the signed-in customer", async () => {
+      const container = getContainer()
+      const customer = await container.resolve(Modules.CUSTOMER).createCustomers({ email: "client@atelier.test", has_account: true, metadata: { better_auth_user_id: USER_ID } })
+      const startsAt = "2027-03-15T14:00:00.000Z"
+      const movedTo = "2027-03-16T15:30:00.000Z"
+      // An in-memory stand-in for Payload's scheduling-events collection: it
+      // answers the relay's undispatched query and records dispatchedAt.
+      const rows: (SchedulingEventRow & { dispatchedAt?: string })[] = [
+        { id: 1, occurrenceKey: "appointment.booked:41:1", type: "appointment.booked", slot: 41, customer: Number(USER_ID), startsAt },
+        { id: 2, occurrenceKey: "appointment.moved:42:1", type: "appointment.moved", slot: 42, customer: Number(USER_ID), startsAt: movedTo, previousStartsAt: startsAt },
+        { id: 3, occurrenceKey: "appointment.reopened:41:2", type: "appointment.reopened", slot: 41, customer: null, startsAt },
+        { id: 4, occurrenceKey: "appointment.cancelled:42:2", type: "appointment.cancelled", slot: 42, customer: Number(USER_ID), startsAt: movedTo },
+      ]
+      let failStamp = true
+      const source: SchedulingEventSource = {
+        isConfigured: () => true,
+        async find() {
+          return { docs: rows.filter((row) => row.dispatchedAt === undefined) }
+        },
+        async update(_collection, id, data) {
+          // The first stamp of row 2 fails after its enqueue committed: the next run must not notify twice.
+          if (id === 2 && failStamp) {
+            failStamp = false
+            throw new Error("Payload is unreachable")
+          }
+          rows.find((row) => row.id === id)!.dispatchedAt = String(data.dispatchedAt)
+        },
+      }
+      const warnings: string[] = []
+      const relay = () => relayAppointmentEvents({ source, db, customerFor: customerByBetterAuthUser(db), warn: (m) => warnings.push(m) })
+
+      expect(await relay()).toEqual({ read: 4, enqueued: 3, skipped: 1, failed: 1 })
+      expect(warnings).toHaveLength(1)
+      expect(await relay()).toEqual({ read: 1, enqueued: 1, skipped: 0, failed: 0 })
+      expect(await relay()).toEqual({ read: 0, enqueued: 0, skipped: 0, failed: 0 })
+
+      const notifications = (
+        await db.raw(`select event, subject_id, customer_id, context from medusa_infra.business_notification where subject_type = 'appointment' order by subject_id, event`)
+      ).rows
+      expect(notifications).toEqual([
+        { event: "appointment_booked", subject_id: "consultation_41", customer_id: customer.id, context: { startsAt } },
+        { event: "appointment_cancelled", subject_id: "consultation_42", customer_id: customer.id, context: { startsAt: movedTo } },
+        { event: "appointment_moved", subject_id: "consultation_42", customer_id: customer.id, context: { startsAt: movedTo, previousStartsAt: startsAt } },
+      ])
+
+      // Email to the account's address and push to the signed-in user's
+      // device; no SMS, because nobody opted in.
+      const { sent, providers } = doubles()
+      expect(await dispatchDueNotifications(deps(providers))).toMatchObject({ claimed: 9, sent: 6, suppressed: 3, failed: 0 })
+      expect(sent.map((m) => [m.channel, m.subject]).sort()).toEqual(
+        ["booked", "cancelled", "moved"].flatMap((what) => [["email", `ATELIER: Appointment ${what}`], ["push", `ATELIER: Appointment ${what}`]]).sort(),
+      )
+      expect(sent.filter((m) => m.channel === "email").every((m) => m.to === "client@atelier.test")).toBe(true)
+      expect(sent.filter((m) => m.channel === "push").every((m) => JSON.stringify(m.to) === JSON.stringify(TOKENS))).toBe(true)
+      expect(sent.find((m) => m.subject === "ATELIER: Appointment moved")!.text).toContain("Mar 16, 2027")
     })
 
     it("fails closed: an eligible message with no configured provider is queued as failed, never sent or dropped", async () => {

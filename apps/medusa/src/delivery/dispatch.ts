@@ -15,7 +15,7 @@ import { createOrderFulfillmentWorkflow } from "@medusajs/medusa/core-flows"
 
 import type { Dispatch } from "../modules/delivery-dispatch/service"
 import { cancelRule } from "../modules/delivery-dispatch/states"
-import { deliverySlots } from "../white-glove"
+import { deliverySlots, localDeliveryNotOffered } from "../white-glove"
 import { applyStep } from "./events"
 import { dispatches, OWN_DRIVER_PROVIDER_ID, withDispatchLock } from "./runtime"
 
@@ -75,6 +75,24 @@ export async function ownDriverOptionIds(container: MedusaContainer, optionIds: 
   const { data } = await query.graph({ entity: "shipping_option", fields: ["id", "provider_id"], filters: { id: ids } })
   const rows: { id: string; provider_id?: string | null }[] = data
   return new Set(rows.filter((o) => o.provider_id === OWN_DRIVER_PROVIDER_ID).map((o) => o.id))
+}
+
+function postcodeOf(cart: unknown): string | null | undefined {
+  if (typeof cart !== "object" || cart === null || !("shipping_address" in cart)) return undefined
+  const address = cart.shipping_address
+  if (typeof address !== "object" || address === null || !("postal_code" in address)) return undefined
+  return typeof address.postal_code === "string" ? address.postal_code : null
+}
+
+/**
+ * Local delivery is offered only where a delivery zone (the white-glove zones
+ * in src/modules/delivery-slot) covers the cart's address. Checked when the
+ * method is added and again when the cart completes, since the address can
+ * change in between (src/workflows/hooks/checkout-guards.ts).
+ */
+export async function assertLocalDeliveryOffered(container: MedusaContainer, optionIds: (string | null | undefined)[], cart: unknown): Promise<void> {
+  if (!(await ownDriverOptionIds(container, optionIds)).size) return
+  if (!(await deliverySlots(container).zoneForPostcode(postcodeOf(cart)))) throw localDeliveryNotOffered()
 }
 
 /** The order's shipping methods its own drivers deliver. */
