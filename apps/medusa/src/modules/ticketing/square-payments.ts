@@ -1,17 +1,14 @@
-// Box-office card payments through Square, Sandbox only.
-//
-// The Square payment routes planned for the Square POS sync are not on any
-// branch yet (the sync records Square payments, it never takes one), so this
-// file defines the narrow interface the box office needs and one Sandbox
-// implementation of it over Square's REST API:
+// Box-office card payments through Square. This file defines the narrow
+// interface the box office needs, and a Sandbox implementation over Square's
+// REST API:
 //   CreatePayment  POST /v2/payments   https://developer.squareup.com/reference/square/payments-api/create-payment
 //   GetPayment     GET  /v2/payments/{id}
 //   RefundPayment  POST /v2/refunds    https://developer.squareup.com/reference/square/refunds-api/refund-payment
-// The Square POS lane's payment service is meant to implement BoxOfficePayments
-// with the merchant's OAuth token from the Square binding and register it
-// under BOX_OFFICE_PAYMENTS (src/ticketing.ts). Until it is on main, nothing
-// is registered in the app and card sales are refused;
-// createSquareSandboxPayments is used by the Sandbox acceptance suite only.
+// The app uses squareBoxOfficePayments (src/square-box-office.ts), which
+// implements this interface over the business's Square binding and the
+// merchant's OAuth token. createSquareSandboxPayments, a direct Sandbox
+// client, is used by the unit tests of the request shapes and by the Sandbox
+// acceptance suite to read payments back.
 //
 // Card details never reach this server: `sourceId` is a token from Square's
 // Web Payments SDK, Mobile Payments SDK or a Terminal checkout.

@@ -11,14 +11,13 @@ import { TICKETING_MODULE } from "./modules/ticketing"
 import { attachOrder, getHold, type AddOnLine, type Hold, type PriceList } from "./modules/ticketing/capacity"
 import { readCredentialKeys, type CredentialKeys } from "./modules/ticketing/credentials"
 import type { BoxOfficePayments } from "./modules/ticketing/square-payments"
+import { posStaffOrganization, squareBoxOfficePayments } from "./square-box-office"
+import { squareSyncDb } from "./square-sync"
 import { int, text, type SqlDatabase } from "./modules/ticketing/sql"
 
 /**
- * Container key the box office's Square payments are registered under. The
- * Square POS lane's payment service (merchant OAuth token from the Square
- * binding, the same verify step as POS checkouts) registers here once it is
- * on main; the tests register a stand-in and the Sandbox acceptance suite a
- * Sandbox seller. Nothing registered: card sales are refused.
+ * Container key for a BoxOfficePayments stand-in. Tests register one here;
+ * otherwise the box office uses squareBoxOfficePayments (src/square-box-office.ts).
  */
 export const BOX_OFFICE_PAYMENTS = "ticketingBoxOfficePayments"
 
@@ -37,24 +36,32 @@ export function credentialKeys(): CredentialKeys {
   return keysCache
 }
 
-/** The registered Square payments, or null: card sales are then refused. */
+/**
+ * A registered implementation (tests), else the Square POS payments over the
+ * business's Square binding and merchant token (src/square-box-office.ts),
+ * else null while Medusa has no Square client: card sales are then refused.
+ */
 export function boxOfficePayments(container: MedusaContainer): BoxOfficePayments | null {
-  return container.hasRegistration(BOX_OFFICE_PAYMENTS) ? container.resolve<BoxOfficePayments>(BOX_OFFICE_PAYMENTS) : null
+  return container.hasRegistration(BOX_OFFICE_PAYMENTS) ? container.resolve<BoxOfficePayments>(BOX_OFFICE_PAYMENTS) : squareBoxOfficePayments(container)
 }
 
 /**
- * The business a staff member sells and scans for: `business_id` in the
- * Medusa user's metadata, the same organization id the Square binding uses.
- * Staff without one are refused every ticketing route, so a user of one
- * business can never act on another's events.
+ * The business a staff member sells and scans for: the organization of their
+ * Square point-of-sale role (square_pos_staff, the same row the POS routes
+ * check). Staff with no role, or roles in several organizations, are refused
+ * every ticketing route, so a user of one business never acts on another's
+ * events.
  */
 export async function staffBusinessId(req: AuthenticatedMedusaRequest): Promise<{ businessId: string; userId: string }> {
   const userId = req.auth_context?.actor_type === "user" ? req.auth_context.actor_id : undefined
   if (!userId) throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Sign in as staff to use the box office.")
-  const user = await req.scope.resolve(Modules.USER).retrieveUser(userId)
-  const businessId = user.metadata?.business_id
-  if (typeof businessId !== "string" || !businessId) {
-    throw new MedusaError(MedusaError.Types.FORBIDDEN, "Your staff account is not assigned to a business. Ask an owner to assign you.", "business_not_assigned")
+  const businessId = await posStaffOrganization(squareSyncDb(req.scope), userId)
+  if (!businessId) {
+    throw new MedusaError(
+      MedusaError.Types.FORBIDDEN,
+      "Your staff account has no point-of-sale role in one business. Ask a manager to give you a role.",
+      "business_not_assigned",
+    )
   }
   return { businessId, userId }
 }
@@ -74,13 +81,12 @@ export const toMinor = (amount: number) => Math.round(amount * MINOR_PER_MAJOR)
 export const toMajor = (minor: number) => minor / MINOR_PER_MAJOR
 
 export async function defaultRegion(container: MedusaContainer): Promise<{ id: string; currencyCode: string }> {
-  const query = container.resolve(ContainerRegistrationKeys.QUERY)
-  const { data } = await query.graph({ entity: "store", fields: ["default_region_id", "default_region.currency_code"] })
-  const store = data[0]
-  if (!store?.default_region_id || !store.default_region?.currency_code) {
+  const [store] = await container.resolve(Modules.STORE).listStores({}, { select: ["id", "default_region_id"] })
+  if (!store?.default_region_id) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The store has no default region. Run the store seed first.")
   }
-  return { id: store.default_region_id, currencyCode: store.default_region.currency_code }
+  const region = await container.resolve(Modules.REGION).retrieveRegion(store.default_region_id)
+  return { id: region.id, currencyCode: region.currency_code }
 }
 
 /** Calculated prices of these variants in a region, in minor units, keyed by variant id. */
@@ -93,10 +99,15 @@ export async function variantPrices(container: MedusaContainer, variantIds: stri
     filters: { id: variantIds },
     context: { calculated_price: QueryContext({ region_id: region.id, currency_code: region.currencyCode }) },
   })
+  // calculated_price is a Query context field, absent from the generated
+  // ProductVariant type, so each row is read as unknown and narrowed.
+  const rows: unknown[] = data
   const prices = new Map<string, number>()
-  for (const variant of data) {
-    const amount = variant.calculated_price?.calculated_amount
-    if (typeof amount === "number") prices.set(variant.id, toMinor(amount))
+  for (const row of rows) {
+    if (typeof row !== "object" || row === null || !("id" in row) || typeof row.id !== "string" || !("calculated_price" in row)) continue
+    const price = row.calculated_price
+    const amount = typeof price === "object" && price !== null && "calculated_amount" in price ? price.calculated_amount : undefined
+    if (typeof amount === "number") prices.set(row.id, toMinor(amount))
   }
   return prices
 }
@@ -176,9 +187,10 @@ export async function ensureBoxOfficeOrder(container: MedusaContainer, businessI
   if (hold.status !== "confirmed") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Only a paid sale gets an order.")
   if (hold.orderId) return hold
   const { rows } = await db.raw(`select provider_payment_id, amount_minor from ticketing_payment where hold_id = ?`, [holdId])
-  if (!rows[0]) throw new Error(`Hold ${holdId} is confirmed without a payment`)
-  const paymentId = text(rows[0], "provider_payment_id")
-  const paid = int(rows[0], "amount_minor")
+  const payment = rows[0]
+  if (!payment && hold.amountMinor !== 0) throw new Error(`Hold ${holdId} is confirmed without a payment`)
+  const paymentId = payment ? text(payment, "provider_payment_id") : null
+  const paid = payment ? int(payment, "amount_minor") : 0
 
   let orderId = await existingOrderFor(db, holdId)
   if (!orderId) {
@@ -205,8 +217,8 @@ export async function ensureBoxOfficeOrder(container: MedusaContainer, businessI
       },
     })
     orderId = result.id
-    const { result: collections } = await createOrderPaymentCollectionWorkflow(container).run({ input: { order_id: orderId, amount: toMajor(paid) } })
-    const collection = collections[0]
+    // A sale of comps only has nothing to pay; Medusa refuses a zero capture.
+    const collection = paid > 0 ? (await createOrderPaymentCollectionWorkflow(container).run({ input: { order_id: orderId, amount: toMajor(paid) } })).result[0] : undefined
     if (collection) {
       await markPaymentCollectionAsPaid(container).run({
         input: { payment_collection_id: collection.id, order_id: orderId, captured_by: hold.staffUserId ?? undefined },

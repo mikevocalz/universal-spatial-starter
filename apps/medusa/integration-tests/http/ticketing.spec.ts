@@ -22,7 +22,7 @@ import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { seedTicketing, type TicketingSeedResult } from "../../src/scripts/seed-ticketing"
 import { BOX_OFFICE_PAYMENTS, credentialKeys } from "../../src/ticketing"
-import { adminSession, eventQueueDrained, refused, type Headers } from "../helpers"
+import { adminSession, refused, type Headers } from "../helpers"
 
 jest.setTimeout(240 * 1000)
 
@@ -97,6 +97,14 @@ medusaIntegrationTestRunner({
     const prices = (typeId: string, unitAmountMinor = 1000): PriceList => new Map([[typeId, { unitAmountMinor, currencyCode: "usd" }]])
     const count = async (sql: string, bindings: unknown[] = []) => Number((await db.raw(sql, bindings)).rows[0]?.n ?? 0)
 
+    /** A Medusa admin user with a point-of-sale role in one organization (square_pos_staff, from the Square POS module). */
+    async function posStaff(email: string, organizationId: string, role = "manager"): Promise<Headers> {
+      const headers = await adminSession(container(), email)
+      const [user] = await container().resolve(Modules.USER).listUsers({ email })
+      await db.raw(`insert into square_pos_staff (id, organization_id, user_id, role) values (?, ?, ?, ?)`, [`sqstaff_${user!.id}_${organizationId}`, organizationId, user!.id, role])
+      return headers
+    }
+
     /** The response data, or an error that carries the API's answer instead of Axios's status line. */
     async function ok<T = any>(request: Promise<{ data: T }>): Promise<T> {
       try {
@@ -120,9 +128,9 @@ medusaIntegrationTestRunner({
       seeded = await seedTicketing(container(), BUSINESS)
       square = new StandInSquare()
       container().register(BOX_OFFICE_PAYMENTS, asValue(square))
-      staff = await adminSession(container(), "door@atelier.test", { business_id: BUSINESS })
-      otherStaff = await adminSession(container(), "door@other.test", { business_id: OTHER_BUSINESS })
       db = container().resolve<SqlDatabase>(ContainerRegistrationKeys.PG_CONNECTION)
+      staff = await posStaff("door@atelier.test", BUSINESS)
+      otherStaff = await posStaff("door@other.test", OTHER_BUSINESS)
     })
 
     describe("seed", () => {
@@ -142,6 +150,15 @@ medusaIntegrationTestRunner({
         const query = container().resolve(ContainerRegistrationKeys.QUERY)
         const { data } = await query.graph({ entity: "ticketing_ticket_type", fields: ["id", "product_variant.id"], filters: { id: launch().ticketTypes["VIP"]!.id } })
         expect(data[0]?.product_variant?.id).toBe(launch().ticketTypes["VIP"]!.variantId)
+      })
+
+      it("lists the seeded events with prices from the store's default region", async () => {
+        // Regression: the default region is read from the store record the real seed writes.
+        const list = await ok(api.get("/admin/ticketing/events", staff))
+        expect(list.count).toBe(5)
+        const event = list.events.find((e: { id: string }) => e.id === launch().eventId)
+        expect(event.ticket_types.find((t: { name: string }) => t.name === "VIP").price).toEqual({ amount: 12000, currency: "USD" })
+        expect((await ok(api.get("/admin/ticketing/venues", staff))).venues).toHaveLength(1)
       })
 
       it("changes nothing when it runs again", async () => {
@@ -427,10 +444,15 @@ medusaIntegrationTestRunner({
         expect((await api.post("/admin/ticketing/admissions", { payload: sale.tickets[0].qr_payload }, staff)).data.admitted).toBe(true)
       })
 
-      it("refuses staff who are not assigned to a business", async () => {
+      it("refuses staff with no point-of-sale role, or roles in several businesses", async () => {
         const unassigned = await adminSession(container(), "temp@atelier.test")
         const res = await refused(api.get(`/admin/ticketing/reports`, unassigned))
         expect(res.status).toBe(403)
+        expect(res.data.code).toBe("business_not_assigned")
+        const both = await posStaff("both@atelier.test", BUSINESS)
+        const [user] = await container().resolve(Modules.USER).listUsers({ email: "both@atelier.test" })
+        await db.raw(`insert into square_pos_staff (id, organization_id, user_id, role) values ('sqstaff_both_other', ?, ?, 'cashier')`, [OTHER_BUSINESS, user!.id])
+        expect((await refused(api.get(`/admin/ticketing/reports`, both))).status).toBe(403)
       })
 
       it("rejects at the database a row whose business differs from its parent's", async () => {
@@ -488,8 +510,8 @@ medusaIntegrationTestRunner({
         ).data.session
         const floor = venue.sections.find((x: { kind: string }) => x.kind === "general_admission")
         const type = (
-          await api.post(`/admin/ticketing/sessions/${session.id}/ticket-types`, { section_id: floor.id, name: "Seat at the talk", kind: "general_admission", price_minor: 2500, allotment: 40 }, staff)
-        ).data.ticket_type
+          await ok(api.post(`/admin/ticketing/sessions/${session.id}/ticket-types`, { section_id: floor.id, name: "Seat at the talk", kind: "general_admission", price_minor: 2500, allotment: 40 }, staff))
+        ).ticket_type
         expect(type.price).toEqual({ amount: 2500, currency: "USD" })
 
         const read = (await api.get(`/admin/ticketing/events/${event.id}`, staff)).data.event
@@ -544,6 +566,27 @@ medusaIntegrationTestRunner({
     describe("online checkout", () => {
       const storeHeaders = () => ({ headers: { "x-publishable-api-key": store.publishableKeys.web } })
 
+      it("adds box-office tickets only to a Square POS cart of the staff member's business", async () => {
+        const w = workshop()
+        const typeId = w.ticketTypes["Workshop place"]!.id
+        const cart = (await api.post("/store/carts", { region_id: store.regionId }, storeHeaders())).data.cart
+        const body = { session_id: w.sessionId, cart_id: cart.id, tickets: [{ ticket_type_id: typeId, quantity: 1 }] }
+        // A shopper's cart is not a POS cart.
+        expect((await refused(api.post("/admin/ticketing/holds", body, staff))).status).toBe(404)
+
+        await db.raw(
+          `insert into square_binding (id, organization_id, merchant_id, environment, state, connected_at) values ('sqbind_t1', ?, 'MERCHANT_T1', 'sandbox', 'active', now())`,
+          [BUSINESS],
+        )
+        await db.raw(`insert into square_pos_cart (id, binding_id, cart_id, square_location_id, created_by) values ('sqcart_t1', 'sqbind_t1', ?, 'LOC_T1', 'staff')`, [cart.id])
+        expect((await refused(api.post("/admin/ticketing/holds", body, otherStaff))).status).toBe(404)
+
+        const hold = (await ok(api.post("/admin/ticketing/holds", body, staff))).hold
+        expect(hold).toMatchObject({ channel: "box_office", cart_id: cart.id, status: "held" })
+        const lines = (await api.get(`/store/carts/${cart.id}`, storeHeaders())).data.cart.items
+        expect(lines).toEqual([expect.objectContaining({ variant_id: w.ticketTypes["Workshop place"]!.variantId, quantity: 1 })])
+      })
+
       it("sells from the same capacity as the box office and issues tickets on order.placed", async () => {
         const w = workshop()
         await ticketing().updateTicketingSessions({ id: w.sessionId, capacity: 2 })
@@ -571,9 +614,13 @@ medusaIntegrationTestRunner({
         const completed = (await api.post(`/store/carts/${cart.id}/complete`, {}, storeHeaders())).data
         expect(completed.type).toBe("order")
         expect(completed.order.total).toBe(85)
-        await eventQueueDrained(container())
-
-        const sold = await getHold(db, BUSINESS, hold.id)
+        // order.placed reaches the subscriber through the Postgres event bus;
+        // poll as commerce.spec.ts does for the delivery-slot subscriber.
+        let sold = await getHold(db, BUSINESS, hold.id)
+        for (let i = 0; i < 80 && !sold.orderId; i++) {
+          await new Promise((r) => setTimeout(r, 250))
+          sold = await getHold(db, BUSINESS, hold.id)
+        }
         expect(sold.status).toBe("confirmed")
         expect(sold.orderId).toBe(completed.order.id)
         expect(sold.tickets.map((t) => t.status)).toEqual(["sold"])

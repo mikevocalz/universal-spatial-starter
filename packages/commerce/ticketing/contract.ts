@@ -100,8 +100,11 @@ export interface TicketingHoldResponse {
 
 /**
  * POST /admin/ticketing/holds
- * With `cart_id` (a Square POS cart) the tickets become cart lines and the
- * POS checkout pays for them; add-ons are then ordinary cart lines.
+ * With `cart_id` the tickets become lines of that cart and the POS checkout
+ * (POST /admin/square-pos/checkouts) pays for them; add-ons are then ordinary
+ * cart lines. The cart must have been created through
+ * POST /admin/square-pos/carts by the staff member's organization; any other
+ * cart answers 404.
  * Without it, pay with POST /admin/ticketing/holds/:id/checkout.
  */
 export interface TicketingHoldCreateRequest {
@@ -136,7 +139,8 @@ export interface IssuedTicket {
 export interface TicketingCheckoutResponse {
   hold: TicketingHold;
   order_id: string;
-  square_payment_id: string;
+  /** Null for a sale of comps only, which takes no payment. */
+  square_payment_id: string | null;
   tickets: IssuedTicket[];
 }
 

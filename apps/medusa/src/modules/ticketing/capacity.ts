@@ -666,13 +666,12 @@ export async function planRefund(db: Sql, businessId: string, credentialIds: str
        from ticketing_credential c
        join ticketing_reservation r on r.id = c.reservation_id
        join ticketing_ticket_type t on t.id = r.ticket_type_id
-       join ticketing_payment p on p.hold_id = r.hold_id
+       left join ticketing_payment p on p.hold_id = r.hold_id
       where c.id in (${placeholders(ids)}) and c.business_id = ? and c.deleted_at is null`,
     [...ids, businessId],
   )
   if (rows.length !== ids.length) throw notFound("One of these tickets")
-  const paymentIds = new Set(rows.map((row) => text(row, "payment_id")))
-  if (paymentIds.size !== 1) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Refund tickets from one sale at a time.")
+  if (new Set(rows.map((row) => text(row, "hold_id"))).size !== 1) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Refund tickets from one sale at a time.")
   for (const row of rows) {
     const status = text(row, "status")
     if (status === "admitted") throw ticketingError(MedusaError.Types.NOT_ALLOWED, "ticket_used", "A ticket that was already used to enter cannot be refunded.")
@@ -681,6 +680,9 @@ export async function planRefund(db: Sql, businessId: string, credentialIds: str
   }
   const first = rows[0]
   if (!first) throw notFound("One of these tickets")
+  if (nullableText(first, "payment_id") === null) {
+    throw ticketingError(MedusaError.Types.NOT_ALLOWED, "not_refundable", "These tickets were free, so there is no payment to refund.")
+  }
   const amount = rows.reduce((sum, row) => sum + int(row, "unit_amount_minor"), 0)
   if (amount > int(first, "refundable")) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This refund is more than what is left to refund on the sale.")
   const provider = text(first, "provider")
