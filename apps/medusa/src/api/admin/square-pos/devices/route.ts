@@ -5,7 +5,7 @@ import { PosError, staffAt } from "../../../../modules/square-sync/pos"
 import { squareSyncApi, squareSyncDb } from "../../../../square-sync"
 import { actorId, handle, ids, parse } from "../../../../api/admin/square-pos/http"
 
-/** GET /admin/square-pos/devices?square_location_id=: Square devices paired to the location (Devices API, DEVICES_READ). */
+/** GET /admin/square-pos/devices?square_location_id=: Square devices paired to the location (Devices API: DEVICES_READ, and DEVICE_CREDENTIAL_MANAGEMENT for device codes). */
 export const GET = async (req: MedusaRequest, res: MedusaResponse) =>
   handle(res, async () => {
     const q = parse(z.object({ square_location_id: ids.location }), req.query)
