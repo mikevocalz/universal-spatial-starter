@@ -1,11 +1,17 @@
 import type { ExpoConfig } from 'expo/config';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { palette } from '@acme/theme';
 import { loadEnv } from '../../tooling/env.mjs';
-import spatialMainWindow from './spatial-window.json';
 
 const appDir = dirname(fileURLToPath(import.meta.url));
+// This config is evaluated by Node before Metro starts. Read the same file
+// as the storefront, without relying on Metro's JSON-module semantics.
+const spatialMainWindow = JSON.parse(
+  readFileSync(join(appDir, 'spatial-window.json'), 'utf8'),
+) as typeof import('./spatial-window.json');
+
 // Root .env files for APP_ENV (development, staging or production). See
 // tooling/env.mjs and docs/ENVIRONMENT.md.
 loadEnv({ root: join(appDir, '../..') });
