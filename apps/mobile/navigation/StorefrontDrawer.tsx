@@ -1,11 +1,12 @@
-import { usePathname, useRouter, type Href } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { DrawerContentScrollView, DrawerItem, type DrawerContentComponentProps } from 'expo-router/drawer';
 import { useColorScheme } from 'react-native';
 import { semantic } from '@acme/theme';
 import { H2, Text, View } from '@acme/ui/tw';
-import { drawerSections, featureFlags } from '@acme/app/navigation/registry';
-import { selectedEntryId } from '@acme/app/navigation/shell-model';
+import { featureFlags } from '@acme/app/navigation/registry';
+import { selectedEntryId, shellModel, storefrontMenuSections } from '@acme/app/navigation/shell-model';
 import { useShellStore } from '@acme/app/navigation/shell-store';
+import { useNativeShellSurfaces, useSelectStorefrontEntry } from '@acme/app/screens/shell/NativeShell';
 
 const flags = featureFlags({ production: process.env.NODE_ENV === 'production' });
 
@@ -13,13 +14,15 @@ const flags = featureFlags({ production: process.env.NODE_ENV === 'production' }
  * Expo Router owns the actual drawer, accessibility modal, gestures and back.
  */
 export function StorefrontDrawer({ navigation }: DrawerContentComponentProps) {
-  const router = useRouter();
+  const select = useSelectStorefrontEntry();
+  const { placement } = useNativeShellSurfaces();
   const pathname = usePathname();
   const signedIn = useShellStore((s) => s.signedIn);
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   // Existing storefront session signal. Admin destinations must remain absent
   // until the separately tracked verified-role routing gate is implemented.
-  const sections = drawerSections({ app: 'mobile', flags, session: signedIn ? { roles: [] } : null });
+  const model = shellModel({ app: 'mobile', flags, session: signedIn ? { roles: [] } : null });
+  const sections = storefrontMenuSections(model, placement.kind === 'spatial-menu-rail');
   const selected = selectedEntryId(pathname ?? '/', sections.flatMap((section) => section.entries));
 
   return (
@@ -43,7 +46,7 @@ export function StorefrontDrawer({ navigation }: DrawerContentComponentProps) {
                 activeBackgroundColor={semantic['surface-sunken'][scheme]}
                 onPress={() => {
                   navigation.closeDrawer();
-                  if (pathname !== entry.path) router.navigate(entry.path as Href);
+                  select(entry);
                 }}
               />
             ))}

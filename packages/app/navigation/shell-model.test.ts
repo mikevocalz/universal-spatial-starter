@@ -5,7 +5,7 @@ import { windowSizeClassForWidth } from '../../ui/adaptive-panes/constants.ts';
 import { NAV_SYMBOLS } from './nav-symbols.ts';
 import { RAIL_SPACING } from './native-nav.types.ts';
 import { NAV_REGISTRY, featureFlags, type NavContext, type NavEntry } from './registry.ts';
-import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces, type ShellPlatform } from './shell-model.ts';
+import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces, storefrontMenuSections, type ShellPlatform } from './shell-model.ts';
 
 const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
 const ids = (entries: readonly { id: string }[]) => entries.map((entry) => entry.id);
@@ -86,7 +86,7 @@ test('surfaces per fixture, with the platform hosts installed', () => {
     'foldable open': { tabBar: false, menu: 'rail' },
     tablet: { tabBar: false, menu: 'rail' },
     'tablet split-screen': { tabBar: false, menu: 'rail' },
-    headset: { tabBar: false, menu: 'header' },
+    headset: { tabBar: false, menu: 'rail' },
     'web 320': { tabBar: false, menu: 'header' },
     'web 768': { tabBar: false, menu: 'header' },
     'web 1440': { tabBar: false, menu: 'header' },
@@ -99,13 +99,14 @@ test('surfaces per fixture, with the platform hosts installed', () => {
 
 test('without a native rail host, native keeps tabs and the Expo drawer header trigger', () => {
   for (const [name, platform, placement] of FIXTURES.filter(([, platform]) => platform === 'native')) {
-    assert.deepEqual(shellSurfaces({ placement, platform, hasNativeHost: false, hasDrawerEntries: true }), { tabBar: true, rail: false, menu: 'header' }, name);
+    const spatial = placement.kind === 'spatial-menu-rail';
+    assert.deepEqual(shellSurfaces({ placement, platform, hasNativeHost: false, hasDrawerEntries: true }), { tabBar: !spatial, rail: spatial, menu: spatial ? 'rail' : 'header' }, name);
   }
 });
 
 test('with nothing in the drawer there is no menu button', () => {
   for (const [name, platform, placement] of FIXTURES) {
-    assert.equal(shellSurfaces({ placement, platform, hasNativeHost: true, hasDrawerEntries: false }).menu, null, name);
+    assert.equal(shellSurfaces({ placement, platform, hasNativeHost: true, hasDrawerEntries: false }).menu, platform === 'native' && placement.kind === 'spatial-menu-rail' ? 'rail' : null, name);
   }
 });
 
@@ -129,4 +130,16 @@ test('the selected destination follows the path, nested routes included', () => 
 
 test('rail spacing is the navigation spec', () => {
   assert.deepEqual(RAIL_SPACING, { top: 20, menuBottom: 20, primaryGroupGap: 40 });
+});
+
+test('spatial menu includes all five primary destinations once, preserving authorized secondary sections', () => {
+  for (const session of [null, { roles: ['customer'] as const }]) {
+    const model = shellModel({ ...dev, session });
+    assert.deepEqual(storefrontMenuSections(model, false), model.drawer);
+    const sections = storefrontMenuSections(model, true);
+    assert.deepEqual(ids(sections[0]!.entries), PRIMARY);
+    assert.deepEqual(sections.slice(1), model.drawer);
+    const destinations = sections.flatMap(section => ids(section.entries));
+    assert.equal(new Set(destinations).size, destinations.length);
+  }
 });

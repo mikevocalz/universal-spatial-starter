@@ -4,15 +4,15 @@ Date: 2026-11-30
 
 ## Decision
 
-This supersedes points 1 and 4 of [ADR 0003](0003-right-side-rail-per-platform.md) only as described below. The native modules and the physical-left drawer remain; see [ADR 0004](0004-expo-module-or-nitro-per-seam.md).
+This supersedes points 1 and 4 of [ADR 0003](0003-right-side-rail-per-platform.md) only as described below. The physical-left drawer now belongs to Expo Router; native modules retain only hardware-specific rail rendering.
 
 1. **The target on iPhone Duo is one system navigator:** the system's right rail when closed or unfolded landscape; native bottom tabs in unfolded portrait when the system places them there. Partially open and multitasking are observation cases, not inferred from width. **NOT VERIFIED:** the app still uses its existing SwiftUI rail on the Duo. The pure policy can represent verified system ownership, but no app caller selects it. Do not enable ownership until on-screen proof shows all destinations, the toolbar and the left drawer with no overlapping rail. A preferred edge is not a rendered control.
-2. **Every app-owned foldable or tablet rail puts Menu at its foot.** Keep 20 pt/dp above the safe bottom and 40 pt/dp between the primary group and Menu. Ordinary phones use native bottom tabs. The headset fallback stays unchanged. The [browser storefront contract](../design/ATELIER-WEBSITE.md) supersedes the old web rail and tab layout; it does not change native placement. **automated:** placement and layout tests establish the rule and geometry math; device spacing and interaction remain **NOT VERIFIED**.
+2. **Every app-owned foldable or tablet rail puts Menu at its foot.** Keep 20 pt/dp above the safe bottom and 40 pt/dp between the primary group and Menu. Ordinary phones use native bottom tabs. **Spatial headsets use a compact physical-left Menu rail**, not the tablet right rail or bottom tabs. The Expo Router menu includes primary and authorized secondary destinations. The [browser storefront contract](../design/ATELIER-WEBSITE.md) supersedes the old web rail and tab layout; it does not change native placement. **automated:** placement and layout tests establish the rule and geometry math; device spacing and interaction remain **NOT VERIFIED**.
 3. **Home, Shop, Studio, Saved, Bag** are the fixed ATELIER destinations. Use `/home`, `/shop`, `/spaces`, `/wishlist`, `/bag`. Preserve the old URLs; Account and Inbox are drawer destinations, and Home links to Showroom. The Next.js root redirects to Home; the optional browser Showcase is at `/labs`. Native keeps its own existing launcher. **automated:** the registry and real file-tree route guard agree on both apps.
 
 ## Boundaries
 
-Expo Router owns native route selection, and Next/Solito own web. Change the existing registry and mappers, not the router. The Apple SwiftUI and Android Compose modules keep their existing names and public registrations; renaming would add native churn and require a new build for no user benefit. The existing reserved-regions module owns geometry; do not add `expo-hinge` without a demonstrated missing signal. The shipped starter keeps its current Tailwind/Uniwind configuration and provider integrations.
+Expo Router owns native route selection, and Next/Solito own web. Change the existing registry and mappers, not the router. The Apple SwiftUI and Android Compose modules keep their existing rail registrations only; Expo Router owns drawer presentation and navigation. The existing reserved-regions module owns geometry; do not add `expo-hinge` without a demonstrated missing signal. The shipped starter keeps its current Tailwind/Uniwind configuration and provider integrations.
 
 ## Proof and rollback
 
