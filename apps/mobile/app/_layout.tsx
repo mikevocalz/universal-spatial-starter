@@ -60,7 +60,7 @@ function RootLayout() {
       <KeyboardProvider>
         <SafeAreaProvider>
           <MembershipProvider>
-            <BusinessModulesProvider modules={APP_BUSINESS.modules} industry={APP_BUSINESS.industry}>
+            <BusinessModulesProvider modules={APP_BUSINESS.modules}>
             <NativeShell>
               <Stack screenOptions={{ contentStyle: { backgroundColor: semantic.bg[scheme] }, headerBackButtonDisplayMode: "minimal" }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
