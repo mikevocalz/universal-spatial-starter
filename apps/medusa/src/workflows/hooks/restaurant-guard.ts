@@ -1,0 +1,68 @@
+import type { MedusaContainer } from "@medusajs/framework/types"
+import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
+import { updateLineItemInCartWorkflow } from "@medusajs/medusa/core-flows"
+
+import {
+  assertMenuLines,
+  assertStockAt,
+  checkedContext,
+  readRestaurantContext,
+  restaurant,
+  restaurantEnabled,
+} from "../../restaurant"
+
+// Restaurant checks on Medusa's cart workflows (#130). A workflow hook takes
+// one handler (@medusajs/workflows-sdk dist/utils/composer/create-hook.js),
+// so the add-to-cart, create-cart and complete-cart checks are called from
+// the handlers that already exist (sales-channel-guard.ts and
+// white-glove-guard.ts); the line-item update hook is registered here.
+
+type CartRow = {
+  id: string
+  currency_code?: string | null
+  region_id?: string | null
+  metadata?: Record<string, unknown> | null
+  items?: ({ id: string; variant_id?: string | null; product_id?: string | null; quantity: unknown; unit_price?: unknown; metadata?: unknown; title?: string | null } | null)[] | null
+}
+
+/**
+ * Before a bag becomes an order: a bag with menu items names a kitchen that
+ * is open and offers the chosen mode, the kitchen has the stock, and every
+ * menu line still has valid choices at exactly the price it was added at.
+ */
+export async function assertRestaurantCheckout(container: MedusaContainer, cartId: string): Promise<void> {
+  if (!restaurantEnabled()) return
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "cart",
+    fields: ["id", "currency_code", "region_id", "metadata", "items.id", "items.variant_id", "items.product_id", "items.quantity", "items.unit_price", "items.metadata", "items.title"],
+    filters: { id: cartId },
+  })
+  const cart = data[0] as CartRow | undefined
+  if (!cart) return
+  const items = (cart.items ?? []).filter((i): i is NonNullable<typeof i> => Boolean(i))
+  const context = readRestaurantContext(cart.metadata)
+  const rules = await restaurant(container).menuRules(items.map((i) => i.product_id ?? ""))
+  if (!context && !rules.items.length) return
+  if (!context) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Choose a location and how you'll get your order.")
+  const { location } = await checkedContext(container, context)
+  await assertStockAt(container, location.stock_location_id, items)
+  await assertMenuLines(container, cart, items)
+}
+
+// Choices are part of what was priced: a menu line's metadata cannot be
+// changed afterwards (Store API POST /store/carts/:id/line-items/:line_id
+// accepts metadata). Quantity changes keep the custom unit price.
+// Hook: @medusajs/core-flows dist/cart/workflows/update-line-item-in-cart.js, createHook("validate", { input, cart }).
+updateLineItemInCartWorkflow.hooks.validate(async ({ input }, { container }) => {
+  const update = (input as { update?: { metadata?: unknown } }).update
+  if (!restaurantEnabled() || update?.metadata === undefined) return
+  const itemId = (input as { item_id?: string }).item_id
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({ entity: "cart", fields: ["items.id", "items.product_id"], filters: { id: input.cart_id } })
+  const item = ((data[0] as CartRow | undefined)?.items ?? []).find((i) => i?.id === itemId)
+  if (!item?.product_id) return
+  if ((await restaurant(container).menuRules([item.product_id])).items.length) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "To change the choices, remove the item and add it again from the menu.")
+  }
+})

@@ -5,6 +5,7 @@ import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs
 import { slotId, zoneCovers } from "../../modules/delivery-slot/schedule"
 import type { Booking, Window, Zone } from "../../modules/delivery-slot/service"
 import { deliverySlots, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
+import { assertRestaurantCheckout } from "./restaurant-guard"
 
 type CartShape = {
   id: string
@@ -38,6 +39,8 @@ type Confirmed = { id: string; expires_at: Date | string | null } | null
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
+    // Restaurant checks change nothing, so they run first and need no compensation (#130).
+    await assertRestaurantCheckout(container, c.id)
     const whiteGlove = await whiteGloveOptionIds(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id))
     if (!whiteGlove.size) return
     const service = deliverySlots(container)

@@ -2,6 +2,8 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { addToCartWorkflow, createCartWorkflow } from "@medusajs/medusa/core-flows"
 
+import { assertMenuLines } from "../../restaurant"
+
 // Medusa 2.23.1 lets a cart take a
 // variant whose product is not in the cart's sales channel, because
 // add-to-cart checks stock locations for the channel
@@ -32,10 +34,16 @@ export async function assertVariantsInChannel(
   }
 }
 
+// A menu item enters a bag only with its choices at their exact price
+// (src/restaurant.ts, assertMenuLines; the menu-items route sends both).
+type PricedCart = { sales_channel_id?: string | null; region_id?: string | null; currency_code?: string | null }
+
 addToCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
-  await assertVariantsInChannel(container, (cart as { sales_channel_id?: string | null }).sales_channel_id, input.items)
+  await assertVariantsInChannel(container, (cart as PricedCart).sales_channel_id, input.items)
+  await assertMenuLines(container, cart as PricedCart, input.items)
 })
 
 createCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
-  await assertVariantsInChannel(container, (cart as { sales_channel_id?: string | null }).sales_channel_id, input.items)
+  await assertVariantsInChannel(container, (cart as PricedCart).sales_channel_id, input.items)
+  await assertMenuLines(container, cart as PricedCart, input.items)
 })

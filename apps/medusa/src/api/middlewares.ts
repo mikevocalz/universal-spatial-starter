@@ -6,6 +6,7 @@ import {
   refuseCustomerSignUp,
   refuseCustomerTokenRenewal,
 } from "./identity-guards"
+import { requireRestaurant } from "./restaurant-guard"
 import { requireOrderOwner } from "./return-guard"
 import { refuseProcessMemorySessions } from "./session-guard"
 import { systemPaymentGuard } from "./system-payment-guard"
@@ -69,6 +70,20 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
+    // Restaurant ordering and the kitchen display (#130): 404 unless the
+    // deployment is a restaurant (src/api/restaurant-guard.ts).
+    { matcher: "/store/restaurant{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/store/carts/:id/menu-items", middlewares: [requireRestaurant()] },
+    { matcher: "/store/carts/:id/restaurant", middlewares: [requireRestaurant()] },
+    {
+      // Kitchen status of a placed order: the completed cart is the guest's
+      // capability, as for checkout-status; an account order needs its owner's token.
+      matcher: "/store/carts/:id/kitchen-status",
+      method: ["GET"],
+      middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    { matcher: "/admin/kitchen{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/admin/restaurant{*splat}", middlewares: [requireRestaurant()] },
     {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],
