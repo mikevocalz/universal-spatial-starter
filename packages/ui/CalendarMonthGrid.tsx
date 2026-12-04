@@ -22,7 +22,7 @@ function dayCell(selected: boolean, today: boolean, enabled: boolean): { face: s
 /** The shared/web fallback is based on Moyo Learn's existing MiniCalendar.
  * Native iOS and Android resolve their platform forks instead.
  */
-export function CalendarMonthGrid({ value, onChange, label = 'Choose date', today = localCalendarDate(new Date()), className, disabled, eventCounts, ...bounds }: CalendarDatePickerProps & { eventCounts?: Readonly<Record<string, number>> }) {
+export function CalendarMonthGrid({ value, onChange, label = 'Choose date', today = localCalendarDate(new Date()), className, disabled, eventCounts, allowReselect, ...bounds }: CalendarDatePickerProps & { eventCounts?: Readonly<Record<string, number>>; allowReselect?: boolean }) {
   const { min: minimumDate, max: maximumDate } = calendarBounds(bounds);
   const store = useInstanceStore(() => ({ month: startOfCalendarMonth(value), forValue: value }));
   const navigation = useStore(store);
@@ -54,7 +54,7 @@ export function CalendarMonthGrid({ value, onChange, label = 'Choose date', toda
               const count = eventCounts?.[date] ?? 0;
               return (
                 <View key={date} role="cell" className="flex-1">
-                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString() + (count ? `, ${count} ${count === 1 ? 'appointment' : 'appointments'}` : '')} accessibilityState={{ selected, disabled: !enabled }} aria-current={date === today ? 'date' : undefined} disabled={!enabled} onPress={() => { if (enabled && date !== value) onChange(date); }} className={cell.face}>
+                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString() + (count ? `, ${count} ${count === 1 ? 'appointment' : 'appointments'}` : '')} accessibilityState={{ selected, disabled: !enabled }} aria-current={date === today ? 'date' : undefined} disabled={!enabled} onPress={() => { if (enabled && (allowReselect || date !== value)) onChange(date); }} className={cell.face}>
                     <Text className={'text-sm ' + (cell.label || (inMonth ? 'text-text' : 'text-text-muted'))}>{Number(date.slice(-2))}</Text>
                     {count > 0 ? <Text className={'text-xs ' + (selected ? 'text-on-accent' : 'text-text-muted')}>{count}</Text> : null}
                   </Pressable>

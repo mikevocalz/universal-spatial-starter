@@ -299,7 +299,7 @@ export function ConsultationsScreen() {
         {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
         {mine !== undefined && mine.length > 0 ? (
           <View className="gap-3">
-            <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date())} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} label={copy.calendarHeading} />
+            <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date())} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} allowReselect label={copy.calendarHeading} />
             <Button title={copy.allUpcoming} variant="ghost" size="lg" onPress={() => set('selectedDay', undefined)} />
             {selectedDay !== undefined && visibleSlots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noAppointmentsOnDay}</P> : null}
           </View>

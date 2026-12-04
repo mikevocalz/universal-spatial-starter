@@ -56,4 +56,4 @@ Source: `packages/assets/seed/products.json`, `apps/medusa/src/scripts/seed-cata
 | Pier Outdoor Dining Chair | outdoor | $595.00 | oatmeal-linen | pier-outdoor-chair- |
 | Sol Sun Lounger | outdoor | $1995.00 | oatmeal-linen, charcoal-felt | sol-sun-lounger- |
 | Basalt Fire Table | outdoor | $2795.00 | travertine | basalt-fire-table- |
-| Material samples | Material samples | $5.00 | charcoal-felt, cognac-leather, espresso-leather, ivory-boucle, natural-oak, oatmeal-linen, sage-wool, terracotta-velvet, travertine, walnut | sample- |
+| Material samples | No category | $5.00 | charcoal-felt, cognac-leather, espresso-leather, ivory-boucle, natural-oak, oatmeal-linen, sage-wool, terracotta-velvet, travertine, walnut | sample- |
