@@ -352,7 +352,4 @@ export interface CreditAccount {
   readonly balance: number;
 }
 
-// Kept in credit.ts, free of the Medusa SDK, so /checkout can read credit lines without loading it.
-export { cartCredits, type CartCredit } from './credit.ts';
-
 export type CommerceClient = ReturnType<typeof createCommerceClient>;

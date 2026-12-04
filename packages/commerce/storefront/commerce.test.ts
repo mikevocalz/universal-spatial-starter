@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import type { StateStorage } from 'zustand/middleware';
 import { createBagStore } from './bag-store.ts';
 import { createCheckoutStore } from './checkout-store.ts';
-import { cartCredits, createCommerceClient } from './client.ts';
+import { createCommerceClient } from './client.ts';
+import { cartCredits } from './credit.ts';
 
 type Call = { method: string; path: string; query: URLSearchParams; headers: Headers; body: Record<string, unknown> | undefined };
 
