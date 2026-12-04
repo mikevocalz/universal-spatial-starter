@@ -7,4 +7,6 @@ export const DeliveryDriver = model.define("delivery_driver", {
   name: model.text(),
   active: model.boolean().default(true),
   location_id: model.text().nullable(),
+  /** Deliveries this driver may carry at once (assigned or collected, not yet delivered). */
+  max_open_jobs: model.number().default(4),
 })

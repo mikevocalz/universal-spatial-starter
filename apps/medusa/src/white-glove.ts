@@ -10,6 +10,9 @@ export const WHITE_GLOVE_CODE = "white-glove"
 export const notOffered = () =>
   new MedusaError(MedusaError.Types.NOT_ALLOWED, "White-glove delivery is offered in New York City only. Choose parcel delivery for this address.")
 
+export const localDeliveryNotOffered = () =>
+  new MedusaError(MedusaError.Types.NOT_ALLOWED, "Local delivery isn't available at this address. Choose parcel delivery instead.")
+
 export function deliverySlots(container: MedusaContainer): DeliverySlotModuleService {
   return container.resolve<DeliverySlotModuleService>(DELIVERY_SLOT_MODULE)
 }

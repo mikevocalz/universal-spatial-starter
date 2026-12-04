@@ -138,9 +138,9 @@ module.exports = defineConfig({
         providers: stripeTax ? [{ resolve: "./src/modules/stripe-tax", id: "stripe", options: stripeTax }] : [],
       },
     },
-    // Fulfillment providers (PR #129). Listing providers replaces Medusa's
-    // default list, so the manual provider (parcel and white-glove) is named
-    // again. Courier providers are added only when configured
+    // Fulfillment providers. Listing providers replaces Medusa's default
+    // list, so the manual provider (parcel and white-glove) is named again.
+    // Own-driver local delivery is added only when switched on
     // (src/fulfillment-providers.ts).
     {
       resolve: "@medusajs/medusa/fulfillment",
@@ -160,7 +160,7 @@ module.exports = defineConfig({
     // registered under TICKET_DELIVERY_SENDER. Only with RESEND_API_KEY and
     // BUSINESS_NOTIFICATION_EMAIL_FROM; without them deliveries wait.
     ...ticketDeliveryEmailModule(),
-    // Courier and own-driver dispatch records.
+    // Local delivery jobs, drivers and tracking timeline (src/modules/delivery-dispatch).
     { resolve: "./src/modules/delivery-dispatch" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and

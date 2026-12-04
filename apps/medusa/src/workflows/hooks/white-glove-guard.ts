@@ -3,11 +3,11 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs/medusa/core-flows"
 
-import { assertCourierQuotesFresh } from "../../delivery/checkout-guard"
+import { ownDriverOptionIds } from "../../delivery/dispatch"
 import { slotId, zoneCovers } from "../../modules/delivery-slot/schedule"
 import type { Zone } from "../../modules/delivery-slot/service"
 import { confirmCartTickets, undoCartTickets, type ConfirmedCartHold } from "../../ticketing-online"
-import { deliverySlots, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
+import { deliverySlots, localDeliveryNotOffered, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
 
 type CartShape = {
   id: string
@@ -23,10 +23,13 @@ type CartShape = {
 // Hook: @medusajs/core-flows dist/cart/workflows/add-shipping-method-to-cart.js,
 // createHook("validate", { input, cart }).
 addShippingMethodToCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
-  const whiteGlove = await whiteGloveOptionIds(container, (input.options ?? []).map((o) => o.id))
-  if (!whiteGlove.size) return
+  const ids = (input.options ?? []).map((o) => o.id)
   const postcode = (cart as CartShape).shipping_address?.postal_code
-  if (!(await deliverySlots(container).zoneForPostcode(postcode))) throw notOffered()
+  const whiteGlove = await whiteGloveOptionIds(container, ids)
+  if (whiteGlove.size && !(await deliverySlots(container).zoneForPostcode(postcode))) throw notOffered()
+  // Local delivery by the store's own drivers covers the same zones (src/delivery/dispatch.ts).
+  const ownDriver = await ownDriverOptionIds(container, ids)
+  if (ownDriver.size && !(await deliverySlots(container).zoneForPostcode(postcode))) throw localDeliveryNotOffered()
 })
 
 type Confirmed = { id: string; expires_at: Date | string | null } | null
@@ -70,9 +73,9 @@ async function confirmWhiteGloveSlot(container: MedusaContainer, c: CartShape): 
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
-    // The hook takes one handler, so the courier quote freshness check
-    // (src/delivery/checkout-guard.ts) runs here too, before anything is held.
-    await assertCourierQuotesFresh(container, c.id)
+    // The address may have changed since local delivery was chosen.
+    const ownDriver = await ownDriverOptionIds(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id))
+    if (ownDriver.size && !(await deliverySlots(container).zoneForPostcode(c.shipping_address?.postal_code))) throw localDeliveryNotOffered()
     const tickets = await confirmCartTickets(container, c.id)
     let slot: Confirmed
     try {

@@ -6,7 +6,7 @@ export const OWN_DRIVER_OPTION = "own-driver-local"
 /**
  * The merchant's own drivers as a Medusa fulfillment provider. Flat-priced
  * (the shipping option carries the price); creating the fulfillment opens a
- * dispatch awaiting a driver, which staff assign from the dispatch queue.
+ * dispatch awaiting a driver, which staff assign from the delivery queue.
  * Nothing leaves the building until a driver is assigned.
  */
 class OwnDriverFulfillmentService extends AbstractFulfillmentProviderService {
@@ -35,11 +35,12 @@ class OwnDriverFulfillmentService extends AbstractFulfillmentProviderService {
     _fulfillment: unknown,
     additionalData?: Record<string, unknown>,
   ): Promise<CreateFulfillmentResult> {
-    const dispatch = additionalData?.delivery_dispatch as { dispatch_id?: string } | undefined
-    if (!dispatch?.dispatch_id) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Local deliveries are created from the delivery dispatch queue.")
+    const dispatch = additionalData?.delivery_dispatch
+    const dispatchId = typeof dispatch === "object" && dispatch !== null && "dispatch_id" in dispatch ? dispatch.dispatch_id : undefined
+    if (typeof dispatchId !== "string" || !dispatchId) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Local deliveries are created automatically when the order is placed.")
     }
-    return { data: { dispatch_id: dispatch.dispatch_id }, labels: [] }
+    return { data: { dispatch_id: dispatchId }, labels: [] }
   }
 
   async cancelFulfillment(): Promise<Record<string, unknown>> {

@@ -3,18 +3,18 @@ import { MedusaError } from "@medusajs/framework/utils"
 
 import { dispatches } from "../../../delivery/runtime"
 import { staffView } from "../../../delivery/views"
-import type { Dispatch } from "../../../modules/delivery-dispatch/service"
+import { isDispatchState, type DispatchState } from "../../../modules/delivery-dispatch/states"
 
-const STATES = new Set(["pending", "dispatching", "ambiguous", "failed", "awaiting_assignment", "dispatched", "picked_up", "delivered", "cancelled", "returned"])
-
-// GET /admin/delivery-dispatches?state=ambiguous&order_id=...&limit=50 — the dispatch queue.
+// GET /admin/delivery-dispatches?state=awaiting_assignment&order_id=...&limit=50 — the delivery queue, newest first.
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const states = ([] as unknown[]).concat(req.query.state ?? []).map(String)
-  if (states.some((s) => !STATES.has(s))) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Unknown dispatch state.")
+  const raw = ([] as unknown[]).concat(req.query.state ?? []).map(String)
+  const states: DispatchState[] = raw.filter(isDispatchState)
+  if (states.length !== raw.length) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Unknown delivery state.")
   const limit = Math.min(Math.max(Number(req.query.limit ?? 50) || 50, 1), 200)
-  const filters: Record<string, unknown> = {}
-  if (states.length) filters.state = states
-  if (typeof req.query.order_id === "string") filters.order_id = req.query.order_id
-  const rows = (await dispatches(req.scope).listDeliveryDispatches(filters, { take: limit, order: { created_at: "DESC" } })) as unknown as Dispatch[]
+  const orderId = typeof req.query.order_id === "string" ? req.query.order_id : undefined
+  const rows = await dispatches(req.scope).listDeliveryDispatches(
+    { ...(states.length ? { state: states } : {}), ...(orderId ? { order_id: orderId } : {}) },
+    { take: limit, order: { created_at: "DESC" } },
+  )
   res.json({ dispatches: rows.map((d) => staffView(d)) })
 }

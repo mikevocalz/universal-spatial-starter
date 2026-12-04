@@ -1,67 +1,59 @@
-// What staff and customers see of a dispatch. Customer views carry no driver,
-// fee or error detail; staff views add what the queue needs to act.
+// What staff and customers see of a dispatch. Customer views carry no driver
+// name, staff identity or note; staff views add what the queue needs to act.
 import type { MedusaContainer } from "@medusajs/framework/types"
 
 import type { Dispatch, TimelineEvent } from "../modules/delivery-dispatch/service"
-import { minorToMajor } from "../modules/delivery-providers/quote-token"
-import { disclosureFor } from "./dispatch"
+import { cancelRule, isDispatchState, type DispatchState } from "../modules/delivery-dispatch/states"
 import { dispatches } from "./runtime"
 
-const PROVIDER_LABEL: Record<Dispatch["provider"], string> = { "uber-direct": "Courier", "own-driver": "Our driver" }
-
-/** Customer-facing words for each state, in the order the timeline shows them. */
-const CUSTOMER_STATUS: Record<string, string> = {
-  pending: "Booking a courier",
-  dispatching: "Booking a courier",
-  ambiguous: "Booking a courier",
-  failed: "Delivery being rearranged",
+/** Customer-facing words for each state. */
+const CUSTOMER_STATUS: Record<DispatchState, string> = {
   awaiting_assignment: "Preparing your delivery",
-  dispatched: "Courier booked",
   assigned: "Driver assigned",
-  pickup: "Courier on the way to the store",
-  pickup_complete: "Collected from the store",
-  picked_up: "Collected from the store",
-  dropoff: "On the way to you",
+  picked_up: "On the way to you",
   delivered: "Delivered",
-  canceled: "Delivery cancelled",
   cancelled: "Delivery cancelled",
-  returned: "Returned to the store",
 }
+
+const customerStatus = (status: string) => (isDispatchState(status) ? CUSTOMER_STATUS[status] : "In progress")
 
 const iso = (value: Date | string | null | undefined) => (value ? new Date(value).toISOString() : null)
 
 export async function trackingView(container: MedusaContainer, orderId: string) {
   const service = dispatches(container)
-  const rows = (await service.listDeliveryDispatches({ order_id: orderId }, { order: { created_at: "ASC" } })) as unknown as Dispatch[]
+  const rows = await service.listDeliveryDispatches({ order_id: orderId }, { order: { created_at: "ASC" } })
   const result = []
   for (const d of rows) {
-    const events = (await service.timeline(d.id)).filter((e) => e.applied)
+    const events = (await service.timeline(d.id)).filter((e) => e.applied && e.note !== "reassigned")
     result.push({
       id: d.id,
-      method: PROVIDER_LABEL[d.provider],
-      status: CUSTOMER_STATUS[d.state] ?? "In progress",
-      tracking_url: d.tracking_url,
+      method: "Local delivery",
+      status: customerStatus(d.state),
       // Instants in UTC; the storefront formats them in the shopper's time zone.
-      timeline: events.map((e) => ({ status: CUSTOMER_STATUS[e.status] ?? e.status, at: iso(e.occurred_at) })),
+      timeline: events.map((e) => ({ status: customerStatus(e.status), at: iso(e.occurred_at) })),
     })
   }
   return result
 }
 
 export function staffView(d: Dispatch, timeline?: TimelineEvent[]) {
-  const disclosure = disclosureFor(d)
-  const stuck = d.state === "dispatching" && d.updated_at && Date.now() - new Date(d.updated_at).getTime() > 2 * 60_000
+  const rule = cancelRule(d.state)
   return {
-    ...d,
-    first_attempt_at: iso(d.first_attempt_at),
+    id: d.id,
+    order_id: d.order_id,
+    provider: d.provider,
+    state: d.state,
+    driver_id: d.driver_id,
+    fulfillment_id: d.fulfillment_id,
+    time_zone: d.time_zone,
+    last_error: d.last_error,
+    proof: d.proof,
+    created_at: iso(d.created_at),
     last_event_at: iso(d.last_event_at),
-    fee: d.fee_minor == null ? null : minorToMajor(d.fee_minor, d.currency_code),
-    needs_attention: d.state === "ambiguous" || d.state === "failed" || Boolean(stuck) || d.last_error === "fulfillment_failed",
-    cancel: disclosure.cancellable
-      ? { cancellable: true, fee_minor: disclosure.feeMinor, fee: minorToMajor(disclosure.feeMinor, d.currency_code), requires_acknowledgement: disclosure.requiresAcknowledgement, reason: disclosure.reason }
-      : { cancellable: false, reason: disclosure.reason },
+    needs_attention: d.last_error === "fulfillment_failed" || (d.state === "awaiting_assignment" && !d.fulfillment_id),
+    cancel: rule.cancellable ? { cancellable: true, reason: null } : { cancellable: false, reason: rule.reason },
     ...(timeline
-      ? { timeline: timeline.map((e) => ({ status: e.status, at: iso(e.occurred_at), applied: e.applied, note: e.note, provider_event_id: e.provider_event_id })) }
+      ? { timeline: timeline.map((e) => ({ status: e.status, at: iso(e.occurred_at), applied: e.applied, note: e.note, actor_id: e.actor_id })) }
       : {}),
   }
 }

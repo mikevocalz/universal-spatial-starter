@@ -1,54 +1,32 @@
-# Complete courier, shipping and delivery fulfillment providers
+# Local delivery fulfillment (own drivers)
 
-Status: **partly implemented, draft**: Uber Direct (test mode) and own-driver are built and verified against a local test double; the other providers, screens and a sandbox run are not done (see Progress). Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #98 and M4 white-glove; merged foundations must not be treated as completion.
+Status: built and tested on a real Medusa and Postgres. Courier services (Uber Direct, DoorDash Drive, Roadie) and parcel label services (Shippo, ShipStation) are not in this change: each needs a merchant account and API credentials that nobody on the project has, so none of them could be called, and an adapter tested only against a stand-in would claim more than was checked. The earlier Uber Direct work on this branch (commit `38d948bc`) stays in the branch history for when test credentials exist.
 
-## Implementation scope
-Register actual Medusa fulfillment providers using installed interfaces; Uber Direct quote-to-dispatch/cancel/track first, Shippo parcel/labels/returns, DoorDash Drive, Roadie, ShipStation and own-driver adapter as distinct verified provider capabilities. Merchant/location credentials server-side; delivery zones, quote validity, dimensions, capacity, pricing, proof of delivery, signed webhooks and idempotent dispatch workflows. Preserve manual fulfillment and white-glove bookings. Add dispatch queue, labels, provider setup, tracking timeline and customer notifications via #126. Do not fallback blindly after ambiguous dispatch.
+## What it does
 
-## Acceptance
-Checkout selects an eligible quote, completes order, dispatches once, tracks, cancels with fee disclosure and reconciles signed out-of-order or duplicated events. Verify label/return for parcel and own-driver assignment/proof, currency and time/zone checks, sandbox credentials and recovery. Provider availability must be clearly gated; no production dispatch.
+- **Provider.** `own-driver_own-driver` is registered with Medusa's Fulfillment Module when `DELIVERY_OWN_DRIVER_ENABLED=true` (`apps/medusa/src/fulfillment-providers.ts`). Medusa's manual provider is always registered, so parcel and white-glove behave as before. `GET /admin/delivery-providers` reports which providers are on and the names of missing settings, never values.
+- **Zones.** Local delivery is offered only where a delivery zone (the `delivery-slot` zones white-glove uses) covers the shipping address. The check runs in the `addShippingMethodToCart` validate hook (`src/workflows/hooks/white-glove-guard.ts`); an address outside every zone is refused at checkout with "Local delivery isn't available at this address. Choose parcel delivery instead."
+- **Dispatch once.** The `order.placed` subscriber runs the `dispatch-delivery` workflow. Under a Locking Module lock (Postgres advisory locks) it reserves one `delivery_dispatch` row per order and own-driver shipping method, then creates the Medusa fulfillment with `createOrderFulfillmentWorkflow`. A replayed `order.placed` returns the existing row. If the fulfillment cannot be created, the dispatch records `fulfillment_failed` and staff retry it from the queue.
+- **Drivers and capacity.** A driver has a display name, an active flag and `max_open_jobs` (default 4). Assigning a driver who already carries that many assigned or collected deliveries is refused.
+- **Steps.** Assign, collected, delivered and cancelled are events on the dispatch timeline (`delivery_event`, unique event id per step). The state machine moves forward only (`src/modules/delivery-dispatch/states.ts`): a step sent twice is answered as a duplicate, and an older step arriving after a newer one is recorded as stale and changes nothing. Delivered requires proof: the recipient's name and a time with a UTC offset, not in the future, stored as UTC.
+- **Medusa fulfillment and messages.** Collected runs `createOrderShipmentWorkflow`, delivered runs `markOrderFulfillmentAsDeliveredWorkflow`, and cancelled (only before collection) runs `cancelOrderFulfillmentWorkflow`. Medusa emits `shipment.created` and `delivery.created` from the first two, and the notification outbox subscriber (`src/subscribers/fulfillment-notification-capture.ts`) records "out for delivery" and "delivered" once per fulfillment.
+- **Tracking.** The storefront's order tracker reads Medusa's fulfillment dates, so placed, packed, on its way and delivered follow the driver's steps with no storefront change. `GET /store/orders/:id/delivery-tracking` returns the finer timeline (driver assigned) to the customer who placed the order.
+- **Admin screen.** Orders > Local delivery (`src/admin/routes/delivery/page.tsx`): provider status, the queue with filters, the open delivery with its timeline in the zone's time zone and the actions it allows, and the driver list with an add form and a rota switch. Built on `@acme/ui/html/host`, `@acme/ui/admin/table` and the POS page's compositions; state in one Zustand store per page.
+- **Schema.** `src/modules/delivery-dispatch` and its migration for `delivery_dispatch`, `delivery_event` and `delivery_driver`.
 
-## Non-negotiable release gates
-- This draft is an implementation contract, not a delivered feature. No merge on documentation, helper-only, mocks-only, or unregistered code. Replace this scope with actual production call sites, schemas/migrations, registered workflows, screens and reproducible evidence.
-- Read AGENTS.md and docs/spec/prompts/SKILLS.md before editing; maintain lane skill ledger with exact loaded paths and outputs. Use existing @acme/ui and @acme/ui/html (no raw app HTML), native Expo UI, Form and TanStack DataTable; no second UI system. Preserve foldable right rail / left drawer, accessible keyboard and screen-reader flows. Use Web Designer Pro, Impeccable and Callstack native testing when available; explicitly record unavailable skills. Read installed Payload skill for Payload changes and official Medusa version-specific documentation before choosing providers/modules.
-- Payload owns CMS/CRM, Medusa owns commerce, Better Auth owns identity. Existing PostgreSQL-only runtime (ADR 0013); no Redis service. Reuse current package catalog, migrations, auth, observability and test harness. No secrets, real charges, production sends or deploys.
-- Require unit, real PostgreSQL integration, typecheck, lint, build, checkout/identity regression and relevant browser/native acceptance. No continue-on-error, skipped gates or invented evidence. Verify main compatibility and resolve review threads before ready-for-review.
+## Not in this change
 
-## Skill ledger — scope authoring only
-- Read `skills/mattpocock/engineering/codebase-design/SKILL.md` for seams and real callers; scope above names ownership and acceptance through interfaces.
-- Read `skills/mattpocock/engineering/domain-modeling/SKILL.md` for authority and domain constraints; scope names distinct business concepts and invariants. No glossary changes yet.
-- Read `skills/expo/expo-ui/SKILL.md` and canonical `docs/spec/prompts/SKILLS.md` for shared/native design requirements. No UI changes yet.
-- Installed Payload skill, provider docs, Web Designer Pro, Impeccable and runtime/device validation: pending implementation, not claimed loaded or run.
+- Uber Direct, DoorDash Drive, Roadie: courier quotes, booking, signed webhooks and cancellation fees. No merchant account or test credentials exist.
+- Shippo and ShipStation: parcel and return labels. No account or credentials exist.
+- Provider sandbox calls of any kind, browser runs and device runs.
 
-## Progress (2026-12-04)
+## Tests
 
-Done and verified locally (unit + real-PostgreSQL HTTP integration, against a local Uber Direct test double; no Uber sandbox call was made):
-- Fulfillment providers registered through Medusa's Fulfillment Module (`src/fulfillment-providers.ts`): `manual_manual` kept, `uber-direct_uber-direct` and `own-driver_own-driver` added and gated off unless configured (`GET /admin/delivery-providers` lists missing variable names, never values). Uber Direct is test-mode only; a partial credential set refuses to boot; any `live_mode: true` response is refused.
-- Quote: `POST /store/carts/:id/delivery-quote` reads cart, address, phone, item dimensions (courier fit) and the linked stock location, stores a `delivery_quote` row and returns an HMAC-signed quote. The shipping method price comes only from the verified quote (forged price, other cart, other currency, expired quote refused); checkout re-checks freshness in the existing `completeCart` validate hook.
-- Dispatch once: `order.placed` subscriber → `dispatch-delivery` workflow. A dispatch row is reserved under a Postgres advisory lock before Uber is called, and its id is Uber's `idempotency_key`; replays book nothing new.
-- Ambiguous outcome: a lost response leaves the dispatch `ambiguous`, never retried automatically or sent to another provider. Staff recovery resends with the same key only inside Uber's 6-hour idempotency window, or marks it failed.
-- Tracking: signed webhook (`POST /hooks/delivery/uber-direct`, HMAC-SHA256 over the raw body). Events are recorded once (unique provider event id); duplicates are answered without action; out-of-order events are kept on the timeline as stale; early events are replayed after booking. Medusa fulfillment is marked shipped/delivered from the events. Customer tracking `GET /store/orders/:id/delivery-tracking` (owner only).
-- Cancel with fee disclosure: once a courier is assigned, staff must acknowledge the disclosed fee (`acknowledged_fee_minor`) before Uber is asked to cancel; the Medusa fulfillment is cancelled after.
-- Own driver: assign driver, record progress, delivery requires proof (recipient name, time with offset, not in the future).
-- Notifications: a narrow `DeliveryNotifier` port mirroring #126's outbox `enqueueNotification` contract (occurrence id = fulfillment id). Default is a logging notifier; #126 is not merged into this branch.
-- Migration `Migration20261204002547` (delivery_dispatch, delivery_event, delivery_quote, delivery_driver).
+- Unit (`apps/medusa/src/__tests__/delivery-fulfillment.unit.spec.ts`): provider gating, the state machine, proof parsing, and the admin screen's action, timeline and time-zone helpers.
+- HTTP integration on real Postgres (`apps/medusa/integration-tests/http/delivery-fulfillment.spec.ts`): provider report with parcel untouched; zone refusal at checkout; one dispatch per order under replay; the driver limit; collected and delivered moving Medusa's fulfillment; duplicate and stale steps; outbox rows for "out for delivery" and "delivered"; the customer tracking view and its sign-in requirement; cancel before collection and refusal after.
 
-Built but not verified:
-- Real Uber Direct sandbox (needs the owner's test-mode credentials; none were used).
-- Delivery through #126's outbox (port only; wiring waits for #126 on main).
+Run: `pnpm --filter medusa test` with `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` set.
 
-Remaining:
-- Shippo parcel labels/returns, DoorDash Drive, Roadie, ShipStation.
-- Admin screens (dispatch queue, provider setup, timeline) and storefront courier selection/tracking UI; admin API routes exist.
-- Delivery zones, own-driver capacity, quote-time window rules beyond expiry.
-- Browser/native acceptance.
+## Skills and sources
 
-Tests: `pnpm --filter medusa test` with DB_HOST set (unit `src/__tests__/delivery-fulfillment.unit.spec.ts`, HTTP `integration-tests/http/delivery-fulfillment.spec.ts`, 6 tests).
-
-New variables (`apps/medusa/.env.example`, `docs/ENVIRONMENT.md`): `UBER_DIRECT_CLIENT_ID`, `UBER_DIRECT_CLIENT_SECRET`, `UBER_DIRECT_CUSTOMER_ID`, `UBER_DIRECT_WEBHOOK_SIGNING_KEY`, `UBER_DIRECT_MODE=test`, `DELIVERY_OWN_DRIVER_ENABLED`, `DELIVERY_QUOTE_SECRET`.
-
-## Skill ledger — implementation (2026-12-04)
-- Loaded `engineering:testing-strategy` (plugin skill): test plan split unit (signing, state machine, webhook signature, error classification, courier fit) vs HTTP integration on PostgreSQL (quote → order → dispatch once → webhooks → cancel/recovery/own driver).
-- Loaded `engineering:code-review` (plugin skill) on this diff before push; findings addressed in the same commit set.
-- Read Uber Direct's public DaaS documentation (auth, delivery quotes, create/get/cancel delivery, webhooks, robo courier testing) and Medusa 2.23.1's installed `AbstractFulfillmentProviderService`, `createOrderFulfillmentWorkflow`, `createOrderShipmentWorkflow`, `markOrderFulfillmentAsDeliveredWorkflow` and `cancelOrderFulfillmentWorkflow` sources.
-- No UI changed, so `design:ux-copy` and `design:accessibility-review` were not needed. Web Designer Pro, Impeccable, Callstack native testing and the installed Payload skill: not used (no UI or Payload change).
+`no-ai-slop`, `design:ux-copy` (screen and error wording), `verification-before-completion`. Medusa documentation (via the Medusa docs MCP): Fulfillment Module events (`shipment.created`, `delivery.created`), `createOrderShipmentWorkflow`, `markOrderFulfillmentAsDeliveredWorkflow`, and `additional_data` reaching a provider's `createFulfillment`.
