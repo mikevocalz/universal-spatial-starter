@@ -43,6 +43,8 @@ Not run: any storefront, native app, browser or device check; any live provider.
 - Commission on cancellation: `reverseCanceledOrder` in `src/marketplace/ledger.ts`, subscriber `src/subscribers/commission-cancellation.ts`.
 - Vendor sign-in: `src/marketplace/vendor-invites.ts`, `POST /vendor-invites/accept`, `authMethodsPerActor.vendor = ["emailpass"]`. Staff get a one-time invite token when they add a vendor person; only its SHA-256 hash is stored and it expires after 7 days. Vendors use Medusa's emailpass like staff do, not Better Auth: Better Auth is the customer identity, and a vendor person is store-side staff of another business.
 - Decision: a refund with no return leaves the commission accrued. A refund amount names no line, so it cannot say whose commission to reverse; staff who refund goods take them back through a return, which reverses exactly what came back.
+- Migrations: `medusa db:generate b2b marketplace` against a migrated PostgreSQL 18 database produced `Migration20261204201622` (the `b2b_invoice` table) and `Migration20261204201623` (vendor admin `auth_identity_id`, `invite_token_hash`, `invite_expires_at`).
+- After merging main (#123, #124, #127, #131, #152): the B2B price entitlement check runs first in the single `completeCartWorkflow` validate handler, `src/workflows/hooks/checkout-guards.ts`, beside local delivery, stock, digital, ticket, white-glove and store-credit checks; `white-glove-guard.ts` is gone. `pnpm typecheck` (backend, admin and storefront projects) and `pnpm lint` in apps/medusa: clean. `b2b.spec.ts` and `marketplace.spec.ts` on PostgreSQL 18: 2 suites, 11 tests passed.
 
 ## Not in this PR
 
