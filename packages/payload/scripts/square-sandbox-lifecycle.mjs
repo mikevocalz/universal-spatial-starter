@@ -97,7 +97,11 @@ async function call(url, { method = 'GET', body, headers = {}, redirect = 'manua
     init.headers['content-type'] = 'application/json';
     init.body = typeof body === 'string' ? body : JSON.stringify(body);
   }
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
+  let response;
+  try { response = await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) }); }
+  catch (error) {
+    throw new StepFailure('could not reach ' + new URL(url).origin + new URL(url).pathname + ' (' + (error?.cause?.code ?? error?.name ?? 'network error') + ')');
+  }
   if (cookies) {
     for (const cookie of response.headers.getSetCookie()) {
       const pair = cookie.split(';')[0];
