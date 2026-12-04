@@ -4,7 +4,7 @@ import { StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs/medusa/core-flows"
 
 import { slotId, zoneCovers } from "../../modules/delivery-slot/schedule"
-import type { Booking, Window, Zone } from "../../modules/delivery-slot/service"
+import type { Zone } from "../../modules/delivery-slot/service"
 import { confirmCartTickets, undoCartTickets, type ConfirmedCartHold } from "../../ticketing-online"
 import { deliverySlots, notOffered, whiteGloveOptionIds, withSlotLock } from "../../white-glove"
 
@@ -40,12 +40,12 @@ async function confirmWhiteGloveSlot(container: MedusaContainer, c: CartShape): 
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Choose a delivery slot for white-glove delivery.")
   }
   if (booking.status === "confirmed") return null
-  const [window] = (await service.listDeliveryWindows({ id: booking.window_id })) as unknown as Window[]
+  const [window] = await service.listDeliveryWindows({ id: booking.window_id })
   const [zone] = window ? ((await service.listDeliveryZones({ id: window.zone_id })) as unknown as Zone[]) : []
   if (!zone || !zoneCovers(zone, c.shipping_address?.postal_code)) throw notOffered()
 
   return await withSlotLock(container, slotId(booking.window_id, booking.slot_date), async () => {
-    const [current] = (await service.listDeliveryBookings({ id: booking.id })) as unknown as Booking[]
+    const [current] = await service.listDeliveryBookings({ id: booking.id })
     if (!current || current.status !== "held" || !current.expires_at || new Date(current.expires_at).getTime() <= Date.now()) {
       throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Your delivery slot hold has expired. Choose a slot again.")
     }
