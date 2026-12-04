@@ -13,8 +13,8 @@ import {
   type KitchenAction,
   type KitchenTicket,
 } from './kitchen-model';
-export * from './kitchen-model';
 import './kitchen-display.css';
+export * from './kitchen-model';
 
 export interface KitchenDisplayProps {
   title: string;
@@ -78,10 +78,10 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
           <Button type="button" className="acme-action" onPress={onRefresh} disabled={loading}>Refresh</Button>
         </View>
       </Header>
-      {!accepting ? <Paragraph role="alert" className="acme-warning">This location is paused. New orders can't be placed until it reopens.</Paragraph> : null}
+      {!accepting ? <Paragraph role="alert" className="acme-warning">This location is paused. New orders can’t be placed until it reopens.</Paragraph> : null}
       {queued ? (
         <Paragraph role="alert" className="acme-warning">
-          {queued === 1 ? "1 change hasn't" : `${queued} changes haven't`} been sent yet. They'll send automatically when the connection is back, so there's no need to tap again.
+          {queued === 1 ? '1 change hasn’t' : `${queued} changes haven’t`} been sent yet. They’ll send automatically when the connection is back, so there’s no need to tap again.
         </Paragraph>
       ) : null}
       {notice ? <Paragraph role="alert" className="acme-warning">{notice}</Paragraph> : null}
@@ -113,8 +113,8 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
                           {item.modifiers.length ? <Paragraph className="acme-muted">{item.modifiers.map((m) => m.name).join(', ')}</Paragraph> : null}
                           {item.note ? <Paragraph>Note: {item.note}</Paragraph> : null}
                           {ticket.can_reject_items && item.status === 'active' && !open ? (
-                            <Button type="button" className="acme-action" disabled={pending} onPress={() => ask({ ticketId: ticket.id, itemId: item.id })} accessibilityLabel={`Can't make this: ${item.title}`}>
-                              Can't make this
+                            <Button type="button" className="acme-action" disabled={pending} onPress={() => ask({ ticketId: ticket.id, itemId: item.id })} accessibilityLabel={`Can’t make this: ${item.title}`}>
+                              Can’t make this
                             </Button>
                           ) : null}
                         </ListItem>

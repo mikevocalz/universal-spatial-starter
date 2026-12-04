@@ -3,8 +3,8 @@ import { CalendarDatePicker } from '../CalendarDatePicker';
 import { Section, Header, View, Text, Paragraph, Link, Details, Summary, List, ListItem } from '../html/elements.web';
 import { Heading, Button } from '../html/host.web';
 import { layoutEntries, wallTime, type CalendarEntry } from './layout';
-export type { CalendarEntry } from './layout';
 import './admin-schedule.css';
+export type { CalendarEntry } from './layout';
 
 export interface AdminScheduleProps {
   day: string;
