@@ -4,6 +4,7 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { generateJwtToken, Modules } from "@medusajs/framework/utils"
+import { convertDraftOrderWorkflow } from "@medusajs/medusa/core-flows"
 
 import { b2b } from "../../src/b2b/accounts"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
@@ -247,6 +248,39 @@ medusaIntegrationTestRunner({
         expect(orders[0].items).toEqual([expect.objectContaining({ unit_price: BULK, quantity: BULK_FROM })])
         const [stored] = await b2b(container).listB2BQuotes({ id: quote.id })
         expect(stored).toMatchObject({ status: "converted", order_id: draft.id, po_number: "PO-7781", accepted_by_customer_id: approver.id })
+      })
+
+      it("recovers a placed quote after expiry without changing its original terms", async () => {
+        const { acct, buyer, approver, draft, quote } = await quoted({ po_required: true })
+        // Model a process stop after converting the Medusa draft, before
+        // quote status and invoice bookkeeping finish.
+        await container.resolve(Modules.ORDER).updateOrders(draft.id, {
+          metadata: {
+            b2b_quote_id: quote.id,
+            b2b_account_id: acct.id,
+            payment_terms: quote.payment_terms,
+            po_number: "PO-original",
+            accepted_by_customer_id: approver.id,
+          },
+        })
+        await convertDraftOrderWorkflow(container).run({ input: { id: draft.id } })
+        await b2b(container).updateB2BQuotes({ id: quote.id, expires_at: new Date(Date.now() - 1000) })
+        await api.post(`/admin/b2b/accounts/${acct.id}/suspend`, {}, admin)
+        await api.delete(`/admin/b2b/accounts/${acct.id}/buyers/${buyer.id}`, admin)
+        const outsider = await customer("outsider@elsewhere.test")
+        expect((await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, {}, outsider.headers))).status).toBe(404)
+
+        const recovered = (await api.post(`/store/b2b/quotes/${quote.id}/accept`, { po_number: "PO-retry" }, approver.headers)).data
+        expect(recovered).toMatchObject({
+          order_id: draft.id,
+          replayed: true,
+          quote: { status: "converted", po_number: "PO-original" },
+          invoice: { quote_id: quote.id, order_id: draft.id, po_number: "PO-original" },
+        })
+        const again = (await api.post(`/store/b2b/quotes/${quote.id}/accept`, {}, approver.headers)).data
+        expect(again.invoice.id).toBe(recovered.invoice.id)
+        const [stored] = await b2b(container).listB2BQuotes({ id: quote.id })
+        expect(stored).toMatchObject({ accepted_by_customer_id: approver.id })
       })
 
       it("issues one numbered invoice per accepted quote, due on its terms, and reconciles it with the order's payments", async () => {

@@ -52,7 +52,9 @@ export async function entriesFor(container: MedusaContainer, filters: { order_id
 export async function accrueOrder(container: MedusaContainer, orderId: string): Promise<Entry[]> {
   return withOrderLock(container, orderId, async () => {
     const order = await readOrder(container, orderId)
-    if (!order) return []
+    // A delayed order.placed delivery can arrive after order.canceled.
+    // Check under the same lock as cancellation so it cannot miss a new accrual.
+    if (!order || order.status === CANCELED) return []
     const items = (order.items ?? []).filter((i): i is OrderItem => Boolean(i?.product_id))
     const owners = await ownersOf(container, items.map((i) => i.product_id!))
     if (!owners.size) return []

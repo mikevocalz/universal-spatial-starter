@@ -251,6 +251,21 @@ medusaIntegrationTestRunner({
       expect(after.reconciliation).toMatchObject({ balanced: true, discrepancies: [], vendors: [{ vendor_id: a.id, gross: 0, commission: 0, vendor_net: 0 }] })
     })
 
+    it("ignores a delayed placement accrual after cancellation was already handled", async () => {
+      const lamp = await product("atelier-lamp", 200)
+      const a = await vendor("lumen", 1500, "ops@lumen.test")
+      // Keep the original placement from creating any ledger entries. Link
+      // the vendor only after canceling, then invoke the delayed subscriber.
+      const order = await placeOrder([{ variant_id: lamp.variantId, quantity: 2 }])
+      await api.post(`/admin/orders/${order.id}/cancel`, {}, admin)
+      expect(await reverseCanceledOrder(container, order.id)).toEqual([])
+      await api.post(`/admin/marketplace/vendors/${a.id}/products`, { product_ids: [lamp.id] }, admin)
+      expect(await accrueOrder(container, order.id)).toEqual([])
+      const { entries, reconciliation } = (await api.get(`/admin/marketplace/orders/${order.id}/commissions`, admin)).data
+      expect(entries).toEqual([])
+      expect(reconciliation).toMatchObject({ balanced: true, discrepancies: [], vendors: [] })
+    })
+
     it("refuses a suspended vendor and an unknown vendor person", async () => {
       const a = await vendor("lumen", 1500, "ops@lumen.test")
       await marketplace(container).updateVendors({ id: a.id, status: "suspended" })

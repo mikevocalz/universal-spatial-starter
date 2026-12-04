@@ -112,6 +112,17 @@ export async function acceptQuote(
         return { quote, order_id: quote.order_id!, replayed: true, invoice: await issueInvoice(container, quote, quote.order_id!) }
       }
       if (quote.status === "withdrawn") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote was withdrawn.")
+      const draft = await draftOrder(container, quote.draft_order_id)
+      if (!draft) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote's order is gone. Ask for a new one.")
+      if (!draft.is_draft_order) {
+        // Finish bookkeeping for an existing conversion before applying the
+        // expiry and account rules that only gate placing a new order.
+        if (draft.metadata?.b2b_quote_id !== quote.id) {
+          throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote's order changed in the store. Ask for a new one.")
+        }
+        const converted = await markConverted(container, quote, draft.metadata as { po_number?: string | null; accepted_by_customer_id?: string })
+        return { quote: converted, order_id: draft.id, replayed: true, invoice: await issueInvoice(container, converted, draft.id) }
+      }
       if (new Date(quote.expires_at).getTime() <= Date.now()) {
         throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote has expired. Ask for a new one.")
       }
@@ -126,23 +137,12 @@ export async function acceptQuote(
         throw new MedusaError(MedusaError.Types.INVALID_DATA, "This account needs a purchase-order number to accept a quote.")
       }
 
-      const draft = await draftOrder(container, quote.draft_order_id)
-      if (!draft) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote's order is gone. Ask for a new one.")
       const terms = {
         b2b_quote_id: quote.id,
         b2b_account_id: quote.account_id,
         payment_terms: quote.payment_terms,
         po_number: input.po_number ?? null,
         accepted_by_customer_id: input.customer_id,
-      }
-      if (!draft.is_draft_order) {
-        // Converted by an earlier attempt whose bookkeeping did not finish:
-        // the terms stamped below say whether it was this quote.
-        if (draft.metadata?.b2b_quote_id !== quote.id) {
-          throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote's order changed in the store. Ask for a new one.")
-        }
-        const converted = await markConverted(container, quote, draft.metadata as typeof terms)
-        return { quote: converted, order_id: draft.id, replayed: true, invoice: await issueInvoice(container, converted, draft.id) }
       }
       if (draft.customer_id !== quote.customer_id || draft.currency_code !== quote.currency_code) {
         throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote's order changed in the store. Ask for a new one.")
