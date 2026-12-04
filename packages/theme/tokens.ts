@@ -174,7 +174,7 @@ export const palette = {
 // Emitted as `light-dark(...)` so system-following is zero-code on every platform.
 // ATELIER's roles come from the chosen role map below; the starter's hue
 // families stay for the kit's tone presets, charts and status colours.
-// Every pair is measured in contrast.ts (Law 10).
+// Every pair is measured in contrast.ts.
 
 /** A colour role as a `{ light, dark }` pair of hex values. */
 export interface SchemePair {
@@ -373,7 +373,7 @@ export const typeRamp = {
   'type-caption': { family: 'sans', sizePt: 13, lineHeightPt: 18, weight: 400 },
   /**
    * uppercase labels: section eyebrows, photo place tags, readout
-   * headers. 14 is the web label floor (PREMIUM_SITE_AUDIT §10), so tracked
+   * headers. 14 is the web label floor, so tracked
    * caps never drop to the old 11 px step.
    */
   'type-tag': { family: 'sans', sizePt: 14, lineHeightPt: 18, weight: 600, trackingEm: 0.18 },
@@ -461,7 +461,7 @@ export const navChrome = {
   indicator: '40px',
 } as const;
 
-/** §8.2 content-width scale — width scales by adding columns, not stretching. */
+/** Content-width scale: width grows by adding columns, not by stretching. */
 export const contentWidths = {
   'content-form': '28rem',
   'content-feed': '38rem',
@@ -701,7 +701,7 @@ export interface MotionToken {
 
 /**
  * Named motion (docs/DESIGN_SYSTEM.md "Motion").
- * Every token carries its reduced-motion sibling (§0A.2). Durations reuse
+ * Every token carries its reduced-motion sibling. Durations reuse
  * {@linkcode motion.duration}.
  */
 export const motionTokens = {
