@@ -9,11 +9,16 @@
  */
 import React, { Children, isValidElement } from 'react';
 import { Pressable, StyleSheet, type TextInputProps } from 'react-native';
-import { Div, Span } from '@expo/html-elements';
+import { Article, Div, Span } from '@expo/html-elements';
 import { Host, Picker } from '@expo/ui';
 import { NativeInput, type InputHandle, type NativeInputProps } from './native-input.native';
 
 type P = { children?: React.ReactNode };
+
+/** Native screen readers receive the content language through the platform prop. */
+export const LocalizedArticleBase = ({ lang, ...props }: React.ComponentProps<typeof Article> & { lang: string }) => (
+  <Article {...props} accessibilityLanguage={lang} />
+);
 
 export const FigcaptionBase = (props: P) => <Span {...props} />;
 export const AddressBase = (props: P) => <Div {...props} />;

@@ -14,7 +14,7 @@ import {JournalIndex,JournalArticle,JournalAuthor} from './apps/web/components/j
 import {projectJournalArticle} from './packages/payload/src/blog/public-projection';
 const author={slug:'atelier',_status:'published',displayName:'Atelier editorial',kind:'organization',email:'private-not-for-web@example.invalid'};
 const draft={_status:'draft',slug:'unreleased',title:'Unreleased copy',language:'en',authors:[author],publishedAt:'2026-11-11T00:00:00Z',sections:[{paragraph:'Not public'}]};
-const story={...draft,_status:'published',slug:'daylight',title:'A room in daylight',excerpt:'Fixture reading page',sections:[{heading:'In the morning',paragraph:'<script>alert(1)</script> is plain fixture text.'}]};
+const story={...draft,_status:'published',slug:'daylight',language:'es',title:'A room in daylight',excerpt:'Fixture reading page',sections:[{heading:'In the morning',paragraph:'<script>alert(1)</script> is plain fixture text.'}]};
 const articles=[story,draft].map(entry=>projectJournalArticle(entry,new Date('2026-12-04T00:00:00Z'))).filter(Boolean);
 export function render(url) {
  if(url==='/blog') return renderToStaticMarkup(<JournalIndex stories={articles}/>);
@@ -51,6 +51,7 @@ async function run() {
     assert.equal(await page.getByText('Unreleased copy').count(),0);
     await page.getByRole('link',{name:'A room in daylight',exact:true}).click();
     await page.getByRole('heading',{name:'In the morning',exact:true}).waitFor();
+    assert.equal(await page.locator('article').getAttribute('lang'), 'es');
     assert.match(await page.content(), /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
     assert.doesNotMatch(await page.content(), /private-not-for-web/);
     await page.getByRole('link',{name:'Atelier editorial',exact:true}).click();

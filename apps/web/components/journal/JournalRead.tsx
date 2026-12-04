@@ -1,4 +1,4 @@
-import { Article, Header, Heading, Link, Paragraph, Section, Time } from '@acme/ui/html';
+import { Article, Header, Heading, Link, LocalizedArticle, Paragraph, Section, Time } from '@acme/ui/html';
 import type { projectJournalArticle, projectJournalAuthor } from '../../../../packages/payload/src/blog/public-projection';
 
 type ArticleData = NonNullable<ReturnType<typeof projectJournalArticle>>;
@@ -31,7 +31,7 @@ export function JournalIndex({ stories }: { stories: readonly ArticleData[] }) {
   </Section>;
 }
 export function JournalArticle({ story }: { story: ArticleData }) {
-  return <Article className={reading} lang={story.language}>
+  return <LocalizedArticle className={reading} lang={story.language}>
     <Header className="space-y-5">
       <Link href="/blog" className={navLink}>Atelier Journal</Link>
       <Heading className={title}>{story.title}</Heading>
@@ -49,7 +49,7 @@ export function JournalArticle({ story }: { story: ArticleData }) {
       {!!section.heading && <Heading level={2} className="font-serif text-3xl">{section.heading}</Heading>}
       <Paragraph className="whitespace-pre-line text-lg leading-relaxed">{section.paragraph}</Paragraph>
     </Section>)}
-  </Article>;
+  </LocalizedArticle>;
 }
 export function JournalAuthor({ author, stories }: { author: AuthorData; stories: readonly ArticleData[] }) {
   return <Section className={reading}>

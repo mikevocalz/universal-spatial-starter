@@ -19,7 +19,7 @@ import type { Role } from 'react-native';
 import { css, type CN } from './css';
 import { bodyFace, withBodyFace } from './body-font';
 import {
-  FigcaptionBase, AddressBase, DetailsBase, SummaryBase,
+  LocalizedArticleBase, FigcaptionBase, AddressBase, DetailsBase, SummaryBase,
   FieldsetBase, LegendBase, SelectBase, OptionBase,
   ButtonBase, InputBase, TextareaBase, LabelBase, FormBase,
   FigureBase, DescriptionListBase, DescriptionTermBase, DescriptionDetailsBase,
@@ -38,6 +38,7 @@ export const Footer = /*#__PURE__*/ css(EFooter, 'Footer');
 export const Nav = /*#__PURE__*/ css(ENav, 'Nav');
 export const Section = /*#__PURE__*/ css(ESection, 'Section');
 export const Article = /*#__PURE__*/ css(EArticle, 'Article');
+export const LocalizedArticle = /*#__PURE__*/ css(LocalizedArticleBase, 'LocalizedArticle');
 export const Aside = /*#__PURE__*/ css(EAside, 'Aside');
 
 // A real <figure> on web (dom fork; REPO_MAP gap #12), role="figure" on native.

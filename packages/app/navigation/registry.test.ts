@@ -29,6 +29,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/', '/native', '/hybrid', '/game', '/immersive', '/labs',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag', '/labs/directions/[direction]/checkout',
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
+    '/blog', '/blog/[slug]', '/blog/author/[slug]',
     '/search', '/notifications',
     '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
@@ -50,7 +51,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
   }
   for (const entry of live.filter((e) => !e.flag)) {
     const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar';
-    const webOnly = entry.id === 'account-square';
+    const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author'].includes(entry.id);
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
 });
@@ -192,4 +193,14 @@ test('native Home actions are real routes, with no Bag or Notifications action',
   }
   // Preserve existing links until Notifications has a real feed to open.
   assert.ok(nativeRootScreens().some((route) => route.name === 'notifications'));
+});
+
+test('Journal reading routes stay web-only and do not expose navigation before launch', () => {
+  const journal = NAV_REGISTRY.filter(entry => entry.path === '/blog' || entry.path.startsWith('/blog/'));
+  assert.equal(journal.length, 3);
+  for (const entry of journal) {
+    assert.deepEqual(entry.apps, ['web']);
+    assert.deepEqual(entry.surfaces, ['stack']);
+  }
+  assert.ok(nativeRootScreens().every(screen => !screen.name.startsWith('blog')));
 });
