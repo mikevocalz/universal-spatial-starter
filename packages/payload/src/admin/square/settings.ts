@@ -4,14 +4,13 @@
 // own origin with the signed-in session cookie; neither sees a token. The
 // state lives in a Zustand store the screen owns (useInstanceStore), and the
 // actions below are the only writers.
-import type { SquareConfigCheck, SquareOrganizationHealth } from '../../auth/square/public-types.ts';
+import type { SquareOrganizationHealth } from '../../auth/square/public-types.ts';
 import type { SquarePublicStatus } from '../../auth/square/service.ts';
 
 export type Organization = { id: string; name: string; role: 'owner' | 'admin' };
 export type SquareOrganizations = { organizations: Organization[]; allowedScopes: string[] };
 /** What the screens show for one business: GET /payload-api/auth/square/health. */
 export type SquareSnapshot = SquareOrganizationHealth;
-export type { SquareConfigCheck };
 
 export const SQUARE_AUTH_BASE = '/payload-api/auth/square/';
 export const basicSquareScope = 'MERCHANT_PROFILE_READ';
@@ -78,11 +77,6 @@ export function scopeRows(allowed: readonly string[], health: SquareOrganization
   const granted = new Set(status && hasSquareGrant(status) ? health.scopes.granted : []);
   const all = [...new Set([basicSquareScope, ...allowed, ...(health?.scopes.allowed ?? []), ...granted])];
   return all.map((scope) => ({ scope, granted: granted.has(scope), required: scope === basicSquareScope }));
-}
-
-/** Settings the server checked, problems first. Never carries a value. */
-export function configProblems(checks: readonly SquareConfigCheck[]): SquareConfigCheck[] {
-  return checks.filter((check) => !check.present || !check.valid);
 }
 
 export class SquareSettingsError extends Error {

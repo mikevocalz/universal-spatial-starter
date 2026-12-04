@@ -3,7 +3,7 @@ import {
   refreshSquareToken, resolveSquareScopes, revokeSquareMerchant, SquareProviderError,
   squareAuthorizationURL, squareStateDigest, validateSquareConfig, type SquareOAuthConfig,
 } from './oauth.ts';
-import type { SquareConfigCheck, SquareOrganizationHealth } from './public-types.ts';
+import type { SquareOrganizationHealth } from './public-types.ts';
 import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore, SquareStoreHealth } from './store.ts';
 
 // Six-day target leaves a day of scheduling slack before Square's seven-day recommendation.
@@ -37,7 +37,7 @@ export type SquareHealth = Omit<SquareStoreHealth, 'lastRevocationReceivedAt'> &
   lastRevocationReceivedAt: string | null;
 };
 /** Host facts for the organization health view; the service has no environment access. */
-export type SquareHealthDiagnostics = { webhookConfigured: boolean; configuration: SquareConfigCheck[] };
+export type SquareHealthDiagnostics = { webhookConfigured: boolean; configurationValid: boolean };
 export class SquareAccessError extends Error {
   constructor() { super('Square merchant permission required'); this.name = 'SquareAccessError'; }
 }
@@ -229,7 +229,7 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
         },
         webhook: { configured: diagnostics.webhookConfigured, lastVerifiedDeliveryAt: iso(signals?.lastVerifiedDeliveryAt),
           lastRevocationAt: iso(signals?.lastRevocationAt) },
-        configuration: diagnostics.configuration.map(({ name, present, valid }) => ({ name, present, valid })),
+        configurationValid: diagnostics.configurationValid,
       };
     },
     async disconnect(actor: MerchantActor) {

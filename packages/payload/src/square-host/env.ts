@@ -99,8 +99,15 @@ export const SQUARE_HOST_SETTINGS = [
   'SQUARE_ENABLED', 'SQUARE_ENVIRONMENT', 'BETTER_AUTH_URL', 'SQUARE_APPLICATION_ID', 'SQUARE_APPLICATION_SECRET',
   'SQUARE_REDIRECT_URI', 'SQUARE_WEBHOOK_SIGNATURE_KEY', 'SQUARE_WEBHOOK_NOTIFICATION_URL', 'SQUARE_TOKEN_KEYS',
   'SQUARE_TOKEN_ACTIVE_KEY_ID', 'SQUARE_DATABASE_URL', 'SQUARE_DATABASE_ROLE', 'SQUARE_ALLOWED_SCOPES',
-  'SQUARE_REFRESH_SECRET', 'SQUARE_REFRESH_URL',
+  'SQUARE_REFRESH_SECRET', 'SQUARE_REFRESH_URL', 'SQUARE_SERVICE_SECRET',
 ] as const;
+
+const optionalSettings: readonly string[] = ['SQUARE_REFRESH_URL', 'SQUARE_SERVICE_SECRET'];
+
+/** True when every required setting is valid and every optional setting that is set is valid. */
+export function squareConfigurationValid(checks: readonly SquareConfigCheck[]): boolean {
+  return checks.length > 0 && checks.every((check) => check.valid || (!check.present && optionalSettings.includes(check.name)));
+}
 
 /** Check each Square setting on its own and report presence and validity,
  * never the value. readSquareHostEnv stays the authority that enables the host;
@@ -148,6 +155,8 @@ export function checkSquareHostEnv(env: Env): SquareConfigCheck[] {
       return scopes.length <= 50 && scopes.every((scope) => /^[A-Z][A-Z0-9_]{1,79}$/.test(scope));
     },
     SQUARE_REFRESH_SECRET: (text) => text.length >= 32 && distinct,
+    // Optional: enables the server-to-server access-token route when set.
+    SQUARE_SERVICE_SECRET: (text) => text.length >= 32 && distinct && !secrets.includes(text),
     // Read by the Medusa scheduled job, which requires HTTPS and the fixed path.
     SQUARE_REFRESH_URL: (text) => attempt(() => {
       const url = new URL(text);

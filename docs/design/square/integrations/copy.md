@@ -26,6 +26,8 @@ Sentence case, plain verbs, Square's own names for its permissions and ids. Stri
 | 404 | Square is not enabled on this host. |
 | 429 | Too many requests. Wait a minute and try again. |
 | Other | Square could not complete the request. Try again. |
+| Settings valid | Square settings valid on this server. Values are never shown here. |
+| Settings invalid | Square settings need attention. One or more Square settings on this server are missing or invalid. Ask whoever runs the server to check the Square setup. |
 
 Changes from the old page: "Reconnect / change permissions" became "Reconnect with these permissions" (one action, one name). "Existing permissions remain granted on reconnect. Disconnect first to remove them." became the permissions hint above. The disconnect dialog gained the line about sync and POS, because that is what a merchant loses.
 

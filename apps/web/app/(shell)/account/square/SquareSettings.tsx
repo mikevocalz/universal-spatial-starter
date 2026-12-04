@@ -6,7 +6,7 @@ import { ConfirmDestructive } from '@acme/ui/ConfirmDestructive';
 import { View, Text } from '@acme/ui/tw';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import {
-  configProblems, createSquareSettingsApi, hasSquareGrant, initialSquareSettings, isSquareScopeLocked, RENEWAL_LABEL, renewalKind, scopeRows,
+  createSquareSettingsApi, hasSquareGrant, initialSquareSettings, isSquareScopeLocked, RENEWAL_LABEL, renewalKind, scopeRows,
   squareSettingsActions, STATUS_LABEL, type SelectionMemory, type SquareSnapshot,
 } from '@acme/payload/square/settings';
 
@@ -65,7 +65,6 @@ export function SquareSettings() {
   const locked = busy || confirm || !current;
   const renewal = current?.renewal;
   const rows = scopeRows(access?.allowedScopes ?? [], current);
-  const problems = current ? configProblems(current.configuration) : [];
   const at = (iso: string | null | undefined, label: string, key: string) => iso ? [{ key, label, value: <Timestamp at={new Date(iso)} format="both" /> }] : [];
 
   async function connect() {
@@ -152,10 +151,9 @@ export function SquareSettings() {
         {current ? (
           <Card surface="page">
             <Heading level={2} size="title">Server configuration</Heading>
-            {problems.length ? (
-              <Banner tone="danger" title={problems.length === 1 ? '1 setting needs attention' : `${problems.length} settings need attention`}
-                description={problems.map((check) => `${check.name}: ${check.present ? 'invalid' : 'missing'}`).join('. ') + '. Ask whoever runs the server to fix it.'} />
-            ) : <Text className="text-text-muted">All {current.configuration.length} Square settings are present and valid. Values are never shown here.</Text>}
+            {current.configurationValid
+              ? <Text className="text-text-muted">Square settings valid on this server. Values are never shown here.</Text>
+              : <Banner tone="danger" title="Square settings need attention" description="One or more Square settings on this server are missing or invalid. Ask whoever runs the server to check the Square setup." />}
           </Card>
         ) : null}
 

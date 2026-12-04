@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SquareOrganizationHealth } from '../../auth/square/public-types.ts';
 import {
-  configProblems, createSquareSettingsApi, hasSquareGrant, initialSquareScopes, initialSquareSettings, isSquareScopeLocked, renewalKind, scopeRows,
+  createSquareSettingsApi, hasSquareGrant, initialSquareScopes, initialSquareSettings, isSquareScopeLocked, renewalKind, scopeRows,
   squareAuthorizationDestination, squareSettingsActions, type SquareSettingsState,
 } from './settings.ts';
 
@@ -43,7 +43,7 @@ function health(overrides: Partial<SquareOrganizationHealth> = {}): SquareOrgani
     locations: [{ id: 'L1', name: 'Showroom', status: 'ACTIVE' }], detailsUnavailable: false,
     renewal: { lastRenewedAt: '2026-12-01T00:00:00Z', nextDueAt: '2026-12-29T00:00:00Z', status: 'current', lastFailureAt: null },
     webhook: { configured: true, lastVerifiedDeliveryAt: null, lastRevocationAt: null },
-    configuration: [{ name: 'SQUARE_APPLICATION_ID', present: true, valid: true }, { name: 'SQUARE_WEBHOOK_SIGNATURE_KEY', present: false, valid: false }],
+    configurationValid: false,
     ...overrides,
   };
 }
@@ -64,10 +64,6 @@ test('permission rows list the required scope first and mark what Square granted
     { scope: 'ITEMS_READ', granted: true, required: false },
     { scope: 'PAYMENTS_WRITE', granted: false, required: false },
   ]);
-});
-
-test('configuration problems list only missing or invalid settings', () => {
-  assert.deepEqual(configProblems(health().configuration).map((c) => c.name), ['SQUARE_WEBHOOK_SIGNATURE_KEY']);
 });
 
 test('actions load the remembered business, keep scopes to the allowed list, and keep the dialog open when disconnect fails', async () => {

@@ -12,7 +12,7 @@ import { createSquareWebhookHandler } from '../auth/square/webhook.ts';
 import type { SquareConfigCheck } from '../auth/square/public-types.ts';
 import { reportError } from '../hooks.ts';
 import { squareHostDatabase } from './database.ts';
-import { checkSquareHostEnv, readSquareHostEnv, SQUARE_ACCESS_TOKEN_PATH, SQUARE_HEALTH_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
+import { checkSquareHostEnv, readSquareHostEnv, squareConfigurationValid, SQUARE_ACCESS_TOKEN_PATH, SQUARE_HEALTH_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
 
 const ownerRoles = ['owner', 'admin'] as const;
 const userId = (value: string): number | null => {
@@ -74,7 +74,8 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, config
   const options = {
     config: config.oauth, store, returnURL: config.returnURL, canManageMerchant,
     // A running host passed readSquareHostEnv, so the webhook URL and key are set.
-    diagnostics: () => ({ webhookConfigured: Boolean(config.webhookURL && config.webhookKey), configuration }),
+    diagnostics: () => ({ webhookConfigured: Boolean(config.webhookURL && config.webhookKey),
+      configurationValid: squareConfigurationValid(configuration) }),
     async onRefreshFailure(organizationId: string) {
       const result = await db.query(`INSERT INTO square_private.square_host_refresh_alert (namespace, organization_id, last_alert_day)
         VALUES ($1,$2,CURRENT_DATE) ON CONFLICT (namespace,organization_id)
@@ -119,7 +120,8 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, config
           }
           await ready();
           const health = await service.health();
-          return Response.json(health, { status: health.status === 'ok' ? 200 : 503, headers: privateHeaders });
+          // Per-setting checks are platform-level, so only this operator route shows them.
+          return Response.json({ ...health, configuration }, { status: health.status === 'ok' ? 200 : 503, headers: privateHeaders });
         }
         if (pathname === SQUARE_WEBHOOK_PATH) {
           await ready();

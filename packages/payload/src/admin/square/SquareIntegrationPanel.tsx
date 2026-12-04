@@ -7,7 +7,7 @@ import { Button, Checkbox, TextField } from '@acme/ui/admin/form-controls';
 import { Header, Heading, List, ListItem, Paragraph, Section, Text } from '@acme/ui/html/host';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import {
-  configProblems, createSquareSettingsApi, hasSquareGrant, initialSquareSettings, isSquareScopeLocked, RENEWAL_LABEL, renewalKind, scopeRows,
+  createSquareSettingsApi, hasSquareGrant, initialSquareSettings, isSquareScopeLocked, RENEWAL_LABEL, renewalKind, scopeRows,
   squareSettingsActions, STATUS_LABEL, type SquareSettingsState,
 } from './settings.ts';
 
@@ -30,7 +30,6 @@ export function SquareIntegrationPanel() {
   const org = access?.organizations.find((item) => item.id === selected);
   const hasGrant = current !== undefined && hasSquareGrant(current.connection);
   const locked = busy || confirm || !current;
-  const problems = current ? configProblems(current.configuration) : [];
 
   async function connect() {
     const destination = await actions.connect();
@@ -121,11 +120,9 @@ export function SquareIntegrationPanel() {
         {current ? (
           <Section aria-labelledby="square-configuration">
             <Heading level={3} id="square-configuration">Server configuration</Heading>
-            {problems.length ? (
-              <List aria-label="Settings that need attention">
-                {problems.map((check) => <ListItem key={check.name}>{check.name}: {check.present ? 'invalid' : 'missing'}</ListItem>)}
-              </List>
-            ) : <Paragraph>All {current.configuration.length} Square settings are present and valid. Values are never shown here.</Paragraph>}
+            <Paragraph role="status">{current.configurationValid
+              ? 'Square settings valid on this server.'
+              : 'Square settings need attention on this server. Ask whoever runs it to check the Square setup; values are never shown here.'}</Paragraph>
           </Section>
         ) : null}
 

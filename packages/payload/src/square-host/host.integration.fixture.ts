@@ -124,6 +124,8 @@ try {
   assert.equal(report.status, 'ok');
   assert.equal(report.active, 0);
   assert.equal(typeof report.lastRevocationReceivedAt, 'string');
+  assert.ok(Array.isArray(report.configuration) && report.configuration.length > 0);
+  assert.ok(!JSON.stringify(report).includes(refreshSecret) && !JSON.stringify(report).includes(signingKey));
   assert.doesNotMatch(JSON.stringify(report), /tenant-|fixture-merchant/);
 
   // Server-to-server token route (Medusa's Square sync): its own bearer

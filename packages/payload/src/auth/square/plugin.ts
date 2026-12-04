@@ -7,7 +7,7 @@ import { createSquareMerchantService, SquareAccessError, SquareGrantError, type 
 export type SquarePluginOptions = SquareServiceOptions & {
   /** Fixed first-party merchant settings page, never supplied by the browser. */
   returnURL: string;
-  /** Host facts for GET /square/health: webhook setup and per-setting checks (never values). */
+  /** Host facts for GET /square/health: webhook setup and overall setting validity (never values). */
   diagnostics?: () => SquareHealthDiagnostics;
 };
 const org = z.object({ organizationId: z.string().min(1).max(128) });
@@ -102,7 +102,7 @@ export function squareMerchant(options: SquarePluginOptions) {
       }, async (ctx) => {
         const actor = { ...identity(ctx.context.session), organizationId: ctx.query.organizationId };
         ctx.setHeader('Cache-Control', 'no-store');
-        const diagnostics = options.diagnostics?.() ?? { webhookConfigured: false, configuration: [] };
+        const diagnostics = options.diagnostics?.() ?? { webhookConfigured: false, configurationValid: false };
         return ctx.json(await safe(() => service.organizationHealth(actor, diagnostics)));
       }),
       squareRefresh: createAuthEndpoint('/square/refresh', {
