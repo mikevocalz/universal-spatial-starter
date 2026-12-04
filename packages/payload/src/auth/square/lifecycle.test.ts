@@ -341,7 +341,7 @@ test('operational health counts connections without organization or merchant ide
 
 test('organization health reports scopes, renewal and discovery without credentials, for permitted actors only', async () => {
   const f = fixture();
-  const diagnostics = { webhookConfigured: true, configuration: [{ name: 'SQUARE_APPLICATION_SECRET', present: true, valid: true }] };
+  const diagnostics = { webhookConfigured: true, configurationValid: true };
   const empty = await f.service.organizationHealth(actor, diagnostics);
   assert.equal(empty.connection.status, 'not_connected');
   assert.equal(empty.merchant, null);
@@ -357,6 +357,8 @@ test('organization health reports scopes, renewal and discovery without credenti
   assert.equal(health.renewal.lastRenewedAt, '2026-12-01T00:00:00.000Z');
   assert.equal(health.renewal.nextDueAt, '2026-12-07T00:00:00.000Z');
   assert.equal(health.webhook.configured, true);
+  assert.equal(health.configurationValid, true);
+  assert.equal('configuration' in health, false);
   assert.equal(health.detailsUnavailable, false);
   assert.doesNotMatch(JSON.stringify(health), /token-a|refresh-a|test-secret/);
   await assert.rejects(f.service.organizationHealth({ ...actor, organizationId: 'org-b' }, diagnostics), /permission required/);

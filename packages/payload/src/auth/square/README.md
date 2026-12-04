@@ -27,8 +27,8 @@ standalone build does not prove Square Sandbox or host integration.
 - GET /square/locations — list authorized merchant locations.
 - GET /square/health — read-only health for one organization: connection status,
   merchant, granted versus allowed scopes, locations, last renewal and next due
-  time, last renewal failure, webhook setup and last verified delivery, and the
-  host's per-setting checks (presence and validity, never values). Owner/admin
+  time, last renewal failure, webhook setup and last verified delivery, and one
+  `configurationValid` flag. Owner/admin
   of that organization only. Response type `SquareOrganizationHealth`, exported
   from the client entry point.
 - POST /square/refresh — renew the merchant token.
@@ -46,6 +46,8 @@ standalone build does not prove Square Sandbox or host integration.
 - Server-only health() for operator monitoring: aggregate counts (active,
   disconnected, revoked, renewal due, renewal overdue, expired, pending
   consents) and the last revocation delivery time, with no tenant identifiers.
+  The host's operator route `GET /payload-api/square/health` (scheduler bearer
+  secret) adds the per-setting checks: presence and validity, never values.
   Status responses also carry `renewal`: `current`, `due` (six days) or
   `overdue` (eight days, Square's alert threshold).
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkSquareHostEnv, readSquareHostEnv } from './env.ts';
+import { checkSquareHostEnv, readSquareHostEnv, squareConfigurationValid } from './env.ts';
 
 export const fixture = {
   SQUARE_ENABLED: 'true', SQUARE_ENVIRONMENT: 'sandbox',
@@ -76,6 +76,10 @@ test('setting checks report presence and validity per name, never values', () =>
   const service = byName({ ...fixture, SQUARE_SERVICE_SECRET: 'fixture-service-secret-0000000000000' });
   assert.equal(service.SQUARE_SERVICE_SECRET?.valid, true);
   assert.equal(byName({ ...fixture, SQUARE_SERVICE_SECRET: fixture.SQUARE_REFRESH_SECRET }).SQUARE_SERVICE_SECRET?.valid, false);
+  assert.equal(squareConfigurationValid(checkSquareHostEnv(fixture)), true);
+  assert.equal(squareConfigurationValid(checkSquareHostEnv({ ...fixture, SQUARE_TOKEN_ACTIVE_KEY_ID: 'v9' })), false);
+  assert.equal(squareConfigurationValid(checkSquareHostEnv({ ...fixture, SQUARE_SERVICE_SECRET: 'short' })), false);
+  assert.equal(squareConfigurationValid([]), false);
   const serialized = JSON.stringify(checkSquareHostEnv(fixture));
   for (const secret of [fixture.SQUARE_APPLICATION_SECRET, fixture.SQUARE_WEBHOOK_SIGNATURE_KEY, fixture.SQUARE_REFRESH_SECRET, fixture.SQUARE_DATABASE_URL]) {
     assert.ok(!serialized.includes(secret));

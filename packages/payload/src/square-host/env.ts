@@ -102,6 +102,13 @@ export const SQUARE_HOST_SETTINGS = [
   'SQUARE_REFRESH_SECRET', 'SQUARE_REFRESH_URL', 'SQUARE_SERVICE_SECRET',
 ] as const;
 
+const optionalSettings: readonly string[] = ['SQUARE_REFRESH_URL', 'SQUARE_SERVICE_SECRET'];
+
+/** True when every required setting is valid and every optional setting that is set is valid. */
+export function squareConfigurationValid(checks: readonly SquareConfigCheck[]): boolean {
+  return checks.length > 0 && checks.every((check) => check.valid || (!check.present && optionalSettings.includes(check.name)));
+}
+
 /** Check each Square setting on its own and report presence and validity,
  * never the value. readSquareHostEnv stays the authority that enables the host;
  * this report explains which setting would block it. */

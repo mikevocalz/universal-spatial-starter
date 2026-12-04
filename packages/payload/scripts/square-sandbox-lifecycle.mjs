@@ -298,7 +298,11 @@ try {
     check(after.renewal === 'current' && Date.now() - new Date(after.refreshedAt).getTime() < 120_000, 'scheduled renewal did not refresh the connection');
     const health = await json(origin + '/payload-api/square/health', { cookies: false, headers: { authorization: 'Bearer ' + refreshSecret } });
     check(health.status === 200 && health.data.status === 'ok', 'operator health returned HTTP ' + health.status);
-    return { scheduler: run.data, refreshedAt: after.refreshedAt, operatorHealth: health.data };
+    const optional = ['SQUARE_REFRESH_URL', 'SQUARE_SERVICE_SECRET'];
+    const invalid = health.data.configuration.filter((c) => !c.valid && (c.present || !optional.includes(c.name))).map((c) => c.name);
+    check(invalid.length === 0, 'invalid settings: ' + invalid.join(', '));
+    const { configuration, ...counts } = health.data;
+    return { scheduler: run.data, refreshedAt: after.refreshedAt, operatorHealth: counts, settingsChecked: configuration.length };
   });
 
   await step('scope-upgrade', async () => {
@@ -376,12 +380,11 @@ try {
   await step('organization-health', async () => {
     const health = await json(query('/health'));
     check(health.status === 200, 'health returned HTTP ' + health.status);
-    const optional = ['SQUARE_REFRESH_URL', 'SQUARE_SERVICE_SECRET'];
-    const invalid = health.data.configuration.filter((c) => !c.valid && (c.present || !optional.includes(c.name))).map((c) => c.name);
-    check(invalid.length === 0, 'invalid settings: ' + invalid.join(', '));
+    check(health.data.configurationValid === true, 'organization health reports invalid settings');
+    check(!('configuration' in health.data), 'organization health must not list per-setting checks');
     check(health.data.webhook.configured === true, 'webhook not configured');
     return { connection: health.data.connection.status, scopes: health.data.scopes, renewal: health.data.renewal,
-      webhook: health.data.webhook, settingsChecked: health.data.configuration.length };
+      webhook: health.data.webhook, configurationValid: health.data.configurationValid };
   });
   }
 } catch (error) {

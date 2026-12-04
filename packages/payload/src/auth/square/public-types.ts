@@ -1,7 +1,7 @@
 // Type-only module: safe for browser bundles. No runtime imports or values.
 import type { SquarePublicStatus } from './service.ts';
 
-/** One server setting, reported without its value. */
+/** One server setting, reported without its value (operator health route only). */
 export type SquareConfigCheck = { name: string; present: boolean; valid: boolean };
 
 /** Read-only connection health for one organization. Holds booleans,
@@ -32,5 +32,7 @@ export type SquareOrganizationHealth = {
     /** Last verified revocation for this organization's merchant. */
     lastRevocationAt: string | null;
   };
-  configuration: SquareConfigCheck[];
+  /** True when every required Square setting is present and valid. The
+   * per-setting report is platform-level and served on the operator route. */
+  configurationValid: boolean;
 };
