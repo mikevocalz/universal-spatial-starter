@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { deliverySlots } from "../../../white-glove"
 import { takesCapacity } from "../../../modules/delivery-slot/schedule"
-import type { Booking, Window, Zone } from "../../../modules/delivery-slot/service"
+import type { Window, Zone } from "../../../modules/delivery-slot/service"
 
 const LIMIT = 200
 function validDay(day: unknown): day is string {
@@ -14,7 +14,7 @@ export async function GET(req: MedusaRequest,res: MedusaResponse) {
   const day = req.query.date
   if (!validDay(day)) { res.status(400).json({message:"Choose a valid calendar date (YYYY-MM-DD)."}); return }
   const service = deliverySlots(req.scope)
-  const [bookings,count] = await service.listAndCountDeliveryBookings({slot_date:day,status:["held","confirmed"]},{take:LIMIT,order:{created_at:"ASC"}}) as unknown as [Booking[],number]
+  const [bookings,count] = await service.listAndCountDeliveryBookings({slot_date:day,status:["held","confirmed"]},{take:LIMIT,order:{created_at:"ASC"}})
   const active = bookings.filter(b=>takesCapacity(b,new Date()))
   const ids = [...new Set(active.map(b=>b.window_id))]
   const windows = ids.length ? await service.listDeliveryWindows({id:ids},{take:ids.length}) as unknown as Window[] : []
