@@ -21,8 +21,12 @@ async function executorFor(req: PayloadRequest) {
   const transactionID = await req.transactionID;
   if (transactionID !== undefined) {
     const session = db.sessions?.[transactionID]?.db;
-    // The adapter types sessions for SQLite too; only a Postgres transaction has execute.
-    if (session !== undefined && 'execute' in session) return session;
+    if (session !== undefined) {
+      // The adapter types sessions for SQLite too. A notify outside the
+      // transaction would fire before the message commits, so refuse instead.
+      if (!('execute' in session)) throw new Error('notifyConversation needs a Postgres transaction on req.');
+      return session;
+    }
   }
   return db.drizzle;
 }

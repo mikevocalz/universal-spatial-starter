@@ -41,7 +41,7 @@ export async function writeMessage(
   thread: Doc,
   data: { author?: number | string; authorSide?: 'customer' | 'staff'; kind: string; body?: string; product?: number | string; quote?: number | string; roomProject?: number | string },
 ): Promise<Doc> {
-  const message = (await req.payload.create({
+  const message = await req.payload.create({
     collection: 'messages',
     data: {
       conversation: thread.id as number,
@@ -55,7 +55,7 @@ export async function writeMessage(
     depth: 0,
     overrideAccess: true,
     req,
-  }));
+  });
   const at = String(message.createdAt ?? new Date().toISOString());
   const summary = data.body ? preview(data.body) : data.kind === 'product' ? 'Shared a product' : data.kind === 'room' ? 'Shared a room project' : data.kind === 'quote' ? 'Sent a quote' : '';
   await req.payload.update({
@@ -148,13 +148,13 @@ const startEndpoint: Endpoint = {
     }
 
     const result = await inTransaction(req, async () => {
-      const thread = (await req.payload.create({
+      const thread = await req.payload.create({
         collection: 'conversations',
         data: { subject, topic, customer: customer as number, staff: staff as number | undefined, status: 'open' },
         depth: 0,
         overrideAccess: true,
         req,
-      }));
+      });
       await writeMessage(req, thread, { author: me, authorSide: role === 'customer' ? 'customer' : 'staff', kind: 'text', body });
       return thread;
     });
