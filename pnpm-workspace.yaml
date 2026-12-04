@@ -120,6 +120,7 @@ minimumReleaseAgeExclude:
   # Nitro V1 alpha nightly (published 2026-11-26), pinned on purpose.
   - react-native-nitro-modules
   - nitro-core
+  - skia-wasm@0.2.0
 
 # One version per dependency, declared once. Package manifests consume catalog:.
 catalog:
@@ -218,7 +219,7 @@ catalog:
   # Skia Graphite on WebGPU (wcandillon/skia-wasm). Experimental 0.x: a minor
   # can break the API, so it stays pinned exactly. Web only; see
   # docs/SKIA_WASM.md for the version policy.
-  skia-wasm: 0.1.0
+  skia-wasm: 0.2.0
   # Server-side raster for Studio+ design exports (packages/payload/src/exports):
   # CanvasKit's CPU surface draws the floor plan and the piece sheet in Node.
   # React Native Skia 3.13.1 still resolves its own 0.41.1 for the browser.
