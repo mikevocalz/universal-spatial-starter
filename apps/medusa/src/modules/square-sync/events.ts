@@ -68,21 +68,21 @@ export function readSyncEvent(envelope: SquareEnvelope): SyncEvent {
   const o = object(envelope)
   switch (envelope.type) {
     case "inventory.count.updated":
-      return { kind: "inventory_counts", counts: z.array(inventoryCount).min(1).parse((o as any).inventory_counts) }
+      return { kind: "inventory_counts", counts: z.array(inventoryCount).min(1).parse(o.inventory_counts) }
     case "order.created":
-      return { kind: "order", order: orderRef.parse((o as any).order_created) }
+      return { kind: "order", order: orderRef.parse(o.order_created) }
     case "order.updated":
-      return { kind: "order", order: orderRef.parse((o as any).order_updated) }
+      return { kind: "order", order: orderRef.parse(o.order_updated) }
     case "payment.created":
     case "payment.updated":
-      return { kind: "payment", payment: payment.parse((o as any).payment) }
+      return { kind: "payment", payment: payment.parse(o.payment) }
     case "refund.created":
     case "refund.updated":
-      return { kind: "refund", refund: refund.parse((o as any).refund) }
+      return { kind: "refund", refund: refund.parse(o.refund) }
     case "customer.created":
     case "customer.updated":
     case "customer.deleted":
-      return { kind: "customer", customer: customer.parse((o as any).customer), deleted: envelope.type === "customer.deleted" }
+      return { kind: "customer", customer: customer.parse(o.customer), deleted: envelope.type === "customer.deleted" }
     case "catalog.version.updated":
       return { kind: "catalog_changed" }
     case "oauth.authorization.revoked":

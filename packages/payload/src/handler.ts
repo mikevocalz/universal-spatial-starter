@@ -53,7 +53,7 @@ export async function handlePayloadRequest(request: Request): Promise<Response> 
     const pathname = new URL(request.url).pathname;
     // Signed provider webhooks and bearer-authenticated internal scheduler calls
     // must see the untouched Request before Payload's CSRF/body middleware.
-    if (pathname === '/payload-api/square/webhook' || pathname === '/payload-api/square/refresh-due' || pathname === '/payload-api/square/health') {
+    if (pathname === '/payload-api/square/webhook' || pathname === '/payload-api/square/refresh-due' || pathname === '/payload-api/square/health' || pathname === '/payload-api/square/access-token') {
       const { handleSquareHostRequest } = await import('./square-host/host.ts');
       return await handleSquareHostRequest(request);
     }

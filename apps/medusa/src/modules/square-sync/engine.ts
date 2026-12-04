@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 
-import type { SquareApi } from "./api"
+import type { CatalogUpsertObject, InventoryAdjustment, SquareApi } from "./api"
 import { readSyncEvent, type InventoryCount, type OrderRef, type SquareEnvelope, type SquarePayment, type SquareRefund } from "./events"
 import { matchExternalPayment } from "./reconciliation"
 import { newId, type SyncDb } from "./sql"
@@ -41,6 +41,20 @@ export type MedusaPorts = {
   findVariantsBySku(skus: string[]): Promise<Map<string, { variantId: string; inventoryItemId: string | null }>>
   /** An existing customer with this email; Medusa never creates one from Square. */
   findCustomerIdByEmail(email: string): Promise<string | null>
+  /** Stocked quantity per `inventoryItemId@stockLocationId`, for the drift check. */
+  getStockedQuantities(pairs: { inventoryItemId: string; stockLocationId: string }[]): Promise<Map<string, number>>
+  /** Existing Medusa product categories by exact name; the sync never creates one. */
+  findCategoriesByName(names: string[]): Promise<Map<string, string>>
+  /** Published products with categories, variants and prices, one page at a time, for a Medusa-owned catalog. */
+  listProductsForExport(options: { offset: number; limit: number }): Promise<ExportProduct[]>
+}
+
+export type ExportProduct = {
+  id: string
+  title: string
+  description: string | null
+  categories: { id: string; name: string }[]
+  variants: { id: string; title: string | null; sku: string | null; prices: { amount: number; currency: string }[] }[]
 }
 
 export class SquareSyncError extends Error {
@@ -117,7 +131,13 @@ export async function disconnectBinding(db: SyncDb, bindingId: string, now = new
   })
 }
 
-export type LocationSelection = { squareLocationId: string; stockLocationId: string; direction: Direction }
+export type LocationSelection = {
+  squareLocationId: string
+  stockLocationId: string
+  direction: Direction
+  regionId?: string | null
+  salesChannelId?: string | null
+}
 
 /** Replaces the binding's selected stock locations and their inventory owner. */
 export async function setLocations(db: SyncDb, bindingId: string, locations: LocationSelection[]): Promise<void> {
@@ -132,8 +152,9 @@ export async function setLocations(db: SyncDb, bindingId: string, locations: Loc
     for (const l of locations) {
       try {
         await tx.query(
-          `INSERT INTO square_location_map (id, binding_id, square_location_id, stock_location_id, inventory_direction) VALUES ($1, $2, $3, $4, $5)`,
-          [newId("sqloc"), bindingId, l.squareLocationId, l.stockLocationId, l.direction]
+          `INSERT INTO square_location_map (id, binding_id, square_location_id, stock_location_id, inventory_direction, region_id, sales_channel_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [newId("sqloc"), bindingId, l.squareLocationId, l.stockLocationId, l.direction, l.regionId ?? null, l.salesChannelId ?? null]
         )
       } catch (error) {
         if (isUniqueViolation(error)) throw new SquareSyncError("location_taken", "A stock location already follows another Square location.")
@@ -372,16 +393,18 @@ async function applyCounts(db: SyncDb, ports: MedusaPorts, binding: Binding, eve
 async function upsertOrder(
   db: SyncDb,
   bindingId: string,
-  order: OrderRef & { square_customer_id?: string | null; total_minor?: number | null; currency?: string | null }
+  order: OrderRef & { square_customer_id?: string | null; total_minor?: number | null; tax_minor?: number | null; discount_minor?: number | null; currency?: string | null }
 ): Promise<boolean> {
   const rows = await db.query(
-    `INSERT INTO square_external_order (id, binding_id, square_order_id, square_version, location_id, state, square_customer_id, total_minor, currency)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    `INSERT INTO square_external_order (id, binding_id, square_order_id, square_version, location_id, state, square_customer_id, total_minor, currency, tax_minor, discount_minor)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      ON CONFLICT (binding_id, square_order_id) WHERE deleted_at IS NULL
      DO UPDATE SET square_version = EXCLUDED.square_version, state = EXCLUDED.state,
        location_id = COALESCE(EXCLUDED.location_id, square_external_order.location_id),
        square_customer_id = COALESCE(EXCLUDED.square_customer_id, square_external_order.square_customer_id),
        total_minor = COALESCE(EXCLUDED.total_minor, square_external_order.total_minor),
+       tax_minor = COALESCE(EXCLUDED.tax_minor, square_external_order.tax_minor),
+       discount_minor = COALESCE(EXCLUDED.discount_minor, square_external_order.discount_minor),
        currency = COALESCE(EXCLUDED.currency, square_external_order.currency), updated_at = now()
      WHERE square_external_order.square_version::numeric < EXCLUDED.square_version::numeric
         OR (square_external_order.square_version::numeric = EXCLUDED.square_version::numeric
@@ -397,6 +420,8 @@ async function upsertOrder(
       order.square_customer_id ?? null,
       order.total_minor ?? null,
       order.currency ?? null,
+      order.tax_minor ?? null,
+      order.discount_minor ?? null,
     ]
   )
   return rows.length > 0
@@ -520,8 +545,12 @@ async function upsertCustomer(
 export type SoldLine = { lineId: string; inventoryItemId: string; stockLocationId: string; quantity: number }
 
 /**
- * Queues a Square adjustment (IN_STOCK -> SOLD) for each sold line at a
- * Medusa-owned location. The key is per binding, order and line, so a
+ * Queues a Square adjustment (IN_STOCK -> SOLD) for each line Medusa sold at a
+ * synced location. At a Medusa-owned location this is how Square learns the
+ * sale. At a Square-owned location it is how the sale reaches the owner: the
+ * next Square count then carries it back as an absolute number, and Medusa's
+ * own decrement is overwritten by that count rather than added to it, so the
+ * sale is counted once. The key is per binding, order and line, so a
  * redelivered order.placed event cannot queue the sale twice.
  */
 export async function enqueueSale(db: SyncDb, input: { orderId: string; lines: SoldLine[]; occurredAt?: Date }) {
@@ -534,7 +563,7 @@ export async function enqueueSale(db: SyncDb, input: { orderId: string; lines: S
        FROM square_location_map l
        JOIN square_binding b ON b.id = l.binding_id AND b.state = 'active' AND b.deleted_at IS NULL
        LEFT JOIN square_variation_map v ON v.binding_id = l.binding_id AND v.inventory_item_id = $2 AND v.deleted_at IS NULL
-       WHERE l.stock_location_id = $1 AND l.inventory_direction = 'medusa_to_square' AND l.deleted_at IS NULL`,
+       WHERE l.stock_location_id = $1 AND l.inventory_direction <> 'none' AND l.deleted_at IS NULL`,
       [line.stockLocationId, line.inventoryItemId]
     )
     if (!target) continue
@@ -575,7 +604,7 @@ export async function dispatchOutbox(db: SyncDb, api: SquareApi, options: { limi
   for (let i = 0; i < limit; i++) {
     const now = options.now ?? new Date()
     const done = await db.tx(async (tx) => {
-      const [row] = await tx.query<{ id: string; idempotency_key: string; payload: any; merchant_id: string; attempts: number }>(
+      const [row] = await tx.query<{ id: string; idempotency_key: string; payload: InventoryAdjustment; merchant_id: string; attempts: number }>(
         `SELECT o.id, o.idempotency_key, o.payload, o.attempts, b.merchant_id FROM square_outbox o
          JOIN square_binding b ON b.id = o.binding_id AND b.state = 'active' AND b.deleted_at IS NULL
          WHERE o.status IN ('pending', 'failed') AND o.attempts < $1 AND (o.next_attempt_at IS NULL OR o.next_attempt_at <= $2) AND o.deleted_at IS NULL
@@ -610,7 +639,13 @@ export async function dispatchOutbox(db: SyncDb, api: SquareApi, options: { limi
 export async function importCatalog(db: SyncDb, api: SquareApi, ports: MedusaPorts, bindingId: string, startedAt = new Date()) {
   const binding = await activeBinding(db, bindingId)
   if (!binding) throw new SquareSyncError("not_connected", "This Square connection is not active.")
-  const result = { mapped: 0, unmatched: 0, deleted: 0, taken: 0 }
+  const settings = await getSettings(db, bindingId)
+  if (settings.catalog_source === "none") throw new SquareSyncError("disabled", "Catalog sync is off for this connection.")
+  if (settings.catalog_source === "medusa") throw new SquareSyncError("wrong_direction", "Medusa owns this catalog; export it to Square instead.")
+  const result = { mapped: 0, unmatched: 0, deleted: 0, taken: 0, categories: 0, modifier_lists: 0 }
+  const objects = await importCatalogStructure(db, api, ports, binding)
+  result.categories = objects.categories
+  result.modifier_lists = objects.modifierLists
   let cursor: string | undefined
   do {
     const page = await api.listCatalogVariations(binding.merchant_id, cursor)
@@ -659,6 +694,7 @@ export async function importCatalog(db: SyncDb, api: SquareApi, ports: MedusaPor
 export async function importCustomers(db: SyncDb, api: SquareApi, ports: MedusaPorts, bindingId: string) {
   const binding = await activeBinding(db, bindingId)
   if (!binding) throw new SquareSyncError("not_connected", "This Square connection is not active.")
+  if ((await getSettings(db, bindingId)).customers === "none") throw new SquareSyncError("disabled", "Customer import is off for this connection.")
   let cursor: string | undefined
   let linked = 0
   let seen = 0
@@ -677,6 +713,7 @@ export async function importCustomers(db: SyncDb, api: SquareApi, ports: MedusaP
 export async function importOrders(db: SyncDb, api: SquareApi, bindingId: string) {
   const binding = await activeBinding(db, bindingId)
   if (!binding) throw new SquareSyncError("not_connected", "This Square connection is not active.")
+  if ((await getSettings(db, bindingId)).orders === "none") throw new SquareSyncError("disabled", "Order import is off for this connection.")
   const locations = await db.query<{ square_location_id: string }>(
     `SELECT square_location_id FROM square_location_map WHERE binding_id = $1 AND deleted_at IS NULL ORDER BY square_location_id`,
     [binding.id]
@@ -697,6 +734,9 @@ export async function importOrders(db: SyncDb, api: SquareApi, bindingId: string
         state: o.state,
         square_customer_id: o.customer_id ?? null,
         total_minor: o.total_money?.amount ?? null,
+        // Medusa-originated POS orders carry tax as a service charge (pos.ts); Square-native ones as tax.
+        tax_minor: (o.total_tax_money?.amount ?? 0) + (o.total_service_charge_money?.amount ?? 0),
+        discount_minor: o.total_discount_money?.amount ?? null,
         currency: o.total_money?.currency ?? null,
       })
       if (ok) updated++
@@ -750,30 +790,370 @@ export async function reconcile(db: SyncDb, bindingId: string) {
       balance: classifyOrder(o.total_minor, paid, refunded),
     }
   })
-  const needsAttention = rows.filter((r) => ["over_refunded", "overpaid", "partially_paid"].includes(r.balance)).length
-  return { orders: rows, payments_without_order: orphans?.n ?? 0, needs_attention: needsAttention }
+  // Point-of-sale sales: what Medusa charged against what Square's order shows
+  // (total, tax and discount), and refunds recorded on one side only.
+  const pos = await db.query<{
+    checkout_id: string
+    square_order_id: string
+    medusa_order_id: string | null
+    total_minor: number
+    tax_minor: number
+    discount_minor: number
+    refunded_minor: number
+    square_total: number | null
+    square_tax: number | null
+    square_discount: number | null
+    square_refunded: string
+  }>(
+    `SELECT c.id AS checkout_id, c.square_order_id, c.medusa_order_id, c.total_minor, c.tax_minor, c.discount_minor, c.refunded_minor,
+       o.total_minor AS square_total, o.tax_minor AS square_tax, o.discount_minor AS square_discount,
+       COALESCE((SELECT sum(r.amount_minor) FROM square_external_refund r JOIN square_pos_payment p ON p.square_payment_id = r.payment_id AND p.checkout_id = c.id
+         WHERE r.binding_id = c.binding_id AND r.status = 'COMPLETED' AND r.deleted_at IS NULL), 0) AS square_refunded
+     FROM square_pos_checkout c
+     LEFT JOIN square_external_order o ON o.binding_id = c.binding_id AND o.square_order_id = c.square_order_id AND o.deleted_at IS NULL
+     WHERE c.binding_id = $1 AND c.status IN ('completed', 'partially_refunded', 'refunded') AND c.deleted_at IS NULL
+     ORDER BY c.created_at DESC LIMIT 500`,
+    [bindingId]
+  )
+  const posMismatches = pos.flatMap((p) => {
+    const problems: string[] = []
+    if (!p.medusa_order_id) problems.push("no_medusa_order")
+    if (p.square_total !== null && p.square_total !== p.total_minor) problems.push("total")
+    if (p.square_tax !== null && p.square_tax !== p.tax_minor) problems.push("tax")
+    if (p.square_discount !== null && p.square_discount !== p.discount_minor) problems.push("discount")
+    if (Number(p.square_refunded) > p.refunded_minor) problems.push("refund_not_in_medusa")
+    return problems.length ? [{ checkout_id: p.checkout_id, square_order_id: p.square_order_id, medusa_order_id: p.medusa_order_id, problems }] : []
+  })
+  const needsAttention = rows.filter((r) => ["over_refunded", "overpaid", "partially_paid"].includes(r.balance)).length + posMismatches.length
+  return { orders: rows, payments_without_order: orphans?.n ?? 0, pos_mismatches: posMismatches, needs_attention: needsAttention }
 }
 
-/** Counts for the sync dashboard. */
-export async function overview(db: SyncDb) {
+/** Counts for the sync dashboard, for the given bindings only. */
+export async function overview(db: SyncDb, bindingIds: string[]) {
   const bindings = await db.query(
-    `SELECT id, organization_id, merchant_id, environment, state, connected_at, disconnected_at, catalog_stale_at
-     FROM square_binding WHERE deleted_at IS NULL ORDER BY connected_at DESC LIMIT 20`
+    `SELECT id, organization_id, merchant_id, environment, state, connected_at, disconnected_at, catalog_stale_at, catalog_source, customers_mode, orders_mode
+     FROM square_binding WHERE deleted_at IS NULL AND id = ANY($1::text[]) ORDER BY connected_at DESC LIMIT 20`,
+    [bindingIds]
   )
-  const count = async (table: string) =>
+  const count = async (table: "square_inbox_event" | "square_outbox") =>
     db.query<{ binding_id: string | null; status: string; n: number }>(
-      `SELECT binding_id, status, count(*)::int AS n FROM ${table} WHERE deleted_at IS NULL GROUP BY binding_id, status`
+      `SELECT binding_id, status, count(*)::int AS n FROM ${table} WHERE deleted_at IS NULL AND binding_id = ANY($1::text[]) GROUP BY binding_id, status`,
+      [bindingIds]
     )
   const [inbox, outbox] = await Promise.all([count("square_inbox_event"), count("square_outbox")])
   const conflicts = await db.query(
-    `SELECT id, binding_id, kind, subject, detail, occurrences, updated_at FROM square_conflict WHERE status = 'open' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 50`
+    `SELECT id, binding_id, kind, subject, detail, occurrences, updated_at FROM square_conflict WHERE status = 'open' AND deleted_at IS NULL AND binding_id = ANY($1::text[]) ORDER BY updated_at DESC LIMIT 50`,
+    [bindingIds]
   )
   const recent = await db.query(
     `SELECT id, binding_id, event_type, occurred_at, status, status_reason, attempts, duplicate_count FROM square_inbox_event
-     WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 50`
+     WHERE deleted_at IS NULL AND binding_id = ANY($1::text[]) ORDER BY created_at DESC LIMIT 50`,
+    [bindingIds]
   )
   const locations = await db.query(
-    `SELECT binding_id, square_location_id, stock_location_id, inventory_direction FROM square_location_map WHERE deleted_at IS NULL ORDER BY square_location_id`
+    `SELECT binding_id, square_location_id, stock_location_id, inventory_direction, region_id, sales_channel_id
+     FROM square_location_map WHERE deleted_at IS NULL AND binding_id = ANY($1::text[]) ORDER BY square_location_id`,
+    [bindingIds]
   )
   return { bindings, locations, inbox, outbox, conflicts, recent_events: recent }
+}
+
+// ---------------------------------------------------------------- settings
+
+export type SyncSettings = {
+  catalog_source: "medusa" | "square" | "none"
+  customers: "link_by_email" | "none"
+  orders: "import" | "none"
+}
+
+export async function getSettings(db: SyncDb, bindingId: string): Promise<SyncSettings> {
+  const [row] = await db.query<{ catalog_source: SyncSettings["catalog_source"]; customers_mode: SyncSettings["customers"]; orders_mode: SyncSettings["orders"] }>(
+    `SELECT catalog_source, customers_mode, orders_mode FROM square_binding WHERE id = $1 AND deleted_at IS NULL`,
+    [bindingId]
+  )
+  if (!row) throw new SquareSyncError("not_connected", "This Square connection does not exist.")
+  return { catalog_source: row.catalog_source, customers: row.customers_mode, orders: row.orders_mode }
+}
+
+export async function setSettings(db: SyncDb, bindingId: string, settings: SyncSettings): Promise<SyncSettings> {
+  const rows = await db.query(
+    `UPDATE square_binding SET catalog_source = $2, customers_mode = $3, orders_mode = $4, updated_at = now()
+     WHERE id = $1 AND state = 'active' AND deleted_at IS NULL RETURNING id`,
+    [bindingId, settings.catalog_source, settings.customers, settings.orders]
+  )
+  if (!rows.length) throw new SquareSyncError("not_connected", "This Square connection is not active.")
+  return settings
+}
+
+// ---------------------------------------------------------------- catalog structure
+
+async function upsertObjectMap(
+  db: SyncDb,
+  bindingId: string,
+  o: { kind: "item" | "category" | "modifier_list"; squareId: string; version: string; medusaId: string | null; name: string | null; detail?: Record<string, unknown> | null }
+): Promise<boolean> {
+  const rows = await db.query(
+    `INSERT INTO square_object_map (id, binding_id, kind, square_object_id, square_version, medusa_id, name, detail)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
+     ON CONFLICT (binding_id, kind, square_object_id) WHERE deleted_at IS NULL
+     DO UPDATE SET square_version = EXCLUDED.square_version, medusa_id = COALESCE(EXCLUDED.medusa_id, square_object_map.medusa_id),
+       name = EXCLUDED.name, detail = EXCLUDED.detail, updated_at = now()
+     WHERE square_object_map.square_version::numeric <= EXCLUDED.square_version::numeric
+     RETURNING id`,
+    [newId("sqobj"), bindingId, o.kind, o.squareId, o.version, o.medusaId, o.name, o.detail ? JSON.stringify(o.detail) : null]
+  )
+  return rows.length > 0
+}
+
+/**
+ * A Square-owned catalog's categories and modifier lists. Categories link to
+ * existing Medusa product categories of the same name (never created);
+ * modifier lists are kept for reference, since Medusa has no modifier model.
+ * Older versions never overwrite newer ones.
+ */
+async function importCatalogStructure(db: SyncDb, api: SquareApi, ports: MedusaPorts, binding: Binding) {
+  let categories = 0
+  let modifierLists = 0
+  let cursor: string | undefined
+  do {
+    const page = await api.listCatalogObjects(binding.merchant_id, ["CATEGORY", "MODIFIER_LIST"], cursor)
+    const names = page.objects.filter((o) => o.type === "CATEGORY" && !o.is_deleted).map((o) => o.category_data?.name ?? "").filter(Boolean)
+    const byName = await ports.findCategoriesByName([...new Set(names)])
+    for (const o of page.objects) {
+      if (o.is_deleted) continue
+      const version = String(o.version ?? 0)
+      if (o.type === "CATEGORY") {
+        const name = o.category_data?.name ?? null
+        const medusaId = name ? byName.get(name) ?? null : null
+        if (!medusaId) await openConflict(db, binding.id, "unmapped_category", o.id, { name })
+        try {
+          if (await upsertObjectMap(db, binding.id, { kind: "category", squareId: o.id, version, medusaId, name })) categories++
+        } catch (error) {
+          if (!isUniqueViolation(error)) throw error
+          await openConflict(db, binding.id, "category_already_mapped", o.id, { name, medusa_id: medusaId })
+        }
+      } else if (o.type === "MODIFIER_LIST") {
+        const modifiers = (o.modifier_list_data?.modifiers ?? []).map((m) => ({ id: m.id, name: m.modifier_data?.name ?? null, price: m.modifier_data?.price_money ?? null }))
+        if (await upsertObjectMap(db, binding.id, { kind: "modifier_list", squareId: o.id, version, medusaId: null, name: o.modifier_list_data?.name ?? null, detail: { modifiers } })) {
+          modifierLists++
+        }
+      }
+    }
+    cursor = page.cursor
+  } while (cursor)
+  return { categories, modifierLists }
+}
+
+/**
+ * Pushes a Medusa-owned catalog to Square: categories, products as items and
+ * variants as item variations, with the price in the binding's currency.
+ * New objects go up with temporary ids and come back mapped; existing ones
+ * carry the version Square last returned, so Square refuses an edit made
+ * from stale data (VERSION_MISMATCH) and the run records a conflict instead
+ * of overwriting. The idempotency key is a hash of the batch, so a retried
+ * run with nothing changed sends the same request.
+ */
+export async function exportCatalog(db: SyncDb, api: SquareApi, ports: MedusaPorts, bindingId: string, currency: string) {
+  const binding = await activeBinding(db, bindingId)
+  if (!binding) throw new SquareSyncError("not_connected", "This Square connection is not active.")
+  if ((await getSettings(db, bindingId)).catalog_source !== "medusa") throw new SquareSyncError("wrong_direction", "Square owns this catalog; import it instead.")
+  const result = { items: 0, variations: 0, categories: 0, conflicts: 0, skipped_without_price: 0 }
+  const pageSize = 25
+  for (let offset = 0; ; offset += pageSize) {
+    const products = await ports.listProductsForExport({ offset, limit: pageSize })
+    if (!products.length) break
+    const known = await db.query<{ kind: string; medusa_id: string; square_object_id: string; square_version: string }>(
+      `SELECT kind, medusa_id, square_object_id, square_version FROM square_object_map WHERE binding_id = $1 AND medusa_id IS NOT NULL AND deleted_at IS NULL`,
+      [binding.id]
+    )
+    const knownVariations = await db.query<{ variant_id: string; square_variation_id: string; square_version: string; square_item_id: string }>(
+      `SELECT variant_id, square_variation_id, square_version, square_item_id FROM square_variation_map WHERE binding_id = $1 AND deleted_at IS NULL`,
+      [binding.id]
+    )
+    const objectFor = (kind: string, medusaId: string) => known.find((k) => k.kind === kind && k.medusa_id === medusaId)
+    const objects: CatalogUpsertObject[] = []
+    const categoryIds = new Map<string, string>()
+    for (const c of new Map(products.flatMap((p) => p.categories.map((cat) => [cat.id, cat] as const))).values()) {
+      const existing = objectFor("category", c.id)
+      const id = existing?.square_object_id ?? `#cat-${c.id}`
+      categoryIds.set(c.id, id)
+      objects.push({ type: "CATEGORY", id, ...(existing ? { version: Number(existing.square_version) } : {}), category_data: { name: c.name } })
+    }
+    for (const p of products) {
+      const existing = objectFor("item", p.id)
+      const itemId = existing?.square_object_id ?? `#item-${p.id}`
+      const variations: CatalogUpsertObject[] = []
+      for (const v of p.variants) {
+        const price = v.prices.find((pr) => pr.currency === currency.toUpperCase())
+        if (!price) {
+          result.skipped_without_price++
+          continue
+        }
+        const mapped = knownVariations.find((k) => k.variant_id === v.id)
+        variations.push({
+          type: "ITEM_VARIATION",
+          id: mapped?.square_variation_id ?? `#var-${v.id}`,
+          ...(mapped ? { version: Number(mapped.square_version) } : {}),
+          item_variation_data: {
+            item_id: itemId,
+            name: v.title ?? p.title,
+            ...(v.sku ? { sku: v.sku } : {}),
+            pricing_type: "FIXED_PRICING",
+            price_money: { amount: toMinorUnits(price.amount, price.currency), currency: price.currency },
+            track_inventory: true,
+          },
+        })
+      }
+      if (!variations.length) continue
+      objects.push({
+        type: "ITEM",
+        id: itemId,
+        ...(existing ? { version: Number(existing.square_version) } : {}),
+        present_at_all_locations: true,
+        item_data: {
+          name: p.title,
+          ...(p.description ? { description: p.description.slice(0, 4096) } : {}),
+          categories: p.categories.flatMap((c) => (categoryIds.get(c.id) ? [{ id: categoryIds.get(c.id)! }] : [])),
+          variations,
+        },
+      })
+    }
+    if (!objects.length) continue
+    const key = createHash("sha256").update(`${binding.id}|${JSON.stringify(objects)}`).digest("hex").slice(0, 64)
+    let response: Awaited<ReturnType<SquareApi["batchUpsertCatalog"]>>
+    try {
+      response = await api.batchUpsertCatalog(binding.merchant_id, key, objects)
+    } catch (error) {
+      const code = (error as { code?: string }).code
+      if (code === "VERSION_MISMATCH" || code === "CONFLICT") {
+        await openConflict(db, binding.id, "catalog_version_mismatch", `page-${offset}`, { products: products.map((p) => p.id) })
+        result.conflicts++
+        continue
+      }
+      throw error
+    }
+    const realId = (temp: string) => response.id_mappings.find((m) => m.client_object_id === temp)?.object_id ?? temp
+    const versionOf = (id: string) => {
+      for (const o of response.objects) {
+        if (o.id === id) return String(o.version ?? 0)
+        for (const v of o.item_data?.variations ?? []) if (v.id === id) return String(v.version)
+      }
+      return "0"
+    }
+    for (const [medusaId, temp] of categoryIds) {
+      const id = realId(temp)
+      await upsertObjectMap(db, binding.id, { kind: "category", squareId: id, version: versionOf(id), medusaId, name: null })
+      result.categories++
+    }
+    for (const p of products) {
+      const itemTemp = objectFor("item", p.id)?.square_object_id ?? `#item-${p.id}`
+      const itemId = realId(itemTemp)
+      if (itemId.startsWith("#")) continue
+      await upsertObjectMap(db, binding.id, { kind: "item", squareId: itemId, version: versionOf(itemId), medusaId: p.id, name: p.title })
+      result.items++
+      for (const v of p.variants) {
+        const mapped = knownVariations.find((k) => k.variant_id === v.id)
+        const varId = realId(mapped?.square_variation_id ?? `#var-${v.id}`)
+        if (varId.startsWith("#")) continue
+        const inventory = await ports.findVariantsBySku(v.sku ? [v.sku] : [])
+        await db.query(
+          `INSERT INTO square_variation_map (id, binding_id, square_item_id, square_variation_id, square_version, sku, variant_id, inventory_item_id, source)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'medusa_export')
+           ON CONFLICT (binding_id, variant_id) WHERE deleted_at IS NULL
+           DO UPDATE SET square_version = EXCLUDED.square_version, square_variation_id = EXCLUDED.square_variation_id, square_item_id = EXCLUDED.square_item_id, updated_at = now()`,
+          [newId("sqvar"), binding.id, itemId, varId, versionOf(varId), v.sku, v.id, v.sku ? inventory.get(v.sku)?.inventoryItemId ?? null : null]
+        )
+        result.variations++
+      }
+    }
+    if (products.length < pageSize) break
+  }
+  return result
+}
+
+/** Minor units for a Medusa major-unit amount (Medusa v2 stores 34.95, Square wants 3495). */
+export function toMinorUnits(major: number, currency: string): number {
+  const digits = ZERO_DECIMAL.has(currency.toUpperCase()) ? 0 : THREE_DECIMAL.has(currency.toUpperCase()) ? 3 : 2
+  const value = Math.round(major * 10 ** digits)
+  if (!Number.isSafeInteger(value)) throw new SquareSyncError("invalid_amount", "An amount is out of range.")
+  return value
+}
+// The same lists as packages/commerce/src/money.ts (Stripe's, which Medusa's Stripe provider uses).
+const ZERO_DECIMAL = new Set(["BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW", "MGA", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"])
+const THREE_DECIMAL = new Set(["BHD", "JOD", "KWD", "OMR", "TND"])
+
+// ---------------------------------------------------------------- inventory drift
+
+/**
+ * Compares Square's last applied count with Medusa's stocked quantity at each
+ * Square-owned location. A difference means a Medusa-side change has not
+ * reached Square yet (queued in the outbox) or a write failed; the rows name
+ * which, so staff can retry or recount.
+ */
+export async function inventoryDrift(db: SyncDb, ports: MedusaPorts, bindingId: string) {
+  const rows = await db.query<{ square_variation_id: string; square_location_id: string; quantity: string; inventory_item_id: string | null; stock_location_id: string }>(
+    `SELECT w.square_variation_id, w.square_location_id, w.quantity, v.inventory_item_id, l.stock_location_id
+     FROM square_stock_watermark w
+     JOIN square_location_map l ON l.binding_id = w.binding_id AND l.square_location_id = w.square_location_id AND l.deleted_at IS NULL AND l.inventory_direction = 'square_to_medusa'
+     JOIN square_variation_map v ON v.binding_id = w.binding_id AND v.square_variation_id = w.square_variation_id AND v.deleted_at IS NULL
+     WHERE w.binding_id = $1 AND w.deleted_at IS NULL LIMIT 1000`,
+    [bindingId]
+  )
+  const withItem = rows.filter((r): r is typeof r & { inventory_item_id: string } => Boolean(r.inventory_item_id))
+  const stocked = await ports.getStockedQuantities(withItem.map((r) => ({ inventoryItemId: r.inventory_item_id, stockLocationId: r.stock_location_id })))
+  const [pending] = await db.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM square_outbox WHERE binding_id = $1 AND status IN ('pending', 'failed') AND deleted_at IS NULL`,
+    [bindingId]
+  )
+  const drift = withItem.flatMap((r) => {
+    const medusa = stocked.get(`${r.inventory_item_id}@${r.stock_location_id}`)
+    const square = Number(r.quantity)
+    return medusa === undefined || medusa !== square ? [{ square_variation_id: r.square_variation_id, square_location_id: r.square_location_id, square_quantity: square, medusa_quantity: medusa ?? null }] : []
+  })
+  return { drift, queued_writes: pending?.n ?? 0 }
+}
+
+// ---------------------------------------------------------------- outbox retry
+
+/** Puts a failed or cancelled outbox row back in the queue now. Its idempotency key is unchanged, so Square applies it once. */
+export async function retryOutbox(db: SyncDb, outboxId: string): Promise<boolean> {
+  const rows = await db.query(
+    `UPDATE square_outbox o SET status = 'pending', attempts = 0, next_attempt_at = NULL, last_error = NULL, updated_at = now()
+     FROM square_binding b
+     WHERE o.id = $1 AND b.id = o.binding_id AND b.state = 'active' AND o.status IN ('failed', 'cancelled') AND o.deleted_at IS NULL RETURNING o.id`,
+    [outboxId]
+  )
+  return rows.length > 0
+}
+
+// ---------------------------------------------------------------- lists for the admin
+
+const LISTS = {
+  variations: { table: "square_variation_map", columns: "id, binding_id, square_item_id, square_variation_id, square_version, sku, variant_id, inventory_item_id, source, updated_at", status: null },
+  customers: { table: "square_customer_map", columns: "id, binding_id, square_customer_id, square_version, customer_id, square_deleted, updated_at", status: null },
+  orders: {
+    table: "square_external_order",
+    columns: "id, binding_id, square_order_id, square_version, location_id, state, total_minor, tax_minor, discount_minor, currency, medusa_order_id, updated_at",
+    status: "state",
+  },
+  inbox: { table: "square_inbox_event", columns: "id, binding_id, event_id, event_type, occurred_at, status, status_reason, attempts, duplicate_count, updated_at", status: "status" },
+  outbox: { table: "square_outbox", columns: "id, binding_id, kind, status, attempts, last_error, next_attempt_at, sent_at, updated_at", status: "status" },
+  conflicts: { table: "square_conflict", columns: "id, binding_id, kind, subject, detail, status, occurrences, updated_at", status: "status" },
+  audit: { table: "square_audit_event", columns: "id, binding_id, actor, action, subject, detail, created_at", status: null },
+  objects: { table: "square_object_map", columns: "id, binding_id, kind, square_object_id, square_version, medusa_id, name, detail, updated_at", status: "kind" },
+} as const
+export type SyncListName = keyof typeof LISTS
+
+/** One page of a sync list, newest first, optionally for one binding and one status. The table and columns come from the fixed map above. */
+export async function listSync(db: SyncDb, name: SyncListName, options: { bindingIds: string[]; status?: string; limit: number; offset: number }) {
+  const list = LISTS[name]
+  const order = name === "audit" ? "created_at" : "updated_at"
+  const rows = await db.query<Record<string, unknown> & { total_count: string }>(
+    `SELECT ${list.columns}, count(*) OVER () AS total_count FROM ${list.table}
+     WHERE deleted_at IS NULL AND binding_id = ANY($1::text[]) ${list.status ? `AND ($2::text IS NULL OR ${list.status} = $2)` : "AND ($2::text IS NULL OR TRUE)"}
+     ORDER BY ${order} DESC, id DESC LIMIT $3 OFFSET $4`,
+    [options.bindingIds, list.status ? options.status ?? null : null, options.limit, options.offset]
+  )
+  const count = Number(rows[0]?.total_count ?? 0)
+  return { rows: rows.map(({ total_count: _total, ...row }) => row), count, limit: options.limit, offset: options.offset }
 }

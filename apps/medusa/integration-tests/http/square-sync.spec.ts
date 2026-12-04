@@ -13,14 +13,13 @@ import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 import squareSale from "../../src/subscribers/square-sale"
-import type { CatalogVariation, InventoryAdjustment, SquareApi, SquareCustomerRecord, SquareOrder } from "../../src/modules/square-sync/api"
-import { SquareApiError } from "../../src/modules/square-sync/api"
 import { dispatchOutbox, enqueueSale, processInbox } from "../../src/modules/square-sync/engine"
 import { signSquarePayload } from "../../src/modules/square-sync/signature"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { medusaPorts, SQUARE_SYNC_API, squareSyncDb } from "../../src/square-sync"
 import { address, adminSession, eventQueueDrained, refused, type Api, type Headers } from "../helpers"
+import { FakeSquare } from "../square-fake"
 
 jest.setTimeout(240 * 1000)
 
@@ -33,33 +32,6 @@ process.env.SQUARE_SYNC_WEBHOOK_SIGNATURE_KEY = WEBHOOK_KEY
 const MERCHANT = "MLSANDBOX1"
 const SQ_STORE = "LSTORE"
 const SQ_WAREHOUSE = "LWAREHOUSE"
-
-/** A recorded Square double: fixed pages, and every write it was asked for. */
-class FakeSquare implements SquareApi {
-  variations: CatalogVariation[] = []
-  customers: SquareCustomerRecord[] = []
-  orders: SquareOrder[] = []
-  writes: { merchantId: string; key: string; adjustments: InventoryAdjustment[] }[] = []
-  failNextWrite = false
-  async listCatalogVariations(_merchantId: string, cursor?: string) {
-    // Two pages, to exercise the cursor.
-    const half = Math.ceil(this.variations.length / 2)
-    return cursor ? { objects: this.variations.slice(half) } : { objects: this.variations.slice(0, half), cursor: "page-2" }
-  }
-  async listCustomers() {
-    return { customers: this.customers }
-  }
-  async searchOrders(_merchantId: string, locationIds: string[]) {
-    return { orders: this.orders.filter((o) => o.location_id && locationIds.includes(o.location_id)) }
-  }
-  async batchChangeInventory(merchantId: string, key: string, adjustments: InventoryAdjustment[]) {
-    this.writes.push({ merchantId, key, adjustments })
-    if (this.failNextWrite) {
-      this.failNextWrite = false
-      throw new SquareApiError(500, "INTERNAL_SERVER_ERROR")
-    }
-  }
-}
 
 let sequence = 0
 function event(type: string, object: Record<string, unknown>, eventId = `evt-${++sequence}`, merchant = MERCHANT, createdAt = new Date(Date.now() + sequence).toISOString()) {
@@ -186,7 +158,7 @@ medusaIntegrationTestRunner({
       ]
       container.register(SQUARE_SYNC_API, asValue(square))
       const result = (await api.post(`/admin/square-sync/bindings/${binding}/import`, { catalog: true, customers: true, orders: true }, admin)).data
-      expect(result.catalog).toEqual({ mapped: 2, unmatched: 1, deleted: 0, taken: 0 })
+      expect(result.catalog).toEqual({ mapped: 2, unmatched: 1, deleted: 0, taken: 0, categories: 0, modifier_lists: 0 })
       expect(result.customers).toEqual({ seen: 2, updated: 2 })
       expect(result.orders).toEqual({ seen: 1, updated: 1 })
 

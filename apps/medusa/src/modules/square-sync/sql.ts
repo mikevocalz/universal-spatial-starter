@@ -8,12 +8,12 @@ import { generateEntityId } from "@medusajs/framework/utils"
  * in production and in the integration suite.
  */
 export interface SyncDb {
-  query<R = Record<string, any>>(sql: string, params?: readonly unknown[]): Promise<R[]>
+  query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<R[]>
   tx<T>(fn: (db: SyncDb) => Promise<T>): Promise<T>
 }
 
 type KnexLike = {
-  raw(sql: string, bindings: unknown[]): Promise<{ rows: any[] }>
+  raw(sql: string, bindings: unknown[]): Promise<{ rows: unknown[] }>
   transaction<T>(fn: (trx: KnexLike) => Promise<T>): Promise<T>
 }
 
@@ -34,7 +34,8 @@ export function knexDb(knex: KnexLike, inTransaction = false): SyncDb {
   return {
     async query(sql, params = []) {
       const { sql: text, bindings } = toKnexBindings(sql, params)
-      return (await knex.raw(text, bindings)).rows
+      // Rows are typed by the caller's SELECT list (each query names its columns).
+      return (await knex.raw(text, bindings)).rows as never
     },
     tx(fn) {
       if (inTransaction) return fn(this)

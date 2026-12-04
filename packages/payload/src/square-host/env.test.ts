@@ -32,6 +32,8 @@ test('Square host is opt-in and fail-closed, with fixed Sandbox URLs', () => {
     { SQUARE_TOKEN_KEYS: '{}' },
     { SQUARE_REFRESH_SECRET: 'short' },
     { NEXT_PUBLIC_SQUARE_WEBHOOK_SIGNATURE_KEY: 'leaked' },
+    { SQUARE_SERVICE_SECRET: 'short' },
+    { SQUARE_SERVICE_SECRET: fixture.SQUARE_REFRESH_SECRET },
   ]) assert.throws(() => readSquareHostEnv({ ...fixture, ...change }));
 });
 
@@ -75,4 +77,10 @@ test('setting checks report presence and validity per name, never values', () =>
   for (const secret of [fixture.SQUARE_APPLICATION_SECRET, fixture.SQUARE_WEBHOOK_SIGNATURE_KEY, fixture.SQUARE_REFRESH_SECRET, fixture.SQUARE_DATABASE_URL]) {
     assert.ok(!serialized.includes(secret));
   }
+});
+
+test('the server-to-server access-token route stays closed without its own secret', () => {
+  assert.equal(readSquareHostEnv(fixture)!.serviceSecret, undefined);
+  const secret = 'fixture-service-secret-0000000000000';
+  assert.equal(readSquareHostEnv({ ...fixture, SQUARE_SERVICE_SECRET: secret })!.serviceSecret, secret);
 });

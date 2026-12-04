@@ -7,6 +7,7 @@ import { clean, publicLeaks, type Env } from '../env.ts';
 export const SQUARE_AUTH_PATH = '/payload-api/auth/square';
 export const SQUARE_WEBHOOK_PATH = '/payload-api/square/webhook';
 export const SQUARE_REFRESH_PATH = '/payload-api/square/refresh-due';
+export const SQUARE_ACCESS_TOKEN_PATH = '/payload-api/square/access-token';
 export const SQUARE_SETTINGS_PATH = '/account/square';
 export const SQUARE_HEALTH_PATH = '/payload-api/square/health';
 export const SQUARE_SCHEMA = 'square_private';
@@ -21,6 +22,8 @@ export type SquareHostConfig = {
   webhookURL: string;
   webhookKey: string;
   refreshSecret: string;
+  /** Bearer secret for the server-to-server access-token route; undefined keeps that route closed. */
+  serviceSecret: string | undefined;
 };
 
 /** The starter never silently enables Square from a partially configured key.
@@ -83,7 +86,12 @@ export function readSquareHostEnv(env: Env): SquareHostConfig | undefined {
   if (refreshSecret.length < 32 || new Set([refreshSecret, webhookKey, oauth.clientSecret]).size !== 3) {
     throw new Error('Square requires distinct OAuth, webhook and scheduler secrets');
   }
-  return { oauth, databaseURL, databaseRole, keyring, returnURL: new URL(SQUARE_SETTINGS_PATH, base).href, webhookURL, webhookKey, refreshSecret };
+  const serviceSecret = clean(env.SQUARE_SERVICE_SECRET);
+  if (serviceSecret !== undefined &&
+    (serviceSecret.length < 32 || new Set([serviceSecret, refreshSecret, webhookKey, oauth.clientSecret]).size !== 4)) {
+    throw new Error('SQUARE_SERVICE_SECRET must be at least 32 characters and differ from the other Square secrets');
+  }
+  return { oauth, databaseURL, databaseRole, keyring, returnURL: new URL(SQUARE_SETTINGS_PATH, base).href, webhookURL, webhookKey, refreshSecret, serviceSecret };
 }
 
 /** Runtime settings reported by the organization health view, by name only. */
