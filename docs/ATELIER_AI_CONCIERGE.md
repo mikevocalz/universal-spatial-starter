@@ -1,0 +1,116 @@
+# Atelier AI concierge — implementation contract
+
+Status: proposed implementation in progress. This PR does not establish a working live avatar or enable the feature in production.
+
+## Non-negotiable product scope
+
+- Exactly **one** demo concierge, one Synthesia avatar ID, one persona and a continuous conversation. The reusable starter may support multiple configured agents later; do not expose a multi-agent selector in Atelier.
+- Better Auth sign-in is mandatory for every storefront chat, voice, video, conference, history, AI tool and media token endpoint. Public browsing and existing guest checkout remain public; preserve the current route, product, selected variant and cart through sign-in using a validated same-origin return path.
+- Entrypoints: global storefront communication control, product detail, showroom, cart and checkout, plus existing Inbox and consultation routes. Reuse shared `packages/app` screens, navigation, tokens, primitives, native controls and web semantic equivalents. Never add a second navigation system, chat vendor, raw HTML or default chatbot skin. Persist the conversation across shopping/navigation; minimize/restore calls, maintain camera/mic controls, captions, accessibility, focus and reduced motion. Verify responsive web, iOS and Android, foldables and tablet; desktop/spatial only where supported and tested.
+- The one concierge covers design consultation, catalog and variants, inventory and price, cart, wishlist, showroom bookings, events and tickets, order/delivery support and human handoff. Tool actions must call real existing commerce/booking/CRM services, not fabricate inventory, availability or completed transactions. Confirm material writes and purchases in existing checkout/booking UI. Never accept a user ID, role, price or permission from model arguments.
+- No Gemini avatars, no managed Synthesia agent/widget, no replacement of Fishjam. Gemini Live provides conversation, voice, vision, automatic language switching and tools. Synthesia exclusively renders the talking avatar. Fishjam is the only guest-facing live conference transport.
+- Build text chat with normal Gemini generation and existing authenticated Payload Inbox/SSE, not a continuous Live connection. Voice mode opens Gemini Live + Fishjam; video explicitly opts into Synthesia. Human consultations reuse Fishjam; stop AI resources on handoff unless explicit continued AI participation is authorized.
+
+## Existing seams (main at scope review)
+
+- `packages/payload/src/inbox/fishjam.ts`: server-only Fishjam client, booked participant tokens and two-peer rooms. Do not widen booked-room authorization indiscriminately; define authorized AI room/handoff participation separately.
+- `packages/payload/src/inbox/consultations.ts`, `access.ts`, `http.ts`, `endpoints.ts`, `limits.ts`: use existing session/role checks, advisory transaction locks, bounded requests and ownership.
+- `packages/payload/src/collections/Conversations.ts`, `Messages.ts`, `ConsultationSlots.ts`, `AnalyticsConsent.ts`, `Users.ts`: extend carefully with explicit AI attribution, human assignment and consent. Do not impersonate a staff user or add model-generated user accounts.
+- `packages/app/inbox/`, `packages/app/showroom/`, `packages/app/storefront/`, `packages/app/navigation/`, `packages/app/screens/`: discover current web/native call surfaces and reuse them. Keep shared Solito routing and platform-specific media components; do not make a WebView fallback appear native.
+- `docs/adr/0006-messaging-transport.md`, `docs/AUTH-CONTRACT.md`: keep existing Inbox/SSE and Better Auth contracts; update docs with any actual change. Respect ADRs 0012/0013/0015 commerce boundaries (Postgres-only, Medusa owns commerce) and 0017/0019 monitoring/analytics.
+- Coordinate with open PR #127 for transactional calendar and appointment scheduling; inspect current booking/ticketing/CRM branches before modifying those contracts. No duplicate scheduling engine. Preserve pnpm catalog, frozen lockfile and SDK compatibility policy.
+
+## Media architecture and mandatory gate
+
+```mermaid
+flowchart LR
+  A[Authenticated storefront] <-->|existing WebRTC| F[Fishjam room]
+  F -->|authorized customer audio and opt-in vision| W[Long-lived agent worker]
+  W <-->|audio and tool calls| G[Gemini Live]
+  G -->|generated PCM speech| W
+  W -->|speech to avatar| S[Synthesia via private LiveKit relayed session]
+  S -->|synchronized audio and video frames| W
+  W -->|verified custom media publisher| F
+  W <-->|scoped tool RPC| P[Payload and Medusa]
+```
+
+Fishjam's Gemini tutorial documents server-agent audio bridging and 16 kHz input / 24 kHz output. Use the supported SDK version and correct PCM format, resample only when the avatar adapter requires it. Do not feed the AI its own output, duplicate audio, publish muted input, or forward other participants' private media without authorization. Keep speech interruption and barge-in generation-aware: flush interrupted output, stop stale frames, cancel obsolete tool responses when safe, prevent replay, and synchronize timestamps. Bound audio/video queues and camera sampling, test backpressure and reconnects.
+
+Synthesia's Pipecat plugin documents relayed join / private LiveKit room; both join modes still need a LiveKit project. The private LiveKit room is an implementation detail, never a second customer-facing room. Fishjam client custom track support does not prove a server-side video publishing API. **Gate zero**: produce a runnable, credential-gated integration spike receiving Synthesia frames and publishing synchronized tracks into a Fishjam room viewed by an existing web/native client. Inspect actual Fishjam API, use a supported dedicated publisher if necessary; no invented methods, browser scraping or unsupported server API. Measure first audio/frame, end-to-end latency, lip sync, interruption, loss recovery, resource cleanup and cost. If unsupported, block video launch and document the precise missing capability; voice/text may remain available, never substitute Gemini avatars. Test selected SDK/model/avatar and account entitlement. No paid provisioning without owner approval.
+
+Use a long-lived authenticated worker (Python 3.11+ if Pipecat) separate from Next request lifetime; evaluate worker hosting and cost before provisioning. A server-to-server short-lived signed job identifies tenant/customer/conversation/room and permitted tools. Authenticate callbacks, rotate keys, reject replay, expire leases, prevent orphan sessions. All provider secrets stay server-side. Environment configuration must be optional and fail closed when absent; only expose a safe availability flag. No secrets committed. Pin dependencies to verified compatible versions and document configuration/health/runbook, no silent dependency churn.
+
+## Language requirements
+
+Gemini Live should detect current spoken language and respond naturally in it, switching within the same conversation (English → Spanish → English; test French, Arabic or another RTL language and mixed-language input). Do not restart a paid avatar on language changes. Preserve product/cart/tool state, user preferences and summaries. Support explicit preferred-language override and automatic mode; store normalized locale only when user confirms or when clearly labeled inferred. Do not infer nationality or ethnicity. Render synchronized live captions, multilingual text chat, accessible RTL and localized UI/currency formats separately from speech. Validate model-specific language/voice coverage, switching, interruptions and Synthesia external-audio lip sync on chosen avatar; never advertise unsupported languages. No extra STT/TTS/translation provider by default. For one-to-many showroom events, Fishjam MoQ translation is a separate future extension (on-demand shared language tracks); the blog's buffering approach is not appropriate for two-way consultation latency.
+
+## Server-side session lifecycle and FinOps
+
+Idle UI/panel open costs nothing. Text does not open paid live providers. Voice starts Fishjam/Gemini Live; explicit video consent opens Synthesia on demand. Human-only uses existing Fishjam. Model/worker failures cannot silently switch to a new paid provider. Proposed configurable defaults: 60 s inactivity warning/close policy, 15 min live consultation cap, 80% monthly budget warning. Explicitly announce timeout and resume; do not count transport heartbeat as activity or kill a live human consultation merely because AI is idle. Preserve minimal consented summary and cart state for resume, avoid automatically re-opening Synthesia on reconnect. Close avatar immediately on end, handoff, disconnect after bounded grace, timeout, revoked permission, exhausted budget and worker failure. Idempotent create/stop and provider reconciliation.
+
+Implement transactional server-side reservation of worst-case cost before calling providers; unique active lease per authenticated customer/conversation and tenant, concurrent budget checks and locks. Use integer micro-USD and provider credit units, UTC billing windows aligned to actual provider periods. Reserve with safety margin, reconcile actual usage from billing APIs and local measured session durations, maintain rates/version/currency/rounding and timestamps. Never treat estimates as invoices or assume pause means free. Verify Synthesia API entitlement, credit consumption, session start/end billing, rounding, billing period and concurrent limits with actual API/account. Gemini token usage/vision sampling, Fishjam participant minutes, private LiveKit and worker costs included. Set per-user/session and per-tenant caps; stale/unknown balance or failed reservation blocks new spend, with clear UX. Budget enforcement must not depend on client timers. Use Gemini context compression/resumption and bounded camera sampling; no gratuitous stream while browsing. Warnings are deduplicated. Track pending release and actual usage until reconciled.
+
+Payload admin: agent name/avatar/model/knowledge, allowed tools, language config, availability, timeout/cap, monthly budget/threshold, usage/credits, reconciled costs, concurrency, audit log and emergency disable. Role-gated configuration; no raw secret display. Analytics: consent-aware PostHog events for starts, ends, durations, mode, language (when authorized), tool success, handoff, conversions, cost per consultation/converted customer and attributed revenue; no transcripts, camera images, precise profile data or sensitive prompts in event payloads. Sentry sanitized errors, latency, worker lifecycle and failed teardown; redact tokens and content. Customer CRM: preferences, customer-stated budget, products discussed, consented summary, appointments and purchase linkage; no uncontrolled sensitive inference. Authenticate does not equal recording consent: no raw call recording by default, disclose AI and processing, consent-aware retention/deletion/export, restrict staff access and separate consented marketing follow-up (Resend/Twilio existing adapters). Apply tenant/customer isolation and revocation throughout.
+
+## Delivery sequence and acceptance evidence
+
+1. Confirm current route topology, installed skills, existing Inbox/booking interfaces; create an ADR and design handoff before UI code.
+2. Implement authenticated session admission, durable leases, reservations, idempotency, worker control and unit/integration tests. This PR's initial pure policy is not a complete admission service.
+3. Run Gate zero. Record real provider evidence with sanitized traces; confirm cleanup and billing. No video enable flag until gate passes.
+4. Implement Payload collections/migrations/access/tests, agent configuration, existing chat/SSE integration, authorized tool contracts and human handoff. Use transaction/concurrency and cross-customer negative tests.
+5. Implement storefront global/product/cart/checkout and existing Inbox entrypoints, minimized session UI, responsive native/web controls, language and captions. Use actual design system, Tailwind/Uniwind, semantic UI, established animation and accessibility. Storybook stories and visual regression evidence for empty/loading/active/muted/switching/failed/limit/permission states. No placeholder UI.
+6. Test text/voice/video and human-only modes, context through sign-in/navigation, logout revocation, blocked anonymous APIs, duplicate requests, stale token, wrong tenant/customer, budget races, idle/kill/reconnect cleanup, interrupted speech, multilingual switch without new avatar, tool confirmation and failures, CRM consent/deletion, actual booking/ticket and checkout test fixtures. No fake provider completion. Run pnpm typecheck/lint/test/check/build:web, verify:semantic-ui, verify:routes and existing visual checks; native simulators one at a time and real-device proof where needed. Record unsupported platforms honestly. No merge/deploy until owner review and passing gates.
+
+## Resources (load original docs, not copied code or imagined APIs)
+
+Fishjam:
+- https://youtu.be/H1P9t_8UmiM?is=3Kbo7itu2wdjrsQE (owner reference; video unavailable in current review)
+- https://fishjam.swmansion.com/blog/real-time-ai-translation-over-moq
+- https://fishjam.swmansion.com/docs/integrations/gemini-live-integration
+- https://fishjam.swmansion.com/docs/how-to/client/custom-sources
+- https://fishjam.swmansion.com/docs/
+- https://github.com/fishjam-cloud/examples (gemini-demo, deep-sea-stories, translation-demo, moq-demo, web-react, mobile-react-native)
+- https://github.com/software-mansion-labs/skills
+
+Synthesia:
+- https://developers.synthesia.io/docs/interactive-avatars
+- https://developers.synthesia.io/docs/ia-concepts
+- https://developers.synthesia.io/docs/ia-overview
+- https://developers.synthesia.io/docs/ia-pipecat-plugin-reference
+- https://developers.synthesia.io/docs/interactive-avatar-quickstarts (tools/UI synchronization example)
+- https://developers.synthesia.io/docs/introduction (billing API)
+- https://www.synthesia.io/api-pricing (verify current rates and eligibility)
+- https://docs.pipecat.ai/ and https://docs.livekit.io/ (private relayed adapter only)
+
+Google:
+- https://ai.google.dev/gemini-api/docs/live
+- https://ai.google.dev/gemini-api/docs/live-session
+- https://ai.google.dev/gemini-api/docs/live-tools
+- https://ai.google.dev/gemini-api/docs/pricing
+- https://github.com/google-gemini/gemini-live-api-examples
+- https://aistudio.google.com/docs/coding-agents.md (official Gemini coding agent setup)
+
+Stack:
+- https://payloadcms.com/docs/v4/getting-started/ai-tooling.md
+- https://www.better-auth.com/docs
+- https://docs.medusajs.com/
+- https://neon.com/docs
+- https://docs.expo.dev/
+- https://solito.dev/
+- https://posthog.com/docs
+- https://docs.sentry.io/
+- https://resend.com/docs
+- https://www.twilio.com/docs
+- https://www.w3.org/TR/WCAG22/
+
+## Skill and review requirements
+
+Use the repository's canonical `AGENTS.md`, `internal/docs/spec/prompts/SKILLS.md`, `ROSTER.md`, `SUBAGENTS.md`, and `internal/skills/README.md`. Load actual SKILL.md before editing; no claiming a linked skill ran. Existing vendored packs are immutable; do not redistribute private/unlicensed packs. Read relevant official provider docs against installed versions. Assign distinguished real-time media architect, principal backend/security/FinOps engineer, principal commerce integration engineer, executive creative director, principal native/web UX engineer, principal accessibility/localization engineer, and independent principal QA/reviewer. Produce skill ledger and evidence in `docs/evidence/atelier-ai-concierge/`.
+
+- Fishjam skill `internal/skills/software-mansion/fishjam/SKILL.md` then platform, JS-server, Python-server, React and RN subskills: verified media topology, token scope, real publishing traces. MoQ skills only for separate broadcast work.
+- Gemini official coding-agent setup above; Pipecat/Synthesia plugin docs: verified model/voice/tools, language tests and relay spike. No unsupported Gemini avatar generation.
+- Payload installed skill `packages/payload/node_modules/payload/skills/payload/SKILL.md`; Better Auth and Medusa official docs: schema, permissions, migrations, transaction/concurrency tests. Vercel auth/AI SDK skills if available and relevant; do not force Vercel SDK into Live pipeline.
+- Margelo API design, native Swift/Kotlin/Nitro skills only for justified native seam; Callstack RN best practices, RN testing, agent-device; Expo overview, router, native UI, animation; Software Mansion RN best practices; Vercel RN skills and foldable-layout skill: platform evidence and performance traces.
+- Web Designer Pro private installed skill, MengTo design-first/no-AI-design-slop/audit, Impeccable, taste, Mobbin patterns, design-system/handoff/UX copy/a11y/design critique and Kinetrell motion documentation: use the repo's design workflow and actual tokens, not generic mockups.
+- Matt Pocock domain modeling/codebase design/code review, no-ai-slop, Everything Claude Code TDD/orchestrate/checkpoint, Callstack GitHub/Actions and CodeRabbit (where available): independently review the diff, run regression tests, produce coverage and actionable findings. Security review includes provider secrets, auth bypass, tenancy, prompt injection, tool authorization, budget races and resource leaks.
+- Use named subagent templates under `internal/.claude/agents/` for UI and review lanes. Follow canonical skill availability rule: record unavailable skills with fallback sources; never invent outputs or copy restricted skills. No implementation gate may be marked passed solely because this document exists.
