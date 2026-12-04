@@ -233,7 +233,7 @@ test('admin route is a signed-in administrator-only native workspace outside the
   assert.deepEqual(admin.roles, ['admin']);
   assert.equal(admin.auth, 'signed-in');
   assert.deepEqual(admin.surfaces, ['stack']);
-  assert.ok(!nativeRootScreens().some(screen => screen.name === 'admin'));
+  assert.ok(!nativeRootScreens(BUSINESS_MODULES).some(screen => screen.name === 'admin'));
   for (const session of [null, { roles: ['customer'] as const }, { roles: ['ops'] as const }, { roles: ['admin'] as const }]) {
     for (const surface of ['tab', 'rail'] as const) {
       assert.ok(!navigationFor(surface, { ...prod, session }).some(entry => entry.id === 'admin-workspace'));
