@@ -2,6 +2,15 @@ import type { Pool } from "pg"
 
 import { withPoolClient } from "./checkout"
 import { INFRA_SCHEMA } from "./config"
+import { NOTIFICATION_EVENTS } from "../../modules/business-notifications/events"
+import {
+  ATTEMPT_TABLE,
+  DELIVERY_TABLE,
+  NOTIFICATION_TABLE,
+  PREFERENCE_TABLE,
+  SMS_STOP_TABLE,
+  WEBHOOK_EVENT_TABLE,
+} from "../../modules/business-notifications/outbox"
 
 // Tables for the Postgres infrastructure modules, in their own schema so
 // Medusa's `public` tables stay exactly what `medusa db:migrate` made.
@@ -11,6 +20,15 @@ import { INFRA_SCHEMA } from "./config"
 // Every table is logged (not UNLOGGED): the point of these modules is that
 // workflow checkpoints, staged events and cache entries survive a restart.
 const S = INFRA_SCHEMA
+const N = {
+  notification: NOTIFICATION_TABLE,
+  delivery: DELIVERY_TABLE,
+  attempt: ATTEMPT_TABLE,
+  preference: PREFERENCE_TABLE,
+  smsStop: SMS_STOP_TABLE,
+  webhookEvent: WEBHOOK_EVENT_TABLE,
+}
+const EVENTS = NOTIFICATION_EVENTS.map((event) => `'${event}'`).join(", ")
 
 export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
   {
@@ -104,6 +122,100 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       alter table ${S}.event_delivery set (autovacuum_vacuum_scale_factor = 0.02);
       alter table ${S}.cache_entry set (autovacuum_vacuum_scale_factor = 0.02);
       alter table ${S}.caching_entry set (autovacuum_vacuum_scale_factor = 0.02);
+    `,
+  },
+  {
+    version: 2,
+    name: "business_notification_outbox",
+    sql: `
+      -- The transactional notification outbox
+      -- (src/modules/business-notifications/outbox.ts). A notification row is
+      -- one occurrence of an event; it holds ids and template references, never
+      -- an email address, phone number, token or message text.
+      create table if not exists ${N.notification} (
+        id text primary key,
+        event text not null check (event in (${EVENTS})),
+        subject_type text not null check (subject_type in ('order', 'appointment')),
+        subject_id text not null check (subject_id ~ '^[A-Za-z0-9_:.-]{1,128}$'),
+        occurrence_id text not null check (occurrence_id ~ '^[A-Za-z0-9_:.-]{1,128}$'),
+        customer_id text check (customer_id ~ '^cus_[A-Za-z0-9]{1,64}$'),
+        context jsonb not null default '{}'::jsonb,
+        created_at timestamptz not null default now(),
+        unique (event, subject_type, subject_id, occurrence_id)
+      );
+      -- One row per notification and channel: the unit a worker claims.
+      -- status: pending (due at next_attempt_at), sending (leased until
+      -- lease_expires_at; an expired lease is reclaimed, which is the crash
+      -- recovery), sent (provider accepted), delivered (provider confirmed),
+      -- failed (the failure queue: permanent error or attempts exhausted),
+      -- suppressed (consent or configuration said no; never sent).
+      create table if not exists ${N.delivery} (
+        id text primary key,
+        notification_id text not null references ${N.notification} (id) on delete cascade,
+        channel text not null check (channel in ('sms', 'email', 'push')),
+        status text not null default 'pending'
+          check (status in ('pending', 'sending', 'sent', 'delivered', 'failed', 'suppressed')),
+        attempts integer not null default 0,
+        next_attempt_at timestamptz not null default now(),
+        lease_owner text,
+        lease_expires_at timestamptz,
+        provider_message_id text,
+        reason text,
+        last_error text,
+        created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(),
+        unique (notification_id, channel)
+      );
+      create index if not exists business_notification_delivery_due_idx
+        on ${N.delivery} (next_attempt_at) where status = 'pending';
+      create index if not exists business_notification_delivery_lease_idx
+        on ${N.delivery} (lease_expires_at) where status = 'sending';
+      create index if not exists business_notification_delivery_failed_idx
+        on ${N.delivery} (updated_at) where status = 'failed';
+      create unique index if not exists business_notification_delivery_provider_idx
+        on ${N.delivery} (channel, provider_message_id) where provider_message_id is not null;
+      -- Every provider call, for audit. Errors are redacted before they are stored.
+      create table if not exists ${N.attempt} (
+        id bigserial primary key,
+        delivery_id text not null references ${N.delivery} (id) on delete cascade,
+        attempt integer not null,
+        worker text not null,
+        outcome text not null check (outcome in ('sent', 'retry', 'failed', 'suppressed', 'lost_lease')),
+        reason text,
+        error text,
+        provider_message_id text,
+        started_at timestamptz not null,
+        finished_at timestamptz not null default now()
+      );
+      create index if not exists business_notification_attempt_delivery_idx on ${N.attempt} (delivery_id);
+      -- A customer's channel choices and SMS consent. Consent is tied to the
+      -- number it was given for; Better Auth's phone verification is a
+      -- separate fact, read from the auth identity at send time.
+      create table if not exists ${N.preference} (
+        customer_id text primary key check (customer_id ~ '^cus_[A-Za-z0-9]{1,64}$'),
+        auth_identity_id text,
+        email_enabled boolean not null default true,
+        push_enabled boolean not null default true,
+        sms_consent_phone text check (sms_consent_phone ~ '^[+][1-9][0-9]{6,14}$'),
+        sms_consent_at timestamptz,
+        sms_consent_revoked_at timestamptz,
+        sms_consent_source text,
+        updated_at timestamptz not null default now()
+      );
+      -- STOP is per number, as carriers apply it: it outlives any account.
+      create table if not exists ${N.smsStop} (
+        phone text primary key check (phone ~ '^[+][1-9][0-9]{6,14}$'),
+        stopped boolean not null,
+        changed_at timestamptz not null default now()
+      );
+      -- Webhooks already applied, so a replayed or duplicated callback is a no-op.
+      create table if not exists ${N.webhookEvent} (
+        provider text not null,
+        event_key text not null,
+        received_at timestamptz not null default now(),
+        primary key (provider, event_key)
+      );
+      create index if not exists business_notification_webhook_event_received_idx on ${N.webhookEvent} (received_at);
     `,
   },
 ]

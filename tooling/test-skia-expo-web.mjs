@@ -4,6 +4,11 @@ import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+
+const uiRequire = createRequire(resolve('packages/ui/package.json'));
+const { version: skiaVersion } = uiRequire('skia-wasm/package.json');
+const expectedAssetPrefix = `/skia-wasm/${skiaVersion}/`;
 
 const root = resolve('apps/mobile/dist-web-ci');
 const output = resolve('skia-browser-evidence');
@@ -44,11 +49,16 @@ try {
   for (const mode of ['webgpu', 'fallback']) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     const responses = new Map();
+    const assetRequests = new Set();
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith('/skia-wasm/')) assetRequests.add(path);
+    });
     const errors = [];
     let adapterInfo = null;
     page.on('response', (response) => {
       const path = new URL(response.url()).pathname;
-      if (path.startsWith('/skia-wasm/')) responses.set(path.split('/').at(-1), response.status());
+      if (path.startsWith('/skia-wasm/')) responses.set(path, response.status());
     });
     page.on('pageerror', (error) => { errors.push(error.message); console.error(mode, error.stack ?? error.message); });
     page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) console.log(mode, 'main frame navigated:', frame.url()); });
@@ -123,12 +133,14 @@ try {
           if (orange < 30) await page.waitForTimeout(250);
         }
         assert.ok(orange >= 30, 'Expected Skia orbit orange pixels, got ' + orange);
-        for (const asset of ['index.js', 'skia-wasm.js', 'skia-wasm.wasm']) assert.equal(responses.get(asset), 200, asset + ' was not successfully served');
+        for (const asset of ['index.js', 'skia-wasm.js', 'skia-wasm.wasm']) assert.equal(responses.get(expectedAssetPrefix + asset), 200, expectedAssetPrefix + asset + ' was not successfully served');
+        assert.ok([...assetRequests].every((path) => path.startsWith(expectedAssetPrefix)), 'Stale Skia version requested: ' + [...assetRequests].join(', '));
         console.log('WebGPU orbit pixel count:', orange, 'asset responses:', Object.fromEntries(responses));
       } else {
         assert.equal(await page.evaluate(() => Boolean(navigator.gpu)), false);
         await fallback.waitFor({ state: 'visible', timeout: 60000 });
         await canvas.waitFor({ state: 'detached', timeout: 60000 });
+        assert.equal(assetRequests.size, 0, 'No Skia asset requests should start without WebGPU');
         assert.equal(responses.size, 0, 'No Skia assets should load without WebGPU');
         await stage.screenshot({ path: resolve(output, 'fallback.png') });
         console.log('No-WebGPU fallback rendered without fetching Skia assets.');

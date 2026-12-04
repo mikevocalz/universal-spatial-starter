@@ -5,7 +5,7 @@ import { Info, TriangleAlert, Check } from './icons';
 import type { ReactNode } from 'react';
 
 /**
- * Page-level notices for the console (04-components.md G16): masking
+ * Page-level notices for the console: masking
  * reminders, "deletion scheduled", "not connected", errors with a Try again
  * action. Not dismissible by default — a screen that lets staff close one
  * owns that state. `live="alert"` is only for a banner that appears in
