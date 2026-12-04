@@ -213,6 +213,24 @@ medusaIntegrationTestRunner({
         expect((await add([mods.Single!, mods.Egg!])).data.message).toBe("Egg is sold out. Choose something else.")
       })
 
+      it("refuses restaurant cart writes outside the cart channel or the signed-in owner", async () => {
+        const cart = (await api.post("/store/carts", { region_id: seeded.regionId }, store)).data.cart
+        const wrongChannel = { headers: { "x-publishable-api-key": seeded.publishableKeys.app } }
+        const choose = { location_id: uptown, fulfillment_mode: "pickup" }
+        const add = { variant_id: lemonade, quantity: 1 }
+        for (const [route, body] of [["restaurant", choose], ["menu-items", add]] as const) {
+          expect((await refused(api.post(`/store/carts/${cart.id}/${route}`, body, wrongChannel))).status).toBe(404)
+        }
+        const owner = await container.resolve(Modules.CUSTOMER).createCustomers({ email: "owner@kitchen.test", has_account: true })
+        await container.resolve(Modules.CART).updateCarts(cart.id, { customer_id: owner.id })
+        for (const [route, body] of [["restaurant", choose], ["menu-items", add]] as const) {
+          expect((await refused(api.post(`/store/carts/${cart.id}/${route}`, body, store))).status).toBe(404)
+        }
+        const unchanged = await container.resolve(Modules.CART).retrieveCart(cart.id, { relations: ["items"] })
+        expect(unchanged.metadata?.restaurant).toBeUndefined()
+        expect(unchanged.items).toHaveLength(0)
+      })
+
       it("keeps menu items out of the plain add-to-cart route and their choices fixed once priced", async () => {
         const cart = (await api.post("/store/carts", { region_id: seeded.regionId }, store)).data.cart
         const plain = await refused(api.post(`/store/carts/${cart.id}/line-items`, { variant_id: burger, quantity: 1 }, store))
