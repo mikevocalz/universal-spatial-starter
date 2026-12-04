@@ -1,7 +1,7 @@
 'use client';
 import { useInstanceStore, useStore } from './use-instance-store';
-import { tv } from 'tailwind-variants/config';
-import { TONE_CLASSES } from './preset/tones';
+import { tv } from 'tailwind-variants/lite';
+import { FOCUS_RING } from './control-look';
 import { Pressable, Text, View } from './tw';
 import { TYPE_SCALE_TV } from './type-scale';
 
@@ -29,20 +29,22 @@ export interface YearGridProps {
   className?: string;
 }
 
+/**
+ * A decade or year tile: the kit control face on the control radius. The
+ * chosen tile takes the accent (selection) fill; the rest sit raised behind a
+ * `border-strong` edge and sink on hover.
+ */
 const tile = /*#__PURE__*/ tv({
   slots: {
     root:
-      'min-h-12 flex-1 items-center justify-center border-2 border-border bg-surface-raised px-2 py-3 ' +
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',
-    label: 'font-display text-type-label text-text',
+      'min-h-12 flex-1 items-center justify-center rounded-control border px-2 py-3 ' +
+      `transition-colors duration-fast motion-reduce:transition-none ${FOCUS_RING}`,
+    label: 'font-sans text-type-label',
   },
   variants: {
     selected: {
-      true: {
-        root: `${TONE_CLASSES.royal.face} ${TONE_CLASSES.royal.border}`,
-        label: TONE_CLASSES.royal.onFace,
-      },
-      false: {},
+      true: { root: 'border-accent bg-accent hover:bg-accent-pressed', label: 'font-semibold text-on-accent' },
+      false: { root: 'border-border-strong bg-surface-raised hover:bg-surface-sunken', label: 'text-text' },
     },
   },
   defaultVariants: { selected: false },

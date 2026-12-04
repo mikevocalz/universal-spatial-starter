@@ -1,15 +1,21 @@
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from '@delmaredigital/payload-better-auth/components/passkey'
+import { SemanticTextField as SemanticTextField_afd643bb0b013361aadd783c02c97d34 } from '../../../../../packages/payload/src/admin/SemanticTextField.tsx'
+import { SemanticSelectField as SemanticSelectField_06803650217546d7210f101c83ea9652 } from '../../../../../packages/payload/src/admin/SemanticSelectField.tsx'
+import { SemanticTextareaField as SemanticTextareaField_ed61cda021a673502d689d0ca9f6de72 } from '../../../../../packages/payload/src/admin/SemanticTextareaField.tsx'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { SemanticCollectionList as SemanticCollectionList_1e4bf9f904e6e87a19384dc43c1cdf65 } from '../../../../../packages/payload/src/admin/SemanticCollectionList.tsx'
 import { MedusaCommercePanel as MedusaCommercePanel_e5624e603f9aca53e62907e4ec5e20ec } from '../../../../../packages/payload/src/admin/MedusaCommercePanel.tsx'
 import { OptionValueSelect as OptionValueSelect_fb010f819d9c815efc7f4ad3d8c2897b } from '../../../../../packages/payload/src/admin/OptionValueSelect.tsx'
+import { ConsultationCalendar as ConsultationCalendar_35f37ec6950eb0bef6f085080d1e066b } from '../../../../../packages/payload/src/admin/ConsultationCalendar.tsx'
 import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { RootThemeSync as RootThemeSync_2fd873128db650fcd2b9ac8c85454556 } from '../../../../../packages/payload/src/admin/RootThemeSync.ts'
 import { ResetPasswordView as ResetPasswordView_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
+import { SquareIntegrationView as SquareIntegrationView_771dc7fbc02096bebe9d049de8f5d492 } from '../../../../../packages/payload/src/admin/square/SquareIntegrationView.tsx'
 import { LoginViewWrapperWithPasskey as LoginViewWrapperWithPasskey_32122ff130abf1886fc6ac22c8c20952 } from '@delmaredigital/payload-better-auth/components/login-passkey'
 import { OverviewWidget as OverviewWidget_e29d4807d15325ea4b608bc6ebda933d } from '../../../../../packages/payload/src/admin/OverviewWidget.tsx'
 import { HealthWidget as HealthWidget_2886af9744c80d3124b64612ba8d455c } from '../../../../../packages/payload/src/admin/HealthWidget.tsx'
@@ -27,16 +33,22 @@ import { UploadDropzoneCollectionsField as UploadDropzoneCollectionsField_3817bf
 export const importMap = {
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,
+  "./admin/SemanticTextField.tsx#SemanticTextField": SemanticTextField_afd643bb0b013361aadd783c02c97d34,
+  "./admin/SemanticSelectField.tsx#SemanticSelectField": SemanticSelectField_06803650217546d7210f101c83ea9652,
+  "./admin/SemanticTextareaField.tsx#SemanticTextareaField": SemanticTextareaField_ed61cda021a673502d689d0ca9f6de72,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "./admin/SemanticCollectionList.tsx#SemanticCollectionList": SemanticCollectionList_1e4bf9f904e6e87a19384dc43c1cdf65,
   "./admin/MedusaCommercePanel.tsx#MedusaCommercePanel": MedusaCommercePanel_e5624e603f9aca53e62907e4ec5e20ec,
   "./admin/OptionValueSelect.tsx#OptionValueSelect": OptionValueSelect_fb010f819d9c815efc7f4ad3d8c2897b,
+  "./admin/ConsultationCalendar.tsx#ConsultationCalendar": ConsultationCalendar_35f37ec6950eb0bef6f085080d1e066b,
   "@delmaredigital/payload-better-auth/components#LogoutButton": LogoutButton_aa8e4427b70b37c7820895ace344eb78,
   "./admin/RootThemeSync.ts#RootThemeSync": RootThemeSync_2fd873128db650fcd2b9ac8c85454556,
   "@delmaredigital/payload-better-auth/components#ResetPasswordView": ResetPasswordView_aa8e4427b70b37c7820895ace344eb78,
+  "./admin/square/SquareIntegrationView.tsx#SquareIntegrationView": SquareIntegrationView_771dc7fbc02096bebe9d049de8f5d492,
   "@delmaredigital/payload-better-auth/components/login-passkey#LoginViewWrapperWithPasskey": LoginViewWrapperWithPasskey_32122ff130abf1886fc6ac22c8c20952,
   "/admin/OverviewWidget.tsx#OverviewWidget": OverviewWidget_e29d4807d15325ea4b608bc6ebda933d,
   "/admin/HealthWidget.tsx#HealthWidget": HealthWidget_2886af9744c80d3124b64612ba8d455c,

@@ -213,7 +213,7 @@ export function NeonLineChart({
                     key={`${si}-${i}`}
                     aria-hidden
                     pointerEvents="none"
-                    className="absolute h-2.5 w-2.5 border-2"
+                    className="absolute h-2.5 w-2.5 rounded-sm border-2"
                     // Computed geometry and series colour: each marker sits on its data point.
                     style={{ left: p.x - 5, top: p.y - 5, backgroundColor: ps.color, borderColor: ps.keyline }}
                   />

@@ -17,8 +17,8 @@ import type { SwitchProps } from './Switch.types';
  * the Material Symbols check (the spec's "with icon" switch).
  *
  * Colours come from the Host theme (dynamic colour, or the ATELIER roles), so
- * `tone`, `preset`, `rounded` and `variant` are accepted for the shared API
- * and do not change the Material control.
+ * `variant` (including the labs `neon`), `tone`, `preset` and `rounded` are
+ * accepted for the shared API and do not change the Material control.
  */
 export function Switch({ value, onChange, label, disabled, className }: SwitchProps) {
   const toggle = () => {

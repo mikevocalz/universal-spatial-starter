@@ -1,5 +1,9 @@
 'use client';
 import { Link } from 'solito/link';
+import { Card } from '@acme/ui/Card';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { Divider } from '@acme/ui/layout/Divider';
+import { motifImage } from '@acme/assets/motif';
 import { BentoGrid } from '@acme/ui/bento';
 import { Photo } from '@acme/ui/Photo';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
@@ -9,30 +13,20 @@ import { photoSource } from './photo-source';
 
 // Renders a Payload page on web (semantic HTML through react-native-web) and
 // in the app (React Native views), from the typed sections in ./model. The
-// type scale and spacing follow the W1 directions (docs/design/DIRECTIONS.md):
+// type scale and spacing follow the Index direction (docs/DESIGN_SYSTEM.md):
 // Archivo display for names and headings, the sans for reading, one CTA tone.
 
 const display = 'font-display text-text';
 const reading = 'font-sans text-text';
-const action =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
-function Action({ href, label }: { href: string; label: string }) {
-  return (
-    <Link href={href}>
-      <View className={action}>
-        <Text className="font-sans text-base font-semibold text-on-cta">{label}</Text>
-      </View>
-    </Link>
-  );
-}
+// One solid button per view: the hero's action is the page's CTA; a `cta`
+// block further down is a second way in, so it takes the outline look.
 
 function HeroView({ hero }: { hero: Hero }) {
   const words = (
     <View className="max-w-content-measure gap-4">
       <H1 className={`${display} my-0 text-4xl font-bold leading-none md:text-6xl`}>{hero.heading}</H1>
       {hero.body ? <P className={`${reading} my-0 text-lg leading-relaxed text-text-muted`}>{hero.body}</P> : null}
-      {hero.action ? <Action href={hero.action.href} label={hero.action.label} /> : null}
+      {hero.action ? <LinkButton href={hero.action.href} title={hero.action.label} /> : null}
     </View>
   );
   if (hero.impact === 'low' || !hero.image) return <View className="px-4 pt-8 md:px-10">{words}</View>;
@@ -47,7 +41,7 @@ function HeroView({ hero }: { hero: Hero }) {
   return (
     <View>
       <Photo image={photoSource(hero.image)} alt={hero.image.alt} className="aspect-[4/5] w-full bg-surface-sunken sm:aspect-[21/9]" sizes="100vw" priority />
-      <View className="relative mx-4 -mt-16 bg-bg px-4 pt-6 sm:-mt-20 md:mx-10 md:px-8 md:pt-10">{words}</View>
+      <Card padded={false} className="relative mx-4 -mt-16 px-4 pb-6 pt-6 sm:-mt-20 md:mx-10 md:px-8 md:pb-8 md:pt-10">{words}</Card>
     </View>
   );
 }
@@ -67,7 +61,7 @@ function SectionView({ section }: { section: PageSection }) {
               content: (
                 <>
                   {m.image ? (
-                    <Photo image={photoSource(m.image)} alt={m.image.alt} className={`w-full bg-surface-sunken ${m.dominant ? 'aspect-[3/2] md:aspect-auto md:flex-1' : 'aspect-[3/2] md:aspect-auto md:min-h-24 md:flex-1'}`} sizes={`(min-width: 48rem) ${Math.round((m.span.cols / 12) * 100)}vw, 100vw`} />
+                    <Photo rounded={false} image={photoSource(m.image)} alt={m.image.alt} className={`w-full bg-surface-sunken ${m.dominant ? 'aspect-[3/2] md:aspect-auto md:flex-1' : 'aspect-[3/2] md:aspect-auto md:min-h-24 md:flex-1'}`} sizes={`(min-width: 48rem) ${Math.round((m.span.cols / 12) * 100)}vw, 100vw`} />
                   ) : null}
                   <View className="gap-1 px-5 pt-4">
                     <Text className={`${display} text-lg font-semibold`}>{m.title}</Text>
@@ -97,11 +91,15 @@ function SectionView({ section }: { section: PageSection }) {
       );
     case 'cta':
       return (
-        <Section aria-labelledby={headingId} className="max-w-content-measure gap-4 border-t border-border pt-8">
-          <H2 id={headingId} className={`${display} my-0 text-2xl font-semibold`}>{section.heading}</H2>
-          {section.body ? <P className={`${reading} my-0 text-lg leading-relaxed text-text-muted`}>{section.body}</P> : null}
-          <Action href={section.action.href} label={section.action.label} />
-        </Section>
+        // The divider motif marks the turn from the catalog to the studio's own offer.
+        <View className="w-full gap-8">
+          <Divider art={motifImage('divider')} spacing="none" />
+          <Section aria-labelledby={headingId} className="max-w-content-measure gap-4">
+            <H2 id={headingId} className={`${display} my-0 text-2xl font-semibold`}>{section.heading}</H2>
+            {section.body ? <P className={`${reading} my-0 text-lg leading-relaxed text-text-muted`}>{section.body}</P> : null}
+            <LinkButton variant="outline" href={section.action.href} title={section.action.label} />
+          </Section>
+        </View>
       );
     case 'productRail':
       return (

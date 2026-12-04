@@ -60,7 +60,7 @@ export function BottomSheet({ open, onClose, closeLabel, ...surfaceProps }: Bott
           <DragHandle />
         </ModalBottomSheet.DragHandle>
         <Column modifiers={[padding(space[4], 0, space[4], 0)]}>
-          <SheetSurface {...surfaceProps} onClose={onClose} closeLabel={closeLabel} />
+          <SheetSurface {...surfaceProps} onClose={onClose} closeLabel={closeLabel} inSheet />
         </Column>
       </ModalBottomSheet>
     </MaterialHost>

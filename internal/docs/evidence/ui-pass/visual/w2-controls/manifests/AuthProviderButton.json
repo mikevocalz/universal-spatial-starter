@@ -1,0 +1,152 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:59:54.543Z",
+  "stories": [
+    {
+      "id": "ui-authproviderbutton--all-providers",
+      "title": "UI/AuthProviderButton",
+      "name": "All Providers",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--all-providers--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--loading",
+      "title": "UI/AuthProviderButton",
+      "name": "Loading",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--loading--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--error",
+      "title": "UI/AuthProviderButton",
+      "name": "Error",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--error--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--passkey-hidden",
+      "title": "UI/AuthProviderButton",
+      "name": "Passkey Hidden",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--passkey-hidden--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--sign-in",
+      "title": "UI/AuthProviderButton",
+      "name": "Sign In",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--sign-in--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--matches-button-height",
+      "title": "UI/AuthProviderButton",
+      "name": "Matches Button Height",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--matches-button-height--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--focus",
+      "title": "UI/AuthProviderButton",
+      "name": "Focus",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--all-providers",
+      "title": "UI/AuthProviderButton",
+      "name": "All Providers",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--all-providers--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--loading",
+      "title": "UI/AuthProviderButton",
+      "name": "Loading",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--loading--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--error",
+      "title": "UI/AuthProviderButton",
+      "name": "Error",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--error--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--passkey-hidden",
+      "title": "UI/AuthProviderButton",
+      "name": "Passkey Hidden",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--passkey-hidden--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--sign-in",
+      "title": "UI/AuthProviderButton",
+      "name": "Sign In",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--sign-in--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--matches-button-height",
+      "title": "UI/AuthProviderButton",
+      "name": "Matches Button Height",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--matches-button-height--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-authproviderbutton--focus",
+      "title": "UI/AuthProviderButton",
+      "name": "Focus",
+      "importPath": "../../packages/ui/AuthProviderButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-authproviderbutton--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T15:00:05.139Z"
+}

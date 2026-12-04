@@ -1,0 +1,112 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:41:48.209Z",
+  "stories": [
+    {
+      "id": "ui-segmentedcontrol--selection",
+      "title": "UI/SegmentedControl",
+      "name": "Selection",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--selection--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--focus",
+      "title": "UI/SegmentedControl",
+      "name": "Focus",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--labs-neon",
+      "title": "UI/SegmentedControl",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--narrow",
+      "title": "UI/SegmentedControl",
+      "name": "Narrow",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--narrow--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--labelled-by",
+      "title": "UI/SegmentedControl",
+      "name": "Labelled By",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--labelled-by--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--selection",
+      "title": "UI/SegmentedControl",
+      "name": "Selection",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--selection--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--focus",
+      "title": "UI/SegmentedControl",
+      "name": "Focus",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--labs-neon",
+      "title": "UI/SegmentedControl",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--narrow",
+      "title": "UI/SegmentedControl",
+      "name": "Narrow",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--narrow--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-segmentedcontrol--labelled-by",
+      "title": "UI/SegmentedControl",
+      "name": "Labelled By",
+      "importPath": "../../packages/ui/SegmentedControl.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-segmentedcontrol--labelled-by--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:41:55.983Z"
+}

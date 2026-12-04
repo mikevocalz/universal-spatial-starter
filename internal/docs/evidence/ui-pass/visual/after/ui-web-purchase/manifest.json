@@ -1,0 +1,2676 @@
+{
+  "base": "http://localhost:3430",
+  "labsBase": null,
+  "adminBase": null,
+  "startedAt": "2026-12-02T17:55:44.777Z",
+  "captures": [
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-out--390--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-out--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1460,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-out--768--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-out--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1543,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1235,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1802,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2655,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-in--390--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2655,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3400,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2216,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2288,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2361,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-in--390--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2493,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1802,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2655,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2655,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3400,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1580,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2216,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2288,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2361,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-in",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-in--390--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2493,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1653,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2530,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-in--768--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2582,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3261,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2019,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2111,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2164,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-in--768--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2316,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1653,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2530,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2582,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3261,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1623,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2019,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2111,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2164,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-in",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-in--768--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2316,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2159,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2382,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3061,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1819,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1911,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1964,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-in--1440--light.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2116,
+      "consoleErrors": []
+    },
+    {
+      "id": "bag",
+      "pattern": "/bag",
+      "path": "/bag",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/bag--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Your bag | ATELIER",
+      "h1": [
+        "Your bag"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout",
+      "pattern": "/checkout",
+      "path": "/checkout",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Checkout | ATELIER",
+      "h1": [
+        "Checkout"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2159,
+      "consoleErrors": []
+    },
+    {
+      "id": "checkout-confirm-order",
+      "pattern": "/checkout/confirm-order",
+      "path": "/checkout/confirm-order",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/checkout-confirm-order--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order placed | ATELIER",
+      "h1": [
+        "Order confirmation"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "orders",
+      "pattern": "/orders",
+      "path": "/orders",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/orders--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "My orders | ATELIER",
+      "h1": [
+        "My orders"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2382,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_ui_sweep_missing",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "track",
+      "pattern": "/track",
+      "path": "/track",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/track--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Track delivery | ATELIER",
+      "h1": [
+        "Track delivery"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 3061,
+      "consoleErrors": []
+    },
+    {
+      "id": "returns",
+      "pattern": "/returns",
+      "path": "/returns",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/returns--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Returns and exchanges | ATELIER",
+      "h1": [
+        "Returns and exchanges"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1299,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-2",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXDXC7K853MNVVQATNQWF",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-2--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1819,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-3",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXEQCAGHSPR91TMKGE1CP",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-3--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1911,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-4",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXF9M3X3FYCW11X0GFY68",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-4--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1964,
+      "consoleErrors": []
+    },
+    {
+      "id": "order-detail-5",
+      "pattern": "/orders/[id]",
+      "path": "/orders/order_01M8VTXFY7FZD7E0XAPYG54J0Z",
+      "state": "signed-in",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-purchase/order-detail-5--signed-in--1440--dark.png",
+      "clipped": false,
+      "title": "Order details | ATELIER",
+      "h1": [
+        "Order details"
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2116,
+      "consoleErrors": []
+    }
+  ],
+  "skipped": [],
+  "populate": [
+    {
+      "path": "/products/arc-sofa",
+      "role": "button",
+      "name": "Add to bag",
+      "result": "pressed"
+    },
+    {
+      "path": "/products/form-lounge-chair",
+      "role": "button",
+      "name": "Add to bag",
+      "result": "pressed"
+    },
+    {
+      "path": "/products/form-lounge-chair",
+      "role": "switch",
+      "name": "Save to wishlist",
+      "result": "already on"
+    },
+    {
+      "path": "/products/terra-dining-table",
+      "role": "switch",
+      "name": "Save to wishlist",
+      "result": "already on"
+    }
+  ],
+  "finishedAt": "2026-12-02T18:03:25.389Z"
+}

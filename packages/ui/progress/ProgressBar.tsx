@@ -56,7 +56,7 @@ export interface ProgressBarProps {
   accessibilityLabel?: string;
   /**
    * 'progressbar' (default) for work that finishes; 'meter' for a level read
-   * off a scale — the console's care meters and bond (04-components.md G18).
+   * off a scale — the console's care meters and bond.
    * Both carry aria-valuemin/max/now; a meter has no "done" state.
    */
   role?: 'progressbar' | 'meter';
@@ -78,7 +78,7 @@ const bar = /*#__PURE__*/ tv({
     floor: 'flex-1 flex-row gap-0.5',
     pane: 'flex-1',
     stripe: 'absolute inset-x-0 h-0.5 opacity-80',
-    street: 'h-1 w-full',
+    street: 'h-1 w-full rounded-full',
   },
   variants: {
     size: {

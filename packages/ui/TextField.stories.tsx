@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextField, type PasteEventPayload } from './TextField';
 import { View } from './tw';
-import { CONTROL_TONES } from './preset/tones';
-import { PRESETS } from './preset/presets';
+import { check } from './story-assert';
 import { Text } from './Text';
 import { Image } from './Image';
 import { create } from 'zustand';
@@ -22,8 +21,8 @@ const meta = {
   component: TextField,
   args: { label: 'Field' },
   argTypes: {
-    preset: { control: 'inline-radio', options: [undefined, ...PRESETS] },
-    tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
+    disabled: { control: 'boolean' },
+    error: { control: 'text' },
   },
 } satisfies Meta<typeof TextField>;
 export default meta;
@@ -31,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 export const States: Story = {
   render: () => (
-    <View className="max-w-content-form gap-4 p-4">
+    <View className="max-w-content-form gap-4 bg-bg p-4">
       <TextField label="Full name" placeholder="Your name" />
       <TextField label="Email" placeholder="you@example.com" hint="We never share your email." />
       <TextField label="Phone" placeholder="(555) 555-5555" error="Enter a valid phone number." />
@@ -48,7 +47,7 @@ export const WithPaste: Story = {
       if (payload.type === 'images') addImages(payload.uris);
     };
     return (
-      <View className="max-w-content-form gap-4 p-4">
+      <View className="max-w-content-form gap-4 bg-bg p-4">
         <TextField
           label="Message"
           placeholder="Paste text or an image…"
@@ -65,7 +64,7 @@ export const WithPaste: Story = {
                 src={uri}
                 alt="Pasted"
                 unoptimized
-                className="h-20 w-20 rounded-none border border-border/60 shadow-card"
+                className="h-20 w-20 rounded-lg border border-border"
               />
             ))}
           </View>
@@ -77,30 +76,31 @@ export const WithPaste: Story = {
   },
 };
 
-/** Preset showcase: tone nameplate label, night well, focus glow. One per preset plus error and disabled. */
-export const Neon: Story = {
+/** Labs only: the neon night well with a tone nameplate, opt-in through `surface="well"`. */
+export const LabsWell: Story = {
+  name: 'Labs (neon) well',
   render: () => (
-    <View className="max-w-content-form gap-5 p-4">
-      <TextField preset="cobalt" label="Room name" placeholder="North living room" />
-      <TextField preset="amber" label="Delivery address" placeholder="40 Linden Row" />
-      <TextField preset="clay" label="Floor" placeholder="Second floor" hint="White-glove delivery carries it up." />
-      <TextField preset="azure" label="Sky bridge" error="Pick a bridge that exists." defaultValue="Level 90" />
-      <TextField label="Locked" disabled defaultValue="Read only" />
+    <View className="max-w-content-form gap-5 bg-ink-950 p-4">
+      <TextField surface="well" preset="cobalt" label="Room name" placeholder="North living room" />
+      <TextField surface="well" preset="amber" label="Delivery address" placeholder="40 Linden Row" />
+      <TextField surface="well" preset="clay" label="Floor" placeholder="Second floor" hint="White-glove delivery carries it up." />
+      <TextField surface="well" preset="azure" label="Sky bridge" error="Pick a bridge that exists." defaultValue="Level 90" />
+      <TextField surface="well" rounded={false} label="Square well" defaultValue="Read only" disabled />
     </View>
   ),
 };
 
 /**
- * `surface="raised"`: a raised face with a `text-muted` edge and the label
- * above in type-label `text`, for forms on the light page. Every colour is a
- * theme token, so the same field reads at night. Hint, error and disabled.
+ * The kit field on a filled value: a raised face, a `border-strong` edge, the
+ * control radius and the label above in type-label `text`. Hint, error and
+ * disabled.
  */
-export const Raised: Story = {
+export const Filled: Story = {
   render: () => (
     <View className="max-w-content-form gap-5 bg-bg p-4">
-      <TextField surface="raised" label="Email" placeholder="you@example.com" hint="We send a code to this address." />
-      <TextField surface="raised" label="Birth year" defaultValue="20" error="Enter all four digits of the year." />
-      <TextField surface="raised" label="Locked" disabled defaultValue="Read only" />
+      <TextField label="Email" placeholder="you@example.com" hint="We send a code to this address." defaultValue="ada@example.com" />
+      <TextField label="Birth year" defaultValue="20" error="Enter all four digits of the year." />
+      <TextField label="Locked" disabled defaultValue="Read only" />
     </View>
   ),
 };
@@ -117,26 +117,31 @@ export const Clearable: Story = {
     return (
       <View className="max-w-content-form gap-5 bg-bg p-4">
         <TextField
-          surface="raised"
           label="Display name"
           hint="Up to 16 characters."
           value={value}
           onChangeText={setValue}
           clearable
         />
-        <TextField label="Room name" value={value} onChangeText={setValue} clearable />
+        <TextField surface="well" label="Room name (labs well)" value={value} onChangeText={setValue} clearable />
       </View>
     );
   },
 };
 
-/** Rounding is opt-in. */
-export const Rounded: Story = {
-  args: { label: 'Rounded' },
-  render: () => (
-    <View className="gap-4 bg-ink-950 p-6">
-      <TextField label="Square (default)" placeholder="Name" />
-      <TextField label="Rounded" placeholder="Name" rounded />
+/** Keyboard focus: the edge turns to the `focus` role. */
+export const Focus: Story = {
+  args: { label: 'Email', placeholder: 'you@example.com' },
+  render: (args) => (
+    <View className="max-w-content-form bg-bg p-4">
+      <TextField {...args} />
     </View>
   ),
+  play: ({ canvasElement }) => {
+    const input = canvasElement.querySelector<HTMLInputElement>('input');
+    check(input, 'no input rendered');
+    input.focus();
+    check(document.activeElement === input, 'the field did not take focus');
+    check(getComputedStyle(input).borderTopLeftRadius === '8px', 'the field is not on the control radius');
+  },
 };

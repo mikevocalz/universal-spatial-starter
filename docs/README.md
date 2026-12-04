@@ -19,10 +19,12 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | --- | --- |
 | [Deployment](DEPLOYMENT.md) | Vercel for the web and the admin, EAS for the stores and headsets, a Node host and Postgres for Medusa, the release checklist |
 | [Backend](BACKEND.md) | Payload and Better Auth (content, accounts, the admin) and Medusa (prices, stock, orders) on their own Postgres databases: running them, migrations, the sync and the seed data |
+| [Auth contract](AUTH-CONTRACT.md) | The sign-in endpoints, sessions on web and native, the session JWT, how Medusa verifies it, and the guest cart merge |
 | [Operations](OPERATIONS.md) | Deploy topology, secrets per service, backups of both Neon databases, the nightly reconcile, and runbooks for sync, webhook and sign-in failures |
+| [Square](integrations/square.md) | Connecting a Square merchant: Sandbox app setup, every `SQUARE_*` variable, OAuth scopes per capability, the point of sale, Terminal, readers and Tap to Pay, sync, the box office, troubleshooting and what has been verified |
+| [Ticketing](TICKETING.md) | Event tickets online and at the box office: capacity, holds, Square card payments, QR admission, refunds, reports and the ATELIER showroom seed |
 | [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |
 | [Testing](TESTING.md) | The CI gates, how to run them, and device evidence |
-| [Testing handoff](HANDOFF-TESTING.md) | Every deferred ATELIER test and device check, the known failures on `main`, and the owner actions that block them |
 | [Upgrading](UPGRADING.md) | Pulling starter releases into your project and moving dependencies forward |
 | [Release readiness](release/README.md) | The deploy checklist, test strategy, provider test mode and rebranding for Sentry, PostHog, RevenueCat and Stripe |
 
@@ -57,10 +59,9 @@ Labs are on in development and off in production unless `ATELIER_LABS=1`. The we
 
 ## Records
 
-- [Architecture decisions](adr/): one dated ADR per decision. Each records what was true when it was written; where a newer page differs, the newer page wins.
+- [Architecture decisions](adr/): one dated ADR per decision, such as [ADR 0020](adr/0020-square-token-routes.md) on how Payload hands Square tokens to Medusa. Each records what was true when it was written; where a newer page differs, the newer page wins.
 - [Dependencies held back](DEPENDENCIES-HELD.md), and the [source provenance](SOURCE_PROVENANCE.md) of every image and model.
-- [Performance budgets and baselines](perf/), and device and CI [evidence](evidence/) per workstream.
-- The coding-agent program: [MASTER_PROMPT_V5.md](spec/prompts/MASTER_PROMPT_V5.md) (the prompt to start from), [ROSTER.md](spec/prompts/ROSTER.md), [SUBAGENTS.md](spec/prompts/SUBAGENTS.md) and [SKILLS.md](spec/prompts/SKILLS.md). Earlier spec versions are in [spec/archive](spec/archive/).
+- [Performance budgets and baselines](perf/).
 
 ## Reading rules
 

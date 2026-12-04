@@ -1,11 +1,11 @@
 'use client';
 import { Toggle } from '@expo/ui/swift-ui';
 import { accessibilityValue, disabled as disabledModifier, labelsHidden } from '@expo/ui/swift-ui/modifiers';
-import { NEON_FIELD } from './cards/neon-field';
+import { FIELD_FACE } from './control-look';
 import { KitHost } from './KitHost';
 import { Text } from './Text';
 import { View } from './tw';
-import type { CheckboxProps } from './Checkbox.tsx';
+import type { CheckboxProps } from './Checkbox.web';
 
 /**
  * Apple has no checkbox control: iOS settings and forms use a switch for an
@@ -15,8 +15,9 @@ import type { CheckboxProps } from './Checkbox.tsx';
  * the Host's ATELIER `tint`.
  *
  * `error` stays under the row as kit text with the alert role, as on the
- * other platforms. `tone`, `preset`, `rounded` and `variant` style the drawn
- * kit box and are not applied here (see Switch.ios.tsx).
+ * other platforms. `variant` (including the labs `neon`), `tone`, `preset`
+ * and `rounded` style the drawn kit box and are not applied here (see
+ * Switch.ios.tsx).
  *
  * `hideLabel` keeps `label` on the Toggle, so VoiceOver still reads it, and
  * hides the text with `labelsHidden()`; the Host then sizes to the switch
@@ -40,7 +41,7 @@ export function Checkbox({ checked, onChange, label, disabled, className, error,
           modifiers={modifiers.length ? modifiers : undefined}
         />
       </KitHost>
-      {error ? <Text role="alert" className={NEON_FIELD.message}>{error}</Text> : null}
+      {error ? <Text role="alert" className={FIELD_FACE.message}>{error}</Text> : null}
     </View>
   );
 }

@@ -69,10 +69,11 @@ export const NAV_REGISTRY = [
   { id: 'labs-immersive', contentGlobal: 'labs-immersive', path: '/immersive', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Immersive', shortLabel: '3D', icon: 'Navigation', apps: BOTH, flag: 'labs' },
   { id: 'labs-web-showcase', contentGlobal: 'labs-web-showcase', path: '/labs', status: 'live', surfaces: ['drawer'], group: 'labs', label: 'Showcase', icon: 'Star', apps: ['web'], flag: 'labs' },
 
-  // W1 design directions: three looks on the home, product and bag screens (docs/design/DIRECTIONS.md). Web only, removed once the chosen direction ships.
+  // Design directions: three looks on the home, product and bag screens. Web only, removed once the chosen direction ships.
   { id: 'labs-directions-home', contentGlobal: 'labs-directions-home', path: '/labs/directions/[direction]', status: 'live', surfaces: ['stack'], label: 'Direction: home', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-product', contentGlobal: 'labs-directions-product', path: '/labs/directions/[direction]/products/[slug]', status: 'live', surfaces: ['stack'], label: 'Direction: product', apps: ['web'], flag: 'labs' },
   { id: 'labs-directions-bag', contentGlobal: 'labs-directions-bag', path: '/labs/directions/[direction]/bag', status: 'live', surfaces: ['stack'], label: 'Direction: bag', apps: ['web'], flag: 'labs' },
+  { id: 'labs-directions-checkout', contentGlobal: 'labs-directions-checkout', path: '/labs/directions/[direction]/checkout', status: 'live', surfaces: ['stack'], label: 'Direction: checkout', apps: ['web'], flag: 'labs' },
 
   // Primary destinations share the same static order in tabs and the rail.
   // Content may ask for sign-in, but the destinations themselves never hide.
@@ -126,6 +127,7 @@ export const NAV_REGISTRY = [
   { id: 'account-membership', contentGlobal: 'membership', path: '/account/membership', status: 'live', surfaces: ['stack'], label: 'Membership', apps: BOTH },
   { id: 'account-membership-plans', contentGlobal: 'membership-plans', path: '/account/membership/plans', status: 'live', surfaces: ['stack'], label: 'Studio+', apps: BOTH },
   { id: 'account-addresses', contentGlobal: 'addresses', path: '/account/addresses', status: 'planned', surfaces: ['stack'], label: 'Addresses', apps: BOTH, roles: ['customer'] },
+  { id: 'account-square', contentGlobal: 'account-square', path: '/account/square', status: 'live', surfaces: ['stack'], label: 'Square merchant connection', apps: ['web'], auth: 'signed-in' },
   { id: 'account-privacy', contentGlobal: 'account-privacy', path: '/account/privacy', status: 'live', surfaces: ['stack'], label: 'Analytics and privacy', apps: BOTH },
   { id: 'account-settings', contentGlobal: 'account-settings', path: '/account/settings', status: 'planned', surfaces: ['stack'], label: 'Account settings', apps: BOTH, auth: 'signed-in' },
   { id: 'category', contentGlobal: 'category-page', path: '/categories/[slug]', status: 'planned', surfaces: ['stack'], label: 'Category', apps: BOTH },
@@ -139,6 +141,8 @@ export const NAV_REGISTRY = [
   { id: 'find-order', contentGlobal: 'find-order', path: '/find-order', status: 'planned', surfaces: ['stack'], label: 'Find an order', apps: BOTH, auth: 'signed-out' },
   { id: 'consultation', contentGlobal: 'consultation-detail', path: '/consultations/[id]', status: 'planned', surfaces: ['stack'], label: 'Consultation', apps: BOTH, auth: 'signed-in' },
   { id: 'consultation-call', contentGlobal: 'video-call', path: '/consultations/[id]/call', status: 'live', surfaces: ['stack'], label: 'Video call', apps: BOTH, auth: 'signed-in' },
+  // Staff register (Square POS through Medusa). Mobile only; it signs staff in with their Medusa account on the screen itself.
+  { id: 'pos', contentGlobal: 'pos-register', path: '/pos', status: 'live', surfaces: ['stack'], label: 'Register', apps: ['mobile'], roles: STAFF },
   { id: 'quote', contentGlobal: 'quote-detail', path: '/quotes/[id]', status: 'planned', surfaces: ['stack'], label: 'Quote', apps: BOTH, roles: ['customer', ...STAFF] },
   { id: 'onboarding', contentGlobal: 'onboarding', path: '/onboarding', status: 'planned', surfaces: ['stack'], label: 'Welcome', apps: BOTH },
   { id: 'content-page', contentGlobal: 'content-page', path: '/[slug]', status: 'planned', surfaces: ['stack'], label: 'Page', apps: BOTH },

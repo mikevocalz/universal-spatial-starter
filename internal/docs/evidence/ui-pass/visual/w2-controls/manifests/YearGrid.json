@@ -1,0 +1,132 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:42:40.991Z",
+  "stories": [
+    {
+      "id": "ui-yeargrid--decade-step",
+      "title": "UI/YearGrid",
+      "name": "Decade Step",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--decade-step--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--year-step",
+      "title": "UI/YearGrid",
+      "name": "Year Step",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--year-step--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--selected",
+      "title": "UI/YearGrid",
+      "name": "Selected",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--selected--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--no-default",
+      "title": "UI/YearGrid",
+      "name": "No Default",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--no-default--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--large-text",
+      "title": "UI/YearGrid",
+      "name": "Large Text",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--large-text--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--focus",
+      "title": "UI/YearGrid",
+      "name": "Focus",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--decade-step",
+      "title": "UI/YearGrid",
+      "name": "Decade Step",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--decade-step--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--year-step",
+      "title": "UI/YearGrid",
+      "name": "Year Step",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--year-step--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--selected",
+      "title": "UI/YearGrid",
+      "name": "Selected",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--selected--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--no-default",
+      "title": "UI/YearGrid",
+      "name": "No Default",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--no-default--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--large-text",
+      "title": "UI/YearGrid",
+      "name": "Large Text",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--large-text--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-yeargrid--focus",
+      "title": "UI/YearGrid",
+      "name": "Focus",
+      "importPath": "../../packages/ui/YearGrid.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-yeargrid--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:42:50.116Z"
+}

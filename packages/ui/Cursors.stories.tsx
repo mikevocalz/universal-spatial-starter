@@ -123,7 +123,8 @@ function MouseDemo(args: MouseCursorProps) {
                 key={c}
                 title={c[0]!.toUpperCase() + c.slice(1)}
                 size="sm"
-                variant={c === color ? 'cornerCut' : 'ghost'}
+                cut
+                variant={c === color ? 'solid' : 'ghost'}
                 tone={c}
                 onPress={() => store.setState({ picked: c })}
               />

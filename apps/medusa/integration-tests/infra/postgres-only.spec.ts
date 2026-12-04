@@ -2,7 +2,7 @@
 // Three real `medusa start` processes share one Postgres database: servers A
 // and B (MEDUSA_WORKER_MODE=server) and worker W (worker). No Redis server
 // exists anywhere in this run. Each `describe` is one item of the
-// verification list in docs/evidence/NOREDIS/VERIFICATION.md, and they run in
+// verification list in docs/adr/0013-medusa-on-postgres-only.md, and they run in
 // order because later items kill and restart the processes the earlier ones
 // started.
 import { createHmac, randomBytes } from "node:crypto"
@@ -37,7 +37,10 @@ let staff: { authorization: string }
 
 const ref = () => randomBytes(5).toString("hex")
 const start = (name: "A" | "B" | "W") =>
-  startMedusa(cluster, name, PORTS[name], name === "W" ? "worker" : "server", STRIPE_ENV)
+  startMedusa(cluster, name, PORTS[name], name === "W" ? "worker" : "server", {
+    ...STRIPE_ENV,
+    BUSINESS_NOTIFICATION_CAPTURE_ENABLED: name === "W" ? "true" : "false",
+  })
 
 async function connections(): Promise<number> {
   const [row] = await sql<{ n: number }>("postgres", `select count(*)::int as n from pg_stat_activity where datname = $1`, [cluster.database])
@@ -132,6 +135,19 @@ describe("1. concurrent checkout and inventory protection", () => {
       [inventoryItemId]
     )
     expect(level).toEqual({ stocked: 1, reserved: 1 })
+
+    const orderId = orders[0]!.body.order.id as string
+    const occurrences = await until("worker to capture the committed order", async () => {
+      const rows = await sql<{ subject_id: string; event: string; occurrence_id: string; channels: string[] }>(
+        cluster.database,
+        `select n.subject_id, n.event, n.occurrence_id, array_agg(d.channel order by d.channel) as channels
+         from medusa_infra.business_notification n join medusa_infra.business_notification_delivery d on d.notification_id = n.id
+         where n.subject_id = $1 group by n.id`,
+        [orderId],
+      )
+      return rows.length ? rows : undefined
+    })
+    expect(occurrences).toEqual([{ subject_id: orderId, event: "order_accepted", occurrence_id: orderId, channels: ["email", "push", "sms"] }])
   })
 })
 
@@ -153,6 +169,17 @@ describe("2. payment and webhook idempotency", () => {
     }
 
     expect((await post()).status).toBe(200)
+    // An order_cart link can commit before payment authorization finishes.
+    // Wait for the actual worker delivery to complete before taking the
+    // baseline, just as we do for both replays below. A missing payment
+    // after delivery still fails the unchanged cardinality assertion.
+    await until("the first webhook delivery to complete", async () => {
+      const [row] = await sql<{ n: number }>(
+        cluster.database,
+        `select count(*)::int as n from medusa_jobs.job where name = 'medusa-events' and data->>'name' = 'payment.webhook_received' and state = 'completed'`
+      )
+      return row!.n === 1
+    }, 90_000)
     const order = await until("the order from the webhook", async () => {
       const rows = await sql<{ order_id: string }>(cluster.database, `select order_id from order_cart where cart_id = $1 and deleted_at is null`, [cartId])
       return rows[0]?.order_id
@@ -169,7 +196,12 @@ describe("2. payment and webhook idempotency", () => {
       order: await sql(cluster.database, `select status, version, updated_at from "order" where id = $1`, [order]),
       session: await sql(cluster.database, `select status, authorized_at from payment_session where id = $1`, [sessionId]),
     })
-    const before = await snapshot()
+    // The asynchronous workflow creates the order link before the payment is
+    // persisted. Wait for both records before snapshotting the original delivery.
+    const before = await until("the payment from the original webhook", async () => {
+      const state = await snapshot()
+      return state.payments.length ? state : undefined
+    }, 90_000)
     expect(before.orders).toBe(1)
     expect(before.payments).toHaveLength(1)
 
@@ -315,12 +347,18 @@ describe("5b. scheduled jobs", () => {
     expect(ids).toEqual(expect.arrayContaining(["job-cancel-expired-authorizations", "job-release-expired-delivery-holds", "job-infra-probe-tick"]))
     for (const id of ["job-cancel-expired-authorizations", "job-release-expired-delivery-holds"]) {
       // A run queued for its next slot (or running now, with the one after it queued).
-      const next = await sql<{ state: string; start_after: Date }>(
-        cluster.database,
-        `select state, start_after from medusa_jobs.job where name = 'medusa-workflows-jobs' and data->>'jobId' = $1 and state in ('created', 'active')`,
-        [id]
-      )
-      expect(next.filter((j) => j.state === "created")).toHaveLength(1)
+      // pg-boss moves the row to active while it runs and queues the next slot
+      // when it finishes, so a single-shot read can land inside that gap; poll.
+      const next = await until(`a queued run of ${id}`, async () => {
+        const rows = await sql<{ state: string; start_after: Date }>(
+          cluster.database,
+          `select state, start_after from medusa_jobs.job where name = 'medusa-workflows-jobs' and data->>'jobId' = $1 and state in ('created', 'active')`,
+          [id]
+        )
+        const created = rows.filter((j) => j.state === "created")
+        return created.length === 1 ? created : undefined
+      }, 60_000)
+      expect(next).toHaveLength(1)
     }
   })
 

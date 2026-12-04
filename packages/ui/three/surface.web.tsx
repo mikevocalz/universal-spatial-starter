@@ -1,6 +1,7 @@
 'use client';
+import { Canvas as DomCanvas } from '../html/elements.web';
 
-import { createElement, useImperativeHandle, type Ref } from 'react';
+import { useImperativeHandle, type Ref } from 'react';
 import { useInstanceStore } from '../use-instance-store';
 import type { ThreeSurfaceHandle } from './types';
 
@@ -8,8 +9,7 @@ import type { ThreeSurfaceHandle } from './types';
  * Web: a canvas element that fills its parent. WebGPURenderer gets the
  * element itself and opens a `webgpu` or `webgl2` context on it, so a backend
  * change needs a fresh element (ThreeCanvas keys the surface by backend).
- * A canvas is the one non-semantic host the UI layer allows; no semantic
- * wrapper exists for it, hence createElement.
+ * The canvas handle comes from the shared browser platform implementation.
  */
 export function ThreeSurface({ ref }: { ref?: Ref<ThreeSurfaceHandle> }) {
   // The DOM node lives in a per-instance store, written when React attaches
@@ -31,10 +31,5 @@ export function ThreeSurface({ ref }: { ref?: Ref<ThreeSurfaceHandle> }) {
     present: () => {},
   }));
   const attach = (canvas: HTMLCanvasElement | null) => node.setState({ canvas });
-  return createElement('canvas', {
-    ref: attach,
-    'data-three-surface': 'true',
-    // GPU surface: sized by its parent; fixed geometry, not a theme token.
-    style: { display: 'block', width: '100%', height: '100%' },
-  });
+  return <DomCanvas ref={attach} data-three-surface="true" style={{ display: 'block', width: '100%', height: '100%' }} />;
 }

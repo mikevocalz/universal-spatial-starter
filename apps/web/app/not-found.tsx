@@ -1,6 +1,16 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { notFoundCopy } from '@acme/app/copy/not-found';
+import { webSiteModel } from '@acme/app/navigation/web-site-model';
+import { labsEnabled } from '../lib/labs';
+import NotFoundView from './not-found-view';
+import './globals.css';
 
-// Unknown paths redirect to the root route.
+export const metadata: Metadata = { title: notFoundCopy.title, robots: { index: false } };
+
+const context = { app: 'web' as const, flags: { labs: labsEnabled } };
+
+// An unknown address answers 404 inside the storefront chrome (masthead,
+// footer, skip link) with a way back, rather than redirecting to Home.
 export default function NotFound() {
-  redirect('/');
+  return <NotFoundView model={webSiteModel({ ...context, session: null })} signedInModel={webSiteModel({ ...context, session: { roles: [] } })} />;
 }

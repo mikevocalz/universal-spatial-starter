@@ -31,6 +31,8 @@ jobs:
       EXPO_UNSTABLE_TREE_SHAKING: "1"
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Fail on committed .env files
         run: |
           if git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -v -E '\.env(\.[a-z]+)?\.example$'; then
@@ -45,8 +47,21 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Semantic UI audit and regression gate
+        run: |
+          node tooling/verify-semantic-ui.mjs --self-test
+          node tooling/verify-semantic-ui.mjs --strict
       # packages/theme's scheme-scope test renders in headless Chromium.
       - run: pnpm exec playwright install --with-deps chromium
+      # Square merchant authorization is a release gate, independent of the
+      # temporarily advisory repository-wide test step below. Use the disposable
+      # Postgres service and real migration/concurrency tests; no Square keys.
+      - name: Square plugin regression and PostgreSQL integration
+        run: pnpm --filter @acme/payload test:square
+        env:
+          SQUARE_TEST_DATABASE_URL: postgresql://atelier:atelier@localhost:5432/starter_test
+      - name: Shared admin UI browser interactions
+        run: pnpm --filter storybook test ContentControls.stories DataTable.host.stories form.host.stories
       # Every workspace package with a test script, so a new package's tests run
       # without editing this list. Packages without one are skipped.
       # Run every selected suite even if another fails, and fail the job on any failure.
@@ -66,6 +81,27 @@ jobs:
       # a missed Hybrid<Name>Component.mm leaves that view unregistered on iOS.
       - run: pnpm verify:nitro-pods
       - run: pnpm turbo build typecheck lint
+
+  # Independent, unpatched npm consumer; no workspace install or Square keys.
+  square-standalone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Compile, test, pack and install standalone Square plugin
+        run: node packages/payload/scripts/verify-square-package.mjs
+        env:
+          SQUARE_PACKAGE_OUTPUT_DIR: ${{ runner.temp }}/square-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: square-plugin-local-tarball
+          path: ${{ runner.temp }}/square-package/*.tgz
+          if-no-files-found: error
 
   # apps/medusa (M0, docs/adr/0012-medusa-backend.md; Postgres only since
   # docs/adr/0013-medusa-on-postgres-only.md): Postgres is the only service.
@@ -115,7 +151,7 @@ jobs:
           DB_PORT: "5432"
           DB_USERNAME: medusa
           DB_PASSWORD: medusa
-      # The nine production checks of docs/evidence/NOREDIS/VERIFICATION.md.
+      # The nine production checks in docs/adr/0013-medusa-on-postgres-only.md, "Verification".
       - run: pnpm --filter medusa test:infra
         env:
           DB_HOST: localhost

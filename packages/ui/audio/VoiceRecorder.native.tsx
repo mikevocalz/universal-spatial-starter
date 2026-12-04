@@ -65,6 +65,7 @@ function createRecorderStore() {
  * message composer wants exactly this component.
  */
 export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp, preset, className }: VoiceRecorderProps) {
+  const neon = toneProp != null || preset != null;
   const tone = resolveControlTone(toneProp, preset);
   const store = useRef<ReturnType<typeof createRecorderStore> | null>(null);
   store.current ??= createRecorderStore();
@@ -224,36 +225,36 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
   if (take !== null) {
     return (
       <View className={`gap-4 ${className ?? ''}`}>
-        <AudioPlayer uri={take.uri} duration={take.duration} levels={take.levels} label="Your recording" tone={tone} />
+        <AudioPlayer uri={take.uri} duration={take.duration} levels={take.levels} label="Your recording" tone={neon ? tone : undefined} />
 
         <View className="flex-row gap-3">
           <Button
             title="Record again"
             variant="outline"
-            tone={tone}
             className="flex-1"
             onPress={() => {
               store.current?.getState().set({ take: null, levels: [], seconds: 0 });
             }}
           />
-          <Button title="Use recording" tone={tone} className="flex-1" onPress={() => onComplete(take)} />
+          <Button title="Use recording" className="flex-1" onPress={() => onComplete(take)} />
         </View>
       </View>
     );
   }
 
-  // Recording switches the panel to the apple tone: the one state that must never be missed.
+  // Recording is the one state that must never be missed: `danger` on the
+  // ATELIER face, the apple tone on the labs panel.
   const live = recording ? 'apple' : tone;
   return (
     <View className={`gap-4 ${className ?? ''}`}>
-      {/* The waveform is the subject, so it gets the night panel and the space. */}
-      <View className="border-2 border-ink-800 bg-ink-900">
-        <View aria-hidden className={`h-1 w-full ${TONE_CLASSES[live].face}`} />
+      {/* The waveform is the subject, so it gets the panel and the space. */}
+      <View className={neon ? 'overflow-hidden rounded-media border-2 border-ink-800 bg-ink-900' : 'overflow-hidden rounded-media border border-border bg-surface-raised'}>
+        {neon ? <View aria-hidden className={`h-1 w-full ${TONE_CLASSES[live].face}`} /> : null}
         <View className="gap-2 px-3 py-3">
-          <Waveform levels={levels} height={56} tone={live} />
+          <Waveform levels={levels} height={56} tone={neon ? live : undefined} />
           <View className="flex-row items-center justify-between">
-            <Text className="font-display text-base text-ink-50">{clock_}</Text>
-            <Text className={`font-display text-xs md:text-sm ${recording ? TONE_CLASSES.apple.text : 'text-silver-300'}`}>
+            <Text className={`font-display text-base ${neon ? 'text-ink-50' : 'text-text'}`}>{clock_}</Text>
+            <Text className={`font-display text-xs md:text-sm ${recording ? (neon ? TONE_CLASSES.apple.text : 'text-danger') : neon ? 'text-silver-300' : 'text-text-muted'}`}>
               {recording ? 'Recording' : 'Ready'}
             </Text>
           </View>
@@ -262,8 +263,8 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
 
       <View className="flex-row items-center justify-center gap-4">
         {recording ? (
-          <CutTile label="Discard recording" onPress={cancel} tone="apple" size={48}>
-            <Trash2 size={20} className={TONE_CLASSES.apple.onFace} />
+          <CutTile label="Discard recording" onPress={cancel} tone={neon ? 'apple' : undefined} size={48}>
+            <Trash2 size={20} className={neon ? TONE_CLASSES.apple.onFace : 'text-danger'} />
           </CutTile>
         ) : null}
 
@@ -272,13 +273,13 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, tone: toneProp
         <CutTile
           label={recording ? 'Stop and keep recording' : 'Start recording'}
           onPress={() => void (recording ? stop() : start())}
-          tone={live}
+          tone={neon ? live : undefined}
           size={64}
         >
           {recording ? (
-            <Square size={24} className={TONE_CLASSES.apple.onFace} />
+            <Square size={24} className={neon ? TONE_CLASSES.apple.onFace : 'text-danger'} />
           ) : (
-            <Mic size={24} className={TONE_CLASSES[tone].onFace} />
+            <Mic size={24} className={neon ? TONE_CLASSES[tone].onFace : 'text-text'} />
           )}
         </CutTile>
       </View>

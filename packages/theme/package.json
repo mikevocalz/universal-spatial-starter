@@ -15,7 +15,8 @@
     "./switch": {
       "react-native": "./switch.native.ts",
       "default": "./switch.ts"
-    }
+    },
+    "./role-maps.css": "./role-maps.css"
   },
   "scripts": {
     "lint": "eslint",

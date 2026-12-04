@@ -8,12 +8,13 @@
 // Read-only. The server asks Payload (GET /admin/payload/products/:id,
 // src/payload-content.ts); the links open the Payload admin, where the
 // merchant writes the copy, adds photographs and uploads the 3D model.
-// Model upload and approval happen in Payload's edit view: the 3D model
-// console was deferred (docs/evidence/W5/DECISIONS.md, D7).
+// Model upload and approval happen in Payload's edit view; there is no
+// separate 3D model console.
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { AdminProduct, DetailWidgetProps } from "@medusajs/framework/types"
 import { Button, Container, Heading, Skeleton, StatusBadge, Text } from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
+import { View, Link } from "../../../../../packages/ui/html/host.web"
 
 import { errorText, sdk } from "../lib/sdk"
 import type { ContentStatus } from "../lib/types"
@@ -28,12 +29,12 @@ const MODEL = {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="text-ui-fg-subtle grid grid-cols-2 items-center px-6 py-4">
+    <View className="text-ui-fg-subtle grid grid-cols-2 items-center px-6 py-4">
       <Text size="small" weight="plus" leading="compact">
         {label}
       </Text>
-      <div className="flex justify-end">{children}</div>
-    </div>
+      <View className="flex justify-end">{children}</View>
+    </View>
   )
 }
 
@@ -55,18 +56,18 @@ function Synced({ content }: { content: Extract<ContentStatus, { state: "synced"
       <Row label="3D model">
         <StatusBadge color={model.color}>{model.label}</StatusBadge>
       </Row>
-      <div className="flex flex-wrap gap-2 px-6 py-4">
+      <View className="flex flex-wrap gap-2 px-6 py-4">
         <Button size="small" variant="secondary" asChild>
-          <a href={content.links.document} target="_blank" rel="noopener noreferrer">
+          <Link href={content.links.document} target="_blank" rel="noopener noreferrer">
             Edit content in Payload
-          </a>
+          </Link>
         </Button>
         <Button size="small" variant="transparent" asChild>
-          <a href={content.links.model} target="_blank" rel="noopener noreferrer">
+          <Link href={content.links.model} target="_blank" rel="noopener noreferrer">
             {content.model.id ? "Open the 3D model" : "Add a 3D model"}
-          </a>
+          </Link>
         </Button>
-      </div>
+      </View>
     </>
   )
 }
@@ -98,41 +99,41 @@ const PayloadContentWidget = ({ data: product }: DetailWidgetProps<AdminProduct>
 
   return (
     <Container className="divide-y p-0">
-      <div className="flex items-center justify-between px-6 py-4">
+      <View className="flex items-center justify-between px-6 py-4">
         <Heading level="h2">Content in Payload</Heading>
         {load.kind === "done" ? (
           <Button size="small" variant="transparent" onClick={() => void refresh()}>
             Refresh
           </Button>
         ) : null}
-      </div>
+      </View>
       {load.kind === "loading" ? (
-        <div className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Checking Payload">
+        <View className="flex flex-col gap-y-3 px-6 py-4" aria-busy="true" aria-label="Checking Payload">
           <Skeleton className="h-5 w-full" />
           <Skeleton className="h-5 w-2/3" />
-        </div>
+        </View>
       ) : load.kind === "error" ? (
-        <div className="flex flex-col items-start gap-y-2 px-6 py-4">
+        <View className="flex flex-col items-start gap-y-2 px-6 py-4">
           <Text size="small" className="text-ui-fg-subtle" role="alert">
             Couldn&apos;t check Payload: {load.message}
           </Text>
           <Button size="small" variant="secondary" onClick={() => void refresh()}>
             Try again
           </Button>
-        </div>
+        </View>
       ) : load.content.state === "not_configured" ? (
         <Text size="small" className="text-ui-fg-subtle px-6 py-4">
           Payload is not connected, so this product has no content page yet. Your developer sets PAYLOAD_SERVER_URL and PAYLOAD_API_KEY.
         </Text>
       ) : load.content.state === "not_synced" ? (
-        <div className="flex flex-col items-start gap-y-2 px-6 py-4">
+        <View className="flex flex-col items-start gap-y-2 px-6 py-4">
           <Text size="small" className="text-ui-fg-subtle">
             This product has not reached Payload yet. New products usually arrive within a few seconds.
           </Text>
           <Button size="small" variant="secondary" onClick={() => void refresh()}>
             Check again
           </Button>
-        </div>
+        </View>
       ) : (
         <Synced content={load.content} />
       )}

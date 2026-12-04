@@ -6,7 +6,7 @@ import { View, Text } from './tw';
 import { Check, TriangleAlert, Info, LoaderCircle, Minus } from './icons';
 
 /**
- * Integrity checks on the Mons screen (04-components.md G12): an <ol> of
+ * Integrity checks on the Mons screen: an <ol> of
  * CheckRows, each carrying an icon AND a word — "Passing", "Failing",
  * "Checking", "Unavailable" — never colour alone. Failing rows link to the
  * records that failed.
@@ -15,7 +15,7 @@ const check = /*#__PURE__*/ tv({
   slots: {
     list: 'w-full flex-col',
     row: 'min-h-11 flex-row items-center gap-3 border-b border-border px-3 py-2 last:border-b-0',
-    icon: 'h-8 w-8 items-center justify-center border-2',
+    icon: 'h-8 w-8 items-center justify-center rounded-control border-2',
     body: 'min-w-0 flex-1',
     label: 'text-base',
     detail: 'text-sm',
@@ -23,9 +23,9 @@ const check = /*#__PURE__*/ tv({
   },
   variants: {
     kind: {
-      pass: { icon: 'border-leaf-700 bg-leaf-600 text-white', result: 'text-tone-leaf-text' },
-      fail: { icon: 'border-apple-700 bg-apple-600 text-white', result: 'text-tone-apple-text' },
-      info: { icon: 'border-carolina-700 bg-carolina-600 text-white', result: 'text-tone-carolina-text' },
+      pass: { icon: 'border-success bg-success text-on-success', result: 'text-success' },
+      fail: { icon: 'border-danger bg-danger text-on-danger', result: 'text-danger' },
+      info: { icon: 'border-info bg-info text-on-info', result: 'text-info' },
       pending: { icon: 'border-border bg-surface-sunken text-text-muted', result: 'text-text-muted' },
       unavailable: { icon: 'border-border bg-surface-sunken text-text-muted', result: 'text-text-muted' },
     },

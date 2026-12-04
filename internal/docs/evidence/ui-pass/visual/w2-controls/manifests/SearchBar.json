@@ -1,0 +1,132 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:41:38.642Z",
+  "stories": [
+    {
+      "id": "ui-searchbar--empty",
+      "title": "UI/SearchBar",
+      "name": "Empty",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--empty--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--with-query",
+      "title": "UI/SearchBar",
+      "name": "With Query",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--with-query--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--states",
+      "title": "UI/SearchBar",
+      "name": "States",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--focus",
+      "title": "UI/SearchBar",
+      "name": "Focus",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--debounced",
+      "title": "UI/SearchBar",
+      "name": "Debounced",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--debounced--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--labs-neon",
+      "title": "UI/SearchBar",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--labs-neon--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--empty",
+      "title": "UI/SearchBar",
+      "name": "Empty",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--empty--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--with-query",
+      "title": "UI/SearchBar",
+      "name": "With Query",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--with-query--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--states",
+      "title": "UI/SearchBar",
+      "name": "States",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--focus",
+      "title": "UI/SearchBar",
+      "name": "Focus",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--debounced",
+      "title": "UI/SearchBar",
+      "name": "Debounced",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--debounced--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-searchbar--labs-neon",
+      "title": "UI/SearchBar",
+      "name": "Labs (neon)",
+      "importPath": "../../packages/ui/SearchBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-searchbar--labs-neon--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:41:47.792Z"
+}

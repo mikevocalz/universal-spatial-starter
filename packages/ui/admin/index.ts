@@ -1,5 +1,4 @@
-// `@acme/ui/admin`: the ops console's entry (docs/design/admin/04-components.md
-// G19). A barrel and nothing else. It re-exports the components the console
+// `@acme/ui/admin`: the ops console's entry. A barrel and nothing else. It re-exports the components the console
 // renders today and never reaches Skia, three.js or WebGPU, which the root
 // barrel pulls in through ./gpu, ./three, ./charts and ./backgrounds.
 // admin-entry.test.ts walks this file's import graph and fails on any of them.
@@ -9,7 +8,7 @@
 // Not here yet:
 // - StatCard: its NeonSparkline lazy-loads Skia (charts/LinePlot.web.tsx ->
 //   backgrounds/SkiaWebGate.tsx -> react-native-skia), so a canvaskit chunk
-//   lands in the console build. Add it once the sparkline is split out (G1).
+//   lands in the console build. Add it once the sparkline is split out.
 // - AdaptivePanes: add when packages/ui/adaptive-panes is committed.
 export { Badge, type BadgeProps } from '../Badge';
 export { Banner, type BannerProps } from '../Banner';
@@ -49,3 +48,10 @@ export { TextField, type TextFieldProps } from '../TextField';
 export { Timeline, type TimelineItemData, type TimelineProps } from '../elements/Timeline';
 export { Timestamp, type TimestampProps } from '../Timestamp';
 export { Toolbar, type ToolbarProps } from '../Toolbar';
+
+export { AdminSchedule, type AdminScheduleProps } from '../scheduling/AdminSchedule';
+
+export { Tooltip } from '../Tooltip';
+export type { TooltipProps } from '../Tooltip.types';
+
+export type { CalendarEntry } from '../scheduling/layout';

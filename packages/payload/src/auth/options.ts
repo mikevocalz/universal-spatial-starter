@@ -1,15 +1,13 @@
-// Better Auth options for ATELIER, ported from NYC-MON
-// packages/payload/src/auth/options.ts. Shared by the collection generator
+// Better Auth options for ATELIER. Shared by the collection generator
 // (schema) and createAuth (runtime), so both see the same plugins and fields.
 //
-// Kept from NYC-MON: passkey, Apple, Google, email and password, Resend mail,
-// bearer sessions for the native app, account linking rules, the security
-// notices, the Vercel background-task handler, the `/payload-api/auth` mount.
-// Left behind (ATELIER master prompt law 11): age and social-age gates,
-// Amazon, SMS and phone, guardian consent, the app and admin allowlists, the
-// OAuth provider, username, device authorization and the handoff tokens.
-// Added for ATELIER: the `jwt` plugin, so `/payload-api/auth/jwks` and
-// `/payload-api/auth/token` exist for services that verify a session offline.
+// Enabled: passkey, Apple, Google, email and password, Resend mail, bearer
+// sessions for the native app, account linking rules, the security notices,
+// the Vercel background-task handler, the `/payload-api/auth` mount, and the
+// `jwt` plugin, so `/payload-api/auth/jwks` and `/payload-api/auth/token`
+// exist for services that verify a session offline.
+// Not offered: age gates, Amazon, SMS and phone, guardian consent, sign-in
+// allowlists, the OAuth provider, username and device authorization.
 import { passkey } from '@better-auth/passkey';
 import { waitUntil } from '@vercel/functions';
 import type { BetterAuthOptions } from 'better-auth';
@@ -30,7 +28,7 @@ const env = readAuthEnv(process.env);
 /** The Resend sender, or `undefined` when this environment cannot send mail. */
 export const sendMail = createAuthMailer(env);
 
-// Lockout guard (NYC-MON ADR 0001): requireEmailVerification with no working
+// Lockout guard: requireEmailVerification with no working
 // sender refuses every unverified sign-in forever. Fail the boot instead.
 if (env.requireEmailVerification && sendMail === undefined) {
   throw new Error(
@@ -115,7 +113,7 @@ const plugins = [
     // not the API host, so every Payload origin is accepted.
     origin: PAYLOAD_ORIGINS,
   }),
-  // Staff two-factor (docs/evidence/W4/DECISIONS.md C3). TOTP with backup
+  // Staff two-factor, opt-in for every role (docs/AUTH-CONTRACT.md). TOTP with backup
   // codes; any account may enrol from its admin account page, and once
   // enrolled every password sign-in stops at `twoFactorRedirect` until the
   // second factor is verified. Passkey sign-in already proves two factors.
@@ -125,7 +123,7 @@ const plugins = [
     skipVerificationOnEnable: false,
   }),
   // Native sessions: sign-in answers with `set-auth-token`, and the app sends
-  // `Authorization: Bearer` afterwards (docs/evidence/W4/CONTRACT.md).
+  // `Authorization: Bearer` afterwards (docs/AUTH-CONTRACT.md).
   bearer(),
   jwt({
     jwks: { keyPairConfig: { alg: 'EdDSA', crv: 'Ed25519' } },
@@ -143,13 +141,18 @@ const plugins = [
       // A customer id is an identifier, not a credential.
       definePayload: ({ user }) => {
         const stripeCustomerId = (user as { stripeCustomerId?: unknown }).stripeCustomerId;
+        // Better Auth's phoneNumber plugin fields, once that plugin is on.
+        // Medusa keeps the number only when it is verified, and verification
+        // is never SMS consent (apps/medusa/src/identity/session.ts).
+        const { phoneNumber, phoneNumberVerified } = user as { phoneNumber?: unknown; phoneNumberVerified?: unknown };
         return {
           email: user.email,
-          // Medusa refuses unverified addresses in production (docs/evidence/M2/DECISIONS.md 10).
+          // Medusa refuses unverified addresses in production (docs/AUTH-CONTRACT.md, "Verification").
           email_verified: user.emailVerified === true,
           name: typeof user.name === 'string' ? user.name : '',
           role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
           ...(typeof stripeCustomerId === 'string' && stripeCustomerId !== '' ? { stripe_customer_id: stripeCustomerId } : {}),
+          ...(typeof phoneNumber === 'string' && phoneNumber !== '' ? { phone_number: phoneNumber, phone_number_verified: phoneNumberVerified === true } : {}),
         };
       },
     },

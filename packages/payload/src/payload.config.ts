@@ -1,11 +1,9 @@
-// ATELIER's Payload config, wired as NYC-MON wires packages/payload/src/
-// payload.config.ts: Postgres on Neon through `postgresAdapter`, Better Auth
-// on Payload through @delmaredigital/payload-better-auth, Bunny for media
-// bytes (docs/adr/0011-neon-and-bunny-media.md). W5 added the storefront
-// content collections (pages, products, materials, 3D models). M1 added the
-// Medusa sync's service account and the option collections it fills. W8
-// added the Inbox: conversations, messages, quotes, consultation slots and
-// push tokens.
+// ATELIER's Payload config: Postgres on Neon through `postgresAdapter`, Better
+// Auth on Payload through @delmaredigital/payload-better-auth, Bunny for media
+// bytes (docs/adr/0011-neon-and-bunny-media.md). The collections cover
+// storefront content (pages, products, materials, 3D models), the Medusa
+// sync's service account and the option collections it fills, and the Inbox:
+// conversations, messages, quotes, consultation slots and push tokens.
 // apps/admin-vite renders the admin from this config.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +44,7 @@ import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
 import { stripeAuthPlugins } from './stripe/plugin.ts';
+import { getSquareHost } from './square-host/host.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 // Throws before anything connects when production is missing Bunny, the
@@ -55,6 +54,8 @@ const env = readServerEnv(process.env);
 // Stripe stays off, with an explicit state on the admin Health view, until
 // both its values are set; a live key without STRIPE_ALLOW_LIVE_MODE is refused.
 const stripeEnv = readStripeEnv(process.env);
+// No connection or plugin endpoints unless the host explicitly enables Sandbox.
+const squareHost = getSquareHost();
 
 export default buildConfig({
   admin: {
@@ -81,6 +82,14 @@ export default buildConfig({
           path: '/reset-password',
           exact: true,
         },
+        // Integrations > Square. Mounted on every host so the generated import
+        // map does not depend on the environment; with Square off, its
+        // endpoints answer 404 and the view says Square is not enabled.
+        squareIntegration: {
+          Component: './admin/square/SquareIntegrationView.tsx#SquareIntegrationView',
+          path: '/integrations/square',
+          exact: true,
+        },
       },
     },
     dashboard: {
@@ -103,7 +112,7 @@ export default buildConfig({
     // Better Auth's bearer session for the native app, and Payload's `me`
     // operation (payload/dist/auth/operations/me.js:49) decodes any token it
     // extracted as a JWT, which answered 500 for every native `users/me`
-    // (docs/evidence/W4/PATCHES.md). betterAuthStrategy still reads the header.
+    // (docs/AUTH-CONTRACT.md, "Sessions"). betterAuthStrategy still reads the header.
     jwtOrder: ['cookie'],
   },
   collections: [
@@ -190,7 +199,8 @@ export default buildConfig({
       createAuth: (payload) =>
         betterAuth({
           ...betterAuthOptions,
-          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv, { onError: reportError })],
+          rateLimit: { ...betterAuthOptions.rateLimit, ...(squareHost ? { enabled: true } : {}) },
+          plugins: [...betterAuthOptions.plugins, ...stripeAuthPlugins(payload, stripeEnv, { onError: reportError }), ...(squareHost?.plugins ?? [])],
           database: payloadAdapter({ payloadClient: payload }),
         }),
     }),

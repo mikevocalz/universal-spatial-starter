@@ -23,6 +23,7 @@ export const SENSITIVE_ROUTES = [
   { path: '/find-order', reason: 'account' },
   { path: '/settings/**', reason: 'account' },
   { path: '/orders/**', reason: 'account' },
+  { path: '/track/**', reason: 'account' },
   { path: '/returns/**', reason: 'account' },
   { path: '/inbox/**', reason: 'account' },
   { path: '/quotes/**', reason: 'account' },

@@ -41,6 +41,8 @@ export interface BeamFrameProps {
   durationB?: number;
   /** Freeze the beam (reduced motion). */
   still?: boolean;
+  /** Corner radius, px. When set (> 0) it replaces the cut: every layer is a rounded rect. Default 0. */
+  radius?: number;
 }
 
 /** Side of the square rotor that covers the frame at every angle. */

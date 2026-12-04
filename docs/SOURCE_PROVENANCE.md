@@ -8,7 +8,6 @@
 | nitro-canvas-in-Vision tarball | `vendor/nitro-canvas-in-Vision-0.0.2-rive.5-nitro-v1.0-7894142.tgz`, sha256 `3ac3538aa4502b56c7d72593ba7fb6bd79d375f3718a938bc9fd06a0c2a9b64b`, npm pack of the release staging of `mikevocalz/nitro-canvas-in-Vision-nitro-v1` `7894142b2a08` |
 | License | MIT, `LICENSE` kept unchanged (copyright Gursel Cakar) |
 | Third-party notices | `packages/ui/THIRD-PARTY-NOTICES.md` kept unchanged (NeonBlade attribution) |
-| Spec | `docs/spec/` holds the v5 bundle: master prompt, roster, skills, subagents, full pack, Viro External playbook and archived v1–v4 packs |
 
 The fork keeps the full NYC-MON git history. Do not publish it as a public template until the history has been audited for secrets and NYC-MON IP (pack §12, step 9).
 
@@ -35,13 +34,13 @@ The root `package.json` declares Node `>=24.15.0 <26`. The baseline ran on 26.8.
 | District scene, district store, home copy, spatial audio in `packages/spatial` | NYC-MON world content. Orbit Lab replaces the scene. |
 | `docs/` (canon, ADRs, briefs, design research), `.devin`, `tooling/site-qa`, `scripts/shoot-home.mjs` | NYC-MON planning and marketing-site tooling |
 
-`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. W0 rewrote both for ATELIER.
+`docs/design/CONTRAST.md` and `docs/DESIGN_SYSTEM.md` were restored because the theme contrast test checks them against `packages/theme/contrast.ts`. Both were rewritten for ATELIER.
 
 ## Removed in the IP cleanup
 
 The NYC-MON logo, creature art, NYC photos, H-Lynk chrome, nav header and footer, signage, the city backgrounds and the `nyc-carousel` native module are gone from `packages/ui` and `packages/assets`. The app and web icons are a neutral orbit mark.
 
-## Removed in the W0 law 11 pass
+## Removed from the fork
 
 - The `District` tone presets are now `Preset` (`cobalt | amber | clay | azure`) in `packages/ui/preset`, with the `district` prop renamed `preset` and the NYC place names gone from comments, story copy and fixtures.
 - `packages/theme` no longer exports `hlynk`, `led` or `hud`, or the device motion tokens that went with them. `concrete` is now `stone` and `signage` is now `mono`, with the same values.
@@ -68,7 +67,7 @@ The OFL allows embedding the font in a document. None of the files carry scripts
 
 Every photograph below is original: generated on 2026-11-28 from text prompts written for ATELIER (templates in the asset pack's `catalog/build_catalog.py`), with no reference images and no third-party photography. The products are original designs. The source logs are the asset pack's `PROVENANCE-pilot.md` and `PROVENANCE-catalog.md`; this table copies their generator, model and source id for every image marked OK. Figma AI images are also in the Figma file "ATELIER pilot imagery" (https://www.figma.com/design/AwILfVadXDN4A9FnWRqAkH); ElevenLabs images are in the flow https://elevenlabs.io/app/flows/6JzlY7XuUxlrsqk3ED2p; ReactVision images are in the ReactVision team asset library.
 
-Paths are under `packages/assets/`. `seed/media/` holds the originals for the W5 seed and the Bunny upload; nothing imports them, so no bundle carries them. `images/` is the bundled starter set, built by `node tooling/build-starter-images.mjs <pack>`.
+Paths are under `packages/assets/`. `seed/media/` holds the originals for the content seed (`seed:content`) and the Bunny upload; nothing imports them, so no bundle carries them. `images/` is the bundled starter set, built by `node tooling/build-starter-images.mjs <pack>`.
 
 ### Not shipped
 
@@ -77,7 +76,7 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 ### Processing
 
 - Renditions: sharp 0.35.5 (resolved from Next.js), Lanczos3 resize, webp quality 80, plus a 16 px webp placeholder per image in `images/manifest.ts` and `images/manifest.native.ts`. Native ships the first width listed, web the last.
-- Hero upscale: the three heroes are 1536 px wide in the pack. The 3072 px web renditions come from super-resolved masters: Real-ESRGAN x4plus (BSD-3), official weights from github.com/xinntao/Real-ESRGAN release v0.1.0 (`RealESRGAN_x4plus.pth`, sha256 `4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1`), run through spandrel 0.4.2 and torch 2.15.0 on MPS, tiled at 256 px with 16 px padding, 4x, then Lanczos down to 3072x1728. Each master is a 60% ESRGAN / 40% Lanczos blend (the Lanczos half resampled from the 1536 px original), because pure ESRGAN smoothed away the limewash and plaster texture; the ratio was checked against the files (a 0.6 weight reproduces each blend to a mean error of 0.4/255). Upscaled on the coordinator's machine at `/Volumes/QNX/tools/esrgan/upscale.py` plus the blend step; the 6 MB PNG masters stay outside the repo. `seed/media/heroes/<hero>-3072.webp` keeps each master as webp quality 92 for the W5 seed, and `node tooling/build-starter-images.mjs <pack> <masters dir>` builds the bundled 3072 rendition from the PNG. Native keeps the pack's 1536 px. Lanczos, ESRGAN and blend crops side by side: `docs/evidence/W1/hero-upscale/`.
+- Hero upscale: the three heroes are 1536 px wide in the pack. The 3072 px web renditions come from super-resolved masters: Real-ESRGAN x4plus (BSD-3), official weights from github.com/xinntao/Real-ESRGAN release v0.1.0 (`RealESRGAN_x4plus.pth`, sha256 `4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1`), run through spandrel 0.4.2 and torch 2.15.0 on MPS, tiled at 256 px with 16 px padding, 4x, then Lanczos down to 3072x1728. Each master is a 60% ESRGAN / 40% Lanczos blend (the Lanczos half resampled from the 1536 px original), because pure ESRGAN smoothed away the limewash and plaster texture; the ratio was checked against the files (a 0.6 weight reproduces each blend to a mean error of 0.4/255). Upscaled on the coordinator's machine at `/Volumes/QNX/tools/esrgan/upscale.py` plus the blend step; the 6 MB PNG masters stay outside the repo. `seed/media/heroes/<hero>-3072.webp` keeps each master as webp quality 92 for the seed, and `node tooling/build-starter-images.mjs <pack> <masters dir>` builds the bundled 3072 rendition from the PNG. Native keeps the pack's 1536 px.
 - Halo floor lamp: its lifestyle scene is 4:5, not 3:2, as generated.
 
 | Original (`seed/media/`) | Size | Source | Model | Source id | Bundled renditions (`images/`) |
@@ -191,12 +190,34 @@ Six catalog images are marked "Check" in the pack's log and stay out of the repo
 | `products/weft-dresser-lifestyle.jpg` | 1536x1024 | Figma AI | gpt-image-2.5-flare | node 2:3 | none: seed only |
 | `products/weft-dresser-packshot.jpg` | 1024x1280 | Figma AI | gpt-image-2.5-flare | node 4:2 | none: seed only |
 
+## Plainsawn motif
+
+The files in `packages/assets/motif/` are new work authored for ATELIER on 2026-12-02, not taken from any image or pack. The geometry comes from a seeded p5.js 1.7.0 sketch written for this repo and run headless outside it, from the Anthropic `algorithmic-art` skill's template (https://github.com/anthropics/skills, commit `6e83444`); no p5 runtime ships. Seeds, parameters and method: `docs/design/MOTIF.md`. `node internal/tooling/build-motif.mjs` paints the PNGs from the masters with sharp (from `apps/web`) and the theme tokens.
+
+| File (`packages/assets/`) | Size | Built from | Colour |
+| --- | --- | --- | --- |
+| `motif/plainsawn-empty.svg` | 640x400 viewBox | seed 1903, cut `flat` | master, `currentColor` |
+| `motif/plainsawn-empty-light.png` | 1280x800 | `plainsawn-empty.svg` | `structure` role, light |
+| `motif/plainsawn-empty-dark.png` | 1280x800 | `plainsawn-empty.svg` | `structure` role, dark |
+| `motif/plainsawn-not-found.svg` | 1280x720 viewBox | seed 2711, cut `knot` | master, `currentColor` |
+| `motif/plainsawn-not-found-light.png` | 2560x1440 | `plainsawn-not-found.svg` | `structure` role, light |
+| `motif/plainsawn-not-found-dark.png` | 2560x1440 | `plainsawn-not-found.svg` | `structure` role, dark |
+| `motif/plainsawn-divider.svg` | 1440x40 viewBox | seed 4417, cut `rift` | master, `currentColor` |
+| `motif/plainsawn-divider-light.png` | 2880x80 | `plainsawn-divider.svg` | `structure` role, light |
+| `motif/plainsawn-divider-dark.png` | 2880x80 | `plainsawn-divider.svg` | `structure` role, dark |
+| `motif/plainsawn-studio-plus.svg` | 800x500 viewBox | seed 3109, cut `flat` | master, `currentColor` |
+| `motif/plainsawn-studio-plus-light.png` | 1600x1000 | `plainsawn-studio-plus.svg` | `structure` role, light |
+| `motif/plainsawn-studio-plus-dark.png` | 1600x1000 | `plainsawn-studio-plus.svg` | `structure` role, dark |
+| `motif/plainsawn-sign-in.svg` | 1440x900 viewBox | seed 5501, cut `flat` | master, `currentColor` |
+| `motif/plainsawn-sign-in-light.png` | 2880x1800 | `plainsawn-sign-in.svg` | `structure` role, light |
+| `motif/plainsawn-sign-in-dark.png` | 2880x1800 | `plainsawn-sign-in.svg` | `structure` role, dark |
+
 ## Fonts
 
 | File (`packages/assets/fonts/`) | Source | Licence | sha256 |
 | --- | --- | --- | --- |
 | `Archivo-Variable.ttf`, `.woff2` | `ofl/archivo/Archivo[wdth,wght].ttf` in https://github.com/google/fonts at commit `6c70c829f09ea345d3590406693220ea35c6553f` (2021-02-04), Omnibus-Type's Archivo | SIL OFL 1.1, `OFL-archivo.txt` | ttf `3ac64452…0d6b`, woff2 `fd6aeacd…db96` |
 | `ArchivoExpanded-Variable.ttf`, `.woff2` | Same source file | SIL OFL 1.1 | ttf `60a54e4c…58aa`, woff2 `df73f25c…dfee` |
-| `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it since W1 | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
+| `SpaceGrotesk-Variable.ttf`, `.woff2` | Kept only because the Rive scenes embed it (`packages/assets/rive-src`); no app loads it | SIL OFL 1.1, `OFL-spacegrotesk.txt` | unchanged |
 
-`tooling/cut-archivo.py` makes both Archivo faces with fontTools: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed in W1.
+Both Archivo faces were cut with fontTools, by a script kept with the build-process material under `internal/tooling/`: a Latin subset, then the width axis pinned at 100 ("Archivo") or 125 ("Archivo Expanded"), keeping the weight axis. The output is byte-for-byte reproducible (`recalcTimestamp=False`). Pinning width is a modification under the OFL; Archivo's licence declares no Reserved Font Name (`OFL-archivo.txt`, first line), so the faces may keep the Archivo name. Archivo Black was removed.

@@ -1,7 +1,7 @@
 'use client';
 import { lazy, Suspense, useId } from 'react';
 import { Text, View } from './tw';
-import { Select as PrimitiveSelect, Label } from './html';
+import { Select as PrimitiveSelect, Label, Option } from './html';
 import { SelectIndicator } from './SelectIndicator';
 import { collectOptions, semanticSelect } from './select-semantic';
 import type { SelectProps } from './Select.types';
@@ -47,9 +47,9 @@ export function SemanticField({
           onValueChange={onValueChange}
           className={`${semanticSelect.control} ${className ?? ''} appearance-none pr-14`}
         >
-          {unmatched ? <option value={current} disabled hidden /> : null}
+          {unmatched ? <Option value={current} disabled hidden /> : null}
           {items.map((o, i) => (
-            <option key={`${o.value}-${i}`} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</option>
+            <Option key={`${o.value}-${i}`} value={o.value} disabled={o.disabled}>{o.label ?? o.value}</Option>
           ))}
         </PrimitiveSelect>
         <SelectIndicator disabled={disabled} />

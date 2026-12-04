@@ -1,0 +1,132 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:42:24.587Z",
+  "stories": [
+    {
+      "id": "ui-textfield--states",
+      "title": "UI/TextField",
+      "name": "States",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--states--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--with-paste",
+      "title": "UI/TextField",
+      "name": "With Paste",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--with-paste--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--labs-well",
+      "title": "UI/TextField",
+      "name": "Labs (neon) well",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--labs-well--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--filled",
+      "title": "UI/TextField",
+      "name": "Filled",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--filled--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--clearable",
+      "title": "UI/TextField",
+      "name": "Clearable",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--clearable--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--focus",
+      "title": "UI/TextField",
+      "name": "Focus",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--states",
+      "title": "UI/TextField",
+      "name": "States",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--states--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--with-paste",
+      "title": "UI/TextField",
+      "name": "With Paste",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--with-paste--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--labs-well",
+      "title": "UI/TextField",
+      "name": "Labs (neon) well",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--labs-well--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--filled",
+      "title": "UI/TextField",
+      "name": "Filled",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--filled--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--clearable",
+      "title": "UI/TextField",
+      "name": "Clearable",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--clearable--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-textfield--focus",
+      "title": "UI/TextField",
+      "name": "Focus",
+      "importPath": "../../packages/ui/TextField.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-textfield--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:42:33.806Z"
+}

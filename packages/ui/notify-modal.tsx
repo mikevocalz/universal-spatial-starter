@@ -15,8 +15,10 @@ export interface NotifyModalAction {
   label: string;
   /** Runs before the modal closes. Return `false` to keep it open. */
   onPress?: () => void | boolean;
-  /** Kit Button look. The last action defaults to primary, the rest to ghost. */
-  variant?: 'primary' | 'accent' | 'outline' | 'ghost' | 'danger' | 'cornerCut';
+  /** Kit Button look. The last action defaults to solid (the dialog's one CTA), the rest to ghost. */
+  variant?: 'solid' | 'outline' | 'ghost';
+  /** The danger colour on that look: Leave, Delete. */
+  destructive?: boolean;
 }
 
 export interface NotifyModalOptions
@@ -31,7 +33,7 @@ export interface NotifyModalOptions
   body?: ReactNode;
   /** Buttons on the stoop. Each closes the modal after its onPress. */
   actions?: NotifyModalAction[];
-  /** neon: the building facade. default: the kit dialog. Default neon. */
+  /** default: the ATELIER dialog. neon: the night building facade, for the labs routes. Default default. */
   variant?: 'default' | 'neon';
   /** Reuse an id to replace an open modal in place. */
   id?: string | number;
@@ -72,7 +74,7 @@ export function NotifyModal({
 }: { id: string | number; options: NotifyModalOptions; requestClose: () => void }) {
   const isClosing = useStore(closing, (s) => s.ids.has(id));
   const {
-    title, description, body, actions, variant = 'neon',
+    title, description, body, actions, variant = 'default',
     closeOnBackdrop, closeOnEscape, showCloseButton, backdropOverlay, backdropBlur, onClose: _onClose, id: _id,
     ...card
   } = options;
@@ -97,9 +99,10 @@ export function NotifyModal({
               <Button
                 key={`${a.label}-${i}`}
                 title={a.label}
-                variant={a.variant ?? (i === last ? (variant === 'neon' ? 'cornerCut' : 'primary') : 'ghost')}
-                // Only the cornerCut look reads the preset.
-                preset={card.preset}
+                variant={a.variant ?? (i === last ? 'solid' : 'ghost')}
+                destructive={a.destructive}
+                // The neon facade is a labs surface: its buttons keep the corner cut in the card's preset.
+                {...(variant === 'neon' ? ({ cut: true, preset: card.preset } as const) : ({ cut: false } as const))}
                 onPress={() => {
                   if (a.onPress?.() === false) return;
                   requestClose();

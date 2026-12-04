@@ -1,3 +1,4 @@
+import { Link as DomLink } from '../html/elements.web';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { productImage, swatchImage, heroImage, type ImageAsset, type StarterProduct, type StarterSwatch } from '@acme/assets/images';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
@@ -233,9 +234,9 @@ function DrawerDemo() {
       </Pressable>
       <KineticDrawer open={open} onClose={close} label="Shop" className="w-80 max-w-[85vw] gap-1 bg-surface p-6">
         {['Living', 'Dining', 'Bedroom', 'Office', 'Lighting', 'Outdoor'].map((room) => (
-          <a key={room} href={`#${room.toLowerCase()}`} onClick={close} className="block min-h-11 py-2 text-text">
+          <DomLink key={room} href={`#${room.toLowerCase()}`} onClick={close} className="block min-h-11 py-2 text-text">
             {room}
-          </a>
+          </DomLink>
         ))}
       </KineticDrawer>
     </View>
@@ -316,7 +317,7 @@ function HeroDemo() {
         }
       >
         <Text role="heading" aria-level={1} variant="display" className="text-ink-50">Rooms that settle in the late light.</Text>
-        <a href="#collections" className="self-start text-ink-50 underline">See the collections</a>
+        <DomLink href="#collections" className="self-start text-ink-50 underline">See the collections</DomLink>
       </ScrollHero>
       <View nativeID="collections" className="gap-4 p-8">
         <Text role="heading" aria-level={2} variant="heading">Collections</Text>
@@ -336,6 +337,6 @@ function HeroDemo() {
 /**
  * The home hero scrubbed by scroll, inside the Lenis scroll area. The page
  * below has an anchor target and a nested scroller, for the keyboard,
- * anchor and nested-scroll checks in docs/evidence/W1/MOTION-A11Y.md.
+ * anchor and nested-scroll checks run against this story in Chromium.
  */
 export const ScrollDrivenHero: Story = { render: () => <HeroDemo /> };

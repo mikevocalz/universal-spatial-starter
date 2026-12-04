@@ -16,11 +16,19 @@ export interface SegmentedControlProps<T extends string> {
    * row ("basis-[40%] sm:basis-auto" gives a 2x2 grid of four on phones).
    */
   segmentClassName?: string;
-  /** Colour family of the active segment. Overrides `preset`. */
+  /**
+   * Default: the kit track (sunken, control radius) with the selected
+   * segment raised under an `accent` edge. `neon` draws the labs night well
+   * with a solid tone segment; `tone`, `preset` and `rounded` apply only
+   * there. Keep `neon` to the labs routes. iOS and Android always render the
+   * platform control.
+   */
+  variant?: 'default' | 'neon';
+  /** Labs (`variant="neon"`) only: colour family of the active segment. Overrides `preset`. */
   tone?: ControlTone;
-  /** Theme by preset. Default Amber (orange). */
+  /** Labs (`variant="neon"`) only: theme by preset. Default Amber (orange). */
   preset?: Preset;
-  /** Opt-in rounded corners (rounded-soft). Default false: square. */
+  /** Labs (`variant="neon"`) only: control-radius corners on the well. Default true. */
   rounded?: boolean;
   /**
    * Accessible name of the radio group. Give this or `aria-labelledby`

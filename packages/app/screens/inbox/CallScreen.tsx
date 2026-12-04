@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
 import { Link } from 'solito/link';
-import { ErrorMessage } from '@acme/ui';
+import { ErrorMessage, useInstanceStore, useStore } from '@acme/ui';
+import { LINK_TEXT } from '@acme/ui/control-look';
 import { P, Text, View } from '@acme/ui/tw';
 import { callCopy, consultationsCopy } from '../../copy/consultations';
 import { InboxError, joinCall } from '../../inbox/api';
@@ -19,7 +19,9 @@ type CallState = { kind: 'ready' } | { kind: 'joining' } | { kind: 'in-call'; fi
  */
 export function CallScreen({ id }: { id: string }) {
   const { signedIn, pending } = useInboxSession();
-  const [state, setState] = useState<CallState>({ kind: 'ready' });
+  const store = useInstanceStore<{ state: CallState }>(() => ({ state: { kind: 'ready' } }));
+  const state = useStore(store, (s) => s.state);
+  const setState = (value: CallState) => store.setState({ state: value });
 
   const join = async () => {
     setState({ kind: 'joining' });
@@ -63,8 +65,8 @@ export function CallScreen({ id }: { id: string }) {
               onPress={() => void join()}
             />
             <Link href={entryPath('consultations')}>
-              <View className="min-h-11 justify-center in-focus-visible:outline-2 in-focus-visible:outline-focus">
-                <Text className="font-sans text-base font-semibold text-text underline">{callCopy.back}</Text>
+              <View className="min-h-11 justify-center rounded-xs in-focus-visible:outline-2 in-focus-visible:outline-offset-2 in-focus-visible:outline-focus">
+                <Text className={`font-sans text-base font-semibold ${LINK_TEXT}`}>{callCopy.back}</Text>
               </View>
             </Link>
           </View>

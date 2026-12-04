@@ -2,7 +2,8 @@
 import { useEffect, useRef } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Section } from '../html';
-import { ScrollView, View } from '../tw';
+import { View } from '../tw';
+import { ScrollView } from '../scroll-view';
 import { useInstanceStore, useStore } from '../use-instance-store';
 import { useLayoutSize } from '../use-layout-size';
 import { useReducedMotion } from '../backgrounds/use-reduced-motion';
@@ -175,7 +176,7 @@ export function CardSlider({
   return (
     <Section
       aria-label={label}
-      className={`select-none rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${className ?? ''}`}
+      className={`select-none rounded-media focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${className ?? ''}`}
       {...regionProps}
     >
       <View className={`relative w-full ${sides ? 'px-14' : ''}`}>

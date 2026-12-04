@@ -10,9 +10,12 @@ import {
   contrastRatio,
   measure,
   measureForbidden,
+  measureRoleMaps,
   relativeLuminance,
 } from './contrast.ts';
-import { motion, motionTokens, semantic, typeRamp, type MotionToken } from './tokens.ts';
+import {
+  RADIUS_CEILING_REM, ROLE_MAP, motion, motionTokens, radius, radiusRoles, roleMaps, semantic, typeRamp, type MotionToken,
+} from './tokens.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -45,6 +48,45 @@ test('every used text and UI pair clears its WCAG threshold', async (t) => {
   }
 });
 
+test('decision 4: every candidate role map clears its pairs, light and dark', async (t) => {
+  for (const m of measureRoleMaps()) {
+    await t.test(`${m.map} ${m.pair.id} [${m.mode}]`, () => {
+      assert.ok(m.pass, `${m.map}: ${m.pair.fg} ${m.fgHex} on ${m.pair.bg.join(' + ')} ${m.bgHex} is ${m.ratio.toFixed(2)}:1, needs ${m.threshold}:1`);
+    });
+  }
+});
+
+test('decision 4: the roles are separated', () => {
+  for (const [id, map] of Object.entries(roleMaps)) {
+    for (const mode of ['light', 'dark'] as const) {
+      const v = (role: keyof typeof map) => map[role][mode];
+      // Paper page lighter than the stone wells; raised surfaces lighter than the page.
+      assert.ok(relativeLuminance(v('bg')) > relativeLuminance(v('surface-sunken')), `${id} ${mode}: page is not lighter than the wells`);
+      assert.ok(relativeLuminance(v('surface-raised')) > relativeLuminance(v('bg')), `${id} ${mode}: raised is not lighter than the page`);
+      // One CTA colour: nothing else in the map shares its value except the ink it may be made of.
+      assert.notEqual(v('cta'), v('accent'), `${id} ${mode}: CTA and accent share a colour`);
+      assert.notEqual(v('cta'), v('structure'), `${id} ${mode}: CTA and structure share a colour`);
+      assert.notEqual(v('accent'), v('structure'), `${id} ${mode}: accent and structure share a colour`);
+    }
+  }
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(roleMaps[ROLE_MAP]).map((k) => [k, semantic[k as keyof typeof semantic]])),
+    roleMaps[ROLE_MAP],
+    'semantic does not carry the chosen role map',
+  );
+});
+
+test('decision 2: no radius token above the 10px ceiling', () => {
+  const rem = (v: string) => (v.endsWith('rem') ? Number.parseFloat(v) : Number.NaN);
+  for (const [name, value] of Object.entries({ ...radius, ...radiusRoles })) {
+    if (name === 'full') continue;
+    assert.ok(rem(value) <= RADIUS_CEILING_REM, `radius ${name} is ${value}`);
+  }
+  assert.equal(radiusRoles.control, '0.5rem');
+  assert.equal(radiusRoles.media, '0.625rem');
+  assert.equal(radiusRoles.surface, '0.625rem');
+});
+
 test('exempt pairs say why', () => {
   for (const p of PAIRS) {
     if (p.role === 'decorative' || p.role === 'disabled') {
@@ -69,14 +111,21 @@ test('pair ids are unique and every cited file exists', () => {
   }
 });
 
-test('Law 10: every semantic token is measured', () => {
+test('the rendered kit icon uses the measured focus ring', () => {
+  const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+  assert.match(source('packages/ui/IconButton.tsx'), /return <KitIconButton\s/);
+  assert.match(source('packages/ui/KitIconButton.tsx'), /className=\{\x60\$\{CONTROL_BASE\}/);
+  assert.match(source('packages/ui/control-look.ts'), /export const CONTROL_BASE\s*=[^;]*\$\{FOCUS_RING\}/s);
+});
+
+test('every semantic token is measured', () => {
   const measured = new Set(PAIRS.flatMap((p) => [p.fg, ...p.bg]).map((n) => n.split('/')[0]));
   for (const token of Object.keys(semantic)) {
     assert.ok(measured.has(token), `semantic token "${token}" has no contrast measurement`);
   }
 });
 
-test('§0A.2: every motion token has an authored reduced-motion sibling', () => {
+test('every motion token has an authored reduced-motion sibling', () => {
   const durations = new Set(Object.values(motion.duration).map((d) => Number.parseInt(d, 10)));
   for (const [name, { full, reduced }] of Object.entries(motionTokens) as [string, MotionToken][]) {
     assert.notDeepEqual(reduced, full, `${name}: reduced is a copy of full`);
@@ -111,7 +160,7 @@ test('type ramp: nothing under 13 pt, line height at least the size', () => {
   }
 });
 
-test('§1.3 forbidden pairs still measure under threshold', () => {
+test('forbidden pairs still measure under threshold', () => {
   for (const f of FORBIDDEN) {
     const { ratio, threshold } = measureForbidden(f);
     assert.ok(ratio < threshold, `${f.id} now measures ${ratio.toFixed(2)}:1; the rule is stale`);
@@ -137,7 +186,7 @@ function* sourceFiles(dir: string): Generator<string> {
   }
 }
 
-test('§1.3: no white-on-orange or orange-on-royal in component code', () => {
+test('no white-on-orange or orange-on-royal in component code', () => {
   const hits: string[] = [];
   for (const d of SCAN_DIRS) {
     const dir = join(ROOT, d);

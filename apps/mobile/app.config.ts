@@ -149,6 +149,12 @@ const config: ExpoConfig & {
     // video consultations (camera, microphone and audio permissions).
     'expo-notifications',
     '@fishjam-cloud/react-native-client',
+    // Square Mobile Payments SDK (modules/square-mobile-payments, packages/square-pos):
+    // usage strings, the SDK's setup build phase, Square's Maven repository and
+    // the public application id (SQUARE_APPLICATION_ID at prebuild). Tap to Pay on
+    // iPhone and the Square Stand accessory protocols stay off until Apple grants
+    // them to the owner's team.
+    ['./plugins/withSquareMobilePayments', { tapToPayIPhone: process.env.SQUARE_TAP_TO_PAY_IPHONE === 'true', squareStand: false }],
     // Pods the Nitro V1 podspecs need that CocoaPods trunk does not serve
     // (SimdUTF, RiveRuntime 6.31.0). See plugins/withNitroV1Pods.js.
     ...(useSwiftPM ? [] : ['./plugins/withNitroV1Pods']),

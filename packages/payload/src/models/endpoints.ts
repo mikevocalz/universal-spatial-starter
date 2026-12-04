@@ -1,6 +1,5 @@
 // Staged upload endpoints for 3D model files over the 4.5 MB function body
-// limit (storage/stagedUpload.ts explains the flow), ported from NYC-MON
-// packages/payload/src/admin/console/endpoints/models.ts. Mounted on the
+// limit (storage/stagedUpload.ts explains the flow). Mounted on the
 // spatial-models collection, so they answer under
 // /payload-api/spatial-models/uploads. Same roles as the collection's
 // create and update access; the commit goes through the Local API with

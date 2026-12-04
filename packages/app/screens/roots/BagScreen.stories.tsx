@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, mocked, waitFor } from 'storybook/test';
+import { expect, mocked, waitFor, within } from 'storybook/test';
 import { bagStore } from '../../storefront/bag';
 import { bagCopy } from '../../storefront/copy/bag';
 import { BAG_LINES, cartFixture } from '../__fixtures__/commerce';
@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1, name: bagCopy.heading })).toBeVisible();
-    await expect(canvas.getByRole('heading', { name: bagCopy.emptyHeading })).toBeVisible();
+    await expect(await canvas.findByRole('heading', { name: bagCopy.emptyHeading })).toBeVisible();
     await expect(canvas.getByText(bagCopy.emptyBody)).toBeVisible();
     await expect(canvas.getByRole('link', { name: bagCopy.rootEmptyAction })).toHaveAttribute('href', '/shop');
     await expect(canvas.queryByRole('link', { name: bagCopy.checkout })).toBeNull();
@@ -37,11 +37,12 @@ export const WithLines: Story = {
     bagStore.setState({ cart, cartId: cart.id, count: 3, status: 'ready' });
   },
   play: async ({ canvas }) => {
-    const lines = canvas.getAllByRole('listitem');
+    // The first list is the bag's lines; the summary's sample card is a second list.
+    const lines = within(canvas.getAllByRole('list')[0]!).getAllByRole('listitem');
     await expect(lines).toHaveLength(BAG_LINES.length);
     for (const [i, line] of BAG_LINES.entries()) {
       await expect(lines[i]).toHaveTextContent(line.title);
-      await expect(lines[i]).toHaveTextContent(`${bagCopy.materialLabel}: ${line.variant}`);
+      await expect(lines[i]).toHaveTextContent(line.variant);
       await expect(canvas.getByRole('button', { name: bagCopy.removeLine(line.title) })).toBeVisible();
     }
     await expect(lines[0]).toHaveTextContent('$3,495');

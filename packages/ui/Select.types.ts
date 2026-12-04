@@ -21,14 +21,18 @@ export interface SelectProps extends ComponentProps<typeof PrimitiveSelect> {
   options?: SelectOption[];
   /** `<option>` elements; read for value, label and disabled. */
   children?: ReactNode;
-  /** The kit's field is the only look; `neon` and `default` are both accepted for older callers. */
+  /**
+   * Default: the kit field (raised face, `border-strong` edge, control
+   * radius). `neon` draws the labs night well with a tone nameplate; keep it
+   * to the labs routes.
+   */
   variant?: 'default' | 'neon';
-  /** Colour family for the nameplate and well border. Overrides `preset`. */
+  /** Labs (`variant="neon"`) only: colour family for the nameplate and well border. Overrides `preset`. */
   tone?: ControlTone;
   /** Use the app's semantic surfaces without replacing the platform picker. */
   skin?: 'kit' | 'semantic';
-  /** Theme by preset. Default Amber (orange). */
+  /** Labs (`variant="neon"`) only: theme by preset. Default Amber (orange). */
   preset?: Preset;
-  /** Opt-in rounded corners (rounded-soft) on the well and the open list. Default false: square. */
+  /** Labs (`variant="neon"`) only: control-radius corners on the well and the open list. Default true. The kit field always takes the control radius. */
   rounded?: boolean;
 }

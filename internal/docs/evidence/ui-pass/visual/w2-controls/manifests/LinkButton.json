@@ -1,0 +1,152 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:41:14.401Z",
+  "stories": [
+    {
+      "id": "ui-linkbutton--solid",
+      "title": "UI/LinkButton",
+      "name": "Solid",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--solid--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--outline",
+      "title": "UI/LinkButton",
+      "name": "Outline",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--outline--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--ghost",
+      "title": "UI/LinkButton",
+      "name": "Ghost",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--ghost--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--text-link",
+      "title": "UI/LinkButton",
+      "name": "Text Link",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--text-link--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--looks-by-size",
+      "title": "UI/LinkButton",
+      "name": "Looks By Size",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--looks-by-size--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--focus",
+      "title": "UI/LinkButton",
+      "name": "Focus",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--labs-cut",
+      "title": "UI/LinkButton",
+      "name": "Labs (neon) cut",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--labs-cut--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--solid",
+      "title": "UI/LinkButton",
+      "name": "Solid",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--solid--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--outline",
+      "title": "UI/LinkButton",
+      "name": "Outline",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--outline--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--ghost",
+      "title": "UI/LinkButton",
+      "name": "Ghost",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--ghost--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--text-link",
+      "title": "UI/LinkButton",
+      "name": "Text Link",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--text-link--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--looks-by-size",
+      "title": "UI/LinkButton",
+      "name": "Looks By Size",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--looks-by-size--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--focus",
+      "title": "UI/LinkButton",
+      "name": "Focus",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-linkbutton--labs-cut",
+      "title": "UI/LinkButton",
+      "name": "Labs (neon) cut",
+      "importPath": "../../packages/ui/LinkButton.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-linkbutton--labs-cut--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:41:24.966Z"
+}

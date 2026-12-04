@@ -69,7 +69,7 @@ const chart = /*#__PURE__*/ tv({
     xAxis: 'relative h-5',
     xLabel: 'absolute top-0 text-center text-xs text-silver-400',
     tickLabel: 'absolute top-0 w-16 text-center text-xs text-silver-500',
-    tip: 'absolute border-2 border-ink-700 bg-ink-950 px-3 py-2',
+    tip: 'absolute rounded-control border-2 border-ink-700 bg-ink-950 px-3 py-2',
     tipTitle: 'text-xs text-silver-400',
     // No colour class: the value colour is set inline (see NeonLineChart).
     tipValue: 'font-display text-lg',

@@ -1,9 +1,8 @@
 /**
  * Client-side checks that give instant feedback before a request goes out.
  * The server stays the authority: it applies its own limits and answers with
- * a code the screens map to copy. The numbers match NYC-MON's
- * `packages/payload/src/auth/options.ts` (minPasswordLength 10), which W4a
- * ports; Better Auth's default maximum is 128.
+ * a code the screens map to copy. The numbers match `MIN_PASSWORD_LENGTH`
+ * and `MAX_PASSWORD_LENGTH` in `packages/payload/src/auth/options.ts`.
  */
 export const PASSWORD_MIN_LENGTH = 10;
 export const PASSWORD_MAX_LENGTH = 128;

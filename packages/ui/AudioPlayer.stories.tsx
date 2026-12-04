@@ -39,7 +39,7 @@ const LEVELS = Array.from({ length: 48 }, (_, i) => 0.15 + 0.85 * Math.abs(Math.
 const meta = {
   title: 'UI/AudioPlayer',
   component: AudioPlayer,
-  args: { uri: SAMPLE, label: 'Voice note: rehearsal, take 2', preset: 'amber' },
+  args: { uri: SAMPLE, label: 'Voice note: rehearsal, take 2' },
   argTypes: {
     preset: { control: 'inline-radio', options: PRESETS },
     tone: { control: 'select', options: [undefined, ...CONTROL_TONES] },
@@ -64,6 +64,7 @@ export const Unreadable: Story = {
   args: { uri: 'data:audio/wav;base64,AAAA', label: 'Broken file' },
 };
 
+/** Labs only: `preset` opts into the night panel with a tone keyline and tile, one per preset. ATELIER routes leave it out. */
 export const Presets: Story = {
   render: () => (
     <View className="gap-2">

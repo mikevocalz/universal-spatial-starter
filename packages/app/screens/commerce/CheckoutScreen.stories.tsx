@@ -33,7 +33,7 @@ const ADDRESS_LABELS = [
 export const EmptyBag: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1, name: checkoutCopy.title })).toBeVisible();
-    await expect(canvas.getByRole('heading', { name: checkoutCopy.emptyHeading })).toBeVisible();
+    await expect(await canvas.findByRole('heading', { name: checkoutCopy.emptyHeading })).toBeVisible();
     await expect(canvas.getByText(checkoutCopy.emptyBody)).toBeVisible();
     await expect(canvas.getByRole('link', { name: checkoutCopy.emptyAction })).toHaveAttribute('href', '/shop');
   },
@@ -65,7 +65,7 @@ export const DeliveryStepWithWhiteGlove: Story = {
     checkoutStore.setState({ step: 'delivery', options: SHIPPING_OPTIONS, slots: DELIVERY_SLOTS });
   },
   play: async ({ canvas }) => {
-    const options = canvas.getByRole('radiogroup', { name: checkoutCopy.deliveryHeading });
+    const options = canvas.getByRole('radiogroup', { name: checkoutCopy.deliveryOptionsLabel });
     const [parcel, whiteGlove] = SHIPPING_OPTIONS;
     const parcelRow = canvas.getByRole('radio', { name: new RegExp(parcel!.name) });
     const whiteGloveRow = canvas.getByRole('radio', { name: new RegExp(whiteGlove!.name) });
@@ -86,6 +86,9 @@ export const DeliveryStepWithWhiteGlove: Story = {
     }
     // The address step is answered: a summary line and "Change", no form.
     await expect(canvas.queryByLabelText(checkoutCopy.email)).toBeNull();
-    await expect(canvas.getByRole('region', { name: checkoutCopy.contactHeading })).toHaveTextContent('ada@example.com · Ada Lovelace, 12 Crosby Street, New York NY 10013');
+    const contact = canvas.getByRole('region', { name: checkoutCopy.contactHeading });
+    await expect(contact).toHaveTextContent('ada@example.com');
+    await expect(contact).toHaveTextContent('Ada Lovelace, 12 Crosby Street, New York NY 10013');
+    await expect(canvas.getByRole('button', { name: `${checkoutCopy.edit}: ${checkoutCopy.contactHeading}` })).toBeVisible();
   },
 };

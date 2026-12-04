@@ -1,0 +1,112 @@
+{
+  "storybook": "../w2c-sb-static",
+  "width": 900,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "startedAt": "2026-12-02T14:40:51.502Z",
+  "stories": [
+    {
+      "id": "ui-filterbar--empty",
+      "title": "UI/FilterBar",
+      "name": "Empty",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--empty--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--two-filters",
+      "title": "UI/FilterBar",
+      "name": "Two Filters",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--two-filters--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--wrapping",
+      "title": "UI/FilterBar",
+      "name": "Wrapping",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--wrapping--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--focus",
+      "title": "UI/FilterBar",
+      "name": "Focus",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--focus--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--focus-add-filter",
+      "title": "UI/FilterBar",
+      "name": "Focus Add Filter",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "light",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--focus-add-filter--light.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--empty",
+      "title": "UI/FilterBar",
+      "name": "Empty",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--empty--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--two-filters",
+      "title": "UI/FilterBar",
+      "name": "Two Filters",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--two-filters--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--wrapping",
+      "title": "UI/FilterBar",
+      "name": "Wrapping",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--wrapping--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--focus",
+      "title": "UI/FilterBar",
+      "name": "Focus",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--focus--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    },
+    {
+      "id": "ui-filterbar--focus-add-filter",
+      "title": "UI/FilterBar",
+      "name": "Focus Add Filter",
+      "importPath": "../../packages/ui/FilterBar.stories.tsx",
+      "theme": "dark",
+      "file": "docs/evidence/ui-pass/visual/w2-controls/ui-filterbar--focus-add-filter--dark.png",
+      "clipped": false,
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-02T14:40:59.215Z"
+}

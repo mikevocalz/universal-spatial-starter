@@ -6,7 +6,7 @@ ATELIER moves through one API, [Kinetrell](https://github.com/mikevocalz/Kinetre
 
 ## Rules
 
-1. **Kinetrell is the only motion API in app code** (master prompt §5, law 6). GSAP and Lenis are reached through `kinetrell/web/*`, Reanimated through `kinetrell/native`. Lint enforces it: `packages/config/eslint/boundaries.mjs` exports `FORBID_MOTION_OUTSIDE_KINETRELL` (applied to `packages/app` and `packages/ui`, `motion-recipes` included: nothing in either imports Reanimated, Legend Motion, GSAP or Lenis), `FORBID_WEB_RENDERING_FROM_NATIVE` (no `gsap`, `@gsap/react`, `lenis` or `framer-motion` in native or shared code) and `FORBID_KINETRELL_WEB_FROM_NATIVE` (no `kinetrell/web/*` in `*.native.*` files).
+1. **Kinetrell is the only motion API in app code**. GSAP and Lenis are reached through `kinetrell/web/*`, Reanimated through `kinetrell/native`. Lint enforces it: `packages/config/eslint/boundaries.mjs` exports `FORBID_MOTION_OUTSIDE_KINETRELL` (applied to `packages/app` and `packages/ui`, `motion-recipes` included: nothing in either imports Reanimated, Legend Motion, GSAP or Lenis), `FORBID_WEB_RENDERING_FROM_NATIVE` (no `gsap`, `@gsap/react`, `lenis` or `framer-motion` in native or shared code) and `FORBID_KINETRELL_WEB_FROM_NATIVE` (no `kinetrell/web/*` in `*.native.*` files).
 2. **Every motion is defined once**, with `defineMotion` and validated with `compileMotion`, in `packages/ui/motion-recipes/grammar.ts` (the recipes) or `kit-grammar.ts` (the `@acme/ui` kit's components). A component never builds a timeline of its own. Measured motions (shared element, bag travel) are factories in the same file: the shape is fixed there, the rectangles arrive at run time.
 3. **No raw numbers in components.** Durations, eases, distances, scales, stagger and scrub come from `kineticMotion` in `packages/theme/tokens.ts` (recipes) and `kitMotion` in `packages/theme/kit-motion.ts` (the kit). `grammar.test.ts` and `kit-grammar.test.ts` fail if a track's duration is not a token (or, for a spring, its rest time).
 4. **`reducedMotion: 'system'` everywhere.** Under the OS setting, decorative motion settles to its end state. The one exception is scroll-linked motion, which rests on its first frame (the page at the top); see [Reduced motion](#reduced-motion).
@@ -48,11 +48,11 @@ All in `packages/ui/motion-recipes/`, exported from `@acme/ui/motion-recipes` (b
 | Image reveal | `imageRevealMotion` | `ImageReveal.native.tsx` | `ImageReveal.web.tsx`: the veil is not in server HTML | `ImageReveal` | "image reveal ends with the veil gone…" |
 | Swatch crossfade, 3D material hook | `swatchCrossfadeMotion`, `materialBlendMotion` | `SwatchCrossfade.native.tsx`, `useMaterialSwap` reads the native playhead | `SwatchCrossfade.web.tsx`, `useMaterialSwap` runs a GSAP timeline over a plain object | `SwatchCrossfade` | "swatch crossfade ends…", "material blend runs mix…", `swatch-layers.test.ts` (3) |
 | Add to bag, travel to the count | `bagTravelMotion(from, to)`, `bagBumpMotion` | `BagTravel.native.tsx` | `BagTravel.web.tsx` | `AddToBagTravel` | "bag token travels centre to centre…", "bag bump…", `store.test.ts` "add to bag: …" (6) |
-| Drawer open and close (web) | `drawerMotion` | platform drawer (W2) | `KineticDrawer.web.tsx`: modal dialog, focus trap, Escape, focus return | `Drawer` | "drawer opens to a full scrim…" |
+| Drawer open and close (web) | `drawerMotion` | platform drawer | `KineticDrawer.web.tsx`: modal dialog, focus trap, Escape, focus return | `Drawer` | "drawer opens to a full scrim…" |
 | Expandable panels (web) | `disclosureMotion` | `@expo/ui` `Collapsible` (platform) | `Collapsible.web.tsx` through `presence.web.ts` | `ExpandablePanels` | "disclosure opens to its content height" |
 | Scroll-driven home hero (web) | `scrollHeroMotion` | none: native scroll stays native | `ScrollHero.web.tsx` in `SmoothScrollArea`; on `/` through `packages/app/screens/ShowcaseScroll.web.tsx` | `ScrollDrivenHero` | "scroll hero rests on its first frame…" |
 
-Each story is also driven in Chromium by `tooling/verify-motion-browser.mjs`, which checks that the recipe plays and lands (full motion) and lands without playing (reduced motion). Results: [docs/evidence/W1/MOTION-A11Y.md](../evidence/W1/MOTION-A11Y.md).
+Each story is also driven in Chromium by `tooling/verify-motion-browser.mjs`, which checks that the recipe plays and lands (full motion) and lands without playing (reduced motion).
 
 ### Using them
 
@@ -125,11 +125,11 @@ In the Timing column, `kit` is `kitMotion`.
 | chart intros | `barIntroMotion`, `donutIntroMotion`, `lineIntroMotion` | Reanimated `withTiming` (native), a `requestAnimationFrame` loop (web) | 700, 800, 900 ms, `cubic.out` |
 | chart selection dot (native) | `selectionDotTransition` | Reanimated `withSpring` 50 / 900 | `kit.spring.selectionDot` |
 
-`tooling/verify-motion-browser.mjs` drives the kit too: the entrance presets start offset and come to rest, a badge status light breathes on GSAP's ticker with no other loop running, the switch thumb slides and stops, and under reduced motion the presets are at rest at once. Run output: [kit-motion-browser-run.txt](../evidence/W1/kit-motion-browser-run.txt) (38 of 38 PASS).
+`tooling/verify-motion-browser.mjs` drives the kit too: the entrance presets start offset and come to rest, a badge status light breathes on GSAP's ticker with no other loop running, the switch thumb slides and stops, and under reduced motion the presets are at rest at once. The last recorded run passed 38 of 38 checks.
 
 Two behaviours changed on purpose, both to follow rule 4: the kit motions take `reducedMotion: 'system'`, so the reticle, the beam frame and the full-motion presets rest at their end under the OS setting (they used to keep moving unless the caller passed a flag), and the presets' authored reduced siblings take `'never'`, since they are the reduced-motion version.
 
-Left as they are: Tailwind `transition-*` classes on hover and press (CSS, not a motion API), `BlurText.web`'s CSS filter transition, the game clock in `packages/app/screens/GameScreen.tsx` (a simulation tick on `requestAnimationFrame`, not an animation), and the render loops of the three.js, Skia WASM and GPU canvases (law 6: they animate their own scenes).
+Left as they are: Tailwind `transition-*` classes on hover and press (CSS, not a motion API), `BlurText.web`'s CSS filter transition, the game clock in `packages/app/screens/GameScreen.tsx` (a simulation tick on `requestAnimationFrame`, not an animation), and the render loops of the three.js, Skia WASM and GPU canvases (they animate their own scenes).
 
 ## Platform runners
 
@@ -150,7 +150,7 @@ Since Kinetrell #31 the native playhead advances linearly. Before, `useMotion` m
 
 The app shell fixes the body (`h-dvh overflow-hidden`), so pages scroll inside an element, and Lenis gets that element as its `wrapper`; `ScrollHero` reads the same element from `SmoothScrollerContext` for ScrollTrigger's `scroller`.
 
-The proof is a browser run, not a unit test: `tooling/verify-motion-browser.mjs` instruments `requestAnimationFrame` before any page script, tags each callback with the loop it belongs to, and records which loop is running when Lenis writes the scroll position and when GSAP writes a transform. On `/` and on the Storybook hero, one loop does all of it. ScrollTrigger also keeps an empty keep-alive loop (`gsap/ScrollTrigger.js:61-62`, `_rafBugFix`) that does no work; the check identifies it and requires it to stay idle. Numbers and the loop origins: [MOTION-A11Y.md](../evidence/W1/MOTION-A11Y.md).
+The proof is a browser run, not a unit test: `tooling/verify-motion-browser.mjs` instruments `requestAnimationFrame` before any page script, tags each callback with the loop it belongs to, and records which loop is running when Lenis writes the scroll position and when GSAP writes a transform. On `/` and on the Storybook hero, one loop does all of it. ScrollTrigger also keeps an empty keep-alive loop (`gsap/ScrollTrigger.js:61-62`, `_rafBugFix`) that does no work; the check identifies it and requires it to stay idle. In the recorded run, all 76 Lenis scroll writes on each page and every GSAP style write ran on GSAP's ticker loop.
 
 What Lenis must not break, and how each is kept:
 
@@ -194,5 +194,5 @@ Lenis options used (`lenis/dist/lenis.d.ts:LenisOptions`, Lenis 1.3.29): `wrappe
 
 ## Not covered here
 
-- Native smoothness (60 fps) for every recipe: NOT VERIFIED. It is measured in the final device pass on one current iPhone and one mid-range Android foldable, per the W1 gate.
+- Native smoothness (60 fps) for every recipe: NOT VERIFIED. It is measured in the final device pass on one current iPhone and one mid-range Android foldable, before release.
 - Kit motion on a device (PressScale's spring, the pane width on the UI thread, the header retract, the Skia beam and chart values): NOT VERIFIED. Typecheck, unit tests and both Expo exports cover the native code; feel is checked in the final device pass.

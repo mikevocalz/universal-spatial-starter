@@ -1,6 +1,6 @@
 'use client';
 /**
- * §7 semantic primitives over Expo HTML Elements — packages/ui/primitives.
+ * Semantic primitives over Expo HTML Elements — packages/ui/primitives.
  * Real semantic HTML on web; RN primitives with correct accessibility roles
  * on native. Pure props→view (the css() shim is the one styling boundary).
  *
@@ -20,7 +20,7 @@ import { css, type CN } from './css';
 import { bodyFace, withBodyFace } from './body-font';
 import {
   FigcaptionBase, AddressBase, DetailsBase, SummaryBase,
-  FieldsetBase, LegendBase, SelectBase,
+  FieldsetBase, LegendBase, SelectBase, OptionBase,
   ButtonBase, InputBase, TextareaBase, LabelBase, FormBase,
   FigureBase, DescriptionListBase, DescriptionTermBase, DescriptionDetailsBase,
   OrderedListBase, TableCaptionBase, SearchBase, OutputBase, VisuallyHiddenBase,
@@ -109,6 +109,7 @@ export const Input = /*#__PURE__*/ css(InputBase, 'Input');
 // A real <textarea> on web; multiline TextInput on native (dom fork).
 export const Textarea = /*#__PURE__*/ css(TextareaBase, 'Textarea');
 export const Select = /*#__PURE__*/ css(SelectBase, 'Select');
+export const Option = OptionBase;
 
 // ---- table -----------------------------------------------------------------
 

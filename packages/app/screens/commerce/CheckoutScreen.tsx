@@ -1,18 +1,22 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useRouter } from 'solito/navigation';
 import { STRIPE_PROVIDER_ID, isWhiteGlove, type CheckoutStep } from '@acme/commerce/storefront/checkout-store';
 import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerce/storefront/types';
-import { ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
+import { Button, ErrorMessage, OptionPicker, TextField, useInstanceStore, useStore } from '@acme/ui';
+import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
-import { bagStore, useBag } from '../../storefront/bag';
+import { bagStore, isCommerceSignedIn, useBag } from '../../storefront/bag';
 import { checkoutStore, useCheckout } from '../../storefront/checkout';
 import { stripePublishableKey } from '../../storefront/commerce-env';
 import { checkoutCopy } from '../../storefront/copy/checkout';
 import { addressProblems, toStoreAddress, type AddressForm } from './address';
-import { Amount, Block, CommercePage, LinesSkeleton, PressAction, StateBlock, SummaryRow, formatDate } from './parts';
+import { Amount, Block, ChangeLink, LineThumbnail, PanelBlock, PressAction, SummaryAside, SummaryRow, amountText, formatDate, materialName } from './parts';
+import { CommercePage, LinesSkeleton, StateBlock } from './surface';
 import { PaymentForm } from './payment-form';
+
+// Signed-in shoppers only; a guest's checkout never loads the Medusa session client.
+const CheckoutSmsOptIn = lazy(() => import('../account/NotificationPreferences'));
 
 /** Medusa's built-in test provider; the server refuses it outside local development (apps/medusa/src/api/system-payment-guard.ts). */
 const SYSTEM_PROVIDER_ID = 'pp_system_default';
@@ -23,6 +27,11 @@ const SYSTEM_PROVIDER_ID = 'pp_system_default';
  * one open step at a time): contact and address, delivery with a white-glove
  * window, a promotion code, payment. Each block sends its choice to Medusa and
  * the summary shows the cart Medusa answers with.
+ *
+ * Layout: each step a rounded
+ * card with one solid action while it is open and a Change link once it is
+ * done; the summary card sits beside the steps from 1024 px and above them on
+ * phones.
  */
 export function CheckoutScreen() {
   const cart = useBag((s) => s.cart);
@@ -52,9 +61,9 @@ export function CheckoutScreen() {
   }
   return (
     <CommercePage title={checkoutCopy.title} wide>
-      <View className="gap-10 lg:flex-row-reverse lg:items-start">
+      <View className="gap-8 lg:flex-row-reverse lg:items-start lg:gap-12">
         <Summary cart={cart} />
-        <View className="gap-8 lg:basis-7/12">
+        <View className="min-w-0 gap-6 lg:flex-1">
           <AddressBlock step={step} cart={cart} />
           <DeliveryBlock step={step} cart={cart} />
           <PromoBlock cart={cart} />
@@ -66,39 +75,58 @@ export function CheckoutScreen() {
   );
 }
 
+/**
+ * Below 1024 px the summary opens on its total, with the lines one tap away,
+ * so the first address field is on the first screen; from 1024 px it sits
+ * beside the steps with every line showing.
+ */
 function Summary({ cart }: { cart: StoreCart }) {
   const c = cart.currency_code;
   const shipped = (cart.shipping_methods ?? []).length > 0;
+  const addressed = cart.shipping_address != null;
+  const view = useInstanceStore(() => ({ open: false }));
+  const open = useStore(view, (s) => s.open);
+  const pieces = (cart.items ?? []).reduce((n, item) => n + item.quantity, 0);
   return (
-    <View className="gap-3 bg-surface-raised p-6 lg:sticky lg:top-6 lg:flex-1">
-      <Block id="checkout-summary" heading={checkoutCopy.summaryHeading}>
-        {(cart.items ?? []).map((item) => (
-          <View key={item.id} className="flex-row items-baseline justify-between gap-4">
-            <Text className="min-w-0 flex-1 font-sans text-base text-text">
-              {item.product_title ?? item.title}
-              {item.variant_title ? `, ${item.variant_title}` : ''} × {item.quantity}
-            </Text>
-            <Amount amount={item.total} currency={c} />
-          </View>
-        ))}
-        <View className="border-t border-border pt-2">
+    <SummaryAside labelledBy="checkout-summary-heading">
+      <Block id="checkout-summary" heading={checkoutCopy.summaryHeading} flush aside={<Amount amount={cart.total} currency={c} className="text-lg font-semibold lg:hidden" />}>
+        <View className="lg:hidden">
+          <ChangeLink label={open ? checkoutCopy.summaryHide : checkoutCopy.summaryShow(pieces)} onPress={() => view.setState({ open: !open })} />
+        </View>
+        <View role="list" className={`gap-3 ${open ? '' : 'hidden lg:flex'}`}>
+          {(cart.items ?? []).map((item) => (
+            <View role="listitem" key={item.id} className="flex-row items-center gap-3">
+              <LineThumbnail handle={item.product_handle} variantTitle={item.variant_title} alt="" size="sm" />
+              <Text className="min-w-0 flex-1 font-sans text-base text-text">
+                {item.product_title ?? item.title}
+                {item.variant_title ? `, ${materialName(item.variant_title)}` : ''} × {item.quantity}
+              </Text>
+              <Amount amount={item.total} currency={c} />
+            </View>
+          ))}
+        </View>
+        <View className={`border-t border-border pt-3 ${open ? '' : 'hidden lg:flex'}`}>
           <SummaryRow label={checkoutCopy.subtotal} amount={cart.item_subtotal} currency={c} />
           {cart.discount_total ? <SummaryRow label={checkoutCopy.discount} amount={cart.discount_total} currency={c} negative /> : null}
-          {shipped ? <SummaryRow label={checkoutCopy.delivery} amount={cart.shipping_total} currency={c} /> : <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.deliveryPending} />}
-          <SummaryRow label={checkoutCopy.tax} amount={cart.tax_total} currency={c} />
-          <View className="border-t border-border pt-2">
-            <SummaryRow label={checkoutCopy.total} amount={cart.total} currency={c} strong />
-          </View>
+          {!shipped ? (
+            <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.deliveryPending} />
+          ) : cart.shipping_total === 0 ? (
+            <SummaryRow label={checkoutCopy.delivery} note={checkoutCopy.free} />
+          ) : (
+            <SummaryRow label={checkoutCopy.delivery} amount={cart.shipping_total} currency={c} />
+          )}
+          {addressed ? <SummaryRow label={checkoutCopy.tax} amount={cart.tax_total} currency={c} /> : <SummaryRow label={checkoutCopy.tax} note={checkoutCopy.taxPending} />}
+        </View>
+        <View className={`border-t border-border pt-3 ${open ? '' : 'hidden lg:flex'}`}>
+          <SummaryRow label={checkoutCopy.total} amount={cart.total} currency={c} strong />
         </View>
       </Block>
-    </View>
+    </SummaryAside>
   );
 }
 
-const EditLink = ({ to }: { to: Exclude<CheckoutStep, 'done'> }) => (
-  <Pressable role="button" onPress={() => checkoutStore.getState().edit(to)} className="min-h-11 justify-center px-1 focus-visible:outline-2 focus-visible:outline-focus">
-    <Text className="font-sans text-base text-text underline">{checkoutCopy.edit}</Text>
-  </Pressable>
+const EditLink = ({ to, heading }: { to: Exclude<CheckoutStep, 'done'>; heading: string }) => (
+  <ChangeLink label={checkoutCopy.edit} accessibilityLabel={`${checkoutCopy.edit}: ${heading}`} onPress={() => checkoutStore.getState().edit(to)} />
 );
 
 /** Each field with its autofill purpose (WCAG 1.3.5): `autoComplete` on web and Android, `textContentType` on iOS. */
@@ -137,11 +165,14 @@ function AddressBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
 
   if (step !== 'address') {
     return (
-      <Block id="checkout-address" heading={checkoutCopy.contactHeading} aside={<EditLink to="address" />}>
-        <Text className="font-sans text-base text-text-muted">
-          {cart.email} · {a?.first_name} {a?.last_name}, {a?.address_1}, {a?.city} {(a?.province ?? '').replace(/^us-/i, '').toUpperCase()} {a?.postal_code}
-        </Text>
-      </Block>
+      <PanelBlock id="checkout-address" heading={checkoutCopy.contactHeading} aside={<EditLink to="address" heading={checkoutCopy.contactHeading} />}>
+        <View className="gap-1">
+          <Text className="font-sans text-base text-text">{cart.email}</Text>
+          <Text className="font-sans text-base text-text-muted">
+            {a?.first_name} {a?.last_name}, {a?.address_1}, {a?.city} {(a?.province ?? '').replace(/^us-/i, '').toUpperCase()} {a?.postal_code}
+          </Text>
+        </View>
+      </PanelBlock>
     );
   }
   const submit = async () => {
@@ -152,7 +183,7 @@ function AddressBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
     await checkoutStore.getState().submitAddress(values.email, toStoreAddress(values));
   };
   return (
-    <Block id="checkout-address" heading={checkoutCopy.contactHeading} body={checkoutCopy.contactBody}>
+    <PanelBlock id="checkout-address" heading={checkoutCopy.contactHeading} body={checkoutCopy.contactBody}>
       <View className="gap-5">
         {FIELDS.map((f) => (
           <TextField
@@ -176,9 +207,9 @@ function AddressBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
           />
         ))}
         <Text className="font-sans text-sm text-text-muted">{checkoutCopy.usOnly}</Text>
-        <PressAction label={checkoutCopy.continueToDelivery} busy={busy} onPress={() => void submit()} />
+        <Button title={checkoutCopy.continueToDelivery} size="lg" fullWidth loading={busy} onPress={() => void submit()} />
       </View>
-    </Block>
+    </PanelBlock>
   );
 }
 
@@ -190,54 +221,43 @@ function DeliveryBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) 
   const chosenId = cart.shipping_methods?.[0]?.shipping_option_id ?? null;
   const chosen = options.find((o) => o.id === chosenId) ?? null;
 
-  if (step === 'address') return <Block id="checkout-delivery" heading={checkoutCopy.deliveryHeading} body={checkoutCopy.deliveryBody} />;
+  if (step === 'address') return <PanelBlock id="checkout-delivery" heading={checkoutCopy.deliveryHeading} body={checkoutCopy.deliveryBody} />;
   if (step === 'payment') {
     return (
-      <Block id="checkout-delivery" heading={checkoutCopy.deliveryHeading} aside={<EditLink to="delivery" />}>
+      <PanelBlock id="checkout-delivery" heading={checkoutCopy.deliveryHeading} aside={<EditLink to="delivery" heading={checkoutCopy.deliveryHeading} />}>
         <Text className="font-sans text-base text-text-muted">
           {chosen?.name}
           {hold ? ` · ${checkoutCopy.slotHeld(`${formatDate(`${hold.date}T12:00:00Z`, true)}, ${hold.window}`)}` : ''}
         </Text>
-      </Block>
+      </PanelBlock>
     );
   }
   return (
-    <Block id="checkout-delivery" heading={checkoutCopy.deliveryHeading} body={checkoutCopy.deliveryBody}>
+    <PanelBlock id="checkout-delivery" heading={checkoutCopy.deliveryHeading} body={checkoutCopy.deliveryBody}>
       {options.length === 0 ? <Text className="font-sans text-base text-text">{checkoutCopy.noOptions}</Text> : null}
-      <View role="radiogroup" aria-label={checkoutCopy.deliveryHeading} className="border-t border-border">
-        {options.map((option) => (
-          <OptionRow
-            key={option.id}
-            option={option}
-            currency={cart.currency_code}
-            selected={option.id === chosenId}
-            disabled={busy || (isWhiteGlove(option) && slots?.available === false)}
-            onPress={() => void checkoutStore.getState().chooseShipping(option.id)}
-          />
-        ))}
-      </View>
+      {options.length > 0 ? (
+        <OptionPicker
+          label={checkoutCopy.deliveryOptionsLabel}
+          layout="list"
+          value={chosenId ?? undefined}
+          disabled={busy}
+          onValueChange={(id) => void checkoutStore.getState().chooseShipping(id)}
+          options={options.map((option: StoreShippingOption) => ({
+            value: option.id,
+            label: option.name,
+            description: (option.type as { description?: string } | undefined)?.description,
+            detail: option.amount === 0 ? checkoutCopy.free : amountText(option.amount, cart.currency_code),
+            disabled: isWhiteGlove(option) && slots?.available === false,
+          }))}
+        />
+      ) : null}
       {slots && !slots.available ? <Text className="font-sans text-base text-text-muted">{checkoutCopy.whiteGloveUnavailable(slots.reason)}</Text> : null}
       {isWhiteGlove(chosen) && slots?.available ? <SlotPicker slots={slots.slots} minutes={slots.zone.hold_minutes} heldId={hold?.slot_id ?? slots.hold?.slot_id ?? null} /> : null}
-    </Block>
-  );
-}
-
-function OptionRow({ option, currency, selected, disabled, onPress }: { option: StoreShippingOption; currency: string; selected: boolean; disabled: boolean; onPress: () => void }) {
-  const description = (option.type as { description?: string } | undefined)?.description;
-  return (
-    <Pressable
-      role="radio"
-      aria-checked={selected}
-      aria-disabled={disabled}
-      onPress={disabled ? undefined : onPress}
-      className={`min-h-14 gap-1 border-b px-1 py-3 focus-visible:outline-2 focus-visible:outline-focus ${selected ? 'border-b-2 border-accent-ink' : 'border-border'} ${disabled ? 'opacity-60' : ''}`}
-    >
-      <View className="flex-row items-baseline justify-between gap-4">
-        <Text className={`font-sans text-base text-text ${selected ? 'font-semibold' : ''}`}>{option.name}</Text>
-        {option.amount === 0 ? <Text className="font-sans text-base text-text">{checkoutCopy.free}</Text> : <Amount amount={option.amount} currency={currency} />}
-      </View>
-      {description ? <Text className="font-sans text-sm text-text-muted">{description}</Text> : null}
-    </Pressable>
+      {/* Back here through Change, the method Medusa already holds needs a way on: picking the chosen option again does nothing. */}
+      {chosen && !(isWhiteGlove(chosen) && !hold) ? (
+        <Button title={checkoutCopy.continueToPayment} size="lg" fullWidth loading={busy} onPress={() => void checkoutStore.getState().chooseShipping(chosen.id)} />
+      ) : null}
+    </PanelBlock>
   );
 }
 
@@ -245,42 +265,38 @@ function SlotPicker({ slots, minutes, heldId }: { slots: readonly DeliverySlot[]
   const busy = useCheckout((s) => s.busy);
   const days = [...new Set(slots.map((s) => s.date))].slice(0, 10);
   return (
-    <View className="gap-3">
-      <Text className="font-display text-lg font-semibold text-text">{checkoutCopy.whiteGloveSlotsHeading}</Text>
-      <Text className="font-sans text-base text-text-muted">{checkoutCopy.whiteGloveSlotsBody(minutes)}</Text>
-      {days.map((date) => (
-        <View key={date} role="radiogroup" aria-label={formatDate(`${date}T12:00:00Z`, true)} className="gap-2">
-          <Text className="font-sans text-sm font-semibold text-text">{new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })}</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {slots
-              .filter((s) => s.date === date)
-              .map((slot) => {
-                const full = slot.remaining <= 0;
-                const held = slot.id === heldId;
-                return (
-                  <Pressable
-                    key={slot.id}
-                    role="radio"
-                    aria-checked={held}
-                    aria-disabled={full || busy}
-                    onPress={full || busy ? undefined : () => void checkoutStore.getState().holdSlot(slot.id)}
-                    className={`min-h-12 min-w-28 justify-center border px-3 py-2 focus-visible:outline-2 focus-visible:outline-focus ${held ? 'border-2 border-accent-ink' : 'border-border'} ${full ? 'opacity-50' : ''}`}
-                  >
-                    <Text className={`font-sans text-base text-text ${held ? 'font-semibold' : ''}`}>{slot.window.label}</Text>
-                    <Text className="font-sans text-sm text-text-muted">{full ? checkoutCopy.slotFull : checkoutCopy.slotRemaining(slot.remaining)}</Text>
-                  </Pressable>
-                );
-              })}
-          </View>
-        </View>
-      ))}
+    <View className="gap-5 border-t border-border pt-5">
+      <View className="gap-1">
+        <Text className="font-display text-lg font-semibold text-text">{checkoutCopy.whiteGloveSlotsHeading}</Text>
+        <Text className="font-sans text-base text-text-muted">{checkoutCopy.whiteGloveSlotsBody(minutes)}</Text>
+      </View>
+      {days.map((date) => {
+        const day = slots.filter((s) => s.date === date);
+        return (
+          <OptionPicker
+            key={date}
+            label={new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+            layout="cards"
+            value={day.some((slot) => slot.id === heldId) ? (heldId ?? undefined) : undefined}
+            disabled={busy}
+            onValueChange={(id) => void checkoutStore.getState().holdSlot(id)}
+            options={day.map((slot) => ({
+              value: slot.id,
+              label: slot.window.label,
+              detail: slot.remaining <= 0 ? checkoutCopy.slotFull : checkoutCopy.slotRemaining(slot.remaining),
+              disabled: slot.remaining <= 0,
+            }))}
+          />
+        );
+      })}
     </View>
   );
 }
 
 function PromoBlock({ cart }: { cart: StoreCart }) {
-  const form = useInstanceStore(() => ({ code: '' }));
+  const form = useInstanceStore(() => ({ code: '', open: false }));
   const code = useStore(form, (s) => s.code);
+  const open = useStore(form, (s) => s.open);
   const busy = useBag((s) => s.busy);
   const error = useBag((s) => s.error);
   const applied = (cart.promotions ?? []).filter((p) => p.code && !p.is_automatic);
@@ -295,15 +311,19 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
     }
   };
   return (
-    <Block id="checkout-promo" heading={checkoutCopy.promoHeading}>
+    <PanelBlock id="checkout-promo" heading={checkoutCopy.promoHeading}>
       {applied.map((p) => (
         <View key={p.id} className="flex-row items-center justify-between gap-4">
           <Text className="font-sans text-base text-text">{checkoutCopy.promoApplied(p.code!)}</Text>
-          <Pressable role="button" onPress={() => void bagStore.getState().removePromotion(p.code!).then((ok) => ok && refreshPayment())} className="min-h-11 justify-center px-1 focus-visible:outline-2 focus-visible:outline-focus">
-            <Text className="font-sans text-base text-text underline">{checkoutCopy.promoRemove(p.code!)}</Text>
-          </Pressable>
+          <ChangeLink label={checkoutCopy.promoRemove(p.code!)} onPress={() => void bagStore.getState().removePromotion(p.code!).then((ok) => ok && refreshPayment())} />
         </View>
       ))}
+      {applied.length === 0 ? (
+        <View>
+          <ChangeLink label={open ? checkoutCopy.promoClose : checkoutCopy.promoOpen} onPress={() => form.setState({ open: !open })} />
+        </View>
+      ) : null}
+      {open ? (
       <View className="gap-3 md:flex-row md:items-end">
         <View className="md:flex-1">
           <TextField
@@ -317,10 +337,11 @@ function PromoBlock({ cart }: { cart: StoreCart }) {
             onSubmitEditing={() => void apply()}
           />
         </View>
-        <PressAction label={checkoutCopy.promoApply} look="secondary" busy={busy} disabled={code.trim() === ''} onPress={() => void apply()} />
+        <Button title={checkoutCopy.promoApply} variant="outline" size="lg" loading={busy} disabled={code.trim() === ''} onPress={() => void apply()} />
       </View>
+      ) : null}
       <ErrorMessage message={error?.kind === 'refused' && code ? error.message : undefined} />
-    </Block>
+    </PanelBlock>
   );
 }
 
@@ -348,9 +369,14 @@ function PaymentBlock({ step }: { step: CheckoutStep }) {
     if (open && stripe && payment?.providerId !== STRIPE_PROVIDER_ID) void checkoutStore.getState().startPayment(STRIPE_PROVIDER_ID);
   }, [open, stripe, payment?.providerId]);
 
-  if (!open) return <Block id="checkout-payment" heading={checkoutCopy.paymentHeading} />;
+  if (!open) return <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} />;
   return (
-    <Block id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe ? checkoutCopy.paymentBody : undefined}>
+    <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe ? checkoutCopy.paymentBody : undefined}>
+      {isCommerceSignedIn() ? (
+        <Suspense fallback={null}>
+          <CheckoutSmsOptIn />
+        </Suspense>
+      ) : null}
       {paid ? (
         // Stripe has the payment; only placing the order is left to retry.
         <View className="gap-3">
@@ -385,7 +411,7 @@ function PaymentBlock({ step }: { step: CheckoutStep }) {
       ) : (
         <Text className="font-sans text-base text-text">{checkoutCopy.noPayment}</Text>
       )}
-    </Block>
+    </PanelBlock>
   );
 }
 

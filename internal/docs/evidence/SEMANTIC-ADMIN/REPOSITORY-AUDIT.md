@@ -1,0 +1,7 @@
+# Semantic UI repository audit
+
+The source AST scanner covers tracked JS/TS/JSX/TSX under apps and packages, not dependencies, generated code or vendor assets. The strict gate is now enabled in CI: `pnpm verify:semantic-ui --strict`. The run at 0182876e39b5d07ac6de266a52041edf9fe211c6 reported 1,622 checked files and zero unauthorized raw intrinsic elements. That run failed separately on import-boundary lint; the source import fixes are in 2f355a1bcf2b0833777f09174732c7c8ecbaa3ee. Recheck the current head before merge.
+
+The HTML platform boundary is packages/ui/html; framework-owned document roots have a narrow allowance. The universal and browser-host DataTables share data-table-core.tsx. The existing TanStack Form uses shared form-bindings.ts; Payload document adapters use Payload's own state and validation with the UI form controls. The ordinary Pages list uses the shared DataTable with Payload's server-authorized rendered cells and headers, and retains built-in query controls, lock-aware selection, bulk actions and pagination. Grouped, hierarchy, drawer, orderable and other specialized views use the original Payload presentation. Native graphics are excluded from browser host entry points.
+
+A zero-intrinsic source audit is not a complete migration of all vendor-rendered views. Real admin browser verification, additional collection/field migrations, the Enriched HTML dependency/native patch and editor bindings, persistent upload integration, and full latest-head CI remain required. No deployment is represented by this evidence.

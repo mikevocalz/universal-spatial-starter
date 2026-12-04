@@ -1,6 +1,6 @@
 'use client';
 /**
- * PLATFORM FORK — justification (§7): these tags have no react-native-web
+ * PLATFORM FORK. These tags have no react-native-web
  * mapping (figcaption, address, details, summary, fieldset, legend, select)
  * or the RNW rendering is not the real element (pressable → div). The web
  * build emits the real DOM elements directly — native controls on web.
@@ -51,6 +51,7 @@ export const FigcaptionBase = dom('figcaption');
 export const AddressBase = dom('address');
 export const DetailsBase = dom<P & { open?: boolean }>('details');
 export const SummaryBase = dom('summary');
+export const OptionBase = dom<P & { value: string; disabled?: boolean; hidden?: boolean }>('option');
 export const FieldsetBase = dom<P & { disabled?: boolean; id?: string; 'aria-describedby'?: string }>('fieldset');
 export const LegendBase = dom<P & { id?: string }>('legend');
 export const SelectBase = (
@@ -104,6 +105,10 @@ export interface PressBaseProps extends P {
   'aria-hidden'?: boolean;
   'aria-busy'?: boolean;
   'aria-describedby'?: string;
+  /** A toggle button's state. Without it, `accessibilityState.selected` on a plain button sets it. */
+  'aria-pressed'?: boolean;
+  /** Marks today in a date grid, the current page in a list of links. */
+  'aria-current'?: 'date' | 'page' | 'step' | boolean;
   /** Web only. `submit` makes the button submit its form; the default stays `button`. */
   type?: 'button' | 'submit' | 'reset';
   id?: string;
@@ -127,6 +132,8 @@ export const ButtonBase = ({
     disabled={props.disabled ?? accessibilityState?.disabled}
     aria-label={props['aria-label'] ?? accessibilityLabel}
     aria-description={accessibilityHint}
+    // React Native announces a selected plain button; on web that is a toggle button's aria-pressed.
+    aria-pressed={!role || role === 'button' ? accessibilityState?.selected : undefined}
     {...toDom(`inline-flex flex-col ${className ?? ''}`, style)}
     {...props}
   />
@@ -206,14 +213,17 @@ const TEXT_CONTENT_AUTO_COMPLETE: Record<string, string> = {
 export const InputBase = ({
   ref, onChangeText, onSubmitEditing, editable, secureTextEntry, returnKeyType,
   keyboardType, textContentType, autoCorrect, autoCapitalize,
-  placeholderTextColor: _ptc, numberOfLines: _n, role: _role, className, style, ...props
+  placeholderTextColor: _ptc, numberOfLines: _n, role, className, style, ...props
 }: InputBaseProps) => {
   const el = React.useRef<HTMLInputElement>(null);
+  // A native `role="searchbox"` becomes `type="search"`, whose implicit role is
+  // searchbox; every other role is left to the input type.
+  const type = secureTextEntry ? 'password' : role === 'searchbox' ? 'search' : keyboardType === 'email-address' ? 'email' : 'text';
   React.useImperativeHandle(ref, () => ({ focus: () => el.current?.focus() }), []);
   return (
   <input
     ref={el}
-    type={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'email' : 'text'}
+    type={type}
     readOnly={editable === false}
     enterKeyHint={returnKeyType ? ENTER_KEY_HINT[returnKeyType] : undefined}
     inputMode={keyboardType ? KEYBOARD_INPUT_MODE[keyboardType] : undefined}
@@ -263,7 +273,7 @@ export const FormBase = ({ className, ...props }: FormBaseProps) => (
 );
 
 
-// ---- structure the RNW mapping lacks (04-components.md §4, H1-H6) ----------
+// ---- structure the RNW mapping lacks (H1-H6) -----------------------------
 // Real elements, seeded as flex columns like the RN views around them, so the
 // kit's flex classes keep working on them.
 

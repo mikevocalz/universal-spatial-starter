@@ -1,6 +1,5 @@
-// Auth configuration read from the environment (ported from NYC-MON
-// packages/payload/src/auth/env.ts without the SMS, Amazon, device and
-// allowlist settings, which ATELIER leaves behind under law 11).
+// Auth configuration read from the environment. There are no SMS, Amazon,
+// device or allowlist settings: ATELIER does not offer those sign-in paths.
 // Nothing here logs or returns a secret value.
 import { clean, type Env } from '../env.ts';
 

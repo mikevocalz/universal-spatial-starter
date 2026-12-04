@@ -11,7 +11,7 @@ The boundary with Stripe, Better Auth and Medusa is in [ADR 0015](../../docs/adr
 
 ## Rules
 
-- The client never sends a price. Lines are `{ variantId, quantity }`; every amount comes back from the backend as integer minor units with a currency. Medusa answers major units (`1250` for $1,250.00, `docs/evidence/P3-0/AUDIT.md` F2), and the adapter converts them.
+- The client never sends a price. Lines are `{ variantId, quantity }`; every amount comes back from the backend as integer minor units with a currency. Medusa answers major units (`1250` for $1,250.00), and the adapter converts them.
 - Errors are `CommerceError` with a `code`: `unconfigured`, `not_found`, `invalid_input`, `out_of_stock`, `conflict`, `not_ready`, `payment_failed`, `unsupported`, `unauthorized`, `network` or `backend`. Medusa's own message is kept in the error for a 400 or 409 answer (what was wrong with the request, such as stock or a completed cart), for the app to log; show the user a message chosen by `code`. Every other status gets a fixed message.
 - Nothing on the client marks an order paid. After the Payment Element or PaymentSheet reports that Stripe accepted the attempt, call `pollOrderStatus(provider, cartId)` and show what it answers. `timedOut: true` means "we are still confirming", not a failure.
 
@@ -28,12 +28,12 @@ const commerce = createCommerce(
     MEDUSA_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
     MEDUSA_REGION_ID: process.env.NEXT_PUBLIC_MEDUSA_REGION_ID,
   }),
-  // getAuthToken: async () => { const t = await commerceSession.token(); return t.ok ? t.data : null; },  // from M2 (#67)
+  // getAuthToken: async () => { const t = await commerceSession.token(); return t.ok ? t.data : null; },  // see below
   { onError: (domain, error, context) => report(domain, error, context) },
 );
 ```
 
-`getAuthToken` returns the signed-in shopper's Medusa customer token, or `null` for a guest. That token comes from M2's exchange ([#67](https://github.com/mikevocalz/universal-spatial-starter/pull/67)): `createCommerceSession(...).token()` in `packages/auth` trades the Better Auth JWT for a Medusa token at `POST /store/identity/session`. Never pass the Better Auth JWT itself: Medusa does not accept it as a bearer token. Without `getAuthToken`, every cart is a guest cart. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
+`getAuthToken` returns the signed-in shopper's Medusa customer token, or `null` for a guest. That token comes from the session exchange ([#67](https://github.com/mikevocalz/universal-spatial-starter/pull/67)): `createCommerceSession(...).token()` in `packages/auth` trades the Better Auth JWT for a Medusa token at `POST /store/identity/session`. Never pass the Better Auth JWT itself: Medusa does not accept it as a bearer token. Without `getAuthToken`, every cart is a guest cart. `onError` is called only for `backend` and `network` failures, with `{ method, code }`; it never receives a cart, address, email or client secret.
 
 ### New environment variables
 
@@ -61,7 +61,7 @@ Every name below is in the three root templates (`.env.example`, `.env.staging.e
 
 ## White-glove delivery
 
-A parcel order needs no slot. A white-glove order does: `apps/medusa` (M4, `docs/evidence/M4/DECISIONS.md` decisions 1 to 4) refuses to complete a cart whose shipping method is the white-glove option without a live slot hold, and offers that option only in its New York City zone. Checkout does this in order:
+A parcel order needs no slot. A white-glove order does: `apps/medusa` refuses to complete a cart whose shipping method is the white-glove option without a live slot hold (`src/workflows/hooks/white-glove-guard.ts`), and offers that option only in its New York City zone. Checkout does this in order:
 
 1. `startCheckout` with the white-glove option, which sets the address and the shipping method.
 2. `getDeliverySlots(cartId)`. Outside the zone it answers `available: false` with a reason to show before payment. Inside it lists slots (a window on a date, with places left) and any hold the cart already has.

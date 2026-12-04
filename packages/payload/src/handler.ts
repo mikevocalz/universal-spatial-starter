@@ -1,16 +1,15 @@
 // The request handler a host mounts at `/payload-api/*` (apps/web
 // app/payload-api/[...slug]/route.ts and apps/admin-vite
-// src/routes/_payload/payload-api.$.ts, docs/evidence/W4/DECISIONS.md C1).
+// src/routes/_payload/payload-api.$.ts, docs/AUTH-CONTRACT.md).
 // Lives here, not in the app, so `payload` and the config resolve from this
 // package's dependencies and every host shares one implementation.
 //
 // `handleEndpoints` without a `path` reads the request pathname and matches it
 // against `config.routes.api` ('/payload-api'), so the prefix stays a property
 // of the config. Better Auth arrives through the same call: the
-// payload-better-auth plugin mounts its handler as Payload endpoints. Ported
-// from NYC-MON apps/admin-vite/src/routes/_payload/payload-api.$.ts, which
-// explains why the adapter's `handleAPIRoute` is not used (it re-adds a
-// hard-coded `/api` prefix).
+// payload-better-auth plugin mounts its handler as Payload endpoints. The
+// adapter's `handleAPIRoute` is not used because it re-adds a hard-coded
+// `/api` prefix.
 
 const PRIVATE_HEADERS: Readonly<Record<string, string>> = {
   // A 200 GET with no Cache-Control is heuristically cacheable, and a cached
@@ -51,6 +50,15 @@ function privateJson(body: unknown, status: number): Response {
  */
 export async function handlePayloadRequest(request: Request): Promise<Response> {
   try {
+    const pathname = new URL(request.url).pathname;
+    // Signed provider webhooks and bearer-authenticated internal scheduler calls
+    // must see the untouched Request before Payload's CSRF/body middleware.
+    if (pathname === '/payload-api/square/webhook' || pathname === '/payload-api/square/refresh-due' ||
+      pathname === '/payload-api/square/health' || pathname === '/payload-api/square/access-token' ||
+      pathname === '/payload-api/square/device-token') {
+      const { handleSquareHostRequest } = await import('./square-host/host.ts');
+      return await handleSquareHostRequest(request);
+    }
     const [{ handleEndpoints }, { default: config }, { AUTH_BASE_PATH, NATIVE_APP_ORIGIN, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS }] = await Promise.all([
       import('payload'),
       import('./payload.config.ts'),
@@ -65,6 +73,7 @@ export async function handlePayloadRequest(request: Request): Promise<Response> 
     // Payload's own headers (Set-Cookie, Access-Control-*) are copied first.
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(PRIVATE_HEADERS)) headers.set(name, value);
+    if (pathname.startsWith('/payload-api/auth/square/')) headers.set('Referrer-Policy', 'no-referrer');
     return new Response(response.body, { headers, status: response.status, statusText: response.statusText });
   } catch (error) {
     // Config, env or adapter failures still answer privately, never cached.

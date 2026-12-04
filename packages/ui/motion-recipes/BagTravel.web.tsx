@@ -1,4 +1,5 @@
 'use client';
+import { View as DomView } from '../html/elements.web';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { compileMotion } from 'kinetrell/core';
 import { GsapMotionProvider, Motion, useBrowserReducedMotion } from 'kinetrell/web/react';
@@ -8,6 +9,7 @@ import { bagTravelMotion, compiledBagBump } from './grammar.ts';
 import type { WebTimeline } from './in-view.web.ts';
 import { motionRecipes, motionRecipesStore, type Flight } from './store.ts';
 import type { AddToBagOriginProps, BagCountAnchorProps } from './BagTravel.types.ts';
+import { STATUS_DOT_SHAPE } from '../StatusDot';
 
 const rectOf = (node: Element | null): Rect | null => {
   if (!node) return null;
@@ -19,9 +21,9 @@ export function AddToBagOrigin({ id, className, children }: AddToBagOriginProps)
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => motionRecipes.registerBagOrigin(id, async () => rectOf(ref.current)), [id]);
   return (
-    <div ref={ref} className={className}>
+    <DomView ref={ref} className={className}>
       {children}
-    </div>
+    </DomView>
   );
 }
 
@@ -46,11 +48,11 @@ export function BagCountAnchor({ className, children }: BagCountAnchorProps) {
   }, []);
 
   return (
-    <div ref={ref} className={className}>
+    <DomView ref={ref} className={className}>
       <GsapMotionProvider motion={compiledBagBump} autoplay={false} reducedMotion="system" onTimeline={onTimeline}>
         <Motion.div target="count">{children}</Motion.div>
       </GsapMotionProvider>
-    </div>
+    </DomView>
   );
 }
 
@@ -69,7 +71,7 @@ function FlightToken({ flight }: { flight: Flight }) {
   return (
     <GsapMotionProvider motion={motion} reducedMotion="system" onTimeline={onTimeline}>
       <Motion.div target="token" className="absolute left-0 top-0">
-        <div className="absolute -left-2 -top-2 size-4 rounded-full bg-accent" />
+        <DomView className={`absolute -left-2 -top-2 size-4 ${STATUS_DOT_SHAPE} bg-accent`} />
       </Motion.div>
     </GsapMotionProvider>
   );
@@ -79,10 +81,10 @@ function FlightToken({ flight }: { flight: Flight }) {
 export function BagTravelLayer() {
   const flights = useStore(motionRecipesStore, (s) => s.flights);
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-(--z-toast)">
+    <DomView aria-hidden className="pointer-events-none fixed inset-0 z-(--z-toast)">
       {flights.map((flight) => (
         <FlightToken key={flight.id} flight={flight} />
       ))}
-    </div>
+    </DomView>
   );
 }

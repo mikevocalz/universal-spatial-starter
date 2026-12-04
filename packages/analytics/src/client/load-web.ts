@@ -42,7 +42,7 @@ export function loadWebEngine(config: Configured, warn: (message: string) => voi
     rageclick: false,
     capture_dead_clicks: false,
     capture_heatmaps: false,
-    // Sentry owns errors and performance (docs/adr/0013).
+    // Sentry owns errors and performance (docs/adr/0019).
     capture_exceptions: false,
     capture_performance: false,
     // Replay starts and stops through setReplay, so sensitive routes never record.

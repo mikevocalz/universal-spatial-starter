@@ -7,13 +7,20 @@ import type { VoiceRecorderProps } from './VoiceRecorder.types.ts';
 
 const panel = /*#__PURE__*/ tv({
   slots: {
-    root: 'w-full border-2 border-ink-800 bg-ink-900',
+    root: 'w-full overflow-hidden rounded-media',
     keyline: 'h-1 w-full',
     body: 'items-center gap-2 p-6',
-    title: 'font-display text-base text-ink-50',
-    note: 'text-center text-sm text-silver-300 md:text-base',
+    title: 'font-display text-base',
+    note: 'text-center text-sm md:text-base',
   },
-  variants: { tone: toneVariants((c) => ({ keyline: c.face })) },
+  variants: {
+    neon: {
+      false: { root: 'border border-border bg-surface-raised', title: 'text-text', note: 'text-text-muted' },
+      true: { root: 'border-2 border-ink-800 bg-ink-900', title: 'text-ink-50', note: 'text-silver-300' },
+    },
+    tone: toneVariants((c) => ({ keyline: c.face })),
+  },
+  defaultVariants: { neon: false },
 });
 
 /**
@@ -25,13 +32,14 @@ const panel = /*#__PURE__*/ tv({
  * button with no explanation is worse than an absent feature.
  */
 export function VoiceRecorder({ tone, preset, className }: VoiceRecorderProps) {
+  const neon = tone != null || preset != null;
   const t = resolveControlTone(tone, preset);
-  const s = panel({ tone: t });
+  const s = panel({ neon, tone: neon ? t : undefined });
   return (
     <View className={s.root({ className })}>
-      <View aria-hidden className={s.keyline()} />
+      {neon ? <View aria-hidden className={s.keyline()} /> : null}
       <View className={s.body()}>
-        <Mic size={24} className={TONE_CLASSES[t].text} />
+        <Mic size={24} className={neon ? TONE_CLASSES[t].text : 'text-text-muted'} />
         <Text className={s.title()}>Record in the app</Text>
         <Text className={s.note()}>Voice notes can be recorded in the mobile app.</Text>
       </View>

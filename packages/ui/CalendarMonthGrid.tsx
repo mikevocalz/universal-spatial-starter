@@ -1,0 +1,67 @@
+'use client';
+import { View, Text, Pressable } from './tw';
+import { IconButton } from './IconButton';
+import { ChevronLeft, ChevronRight } from './icons';
+import { useInstanceStore, useStore } from './use-instance-store';
+import { calendarDateToLocalDate, calendarMonthMatrix, calendarMonthTitle, isCalendarDayAllowed, localCalendarDate, startOfCalendarMonth, stepCalendarMonth, WEEKDAY_INITIALS } from './calendar-date';
+import { calendarBounds, type CalendarDatePickerProps } from './CalendarDatePicker.types';
+import { FOCUS_RING } from './control-look';
+
+/**
+ * A day cell: a 44px target on the control radius with a 1px edge on every
+ * state, so selecting or reaching today never shifts the grid. Selected is
+ * the accent (selection) fill; today is a `border-strong` ring.
+ */
+function dayCell(selected: boolean, today: boolean, enabled: boolean): { face: string; label: string } {
+  const base = `min-h-11 items-center justify-center rounded-control border transition-colors duration-fast motion-reduce:transition-none ${FOCUS_RING}`;
+  if (selected) return { face: `${base} border-accent bg-accent hover:bg-accent-pressed`, label: 'font-semibold text-on-accent' };
+  const edge = today ? 'border-border-strong' : 'border-transparent';
+  return { face: `${base} ${edge} ${enabled ? 'hover:bg-surface-sunken' : 'cursor-not-allowed opacity-40'}`, label: '' };
+}
+
+/** The shared/web fallback is based on Moyo Learn's existing MiniCalendar.
+ * Native iOS and Android resolve their platform forks instead.
+ */
+export function CalendarMonthGrid({ value, onChange, label = 'Choose date', today = localCalendarDate(new Date()), className, disabled, ...bounds }: CalendarDatePickerProps) {
+  const { min: minimumDate, max: maximumDate } = calendarBounds(bounds);
+  const store = useInstanceStore(() => ({ month: startOfCalendarMonth(value), forValue: value }));
+  const navigation = useStore(store);
+  const month = navigation.forValue === value ? navigation.month : startOfCalendarMonth(value);
+  const go = (delta: number) => store.setState({ month: stepCalendarMonth(month, delta), forValue: value });
+  const previous = stepCalendarMonth(month, -1);
+  const next = stepCalendarMonth(month, 1);
+  const previousEnabled = !minimumDate || previous.slice(0, 7) >= minimumDate.slice(0, 7);
+  const nextEnabled = !maximumDate || next.slice(0, 7) <= maximumDate.slice(0, 7);
+
+  return (
+    <View role="group" aria-label={label} className={'gap-2 rounded-surface border border-border bg-surface-raised p-3 ' + (className ?? '')}>
+      <Text className="text-sm font-medium text-text">{label}</Text>
+      <View className="flex-row items-center justify-between">
+        <IconButton variant="ghost" size="sm" aria-label="Previous month" icon={<ChevronLeft className="text-text-muted" />} disabled={disabled || !previousEnabled} onPress={() => go(-1)} />
+        <Text className="font-display text-sm text-text">{calendarMonthTitle(month)}</Text>
+        <IconButton variant="ghost" size="sm" aria-label="Next month" icon={<ChevronRight className="text-text-muted" />} disabled={disabled || !nextEnabled} onPress={() => go(1)} />
+      </View>
+      <View role="grid">
+        <View role="row" className="flex-row">
+          {WEEKDAY_INITIALS.map((day, index) => <View key={index} role="columnheader" className="flex-1 items-center py-1"><Text className="text-xs text-text-muted">{day}</Text></View>)}
+        </View>
+        {calendarMonthMatrix(month).map((week) => (
+          <View key={week[0]!.date} role="row" className="flex-row">
+            {week.map(({ date, inMonth }) => {
+              const selected = date === value;
+              const enabled = !disabled && isCalendarDayAllowed(date, minimumDate, maximumDate);
+              const cell = dayCell(selected, date === today, enabled);
+              return (
+                <View key={date} role="cell" className="flex-1">
+                  <Pressable role="button" accessibilityLabel={calendarDateToLocalDate(date).toDateString()} accessibilityState={{ selected, disabled: !enabled }} aria-current={date === today ? 'date' : undefined} disabled={!enabled} onPress={() => { if (enabled && date !== value) onChange(date); }} className={cell.face}>
+                    <Text className={'text-sm ' + (cell.label || (inMonth ? 'text-text' : 'text-text-muted'))}>{Number(date.slice(-2))}</Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}

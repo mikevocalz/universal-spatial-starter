@@ -98,7 +98,8 @@
       "inputs": [
         "$TURBO_DEFAULTS$",
         "../../.env*",
-        "../../packages/payload/**"
+        "../../packages/payload/**",
+        "../../packages/ui/**"
       ],
       "outputs": [
         ".vercel/output/**"
@@ -110,7 +111,8 @@
       ],
       "inputs": [
         "$TURBO_DEFAULTS$",
-        ".env*"
+        ".env*",
+        "../../packages/ui/**"
       ],
       "outputs": [
         ".medusa/server/**",

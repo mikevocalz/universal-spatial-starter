@@ -199,7 +199,7 @@ describe('selection', () => {
     assert.equal(store.getState().selectedId, null);
   });
 
-  it('survives the fold: column stepping and resizing never clear it (doc 37 §3.2)', () => {
+  it('survives the fold: column stepping and resizing never clear it', () => {
     const store = createAdaptivePanesStore();
     store.getState().select('report-1');
 

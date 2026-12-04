@@ -7,16 +7,21 @@ import { Link } from 'solito/link';
 import { mappingsForVariant, slotTexturesForVariant } from '@acme/commerce/storefront/spatial';
 import { imageByKey } from '@acme/assets/images';
 import { atelier, semantic } from '@acme/theme';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { Button } from '@acme/ui/Button';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { SceneFrame } from '@acme/ui/layout/SceneFrame';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { SemanticSelect } from '@acme/ui/SemanticSelect';
 import { Photo } from '@acme/ui/Photo';
 import type { ThreeBackend } from '@acme/ui/three';
 import { ConfiguratorCanvas } from './ConfiguratorCanvas';
-import { H1, H2, Main, P, Pressable, ScrollView, Section, Text, View } from '@acme/ui/tw';
+import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
+import { ScrollView } from '@acme/ui/scroll-view';
 import { ModelStage } from '../content/ModelStage';
 import { photoSource } from '../content/photo-source';
 import type { ImageRef, MaterialMapping, ProductView } from '../content/model';
-import { LoadFailed, PageSkeleton, ProductMissing } from '../content/states';
+import { LoadFailed } from '../content/load-failed';
+import { PageSkeleton, ProductMissing } from '../content/states';
 import { configuratorCopy as copy } from '../copy/configurator';
 import { lightRig, viroLighting, type LightingSetting } from '../lighting/model';
 import { useEffectiveScheme } from '../providers/effective-scheme';
@@ -25,19 +30,15 @@ import { initialChoice, rememberChoice, variantLabel } from '../storefront/picke
 import { variantFor, variantOptionsFor, type ProductDetail } from '../storefront/product-detail';
 import { useProduct } from '../storefront/use-product';
 import type { ConfiguratorParams, ConfiguratorStatus, SlotTexture } from './configurator-scene';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 
 // Studio+ lighting and the design-sheet export sit below the controls. They
 // bring the entitlements and Better Auth clients (about 45 kB gzip), so they
 // load after the model viewer and material choices are on screen.
-const StudioSections = lazy(() => import('./StudioSections').then((m) => ({ default: m.StudioSections })));
+const StudioSections = lazy(() => import('./studio-sections-entry').then((m) => ({ default: m.StudioSections })));
 
 const reading = 'font-sans text-text';
-const cta =
-  'min-h-12 items-center justify-center self-start bg-cta px-7 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const quiet =
-  'min-h-12 items-center justify-center self-start border border-border-strong px-7 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
 /** A tile's address for the scene to fetch: the CDN file, else the bundled copy's URL on this platform. */
 function tileUrl(mapping: MaterialMapping): string | null {
   if (mapping.swatchUrl) return mapping.swatchUrl;
@@ -122,10 +123,10 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
   );
 
   return (
-    <Main className="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
+    <View className="w-full max-w-content-wide gap-10 self-center px-4 pb-24 pt-8 md:px-10">
       <View className="gap-3">
         <Link href={`/products/${product.handle}`}>
-          <Text className="font-sans text-base text-accent underline">{copy.backToProduct}</Text>
+          <Text className={`font-sans text-base ${LINK_TEXT}`}>{copy.backToProduct}</Text>
         </Link>
         <H1 className="my-0 font-display text-4xl font-bold leading-none text-text md:text-5xl">{copy.heading(product.title)}</H1>
         <P className={`${reading} my-0 max-w-content-measure text-lg text-text-muted`}>{copy.intro}</P>
@@ -138,14 +139,14 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
           ) : backend === 'none' ? (
             viroFallback(copy.noWebGpuBody)
           ) : (
-            <View aria-busy={status === 'loading'} className="aspect-square w-full bg-surface-sunken md:aspect-[4/3]">
+            <SceneFrame aria-busy={status === 'loading'}>
               <ConfiguratorCanvas params={params} label={copy.canvasLabel(product.title, pickedName ?? product.title)} onBackendChange={onBackendChange} />
               {status === 'loading' ? (
                 <View className="pointer-events-none absolute inset-0 items-center justify-center">
                   <Text className={`${reading} text-base text-text-muted`}>{copy.modelLoading}</Text>
                 </View>
               ) : null}
-            </View>
+            </SceneFrame>
           )}
         </View>
 
@@ -173,27 +174,21 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
           {pickedPremium ? <Text className={`${reading} text-sm text-text-muted`}>{copy.premiumPreview}</Text> : null}
 
           <View className="gap-3 border-t border-border pt-6">
-            <Pressable role="button" aria-disabled={!variant?.available || busy} aria-busy={busy} onPress={() => void addToBag()} className={`${cta} ${!variant?.available ? 'opacity-60' : ''}`}>
-              <Text className="font-sans text-base font-semibold text-on-cta">{busy ? copy.adding : copy.addToBag}</Text>
-            </Pressable>
+            <Button title={busy ? copy.adding : copy.addToBag} size="lg" fullWidth disabled={!variant?.available} loading={busy} onPress={() => void addToBag()} />
             <View aria-live="polite" className="gap-2">
               {variant && !variant.available ? <Text className={`${reading} text-base text-text-muted`}>{copy.unavailable}</Text> : null}
               {added ? (
                 <>
                   <Text className={`${reading} text-base`}>{copy.added(1)}</Text>
                   <Link href="/bag">
-                    <Text className="font-sans text-base text-accent underline">{copy.viewBag}</Text>
+                    <Text className={`font-sans text-base ${LINK_TEXT}`}>{copy.viewBag}</Text>
                   </Link>
                 </>
               ) : null}
               {bagError ? <Text className="font-sans text-base text-danger">{copy.refused(bagError.message)}</Text> : null}
             </View>
             {Platform.OS !== 'web' ? (
-              <Link href={`/products/${product.handle}/ar`}>
-                <View className={quiet}>
-                  <Text className={`${reading} text-base font-semibold`}>{copy.viewInRoom}</Text>
-                </View>
-              </Link>
+              <LinkButton variant="outline" href={`/products/${product.handle}/ar`} title={copy.viewInRoom} />
             ) : null}
           </View>
 
@@ -207,20 +202,16 @@ function Configurator({ detail, product }: { detail: ProductDetail; product: Mod
           </Suspense>
         </Section>
       </View>
-    </Main>
+    </View>
   );
 }
 
 function NoModel({ product }: { product: ProductView }) {
   return (
     <Section aria-labelledby="configurator-no-model" className="w-full max-w-content-measure gap-4 self-center px-4 pt-12 md:px-10">
-      <H2 id="configurator-no-model" className="my-0 font-display text-2xl font-semibold text-text">{copy.noModelHeading}</H2>
+      <H1 id="configurator-no-model" className="my-0 font-display text-3xl font-bold text-text">{copy.noModelHeading}</H1>
       <P className={`${reading} my-0 text-lg text-text-muted`}>{copy.noModelBody}</P>
-      <Link href={`/products/${product.handle}`}>
-        <View className={cta}>
-          <Text className="font-sans text-base font-semibold text-on-cta">{copy.backToProduct}</Text>
-        </View>
-      </Link>
+      <LinkButton href={`/products/${product.handle}`} title={copy.backToProduct} />
     </Section>
   );
 }

@@ -3,6 +3,8 @@
 
 // layout
 export { Container, type ContainerProps } from './layout/Container';
+export { SceneFrame, type SceneFrameProps } from './layout/SceneFrame';
+export { Divider, type DividerProps } from './layout/Divider';
 
 // core
 export { Text, type TextProps } from './Text';
@@ -10,23 +12,26 @@ export { Heading, type HeadingProps } from './Heading';
 export { Button, type ButtonProps } from './Button';
 export { LinkButton, type LinkButtonProps, type LinkButtonVariant } from './LinkButton';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { LINK_TEXT, type ButtonVariant, type ControlSize } from './control-look';
 export { Card, type CardProps } from './Card';
 export { Badge, type BadgeProps } from './Badge';
 export { Avatar, type AvatarProps } from './Avatar';
 // From the module that defines them: './Avatar' resolves to Avatar.web.tsx or
 // Avatar.native.tsx in a bundler, and neither fork re-exports these.
 export { AVATAR_GRADIENTS, type AvatarGradient, type AvatarGradientPreset, type AvatarVariant } from './avatar-look';
-export { Image, type ImageProps } from './Image';
+export { Image, type ImageProps, type SchemeArt } from './Image';
 export { NightScope, NIGHT_SCHEME } from './NightScope';
 
 // forms
 export { TextField, type TextFieldProps, type PasteEventPayload } from './TextField';
 export { Textarea, type TextareaProps } from './Textarea';
 export { Select, type SelectProps } from './Select';
+export { OptionPicker, type OptionPickerProps, type PickerOption } from './OptionPicker';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Switch, type SwitchProps } from './Switch';
 export { FormField, type FormFieldProps } from './FormField';
 export { ErrorMessage, type ErrorMessageProps } from './ErrorMessage';
+export { StatusDot, type StatusDotProps, type StatusDotTone } from './StatusDot';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { DropZone, type DropZoneProps, type DropAsset } from './DropZone';
 export { AuthProviderButton, type AuthProviderButtonProps, type AuthProvider, type AuthIntent } from './AuthProviderButton';
@@ -44,7 +49,6 @@ export { ResponsiveDialog, type ResponsiveDialogProps } from './ResponsiveDialog
 export { Checklist, CheckRow, type ChecklistProps, type CheckResult, type CheckRowProps } from './Checklist';
 export { NotificationPreview, type NotificationPreviewProps } from './NotificationPreview';
 export { YearGrid, type YearGridProps, type YearGridStep } from './YearGrid';
-export { CalendarDatePicker, type CalendarDatePickerProps } from './CalendarDatePicker';
 
 // feedback
 export { EmptyState, type EmptyStateProps } from './EmptyState';
@@ -57,7 +61,7 @@ export type { NotifyOptions, NotifyVariant } from './notify.shared';
 // overlays + nav
 export { Modal, type ModalProps } from './Modal';
 export { Dialog, DialogCard, type DialogProps } from './Dialog';
-export { Lightbox, type LightboxProps } from './Lightbox';
+export { Lightbox, type LightboxImage, type LightboxProps } from './Lightbox';
 export { BottomSheet, SheetSurface, type BottomSheetProps } from './BottomSheet';
 export { TabBar, type TabBarProps } from './TabBar';
 export { Toolbar, type ToolbarProps } from './Toolbar';
@@ -139,3 +143,11 @@ export { EditorialCard } from './EditorialCard';
 
 // Tree-shaking probe: exported here, imported nowhere. See docs/perf/BUNDLE-BASELINE.md.
 export { treeshakeProbeUi } from './__treeshake-probe';
+
+export { CalendarDatePicker, CalendarTimePicker, type CalendarDatePickerProps, type CalendarTimePickerProps } from './CalendarDatePicker';
+export { dayKey as calendarDayKey, localAppointmentStart } from './CalendarDatePicker.types';
+
+export { CalendarMonthGrid } from './CalendarMonthGrid';
+
+export { Tooltip } from './Tooltip';
+export type { TooltipProps } from './Tooltip.types';

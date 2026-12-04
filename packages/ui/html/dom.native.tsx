@@ -1,6 +1,6 @@
 'use client';
 /**
- * PLATFORM FORK — justification (§7): native counterparts of the web-only
+ * PLATFORM FORK. Native counterparts of the web-only
  * semantic tags and interactive controls. The platform's real controls
  * (Pressable, TextInput) live ONLY in this fork — nothing outside dom.native
  * imports them from react-native. Details renders resolved (open) —
@@ -21,6 +21,8 @@ export const DetailsBase = ({ open: _open, ...props }: P & { open?: boolean }) =
   <Div {...props} />
 );
 export const SummaryBase = (props: P) => <Span {...props} />;
+/** Metadata node consumed by SelectBase; not rendered directly on native. */
+export const OptionBase = (_props: P & { value: string; disabled?: boolean; hidden?: boolean }) => null;
 export const FieldsetBase = (props: P & { disabled?: boolean }) => <Div {...props} />;
 export const LegendBase = (props: P) => <Span {...props} />;
 /**
@@ -74,7 +76,7 @@ export const SelectBase = (
   );
 };
 
-// ---- structure the RNW mapping lacks: native mappings (04-components.md §4) --
+// ---- structure the RNW mapping lacks: native mappings --------------------
 
 type Labelled = P & { 'aria-label'?: string; 'aria-labelledby'?: string; id?: string };
 

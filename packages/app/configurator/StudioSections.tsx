@@ -10,6 +10,7 @@ import { ExportPanel } from '../exports/ExportPanel';
 import { LightingControls } from '../lighting/LightingControls';
 import type { LightingSetting } from '../lighting/model';
 import { entryPath } from '../navigation/registry';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 const reading = 'font-sans text-text';
 
@@ -33,7 +34,7 @@ export function StudioSections({ lighting, onLightingChange, productId, material
               pending={<Text className={`${reading} text-sm text-text-muted`}>{lightingCopy.checking}</Text>}
               locked={({ verifying, openPaywall }) => (
                 <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                  <Text className="font-sans text-sm font-semibold text-accent underline">{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
+                  <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{verifying ? lightingCopy.checking : lightingCopy.locked}</Text>
                 </Pressable>
               )}
             >

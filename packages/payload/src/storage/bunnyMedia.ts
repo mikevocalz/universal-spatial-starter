@@ -1,6 +1,5 @@
-// Ported from NYC-MON packages/payload/src/storage/bunnyMedia.ts: Bunny
-// Storage's HTTP API for upload, replace and delete, and the CDN URL as the
-// record's public `url`. The storage password only leaves this module in a
+// Bunny Storage's HTTP API for upload, replace and delete, and the CDN URL as
+// the record's public `url`. The storage password only leaves this module in a
 // server-to-server request.
 import type {
   CollectionAfterChangeHook,
@@ -241,7 +240,7 @@ const COMMIT_POLL_MS = [100, 250, 500, 1000, 2000, 4000];
  * Each check reads the row outside the request's transaction; a file the
  * committed row still names is never deleted. If the row never changes (the
  * save rolled back) the old file stays, and a stale replacement upload is
- * left for the staging sweep (docs/evidence/W5/INVENTORY.md).
+ * left on Bunny until a sweep of stale uploads is built.
  */
 function deleteAfterCommit(req: PayloadRequest, slug: string, id: number | string, filenames: string[]): void {
   const run = (async () => {

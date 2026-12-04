@@ -17,7 +17,7 @@ const WEB_EXTENSIONS = ['.web.tsx', '.web.ts', '.web.jsx', '.web.js'];
 // Vite's built-in `resolve.extensions` default.
 const VITE_DEFAULT_EXTENSIONS = ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'];
 
-// Stories live co-located with components in packages/* (§3.2);
+// Stories live co-located with components in packages/*;
 // this app only configures and aggregates.
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
@@ -25,6 +25,7 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-a11y', '@storybook/addon-vitest'],
   stories: [
     '../../../packages/ui/*.stories.@(ts|tsx)',
+    '../../../packages/ui/admin/*.stories.@(ts|tsx)',
     '../../../packages/ui/primitives/*.stories.@(ts|tsx)',
     '../../../packages/ui/motion-recipes/*.stories.@(ts|tsx)',
     // The M5 commerce screens' render tests (packages/app/screens/__fixtures__
@@ -135,6 +136,25 @@ const config: StorybookConfig = {
         'react-dom',
         'react-native-web',
       ],
+    };
+    // next/image reads its config from process.env.__NEXT_IMAGE_OPTS
+    // (next/dist/shared/lib/image-external-get-image-props.js), which Next's
+    // bundler inlines. Storybook has no /_next/image optimizer, so without
+    // this every catalog Photo requests a URL that 404s. The sizes are next
+    // 16.4.6's `imageConfigDefault` (next/dist/shared/lib/image-config.js);
+    // `unoptimized` serves each file as is.
+    viteConfig.define = {
+      ...(viteConfig.define ?? {}),
+      'process.env.__NEXT_IMAGE_OPTS': JSON.stringify({
+        deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+        imageSizes: [32, 48, 64, 96, 128, 256, 384],
+        path: '/_next/image',
+        loader: 'default',
+        dangerouslyAllowSVG: false,
+        unoptimized: true,
+        domains: [],
+        remotePatterns: [],
+      }),
     };
     viteConfig.server = { ...(viteConfig.server ?? {}), hmr: false };
     viteConfig.optimizeDeps = {

@@ -28,7 +28,7 @@
     "db:migrate:status": "node tooling/with-env.mjs pnpm --filter @acme/payload migrate:status",
     "db:migrate:create": "node tooling/with-env.mjs pnpm --filter @acme/payload migrate:create",
     "db:types": "node tooling/with-env.mjs pnpm --filter @acme/payload generate:types",
-    "check": "turbo typecheck lint test && pnpm verify:routes && pnpm verify:rive",
+    "check": "turbo typecheck lint test && pnpm verify:routes && pnpm verify:rive && pnpm verify:radius && pnpm verify:colour",
     "clean": "node tooling/clean.mjs",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
@@ -43,7 +43,10 @@
     "rive:build": "node tooling/build-rive.mjs",
     "verify:rive": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tooling/verify-rive-assets.mjs",
     "verify:nitro-pods": "node tooling/verify-nitro-pod-sources.mjs",
-    "verify:pico-graph": "node tooling/verify-pico-platform-graph.mjs"
+    "verify:pico-graph": "node tooling/verify-pico-platform-graph.mjs",
+    "verify:semantic-ui": "node tooling/verify-semantic-ui.mjs",
+    "verify:radius": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tooling/verify-radius.mjs",
+    "verify:colour": "node tooling/verify-colour.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1",

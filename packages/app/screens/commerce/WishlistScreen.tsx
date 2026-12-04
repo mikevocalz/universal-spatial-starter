@@ -1,21 +1,18 @@
 'use client';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
-import { Link } from 'solito/link';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { useInstanceStore, useStore } from '@acme/ui';
-import { Photo } from '@acme/ui/Photo';
-import { Pressable, Text, View } from '@acme/ui/tw';
+import { Button } from '@acme/ui/Button';
+import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
+import { LinkButton } from '@acme/ui/LinkButton';
+import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { auth } from '../../account/auth-client';
-import { imageRef } from '../../content/model';
-import { photoSource } from '../../content/photo-source';
 import { entryPath } from '../../navigation/registry';
 import { commerceClient } from '../../storefront/bag';
 import { wishlistCopy } from '../../storefront/copy/wishlist';
-import { formatMoney } from '../../storefront/money';
-import { productDetail } from '../../storefront/product-detail';
-import { loadWishlist, setSaved, useWishlist } from '../../storefront/wishlist';
-import { CommercePage, LinesSkeleton, StateBlock } from './parts';
+import { loadWishlist, useWishlist } from '../../storefront/wishlist';
+import { CommercePage, LinesSkeleton } from './surface';
+import { WishlistRows } from './wishlist-rows';
 
 /**
  * Saved pieces. The ids are Payload's (the wishlist collection, keyed by
@@ -59,60 +56,47 @@ export function WishlistScreen() {
   if (!signedIn || status === 'signed-out') {
     return (
       <CommercePage title={title}>
-        <StateBlock id="wishlist-signed-out" heading={wishlistCopy.signedOutHeading} body={wishlistCopy.signedOutBody} action={wishlistCopy.signIn} href={entryPath('sign-in')} />
+        <EmptyState
+          titleLevel={2}
+          title={wishlistCopy.signedOutHeading}
+          description={wishlistCopy.signedOutBody}
+          action={<LinkButton href={entryPath('sign-in')} title={wishlistCopy.signIn} />}
+        />
       </CommercePage>
     );
   }
   if ((status === 'error' || failed) && !products) {
     return (
       <CommercePage title={title}>
-        <StateBlock id="wishlist-failed" heading={wishlistCopy.loadFailedHeading} body={wishlistCopy.loadFailedBody} action={wishlistCopy.retry} onPress={() => {
+        <EmptyState
+          titleLevel={2}
+          title={wishlistCopy.loadFailedHeading}
+          description={wishlistCopy.loadFailedBody}
+          action={<Button title={wishlistCopy.retry} onPress={() => {
             store.setState((s) => ({ failed: false, attempt: s.attempt + 1 }));
             void loadWishlist();
-          }} />
+          }} />}
+        />
       </CommercePage>
     );
   }
   if (status === 'ready' && ids.length === 0) {
     return (
       <CommercePage title={title}>
-        <StateBlock id="wishlist-empty" heading={wishlistCopy.emptyHeading} body={wishlistCopy.emptyBody} action={wishlistCopy.shopAction} href={entryPath('shop')} />
+        <EmptyState
+          titleLevel={2}
+          motif="empty"
+          title={wishlistCopy.emptyHeading}
+          description={wishlistCopy.emptyBody}
+          action={<LinkButton href={entryPath('shop')} title={wishlistCopy.shopAction} />}
+        />
       </CommercePage>
     );
   }
   if (!products) return <CommercePage title={title}><LinesSkeleton label={wishlistCopy.loading} /></CommercePage>;
   return (
     <CommercePage title={title} wide>
-      <View role="list" className="gap-6 md:flex-row md:flex-wrap">
-        {ids.map((id) => {
-          const product = products.find((p) => p.id === id);
-          return <WishlistCard key={id} id={id} product={product ?? null} />;
-        })}
-      </View>
+      <WishlistRows ids={ids} products={products} />
     </CommercePage>
-  );
-}
-
-function WishlistCard({ id, product }: { id: string; product: StoreProductWithContent | null }) {
-  const detail = product ? productDetail(product, Platform.OS === 'web' ? 'web' : 'app') : null;
-  const image = detail?.content.gallery[0] ?? (product?.thumbnail ? imageRef({ url: product.thumbnail, alt: product.title }) : null);
-  const name = detail?.content.title ?? wishlistCopy.noLongerSold;
-  return (
-    <View role="listitem" className="gap-3 md:w-72">
-      {product ? (
-        <Link href={`/products/${product.handle}`}>
-          <View className="gap-2">
-            {image ? <Photo image={photoSource(image)} alt={image.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 48rem) 18rem, 100vw" /> : <View className="aspect-[4/5] w-full bg-surface-sunken" />}
-            <Text className="font-display text-lg font-semibold text-text">{name}</Text>
-            {detail?.priceFrom ? <Text className="font-sans text-base tabular-nums lining-nums text-text">{formatMoney(detail.priceFrom)}</Text> : null}
-          </View>
-        </Link>
-      ) : (
-        <Text className="font-sans text-base text-text-muted">{name}</Text>
-      )}
-      <Pressable role="button" aria-label={wishlistCopy.remove(name)} onPress={() => void setSaved(id, false)} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-focus">
-        <Text className="font-sans text-base text-text underline">{wishlistCopy.unsave}</Text>
-      </Pressable>
-    </View>
   );
 }

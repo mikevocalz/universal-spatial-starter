@@ -9,7 +9,10 @@ import { isImageKey, type ImageKey } from '@acme/assets/images/keys';
 export type Surface = 'web' | 'app';
 
 /** A photograph to draw: the copy the app bundles, or the CDN file. */
-export type ImageRef = { readonly kind: 'bundled'; readonly key: ImageKey; readonly alt: string } | { readonly kind: 'remote'; readonly url: string; readonly alt: string };
+/** A remote photo carries the pixel size Payload's Media record stores, when it has one. */
+export type ImageRef =
+  | { readonly kind: 'bundled'; readonly key: ImageKey; readonly alt: string }
+  | { readonly kind: 'remote'; readonly url: string; readonly alt: string; readonly width?: number; readonly height?: number };
 
 export interface Link {
   readonly label: string;
@@ -108,7 +111,10 @@ export function imageRef(media: unknown): ImageRef | null {
   const alt = text(media.alt);
   if (isImageKey(media.starterAsset)) return { kind: 'bundled', key: media.starterAsset, alt };
   const url = text(media.url);
-  return /^https:\/\//.test(url) ? { kind: 'remote', url, alt } : null;
+  if (!/^https:\/\//.test(url)) return null;
+  const width = num(media.width, 0);
+  const height = num(media.height, 0);
+  return width > 0 && height > 0 ? { kind: 'remote', url, alt, width, height } : { kind: 'remote', url, alt };
 }
 
 const vector = (value: unknown, fallback: number): [number, number, number] => {

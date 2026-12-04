@@ -5,6 +5,7 @@ import { Link } from 'solito/link';
 import { useAnalyticsConsent, useSensitiveScreen } from '@acme/analytics/client';
 import { privacyCopy } from '@acme/app/copy/privacy';
 import { H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 const HEADING_ID = 'consent-prompt-heading';
 /** Matches the registry; verified by the consent dock test. */
@@ -24,7 +25,7 @@ export function ConsentPrompt() {
           <P className="my-0 font-sans text-sm text-text-muted">{privacyCopy.promptBody}</P>
           <Link href={PRIVACY_PATH} className="self-start">
             <View className="min-h-11 justify-center">
-              <Text className="font-sans text-sm font-semibold text-accent underline">{privacyCopy.promptMore}</Text>
+              <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{privacyCopy.promptMore}</Text>
             </View>
           </Link>
         </View>

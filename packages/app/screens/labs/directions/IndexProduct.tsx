@@ -3,14 +3,17 @@ import { useEffect } from 'react';
 import { Link } from 'solito/link';
 import { analytics } from '@acme/analytics/client';
 import { productImage, swatchImage } from '@acme/assets/images';
-import { Photo } from '@acme/ui/Photo';
+import { FixedPhoto as Photo } from '@acme/ui/FixedPhoto';
 import { H1, Main, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import type { Product } from '../../../storefront/catalog';
 import { formatDimensions } from '../../../storefront/dimensions';
 import { productCopy } from '../../../storefront/copy/product';
-import { Price, directionLinks } from '../../../storefront/parts';
+import { Price } from '../../../storefront/parts';
+import { directionLinks } from '../../../storefront/direction-links';
 import { useProductChoice } from './choice';
-import { Masthead, action, type, wide } from './index-parts';
+import { Masthead } from './index-parts';
+import { action, type, wide } from './index-style';
+import { LINK_TEXT } from '@acme/ui/control-look';
 
 export function IndexProduct({ product, base }: { product: Product; base: string }) {
   const links = directionLinks(base);
@@ -69,7 +72,7 @@ export function IndexProduct({ product, base }: { product: Product; base: string
             {choice.added ? (
               <View aria-live="polite" className="flex-row flex-wrap items-center gap-3">
                 <Text className={`${type} text-base`}>{productCopy.added}</Text>
-                <Link href={links.bag}><Text className={`${type} min-h-11 py-3 text-base text-accent underline`}>{productCopy.viewBag}</Text></Link>
+                <Link href={links.bag}><Text className={`${type} min-h-11 py-3 text-base ${LINK_TEXT}`}>{productCopy.viewBag}</Text></Link>
               </View>
             ) : null}
           </View>

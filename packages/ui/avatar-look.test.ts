@@ -19,9 +19,12 @@ const contrast = (a: string, b: string) => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-test('cornerCut is the default look; neon aliases it; bracket stays opt-in', () => {
-  assert.equal(avatarLook(undefined), 'cornerCut');
+test('plain is the default look; cornerCut (neon, or a gradient alone) and bracket are opt-in', () => {
+  assert.equal(avatarLook(undefined), 'plain');
+  assert.equal(avatarLook('plain', true), 'plain');
+  assert.equal(avatarLook(undefined, true), 'cornerCut');
   assert.equal(avatarLook('neon'), 'cornerCut');
+  assert.equal(avatarLook('cornerCut'), 'cornerCut');
   assert.equal(avatarLook('bracket'), 'bracket');
 });
 

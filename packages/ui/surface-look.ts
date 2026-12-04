@@ -89,3 +89,27 @@ export const ROW_BAR = {
   apple: { bar: 'border-l-apple-500', hover: 'hover:border-l-apple-500', tint: 'bg-apple-500/15', hoverTint: 'hover:bg-apple-500/10', focus: 'focus:border-l-apple-500', focusTint: 'focus:bg-apple-500/10' },
   brick: { bar: 'border-l-orange-700', hover: 'hover:border-l-orange-700', tint: 'bg-orange-800/30', hoverTint: 'hover:bg-orange-800/20', focus: 'focus:border-l-orange-700', focusTint: 'focus:bg-orange-800/20' },
 } as const;
+
+/**
+ * Pixel values of the radius steps in packages/theme/tokens.ts `radius`
+ * (xs 0.125rem, sm 0.25rem, md 0.5rem, lg 0.625rem at a 16px root), and the
+ * class that draws each. The role classes (`rounded-media`,
+ * `rounded-surface`, `rounded-control`) resolve to these steps.
+ */
+export const RADIUS_STEPS = [
+  { px: 10, className: 'rounded-lg' },
+  { px: 8, className: 'rounded-md' },
+  { px: 4, className: 'rounded-sm' },
+  { px: 2, className: 'rounded-xs' },
+] as const;
+
+/**
+ * Corner for a box nested inside a rounded one: outer radius minus the gap
+ * between them, snapped down to the nearest step, so the two curves stay
+ * concentric and never stack at the same radius. A gap as wide as the outer
+ * radius or wider bottoms out at `rounded-xs`: ATELIER has no square corner.
+ */
+export function nestedRadius(outerPx: number, gapPx: number): string {
+  const target = outerPx - gapPx;
+  return (RADIUS_STEPS.find((s) => s.px <= target) ?? RADIUS_STEPS[3]).className;
+}

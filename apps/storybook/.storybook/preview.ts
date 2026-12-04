@@ -1,3 +1,4 @@
+import './runtime-shims';
 import type { Preview } from '@storybook/react-vite';
 import { sb } from 'storybook/test';
 import '../globals.css';
@@ -48,9 +49,12 @@ const preview: Preview = {
   },
   decorators: [
     (Story, ctx) => {
+      // The scheme goes on the root as `data-theme`, the attribute the web
+      // app sets for a saved choice. An inline color-scheme is not enough: the
+      // built CSS compiles light-dark() to variables that only the
+      // `[data-theme]` and `.scheme-*` rules in @acme/theme switch.
       const t = ctx.globals.theme;
-      document.documentElement.style.colorScheme =
-        t === 'light' || t === 'dark' ? t : 'light dark';
+      document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : 'system';
       // reduced-motion toggle: kill animations/transitions globally
       let style = document.getElementById('sb-reduced-motion');
       if (ctx.globals.motion === 'reduced' && !style) {
