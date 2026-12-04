@@ -5,7 +5,8 @@ import { I18nManager } from 'react-native';
 import { useNavigation, useNavigationContainerRef, usePathname, useRouter, type Href } from 'expo-router';
 import { useDrawerStatus } from 'expo-router/drawer';
 import { useAdaptiveNavigationPlacement, useSafeInsets } from '@acme/ui';
-import { SpatialWorkspaceContext } from './spatial-workspace-context';
+import { SpatialContextWorkspace } from './SpatialContextWorkspace';
+import type { SpatialMainWindow } from './spatial-workspace-layout';
 import { SpatialTabRail } from './SpatialTabRail';
 import { View } from '@acme/ui/tw';
 import { ConsentSlot } from '../consent/ConsentSlot';
@@ -59,7 +60,7 @@ export function useNativeShellSurfaces() {
  * right edge (the outer row is LTR; content keeps the locale's direction).
  * Expo Router owns the left drawer and its open/close state.
  */
-export function NativeShell({ children }: { children: ReactNode }) {
+export function NativeShell({ children, mainWindow }: { children: ReactNode; mainWindow: SpatialMainWindow }) {
   const pathname = usePathname() ?? '/';
   const { placement, surfaces } = useNativeShellSurfaces();
   const signedIn = useShellStore((s) => s.signedIn);
@@ -91,11 +92,11 @@ export function NativeShell({ children }: { children: ReactNode }) {
         />
       ) : null}
       <View style={{ direction: I18nManager.isRTL ? 'rtl' : 'ltr' }} className="min-h-0 min-w-0 flex-1">
-        <SpatialWorkspaceContext value={{ enabled: spatial, rightInset: spatial ? right : 0 }}>
+        <SpatialContextWorkspace enabled={spatial} mainWindow={mainWindow} routeKey={pathname} rightInset={right}>
           <View className="min-h-0 flex-1">{children}</View>
-        </SpatialWorkspaceContext>
-        {/* Docked under the navigator (and its tab bar), so it covers nothing. */}
-        <ConsentSlot hidden={pathname === entryPath('account-privacy')} />
+          {/* Keep the docked prompt inside the configured primary surface. */}
+          <ConsentSlot hidden={pathname === entryPath('account-privacy')} />
+        </SpatialContextWorkspace>
       </View>
       {!spatial && Host ? (
         <Host

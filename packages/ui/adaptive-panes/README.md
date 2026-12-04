@@ -190,7 +190,7 @@ goes:
 
 ### Spatial context workspace
 
-For the headset shell only, use detached left tab rail + primary workspace + on-demand right context panel with 12pt/dp gaps. The panel has an explicit Close control, is measured within the actual content row and defaults closed. This tiled route-level layout does not change AdaptivePanes' trailing overlay behavior on phones/tablets/foldables. See the product configuration vertical slice and acceptance gates in `docs/ATELIER_ADMIN_WORKSPACE.md`.
+For the headset shell only, use detached left tab rail + primary workspace + on-demand right context panel with 12pt/dp gaps. The panel has an explicit Close control, is measured within the actual content row and defaults closed. The shell's primary frame uses the same dimensions as the two Expo headset plugins; a panel never changes its aspect ratio. This tiled shell layout does not change AdaptivePanes' trailing overlay behavior on phones/tablets/foldables. See the product configuration vertical slice and acceptance gates in `docs/ATELIER_ADMIN_WORKSPACE.md`.
 
 ## Back behaviour (Android)
 

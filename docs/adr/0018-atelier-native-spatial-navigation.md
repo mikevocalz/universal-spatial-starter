@@ -21,3 +21,7 @@ Use [the compatibility matrix](../navigation/NATIVE-API-COMPATIBILITY.md) and [t
 ## Spatial surface spacing and contextual panel
 
 Owner addition (December 3): left tab rail is a detached surface with 12pt/dp margin on its physical right; the same gap separates the optional right context panel from the main workspace. No automatic panel on every route. A selected task may open it, with an explicit Close button and no route change on dismissal. Product configuration is the initial real use case; the center stays the product and the existing option/price/stock/bag controls move into the right panel on demand, with inline fallback when measured content cannot fit. Shared Zustand selection persists through close. Follow the detailed scope and verification gates in [Atelier admin workspace](../ATELIER_ADMIN_WORKSPACE.md). The in-app tiled presentation is not proof of independent XR windows on any headset.
+
+### Configured primary surface
+
+The shared mobile spatial-window.json drives both Horizon Core and Pico default window dimensions and the native shell's primary frame. The current aspect is 1280:800. The optional contextual panel is a sibling, not part of that ratio. Preserve primary size when possible and scale proportionally only in a constrained in-app fallback. Do not alter the headset window config when a panel opens. See the owner correction in the admin workspace contract.

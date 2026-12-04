@@ -6,7 +6,7 @@ import { wishlistCopy } from '../../storefront/copy/wishlist';
 import { productDetail } from '../../storefront/product-detail';
 import { ARC_PAYLOAD_DOC, productFixture } from '../__fixtures__/commerce';
 import { ProductScreen } from '../roots/ProductScreen';
-import { SpatialWorkspaceContext } from '../shell/spatial-workspace-context';
+import { SpatialContextWorkspace } from '../shell/SpatialContextWorkspace';
 import { renderScreen } from './render';
 
 jest.mock('../../account/auth-client', () => jest.requireActual('./session').authClientMock);
@@ -81,9 +81,9 @@ describe('ProductScreen (native)', () => {
 
   it('opens the spatial configuration panel and preserves the real variant when closed or resized', async () => {
     await renderScreen(
-      <SpatialWorkspaceContext value={{ enabled: true, rightInset: 0 }}>
+      <SpatialContextWorkspace enabled mainWindow={{ widthDp: 1280, heightDp: 800 }} routeKey="/products/arc-sofa">
         <ProductScreen handle="arc-sofa" initial={ready()} />
-      </SpatialWorkspaceContext>,
+      </SpatialContextWorkspace>,
     );
     await settled();
     const measure = async (width: number) => {
@@ -91,13 +91,16 @@ describe('ProductScreen (native)', () => {
     };
     await measure(1120);
     expect(screen.queryByTestId('spatial-context-panel')).not.toBeOnTheScreen();
+    expect(screen.getByTestId('spatial-main-surface')).toHaveStyle({ width: 1120, height: 700 });
     await fireEvent.press(screen.getByRole('button', { name: productCopy.openConfigurationPanel }));
     expect(screen.getByTestId('spatial-context-panel')).toBeOnTheScreen();
+    expect(screen.getByTestId('spatial-main-surface')).toHaveStyle({ width: 788, height: 492.5 });
     expect(screen.getAllByRole('button', { name: productCopy.addToBag })).toHaveLength(1);
     await fireEvent.press(screen.getByRole('radio', { name: 'Ivory bouclé' }));
     expect(screen.getByText('$3,495')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText(productCopy.closeConfigurationPanel));
     expect(screen.queryByTestId('spatial-context-panel')).not.toBeOnTheScreen();
+    expect(screen.getByTestId('spatial-main-surface')).toHaveStyle({ width: 1120, height: 700 });
     expect(screen.getByRole('radio', { name: 'Ivory bouclé', checked: true })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: productCopy.addToBag })).toBeDisabled();
     await fireEvent.press(screen.getByRole('button', { name: productCopy.openConfigurationPanel }));
