@@ -90,6 +90,8 @@ Both Expo Horizon Core and Expo Pico's defaultWidth/defaultHeight are derived fr
 
 ## First native admin overview
 
+Native bundle budget provenance: Native admin workspace (feat/atelier-native-admin-workspace, PR #154, CI run 47410368380, 2026-12-04, after merging main 301d1f21): both Hermes bundles re-measured at 8,803,844 B ios and 9,081,660 B android (+59,548 B ios and +74,904 B android over main 301d1f21, CI run 47408668971: 8,744,296 and 9,006,756), because the server-verified Atelier admin workspace, its overview client and the gated admin menu first enter the native bundles.
+
 The admin route is a sibling of the storefront drawer, and does not render its
 own drawer or counts until the current authenticated account matches the
 server-authorized response. The admin overview endpoint rechecks the stored

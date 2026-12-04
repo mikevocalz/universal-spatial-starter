@@ -26,13 +26,13 @@ test('the shipped registry is well formed', () => {
 });
 
 test('live routes cover the ATELIER storefront, rooms, design services and account', () => {
-  const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
+  const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live' && entry.id !== 'admin-workspace');
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive', '/labs',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag', '/labs/directions/[direction]/checkout',
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
     '/blog', '/blog/[slug]', '/blog/author/[slug]',
-    '/search', '/notifications', '/admin',
+    '/search', '/notifications',
     '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
     '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
@@ -52,7 +52,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     assert.deepEqual(entry.apps, ['web']);
   }
   for (const entry of live.filter((e) => !e.flag)) {
-    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'admin-workspace' || entry.id === 'pos';
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'pos';
     const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author'].includes(entry.id);
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
@@ -230,6 +230,8 @@ test('a screen nested under a module screen belongs to the same module', () => {
 test('admin route is a signed-in administrator-only native workspace outside the shopper stack', () => {
   const admin: NavEntry | undefined = NAV_REGISTRY.find(entry => entry.id === 'admin-workspace');
   assert.ok(admin);
+  assert.equal(admin.path, '/admin');
+  assert.equal(admin.status, 'live');
   assert.deepEqual(admin.apps, ['mobile']);
   assert.deepEqual(admin.roles, ['admin']);
   assert.equal(admin.auth, 'signed-in');
