@@ -19,6 +19,7 @@ import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextL
 
 // Loads the Medusa session client only once someone is signed in.
 const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
+const RewardsSection = lazy(() => import('./Rewards').then((m) => ({ default: m.RewardsSection })));
 
 /**
  * The Account tab. Signed out it is the sign-in chooser (passkey, Apple,
@@ -202,6 +203,9 @@ function SignedIn({ user }: { user: SessionUser }) {
       <PasskeySection />
       <Suspense fallback={null}>
         <NotificationPreferencesSection />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RewardsSection />
       </Suspense>
       <SignOutSection />
     </>

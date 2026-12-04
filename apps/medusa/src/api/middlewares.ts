@@ -71,6 +71,15 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
+    // Loyalty and marketing consent (src/api/store/identity/loyalty, marketing-consent): the signed-in customer's own account only.
+    {
+      matcher: "/store/identity/loyalty{*splat}",
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      matcher: "/store/identity/marketing-consent",
+        middlewares: [authenticate("customer", ["bearer"])],
+      },
     // The Square sync webhook's signature covers the exact bytes (src/api/hooks/square-sync).
     { matcher: "/hooks/square-sync", method: ["POST"], bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
     {
