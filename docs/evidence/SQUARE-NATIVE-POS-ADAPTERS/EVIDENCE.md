@@ -1,6 +1,6 @@
 # Square native and device payment adapters: evidence (2026-12-03)
 
-Branch `feat/square-native-pos-adapters`, based on `feat/medusa-complete-square-pos-sync` at `0562739e` (PR #128), whose point of sale owns the checkout. This branch adds the Mobile Payments SDK module, its config plugin, the `@acme/square-pos` facade, and four Terminal pieces on top of #128's routes and tables. Description: [SQUARE-IN-PERSON-PAYMENTS.md](../../SQUARE-IN-PERSON-PAYMENTS.md).
+Branch `feat/square-native-pos-adapters`, based on `feat/medusa-complete-square-pos-sync` (PR #128, merged in at `2276a1ef`), whose point of sale owns the checkout. This branch adds the Mobile Payments SDK module, its config plugin, the `@acme/square-pos` facade, and four Terminal pieces on top of #128's routes and tables. Description: [SQUARE-IN-PERSON-PAYMENTS.md](../../SQUARE-IN-PERSON-PAYMENTS.md).
 
 Every result below carries its label: **mocked** (test doubles, no Square), **real Postgres** (a real Medusa on a throwaway database, Square replaced by `integration-tests/square-fake.ts`), **Square Sandbox** (Square's Sandbox API with the Sandbox seller's token from the Keychain; Terminal checkouts use Square's simulated test devices), **build** (compiler output), **hardware** (none).
 
@@ -11,10 +11,11 @@ Every result below carries its label: **mocked** (test doubles, no Square), **re
 | Facade: takePayment, capability gate, Medusa client, native and web device sides | `node --test 'src/**/*.test.ts'` in `packages/square-pos` | 29 pass, 0 fail | mocked |
 | Config plugin: Info.plist, entitlement, Maven repository, manifest, application id check | `node --test plugins/*.test.cjs` in `apps/mobile` | 7 pass, 0 fail (5 new, 2 existing) | mocked |
 | Plugin output after `expo prebuild` | Info.plist has `SquareApplicationID`, usage strings and `SquareTapToPayEntitlement = false`; the setup Run Script is the app target's phase after `[CP] Copy Pods Resources`; `ENABLE_USER_SCRIPT_SANDBOXING = NO`; `android/build.gradle` has Square's Maven repository; the manifest has the application id meta-data and `android.hardware.microphone` with `required="false"` | as listed | build |
-| Medusa unit specs, all | `TEST_TYPE=unit jest src/__tests__` | 17 suites, 123 pass, 0 fail | mocked |
-| Terminal additions on real Postgres | `jest integration-tests/http/square-terminal.spec.ts` | 6 pass, 0 fail | real Postgres |
-| #128 point of sale and sync, regression | `jest integration-tests/http/square-pos.spec.ts` and `square-sync.spec.ts` | 8 and 6 pass, 0 fail | real Postgres |
-| Square Sandbox suite | `pnpm --filter medusa test:square-sandbox` | 10 tests: 7 pass, 3 fail. The 5 new Terminal tests pass. The 3 failures are #128's direct-payment tests (card nonce, card and cash split, gift card), which answer 409 at checkout creation; this branch does not change that path | Square Sandbox |
+| Medusa unit specs, all (merged tree) | `TEST_TYPE=unit jest src/__tests__` | 17 suites, 123 pass, 0 fail | mocked |
+| Terminal additions on real Postgres (merged tree) | `jest integration-tests/http/square-terminal.spec.ts` | 6 pass, 0 fail | real Postgres |
+| #128 point of sale and sync, regression (merged tree) | `jest integration-tests/http/square-pos.spec.ts` and `square-sync.spec.ts` | 8 and 6 pass, 0 fail | real Postgres |
+| Square Sandbox suite (merged tree) | `pnpm --filter medusa test:square-sandbox` | 10 pass, 0 fail, including the 5 new Terminal tests. Before merging #128's `5f314d02` and `2276a1ef`, its 3 direct-payment tests failed with 409; the merge fixed them | Square Sandbox |
+| Repo gates | `pnpm install --frozen-lockfile`; `pnpm typecheck` and `pnpm lint` on `1d32ea93` | pass; 20/20 tasks each | build |
 | iOS module compiles | `xcodebuild -project Pods/Pods.xcodeproj -target SquareMobilePayments -sdk iphonesimulator` after `pod install` (SquareMobilePaymentsSDK 2.6.0) | BUILD SUCCEEDED, no warnings in the module's files | build |
 | Android module compiles | `./gradlew :square-mobile-payments:assembleDebug` (mobile-payments-sdk 2.7.0, RN 0.88, AGP from the RN template) | BUILD SUCCESSFUL, no Kotlin warnings in the module's files | build |
 | Readers, Tap to Pay, a physical Square Terminal | none | not run | hardware: none available, and device runs come last in this program |
@@ -42,4 +43,3 @@ iOS 2.7.0 (2026-10-23) needs iOS 17.1; 2.6.0 needs 16.0 (podspecs at both tags i
 - Readers and Tap to Pay stay `unsupported` (`device_credential_not_issued`) until the owner decides how a device gets a Square credential; see the page above.
 - No hardware run: a paired Square Terminal, a Square Reader, an iPhone with the Tap to Pay entitlement, an NFC Android phone.
 - The full app (`xcodebuild` of the app scheme, `assembleMobileDebug`) was not built on this branch; only the module targets with all their dependencies.
-- #128's three failing Sandbox direct-payment tests belong to #128.
