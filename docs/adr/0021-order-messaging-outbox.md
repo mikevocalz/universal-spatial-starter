@@ -1,4 +1,4 @@
-# 20. Order messaging: an in-repo outbox and providers, not Medusa's Notification Module
+# 21. Order messaging: an in-repo outbox and providers, not Medusa's Notification Module
 
 Date: 2026-12-04
 

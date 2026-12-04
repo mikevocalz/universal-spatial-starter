@@ -24,7 +24,7 @@ function rows(status: ProviderStatus, detailFor: (channel: (typeof ROWS)[number]
 }
 
 /** One row per channel. Never throws: when Medusa cannot be asked, the rows say why. */
-export async function notificationProviderHealth(env: Env, fetchImpl: FetchLike = fetch as unknown as FetchLike): Promise<ProviderHealth[]> {
+export async function notificationProviderHealth(env: Env, fetchImpl: FetchLike = fetch): Promise<ProviderHealth[]> {
   const backend = clean(env.MEDUSA_BACKEND_URL);
   const apiKey = clean(env.MEDUSA_ADMIN_API_KEY);
   if (backend === undefined || apiKey === undefined) {

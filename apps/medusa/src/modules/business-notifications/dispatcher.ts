@@ -90,7 +90,7 @@ async function claim(deps: DispatchDeps, limit: number): Promise<Claimed[]> {
      from claimed c join ${NOTIFICATION_TABLE} n on n.id = c.notification_id`,
     [limit, deps.workerId, deps.leaseSeconds ?? DEFAULT_LEASE_SECONDS],
   )
-  return rows as unknown as Claimed[]
+  return rows as Claimed[]
 }
 
 type Outcome =

@@ -93,7 +93,7 @@ export type TwilioConfig = {
   webhookBaseUrl: string
 }
 
-export function twilioProvider(config: TwilioConfig, fetchImpl: FetchLike = fetch as unknown as FetchLike): ChannelProvider {
+export function twilioProvider(config: TwilioConfig, fetchImpl: FetchLike = fetch): ChannelProvider {
   const url = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(config.accountSid)}/Messages.json`
   const authorization = `Basic ${Buffer.from(`${config.accountSid}:${config.authToken}`).toString("base64")}`
   return {
@@ -132,7 +132,7 @@ export type ResendClient = {
   }
 }
 
-export function resendProvider(config: ResendConfig, client: ResendClient = new Resend(config.apiKey) as unknown as ResendClient): ChannelProvider {
+export function resendProvider(config: ResendConfig, client: ResendClient = new Resend(config.apiKey)): ChannelProvider {
   return {
     channel: "email",
     async send(message) {

@@ -1,6 +1,6 @@
 # Twilio, Resend and Expo transactional notifications
 
-Status: order messaging complete for the four order events (see checklist); appointments producer and the Better Auth phone plugin remain. Decision record: [ADR 0020](../../adr/0020-order-messaging-outbox.md). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
+Status: order messaging complete for the four order events (see checklist); appointments producer and the Better Auth phone plugin remain. Decision record: [ADR 0021](../../adr/0021-order-messaging-outbox.md). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Replace policy-only business-notifications/events.ts with a registered, persistent PostgreSQL transactional outbox and worker; use the existing event bus/workflows, stable occurrence keys and channel delivery attempts. Route transactional order accepted, pickup ready, dispatched/delivered and appointment booking/move/cancel events. Integrate Twilio (not Sent.dm), existing Resend email, Expo push. Better Auth phone verification separate from consent. Signed status and inbound STOP webhook, retries/backoff, failure queue, PII redaction and preferences UI.
