@@ -45,7 +45,6 @@ const reading = 'font-sans text-text';
  * price for the chosen variant.
  */
 function ProductBody({ detail }: { detail: ProductDetail }) {
-  const product = detail.content;
   const buy = useInstanceStore<BuyState>(() => ({ chosen: defaultChoice(detail), added: false }));
   const chosen = useStore(buy, (state) => state.chosen);
   const selectedSwatch = detail.options.flatMap((option) =>
@@ -76,65 +75,70 @@ function NativeProductBody({ detail, buy, selectedSwatch }: {
       rightInset={spatial.rightInset}
       title={productCopy.configurationPanelTitle}
       closeLabel={productCopy.closeConfigurationPanel}
-      panel={<><Text className="font-display text-xl font-semibold text-text">{product.title}</Text><BuyBox detail={detail} store={buy} /></>}
+      panel={(
+        <>
+          <Text className="font-display text-xl font-semibold text-text">{product.title}</Text>
+          <BuyBox detail={detail} store={buy} />
+        </>
+      )}
       renderMain={({ canOpen, panelOpen, openPanel }) => (
         <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
-    <Main>
-      <View className={panelOpen ? "gap-10" : "gap-10 lg:flex-row lg:items-start"}>
-        <View className={panelOpen ? "gap-6" : "gap-6 lg:basis-7/12"}>
-          {lead ? (
-            <View className="relative gap-3">
-              <View className="relative">
-                <Photo image={photoSource(lead)} alt={lead.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority />
-                {selectedSwatch?.swatch ? (
-                  <View className={`absolute bottom-4 right-4 w-24 md:w-32 ${SWATCH_CHIP.base} ${SWATCH_CHIP.rest}`}>
-                    <Photo image={photoSource(selectedSwatch.swatch)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="128px" />
+          <Main>
+            <View className={panelOpen ? 'gap-10' : 'gap-10 lg:flex-row lg:items-start'}>
+              <View className={panelOpen ? 'gap-6' : 'gap-6 lg:basis-7/12'}>
+                {lead ? (
+                  <View className="relative gap-3">
+                    <View className="relative">
+                      <Photo image={photoSource(lead)} alt={lead.alt} className="aspect-[4/5] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority />
+                      {selectedSwatch?.swatch ? (
+                        <View className={`absolute bottom-4 right-4 w-24 md:w-32 ${SWATCH_CHIP.base} ${SWATCH_CHIP.rest}`}>
+                          <Photo image={photoSource(selectedSwatch.swatch)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="128px" />
+                        </View>
+                      ) : null}
+                    </View>
+                    {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label)}</Text> : null}
                   </View>
                 ) : null}
+                {product.model ? (
+                  <Section aria-labelledby="product-model" className="gap-3">
+                    <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
+                    <ModelStage model={product.model} title={product.title} />
+                  </Section>
+                ) : null}
+                {rest.map((image, i) => (
+                  <Photo key={i} image={photoSource(image)} alt={image.alt} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" />
+                ))}
               </View>
-              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label)}</Text> : null}
+
+              <Section aria-labelledby="product-title" className={panelOpen ? 'gap-6' : 'gap-6 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1'}>
+                {product.collection ? <Text className={`${reading} text-sm text-text-muted`}>{product.collection}</Text> : null}
+                <H1 id="product-title" className={`${display} my-0 text-4xl font-bold leading-none md:text-5xl`}>{product.title}</H1>
+                {canOpen && !panelOpen ? <Button title={productCopy.openConfigurationPanel} variant="outline" onPress={openPanel} /> : null}
+                {!panelOpen ? <BuyBox detail={detail} store={buy} /> : null}
+                <P className={`${reading} my-0 text-lg leading-relaxed`}>{product.designNote}</P>
+
+                {product.dimensionsMm ? (
+                  <View className="gap-1">
+                    <Text className={`${reading} text-sm font-semibold`}>{contentCopy.dimensionsLabel}</Text>
+                    <Text className={`${reading} text-base text-text-muted`}>{formatDimensions(product.dimensionsMm)}</Text>
+                  </View>
+                ) : null}
+
+                {product.care ? (
+                  <View className="gap-1">
+                    <Text className={`${reading} text-sm font-semibold`}>{contentCopy.careLabel}</Text>
+                    <Text className={`${reading} text-base leading-relaxed text-text-muted`}>{product.care}</Text>
+                  </View>
+                ) : null}
+
+                <View className="gap-1 border-t border-border pt-6">
+                  <Text className={`${reading} text-sm font-semibold`}>{productCopy.deliveryLabel}</Text>
+                  <Text className={`${reading} text-base leading-relaxed text-text-muted`}>{productCopy.deliveryBody}</Text>
+                </View>
+              </Section>
             </View>
-          ) : null}
-          {product.model ? (
-            <Section aria-labelledby="product-model" className="gap-3">
-              <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
-              <ModelStage model={product.model} title={product.title} />
-            </Section>
-          ) : null}
-          {rest.map((image, i) => (
-            <Photo key={i} image={photoSource(image)} alt={image.alt} className="aspect-[3/2] w-full bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" />
-          ))}
-        </View>
-
-        <Section aria-labelledby="product-title" className={panelOpen ? "gap-6" : "gap-6 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1"}>
-          {product.collection ? <Text className={`${reading} text-sm text-text-muted`}>{product.collection}</Text> : null}
-          <H1 id="product-title" className={`${display} my-0 text-4xl font-bold leading-none md:text-5xl`}>{product.title}</H1>
-          {canOpen && !panelOpen ? <Button title={productCopy.openConfigurationPanel} variant="outline" onPress={openPanel} /> : null}
-          {!panelOpen ? <BuyBox detail={detail} store={buy} /> : null}
-          <P className={`${reading} my-0 text-lg leading-relaxed`}>{product.designNote}</P>
-
-          {product.dimensionsMm ? (
-            <View className="gap-1">
-              <Text className={`${reading} text-sm font-semibold`}>{contentCopy.dimensionsLabel}</Text>
-              <Text className={`${reading} text-base text-text-muted`}>{formatDimensions(product.dimensionsMm)}</Text>
-            </View>
-          ) : null}
-
-          {product.care ? (
-            <View className="gap-1">
-              <Text className={`${reading} text-sm font-semibold`}>{contentCopy.careLabel}</Text>
-              <Text className={`${reading} text-base leading-relaxed text-text-muted`}>{product.care}</Text>
-            </View>
-          ) : null}
-
-          <View className="gap-1 border-t border-border pt-6">
-            <Text className={`${reading} text-sm font-semibold`}>{productCopy.deliveryLabel}</Text>
-            <Text className={`${reading} text-base leading-relaxed text-text-muted`}>{productCopy.deliveryBody}</Text>
-          </View>
-        </Section>
-      </View>
-      <SectionList sections={product.sections} />
-    </Main>
+            <SectionList sections={product.sections} />
+          </Main>
         </StorefrontPage>
       )}
     />
