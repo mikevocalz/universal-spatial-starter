@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { I18nManager } from 'react-native';
-import { useNavigationContainerRef, usePathname, useRouter, type Href } from 'expo-router';
+import { useNavigation, useNavigationContainerRef, usePathname, useRouter, type Href } from 'expo-router';
+import { useDrawerStatus } from 'expo-router/drawer';
 import { useAdaptiveNavigationPlacement } from '@acme/ui';
 import { View } from '@acme/ui/tw';
 import { ConsentSlot } from '../consent/ConsentSlot';
@@ -53,8 +54,8 @@ export function useNativeShellSurfaces() {
  * remounts when the window folds, rotates or resizes: the rail and the tab bar
  * are shown or hidden around it, so the selected tab, each tab's stack and
  * their scroll positions stay. The host, when installed, sits on the physical
- * right edge (the outer row is LTR; content keeps the locale's direction) and
- * draws the left drawer.
+ * right edge (the outer row is LTR; content keeps the locale's direction).
+ * Expo Router owns the left drawer and its open/close state.
  */
 export function NativeShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '/';
@@ -63,18 +64,15 @@ export function NativeShell({ children }: { children: ReactNode }) {
   const { placement, surfaces } = useNativeShellSurfaces();
   const signedIn = useShellStore((s) => s.signedIn);
   const { host, entries } = signedIn ? SIGNED_IN_HOST : PUBLIC_HOST;
-  const menuOpen = useShellStore((s) => s.menuOpen);
-  const setMenuOpen = useShellStore((s) => s.setMenuOpen);
+  const drawer = useNavigation<{ openDrawer(): void; closeDrawer(): void; toggleDrawer(): void }>();
+  const menuOpen = useDrawerStatus() === 'open';
   const bagCount = useBagCount();
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname, setMenuOpen]);
 
   const Host = nativeNavigation?.Navigation;
   const onSelect = (id: string) => {
     const entry = entries.find((candidate) => candidate.id === id);
     if (!entry) return;
-    setMenuOpen(false);
+    drawer.closeDrawer();
     if (NATIVE_SHELL_MODEL.tabs.some((tab) => tab.id === entry.id)) {
       const tree = navigation.getRootState();
       const actions = tree && railSelection(tree, entry.path.slice(1));
@@ -100,7 +98,6 @@ export function NativeShell({ children }: { children: ReactNode }) {
       {Host ? (
         <Host
           items={host.items}
-          drawerSections={host.drawerSections}
           selectedId={selectedEntryId(pathname, entries)}
           badges={navigationBadges(entries, { bagCount })}
           menuOpen={menuOpen}
@@ -109,8 +106,7 @@ export function NativeShell({ children }: { children: ReactNode }) {
           expanded={placement.expanded}
           hardwareWidth={placement.hardwareWidth}
           onSelect={onSelect}
-          onMenuPress={() => setMenuOpen(true)}
-          onDrawerClose={() => setMenuOpen(false)}
+          onMenuPress={() => drawer.toggleDrawer()}
         />
       ) : null}
     </View>
