@@ -115,6 +115,18 @@ try {
   const renewal = await call(refreshPath, { body: {}, headers: { authorization: 'Bearer ' + refreshSecret } });
   assert.equal(renewal.status, 200);
   assert.deepEqual(await renewal.json(), { examined: 0, failed: 0 });
+  const healthPath = '/payload-api/square/health';
+  assert.equal((await call(healthPath)).status, 401);
+  assert.equal((await call(healthPath, { body: {}, headers: { authorization: 'Bearer ' + refreshSecret } })).status, 405);
+  const health = await call(healthPath, { headers: { authorization: 'Bearer ' + refreshSecret } });
+  assert.equal(health.status, 200);
+  const report = await health.json();
+  assert.equal(report.status, 'ok');
+  assert.equal(report.active, 0);
+  assert.equal(typeof report.lastRevocationReceivedAt, 'string');
+  assert.ok(Array.isArray(report.configuration) && report.configuration.length > 0);
+  assert.ok(!JSON.stringify(report).includes(refreshSecret) && !JSON.stringify(report).includes(signingKey));
+  assert.doesNotMatch(JSON.stringify(report), /tenant-|fixture-merchant/);
 
   // Server-to-server token route (Medusa's Square sync): its own bearer
   // secret, the expected merchant named by the caller, scopes checked.

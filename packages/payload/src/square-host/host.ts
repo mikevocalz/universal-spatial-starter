@@ -9,9 +9,10 @@ import { squareMerchant } from '../auth/square/plugin.ts';
 import { createSquarePostgresStore } from '../auth/square/postgres.ts';
 import { createSquareMerchantService } from '../auth/square/service.ts';
 import { createSquareWebhookHandler } from '../auth/square/webhook.ts';
+import type { SquareConfigCheck } from '../auth/square/public-types.ts';
 import { reportError } from '../hooks.ts';
 import { squareHostDatabase } from './database.ts';
-import { readSquareHostEnv, SQUARE_ACCESS_TOKEN_PATH, SQUARE_DEVICE_TOKEN_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
+import { checkSquareHostEnv, readSquareHostEnv, squareConfigurationValid, SQUARE_ACCESS_TOKEN_PATH, SQUARE_DEVICE_TOKEN_PATH, SQUARE_HEALTH_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
 
 const ownerRoles = ['owner', 'admin'] as const;
 const userId = (value: string): number | null => {
@@ -31,7 +32,7 @@ const accessTokenRequest = z.object({
 const deviceTokenRequest = accessTokenRequest.omit({ scopes: true });
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
 
-export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
+export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, configuration: SquareConfigCheck[] = []) {
   // pg emits connection loss on idle clients outside request handlers. Never
   // let that event terminate the host, and never report the raw DB error.
   const onIdleError = () => reportError('webhooks', new Error('Square database idle connection failed'), {});
@@ -73,6 +74,9 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
   });
   const options = {
     config: config.oauth, store, returnURL: config.returnURL, canManageMerchant,
+    // A running host passed readSquareHostEnv, so the webhook URL and key are set.
+    diagnostics: () => ({ webhookConfigured: Boolean(config.webhookURL && config.webhookKey),
+      configurationValid: squareConfigurationValid(configuration) }),
     async onRefreshFailure(organizationId: string) {
       const result = await db.query(`INSERT INTO square_private.square_host_refresh_alert (namespace, organization_id, last_alert_day)
         VALUES ($1,$2,CURRENT_DATE) ON CONFLICT (namespace,organization_id)
@@ -106,8 +110,20 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
     plugins: [squareMerchant(options), organizations],
     async handle(request: Request): Promise<Response> {
       const pathname = new URL(request.url).pathname;
-      if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: 'POST' } });
+      const method = pathname === SQUARE_HEALTH_PATH ? 'GET' : 'POST';
+      if (request.method !== method) return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: method } });
       try {
+        if (pathname === SQUARE_HEALTH_PATH) {
+          // Monitoring shares the scheduler's private bearer secret, so that
+          // secret can also read these aggregate counts (never tenant identifiers).
+          if (!sameSecret(request.headers.get('authorization') ?? '', 'Bearer ' + config.refreshSecret)) {
+            return new Response(null, { status: 401, headers: privateHeaders });
+          }
+          await ready();
+          const health = await service.health();
+          // Per-setting checks are platform-level, so only this operator route shows them.
+          return Response.json({ ...health, configuration }, { status: health.status === 'ok' ? 200 : 503, headers: privateHeaders });
+        }
         if (pathname === SQUARE_WEBHOOK_PATH) {
           await ready();
           const response = await webhook(request);
@@ -175,7 +191,7 @@ export function getSquareHost() {
     if (!config) return undefined;
     const pool = new pg.Pool({ connectionString: config.databaseURL, max: 4,
       options: '-c search_path=square_private,pg_catalog', connectionTimeoutMillis: 5000, query_timeout: 30000 });
-    singleton = createSquareHost(config, pool);
+    singleton = createSquareHost(config, pool, checkSquareHostEnv(process.env));
   }
   return singleton;
 }
