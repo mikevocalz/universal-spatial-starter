@@ -8,8 +8,15 @@ test('admin overview keeps only counts from the current verified principal', () 
   assert.equal(parseAdminOverview(valid, '48'), null);
   assert.equal(parseAdminOverview(valid, ''), null);
 });
+test('overview distinguishes disabled consultations from a real count of zero', () => {
+  assert.deepEqual(parseAdminOverview({ ...valid, bookedConsultations: null }, '47'), {
+    bookedConsultations: null, failedWebhookEvents: 0,
+  });
+  assert.equal(parseAdminOverview({ ...valid, failedWebhookEvents: null }, '47'), null);
+});
+
 test('malformed, negative or nonfinite server values never render a dashboard', () => {
-  for (const count of [null, '3', -1, 0.5, Infinity, NaN]) {
+  for (const count of [undefined, '3', -1, 0.5, Infinity, NaN]) {
     assert.equal(parseAdminOverview({ ...valid, bookedConsultations: count }, '47'), null);
     assert.equal(parseAdminOverview({ ...valid, failedWebhookEvents: count }, '47'), null);
   }

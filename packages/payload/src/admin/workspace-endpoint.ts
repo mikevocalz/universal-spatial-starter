@@ -16,19 +16,21 @@ export interface AdminWorkspaceStore {
   /** The stored user row (role only), read with access overridden. */
   currentUser(id: number | string): Promise<unknown>;
   /** Counts read as the signed-in user, so collection access still applies. */
-  countBookedConsultations(): Promise<number>;
+  countBookedConsultations?(): Promise<number>;
   countFailedWebhookEvents(): Promise<number>;
 }
 
-function payloadStore(req: PayloadRequest): AdminWorkspaceStore {
+function payloadStore(req: PayloadRequest, consultationsEnabled = false): AdminWorkspaceStore {
   const asViewer = { overrideAccess: false, user: req.user, req } as const;
   return {
     currentUser: (id) => req.payload.findByID({
       collection: 'users', id, depth: 0, select: { role: true },
       disableErrors: true, overrideAccess: true, req,
     }),
-    countBookedConsultations: async () =>
-      (await req.payload.count({ collection: 'consultation-slots', where: { status: { equals: 'booked' } }, ...asViewer })).totalDocs,
+    ...(consultationsEnabled ? {
+      countBookedConsultations: async () =>
+        (await req.payload.count({ collection: 'consultation-slots', where: { status: { equals: 'booked' } }, ...asViewer })).totalDocs,
+    } : {}),
     countFailedWebhookEvents: async () =>
       (await req.payload.count({ collection: 'webhook-events', where: { status: { equals: 'failed' } }, ...asViewer })).totalDocs,
   };
@@ -64,7 +66,7 @@ export async function adminOverview(user: unknown, store: AdminWorkspaceStore): 
     const grant = await verifiedAdmin(user, store);
     if (grant instanceof Response) return grant;
     const [bookedConsultations, failedWebhookEvents] = await Promise.all([
-      store.countBookedConsultations(),
+      store.countBookedConsultations?.() ?? null,
       store.countFailedWebhookEvents(),
     ]);
     return json({ principalId: String(grant.id), bookedConsultations, failedWebhookEvents }, 200);
@@ -80,8 +82,10 @@ export const adminWorkspaceAccessEndpoint: Endpoint = {
   handler: (req) => adminAccess(req.user, payloadStore(req)),
 };
 
-export const adminWorkspaceEndpoint: Endpoint = {
-  path: '/admin-workspace/overview',
-  method: 'get',
-  handler: (req) => adminOverview(req.user, payloadStore(req)),
-};
+export function adminWorkspaceEndpoint(consultationsEnabled: boolean): Endpoint {
+  return {
+    path: '/admin-workspace/overview',
+    method: 'get',
+    handler: (req) => adminOverview(req.user, payloadStore(req, consultationsEnabled)),
+  };
+}

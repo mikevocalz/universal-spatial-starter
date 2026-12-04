@@ -66,3 +66,12 @@ test('the menu probe returns only its principal and performs no collection reads
   const refused = fixture({ ...admin, role: 'ops' });
   assert.equal((await adminAccess(admin, refused.store)).status, 403);
 });
+
+test('a profile without consultations keeps its authorized webhook overview available', async () => {
+  const f = fixture();
+  delete f.store.countBookedConsultations;
+  const response = await adminOverview(admin, f.store);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { principalId: '47', bookedConsultations: null, failedWebhookEvents: 2 });
+  assert.deepEqual(f.calls, ['user:47', 'failed']);
+});
