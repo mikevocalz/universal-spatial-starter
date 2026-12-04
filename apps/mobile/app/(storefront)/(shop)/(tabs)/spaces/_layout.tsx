@@ -1,5 +1,5 @@
 import { entryLabel, nestedStackScreens } from '@acme/app/navigation/registry';
-import { TabStack } from '../../../navigation/TabStack';
+import { TabStack } from '../../../../../navigation/TabStack';
 
 const SCREENS = nestedStackScreens('spaces');
 

@@ -1,5 +1,5 @@
 import { HomeScreen } from '@acme/app/screens/roots/HomeScreen';
-import { ShellHeader } from '../../../navigation/ShellHeader';
+import { ShellHeader } from '../../../../../navigation/ShellHeader';
 
 export default function HomeRoute() {
   return (

@@ -4,7 +4,7 @@ import { isNavSymbolName } from '@acme/app/navigation/nav-symbols';
 import { NATIVE_SHELL_MODEL, useNativeShellSurfaces } from '@acme/app/screens/shell/NativeShell';
 import { useBagCount } from '@acme/app/storefront/bag';
 import { semantic } from '@acme/theme';
-import { CHECKED_NAV_SYMBOLS } from '../../navigation/symbols';
+import { CHECKED_NAV_SYMBOLS } from '../../../../navigation/symbols';
 
 /** The five registry tab entries, fixed at module scope: native tabs must not change their visible set. */
 const TABS = NATIVE_SHELL_MODEL.tabs.map((entry) => {
