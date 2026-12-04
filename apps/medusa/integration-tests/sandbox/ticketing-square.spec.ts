@@ -8,15 +8,16 @@
 // credentials from the macOS Keychain (service square-sandbox). Without them
 // the suite fails at the start instead of passing.
 import { asValue } from "@medusajs/framework/awilix"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 import { getHold } from "../../src/modules/ticketing/capacity"
+import { createSquareApi } from "../../src/modules/square-sync/api"
 import { createSquareSandboxPayments, type SquareAccess } from "../../src/modules/ticketing/square-payments"
 import type { SqlDatabase } from "../../src/modules/ticketing/sql"
 import { seedStore } from "../../src/scripts/seed"
 import { seedTicketing, type TicketingSeedResult } from "../../src/scripts/seed-ticketing"
-import { BOX_OFFICE_PAYMENTS } from "../../src/ticketing"
+import { SQUARE_SYNC_API } from "../../src/square-sync"
 import { adminSession, refused, type Headers } from "../helpers"
 
 jest.setTimeout(240 * 1000)
@@ -28,9 +29,12 @@ if (!TOKEN || !LOCATION || !BUSINESS) {
   throw new Error("Square Sandbox credentials are missing: run scripts/ticketing-sandbox-acceptance.sh")
 }
 
-// The Sandbox seller stands in for the merchant's Square binding, which the
-// app reads through the Square POS lane's payment service once it is on main.
-// This suite registers it where that service will be registered.
+// The box office takes the card through the Square POS payments
+// (src/square-box-office.ts): the business's Square binding, its mapped
+// location and the POS's Square client. In production the client gets the
+// merchant's OAuth token from Payload's Square host; here a Square client is
+// registered under SQUARE_SYNC_API with the Sandbox seller's token, and the
+// binding rows are written as the OAuth connect would leave them.
 const access: SquareAccess = async (businessId) => {
   if (businessId !== BUSINESS) throw new Error("This Sandbox seller belongs to another business")
   return { accessToken: TOKEN, locationId: LOCATION }
@@ -51,8 +55,16 @@ medusaIntegrationTestRunner({
       beforeEach(async () => {
         await seedStore(getContainer())
         seeded = await seedTicketing(getContainer(), BUSINESS)
-        staff = await adminSession(getContainer(), "sandbox-door@atelier.test", { business_id: BUSINESS })
-        getContainer().register(BOX_OFFICE_PAYMENTS, asValue(createSquareSandboxPayments({ access })))
+        const db = getContainer().resolve<SqlDatabase>(ContainerRegistrationKeys.PG_CONNECTION)
+        getContainer().register(SQUARE_SYNC_API, asValue(createSquareApi({ getAccessToken: async () => TOKEN })))
+        await db.raw(`insert into square_binding (id, organization_id, merchant_id, environment, state, connected_at) values ('sqbind_sandbox', ?, 'SANDBOX_SELLER', 'sandbox', 'active', now())`, [BUSINESS])
+        await db.raw(
+          `insert into square_location_map (id, binding_id, square_location_id, stock_location_id, inventory_direction) values ('sqloc_sandbox', 'sqbind_sandbox', ?, ?, 'none')`,
+          [LOCATION, seeded.stockLocationId],
+        )
+        staff = await adminSession(getContainer(), "sandbox-door@atelier.test")
+        const [user] = await getContainer().resolve(Modules.USER).listUsers({ email: "sandbox-door@atelier.test" })
+        await db.raw(`insert into square_pos_staff (id, organization_id, user_id, role) values ('sqstaff_sandbox', ?, ?, 'manager')`, [BUSINESS, user!.id])
       })
 
       const workshop = () => seeded.events.find((e) => e.handle === "event-upholstery-workshop")!

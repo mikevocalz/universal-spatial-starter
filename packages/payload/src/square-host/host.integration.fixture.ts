@@ -23,6 +23,8 @@ const webhookPath = '/payload-api/square/webhook';
 const refreshPath = '/payload-api/square/refresh-due';
 const signingKey = process.env.SQUARE_WEBHOOK_SIGNATURE_KEY!;
 const refreshSecret = process.env.SQUARE_REFRESH_SECRET!;
+const serviceSecret = process.env.SQUARE_SERVICE_SECRET!;
+const tokenPath = '/payload-api/square/access-token';
 assert.ok(process.env.SQUARE_HOST_TEST_FIXTURE === '1' && process.env.SQUARE_ENVIRONMENT === 'sandbox' &&
   ['localhost', '127.0.0.1', '[::1]'].includes(ownerURL.hostname) &&
   /^\/square_host_[a-f0-9]{12}_test$/.test(ownerURL.pathname) &&
@@ -113,6 +115,31 @@ try {
   const renewal = await call(refreshPath, { body: {}, headers: { authorization: 'Bearer ' + refreshSecret } });
   assert.equal(renewal.status, 200);
   assert.deepEqual(await renewal.json(), { examined: 0, failed: 0 });
+
+  // Server-to-server token route (Medusa's Square sync): its own bearer
+  // secret, the expected merchant named by the caller, scopes checked.
+  {
+    const { readSquareHostEnv } = await import('./env.ts');
+    const hostConfig = readSquareHostEnv(process.env)!;
+    const hostStore = createSquarePostgresStore(scoped, hostConfig.oauth, createSquareTokenCipher(hostConfig.keyring));
+    const expires = new Date(Date.now() + 20 * 86400000);
+    await hostStore.connect({ organizationId: 'tenant-a', merchantId: 'merchant-token', state: 'active', scopes: ['MERCHANT_PROFILE_READ', 'ITEMS_READ'],
+      authorizedAt: new Date(), refreshedAt: new Date(), expiresAt: expires,
+      token: { access_token: 'fixture-host-access', refresh_token: 'fixture-host-refresh', merchant_id: 'merchant-token', expires_at: expires.toISOString() } });
+    const ask = (authorization: string, body: unknown) => call(tokenPath, { body, headers: { authorization } });
+    const good = { organizationId: 'tenant-a', merchantId: 'merchant-token', scopes: ['ITEMS_READ'] };
+    assert.equal((await ask('Bearer ' + refreshSecret, good)).status, 401);
+    assert.equal((await ask('Bearer ' + serviceSecret, { ...good, extra: true })).status, 400);
+    assert.equal((await ask('Bearer ' + serviceSecret, { ...good, merchantId: 'merchant-other' })).status, 403);
+    assert.equal((await ask('Bearer ' + serviceSecret, { ...good, organizationId: 'tenant-b' })).status, 403);
+    assert.equal((await ask('Bearer ' + serviceSecret, { ...good, scopes: ['PAYMENTS_WRITE'] })).status, 403);
+    const issued = await ask('Bearer ' + serviceSecret, good);
+    assert.equal(issued.status, 200);
+    assert.equal(issued.headers.get('cache-control'), 'private, no-store, max-age=0');
+    const json = await issued.json();
+    assert.deepEqual({ ...json, expiresAt: undefined }, { accessToken: 'fixture-host-access', merchantId: 'merchant-token', scopes: ['MERCHANT_PROFILE_READ', 'ITEMS_READ'], expiresAt: undefined });
+    await owner.query("DELETE FROM square_private.square_merchant_connection WHERE organization_id='tenant-a'");
+  }
 
   // Actual locked disconnects under a saturated ONE-connection pool. The
   // authoritative membership lookup must reuse the in-flight transaction.

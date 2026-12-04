@@ -97,6 +97,14 @@ medusaIntegrationTestRunner({
     const prices = (typeId: string, unitAmountMinor = 1000): PriceList => new Map([[typeId, { unitAmountMinor, currencyCode: "usd" }]])
     const count = async (sql: string, bindings: unknown[] = []) => Number((await db.raw(sql, bindings)).rows[0]?.n ?? 0)
 
+    /** A Medusa admin user with a point-of-sale role in one organization (square_pos_staff, from the Square POS module). */
+    async function posStaff(email: string, organizationId: string, role = "manager"): Promise<Headers> {
+      const headers = await adminSession(container(), email)
+      const [user] = await container().resolve(Modules.USER).listUsers({ email })
+      await db.raw(`insert into square_pos_staff (id, organization_id, user_id, role) values (?, ?, ?, ?)`, [`sqstaff_${user!.id}_${organizationId}`, organizationId, user!.id, role])
+      return headers
+    }
+
     /** The response data, or an error that carries the API's answer instead of Axios's status line. */
     async function ok<T = any>(request: Promise<{ data: T }>): Promise<T> {
       try {
@@ -120,9 +128,9 @@ medusaIntegrationTestRunner({
       seeded = await seedTicketing(container(), BUSINESS)
       square = new StandInSquare()
       container().register(BOX_OFFICE_PAYMENTS, asValue(square))
-      staff = await adminSession(container(), "door@atelier.test", { business_id: BUSINESS })
-      otherStaff = await adminSession(container(), "door@other.test", { business_id: OTHER_BUSINESS })
       db = container().resolve<SqlDatabase>(ContainerRegistrationKeys.PG_CONNECTION)
+      staff = await posStaff("door@atelier.test", BUSINESS)
+      otherStaff = await posStaff("door@other.test", OTHER_BUSINESS)
     })
 
     describe("seed", () => {
@@ -427,10 +435,15 @@ medusaIntegrationTestRunner({
         expect((await api.post("/admin/ticketing/admissions", { payload: sale.tickets[0].qr_payload }, staff)).data.admitted).toBe(true)
       })
 
-      it("refuses staff who are not assigned to a business", async () => {
+      it("refuses staff with no point-of-sale role, or roles in several businesses", async () => {
         const unassigned = await adminSession(container(), "temp@atelier.test")
         const res = await refused(api.get(`/admin/ticketing/reports`, unassigned))
         expect(res.status).toBe(403)
+        expect(res.data.code).toBe("business_not_assigned")
+        const both = await posStaff("both@atelier.test", BUSINESS)
+        const [user] = await container().resolve(Modules.USER).listUsers({ email: "both@atelier.test" })
+        await db.raw(`insert into square_pos_staff (id, organization_id, user_id, role) values ('sqstaff_both_other', ?, ?, 'cashier')`, [OTHER_BUSINESS, user!.id])
+        expect((await refused(api.get(`/admin/ticketing/reports`, both))).status).toBe(403)
       })
 
       it("rejects at the database a row whose business differs from its parent's", async () => {
@@ -543,6 +556,27 @@ medusaIntegrationTestRunner({
 
     describe("online checkout", () => {
       const storeHeaders = () => ({ headers: { "x-publishable-api-key": store.publishableKeys.web } })
+
+      it("adds box-office tickets only to a Square POS cart of the staff member's business", async () => {
+        const w = workshop()
+        const typeId = w.ticketTypes["Workshop place"]!.id
+        const cart = (await api.post("/store/carts", { region_id: store.regionId }, storeHeaders())).data.cart
+        const body = { session_id: w.sessionId, cart_id: cart.id, tickets: [{ ticket_type_id: typeId, quantity: 1 }] }
+        // A shopper's cart is not a POS cart.
+        expect((await refused(api.post("/admin/ticketing/holds", body, staff))).status).toBe(404)
+
+        await db.raw(
+          `insert into square_binding (id, organization_id, merchant_id, environment, state, connected_at) values ('sqbind_t1', ?, 'MERCHANT_T1', 'sandbox', 'active', now())`,
+          [BUSINESS],
+        )
+        await db.raw(`insert into square_pos_cart (id, binding_id, cart_id, square_location_id, created_by) values ('sqcart_t1', 'sqbind_t1', ?, 'LOC_T1', 'staff')`, [cart.id])
+        expect((await refused(api.post("/admin/ticketing/holds", body, otherStaff))).status).toBe(404)
+
+        const hold = (await ok(api.post("/admin/ticketing/holds", body, staff))).hold
+        expect(hold).toMatchObject({ channel: "box_office", cart_id: cart.id, status: "held" })
+        const lines = (await api.get(`/store/carts/${cart.id}`, storeHeaders())).data.cart.items
+        expect(lines).toEqual([expect.objectContaining({ variant_id: w.ticketTypes["Workshop place"]!.variantId, quantity: 1 })])
+      })
 
       it("sells from the same capacity as the box office and issues tickets on order.placed", async () => {
         const w = workshop()

@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, Modules } from "@medusajs/framework/utils"
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
 import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
+import { squarePosProofKeyFrom } from "./src/square-pos-proof"
 import { stripeTaxOptions } from "./src/tax-providers"
 
 // Loads apps/medusa/.env (and .env.<NODE_ENV>) into process.env; values
@@ -22,6 +23,11 @@ const declineProvider =
   process.env.NODE_ENV === "test" && !env.strict
     ? [{ resolve: "./src/modules/test-decline-payment", id: "decline" }]
     : []
+
+// Point-of-sale payments that Square already took (src/modules/square-pos-payment).
+// Its proof key is derived from JWT_SECRET (src/square-sync.ts), so it needs
+// no setting of its own and is never the JWT key itself.
+const squarePosProofKey = squarePosProofKeyFrom(env.jwtSecret)
 
 // Infrastructure modules on Postgres, in every environment: no Redis and
 // none of Medusa's in-memory defaults (docs/adr/0013-medusa-on-postgres-only.md).
@@ -116,6 +122,7 @@ module.exports = defineConfig({
           // (src/modules/stripe). Still pp_stripe_stripe, and still only with
           // STRIPE_API_KEY, whose live-key refusal is in src/env.ts.
           ...(stripe ? [{ resolve: "./src/modules/stripe", id: "stripe", options: stripe }] : []),
+          { resolve: "./src/modules/square-pos-payment", id: "square-pos", options: { proofKey: squarePosProofKey } },
           ...declineProvider,
         ],
       },
@@ -131,6 +138,10 @@ module.exports = defineConfig({
     },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Square POS synchronization and point-of-sale ledger (src/modules/square-sync).
+    // Inert until a binding exists; provider calls stay off until Payload's
+    // Square host hands out merchant tokens (SQUARE_ACCESS_TOKEN_URL).
+    { resolve: "./src/modules/square-sync" },
     // Ticketing and box office: venues, seating, events, sessions, ticket
     // types, holds and admission credentials, on Medusa's ticket booking
     // recipe (https://docs.medusajs.com/resources/recipes/ticket-booking).

@@ -68,6 +68,17 @@ export async function holdForCart(
   const bag = await cart(container, input.cartId)
   const businessId = await sessionBusinessId(db, input.sessionId)
   if (input.businessId && input.businessId !== businessId) throw new MedusaError(MedusaError.Types.NOT_FOUND, "This session was not found.")
+  // At the box office the cart must be a Square POS cart of the same
+  // organization (created through POST /admin/square-pos/carts), so the POS
+  // checkout is what pays for these tickets.
+  if (input.channel === "box_office") {
+    const owned = await db.raw(
+      `select c.id from square_pos_cart c join square_binding b on b.id = c.binding_id
+        where c.cart_id = ? and b.organization_id = ? and c.deleted_at is null and b.deleted_at is null`,
+      [bag.id, businessId],
+    )
+    if (!owned.rows[0]) throw new MedusaError(MedusaError.Types.NOT_FOUND, "This bag was not found.")
+  }
   const promoterId = input.promoterCode ? await promoterByCode(db, businessId, input.promoterCode) : (input.promoterId ?? null)
   const prices = await ticketTypePrices(
     container,

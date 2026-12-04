@@ -11,6 +11,8 @@ import { TICKETING_MODULE } from "./modules/ticketing"
 import { attachOrder, getHold, type AddOnLine, type Hold, type PriceList } from "./modules/ticketing/capacity"
 import { readCredentialKeys, type CredentialKeys } from "./modules/ticketing/credentials"
 import type { BoxOfficePayments } from "./modules/ticketing/square-payments"
+import { posStaffOrganization, squareBoxOfficePayments } from "./square-box-office"
+import { squareSyncDb } from "./square-sync"
 import { int, text, type SqlDatabase } from "./modules/ticketing/sql"
 
 /**
@@ -37,24 +39,32 @@ export function credentialKeys(): CredentialKeys {
   return keysCache
 }
 
-/** The registered Square payments, or null: card sales are then refused. */
+/**
+ * A registered implementation (tests), else the Square POS payments over the
+ * business's Square binding and merchant token (src/square-box-office.ts),
+ * else null while Medusa has no Square client: card sales are then refused.
+ */
 export function boxOfficePayments(container: MedusaContainer): BoxOfficePayments | null {
-  return container.hasRegistration(BOX_OFFICE_PAYMENTS) ? container.resolve<BoxOfficePayments>(BOX_OFFICE_PAYMENTS) : null
+  return container.hasRegistration(BOX_OFFICE_PAYMENTS) ? container.resolve<BoxOfficePayments>(BOX_OFFICE_PAYMENTS) : squareBoxOfficePayments(container)
 }
 
 /**
- * The business a staff member sells and scans for: `business_id` in the
- * Medusa user's metadata, the same organization id the Square binding uses.
- * Staff without one are refused every ticketing route, so a user of one
- * business can never act on another's events.
+ * The business a staff member sells and scans for: the organization of their
+ * Square point-of-sale role (square_pos_staff, the same row the POS routes
+ * check). Staff with no role, or roles in several organizations, are refused
+ * every ticketing route, so a user of one business never acts on another's
+ * events.
  */
 export async function staffBusinessId(req: AuthenticatedMedusaRequest): Promise<{ businessId: string; userId: string }> {
   const userId = req.auth_context?.actor_type === "user" ? req.auth_context.actor_id : undefined
   if (!userId) throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Sign in as staff to use the box office.")
-  const user = await req.scope.resolve(Modules.USER).retrieveUser(userId)
-  const businessId = user.metadata?.business_id
-  if (typeof businessId !== "string" || !businessId) {
-    throw new MedusaError(MedusaError.Types.FORBIDDEN, "Your staff account is not assigned to a business. Ask an owner to assign you.", "business_not_assigned")
+  const businessId = await posStaffOrganization(squareSyncDb(req.scope), userId)
+  if (!businessId) {
+    throw new MedusaError(
+      MedusaError.Types.FORBIDDEN,
+      "Your staff account has no point-of-sale role in one business. Ask a manager to give you a role.",
+      "business_not_assigned",
+    )
   }
   return { businessId, userId }
 }
