@@ -1,0 +1,13 @@
+/* Staff kitchen display skin. Builds on the shared admin host tokens (html/host.css). */
+.acme-kds-header { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.75rem; margin-block-end:1rem; }
+.acme-kds-lanes { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr)); align-items:start; }
+.acme-kds-lane { min-width:0; }
+.acme-kds-tickets, .acme-kds-items { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; }
+.acme-kds-items { gap:.375rem; margin-block:.5rem; }
+.acme-kds-ticket { display:grid; gap:.25rem; border-inline-start:4px solid var(--acme-admin-border); }
+.acme-kds-late { border-inline-start-color:var(--acme-admin-warning); }
+.acme-kds-rejected .acme-title { text-decoration:line-through; }
+.acme-kds-primary { font-weight:600; }
+/* Destructive confirm: warning-coloured text and border on the panel surface, so contrast holds whichever tokens the host defines. */
+.acme-admin .acme-kds-danger { font-weight:600; color:var(--acme-admin-warning); background:var(--acme-admin-surface); border:2px solid currentColor; }
+.acme-kds-ticket-name:focus-visible { outline:2px solid var(--color-focus, currentColor); outline-offset:2px; }
