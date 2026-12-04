@@ -31,6 +31,10 @@ import { useProduct } from '../../storefront/use-product';
 
 // The Better Auth client and the wishlist store (about 40 kB gzip) load after
 // the buy box is on screen; the box keeps the row's height meanwhile.
+const ProductConciergeText = lazy(() => import('../inbox/ConciergeText').then((module) => ({ default: module.ProductConciergeText })));
+const showProductConcierge = process.env.NEXT_PUBLIC_ATELIER_CONCIERGE_PRODUCT_TEXT === 'true'
+  || process.env.EXPO_PUBLIC_ATELIER_CONCIERGE_PRODUCT_TEXT === 'true';
+
 const WishlistToggle = lazy(() => import('./WishlistToggle').then((m) => ({ default: m.WishlistToggle })));
 
 const display = 'font-display text-text';
@@ -83,6 +87,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
           {product.collection ? <Text className={`${reading} text-sm text-text-muted`}>{product.collection}</Text> : null}
           <H1 id="product-title" className={`${display} my-0 text-4xl font-bold leading-none md:text-5xl`}>{product.title}</H1>
           <BuyBox detail={detail} store={buy} />
+          {showProductConcierge ? <Suspense fallback={null}><ProductConciergeText title={product.title} /></Suspense> : null}
           <P className={`${reading} my-0 text-lg leading-relaxed`}>{product.designNote}</P>
 
           {product.dimensionsMm ? (
@@ -171,6 +176,7 @@ function WebProductBody({ detail, store, swatch }: {
         </Section>
         <Section aria-label={productCopy.purchaseLabel} className="min-w-0 gap-7 border-t border-border pt-5 lg:col-start-2 lg:row-start-2">
           <BuyBox detail={detail} store={store} />
+          {showProductConcierge ? <Suspense fallback={null}><ProductConciergeText title={product.title} /></Suspense> : null}
           {product.designNote ? <P className="my-0 font-sans text-base leading-relaxed text-text-muted">{product.designNote}</P> : null}
           <View className="gap-5 border-t border-border pt-6">
             {product.dimensionsMm ? <View className="gap-1"><Text className="font-sans text-sm font-semibold text-text">{contentCopy.dimensionsLabel}</Text><Text className="font-sans text-base text-text-muted">{formatDimensions(product.dimensionsMm)}</Text></View> : null}

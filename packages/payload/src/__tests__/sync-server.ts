@@ -6,7 +6,7 @@
 //   SYNC_SERVER_DATABASE_URL  a local database whose name ends in _test
 //   SYNC_SERVER_PORT          port on 127.0.0.1
 //   SYNC_SERVER_API_KEY       the service account's key, made up by the test
-//   SYNC_SERVER_FRESH=1       drop the "payload" schema, migrate, and create the account
+//   SYNC_SERVER_FRESH=1       reset the local test schemas, migrate, and create the account
 //
 // Bunny Storage is an in-memory store at the fetch boundary, as in
 // content.integration.test.ts, so the content seed's uploads run the real hooks.
@@ -57,7 +57,10 @@ const payload = await getPayload({ config: await config });
 
 if (process.env.SYNC_SERVER_FRESH === '1') {
   const { sql } = await import('@payloadcms/db-postgres');
-  const db = payload.db as unknown as { drizzle: { execute: (query: unknown) => Promise<unknown> } };
+  const db = payload.db;
+  // The private concierge schema is migrated alongside Payload but lives
+  // outside its schema, so a fresh run of the disposable _test database drops both.
+  await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "atelier_concierge" CASCADE`);
   await db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
   const { migrations } = await import('../migrations/index.ts');
   await payload.db.migrate({ migrations: migrations as never });

@@ -42,6 +42,49 @@ export interface CommerceCart {
   [field: string]: unknown;
 }
 
+/**
+ * The signed-in customer's order update choices
+ * (apps/medusa/src/api/store/identity/notification-preferences/route.ts).
+ * SMS can be turned on only for a phone number Better Auth has verified;
+ * `stopped` means the phone replied STOP and must send START first.
+ */
+export interface NotificationPreferences {
+  email: boolean;
+  push: boolean;
+  sms: { enabled: boolean; phone: string | null; verified: boolean; stopped: boolean };
+}
+
+export type NotificationPreferenceChange = Partial<{ email: boolean; push: boolean; sms: boolean }>;
+
+/**
+ * The signed-in customer's rewards at this store
+ * (apps/medusa/src/api/store/identity/loyalty/route.ts). Dates are ISO
+ * strings. `marketing_consent` is the separate marketing opt-in; order
+ * updates never depend on it.
+ */
+export interface Rewards {
+  program: { currency_code: string; points_per_unit: number; expiry_days: number | null; min_redeem_points: number };
+  account: {
+    membership: { status: 'active' | 'cancelled' | 'none'; enrolled_at: string | null; cancelled_at: string | null };
+    balance: number;
+    lifetime_points: number;
+    tier: string | null;
+    next_tier: { code: string; points_needed: number } | null;
+    expiring: { points: number; expires_at: string } | null;
+    history: RewardsEntry[];
+  };
+  marketing_consent: 'opted_in' | 'opted_out' | 'none';
+}
+
+export interface RewardsEntry {
+  id: string;
+  kind: 'earn' | 'reversal' | 'redeem' | 'release' | 'expiry' | 'adjust' | 'forfeit';
+  points: number;
+  order_id: string | null;
+  occurred_at: string;
+  expires_at: string | null;
+}
+
 export type CommerceFailure = 'signed-out' | 'refused' | 'unavailable';
 
 export type CommerceResult<T> = { ok: true; data: T } | { ok: false; reason: CommerceFailure };
@@ -96,7 +139,10 @@ export function createCommerceSession(options: CommerceSessionOptions) {
     return renewed.ok ? { ok: true, data: renewed.data.token } : renewed;
   }
 
-  async function medusaCall<T>(path: string, init: { method: 'GET' | 'POST'; body?: unknown }): Promise<CommerceResult<T>> {
+  /** `missing: true` turns a 404 into `{ ok: true, data: undefined }` for reads where "none" is an answer. */
+  async function medusaCall<T>(path: string, init: { method: 'GET'; missing: true }): Promise<CommerceResult<T | undefined>>;
+  async function medusaCall<T>(path: string, init: { method: 'GET' | 'POST' | 'DELETE'; body?: unknown }): Promise<CommerceResult<T>>;
+  async function medusaCall<T>(path: string, init: { method: 'GET' | 'POST' | 'DELETE'; body?: unknown; missing?: true }): Promise<CommerceResult<T | undefined>> {
     const bearer = await token();
     if (!bearer.ok) return bearer;
     try {
@@ -111,6 +157,7 @@ export function createCommerceSession(options: CommerceSessionOptions) {
         credentials: 'omit',
       });
       if (response.status === 401) return { ok: false, reason: 'refused' };
+      if (response.status === 404 && init.missing) return { ok: true, data: undefined };
       if (!response.ok) return { ok: false, reason: 'unavailable' };
       return { ok: true, data: (await response.json()) as T };
     } catch {
@@ -155,12 +202,41 @@ export function createCommerceSession(options: CommerceSessionOptions) {
     return reply.ok ? { ok: true, data: reply.data.cart } : reply;
   }
 
+  async function notificationPreferences(change?: NotificationPreferenceChange): Promise<CommerceResult<NotificationPreferences>> {
+    const reply = await medusaCall<{ preferences: NotificationPreferences }>(
+      '/store/identity/notification-preferences',
+      change === undefined ? { method: 'GET' } : { method: 'POST', body: change },
+    );
+    return reply.ok ? { ok: true, data: reply.data.preferences } : reply;
+  }
+
+  /**
+   * This store's rewards for the signed-in customer, or `null` when the
+   * store runs no rewards program (Medusa answers 404).
+   */
+  async function rewards(): Promise<CommerceResult<Rewards | null>> {
+    const reply = await medusaCall<Rewards>('/store/identity/loyalty', { method: 'GET', missing: true });
+    return reply.ok ? { ok: true, data: reply.data ?? null } : reply;
+  }
+
+  /** Join (`true`) or leave (`false`) the rewards program. Leaving forfeits the balance. */
+  async function rewardsMembership(join: boolean): Promise<CommerceResult<{ status: 'active' | 'cancelled' }>> {
+    const reply = await medusaCall<{ membership: { status: 'active' | 'cancelled' } }>('/store/identity/loyalty/membership', { method: join ? 'POST' : 'DELETE' });
+    return reply.ok ? { ok: true, data: reply.data.membership } : reply;
+  }
+
+  /** Record the marketing opt-in or opt-out for this store. */
+  async function marketingConsent(optedIn: boolean): Promise<CommerceResult<{ status: 'opted_in' | 'opted_out' }>> {
+    const reply = await medusaCall<{ marketing_consent: { status: 'opted_in' | 'opted_out' } }>('/store/identity/marketing-consent', { method: 'POST', body: { opted_in: optedIn } });
+    return reply.ok ? { ok: true, data: { status: reply.data.marketing_consent.status } } : reply;
+  }
+
   /** Forget the Medusa session. Call it with Better Auth's signOut. */
   function signOut(): void {
     session = null;
   }
 
-  return { signIn, cart, token, signOut };
+  return { signIn, cart, token, notificationPreferences, rewards, rewardsMembership, marketingConsent, signOut };
 }
 
 export type CommerceSession = ReturnType<typeof createCommerceSession>;

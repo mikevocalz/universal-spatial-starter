@@ -9,12 +9,27 @@ import {
 import { requireRestaurant } from "./restaurant-guard"
 import { requireOrderOwner } from "./return-guard"
 import { refuseProcessMemorySessions } from "./session-guard"
+import { refuseAdminSquarePosRefund, refuseStoreSquarePosSession } from "./square-pos-guard"
 import { systemPaymentGuard } from "./system-payment-guard"
 
 // Matchers use the path syntax of Medusa's own route middlewares
 // (@medusajs/medusa dist/api/store/customers/middlewares.js, "/store/customers/me{*splat}").
 export default defineMiddlewares({
   routes: [
+    // Restaurant ordering and the kitchen display (#130): 404 unless the
+    // deployment is a restaurant (src/api/restaurant-guard.ts).
+    { matcher: "/store/restaurant{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/store/carts/:id/menu-items", middlewares: [requireRestaurant()] },
+    { matcher: "/store/carts/:id/restaurant", middlewares: [requireRestaurant()] },
+    {
+      // Kitchen status of a placed order: the completed cart is the guest's
+      // capability, as for checkout-status; an account order needs its owner's token.
+      matcher: "/store/carts/:id/kitchen-status",
+      method: ["GET"],
+      middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    { matcher: "/admin/kitchen{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/admin/restaurant{*splat}", middlewares: [requireRestaurant()] },
     // Lets storefronts ask for the Payload content with `fields=*payload_product`
     // (Medusa's Payload guide, step 9a; `allowFields` is in
     // @medusajs/framework dist/http/middlewares/allow-fields-middleware.d.ts).
@@ -24,8 +39,9 @@ export default defineMiddlewares({
     {
       matcher: "/store/payment-collections/:id/payment-sessions",
       method: ["POST"],
-      middlewares: [systemPaymentGuard()],
+      middlewares: [systemPaymentGuard(), refuseStoreSquarePosSession()],
     },
+    { matcher: "/admin/payments/:id/refund", method: ["POST"], middlewares: [refuseAdminSquarePosRefund()] },
     // One identity (prompt 3 M2). See src/api/identity-guards.ts.
     { matcher: "/auth/:actor_type/better-auth{*splat}", middlewares: [closeGenericProviderRoute()] },
     { matcher: "/auth/:actor_type/:auth_provider{/*splat}", middlewares: [closeGenericProviderRoute()] },
@@ -57,6 +73,32 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["bearer"])],
     },
     {
+      matcher: "/store/identity/orders/:id/pickup",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      matcher: "/store/identity/orders/:id/pickup/arrived",
+      method: ["POST"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      // Gift card codes need no account; the customer's own store credit needs their token.
+      matcher: "/store/carts/:id/store-credit{*splat}",
+      middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    {
+      matcher: "/store/identity/store-credit",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      // Downloads and gift cards bought as products (src/digital.ts): the buyer's own only.
+      matcher: "/store/identity/digital{*splat}",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
       // "Add this room to bag" (src/api/store/carts/[id]/room-lines): a guest
       // calls it with no token; a signed-in customer's token proves their cart.
       matcher: "/store/carts/:id/room-lines",
@@ -70,20 +112,30 @@ export default defineMiddlewares({
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
     },
-    // Restaurant ordering and the kitchen display (#130): 404 unless the
-    // deployment is a restaurant (src/api/restaurant-guard.ts).
-    { matcher: "/store/restaurant{*splat}", middlewares: [requireRestaurant()] },
-    { matcher: "/store/carts/:id/menu-items", middlewares: [requireRestaurant()] },
-    { matcher: "/store/carts/:id/restaurant", middlewares: [requireRestaurant()] },
+    // Loyalty and marketing consent (src/api/store/identity/loyalty, marketing-consent): the signed-in customer's own account only.
     {
-      // Kitchen status of a placed order: the completed cart is the guest's
-      // capability, as for checkout-status; an account order needs its owner's token.
-      matcher: "/store/carts/:id/kitchen-status",
-      method: ["GET"],
-      middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+      matcher: "/store/identity/loyalty{*splat}",
+      middlewares: [authenticate("customer", ["bearer"])],
     },
-    { matcher: "/admin/kitchen{*splat}", middlewares: [requireRestaurant()] },
-    { matcher: "/admin/restaurant{*splat}", middlewares: [requireRestaurant()] },
+    {
+      matcher: "/store/identity/marketing-consent",
+        middlewares: [authenticate("customer", ["bearer"])],
+      },
+    // The Square sync webhook's signature covers the exact bytes (src/api/hooks/square-sync).
+    { matcher: "/hooks/square-sync", method: ["POST"], bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
+    {
+      // Transactional notification choices and SMS consent
+      // (src/api/store/identity/notification-preferences/route.ts).
+      matcher: "/store/identity/notification-preferences",
+      method: ["GET", "POST"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    // Local delivery tracking is read only by the customer who placed the order.
+    {
+      matcher: "/store/orders/:id/delivery-tracking",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"]), requireOrderOwner("params")],
+    },
     {
       matcher: "/store/identity/cart",
       method: ["GET", "POST"],

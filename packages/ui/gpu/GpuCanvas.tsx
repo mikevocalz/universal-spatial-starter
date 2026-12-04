@@ -183,7 +183,7 @@ export function GpuCanvas<P>({
       canvas.height = Math.max(1, Math.round(size.height * pixelRatio));
     }
     invalidate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- invalidate reads state through the runtime ref
   }, [active, hasSize, size.width, size.height, maxPixelRatio, gpu.root]);
 
   // The frame loop. Stops under reduced motion or `paused`.
@@ -206,7 +206,7 @@ export function GpuCanvas<P>({
       rt.running = false;
       rt.last = 0;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- draw and invalidate read state through the runtime ref, so only `running` restarts the loop
   }, [running]);
 
   if (!active) {

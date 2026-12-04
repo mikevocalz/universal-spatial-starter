@@ -1,8 +1,11 @@
 import { defineConfig, loadEnv, Modules } from "@medusajs/framework/utils"
 
 import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
+import { deliveryFulfillmentProviders } from "./src/fulfillment-providers"
 import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
+import { ticketDeliveryEmailModule } from "./src/modules/ticket-delivery-email"
+import { squarePosProofKeyFrom } from "./src/square-pos-proof"
 import { stripeTaxOptions } from "./src/tax-providers"
 
 // Loads apps/medusa/.env (and .env.<NODE_ENV>) into process.env; values
@@ -22,6 +25,11 @@ const declineProvider =
   process.env.NODE_ENV === "test" && !env.strict
     ? [{ resolve: "./src/modules/test-decline-payment", id: "decline" }]
     : []
+
+// Point-of-sale payments that Square already took (src/modules/square-pos-payment).
+// Its proof key is derived from JWT_SECRET (src/square-sync.ts), so it needs
+// no setting of its own and is never the JWT key itself.
+const squarePosProofKey = squarePosProofKeyFrom(env.jwtSecret)
 
 // Infrastructure modules on Postgres, in every environment: no Redis and
 // none of Medusa's in-memory defaults (docs/adr/0013-medusa-on-postgres-only.md).
@@ -116,6 +124,7 @@ module.exports = defineConfig({
           // (src/modules/stripe). Still pp_stripe_stripe, and still only with
           // STRIPE_API_KEY, whose live-key refusal is in src/env.ts.
           ...(stripe ? [{ resolve: "./src/modules/stripe", id: "stripe", options: stripe }] : []),
+          { resolve: "./src/modules/square-pos-payment", id: "square-pos", options: { proofKey: squarePosProofKey } },
           ...declineProvider,
         ],
       },
@@ -129,16 +138,46 @@ module.exports = defineConfig({
         providers: stripeTax ? [{ resolve: "./src/modules/stripe-tax", id: "stripe", options: stripeTax }] : [],
       },
     },
+    // Fulfillment providers. Listing providers replaces Medusa's default
+    // list, so the manual provider (parcel and white-glove) is named again.
+    // Own-driver local delivery is added only when switched on
+    // (src/fulfillment-providers.ts).
+    {
+      resolve: "@medusajs/medusa/fulfillment",
+      options: { providers: deliveryFulfillmentProviders() },
+    },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
-    // Restaurant menus, modifiers and the kitchen display (#130). Always
-    // registered so its tables exist; BUSINESS_INDUSTRY decides whether its
-    // routes answer (src/modules/restaurant/feature.ts).
-    { resolve: "./src/modules/restaurant" },
+    // Showroom and curbside pickup handovers (src/pickup.ts).
+    { resolve: "./src/modules/pickup" },
+    // Gift cards and store credit: a balance ledger redeemed through Medusa's
+    // cart and order credit lines (src/store-credit.ts).
+    { resolve: "./src/modules/store-credit" },
+    // Downloads and gift cards sold as products: what an order granted its
+    // customer (src/digital.ts).
+    { resolve: "./src/modules/digital" },
+    // Square POS synchronization and point-of-sale ledger (src/modules/square-sync).
+    // Inert until a binding exists; provider calls stay off until Payload's
+    // Square host hands out merchant tokens (SQUARE_ACCESS_TOKEN_URL).
+    { resolve: "./src/modules/square-sync" },
+    // Ticketing and box office: venues, seating, events, sessions, ticket
+    // types, holds and admission credentials, on Medusa's ticket booking
+    // recipe (https://docs.medusajs.com/resources/recipes/ticket-booking).
+    { resolve: "./src/modules/ticketing" },
+    // Issued tickets by email through Resend (src/modules/ticket-delivery-email),
+    // registered under TICKET_DELIVERY_SENDER. Only with RESEND_API_KEY and
+    // BUSINESS_NOTIFICATION_EMAIL_FROM; without them deliveries wait.
+    ...ticketDeliveryEmailModule(),
+    // Local delivery jobs, drivers and tracking timeline (src/modules/delivery-dispatch).
+    { resolve: "./src/modules/delivery-dispatch" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.
     { resolve: "./src/modules/payload", options: payloadSync },
+    // Restaurant menus, modifiers and the kitchen display (#130). Always
+    // registered so its tables exist; BUSINESS_INDUSTRY decides whether its
+    // routes answer (src/modules/restaurant/feature.ts).
+    { resolve: "./src/modules/restaurant" },
     ...infrastructureModules,
   ],
 })

@@ -16,7 +16,9 @@ export function useFields<S extends object>(init: () => S): readonly [S, <K exte
   const set = useCallback(
     <K extends keyof S>(key: K, value: Update<S[K]>) => {
       const next = typeof value === 'function' ? (value as (current: S[K]) => S[K])(store.getState()[key]) : value;
-      store.setState({ [key]: next } as unknown as Partial<S>);
+      const patch: Partial<S> = {};
+      patch[key] = next;
+      store.setState(patch);
     },
     [store],
   );

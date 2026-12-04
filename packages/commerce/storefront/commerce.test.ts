@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import type { StateStorage } from 'zustand/middleware';
 import { createBagStore } from './bag-store.ts';
-import { createCheckoutStore } from './checkout-store.ts';
+import { createCheckoutStore, needsShipping } from './checkout-store.ts';
 import { createCommerceClient } from './client.ts';
+import { cartCredits } from './credit.ts';
 
 type Call = { method: string; path: string; query: URLSearchParams; headers: Headers; body: Record<string, unknown> | undefined };
 
@@ -116,6 +117,9 @@ describe('createCommerceClient', () => {
     await api.cart.applyPromotion('cart_1', 'WELCOME10');
     await api.cart.setAddress('cart_1', 'ada@atelier.test', { first_name: 'Ada', last_name: 'Guest', address_1: '1 Main Street', city: 'New York', province: 'us-ny', postal_code: '10001', country_code: 'us' });
     await api.cart.chooseShipping('cart_1', 'so_parcel');
+    await api.cart.chooseShipping('cart_1', 'so_curbside', { vehicle: 'grey Volvo estate' });
+    await api.cart.applyCredit('cart_1', 'ABCD-EFGH-JKMN-PQRS');
+    await api.cart.applyCredit('cart_1');
     await api.cart.holdSlot('cart_1', 'dwin_1@2026-12-01');
     await api.cart.startPayment(cartWith([line('a', 1)]) as never, 'pp_system_default');
     await api.orders.requestReturn({ id: 'order_1', cart: { id: 'cart_1' } } as never, [{ id: 'item_1', quantity: 1 }]);
@@ -247,3 +251,96 @@ describe('createCheckoutStore', () => {
     assert.equal(restored.getState().error?.kind, 'not-found');
   });
 });
+
+describe('gift cards, store credit and pickup', () => {
+  it('sends the car with curbside, and only a code (or nothing) for credit', async () => {
+    reply = () => ({ cart: cartWith([line('a', 1)]) });
+    const api = client('medusa-token');
+    await api.cart.chooseShipping('cart_1', 'so_curbside', { vehicle: 'grey Volvo estate' });
+    await api.cart.applyCredit('cart_1', 'ABCD-EFGH-JKMN-PQRS');
+    await api.cart.applyCredit('cart_1');
+    await api.cart.removeCredit('cart_1', 'scacct_1');
+    const shipping = calls.find((c) => c.path === '/store/carts/cart_1/shipping-methods')!;
+    assert.deepEqual(shipping.body, { option_id: 'so_curbside', data: { vehicle: 'grey Volvo estate' } });
+    const credit = calls.filter((c) => c.path === '/store/carts/cart_1/store-credit');
+    assert.deepEqual(credit.map((c) => c.body), [{ code: 'ABCD-EFGH-JKMN-PQRS' }, {}]);
+    assert.ok(calls.some((c) => c.method === 'DELETE' && c.path === '/store/carts/cart_1/store-credit/scacct_1'));
+    // The cart read after each change asks for the credit lines the checkout shows.
+    const read = calls.find((c) => c.method === 'GET' && c.path === '/store/carts/cart_1')!;
+    assert.ok(read.query.get('fields')!.split(',').includes('*credit_lines'));
+  });
+
+  it('reads only this store credit lines from the cart', () => {
+    assert.deepEqual(
+      cartCredits({
+        credit_lines: [
+          { id: 'cl_1', amount: '250', reference: 'store-credit', reference_id: 'scacct_1', metadata: { kind: 'gift_card', last4: 'PQRS' } },
+          { id: 'cl_2', amount: 40, reference: 'store-credit', reference_id: 'scacct_2', metadata: { kind: 'store_credit', last4: null } },
+          { id: 'cl_3', amount: 10, reference: 'something-else', reference_id: 'x' },
+        ],
+      }),
+      [
+        { id: 'cl_1', amount: 250, reference_id: 'scacct_1', kind: 'gift_card', last4: 'PQRS' },
+        { id: 'cl_2', amount: 40, reference_id: 'scacct_2', kind: 'store_credit', last4: null },
+      ],
+    );
+    assert.deepEqual(cartCredits(null), []);
+  });
+
+  it('drops the open payment when credit changes the total, and reports a refused code', async () => {
+    const storage = memoryStorage();
+    const bag = createBagStore({ client: async () => client(), storage });
+    const checkout = createCheckoutStore({ client: async () => client(), bag, storage });
+    bag.setState({ cartId: 'cart_1', count: 1, cart: cartWith([line('a', 1)]) as never });
+    checkout.setState({ step: 'payment', payment: { providerId: 'pp_stripe_stripe', clientSecret: 'pi_secret' } });
+    reply = () => ({ cart: cartWith([line('a', 1)], { credit_line_total: 250, total: 1000 }) });
+    assert.equal(await checkout.getState().applyCredit('  ABCD-EFGH-JKMN-PQRS '), true);
+    assert.equal(checkout.getState().payment, null);
+    assert.equal((bag.getState().cart as { credit_line_total?: number }).credit_line_total, 250);
+    assert.deepEqual(calls.find((c) => c.method === 'POST')!.body, { code: 'ABCD-EFGH-JKMN-PQRS' });
+
+    reply = () => new Response(JSON.stringify({ message: 'That gift card code is not valid.' }), { status: 404 });
+    assert.equal(await checkout.getState().applyCredit('NOPE'), false);
+    assert.equal(checkout.getState().error?.message, 'That gift card code is not valid.');
+  });
+
+  it('skips delivery for a bag with nothing to ship and asks Medusa which lines ship', async () => {
+    const storage = memoryStorage();
+    const bag = createBagStore({ client: async () => client(), storage });
+    const checkout = createCheckoutStore({ client: async () => client(), bag, storage });
+    const download = { ...line('a', 1), requires_shipping: false };
+    bag.setState({ cartId: 'cart_1', count: 1, cart: cartWith([download]) as never });
+    reply = (request) => request.path.includes('payment-providers')
+      ? { payment_providers: [{ id: 'pp_stripe_stripe' }] }
+      : { cart: cartWith([download]) };
+    assert.equal(await checkout.getState().submitAddress('a@example.com', { first_name: 'A', last_name: 'B', address_1: '1 Main St', city: 'New York', postal_code: '10001', country_code: 'us' } as never), true);
+    assert.equal(checkout.getState().step, 'payment');
+    assert.deepEqual(checkout.getState().options, []);
+    assert.ok(!calls.some((c) => c.path.includes('shipping-options')));
+    const update = calls.find((c) => c.method === 'POST' && c.path === '/store/carts/cart_1')!;
+    assert.ok(update.query.get('fields')!.split(',').includes('+items.requires_shipping'));
+    assert.equal(needsShipping({ items: [download, { ...line('b', 1), requires_shipping: true }] }), true);
+    assert.equal(needsShipping({ items: [download] }), false);
+  });
+
+  it('reads the customer\'s downloads and gift cards and asks for one download by id', async () => {
+    reply = (request) => request.path.endsWith('/download')
+      ? { download: { url: 'https://files.example/guide.pdf', title: 'Care guide' } }
+      : { grants: [{ id: 'dgrant_1', order_id: 'order_1', kind: 'download', title: 'Care guide', revoked: false, code: null, balance: null, currency_code: null, created_at: '2026-12-04' }] };
+    const api = client('medusa-token');
+    assert.equal((await api.orders.digital())[0]!.id, 'dgrant_1');
+    assert.equal(calls.at(-1)!.path, '/store/identity/digital');
+    assert.equal((await api.orders.download('dgrant_1')).url, 'https://files.example/guide.pdf');
+    assert.equal(calls.at(-1)!.path, '/store/identity/digital/dgrant_1/download');
+  });
+
+  it('treats an order that is not collected from a store as no pickup', async () => {
+    reply = () => new Response(JSON.stringify({ message: 'This order is not a pickup order.' }), { status: 404 });
+    assert.equal(await client('medusa-token').orders.pickup('order_1'), null);
+    reply = () => ({ pickup: { id: 'pkup_1', mode: 'curbside', status: 'arrived' } });
+    assert.equal((await client('medusa-token').orders.arrived('order_1')).status, 'arrived');
+    assert.equal(calls.at(-1)!.method, 'POST');
+    assert.equal(calls.at(-1)!.path, '/store/identity/orders/order_1/pickup/arrived');
+  });
+});
+

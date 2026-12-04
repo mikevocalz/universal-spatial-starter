@@ -3,8 +3,8 @@
  * PLATFORM FORK — the Uniwind styling boundary for native.
  *
  * Uniwind's withUniwind is a module-level HOC (not a render-time hook like
- * NativeWind v5's useCssElement), so this fork has no hook at all — the §7
- * zero-hook rule now holds for the primitives without an exception.
+ * NativeWind v5's useCssElement), so this fork has no hook at all, and the
+ * zero-hook rule holds for the primitives without an exception.
  *
  * withUniwind derives the className props from the component's own style/color
  * props: `style` → `className`, `contentContainerStyle` →

@@ -13,6 +13,12 @@ describe("external payment reconciliation", () => {
     expect(matchExternalPayment(payment, { ...payment, currency: "EUR" })).toBe("conflict")
   })
   it("quarantines malformed records instead of matching or throwing", () => {
+    expect(matchExternalPayment(payment, null)).toBe("conflict")
+    expect(matchExternalPayment(undefined, payment)).toBe("conflict")
+    expect(matchExternalPayment(payment, [])).toBe("conflict")
+    expect(matchExternalPayment(payment, { ...payment, provider: "invalid" })).toBe("conflict")
+    expect(matchExternalPayment({ ...payment, provider: "invalid" }, { ...payment, provider: "invalid" })).toBe("conflict")
+    expect(matchExternalPayment(payment, { ...payment, paymentId: " p1" })).toBe("conflict")
     expect(matchExternalPayment(payment, { ...payment, amountMinor: 20.5 })).toBe("conflict")
     expect(matchExternalPayment(payment, { ...payment, amountMinor: -1 })).toBe("conflict")
     expect(matchExternalPayment(payment, { ...payment, amountMinor: Number.NaN })).toBe("conflict")

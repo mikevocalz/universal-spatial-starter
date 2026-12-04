@@ -2,7 +2,7 @@ import { tv } from 'tailwind-variants';
 import { View } from '../tw';
 
 /**
- * §8.2 Container — the ONLY place content max-widths live. Every screen's
+ * Container: the only place content max-widths live. Every screen's
  * scrollable content wraps in one; cards fill their container, the container
  * owns the cap. Token-typed: widths come from @acme/theme contentWidths.
  */

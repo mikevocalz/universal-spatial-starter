@@ -57,3 +57,49 @@ export type ReconcileReportSummary = {
 }
 
 export type ReconcileReport = ReconcileReportSummary & { findings: ReconcileFinding[] }
+
+/** A row of GET /admin/pickups (src/pickup.ts describePickups). */
+export type PickupRow = {
+  id: string
+  order_id: string
+  location_id: string
+  mode: "pickup" | "curbside"
+  status: "preparing" | "ready" | "arrived" | "collected" | "canceled"
+  vehicle: string | null
+  needs_transfer: boolean
+  ready_at: string | null
+  arrived_at: string | null
+  collected_at: string | null
+  created_at: string
+  location: { id: string; name: string } | null
+  order: { id: string; display_id: number; email: string | null; status: string } | null
+}
+
+/** A gift card from GET /admin/gift-cards (src/store-credit.ts describeAccounts). */
+export type GiftCardRow = {
+  id: string
+  code_last4: string | null
+  currency_code: string
+  note: string | null
+  disabled_at: string | null
+  created_at: string
+  balance: number
+}
+
+/** GET and POST /admin/digital/variants/:id (src/digital.ts VariantDigital). */
+export type VariantDigital = {
+  variant_id: string
+  kind: "download" | "gift_card" | null
+  file_id: string | null
+  file_url: string | null
+  requires_shipping: boolean
+}
+
+/** One store credit account as GET /admin/customers/:id/store-credit describes it (src/store-credit.ts describeAccounts). */
+export type CreditAccountRow = {
+  id: string
+  kind: "gift_card" | "store_credit"
+  currency_code: string
+  balance: number
+  entries: { id: string; amount: number; kind: string; note: string | null; created_at: string }[]
+}

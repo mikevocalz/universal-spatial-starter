@@ -1,6 +1,6 @@
 'use client';
 /**
- * PLATFORM FORK — justification (§7): these tags have no react-native-web
+ * PLATFORM FORK. These tags have no react-native-web
  * mapping (figcaption, address, details, summary, fieldset, legend, select)
  * or the RNW rendering is not the real element (pressable → div). The web
  * build emits the real DOM elements directly — native controls on web.
@@ -47,6 +47,8 @@ const dom = <T extends P>(Tag: string) => {
   return Component;
 };
 
+/** Document language belongs to the real article element, not its styling wrapper. */
+export const LocalizedArticleBase = dom<P & { lang: string }>('article');
 export const FigcaptionBase = dom('figcaption');
 export const AddressBase = dom('address');
 export const DetailsBase = dom<P & { open?: boolean }>('details');
@@ -273,7 +275,7 @@ export const FormBase = ({ className, ...props }: FormBaseProps) => (
 );
 
 
-// ---- structure the RNW mapping lacks (04-components.md §4, H1-H6) ----------
+// ---- structure the RNW mapping lacks (H1-H6) -----------------------------
 // Real elements, seeded as flex columns like the RN views around them, so the
 // kit's flex classes keep working on them.
 

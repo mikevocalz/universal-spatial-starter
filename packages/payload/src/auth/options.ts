@@ -141,6 +141,10 @@ const plugins = [
       // A customer id is an identifier, not a credential.
       definePayload: ({ user }) => {
         const stripeCustomerId = (user as { stripeCustomerId?: unknown }).stripeCustomerId;
+        // Better Auth's phoneNumber plugin fields, once that plugin is on.
+        // Medusa keeps the number only when it is verified, and verification
+        // is never SMS consent (apps/medusa/src/identity/session.ts).
+        const { phoneNumber, phoneNumberVerified } = user as { phoneNumber?: unknown; phoneNumberVerified?: unknown };
         return {
           email: user.email,
           // Medusa refuses unverified addresses in production (docs/AUTH-CONTRACT.md, "Verification").
@@ -148,6 +152,7 @@ const plugins = [
           name: typeof user.name === 'string' ? user.name : '',
           role: typeof user.role === 'string' ? user.role : DEFAULT_ROLE,
           ...(typeof stripeCustomerId === 'string' && stripeCustomerId !== '' ? { stripe_customer_id: stripeCustomerId } : {}),
+          ...(typeof phoneNumber === 'string' && phoneNumber !== '' ? { phone_number: phoneNumber, phone_number_verified: phoneNumberVerified === true } : {}),
         };
       },
     },

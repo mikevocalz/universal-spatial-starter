@@ -1,6 +1,6 @@
 'use client';
 /**
- * PLATFORM FORK — justification (§7): native counterparts of the web-only
+ * PLATFORM FORK. Native counterparts of the web-only
  * semantic tags and interactive controls. The platform's real controls
  * (Pressable, TextInput) live ONLY in this fork — nothing outside dom.native
  * imports them from react-native. Details renders resolved (open) —
@@ -9,11 +9,16 @@
  */
 import React, { Children, isValidElement } from 'react';
 import { Pressable, StyleSheet, type TextInputProps } from 'react-native';
-import { Div, Span } from '@expo/html-elements';
+import { Article, Div, Span } from '@expo/html-elements';
 import { Host, Picker } from '@expo/ui';
 import { NativeInput, type InputHandle, type NativeInputProps } from './native-input.native';
 
 type P = { children?: React.ReactNode };
+
+/** Native screen readers receive the content language through the platform prop. */
+export const LocalizedArticleBase = ({ lang, ...props }: React.ComponentProps<typeof Article> & { lang: string }) => (
+  <Article {...props} accessibilityLanguage={lang} />
+);
 
 export const FigcaptionBase = (props: P) => <Span {...props} />;
 export const AddressBase = (props: P) => <Div {...props} />;
@@ -76,7 +81,7 @@ export const SelectBase = (
   );
 };
 
-// ---- structure the RNW mapping lacks: native mappings (04-components.md §4) --
+// ---- structure the RNW mapping lacks: native mappings --------------------
 
 type Labelled = P & { 'aria-label'?: string; 'aria-labelledby'?: string; id?: string };
 

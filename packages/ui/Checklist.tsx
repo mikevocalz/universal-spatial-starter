@@ -6,7 +6,7 @@ import { View, Text } from './tw';
 import { Check, TriangleAlert, Info, LoaderCircle, Minus } from './icons';
 
 /**
- * Integrity checks on the Mons screen (04-components.md G12): an <ol> of
+ * Integrity checks on the Mons screen: an <ol> of
  * CheckRows, each carrying an icon AND a word — "Passing", "Failing",
  * "Checking", "Unavailable" — never colour alone. Failing rows link to the
  * records that failed.
