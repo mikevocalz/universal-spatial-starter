@@ -1,4 +1,4 @@
-import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { admit } from "../../../../modules/ticketing/credentials"
 import { credentialKeys, staffBusinessId, ticketingDb } from "../../../../ticketing"
@@ -8,7 +8,7 @@ import type { TicketingAdmissionResponse } from "../../../ticketing-output"
 // POST /admin/ticketing/admissions { payload, session_id? }: the door scanner.
 // Admits a valid ticket once. A refused scan answers 200 with the reason, so
 // the scanner shows it instead of treating it as a network error.
-export async function POST(req: MedusaRequest, res: MedusaResponse) {
+export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { businessId, userId } = await staffBusinessId(req)
   const input = body(req)
   const result = await admit(ticketingDb(req.scope), credentialKeys(), {

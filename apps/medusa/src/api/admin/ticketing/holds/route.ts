@@ -1,4 +1,4 @@
-import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { holdTickets } from "../../../../modules/ticketing/capacity"
 import { holdForCart } from "../../../../ticketing-online"
@@ -16,14 +16,23 @@ import type { TicketingHoldResponse } from "../../../ticketing-output"
 // cart's completion issues the tickets. Add-ons are then ordinary cart lines.
 // Without cart_id, the hold carries its add-ons and is paid through
 // POST /admin/ticketing/holds/:id/checkout.
-export async function POST(req: MedusaRequest, res: MedusaResponse) {
+export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { businessId, userId } = await staffBusinessId(req)
   const input = body(req)
   const sessionId = requiredId(input, "session_id")
   const tickets = ticketRequests(input)
   const cartId = optionalString(input, "cart_id", 128)
   if (cartId) {
-    const hold = await holdForCart(req.scope, { cartId, sessionId, tickets, channel: "box_office", businessId, staffUserId: userId, holdSeconds: BOX_OFFICE_HOLD_SECONDS })
+    const hold = await holdForCart(req.scope, {
+      cartId,
+      sessionId,
+      tickets,
+      channel: "box_office",
+      businessId,
+      staffUserId: userId,
+      holdSeconds: BOX_OFFICE_HOLD_SECONDS,
+      promoterId: optionalString(input, "promoter_id", 128),
+    })
     res.status(201).json({ hold: holdJson(hold) } satisfies TicketingHoldResponse)
     return
   }
@@ -40,6 +49,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     staffUserId: userId,
     stockLocationId: optionalString(input, "stock_location_id", 128),
     email: optionalString(input, "email"),
+    promoterId: optionalString(input, "promoter_id", 128),
   })
   res.status(201).json({ hold: holdJson(hold) } satisfies TicketingHoldResponse)
 }

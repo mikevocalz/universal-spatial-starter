@@ -25,7 +25,7 @@ export const TicketType = model
      * `non_refundable` refuses the refund.
      */
     refund_policy: model.enum(["restock", "no_restock", "non_refundable"]).default("restock"),
-    /** Ticket types in the same session a holder may upgrade to. */
+    /** Ticket types in the same session a holder may upgrade to, as { ids: [...] }. */
     upgrade_to: model.json().nullable(),
   })
   .indexes([{ on: ["session_id"] }, { on: ["business_id"] }])

@@ -20,7 +20,9 @@ export const TicketHold = model
     currency_code: model.text(),
     amount_minor: model.number(),
     email: model.text().nullable(),
+    /** The promoter credited with the sale, if any. */
+    promoter_id: model.text().nullable(),
     /** Box-office add-ons paid with the tickets: [{ variantId, quantity, unitAmountMinor }]. */
     add_ons: model.json().nullable(),
   })
-  .indexes([{ on: ["business_id", "status"] }, { on: ["cart_id"] }, { on: ["order_id"] }, { on: ["status", "expires_at"] }])
+  .indexes([{ on: ["business_id", "status"] }, { on: ["cart_id"] }, { on: ["order_id"] }, { on: ["status", "expires_at"] }, { on: ["promoter_id"] }])

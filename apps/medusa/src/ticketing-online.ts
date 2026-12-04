@@ -14,7 +14,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { addToCartWorkflow } from "@medusajs/medusa/core-flows"
 
-import { attachOrder, confirmHold, getHold, holdTickets, recordPayment, releaseHold, unconfirmHold, type Channel, type Hold, type TicketRequest } from "./modules/ticketing/capacity"
+import { attachOrder, confirmHold, getHold, holdTickets, recordPayment, releaseHold, ticketingError, unconfirmHold, type Channel, type Hold, type TicketRequest } from "./modules/ticketing/capacity"
 import { placeholders, text } from "./modules/ticketing/sql"
 import { linkHoldToOrder, ONLINE_HOLD_SECONDS, sessionBusinessId, ticketingDb, ticketTypePrices } from "./ticketing"
 
@@ -36,7 +36,7 @@ async function cart(container: MedusaContainer, cartId: string): Promise<CartRow
     region_id: found.region_id,
     currency_code: found.currency_code,
     email: found.email ?? null,
-    items: (found.items ?? []).flatMap((item) =>
+    items: (found.items ?? []).flatMap((item: { variant_id?: string | null; quantity: unknown; metadata?: Record<string, unknown> | null } | null) =>
       item ? [{ variant_id: item.variant_id ?? null, quantity: Number(item.quantity), metadata: item.metadata ?? null }] : [],
     ),
   }
@@ -52,12 +52,23 @@ async function cart(container: MedusaContainer, cartId: string): Promise<CartRow
  */
 export async function holdForCart(
   container: MedusaContainer,
-  input: { cartId: string; sessionId: string; tickets: TicketRequest[]; channel?: Channel; businessId?: string; staffUserId?: string | null; holdSeconds?: number },
+  input: {
+    cartId: string
+    sessionId: string
+    tickets: TicketRequest[]
+    channel?: Channel
+    businessId?: string
+    staffUserId?: string | null
+    holdSeconds?: number
+    promoterId?: string | null
+    promoterCode?: string | null
+  },
 ): Promise<Hold> {
   const db = ticketingDb(container)
   const bag = await cart(container, input.cartId)
   const businessId = await sessionBusinessId(db, input.sessionId)
   if (input.businessId && input.businessId !== businessId) throw new MedusaError(MedusaError.Types.NOT_FOUND, "This session was not found.")
+  const promoterId = input.promoterCode ? await promoterByCode(db, businessId, input.promoterCode) : (input.promoterId ?? null)
   const prices = await ticketTypePrices(
     container,
     db,
@@ -73,6 +84,7 @@ export async function holdForCart(
     holdSeconds: input.holdSeconds ?? ONLINE_HOLD_SECONDS,
     cartId: bag.id,
     staffUserId: input.staffUserId ?? null,
+    promoterId,
     email: bag.email,
   })
   try {
@@ -94,6 +106,12 @@ export async function holdForCart(
     throw error
   }
   return hold
+}
+
+async function promoterByCode(db: ReturnType<typeof ticketingDb>, businessId: string, code: string): Promise<string> {
+  const { rows } = await db.raw(`select id from ticketing_promoter where business_id = ? and tracking_code = ? and deleted_at is null`, [businessId, code.toLowerCase()])
+  if (!rows[0]) throw ticketingError(MedusaError.Types.NOT_FOUND, "promoter_unknown", "This promoter link is not valid for this event. Remove the code and try again.")
+  return text(rows[0], "id")
 }
 
 async function variantsOf(db: ReturnType<typeof ticketingDb>, hold: Hold): Promise<Map<string, string>> {
@@ -211,7 +229,7 @@ export async function attachCartOrder(container: MedusaContainer, orderId: strin
   const db = ticketingDb(container)
   const { rows } = await db.raw(`select id, business_id, amount_minor from ticketing_hold where cart_id = ? and status = 'confirmed'`, [cartId])
   if (!rows.length) return 0
-  const payment = (order.payment_collections ?? []).flatMap((c) => c?.payments ?? []).find((p) => p?.id)
+  const payment = (order.payment_collections ?? []).flatMap((c: { payments?: ({ id: string } | null)[] | null } | null) => c?.payments ?? []).find((p: { id: string } | null) => p?.id)
   if (!payment?.id) throw new Error(`Order ${orderId} has ticket holds but no payment`)
   for (const row of rows) {
     const holdId = text(row, "id")

@@ -64,6 +64,7 @@ export function verifyCredentialPayload(keys: CredentialKeys, payload: string): 
   const parts = payload.split(".")
   if (parts.length !== 4 || parts[0] !== PREFIX) return null
   const [prefix, keyId, body, signature] = parts
+  if (!prefix || !keyId || !body || !signature) return null
   const key = keys.keys.get(keyId)
   if (!key) return null
   const expected = sign(key, `${prefix}.${keyId}.${body}`)

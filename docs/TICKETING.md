@@ -1,6 +1,6 @@
 # Ticketing and box office
 
-**Status: backend built, admin and register screens not built.** Medusa sells event tickets online and at the box office from one capacity count in Postgres. Square takes box-office card payments, Sandbox only. The code is in [`apps/medusa/src/modules/ticketing`](../apps/medusa/src/modules/ticketing), with the flows in `apps/medusa/src/box-office.ts` and `apps/medusa/src/ticketing-online.ts`.
+**Status: backend built; the admin and register screens belong to the Square POS admin UI work.** Medusa sells event tickets online and at the box office from one capacity count in Postgres. Square takes box-office card payments, Sandbox only. The code is in [`apps/medusa/src/modules/ticketing`](../apps/medusa/src/modules/ticketing), with the flows in `apps/medusa/src/box-office.ts`, `apps/medusa/src/ticketing-online.ts` and `apps/medusa/src/ticketing-catalog.ts`. Every route and response type is in [`packages/commerce/ticketing/contract.ts`](../packages/commerce/ticketing/contract.ts) (`@acme/commerce/ticketing`), which the Medusa routes are typed against.
 
 ## How it follows Medusa's recipe
 
@@ -22,7 +22,9 @@ Two choices differ from the example:
 
 ## Sale flows
 
-**Box office.** Staff hold tickets (and add-ons) for the buyer, take the card with Square's Web Payments SDK, Mobile Payments SDK or a Terminal checkout, and send the resulting `source_id`:
+**Box office through a Square POS cart.** Staff add tickets to a Square POS cart with `POST /admin/ticketing/holds { cart_id, ... }`; the POS checkout (`POST /admin/square-pos/checkouts`, Square POS work) takes split tenders through the merchant's Square binding and completes the cart, and the same hook and subscriber as online sell the tickets.
+
+**Box office, tickets only.** Staff hold tickets (and add-ons) for the buyer, take the card with Square's Web Payments SDK, Mobile Payments SDK or a Terminal checkout, and send the resulting `source_id`:
 
 1. `POST /admin/ticketing/holds` holds the tickets for 10 minutes at server-side prices from Medusa's Pricing Module.
 2. `POST /admin/ticketing/holds/:id/checkout` charges Square with the hold id as `reference_id`, then reads the payment back with GetPayment. Tickets are issued only for a `COMPLETED` payment whose amount, currency, location and reference match the hold. A declined, authorised-only or mismatched payment issues nothing; a completed mismatch is refunded.
@@ -40,17 +42,29 @@ Both flows call the same `holdTickets`, so online and box-office sales never sel
 - **Upgrades:** `POST /admin/ticketing/upgrades` holds the better ticket at the price difference. Paying it revokes the old credential and returns its place to sale. Only types listed in the source type's `upgrade_to` are allowed.
 - **Refunds:** `POST /admin/ticketing/refunds` refunds through Square (box office) or Medusa's `refundPaymentWorkflow` (online), then revokes the credentials. `refund_policy` decides what happens to the place: `restock` returns it to sale, `no_restock` keeps it out, `non_refundable` refuses the refund. A ticket that has been used to enter cannot be refunded.
 
+## Catalogue, promoters and lists
+
+Staff manage venues (`/admin/ticketing/venues`), events (`/admin/ticketing/events`, each creating its Medusa product), sessions (`POST /admin/ticketing/events/:id/sessions`, `POST /admin/ticketing/sessions/:id`) and ticket types (`POST /admin/ticketing/sessions/:id/ticket-types`, `POST /admin/ticketing/ticket-types/:id`, whose `price_minor` writes the variant's price) without the seed. A session's capacity and a type's allotment cannot drop below what is sold and held.
+
+`GET /admin/ticketing/sessions/:id/seats` returns the seat map (available, held, sold); `GET /admin/ticketing/sessions/:id/attendees` the credentials with holder email and admission time; `GET /admin/ticketing/sales` the confirmed sales by session, channel, staff member or promoter.
+
+A promoter (`/admin/ticketing/promoters`) has a tracking code and an optional commission in basis points. A store hold with `promoter_code`, or a box-office hold with `promoter_id`, credits the sale to them, and `group_by=promoter` reports their sales and commission. Nothing is paid out.
+
+## Errors
+
+Errors use Medusa's body, `{ type, message }`, with a `code` for domain reasons (`TicketingErrorCode` in the contract): for example `{ "type": "not_allowed", "code": "hold_expired", "message": "This hold has run out and no card was charged. Start the sale again." }`.
+
 ## Admission
 
 A QR payload is `ATQ1.<key id>.<claims>.<signature>`, HMAC-SHA256 over the claims (credential, session, business) with a key from `TICKETING_CREDENTIAL_KEYS`. `POST /admin/ticketing/admissions { payload, session_id? }` admits a ticket once with `UPDATE ... WHERE status = 'active'`. Forged or edited codes, codes signed with an unknown key, another business's codes, used, refunded and replaced tickets, and tickets for another or an ended session are refused with a reason the door staff can read.
 
 ## Businesses and staff
 
-Every ticketing row carries `business_id`, the Payload organization id the Square binding uses. A staff member's business is `business_id` in their Medusa user's metadata; staff without one get 403 on every ticketing route. Each route filters by the staff member's business and answers another business's records with 404. In the database, composite foreign keys `(parent_id, business_id)` refuse a row whose business differs from its parent's.
+Every ticketing row carries `business_id`, the Payload organization id the Square binding uses. A staff member's business is `business_id` in their Medusa user's metadata (`staffBusinessId` in `apps/medusa/src/ticketing.ts`); staff without one get 403 `business_not_assigned` on every ticketing route. The Square POS staff roles are meant to replace this lookup; until their table is on main, metadata is the only per-user business record Medusa has. Each route filters by the staff member's business and answers another business's records with 404. In the database, composite foreign keys `(parent_id, business_id)` refuse a row whose business differs from its parent's.
 
 ## Reports
 
-`GET /admin/ticketing/reports?group_by=event|venue|staff|location|channel&from=&to=` returns tickets sold, refunded and admitted, people, and gross and refunded amounts in minor units, for confirmed sales only.
+`GET /admin/ticketing/reports?group_by=event|venue|staff|location|channel|promoter&from=&to=` returns tickets sold, refunded and admitted, people, and gross and refunded amounts in minor units, for confirmed sales only.
 
 ## Delivery
 
@@ -67,7 +81,7 @@ The ATELIER Showroom Exhibition Hall, with a 120-person gallery floor and 30 num
 
 ## Square
 
-Card payments go through `BoxOfficePayments` (`square-payments.ts`), implemented over Square's CreatePayment, GetPayment and RefundPayment against the Sandbox only. Medusa cannot read a business's Square OAuth token from Payload yet, so a local box office uses the Sandbox seller in `SQUARE_SANDBOX_ACCESS_TOKEN` and `SQUARE_SANDBOX_LOCATION_ID` for the one business in `TICKETING_SANDBOX_BUSINESS_ID`. Those variables are ignored whenever the environment is strict, so production refuses card sales until the token bridge exists.
+Card payments on the tickets-only path go through the `BoxOfficePayments` interface (`square-payments.ts`): locationId, charge, retrieve and refund. The app resolves it from the container key `ticketingBoxOfficePayments` (`BOX_OFFICE_PAYMENTS` in `src/ticketing.ts`); the Square POS work provides the implementation over the merchant's binding and token. With nothing provided, card sales answer `square_not_connected`. The app never reads a Square token from the environment. `createSquareSandboxPayments` (CreatePayment, GetPayment, RefundPayment, Sandbox host only) is used by the Sandbox acceptance suite, which reads a Sandbox seller from the Keychain.
 
 ## Tests
 
@@ -79,8 +93,8 @@ Card payments go through `BoxOfficePayments` (`square-payments.ts`), implemented
 
 ## Not built
 
-- Admin and register screens (Events & Ticketing, the box-office register, the door scanner). The routes above are what they will call.
-- Reading a business's Square OAuth token from Payload in Medusa, and the shared Square payment routes.
+- Admin and register screens (Events & Ticketing, the box-office register, the door scanner): the Square POS admin UI work, against the contract.
+- The Square payments implementation over the merchant binding, and the POS staff role table: the Square POS work.
 - The delivery sender (transactional messaging).
 
 [Back to the docs index](README.md)

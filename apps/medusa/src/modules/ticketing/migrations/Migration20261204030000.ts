@@ -32,6 +32,7 @@ const BUSINESS_LINKS: [child: string, column: string, parent: string][] = [
   ["ticketing_payment", "hold_id", "ticketing_hold"],
   ["ticketing_refund", "payment_id", "ticketing_payment"],
   ["ticketing_delivery", "hold_id", "ticketing_hold"],
+  ["ticketing_hold", "promoter_id", "ticketing_promoter"],
 ]
 
 const PARENTS = [...new Set(BUSINESS_LINKS.map(([, , parent]) => parent))]
@@ -45,9 +46,10 @@ const CHECKS: [table: string, name: string, condition: string][] = [
   ["ticketing_credential", "ticketing_credential_admits_check", "admits >= 1"],
   ["ticketing_payment", "ticketing_payment_amounts_check", "amount_minor >= 0 and refunded_minor >= 0 and refunded_minor <= amount_minor"],
   ["ticketing_refund", "ticketing_refund_amount_check", "amount_minor >= 0"],
+  ["ticketing_promoter", "ticketing_promoter_fields_check", "tracking_code ~ '^[a-z0-9-]{3,40}$' and (commission_bps is null or commission_bps between 0 and 10000)"],
 ]
 
-export class Migration20261203120100 extends Migration {
+export class Migration20261204030000 extends Migration {
   override async up(): Promise<void> {
     this.addSql(
       `create unique index if not exists "IDX_ticketing_reservation_live_seat" on "ticketing_reservation" ("session_id", "seat_id")
