@@ -17,6 +17,8 @@
 // - Every write takes an idempotency key chosen by the caller, one per
 //   logical attempt. Retrying with the same key returns the same checkout or
 //   refund; it never charges or refunds twice.
+// - Auth: a Medusa admin session cookie or `Authorization: Bearer <jwt>` from
+//   POST /auth/user/emailpass (what a native register keeps in memory).
 // - Every route answers for the organization of the signed-in staff member
 //   only. A location or checkout of another merchant answers 404, and a
 //   route the staff member's POS role does not allow answers 403 `forbidden`.
@@ -33,9 +35,17 @@ export interface MoneyMinor {
   currency: CurrencyCode;
 }
 
-/** Error body of every 4xx and 5xx answer. Show the user a message chosen by `code`. */
+/**
+ * Error body of every 4xx and 5xx answer: Medusa's own `{ type, message }`
+ * (what its error handler sends for every route) plus `code` for the reasons
+ * these routes define. Medusa's own refusals (a missing session, a malformed
+ * request it rejects first) carry no `code`. Show the user a message chosen
+ * by `code`, falling back to `type`.
+ */
 export interface SquarePosError {
-  code: SquarePosErrorCode;
+  /** Medusa's error type: `invalid_data`, `not_found`, `not_allowed`, `conflict`, `payment_authorization_error`, `unexpected_state`, `unauthorized`. */
+  type: string;
+  code?: SquarePosErrorCode;
   message: string;
 }
 
@@ -560,7 +570,7 @@ export interface SquareSyncOutboxRow {
   id: string;
   binding_id: string;
   kind: string;
-  status: 'pending' | 'sending' | 'sent' | 'failed' | 'cancelled';
+  status: 'pending' | 'sent' | 'failed' | 'cancelled';
   attempts: number;
   last_error: string | null;
   next_attempt_at: string | null;
