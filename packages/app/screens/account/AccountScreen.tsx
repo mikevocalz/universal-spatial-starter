@@ -12,6 +12,7 @@ import { isSocialProviderSupported, startSocialSignIn } from '../../account/soci
 import type { SocialSignInProvider } from '../../account/social-sign-in.types';
 import { accountCopy, authErrorMessage } from '../../copy/account';
 import { membershipEntryCopy } from '../../copy/membership-entry';
+import { useBusinessModule } from '../../business/modules-context';
 import { entryPath } from '../../navigation/registry';
 import { useEffectiveScheme } from '../../providers/effective-scheme';
 import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextLink } from './parts';
@@ -75,9 +76,10 @@ function AccountRow({ href, label, note }: { href: string; label: string; note: 
  * without an account: the consent choice is stored on this device.
  */
 function AccountRows() {
+  const membership = useBusinessModule('membership');
   return (
     <View className="gap-3">
-      <AccountRow href={entryPath('account-membership')} label={membershipEntryCopy.rowLabel} note={membershipEntryCopy.planName} />
+      {membership ? <AccountRow href={entryPath('account-membership')} label={membershipEntryCopy.rowLabel} note={membershipEntryCopy.planName} /> : null}
       <AccountRow href={entryPath('account-privacy')} label={accountCopy.privacyRow} note={accountCopy.privacyRowNote} />
     </View>
   );

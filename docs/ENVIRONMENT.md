@@ -172,4 +172,8 @@ No code reads these yet. They are in the templates so each environment can be pr
 
 Per-environment values for each provider, and the provider steps of a release, are in the [deploy checklist](release/DEPLOY-CHECKLIST.md#2-environment-variables).
 
+### Business profile
+
+`BUSINESS_SLUG`, `BUSINESS_INDUSTRY`, `BUSINESS_ENABLE` and `BUSINESS_DISABLE` choose the business a deployment serves and its optional modules. Unset, the deployment is the ATELIER furniture demo. Set the same values for the web app (which serves Payload) and in the EAS profile of that business's mobile builds. Each business needs its own Payload and Medusa databases: Payload refuses to start against a database another business owns. Values, modules, provisioning and recovery are in [Business profiles](BUSINESS-PROFILES.md).
+
 [Back to the docs index](README.md)
