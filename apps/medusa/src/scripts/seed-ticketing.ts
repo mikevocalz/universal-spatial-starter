@@ -177,13 +177,21 @@ export async function seedTicketing(container: MedusaContainer, businessId = pro
     })
     boxOffice = result[0]!
   }
+  // The store seed (src/scripts/seed.ts) already creates the showroom for
+  // pickup and links the web and app channels, so the box office is linked
+  // to whichever showroom is found, not only to a new one.
   let [showroom] = await stockLocations.listStockLocations({ name: TICKETING_SEED.stockLocation.name })
   if (!showroom) {
     const { result } = await createStockLocationsWorkflow(container).run({ input: { locations: [TICKETING_SEED.stockLocation] } })
     showroom = result[0]!
-    await linkSalesChannelsToStockLocationWorkflow(container).run({
-      input: { id: showroom.id, add: [boxOffice.id, ...web.map((c) => c.id)] },
-    })
+  }
+  const {
+    data: [showroomLinks],
+  } = await query.graph({ entity: "stock_location", fields: ["id", "sales_channels.id"], filters: { id: showroom.id } })
+  const linked = new Set(((showroomLinks?.sales_channels ?? []) as ({ id?: string } | null)[]).map((c) => c?.id))
+  const missing = [boxOffice.id, ...web.map((c) => c.id)].filter((id) => !linked.has(id))
+  if (missing.length) {
+    await linkSalesChannelsToStockLocationWorkflow(container).run({ input: { id: showroom.id, add: missing } })
   }
   const allChannels = [...web, boxOffice].map((c) => ({ id: c.id }))
   const [profile] = await fulfillment.listShippingProfiles({ type: "default" })
