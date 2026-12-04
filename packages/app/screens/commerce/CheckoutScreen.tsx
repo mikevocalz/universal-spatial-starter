@@ -6,7 +6,7 @@ import type { DeliverySlot, StoreCart, StoreShippingOption } from '@acme/commerc
 import { Button, ErrorMessage, OptionPicker, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
 import { entryPath } from '../../navigation/registry';
-import { bagStore, useBag } from '../../storefront/bag';
+import { bagStore, isCommerceSignedIn, useBag } from '../../storefront/bag';
 import { checkoutStore, useCheckout } from '../../storefront/checkout';
 import { stripePublishableKey } from '../../storefront/commerce-env';
 import { checkoutCopy } from '../../storefront/copy/checkout';
@@ -19,6 +19,8 @@ import { PaymentForm } from './payment-form';
 // sign-in session (Better Auth's client), so it loads after the first paint,
 // as the owner-only Square card does on /account. Its heading holds the place.
 const GiftCardBlock = lazy(() => import('./GiftCardBlock'));
+// Signed-in shoppers only; a guest's checkout never loads the Medusa session client.
+const CheckoutSmsOptIn = lazy(() => import('../account/NotificationPreferences'));
 
 /** Medusa's built-in test provider; the server refuses it outside local development (apps/medusa/src/api/system-payment-guard.ts). */
 const SYSTEM_PROVIDER_ID = 'pp_system_default';
@@ -423,6 +425,11 @@ function PaymentBlock({ step, cart }: { step: CheckoutStep; cart: StoreCart }) {
   if (!open) return <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} />;
   return (
     <PanelBlock id="checkout-payment" heading={checkoutCopy.paymentHeading} body={stripe && !covered ? checkoutCopy.paymentBody : undefined}>
+      {isCommerceSignedIn() ? (
+        <Suspense fallback={null}>
+          <CheckoutSmsOptIn />
+        </Suspense>
+      ) : null}
       {covered ? (
         <View className="gap-3">
           <Text className="font-sans text-base text-text">{checkoutCopy.coveredNote}</Text>

@@ -49,7 +49,7 @@ type Builder = {
 type Knex = (table: string) => Builder
 
 function db(container: MedusaContainer): Knex {
-  return container.resolve(ContainerRegistrationKeys.PG_CONNECTION) as unknown as Knex
+  return container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
 }
 
 const SUMMARY_COLUMNS = [

@@ -26,7 +26,7 @@ import {
   updateTaxRegionsWorkflow,
 } from "@medusajs/medusa/core-flows"
 
-import type { Window, Zone } from "../modules/delivery-slot/service"
+import type { Zone } from "../modules/delivery-slot/service"
 import { regionPaymentProviders } from "../payment-providers"
 import { taxProviderId } from "../tax-providers"
 import { CURBSIDE_CODE, PICKUP_CODE } from "../modules/pickup/rules"
@@ -334,7 +334,7 @@ export async function seedStore(container: MedusaContainer): Promise<SeedResult>
     } as never)) as unknown as Zone
     logger.info(`seed: created the ${zoneSpec.name} delivery zone`)
   }
-  const existingWindows = (await slots.listDeliveryWindows({ zone_id: zone.id })) as unknown as Window[]
+  const existingWindows = await slots.listDeliveryWindows({ zone_id: zone.id })
   const missingWindows = windows.filter((w) => !existingWindows.some((e) => e.start_hour === w.start_hour))
   if (missingWindows.length) {
     await slots.createDeliveryWindows(missingWindows.map((w) => ({ ...w, zone_id: zone!.id })))
