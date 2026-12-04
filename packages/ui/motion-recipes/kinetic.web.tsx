@@ -17,9 +17,9 @@ import {
   type MotionState,
   type TransitionDefinition,
 } from 'kinetrell/core';
-import { createGsapTimeline, gsapTransitionTo, settleReducedMotion } from 'kinetrell/web/gsap';
-import { useBrowserReducedMotion } from 'kinetrell/web/react';
+import { useReducedMotion } from '../backgrounds/use-reduced-motion.web';
 import { View } from '../tw';
+import { deferredDriver, DriverWait } from './deferred-driver.ts';
 import type {
   KineticMotion,
   KineticMotionOptions,
@@ -30,15 +30,17 @@ import type {
 
 export type * from './kinetic.types.ts';
 
-type Timeline = ReturnType<typeof createGsapTimeline>;
-type Tween = ReturnType<typeof gsapTransitionTo>;
+type Driver = typeof import('kinetrell/web/gsap');
+type Timeline = ReturnType<Driver['createGsapTimeline']>;
+type Tween = ReturnType<Driver['gsapTransitionTo']>;
+const webDriver = deferredDriver(() => import('kinetrell/web/gsap'));
 type Policy = 'system' | 'never';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
 /**
  * The OS setting read now, not after the next effect: a ref callback can build
- * a timeline before useBrowserReducedMotion has reported, and a reduced-motion
+ * a timeline before the preference subscription has reported, and a reduced-motion
  * user must not see its first frame play.
  */
 function reducedNow(policy: Policy) {
@@ -48,6 +50,7 @@ function reducedNow(policy: Policy) {
 class WebMotion {
   private nodes: Record<string, HTMLElement> = {};
   private timeline: Timeline | null = null;
+  private readonly driverWait = new DriverWait();
   private built: { compiled: CompiledMotion; delayMs: number; reduced: boolean } | null = null;
   private started = false;
 
@@ -80,14 +83,19 @@ class WebMotion {
     const built = this.built;
     if (built && (built.compiled !== this.compiled || built.delayMs !== delayMs || built.reduced !== reduced)) this.kill();
     if (!this.timeline) {
-      const timeline = createGsapTimeline(this.compiled, { ...this.nodes }, { paused: true, delayMs });
+      const driver = webDriver.current();
+      if (!driver) {
+        this.driverWait.run(webDriver.load, () => this.sync());
+        return;
+      }
+      const timeline = driver.createGsapTimeline(this.compiled, { ...this.nodes }, { paused: true, delayMs });
       // Read at fire time, so a later render's callback is the one called.
       timeline.eventCallback('onComplete', () => this.options.onComplete?.());
       this.timeline = timeline;
       this.built = { compiled: this.compiled, delayMs, reduced };
       this.started = false;
       if (reduced) {
-        settleReducedMotion(timeline, 'finish');
+        driver.settleReducedMotion(timeline, 'finish');
         return;
       }
     }
@@ -107,6 +115,7 @@ class WebMotion {
 
   /** Stops the timeline and takes its inline styles back off the nodes. */
   kill() {
+    this.driverWait.cancel();
     this.timeline?.revert();
     this.timeline = null;
     this.built = null;
@@ -116,7 +125,7 @@ class WebMotion {
 export function useKineticMotion(definition: MotionDefinition, options: KineticMotionOptions = {}): KineticMotion {
   const compiled = useMemo(() => compileMotion(definition), [definition]);
   // Re-renders when the OS setting flips; sync() reads the setting itself.
-  const reduced = useBrowserReducedMotion(options.reducedMotion ?? 'system');
+  const reduced = useReducedMotion() && options.reducedMotion !== 'never';
   const ref = useRef<WebMotion | null>(null);
   ref.current ??= new WebMotion(compiled, options);
   const motion = ref.current;
@@ -137,37 +146,46 @@ class WebTransition {
   readonly initialStyle: ViewStyle;
   private node: HTMLElement | null = null;
   private tween: Tween = null;
-  private applied: string;
+  private readonly driverWait = new DriverWait();
+  private applied: string | undefined;
+  private initialKey: string | undefined;
 
   constructor(
     public compiled: CompiledTransition,
     public state: MotionState,
     public options: KineticTransitionOptions,
   ) {
-    this.applied = JSON.stringify(state);
     this.initialStyle = stateToStyle(state);
   }
 
   register(node: HTMLElement | null) {
-    if (!node) this.stop();
+    if (node === this.node) return;
+    this.stop();
     this.node = node;
-    // The first state applies without motion, and the view is at rest in it.
-    if (node) this.apply(true);
+    this.applied = undefined;
+    this.initialKey = node ? JSON.stringify(this.state) : undefined;
+    if (node) this.apply();
   }
 
-  /** Moves to the current state; `first` sets it outright. onComplete fires when the view is at rest. */
-  apply(first = false) {
+  /** Moves to the current state; the first state settles without motion. */
+  apply() {
     const key = JSON.stringify(this.state);
-    if (!this.node) return;
-    if (!first && key === this.applied) return;
+    if (!this.node || key === this.applied) return;
+    const driver = webDriver.current();
+    if (!driver) {
+      this.driverWait.run(webDriver.load, () => this.apply());
+      return;
+    }
+    const first = this.applied === undefined && key === this.initialKey;
     this.applied = key;
-    this.tween = gsapTransitionTo(this.node, this.state, this.compiled, {
+    this.tween = driver.gsapTransitionTo(this.node, this.state, this.compiled, {
       immediate: first || reducedNow(this.options.reducedMotion ?? 'system'),
       onComplete: () => this.options.onComplete?.(),
     });
   }
 
   stop() {
+    this.driverWait.cancel();
     this.tween?.kill();
     this.tween = null;
   }
@@ -179,7 +197,6 @@ export function useKineticTransition(
   options: KineticTransitionOptions = {},
 ): KineticTransition {
   const compiled = useMemo(() => compileTransition(definition), [definition]);
-  useBrowserReducedMotion(options.reducedMotion ?? 'system');
   const ref = useRef<WebTransition | null>(null);
   ref.current ??= new WebTransition(compiled, state, options);
   const transition = ref.current;

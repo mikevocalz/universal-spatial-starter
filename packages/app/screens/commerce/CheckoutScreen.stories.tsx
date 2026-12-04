@@ -33,7 +33,7 @@ const ADDRESS_LABELS = [
 export const EmptyBag: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1, name: checkoutCopy.title })).toBeVisible();
-    await expect(canvas.getByRole('heading', { name: checkoutCopy.emptyHeading })).toBeVisible();
+    await expect(await canvas.findByRole('heading', { name: checkoutCopy.emptyHeading })).toBeVisible();
     await expect(canvas.getByText(checkoutCopy.emptyBody)).toBeVisible();
     await expect(canvas.getByRole('link', { name: checkoutCopy.emptyAction })).toHaveAttribute('href', '/shop');
   },

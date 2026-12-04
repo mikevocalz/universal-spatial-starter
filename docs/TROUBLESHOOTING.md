@@ -74,7 +74,7 @@ The command promotes an existing account by default. Sign up first, or set `ADMI
 Anyone can sign up with an address they do not own, so the command will not promote an unverified account. Have the owner verify it, or pass `--allow-unverified` once you know who holds it.
 
 **A 3D model upload fails on a deployed admin.**
-The admin's stock edit view sends the file in one request, so a model over 4.5 MB fails on Vercel. Keep models under that until the admin uses the staged upload endpoints ([W5 follow-ups](evidence/W5/INVENTORY.md)).
+The admin's stock edit view sends the file in one request, so a model over 4.5 MB fails on Vercel. Keep models under that until the admin uses the staged upload endpoints.
 
 ## Medusa
 

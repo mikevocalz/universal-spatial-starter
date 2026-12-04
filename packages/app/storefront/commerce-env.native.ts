@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import type { StateStorage } from 'zustand/middleware';
 
-/** The app's view of Medusa: public values only (apps/mobile/.env.example). The key names the app sales channel. */
+/** The app's view of Medusa: public values only (root .env.example and its staging and production copies). The key names the app sales channel. */
 export function commerceConfig() {
   return {
     baseUrl: process.env.EXPO_PUBLIC_MEDUSA_BACKEND_URL ?? 'http://localhost:9000',
@@ -12,8 +12,8 @@ export function commerceConfig() {
 export const stripePublishableKey = (): string => process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
 
 /**
- * The cart id is a guest's credential for their cart (docs/evidence/M2/DECISIONS.md
- * decision 11), so it goes to the Keychain or Keystore through SecureStore,
+ * The cart id is a guest's only credential for their cart (docs/AUTH-CONTRACT.md,
+ * "Guest cart merge"), so it goes to the Keychain or Keystore through SecureStore,
  * readable only while the device is unlocked and never synced off it.
  */
 export function commerceStorage(): StateStorage {

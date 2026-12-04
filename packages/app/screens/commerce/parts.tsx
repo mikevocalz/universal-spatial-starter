@@ -1,41 +1,16 @@
 'use client';
 import type { ReactNode } from 'react';
-import { Platform } from 'react-native';
 import { Link } from 'solito/link';
 import { imageByKey, swatchImage } from '@acme/assets/images';
 import { isImageKey } from '@acme/assets/images/keys';
-import { MOTIF } from '@acme/assets/motif';
-import { Button, Card, EmptyState, LoadingSkeleton } from '@acme/ui';
-import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_LABEL, CONTROL_PAD, LINK_TEXT, LOOK_FACE, type ButtonVariant } from '@acme/ui/control-look';
+import { Button, Card } from '@acme/ui';
+import { LINK_TEXT } from '@acme/ui/control-look';
 import { Aside } from '@acme/ui/html';
 import { Photo } from '@acme/ui/Photo';
-import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
-import { StorefrontPage } from '../StorefrontPage';
+import { H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { MATERIALS, type Material } from '../../storefront/materials';
 import { formatMoney } from '../../storefront/money';
 import { moneyFromMedusa } from '../../storefront/product-detail';
-
-// The frame and pieces the bag, checkout and order screens share, built on
-// the kit: Card for the rounded panels, Button for in-place actions,
-// EmptyState with the Plainsawn motif for empty, signed-out and failed
-// screens, LoadingSkeleton while Medusa answers. One solid action per view;
-// everything else is outline, ghost or a LINK_TEXT link. Every amount is
-// Medusa's, formatted once by `formatMoney` in tabular lining figures.
-
-/** A commerce screen: native titles it in the stack header, web carries an h1. */
-export function CommercePage({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <StorefrontPage
-      className="flex-1 bg-bg"
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName={`w-full ${wide ? 'max-w-content-wide' : 'max-w-content-measure'} gap-8 self-center px-4 pb-24 pt-8 md:px-10`}
-    >
-      {Platform.OS === 'web' ? <H1 className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : null}
-      {children}
-    </StorefrontPage>
-  );
-}
 
 /**
  * A titled block with an h2, labelled for screen readers. `flush` drops the
@@ -78,25 +53,6 @@ export function SummaryAside({ children, labelledBy }: { children: ReactNode; la
   );
 }
 
-/**
- * A navigating action with the kit button face. Solito's Link keeps client
- * routing on web and the stack on native; the kit's LinkButton renders a
- * plain anchor, which reloads the page in the App Router (DECISIONS.md,
- * ui-web-purchase). The anchor takes focus, so the ring is drawn from inside.
- */
-export function ActionLink({ href, label, variant = 'solid', fullWidth = false }: { href: string; label: string; variant?: ButtonVariant; fullWidth?: boolean }) {
-  const look = LOOK_FACE[variant];
-  return (
-    <Link href={href}>
-      <View
-        className={`${CONTROL_BASE} ${CONTROL_HEIGHT.lg} ${CONTROL_PAD.lg} ${look.face} ${fullWidth ? 'w-full' : 'self-start'} in-focus-visible:ring-2 in-focus-visible:ring-focus in-focus-visible:ring-offset-2 in-focus-visible:ring-offset-bg`}
-      >
-        <Text className={`font-display tracking-wide ${CONTROL_LABEL.lg} ${look.label}`}>{label}</Text>
-      </View>
-    </Link>
-  );
-}
-
 /** An inline text link (ink with an underline) for quiet exits such as "Back to my orders". */
 export function TextAction({ href, label }: { href: string; label: string }) {
   return (
@@ -119,25 +75,6 @@ export function ChangeLink({ label, accessibilityLabel, onPress }: { label: stri
     >
       <Text className={`font-sans text-base ${LINK_TEXT}`}>{label}</Text>
     </Pressable>
-  );
-}
-
-/**
- * An empty, signed-out or failed screen: the Plainsawn motif, what happened
- * and the one way on, as the view's single solid action.
- */
-export function StateBlock({ id, heading, body, action, href, onPress }: { id: string; heading: string; body: string; action: string; href?: string; onPress?: () => void }) {
-  return (
-    <Section aria-labelledby={`${id}-heading`}>
-      <EmptyState
-        art={MOTIF.empty}
-        title={heading}
-        titleLevel={2}
-        titleId={`${id}-heading`}
-        description={body}
-        action={href ? <ActionLink href={href} label={action} /> : <Button title={action} size="lg" onPress={onPress ?? (() => undefined)} />}
-      />
-    </Section>
   );
 }
 
@@ -190,26 +127,57 @@ export const materialName = (variantTitle: string | null | undefined): string =>
 
 /**
  * A line's picture: the bundled 4:5 packshot with the chosen material's
- * swatch crossing its corner (STORE-CONTRACT §3). A piece with no packshot
- * shows its material swatch in the 4:5 slot instead, never an empty box.
+ * swatch crossing its corner (STORE-CONTRACT §3, finish.md "float"). The
+ * chip is 24 px at every size, 40 px on the large confirmation picture. A
+ * piece with no packshot shows its material swatch in the 4:5 slot instead,
+ * never an empty box.
  */
-export function LineThumbnail({ handle, variantTitle, alt, size = 'md' }: { handle: string | null | undefined; variantTitle?: string | null; alt: string; size?: 'sm' | 'md' }) {
-  const box = size === 'sm' ? 'h-15 w-12' : 'h-25 w-20';
-  const chip = size === 'sm' ? 'w-5 -bottom-1 -right-1' : 'w-8 -bottom-1.5 -right-1.5';
+const THUMB = {
+  sm: { box: 'h-15 w-12', chip: 'w-6 -bottom-1.5 -right-1.5', sizes: '48px' },
+  md: { box: 'h-35 w-28', chip: 'w-6 -bottom-2 -right-2', sizes: '112px' },
+  lg: { box: 'h-60 w-48 md:h-75 md:w-60', chip: 'w-16 md:w-20 -bottom-4 -right-4', sizes: '(min-width: 48rem) 240px, 192px' },
+} as const;
+
+export function LineThumbnail({ handle, variantTitle, alt, size = 'md' }: { handle: string | null | undefined; variantTitle?: string | null; alt: string; size?: keyof typeof THUMB }) {
+  const t = THUMB[size];
   const material = lineMaterial(variantTitle);
   const key = `products/${handle ?? ''}-packshot`;
   if (!isImageKey(key)) {
     if (!material) return null;
-    return <Photo image={swatchImage(material.id)} alt="" className={`${box} shrink-0 bg-surface-sunken`} sizes={size === 'sm' ? '48px' : '80px'} />;
+    return <Photo image={swatchImage(material.id)} alt="" className={`${t.box} shrink-0 bg-surface-sunken`} sizes={t.sizes} />;
   }
   return (
-    <View className={`relative ${box} shrink-0`}>
-      <Photo image={imageByKey(key)} alt={alt} className={`${box} bg-surface-sunken`} sizes={size === 'sm' ? '48px' : '80px'} />
+    <View className={`relative ${t.box} shrink-0`}>
+      <Photo image={imageByKey(key)} alt={alt} className={`${t.box} bg-surface-sunken`} sizes={t.sizes} priority={size === 'lg'} />
       {material ? (
-        <View aria-hidden className={`absolute ${chip} overflow-hidden rounded-sm border-2 border-bg`}>
-          <Photo image={swatchImage(material.id)} alt="" rounded={false} className="aspect-square w-full" sizes="32px" />
+        <View aria-hidden className={`absolute ${t.chip} overflow-hidden rounded-sm border-2 border-bg`}>
+          <Photo image={swatchImage(material.id)} alt="" rounded={false} className="aspect-square w-full" sizes="80px" />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * The bag's sample card: one swatch per material the bag holds, named, the
+ * way a showroom staples cuttings to an order. Only materials the catalog
+ * model knows; nothing when there are none.
+ */
+export function MaterialCard({ heading, variantTitles }: { heading: string; variantTitles: readonly (string | null | undefined)[] }) {
+  const seen = new Set<string>();
+  const materials = variantTitles.map(lineMaterial).filter((m): m is Material => m !== null && !seen.has(m.id) && (seen.add(m.id), true));
+  if (materials.length === 0) return null;
+  return (
+    <View className="gap-3">
+      <Text className="font-sans text-sm font-semibold text-text">{heading}</Text>
+      <View role="list" className="flex-row flex-wrap gap-4">
+        {materials.map((m) => (
+          <View role="listitem" key={m.id} className="w-16 gap-1.5">
+            <Photo image={swatchImage(m.id)} alt="" className="aspect-square w-16 rounded-sm" sizes="64px" />
+            <Text className="font-sans text-xs leading-snug text-text-muted">{m.name}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -220,21 +188,3 @@ export const formatDate = (iso: string | Date | null | undefined, calendarDay = 
   const date = typeof iso === 'string' ? new Date(iso) : iso;
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', ...(calendarDay ? { timeZone: 'UTC' } : {}) });
 };
-
-/** Loading blocks in the shape of what lands: a 4:5 thumbnail and two text lines per row. */
-export function LinesSkeleton({ label }: { label: string }) {
-  return (
-    <View role="status" aria-label={label} aria-busy className="gap-6">
-      {Platform.OS === 'web' ? <Text className="sr-only">{label}</Text> : null}
-      {[0, 1].map((i) => (
-        <View key={i} className="flex-row gap-4">
-          <LoadingSkeleton variant="custom" className="h-25 w-20" />
-          <View className="flex-1 gap-3 pt-1">
-            <LoadingSkeleton className="w-2/3" />
-            <LoadingSkeleton className="w-1/3" />
-          </View>
-        </View>
-      ))}
-    </View>
-  );
-}

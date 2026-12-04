@@ -7,8 +7,7 @@ import { readGlb } from '../models/glb.ts';
 import { checkModelFile, MODEL_FILE_MESSAGES } from '../models/modelFile.ts';
 import { bunnyMediaAfterChange, bunnyMediaAfterDelete, bunnyMediaAfterRead, bunnyMediaBeforeDelete } from '../storage/bunnyMedia.ts';
 
-// One GLB per product, ported from NYC-MON packages/payload/src/collections/
-// MonModels.ts. Viro loads the same file on the web product page, in the
+// One GLB per product. Viro loads the same file on the web product page, in the
 // native configurator and in AR. Only approved models reach the storefront:
 // the read rule below hides the rest from customers, and a new file sends a
 // model back to review.
@@ -91,7 +90,7 @@ export const SpatialModels: CollectionConfig = {
         { label: 'In review', value: 'in-review' },
         { label: 'Approved', value: 'approved' },
       ],
-      // Designers upload and replace; approval is a catalog call (docs/evidence/W5/DECISIONS.md, D11).
+      // Designers upload and replace; approval is a catalog call, so no designer approves their own upload.
       access: { update: ({ req }) => userHasRole(req.user, MODEL_APPROVERS) },
       // A new file always goes back to review, whoever uploads it. Set here as
       // well as in inspectUpload: field access drops the collection hook's

@@ -1,7 +1,8 @@
 'use client';
 import { Platform } from 'react-native';
 import { Link, Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden } from './html';
-import { View, Text, Pressable, ScrollView } from './tw';
+import { View, Text, Pressable } from './tw';
+import { ScrollView } from './scroll-view';
 import { Checkbox } from './Checkbox';
 import type { RowData } from '@tanstack/react-table';
 import { DataTableCore, type DataTableParts, type ColumnDef as CoreColumnDef, type DataTableProps as CoreProps, type DataTableMode as CoreMode, type DataTableSelection as CoreSelection, type SortState as CoreSort } from './data-table-core';

@@ -225,7 +225,7 @@ const neutralRoles = {
  * Three ways to give the action and the selection their own colours, shot on
  * the labs direction routes (`/labs/directions/<ink|sage|walnut>`, Home,
  * Product and Checkout, light and dark) and compared in
- * docs/design/ui-pass/ROLE-MAPS.md. Each map owns one CTA colour, shown only on
+ * docs/design/ROLE-MAPS.md. Each map owns one CTA colour, shown only on
  * a view's primary action, and one accent, used for the selected state and the
  * focus ring. `ROLE_MAP` names the one `semantic` uses; the other two stay so
  * the labs routes can still render them and contrast.test.ts keeps proving
@@ -269,7 +269,7 @@ export const roleMaps = {
 
 export type RoleMapId = keyof typeof roleMaps;
 
-/** The map `semantic` ships (docs/design/ui-pass/ROLE-MAPS.md, "Decision"). */
+/** The map `semantic` ships (docs/design/ROLE-MAPS.md, "Decision"). */
 export const ROLE_MAP = 'ink' satisfies RoleMapId;
 
 /** The semantic colour roles; every value is a `{ light, dark }` pair. */

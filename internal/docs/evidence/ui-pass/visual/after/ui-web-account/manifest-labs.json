@@ -1,0 +1,131 @@
+{
+  "base": "http://localhost:3440",
+  "labsBase": "http://localhost:3440",
+  "adminBase": null,
+  "startedAt": "2026-12-02T18:31:53.961Z",
+  "captures": [
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/labs--signed-out--390--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Premium interfaces for every dimension."
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2323,
+      "consoleErrors": []
+    },
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "state": "signed-out",
+      "width": 390,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/labs--signed-out--390--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Premium interfaces for every dimension."
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2323,
+      "consoleErrors": []
+    },
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/labs--signed-out--768--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Premium interfaces for every dimension."
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2102,
+      "consoleErrors": []
+    },
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "state": "signed-out",
+      "width": 768,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/labs--signed-out--768--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Premium interfaces for every dimension."
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 2102,
+      "consoleErrors": []
+    },
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "light",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/labs--signed-out--1440--light.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Premium interfaces for every dimension."
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1845,
+      "consoleErrors": []
+    },
+    {
+      "id": "labs",
+      "pattern": "/labs",
+      "path": "/labs",
+      "state": "signed-out",
+      "width": 1440,
+      "scheme": "dark",
+      "status": 200,
+      "file": "docs/evidence/ui-pass/visual/after/ui-web-account/labs--signed-out--1440--dark.png",
+      "clipped": false,
+      "title": "ATELIER | Furniture & Interiors",
+      "h1": [
+        "Premium interfaces for every dimension."
+      ],
+      "main": 1,
+      "nav": 5,
+      "overflowX": false,
+      "height": 1845,
+      "consoleErrors": []
+    }
+  ],
+  "skipped": [],
+  "populate": [],
+  "finishedAt": "2026-12-02T18:32:06.494Z"
+}

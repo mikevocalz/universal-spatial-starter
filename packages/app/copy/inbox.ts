@@ -41,8 +41,8 @@ export const inboxCopy = {
 export const threadCopy = {
   title: 'Conversation',
   signedOutHeading: 'Sign in to read this conversation',
+  signIn: 'Sign in',
   loading: 'Loading messages',
-  live: 'Connected',
   reconnecting: 'Reconnecting…',
   with: (name: string) => `With ${name}`,
   you: 'You',

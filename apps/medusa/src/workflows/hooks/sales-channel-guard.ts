@@ -2,7 +2,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { addToCartWorkflow, createCartWorkflow } from "@medusajs/medusa/core-flows"
 
-// AUDIT F1 (docs/evidence/P3-0/AUDIT.md): Medusa 2.23.1 lets a cart take a
+// Medusa 2.23.1 lets a cart take a
 // variant whose product is not in the cart's sales channel, because
 // add-to-cart checks stock locations for the channel
 // (@medusajs/core-flows dist/cart/utils/prepare-confirm-inventory-input.js),

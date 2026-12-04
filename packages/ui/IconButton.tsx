@@ -1,13 +1,46 @@
 'use client';
+import { lazy, Suspense, type ReactNode } from 'react';
+import type { CutCorner } from './neon/corner-cut';
 import { haptics } from './haptics';
 import { PressScale } from './press-scale';
-import { CutFace, cutLabelTone } from './neon/CutButton';
 import type { ControlTone } from './preset/tones';
+import { KitIconButton } from './KitIconButton';
 import type { Preset } from './preset/presets';
 import {
-  CONTROL_BASE, CONTROL_SQUARE, cutCorner, cutTone, lookClasses,
+  cutCorner,
   type ButtonVariant, type ControlSize, type CutOption,
 } from './control-look';
+
+// The labs corner-cut face (and tailwind-variants with it) loads only when an
+// icon button asks for `cut`, so ATELIER routes do not carry it in first-load JS.
+const CutIconButton = lazy(() =>
+  // control-cut rides in this chunk too: its palette and tone tables are labs-only.
+  Promise.all([import('./neon/CutButton'), import('./control-cut')]).then(([{ CutFace, cutLabelTone }, { cutTone }]) => ({
+    default: function CutIconButton({ look, tone: toneProp, preset, destructive, size, corner, rounded, disabled, press, label, className, icon }: {
+      look: ButtonVariant; tone: ControlTone | undefined; preset: Preset | undefined; destructive: boolean; size: ControlSize; corner: CutCorner; rounded: boolean; disabled: boolean;
+      press: (() => void) | undefined; label: string | undefined; className: string | undefined; icon: ReactNode;
+    }) {
+      const tone = cutTone({ tone: toneProp, preset, destructive });
+      const iconColor = disabled ? 'text-ink-400' : cutLabelTone(look, tone);
+      // A frameless cut ghost is its own target: never under 44 pt.
+      const ghostBox = look === 'ghost' ? `relative items-center justify-center ${size === 'lg' ? 'h-12 w-12' : 'h-11 w-11'}` : '';
+      return (
+        <PressScale
+          onPress={press}
+          aria-disabled={disabled}
+          aria-label={label}
+          accessibilityState={{ disabled }}
+          className={`group shrink-0 self-start border-0 bg-transparent ${ghostBox} ${iconColor} ${className ?? ''}`}
+          outerClassName="self-start"
+        >
+          <CutFace look={look} tone={tone} size={size} corner={corner} rounded={rounded} disabled={disabled} tile className={iconColor}>
+            {icon}
+          </CutFace>
+        </PressScale>
+      );
+    },
+  })),
+);
 
 interface IconButtonBaseProps {
   icon: React.ReactNode;
@@ -56,37 +89,15 @@ export function IconButton(props: IconButtonProps) {
   const corner = cutCorner(props.cut);
   const press = disabled ? undefined : () => { haptics.tap(); onPress?.(); };
   if (corner) {
-    const { tone: toneProp, preset, rounded = true } = props as CutIconButtonProps;
-    const tone = cutTone({ tone: toneProp, preset, destructive });
-    const iconColor = disabled ? 'text-ink-400' : cutLabelTone(variant, tone);
-    // A frameless cut ghost is its own target: never under 44 pt.
-    const ghostBox = variant === 'ghost' ? `relative items-center justify-center ${size === 'lg' ? 'h-12 w-12' : 'h-11 w-11'}` : '';
+    const { tone, preset, rounded = true } = props as CutIconButtonProps;
     return (
-      <PressScale
-        onPress={press}
-        aria-disabled={disabled}
-        aria-label={props['aria-label']}
-        accessibilityState={{ disabled: !!disabled }}
-        className={`group shrink-0 self-start border-0 bg-transparent ${ghostBox} ${iconColor} ${className ?? ''}`}
-        outerClassName="self-start"
-      >
-        <CutFace look={variant} tone={tone} size={size} corner={corner} rounded={rounded} disabled={!!disabled} tile className={iconColor}>
-          {icon}
-        </CutFace>
-      </PressScale>
+      <Suspense fallback={null}>
+        <CutIconButton
+          look={variant} tone={tone} preset={preset} destructive={!!destructive} size={size} corner={corner} rounded={rounded} disabled={!!disabled}
+          press={press} label={props['aria-label']} className={className} icon={icon}
+        />
+      </Suspense>
     );
   }
-  const look = lookClasses(variant, { disabled, destructive });
-  return (
-    <PressScale
-      onPress={press}
-      aria-disabled={disabled}
-      aria-label={props['aria-label']}
-      accessibilityState={{ disabled: !!disabled }}
-      className={`${CONTROL_BASE} ${CONTROL_SQUARE[size]} self-start p-0 ${look.face} ${look.label} ${className ?? ''}`}
-      outerClassName="self-start"
-    >
-      {icon}
-    </PressScale>
-  );
+  return <KitIconButton {...props} />;
 }

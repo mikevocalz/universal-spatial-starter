@@ -55,6 +55,24 @@ async function patchRuntimeAssetFallbacks() {
 
 await patchRuntimeAssetFallbacks();
 
+// Orbit Lab relies on the selectability binding that only the coherent
+// published family provides. Keep the separate fork family for existing
+// consumers of its drag, scroll and reticle behavior.
+const orbitRendererVersion = '1.4.0';
+const orbitRenderer = JSON.parse(await readFile(join(rendererRoot, 'package.json'), 'utf8'));
+if (orbitRenderer.version !== orbitRendererVersion) {
+  throw new Error('Retest Orbit Lab before changing its renderer asset version.');
+}
+
+const orbitRendererDir = join(rendererRoot, 'wasm');
+for (const filename of ['viro-web.js', 'viro-web.wasm', 'viro-web.data']) {
+  await access(join(orbitRendererDir, filename));
+}
+const orbitWasm = await readFile(join(orbitRendererDir, 'viro-web.wasm'));
+if (!orbitWasm.includes('viroSetNodeSelectable')) {
+  throw new Error('Orbit Lab renderer assets are missing the selectability binding.');
+}
+
 /**
  * The mikevocalz/viro fork vendors a newer WASM build under web/renderer/ (see
  * its build.json for the virocore commit and CI run). It exports what the
@@ -86,6 +104,11 @@ const targets = [
 
 for (const target of targets) {
   await mkdir(target, { recursive: true });
+  const orbitTarget = join(target, 'orbit-' + orbitRendererVersion);
+  await mkdir(orbitTarget, { recursive: true });
+  await cp(orbitRendererDir, join(orbitTarget, 'wasm'), { recursive: true, force: true });
+  await cp(join(rendererRoot, 'LICENSE'), join(orbitTarget, 'LICENSE'), { force: true });
+  await cp(join(rendererRoot, 'THIRD-PARTY-LICENSES.md'), join(orbitTarget, 'THIRD-PARTY-LICENSES.md'), { force: true });
   for (const folder of ['wasm', 'slam']) {
     const source = join(rendererRoot, folder);
     try {

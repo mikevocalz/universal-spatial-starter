@@ -206,7 +206,7 @@ const USAGE: Pair[] = [
   { id: 'grid tab label active', fg: 'orange-400', bg: ['stone-50', 'ink-950/95', 'orange-500/15'], role: 'text', usedAt: [] },
   { id: 'grid tab selected edge', fg: 'orange-500/60', bg: ['stone-50', 'ink-950/95', 'orange-500/15'], role: 'ui', usedAt: [] },
   { id: 'grid rail label idle', fg: 'silver-300', bg: ['ink-950'], role: 'text', usedAt: [] },
-  { id: 'focus ring on offset band', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:35', 'packages/ui/Button.tsx:113', 'packages/ui/IconButton.tsx:86', 'packages/ui/cards/NeonSwitch.tsx:19', 'packages/ui/cards/NeonCheckbox.tsx:13', 'packages/ui/cards/CardSlider.web.tsx:144'], reason: 'ring-offset-2 ring-offset-bg paints the page colour between the control and the ring' },
+  { id: 'focus ring on offset band', fg: 'focus', bg: ['bg'], role: 'ui', usedAt: ['packages/ui/control-look.ts:35', 'packages/ui/Button.tsx:113', 'packages/ui/KitIconButton.tsx:34', 'packages/ui/cards/NeonSwitch.tsx:19', 'packages/ui/cards/NeonCheckbox.tsx:13', 'packages/ui/cards/CardSlider.web.tsx:144'], reason: 'ring-offset-2 ring-offset-bg paints the page colour between the control and the ring' },
   { id: 'focus ring on night control', fg: 'focus', bg: ['ink-950'], role: 'ui', usedAt: ['packages/ui/SearchBar.tsx:39', 'packages/ui/SegmentedControl.web.tsx:49'], reason: 'no offset: the ring touches the night control face' },
   { id: 'focus outline on highlighted picker row', fg: 'focus', bg: ['ink-800'], role: 'ui', usedAt: ['packages/ui/select-look.ts:105'], reason: 'customizable select: the outline sits inside the row, on its ink-800 highlight' },
   // The site header and footer are the kit NavBar and SiteFooter: night (ink-950) in both themes.
@@ -230,7 +230,7 @@ const USAGE: Pair[] = [
       { id: `${t} ghost label on hover tint`, fg: `tone-${t}-text`, bg: ['surface-sunken', TONE_SOFT[t]!], role: 'text', usedAt: [...at, 'packages/ui/neon/CutButton.tsx:55'], reason: 'tint layer fades in on group-hover; measured on the sunken page surface' },
     ];
   }),
-  { id: 'disabled ghost label on page', fg: 'ink-400', bg: ['stone-50'], role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:61'], reason: 'inactive control: aria-disabled, no press handler' },
+  { id: 'disabled ghost label on page', fg: 'ink-400', bg: ['stone-50'], role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:22'], reason: 'inactive control: aria-disabled, no press handler' },
   // Validation and recorder errors sit under the field well on the page, not
   // on night: the themed danger (apple-600 light, apple-400 night).
   { id: 'field error message on page', fg: 'danger', bg: ['bg'], role: 'text', usedAt: ['packages/ui/cards/neon-field.ts:22', 'packages/ui/ErrorMessage.tsx:21', 'packages/ui/cards/NeonCheckbox.tsx:80', 'packages/ui/audio/VoiceRecorder.native.tsx:288'] },
@@ -417,7 +417,7 @@ const USAGE: Pair[] = [
   { id: 'console: mono band detail', fg: 'mono-white/85', bg: ['mono-black'], role: 'text', usedAt: [] },
 
   // -- disabled ---------------------------------------------------------------
-  { id: 'disabled label', fg: 'ink-400', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:61', 'packages/ui/neon/NeonChevron.tsx:55', 'packages/ui/audio/PlayerShell.tsx:123'], reason: 'inactive control' },
+  { id: 'disabled label', fg: 'ink-400', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/neon/CutButton.tsx:42', 'packages/ui/IconButton.tsx:22', 'packages/ui/neon/NeonChevron.tsx:55', 'packages/ui/audio/PlayerShell.tsx:123'], reason: 'inactive control' },
   { id: 'disabled slider icon', fg: 'ink-700', bg: NIGHT, role: 'disabled', usedAt: ['packages/ui/cards/CardSlider.shared.tsx:159'], reason: 'inactive control' },
 ];
 

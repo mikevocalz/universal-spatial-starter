@@ -10,7 +10,7 @@ const pieces = (n: number) => (n === 1 ? '1 piece' : `${n} pieces`);
 
 export const spacesCopy = {
   title: 'Spaces',
-  webTitle: 'Studio',
+  webTitle: 'Spaces',
   emptyHeading: 'No rooms yet',
   emptyBody: 'A space is a room you are furnishing: its measurements, the pieces placed in it and the materials chosen. Rooms you save are kept here.',
   emptyAction: 'Browse the shop',
@@ -46,7 +46,7 @@ export const spacesCopy = {
   planHeading: 'Floor plan',
   planLabel: (name: string, widthMm: number, depthMm: number, count: number) =>
     `Floor plan of ${name || 'the room'}, ${ft(widthMm)} by ${ft(depthMm)}, ${pieces(count)}. The list below the plan moves and turns each piece.`,
-  planHint: 'Tap a piece to select it and drag it to move it. A red outline means two pieces overlap.',
+  planHint: 'Select a piece and drag it to move it. A red outline means two pieces overlap.',
   planEmpty: 'The room is empty. Add the first piece.',
   roomSize: (widthMm: number, depthMm: number) => `${ft(widthMm)} wide, ${ft(depthMm)} deep`,
 
@@ -75,7 +75,7 @@ export const spacesCopy = {
   remove: 'Remove',
   removed: (title: string) => `${title} removed from the room.`,
   added: (title: string) => `${title} added to the room.`,
-  position: (x: number, y: number, r: number) => `Centre ${ft(x)} from the left wall and ${ft(y)} from the back wall, turned ${r}°`,
+  position: (x: number, y: number, r: number) => `${ft(x)} from the left wall, ${ft(y)} from the back wall${r ? `, turned ${r}°` : ''}`,
   overlaps: 'Overlaps another piece',
 
   notesLabel: 'Notes for your designer',
@@ -97,7 +97,7 @@ export const spacesCopy = {
   },
   sizeInvalid: 'Fix the measurements before saving.',
 
-  addRoomToBag: 'Add this room to bag',
+  addRoomToBag: (count: number) => (count === 1 ? 'Add 1 piece to bag' : `Add ${count} pieces to bag`),
   addingToBag: 'Adding',
   addedToBag: (n: number) => `${pieces(n)} added to your bag.`,
   bagRefused: (n: number) => `${n === 1 ? 'One piece' : `${n} pieces`} could not be added.`,
