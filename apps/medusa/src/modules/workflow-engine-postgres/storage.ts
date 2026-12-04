@@ -116,8 +116,23 @@ function canonical(value: unknown): string {
   return JSON.stringify(value)
 }
 
-export function optionsHash(options: SchedulerOptions): string {
+function hashCanonicalOptions(options: SchedulerOptions): string {
   return createHash("sha1").update(canonical(options)).digest("hex").slice(0, 16)
+}
+
+export function optionsHash(options: SchedulerOptions): string {
+  // Match the on-disk JSON shape (e.g. JobLoader supplies an undefined
+  // numberOfExecutions for a string cron, which jsonb cannot store).
+  return hashCanonicalOptions(JSON.parse(JSON.stringify(options)) as SchedulerOptions)
+}
+
+function matchesScheduleOptions(options: SchedulerOptions, hash: string): boolean {
+  if (optionsHash(options) === hash) return true
+  // A queued pre-upgrade cron slot keeps its stable job ID when a worker
+  // re-registers it. Accept only the legacy JobLoader representation of
+  // these same persisted options, not a different cron or execution limit.
+  return "cron" in options && options.numberOfExecutions === undefined &&
+    hashCanonicalOptions({ ...options, numberOfExecutions: undefined }) === hash
 }
 
 export class PostgresDistributedTransactionStorage implements IDistributedTransactionStorage, IDistributedSchedulerStorage {
@@ -613,7 +628,7 @@ export class PostgresDistributedTransactionStorage implements IDistributedTransa
       [jobId]
     )
     // Removed, or re-registered with other options (that registration queued its own run).
-    if (!row || optionsHash(row.options) !== hash) return
+    if (!row || !matchesScheduleOptions(row.options, hash)) return
     let exhausted = false
     if (row.remaining !== null) {
       const left = await this.infra_.query<{ remaining: number }>(
