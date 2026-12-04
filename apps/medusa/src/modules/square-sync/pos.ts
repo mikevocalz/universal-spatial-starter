@@ -757,17 +757,12 @@ export async function listCheckouts(db: SyncDb, userId: string, squareLocationId
 
 /** POST /admin/square-pos/checkouts/:id/verify */
 export async function verifyCheckout(deps: PosDeps, userId: string, checkoutId: string, paymentId?: string): Promise<SquarePosCheckout> {
-  const { db, api } = deps
+  const { db } = deps
   const row = await checkoutFor(db, userId, checkoutId, "sell")
   const merchant = await merchantOf(db, row.binding_id)
   try {
     if (row.status === "awaiting_payment" && row.mode === "terminal" && row.terminal_checkout_id) {
-      const tc = await api.getTerminalCheckout(merchant, row.terminal_checkout_id)
-      if (tc.status === "CANCELED" || tc.status === "CANCEL_REQUESTED") {
-        await db.query(`UPDATE square_pos_checkout SET status = 'canceled', failure_code = 'terminal_canceled', updated_at = now() WHERE id = $1 AND status = 'awaiting_payment'`, [row.id])
-      } else if (tc.status === "COMPLETED" && tc.payment_ids?.length) {
-        await attachDevicePayment(deps, row, merchant, tc.payment_ids[0]!)
-      }
+      await settleTerminal(deps, row, merchant)
     } else if (row.status === "awaiting_payment" && row.mode === "mobile_payments_sdk") {
       if (!paymentId || !/^[A-Za-z0-9_-]{1,192}$/.test(paymentId)) throw new PosError("invalid_input", "Give the payment id the device returned.")
       await attachDevicePayment(deps, row, merchant, paymentId)
@@ -779,6 +774,146 @@ export async function verifyCheckout(deps: PosDeps, userId: string, checkoutId: 
     throw error
   }
   return view(db, checkoutId)
+}
+
+/**
+ * Re-reads a Terminal checkout from Square and moves the POS checkout with it:
+ * canceled, or paid once the payment is read back and verified. Shared by the
+ * verify route, the terminal.checkout.updated webhook and the scheduled job,
+ * so a lost webhook only delays a sale.
+ */
+async function settleTerminal(deps: PosDeps, row: CheckoutRow, merchant: string): Promise<void> {
+  const tc = await deps.api.getTerminalCheckout(merchant, row.terminal_checkout_id!)
+  if (tc.status === "CANCELED" || tc.status === "CANCEL_REQUESTED") {
+    const reason = tc.cancel_reason === "TIMED_OUT" ? "terminal_timed_out" : tc.cancel_reason === "BUYER_CANCELED" ? "terminal_buyer_canceled" : "terminal_canceled"
+    await deps.db.query(`UPDATE square_pos_checkout SET status = 'canceled', failure_code = $2, updated_at = now() WHERE id = $1 AND status = 'awaiting_payment'`, [row.id, reason])
+  } else if (tc.status === "COMPLETED" && tc.payment_ids?.length) {
+    await attachDevicePayment(deps, row, merchant, tc.payment_ids[0]!)
+  }
+}
+
+export type TerminalEventOutcome = { status: "processed" | "ignored"; reason?: string }
+
+/**
+ * terminal.checkout.updated / .created from the sync inbox. The webhook only
+ * names the Terminal checkout; its status and payment are read from Square
+ * again. Without a Square client the event is recorded and the job settles
+ * the checkout later. Never creates the Medusa order here: the job's
+ * recoverCheckouts does that for every paid checkout, outside the inbox row's transaction.
+ */
+export async function applyTerminalCheckoutEvent(db: SyncDb, deps: PosDeps | null, bindingId: string, terminalCheckoutId: string): Promise<TerminalEventOutcome> {
+  const [found] = await db.query<{ id: string }>(
+    `SELECT id FROM square_pos_checkout WHERE binding_id = $1 AND terminal_checkout_id = $2 AND deleted_at IS NULL`,
+    [bindingId, terminalCheckoutId]
+  )
+  if (!found) return { status: "ignored", reason: "unknown_terminal_checkout" }
+  const row = (await loadCheckout(db, found.id, true))!
+  if (row.status !== "awaiting_payment") return { status: "processed", reason: "already_settled" }
+  if (!deps) return { status: "processed", reason: "verification_deferred" }
+  await settleTerminal({ ...deps, db }, row, await merchantOf(db, row.binding_id))
+  return { status: "processed" }
+}
+
+const TERMINAL_REFUND_STATUS: Record<string, RefundRow["status"]> = {
+  PENDING: "pending",
+  IN_PROGRESS: "pending",
+  CANCEL_REQUESTED: "pending",
+  COMPLETED: "completed",
+  CANCELED: "failed",
+}
+
+/** Records a Terminal refund's status from Square. A refund that ends canceled gives its amount back to the checkout. */
+async function recordTerminalRefund(db: SyncDb, refundRowId: string, status: string, squareRefundId: string | null): Promise<void> {
+  const next = TERMINAL_REFUND_STATUS[status] ?? "pending"
+  await db.tx(async (tx) => {
+    const [r] = await tx.query<{ checkout_id: string; amount_minor: number; status: RefundRow["status"] }>(
+      `SELECT checkout_id, amount_minor, status FROM square_pos_refund WHERE id = $1 FOR UPDATE`,
+      [refundRowId]
+    )
+    if (!r || r.status !== "pending") return
+    await tx.query(`UPDATE square_pos_refund SET status = $2, square_refund_id = COALESCE($3, square_refund_id), updated_at = now() WHERE id = $1`, [refundRowId, next, squareRefundId])
+    if (next === "failed") {
+      await tx.query(
+        `UPDATE square_pos_checkout SET refunded_minor = refunded_minor - $2,
+           status = CASE WHEN refunded_minor - $2 > 0 THEN 'partially_refunded' ELSE 'completed' END, updated_at = now()
+         WHERE id = $1 AND status IN ('partially_refunded', 'refunded')`,
+        [r.checkout_id, r.amount_minor]
+      )
+    }
+  })
+}
+
+/** terminal.refund.updated / .created from the sync inbox: the status only; Medusa records the refund once the job sees it completed. */
+export async function applyTerminalRefundEvent(db: SyncDb, deps: PosDeps | null, bindingId: string, terminalRefundId: string): Promise<TerminalEventOutcome> {
+  const [row] = await db.query<{ id: string; status: string }>(
+    `SELECT id, status FROM square_pos_refund WHERE binding_id = $1 AND terminal_refund_id = $2 AND deleted_at IS NULL`,
+    [bindingId, terminalRefundId]
+  )
+  if (!row) return { status: "ignored", reason: "unknown_terminal_refund" }
+  if (row.status !== "pending") return { status: "processed", reason: "already_settled" }
+  if (!deps) return { status: "processed", reason: "verification_deferred" }
+  const merchant = await merchantOf(db, bindingId)
+  const refund = await deps.api.getTerminalRefund(merchant, terminalRefundId)
+  await recordTerminalRefund(db, row.id, refund.status, refund.refund_id ?? null)
+  return { status: "processed" }
+}
+
+/**
+ * The job's Terminal pass: re-reads Terminal checkouts still awaiting payment
+ * and pending Terminal refunds after `graceSeconds`, and records completed
+ * Terminal refunds on the Medusa order. Recovers anything a webhook missed.
+ */
+export async function recoverTerminal(deps: PosDeps, options: { graceSeconds?: number; limit?: number } = {}) {
+  const { db, api, medusa } = deps
+  const grace = options.graceSeconds ?? 30
+  const limit = options.limit ?? 50
+  const result = { checkouts: 0, refunds: 0, failed: 0 }
+  const checkouts = await db.query<{ id: string }>(
+    `SELECT id FROM square_pos_checkout WHERE deleted_at IS NULL AND status = 'awaiting_payment' AND mode = 'terminal' AND terminal_checkout_id IS NOT NULL
+       AND updated_at < now() - make_interval(secs => $1) ORDER BY updated_at LIMIT $2`,
+    [grace, limit]
+  )
+  for (const c of checkouts) {
+    try {
+      const row = (await loadCheckout(db, c.id))!
+      await settleTerminal(deps, row, await merchantOf(db, row.binding_id))
+      // Touch the row so the next pass waits its grace period again.
+      await db.query(`UPDATE square_pos_checkout SET updated_at = now() WHERE id = $1 AND status = 'awaiting_payment'`, [c.id])
+      result.checkouts++
+    } catch {
+      result.failed++
+    }
+  }
+  const refunds = await db.query<{ id: string; binding_id: string; terminal_refund_id: string }>(
+    `SELECT id, binding_id, terminal_refund_id FROM square_pos_refund WHERE deleted_at IS NULL AND status = 'pending' AND terminal_refund_id IS NOT NULL
+       AND updated_at < now() - make_interval(secs => $1) ORDER BY updated_at LIMIT $2`,
+    [grace, limit]
+  )
+  for (const r of refunds) {
+    try {
+      const refund = await api.getTerminalRefund(await merchantOf(db, r.binding_id), r.terminal_refund_id)
+      await recordTerminalRefund(db, r.id, refund.status, refund.refund_id ?? null)
+      await db.query(`UPDATE square_pos_refund SET updated_at = now() WHERE id = $1 AND status = 'pending'`, [r.id])
+      result.refunds++
+    } catch {
+      result.failed++
+    }
+  }
+  // A completed Terminal refund shows on the Medusa order once, like a Refunds API refund does at request time.
+  const done = await db.query<{ id: string; amount_minor: number; reason: string; currency: string; medusa_order_id: string }>(
+    `SELECT r.id, r.amount_minor, r.reason, c.currency, c.medusa_order_id FROM square_pos_refund r JOIN square_pos_checkout c ON c.id = r.checkout_id
+     WHERE r.terminal_refund_id IS NOT NULL AND r.status = 'completed' AND NOT r.medusa_recorded AND c.medusa_order_id IS NOT NULL AND r.deleted_at IS NULL LIMIT $1`,
+    [limit]
+  )
+  for (const r of done) {
+    try {
+      await medusa.recordRefund({ orderId: r.medusa_order_id, amountMinor: r.amount_minor, currency: r.currency, note: r.reason })
+      await db.query(`UPDATE square_pos_refund SET medusa_recorded = true, updated_at = now() WHERE id = $1`, [r.id])
+    } catch {
+      result.failed++
+    }
+  }
+  return result
 }
 
 async function attachDevicePayment(deps: PosDeps, row: CheckoutRow, merchant: string, paymentId: string) {
@@ -828,14 +963,18 @@ type RefundRow = {
   amount_minor: number
   status: "pending" | "completed" | "rejected" | "failed"
   square_refund_id: string | null
+  terminal_refund_id: string | null
+  device_id: string | null
   reason: string
   medusa_recorded: boolean
   created_at: Date
 }
+const REFUND_COLUMNS = `id, checkout_id, payment_row_id, square_payment_id, idempotency_key, amount_minor, status, square_refund_id, terminal_refund_id, device_id, reason, medusa_recorded, created_at`
 const refundView = (r: RefundRow, currency: string): SquarePosRefund => ({
   id: r.id,
   checkout_id: r.checkout_id,
   square_refund_id: r.square_refund_id,
+  terminal_refund_id: r.terminal_refund_id,
   square_payment_id: r.square_payment_id,
   amount: { amount: r.amount_minor, currency },
   status: r.status,
@@ -848,7 +987,7 @@ export async function refundCheckout(
   deps: PosDeps,
   userId: string,
   checkoutId: string,
-  input: { amount_minor?: number; reason: string; idempotency_key: string; register_id?: string }
+  input: { amount_minor?: number; reason: string; idempotency_key: string; register_id?: string; device_id?: string }
 ): Promise<{ refunds: SquarePosRefund[]; checkout: SquarePosCheckout }> {
   const { db, api, medusa } = deps
   const row0 = await checkoutFor(db, userId, checkoutId, "refund")
@@ -858,12 +997,16 @@ export async function refundCheckout(
     const row = (await loadCheckout(tx, checkoutId, true))!
     const prefix = `${input.idempotency_key}:`
     const existing = await tx.query<RefundRow>(
-      `SELECT id, checkout_id, payment_row_id, square_payment_id, idempotency_key, amount_minor, status, square_refund_id, reason, medusa_recorded, created_at
+      `SELECT ${REFUND_COLUMNS}
        FROM square_pos_refund WHERE binding_id = $1 AND checkout_id = $2 AND starts_with(idempotency_key, $3) AND deleted_at IS NULL ORDER BY idempotency_key`,
       [row.binding_id, row.id, prefix]
     )
     if (existing.length) return { row, rows: existing }
     if (row.status !== "completed" && row.status !== "partially_refunded") throw new PosError("conflict", "Only a completed sale can be refunded.")
+    // Square supports Terminal refunds for Interac debit (Canada) card-present payments only; every other refund uses the Refunds API.
+    if (input.device_id && (row.mode !== "terminal" || row.currency !== "CAD")) {
+      throw new PosError("invalid_input", "A refund on a Square Terminal is for an Interac payment taken on a Terminal in CAD.")
+    }
     const payments = await loadPayments(tx, row.id)
     const refunded = await tx.query<{ payment_row_id: string; total: string }>(
       `SELECT payment_row_id, sum(amount_minor) AS total FROM square_pos_refund WHERE checkout_id = $1 AND status IN ('pending', 'completed') AND deleted_at IS NULL GROUP BY payment_row_id`,
@@ -889,10 +1032,10 @@ export async function refundCheckout(
         await insertMovement(tx, row.binding_id, session.id, "cash_refund", take, input.reason, row.id, `${prefix}${p.id}:cash`, userId)
       }
       const [inserted] = await tx.query<RefundRow>(
-        `INSERT INTO square_pos_refund (id, binding_id, checkout_id, payment_row_id, square_payment_id, idempotency_key, amount_minor, status, reason, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', $8, $9)
-         RETURNING id, checkout_id, payment_row_id, square_payment_id, idempotency_key, amount_minor, status, square_refund_id, reason, medusa_recorded, created_at`,
-        [newId("sqpr"), row.binding_id, row.id, p.id, p.square_payment_id, `${prefix}${p.id}`, take, input.reason, userId]
+        `INSERT INTO square_pos_refund (id, binding_id, checkout_id, payment_row_id, square_payment_id, idempotency_key, amount_minor, status, reason, created_by, device_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', $8, $9, $10)
+         RETURNING ${REFUND_COLUMNS}`,
+        [newId("sqpr"), row.binding_id, row.id, p.id, p.square_payment_id, `${prefix}${p.id}`, take, input.reason, userId, input.device_id ?? null]
       )
       rows.push(inserted!)
     }
@@ -902,8 +1045,19 @@ export async function refundCheckout(
   })
   const { row } = planned
   for (const r of planned.rows) {
-    if (r.status !== "pending" || r.square_refund_id) continue
+    if (r.status !== "pending" || r.square_refund_id || r.terminal_refund_id) continue
     try {
+      if (r.device_id) {
+        // Interac: the buyer taps the card on the Terminal; the webhook or the job records the outcome.
+        const tr = await api.createTerminalRefund(merchant, squareKey(r.idempotency_key), {
+          payment_id: r.square_payment_id,
+          amount_money: { amount: r.amount_minor, currency: row.currency },
+          device_id: r.device_id,
+          reason: r.reason.slice(0, 192),
+        })
+        await db.query(`UPDATE square_pos_refund SET terminal_refund_id = $2, updated_at = now() WHERE id = $1`, [r.id, tr.id])
+        continue
+      }
       const refund = await api.refundPayment(merchant, {
         idempotency_key: squareKey(r.idempotency_key),
         payment_id: r.square_payment_id,
@@ -921,7 +1075,8 @@ export async function refundCheckout(
   }
   // Medusa's order shows the refund once Square accepted it.
   const accepted = await db.query<RefundRow>(
-    `SELECT id, amount_minor, medusa_recorded FROM square_pos_refund WHERE checkout_id = $1 AND status IN ('pending', 'completed') AND NOT medusa_recorded AND deleted_at IS NULL`,
+    `SELECT id, amount_minor, medusa_recorded FROM square_pos_refund WHERE checkout_id = $1 AND status IN ('pending', 'completed') AND NOT medusa_recorded AND deleted_at IS NULL
+       AND (device_id IS NULL OR status = 'completed')`,
     [row.id]
   )
   if (row.medusa_order_id) {
@@ -936,7 +1091,7 @@ export async function refundCheckout(
     [row.id]
   )
   const rows = await db.query<RefundRow>(
-    `SELECT id, checkout_id, payment_row_id, square_payment_id, idempotency_key, amount_minor, status, square_refund_id, reason, medusa_recorded, created_at
+    `SELECT ${REFUND_COLUMNS}
      FROM square_pos_refund WHERE id = ANY($1::text[]) ORDER BY idempotency_key`,
     [planned.rows.map((r) => r.id)]
   )

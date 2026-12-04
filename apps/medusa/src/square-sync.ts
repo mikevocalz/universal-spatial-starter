@@ -134,7 +134,7 @@ const CAPABILITY_SCOPES: Record<SquareCapabilityName, string[]> = {
   orders: ["ORDERS_READ", "ORDERS_WRITE"],
   payments_card: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
   payments_cash: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
-  payments_terminal: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "DEVICES_READ"],
+  payments_terminal: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "DEVICES_READ", "DEVICE_CREDENTIAL_MANAGEMENT"],
   payments_mobile_sdk: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],
   payments_gift_card: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE", "GIFTCARDS_READ"],
   split_tender: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"],

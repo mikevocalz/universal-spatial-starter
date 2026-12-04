@@ -11,9 +11,14 @@ const body = z
     reason: z.string().trim().min(1).max(192),
     idempotency_key: ids.key,
     register_id: ids.register.optional(),
+    // Interac (Canada) only: the Square Terminal that takes the refund.
+    device_id: z.string().trim().regex(/^[A-Za-z0-9:_-]{1,128}$/).optional(),
   })
   .strict()
 
-/** POST /admin/square-pos/checkouts/:id/refunds: refunds at Square, then records the refund on the Medusa order (needs refund). */
+/**
+ * POST /admin/square-pos/checkouts/:id/refunds: refunds at Square, then records the refund on the Medusa order (needs refund).
+ * With `device_id`, an Interac refund the buyer completes on that Terminal; Medusa records it once Square reports it completed.
+ */
 export const POST = async (req: MedusaRequest, res: MedusaResponse) =>
   handle(res, async () => refundCheckout(posDeps(req.scope), actorId(req), req.params.id as string, parse(body, req.body)))

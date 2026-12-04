@@ -101,11 +101,18 @@ export const SquarePosRefund = model
     amount_minor: model.number(),
     status: model.enum(["pending", "completed", "rejected", "failed"]),
     square_refund_id: model.text().nullable(),
+    /** Interac (Canada) only: the Terminal refund the buyer completes on the device, and that device. */
+    terminal_refund_id: model.text().nullable(),
+    device_id: model.text().nullable(),
     reason: model.text(),
     medusa_recorded: model.boolean().default(false),
     created_by: model.text(),
   })
-  .indexes([{ on: ["binding_id", "idempotency_key"], unique: true }, { on: ["checkout_id"] }])
+  .indexes([
+    { on: ["binding_id", "idempotency_key"], unique: true },
+    { on: ["checkout_id"] },
+    { on: ["binding_id", "terminal_refund_id"], unique: true, where: "terminal_refund_id IS NOT NULL AND deleted_at IS NULL" },
+  ])
 
 /** A cash drawer from opening float to closing count. */
 export const SquareRegisterSession = model

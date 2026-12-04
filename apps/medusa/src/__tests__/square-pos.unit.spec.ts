@@ -139,7 +139,7 @@ describe("capabilities", () => {
     const caps = squareCapabilities({ connected: true, granted: ["ORDERS_WRITE", "PAYMENTS_READ", "PAYMENTS_WRITE"], webhookConfigured: false, apiAvailable: true })
     const by = (n: string) => caps.find((c) => c.name === n)!
     expect(by("payments_card")).toMatchObject({ enabled: true, missing_scopes: [], reason: null })
-    expect(by("payments_terminal")).toMatchObject({ enabled: false, missing_scopes: ["DEVICES_READ"], reason: "missing_scopes" })
+    expect(by("payments_terminal")).toMatchObject({ enabled: false, missing_scopes: ["DEVICES_READ", "DEVICE_CREDENTIAL_MANAGEMENT"], reason: "missing_scopes" })
     expect(by("gift_cards")).toMatchObject({ enabled: false, reason: "missing_scopes" })
     expect(by("webhooks")).toMatchObject({ enabled: false, reason: "not_configured" })
     expect(by("register_sessions")).toMatchObject({ enabled: true })

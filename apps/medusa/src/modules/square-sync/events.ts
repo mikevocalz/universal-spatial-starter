@@ -44,12 +44,20 @@ const refund = z.object({
   updated_at: iso,
 })
 const customer = z.object({ id, version: z.number().int().nonnegative().optional(), email_address: z.string().max(320).optional() })
+// Terminal API webhooks (https://developer.squareup.com/reference/square/terminal-api/webhooks).
+// Only the id and status are used: pos.ts re-reads the checkout and the payment
+// from Square before anything is settled, so the webhook body is never trusted for money.
+const terminalStatus = z.enum(["PENDING", "IN_PROGRESS", "CANCEL_REQUESTED", "CANCELED", "COMPLETED"])
+const terminalCheckout = z.object({ id, status: terminalStatus, updated_at: iso })
+const terminalRefund = z.object({ id, status: terminalStatus, updated_at: iso })
 
 export type InventoryCount = z.infer<typeof inventoryCount>
 export type SquarePayment = z.infer<typeof payment>
 export type SquareRefund = z.infer<typeof refund>
 export type OrderRef = z.infer<typeof orderRef>
 export type SquareCustomer = z.infer<typeof customer>
+export type TerminalCheckoutEvent = z.infer<typeof terminalCheckout>
+export type TerminalRefundEvent = z.infer<typeof terminalRefund>
 
 export type SyncEvent =
   | { kind: "inventory_counts"; counts: InventoryCount[] }
@@ -57,6 +65,8 @@ export type SyncEvent =
   | { kind: "payment"; payment: SquarePayment }
   | { kind: "refund"; refund: SquareRefund }
   | { kind: "customer"; customer: SquareCustomer; deleted: boolean }
+  | { kind: "terminal_checkout"; checkout: TerminalCheckoutEvent }
+  | { kind: "terminal_refund"; refund: TerminalRefundEvent }
   | { kind: "catalog_changed" }
   | { kind: "authorization_revoked" }
   | { kind: "unsupported" }
@@ -83,6 +93,12 @@ export function readSyncEvent(envelope: SquareEnvelope): SyncEvent {
     case "customer.updated":
     case "customer.deleted":
       return { kind: "customer", customer: customer.parse(o.customer), deleted: envelope.type === "customer.deleted" }
+    case "terminal.checkout.created":
+    case "terminal.checkout.updated":
+      return { kind: "terminal_checkout", checkout: terminalCheckout.parse(o.checkout) }
+    case "terminal.refund.created":
+    case "terminal.refund.updated":
+      return { kind: "terminal_refund", refund: terminalRefund.parse(o.refund) }
     case "catalog.version.updated":
       return { kind: "catalog_changed" }
     case "oauth.authorization.revoked":
