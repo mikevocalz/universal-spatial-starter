@@ -1,12 +1,13 @@
 import { usePathname } from 'expo-router';
-import { DrawerContentScrollView, DrawerItem, type DrawerContentComponentProps } from 'expo-router/drawer';
+import { DrawerContentScrollView, DrawerItem, useDrawerStatus, type DrawerContentComponentProps } from 'expo-router/drawer';
 import { useColorScheme } from 'react-native';
 import { semantic } from '@acme/theme';
 import { H2, Text, View } from '@acme/ui/tw';
-import { featureFlags } from '@acme/app/navigation/registry';
+import { NAV_REGISTRY, featureFlags } from '@acme/app/navigation/registry';
 import { selectedEntryId, shellModel } from '@acme/app/navigation/shell-model';
 import { useShellStore } from '@acme/app/navigation/shell-store';
 import { useSelectStorefrontEntry } from '@acme/app/screens/shell/NativeShell';
+import { useAdminMenuAccess } from '../admin/use-admin-menu-access';
 
 const flags = featureFlags({ production: process.env.NODE_ENV === 'production' });
 
@@ -18,8 +19,8 @@ export function StorefrontDrawer({ navigation }: DrawerContentComponentProps) {
   const pathname = usePathname();
   const signedIn = useShellStore((s) => s.signedIn);
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  // Existing storefront session signal. Admin destinations must remain absent
-  // until the separately tracked verified-role routing gate is implemented.
+  const adminAllowed = useAdminMenuAccess(useDrawerStatus() === 'open');
+  const adminEntry = NAV_REGISTRY.find((entry) => entry.id === 'admin-workspace');
   const model = shellModel({ app: 'mobile', flags, session: signedIn ? { roles: [] } : null });
   const sections = model.drawer;
   const selected = selectedEntryId(pathname ?? '/', sections.flatMap((section) => section.entries));
@@ -51,6 +52,17 @@ export function StorefrontDrawer({ navigation }: DrawerContentComponentProps) {
             ))}
           </View>
         ))}
+        {adminAllowed && adminEntry ? (
+          <DrawerItem
+            label="Admin"
+            accessibilityLabel="Open Atelier Admin"
+            inactiveTintColor={semantic.text[scheme]}
+            onPress={() => {
+              navigation.closeDrawer();
+              select(adminEntry);
+            }}
+          />
+        ) : null}
       </View>
     </DrawerContentScrollView>
   );

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PayloadRequest } from 'payload';
-import { adminWorkspaceEndpoint } from './workspace-endpoint.ts';
+import { adminWorkspaceAccessEndpoint, adminWorkspaceEndpoint } from './workspace-endpoint.ts';
 
 const admin = { collection: 'users', id: 47, role: 'admin' };
 function fixture(user: unknown, row: unknown = admin, failure = false) {
@@ -20,7 +20,7 @@ function fixture(user: unknown, row: unknown = admin, failure = false) {
       },
     },
   } as unknown as PayloadRequest;
-  return { calls, run: () => adminWorkspaceEndpoint.handler(req) };
+  return { calls, run: (endpoint = adminWorkspaceEndpoint) => endpoint.handler(req) };
 }
 
 test('read surface is private, admin-only, and returns only counts', async () => {
@@ -55,4 +55,15 @@ test('revoked, removed, mismatched or unavailable admin is denied before counts'
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: 'overview_unavailable' });
   assert.equal(outage.calls.length, 1);
+});
+
+
+test('the menu probe returns only its principal and performs no collection reads beyond the fresh role', async () => {
+  const allowed = fixture(admin);
+  const response = await allowed.run(adminWorkspaceAccessEndpoint);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { principalId: '47' });
+  assert.equal(allowed.calls.length, 1);
+  const refused = fixture(admin, { ...admin, role: 'ops' });
+  assert.equal((await refused.run(adminWorkspaceAccessEndpoint)).status, 403);
 });

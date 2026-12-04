@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, type ReactNode } from 'react';
-import { I18nManager, type LayoutChangeEvent } from 'react-native';
+import { I18nManager, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { KitIconButton } from '@acme/ui/KitIconButton';
 import { X } from '@acme/ui/icons';
 import { ScrollView } from '@acme/ui/scroll-view';
@@ -69,7 +69,7 @@ export function SpatialContextWorkspace({ enabled, mainWindow, routeKey, rightIn
     });
   };
   const direction = I18nManager.isRTL ? 'rtl' : 'ltr';
-  const mainStyle = enabled
+  const mainStyle: ViewStyle = enabled
     ? { direction, width: layout.mainWidth, height: layout.mainHeight, flexShrink: 0 }
     : { direction, flex: 1 };
 

@@ -99,7 +99,8 @@ and failed webhook totals. Requests and responses are not cached; displayed
 details are cleared on background, blur and account change. The admin
 namespace is excluded from storefront session replay.
 
-This is a direct URL for local verification, not a full native CRM. Storefront
-entry links, real Better Auth tests, domain setup and the rest of the required
-operations still need separate verification. No production domain, account,
+The native storefront opens the workspace from its existing drawer only after
+the server verifies the current admin account. This is not a full native CRM.
+The web storefront entry, real Better Auth tests, domain setup and the rest of
+the required operations still need separate verification. No production domain, account,
 payments or provider settings were touched.

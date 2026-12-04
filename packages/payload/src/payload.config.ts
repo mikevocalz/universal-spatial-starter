@@ -13,7 +13,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo';
 import { betterAuth } from 'better-auth';
 import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
-import { adminWorkspaceEndpoint } from './admin/workspace-endpoint.ts';
+import { adminWorkspaceAccessEndpoint, adminWorkspaceEndpoint } from './admin/workspace-endpoint.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
@@ -136,7 +136,7 @@ export default buildConfig({
     PushTokens,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
-  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint, adminWorkspaceEndpoint],
+  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint, adminWorkspaceAccessEndpoint, adminWorkspaceEndpoint],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.
