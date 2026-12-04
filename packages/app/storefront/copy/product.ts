@@ -27,7 +27,7 @@ export const productCopy = {
   collectionLabel: 'Collection',
   deliveryLabel: 'Delivery',
   deliveryBody: 'Made to order. Two-person delivery to the room in New York, Los Angeles, the Bay Area and Chicago; parcel or freight elsewhere in the contiguous US.',
-  swatchNote: (material: string) => `${material} sample. Selecting a finish changes your order, not the photography.`,
+  swatchNote: (material: string, matchedMaterial = false) => matchedMaterial ? `Shown in ${material}.` : `${material} selected. Shared photographs may show another finish.`,
   galleryLabel: 'Product photography',
   galleryPhoto: (number: number) => `Show product photo ${number}`,
   roomHeading: 'In the room',

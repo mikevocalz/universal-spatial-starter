@@ -26,7 +26,7 @@ import type {
  * each variant's price for the region and its stock in the key's sales
  * channel. `+`/`*` add to Medusa's defaults instead of replacing them.
  */
-export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options.values,*payload_product';
+export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*variants.images,*options.values,*payload_product';
 /** A product card: enough for a wishlist row. */
 export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
 /** Medusa's default cart plus each line's totals and whether it is shipped, which the bag and checkout read, and the gift card or store credit on it. */
