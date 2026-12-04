@@ -14,7 +14,8 @@
     "./handler": "./src/handler.ts",
     "./entitlements": "./src/entitlements/require.ts",
     "./square/server": "./src/auth/square/index.ts",
-    "./square/client": "./src/auth/square/client.ts"
+    "./square/client": "./src/auth/square/client.ts",
+    "./square/settings": "./src/admin/square/settings.ts"
   },
   "scripts": {
     "lint": "eslint",

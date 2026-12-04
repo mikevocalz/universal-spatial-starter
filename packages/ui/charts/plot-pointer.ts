@@ -38,7 +38,7 @@ export function plotPointer(onPoint: (x: number, y: number) => void, onLeave: ()
     onPointerLeave: onLeave,
     onStartShouldSetResponder: () => true,
     onResponderTerminationRequest: () => true,
-    onResponderGrant: (e: GestureResponderEvent) => handle(e as unknown as PointLike),
-    onResponderMove: (e: GestureResponderEvent) => handle(e as unknown as PointLike),
+    onResponderGrant: (e: GestureResponderEvent) => handle(e),
+    onResponderMove: (e: GestureResponderEvent) => handle(e),
   } as object;
 }

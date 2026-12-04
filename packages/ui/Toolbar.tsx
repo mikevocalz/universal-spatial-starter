@@ -4,7 +4,7 @@ import { View, Text } from './tw';
 import { resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 
-// §9 contextual top bar: presentational, with the leading control (back/menu)
+// Contextual top bar: presentational, with the leading control (back/menu)
 // and the trailing action row (IconButtons) passed in as slots.
 //
 // Kit look: a raised bar with a `border` bottom edge and the title in the

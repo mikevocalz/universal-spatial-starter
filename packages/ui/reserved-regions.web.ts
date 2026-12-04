@@ -1,5 +1,5 @@
 'use client';
-// Web fold geometry (04-components.md G13, 08-handoff.md P8): the shipped
+// Web fold geometry: the shipped
 // Viewport Segments API (`window.viewport.segments`, Chrome on Android 138+)
 // plus the Device Posture API where present, normalized into the same
 // ReservedRegion shape iOS and Android report. A `ReservedRegionsOverride`

@@ -4,7 +4,7 @@ import { SlideUp } from './motion';
 import { CONTROL_TONES, TONE_CLASSES, resolveControlTone, toneVariants, type ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 
-// §9 tab-bar accessory: a slot that docks above the tab bar (mini player,
+// Tab-bar accessory: a slot that docks above the tab bar (mini player,
 // tonight's rehearsal, download progress). Presentational: content comes in
 // as children.
 //

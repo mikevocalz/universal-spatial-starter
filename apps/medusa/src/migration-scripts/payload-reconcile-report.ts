@@ -7,7 +7,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 // (https://docs.medusajs.com/learn/fundamentals/data-migrations).
 // IF NOT EXISTS keeps a rerun harmless.
 export default async function createPayloadReconcileReport({ container }: { container: MedusaContainer }) {
-  const knex = container.resolve(ContainerRegistrationKeys.PG_CONNECTION) as unknown as { raw(sql: string): Promise<unknown> }
+  const knex = container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
   await knex.raw(`
     create table if not exists "payload_reconcile_report" (
       "id" text not null,

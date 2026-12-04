@@ -28,6 +28,11 @@ export function setCommerceSignedIn(value: boolean): void {
   signedIn = value;
 }
 
+/** Whether a customer is signed in to Medusa right now (set by the sign-in effect). */
+export function isCommerceSignedIn(): boolean {
+  return signedIn;
+}
+
 const storage = commerceStorage();
 /** Saved rooms, read from Payload as the signed-in person, for "Add this room to bag" (M6). Loaded on first use. */
 const rooms = async () => {

@@ -146,9 +146,9 @@ export type ColumnDef<T extends RowData, TValue = unknown> =
   TanStackColumnDef<typeof features, T, TValue>;
 
 declare module '@tanstack/react-table' {
-  // Column metadata the kit's table reads (04-components.md G2): which
+  // Column metadata the kit's table reads: which
   // columns drop first at narrow pane widths and which run right-aligned.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- an augmentation repeats the library's type parameters even when unused
   interface ColumnMeta<TFeatures, TData extends RowData, TValue> {
     /** 1 never drops; 2–4 drop progressively below ~820 px of pane width. Default 1. */
     priority?: 1 | 2 | 3 | 4;
@@ -166,7 +166,7 @@ export interface DataTableSelection {
   onSelectedIdsChange: (ids: string[]) => void;
 }
 
-/** Where the rows come from (04-components.md G2). */
+/** Where the rows come from. */
 export type DataTableMode<T extends RowData> =
   | { kind: 'client'; pageSize?: number }
   | {
@@ -183,7 +183,7 @@ export type DataTableMode<T extends RowData> =
 
 const PRESETS: Record<string, ChartTone> = { cyan: 'carolina', pink: 'apple', green: 'leaf' };
 
-/** Pane width below which `layout="auto"` renders record rows (04-components.md). */
+/** Pane width below which `layout="auto"` renders record rows. */
 const RECORDS_BELOW = 600;
 /** Pane widths at which `priority` 2/3/4 columns reappear in columns layout. */
 const PRIORITY_MIN_WIDTH: Record<number, number> = { 2: 640, 3: 760, 4: 880 };
@@ -192,7 +192,7 @@ export interface DataTableProps<T extends RowData> {
   /** Client-mode rows. Ignored when `mode.kind === 'server'` (mode carries them). */
   data?: T[];
   columns: ColumnDef<T, unknown>[];
-  /** The table's name (04-components.md G2). Visually hidden by default. */
+  /** The table's name. Visually hidden by default. */
   caption?: string;
   /** Show the caption instead of hiding it. Default false. */
   showCaption?: boolean;
@@ -256,7 +256,7 @@ export interface DataTableProps<T extends RowData> {
 }
 
 // The same declarations as Tailwind's `sr-only`, applied to the records-mode
-// header row so it still exists for assistive tech (G2).
+// header row so it still exists for assistive tech.
 const VISUALLY_HIDDEN_ROW = {
   position: 'absolute' as const, width: 1, height: 1, padding: 0, margin: -1,
   overflow: 'hidden' as const, whiteSpace: 'nowrap' as const, borderWidth: 0,

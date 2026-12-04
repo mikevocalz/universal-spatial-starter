@@ -94,6 +94,9 @@ const nextConfig: NextConfig = {
   // `experimental.browserDebugInfoInTerminal` until 16.3.1 moved it here.
   logging: {
     browserToTerminal: true,
+    // The Square OAuth callback query carries a one-use authorization code
+    // and state. Keep it out of the request log.
+    incomingRequests: { ignore: [/\/payload-api\/auth\/square\/callback/] },
   },
   // AVIF first: the storefront's photographs (fabric close-ups, limewash walls)
   // come out smaller than WebP at the same quality, and every byte ahead of

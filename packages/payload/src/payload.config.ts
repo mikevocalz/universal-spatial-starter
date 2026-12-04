@@ -92,6 +92,14 @@ export default buildConfig({
           path: '/reset-password',
           exact: true,
         },
+        // Integrations > Square. Mounted on every host so the generated import
+        // map does not depend on the environment; with Square off, its
+        // endpoints answer 404 and the view says Square is not enabled.
+        squareIntegration: {
+          Component: './admin/square/SquareIntegrationView.tsx#SquareIntegrationView',
+          path: '/integrations/square',
+          exact: true,
+        },
       },
     },
     dashboard: {
