@@ -1,11 +1,12 @@
 // Every guard on adding a shipping method and on placing an order, in one
 // place: Medusa allows one handler per workflow hook
 // (@medusajs/workflows-sdk dist/utils/composer/create-hook.js, "Cannot define
-// multiple hook handlers"), so white-glove, pickup, store credit, digital
-// goods and ticket holds share these two.
+// multiple hook handlers"), so white-glove, local delivery, pickup, store
+// credit, digital goods and ticket holds share these two.
 import { StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs/medusa/core-flows"
 
+import { assertLocalDeliveryOffered } from "../../delivery/dispatch"
 import { assertDigitalBuyer } from "../../digital"
 import { curbsideVehicle } from "../../modules/pickup/rules"
 import { assertSharedStock, needsFor, notInShowroom, pickupOptions, shortAt } from "../../pickup"
@@ -27,6 +28,7 @@ type CartShape = {
 addShippingMethodToCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
   const options = input.options ?? []
   await assertWhiteGloveOffered(container, options.map((o) => o.id), cart)
+  await assertLocalDeliveryOffered(container, options.map((o) => o.id), cart)
   // Curbside needs the car: it rides on the shipping method's `data`
   // (POST /store/carts/:id/shipping-methods { option_id, data: { vehicle } }),
   // which Medusa copies onto the order's shipping method at completion.
@@ -74,6 +76,8 @@ type Undo = { slot: ConfirmedSlot; credit: string[]; tickets: ConfirmedCartHold[
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
+    // The address may have changed since local delivery was chosen.
+    await assertLocalDeliveryOffered(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id), cart)
     await assertStock(container, c)
     if (!c.completed_at) await assertDigitalBuyer(container, c)
     const tickets = await confirmCartTickets(container, c.id)
