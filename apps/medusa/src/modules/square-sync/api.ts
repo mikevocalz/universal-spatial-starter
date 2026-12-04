@@ -119,6 +119,8 @@ export type CreatePaymentInput = {
 export type TerminalCheckout = {
   id: string
   status: string
+  cancel_reason?: string
+  updated_at?: string
   order_id?: string
   location_id?: string
   amount_money?: Money
@@ -130,6 +132,20 @@ export type SquareCustomerRecord = { id: string; version?: number; email_address
 export type GiftCardRecord = { id: string; state: string; gan?: string; balance_money?: Money }
 export type SquareDevice = { id: string; attributes?: { name?: string; type?: string }; status?: { category?: string } }
 export type DeviceCodeRecord = { id: string; name?: string; device_id?: string; status?: string; location_id?: string; product_type?: string }
+/** A new pairing code. `code` is the secret staff type on the Terminal; it is returned once and never stored. */
+export type CreatedDeviceCode = DeviceCodeRecord & { code?: string; pair_by?: string }
+/** An Interac (Canada) refund on a Square Terminal (https://developer.squareup.com/reference/square/terminal-api/create-terminal-refund). */
+export type TerminalRefundRecord = {
+  id: string
+  status: string
+  payment_id?: string
+  /** The Refunds API refund the Terminal created, once it completed. */
+  refund_id?: string
+  amount_money?: Money
+  device_id?: string
+  cancel_reason?: string
+  updated_at?: string
+}
 export type CashDrawerShift = {
   id: string
   state?: string
@@ -185,9 +201,34 @@ export const SCOPES = {
   customersRead: ["CUSTOMERS_READ"],
   giftCardsRead: ["GIFTCARDS_READ"],
   devicesRead: ["DEVICES_READ"],
+  // Both ListDeviceCodes and CreateDeviceCode require the credential scope;
+  // listing associated devices themselves requires DEVICES_READ.
+  deviceCodesRead: ["DEVICE_CREDENTIAL_MANAGEMENT"],
+  deviceCodesWrite: ["DEVICE_CREDENTIAL_MANAGEMENT"],
   cashDrawerRead: ["CASH_DRAWER_READ"],
   merchantRead: ["MERCHANT_PROFILE_READ"],
 } as const
+
+/**
+ * The scopes a merchant grant needs for Medusa's Square sync: locations,
+ * catalog import and (Medusa-owned catalog) export, inventory both ways,
+ * order and customer import, and the read scopes Square requires before it
+ * delivers inventory, order, payment, refund, customer and catalog webhooks.
+ * The Square host's SQUARE_ALLOWED_SCOPES must include them (.env.example).
+ */
+export const SQUARE_SYNC_SCOPES = [
+  "MERCHANT_PROFILE_READ",
+  "ITEMS_READ",
+  "ITEMS_WRITE",
+  "INVENTORY_READ",
+  "INVENTORY_WRITE",
+  "ORDERS_READ",
+  "PAYMENTS_READ",
+  "CUSTOMERS_READ",
+] as const
+
+/** What the point of sale adds to SQUARE_SYNC_SCOPES: checkouts, refunds, gift cards, Terminal devices and drawer shifts. */
+export const SQUARE_POS_SCOPES = ["ORDERS_WRITE", "PAYMENTS_WRITE", "GIFTCARDS_READ", "DEVICES_READ", "DEVICE_CREDENTIAL_MANAGEMENT", "CASH_DRAWER_READ"] as const
 
 export interface SquareApi {
   listLocations(merchantId: string): Promise<SquareLocation[]>
@@ -215,6 +256,14 @@ export interface SquareApi {
   getGiftCardByGan(merchantId: string, gan: string): Promise<GiftCardRecord>
   listDevices(merchantId: string, locationId: string): Promise<SquareDevice[]>
   listDeviceCodes(merchantId: string, locationId: string): Promise<DeviceCodeRecord[]>
+  createDeviceCode(merchantId: string, idempotencyKey: string, input: { name: string; location_id: string }): Promise<CreatedDeviceCode>
+  createTerminalRefund(
+    merchantId: string,
+    idempotencyKey: string,
+    input: { payment_id: string; amount_money: Money; device_id: string; reason: string }
+  ): Promise<TerminalRefundRecord>
+  getTerminalRefund(merchantId: string, terminalRefundId: string): Promise<TerminalRefundRecord>
+  cancelTerminalRefund(merchantId: string, terminalRefundId: string): Promise<TerminalRefundRecord>
   listCashDrawerShifts(merchantId: string, locationId: string, beginTime?: string, endTime?: string, cursor?: string): Promise<{ shifts: CashDrawerShift[]; cursor?: string }>
 }
 
@@ -301,7 +350,13 @@ export function createSquareApi(options: { baseUrl?: string; getAccessToken: Squ
     async batchChangeInventory(merchantId, idempotencyKey, adjustments) {
       await call(merchantId, SCOPES.inventoryWrite, "POST", "/v2/inventory/changes/batch-create", {
         idempotency_key: idempotencyKey,
-        changes: adjustments.map((adjustment) => ({ type: "ADJUSTMENT", adjustment })),
+        // Square retired `adjustment.location_id` at API version 2026-07-15
+        // (the Sandbox answers API_VERSION_INCOMPATIBLE); an adjustment at one
+        // location names it as both its from and to location.
+        changes: adjustments.map(({ location_id, ...adjustment }) => ({
+          type: "ADJUSTMENT",
+          adjustment: { ...adjustment, from_location_id: location_id, to_location_id: location_id },
+        })),
         ignore_unchanged_counts: true,
       })
     },
@@ -355,7 +410,21 @@ export function createSquareApi(options: { baseUrl?: string; getAccessToken: Squ
       return field<SquareDevice[]>(await call(merchantId, SCOPES.devicesRead, "GET", `/v2/devices?location_id=${seg(locationId)}`), "devices") ?? []
     },
     async listDeviceCodes(merchantId, locationId) {
-      return field<DeviceCodeRecord[]>(await call(merchantId, SCOPES.devicesRead, "GET", `/v2/devices/codes?location_id=${seg(locationId)}&product_type=TERMINAL_API`), "device_codes") ?? []
+      return field<DeviceCodeRecord[]>(await call(merchantId, SCOPES.deviceCodesRead, "GET", `/v2/devices/codes?location_id=${seg(locationId)}&product_type=TERMINAL_API`), "device_codes") ?? []
+    },
+    async createDeviceCode(merchantId, idempotencyKey, input) {
+      const body = { idempotency_key: idempotencyKey, device_code: { name: input.name, location_id: input.location_id, product_type: "TERMINAL_API" } }
+      return must(field<CreatedDeviceCode>(await call(merchantId, SCOPES.deviceCodesWrite, "POST", "/v2/devices/codes", body), "device_code"), "device_code")
+    },
+    async createTerminalRefund(merchantId, idempotencyKey, input) {
+      const json = await call(merchantId, SCOPES.paymentsWrite, "POST", "/v2/terminals/refunds", { idempotency_key: idempotencyKey, refund: input })
+      return must(field<TerminalRefundRecord>(json, "refund"), "refund")
+    },
+    async getTerminalRefund(merchantId, terminalRefundId) {
+      return must(field<TerminalRefundRecord>(await call(merchantId, SCOPES.paymentsRead, "GET", `/v2/terminals/refunds/${seg(terminalRefundId)}`), "refund"), "refund")
+    },
+    async cancelTerminalRefund(merchantId, terminalRefundId) {
+      return must(field<TerminalRefundRecord>(await call(merchantId, SCOPES.paymentsWrite, "POST", `/v2/terminals/refunds/${seg(terminalRefundId)}/cancel`, {}), "refund"), "refund")
     },
     async listCashDrawerShifts(merchantId, locationId, beginTime, endTime, cursor) {
       const params = new URLSearchParams({ location_id: locationId, limit: "50" })

@@ -21,7 +21,7 @@ import { dispatchOutbox, enqueueSale } from "../../src/modules/square-sync/engin
 import { advanceCheckout, recoverCheckouts, verifyCheckout, type PosMedusaPorts } from "../../src/modules/square-sync/pos"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { posMedusaPorts } from "../../src/square-pos"
-import { SQUARE_SYNC_API, squareSyncDb } from "../../src/square-sync"
+import { SQUARE_SYNC_API, SQUARE_TOKEN_BROKER, squareSyncDb, type TokenBroker } from "../../src/square-sync"
 import { adminSession, refused, type Api, type Headers } from "../helpers"
 import { FakeSquare } from "../square-fake"
 
@@ -326,6 +326,55 @@ medusaIntegrationTestRunner({
       expect(caps.capabilities.find((c: { name: string }) => c.name === "payments_card")).toMatchObject({ enabled: false, reason: "missing_scopes" })
       expect(caps.capabilities.find((c: { name: string }) => c.name === "register_sessions")).toMatchObject({ enabled: true })
       expect(caps.web_payments).toBeNull()
+    })
+
+    it("issues the Mobile Payments SDK credential only to a cashier or manager with a register open at the location", async () => {
+      const issued: string[] = []
+      const expiresAt = new Date(Date.now() + 24 * 3600_000).toISOString()
+      const broker: TokenBroker = {
+        token: async () => { throw new Error("not used") },
+        grantedScopes: async () => [],
+        deviceToken: async (merchantId) => { issued.push(merchantId); return { accessToken: "device-token-not-real", expiresAt } },
+      }
+      container.register(SQUARE_TOKEN_BROKER, asValue(broker))
+      try {
+        const ask = (headers: Headers, location = LOC) => api.post("/admin/square-pos/devices/mobile-credential", { square_location_id: location }, headers)
+        const cashier = await adminSession(container, "till@atelier.test")
+        await setRole(cashier, "cashier")
+        const viewer = await adminSession(container, "reports@atelier.test")
+        await setRole(viewer, "viewer")
+        const outsider = await adminSession(container, "stranger@atelier.test")
+
+        // No register open yet: refused before Payload is asked.
+        const closed = await refused(ask(cashier))
+        expect([closed.status, closed.data.code]).toEqual([409, "register_closed"])
+        expect((await refused(ask(viewer))).status).toBe(403)
+        expect((await refused(ask(outsider))).status).toBe(404)
+        expect((await refused(ask(manager, "LFOREIGN"))).status).toBe(404)
+        expect((await refused(api.post("/admin/square-pos/devices/mobile-credential", { square_location_id: LOC, extra: 1 }, cashier))).status).toBe(400)
+        expect(issued).toEqual([])
+
+        const opened = (await api.post("/admin/square-pos/registers/front-1/open", { square_location_id: LOC, opening_float_minor: 0, idempotency_key: key("rg") }, cashier)).data.session
+        for (const staff of [cashier, manager]) {
+          // The test client is axios, whose response also carries the headers.
+          const response = (await ask(staff)) as { status: number; data: unknown; headers: Record<string, string> }
+          expect(response.status).toBe(200)
+          expect(response.headers["cache-control"]).toBe("no-store")
+          expect(response.data).toEqual({ access_token: "device-token-not-real", location_id: LOC, expires_at: expiresAt })
+        }
+        expect((await refused(ask(viewer))).status).toBe(403)
+        expect((await refused(ask(outsider))).status).toBe(404)
+        expect(issued).toEqual([MERCHANT, MERCHANT])
+        const audits = await rows<{ action: string; detail: unknown }>(`SELECT action, detail FROM square_audit_event WHERE action = 'pos.mobile_credential.issued'`)
+        expect(audits).toHaveLength(2)
+        expect(JSON.stringify(audits)).not.toContain("device-token-not-real")
+
+        await api.post(`/admin/square-pos/register-sessions/${opened.id}/close`, { counted_cash_minor: 0 }, cashier)
+        expect((await refused(ask(cashier))).status).toBe(409)
+        expect(issued).toHaveLength(2)
+      } finally {
+        container.register(SQUARE_TOKEN_BROKER, asValue(undefined))
+      }
     })
   },
 })

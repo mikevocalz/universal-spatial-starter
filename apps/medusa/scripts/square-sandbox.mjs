@@ -17,9 +17,18 @@ function keychain(account) {
   }
 }
 
-const token = process.env.SQUARE_SANDBOX_ACCESS_TOKEN || keychain("access-token")
 const location = process.env.SQUARE_SANDBOX_LOCATION_ID || keychain("location-id")
-if (!token || !location) {
+// Through Payload's token route (a seller connected by OAuth) when its URL,
+// organization and merchant are given; the service secret then comes from
+// the Keychain account `service-secret`. Otherwise the seller's own token.
+const viaOAuth = Boolean(process.env.SQUARE_ACCESS_TOKEN_URL && process.env.SQUARE_SANDBOX_ORGANIZATION_ID && process.env.SQUARE_SANDBOX_MERCHANT_ID)
+const serviceSecret = viaOAuth ? process.env.SQUARE_SERVICE_SECRET || keychain("service-secret") : ""
+const token = viaOAuth ? "" : process.env.SQUARE_SANDBOX_ACCESS_TOKEN || keychain("access-token")
+if (viaOAuth && !serviceSecret) {
+  console.error("The token route needs SQUARE_SERVICE_SECRET: add `service-secret` to the Keychain service square-sandbox.")
+  process.exit(1)
+}
+if ((!viaOAuth && !token) || !location) {
   console.error("Square Sandbox credentials are missing: add `access-token` and `location-id` to the Keychain service square-sandbox.")
   process.exit(1)
 }
@@ -33,7 +42,13 @@ const result = spawnSync(
   ["--experimental-vm-modules", require.resolve("jest/bin/jest"), "--runInBand", "--forceExit", "integration-tests/http/square-sandbox.spec.ts"],
   {
     stdio: "inherit",
-    env: { ...process.env, SQUARE_SANDBOX_ACCESS_TOKEN: token, SQUARE_SANDBOX_LOCATION_ID: location, TEST_TYPE: "integration:http", MEDUSA_DISABLE_TELEMETRY: "true" },
+    env: {
+      ...process.env,
+      ...(viaOAuth ? { SQUARE_SERVICE_SECRET: serviceSecret } : { SQUARE_SANDBOX_ACCESS_TOKEN: token }),
+      SQUARE_SANDBOX_LOCATION_ID: location,
+      TEST_TYPE: "integration:http",
+      MEDUSA_DISABLE_TELEMETRY: "true",
+    },
   }
 )
 process.exit(result.status ?? 1)

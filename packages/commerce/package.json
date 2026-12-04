@@ -21,7 +21,8 @@
     "./storefront/spatial": "./storefront/spatial.ts",
     "./storefront/selection-store": "./storefront/selection-store.ts",
     "./storefront/room-bag": "./storefront/room-bag.ts",
-    "./square-pos": "./square-pos/contract.ts"
+    "./square-pos": "./square-pos/contract.ts",
+    "./ticketing": "./ticketing/contract.ts"
   },
   "scripts": {
     "lint": "eslint",

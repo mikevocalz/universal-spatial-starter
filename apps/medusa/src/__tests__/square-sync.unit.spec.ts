@@ -1,4 +1,7 @@
-import { createSquareApi, SQUARE_API_VERSION, SquareApiError, type FetchLike } from "../modules/square-sync/api"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { createSquareApi, SCOPES, SQUARE_API_VERSION, SQUARE_POS_SCOPES, SQUARE_SYNC_SCOPES, SquareApiError, type FetchLike } from "../modules/square-sync/api"
 import { classifyOrder, emailHash, stockQuantity } from "../modules/square-sync/engine"
 import { parseSquareWebhook, readSyncEvent } from "../modules/square-sync/events"
 import { signSquarePayload, verifySquareSignature } from "../modules/square-sync/signature"
@@ -123,7 +126,9 @@ describe("Square API client", () => {
     expect(calls[0]!.headers["square-version"]).toBe(SQUARE_API_VERSION)
     const body = JSON.parse(calls[0]!.body!)
     expect(body.idempotency_key).toBe("key-1")
-    expect(body.changes[0]).toMatchObject({ type: "ADJUSTMENT", adjustment: { catalog_object_id: "VAR1", from_state: "IN_STOCK", to_state: "SOLD" } })
+    expect(body.changes[0]).toMatchObject({ type: "ADJUSTMENT", adjustment: { catalog_object_id: "VAR1", from_state: "IN_STOCK", to_state: "SOLD", from_location_id: "LOC1", to_location_id: "LOC1" } })
+    // Retired at API version 2026-07-15: sending it fails with API_VERSION_INCOMPATIBLE.
+    expect(body.changes[0].adjustment).not.toHaveProperty("location_id")
   })
 
   it("pages the catalog with Square's cursor", async () => {
@@ -150,5 +155,23 @@ describe("sync webhook settings", () => {
     expect(() => squareSyncWebhookConfig({ SQUARE_SYNC_WEBHOOK_URL: URL_ })).toThrow()
     expect(() => squareSyncWebhookConfig({ SQUARE_SYNC_WEBHOOK_URL: "http://x.test/hooks", SQUARE_SYNC_WEBHOOK_SIGNATURE_KEY: KEY })).toThrow()
     expect(squareSyncWebhookConfig({ SQUARE_SYNC_WEBHOOK_URL: URL_, SQUARE_SYNC_WEBHOOK_SIGNATURE_KEY: KEY })).toEqual({ notificationUrl: URL_, signatureKey: KEY })
+  })
+})
+
+describe("Square scopes the merchant grant needs", () => {
+  const root = join(__dirname, "..", "..", "..", "..")
+  it("covers every scope a Square call asks for, once", () => {
+    const asked = new Set(Object.values(SCOPES).flat())
+    const listed = [...SQUARE_SYNC_SCOPES, ...SQUARE_POS_SCOPES]
+    expect(new Set(listed).size).toBe(listed.length)
+    expect([...asked].sort()).toEqual([...listed].sort())
+  })
+  it("is the list .env.example and the Sandbox runbook give the Square host", () => {
+    const env = readFileSync(join(root, ".env.example"), "utf8")
+    const runbook = readFileSync(join(root, "docs/evidence/MEDUSA-COMPLETE-SQUARE-POS-SYNC/SANDBOX-RUNBOOK.md"), "utf8")
+    for (const text of [env, runbook]) {
+      expect(text).toContain(SQUARE_SYNC_SCOPES.join(","))
+      expect(text).toContain(SQUARE_POS_SCOPES.join(","))
+    }
   })
 })

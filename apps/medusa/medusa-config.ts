@@ -142,6 +142,10 @@ module.exports = defineConfig({
     // Inert until a binding exists; provider calls stay off until Payload's
     // Square host hands out merchant tokens (SQUARE_ACCESS_TOKEN_URL).
     { resolve: "./src/modules/square-sync" },
+    // Ticketing and box office: venues, seating, events, sessions, ticket
+    // types, holds and admission credentials, on Medusa's ticket booking
+    // recipe (https://docs.medusajs.com/resources/recipes/ticket-booking).
+    { resolve: "./src/modules/ticketing" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.

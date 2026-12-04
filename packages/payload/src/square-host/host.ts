@@ -12,7 +12,7 @@ import { createSquareWebhookHandler } from '../auth/square/webhook.ts';
 import type { SquareConfigCheck } from '../auth/square/public-types.ts';
 import { reportError } from '../hooks.ts';
 import { squareHostDatabase } from './database.ts';
-import { checkSquareHostEnv, readSquareHostEnv, squareConfigurationValid, SQUARE_ACCESS_TOKEN_PATH, SQUARE_HEALTH_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
+import { checkSquareHostEnv, readSquareHostEnv, squareConfigurationValid, SQUARE_ACCESS_TOKEN_PATH, SQUARE_DEVICE_TOKEN_PATH, SQUARE_HEALTH_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
 
 const ownerRoles = ['owner', 'admin'] as const;
 const userId = (value: string): number | null => {
@@ -29,6 +29,7 @@ const accessTokenRequest = z.object({
   merchantId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   scopes: z.array(z.string().regex(/^[A-Z_]{1,64}$/)).max(50),
 }).strict();
+const deviceTokenRequest = accessTokenRequest.omit({ scopes: true });
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
 
 export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, configuration: SquareConfigCheck[] = []) {
@@ -152,6 +153,21 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool, config
           const after = await store.getMetadata?.(organizationId) ?? await store.get(organizationId);
           if (after?.state !== 'active' || after.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
           return Response.json({ accessToken, merchantId, scopes: after.scopes, expiresAt: after.expiresAt.toISOString() }, { headers: privateHeaders });
+        }
+        if (pathname === SQUARE_DEVICE_TOKEN_PATH && config.serviceSecret) {
+          const authorization = request.headers.get('authorization') ?? '';
+          if (!sameSecret(authorization, 'Bearer ' + config.serviceSecret)) return new Response(null, { status: 401, headers: privateHeaders });
+          const body = deviceTokenRequest.safeParse(await request.json().catch(() => null));
+          if (!body.success) return new Response(null, { status: 400, headers: privateHeaders });
+          await ready();
+          const { organizationId, merchantId } = body.data;
+          const binding = await store.get(organizationId);
+          if (binding?.state !== 'active' || binding.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          let device: Awaited<ReturnType<typeof service.getDeviceToken>>;
+          try { device = await service.getDeviceToken(organizationId); }
+          catch { return new Response(null, { status: 403, headers: privateHeaders }); }
+          if (device.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          return Response.json({ accessToken: device.accessToken, merchantId, expiresAt: device.expiresAt.toISOString() }, { headers: privateHeaders });
         }
         return new Response(null, { status: 404, headers: privateHeaders });
       } catch {

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 
 import type { CatalogUpsertObject, InventoryAdjustment, SquareApi } from "./api"
 import { readSyncEvent, type InventoryCount, type OrderRef, type SquareEnvelope, type SquarePayment, type SquareRefund } from "./events"
+import { applyTerminalCheckoutEvent, applyTerminalRefundEvent, type PosDeps } from "./pos"
 import { matchExternalPayment } from "./reconciliation"
 import { newId, type SyncDb } from "./sql"
 
@@ -266,7 +267,7 @@ export type ProcessSummary = { processed: number; ignored: number; conflict: num
  * different rows (FOR UPDATE SKIP LOCKED); the per-object watermarks make the
  * result the same whatever order they finish in.
  */
-export async function processInbox(db: SyncDb, ports: MedusaPorts, options: { limit?: number } = {}): Promise<ProcessSummary> {
+export async function processInbox(db: SyncDb, ports: MedusaPorts, options: { limit?: number; pos?: PosDeps | null } = {}): Promise<ProcessSummary> {
   const summary: ProcessSummary = { processed: 0, ignored: 0, conflict: 0, failed: 0 }
   const limit = options.limit ?? 100
   for (let i = 0; i < limit; i++) {
@@ -282,7 +283,7 @@ export async function processInbox(db: SyncDb, ports: MedusaPorts, options: { li
       await tx.query("SAVEPOINT square_apply")
       let result: Outcome | { status: "failed"; reason: string }
       try {
-        result = await applyEvent(tx, ports, row)
+        result = await applyEvent(tx, ports, row, options.pos ?? null)
         await tx.query("RELEASE SAVEPOINT square_apply")
       } catch (error) {
         await tx.query("ROLLBACK TO SAVEPOINT square_apply")
@@ -308,7 +309,7 @@ function errorCode(error: unknown): string {
   return name === "ZodError" ? "malformed_event" : "handler_error"
 }
 
-async function applyEvent(db: SyncDb, ports: MedusaPorts, row: InboxRow): Promise<Outcome> {
+async function applyEvent(db: SyncDb, ports: MedusaPorts, row: InboxRow, pos: PosDeps | null): Promise<Outcome> {
   if (!row.binding_id) return { status: "ignored", reason: "no_active_binding" }
   const binding = await activeBinding(db, row.binding_id, "share")
   if (!binding || binding.merchant_id !== row.merchant_id) return { status: "ignored", reason: "binding_disconnected" }
@@ -326,6 +327,11 @@ async function applyEvent(db: SyncDb, ports: MedusaPorts, row: InboxRow): Promis
       return (await upsertCustomer(db, ports, binding.id, event.customer, event.deleted))
         ? { status: "processed" }
         : { status: "processed", reason: "stale_version" }
+    // Terminal webhooks name the object only; pos.ts reads it back from Square (when a client is registered) before settling anything.
+    case "terminal_checkout":
+      return applyTerminalCheckoutEvent(db, pos, binding.id, event.checkout.id)
+    case "terminal_refund":
+      return applyTerminalRefundEvent(db, pos, binding.id, event.refund.id)
     case "catalog_changed":
       await db.query(
         `UPDATE square_binding SET catalog_stale_at = GREATEST(COALESCE(catalog_stale_at, $2), $2), updated_at = now() WHERE id = $1`,
