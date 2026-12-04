@@ -188,6 +188,18 @@ describe('register store', () => {
     assert.equal(store.getState().cart, null);
   });
 
+  it('takes over a cart built elsewhere for the same location only', async () => {
+    baseRoutes(['payments_card']);
+    routes['GET /admin/square-pos/carts/cart_1'] = () => ({ body: { cart: cart([{ id: 'line_9', variant: 'var_ticket', quantity: 2 }]) } });
+    routes['GET /admin/square-pos/carts/cart_2'] = () => ({ body: { cart: { ...cart([]), id: 'cart_2', square_location_id: 'L2' } } });
+    const store = newStore();
+    await store.getState().selectLocation('L1');
+    assert.equal(await store.getState().resumeCart('cart_2'), false);
+    assert.equal(store.getState().cartError?.code, 'conflict');
+    assert.equal(await store.getState().resumeCart('cart_1'), true);
+    assert.equal(store.getState().cart?.lines[0]?.variant_id, 'var_ticket');
+  });
+
   it('treats awaiting_payment as unpaid until verify says completed', async () => {
     baseRoutes(['payments_terminal']);
     routes['GET /admin/square-pos/devices'] = () => ({ body: { devices: [{ id: 'dev_1', name: 'Front desk', status: 'PAIRED', product_type: 'TERMINAL_API' }] } });

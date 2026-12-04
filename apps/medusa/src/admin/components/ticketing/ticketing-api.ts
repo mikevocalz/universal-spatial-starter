@@ -79,3 +79,8 @@ export async function loadCardSetup(): Promise<CardSetup> {
   if (!capabilities.web_payments) return { kind: "not_enabled", squareLocationId: first.square_location_id }
   return { kind: "ready", webPayments: capabilities.web_payments, squareLocationId: first.square_location_id }
 }
+
+/** Where the register picks up a box-office sale: the register page with the cart and location to resume. */
+export function registerHandoffPath(squareLocationId: string, cartId: string): string {
+  return "/app/point-of-sale?" + new URLSearchParams({ location: squareLocationId, cart: cartId }).toString()
+}

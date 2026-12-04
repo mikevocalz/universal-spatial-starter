@@ -184,7 +184,12 @@ const PointOfSalePage = () => {
   const controller = useMemo(() => posController(page, register, client), [page, register, client])
 
   useEffect(() => {
-    void controller.loadLocations()
+    // The box office hands a sale over as ?location=…&cart=…; otherwise open the first mapped location.
+    const handoff = new URLSearchParams(window.location.search)
+    const handoffLocation = handoff.get("location")
+    const handoffCart = handoff.get("cart")
+    if (handoffLocation && handoffCart) void controller.resumeHandoff(handoffLocation, handoffCart)
+    else void controller.loadLocations()
     const up = () => controller.setOnline(true)
     const down = () => controller.setOnline(false)
     window.addEventListener("online", up)

@@ -37,4 +37,4 @@ A review of the built page against handoff.md, the POS sibling pages and ATELIER
 
 1. Copy props on `AdminSchedule`, so the sessions view stops saying "appointments".
 2. A QR renderer in packages/ui (or a vetted dependency), so the box office can show a scannable ticket on screen.
-3. The POS cart hand-off once the register store can resume a cart (handoff.md).
+3. The POS cart hand-off is built ("Sell at the register", handoff.md); it needs a browser pass with a mapped location and a Sandbox Terminal or cash register to confirm the full sale.

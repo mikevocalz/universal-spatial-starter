@@ -174,9 +174,12 @@ function Selection({ page, controller, event, sessionId }: Props & { event: Tick
       </View>
       {state.boxTouched && !request ? <InlineMessage tone="error">{BOX.nothingChosen}</InlineMessage> : null}
       <WriteError error={state.holdError} />
+      {state.registerMissing ? <InlineMessage tone="error">{BOX.noRegisterLocation}</InlineMessage> : null}
       <View>
         <ActionButton label={BOX.hold} busyLabel={BOX.holding} busy={state.holding} variant="primary" disabled={!state.online} onPress={() => void controller.placeHold(event)} />
+        <ActionButton label={BOX.toRegister} busyLabel={BOX.toRegisterBusy} busy={state.holding} disabled={!state.online} onPress={() => void controller.sellAtRegister(event)} />
       </View>
+      <Text className="txt-compact-small text-ui-fg-subtle">{BOX.toRegisterHint}</Text>
     </Panel>
   )
 }

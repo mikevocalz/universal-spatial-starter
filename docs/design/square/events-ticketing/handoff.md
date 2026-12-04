@@ -163,9 +163,11 @@ Steps on one screen, top to bottom:
 - Card form unavailable (no mapped Square location, or `web_payments` is null): "Card payments are not set up for this business" with the reason; the hold can still be released.
 - Upgrades started in Attendees land here with the upgrade hold loaded (step 3 onward).
 
-### POS register hand-off (described, not built)
+### POS register hand-off
 
-The contract lets a hold join a POS cart: `POST /admin/ticketing/holds { cart_id }` makes the tickets cart lines, the register's checkout pays them, and the cart's completion issues the tickets. The admin box office does not do this because the shared register store (`createRegisterStore`) has no way to take over a cart it did not create (`selectLocation` always starts a new cart). The hand-off needs a `resumeCart(cartId)` action on the register store and a "Pay at the register" button here that creates the POS cart for the chosen Square location, holds with its `cart_id`, then switches to Point of Sale with that cart. Until then the box office uses the hold checkout route.
+The contract lets a hold join a POS cart: `POST /admin/ticketing/holds { cart_id }` makes the tickets cart lines, the register's checkout pays them, and the cart's completion issues the tickets. "Sell at the register" in the box office creates a POS cart for the first mapped Square location, holds the chosen tickets with its `cart_id`, then opens `/app/point-of-sale?location=…&cart=…`. The register page calls `resumeCart(cartId)` on the shared register store, which reads the cart back from Medusa and refuses a cart from another location or one already paid. Cash, Terminal, split tender and add-ons from the catalog then work as for any sale. "Hold tickets" keeps the direct path: the hold checkout route with a Web Payments card token.
+
+If no Square location is mapped yet, the button says so ("Map a Square location in Square sync before selling tickets at the register.") and nothing is held.
 
 ## Admissions
 

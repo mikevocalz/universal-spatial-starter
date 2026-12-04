@@ -40,12 +40,14 @@ import {
   loadCardSetup,
   loadDefaultCurrency,
   newKey,
+  registerHandoffPath,
   TicketingRequestError,
   type CardSetup,
   type Remote,
   type TicketingClient,
 } from "./ticketing-api"
 import type { SectionId } from "./ticketing-copy"
+import { createPosClient, loadPosLocations } from "../pos/pos-api"
 
 /** The kit's instance store type (apps/medusa does not depend on zustand directly). */
 export type StoreApi<S> = ReturnType<typeof useInstanceStore<S>>
@@ -146,6 +148,8 @@ export interface TicketingPageState {
   seats: Remote<TicketingSeatMapResponse>
   holding: boolean
   holdError: TicketingRequestError | null
+  /** Set when the register hand-off found no mapped Square location. */
+  registerMissing: boolean
   hold: TicketingHold | null
   holdKind: "sale" | "upgrade"
   releasing: boolean
@@ -253,6 +257,7 @@ export function initialTicketingState(): TicketingPageState {
     seats: { status: "idle" },
     holding: false,
     holdError: null,
+    registerMissing: false,
     hold: null,
     holdKind: "sale",
     releasing: false,
@@ -308,7 +313,7 @@ const RETRY_SAME_KEY: ReadonlySet<string> = new Set(["network", "square_unavaila
 /** Fields that reset when a sale finishes or the session changes. */
 const saleFields = (): Pick<
   TicketingPageState,
-  | "quantities" | "seatPicks" | "sectionType" | "addOnQuantities" | "buyerEmail" | "promoterId" | "boxTouched" | "holdError" | "hold" | "holdKind"
+  | "quantities" | "seatPicks" | "sectionType" | "addOnQuantities" | "buyerEmail" | "promoterId" | "boxTouched" | "holdError" | "registerMissing" | "hold" | "holdKind"
   | "releasedNotice" | "chargeKey" | "chargeError" | "tokenError" | "issued" | "copiedIndex"
 > => ({
   quantities: {},
@@ -319,6 +324,7 @@ const saleFields = (): Pick<
   promoterId: "",
   boxTouched: false,
   holdError: null,
+  registerMissing: false,
   hold: null,
   holdKind: "sale",
   releasedNotice: false,
@@ -702,6 +708,36 @@ export function ticketingController(page: StoreApi<TicketingPageState>, client: 
       try {
         const reply = await client.createHold(body)
         set({ holding: false, hold: reply.hold, holdKind: "sale", chargeKey: null, chargeError: null, now: Date.now() })
+      } catch (error) {
+        const failure = fail(error)
+        set({ holding: false, holdError: failure })
+        if (failure.code === "seat_taken" || failure.code === "sold_out") {
+          set({ seatPicks: {} })
+          void controller.refreshAvailability()
+        }
+      }
+    },
+
+    /**
+     * Holds the tickets in a fresh register cart (the hold's cart_id) and opens
+     * the register on that cart, where the POS checkout pays for everything.
+     */
+    async sellAtRegister(event: TicketingEvent | undefined) {
+      const state = get()
+      set({ boxTouched: true })
+      const body = holdRequest(state, event)
+      const email = state.buyerEmail.trim()
+      if (!body || (email && !EMAIL.test(email)) || state.holding || !state.online) return
+      set({ holding: true, holdError: null, registerMissing: false, releasedNotice: false })
+      try {
+        const [location] = await loadPosLocations()
+        if (!location) {
+          set({ holding: false, registerMissing: true })
+          return
+        }
+        const { cart } = await createPosClient().createCart({ square_location_id: location.square_location_id })
+        await client.createHold({ ...body, cart_id: cart.id })
+        window.location.assign(registerHandoffPath(location.square_location_id, cart.id))
       } catch (error) {
         const failure = fail(error)
         set({ holding: false, holdError: failure })

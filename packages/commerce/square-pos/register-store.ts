@@ -85,6 +85,11 @@ export interface RegisterState {
   newSale(): void;
   /** Leaves a failed or canceled sale and returns to the same cart. */
   backToCart(): void;
+  /**
+   * Takes over a cart another screen built for this location, such as box
+   * office tickets held with the cart's id, and reads it back from Medusa.
+   */
+  resumeCart(cartId: string): Promise<boolean>;
   /** Forgets the location, its role, capabilities, register and cart. */
   leaveLocation(): void;
   openRegister(openingFloatMinor: number): Promise<boolean>;
@@ -329,6 +334,24 @@ export function createRegisterStore(options: RegisterStoreOptions): StoreApi<Reg
       backToCart() {
         if (get().sale === 'paid' || get().sale === 'submitting' || get().sale === 'awaiting_payment') return;
         set({ sale: 'idle', saleError: null, checkout: null });
+      },
+
+      async resumeCart(cartId) {
+        const { locationId, sale } = get();
+        if (!locationId || sale === 'submitting' || sale === 'awaiting_payment') return false;
+        set({ cartBusy: true, cartError: null });
+        try {
+          const { cart } = await client.cart(cartId);
+          if (cart.square_location_id !== locationId || cart.completed_at) {
+            set({ cartBusy: false, cartError: new SquarePosRequestError('conflict', 409, 'That cart belongs to another location or is already paid.') });
+            return false;
+          }
+          set({ cart, cartBusy: false, checkout: null, sale: 'idle', saleError: null, attemptKey: null });
+          return true;
+        } catch (error) {
+          set({ cartBusy: false, cartError: asRequestError(error) });
+          return false;
+        }
       },
 
       leaveLocation() {

@@ -220,6 +220,14 @@ export function posController(page: StoreApi<PosPageState>, register: StoreApi<R
       if (first && !locationId()) await controller.selectLocation(first.square_location_id)
     },
 
+    /** Opens the register on a cart another screen built, such as box-office tickets held in it. */
+    async resumeHandoff(squareLocationId: string, cartId: string) {
+      await load((s) => s.locations, (locations) => ({ locations }), loadPosLocations)
+      await controller.selectLocation(squareLocationId)
+      set({ section: "register" })
+      await reg().resumeCart(cartId)
+    },
+
     async selectLocation(id: string) {
       generation += 1
       set({
