@@ -9,7 +9,7 @@ import type { ControlTone } from './preset/tones';
 import type { Preset } from './preset/presets';
 
 /**
- * Server paging for the ops console (04-components.md G3): "Showing 51–100 of
+ * Server paging for the ops console: "Showing 51–100 of
  * 1,204", 44 px Previous / Next buttons and a page-size select. At the
  * `compact` window class it collapses to Previous / Next plus "Page 2 of 25"
  * — page size stays reachable on the server, just not on the phone chrome.
