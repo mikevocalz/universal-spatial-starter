@@ -11,7 +11,7 @@ type Window = {
 type Row = { id: string; mode: Mode; state: State; expires_at: Date; stop_reason: StopReason | null };
 type Lease = { id: string; mode: Mode; state: State; expiresAt: string; stopReason: StopReason | null };
 export interface ConciergeTransaction {
-  query<T>(sql: string, parameters?: unknown[]): Promise<{ rows: T[] }>;
+  query<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, parameters?: unknown[]): Promise<{ rows: T[] }>;
 }
 export interface ConciergeDatabase {
   transaction<T>(run: (tx: ConciergeTransaction) => Promise<T>): Promise<T>;

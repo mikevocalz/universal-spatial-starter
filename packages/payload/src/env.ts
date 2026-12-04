@@ -84,6 +84,7 @@ const SERVER_ONLY = [
   'MEDUSA_ADMIN_API_KEY',
   'FISHJAM_MANAGEMENT_TOKEN',
   'EXPO_ACCESS_TOKEN',
+  'ATELIER_GEMINI_API_KEY',
 ] as const;
 
 /** Name parts that mark a value as a secret whatever service it belongs to. */

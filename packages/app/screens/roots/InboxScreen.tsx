@@ -1,10 +1,11 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import { ErrorMessage, StatusDot, TextField, Textarea } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, Section, Text, View } from '@acme/ui/tw';
+import { auth } from '../../account/auth-client';
 import { inboxCopy } from '../../copy/inbox';
 import { InboxError, listConversations, startConversation } from '../../inbox/api';
 import type { Conversation, Topic } from '../../inbox/types';
@@ -14,6 +15,8 @@ import { ActionButton, LiveStatus, SessionSkeleton, type FieldHandle } from '../
 import { useFields } from '../inbox/local-state';
 import { ChoiceGroup, formatWhen, InboxPage, isAdvisor, SignedOutNotice, useInboxSession } from '../inbox/parts';
 import { LazyEmptyState as EmptyState } from '../../content/lazy-empty-state';
+
+const ConciergeText = lazy(() => import('../inbox/ConciergeText').then((module) => ({ default: module.ConciergeText })));
 
 /** One thread in the list: who it is with, the last line, and an unread mark. */
 function ConversationRow({ conversation }: { conversation: Conversation }) {
@@ -113,6 +116,7 @@ function NewConversation({ staff, onCancel }: { staff: boolean; onCancel: () => 
  */
 export function InboxScreen() {
   const { signedIn, pending, role } = useInboxSession();
+  const customerId = auth().useSession().user?.id;
   const [{ conversations, error, composing }, set] = useFields<{ conversations: Conversation[] | undefined; error: string | undefined; composing: boolean }>(() => ({
     conversations: undefined,
     error: undefined,
@@ -170,6 +174,7 @@ export function InboxScreen() {
           </Link>
         </View>
       )}
+      {role === 'customer' && customerId ? <Suspense fallback={null}><ConciergeText key={customerId} instance="inbox" /></Suspense> : null}
       <Section aria-labelledby="inbox-list-heading" className="gap-2 border-t border-border pt-8">
         <H2 id="inbox-list-heading" className="my-0 font-display text-2xl font-semibold text-text">
           {inboxCopy.listHeading}

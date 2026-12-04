@@ -40,6 +40,7 @@ import { WebhookEvents } from './collections/WebhookEvents.ts';
 import { Wishlists } from './collections/Wishlists.ts';
 import { readServerEnv } from './env.ts';
 import { reportError } from './hooks.ts';
+import { conciergeTextEndpoints } from './inbox/concierge-text-endpoints.ts';
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
@@ -135,7 +136,7 @@ export default buildConfig({
     PushTokens,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
-  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint],
+  endpoints: [stripeCustomerEndpoint, revenueCatWebhookEndpoint, pieceExportEndpoint, ...conciergeTextEndpoints()],
   // Off: Payload's default lets any user of the admin auth collection manage
   // the instructions, and in ATELIER that collection holds customers too.
   // Whoever adds the MCP plugin turns it back on with staff-only access.

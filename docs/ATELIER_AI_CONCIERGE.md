@@ -142,3 +142,41 @@ The concierge must retrieve only authorized, published product content keyed by 
 - Tests: compatible install/build/import map and feature-off startup; allowed merchandiser versus anonymous/customer/unauthorized staff; generation respects field/document permissions and limits; protected Medusa sync fields remain untouched; approved and rejected generation, invalid output and provider outage; localized text and product-specific imagery review; safe Bunny reference reads and private draft media; no arbitrary URL fetch; no spend on render/startup; budget race/idempotency; published-only retrieval, stale/unpublished cache invalidation, live Medusa price/stock correctness, multilingual concierge product card and action flow. Run existing migrations/types, pnpm checks, admin build, browser UI/accessibility tests and real provider smoke tests before enabling. Record exact versions, upstream commit/license and evidence. Coordinate with concurrent commerce/catalog/SEO work.
 
 Skills: official installed Payload v4 SKILL.md (per AGENTS.md), Vercel AI SDK skill (read in this session; use bundled version-matched docs for implementation), existing repository UI/design/no-AI-slop/CodeRabbit/security/testing lanes and Bunny storage/Medusa integration documentation. The upstream README, manifest, migration guide and customization guide were inspected. No plugin dependency, paid credentials or runtime integration has been installed or enabled by this requirements addition.
+
+### Authenticated text slice
+
+The signed-in customer Inbox shows one Atelier AI Concierge panel when Payload
+reports the text lane enabled. The same panel can be enabled on product detail
+pages, where it prefills an editable product-specific question without
+automatically sending it. Both surfaces use the same customer-owned history.
+The existing human Inbox and consultations are separate; the link to a human
+consultation has no AI data transfer. Auto language and an explicit per-panel
+English, Spanish or French text reply preference are supported. The configured
+Gemini model, not this UI, determines supported language quality.
+
+Text is disabled unless all of `ATELIER_CONCIERGE_TEXT_ENABLED=true`,
+`ATELIER_GEMINI_API_KEY`, `ATELIER_GEMINI_TEXT_MODEL` and a bounded positive
+`ATELIER_CONCIERGE_TEXT_DAILY_LIMIT` are set on Payload. The additional public
+`NEXT_PUBLIC_ATELIER_CONCIERGE_PRODUCT_TEXT` / `EXPO_PUBLIC_ATELIER_CONCIERGE_PRODUCT_TEXT`
+switches only mount the optional product panel; they do not enable a provider.
+Never publish the Gemini key via either public prefix. Migrate the private schema
+before enabling the text route. No vendor calls or live migration were used for local proof.
+
+Only an authenticated customer can read, send or clear their text history.
+Private rows are deleted with the customer; clear scrubs message contents while
+retaining that day's minimal replay/quota accounting. The text deployment quota
+is separate from live-avatar billing; both customer and deployment caps charge
+an attempt before calling the provider and ambiguous failures do not retry.
+The endpoint excludes exchanges older than 30 days, and the next reservation
+removes expired rows. An explicit retention sweep is still needed for idle
+deployments. The text panel opts out of session replay. Nothing is copied to
+CRM/Sentry or to the human advisor on this path.
+
+Local proof: real throwaway PostgreSQL 18 exercised the actual Payload handler
+with synthetic authenticated request contexts and a generator double, including
+two customers, parallel requests, idempotency, canonical language override,
+history and clear, and persistent quota after account deletion. A headless
+Chromium component fixture exercised the real shared panel on both Inbox and
+product entry paths with synthetic HTTP/auth and semantic host control doubles.
+This is not a full Next.js/native or billed Gemini acceptance result. Live voice
+and video, tool/CRM integration, and real provider interop remain separate gates.

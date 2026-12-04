@@ -5,16 +5,18 @@ import pg from 'pg';
 import { createConciergeLedger, type ConciergeDatabase } from './concierge-ledger.ts';
 import { schemaSql } from '../migrations/20261204_034000_atelier_concierge.ts';
 
-const socket = process.env.CONCIERGE_TEST_PG_SOCKET;
+import { conciergeTestPg } from './concierge-test-db.ts';
+
+const config = conciergeTestPg();
 test('concierge ledger serializes real PostgreSQL claims, budgets and teardown', {
-  skip: !socket && 'Set CONCIERGE_TEST_PG_SOCKET to a disposable local PostgreSQL server',
+  skip: !config && 'Set CONCIERGE_TEST_PG_SOCKET to a disposable local PostgreSQL server',
   timeout: 25_000,
 }, async (t) => {
-  assert.ok(socket?.startsWith('/') && !socket.includes('\n'));
+  assert.ok(config);
   const database = 'concierge_test_' + randomUUID().replaceAll('-', '');
-  const control = new pg.Pool({ host: socket, database: 'postgres', max: 1 });
+  const control = new pg.Pool({ ...config, max: 1 });
   await control.query('CREATE DATABASE ' + database);
-  const pool = new pg.Pool({ host: socket, database, max: 12 });
+  const pool = new pg.Pool({ ...config, database, max: 12 });
   t.after(async () => {
     await pool.end();
     try { await control.query('DROP DATABASE ' + database); }
@@ -26,7 +28,7 @@ test('concierge ledger serializes real PostgreSQL claims, budgets and teardown',
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        const value = await run({ query: async (sql, params) => client.query(sql, params) });
+        const value = await run({ query: <T extends Record<string, unknown>>(sql: string, params?: unknown[]) => client.query<T>(sql, params) });
         await client.query('COMMIT');
         return value;
       } catch (error) {

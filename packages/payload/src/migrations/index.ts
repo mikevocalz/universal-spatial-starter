@@ -13,6 +13,8 @@ import * as migration_20261130_043907_w9_studio_plus from './20261130_043907_w9_
 
 import * as concierge from './20261204_034000_atelier_concierge.ts';
 
+import * as conciergeText from './20261204_040000_concierge_text.ts';
+
 export const migrations = [
   {
     up: migration_20261129_154419_initial.up,
@@ -75,4 +77,5 @@ export const migrations = [
     name: '20261130_043907_w9_studio_plus',
   },
   { up: concierge.up, down: concierge.down, name: '20261204_034000_atelier_concierge' },
+  { up: conciergeText.up, down: conciergeText.down, name: '20261204_040000_concierge_text' },
 ];
