@@ -6,7 +6,7 @@ import { CHIP_FACE, FOCUS_RING, LINK_TEXT } from './control-look';
 import type { ReactNode } from 'react';
 
 /**
- * The console's filter row (04-components.md G4): removable chips that wrap
+ * The console's filter row: removable chips that wrap
  * onto new lines and never scroll sideways, plus "Add filter" and "Clear all"
  * affordances the screen wires to its Menu / store. Chips are the kit chip
  * (CHIP_FACE): the control radius, a quiet `border` edge on the raised face.
