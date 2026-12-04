@@ -5,9 +5,8 @@
 // occurrence id, stable across retries, so handing the same event over twice
 // is harmless on that side.
 //
-// The default adapter hands nothing over and leaves events pending, so they
-// are delivered once a real adapter is registered (setKitchenNotifier) and
-// the retry job (src/jobs/flush-kitchen-notifications.ts) runs.
+// The workflow supplies the production outbox adapter. A test can replace
+// that adapter to exercise retries without registering a real sender.
 import type { CustomerOrderEvent } from "./kitchen-state"
 
 export type KitchenNotification = {
@@ -26,12 +25,12 @@ export interface KitchenNotifier {
 
 export const pendingNotifier: KitchenNotifier = { notify: async () => false }
 
-let current: KitchenNotifier = pendingNotifier
+let current: KitchenNotifier | null = null
 
 export function setKitchenNotifier(notifier: KitchenNotifier | null): void {
-  current = notifier ?? pendingNotifier
+  current = notifier
 }
 
-export function kitchenNotifier(): KitchenNotifier {
-  return current
+export function kitchenNotifier(fallback: KitchenNotifier = pendingNotifier): KitchenNotifier {
+  return current ?? fallback
 }

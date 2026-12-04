@@ -1,4 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
+import { fulfillmentNotificationEvent } from "../modules/business-notifications/producers"
+import { kitchenOutboxNotifier } from "../workflows/restaurant/kitchen-notifications"
+
 
 import {
   allowedActions,
@@ -75,6 +78,26 @@ describe("customer notifications and status words", () => {
     expect(notificationFor("handed_off", "delivery")).toBe("out_for_delivery")
     expect(notificationFor("handed_off", "pickup")).toBeUndefined()
     expect(notificationFor("preparing", "pickup")).toBeUndefined()
+  })
+
+  it("enqueues kitchen transitions by event occurrence without contacting any provider", async () => {
+    const sample = { event: "ready_for_pickup" as const, orderId: "order_1", occurrenceId: "ktev_1", customerId: null, displayId: 1 }
+    const raw = jest.fn().mockResolvedValue({ rows: [{ id: "bnot_1", created: true }] })
+    expect(await kitchenOutboxNotifier(() => ({ raw }), {}).notify(sample)).toBe(false)
+    expect(raw).not.toHaveBeenCalled()
+    const adapter = kitchenOutboxNotifier(() => ({ raw }), { BUSINESS_NOTIFICATION_CAPTURE_ENABLED: "true" })
+    expect(await adapter.notify(sample)).toBe(true)
+    expect(raw).toHaveBeenCalledWith(expect.stringContaining("on conflict"), expect.arrayContaining([
+      "ready_for_pickup", "order_1", "ktev_1", '{"displayId":1}',
+    ]))
+  })
+
+  it("lets the kitchen own ready and dispatched messages without suppressing delivered", () => {
+    expect(fulfillmentNotificationEvent("order.fulfillment_created", true, true)).toBeUndefined()
+    expect(fulfillmentNotificationEvent("shipment.created", false, true)).toBeUndefined()
+    expect(fulfillmentNotificationEvent("delivery.created", false, true)).toBe("delivered")
+    expect(fulfillmentNotificationEvent("order.fulfillment_created", true)).toBe("ready_for_pickup")
+    expect(fulfillmentNotificationEvent("shipment.created", false)).toBe("out_for_delivery")
   })
 
   it("has words for every status and mode", () => {

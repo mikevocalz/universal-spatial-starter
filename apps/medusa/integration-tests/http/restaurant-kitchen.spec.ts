@@ -9,7 +9,10 @@
 // Payment uses Medusa's system provider; no Stripe, no real sends.
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+
+import { NOTIFICATION_TABLE, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
+import { enqueueOrderEvent } from "../../src/modules/business-notifications/producers"
 
 import { setKitchenNotifier, type KitchenNotification } from "../../src/modules/restaurant/notifications"
 import type { Ticket, TicketEvent } from "../../src/modules/restaurant/service"
@@ -349,6 +352,33 @@ medusaIntegrationTestRunner({
         expect(await flushKitchenNotifications(container)).toBe(1)
         expect(await flushKitchenNotifications(container)).toBe(0)
         expect(sent.map((n) => n.event)).toEqual(["order_accepted"])
+      })
+
+      it("uses the production outbox once for kitchen acceptance and ready pickup, never for placement", async () => {
+        const oldCapture = process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED
+        process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED = "true"
+        setKitchenNotifier(null)
+        try {
+          const { ticket, order } = await placed([{ variant_id: lemonade }])
+          const db = container.resolve<OutboxConnection>(ContainerRegistrationKeys.PG_CONNECTION)
+          const records = async () => (await db.raw(
+            `select event, occurrence_id from ${NOTIFICATION_TABLE} where subject_id = ? order by created_at`,
+            [order.id],
+          )).rows
+          expect(await enqueueOrderEvent(container, db, { event: "order_accepted", orderId: order.id, occurrenceId: order.id })).toBeUndefined()
+          expect(await records()).toEqual([])
+          const request_id = rid()
+          await move(ticket.id, { action: "accept", expected_version: 0, request_id })
+          await move(ticket.id, { action: "accept", expected_version: 0, request_id })
+          await move(ticket.id, { action: "start", expected_version: 1, request_id: rid() })
+          await move(ticket.id, { action: "ready", expected_version: 2, request_id: rid() })
+          expect((await records()).map((row) => row.event)).toEqual(["order_accepted", "ready_for_pickup"])
+          expect(await flushKitchenNotifications(container, { ticket_id: ticket.id })).toBe(0)
+        } finally {
+          setKitchenNotifier({ notify: async (n) => (accepting ? (sent.push(n), true) : false) })
+          if (oldCapture === undefined) delete process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED
+          else process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED = oldCapture
+        }
       })
 
       it("keeps two kitchens' queues apart and limits staff to their kitchens", async () => {

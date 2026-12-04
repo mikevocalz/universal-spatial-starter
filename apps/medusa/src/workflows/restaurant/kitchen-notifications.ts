@@ -2,8 +2,30 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 
 import { restaurant } from "../../restaurant"
 import type { CustomerOrderEvent } from "../../modules/restaurant/kitchen-state"
-import { kitchenNotifier } from "../../modules/restaurant/notifications"
+import { kitchenNotifier, type KitchenNotifier } from "../../modules/restaurant/notifications"
 import type { Ticket, TicketEvent } from "../../modules/restaurant/service"
+import { enqueueNotification, notificationCaptureEnabled, type OutboxConnection } from "../../modules/business-notifications/outbox"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+
+/** Capture an event through the consent-aware business outbox; never send from the kitchen workflow. */
+export function kitchenOutboxNotifier(
+  db: () => OutboxConnection,
+  env: Record<string, string | undefined> = process.env,
+): KitchenNotifier {
+  return {
+    async notify(notification) {
+      if (!notificationCaptureEnabled(env)) return false
+      await enqueueNotification(db(), {
+        event: notification.event,
+        subjectId: notification.orderId,
+        occurrenceId: notification.occurrenceId,
+        customerId: notification.customerId,
+        context: notification.displayId === null ? {} : { displayId: notification.displayId },
+      })
+      return true
+    },
+  }
+}
 
 /**
  * Hands pending kitchen notifications to the notification port and marks the
@@ -21,7 +43,7 @@ export async function flushKitchenNotifications(container: MedusaContainer, filt
   if (!pending.length) return 0
   const tickets = (await service.listKitchenTickets({ id: [...new Set(pending.map((e) => e.ticket_id))] })) as unknown as Ticket[]
   const byId = new Map(tickets.map((t) => [t.id, t]))
-  const notifier = kitchenNotifier()
+  const notifier = kitchenNotifier(kitchenOutboxNotifier(() => container.resolve<OutboxConnection>(ContainerRegistrationKeys.PG_CONNECTION)))
   let sent = 0
   for (const event of pending) {
     const ticket = byId.get(event.ticket_id)

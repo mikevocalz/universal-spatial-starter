@@ -72,3 +72,9 @@ Dependencies: none stacked. Industry configuration (#123) and messaging (#126) a
 ### Known limits
 - A ticket update and its timeline event are separate writes; if the event write fails after the version bump, a retry gets a 409 and staff reload.
 - A rejected-item retry after a partial failure re-runs the order edit; the refund is computed from captured minus total, so it is not repeated.
+
+### Integration with current main
+
+- Retained the consolidated Medusa checkout hooks and all existing retail ticket, delivery and credit checks. Kitchen validation is read-only and runs before any hold or payment side effect.
+- Kitchen transitions now feed the existing business notification outbox when capture is configured. Order placement does not claim kitchen acceptance. Kitchen-owned fulfilments do not duplicate ready/dispatched notices; delivery confirmation still comes from Medusa. The HTTP regression checks actual outbox rows and retry behavior with no provider sends.
+- This does not close the remaining customer ordering/status screens, native controls, scheduled preparation, grocery substitution/weight handling, or POS and provider integration checklist above.
