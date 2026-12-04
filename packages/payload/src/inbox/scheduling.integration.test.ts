@@ -271,4 +271,25 @@ describe('transactional scheduling on Postgres', { skip: !databaseUrl }, () => {
     const saved = await read(Number(fallSeries.slots[0]!.id));
     assert.equal(typeof saved.seriesId, 'string');
   });
+
+  it('lets the Medusa relay read undispatched events and stamp dispatchedAt, and nothing else', async () => {
+    const [staff, customer] = await Promise.all([person('designer'), person('customer')]);
+    const slot = await booked(staff, customer, later(26));
+    const account = await payload.create({ collection: 'service-accounts', data: { name: 'Medusa relay testing' }, overrideAccess: true });
+    const relay = { ...account, collection: 'service-accounts' } as never;
+    const pending = await payload.find({ collection: 'scheduling-events', where: { and: [{ slot: { equals: slot.id } }, { dispatchedAt: { exists: false } }] }, depth: 0, user: relay, overrideAccess: false });
+    assert.deepEqual(pending.docs.map(doc => [doc.type, doc.customer]), [['appointment.booked', customer.id]]);
+    const id = pending.docs[0]!.id;
+    const at = new Date().toISOString();
+    // The relay may set dispatchedAt; a type or slot in the same write is dropped by field access.
+    const stamped = await payload.update({ collection: 'scheduling-events', id, data: { dispatchedAt: at, type: 'appointment.cancelled' }, depth: 0, user: relay, overrideAccess: false });
+    assert.deepEqual([stamped.dispatchedAt, stamped.type], [at, 'appointment.booked']);
+    const after = await payload.find({ collection: 'scheduling-events', where: { and: [{ slot: { equals: slot.id } }, { dispatchedAt: { exists: false } }] }, depth: 0, user: relay, overrideAccess: false });
+    assert.equal(after.docs.length, 0);
+    // Customers and advisors never see the log, and only the relay writes it.
+    const asCustomer = { ...customer, collection: 'users' } as never;
+    await assert.rejects(payload.find({ collection: 'scheduling-events', depth: 0, user: asCustomer, overrideAccess: false }));
+    const asAdmin = { ...(await person('admin')), collection: 'users' } as never;
+    await assert.rejects(payload.update({ collection: 'scheduling-events', id, data: { dispatchedAt: null }, user: asAdmin, overrideAccess: false }));
+  });
 });

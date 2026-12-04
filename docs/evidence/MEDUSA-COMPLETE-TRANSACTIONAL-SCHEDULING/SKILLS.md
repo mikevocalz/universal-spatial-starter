@@ -127,7 +127,7 @@ Production call sites, all registered on the `consultation-slots` collection
 | Keyboard alternative to drag | Built (list form); not yet exercised in a real browser or screen reader |
 | Customer/staff access | Done, verified for move/series/book |
 | Reload persistence | Verified at the API (`/mine` after move); browser reload pending |
-| Durable notifications via messaging lane | Outbox rows written transactionally; consumption/dispatch belongs to #126 |
+| Durable notifications via messaging lane | Done: Payload outbox rows are relayed into the Medusa notification outbox (#126) by `relay-appointment-notifications`; real Postgres test on both sides |
 | Fishjam room access preserved | Drag keeps the room; move/cancel close the old room after commit (unchanged Fishjam calls, no live calls made) |
 | Booking/payment rollback, deposits | Not started: consultations carry no payment yet; deposits need a Medusa/Stripe test-mode design decision |
 | Holds | Delivery holds already exist (Medusa); consultation holds not started |

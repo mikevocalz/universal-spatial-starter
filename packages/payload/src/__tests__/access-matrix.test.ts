@@ -118,8 +118,9 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     delete: editSlots,
   },
   // #107: written only by the consultation endpoints, in the slot's own
-  // transaction; read by the staff who run operations.
-  'scheduling-events': { create: nobody, read: allFor(['admin', 'ops'], 'none'), update: nobody, delete: nobody },
+  // transaction; read by the staff who run operations and by the Medusa
+  // relay, which also stamps `dispatchedAt` (its other fields are read-only).
+  'scheduling-events': { create: nobody, read: allFor(['admin', 'ops'], 'none', 'none', 'all'), update: syncOnly, delete: nobody },
   'push-tokens': { create: adminOnly, read: allFor(['admin'], 'own'), update: adminOnly, delete: allFor(['admin'], 'own') },
   'product-options': { create: syncOnly, read: every('all'), update: syncOnly, delete: syncOnly },
   'option-values': { create: syncOnly, read: every('all'), update: syncOnly, delete: syncOnly },

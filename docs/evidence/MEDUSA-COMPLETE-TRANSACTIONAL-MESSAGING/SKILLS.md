@@ -1,6 +1,6 @@
 # Twilio, Resend and Expo transactional notifications
 
-Status: order messaging complete for the four order events (see checklist); appointments producer and the Better Auth phone plugin remain. Decision record: [ADR 0021](../../adr/0021-order-messaging-outbox.md). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
+Status: order messaging complete for the four order events (see checklist); the appointment producer landed with #127; the Better Auth phone plugin remains. Decision record: [ADR 0021](../../adr/0021-order-messaging-outbox.md). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96, #107; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Replace policy-only business-notifications/events.ts with a registered, persistent PostgreSQL transactional outbox and worker; use the existing event bus/workflows, stable occurrence keys and channel delivery attempts. Route transactional order accepted, pickup ready, dispatched/delivered and appointment booking/move/cancel events. Integrate Twilio (not Sent.dm), existing Resend email, Expo push. Better Auth phone verification separate from consent. Signed status and inbound STOP webhook, retries/backoff, failure queue, PII redaction and preferences UI.
@@ -83,7 +83,7 @@ What exists now (all in `apps/medusa`):
 | --- | --- | --- |
 | E2E committed order → outbox → send (test doubles) | Done, verified | `integration-tests/http/business-notifications.spec.ts`: real checkout, real fulfilment/shipment/delivered workflows |
 | Pickup ready | Built, unit-verified only | `fulfillmentNotificationEvent`; the seed has no pickup fulfilment set |
-| Appointment booked/moved/cancelled | Event types, templates and enqueue API only | No producer: consultations live in Payload; needs a Payload → Medusa producer (remaining) |
+| Appointment booked/moved/cancelled | Payload `scheduling-events` rows relayed by `relay-appointment-notifications` | Added with #127; real Postgres relay test in `business-notifications.spec.ts` |
 | Multi-worker claim | Verified | 4 concurrent workers, every delivery sent once |
 | Crash recovery / lease fencing | Verified | expired lease reclaimed; stalled worker's write refused (`lost_lease`) |
 | Duplicate webhook / replayed event | Verified | status callback replay = `duplicate`; late `sent` does not undo `delivered`; replayed `order.placed` = no new notification |
