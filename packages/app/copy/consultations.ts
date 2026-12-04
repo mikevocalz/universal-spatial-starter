@@ -8,6 +8,9 @@ export const consultationsCopy = {
   signIn: 'Sign in',
 
   mineHeading: 'Your consultations',
+  calendarHeading: 'Your appointment calendar',
+  allUpcoming: 'Show all upcoming consultations',
+  noAppointmentsOnDay: 'No booked consultations on this day.',
   mineEmpty: 'Nothing booked yet.',
   mineEmptyBody: 'Your booked calls show here with the time, who you are meeting and a Join button that opens ten minutes before.',
   withPerson: (name: string) => `With ${name}`,

@@ -197,7 +197,7 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
     },
     /** Vendors belong to the merchant, not a location; manager role is mandatory at the route. */
     async vendors(merchantId: string, cursor?: string) {
-      const body = await call(merchantId, BUSINESS_SCOPES.vendors, "/v2/vendors/search", { ...(cursor ? { cursor } : {}) })
+      const body = await call(merchantId, BUSINESS_SCOPES.vendors, "/v2/vendors/search", { filter: { status: ["ACTIVE", "INACTIVE"] }, ...(cursor ? { cursor } : {}) })
       return { ...page(body), vendors: items(body, "vendors").map((row) => ({
         id: required(str(row.id)), name: str(row.name), status: str(row.status), version: num(row.version),
       })) }

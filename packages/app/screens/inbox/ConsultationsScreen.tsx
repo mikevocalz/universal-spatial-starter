@@ -1,9 +1,10 @@
 'use client';
 import { useCallback, useEffect } from 'react';
 import { Link } from 'solito/link';
-import { Button, CalendarDatePicker, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
+import { Button, CalendarDatePicker, CalendarMonthGrid, CalendarTimePicker, calendarDayKey, localAppointmentStart, ErrorMessage, TextField } from '@acme/ui';
 import { LINK_TEXT } from '@acme/ui/control-look';
 import { H2, P, Section, Text, View } from '@acme/ui/tw';
+import { appointmentCounts, appointmentsOnDay } from '../../inbox/appointment-calendar';
 import { consultationsCopy as copy } from '../../copy/consultations';
 import { bookSlot, cancelSlot, InboxError, listMySlots, listOpenSlots, offerSlot } from '../../inbox/api';
 import type { Slot, Topic } from '../../inbox/types';
@@ -235,7 +236,9 @@ function OfferPanel({ onOffered, primary }: { onOffered: () => void; primary: bo
  */
 export function ConsultationsScreen() {
   const { signedIn, pending, role } = useInboxSession();
-  const [{ mine, error }, set] = useFields<{ mine: Slot[] | undefined; error: string | undefined }>(() => ({ mine: undefined, error: undefined }));
+  const [{ mine, error, selectedDay }, set] = useFields<{ mine: Slot[] | undefined; error: string | undefined; selectedDay: string | undefined }>(() => ({ mine: undefined, error: undefined, selectedDay: undefined }));
+  const calendarEntries = appointmentCounts(mine ?? []);
+  const visibleSlots = selectedDay === undefined ? (mine ?? []) : appointmentsOnDay(mine ?? [], selectedDay);
 
   const load = useCallback(async () => {
     try {
@@ -294,9 +297,16 @@ export function ConsultationsScreen() {
           <ErrorMessage message={error} />
         </LiveStatus>
         {mine === undefined && error === undefined ? <SessionSkeleton label={copy.loading} /> : null}
+        {mine !== undefined && mine.length > 0 ? (
+          <View className="gap-3">
+            <CalendarMonthGrid value={selectedDay ?? calendarDayKey(new Date())} onChange={(day) => set('selectedDay', day)} eventCounts={calendarEntries} label={copy.calendarHeading} />
+            <Button title={copy.allUpcoming} variant="ghost" size="lg" onPress={() => set('selectedDay', undefined)} />
+            {selectedDay !== undefined && visibleSlots.length === 0 ? <P className="my-0 font-sans text-base text-text-muted">{copy.noAppointmentsOnDay}</P> : null}
+          </View>
+        ) : null}
         {mine !== undefined && mine.length === 0 ? <EmptyState motif="empty" title={copy.mineEmpty} description={copy.mineEmptyBody} /> : null}
         <View role="list">
-          {(mine ?? []).map((slot) => (
+          {visibleSlots.map((slot) => (
             <BookingRow key={slot.id} slot={slot} onChanged={() => void load()} />
           ))}
         </View>
