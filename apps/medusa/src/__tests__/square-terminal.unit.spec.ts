@@ -49,6 +49,16 @@ describe("Square client: pairing codes and Interac refunds", () => {
     return { calls, api }
   }
 
+  it("lists devices and pairing codes with their distinct Square permissions", async () => {
+    const { calls, api } = recorder({ devices: [], device_codes: [] })
+    await api.listDevices("M", "L/1")
+    await api.listDeviceCodes("M", "L/1")
+    expect(calls.map((c) => [c.method, c.url, c.scopes])).toEqual([
+      ["GET", "https://connect.squareupsandbox.com/v2/devices?location_id=L%2F1", ["DEVICES_READ"]],
+      ["GET", "https://connect.squareupsandbox.com/v2/devices/codes?location_id=L%2F1&product_type=TERMINAL_API", ["DEVICE_CREDENTIAL_MANAGEMENT"]],
+    ])
+  })
+
   it("creates a Terminal API device code with DEVICE_CREDENTIAL_MANAGEMENT", async () => {
     const { calls, api } = recorder({ device_code: { id: "DC1", code: "EMXBKP", status: "UNPAIRED", location_id: "L1" } })
     const code = await api.createDeviceCode("M", "key-1", { name: "Counter", location_id: "L1" })
