@@ -171,18 +171,18 @@ export async function registerPickupOrder(container: MedusaContainer, orderId: s
   const option = options.get(method.shipping_option_id!)!
   const service = pickups(container)
   return withPickupLock(container, `pickup-order:${orderId}`, async () => {
-    const [existing] = (await service.listPickupOrders({ order_id: orderId })) as unknown as Pickup[]
+    const [existing] = await service.listPickupOrders({ order_id: orderId })
     if (existing) return existing
     const needsTransfer = await assignPickupStock(container, orderId, option.location_id)
     // Checked at checkout already; normalised here the same way for the desk.
     const vehicle = option.mode === "curbside" && typeof method.data?.vehicle === "string" ? method.data.vehicle.replace(/\s+/g, " ").trim() : null
-    return (await service.createPickupOrders({
+    return await service.createPickupOrders({
       order_id: orderId,
       location_id: option.location_id,
       mode: option.mode,
       vehicle,
       needs_transfer: needsTransfer,
-    })) as unknown as Pickup
+    })
   })
 }
 
@@ -202,7 +202,7 @@ const STAMP: Partial<Record<PickupAction, "ready_at" | "arrived_at" | "collected
 export async function advancePickup(container: MedusaContainer, pickupId: string, action: PickupAction): Promise<Pickup> {
   const service = pickups(container)
   return withPickupLock(container, `pickup:${pickupId}`, async () => {
-    const [pickup] = (await service.listPickupOrders({ id: pickupId })) as unknown as Pickup[]
+    const [pickup] = await service.listPickupOrders({ id: pickupId })
     if (!pickup) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Pickup not found")
     const next = nextPickupStatus(pickup.status, action, pickup.mode)
     if (!next) return pickup
@@ -228,7 +228,7 @@ export async function advancePickup(container: MedusaContainer, pickupId: string
       await markOrderFulfillmentAsDeliveredWorkflow(container).run({ input: { orderId: current.order_id, fulfillmentId } })
     }
     const stamp = STAMP[action]
-    return (await service.updatePickupOrders({ id: pickup.id, status: next, ...(stamp ? { [stamp]: new Date() } : {}) })) as unknown as Pickup
+    return await service.updatePickupOrders({ id: pickup.id, status: next, ...(stamp ? { [stamp]: new Date() } : {}) })
   })
 }
 

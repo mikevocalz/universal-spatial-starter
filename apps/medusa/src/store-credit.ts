@@ -67,13 +67,13 @@ export async function issueGiftCard(
   const amount = positiveAmount(input.amount)
   const service = storeCredit(container)
   const code = generateGiftCardCode()
-  const account = (await service.createCreditAccounts({
+  const account = await service.createCreditAccounts({
     kind: "gift_card",
     code_hash: hashGiftCardCode(code)!,
     code_last4: lastFour(code),
     currency_code: currencyOf(input.currency_code),
     note: typeof input.note === "string" ? input.note.slice(0, 200) : null,
-  })) as unknown as Account
+  })
   await service.postEntry({ account_id: account.id, amount, kind: "issue", reference: null, idempotency_key: `issue:${account.id}` })
   return { account, balance: amount, code }
 }
@@ -82,9 +82,9 @@ export async function issueGiftCard(
 export async function customerAccount(container: MedusaContainer, customerId: string, currencyCode = "usd"): Promise<Account> {
   const service = storeCredit(container)
   return container.resolve(Modules.LOCKING).execute(`store-credit-customer:${customerId}`, async () => {
-    const [existing] = (await service.listCreditAccounts({ kind: "store_credit", customer_id: customerId, currency_code: currencyCode })) as unknown as Account[]
+    const [existing] = await service.listCreditAccounts({ kind: "store_credit", customer_id: customerId, currency_code: currencyCode })
     if (existing) return existing
-    return (await service.createCreditAccounts({ kind: "store_credit", customer_id: customerId, currency_code: currencyCode })) as unknown as Account
+    return await service.createCreditAccounts({ kind: "store_credit", customer_id: customerId, currency_code: currencyCode })
   }, { timeout: 10 })
 }
 
@@ -103,7 +103,7 @@ export async function adjustCustomerCredit(
   const key = idempotencyKey(input.idempotency_key, () => `adjust:${account.id}:${Date.now()}:${Math.random().toString(36).slice(2)}`)
   const service = storeCredit(container)
   return withAccountLock(container, [account.id], async () => {
-    if (amount < 0 && (await service.balanceOf(account.id)) + amount < 0) {
+    if (amount < 0 && await service.balanceOf(account.id) + amount < 0) {
       throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "That would take the store credit below zero.")
     }
     const { entry } = await service.postEntry({
@@ -157,7 +157,7 @@ export async function applyCreditToCart(
   let account: Account | undefined
   if (input.code !== undefined) {
     const hash = hashGiftCardCode(input.code)
-    ;[account] = hash ? ((await service.listCreditAccounts({ kind: "gift_card", code_hash: hash })) as unknown as Account[]) : []
+    ;[account] = hash ? (await service.listCreditAccounts({ kind: "gift_card", code_hash: hash })) : []
     // One answer for a code that does not exist and one that is malformed, so codes cannot be probed by error text.
     if (!account || account.disabled_at) throw new MedusaError(MedusaError.Types.NOT_FOUND, "That gift card code is not valid.")
   }
@@ -167,7 +167,7 @@ export async function applyCreditToCart(
       if (!input.actorId || cart.customer_id !== input.actorId) {
         throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Sign in to use your store credit.")
       }
-      ;[account] = (await service.listCreditAccounts({ kind: "store_credit", customer_id: input.actorId, currency_code: cart.currency_code })) as unknown as Account[]
+      ;[account] = await service.listCreditAccounts({ kind: "store_credit", customer_id: input.actorId, currency_code: cart.currency_code })
       if (!account || account.disabled_at) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You have no store credit to use.")
     }
     if (account.currency_code !== cart.currency_code) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This balance is in another currency.")
@@ -220,16 +220,16 @@ export async function redeemCartCredit(
   const service = storeCredit(container)
   const accountIds = lines.map((l) => l.reference_id!)
   return withAccountLock(container, accountIds, async () => {
-    const accounts = (await service.listCreditAccounts({ id: accountIds })) as unknown as Account[]
+    const accounts = await service.listCreditAccounts({ id: accountIds })
     const created: string[] = []
     try {
       for (const line of lines) {
         const key = `redeem:${line.id}`
-        const [already] = (await service.listCreditEntries({ idempotency_key: key })) as unknown as Entry[]
+        const [already] = await service.listCreditEntries({ idempotency_key: key })
         if (already) continue
         const account = accounts.find((a) => a.id === line.reference_id)
         const amount = Number(line.amount)
-        if (!account || account.disabled_at || (await service.balanceOf(account.id)) < amount) {
+        if (!account || account.disabled_at || await service.balanceOf(account.id) < amount) {
           throw new MedusaError(
             MedusaError.Types.NOT_ALLOWED,
             `The ${account?.kind === "store_credit" ? "store credit" : "gift card"} on this bag no longer covers ${amount}. Remove it and add it again.`,
@@ -294,7 +294,7 @@ export async function describeAccounts(container: MedusaContainer, accounts: Acc
   const service = storeCredit(container)
   const balances = await service.balances(accounts.map((a) => a.id))
   const entries = accounts.length
-    ? ((await service.listCreditEntries({ account_id: accounts.map((a) => a.id) }, { order: { created_at: "DESC" }, take: entryLimit * accounts.length })) as unknown as Entry[])
+    ? (await service.listCreditEntries({ account_id: accounts.map((a) => a.id) }, { order: { created_at: "DESC" }, take: entryLimit * accounts.length }))
     : []
   return accounts.map(({ code_hash: _hash, ...account }) => ({
     ...account,

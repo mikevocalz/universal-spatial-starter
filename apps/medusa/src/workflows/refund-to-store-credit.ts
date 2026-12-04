@@ -45,7 +45,7 @@ export const refundToStoreCreditWorkflow = createWorkflow("refund-to-store-credi
   const creditLines = createOrderCreditLinesWorkflow.runAsStep({ input: creditLineInput })
   const ledgerInput = transform({ input, creditLines }, ({ input, creditLines }) => ({
     order_id: input.order_id,
-    credit_lines: (creditLines as unknown as CreditLine[]).filter((l) => l.reference === "store-credit-refund"),
+    credit_lines: (creditLines).filter((l) => l.reference === "store-credit-refund"),
   }))
   creditRefundStep(ledgerInput)
   return new WorkflowResponse(creditLines)

@@ -3,11 +3,10 @@
 // correction (negative, never below zero). The same idempotency key posts once.
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
-import type { Account } from "../../../../../modules/store-credit/service"
 import { adjustCustomerCredit, describeAccounts, storeCredit } from "../../../../../store-credit"
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const accounts = (await storeCredit(req.scope).listCreditAccounts({ kind: "store_credit", customer_id: req.params.id })) as unknown as Account[]
+  const accounts = await storeCredit(req.scope).listCreditAccounts({ kind: "store_credit", customer_id: req.params.id })
   res.json({ accounts: await describeAccounts(req.scope, accounts) })
 }
 

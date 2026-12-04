@@ -3,7 +3,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 
-import type { Account } from "../../../../modules/store-credit/service"
 import { describeAccounts, storeCredit, withAccountLock } from "../../../../store-credit"
 
 export async function POST(req: MedusaRequest<{ disabled?: unknown }>, res: MedusaResponse) {
@@ -11,9 +10,9 @@ export async function POST(req: MedusaRequest<{ disabled?: unknown }>, res: Medu
   if (typeof disabled !== "boolean") throw new MedusaError(MedusaError.Types.INVALID_DATA, "disabled must be true or false.")
   const service = storeCredit(req.scope)
   const account = await withAccountLock(req.scope, [req.params.id!], async () => {
-    const [row] = (await service.listCreditAccounts({ id: req.params.id, kind: "gift_card" })) as unknown as Account[]
+    const [row] = await service.listCreditAccounts({ id: req.params.id, kind: "gift_card" })
     if (!row) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Gift card not found")
-    return (await service.updateCreditAccounts({ id: row.id, disabled_at: disabled ? new Date() : null })) as unknown as Account
+    return await service.updateCreditAccounts({ id: row.id, disabled_at: disabled ? new Date() : null })
   })
   const [gift_card] = await describeAccounts(req.scope, [account])
   res.json({ gift_card })

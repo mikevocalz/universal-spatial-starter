@@ -37,9 +37,7 @@ class StoreCreditModuleService extends MedusaService({ CreditAccount, CreditEntr
   async balances(accountIds: string[]): Promise<Map<string, number>> {
     const result = new Map(accountIds.map((id) => [id, 0]))
     if (!accountIds.length) return result
-    const entries = (await this.listCreditEntries({ account_id: accountIds }, { select: ["account_id", "amount", "raw_amount"] })) as unknown as (Entry & {
-      raw_amount?: { value?: unknown }
-    })[]
+    const entries = await this.listCreditEntries({ account_id: accountIds }, { select: ["account_id", "amount", "raw_amount"] })
     for (const id of accountIds) result.set(id, sumEntries(entries.filter((e) => e.account_id === id)))
     return result
   }
@@ -50,7 +48,7 @@ class StoreCreditModuleService extends MedusaService({ CreditAccount, CreditEntr
 
   /** Posts an entry once per idempotency key. `created` is false when the key was already posted. */
   async postEntry(input: PostEntry): Promise<{ entry: Entry; created: boolean }> {
-    const [existing] = (await this.listCreditEntries({ idempotency_key: input.idempotency_key })) as unknown as Entry[]
+    const [existing] = await this.listCreditEntries({ idempotency_key: input.idempotency_key })
     if (existing) {
       if (existing.account_id !== input.account_id || Number(existing.amount) !== Number(input.amount)) {
         throw new MedusaError(MedusaError.Types.CONFLICT, "This idempotency key was already used for a different credit entry.")
@@ -58,10 +56,10 @@ class StoreCreditModuleService extends MedusaService({ CreditAccount, CreditEntr
       return { entry: existing, created: false }
     }
     try {
-      return { entry: (await this.createCreditEntries(input)) as unknown as Entry, created: true }
+      return { entry: await this.createCreditEntries(input), created: true }
     } catch (error) {
       // Two posts of one key at once: the unique index lets one in.
-      const [raced] = (await this.listCreditEntries({ idempotency_key: input.idempotency_key })) as unknown as Entry[]
+      const [raced] = await this.listCreditEntries({ idempotency_key: input.idempotency_key })
       if (raced) return { entry: raced, created: false }
       throw error
     }
