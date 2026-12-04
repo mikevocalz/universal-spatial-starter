@@ -12,3 +12,9 @@
 .acme-schedule-entry { position:absolute; overflow:hidden; box-sizing:border-box; padding:.25rem; border:1px solid var(--acme-admin-border); border-inline-start:3px solid var(--color-success, var(--color-text-success, currentColor)); border-radius:.25rem; background:var(--acme-admin-surface); font-size:.75rem; }
 .acme-schedule-entry a { color:inherit; }
 .acme-schedule-alternative { margin-block-start:.5rem; }
+.acme-schedule-entry-movable { cursor:grab; }
+.acme-schedule-entry-movable:active { cursor:grabbing; }
+.acme-schedule-entry-pending { opacity:.6; }
+.acme-schedule-live:empty { display:none; }
+.acme-schedule-move { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-block:.25rem .5rem; }
+.acme-schedule-move input { min-block-size:2.25rem; }

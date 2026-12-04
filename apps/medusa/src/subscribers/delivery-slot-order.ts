@@ -4,7 +4,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { deliverySlots } from "../white-glove"
 
 // Writes the order id onto the slot booking the cart confirmed at checkout
-// (src/workflows/hooks/white-glove-guard.ts). The booking already counts
+// (src/workflows/hooks/checkout-guards.ts). The booking already counts
 // against capacity; this makes it findable from the order. Order to cart goes
 // through Medusa's order-cart link (Query, entity "order", field "cart.id").
 export default async function deliverySlotOrder({ event, container }: SubscriberArgs<{ id: string }>) {

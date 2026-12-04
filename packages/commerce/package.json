@@ -15,6 +15,7 @@
     },
     "./payment/appearance": "./payment/appearance.ts",
     "./storefront/client": "./storefront/client.ts",
+    "./storefront/credit": "./storefront/credit.ts",
     "./storefront/bag-store": "./storefront/bag-store.ts",
     "./storefront/checkout-store": "./storefront/checkout-store.ts",
     "./storefront/types": "./storefront/types.ts",
