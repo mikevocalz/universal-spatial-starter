@@ -620,7 +620,8 @@ export async function advanceCheckout(deps: PosDeps, checkoutId: string, tenders
       }
       const approved = await loadPayments(db, row.id)
       const ids = approved.map((p) => p.square_payment_id!).filter(Boolean)
-      const order = await api.payOrder(merchant, row.square_order_id!, squareKey(row.id, "pay"), ids, row.square_order_version ?? undefined)
+      // No order_version: attaching each payment to the order already moved its version past the one CreateOrder answered.
+      const order = await api.payOrder(merchant, row.square_order_id!, squareKey(row.id, "pay"), ids)
       await markPaidIfVerified(deps, row, merchant, order)
       row = (await loadCheckout(db, checkoutId))!
     }

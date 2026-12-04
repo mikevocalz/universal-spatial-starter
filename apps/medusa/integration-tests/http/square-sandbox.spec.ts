@@ -6,14 +6,20 @@
 // `square-sandbox`) and runs this file. Every write goes to the Sandbox test
 // seller only: the client refuses any base URL but the Sandbox's.
 //
+// With SQUARE_ACCESS_TOKEN_URL, SQUARE_SERVICE_SECRET, SQUARE_SANDBOX_ORGANIZATION_ID
+// and SQUARE_SANDBOX_MERCHANT_ID also set, the suite takes the merchant's
+// OAuth token from Payload's Square host instead (the production path,
+// src/square-sync.ts createTokenBroker), for a seller connected through the
+// real OAuth flow.
+//
 // It proves what the recorded double cannot: that Square's Sandbox accepts
 // the orders, delayed-capture payments, PayOrder split tenders, cash
-// payments, gift card and declined test sources, refunds and catalog upserts
-// exactly as src/modules/square-sync builds them, and that Square's totals
-// equal Medusa's. It does not prove OAuth (the token here is the seller's
-// personal Sandbox token, not a merchant grant through Payload) or any
-// hardware. Terminal checkouts run against Square's simulated Sandbox test
-// devices, which is Sandbox evidence, not hardware evidence.
+// payments, gift card and declined test sources, refunds, catalog upserts
+// and inventory adjustments exactly as src/modules/square-sync builds them,
+// and that Square's totals equal Medusa's. Without the token route it does
+// not prove OAuth (the token is then the seller's personal Sandbox token).
+// Terminal checkouts run against Square's simulated Sandbox test devices,
+// which is Sandbox evidence, not hardware evidence. It never proves hardware.
 import { asValue } from "@medusajs/framework/awilix"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
@@ -21,15 +27,21 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 import { runSquareSync } from "../../src/jobs/process-square-sync"
 import { createSquareApi, type SquareApi } from "../../src/modules/square-sync/api"
+import { dispatchOutbox, enqueueSale } from "../../src/modules/square-sync/engine"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
-import { SQUARE_SYNC_API, squareSyncDb } from "../../src/square-sync"
+import { createTokenBroker, SQUARE_SYNC_API, SQUARE_TOKEN_BROKER, squareSyncDb, squareTokenRouteConfig } from "../../src/square-sync"
 import { adminSession, refused, type Api, type Headers } from "../helpers"
 
 jest.setTimeout(600 * 1000)
 
 const TOKEN = process.env.SQUARE_SANDBOX_ACCESS_TOKEN
 const LOC = process.env.SQUARE_SANDBOX_LOCATION_ID
-const sandbox = Boolean(TOKEN && LOC)
+const ROUTE = squareTokenRouteConfig()
+const ORGANIZATION = process.env.SQUARE_SANDBOX_ORGANIZATION_ID
+const OAUTH_MERCHANT = process.env.SQUARE_SANDBOX_MERCHANT_ID
+// Through Payload's token route when it is configured, else the seller's own Sandbox token.
+const viaOAuth = Boolean(ROUTE && ORGANIZATION && OAUTH_MERCHANT)
+const sandbox = Boolean(LOC && (TOKEN || viaOAuth))
 const key = (label: string) => `${label}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 
 if (!sandbox) {
@@ -56,6 +68,10 @@ if (!sandbox) {
       const checkout = (body: Record<string, unknown>) => api.post("/admin/square-pos/checkouts", { square_location_id: LOC, ...body }, manager)
 
       beforeAll(async () => {
+        if (viaOAuth) {
+          merchantId = OAUTH_MERCHANT!
+          return
+        }
         square = createSquareApi({ getAccessToken: async () => TOKEN! })
         const response = await fetch("https://connect.squareupsandbox.com/v2/merchants/me", {
           headers: { authorization: `Bearer ${TOKEN}`, "square-version": "2026-11-18" },
@@ -67,6 +83,11 @@ if (!sandbox) {
         container = getContainer()
         seeded = await seedStore(container)
         manager = await adminSession(container, "sandbox-manager@atelier.test")
+        if (viaOAuth) {
+          const broker = createTokenBroker(squareSyncDb(container), ROUTE!)
+          container.register(SQUARE_TOKEN_BROKER, asValue(broker))
+          square = createSquareApi({ getAccessToken: (merchant, scopes) => broker.token(merchant, scopes) })
+        }
         container.register(SQUARE_SYNC_API, asValue(square))
         const [profile] = await container.resolve(Modules.FULFILLMENT).listShippingProfiles({ type: "default" })
         const product = (
@@ -87,7 +108,7 @@ if (!sandbox) {
         variant = product.variants[0].id
         const item = (await api.get(`/admin/products/${product.id}/variants/${variant}?fields=*inventory_items`, manager)).data.variant.inventory_items[0].inventory_item_id
         await api.post(`/admin/inventory-items/${item}/location-levels`, { location_id: seeded.stockLocationId, stocked_quantity: 50 }, manager)
-        binding = (await api.post("/admin/square-sync", { organization_id: "org_sandbox", merchant_id: merchantId }, manager)).data.binding.id
+        binding = (await api.post("/admin/square-sync", { organization_id: ORGANIZATION ?? "org_sandbox", merchant_id: merchantId }, manager)).data.binding.id
         await api.post(
           `/admin/square-sync/bindings/${binding}/locations`,
           { locations: [{ square_location_id: LOC, stock_location_id: seeded.stockLocationId, inventory_direction: "none", region_id: seeded.regionId, sales_channel_id: seeded.salesChannels.web }] },
@@ -176,6 +197,19 @@ if (!sandbox) {
           [binding, variant]
         )
         expect(mapped?.square_variation_id).toMatch(/^[A-Z0-9]+$/)
+        // A Medusa sale at a synced location reaches the Sandbox as one adjustment, sent once.
+        const [location] = await squareSyncDb(container).query<{ inventory_item_id: string }>(
+          `SELECT inventory_item_id FROM square_variation_map WHERE binding_id = $1 AND variant_id = $2`,
+          [binding, variant]
+        )
+        await squareSyncDb(container).query(`UPDATE square_location_map SET inventory_direction = 'medusa_to_square' WHERE binding_id = $1`, [binding])
+        const queued = await enqueueSale(squareSyncDb(container), {
+          orderId: `order_sbx_${Date.now()}`,
+          lines: [{ lineId: "l1", inventoryItemId: location!.inventory_item_id, stockLocationId: seeded.stockLocationId, quantity: 1 }],
+        })
+        expect(queued.enqueued).toBe(1)
+        expect(await dispatchOutbox(squareSyncDb(container), square)).toEqual({ sent: 1, failed: 0 })
+        expect(await dispatchOutbox(squareSyncDb(container), square)).toEqual({ sent: 0, failed: 0 })
         // The importer refuses to run against a Medusa-owned catalog.
         expect((await refused(api.post(`/admin/square-sync/bindings/${binding}/import`, { catalog: true }, manager))).data.code).toBe("wrong_direction")
       })

@@ -327,7 +327,13 @@ export function createSquareApi(options: { baseUrl?: string; getAccessToken: Squ
     async batchChangeInventory(merchantId, idempotencyKey, adjustments) {
       await call(merchantId, SCOPES.inventoryWrite, "POST", "/v2/inventory/changes/batch-create", {
         idempotency_key: idempotencyKey,
-        changes: adjustments.map((adjustment) => ({ type: "ADJUSTMENT", adjustment })),
+        // Square retired `adjustment.location_id` at API version 2026-07-15
+        // (the Sandbox answers API_VERSION_INCOMPATIBLE); an adjustment at one
+        // location names it as both its from and to location.
+        changes: adjustments.map(({ location_id, ...adjustment }) => ({
+          type: "ADJUSTMENT",
+          adjustment: { ...adjustment, from_location_id: location_id, to_location_id: location_id },
+        })),
         ignore_unchanged_counts: true,
       })
     },

@@ -1,86 +1,89 @@
-# Square POS sync: implementation evidence (pass 1, 2026-12-03)
+# Square POS and Medusa sync: implementation evidence (pass 2, 2026-12-03)
 
-Scope and gates: [SKILLS.md](SKILLS.md). This pass built the server side of the
-sync in Medusa. It is still a draft: the provider credential bridge, the POS
-register and every device path remain open, and nothing here was run against a
-real Square Sandbox account or any hardware.
+Scope and gates: [SKILLS.md](SKILLS.md). Pass 1 built the sync ledger, webhook
+inbox, outbox and imports. Pass 2 adds the merchant-token seam to Payload, the
+point of sale (carts, checkouts, split tender, refunds, registers, roles), the
+explicit catalog source, catalog export, reconciliation of POS totals and stock
+drift, and runs the point of sale against the real Square Sandbox.
+
+Results are labelled: **mocked** (no database, no Square), **real Postgres**
+(Medusa on a throwaway database, Square replaced by the recorded double in
+`apps/medusa/integration-tests/square-fake.ts`), **Square Sandbox** (real
+Sandbox API, Sandbox seller only) and **hardware** (none in this pass).
 
 ## What exists now
 
-| Part | Where | Notes |
-| --- | --- | --- |
-| Registered module, 11 tables, migration | `apps/medusa/src/modules/square-sync/{models/ledger.ts,migrations/,service.ts,index.ts}`, `medusa-config.ts` | Generated with `medusa db:generate squareSync`. Every row is scoped to a merchant binding. |
-| Sync engine | `apps/medusa/src/modules/square-sync/engine.ts` | Bindings, location selection with one stock owner per location, variation registration, webhook inbox, version-aware handlers, outbox, imports, reconciliation, dashboard overview. Idempotency rules are unique indexes plus `ON CONFLICT`. |
-| Webhook receiver | `apps/medusa/src/api/hooks/square-sync/route.ts`, raw-body middleware in `src/api/middlewares.ts` | HMAC-SHA256 over the exact subscription URL and bytes, constant-time compare, 1 MB cap, payload validated before storing. Answers 404 until `SQUARE_SYNC_WEBHOOK_URL` and `SQUARE_SYNC_WEBHOOK_SIGNATURE_KEY` are set (`.env.example`). |
-| Admin API | `apps/medusa/src/api/admin/square-sync/**` | Overview, connect, disconnect, select locations, register a variation, import, reconciliation, replay an event, resolve a conflict, process now. |
-| Dashboard | `apps/medusa/src/admin/routes/settings/square/page.tsx` (Settings > Square sync) | Capability badges, inbox/outbox counts, locations, conflicts with Mark resolved, reconciliation, recent events with Replay. |
-| Worker | `apps/medusa/src/jobs/process-square-sync.ts` (every minute, Postgres-backed scheduled job) | Applies the inbox; sends the outbox only when a Square client is registered. |
-| Online sale to Square | `apps/medusa/src/subscribers/square-sale.ts` | `order.placed` reads the order's reservations and queues one Square ADJUSTMENT (IN_STOCK to SOLD) per line at a Medusa-owned location, with a per-binding, per-order, per-line idempotency key. |
-| Square REST client | `apps/medusa/src/modules/square-sync/api.ts` | Sandbox base URL only, `Square-Version: 2026-11-18`, caller-supplied token source, errors carry status and code but never the provider body. |
+| Part | Where |
+| --- | --- |
+| Shared request/response types for the POS and box office | `packages/commerce/square-pos/contract.ts`, imported as `@acme/commerce/square-pos` |
+| Merchant tokens for Medusa | `POST /payload-api/square/access-token` in `packages/payload/src/square-host/host.ts` (closed unless `SQUARE_SERVICE_SECRET`); Medusa's broker in `apps/medusa/src/square-sync.ts` (`SQUARE_ACCESS_TOKEN_URL`) |
+| Typed Square client, scopes per call | `apps/medusa/src/modules/square-sync/api.ts` |
+| Point of sale engine | `apps/medusa/src/modules/square-sync/pos.ts` |
+| POS tables (staff, carts, checkouts, payments, refunds, register sessions, cash movements) | `apps/medusa/src/modules/square-sync/models/pos.ts`, `migrations/Migration20261204020611.ts` |
+| Payment provider recording money Square took | `apps/medusa/src/modules/square-pos-payment/index.ts` (`pp_square-pos_square-pos`) |
+| Medusa cart and order workflows for the POS | `apps/medusa/src/square-pos.ts` |
+| Box-office payments for ticketing | `apps/medusa/src/square-box-office.ts` |
+| Routes | `apps/medusa/src/api/admin/square-pos/**`, `apps/medusa/src/api/admin/square-sync/**` |
+| Recovery job | `apps/medusa/src/jobs/process-square-sync.ts` (inbox, outbox, then `recoverCheckouts`) |
 
-### Rules the code enforces
+## Rules the code enforces
 
-- Duplicate webhook deliveries: one inbox row per (merchant, event id); repeats only increment `duplicate_count`.
-- Out-of-order inventory: Square counts are absolute and applied only when `calculated_at` is newer than the stored watermark. Duplicate, replayed or older counts cannot move stock.
-- Direction: a location takes Square counts only when its direction is `square_to_medusa`. A `medusa_to_square` location ignores Square counts, which prevents an echo loop, and pushes online sales as deltas through the outbox. A stock location can follow only one Square location (unique index), so a sale is never pushed twice.
-- Imported POS orders, payments and refunds are records only. Nothing creates, captures or refunds a payment, Medusa's payment module stays empty (asserted), and order import never changes stock, because POS sales already arrive through the count channel. Square stays separate from the Stripe provider.
-- Version-aware conflicts: older order, customer, payment and refund updates are ignored. A payment that comes back with a different order, amount or currency is quarantined through the existing `matchExternalPayment` as `payment_mismatch`, and the first record is kept. Refunds are handled the same way. Unmapped variations, fractional counts and deleted mapped variations open conflicts instead of guessing.
-- Disconnect and reconnect: disconnecting retires the binding's locations, cancels its queued writes and ignores its unprocessed events. Events that arrive while disconnected are kept for audit but never applied. Reconnecting creates a new binding with no mappings, and old events cannot be replayed into it. An `oauth.authorization.revoked` event disconnects the binding.
-- Customers: Square customers are linked only to existing Medusa customers by email, and Medusa never creates one. The ledger stores a SHA-256 of the normalized email, not the address.
-- Concurrency: inbox and outbox rows are claimed with `FOR UPDATE SKIP LOCKED`. Event handlers hold the binding `FOR SHARE`, and disconnect takes it `FOR UPDATE`. The watermark row lock serializes the stock write for one variation and location.
+- **Medusa owns the sale.** Carts are priced by Medusa's workflows in the location's region and sales channel. The Square order carries Medusa's unit prices, one order discount and amount charges for tax and shipping, so Square's total equals Medusa's; a mismatch fails the checkout before any payment.
+- **Paid means read back from Square.** A checkout is paid only when Square answers the order `COMPLETED` with exactly our payment ids as tenders, each with the same amount, currency, order and location.
+- **One order per sale.** One live checkout per cart (partial unique index), one checkout per idempotency key, and the Medusa order is created under the checkout's row lock through `completeCartWorkflow`, which answers the existing order for a completed cart.
+- **No money left charged on failure.** A split tender uses delayed capture and one PayOrder ([Pay for orders](https://developer.squareup.com/docs/orders-api/pay-for-orders)). A declined part cancels the approved parts; a Medusa failure after Square took the money refunds it.
+- **Retries repeat, never re-charge.** Every Square write uses a key derived from the checkout (40 hex characters, inside Square's 45-character limit), so a retry, a race or the recovery job sends the same request.
+- **Refunds at Square first.** Refunds go to Square and then onto the Medusa order with `refundPaymentWorkflow`; the Admin refund route is refused for these payments.
+- **Isolation.** Every POS and sync route resolves the staff member's role in the binding's organization on the server. A row of another organization answers 404; a role without the permission answers 403.
+- **Explicit source of truth.** Each binding names its catalog owner (`medusa`, `square` or `none`) and whether customers and orders are imported. Inventory owner stays per location.
+- **Stock counted once.** Online and POS sales at either kind of synced location go to Square as one adjustment per order line. At a Square-owned location the next Square count then overwrites Medusa's decrement instead of adding to it. Pass 1's known limitation (sales at Square-owned locations never reaching Square) is fixed.
+- **Tokens stay in Payload.** Medusa asks for a token per call with the scopes that call needs, keeps it at most five minutes in memory, and never stores it.
 
 ## Acceptance checklist
 
-| Acceptance item | State | Evidence |
+| Item | State | Label and test |
 | --- | --- | --- |
-| Connect sandbox merchant | **Built, partly verified.** The binding API is verified on real Postgres. **Not verified:** a real Square Sandbox OAuth grant, and checking the merchant id against Payload's Square connection (it is typed by staff today). | `square-sync.spec.ts`: "connects a Sandbox merchant..." |
-| Select stock locations | Done and verified (unknown stock location refused, one owner per location) | same test |
-| Import catalog and customer/order | Engine and route verified against a recorded Square double (two-page catalog, SKU match, unmatched to conflict, stale version ignored, customers linked never created, orders only at selected locations). **Not verified with real Square**: no credential bridge (see below). | same test |
-| Change inventory in configured direction | Verified both ways on real Postgres with Medusa's inventory module and a real checkout: Square to Medusa absolute counts; Medusa to Square a queued ADJUSTMENT from a placed order, retried under the same idempotency key | "applies Square counts..." and "pushes an online sale..." |
-| Replay duplicate or out-of-order events | Verified: duplicate delivery, 10:01, 10:05 and 10:03 delivered out of order, admin replay of an old event, all leaving stock at the newest count | "applies Square counts..." |
-| Disconnect and reconnect without leakage | Verified | "disconnects and reconnects..." |
-| Reconcile refunds, no duplicate payment or inventory deduction | Verified: duplicate and late payment events, refund pending then completed, mismatch quarantined, reconciliation shows `partially_refunded`, zero Medusa payments, stock unchanged | "records POS payments and refunds..." |
-| Real PostgreSQL concurrency and access tests | Concurrency verified: four parallel `processInbox` workers over 10 events, each handled exactly once with the newest count winning. Admin routes are behind Medusa's `/admin` authentication, and the webhook is closed without config and refuses unsigned or forged bodies. **Not added:** a dedicated database-role access test. | as above |
-| Reconciliation dashboard | Built (Settings > Square sync). Type-checked and linted; **not opened in a browser** in this pass | `src/admin/routes/settings/square/page.tsx` |
-| POS register, checkout, receipts, refunds, cash closeout, scanner | **Not started** | — |
-| Square Terminal, native reader, Tap to Pay | **Not started; no device support is claimed.** These need capability gating, Expo development builds, a Margelo react-native-skills native path and physical hardware | — |
+| Duplicate webhook processed once | Verified | real Postgres, `square-sync.spec.ts` "receives only signed..." and "applies Square counts..." |
+| Out-of-order versions (counts, orders, payments, refunds, customers, catalog) | Verified | real Postgres, `square-sync.spec.ts` |
+| Concurrent inventory deltas | Verified: six parallel subscribers enqueue three lines once; four parallel dispatchers send each key once | real Postgres, `square-pos.spec.ts` "sends an inventory write once..." |
+| Crash recovery of in-flight outbox rows | Verified: the worker's connection is terminated mid-send, the claim rolls back, the next run resends under the same key | real Postgres, same test |
+| Crash recovery of a paid checkout without its order | Verified: `recoverCheckouts` completes it to the same Medusa order | real Postgres, "refunds Square's payments when Medusa cannot..." |
+| Rollback on partial failure | Verified: declined second card cancels the first; Medusa failure refunds the device payment | real Postgres and **Square Sandbox** (decline path) |
+| Cross-merchant denial | Verified for carts, checkouts, refunds, sync lists and binding actions | real Postgres, "gives the connecting staff member the manager role..." |
+| Card sale, one Medusa order, matching totals | Verified | **Square Sandbox** `square-sandbox.spec.ts` and real Postgres |
+| Split card and cash with PayOrder, drawer counts | Verified | **Square Sandbox** and real Postgres |
+| Gift card tender | Verified with Square's `cnon:gift-card-nonce-ok` | **Square Sandbox** |
+| Partial refund | Verified | **Square Sandbox** and real Postgres |
+| Catalog export (Medusa-owned) | Verified: objects created in the Sandbox seller's catalog and mapped back | **Square Sandbox** |
+| Terminal checkout | Verified against the double only | real Postgres; **not** run on a Sandbox Terminal device |
+| Real OAuth grant through Payload for these calls | **Not verified.** The Sandbox suite uses the seller's personal Sandbox token, not a merchant grant through the token route. The token route itself is verified on real Postgres in `host.integration.test.ts` | real Postgres |
+| Real signed webhooks from Square | Verified: a Sandbox subscription (13 event types) delivered to a local Medusa through a tunnel. 27 real deliveries (catalog, inventory, order, payment, refund, customer create/update/delete) became 27 inbox rows with 27 distinct event ids, all applied; unsigned probes were refused 401; about 20 events Square redelivered itself after the dev server restarted mid-burst each landed once; three real Square-signed deliveries replayed byte for byte answered `duplicate: true` and only raised `duplicate_count` | **Square Sandbox** (manual run, local recording proxy between the tunnel and Medusa) |
+| Hardware (Terminal, readers, Tap to Pay) | **Not started in this lane; no device support is claimed** | none |
 
-### Provider sandbox gate (open)
+## Commands run (local Postgres 18 on port 55438, Node 24, macOS)
 
-Merchant OAuth tokens live only in Payload's private schema, and the existing
-design says tokens never cross to Medusa. Medusa therefore registers no Square
-client (`SQUARE_SYNC_API` in `apps/medusa/src/square-sync.ts`). Imports return
-503 and outbound adjustments stay queued until a reviewed bridge exists. One
-option is a Payload server-to-server proxy that makes the Square calls itself,
-so tokens never leave Payload. That bridge, a Sandbox application with the
-`ITEMS_READ`, `INVENTORY_READ/WRITE`, `ORDERS_READ`, `PAYMENTS_READ` and
-`CUSTOMERS_READ` scopes, and the second webhook subscription are owner
-decisions and have not been run.
+| Command | Result | Label |
+| --- | --- | --- |
+| `apps/medusa`: `tsc --noEmit` (main, admin, storefront projects) | clean | — |
+| `apps/medusa`: `eslint` on changed files | clean | — |
+| `packages/payload`: `tsc --noEmit`, `eslint src/square-host src/handler.ts` | clean | — |
+| `packages/commerce`: `tsc --noEmit`, `eslint square-pos` | clean | — |
+| `jest src/__tests__/square-pos.unit.spec.ts src/__tests__/square-sync.unit.spec.ts` | 29/29 | mocked |
+| `jest integration-tests/http/square-pos.spec.ts integration-tests/http/square-sync.spec.ts` | 14/14 | real Postgres |
+| `SQUARE_TEST_DATABASE_URL=… node --test src/auth/square/*.test.ts src/square-host/*.test.ts` (packages/payload) | 40/40 | real Postgres; OAuth provider mocked |
+| `pnpm --filter medusa test:square-sandbox` (reads the Keychain service `square-sandbox`) | 5/5, including an outbox inventory adjustment sent once | **Square Sandbox** |
 
-### Physical hardware gate (open)
+The Sandbox runs found two bugs the double did not:
 
-No reader, Terminal or Tap to Pay work was done, and none is claimed.
+- PayOrder with the `order_version` CreateOrder returned answers 409 once
+  payments are attached, because attaching a payment moves the order's
+  version. PayOrder is now sent without it.
+- Square retired `adjustment.location_id` at API version 2026-07-15, so every
+  outbound inventory adjustment answered `API_VERSION_INCOMPATIBLE`. The
+  client now sends `from_location_id` and `to_location_id`.
 
-### Known limitation
+## Open
 
-A `square_to_medusa` location takes Square's on-hand count as the truth.
-Online orders fulfilled from such a location are not pushed to Square, so the
-next Square count overrides them. Configure online fulfillment from
-`medusa_to_square` locations. Two-way ownership of one location is deliberately
-unsupported.
-
-## Commands run (local Postgres 16, Node 24.22.3)
-
-- `pnpm --filter medusa typecheck` (main project): clean. The admin and storefront projects report only pre-existing errors from the local partial install (`packages/ui` and `packages/commerce` without their own `node_modules`), none in changed files.
-- `eslint` in `apps/medusa`: clean.
-- Unit (`src/__tests__/square-sync.unit.spec.ts`): signature, payload validation, quantity and reconciliation rules, knex parameter rewriting, sandbox-only client, webhook settings.
-- Integration (`integration-tests/http/square-sync.spec.ts`, `medusaIntegrationTestRunner` on Postgres): 6/6 passed.
-
-## Skill ledger (this pass)
-
-- `engineering:testing-strategy` (plugin skill): produced the unit and integration split above.
-- `design:accessibility-review` (plugin skill): gave the repeated Replay and Mark resolved buttons distinct accessible names. State is shown as badge text, not colour alone.
-- `design:ux-copy` (plugin skill): verb-first actions ("Process events now"), and empty and error states that say what to do next.
-- `engineering:code-review` (plugin skill): run on this diff before push. The findings it fixed are listed in the commit message.
-- Not loaded, recorded as unavailable for this pass: Web Designer Pro, Impeccable, Callstack native testing, the Margelo react-native-skills (no native code was written), and the Payload skill (no Payload change).
-- Square references used: [Webhooks reference](https://developer.squareup.com/reference/square/webhooks), [Validate webhook signatures](https://developer.squareup.com/docs/webhooks/step3validate), [Inventory BatchChangeInventory](https://developer.squareup.com/reference/square/inventory-api/batch-change-inventory), [Catalog ListCatalog](https://developer.squareup.com/reference/square/catalog-api/list-catalog), [Orders SearchOrders](https://developer.squareup.com/reference/square/orders-api/search-orders), [Customers ListCustomers](https://developer.squareup.com/reference/square/customers-api/list-customers), [Idempotency](https://developer.squareup.com/docs/build-basics/common-api-patterns/idempotency).
+- Real merchant OAuth through Payload end to end (issue #110), then rerun the Sandbox suite with the token route instead of the seller token.
+- `terminal.checkout.updated` and `terminal.refund.updated` deliveries (subscribed, not triggered: no Terminal device).
+- Terminal checkout on a Sandbox Terminal device code, and every hardware path (native lane).

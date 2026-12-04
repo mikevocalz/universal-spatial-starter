@@ -29,6 +29,13 @@ standalone build does not prove Square Sandbox or host integration.
 - POST /square/disconnect — revoke the full merchant grant and clear credentials.
 - Dedicated POST webhook handler (raw bytes); handles oauth.authorization.revoked.
 - Server-only getAccessToken(organizationId, requiredScopes) for authorized jobs.
+- The starter's host (not the plugin) exposes getAccessToken to one other
+  server: POST /payload-api/square/access-token, closed unless
+  SQUARE_SERVICE_SECRET is set. Medusa's Square sync and point of sale call it
+  with a bearer secret, the organization, the merchant they expect and the
+  scopes of the Square call; the host answers 403 for an inactive grant,
+  another merchant or a missing scope. No browser or session can reach it,
+  and Medusa keeps a token in memory for at most five minutes.
 - Scheduled refreshDueConnections() for proactive token renewal and expired grant cleanup.
 
 The server plugin uses Better Auth's authoritative sensitive-session middleware.
