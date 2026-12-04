@@ -147,7 +147,7 @@ const SquareSyncPage = () => {
         ) : null}
         {counts ? (
           <Paragraph className="txt-medium-plus text-ui-fg-base">
-            {healthLine({ failedEvents: counts.failedEvents, failedUpdates: counts.failedUpdates, conflicts: counts.conflicts, attention })}
+            {healthLine({ failedEvents: counts.failedEvents, failedUpdates: counts.failedUpdates, conflicts: counts.conflicts, attention }, overview.capabilities)}
           </Paragraph>
         ) : null}
       </Section>

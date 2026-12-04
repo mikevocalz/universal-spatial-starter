@@ -8,7 +8,7 @@ import {
   TicketingRequestError,
   type TicketingClient,
 } from "../../../../../../packages/commerce/ticketing/client"
-import { sdk } from "../../lib/sdk"
+import { adminAuthHeaders, sdk } from "../../lib/sdk"
 import { createPosClient, loadPosLocations } from "../pos/pos-api"
 import type { WebPayments } from "../pos/web-payments"
 
@@ -17,7 +17,7 @@ export { TicketingRequestError }
 
 /** One client per page. Same base as lib/sdk.ts: VITE_BACKEND_URL, else the dashboard's own origin. */
 export function createClient(): TicketingClient {
-  return createTicketingClient({ baseUrl: import.meta.env.VITE_BACKEND_URL || "/", credentials: "include" })
+  return createTicketingClient({ baseUrl: import.meta.env.VITE_BACKEND_URL || "/", credentials: "include", headers: adminAuthHeaders })
 }
 
 /** A fresh idempotency key: 32 hex characters. */

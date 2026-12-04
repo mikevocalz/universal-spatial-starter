@@ -119,16 +119,27 @@ export const OVERVIEW = {
   processNow: "Process events now",
   processing: "Processing…",
   allClear: "Nothing needs attention. Square events are being applied as they arrive.",
+  notReceiving: "No failures, but Square events are not arriving: webhooks are off on this server.",
+  notSending: "No failures, but stock updates to Square are paused until Medusa has Square credentials.",
+  neither: "No failures, but sync is not running: webhooks are off and Medusa has no Square credentials yet.",
 } as const
 
 /** The one-line health summary at the top of the screen. */
-export function healthLine(counts: { failedEvents: number; failedUpdates: number; conflicts: number; attention: number }): string {
+export function healthLine(
+  counts: { failedEvents: number; failedUpdates: number; conflicts: number; attention: number },
+  capabilities: { webhook: boolean; square_api: boolean },
+): string {
   const parts: string[] = []
   if (counts.failedEvents) parts.push(plural(counts.failedEvents, "event failed", "events failed"))
   if (counts.failedUpdates) parts.push(plural(counts.failedUpdates, "update to Square failed", "updates to Square failed"))
   if (counts.conflicts) parts.push(plural(counts.conflicts, "conflict needs a decision", "conflicts need a decision"))
   if (counts.attention) parts.push(plural(counts.attention, "order needs a look", "orders need a look"))
-  if (!parts.length) return OVERVIEW.allClear
+  if (!parts.length) {
+    if (!capabilities.webhook && !capabilities.square_api) return OVERVIEW.neither
+    if (!capabilities.webhook) return OVERVIEW.notReceiving
+    if (!capabilities.square_api) return OVERVIEW.notSending
+    return OVERVIEW.allClear
+  }
   const last = parts.pop()
   return `${parts.length ? `${parts.join(", ")} and ${last}` : last}.`
 }

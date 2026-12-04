@@ -6,13 +6,14 @@
 // does for the contract.
 import { createSquarePosClient, SquarePosRequestError, type SquarePosClient } from "../../../../../../packages/commerce/square-pos/client"
 import { syncApi, type SyncLocation } from "../square/sync-api"
+import { adminAuthHeaders } from "../../lib/sdk"
 
 export type { SquarePosClient }
 export { SquarePosRequestError }
 
 /** One client per page. Same base as lib/sdk.ts: VITE_BACKEND_URL, else the dashboard's own origin. */
 export function createPosClient(): SquarePosClient {
-  return createSquarePosClient({ baseUrl: import.meta.env.VITE_BACKEND_URL || "/", credentials: "include" })
+  return createSquarePosClient({ baseUrl: import.meta.env.VITE_BACKEND_URL || "/", credentials: "include", headers: adminAuthHeaders })
 }
 
 /** A fresh idempotency key: 32 hex characters, inside the contract's 8 to 64 of [A-Za-z0-9_-]. */

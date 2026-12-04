@@ -338,7 +338,10 @@ const saleFields = (): Pick<
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** The events of the picker catalogue, or none. */
-export const catalogueEvents = (state: TicketingPageState): TicketingEvent[] => previousOf(state.catalogue)?.events ?? []
+// One shared empty list: a selector that returned a new [] on every call
+// would make useStore see a change each render and loop.
+const NO_EVENTS: TicketingEvent[] = []
+export const catalogueEvents = (state: TicketingPageState): TicketingEvent[] => previousOf(state.catalogue)?.events ?? NO_EVENTS
 
 export function findEventOfSession(events: readonly TicketingEvent[], sessionId: string): TicketingEvent | undefined {
   return events.find((event) => event.sessions.some((session) => session.id === sessionId))

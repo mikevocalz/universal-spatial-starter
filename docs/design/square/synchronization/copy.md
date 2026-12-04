@@ -14,6 +14,9 @@ Rules: sentence case; plain verbs; name things the way an operator does ("event 
 | Merchant | Square merchant |
 | Primary action | Process events now / Processing… |
 | Health line, all clear | Nothing needs attention. Square events are being applied as they arrive. |
+| Health line, webhooks off | No failures, but Square events are not arriving: webhooks are off on this server. |
+| Health line, no credentials | No failures, but stock updates to Square are paused until Medusa has Square credentials. |
+| Health line, both off | No failures, but sync is not running: webhooks are off and Medusa has no Square credentials yet. |
 | Health line, problems | "2 events failed, 1 update to Square failed and 3 conflicts need a decision." Parts appear only when non-zero, joined with commas and a final "and". |
 | Offline | You're offline. What you see is from your last connection, and actions are off until you reconnect. |
 | Sections | Overview, Catalog, Inventory, Orders, Customers, Failed jobs, Conflicts, Reconciliation, Audit, Settings |
