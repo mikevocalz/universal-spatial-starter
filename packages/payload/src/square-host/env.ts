@@ -8,6 +8,7 @@ export const SQUARE_AUTH_PATH = '/payload-api/auth/square';
 export const SQUARE_WEBHOOK_PATH = '/payload-api/square/webhook';
 export const SQUARE_REFRESH_PATH = '/payload-api/square/refresh-due';
 export const SQUARE_ACCESS_TOKEN_PATH = '/payload-api/square/access-token';
+export const SQUARE_DEVICE_TOKEN_PATH = '/payload-api/square/device-token';
 export const SQUARE_SETTINGS_PATH = '/account/square';
 export const SQUARE_HEALTH_PATH = '/payload-api/square/health';
 export const SQUARE_SCHEMA = 'square_private';
@@ -22,7 +23,7 @@ export type SquareHostConfig = {
   webhookURL: string;
   webhookKey: string;
   refreshSecret: string;
-  /** Bearer secret for the server-to-server access-token route; undefined keeps that route closed. */
+  /** Bearer secret for the server-to-server access-token and device-token routes; undefined keeps both closed. */
   serviceSecret: string | undefined;
 };
 

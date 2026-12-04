@@ -1,7 +1,7 @@
 import {
-  exchangeSquareCode, getSquareMerchant, inspectSquareToken, listSquareLocations, newSquareState,
+  exchangeSquareCode, getSquareMerchant, inspectSquareToken, listSquareLocations, mintShortLivedSquareToken, newSquareState,
   refreshSquareToken, resolveSquareScopes, revokeSquareMerchant, SquareProviderError,
-  squareAuthorizationURL, squareStateDigest, validateSquareConfig, type SquareOAuthConfig,
+  squareAuthorizationURL, squareDeviceScopes, squareStateDigest, validateSquareConfig, type SquareOAuthConfig,
 } from './oauth.ts';
 import type { SquareOrganizationHealth } from './public-types.ts';
 import type { MerchantActor, PendingGrant, SquareConnection, SquareConnectionStore, SquareStoreHealth } from './store.ts';
@@ -272,6 +272,27 @@ export function createSquareMerchantService(options: SquareServiceOptions) {
         expiresBefore: new Date(now.getTime() + REFRESH_BEFORE_EXPIRY_MS), overdueBefore: new Date(now.getTime() - RENEWAL_OVERDUE_MS) });
       return { status: counts.renewalOverdue > 0 || counts.expired > 0 ? 'attention' : 'ok', ...counts,
         lastRevocationReceivedAt: counts.lastRevocationReceivedAt?.toISOString() ?? null };
+    },
+    /** Server-only, like getAccessToken: a 24-hour token holding only the Mobile Payments SDK
+     * scopes, for one staff device. Refuses unless the stored grant already holds every one of
+     * them. Nothing is stored; the full-scope token and the refresh token stay here. */
+    async getDeviceToken(organizationId: string) {
+      const connection = await store.get(organizationId);
+      if (!connection?.token || connection.state !== 'active' || connection.expiresAt <= clock() ||
+        squareDeviceScopes.some((scope) => !connection.scopes.includes(scope))) {
+        throw new Error('Square connection or permission unavailable');
+      }
+      const minted = await mintShortLivedSquareToken(config, connection.token.refresh_token, squareDeviceScopes, request);
+      if (minted.merchant_id !== connection.merchantId) throw new Error('Square device token merchant mismatch');
+      // ObtainToken does not list scopes; the token status call does.
+      const inspected = await inspectSquareToken(config, minted, request);
+      const expiresAt = new Date(inspected.expires_at);
+      const now = clock();
+      if (inspected.scopes.length !== squareDeviceScopes.length || squareDeviceScopes.some((scope) => !inspected.scopes.includes(scope)) ||
+        expiresAt <= now || expiresAt.getTime() - now.getTime() > 25 * 60 * 60 * 1000) {
+        throw new Error('Square device token is not short-lived and scoped');
+      }
+      return { accessToken: minted.access_token, merchantId: connection.merchantId, expiresAt };
     },
     /** Run from a durable scheduler at least daily. Each organization is locked
      * during refresh, so concurrent workers re-check the due threshold. */

@@ -4029,6 +4029,38 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "terminal_refund_id": {
+          "name": "terminal_refund_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "device_id": {
+          "name": "device_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "reason": {
           "name": "reason",
           "type": "text",
@@ -4155,6 +4187,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_square_pos_refund_checkout_id\" ON \"square_pos_refund\" (\"checkout_id\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_square_pos_refund_binding_id_terminal_refund_id_unique",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_square_pos_refund_binding_id_terminal_refund_id_unique\" ON \"square_pos_refund\" (\"binding_id\", \"terminal_refund_id\") WHERE terminal_refund_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "square_pos_refund_pkey",

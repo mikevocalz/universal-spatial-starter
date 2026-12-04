@@ -566,6 +566,26 @@ medusaIntegrationTestRunner({
     describe("online checkout", () => {
       const storeHeaders = () => ({ headers: { "x-publishable-api-key": store.publishableKeys.web } })
 
+      it.each(["closed", "cancelled"])("shows no bookable tickets for a %s session", async (status) => {
+        const w = workshop()
+        const typeId = w.ticketTypes["Workshop place"]!.id
+        const route = `/store/ticketing/sessions/${w.sessionId}/availability`
+        await ticketing().updateTicketingSessions({ id: w.sessionId, capacity: 2 })
+        expect((await ok(api.get(route, storeHeaders()))).ticket_types).toContainEqual({ id: typeId, remaining_tickets: 2 })
+        await ticketing().updateTicketingSessions(status === "closed"
+          ? { id: w.sessionId, sales_close_at: new Date(Date.now() - 60_000) }
+          : { id: w.sessionId, status: "cancelled" })
+        expect((await ok(api.get(route, storeHeaders()))).ticket_types).toContainEqual({ id: typeId, remaining_tickets: 0 })
+        const staffView = await ok(api.get(`/admin/ticketing/sessions/${w.sessionId}/availability`, staff))
+        expect(staffView.ticket_types).toContainEqual({ id: typeId, remaining_people: 2, remaining_tickets: 2 })
+
+        const cart = (await ok(api.post("/store/carts", { region_id: store.regionId }, storeHeaders()))).cart
+        const hold = await refused(api.post("/store/ticketing/holds", {
+          cart_id: cart.id, session_id: w.sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }],
+        }, storeHeaders()))
+        expect(hold.data.code).toBe("sales_closed")
+      })
+
       it("adds box-office tickets only to a Square POS cart of the staff member's business", async () => {
         const w = workshop()
         const typeId = w.ticketTypes["Workshop place"]!.id
@@ -591,6 +611,11 @@ medusaIntegrationTestRunner({
         const w = workshop()
         await ticketing().updateTicketingSessions({ id: w.sessionId, capacity: 2 })
         const typeId = w.ticketTypes["Workshop place"]!.id
+        const checkAvailability = async (remaining: number) => {
+          const data = await ok(api.get(`/store/ticketing/sessions/${w.sessionId}/availability`, storeHeaders()))
+          expect(data.ticket_types).toContainEqual({ id: typeId, remaining_tickets: remaining })
+        }
+        await checkAvailability(2)
 
         const cart = (await api.post("/store/carts", { region_id: store.regionId, email: "online@atelier.test" }, storeHeaders())).data.cart
         // A ticket variant cannot be added without a hold.
@@ -605,8 +630,10 @@ medusaIntegrationTestRunner({
         ).data.hold
         expect(hold.channel).toBe("online")
         expect(hold.promoter_id).toBe(promoter.id)
+        await checkAvailability(1)
         // The box office sells the other place; the session is then full for both channels.
         await sell(w.sessionId, [{ ticket_type_id: typeId, quantity: 1 }])
+        await checkAvailability(0)
         expect((await refused(api.post("/admin/ticketing/holds", { session_id: w.sessionId, tickets: [{ ticket_type_id: typeId, quantity: 1 }] }, staff))).data.message).toMatch(/Not enough places/)
 
         const collection = (await api.post("/store/payment-collections", { cart_id: cart.id }, storeHeaders())).data.payment_collection

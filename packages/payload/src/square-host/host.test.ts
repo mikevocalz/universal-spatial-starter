@@ -63,3 +63,31 @@ test('the access-token route refuses other bearers, other methods and malformed 
     }
   });
 });
+
+test('the device-token route is closed without SQUARE_SERVICE_SECRET and refuses other bearers and bodies before any database work', async () => {
+  const deviceURL = 'https://square-host.test/payload-api/square/device-token';
+  const json = { 'content-type': 'application/json' };
+  const body = JSON.stringify({ organizationId: 'tenant-a', merchantId: 'merchant-token' });
+  for (const env of [fixture, { ...fixture, SQUARE_SERVICE_SECRET: SERVICE }]) {
+    const pool = new pg.Pool({ connectionString: 'postgresql://square_service:unused@127.0.0.1:1/unused', connectionTimeoutMillis: 200 });
+    const host = createSquareHost(readSquareHostEnv(env)!, pool);
+    const ask = (init: RequestInit) => host.handle(new Request(deviceURL, { method: 'POST', ...init }));
+    try {
+      if (!env.SQUARE_SERVICE_SECRET) {
+        const closed = await ask({ headers: { ...json, authorization: 'Bearer ' + SERVICE }, body });
+        assert.equal(closed.status, 404);
+        continue;
+      }
+      for (const authorization of ['', 'Bearer ' + fixture.SQUARE_REFRESH_SECRET, 'Bearer ' + SERVICE + 'x']) {
+        const refused = await ask({ headers: { ...json, authorization }, body });
+        assert.equal(refused.status, 401, authorization);
+        assert.equal(refused.headers.get('cache-control'), 'private, no-store, max-age=0');
+      }
+      for (const bad of ['{', JSON.stringify({ organizationId: 'tenant-a', merchantId: 'merchant-token', scopes: ['PAYMENTS_WRITE'] }), JSON.stringify({ organizationId: 'tenant-a' })]) {
+        assert.equal((await ask({ headers: { ...json, authorization: 'Bearer ' + SERVICE }, body: bad })).status, 400, bad);
+      }
+    } finally {
+      await host.close();
+    }
+  }
+});

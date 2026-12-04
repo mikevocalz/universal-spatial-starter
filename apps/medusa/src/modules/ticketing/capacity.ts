@@ -304,9 +304,13 @@ async function assertFits(trx: Sql, session: SessionRow, types: Map<string, Type
   }
 }
 
-function assertOnSale(session: SessionRow, now: Date): void {
+function isOnSale(session: Pick<SessionRow, "status" | "startsAt" | "salesCloseAt">, now: Date): boolean {
   const closes = session.salesCloseAt ?? session.startsAt
-  if (session.status !== "scheduled" || closes.getTime() <= now.getTime()) {
+  return session.status === "scheduled" && closes.getTime() > now.getTime()
+}
+
+function assertOnSale(session: SessionRow, now: Date): void {
+  if (!isOnSale(session, now)) {
     throw ticketingError(MedusaError.Types.NOT_ALLOWED, "sales_closed", "Sales for this session have closed.")
   }
 }
@@ -752,10 +756,24 @@ export async function applyRefund(
 export type Availability = { ticketTypeId: string; remainingPeople: number; remainingTickets: number }
 
 /** What is left per ticket type, for the box office screen and the storefront. */
-export async function availability(db: Sql, businessId: string, sessionId: string, now = new Date()): Promise<Availability[]> {
-  const session = await db.raw(`select capacity from ticketing_session where id = ? and business_id = ? and deleted_at is null`, [sessionId, businessId])
-  if (!session.rows[0]) throw notFound("This session")
-  const capacity = int(session.rows[0], "capacity")
+export async function availability(
+  db: Sql, businessId: string, sessionId: string, now = new Date(),
+  options: { sellableOnly?: boolean } = {},
+): Promise<Availability[]> {
+  const session = await db.raw(
+    `select capacity, status, starts_at, sales_close_at from ticketing_session
+      where id = ? and business_id = ? and deleted_at is null`,
+    [sessionId, businessId],
+  )
+  const sessionRow = session.rows[0]
+  if (!sessionRow) throw notFound("This session")
+  const capacity = int(sessionRow, "capacity")
+  // Box-office staff still need operational counts even after sales close.
+  const sellable = !options.sellableOnly || isOnSale({
+    status: text(sessionRow, "status"),
+    startsAt: date(sessionRow, "starts_at"),
+    salesCloseAt: nullableDate(sessionRow, "sales_close_at"),
+  }, now)
   const { rows } = await db.raw(
     `select t.id, t.section_id, t.admits, t.allotment, s.capacity as section_capacity
        from ticketing_ticket_type t join ticketing_section s on s.id = t.section_id
@@ -763,6 +781,7 @@ export async function availability(db: Sql, businessId: string, sessionId: strin
       order by t.created_at, t.id`,
     [sessionId, businessId],
   )
+  if (!sellable) return rows.map((row) => ({ ticketTypeId: text(row, "id"), remainingPeople: 0, remainingTickets: 0 }))
   const used = await usage(db, sessionId, now)
   return rows.map((row) => {
     const id = text(row, "id")

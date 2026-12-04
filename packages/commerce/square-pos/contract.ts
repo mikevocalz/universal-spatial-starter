@@ -342,6 +342,12 @@ export interface SquarePosRefundRequest {
   idempotency_key: string;
   /** Required when the refund goes back to a cash payment: the register paying it out. */
   register_id?: string;
+  /**
+   * Interac debit (Canada) only: the Square Terminal the buyer taps the card on
+   * (Terminal API CreateTerminalRefund). Allowed only for a Terminal checkout in
+   * CAD; the refund stays `pending` until the buyer completes it on the device.
+   */
+  device_id?: string;
 }
 
 export type SquarePosRefundStatus = 'pending' | 'completed' | 'rejected' | 'failed';
@@ -350,6 +356,8 @@ export interface SquarePosRefund {
   id: string;
   checkout_id: string;
   square_refund_id: string | null;
+  /** The Terminal refund, for an Interac refund taken on a Square Terminal. */
+  terminal_refund_id: string | null;
   square_payment_id: string;
   amount: MoneyMinor;
   status: SquarePosRefundStatus;
@@ -488,9 +496,64 @@ export interface SquarePosCashDrawerShiftListResponse {
 
 // ------------------------------------------------------------------ devices
 
+/**
+ * POST /admin/square-pos/devices/codes (needs `manage_staff`; Square permission
+ * DEVICE_CREDENTIAL_MANAGEMENT): a Terminal API pairing code for the location.
+ * `code` is what staff type on the Square Terminal; it is answered once and not stored.
+ */
+export interface SquarePosDeviceCodeCreateRequest {
+  square_location_id: string;
+  /** Shown in the Square Dashboard; 1 to 128 characters. */
+  name: string;
+  idempotency_key: string;
+}
+
+export interface SquarePosDeviceCode {
+  id: string;
+  name: string | null;
+  status: string | null;
+  device_id: string | null;
+  pair_by: string | null;
+}
+
+export interface SquarePosDeviceCodeCreateResponse {
+  device_code: SquarePosDeviceCode & { code: string };
+}
+
+/** GET /admin/square-pos/devices/codes?square_location_id=… (needs `manage_staff`): pairing codes and their status, without the codes. */
+export interface SquarePosDeviceCodeListResponse {
+  device_codes: SquarePosDeviceCode[];
+}
+
 /** GET /admin/square-pos/devices?square_location_id=… (Square Devices API: DEVICES_READ, and DEVICE_CREDENTIAL_MANAGEMENT for device codes). */
 export interface SquarePosDeviceListResponse {
   devices: { id: string; name: string | null; status: string | null; product_type: string | null }[];
+}
+
+/**
+ * POST /admin/square-pos/devices/mobile-credential: what a staff device's
+ * Square Mobile Payments SDK signs in with
+ * (https://developer.squareup.com/docs/mobile-payments-sdk/ios/configure-authorize).
+ * Needs the `cashier` or `manager` role at the location and an open register
+ * session there; a location of another organization answers 404, no open
+ * register 409 `register_closed`. Answered with `Cache-Control: no-store`.
+ */
+export interface SquarePosMobileCredentialRequest {
+  square_location_id: string;
+}
+
+/**
+ * A 24-hour OAuth access token holding only MERCHANT_PROFILE_READ,
+ * PAYMENTS_WRITE and PAYMENTS_WRITE_IN_PERSON (ObtainToken `short_lived` and
+ * `scopes`). Keep it in memory only: never in storage, the Keychain or logs.
+ * Sign the SDK out when the register closes, the staff member signs out or
+ * `expires_at` passes.
+ */
+export interface SquarePosMobileCredentialResponse {
+  access_token: string;
+  location_id: string;
+  /** ISO 8601. */
+  expires_at: string;
 }
 
 // ------------------------------------------------------------------ synchronization (admin)
