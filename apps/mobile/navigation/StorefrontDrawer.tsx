@@ -4,9 +4,9 @@ import { useColorScheme } from 'react-native';
 import { semantic } from '@acme/theme';
 import { H2, Text, View } from '@acme/ui/tw';
 import { featureFlags } from '@acme/app/navigation/registry';
-import { selectedEntryId, shellModel, storefrontMenuSections } from '@acme/app/navigation/shell-model';
+import { selectedEntryId, shellModel } from '@acme/app/navigation/shell-model';
 import { useShellStore } from '@acme/app/navigation/shell-store';
-import { useNativeShellSurfaces, useSelectStorefrontEntry } from '@acme/app/screens/shell/NativeShell';
+import { useSelectStorefrontEntry } from '@acme/app/screens/shell/NativeShell';
 
 const flags = featureFlags({ production: process.env.NODE_ENV === 'production' });
 
@@ -15,14 +15,13 @@ const flags = featureFlags({ production: process.env.NODE_ENV === 'production' }
  */
 export function StorefrontDrawer({ navigation }: DrawerContentComponentProps) {
   const select = useSelectStorefrontEntry();
-  const { placement } = useNativeShellSurfaces();
   const pathname = usePathname();
   const signedIn = useShellStore((s) => s.signedIn);
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   // Existing storefront session signal. Admin destinations must remain absent
   // until the separately tracked verified-role routing gate is implemented.
   const model = shellModel({ app: 'mobile', flags, session: signedIn ? { roles: [] } : null });
-  const sections = storefrontMenuSections(model, placement.kind === 'spatial-menu-rail');
+  const sections = model.drawer;
   const selected = selectedEntryId(pathname ?? '/', sections.flatMap((section) => section.entries));
 
   return (

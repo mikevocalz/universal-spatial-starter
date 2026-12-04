@@ -4,10 +4,8 @@ import type { ReactNode } from 'react';
 import { I18nManager } from 'react-native';
 import { useNavigation, useNavigationContainerRef, usePathname, useRouter, type Href } from 'expo-router';
 import { useDrawerStatus } from 'expo-router/drawer';
-import { useAdaptiveNavigationPlacement, useSafeInsets } from '@acme/ui';
-import { KitIconButton } from '@acme/ui/KitIconButton';
-import { Menu, X } from '@acme/ui/icons';
-import { navigationCopy } from '../../copy/navigation';
+import { useAdaptiveNavigationPlacement } from '@acme/ui';
+import { SpatialTabRail } from './SpatialTabRail';
 import { View } from '@acme/ui/tw';
 import { ConsentSlot } from '../consent/ConsentSlot';
 import { nativeNavigation } from '../../navigation/NativeNavigation';
@@ -71,8 +69,7 @@ export function NativeShell({ children }: { children: ReactNode }) {
 
   const Host = nativeNavigation?.Navigation;
   const select = useSelectStorefrontEntry();
-  const spatial = placement.kind === 'spatial-menu-rail';
-  const insets = useSafeInsets();
+  const spatial = placement.kind === 'spatial-tab-rail';
   const onSelect = (id: string) => {
     const entry = entries.find(candidate => candidate.id === id);
     if (entry) { drawer.closeDrawer(); select(entry); }
@@ -82,11 +79,14 @@ export function NativeShell({ children }: { children: ReactNode }) {
     <View style={{ direction: 'ltr' }} className="min-h-0 flex-1 flex-row bg-bg">
       <SessionEffects />
       {spatial ? (
-        <View style={{ width: 56 + insets.left, paddingLeft: insets.left + 6, paddingRight: 6, paddingTop: insets.top, paddingBottom: insets.bottom }} className="shrink-0 items-center justify-center border-r border-border bg-surface-raised">
-          <KitIconButton variant="ghost" aria-label={menuOpen ? navigationCopy.closeMenu : navigationCopy.openMenu}
-            icon={menuOpen ? <X size={22} className="text-text" /> : <Menu size={22} className="text-text" />}
-            onPress={() => drawer.toggleDrawer()} />
-        </View>
+        <SpatialTabRail
+          entries={NATIVE_SHELL_MODEL.tabs}
+          selectedId={selectedEntryId(pathname, NATIVE_SHELL_MODEL.tabs)}
+          badges={navigationBadges(NATIVE_SHELL_MODEL.tabs, { bagCount })}
+          onSelect={onSelect}
+          menuOpen={menuOpen}
+          onMenuPress={surfaces.menu === 'rail' ? () => drawer.toggleDrawer() : undefined}
+        />
       ) : null}
       <View style={{ direction: I18nManager.isRTL ? 'rtl' : 'ltr' }} className="min-h-0 min-w-0 flex-1">
         <View className="min-h-0 flex-1">{children}</View>
@@ -112,7 +112,7 @@ export function NativeShell({ children }: { children: ReactNode }) {
 }
 
 /** Shared destination selection preserves the existing tab stacks, including
- * when a headset exposes the five destinations through its menu. */
+ * when a headset exposes the five destinations directly in its left tab rail. */
 export function useSelectStorefrontEntry() {
   const pathname = usePathname() ?? '/';
   const router = useRouter();

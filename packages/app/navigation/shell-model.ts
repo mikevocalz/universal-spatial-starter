@@ -4,7 +4,6 @@
  * placement. The public website has a separate header and footer model.
  */
 import type { AdaptiveNavigationPlacement } from '@acme/ui/adaptive-navigation';
-import { navigationCopy } from '../copy/navigation.ts';
 import { NAV_SYMBOLS, isNavSymbolName } from './nav-symbols.ts';
 import type { NativeNavItem, NativeNavSection } from './native-nav.types.ts';
 import {
@@ -49,7 +48,7 @@ export interface ShellSurfaces {
 /**
  * Applies the placement to what this platform can host. Native shows a rail
  * only through a platform host (`hasNativeHost`); until one is installed it
- * keeps native tabs, except spatial mode's shared left menu rail. Expo Router's drawer remains
+ * keeps native tabs, except spatial mode's shared left tab rail. Expo Router's drawer remains
  * available even without a custom rail. The tab bar and the rail are never
  * both true.
  */
@@ -65,8 +64,8 @@ export function shellSurfaces({
   hasDrawerEntries: boolean;
 }): ShellSurfaces {
   if (platform === 'web') return { tabBar: false, rail: false, menu: hasDrawerEntries ? 'header' : null };
-  const spatial = placement.kind === 'spatial-menu-rail';
-  const canOpenDrawer = hasDrawerEntries || spatial;
+  const spatial = placement.kind === 'spatial-tab-rail';
+  const canOpenDrawer = hasDrawerEntries;
   const rail = placement.rail && (hasNativeHost || spatial);
   return {
     tabBar: !rail,
@@ -128,16 +127,4 @@ export function navigationBadges(
     if (typeof count === 'number' && Number.isFinite(count) && count >= 1) badges[id] = Math.floor(count);
   }
   return badges;
-}
-
-/** Spatial has no visible primary tab/rail destinations: expose those through
- * the same Expo Router menu, without duplicating any secondary destination.
- */
-export function storefrontMenuSections(model: ShellModel, spatial: boolean): readonly { id: string; label: string; entries: readonly NavEntry[] }[] {
-  if (!spatial) return model.drawer;
-  const primaryIds = new Set(model.tabs.map(entry => entry.id));
-  return [
-    { id: 'primary', label: navigationCopy.primaryNav, entries: model.tabs },
-    ...model.drawer.map(section => ({ ...section, entries: section.entries.filter(entry => !primaryIds.has(entry.id)) })).filter(section => section.entries.length > 0),
-  ];
 }

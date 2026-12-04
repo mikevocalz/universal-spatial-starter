@@ -5,7 +5,7 @@ import { windowSizeClassForWidth } from '../../ui/adaptive-panes/constants.ts';
 import { NAV_SYMBOLS } from './nav-symbols.ts';
 import { RAIL_SPACING } from './native-nav.types.ts';
 import { NAV_REGISTRY, featureFlags, type NavContext, type NavEntry } from './registry.ts';
-import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces, storefrontMenuSections, type ShellPlatform } from './shell-model.ts';
+import { nativeNavModel, selectedEntryId, shellModel, shellSurfaces, type ShellPlatform } from './shell-model.ts';
 
 const dev: NavContext = { app: 'mobile', flags: featureFlags({ production: false }), session: null };
 const ids = (entries: readonly { id: string }[]) => entries.map((entry) => entry.id);
@@ -99,14 +99,14 @@ test('surfaces per fixture, with the platform hosts installed', () => {
 
 test('without a native rail host, native keeps tabs and the Expo drawer header trigger', () => {
   for (const [name, platform, placement] of FIXTURES.filter(([, platform]) => platform === 'native')) {
-    const spatial = placement.kind === 'spatial-menu-rail';
+    const spatial = placement.kind === 'spatial-tab-rail';
     assert.deepEqual(shellSurfaces({ placement, platform, hasNativeHost: false, hasDrawerEntries: true }), { tabBar: !spatial, rail: spatial, menu: spatial ? 'rail' : 'header' }, name);
   }
 });
 
 test('with nothing in the drawer there is no menu button', () => {
   for (const [name, platform, placement] of FIXTURES) {
-    assert.equal(shellSurfaces({ placement, platform, hasNativeHost: true, hasDrawerEntries: false }).menu, platform === 'native' && placement.kind === 'spatial-menu-rail' ? 'rail' : null, name);
+    assert.equal(shellSurfaces({ placement, platform, hasNativeHost: true, hasDrawerEntries: false }).menu, null, name);
   }
 });
 
@@ -132,14 +132,13 @@ test('rail spacing is the navigation spec', () => {
   assert.deepEqual(RAIL_SPACING, { top: 20, menuBottom: 20, primaryGroupGap: 40 });
 });
 
-test('spatial menu includes all five primary destinations once, preserving authorized secondary sections', () => {
+test('spatial rail exposes the same primary tabs, not duplicate drawer destinations', () => {
   for (const session of [null, { roles: ['customer'] as const }]) {
     const model = shellModel({ ...dev, session });
-    assert.deepEqual(storefrontMenuSections(model, false), model.drawer);
-    const sections = storefrontMenuSections(model, true);
-    assert.deepEqual(ids(sections[0]!.entries), PRIMARY);
-    assert.deepEqual(sections.slice(1), model.drawer);
-    const destinations = sections.flatMap(section => ids(section.entries));
-    assert.equal(new Set(destinations).size, destinations.length);
+    assert.deepEqual(ids(model.rail), PRIMARY);
+    assert.deepEqual(ids(model.rail), ids(model.tabs));
+    const secondary = model.drawer.flatMap(section => ids(section.entries));
+    assert.ok(secondary.every(id => !PRIMARY.includes(id)));
+    assert.deepEqual(nativeNavModel(model).items.map(item => item.id), PRIMARY);
   }
 });

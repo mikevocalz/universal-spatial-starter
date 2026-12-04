@@ -180,12 +180,12 @@ the live hook `useAdaptiveNavigationPlacement()` decide where primary navigation
 goes:
 
 - Ordinary native phones use bottom tabs, including landscape.
-- Every native foldable (including the closed cover and tabletop) and tablet uses a physical RIGHT rail, including RTL. Spatial headsets use a compact physical LEFT menu rail, opening Expo Router's menu with primary and authorized secondary destinations. Window width must not reclassify known hardware as a phone.
+- Every native foldable (including the closed cover and tabletop) and tablet uses a physical RIGHT rail, including RTL. Spatial headsets use a compact physical LEFT tab rail with direct selection of the same primary tabs. A separate Menu control opens Expo Router's drawer for secondary destinations only. Window width must not reclassify known hardware as a phone.
 - The Android module exposes stable hinge/supported-posture capability; iOS includes inactive division regions. Once a fold is observed the hook retains that device identity.
 - Duo's right hardware column supplies the rail width. Consume that inset once, and vertically center the navigation group.
 - On app-owned foldable and tablet rails Menu sits at the foot, below the scrolling destinations. Ordinary phones retain their header menu. Headsets have no duplicate header menu or bottom tabs. The planned system-owned iPhone Duo transition is not enabled; see [ADR 0018](../../../docs/adr/0018-atelier-native-spatial-navigation.md).
 - Web follows window width, since a browser reports no device family. Below the expanded class (840 px, the theme's `expanded` breakpoint) it shows bottom tabs and a header menu button; from there, a right rail with the menu button at its foot. Browser window segments do not activate the native rail policy.
-- The shell lives in `packages/app/screens/shell/`: `WebShell.tsx` draws the web header, tabs, rail and drawer, and `NativeShell.tsx` places the hardware rail or compact spatial menu rail beside the stack; Expo Router owns the drawer. Both read `packages/app/navigation/shell-model.ts`.
+- The shell lives in `packages/app/screens/shell/`: `WebShell.tsx` draws the web header, tabs, rail and drawer, and `NativeShell.tsx` places the hardware rail or compact spatial tab rail beside the stack; Expo Router owns the drawer. Both read `packages/app/navigation/shell-model.ts`.
 - The starter's Native Workspace measures its available content: 40/60 columns at 600dp and above, a 30% right inspector overlay, one full-width pane below that. Inspector visibility never changes column geometry. This is a screen recipe, not a forced policy for every adaptive-pane consumer.
 
 ## Back behaviour (Android)
