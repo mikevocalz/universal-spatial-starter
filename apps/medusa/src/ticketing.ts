@@ -16,11 +16,8 @@ import { squareSyncDb } from "./square-sync"
 import { int, text, type SqlDatabase } from "./modules/ticketing/sql"
 
 /**
- * Container key the box office's Square payments are registered under. The
- * Square POS lane's payment service (merchant OAuth token from the Square
- * binding, the same verify step as POS checkouts) registers here once it is
- * on main; the tests register a stand-in and the Sandbox acceptance suite a
- * Sandbox seller. Nothing registered: card sales are refused.
+ * Container key for a BoxOfficePayments stand-in. Tests register one here;
+ * otherwise the box office uses squareBoxOfficePayments (src/square-box-office.ts).
  */
 export const BOX_OFFICE_PAYMENTS = "ticketingBoxOfficePayments"
 

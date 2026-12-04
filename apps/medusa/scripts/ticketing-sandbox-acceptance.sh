@@ -4,8 +4,8 @@
 # Sandbox seller credentials from the macOS Keychain, service square-sandbox.
 # The values go into this process's environment only; nothing is printed or
 # written to disk. The app itself never reads a Square token from the
-# environment: the suite registers this Sandbox seller where the Square POS
-# lane's payment service (merchant binding) will be registered. Needs a Postgres server for the throwaway test database:
+# environment: the suite registers a Square client with this token, writes
+# the Square binding rows, and sells through squareBoxOfficePayments. Needs a Postgres server for the throwaway test database:
 # set DB_HOST, DB_PORT, DB_USERNAME and DB_PASSWORD as for `pnpm test`.
 set -euo pipefail
 cd "$(dirname "$0")/.."

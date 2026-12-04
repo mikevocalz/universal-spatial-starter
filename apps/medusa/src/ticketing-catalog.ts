@@ -4,7 +4,7 @@
 // row of another business; another business's id is not found.
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
-import { createProductsWorkflow, createProductVariantsWorkflow, updateProductOptionsWorkflow, updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows"
+import { createProductsWorkflow, createProductVariantsWorkflow, setProductProductOptionsWorkflow, updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows"
 
 import type {
   TicketingAddOnKind,
@@ -512,9 +512,12 @@ export async function createTicketType(
   const product = await container.resolve(Modules.PRODUCT).retrieveProduct(productId, { relations: ["options", "options.values"] })
   const option = (product.options ?? []).find((o) => o.title === TICKET_OPTION)
   if (!option) throw new Error(`Event product ${productId} has no ${TICKET_OPTION} option`)
-  const values = (option.values ?? []).map((v) => v.value)
-  if (!values.includes(value)) {
-    await updateProductOptionsWorkflow(container).run({ input: { selector: { id: option.id }, update: { values: [...values, value] } } })
+  // Medusa 2.23 keeps a per-product subset of an option's values, so the new
+  // value is created and linked to this product in one step.
+  if (!(option.values ?? []).some((v) => v.value === value)) {
+    await setProductProductOptionsWorkflow(container).run({
+      input: { product_id: productId, update: [{ product_option_id: option.id, add: [{ value }] }] },
+    })
   }
   const { result } = await createProductVariantsWorkflow(container).run({
     input: {

@@ -22,7 +22,7 @@ Two choices differ from the example:
 
 ## Sale flows
 
-**Box office through a Square POS cart.** Staff add tickets to a Square POS cart with `POST /admin/ticketing/holds { cart_id, ... }`; the POS checkout (`POST /admin/square-pos/checkouts`, Square POS work) takes split tenders through the merchant's Square binding and completes the cart, and the same hook and subscriber as online sell the tickets.
+**Box office through a Square POS cart.** Staff add tickets to a Square POS cart with `POST /admin/ticketing/holds { cart_id, ... }`. The cart must have been created through `POST /admin/square-pos/carts` by the same organization; any other cart answers 404. The POS checkout (`POST /admin/square-pos/checkouts`, Square POS work) takes split tenders through the merchant's Square binding and completes the cart, and the same hook and subscriber as online sell the tickets.
 
 **Box office, tickets only.** Staff hold tickets (and add-ons) for the buyer, take the card with Square's Web Payments SDK, Mobile Payments SDK or a Terminal checkout, and send the resulting `source_id`:
 
@@ -60,7 +60,7 @@ A QR payload is `ATQ1.<key id>.<claims>.<signature>`, HMAC-SHA256 over the claim
 
 ## Businesses and staff
 
-Every ticketing row carries `business_id`, the Payload organization id the Square binding uses. A staff member's business is `business_id` in their Medusa user's metadata (`staffBusinessId` in `apps/medusa/src/ticketing.ts`); staff without one get 403 `business_not_assigned` on every ticketing route. The Square POS staff roles are meant to replace this lookup; until their table is on main, metadata is the only per-user business record Medusa has. Each route filters by the staff member's business and answers another business's records with 404. In the database, composite foreign keys `(parent_id, business_id)` refuse a row whose business differs from its parent's.
+Every ticketing row carries `business_id`, the Payload organization id the Square binding uses. A staff member's business is the organization of their Square point-of-sale role (`square_pos_staff`, read by `posStaffOrganization` in `apps/medusa/src/square-box-office.ts`), the same row the POS routes check. Staff with no role, or roles in several organizations, get 403 `business_not_assigned` on every ticketing route. Each route filters by the staff member's business and answers another business's records with 404. In the database, composite foreign keys `(parent_id, business_id)` refuse a row whose business differs from its parent's.
 
 ## Reports
 
@@ -81,7 +81,9 @@ The ATELIER Showroom Exhibition Hall, with a 120-person gallery floor and 30 num
 
 ## Square
 
-Card payments on the tickets-only path go through the `BoxOfficePayments` interface (`square-payments.ts`): locationId, charge, retrieve and refund. The app resolves it from the container key `ticketingBoxOfficePayments` (`BOX_OFFICE_PAYMENTS` in `src/ticketing.ts`); the Square POS work provides the implementation over the merchant's binding and token. With nothing provided, card sales answer `square_not_connected`. The app never reads a Square token from the environment. `createSquareSandboxPayments` (CreatePayment, GetPayment, RefundPayment, Sandbox host only) is used by the Sandbox acceptance suite, which reads a Sandbox seller from the Keychain.
+Card payments on the tickets-only path go through the `BoxOfficePayments` interface (`square-payments.ts`): locationId, charge, retrieve and refund. The app uses `squareBoxOfficePayments` (`src/square-box-office.ts`): the business's active Square binding, its first mapped location, and the POS's Square client, which gets the merchant's OAuth token from Payload's Square host. Without a Square client, card sales answer `square_not_connected`. The app never reads a Square token from the environment. Tests register a stand-in under `ticketingBoxOfficePayments` (`BOX_OFFICE_PAYMENTS`).
+
+A sale of comps only (total 0) takes no payment: the hold is confirmed and the order created without a payment collection.
 
 ## Tests
 
@@ -89,12 +91,11 @@ Card payments on the tickets-only path go through the `BoxOfficePayments` interf
 | --- | --- | --- |
 | `pnpm --filter medusa test` without `DB_HOST` | QR signing and key rotation, payment matching, the Square client with a stand-in fetch | mocked |
 | `DB_HOST=... pnpm --filter medusa test` | `integration-tests/http/ticketing.spec.ts`: 20 holds racing for the last place and for one seat, hold expiry and the sweep, no ticket on a declined or unverified payment, one order per paid hold under repeated and concurrent checkout, crash recovery, refunds per policy, admission reuse and forgery, upgrades, cross-business denial at the API and in the database, reports, the online checkout and its compensation | real Postgres, Square mocked |
-| `DB_HOST=... apps/medusa/scripts/ticketing-sandbox-acceptance.sh` | `integration-tests/sandbox/ticketing-square.spec.ts`: a Sandbox card charged, read back from Square and refunded; a declined Sandbox card issues nothing | Square Sandbox |
+| `DB_HOST=... apps/medusa/scripts/ticketing-sandbox-acceptance.sh` | `integration-tests/sandbox/ticketing-square.spec.ts`, through `squareBoxOfficePayments` with the Keychain Sandbox token registered as the Square client: a Sandbox card charged, read back from Square and refunded; a declined Sandbox card issues nothing | Square Sandbox |
 
 ## Not built
 
 - Admin and register screens (Events & Ticketing, the box-office register, the door scanner): the Square POS admin UI work, against the contract.
-- The Square payments implementation over the merchant binding, and the POS staff role table: the Square POS work.
 - The delivery sender (transactional messaging).
 
 [Back to the docs index](README.md)
