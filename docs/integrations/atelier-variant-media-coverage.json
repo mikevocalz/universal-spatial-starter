@@ -1,0 +1,843 @@
+{
+  "version": 1,
+  "totalFurniture": 119,
+  "generatedFurniture": 10,
+  "missingFurniture": 109,
+  "generatedSamples": 10,
+  "source": "packages/assets/seed/products.json",
+  "rows": [
+    {
+      "handle": "arc-sofa",
+      "material": "ivory-boucle",
+      "sku": "arc-sofa-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/arc-sofa-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "arc-sofa",
+      "material": "oatmeal-linen",
+      "sku": "arc-sofa-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/arc-sofa-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "arc-sofa",
+      "material": "sage-wool",
+      "sku": "arc-sofa-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/arc-sofa-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "arc-sofa",
+      "material": "charcoal-felt",
+      "sku": "arc-sofa-charcoal-felt",
+      "sourcePhoto": "packages/assets/seed/media/products/arc-sofa-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "arc-sofa",
+      "material": "terracotta-velvet",
+      "sku": "arc-sofa-terracotta-velvet",
+      "sourcePhoto": "packages/assets/seed/media/products/arc-sofa-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "form-lounge-chair",
+      "material": "cognac-leather",
+      "sku": "form-lounge-chair-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/form-lounge-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "form-lounge-chair",
+      "material": "espresso-leather",
+      "sku": "form-lounge-chair-espresso-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/form-lounge-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "form-lounge-chair",
+      "material": "ivory-boucle",
+      "sku": "form-lounge-chair-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/form-lounge-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "solace-swivel-chair",
+      "material": "ivory-boucle",
+      "sku": "solace-swivel-chair-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "solace-swivel-chair",
+      "material": "oatmeal-linen",
+      "sku": "solace-swivel-chair-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "solace-swivel-chair",
+      "material": "sage-wool",
+      "sku": "solace-swivel-chair-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "solace-swivel-chair",
+      "material": "terracotta-velvet",
+      "sku": "solace-swivel-chair-terracotta-velvet",
+      "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "terra-dining-table",
+      "material": "travertine",
+      "sku": "terra-dining-table-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/terra-dining-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "terra-dining-table",
+      "material": "walnut",
+      "sku": "terra-dining-table-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/terra-dining-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "terra-dining-table",
+      "material": "natural-oak",
+      "sku": "terra-dining-table-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/terra-dining-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "drift-daybed",
+      "material": "cognac-leather",
+      "sku": "drift-daybed-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/drift-daybed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "drift-daybed",
+      "material": "espresso-leather",
+      "sku": "drift-daybed-espresso-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/drift-daybed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "drift-daybed",
+      "material": "oatmeal-linen",
+      "sku": "drift-daybed-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/drift-daybed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "halo-floor-lamp",
+      "material": "travertine",
+      "sku": "halo-floor-lamp-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/halo-floor-lamp-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "mesa-coffee-table",
+      "material": "travertine",
+      "sku": "mesa-coffee-table-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/mesa-coffee-table-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "mesa-coffee-table",
+      "material": "walnut",
+      "sku": "mesa-coffee-table-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/mesa-coffee-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "mesa-coffee-table",
+      "material": "natural-oak",
+      "sku": "mesa-coffee-table-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/mesa-coffee-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "quarry-side-table",
+      "material": "travertine",
+      "sku": "quarry-side-table-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/quarry-side-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "quarry-side-table",
+      "material": "walnut",
+      "sku": "quarry-side-table-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/quarry-side-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "dune-sofa",
+      "material": "oatmeal-linen",
+      "sku": "dune-sofa-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "dune-sofa",
+      "material": "ivory-boucle",
+      "sku": "dune-sofa-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "dune-sofa",
+      "material": "sage-wool",
+      "sku": "dune-sofa-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "dune-sofa",
+      "material": "charcoal-felt",
+      "sku": "dune-sofa-charcoal-felt",
+      "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "cove-loveseat",
+      "material": "sage-wool",
+      "sku": "cove-loveseat-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/cove-loveseat-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "cove-loveseat",
+      "material": "ivory-boucle",
+      "sku": "cove-loveseat-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/cove-loveseat-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "cove-loveseat",
+      "material": "terracotta-velvet",
+      "sku": "cove-loveseat-terracotta-velvet",
+      "sourcePhoto": "packages/assets/seed/media/products/cove-loveseat-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "harbor-sectional",
+      "material": "charcoal-felt",
+      "sku": "harbor-sectional-charcoal-felt",
+      "sourcePhoto": "packages/assets/seed/media/products/harbor-sectional-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "harbor-sectional",
+      "material": "oatmeal-linen",
+      "sku": "harbor-sectional-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/harbor-sectional-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "harbor-sectional",
+      "material": "ivory-boucle",
+      "sku": "harbor-sectional-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/harbor-sectional-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "ridge-armchair",
+      "material": "espresso-leather",
+      "sku": "ridge-armchair-espresso-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/ridge-armchair-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "ridge-armchair",
+      "material": "cognac-leather",
+      "sku": "ridge-armchair-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/ridge-armchair-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "ridge-armchair",
+      "material": "oatmeal-linen",
+      "sku": "ridge-armchair-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/ridge-armchair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "loom-ottoman",
+      "material": "terracotta-velvet",
+      "sku": "loom-ottoman-terracotta-velvet",
+      "sourcePhoto": "packages/assets/seed/media/products/loom-ottoman-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "loom-ottoman",
+      "material": "ivory-boucle",
+      "sku": "loom-ottoman-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/loom-ottoman-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "loom-ottoman",
+      "material": "sage-wool",
+      "sku": "loom-ottoman-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/loom-ottoman-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "pillar-console",
+      "material": "travertine",
+      "sku": "pillar-console-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/pillar-console-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "pillar-console",
+      "material": "walnut",
+      "sku": "pillar-console-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/pillar-console-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "strata-media-unit",
+      "material": "walnut",
+      "sku": "strata-media-unit-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/strata-media-unit-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "strata-media-unit",
+      "material": "natural-oak",
+      "sku": "strata-media-unit-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/strata-media-unit-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "reed-bookcase",
+      "material": "natural-oak",
+      "sku": "reed-bookcase-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/reed-bookcase-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "reed-bookcase",
+      "material": "walnut",
+      "sku": "reed-bookcase-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/reed-bookcase-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "tide-bench",
+      "material": "walnut",
+      "sku": "tide-bench-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/tide-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "tide-bench",
+      "material": "natural-oak",
+      "sku": "tide-bench-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/tide-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "tide-bench",
+      "material": "cognac-leather",
+      "sku": "tide-bench-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/tide-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "vale-accent-chair",
+      "material": "ivory-boucle",
+      "sku": "vale-accent-chair-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/vale-accent-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "vale-accent-chair",
+      "material": "sage-wool",
+      "sku": "vale-accent-chair-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/vale-accent-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "vale-accent-chair",
+      "material": "terracotta-velvet",
+      "sku": "vale-accent-chair-terracotta-velvet",
+      "sourcePhoto": "packages/assets/seed/media/products/vale-accent-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "canto-dining-chair",
+      "material": "ivory-boucle",
+      "sku": "canto-dining-chair-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/canto-dining-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "canto-dining-chair",
+      "material": "oatmeal-linen",
+      "sku": "canto-dining-chair-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/canto-dining-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "canto-dining-chair",
+      "material": "cognac-leather",
+      "sku": "canto-dining-chair-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/canto-dining-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "keel-dining-bench",
+      "material": "natural-oak",
+      "sku": "keel-dining-bench-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/keel-dining-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "keel-dining-bench",
+      "material": "walnut",
+      "sku": "keel-dining-bench-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/keel-dining-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "keel-dining-bench",
+      "material": "oatmeal-linen",
+      "sku": "keel-dining-bench-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/keel-dining-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "nave-sideboard",
+      "material": "natural-oak",
+      "sku": "nave-sideboard-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/nave-sideboard-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "nave-sideboard",
+      "material": "walnut",
+      "sku": "nave-sideboard-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/nave-sideboard-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "grove-round-table",
+      "material": "natural-oak",
+      "sku": "grove-round-table-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/grove-round-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "grove-round-table",
+      "material": "walnut",
+      "sku": "grove-round-table-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/grove-round-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "brim-bar-stool",
+      "material": "cognac-leather",
+      "sku": "brim-bar-stool-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/brim-bar-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "brim-bar-stool",
+      "material": "espresso-leather",
+      "sku": "brim-bar-stool-espresso-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/brim-bar-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "brim-bar-stool",
+      "material": "ivory-boucle",
+      "sku": "brim-bar-stool-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/brim-bar-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "sill-counter-stool",
+      "material": "natural-oak",
+      "sku": "sill-counter-stool-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/sill-counter-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "sill-counter-stool",
+      "material": "walnut",
+      "sku": "sill-counter-stool-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/sill-counter-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "arbor-extending-table",
+      "material": "walnut",
+      "sku": "arbor-extending-table-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/arbor-extending-table-lifestyle.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "arbor-extending-table",
+      "material": "natural-oak",
+      "sku": "arbor-extending-table-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/arbor-extending-table-lifestyle.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "hearth-bed",
+      "material": "walnut",
+      "sku": "hearth-bed-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/hearth-bed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "hearth-bed",
+      "material": "natural-oak",
+      "sku": "hearth-bed-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/hearth-bed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "lune-upholstered-bed",
+      "material": "ivory-boucle",
+      "sku": "lune-upholstered-bed-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/lune-upholstered-bed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "lune-upholstered-bed",
+      "material": "oatmeal-linen",
+      "sku": "lune-upholstered-bed-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/lune-upholstered-bed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "lune-upholstered-bed",
+      "material": "sage-wool",
+      "sku": "lune-upholstered-bed-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/lune-upholstered-bed-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "cairn-nightstand",
+      "material": "travertine",
+      "sku": "cairn-nightstand-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/cairn-nightstand-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "cairn-nightstand",
+      "material": "walnut",
+      "sku": "cairn-nightstand-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/cairn-nightstand-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "cairn-nightstand",
+      "material": "natural-oak",
+      "sku": "cairn-nightstand-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/cairn-nightstand-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "weft-dresser",
+      "material": "natural-oak",
+      "sku": "weft-dresser-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/weft-dresser-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "weft-dresser",
+      "material": "walnut",
+      "sku": "weft-dresser-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/weft-dresser-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "sable-wardrobe",
+      "material": "walnut",
+      "sku": "sable-wardrobe-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/sable-wardrobe-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "sable-wardrobe",
+      "material": "natural-oak",
+      "sku": "sable-wardrobe-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/sable-wardrobe-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "bower-bedroom-bench",
+      "material": "oatmeal-linen",
+      "sku": "bower-bedroom-bench-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/bower-bedroom-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "bower-bedroom-bench",
+      "material": "ivory-boucle",
+      "sku": "bower-bedroom-bench-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/bower-bedroom-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "bower-bedroom-bench",
+      "material": "sage-wool",
+      "sku": "bower-bedroom-bench-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/bower-bedroom-bench-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "fathom-tallboy",
+      "material": "walnut",
+      "sku": "fathom-tallboy-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/fathom-tallboy-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "fathom-tallboy",
+      "material": "natural-oak",
+      "sku": "fathom-tallboy-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/fathom-tallboy-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "slate-desk",
+      "material": "walnut",
+      "sku": "slate-desk-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/slate-desk-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "slate-desk",
+      "material": "natural-oak",
+      "sku": "slate-desk-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/slate-desk-packshot.jpg",
+      "state": "generated-preview"
+    },
+    {
+      "handle": "linea-writing-desk",
+      "material": "natural-oak",
+      "sku": "linea-writing-desk-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/linea-writing-desk-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "linea-writing-desk",
+      "material": "walnut",
+      "sku": "linea-writing-desk-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/linea-writing-desk-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "linea-writing-desk",
+      "material": "cognac-leather",
+      "sku": "linea-writing-desk-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/linea-writing-desk-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "atlas-task-chair",
+      "material": "cognac-leather",
+      "sku": "atlas-task-chair-cognac-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/atlas-task-chair-lifestyle.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "atlas-task-chair",
+      "material": "espresso-leather",
+      "sku": "atlas-task-chair-espresso-leather",
+      "sourcePhoto": "packages/assets/seed/media/products/atlas-task-chair-lifestyle.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "atlas-task-chair",
+      "material": "charcoal-felt",
+      "sku": "atlas-task-chair-charcoal-felt",
+      "sourcePhoto": "packages/assets/seed/media/products/atlas-task-chair-lifestyle.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "ledger-shelving",
+      "material": "natural-oak",
+      "sku": "ledger-shelving-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/ledger-shelving-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "ledger-shelving",
+      "material": "walnut",
+      "sku": "ledger-shelving-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/ledger-shelving-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "folio-cabinet",
+      "material": "walnut",
+      "sku": "folio-cabinet-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/folio-cabinet-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "folio-cabinet",
+      "material": "natural-oak",
+      "sku": "folio-cabinet-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/folio-cabinet-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "perch-stool",
+      "material": "sage-wool",
+      "sku": "perch-stool-sage-wool",
+      "sourcePhoto": "packages/assets/seed/media/products/perch-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "perch-stool",
+      "material": "terracotta-velvet",
+      "sku": "perch-stool-terracotta-velvet",
+      "sourcePhoto": "packages/assets/seed/media/products/perch-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "perch-stool",
+      "material": "ivory-boucle",
+      "sku": "perch-stool-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/perch-stool-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "ember-table-lamp",
+      "material": "travertine",
+      "sku": "ember-table-lamp-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/ember-table-lamp-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "ember-table-lamp",
+      "material": "walnut",
+      "sku": "ember-table-lamp-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/ember-table-lamp-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "orb-pendant",
+      "material": "ivory-boucle",
+      "sku": "orb-pendant-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/orb-pendant-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "kiln-wall-sconce",
+      "material": "travertine",
+      "sku": "kiln-wall-sconce-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/kiln-wall-sconce-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "beacon-floor-lamp",
+      "material": "walnut",
+      "sku": "beacon-floor-lamp-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/beacon-floor-lamp-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "beacon-floor-lamp",
+      "material": "natural-oak",
+      "sku": "beacon-floor-lamp-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/beacon-floor-lamp-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "lantern-portable-lamp",
+      "material": "walnut",
+      "sku": "lantern-portable-lamp-walnut",
+      "sourcePhoto": "packages/assets/seed/media/products/lantern-portable-lamp-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "lantern-portable-lamp",
+      "material": "natural-oak",
+      "sku": "lantern-portable-lamp-natural-oak",
+      "sourcePhoto": "packages/assets/seed/media/products/lantern-portable-lamp-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "trio-chandelier",
+      "material": "ivory-boucle",
+      "sku": "trio-chandelier-ivory-boucle",
+      "sourcePhoto": "packages/assets/seed/media/products/trio-chandelier-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "atoll-outdoor-sofa",
+      "material": "oatmeal-linen",
+      "sku": "atoll-outdoor-sofa-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/atoll-outdoor-sofa-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "atoll-outdoor-sofa",
+      "material": "charcoal-felt",
+      "sku": "atoll-outdoor-sofa-charcoal-felt",
+      "sourcePhoto": "packages/assets/seed/media/products/atoll-outdoor-sofa-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "shore-lounge-chair",
+      "material": "oatmeal-linen",
+      "sku": "shore-lounge-chair-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/shore-lounge-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "shore-lounge-chair",
+      "material": "charcoal-felt",
+      "sku": "shore-lounge-chair-charcoal-felt",
+      "sourcePhoto": "packages/assets/seed/media/products/shore-lounge-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "terrace-dining-table",
+      "material": "travertine",
+      "sku": "terrace-dining-table-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/terrace-dining-table-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "pier-outdoor-chair",
+      "material": "oatmeal-linen",
+      "sku": "pier-outdoor-chair-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/pier-outdoor-chair-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "sol-sun-lounger",
+      "material": "oatmeal-linen",
+      "sku": "sol-sun-lounger-oatmeal-linen",
+      "sourcePhoto": "packages/assets/seed/media/products/sol-sun-lounger-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "sol-sun-lounger",
+      "material": "charcoal-felt",
+      "sku": "sol-sun-lounger-charcoal-felt",
+      "sourcePhoto": "packages/assets/seed/media/products/sol-sun-lounger-packshot.jpg",
+      "state": "missing"
+    },
+    {
+      "handle": "basalt-fire-table",
+      "material": "travertine",
+      "sku": "basalt-fire-table-travertine",
+      "sourcePhoto": "packages/assets/seed/media/products/basalt-fire-table-packshot.jpg",
+      "state": "missing"
+    }
+  ]
+}

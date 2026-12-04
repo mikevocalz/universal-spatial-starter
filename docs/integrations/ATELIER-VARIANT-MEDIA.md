@@ -1,0 +1,58 @@
+# ATELIER variant media
+
+The approved Square demo catalog contains 51 items and 129 variants (50 furniture products / 119 variants plus 10 material sample variations). A seller-side readback on 2026-12-04 matched all SKUs/prices/categories, with no inventory quantity changes. No image upload was performed by that catalog import.
+
+## Generated image pack
+
+The first image batch consists of 10 material-sample photographs and 10 furniture variant previews (Arc: five; Ridge: two; Mesa: one; Slate: two). See `atelier-generated-media-manifest.json` for SHA-256 hashes, file paths and SKUs. The 20 JPEGs are in the separately supplied `atelier-variant-media.zip`, not Git objects. Extract that archive to a private working directory. No placeholder files or invented CDN URLs are used. The 109 remaining furniture photos are explicitly listed in `atelier-variant-media-coverage.json`; each row points to the original starter packshot or lifestyle photo, when available. All generated previews need visual review against those originals (including matching shape, cushion count, hardware and dimensions) before going live. Do not treat generated swatches with a background/edge as seamless 3D texture tiles.
+
+## Storefront behavior
+
+Payload already has `products.gallery[].materialKey`. Product detail now retains the tag. Both web and native display the selected material's photos first and then shared editorial imagery. Another variant's tagged photos are never used as a fallback. The UI resets gallery/lightbox selection when the SKU changes and distinguishes a matching photo from shared photography. Medusa's scoped variant images are used where appropriate. No raw HTML, new state library, changes to checkout or hardcoded furniture palette in the component.
+
+## Verify and import
+
+All commands are operator-run. Default is dry-run; use `--apply --reviewed` only after reviewing the generated previews and selecting the correct merchant/deployment. Pause catalog editing during the apply because gallery/product image arrays are read-modify-write. Do not run against another business's catalog.
+
+```sh
+node tooling/variant-media/check.mjs /path/to/extracted/manifest.json
+node --test tooling/variant-media/manifest.test.mjs
+pnpm --filter @acme/app test
+```
+
+For Payload/Bunny, use the existing deployment credentials (do not paste them into chat or commit them), set BUSINESS_SLUG=atelier explicitly, and run from `packages/payload`:
+
+```sh
+node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/variant-media-cli.mjs /path/to/extracted/manifest.json
+# Only after reviewing the images and checking the target:
+node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/variant-media-cli.mjs /path/to/extracted/manifest.json --apply --reviewed
+```
+
+It uses the existing Payload media collection and Bunny hooks; uploads content-addressed JPEGs, verifies Bunny delivery, adds gallery rows without replacing other photography, and writes a local CDN manifest. Drafts remain drafts; a Medusa-only sample product can receive its photo via the Medusa linker instead. It does not change Materials.swatch, which is also used for spatial material retexturing.
+
+For Medusa, use the native admin token in MEDUSA_MEDIA_ADMIN_TOKEN, MEDUSA_MEDIA_BASE_URL and MEDUSA_MEDIA_CDN_ORIGIN, from the correct ATELIER deployment. Run:
+
+```sh
+node tooling/variant-media/link-medusa.mjs /path/to/extracted/cdn-manifest.json
+node tooling/variant-media/link-medusa.mjs /path/to/extracted/cdn-manifest.json --apply --reviewed
+```
+
+The linker validates SKUs and CDN origin, preserves existing images/IDs, adds new images to the parent product, then links each image to the Medusa variant through its native image association endpoint. It reads back the association. No price, stock or variant-list mutations.
+
+For Square use the connected merchant's scoped token (ITEMS_READ, ITEMS_WRITE, MERCHANT_PROFILE_READ), SQUARE_MEDIA_ENVIRONMENT (sandbox or production), SQUARE_MEDIA_MERCHANT_ID, SQUARE_MEDIA_LOCATION_ID and SQUARE_MEDIA_ACCESS_TOKEN. This is a standalone operator-only utility, not a bypass of the app's Sandbox-only token broker; production usage needs explicit merchant review. Run:
+
+```sh
+node tooling/variant-media/publish-square.mjs /path/to/extracted/manifest.json
+node tooling/variant-media/publish-square.mjs /path/to/extracted/manifest.json --apply --reviewed
+```
+
+It checks the connected merchant/location and exact seed product/variant/SKU/price, sends multipart CreateCatalogImage to Square, attaches it to the matching existing variant, supplies an item cover only when the parent lacks one, and verifies the image association. Existing photos stay; no price or stock is changed. Uses stable request keys. Do not invoke the JSON catalog upsert as a substitute for binary upload. Provider acceptance and full repo CI still need execution; these scripts are not evidence that uploads occurred.
+
+## References and skills
+
+- Square upload: https://developer.squareup.com/docs/catalog-api/upload-and-attach-images
+- Square multipart endpoint: https://developer.squareup.com/reference/square/catalog-api/create-catalog-image
+- Medusa product media: https://docs.medusajs.com/resources/commerce-modules/product/guides/manage-with-admin-api
+- Medusa variant associations: https://docs.medusajs.com/resources/references/medusa-workflows/batchVariantImagesWorkflow
+- Bunny Storage: https://docs.bunny.net/reference/storage-api
+- Existing Payload skill (version matched, see AGENTS.md), domain modeling, shared native/web patterns, Callstack React Native testing/best practices, no-AI-slop copy and the project-specific universal-business-adaptation skill. Full native/device testing must be reported separately. No new third-party assets or credentials are in this change.
