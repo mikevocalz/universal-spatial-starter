@@ -3,6 +3,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { refundTickets } from "../../../../box-office"
 import { staffBusinessId } from "../../../../ticketing"
 import { body, idList, requiredString } from "../../../ticketing-input"
+import type { TicketingRefundResponse } from "../../../ticketing-output"
 
 // POST /admin/ticketing/refunds { credential_ids, reason }: refunds tickets
 // from one sale. The money goes back first (Square for box-office sales,
@@ -17,5 +18,5 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     staffUserId: userId,
     reason: requiredString(input, "reason", 192),
   })
-  res.json({ refund: { id: result.refundId, amount_minor: result.amountMinor, credential_ids: result.credentialIds } })
+  res.json({ refund: { id: result.refundId, amount_minor: result.amountMinor, credential_ids: result.credentialIds } } satisfies TicketingRefundResponse)
 }

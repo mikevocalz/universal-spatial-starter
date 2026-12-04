@@ -4,6 +4,7 @@ import { checkoutBoxOffice } from "../../../../../../box-office"
 import { staffBusinessId } from "../../../../../../ticketing"
 import { body, optionalString, requiredString } from "../../../../../ticketing-input"
 import { holdJson } from "../../../../../ticketing-output"
+import type { TicketingCheckoutResponse } from "../../../../../ticketing-output"
 
 // POST /admin/ticketing/holds/:id/checkout { source_id, idempotency_key, email? }
 // Takes the card through Square and, once the server has read the completed
@@ -25,5 +26,5 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     order_id: sale.orderId,
     square_payment_id: sale.squarePaymentId,
     tickets: sale.tickets.map((t) => ({ credential_id: t.credentialId, admits: t.admits, qr_payload: t.qrPayload })),
-  })
+  } satisfies TicketingCheckoutResponse)
 }

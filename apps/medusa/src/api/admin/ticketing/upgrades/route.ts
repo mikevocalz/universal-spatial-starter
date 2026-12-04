@@ -5,6 +5,7 @@ import { holdTickets, upgradeQuote } from "../../../../modules/ticketing/capacit
 import { BOX_OFFICE_HOLD_SECONDS, defaultRegion, staffBusinessId, ticketingDb, ticketTypePrices } from "../../../../ticketing"
 import { body, optionalString, requiredId } from "../../../ticketing-input"
 import { holdJson } from "../../../ticketing-output"
+import type { TicketingHoldResponse } from "../../../ticketing-output"
 
 // POST /admin/ticketing/upgrades { credential_id, ticket_type_id, seat_id?, email? }
 // Holds one ticket of the better type, priced at the difference. Paying it
@@ -35,5 +36,5 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     email: optionalString(input, "email"),
     upgradeOfReservationId: quote.reservationId,
   })
-  res.status(201).json({ hold: holdJson(hold) })
+  res.status(201).json({ hold: holdJson(hold) } satisfies TicketingHoldResponse)
 }

@@ -7,21 +7,33 @@
 // scripts/ticketing-sandbox-acceptance.sh, which reads the Sandbox seller
 // credentials from the macOS Keychain (service square-sandbox). Without them
 // the suite fails at the start instead of passing.
+import { asValue } from "@medusajs/framework/awilix"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 import { getHold } from "../../src/modules/ticketing/capacity"
-import { createSquareSandboxPayments, sandboxAccessFromEnv } from "../../src/modules/ticketing/square-payments"
+import { createSquareSandboxPayments, type SquareAccess } from "../../src/modules/ticketing/square-payments"
 import type { SqlDatabase } from "../../src/modules/ticketing/sql"
 import { seedStore } from "../../src/scripts/seed"
 import { seedTicketing, type TicketingSeedResult } from "../../src/scripts/seed-ticketing"
+import { BOX_OFFICE_PAYMENTS } from "../../src/ticketing"
 import { adminSession, refused, type Headers } from "../helpers"
 
 jest.setTimeout(240 * 1000)
 
 const BUSINESS = process.env.TICKETING_SANDBOX_BUSINESS_ID?.trim() ?? ""
-if (!(process.env.SQUARE_ENVIRONMENT === "sandbox" && process.env.SQUARE_SANDBOX_ACCESS_TOKEN && process.env.SQUARE_SANDBOX_LOCATION_ID && BUSINESS)) {
+const TOKEN = process.env.SQUARE_SANDBOX_ACCESS_TOKEN?.trim() ?? ""
+const LOCATION = process.env.SQUARE_SANDBOX_LOCATION_ID?.trim() ?? ""
+if (!TOKEN || !LOCATION || !BUSINESS) {
   throw new Error("Square Sandbox credentials are missing: run scripts/ticketing-sandbox-acceptance.sh")
+}
+
+// The Sandbox seller stands in for the merchant's Square binding, which the
+// app reads through the Square POS lane's payment service once it is on main.
+// This suite registers it where that service will be registered.
+const access: SquareAccess = async (businessId) => {
+  if (businessId !== BUSINESS) throw new Error("This Sandbox seller belongs to another business")
+  return { accessToken: TOKEN, locationId: LOCATION }
 }
 
 // Square's documented Sandbox source ids
@@ -40,6 +52,7 @@ medusaIntegrationTestRunner({
         await seedStore(getContainer())
         seeded = await seedTicketing(getContainer(), BUSINESS)
         staff = await adminSession(getContainer(), "sandbox-door@atelier.test", { business_id: BUSINESS })
+        getContainer().register(BOX_OFFICE_PAYMENTS, asValue(createSquareSandboxPayments({ access })))
       })
 
       const workshop = () => seeded.events.find((e) => e.handle === "event-upholstery-workshop")!
@@ -55,7 +68,7 @@ medusaIntegrationTestRunner({
         expect(sale.square_payment_id).toMatch(/\w+/)
         expect(sale.tickets).toHaveLength(1)
 
-        const payments = createSquareSandboxPayments({ access: sandboxAccessFromEnv(process.env, false)! })
+        const payments = createSquareSandboxPayments({ access })
         const payment = await payments.retrieve(BUSINESS, sale.square_payment_id)
         expect(payment).toMatchObject({ status: "COMPLETED", amountMinor: 8500, currencyCode: "usd", referenceId: h.id })
 

@@ -1,7 +1,7 @@
-import { createSquareSandboxPayments, paymentMatches, sandboxAccessFromEnv, squareIdempotencyKey, SquareUnavailableError, type FetchLike, type SquarePaymentView } from "../modules/ticketing/square-payments"
+import { createSquareSandboxPayments, paymentMatches, squareIdempotencyKey, SquareUnavailableError, type FetchLike, type SquarePaymentView } from "../modules/ticketing/square-payments"
 
 // Mocked: these tests replace Square with a recorded-shape fetch. The real
-// Sandbox run is integration-tests/http/ticketing-square-sandbox.spec.ts.
+// Sandbox run is integration-tests/sandbox/ticketing-square.spec.ts.
 const access = async () => ({ accessToken: "sandbox-token", locationId: "LOC1" })
 
 function fakeFetch(status: number, body: unknown, calls: { url: string; body?: string; headers: Record<string, string> }[] = []): FetchLike {
@@ -88,14 +88,5 @@ describe("Square Sandbox payments client", () => {
 
   it("talks to the Sandbox only", () => {
     expect(() => createSquareSandboxPayments({ access, baseUrl: "https://connect.squareup.com" })).toThrow(/Sandbox/)
-  })
-
-  it("uses env Sandbox credentials only outside strict environments and only for their business", async () => {
-    const env = { SQUARE_ENVIRONMENT: "sandbox", SQUARE_SANDBOX_ACCESS_TOKEN: "t", SQUARE_SANDBOX_LOCATION_ID: "L", TICKETING_SANDBOX_BUSINESS_ID: "biz_a" }
-    expect(sandboxAccessFromEnv(env, true)).toBeNull()
-    expect(sandboxAccessFromEnv({ ...env, SQUARE_ENVIRONMENT: "production" }, false)).toBeNull()
-    const local = sandboxAccessFromEnv(env, false)
-    await expect(local!("biz_a")).resolves.toEqual({ accessToken: "t", locationId: "L" })
-    await expect(local!("biz_b")).rejects.toBeInstanceOf(SquareUnavailableError)
   })
 })

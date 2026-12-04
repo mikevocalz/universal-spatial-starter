@@ -3,7 +3,9 @@
 # (integration-tests/sandbox/ticketing-square.spec.ts) with the Square
 # Sandbox seller credentials from the macOS Keychain, service square-sandbox.
 # The values go into this process's environment only; nothing is printed or
-# written to disk. Needs a Postgres server for the throwaway test database:
+# written to disk. The app itself never reads a Square token from the
+# environment: the suite registers this Sandbox seller where the Square POS
+# lane's payment service (merchant binding) will be registered. Needs a Postgres server for the throwaway test database:
 # set DB_HOST, DB_PORT, DB_USERNAME and DB_PASSWORD as for `pnpm test`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -11,7 +13,6 @@ cd "$(dirname "$0")/.."
 secret() { security find-generic-password -s square-sandbox -a "$1" -w; }
 
 : "${DB_HOST:?Set DB_HOST (and DB_PORT, DB_USERNAME, DB_PASSWORD) to a Postgres server}"
-export SQUARE_ENVIRONMENT=sandbox
 SQUARE_SANDBOX_ACCESS_TOKEN="$(secret access-token)"
 SQUARE_SANDBOX_LOCATION_ID="$(secret location-id)"
 export SQUARE_SANDBOX_ACCESS_TOKEN SQUARE_SANDBOX_LOCATION_ID

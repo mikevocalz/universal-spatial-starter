@@ -7,8 +7,11 @@
 //   CreatePayment  POST /v2/payments   https://developer.squareup.com/reference/square/payments-api/create-payment
 //   GetPayment     GET  /v2/payments/{id}
 //   RefundPayment  POST /v2/refunds    https://developer.squareup.com/reference/square/refunds-api/refund-payment
-// When the shared payment routes land, they can implement BoxOfficePayments
-// and replace createSquareSandboxPayments without touching the box office.
+// The Square POS lane's payment service is meant to implement BoxOfficePayments
+// with the merchant's OAuth token from the Square binding and register it
+// under BOX_OFFICE_PAYMENTS (src/ticketing.ts). Until it is on main, nothing
+// is registered in the app and card sales are refused;
+// createSquareSandboxPayments is used by the Sandbox acceptance suite only.
 //
 // Card details never reach this server: `sourceId` is a token from Square's
 // Web Payments SDK, Mobile Payments SDK or a Terminal checkout.
@@ -199,24 +202,5 @@ export function createSquareSandboxPayments(options: { access: SquareAccess; fet
       if (refund.status === "REJECTED" || refund.status === "FAILED") return { kind: "rejected", code: refund.status }
       return { kind: "accepted", refundId: refund.id, status: refund.status }
     },
-  }
-}
-
-/**
- * The Sandbox seller credentials a local box office uses until Medusa can
- * read a business's OAuth token from Payload: SQUARE_ENVIRONMENT=sandbox,
- * SQUARE_SANDBOX_ACCESS_TOKEN, SQUARE_SANDBOX_LOCATION_ID and
- * TICKETING_SANDBOX_BUSINESS_ID (the one business they belong to). Honoured
- * only when the environment is not strict, so production fails closed.
- */
-export function sandboxAccessFromEnv(env: NodeJS.ProcessEnv, strict: boolean): SquareAccess | null {
-  if (strict || env.SQUARE_ENVIRONMENT?.trim() !== "sandbox") return null
-  const accessToken = env.SQUARE_SANDBOX_ACCESS_TOKEN?.trim()
-  const locationId = env.SQUARE_SANDBOX_LOCATION_ID?.trim()
-  const businessId = env.TICKETING_SANDBOX_BUSINESS_ID?.trim()
-  if (!accessToken || !locationId || !businessId) return null
-  return async (requested) => {
-    if (requested !== businessId) throw new SquareUnavailableError(null, "NOT_CONNECTED")
-    return { accessToken, locationId }
   }
 }

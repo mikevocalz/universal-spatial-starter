@@ -10,10 +10,16 @@ import { readMedusaEnv } from "./env"
 import { TICKETING_MODULE } from "./modules/ticketing"
 import { attachOrder, getHold, type AddOnLine, type Hold, type PriceList } from "./modules/ticketing/capacity"
 import { readCredentialKeys, type CredentialKeys } from "./modules/ticketing/credentials"
-import { createSquareSandboxPayments, sandboxAccessFromEnv, type BoxOfficePayments } from "./modules/ticketing/square-payments"
+import type { BoxOfficePayments } from "./modules/ticketing/square-payments"
 import { int, text, type SqlDatabase } from "./modules/ticketing/sql"
 
-/** Container key a Square payments implementation is registered under; tests register a stand-in here. */
+/**
+ * Container key the box office's Square payments are registered under. The
+ * Square POS lane's payment service (merchant OAuth token from the Square
+ * binding, the same verify step as POS checkouts) registers here once it is
+ * on main; the tests register a stand-in and the Sandbox acceptance suite a
+ * Sandbox seller. Nothing registered: card sales are refused.
+ */
 export const BOX_OFFICE_PAYMENTS = "ticketingBoxOfficePayments"
 
 /** Minutes a box-office hold lasts while the card is taken. */
@@ -31,11 +37,9 @@ export function credentialKeys(): CredentialKeys {
   return keysCache
 }
 
-/** The registered Square payments, else the local Sandbox seller from env, else null (card sales refused). */
+/** The registered Square payments, or null: card sales are then refused. */
 export function boxOfficePayments(container: MedusaContainer): BoxOfficePayments | null {
-  if (container.hasRegistration(BOX_OFFICE_PAYMENTS)) return container.resolve<BoxOfficePayments>(BOX_OFFICE_PAYMENTS)
-  const access = sandboxAccessFromEnv(process.env, readMedusaEnv().strict)
-  return access ? createSquareSandboxPayments({ access }) : null
+  return container.hasRegistration(BOX_OFFICE_PAYMENTS) ? container.resolve<BoxOfficePayments>(BOX_OFFICE_PAYMENTS) : null
 }
 
 /**

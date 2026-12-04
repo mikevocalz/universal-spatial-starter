@@ -1,7 +1,21 @@
+// Types from the shared contract (packages/commerce/ticketing/contract.ts),
+// imported by path: the import is type-only and erased at build time, so
+// Medusa takes no runtime dependency on the package.
+import type { TicketingHold } from "../../../../packages/commerce/ticketing/contract"
 import type { Hold } from "../modules/ticketing/capacity"
 
+export type {
+  TicketingAdminAvailabilityResponse,
+  TicketingAdmissionResponse,
+  TicketingCheckoutResponse,
+  TicketingHoldResponse,
+  TicketingRefundResponse,
+  TicketingReportResponse,
+  TicketingStoreAvailabilityResponse,
+} from "../../../../packages/commerce/ticketing/contract"
+
 /** A hold as the API returns it: snake_case, amounts in minor units. */
-export function holdJson(hold: Hold) {
+export function holdJson(hold: Hold): TicketingHold {
   return {
     id: hold.id,
     session_id: hold.sessionId,

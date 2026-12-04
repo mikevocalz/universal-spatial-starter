@@ -1,5 +1,5 @@
-// The online path: tickets in a Medusa cart, paid through the storefront's
-// normal checkout (Stripe), sold from the same capacity as the box office.
+// Tickets in a Medusa cart: the storefront's bag paid through Stripe, or a
+// Square POS cart paid at the box office. Both sell from the same capacity.
 //
 // 1. POST /store/ticketing/holds holds the tickets for the cart and adds one
 //    line per ticket type, tagged with the hold id.
@@ -14,7 +14,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { addToCartWorkflow } from "@medusajs/medusa/core-flows"
 
-import { attachOrder, confirmHold, getHold, holdTickets, recordPayment, releaseHold, unconfirmHold, type Hold, type TicketRequest } from "./modules/ticketing/capacity"
+import { attachOrder, confirmHold, getHold, holdTickets, recordPayment, releaseHold, unconfirmHold, type Channel, type Hold, type TicketRequest } from "./modules/ticketing/capacity"
 import { placeholders, text } from "./modules/ticketing/sql"
 import { linkHoldToOrder, ONLINE_HOLD_SECONDS, sessionBusinessId, ticketingDb, ticketTypePrices } from "./ticketing"
 
@@ -42,10 +42,22 @@ async function cart(container: MedusaContainer, cartId: string): Promise<CartRow
   }
 }
 
-export async function holdForCart(container: MedusaContainer, input: { cartId: string; sessionId: string; tickets: TicketRequest[] }): Promise<Hold> {
+/**
+ * Holds tickets for a cart and adds them as lines. Online, the cart is the
+ * shopper's bag. At the box office it is a Square POS cart built by staff
+ * (POST /admin/square-pos/carts): the POS checkout then takes the payment
+ * through the merchant's Square binding and completes the cart, and the same
+ * completeCart hook and order.placed subscriber sell the tickets. A staff
+ * caller passes its business, and a session of another business is not found.
+ */
+export async function holdForCart(
+  container: MedusaContainer,
+  input: { cartId: string; sessionId: string; tickets: TicketRequest[]; channel?: Channel; businessId?: string; staffUserId?: string | null; holdSeconds?: number },
+): Promise<Hold> {
   const db = ticketingDb(container)
   const bag = await cart(container, input.cartId)
   const businessId = await sessionBusinessId(db, input.sessionId)
+  if (input.businessId && input.businessId !== businessId) throw new MedusaError(MedusaError.Types.NOT_FOUND, "This session was not found.")
   const prices = await ticketTypePrices(
     container,
     db,
@@ -55,11 +67,12 @@ export async function holdForCart(container: MedusaContainer, input: { cartId: s
   const hold = await holdTickets(db, {
     businessId,
     sessionId: input.sessionId,
-    channel: "online",
+    channel: input.channel ?? "online",
     tickets: input.tickets,
     prices,
-    holdSeconds: ONLINE_HOLD_SECONDS,
+    holdSeconds: input.holdSeconds ?? ONLINE_HOLD_SECONDS,
     cartId: bag.id,
+    staffUserId: input.staffUserId ?? null,
     email: bag.email,
   })
   try {
@@ -126,7 +139,7 @@ export async function assertTicketLines(
     if (!holdId) throw refused
     const { rows } = await db.raw(
       `select h.business_id, count(r.id)::int as n from ticketing_hold h join ticketing_reservation r on r.hold_id = h.id
-        where h.id = ? and h.cart_id = ? and h.channel = 'online' and h.status = 'held' and h.expires_at > now() and r.ticket_type_id = ?
+        where h.id = ? and h.cart_id = ? and h.status = 'held' and h.expires_at > now() and r.ticket_type_id = ?
         group by h.business_id`,
       [holdId, cartId, typeId],
     )

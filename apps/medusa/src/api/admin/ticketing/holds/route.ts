@@ -1,18 +1,32 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { holdTickets } from "../../../../modules/ticketing/capacity"
+import { holdForCart } from "../../../../ticketing-online"
 import { addOnPrices, BOX_OFFICE_HOLD_SECONDS, defaultRegion, staffBusinessId, ticketingDb, ticketTypePrices } from "../../../../ticketing"
 import { addOnRequests, body, optionalString, requiredId, ticketRequests } from "../../../ticketing-input"
 import { holdJson } from "../../../ticketing-output"
+import type { TicketingHoldResponse } from "../../../ticketing-output"
 
-// POST /admin/ticketing/holds: the box office holds tickets (and add-ons)
-// for the buyer at the counter while the card is taken.
-// { session_id, tickets: [{ ticket_type_id, quantity, seat_ids? }], add_ons?: [{ variant_id, quantity }], email?, stock_location_id? }
+// POST /admin/ticketing/holds: the box office holds tickets for the buyer at
+// the counter.
+// { session_id, tickets: [{ ticket_type_id, quantity, seat_ids? }], cart_id?, add_ons?, email?, stock_location_id? }
+//
+// With cart_id (a Square POS cart), the tickets become lines of that cart and
+// the POS checkout pays for them through the merchant's Square binding; the
+// cart's completion issues the tickets. Add-ons are then ordinary cart lines.
+// Without cart_id, the hold carries its add-ons and is paid through
+// POST /admin/ticketing/holds/:id/checkout.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const { businessId, userId } = await staffBusinessId(req)
   const input = body(req)
   const sessionId = requiredId(input, "session_id")
   const tickets = ticketRequests(input)
+  const cartId = optionalString(input, "cart_id", 128)
+  if (cartId) {
+    const hold = await holdForCart(req.scope, { cartId, sessionId, tickets, channel: "box_office", businessId, staffUserId: userId, holdSeconds: BOX_OFFICE_HOLD_SECONDS })
+    res.status(201).json({ hold: holdJson(hold) } satisfies TicketingHoldResponse)
+    return
+  }
   const db = ticketingDb(req.scope)
   const region = await defaultRegion(req.scope)
   const hold = await holdTickets(db, {
@@ -27,5 +41,5 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     stockLocationId: optionalString(input, "stock_location_id", 128),
     email: optionalString(input, "email"),
   })
-  res.status(201).json({ hold: holdJson(hold) })
+  res.status(201).json({ hold: holdJson(hold) } satisfies TicketingHoldResponse)
 }

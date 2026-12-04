@@ -3,6 +3,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 
 import { isReportGroup, REPORT_GROUPS, salesReport } from "../../../../modules/ticketing/reports"
 import { staffBusinessId, ticketingDb } from "../../../../ticketing"
+import type { TicketingReportResponse } from "../../../ticketing-output"
 
 function dateParam(value: unknown, name: string): Date | undefined {
   if (value === undefined) return undefined
@@ -29,5 +30,5 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       gross_minor: r.grossMinor,
       refunded_minor: r.refundedMinor,
     })),
-  })
+  } satisfies TicketingReportResponse)
 }
