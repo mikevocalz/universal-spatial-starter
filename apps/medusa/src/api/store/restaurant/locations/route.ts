@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { restaurant } from "../../../../restaurant"
-import { type Location, toLocation } from "../../../../modules/restaurant/service"
+import { toLocation } from "../../../../modules/restaurant/service"
 
 // GET /store/restaurant/locations: the kitchens a shopper can order from.
 export async function GET(req: MedusaRequest, res: MedusaResponse) {

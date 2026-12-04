@@ -15,6 +15,7 @@ import { setKitchenNotifier, type KitchenNotification } from "../../src/modules/
 import { NOTIFICATION_TABLE, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { restaurant } from "../../src/restaurant"
+import type { Ticket } from "../../src/modules/restaurant/service"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { flushKitchenNotifications } from "../../src/workflows/restaurant/kitchen-notifications"
 import { createKitchenTicketWorkflow } from "../../src/workflows/restaurant/create-kitchen-ticket"
@@ -479,7 +480,7 @@ medusaIntegrationTestRunner({
         await api.post(`/admin/orders/${order.id}/cancel`, {}, admin)
         let status = ""
         for (let i = 0; i < 40 && status !== "cancelled"; i++) {
-          status = ((await restaurant(container).listKitchenTickets({ id: ticket.id }))[0]!.status
+          status = (await restaurant(container).listKitchenTickets({ id: ticket.id }))[0]!.status
           if (status !== "cancelled") await new Promise((r) => setTimeout(r, 250))
         }
         expect(status).toBe("cancelled")

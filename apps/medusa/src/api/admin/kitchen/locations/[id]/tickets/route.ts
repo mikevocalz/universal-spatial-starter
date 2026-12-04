@@ -2,7 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 
 import { assertStaffLocation, notFound, restaurant } from "../../../../../../restaurant"
 import { ACTIVE_STATUSES } from "../../../../../../modules/restaurant/kitchen-state"
-import { type Location, type Ticket, toLocation } from "../../../../../../modules/restaurant/service"
+import { toLocation } from "../../../../../../modules/restaurant/service"
 import { staffTicketView } from "../../../../../../modules/restaurant/views"
 
 // GET /admin/kitchen/locations/:id/tickets?scope=active|done: one kitchen's

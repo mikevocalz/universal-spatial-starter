@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/util
 
 import { restaurant, soldOutVariants } from "../../../../restaurant"
 import { modifierPrice } from "../../../../modules/restaurant/menu"
-import { type Location, toLocation } from "../../../../modules/restaurant/service"
+import { toLocation } from "../../../../modules/restaurant/service"
 
 // GET /store/restaurant/menu?location_id=&currency_code=: the menu items sold
 // on this publishable key's sales channels, with their modifier groups,

@@ -2,8 +2,8 @@ import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/util
 import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@medusajs/framework/workflows-sdk"
 
 import { restaurant } from "../../restaurant"
-import { assertGroupRule, type GroupRule, type ModifierRule } from "../../modules/restaurant/menu"
-import { type MenuItemRow, toModifierRule } from "../../modules/restaurant/service"
+import { assertGroupRule } from "../../modules/restaurant/menu"
+import { toModifierRule } from "../../modules/restaurant/service"
 
 export type UpsertMenuItemInput = {
   product_id: string

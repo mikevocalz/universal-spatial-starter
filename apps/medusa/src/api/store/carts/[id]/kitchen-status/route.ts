@@ -1,7 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { restaurant } from "../../../../../restaurant"
-import type { Ticket } from "../../../../../modules/restaurant/service"
 import { customerTicketView } from "../../../../../modules/restaurant/views"
 import { completedCartOrder } from "../../completed-cart-order"
 

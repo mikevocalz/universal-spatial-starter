@@ -16,7 +16,7 @@ import {
 import { notFound, restaurant, withTicketLock } from "../../restaurant"
 import { canRejectItems, isTicketAction, nextStatus, notificationFor, STATUS_TIMESTAMP, type TicketAction, type TicketStatus } from "../../modules/restaurant/kitchen-state"
 import { cleanNote, fromMinor, toMinor } from "../../modules/restaurant/menu"
-import { type Location, type Ticket, type TicketEvent, type TicketItem, toLocation } from "../../modules/restaurant/service"
+import { type Location, type Ticket, type TicketItem, toLocation } from "../../modules/restaurant/service"
 import { flushKitchenNotifications } from "./kitchen-notifications"
 
 export type KitchenAction = TicketAction | "reject_items"

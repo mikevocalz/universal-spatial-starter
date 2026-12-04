@@ -2,7 +2,6 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { MedusaError } from "@medusajs/framework/utils"
 
 import { assertStaffLocation, notFound, restaurant } from "../../../../../../restaurant"
-import type { Ticket } from "../../../../../../modules/restaurant/service"
 import { staffTicketView } from "../../../../../../modules/restaurant/views"
 import { transitionKitchenTicketWorkflow, type KitchenAction } from "../../../../../../workflows/restaurant/transition-kitchen-ticket"
 

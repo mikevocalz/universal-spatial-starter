@@ -1,7 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
 import { assertStaffLocation, notFound, restaurant } from "../../../../../restaurant"
-import type { Ticket, TicketEvent } from "../../../../../modules/restaurant/service"
 import { staffTicketView } from "../../../../../modules/restaurant/views"
 
 // GET /admin/kitchen/tickets/:id: one ticket with its timeline.

@@ -3,7 +3,7 @@ import { MedusaError, Modules } from "@medusajs/framework/utils"
 
 import { restaurant, staffLocations } from "../../../../restaurant"
 import { isFulfillmentMode } from "../../../../modules/restaurant/menu"
-import { type Location, toLocation } from "../../../../modules/restaurant/service"
+import { toLocation } from "../../../../modules/restaurant/service"
 
 export function checkLocationFields(body: { name?: unknown; fulfillment_modes?: unknown; default_prep_minutes?: unknown; accepting_orders?: unknown }, partial: boolean) {
   const out: Record<string, unknown> = {}

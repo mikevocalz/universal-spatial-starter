@@ -3,7 +3,7 @@ import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@med
 
 import { readRestaurantContext, restaurant, restaurantEnabled } from "../../restaurant"
 import { readMenuLine } from "../../modules/restaurant/menu"
-import { type Location, type MenuItemRow, type Ticket, toLocation } from "../../modules/restaurant/service"
+import { type Ticket, toLocation } from "../../modules/restaurant/service"
 
 export type CreateKitchenTicketInput = { order_id: string; now?: Date }
 
