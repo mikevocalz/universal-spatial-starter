@@ -104,6 +104,8 @@ describe('CRM customer records on Postgres', { skip: databaseUrl === undefined ?
     const { default: built } = await import('../payload.config.ts');
     payload = await payloadModule.getPayload({ config: await built });
     const { sql } = await import('@payloadcms/db-postgres');
+    // The CRM fixture runs every migration, including the concierge schema.
+    await payload.db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "atelier_concierge" CASCADE`);
     await payload.db.drizzle.execute(sql`DROP SCHEMA IF EXISTS "payload" CASCADE`);
     const { migrations } = await import('../migrations/index.ts');
     await payload.db.migrate({ migrations: migrations as never });
