@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { createAuthEndpoint, sensitiveSessionMiddleware } from 'better-auth/api';
 import type { BetterAuthPlugin } from 'better-auth';
 import pg from 'pg';
+import { z } from 'zod';
 import { createSquareOrganizationAuthorizer } from '../auth/square/authorization.ts';
 import { createSquareTokenCipher } from '../auth/square/crypto.ts';
 import { squareMerchant } from '../auth/square/plugin.ts';
@@ -10,7 +11,7 @@ import { createSquareMerchantService } from '../auth/square/service.ts';
 import { createSquareWebhookHandler } from '../auth/square/webhook.ts';
 import { reportError } from '../hooks.ts';
 import { squareHostDatabase } from './database.ts';
-import { readSquareHostEnv, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
+import { readSquareHostEnv, SQUARE_ACCESS_TOKEN_PATH, SQUARE_REFRESH_PATH, SQUARE_SCHEMA, SQUARE_WEBHOOK_PATH, type SquareHostConfig } from './env.ts';
 
 const ownerRoles = ['owner', 'admin'] as const;
 const userId = (value: string): number | null => {
@@ -22,6 +23,11 @@ function sameSecret(value: string, expected: string): boolean {
   const digest = (text: string) => createHash('sha256').update(text).digest();
   return timingSafeEqual(digest(value), digest(expected));
 }
+const accessTokenRequest = z.object({
+  organizationId: z.string().min(1).max(128),
+  merchantId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  scopes: z.array(z.string().regex(/^[A-Z_]{1,64}$/)).max(50),
+}).strict();
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0', 'Referrer-Policy': 'no-referrer' };
 
 export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
@@ -112,6 +118,24 @@ export function createSquareHost(config: SquareHostConfig, pool: pg.Pool) {
           await ready();
           const result = await service.refreshDueConnections();
           return Response.json(result, { status: result.failed === 0 ? 200 : 503, headers: privateHeaders });
+        }
+        if (pathname === SQUARE_ACCESS_TOKEN_PATH && config.serviceSecret) {
+          const authorization = request.headers.get('authorization') ?? '';
+          if (!sameSecret(authorization, 'Bearer ' + config.serviceSecret)) return new Response(null, { status: 401, headers: privateHeaders });
+          const body = accessTokenRequest.safeParse(await request.json().catch(() => null));
+          if (!body.success) return new Response(null, { status: 400, headers: privateHeaders });
+          await ready();
+          const { organizationId, merchantId, scopes } = body.data;
+          // The caller names the merchant it expects, so a binding that went
+          // stale on the caller's side never receives another merchant's token.
+          const before = await store.get(organizationId);
+          if (before?.state !== 'active' || before.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          let accessToken: string;
+          try { accessToken = await service.getAccessToken(organizationId, scopes); }
+          catch { return new Response(null, { status: 403, headers: privateHeaders }); }
+          const after = await store.getMetadata?.(organizationId) ?? await store.get(organizationId);
+          if (after?.state !== 'active' || after.merchantId !== merchantId) return new Response(null, { status: 403, headers: privateHeaders });
+          return Response.json({ accessToken, merchantId, scopes: after.scopes, expiresAt: after.expiresAt.toISOString() }, { headers: privateHeaders });
         }
         return new Response(null, { status: 404, headers: privateHeaders });
       } catch {
