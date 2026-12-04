@@ -1,5 +1,5 @@
 import { Banner } from '@acme/ui';
-import { useAppForm } from '@acme/ui/form';
+import { useAppTextForm } from '@acme/ui/form/text';
 import { P, Section, View } from '@acme/ui/tw';
 import { posCopy as copy } from './copy';
 import { PanelHeading } from './parts';
@@ -16,7 +16,7 @@ const PROBLEM: Readonly<Record<SignInProblem, string>> = {
 export function SignInPanel({ baseUrl }: { baseUrl: string }) {
   const problem = usePosSession((state) => state.problem);
   const signIn = usePosSession((state) => state.signIn);
-  const form = useAppForm({
+  const form = useAppTextForm({
     defaultValues: { email: '', password: '' },
     onSubmit: async ({ value }) => {
       if (!value.email.trim() || !value.password) return;

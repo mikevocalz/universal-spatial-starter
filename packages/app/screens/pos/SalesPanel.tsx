@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import type { SquarePosCheckout } from '@acme/commerce/square-pos';
 import type { RegisterState } from '@acme/commerce/square-pos/register-store';
 import { CHECKOUT_STATUS_LABEL, errorMessage, formatMoney, parseMinor, TENDER_LABEL } from '@acme/commerce/square-pos/copy';
-import { Badge, Banner, Button, LoadingSkeleton, notify, TextField, useStore } from '@acme/ui';
+import { Badge, Banner, Button, LoadingSkeleton, TextField, useStore } from '@acme/ui';
 import { Section, Text, View } from '@acme/ui/tw';
 import { posCopy as copy } from './copy';
 import { PanelHeading } from './parts';
@@ -14,7 +14,9 @@ type Register = StoreApi<RegisterState>;
 
 const REFUNDABLE: ReadonlySet<SquarePosCheckout['status']> = new Set(['paid', 'completed', 'partially_refunded']);
 
-function RefundForm({ register, checkout }: { register: Register; checkout: SquarePosCheckout }) {
+function RefundForm({ register, checkout, onRefunded }: {
+  register: Register; checkout: SquarePosCheckout; onRefunded: () => void;
+}) {
   const amount = usePosUi((state) => state.refundAmount);
   const reason = usePosUi((state) => state.refundReason);
   const errors = usePosUi((state) => state.errors);
@@ -36,7 +38,7 @@ function RefundForm({ register, checkout }: { register: Register; checkout: Squa
       ...(tookCash && session?.status === 'open' ? { registerId } : {}),
     });
     if (ok) {
-      notify.success(copy.sales.refunded);
+      onRefunded();
       ui().set('refundFor', null);
       ui().set('refundAmount', '');
       ui().set('refundReason', '');
@@ -70,7 +72,10 @@ function RefundForm({ register, checkout }: { register: Register; checkout: Squa
   );
 }
 
-function SaleRow({ register, checkout, canRefund }: { register: Register; checkout: SquarePosCheckout; canRefund: boolean }) {
+function SaleRow({ register, checkout, canRefund, onRefunded, onRefundStart }: {
+  register: Register; checkout: SquarePosCheckout; canRefund: boolean;
+  onRefunded: () => void; onRefundStart: () => void;
+}) {
   const refundFor = usePosUi((state) => state.refundFor);
   const tenders = [...new Set(checkout.payments.map((payment) => TENDER_LABEL[payment.tender_type]))].join(', ');
   return (
@@ -89,10 +94,13 @@ function SaleRow({ register, checkout, canRefund }: { register: Register; checko
       </View>
       {canRefund && REFUNDABLE.has(checkout.status) && refundFor !== checkout.id ? (
         <View className="flex-row">
-          <Button title={copy.sales.refund} variant="outline" size="md" onPress={() => usePosUi.getState().set('refundFor', checkout.id)} />
+          <Button title={copy.sales.refund} variant="outline" size="md" onPress={() => {
+            onRefundStart();
+            usePosUi.getState().set('refundFor', checkout.id);
+          }} />
         </View>
       ) : null}
-      {refundFor === checkout.id ? <RefundForm register={register} checkout={checkout} /> : null}
+      {refundFor === checkout.id ? <RefundForm register={register} checkout={checkout} onRefunded={onRefunded} /> : null}
     </View>
   );
 }
@@ -104,6 +112,7 @@ export function SalesPanel({ register }: { register: Register }) {
   const error = usePosSession((state) => state.salesError);
   const locationId = useStore(register, (state) => state.locationId);
   const canRefund = useStore(register, (state) => state.me?.permissions.includes('refund') ?? false);
+  const [refundedAtLocation, setRefundedAtLocation] = useState<string | null>(null);
 
   useEffect(() => {
     if (locationId) void usePosSession.getState().loadSales();
@@ -115,6 +124,9 @@ export function SalesPanel({ register }: { register: Register }) {
         <PanelHeading id="pos-sales">{copy.sales.heading}</PanelHeading>
         <Button title={copy.sales.refresh} variant="outline" size="md" disabled={status === 'loading'} onPress={() => void usePosSession.getState().loadSales()} />
       </View>
+      {locationId && refundedAtLocation === locationId ? (
+        <Banner tone="success" live="status" title={copy.sales.refunded} />
+      ) : null}
       {status === 'error' ? <Banner tone="danger" title={copy.sales.failed} description={errorMessage(error?.code ?? 'unknown')} /> : null}
       {status === 'loading' && sales.length === 0 ? (
         <View role="status" aria-label={copy.sales.loading}>
@@ -125,7 +137,14 @@ export function SalesPanel({ register }: { register: Register }) {
       {sales.length > 0 ? (
         <View role="list" className="border-t border-border">
           {sales.map((checkout) => (
-            <SaleRow key={checkout.id} register={register} checkout={checkout} canRefund={canRefund} />
+            <SaleRow
+              key={checkout.id}
+              register={register}
+              checkout={checkout}
+              canRefund={canRefund}
+              onRefunded={() => setRefundedAtLocation(locationId)}
+              onRefundStart={() => setRefundedAtLocation(null)}
+            />
           ))}
         </View>
       ) : null}

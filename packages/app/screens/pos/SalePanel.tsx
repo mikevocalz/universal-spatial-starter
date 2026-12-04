@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import type { StoreApi } from 'zustand/vanilla';
 import type { KeyValueItem } from '@acme/ui';
 import type { SquarePosCheckout } from '@acme/commerce/square-pos';
 import type { RegisterState } from '@acme/commerce/square-pos/register-store';
 import { errorMessage, formatMoney, TENDER_LABEL } from '@acme/commerce/square-pos/copy';
-import { Banner, Button, KeyValueList, LoadingSkeleton, notify, useStore } from '@acme/ui';
+import { Banner, Button, KeyValueList, LoadingSkeleton, useStore } from '@acme/ui';
 import { Section, Text, View } from '@acme/ui/tw';
 import { posCopy as copy } from './copy';
 import { mobilePayments } from './mobile-payments';
@@ -92,8 +92,14 @@ function paymentItems(checkout: SquarePosCheckout): KeyValueItem[] {
 
 function Paid({ register, checkout }: { register: Register; checkout: SquarePosCheckout }) {
   const receipt = checkout.payments.find((payment) => payment.receipt_url)?.receipt_url ?? null;
-  const openReceipt = (url: string) => {
-    void Linking.openURL(url).catch(() => notify.error(copy.sale.receiptFailed));
+  const [receiptFailed, setReceiptFailed] = useState(false);
+  const openReceipt = async (url: string) => {
+    setReceiptFailed(false);
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setReceiptFailed(true);
+    }
   };
   return (
     <View className="gap-4">
@@ -108,7 +114,8 @@ function Paid({ register, checkout }: { register: Register; checkout: SquarePosC
           { key: 'order', label: copy.sale.order, value: <Text selectable className="font-sans text-base text-text">{checkout.medusa_order_id ?? copy.sale.orderPending}</Text> },
         ]}
       />
-      {receipt ? <Button title={copy.sale.receipt} variant="outline" size="lg" fullWidth onPress={() => openReceipt(receipt)} /> : null}
+      {receiptFailed ? <Banner tone="danger" live="alert" title={copy.sale.receiptFailed} /> : null}
+      {receipt ? <Button title={copy.sale.receipt} variant="outline" size="lg" fullWidth onPress={() => void openReceipt(receipt)} /> : null}
       <Button
         title={copy.sale.newSale}
         size="lg"
@@ -140,7 +147,7 @@ export function SalePanel({ register }: { register: Register }) {
       ) : null}
       {sale === 'awaiting_payment' ? <Awaiting register={register} checkout={checkout} /> : null}
       {sale === 'failed' ? <Failed register={register} checkout={checkout} /> : null}
-      {sale === 'paid' && checkout ? <Paid register={register} checkout={checkout} /> : null}
+      {sale === 'paid' && checkout ? <Paid key={checkout.id} register={register} checkout={checkout} /> : null}
     </Section>
   );
 }
