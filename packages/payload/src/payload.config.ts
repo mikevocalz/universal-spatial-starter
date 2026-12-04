@@ -51,6 +51,9 @@ import { conciergeAvatarEndpoints } from './inbox/concierge-avatar-endpoints.ts'
 import { revenueCatWebhookEndpoint } from './revenuecat/webhook.ts';
 import { stripeCustomerEndpoint } from './stripe/customer.ts';
 import { readStripeEnv } from './stripe/env.ts';
+import { JournalAuthors } from './blog/author-collection.ts';
+import { JournalPosts } from './blog/article-collection.ts';
+import { JournalComments } from './blog/comments.ts';
 import { stripeAuthPlugins } from './stripe/plugin.ts';
 import { getSquareHost } from './square-host/host.ts';
 
@@ -146,6 +149,7 @@ export default buildConfig({
     AnalyticsConsent,
     WebhookEvents,
     AuditLogs,
+    ...(process.env.ATELIER_JOURNAL_READ === '1' ? [JournalAuthors, JournalPosts, JournalComments] : []),
     // W7: curated showroom galleries.
     gateCollection(ShowroomRooms, on('showroom')),
     // W8: the Inbox and video consultations (docs/adr/0006-messaging-transport.md).
