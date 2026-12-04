@@ -131,6 +131,10 @@ module.exports = defineConfig({
     },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Restaurant menus, modifiers and the kitchen display (#130). Always
+    // registered so its tables exist; BUSINESS_INDUSTRY decides whether its
+    // routes answer (src/modules/restaurant/feature.ts).
+    { resolve: "./src/modules/restaurant" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.
