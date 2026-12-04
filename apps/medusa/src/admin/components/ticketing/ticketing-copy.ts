@@ -407,7 +407,7 @@ export const BOX = {
   zeroTotal: "This sale costs nothing, but the checkout route still needs a Square card source. Use the POS register for comps.",
   issuedHeading: (count: number) => (count === 1 ? "1 ticket issued" : `${count} tickets issued`),
   orderLine: (orderId: string) => `Medusa order ${orderId}`,
-  paymentLine: (paymentId: string) => `Square payment ${paymentId}`,
+  paymentLine: (paymentId: string | null) => (paymentId ? `Square payment ${paymentId}` : "Complimentary, no payment taken"),
   ticket: (index: number) => `Ticket ${index}`,
   admits: (count: number) => (count === 1 ? "Admits 1" : `Admits ${count}`),
   credential: "Ticket id",
