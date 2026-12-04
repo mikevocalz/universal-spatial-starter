@@ -483,15 +483,15 @@ medusaIntegrationTestRunner({
         { event: "appointment_moved", subject_id: "consultation_42", customer_id: customer.id, context: { startsAt: movedTo, previousStartsAt: startsAt } },
       ])
 
+      // Email to the account's address and push to the signed-in user's
+      // device; no SMS, because nobody opted in.
       const { sent, providers } = doubles()
-      expect(await dispatchDueNotifications(deps(providers))).toMatchObject({ sent: 3, failed: 0 })
-      expect(sent.map((m) => [m.channel, m.to, m.subject])).toEqual(
-        expect.arrayContaining([
-          ["email", "client@atelier.test", "ATELIER: Appointment booked"],
-          ["email", "client@atelier.test", "ATELIER: Appointment moved"],
-          ["email", "client@atelier.test", "ATELIER: Appointment cancelled"],
-        ]),
+      expect(await dispatchDueNotifications(deps(providers))).toMatchObject({ claimed: 9, sent: 6, suppressed: 3, failed: 0 })
+      expect(sent.map((m) => [m.channel, m.subject]).sort()).toEqual(
+        ["booked", "cancelled", "moved"].flatMap((what) => [["email", `ATELIER: Appointment ${what}`], ["push", `ATELIER: Appointment ${what}`]]).sort(),
       )
+      expect(sent.filter((m) => m.channel === "email").every((m) => m.to === "client@atelier.test")).toBe(true)
+      expect(sent.filter((m) => m.channel === "push").every((m) => JSON.stringify(m.to) === JSON.stringify(TOKENS))).toBe(true)
       expect(sent.find((m) => m.subject === "ATELIER: Appointment moved")!.text).toContain("Mar 16, 2027")
     })
 
