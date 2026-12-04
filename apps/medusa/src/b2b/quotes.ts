@@ -114,6 +114,11 @@ export async function acceptQuote(
       }
       const account = await retrieveAccount(container, quote.account_id)
       if (account.status !== "approved") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This business account is not approved to buy.")
+      // The draft was priced for its customer as a buyer of this account.
+      const holder = await buyerOf(container, quote.customer_id)
+      if (holder?.account.id !== quote.account_id) {
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The buyer this quote was priced for no longer buys for this account.")
+      }
       if (account.po_required && !input.po_number) {
         throw new MedusaError(MedusaError.Types.INVALID_DATA, "This account needs a purchase-order number to accept a quote.")
       }

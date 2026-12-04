@@ -250,7 +250,7 @@ medusaIntegrationTestRunner({
       })
 
       it("refuses an acceptance that would not be at the agreed terms", async () => {
-        const { acct, approver, draft, quote } = await quoted({ po_required: true })
+        const { acct, buyer, approver, draft, quote } = await quoted({ po_required: true })
         const outsider = await customer("outsider@elsewhere.test")
         expect((await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, { po_number: "PO-1" }, outsider.headers))).status).toBe(404)
         expect((await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, {}, approver.headers))).data.message).toMatch(/purchase-order number/)
@@ -259,6 +259,11 @@ medusaIntegrationTestRunner({
         await api.post(`/admin/b2b/accounts/${acct.id}/suspend`, {}, admin)
         expect((await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, { po_number: "PO-1" }, approver.headers))).data.message).toMatch(/not approved/)
         await api.post(`/admin/b2b/accounts/${acct.id}/approve`, {}, admin)
+
+        // The buyer it was priced for leaves the account.
+        await api.delete(`/admin/b2b/accounts/${acct.id}/buyers/${buyer.id}`, admin)
+        expect((await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, { po_number: "PO-1" }, approver.headers))).data.message).toMatch(/no longer buys/)
+        await api.post(`/admin/b2b/accounts/${acct.id}/buyers`, { customer_id: buyer.id }, admin)
 
         // The draft order changes after the quote was issued.
         await container.resolve(Modules.ORDER).updateOrderLineItems([{ selector: { id: quote.lines[0].item_id }, data: { unit_price: 1 } }] as never)
