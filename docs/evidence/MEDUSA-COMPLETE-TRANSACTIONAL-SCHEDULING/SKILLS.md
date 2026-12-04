@@ -1,6 +1,6 @@
 # Transactional calendar and appointment scheduling
 
-Status: partial implementation draft; consultation booking, transactional move/drag, weekly offers and the scheduling outbox have landed on this branch, not the complete scheduling workflow (see the checklist below). Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #94, issue #107; merged foundations must not be treated as completion.
+Status: merged as the transactional core of #107 (consultation booking, transactional move and drag, weekly offers, the scheduling outbox and its relay into the #126 notification outbox). Deposits, holds, waitlist, capacity above one, delivery reschedule and browser/device runs stay open on #107; see the checklist below. Priority P0. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #94.
 
 ## Implementation scope
 Extend packages/ui/scheduling/AdminSchedule.tsx, Payload consultation slots and Medusa delivery calendar without replacing the Moyo-derived scheduler. Implement service/staff/resource availability, duration and capacity, deposits, holds, waitlist, cancellations, recurrence and transactional move/reschedule with authorization and expected revision. Use existing transaction/lock helpers; coordinate locks for resource/time and protect against overlaps across slots; no cancel-then-book race. Preserve Fishjam room access and white-glove slot rules; durable notifications through messaging lane.
