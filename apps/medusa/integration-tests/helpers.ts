@@ -11,8 +11,8 @@ export type Api = {
 
 export type Headers = { headers: Record<string, string> }
 
-export async function adminSession(container: MedusaContainer, email = "staff@atelier.test"): Promise<Headers> {
-  const user = await container.resolve(Modules.USER).createUsers({ email })
+export async function adminSession(container: MedusaContainer, email = "staff@atelier.test", metadata?: Record<string, unknown>): Promise<Headers> {
+  const user = await container.resolve(Modules.USER).createUsers({ email, ...(metadata ? { metadata } : {}) })
   const identity = await container.resolve(Modules.AUTH).createAuthIdentities({
     provider_identities: [{ provider: "emailpass", entity_id: email }],
     app_metadata: { user_id: user.id },

@@ -131,6 +131,10 @@ module.exports = defineConfig({
     },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Ticketing and box office: venues, seating, events, sessions, ticket
+    // types, holds and admission credentials, on Medusa's ticket booking
+    // recipe (https://docs.medusajs.com/resources/recipes/ticket-booking).
+    { resolve: "./src/modules/ticketing" },
     // Product content in Payload (Prompt 3, M1), as Medusa's Payload guide
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.
