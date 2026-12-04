@@ -24,7 +24,7 @@ type OrderRow = {
   shipping_address?: { postal_code?: string | null } | null
   items?: ({ id: string; quantity: number; variant?: { product?: { shipping_profile?: { id?: string } | null } | null } | null } | null)[] | null
   shipping_methods?: ({ id: string; shipping_option_id?: string | null } | null)[] | null
-  fulfillments?: ({ id: string; canceled_at?: string | null; data?: Record<string, unknown> | null } | null)[] | null
+  fulfillments?: ({ id: string; canceled_at?: string | Date | null; data?: Record<string, unknown> | null } | null)[] | null
 }
 
 type Method = { id: string; shipping_option_id: string }

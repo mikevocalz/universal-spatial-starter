@@ -20,10 +20,10 @@ import type { DispatchState } from "../modules/delivery-dispatch/states"
 
 type FulfillmentRow = {
   id: string
-  shipped_at?: string | null
-  delivered_at?: string | null
-  canceled_at?: string | null
-  items?: { line_item_id: string; quantity: number }[] | null
+  shipped_at?: string | Date | null
+  delivered_at?: string | Date | null
+  canceled_at?: string | Date | null
+  items?: { line_item_id?: string | null; quantity: number }[] | null
 }
 
 async function fulfillment(container: MedusaContainer, id: string): Promise<FulfillmentRow | undefined> {
@@ -57,7 +57,7 @@ async function ensureShipped(container: MedusaContainer, dispatch: Dispatch): Pr
   const f = await liveFulfillment(container, dispatch)
   if (f.shipped_at) return
   await createOrderShipmentWorkflow(container).run({
-    input: { order_id: dispatch.order_id, fulfillment_id: f.id, items: (f.items ?? []).map((i) => ({ id: i.line_item_id, quantity: i.quantity })) },
+    input: { order_id: dispatch.order_id, fulfillment_id: f.id, items: (f.items ?? []).flatMap((i) => (i.line_item_id ? [{ id: i.line_item_id, quantity: i.quantity }] : [])) },
   })
 }
 
