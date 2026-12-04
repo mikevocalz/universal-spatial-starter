@@ -93,6 +93,11 @@ export const NAV_REGISTRY = [
   { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: PRIMARY, label: 'Saved', icon: 'Heart', apps: BOTH, module: 'wishlist' },
   { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: PRIMARY, label: 'Bag', icon: 'ShoppingBag', badge: 'bagCount', apps: BOTH },
 
+  // Journal is direct-url only while its publishing workflow is being verified.
+  { id:'journal', contentGlobal:'journal', path:'/blog', status:'live', surfaces:['stack'], label:'Journal', apps:['web'] },
+  { id:'journal-article', contentGlobal:'journal-article', path:'/blog/[slug]', status:'live', surfaces:['stack'], label:'Journal article', apps:['web'] },
+  { id:'journal-author', contentGlobal:'journal-author', path:'/blog/author/[slug]', status:'live', surfaces:['stack'], label:'Journal author', apps:['web'] },
+
   // Global actions.
   { id: 'search', contentGlobal: 'search', path: '/search', status: 'live', surfaces: ['action'], label: 'Search', icon: 'Search', nativeToolbar: 'home', apps: BOTH },
   // Keep old links working; do not surface a button until there is a notification feed.

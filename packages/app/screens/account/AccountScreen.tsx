@@ -21,6 +21,7 @@ import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextL
 const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
 // A customer's marketing choices, or for staff the link to customer records; read from Payload once signed in.
 const AccountCrmSection = lazy(() => import('../crm/AccountCrm').then((m) => ({ default: m.AccountCrmSection })));
+const RewardsSection = lazy(() => import('./Rewards').then((m) => ({ default: m.RewardsSection })));
 
 /**
  * The Account tab. Signed out it is the sign-in chooser (passkey, Apple,
@@ -207,6 +208,7 @@ function SignedIn({ user }: { user: SessionUser }) {
       </Suspense>
       <Suspense fallback={null}>
         <AccountCrmSection />
+        <RewardsSection />
       </Suspense>
       <SignOutSection />
     </>

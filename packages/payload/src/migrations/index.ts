@@ -11,6 +11,11 @@ import * as migration_20261130_023148_w7_room_layout_showroom from './20261130_0
 import * as migration_20261130_023531_inbox_and_consultations from './20261130_023531_inbox_and_consultations.ts';
 import * as migration_20261130_043907_w9_studio_plus from './20261130_043907_w9_studio_plus.ts';
 import * as migration_20261203_211720_crm_customer_records from './20261203_211720_crm_customer_records.ts';
+import * as migration_20261203_211837_scheduling_revisions_outbox from './20261203_211837_scheduling_revisions_outbox.ts';
+
+import * as concierge from './20261204_034000_atelier_concierge.ts';
+
+import * as conciergeText from './20261204_040000_concierge_text.ts';
 
 export const migrations = [
   {
@@ -78,4 +83,11 @@ export const migrations = [
     down: migration_20261203_211720_crm_customer_records.down,
     name: '20261203_211720_crm_customer_records',
   },
+  {
+    up: migration_20261203_211837_scheduling_revisions_outbox.up,
+    down: migration_20261203_211837_scheduling_revisions_outbox.down,
+    name: '20261203_211837_scheduling_revisions_outbox',
+  },
+  { up: concierge.up, down: concierge.down, name: '20261204_034000_atelier_concierge' },
+  { up: conciergeText.up, down: conciergeText.down, name: '20261204_040000_concierge_text' },
 ];
