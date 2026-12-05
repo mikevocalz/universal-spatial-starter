@@ -117,3 +117,24 @@ describe('variant photography', () => {
     assert.deepEqual(galleryForChoice(detail, defaultChoice(detail)), { images: detail.content.gallery, matchedMaterial: false });
   });
 });
+
+
+describe('corrected lighting materials', () => {
+  for (const [handle,value,label] of [
+    ['orb-pendant','opal-glass','Opal glass'],
+    ['kiln-wall-sconce','unglazed-ceramic','Unglazed ceramic'],
+    ['trio-chandelier','opal-glass','Opal glass'],
+  ] as const) {
+    it('uses the physical option label without fabric or stone sample art for '+handle, () => {
+      const product=medusaProduct(null);
+      const first=product.variants![0]!;
+      const detail=productDetail({
+        ...product,handle,options:[{id:'opt_material',title:'Material',values:[{id:'v1',value}]}],
+        variants:[{...first,options:[{option_id:'opt_material',value}]}],
+      } as unknown as StoreProductWithContent,'app');
+      assert.equal(detail.options[0]!.values[0]!.label,label);
+      assert.equal(detail.options[0]!.values[0]!.swatch,null);
+      assert.equal(variantFor(detail,{opt_material:value})?.id,first.id);
+    });
+  }
+});

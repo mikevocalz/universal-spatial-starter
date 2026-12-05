@@ -122,7 +122,7 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
       const bundled = MATERIALS.find((material) => material.id === value);
       return {
         value,
-        label: authored?.label ?? bundled?.name ?? value,
+        label: authored?.label ?? bundled?.name ?? (value === 'opal-glass' ? 'Opal glass' : value === 'unglazed-ceramic' ? 'Unglazed ceramic' : value),
         swatch: authored?.swatch ?? (bundled ? imageRef({ starterAsset: `swatches/${bundled.id}` }) : null),
       };
     }),

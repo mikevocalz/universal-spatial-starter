@@ -54,8 +54,16 @@ for (const f of heroes) {
 }
 for (const s of SWATCHES) copyFileSync(join(pack, 'pilot/swatches', `${s}.jpg`), join(seed, 'swatches', `${s}.jpg`));
 for (const f of [...leadShots, ...catalogOk]) copyFileSync(join(pack, 'catalog/products', f), join(seed, 'products', f));
-copyFileSync(join(pack, 'catalog/products.json'), join(repo, 'packages/assets/seed/products.json'));
-writeSeedCatalog(JSON.parse(readFileSync(join(pack, 'catalog/products.json'), 'utf8')));
+// Keep the reviewed physical material overrides separate from legacy SKU keys.
+const importedProducts=JSON.parse(readFileSync(join(pack, 'catalog/products.json'), 'utf8'));
+const materialCorrections=JSON.parse(readFileSync(join(repo, 'packages/assets/seed/lighting-material-overrides.json'), 'utf8'));
+for (const correction of materialCorrections) {
+  const product=importedProducts.find((row)=>row.slug===correction.handle);
+  if(!product||product.category!=='lighting'||product.materialOptions.length!==1||product.materialOptions[0]!==correction.legacy) throw Error('Review changed lighting source: '+correction.handle);
+  product.materialOptionOverrides={[correction.legacy]:correction.actual};
+}
+writeFileSync(join(repo, 'packages/assets/seed/products.json'), JSON.stringify(importedProducts,null,2)+'\n');
+writeSeedCatalog(importedProducts);
 console.log(`seed: ${heroes.length} heroes, ${SWATCHES.length} swatches, ${leadShots.length + catalogOk.length} product images`);
 
 const out = join(repo, 'packages/assets/images');
@@ -137,6 +145,8 @@ function writeSeedCatalog(products) {
     "  readonly currency: 'USD';",
     '  readonly priceFromUSDCents: number;',
     '  readonly dimensionsMm: { readonly width: number; readonly depth: number; readonly height: number };',
+    '  /** Optional physical option values; materialOptions remain the stable SKU suffixes. */',
+    '  readonly materialOptionOverrides?: Readonly<Record<string, string>>;',
     '  readonly materialOptions: readonly string[];',
     '  readonly designNote: string;',
     '  readonly gallery: readonly string[];',

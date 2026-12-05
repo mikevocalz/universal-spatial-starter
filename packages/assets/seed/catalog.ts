@@ -10,6 +10,8 @@ export interface SeedProduct {
   readonly currency: 'USD';
   readonly priceFromUSDCents: number;
   readonly dimensionsMm: { readonly width: number; readonly depth: number; readonly height: number };
+  /** Optional physical option values; materialOptions remain the stable SKU suffixes. */
+  readonly materialOptionOverrides?: Readonly<Record<string, string>>;
   readonly materialOptions: readonly string[];
   readonly designNote: string;
   readonly gallery: readonly string[];
@@ -959,7 +961,10 @@ export const SEED_PRODUCTS: readonly SeedProduct[] = [
       "products/orb-pendant-packshot.jpg",
       "products/orb-pendant-lifestyle.jpg"
     ],
-    "status": "draft"
+    "status": "draft",
+    "materialOptionOverrides": {
+      "ivory-boucle": "opal-glass"
+    }
   },
   {
     "slug": "kiln-wall-sconce",
@@ -981,7 +986,10 @@ export const SEED_PRODUCTS: readonly SeedProduct[] = [
       "products/kiln-wall-sconce-packshot.jpg",
       "products/kiln-wall-sconce-lifestyle.jpg"
     ],
-    "status": "draft"
+    "status": "draft",
+    "materialOptionOverrides": {
+      "travertine": "unglazed-ceramic"
+    }
   },
   {
     "slug": "beacon-floor-lamp",
@@ -1049,7 +1057,10 @@ export const SEED_PRODUCTS: readonly SeedProduct[] = [
       "products/trio-chandelier-packshot.jpg",
       "products/trio-chandelier-lifestyle.jpg"
     ],
-    "status": "draft"
+    "status": "draft",
+    "materialOptionOverrides": {
+      "ivory-boucle": "opal-glass"
+    }
   },
   {
     "slug": "atoll-outdoor-sofa",

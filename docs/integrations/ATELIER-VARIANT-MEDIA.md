@@ -122,3 +122,17 @@ The approved three-object sparse update changed only the existing variation disp
 | Trio Chandelier | trio-chandelier-ivory-boucle | Opal glass | $1,895.00 |
 
 All three retained their original variation IDs, tracked-inventory and sold-out location settings, sellable/stockable flags and fixed USD prices. No inventory quantity write, variant creation, SKU change, or image upload was requested or performed in this batch. The legacy material holds remain enforced in the repository until the Medusa/Payload option labels and material descriptions are reconciled and verified in the target deployment. Do not re-seed or recreate these existing variations to change their display labels. Do not infer physical material from the legacy SKU suffix. The next deployment work must preserve the existing ten material-sample SKUs and avoid adding lighting material samples automatically.
+
+### Lighting material reconciliation — repository implementation
+
+The approved lighting overrides are now explicit in the seed catalog. Legacy material keys remain stable SKU suffixes; Medusa fresh seeds use the actual physical option values (opal-glass and unglazed-ceramic), while the ten material-sample variants still derive from the unchanged legacy material list. Fresh Payload content no longer assigns the incorrect global fabric/stone relationships. The storefront labels the actual option values without inventing sample images. The image publication holds intentionally remain until live reconciliation is verified.
+
+In the configured ATELIER Medusa runtime, run a dry-run first:
+
+```sh
+BUSINESS_SLUG=atelier pnpm --filter medusa exec ./src/scripts/reconcile-lighting-materials.ts
+# Only after verifying the dry-run against the intended merchant and database:
+BUSINESS_SLUG=atelier ATELIER_LIGHTING_RECONCILE=apply pnpm --filter medusa exec ./src/scripts/reconcile-lighting-materials.ts
+````
+
+This uses the native updateProductOptionValuesWorkflow and updateProductVariantsWorkflow for three existing product-exclusive option values, then the existing Payload sync. It refuses missing/duplicate SKUs and shared option/value IDs, verifies stable variant/option IDs and inventory flags, and checks the synced option and variant labels. Catalog editing must be paused during the run. Existing authored Payload material relationships, spatial mappings, and any legacy gallery tags require scoped review; do not rename shared materials or relabel existing photographs automatically. No runtime execution, provider image upload or release of the three holds has been performed in this commit.

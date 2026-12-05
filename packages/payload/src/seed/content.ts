@@ -188,7 +188,7 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
         dimensionsMm: seed.dimensionsMm,
         deliveryClass: seed.category === 'lighting' ? 'parcel' : 'white-glove',
         gallery,
-        materials: seed.materialOptions.flatMap((key) => materialIds.get(key) ?? []),
+        materials: seed.materialOptions.flatMap((key) => materialIds.get(seed.materialOptionOverrides?.[key] ?? key) ?? []),
         _status: publish ? 'published' : 'draft',
       } as never,
       overrideAccess: true,
@@ -209,7 +209,7 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
     if (empty(doc.collection)) fill.collection = seed.collection;
     if (empty(doc.designNote)) fill.designNote = seed.designNote;
     if (!dimensions || empty(dimensions.width) || empty(dimensions.depth) || empty(dimensions.height)) fill.dimensionsMm = seed.dimensionsMm;
-    if (empty(doc.materials)) fill.materials = seed.materialOptions.flatMap((key) => materialIds.get(key) ?? []);
+    if (empty(doc.materials)) fill.materials = seed.materialOptions.flatMap((key) => materialIds.get(seed.materialOptionOverrides?.[key] ?? key) ?? []);
     if (gallery.length > 0) fill.gallery = gallery;
     const hasGallery = gallery.length > 0 || (Array.isArray(doc.gallery) && doc.gallery.length > 0);
     const publish = hasGallery && doc._status !== 'published';
