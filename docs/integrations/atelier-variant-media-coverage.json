@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 65,
-  "missingFurniture": 11,
+  "generatedFurniture": 68,
+  "missingFurniture": 8,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -340,7 +340,7 @@
       "material": "natural-oak",
       "sku": "tide-bench-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/tide-bench-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "tide-bench",
@@ -487,7 +487,7 @@
       "material": "natural-oak",
       "sku": "arbor-extending-table-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/arbor-extending-table-lifestyle.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "hearth-bed",
@@ -767,7 +767,7 @@
       "material": "natural-oak",
       "sku": "lantern-portable-lamp-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/lantern-portable-lamp-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "trio-chandelier",

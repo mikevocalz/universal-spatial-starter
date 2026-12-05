@@ -826,6 +826,39 @@
       "width": 683,
       "height": 512,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "tide-bench",
+      "material": "natural-oak",
+      "sku": "tide-bench-natural-oak",
+      "file": "products/tide-bench/natural-oak.jpg",
+      "sha256": "89b855f3537bf6bc59fdb7e003c44cb5ac0654fe025fd5c4aa57a74d5d931d89",
+      "width": 623,
+      "height": 623,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "arbor-extending-table",
+      "material": "natural-oak",
+      "sku": "arbor-extending-table-natural-oak",
+      "file": "products/arbor-extending-table/natural-oak.jpg",
+      "sha256": "186139ce6b588c2df619dd54d50b1d88568d44d394ec075e9e5e36606b22c663",
+      "width": 623,
+      "height": 623,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "lantern-portable-lamp",
+      "material": "natural-oak",
+      "sku": "lantern-portable-lamp-natural-oak",
+      "file": "products/lantern-portable-lamp/natural-oak.jpg",
+      "sha256": "e60f9da186877c5b1b036c7c3f43185152b692528322bacd7515b0f8130ac8ba",
+      "width": 623,
+      "height": 623,
+      "review": "generated-preview"
     }
   ]
 }
