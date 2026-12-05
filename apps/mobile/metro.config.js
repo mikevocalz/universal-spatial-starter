@@ -1,4 +1,5 @@
 const path = require("node:path");
+const { projectIosPackageMetadata } = require("./plugins/native-package-metadata.cjs");
 
 // Expo tree shaking (https://docs.expo.dev/guides/tree-shaking/). Expo CLI
 // reads both variables after it loads this file and uses them for production
@@ -163,10 +164,9 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   ) {
     return { type: "sourceFile", filePath: REVENUECAT_BROWSER_MODE_STUB };
   }
-  if (sentryResolveRequest) {
-    return sentryResolveRequest(context, moduleName, platform);
-  }
-  return context.resolveRequest(context, moduleName, platform);
+  const fallback = sentryResolveRequest ?? ((...args) => context.resolveRequest(...args));
+  return projectIosPackageMetadata(context, moduleName, platform, fallback) ??
+    fallback(context, moduleName, platform);
 };
 
 // Uniwind remains the outermost Metro wrapper. It keeps the serializer

@@ -36,7 +36,19 @@ fi
 printf 'iOS Simulator SDK: %s; reserved regions: %s\n' "$simulator_sdk" "$ATELIER_SPM_HAS_UIKIT_RESERVED_REGIONS" | tee -a "$logs/xcode.log"
 
 # --no-install would skip Expo's SwiftPM conversion. Do not use it here.
-pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$logs/prebuild.log"
+if ! pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$logs/prebuild.log"; then
+  # Expo's RN downloader can lose a hosted connection mid-archive. Retry
+  # only this recognized transport failure, once, before invoking Xcode.
+  if grep -Eq 'Failed to download [0-9]+ of [0-9]+ artifact\(s\)' "$logs/prebuild.log" &&
+     grep -Eiq 'FAILED - (terminated|.*timed out|.*connection reset)' "$logs/prebuild.log"; then
+    mv "$logs/prebuild.log" "$logs/prebuild-first-attempt.log"
+    echo "React Native SwiftPM download interrupted; retrying clean prebuild once." >&2
+    sleep 4
+    pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$logs/prebuild.log"
+  else
+    exit 1
+  fi
+fi
 # Do not fall through to a long Xcode build if Expo Router's native screen
 # package is once again linked only to the app and not to ExpoRouter itself.
 router_manifest="ios/build/generated/autolinking/expo/expo-source/ExpoRouter/Package.swift"
