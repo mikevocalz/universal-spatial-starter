@@ -101,6 +101,14 @@ and failed webhook totals. Requests and responses are not cached; displayed
 details are cleared on background, blur and account change. The admin
 namespace is excluded from storefront session replay.
 
+The Customers drawer destination reads existing Payload customer accounts in
+bounded pages from the configured storefront host. Reads require the fresh
+administrator role, keep collection access in force, and return only the
+account id, name, and email. Staff, machine accounts, and commerce/order data
+are not included. The current page is never retained across blur, account
+switch, or application backgrounding. This is a read-only first directory;
+search, profile detail, purchase history, and mutations remain separate.
+
 The native storefront opens the workspace from its existing drawer only after
 the server verifies the current admin account. This is not a full native CRM.
 The web storefront only displays its server-verified admin link when

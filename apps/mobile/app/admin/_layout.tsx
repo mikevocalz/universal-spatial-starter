@@ -4,15 +4,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { auth, payloadTransport } from '@acme/app/account/auth-client';
 import { Text, View } from '@acme/ui/tw';
-import { AdminOverviewContext } from '../../admin/context';
+import { AdminOverviewContext, AdminPrincipalContext } from '../../admin/context';
 import { parseAdminOverview, type AdminOverview } from '../../admin/overview';
 
 type Result = { principalId: string; overview: AdminOverview | null };
 function AdminDrawerContent(props: DrawerContentComponentProps) {
   const router = useRouter();
+  const selected = props.state.routeNames[props.state.index];
+  const select = (name: 'index' | 'customers') => {
+    props.navigation.navigate(name);
+    props.navigation.closeDrawer();
+  };
   return (
     <DrawerContentScrollView {...props}>
-      <DrawerItem label="Overview" focused onPress={() => props.navigation.closeDrawer()} />
+      <DrawerItem label="Overview" focused={selected === 'index'} onPress={() => select('index')} />
+      <DrawerItem label="Customers" focused={selected === 'customers'} onPress={() => select('customers')} />
       <DrawerItem label="Return to storefront" onPress={() => router.replace('/')} />
     </DrawerContentScrollView>
   );
@@ -81,9 +87,12 @@ export default function AdminLayout() {
   if (!result.overview) return <Redirect href="/" />;
   return (
     <AdminOverviewContext value={result.overview}>
-      <Drawer drawerContent={(props) => <AdminDrawerContent {...props} />} screenOptions={{ drawerPosition: 'left' }}>
-        <Drawer.Screen name="index" options={{ title: 'Atelier Admin' }} />
-      </Drawer>
+      <AdminPrincipalContext value={result.principalId}>
+        <Drawer initialRouteName="index" drawerContent={(props) => <AdminDrawerContent {...props} />} screenOptions={{ drawerPosition: 'left' }}>
+          <Drawer.Screen name="index" options={{ title: 'Atelier Admin' }} />
+          <Drawer.Screen name="customers" options={{ title: 'Customers' }} />
+        </Drawer>
+      </AdminPrincipalContext>
     </AdminOverviewContext>
   );
 }

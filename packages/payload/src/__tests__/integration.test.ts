@@ -215,7 +215,9 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
 
   it('protects the admin workspace for cookie and bearer sessions and revokes a live session after demotion', async () => {
     const path = '/payload-api/admin-workspace/overview';
+    const directoryPath = '/payload-api/admin-workspace/customers';
     assert.equal((await call(path)).status, 401);
+    assert.equal((await call(directoryPath)).status, 401);
     const email = 'workspace-fixture@example.com';
     const { jar, response: signedUp } = await signUp(email);
     assert.equal(signedUp.status, 200, await signedUp.clone().text());
@@ -226,7 +228,11 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     });
     await setRole('ops');
     assert.equal((await call(path, { jar })).status, 403);
+    assert.equal((await call(directoryPath, { jar })).status, 403);
     await setRole('admin');
+    const customerEmail = 'directory-fixture@example.com';
+    const { response: createdCustomer } = await signUp(customerEmail);
+    assert.equal(createdCustomer.status, 200, await createdCustomer.clone().text());
     const signIn = await call('/payload-api/auth/sign-in/email', {
       body: { email, password: 'correct horse battery' }, headers: { origin: 'spatialstarter://' },
     });
@@ -240,10 +246,21 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       const result = await authorized.json() as Record<string, unknown>;
       assert.deepEqual(Object.keys(result).sort(), ['bookedConsultations', 'failedWebhookEvents', 'principalId']);
       assert.equal(result.principalId, String(me.user.id));
+
+      const directory = await call(`${directoryPath}?page=1`, client);
+      assert.equal(directory.status, 200, await directory.clone().text());
+      assert.match(directory.headers.get('cache-control') ?? '', /no-store/);
+      const listing = await directory.json() as { principalId: string; page: number; customers: { id: string; name: string; email: string }[] };
+      assert.equal(listing.principalId, String(me.user.id));
+      assert.equal(listing.page, 1);
+      assert.ok(listing.customers.some(row => row.email === customerEmail));
+      assert.ok(listing.customers.every(row => row.email !== email && Object.keys(row).sort().join(',') === 'email,id,name'));
     }
     await setRole('ops');
     assert.equal((await call(path, { jar })).status, 403);
     assert.equal((await call(path, { headers: native })).status, 403);
+    assert.equal((await call(directoryPath, { jar })).status, 403);
+    assert.equal((await call(directoryPath, { headers: native })).status, 403);
   });
 
   it('refuses a cookie-carrying auth call from an untrusted origin', async () => {

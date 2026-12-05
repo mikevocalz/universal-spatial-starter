@@ -26,7 +26,7 @@ test('the shipped registry is well formed', () => {
 });
 
 test('live routes cover the ATELIER storefront, rooms, design services and account', () => {
-  const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live' && entry.id !== 'admin-workspace');
+  const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live' && !entry.id.startsWith('admin-workspace'));
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive', '/labs',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag', '/labs/directions/[direction]/checkout',
@@ -236,10 +236,18 @@ test('admin route is a signed-in administrator-only native workspace outside the
   assert.deepEqual(admin.roles, ['admin']);
   assert.equal(admin.auth, 'signed-in');
   assert.deepEqual(admin.surfaces, ['stack']);
-  assert.ok(!nativeRootScreens(BUSINESS_MODULES).some(screen => screen.name === 'admin'));
+  const customers: NavEntry | undefined = NAV_REGISTRY.find(entry => entry.id === 'admin-workspace-customers');
+  assert.ok(customers);
+  assert.equal(customers.path, '/admin/customers');
+  assert.equal(customers.status, 'live');
+  assert.deepEqual(customers.apps, ['mobile']);
+  assert.deepEqual(customers.roles, ['admin']);
+  assert.equal(customers.auth, 'signed-in');
+  assert.deepEqual(customers.surfaces, ['stack']);
+  assert.ok(!nativeRootScreens(BUSINESS_MODULES).some(screen => screen.name.startsWith('admin')));
   for (const session of [null, { roles: ['customer'] as const }, { roles: ['ops'] as const }, { roles: ['admin'] as const }]) {
     for (const surface of ['tab', 'rail'] as const) {
-      assert.ok(!navigationFor(surface, { ...prod, session }).some(entry => entry.id === 'admin-workspace'));
+      assert.ok(!navigationFor(surface, { ...prod, session }).some(entry => entry.id.startsWith('admin-workspace')));
     }
   }
 });

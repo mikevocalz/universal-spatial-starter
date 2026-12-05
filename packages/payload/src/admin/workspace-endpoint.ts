@@ -2,7 +2,7 @@
 // machine identity must never grant it. Do not reuse this read to authorize
 // later mutations; every operation must check its own current permissions.
 import type { Endpoint, PayloadRequest } from 'payload';
-import { readRole, readUserId } from '../access/roles.ts';
+import { DEFAULT_ROLE, readRole, readUserId } from '../access/roles.ts';
 
 const headers = {
   'Cache-Control': 'private, no-store, max-age=0',
@@ -37,7 +37,7 @@ function payloadStore(req: PayloadRequest, consultationsEnabled = false): AdminW
 }
 
 // The session proves the principal; the stored membership proves the current role.
-async function verifiedAdmin(user: unknown, store: AdminWorkspaceStore): Promise<Response | { id: number | string }> {
+async function verifiedAdmin(user: unknown, store: Pick<AdminWorkspaceStore, 'currentUser'>): Promise<Response | { id: number | string }> {
   const id = readUserId(user);
   // A Better Auth user is tagged as "users". Do not accept machine identities
   // even when their numeric id collides with a user record.
@@ -75,6 +75,51 @@ export async function adminOverview(user: unknown, store: AdminWorkspaceStore): 
     return json({ error: 'overview_unavailable' }, 503);
   }
 }
+
+const CUSTOMER_PAGE_SIZE = 20;
+const MAX_CUSTOMER_PAGE = 10_000;
+
+type CustomerPage = { docs: unknown[]; hasNextPage: boolean };
+type CustomerStore = Pick<AdminWorkspaceStore, 'currentUser'> & {
+  findCustomers(page: number): Promise<CustomerPage>;
+};
+
+export async function adminCustomers(user: unknown, store: CustomerStore, query: URLSearchParams): Promise<Response> {
+  try {
+    const grant = await verifiedAdmin(user, store);
+    if (grant instanceof Response) return grant;
+    const pages = query.getAll('page');
+    const input = pages[0] ?? '1';
+    const page = Number(input);
+    if (pages.length > 1 || !/^[1-9]\d{0,4}$/.test(input) || page > MAX_CUSTOMER_PAGE) return json({ error: 'invalid_page' }, 400);
+    const result = await store.findCustomers(page);
+    const customers = result.docs.slice(0, CUSTOMER_PAGE_SIZE).flatMap(row => {
+      if (typeof row !== 'object' || row === null || readRole(row) !== DEFAULT_ROLE ||
+          !('id' in row) || (typeof row.id !== 'string' && typeof row.id !== 'number') ||
+          !('email' in row) || typeof row.email !== 'string') return [];
+      const name = 'name' in row && typeof row.name === 'string' ? row.name.trim() : '';
+      return [{ id: String(row.id), name, email: row.email }];
+    });
+    return json({ principalId: String(grant.id), page, customers, hasNextPage: result.hasNextPage && page < MAX_CUSTOMER_PAGE }, 200);
+  } catch {
+    return json({ error: 'customers_unavailable' }, 503);
+  }
+}
+
+export const adminWorkspaceCustomersEndpoint: Endpoint = {
+  path: '/admin-workspace/customers',
+  method: 'get',
+  handler: req => adminCustomers(req.user, {
+    currentUser: payloadStore(req).currentUser,
+    findCustomers: page => req.payload.find({
+      collection: 'users',
+      where: { role: { equals: DEFAULT_ROLE } },
+      select: { id: true, role: true, name: true, email: true },
+      sort: '-id',
+      limit: CUSTOMER_PAGE_SIZE, page, depth: 0, overrideAccess: false, user: req.user, req,
+    }),
+  }, new URL(req.url ?? '/', 'http://localhost').searchParams),
+};
 
 export const adminWorkspaceAccessEndpoint: Endpoint = {
   path: '/admin-workspace/access',

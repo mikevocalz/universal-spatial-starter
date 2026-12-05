@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { adminAccess, adminOverview, type AdminWorkspaceStore } from './workspace-endpoint.ts';
+import { adminAccess, adminCustomers, adminOverview, type AdminWorkspaceStore } from './workspace-endpoint.ts';
 
 const admin = { collection: 'users', id: 47, role: 'admin' };
 function fixture(row: unknown = admin, failure = false) {
@@ -74,4 +74,44 @@ test('a profile without consultations keeps its authorized webhook overview avai
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { principalId: '47', bookedConsultations: null, failedWebhookEvents: 2 });
   assert.deepEqual(f.calls, ['user:47', 'failed']);
+});
+
+test('the customer directory lists only limited fields from customer records', async () => {
+  const f = fixture();
+  const store = {
+    currentUser: f.store.currentUser,
+    async findCustomers(page: number) {
+      f.calls.push(`page:${page}`);
+      return { docs: [
+        { id: 9, role: 'customer', name: ' Client ', email: 'client@example.invalid', privateToken: 'never' },
+        { id: 10, role: 'ops', name: 'Staff', email: 'staff@example.invalid' },
+      ], hasNextPage: true };
+    },
+  };
+  const response = await adminCustomers(admin, store, new URLSearchParams('page=2'));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0');
+  assert.deepEqual(await response.json(), {
+    principalId: '47', page: 2, customers: [{ id: '9', name: 'Client', email: 'client@example.invalid' }], hasNextPage: true,
+  });
+  assert.deepEqual(f.calls, ['user:47', 'page:2']);
+});
+
+test('customer reads deny invalid paging, non-admins and revoked sessions without querying records', async () => {
+  for (const [user, row, query, status] of [
+    [null, admin, '', 401],
+    [{ ...admin, collection: 'service-accounts' }, admin, '', 401],
+    [{ ...admin, role: 'ops' }, admin, '', 403],
+    [admin, { ...admin, role: 'ops' }, '', 403],
+    [admin, admin, 'page=0', 400],
+    [admin, admin, 'page=1&page=2', 400],
+    [admin, admin, 'page=10001', 400],
+    [admin, admin, 'page=1e3', 400],
+  ] as const) {
+    const f = fixture(row);
+    const response = await adminCustomers(user, { currentUser: f.store.currentUser, async findCustomers() {
+      assert.fail('Customer records must not be queried');
+    } }, new URLSearchParams(query));
+    assert.equal(response.status, status);
+  }
 });

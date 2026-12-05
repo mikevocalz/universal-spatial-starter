@@ -106,6 +106,8 @@ export const NAV_REGISTRY = [
   // A separate protected workspace; never a shopper tab, rail or drawer item.
   { id: 'admin-workspace', contentGlobal: 'admin-workspace', path: '/admin', status: 'live', surfaces: ['stack'], label: 'Atelier Admin', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
 
+  { id: 'admin-workspace-customers', contentGlobal: 'admin-workspace-customers', path: '/admin/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
+
   // Drawer: shopping services.
   { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },
   // M5: a drawer row needs a fixed path; /track lists the deliveries of every order still on its way.
@@ -307,7 +309,7 @@ export function nestedStackScreens(stackId: NavEntryId, modules: readonly Busine
 export function nativeRootScreens(modules: readonly BusinessModule[]): readonly (NativeStackScreen & { readonly headerShown: boolean })[] {
   const rootEntries = NAV_REGISTRY.filter((entry) => {
     // /admin is owned by the top-level app router, not the shopper stack.
-    if (entry.id === 'admin-workspace') return false;
+    if (entry.path === '/admin' || entry.path.startsWith('/admin/')) return false;
     if (entry.status !== 'live' || !(entry.apps as readonly AppTarget[]).includes('mobile')) return false;
     if ((entry.surfaces as readonly NavSurface[]).includes('tab')) return false;
     return !NAV_REGISTRY.some((parent) =>
