@@ -3,8 +3,7 @@ import { squareSyncDb, squareTokenBroker } from "../square-sync"
 
 jest.mock("../square-sync", () => ({ squareSyncDb: jest.fn(), squareTokenBroker: jest.fn() }))
 
-const FLAG = "SQUARE_SANDBOX_APPOINTMENT_CANCELLATION"
-const config = process.env[FLAG]
+const config = process.env.SQUARE_SANDBOX_APPOINTMENT_CANCELLATION
 const body = { location_id: "store", booking_id: "booking", booking_version: 7 }
 const staff = {
   binding_id: "binding", organization_id: "organization", merchant_id: "merchant", stock_location_id: "stock",
@@ -44,12 +43,12 @@ async function request(input: unknown = body, signIn = true) {
 
 beforeEach(() => {
   jest.clearAllMocks()
-  process.env[FLAG] = "1"
+  process.env.SQUARE_SANDBOX_APPOINTMENT_CANCELLATION = "1"
 })
 afterEach(() => {
   jest.restoreAllMocks()
-  if (config === undefined) delete process.env[FLAG]
-  else process.env[FLAG] = config
+  if (config === undefined) delete process.env.SQUARE_SANDBOX_APPOINTMENT_CANCELLATION
+  else process.env.SQUARE_SANDBOX_APPOINTMENT_CANCELLATION = config
 })
 
 test("actual admin handler maps the manager location and cancels the exact version without leaking provider details", async () => {
@@ -73,9 +72,9 @@ test("actual admin handler maps the manager location and cancels the exact versi
 
 test("disabled, signed-out, and malformed requests never resolve a location or call the provider", async () => {
   const { fetcher, query } = fixture()
-  delete process.env[FLAG]
+  delete process.env.SQUARE_SANDBOX_APPOINTMENT_CANCELLATION
   expect((await request()).status).toHaveBeenCalledWith(404)
-  process.env[FLAG] = "1"
+  process.env.SQUARE_SANDBOX_APPOINTMENT_CANCELLATION = "1"
   expect((await request(body, false)).status).toHaveBeenCalledWith(403)
   expect((await request({ ...body, booking_id: "../wrong" })).status).toHaveBeenCalledWith(400)
   expect(query).not.toHaveBeenCalled()

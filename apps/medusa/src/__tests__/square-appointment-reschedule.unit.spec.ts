@@ -3,8 +3,7 @@ import { squareSyncDb, squareTokenBroker } from "../square-sync"
 
 jest.mock("../square-sync", () => ({ squareSyncDb: jest.fn(), squareTokenBroker: jest.fn() }))
 
-const FLAG = "SQUARE_SANDBOX_APPOINTMENT_RESCHEDULE"
-const originalFlag = process.env[FLAG]
+const originalFlag = process.env.SQUARE_SANDBOX_APPOINTMENT_RESCHEDULE
 const day = 24 * 60 * 60_000
 const startAt = new Date(Date.now() + 2 * day).toISOString()
 const body = { location_id: "store", booking_id: "booking", booking_version: 7, start_at: startAt.replace(/Z$/, "+00:00") }
@@ -52,12 +51,12 @@ async function request(input: unknown = body, signIn = true) {
 
 beforeEach(() => {
   jest.clearAllMocks()
-  process.env[FLAG] = "1"
+  process.env.SQUARE_SANDBOX_APPOINTMENT_RESCHEDULE = "1"
 })
 afterEach(() => {
   jest.restoreAllMocks()
-  if (originalFlag === undefined) delete process.env[FLAG]
-  else process.env[FLAG] = originalFlag
+  if (originalFlag === undefined) delete process.env.SQUARE_SANDBOX_APPOINTMENT_RESCHEDULE
+  else process.env.SQUARE_SANDBOX_APPOINTMENT_RESCHEDULE = originalFlag
 })
 
 test("reschedules to exact same-location staff/service availability and only writes the time and version", async () => {
@@ -89,9 +88,9 @@ test("reschedules to exact same-location staff/service availability and only wri
 
 test("requires opt-in authentication, mapped manager access and a future time", async () => {
   const { fetcher, query } = fixture()
-  delete process.env[FLAG]
+  delete process.env.SQUARE_SANDBOX_APPOINTMENT_RESCHEDULE
   expect((await request()).status).toHaveBeenCalledWith(404)
-  process.env[FLAG] = "1"
+  process.env.SQUARE_SANDBOX_APPOINTMENT_RESCHEDULE = "1"
   expect((await request(body, false)).status).toHaveBeenCalledWith(403)
   expect((await request({ ...body, start_at: "no timezone" })).status).toHaveBeenCalledWith(400)
   query.mockResolvedValueOnce([{ ...staff, role: "cashier" }]).mockResolvedValueOnce([])
