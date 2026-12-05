@@ -147,13 +147,14 @@ describe('register store', () => {
 
   it('drops a barcode lookup after the worker changes locations', async () => {
     baseRoutes(['payments_card']);
-    const wait = Promise.withResolvers<void>();
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
     const store = createRegisterStore({
       newKey: () => 'test-scan-key',
       client: {
         ...client,
         async catalog(input) {
-          if (input.code) await wait.promise;
+          if (input.code) await pending;
           return client.catalog(input);
         },
       },
@@ -161,7 +162,7 @@ describe('register store', () => {
     await store.getState().selectLocation('L1');
     const scan = store.getState().scan('0002');
     await store.getState().selectLocation('L2');
-    wait.resolve();
+    release();
     assert.equal(await scan, false);
     assert.equal(store.getState().cart, null);
     assert.equal(store.getState().scanMiss, null);
