@@ -99,6 +99,13 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     update: allFor(['admin', 'merchandiser'], 'none', 'none', 'all'),
     delete: syncOnly,
   },
+  // Medusa projects taxonomy; staff can inspect it but never edit it in Payload.
+  'catalog-taxonomy': {
+    create: syncOnly,
+    read: allFor(['sales-rep', 'designer', 'merchandiser', 'ops', 'admin'], 'none', 'none', 'all'),
+    update: syncOnly,
+    delete: syncOnly,
+  },
   // W7 curated Showroom rooms: drafted like pages; designers also edit them.
   'showroom-rooms': {
     create: allFor(['admin', 'merchandiser', 'designer'], 'none'),
