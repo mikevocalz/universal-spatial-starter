@@ -32,3 +32,14 @@ index 9e10965ba3a34001764115a0f8d66ba723c71980..c9571ac95c54d46c463a34dd6a34f08b
 
  // Bump dirty without changing payload (Route A updateTexImage refresh).
  void CIVMarkDirty(int id);
+diff --git a/cpp/include/module.modulemap b/cpp/include/module.modulemap
+new file mode 100644
+--- /dev/null
++++ b/cpp/include/module.modulemap
+@@ -0,0 +1,6 @@
++// Claim this public header explicitly, even when the app's shared
++// include map also lists the same file as a textual header.
++module NitroCanvasInVisionCBridge {
++  header "CanvasInViroCBridge.h"
++  export *
++}
