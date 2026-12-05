@@ -1,5 +1,6 @@
 // Operator-only importer; run from the existing Payload deployment with its
 // own database and Bunny credentials. No public endpoint or new token store.
+import { Buffer } from 'node:buffer';
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { getPayload } from 'payload';
