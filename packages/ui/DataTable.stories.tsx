@@ -209,6 +209,7 @@ export const RecordRows: Story = {
 
 /** Whole row is one link; the open record carries aria-current and the selection bar. */
 export const RowLinks: Story = {
+  parameters: { a11y: { test: 'error' } },
   render: () => (
     <View className="max-w-3xl p-4">
       <DataTable

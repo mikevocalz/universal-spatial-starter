@@ -362,6 +362,7 @@ export function DataTableCore<T extends RowData>({
   const tone = neonTone ?? 'ink';
   const s = dataTable({ tone, compact, surface });
   const classFor = (slot: string, value: string) => parts.host ? value + ' acme-dt-' + slot : value;
+  const rowLinkClass = surface === 'night' ? 'no-underline text-silver-100' : 'no-underline text-text';
   const showGrid = gridProp ?? true;
   const rows = table.getRowModel().rows;
   const pages = serverPaging ? Math.max(1, Math.ceil(serverPaging.totalRows / Math.max(1, serverPaging.pageSize))) : pageSize > 0 ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
@@ -520,7 +521,7 @@ export function DataTableCore<T extends RowData>({
     ));
     return (
       <View className={classFor('record', s.record())}>
-        {href ? <Link href={href} aria-current={selectedRowId === id ? 'page' : undefined} className="no-underline">{fields}</Link> : fields}
+        {href ? <Link href={href} aria-current={selectedRowId === id ? 'page' : undefined} className={rowLinkClass}>{fields}</Link> : fields}
         {rest.length > 0 ? (
           <>
             {/* The controlled region exists at every state so aria-controls resolves. */}
@@ -572,7 +573,7 @@ export function DataTableCore<T extends RowData>({
             className={`${classFor('cell', s.cell())} ${cell.column.columnDef.meta?.align === 'end' ? 'items-end text-right' : ''} ${showGrid && c < cells.length - 1 ? classFor('divider', s.divider()) : ''}`}
           >
             {href ? (
-              <Link href={href} aria-current={selected && selectedRowId === id ? 'page' : undefined} className="no-underline">
+              <Link href={href} aria-current={selected && selectedRowId === id ? 'page' : undefined} className={rowLinkClass}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
               </Link>
             ) : (
