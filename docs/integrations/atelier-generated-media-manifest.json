@@ -276,6 +276,72 @@
       "width": 621,
       "height": 621,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "terra-dining-table",
+      "material": "walnut",
+      "sku": "terra-dining-table-walnut",
+      "file": "products/terra-dining-table/walnut.jpg",
+      "sha256": "34517029de9d90c2064b3cec11be741e64d6ead9dc51970819fd0bab6640daad",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "terra-dining-table",
+      "material": "natural-oak",
+      "sku": "terra-dining-table-natural-oak",
+      "file": "products/terra-dining-table/natural-oak.jpg",
+      "sha256": "5f6a4d57c4e197c7620db5d8304babebcd7828ac069d2c1813f053b8db4bcfb8",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "drift-daybed",
+      "material": "espresso-leather",
+      "sku": "drift-daybed-espresso-leather",
+      "file": "products/drift-daybed/espresso-leather.jpg",
+      "sha256": "cfb5cb31c0c10c04e022a8c2d158db5c36f005f35c4a0551be00091d56be6263",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "drift-daybed",
+      "material": "oatmeal-linen",
+      "sku": "drift-daybed-oatmeal-linen",
+      "file": "products/drift-daybed/oatmeal-linen.jpg",
+      "sha256": "08bc45875dc50873b9d1e6261136519a4850f22d97736486d3a69273b8e2708b",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "mesa-coffee-table",
+      "material": "walnut",
+      "sku": "mesa-coffee-table-walnut",
+      "file": "products/mesa-coffee-table/walnut.jpg",
+      "sha256": "ca97fe68931677784ae1c2c076cc1e8f993ec5ba9601ae0b8e8b7f90109bdffe",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "mesa-coffee-table",
+      "material": "natural-oak",
+      "sku": "mesa-coffee-table-natural-oak",
+      "file": "products/mesa-coffee-table/natural-oak.jpg",
+      "sha256": "1cbd8a731c83a27ffcbd5c20028ea16d374920df948b51b2230f77e24de0cb08",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
     }
   ]
 }

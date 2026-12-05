@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 15,
-  "missingFurniture": 63,
+  "generatedFurniture": 21,
+  "missingFurniture": 57,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -102,14 +102,14 @@
       "material": "walnut",
       "sku": "terra-dining-table-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/terra-dining-table-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "terra-dining-table",
       "material": "natural-oak",
       "sku": "terra-dining-table-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/terra-dining-table-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "drift-daybed",
@@ -123,14 +123,14 @@
       "material": "espresso-leather",
       "sku": "drift-daybed-espresso-leather",
       "sourcePhoto": "packages/assets/seed/media/products/drift-daybed-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "drift-daybed",
       "material": "oatmeal-linen",
       "sku": "drift-daybed-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/drift-daybed-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "halo-floor-lamp",
@@ -151,14 +151,14 @@
       "material": "walnut",
       "sku": "mesa-coffee-table-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/mesa-coffee-table-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "mesa-coffee-table",
       "material": "natural-oak",
       "sku": "mesa-coffee-table-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/mesa-coffee-table-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "quarry-side-table",
