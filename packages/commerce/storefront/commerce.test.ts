@@ -136,6 +136,28 @@ describe('createCommerceClient', () => {
     assert.equal((await api.products.list({ offset: 15 })).nextOffset, null);
   });
 
+  it('keeps server search ranking and loads only live cards at the active region price', async () => {
+    reply = request => request.path === '/store/catalog-search'
+      ? { ids: ['prod_2', 'prod_1', 'prod_gone'], nextOffset: 12, mode: 'meilisearch' }
+      : { products: [{ id: 'prod_1', title: 'One' }, { id: 'prod_2', title: 'Two' }] };
+    const api = client();
+    const result = await api.products.search({ query: '  chair  ', categoryId: 'pcat_living', offset: 12 });
+    assert.deepEqual(result.products.map(p => p.id), ['prod_2', 'prod_1']);
+    assert.equal(result.mode, 'meilisearch');
+    assert.equal(result.nextOffset, 12);
+    assert.deepEqual(calls[0]?.body, { q: 'chair', offset: 12, sort: 'relevance', categoryId: 'pcat_living' });
+    assert.equal(calls[0]?.method, 'POST');
+    assert.equal(calls[0]?.headers.get('x-publishable-api-key'), 'pk_web');
+    const read = calls.find(request => request.path === '/store/products');
+    assert.match(read?.query.toString() ?? '', /prod_2/);
+    assert.equal(read?.query.get('region_id'), 'reg_us');
+    assert.match(read?.query.get('fields') ?? '', /calculated_price/);
+    calls.length = 0;
+    reply = () => new Response(JSON.stringify({ message: 'Temporarily unavailable' }), { status: 503 });
+    await assert.rejects(api.products.search({ query: 'chair' }), { status: 503 });
+    assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search']);
+  });
+
   it('asks for the Payload content, the region price and the stock on a product read', async () => {
     reply = () => ({ products: [{ id: 'prod_1', handle: 'arc-sofa' }] });
     const product = await client().products.byHandle('arc-sofa');

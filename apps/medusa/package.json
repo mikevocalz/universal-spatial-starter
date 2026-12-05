@@ -18,6 +18,7 @@
     "seed:ticketing": "medusa exec ./src/scripts/seed-ticketing.ts",
     "test:infra": "node scripts/test.mjs --infra",
     "test:square-sandbox": "node scripts/square-sandbox.mjs",
+    "test:catalog-search-provider": "node --experimental-transform-types scripts/catalog-search-provider-smoke.mts",
     "reconcile:lighting-materials": "medusa exec ./src/scripts/reconcile-lighting-materials.ts"
   },
   "dependencies": {

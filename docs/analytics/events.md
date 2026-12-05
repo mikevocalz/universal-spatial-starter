@@ -54,15 +54,17 @@ Fired from: IndexProduct (web labs directions); product screen when it lands.
 
 ### `product_searched`
 
-Source: **client**. A search ran. The query is kept only up to 64 characters and only when it holds no contact data.
+Source: **client**. A catalog query returned its first page. The storefront records the number of visible results and does not send search text.
 
-Fired from: Search screen (planned).
+Fired from: Search screen (packages/app), web and native.
 
 | Property | Required | Type |
 | --- | --- | --- |
-| `query` | yes | free text, at most 64 characters |
+| `query` | no | free text, at most 64 characters |
 | `result_count` | yes | whole number, 0 or more |
 | `surface` | no | `header`, `search_screen` |
+| `filtered` | no | boolean |
+| `engine` | no | `meilisearch`, `postgres` |
 
 ### `product_variant_selected`
 
