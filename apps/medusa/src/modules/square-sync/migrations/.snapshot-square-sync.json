@@ -1083,6 +1083,54 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "booking_customer_id": {
+          "name": "booking_customer_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "booking_consent_ref": {
+          "name": "booking_consent_ref",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "booking_consent_expires_at": {
+          "name": "booking_consent_expires_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
         }
       },
       "name": "square_customer_map",
@@ -1115,9 +1163,32 @@
           "constraint": true,
           "primary": true,
           "unique": true
+        },
+        {
+          "keyName": "IDX_square_customer_map_binding_id_booking_customer_id_unique",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": true,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_square_customer_map_binding_id_booking_customer_id_unique\" ON \"square_customer_map\" (\"binding_id\", \"booking_customer_id\") WHERE booking_customer_id IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_square_customer_map_booking_consent_ref_unique",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": true,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_square_customer_map_booking_consent_ref_unique\" ON \"square_customer_map\" (\"booking_consent_ref\") WHERE booking_consent_ref IS NOT NULL AND deleted_at IS NULL"
         }
       ],
-      "checks": [],
+      "checks": [
+        {
+          "name": "square_customer_map_booking_consent_complete",
+          "expression": "(booking_customer_id IS NULL AND booking_consent_ref IS NULL AND booking_consent_expires_at IS NULL) OR (booking_customer_id IS NOT NULL AND btrim(booking_customer_id) <> '' AND booking_consent_ref IS NOT NULL AND btrim(booking_consent_ref) <> '' AND booking_consent_expires_at IS NOT NULL)"
+        }
+      ],
       "foreignKeys": {},
       "nativeEnums": {}
     },

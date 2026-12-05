@@ -13,6 +13,7 @@ import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 import squareSale from "../../src/subscribers/square-sale"
+import { findSquareBookingCustomer } from "../../src/modules/square-sync/booking-customer"
 import { dispatchOutbox, enqueueSale, processInbox } from "../../src/modules/square-sync/engine"
 import { signSquarePayload } from "../../src/modules/square-sync/signature"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
@@ -116,6 +117,49 @@ medusaIntegrationTestRunner({
       }
       oak = ids.Oak!
       walnut = ids.Walnut!
+    })
+
+    it("requires an explicit, current, merchant-scoped booking consent instead of any email match", async () => {
+      const binding = await connect()
+      await selectLocations(binding)
+      const owner = await container.resolve(Modules.CUSTOMER).createCustomers({ email: "booking-owner@atelier.test" })
+      const other = await container.resolve(Modules.CUSTOMER).createCustomers({ email: "booking-other@atelier.test" })
+      const staffId = "booking-manager"
+      await rows(
+        `INSERT INTO square_pos_staff (id, organization_id, user_id, role)
+         VALUES ('sqstaff_booking_test', 'org_atelier', $1, 'manager')`,
+        [staffId]
+      )
+      await rows(
+        `INSERT INTO square_customer_map (id, binding_id, square_customer_id, square_version, customer_id)
+         VALUES ('sqcus_booking_test', $1, 'SQBOOKINGOWNER', '1', $2)`,
+        [binding, other.id]
+      )
+      const scope = { actorId: staffId, bindingId: binding, merchantId: MERCHANT, locationId: SQ_STORE }
+      const find = (id: string, overrides: Partial<typeof scope> = {}) => findSquareBookingCustomer(db(), { ...scope, ...overrides }, id)
+      await expect(find(other.id)).resolves.toBeNull()
+      await expect(find(owner.id)).resolves.toBeNull()
+
+      // Synthetic fixture only. The Square importer never writes proof columns.
+      await expect(rows(`UPDATE square_customer_map SET booking_customer_id = $1 WHERE id = 'sqcus_booking_test'`, [owner.id])).rejects.toThrow()
+      await rows(
+        `UPDATE square_customer_map SET booking_customer_id = $1,
+           booking_consent_ref = 'synthetic-proof', booking_consent_expires_at = now() + interval '1 hour'
+         WHERE id = 'sqcus_booking_test'`,
+        [owner.id]
+      )
+      await expect(find(owner.id)).resolves.toBe("SQBOOKINGOWNER")
+      await expect(find(other.id)).resolves.toBeNull()
+      await expect(find(owner.id, { actorId: "other-manager" })).resolves.toBeNull()
+      await expect(find(owner.id, { bindingId: "different-binding" })).resolves.toBeNull()
+      await expect(find(owner.id, { merchantId: "different-merchant" })).resolves.toBeNull()
+      await expect(find(owner.id, { locationId: "different-location" })).resolves.toBeNull()
+      await rows(`UPDATE square_customer_map SET booking_consent_expires_at = now() - interval '1 second' WHERE id = 'sqcus_booking_test'`)
+      await expect(find(owner.id)).resolves.toBeNull()
+      await rows(`UPDATE square_customer_map SET booking_consent_expires_at = now() + interval '1 hour', square_deleted = true WHERE id = 'sqcus_booking_test'`)
+      await expect(find(owner.id)).resolves.toBeNull()
+      await rows(`UPDATE square_customer_map SET square_deleted = false, booking_customer_id = NULL, booking_consent_ref = NULL, booking_consent_expires_at = NULL WHERE id = 'sqcus_booking_test'`)
+      await expect(find(owner.id)).resolves.toBeNull()
     })
 
     it("receives only signed, well-formed webhooks and stores each event id once", async () => {
