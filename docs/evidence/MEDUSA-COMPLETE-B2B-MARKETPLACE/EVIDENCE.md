@@ -48,7 +48,7 @@ Not run: any storefront, native app, browser or device check; any live provider.
 
 ## Not in this PR
 
-1. Medusa Admin screens for business accounts, issuing quotes, invoices, vendors and the ledger, and a vendor portal. The routes above are their API. The customer Account surface below covers quote review, PO acceptance and invoice visibility only.
+1. Dedicated Medusa Admin screens for business accounts, quote history across drafts, invoices, vendors and the ledger, and a vendor portal. The draft-order widget below handles issue and withdrawal for the draft on screen; it is not a parallel authoring tool.
 2. Pointing the Payload inbox quote builder (`packages/payload/src/inbox/quotes.ts`) at `/admin/b2b/quotes`.
 3. Tax-exempt accounts: they need exemption certificates handled by the tax provider (Stripe Tax), which is an account-side setup this PR cannot verify.
 4. Industry-module gating (#123) of these routes.
@@ -59,3 +59,9 @@ Not run: any storefront, native app, browser or device check; any live provider.
 The authenticated Account screen now lazy-loads an account-scoped Business purchases section on web and native. Only a Medusa account member sees quotes; the existing account role determines whether the acceptance control is offered, while the server still enforces all authority and order rules. An approver can review the stored lines, subtotal and terms, provide a purchase-order reference, explicitly place the order, and see the resulting invoice. An expired quote has a server-enforced recovery-only action, so clicking “Check existing order” cannot place an order even if the device clock differs. New quotes snapshot the line title; older ones can still show quantity and unit price without inventing a title. Invoice amounts and standing come from Medusa.
 
 The work adds authenticated client and native-render regression tests and extends Medusa's PostgreSQL HTTP suite. Local isolated runs passed commerce transport (9/9), quote terms (5/5), the full B2B HTTP suite on disposable PostgreSQL 16 (8/8), and the Medusa backend typecheck. A synthetic component harness exercised nonmember visibility, buyer-only review, invalid and valid PO submission, and recovery-only retry. Hosted and device results must be checked on the exact final commit. No live service, orders or payouts were used.
+
+## Staff: issue and withdraw on the existing draft-order detail
+
+The Medusa Admin draft detail's `draft_order.details.after` widget reads `GET /admin/b2b/quote-drafts/:id` through the existing dashboard SDK. An authenticated Medusa user can issue a ready draft on the buyer account's default or selected terms, with an expiry. Existing issue and withdrawal handlers are the only write paths. The widget re-reads the persisted quote after both actions and never prices, charges, edits the draft lines or places an order. Withdrawal requires an explicit second press and the quote lock now also refuses a converted order whose quote bookkeeping has not finished.
+
+On disposable local PostgreSQL 16, the B2B HTTP suite passed 9/9: anonymous and Store customer callers cannot read the staff preview or write through staff routes; staff issue an actual draft, re-read the stored terms and identity, the Store buyer sees it, staff withdraw and re-read it, and late withdrawal cannot block interrupted-order recovery. Backend typecheck passed. A component fixture exercised the supported widget zone, required input, issue/re-read and explicit withdrawal/re-read. Hosted build and interactive browser UI were not claimed. No live data or provider credentials were used.

@@ -194,7 +194,7 @@ medusaIntegrationTestRunner({
     })
 
     describe("quote to order", () => {
-      async function quoted(acctBody: Record<string, unknown> = {}, quantity = BULK_FROM) {
+      async function quoteDraft(acctBody: Record<string, unknown> = {}, quantity = BULK_FROM) {
         const acct = await account("Hotel Moderne", acctBody)
         const buyer = await customer("buyer@hotel.test")
         const approver = await customer("approver@hotel.test")
@@ -214,9 +214,41 @@ medusaIntegrationTestRunner({
             admin,
           )
         ).data
+        return { acct, buyer, approver, draft }
+      }
+
+      async function quoted(acctBody: Record<string, unknown> = {}, quantity = BULK_FROM) {
+        const { acct, buyer, approver, draft } = await quoteDraft(acctBody, quantity)
         const { quote } = (await api.post("/admin/b2b/quotes", { draft_order_id: draft.id, valid_days: 14 }, admin)).data
         return { acct, buyer, approver, draft, quote }
       }
+
+      it("lets staff issue and withdraw from a prepared business draft, with each state re-read", async () => {
+        const { buyer, draft } = await quoteDraft()
+        const workspace = `/admin/b2b/quote-drafts/${draft.id}`
+        const payload = { draft_order_id: draft.id, valid_days: 21, payment_terms: "net_15" }
+        expect((await refused(api.get(workspace, store))).status).toBe(401)
+        expect((await refused(api.get(workspace, buyer.headers))).status).toBe(401)
+        expect((await refused(api.post("/admin/b2b/quotes", payload, buyer.headers))).status).toBe(401)
+        const initial = await rawApi.get(workspace, admin)
+        expect(initial.data).toEqual({ quote: null, terms: "net_30", can_withdraw: false })
+        expect(initial.headers["cache-control"]).toBe("no-store")
+
+        const issued = await api.post("/admin/b2b/quotes", payload, admin)
+        expect(issued.status).toBe(201)
+        const issuedQuote = issued.data.quote
+        expect((await api.get(workspace, admin)).data).toMatchObject({
+          can_withdraw: true,
+          quote: { id: issuedQuote.id, draft_order_id: draft.id, status: "issued", payment_terms: "net_15", agreed_subtotal: BULK * BULK_FROM },
+        })
+        const customerView = (await api.get("/store/b2b/quotes", buyer.headers)).data
+        expect(customerView.quotes).toEqual([expect.objectContaining({ id: issuedQuote.id, status: "issued", payment_terms: "net_15" })])
+        const withdraw = `/admin/b2b/quotes/${issuedQuote.id}/withdraw`
+        expect((await refused(api.post(withdraw, {}, buyer.headers))).status).toBe(401)
+        await api.post(withdraw, {}, admin)
+        expect((await api.get(workspace, admin)).data).toMatchObject({ can_withdraw: false, quote: { id: issuedQuote.id, status: "withdrawn" } })
+        expect((await api.get(`/admin/draft-orders/${draft.id}`, admin)).data.draft_order.status).toBe("draft")
+      })
 
       it("converts the quote into one order at the agreed prices and terms, however often or concurrently it is accepted", async () => {
         const { buyer, approver, draft, quote } = await quoted()
@@ -270,6 +302,9 @@ medusaIntegrationTestRunner({
           },
         })
         await convertDraftOrderWorkflow(container).run({ input: { id: draft.id } })
+        expect((await api.get(`/admin/b2b/quote-drafts/${draft.id}`, admin)).data.can_withdraw).toBe(false)
+        const withdrawal = await refused(api.post(`/admin/b2b/quotes/${quote.id}/withdraw`, {}, admin))
+        expect(withdrawal.data.message).toMatch(/already an order/)
         await b2b(container).updateB2BQuotes({ id: quote.id, expires_at: new Date(Date.now() - 1000) })
         await api.post(`/admin/b2b/accounts/${acct.id}/suspend`, {}, admin)
         await api.delete(`/admin/b2b/accounts/${acct.id}/buyers/${buyer.id}`, admin)

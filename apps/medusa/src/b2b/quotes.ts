@@ -39,6 +39,22 @@ export async function retrieveQuote(container: MedusaContainer, id: string): Pro
   return quote ?? null
 }
 
+/** Staff preview for this draft. Eligibility is advisory; issueQuote rechecks it on write. */
+export async function quoteDraftWorkspace(container: MedusaContainer, id: string) {
+  const draft = await draftOrder(container, id)
+  if (!draft) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Order not found.")
+  const [quote] = (await b2b(container).listB2BQuotes({ draft_order_id: draft.id })) as unknown as Quote[]
+  if (quote) {
+    const pendingRecovery = !draft.is_draft_order && draft.metadata?.b2b_quote_id === quote.id
+    return { quote, terms: null, can_withdraw: quote.status === "issued" && !pendingRecovery }
+  }
+  if (!draft.is_draft_order || draft.status !== "draft" || !draft.customer_id || !draft.items?.length) {
+    return { quote: null, terms: null, can_withdraw: false }
+  }
+  const membership = await buyerOf(container, draft.customer_id)
+  return { quote: null, terms: membership?.account.status === "approved" ? membership.account.payment_terms : null, can_withdraw: false }
+}
+
 /** Records the agreed terms of a draft order priced for a buyer of an approved account. */
 export async function issueQuote(
   container: MedusaContainer,
@@ -78,6 +94,10 @@ export async function withdrawQuote(container: MedusaContainer, id: string): Pro
       const quote = await retrieveQuote(container, id)
       if (!quote) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Quote not found.")
       if (quote.status === "converted") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote is already an order.")
+      const order = await draftOrder(container, quote.draft_order_id)
+      if (order && !order.is_draft_order && order.metadata?.b2b_quote_id === quote.id) {
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote is already an order.")
+      }
       if (quote.status === "withdrawn") return quote
       return (await b2b(container).updateB2BQuotes({ id, status: "withdrawn" })) as unknown as Quote
     },

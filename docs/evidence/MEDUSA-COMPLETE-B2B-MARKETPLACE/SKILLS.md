@@ -1,6 +1,6 @@
 # B2B wholesale and marketplace workflows
 
-Status: **business accounts, negotiated pricing, quote-to-order, invoices, vendor isolation and sign-in, and the commission ledger are wired and tested on PostgreSQL; admin and vendor screens, the Payload quote builder, tax exemption and every payout gate are not in this PR** ([EVIDENCE.md](EVIDENCE.md) has the checklist). Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and #80 quotes; merged foundations must not be treated as completion.
+Status: **business accounts, negotiated pricing, quote-to-order, invoices, vendor isolation and sign-in, and the commission ledger are wired and tested on PostgreSQL; full admin and vendor screens, the Payload quote builder, tax exemption and every payout gate are not in this PR** ([EVIDENCE.md](EVIDENCE.md) has the checklist). Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and #80 quotes; merged foundations must not be treated as completion.
 
 ## Implementation scope
 Extend Medusa core customer groups/price lists and existing Payload quotes/CRM for approved business accounts, buyer roles, purchase orders, negotiated pricing, tax/payment terms, minimum quantities, bulk ordering, quote acceptance and invoices with appropriate authority. Marketplace vendor ownership/permissions, scoped catalog/order/fulfillment and commissions with audited reconciliation. Vendor payouts only after a separate reviewed payment architecture and explicit authorization; no real disbursements. Use industry module controls #123 and shared tables/forms.
@@ -45,3 +45,7 @@ Skill ledger for this slice: `engineering:testing-strategy` (Skill tool) before 
 ## Customer account screen notes
 
 Read the repository AGENTS.md, the line-level quote rules in Medusa, and the vendored Expo UI and Impeccable guidance before extending the shared Account screen. Used the existing account section, TextField, status and button primitives, native render harness and Better Auth → Medusa session exchange. No new component system, provider, payment route or navigation shell. The referenced docs/spec/prompts/SKILLS.md was not present at this branch head. Physical devices and the full Web Designer Pro pass were not run.
+
+## Staff draft detail
+
+Verified the Medusa 2.23.1 installed `@medusajs/admin-shared` injection-zone contract and used the dashboard's existing SDK, semantic HTML kit and shared TanStack form. The draft order remains the only record where staff price the lines. Read the vendored Impeccable craft floor and followed the neighboring admin widget and existing form patterns. No Payload work or independent authentication system was added.
