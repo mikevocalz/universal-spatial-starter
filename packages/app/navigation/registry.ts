@@ -103,6 +103,11 @@ export const NAV_REGISTRY = [
   // Keep old links working; do not surface a button until there is a notification feed.
   { id: 'notifications', contentGlobal: 'notifications', path: '/notifications', status: 'live', surfaces: ['stack'], label: 'Notifications', icon: 'Bell', apps: BOTH, auth: 'signed-in' },
 
+  // A separate protected workspace; never a shopper tab, rail or drawer item.
+  { id: 'admin-workspace', contentGlobal: 'admin-workspace', path: '/admin', status: 'live', surfaces: ['stack'], label: 'Atelier Admin', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
+
+  { id: 'admin-workspace-customers', contentGlobal: 'admin-workspace-customers', path: '/admin/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: ['mobile'], roles: ['admin'], auth: 'signed-in' },
+
   // Drawer: shopping services.
   { id: 'orders', contentGlobal: 'orders', path: '/orders', status: 'live', surfaces: ['drawer'], group: 'shopping', label: 'My orders', icon: 'Package', apps: BOTH, auth: 'signed-in' },
   // M5: a drawer row needs a fixed path; /track lists the deliveries of every order still on its way.
@@ -123,6 +128,8 @@ export const NAV_REGISTRY = [
   { id: 'gift-cards', contentGlobal: 'gift-cards', path: '/gift-cards', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Gift cards', icon: 'Gift', apps: BOTH },
   { id: 'care', contentGlobal: 'customer-care', path: '/care', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Customer care', shortLabel: 'Care', icon: 'LifeBuoy', apps: BOTH },
   { id: 'settings', contentGlobal: 'settings', path: '/settings', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Settings', icon: 'Settings', apps: BOTH },
+  // Staff CRM: customer records. Staff reach the list from Account; the server scopes every read.
+  { id: 'crm-customers', contentGlobal: 'crm-customers', path: '/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
 
   // Pushed screens.
   { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'live', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in', module: 'spaces' },
@@ -131,6 +138,7 @@ export const NAV_REGISTRY = [
   { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: ['stack'], label: 'Showroom', apps: BOTH, module: 'showroom' },
   { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'live', surfaces: ['stack'], label: 'Showroom room', apps: BOTH, module: 'showroom' },
   { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'live', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in', module: 'inbox' },
+  { id: 'crm-customer', contentGlobal: 'crm-customer', path: '/customers/[id]', status: 'live', surfaces: ['stack'], label: 'Customer', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
   // Account and sign-in (W4b). They share the Account stack so sign-in
   // can dismiss back to its Account root.
   { id: 'sign-in', contentGlobal: 'sign-in', path: '/account/sign-in', status: 'live', surfaces: ['stack'], label: 'Sign in', apps: BOTH, auth: 'signed-out' },
@@ -303,6 +311,8 @@ export function nestedStackScreens(stackId: NavEntryId, modules: readonly Busine
 /** Root stack screens exclude tab routes and children handled by nested layouts. */
 export function nativeRootScreens(modules: readonly BusinessModule[]): readonly (NativeStackScreen & { readonly headerShown: boolean })[] {
   const rootEntries = NAV_REGISTRY.filter((entry) => {
+    // /admin is owned by the top-level app router, not the shopper stack.
+    if (entry.path === '/admin' || entry.path.startsWith('/admin/')) return false;
     if (entry.status !== 'live' || !(entry.apps as readonly AppTarget[]).includes('mobile')) return false;
     if ((entry.surfaces as readonly NavSurface[]).includes('tab')) return false;
     return !NAV_REGISTRY.some((parent) =>

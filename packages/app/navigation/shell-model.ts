@@ -1,6 +1,6 @@
 /**
  * What the shell shows, decided in one place for every platform. The native
- * tabs layout and native rail and drawer hosts read the registry and platform
+ * tabs layout, Expo drawer and native rail read the registry and platform
  * placement. The public website has a separate header and footer model.
  */
 import type { AdaptiveNavigationPlacement } from '@acme/ui/adaptive-navigation';
@@ -48,8 +48,8 @@ export interface ShellSurfaces {
 /**
  * Applies the placement to what this platform can host. Native shows a rail
  * only through a platform host (`hasNativeHost`); until one is installed it
- * keeps the native tab bar on every layout, and with no host there is no
- * native drawer, so no menu button either. The tab bar and the rail are never
+ * keeps native tabs, except spatial mode's shared left tab rail. Expo Router's drawer remains
+ * available even without a custom rail. The tab bar and the rail are never
  * both true.
  */
 export function shellSurfaces({
@@ -58,14 +58,15 @@ export function shellSurfaces({
   hasNativeHost,
   hasDrawerEntries,
 }: {
-  placement: Pick<AdaptiveNavigationPlacement, 'rail' | 'menuInRail'>;
+  placement: Pick<AdaptiveNavigationPlacement, 'rail' | 'menuInRail'> & Partial<Pick<AdaptiveNavigationPlacement, 'kind'>>;
   platform: ShellPlatform;
   hasNativeHost: boolean;
   hasDrawerEntries: boolean;
 }): ShellSurfaces {
   if (platform === 'web') return { tabBar: false, rail: false, menu: hasDrawerEntries ? 'header' : null };
-  const canOpenDrawer = hasDrawerEntries && hasNativeHost;
-  const rail = placement.rail && hasNativeHost;
+  const spatial = placement.kind === 'spatial-tab-rail';
+  const canOpenDrawer = hasDrawerEntries;
+  const rail = placement.rail && (hasNativeHost || spatial);
   return {
     tabBar: !rail,
     rail,

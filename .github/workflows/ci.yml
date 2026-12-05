@@ -195,6 +195,13 @@ jobs:
             || { tail -n 50 "$RUNNER_TEMP/medusa-user.log"; exit 1; }
           # A failed live checkout must fail the job, not merely emit a warning.
           ATELIER_MEDUSA_TEST_URL=http://localhost:9000 node --test ../../packages/commerce/src/__tests__/medusa.live.test.ts
+          # The CRM acceptance also boots a loopback Payload host backed by a
+          # separate database, signs in with Better Auth and links test orders.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE atelier_crm_ci_test'
+          ATELIER_MEDUSA_TEST_URL=http://localhost:9000 \
+            ATELIER_CRM_TEST_MEDUSA_DATABASE_URL="$DATABASE_URL" \
+            ATELIER_CRM_TEST_PAYLOAD_DATABASE_URL=postgresql://medusa:medusa@localhost:5432/atelier_crm_ci_test \
+            node --test ../../packages/payload/src/crm/medusa-history.live.test.ts
       - if: ${{ failure() }}
         run: tail -n 200 "$RUNNER_TEMP/medusa.log" || true
 

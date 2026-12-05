@@ -87,7 +87,7 @@ test('surfaces per fixture, with the platform hosts installed', () => {
     'foldable open': { tabBar: false, menu: 'rail' },
     tablet: { tabBar: false, menu: 'rail' },
     'tablet split-screen': { tabBar: false, menu: 'rail' },
-    headset: { tabBar: false, menu: 'header' },
+    headset: { tabBar: false, menu: 'rail' },
     'web 320': { tabBar: false, menu: 'header' },
     'web 768': { tabBar: false, menu: 'header' },
     'web 1440': { tabBar: false, menu: 'header' },
@@ -98,9 +98,10 @@ test('surfaces per fixture, with the platform hosts installed', () => {
   }
 });
 
-test('without a native host, native keeps the tab bar everywhere and shows no menu button', () => {
+test('without a native rail host, native keeps tabs and the Expo drawer header trigger', () => {
   for (const [name, platform, placement] of FIXTURES.filter(([, platform]) => platform === 'native')) {
-    assert.deepEqual(shellSurfaces({ placement, platform, hasNativeHost: false, hasDrawerEntries: true }), { tabBar: true, rail: false, menu: null }, name);
+    const spatial = placement.kind === 'spatial-tab-rail';
+    assert.deepEqual(shellSurfaces({ placement, platform, hasNativeHost: false, hasDrawerEntries: true }), { tabBar: !spatial, rail: spatial, menu: spatial ? 'rail' : 'header' }, name);
   }
 });
 
@@ -130,4 +131,15 @@ test('the selected destination follows the path, nested routes included', () => 
 
 test('rail spacing is the navigation spec', () => {
   assert.deepEqual(RAIL_SPACING, { top: 20, menuBottom: 20, primaryGroupGap: 40 });
+});
+
+test('spatial rail exposes the same primary tabs, not duplicate drawer destinations', () => {
+  for (const session of [null, { roles: ['customer'] as const }]) {
+    const model = shellModel({ ...dev, session });
+    assert.deepEqual(ids(model.rail), PRIMARY);
+    assert.deepEqual(ids(model.rail), ids(model.tabs));
+    const secondary = model.drawer.flatMap(section => ids(section.entries));
+    assert.ok(secondary.every(id => !PRIMARY.includes(id)));
+    assert.deepEqual(nativeNavModel(model).items.map(item => item.id), PRIMARY);
+  }
 });

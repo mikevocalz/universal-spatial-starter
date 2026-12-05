@@ -213,6 +213,72 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal(me.user?.email, 'native@example.com');
   });
 
+  it('protects the admin workspace for cookie and bearer sessions and revokes a live session after demotion', async () => {
+    const path = '/payload-api/admin-workspace/overview';
+    const directoryPath = '/payload-api/admin-workspace/customers';
+    const searchPath = `${directoryPath}/search`;
+    assert.equal((await call(path)).status, 401);
+    assert.equal((await call(directoryPath)).status, 401);
+    const email = 'workspace-fixture@example.com';
+    const { jar, response: signedUp } = await signUp(email);
+    assert.equal(signedUp.status, 200, await signedUp.clone().text());
+    const me = await (await call('/payload-api/users/me', { jar })).json() as { user: { id: number } };
+    assert.equal((await call(path, { jar })).status, 403);
+    const setRole = (role: 'admin' | 'ops') => payload.update({
+      collection: 'users', id: me.user.id, data: { role }, overrideAccess: true,
+    });
+    await setRole('ops');
+    assert.equal((await call(path, { jar })).status, 403);
+    assert.equal((await call(directoryPath, { jar })).status, 403);
+    await setRole('admin');
+    const customerEmail = 'directory_fixture@example.com';
+    const { response: createdCustomer } = await signUp(customerEmail);
+    assert.equal(createdCustomer.status, 200, await createdCustomer.clone().text());
+    const decoy = await signUp('directoryXfixture@example.com');
+    assert.equal(decoy.response.status, 200, await decoy.response.clone().text());
+    const signIn = await call('/payload-api/auth/sign-in/email', {
+      body: { email, password: 'correct horse battery' }, headers: { origin: 'spatialstarter://' },
+    });
+    const token = signIn.headers.get('set-auth-token');
+    assert.ok(token);
+    const native = { authorization: `Bearer ${token}`, origin: 'spatialstarter://' };
+    for (const client of [{ jar }, { headers: native }]) {
+      const authorized = await call(path, client);
+      assert.equal(authorized.status, 200, await authorized.clone().text());
+      assert.match(authorized.headers.get('cache-control') ?? '', /no-store/);
+      const result = await authorized.json() as Record<string, unknown>;
+      assert.deepEqual(Object.keys(result).sort(), ['bookedConsultations', 'failedWebhookEvents', 'principalId']);
+      assert.equal(result.principalId, String(me.user.id));
+
+      const directory = await call(`${directoryPath}?page=1`, client);
+      assert.equal(directory.status, 200, await directory.clone().text());
+      assert.match(directory.headers.get('cache-control') ?? '', /no-store/);
+      const listing = await directory.json() as { principalId: string; page: number; customers: { id: string; name: string; email: string }[] };
+      assert.equal(listing.principalId, String(me.user.id));
+      assert.equal(listing.page, 1);
+      assert.ok(listing.customers.some(row => row.email === customerEmail));
+      assert.ok(listing.customers.every(row => row.email !== email && Object.keys(row).sort().join(',') === 'email,id,name'));
+      const search = await call(searchPath, { ...client, body: { page: 1, term: ' DIRECTORY_fixture ' } });
+      assert.equal(search.status, 200, await search.clone().text());
+      assert.match(search.headers.get('cache-control') ?? '', /no-store/);
+      const matches = await search.json() as typeof listing;
+      assert.equal(matches.principalId, String(me.user.id));
+      assert.deepEqual(matches.customers.map(row => row.email), [customerEmail]);
+      assert.equal((await call(searchPath, { ...client, body: { page: 10001, term: 'directory' } })).status, 400);
+      const names = await call(searchPath, { ...client, body: { page: 1, term: 'test customer' } });
+      assert.equal(names.status, 200, await names.clone().text());
+      assert.ok((await names.json() as typeof listing).customers.some(row => row.email === customerEmail));
+      assert.ok(!(await call(searchPath, { ...client, body: { page: 2, term: 'directory_fixture' } })
+        .then(r => r.json()) as typeof listing).customers.length);
+    }
+    await setRole('ops');
+    assert.equal((await call(path, { jar })).status, 403);
+    assert.equal((await call(path, { headers: native })).status, 403);
+    assert.equal((await call(directoryPath, { jar })).status, 403);
+    assert.equal((await call(directoryPath, { headers: native })).status, 403);
+    assert.equal((await call(searchPath, { headers: native, body: { page: 1, term: 'directory' } })).status, 403);
+  });
+
   it('refuses a cookie-carrying auth call from an untrusted origin', async () => {
     const { jar } = await signUp('origin@example.com');
     const response = await call('/payload-api/auth/sign-out', { jar, body: {}, headers: { origin: 'https://evil.example' } });
@@ -352,6 +418,71 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       const me = (await (await call('/payload-api/users/me', { jar })).json()) as { user: { id: number } };
       return { jar, id: me.user.id };
     }
+
+    it('projects CRM history only for the customer or an admin', async () => {
+      const first = await customer('crm-first@example.com');
+      const second = await customer('crm-second@example.com');
+      const advisor = await customer('crm-advisor@example.com');
+      const admin = await customer('crm-admin@example.com');
+      const adminUser = await payload.update({ collection: 'users', id: admin.id, data: { role: 'admin' }, overrideAccess: true });
+      await payload.update({ collection: 'users', id: advisor.id, data: { role: 'sales-rep' }, overrideAccess: true });
+      await payload.update({
+        collection: 'users',
+        id: first.id,
+        data: { medusaCustomerId: 'cus_01CRMTESTNOTAPUBLICID001' },
+        overrideAccess: true,
+      });
+      const startsAt = new Date(Date.now() + 86_400_000).toISOString();
+      const endsAt = new Date(Date.parse(startsAt) + 30 * 60_000).toISOString();
+
+      async function activityFor(id: number) {
+        const conversation = await payload.create({
+          collection: 'conversations',
+          data: { subject: 'Private conversation', topic: 'sales', customer: id, staff: advisor.id, status: 'open' },
+          overrideAccess: true,
+        });
+        const quote = await payload.create({
+          collection: 'quotes',
+          data: {
+            title: 'Private quote title', note: 'Private quote note', customer: id,
+            staff: advisor.id, conversation: conversation.id, status: 'sent',
+            medusaDraftOrderId: 'order_crm_draft_' + id, currencyCode: 'usd', total: 25, expiresAt: endsAt,
+          },
+          overrideAccess: true,
+        });
+        const appointment = await payload.create({
+          collection: 'consultation-slots',
+          data: {
+            staff: advisor.id, customer: id, conversation: conversation.id, status: 'booked',
+            note: 'Private appointment note', startsAt, endsAt,
+          },
+          req: { user: { ...adminUser, collection: 'users' } },
+          overrideAccess: true,
+        });
+        return { quote, appointment };
+      }
+
+      const own = await activityFor(first.id);
+      await activityFor(second.id);
+
+      const path = `/payload-api/users/${first.id}/crm-summary`;
+      const ownResult = await call(path, { jar: first.jar });
+      assert.equal(ownResult.status, 200, await ownResult.clone().text());
+      assert.match(ownResult.headers.get('cache-control') ?? '', /\bno-store\b/);
+      const expected = {
+        customer: { id: first.id, name: 'Test Customer', commerceLinked: true },
+        quotes: { items: [{ id: own.quote.id, createdAt: own.quote.createdAt, status: 'sent', expiresAt: endsAt }], hasMore: false },
+        appointments: { items: [{ id: own.appointment.id, startsAt, endsAt, status: 'booked' }], hasMore: false },
+      };
+      assert.deepEqual(await ownResult.json(), expected);
+      const adminResult = await call(path, { jar: admin.jar });
+      assert.equal(adminResult.status, 200, await adminResult.clone().text());
+      assert.deepEqual(await adminResult.json(), expected);
+      assert.equal((await call(path, { jar: second.jar })).status, 404);
+      assert.equal((await call(path, { jar: advisor.jar })).status, 404);
+      assert.equal((await call(path)).status, 401);
+      assert.equal((await call('/payload-api/users/2147483648/crm-summary', { jar: admin.jar })).status, 404);
+    });
 
     it('puts the name and whether the email is verified in the session JWT, for Medusa', async () => {
       const { jar } = await customer('named-jwt@example.com');

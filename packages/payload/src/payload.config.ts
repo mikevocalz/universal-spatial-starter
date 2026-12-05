@@ -13,6 +13,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo';
 import { betterAuth } from 'better-auth';
 import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
+import { adminWorkspaceAccessEndpoint, adminWorkspaceCustomersEndpoint, adminWorkspaceCustomerSearchEndpoint, adminWorkspaceEndpoint } from './admin/workspace-endpoint.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
@@ -25,6 +26,7 @@ import { gateCollection, gateEndpoint } from './business/gate.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
 import { SchedulingEvents } from './collections/SchedulingEvents.ts';
 import { Conversations } from './collections/Conversations.ts';
+import { CustomerNotes } from './collections/CustomerNotes.ts';
 import { Entitlements } from './collections/Entitlements.ts';
 import { pieceExportEndpoint } from './exports/endpoints.ts';
 import { Materials } from './collections/Materials.ts';
@@ -162,6 +164,8 @@ export default buildConfig({
     // instead of failing every minute.
     SchedulingEvents,
     PushTokens,
+    // PR #125: staff notes on a customer; the CRM itself lives on `users`.
+    CustomerNotes,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
   endpoints: [
@@ -169,6 +173,10 @@ export default buildConfig({
     revenueCatWebhookEndpoint,
     gateEndpoint(pieceExportEndpoint, on('configurator')),
     businessCapabilitiesEndpoint(business),
+    adminWorkspaceAccessEndpoint,
+    adminWorkspaceEndpoint(on('consultations')),
+    adminWorkspaceCustomersEndpoint,
+    adminWorkspaceCustomerSearchEndpoint,
     ...conciergeTextEndpoints(),
     ...conciergeAvatarEndpoints(),
   ],
