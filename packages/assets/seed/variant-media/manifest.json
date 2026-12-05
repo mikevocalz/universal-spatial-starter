@@ -341,6 +341,126 @@
       "height": 1280,
       "review": "source-preview",
       "sourceFile": "media/products/loom-ottoman-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "pillar-console",
+      "material": "travertine",
+      "sku": "pillar-console-travertine",
+      "file": "products/pillar-console/travertine.jpg",
+      "sha256": "5e15954c2e62b9cb119c87e7de202a977d29f11ade22296b6b911eb473b1bd5f",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/pillar-console-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "strata-media-unit",
+      "material": "walnut",
+      "sku": "strata-media-unit-walnut",
+      "file": "products/strata-media-unit/walnut.jpg",
+      "sha256": "f3915240f54b4b3c92e792f04aa21a140b821e68a56431051091eb9bb1e7c0e0",
+      "width": 832,
+      "height": 1040,
+      "review": "source-preview",
+      "sourceFile": "media/products/strata-media-unit-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "reed-bookcase",
+      "material": "natural-oak",
+      "sku": "reed-bookcase-natural-oak",
+      "file": "products/reed-bookcase/natural-oak.jpg",
+      "sha256": "2e0c2a97207b083bb46bba77d4bcf8d8475a759ee4ec71ed9fd890f7423ef6b7",
+      "width": 832,
+      "height": 1040,
+      "review": "source-preview",
+      "sourceFile": "media/products/reed-bookcase-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "tide-bench",
+      "material": "walnut",
+      "sku": "tide-bench-walnut",
+      "file": "products/tide-bench/walnut.jpg",
+      "sha256": "6fd92f3dd412ef9aa38d7a33142ee99bcf06086a724ad00d6d89afa563bff8af",
+      "width": 832,
+      "height": 1040,
+      "review": "source-preview",
+      "sourceFile": "media/products/tide-bench-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "vale-accent-chair",
+      "material": "ivory-boucle",
+      "sku": "vale-accent-chair-ivory-boucle",
+      "file": "products/vale-accent-chair/ivory-boucle.jpg",
+      "sha256": "7ecebad57945fef8ff1cd790e65250e00d40deb789bc83e80103c338a1cafbc8",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/vale-accent-chair-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "canto-dining-chair",
+      "material": "ivory-boucle",
+      "sku": "canto-dining-chair-ivory-boucle",
+      "file": "products/canto-dining-chair/ivory-boucle.jpg",
+      "sha256": "fa3c7f8ba4142e22f16e3b7460651b0b2443227f84f21d88e1a41f8587958572",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/canto-dining-chair-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "keel-dining-bench",
+      "material": "natural-oak",
+      "sku": "keel-dining-bench-natural-oak",
+      "file": "products/keel-dining-bench/natural-oak.jpg",
+      "sha256": "26de4870194fbaff3c5cb4e334064a4937d00f7d3ec8491a4853fa10bcee2407",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/keel-dining-bench-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "nave-sideboard",
+      "material": "natural-oak",
+      "sku": "nave-sideboard-natural-oak",
+      "file": "products/nave-sideboard/natural-oak.jpg",
+      "sha256": "cb7cf154d2ce0f4d9c4ec3da40ebf47f54e996c4be50ebd53e5e4f4a4dad6802",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/nave-sideboard-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "grove-round-table",
+      "material": "natural-oak",
+      "sku": "grove-round-table-natural-oak",
+      "file": "products/grove-round-table/natural-oak.jpg",
+      "sha256": "7a8cc1c266a4b459a286eb2ac1fce952093462e44fefe7a1f3d40951843a6690",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/grove-round-table-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "brim-bar-stool",
+      "material": "cognac-leather",
+      "sku": "brim-bar-stool-cognac-leather",
+      "file": "products/brim-bar-stool/cognac-leather.jpg",
+      "sha256": "1f47396b18b800214666eef471aa2bfdefe44dac0115dab817d2df6bfbafd99d",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/brim-bar-stool-packshot.jpg"
     }
   ]
 }

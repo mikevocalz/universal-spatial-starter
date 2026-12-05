@@ -2,7 +2,7 @@
   "version": 1,
   "totalFurniture": 119,
   "generatedFurniture": 10,
-  "missingFurniture": 99,
+  "missingFurniture": 89,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -291,7 +291,7 @@
       "material": "travertine",
       "sku": "pillar-console-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/pillar-console-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "pillar-console",
@@ -305,7 +305,7 @@
       "material": "walnut",
       "sku": "strata-media-unit-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/strata-media-unit-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "strata-media-unit",
@@ -319,7 +319,7 @@
       "material": "natural-oak",
       "sku": "reed-bookcase-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/reed-bookcase-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "reed-bookcase",
@@ -333,7 +333,7 @@
       "material": "walnut",
       "sku": "tide-bench-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/tide-bench-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "tide-bench",
@@ -354,7 +354,7 @@
       "material": "ivory-boucle",
       "sku": "vale-accent-chair-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/vale-accent-chair-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "vale-accent-chair",
@@ -375,7 +375,7 @@
       "material": "ivory-boucle",
       "sku": "canto-dining-chair-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/canto-dining-chair-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "canto-dining-chair",
@@ -396,7 +396,7 @@
       "material": "natural-oak",
       "sku": "keel-dining-bench-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/keel-dining-bench-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "keel-dining-bench",
@@ -417,7 +417,7 @@
       "material": "natural-oak",
       "sku": "nave-sideboard-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/nave-sideboard-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "nave-sideboard",
@@ -431,7 +431,7 @@
       "material": "natural-oak",
       "sku": "grove-round-table-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/grove-round-table-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "grove-round-table",
@@ -445,7 +445,7 @@
       "material": "cognac-leather",
       "sku": "brim-bar-stool-cognac-leather",
       "sourcePhoto": "packages/assets/seed/media/products/brim-bar-stool-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "brim-bar-stool",
@@ -840,5 +840,5 @@
       "state": "missing"
     }
   ],
-  "sourceFurniture": 10
+  "sourceFurniture": 20
 }
