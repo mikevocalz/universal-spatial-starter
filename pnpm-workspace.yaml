@@ -484,3 +484,23 @@ patchedDependencies:
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch
   react-native-skia@3.13.1: patches/react-native-skia@3.13.1.patch
   '@medusajs/js-sdk@2.23.1': patches/@medusajs__js-sdk@2.23.1.patch
+  # SwiftPM backports preserve the pinned Expo SDK 58 compatibility matrix.
+  '@expo/ui@58.1.0': patches/@expo__ui@58.1.0.patch
+  expo-application@58.1.2: patches/expo-application@58.1.2.patch
+  expo-notifications@58.1.11: patches/expo-notifications@58.1.11.patch
+  expo@58.1.1: patches/expo@58.1.1.patch
+  expo-modules-core@58.2.1: patches/expo-modules-core@58.2.1.patch
+  # Remove when Expo's bundled versions include the upstream manifests.
+  react-native@0.88.1: patches/react-native@0.88.1.patch
+  react-native-gesture-handler@3.3.0: patches/react-native-gesture-handler@3.3.0.patch
+  react-native-svg@15.16.0: patches/react-native-svg@15.16.0.patch
+  react-native-get-random-values@1.11.0: patches/react-native-get-random-values@1.11.0.patch
+  react-native-keyboard-controller@1.22.7: patches/react-native-keyboard-controller@1.22.7.patch
+  '@sentry/react-native@8.28.1': patches/@sentry__react-native@8.28.1.patch
+  react-native-passkey@3.6.2: patches/react-native-passkey@3.6.2.patch
+  react-native-screens@4.30.1: patches/react-native-screens@4.30.1.patch
+  '@fishjam-cloud/react-native-webrtc@0.31.2': patches/@fishjam-cloud__react-native-webrtc@0.31.2.patch
+  react-native-pulsar@1.7.0: patches/react-native-pulsar@1.7.0.patch
+  react-native-safe-area-context@5.11.1: patches/react-native-safe-area-context@5.11.1.patch
+  react-native-reanimated@4.7.1: patches/react-native-reanimated@4.7.1.patch
+  '@stripe/stripe-react-native@0.81.0': patches/@stripe__stripe-react-native@0.81.0.patch

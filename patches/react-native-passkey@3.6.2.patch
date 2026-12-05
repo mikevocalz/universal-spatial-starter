@@ -1,0 +1,101 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..50eba7d
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,40 @@
++// swift-tools-version: 6.0
++import PackageDescription
++
++let reactHeaders: [Target.Dependency] = [
++    .product(name: "ReactHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++]
++
++let package = Package(
++    name: "Passkey",
++    platforms: [.iOS("15.1")],
++    products: [.library(name: "Passkey", targets: ["Passkey"])],
++    dependencies: [.package(name: "ReactNative", path: "../../../../xcframeworks")],
++    targets: [
++        // The Swift code owns the native Passkey class and its existing selectors.
++        .target(
++            name: "PasskeyImplementation",
++            dependencies: reactHeaders,
++            path: "ios",
++            exclude: ["Passkey.m", "Passkey.xcodeproj", "Passkey-Bridging-Header.h", "spm-headers"],
++            sources: [
++                "Passkey.swift", "PasskeyDelegate.swift", "PasskeyErrors.swift",
++                "PasskeyHelper.swift", "PasskeyOptions.swift", "PasskeyResponses.swift",
++                "PasskeyShared.swift",
++            ],
++            swiftSettings: [.define("RN_PASSKEY_SWIFTPM")],
++            linkerSettings: [.linkedFramework("AuthenticationServices"), .linkedFramework("UIKit")]
++        ),
++        // Preserve the package's RCT_EXTERN_MODULE registration and JavaScript API.
++        .target(
++            name: "Passkey",
++            dependencies: reactHeaders + ["PasskeyImplementation"],
++            path: "ios",
++            sources: ["Passkey.m"],
++            publicHeadersPath: "spm-headers"
++        ),
++    ],
++    swiftLanguageModes: [.v5]
++)
+diff --git a/ios/Passkey.swift b/ios/Passkey.swift
+index 16a3aa8..69028eb 100644
+--- a/ios/Passkey.swift
++++ b/ios/Passkey.swift
+@@ -1,4 +1,7 @@
+ import AuthenticationServices
++#if RN_PASSKEY_SWIFTPM
++import React
++#endif
+ 
+ @available(iOS 15.0, *)
+ struct RNPasskeyHandler {
+diff --git a/ios/PasskeyDelegate.swift b/ios/PasskeyDelegate.swift
+index 8144dbd..0d460f6 100644
+--- a/ios/PasskeyDelegate.swift
++++ b/ios/PasskeyDelegate.swift
+@@ -1,4 +1,7 @@
+ import Foundation
++#if RN_PASSKEY_SWIFTPM
++import UIKit
++#endif
+ import AuthenticationServices
+ import CryptoKit
+ 
+diff --git a/ios/PasskeyHelper.swift b/ios/PasskeyHelper.swift
+index c965b34..fddce9a 100644
+--- a/ios/PasskeyHelper.swift
++++ b/ios/PasskeyHelper.swift
+@@ -1,3 +1,6 @@
++import Foundation
++
++
+ /**
+     Data extension to enable base64-url encoding & decoding
+ */
+diff --git a/ios/spm-headers/PasskeyRegistration.h b/ios/spm-headers/PasskeyRegistration.h
+new file mode 100644
+index 0000000..f94374f
+--- /dev/null
++++ b/ios/spm-headers/PasskeyRegistration.h
+@@ -0,0 +1 @@
++// No public API: React Native registers the module through Passkey.m.
+diff --git a/package.json b/package.json
+index 7116c68..e7caf28 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,8 @@
+ {
+   "name": "react-native-passkey",
++  "swiftpmConfig": {
++    "name": "Passkey"
++  },
+   "version": "3.6.2",
+   "description": "Passkey implementation for React Native",
+   "main": "lib/commonjs/index",

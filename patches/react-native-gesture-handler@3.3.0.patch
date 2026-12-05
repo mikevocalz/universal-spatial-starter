@@ -1,0 +1,203 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000..1226a29728
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,84 @@
++// swift-tools-version: 6.0
++
++import Foundation
++import PackageDescription
++
++let packageDirectory = Context.packageDirectory
++
++func rnWorkletsPackageExists() -> Bool {
++    let url = URL(fileURLWithPath: packageDirectory)
++        .deletingLastPathComponent()
++        .appendingPathComponent("RNWorklets/Package.swift")
++    return FileManager.default.fileExists(atPath: url.path)
++}
++
++let useWorklets = rnWorkletsPackageExists()
++
++let reactHeaders: [Target.Dependency] = [
++    .product(name: "ReactHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeHeaders", package: "ReactNative"),
++    .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++    .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
++]
++
++var packageDependencies: [Package.Dependency] = [
++    .package(name: "ReactNative", path: "../../../../xcframeworks"),
++    .package(name: "React-GeneratedCode", path: "../../../ios"),
++]
++
++var targetDependencies: [Target.Dependency] = reactHeaders
++
++if useWorklets {
++    packageDependencies.append(.package(name: "RNWorklets", path: "../RNWorklets"))
++    targetDependencies.append(.product(name: "RNWorklets", package: "RNWorklets"))
++}
++
++var cSettings: [CSetting] = [
++    .headerSearchPath("apple"),
++    .headerSearchPath("shared/runtime"),
++    .headerSearchPath("shared/shadowNodes"),
++    .headerSearchPath(
++        "shared/shadowNodes/react/renderer/components/rngesturehandler_codegen"),
++    .define("DEBUG", .when(configuration: .debug)),
++    .define("NDEBUG", .when(configuration: .release)),
++]
++
++var cxxSettings: [CXXSetting] = [
++    .headerSearchPath("apple"),
++    .headerSearchPath("shared/runtime"),
++    .headerSearchPath("shared/shadowNodes"),
++    .headerSearchPath(
++        "shared/shadowNodes/react/renderer/components/rngesturehandler_codegen"),
++    .define("DEBUG", .when(configuration: .debug)),
++    .define("NDEBUG", .when(configuration: .release)),
++]
++
++if useWorklets {
++    cxxSettings.append(.define("RNGH_USE_WORKLETS", to: "1"))
++}
++
++let package = Package(
++    name: "RNGestureHandler",
++    platforms: [.iOS(.v15)],
++    products: [
++        .library(name: "RNGestureHandler", targets: ["RNGestureHandler"]),
++    ],
++    dependencies: packageDependencies,
++    targets: [
++        .target(
++            name: "RNGestureHandler",
++            dependencies: targetDependencies,
++            path: ".",
++            exclude: ["apple/RNGestureHandler.xcodeproj"],
++            sources: ["apple", "shared"],
++            cSettings: cSettings,
++            cxxSettings: cxxSettings,
++            linkerSettings: [
++                .linkedFramework("UIKit"),
++                .linkedFramework("Foundation"),
++                .linkedFramework("CoreGraphics"),
++            ]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/apple/RNGHStylusData.h b/apple/RNGHStylusData.h
+index 0e950d095e..d442ec541f 100644
+--- a/apple/RNGHStylusData.h
++++ b/apple/RNGHStylusData.h
+@@ -8,6 +8,10 @@
+ #ifndef RNGHStylusData_h
+ #define RNGHStylusData_h
+ 
++#import <CoreGraphics/CoreGraphics.h>
++#import <Foundation/Foundation.h>
++#import <math.h>
++
+ @interface RNGHStylusData : NSObject
+ 
+ @property (atomic, assign) double tiltX;
+diff --git a/include/.gitkeep b/include/.gitkeep
+new file mode 100644
+index 0000000000..f12f3ee8f7
+--- /dev/null
++++ b/include/.gitkeep
+@@ -0,0 +1,3 @@
++// Gesture Handler exposes no SPM-facing headers, so Package.swift omits publicHeadersPath.
++// Without publicHeadersPath, SPM defaults to the "include/" directory.
++// We need to provide the "include/" directory so the iOS SPM build succeeds.
+diff --git a/package.json b/package.json
+index e703ae4a22..3b00535a76 100644
+--- a/package.json
++++ b/package.json
+@@ -24,6 +24,8 @@
+   "module": "lib/module/index.js",
+   "types": "lib/typescript/index.d.ts",
+   "files": [
++    "Package.swift",
++    "include/",
+     "src",
+     "lib",
+     "!**/__tests__",
+diff --git a/react-native.config.js b/react-native.config.js
+index d19502f02d..fbb5ecbe7b 100644
+--- a/react-native.config.js
++++ b/react-native.config.js
+@@ -1,4 +1,7 @@
+ module.exports = {
++  spm: {
++    name: 'RNGestureHandler',
++  },
+   dependency: {
+     platforms: {
+       android: {
+diff --git a/apple/RNGHTouchEventType.h b/apple/RNGHTouchEventType.h
+--- a/apple/RNGHTouchEventType.h
++++ b/apple/RNGHTouchEventType.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGHTOUCHEVENTTYPE_H_INCLUDED
++#define RNGH_RNGHTOUCHEVENTTYPE_H_INCLUDED
++
+ #import <Foundation/Foundation.h>
+ 
+ typedef NS_ENUM(NSInteger, RNGHTouchEventType) {
+@@ -7,3 +10,5 @@
+   RNGHTouchEventTypePointerUp,
+   RNGHTouchEventTypePointerCancel,
+ };
++
++#endif // RNGH_RNGHTOUCHEVENTTYPE_H_INCLUDED
+diff --git a/apple/RNGestureHandlerActionType.h b/apple/RNGestureHandlerActionType.h
+--- a/apple/RNGestureHandlerActionType.h
++++ b/apple/RNGestureHandlerActionType.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGESTUREHANDLERACTIONTYPE_H_INCLUDED
++#define RNGH_RNGESTUREHANDLERACTIONTYPE_H_INCLUDED
++
+ #import <Foundation/Foundation.h>
+ 
+ typedef NS_ENUM(NSInteger, RNGestureHandlerActionType) {
+@@ -11,3 +14,5 @@
+   RNGestureHandlerActionTypeNativeDetector,
+   RNGestureHandlerActionTypeVirtualDetector,
+ };
++
++#endif // RNGH_RNGESTUREHANDLERACTIONTYPE_H_INCLUDED
+diff --git a/apple/RNGestureHandlerEventHandlerType.h b/apple/RNGestureHandlerEventHandlerType.h
+--- a/apple/RNGestureHandlerEventHandlerType.h
++++ b/apple/RNGestureHandlerEventHandlerType.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGESTUREHANDLEREVENTHANDLERTYPE_H_INCLUDED
++#define RNGH_RNGESTUREHANDLEREVENTHANDLERTYPE_H_INCLUDED
++
+ //
+ //  RNGHEventTarget.h
+ //  Pods
+@@ -12,3 +15,5 @@
+   RNGestureHandlerEventHandlerTypeReanimated,
+   RNGestureHandlerEventHandlerTypeAnimated
+ };
++
++#endif // RNGH_RNGESTUREHANDLEREVENTHANDLERTYPE_H_INCLUDED
+diff --git a/apple/RNGestureHandlerState.h b/apple/RNGestureHandlerState.h
+--- a/apple/RNGestureHandlerState.h
++++ b/apple/RNGestureHandlerState.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGESTUREHANDLERSTATE_H_INCLUDED
++#define RNGH_RNGESTUREHANDLERSTATE_H_INCLUDED
++
+ #import <Foundation/Foundation.h>
+ 
+ typedef NS_ENUM(NSInteger, RNGestureHandlerState) {
+@@ -8,3 +11,5 @@
+   RNGestureHandlerStateActive,
+   RNGestureHandlerStateEnd,
+ };
++
++#endif // RNGH_RNGESTUREHANDLERSTATE_H_INCLUDED

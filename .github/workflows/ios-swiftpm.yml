@@ -1,0 +1,45 @@
+name: iOS SwiftPM migration
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios-swiftpm:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feat/ios-swift-package-manager'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      CI: "1"
+      ATELIER_IOS_SPM: "1"
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_DEBUG: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          node --version
+          pnpm --version
+      - run: pnpm install --frozen-lockfile
+      - name: Clean Expo prebuild, resolve Swift packages, and compile
+        run: bash tooling/verify-ios-swiftpm.sh
+      - name: Upload native build diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-swiftpm-diagnostics
+          path: |
+            ${{ runner.temp }}/atelier-ios-swiftpm/*.log
+            ${{ runner.temp }}/atelier-ios-swiftpm/spm-injected.json
+          if-no-files-found: warn
+          retention-days: 14

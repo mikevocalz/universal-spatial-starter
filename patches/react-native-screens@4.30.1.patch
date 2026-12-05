@@ -1,0 +1,216 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..bf91b56
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,53 @@
++// swift-tools-version: 6.0
++import Foundation
++import PackageDescription
++
++// Preserve the pod's default stable Fabric configuration (Gamma is opt-in).
++let useGamma = Context.environment["RNS_GAMMA_ENABLED"] == "1"
++let useCxxBridge = Context.environment["RNS_USE_CXXBRIDGE"] == "1"
++let debugLogging = Context.environment["RNS_DEBUG_LOGGING"] == "1"
++let iosDirectories = try FileManager.default.subpathsOfDirectory(atPath: "\(Context.packageDirectory)/ios")
++    .filter { path in
++        var directory: ObjCBool = false
++        return !path.contains(".xcodeproj")
++            && !(useGamma ? path.hasPrefix("stubs") : path.hasPrefix("gamma"))
++            && FileManager.default.fileExists(atPath: "\(Context.packageDirectory)/ios/\(path)", isDirectory: &directory)
++            && directory.boolValue
++    }.sorted()
++let headers = ["ios", "cpp", "common/cpp", "common/cpp/react/renderer/components", "common/cpp/react/renderer/components/rnscreens"] + iosDirectories.map { "ios/\($0)" }
++let defines = [("RCT_NEW_ARCH_ENABLED", "1")]
++    + (useGamma ? [("RNS_GAMMA_ENABLED", "1")] : [])
++    + (useCxxBridge ? [("RNS_USE_CXXBRIDGE", "1")] : [])
++    + (debugLogging ? [("RNS_DEBUG_LOGGING", "1")] : [])
++let cSettings: [CSetting] = headers.map { .headerSearchPath($0) } + defines.map { .define($0, to: $1) }
++let cxxSettings: [CXXSetting] = headers.map { .headerSearchPath($0) } + defines.map { .define($0, to: $1) }
++    + [.define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))]
++
++let package = Package(
++    name: "RNScreens",
++    platforms: [.iOS("15.1")],
++    products: [.library(name: "RNScreens", targets: ["RNScreens"])],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "RNScreens",
++            dependencies: [
++                .product(name: "ReactHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++                .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
++            ],
++            path: ".",
++            exclude: ["ios/RNScreens.xcodeproj", useGamma ? "ios/stubs" : "ios/gamma"],
++            sources: ["ios", "common/cpp", "cpp"],
++            publicHeadersPath: "swiftpm-headers",
++            cSettings: cSettings,
++            cxxSettings: cxxSettings,
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("QuartzCore")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/ios/RNSEnums.h b/ios/RNSEnums.h
+index 05f3cc6..951aabc 100644
+--- a/ios/RNSEnums.h
++++ b/ios/RNSEnums.h
+@@ -1,5 +1,8 @@
+ #pragma once
+ 
++#import <UIKit/UIKit.h>
++
++
+ typedef NS_ENUM(NSInteger, RNSScreenStackPresentation) {
+   RNSScreenStackPresentationPush,
+   RNSScreenStackPresentationModal,
+diff --git a/ios/RNSScreen.h b/ios/RNSScreen.h
+index fd9ecff..bb9fa5f 100644
+--- a/ios/RNSScreen.h
++++ b/ios/RNSScreen.h
+@@ -6,17 +6,29 @@
+ #endif // __cplusplus
+ 
+ #import "RNSEnums.h"
++#if __has_include("safe-area/RNSSafeAreaProviding.h")
++#import "safe-area/RNSSafeAreaProviding.h"
++#else
+ #import "RNSSafeAreaProviding.h"
++#endif
+ #import "RNSScreenContainer.h"
+ #import "RNSScreenContentWrapper.h"
++#if __has_include("helpers/scroll-view/RNSScrollEdgeEffectApplicator.h")
++#import "helpers/scroll-view/RNSScrollEdgeEffectApplicator.h"
++#else
+ #import "RNSScrollEdgeEffectApplicator.h"
++#endif
+ #import "RNSScrollViewBehaviorOverriding.h"
+ 
+ #if !TARGET_OS_TV
+ #import "RNSOrientationProviding.h"
+ #endif // !TARGET_OS_TV
+ 
++#if __has_include("bridging/RNSReactBaseView.h")
++#import "bridging/RNSReactBaseView.h"
++#else
+ #import "RNSReactBaseView.h"
++#endif
+ 
+ #if defined(__cplusplus)
+ namespace react = facebook::react;
+diff --git a/ios/RNSScreenContainer.h b/ios/RNSScreenContainer.h
+index 5364873..63a0d6d 100644
+--- a/ios/RNSScreenContainer.h
++++ b/ios/RNSScreenContainer.h
+@@ -3,7 +3,11 @@
+ #if defined(__cplusplus)
+ #import <React/RCTViewManager.h>
+ #endif // __cplusplus
++#if __has_include("bridging/RNSReactBaseView.h")
++#import "bridging/RNSReactBaseView.h"
++#else
+ #import "RNSReactBaseView.h"
++#endif
+ 
+ NS_ASSUME_NONNULL_BEGIN
+ 
+diff --git a/ios/RNSScreenContentWrapper.h b/ios/RNSScreenContentWrapper.h
+index ffe052c..d72d95c 100644
+--- a/ios/RNSScreenContentWrapper.h
++++ b/ios/RNSScreenContentWrapper.h
+@@ -4,8 +4,16 @@
+ #import <React/RCTViewManager.h>
+ #endif // __cplusplus
+ #import <UIKit/UIKit.h>
++#if __has_include("utils/RNSDefines.h")
++#import "utils/RNSDefines.h"
++#else
+ #import "RNSDefines.h"
++#endif
++#if __has_include("bridging/RNSReactBaseView.h")
++#import "bridging/RNSReactBaseView.h"
++#else
+ #import "RNSReactBaseView.h"
++#endif
+ 
+ #if defined(__cplusplus)
+ #import <React/RCTFabricComponentsPlugins.h>
+diff --git a/ios/RNSScreenStack.h b/ios/RNSScreenStack.h
+index 9ae11c3..8466aa4 100644
+--- a/ios/RNSScreenStack.h
++++ b/ios/RNSScreenStack.h
+@@ -1,8 +1,16 @@
+ #pragma once
+ 
++#if __has_include("bridging/RNSReactBaseView.h")
++#import "bridging/RNSReactBaseView.h"
++#else
+ #import "RNSReactBaseView.h"
++#endif
+ #import "RNSScreenContainer.h"
++#if __has_include("tabs/RNSTabsSpecialEffectsSupporting.h")
++#import "tabs/RNSTabsSpecialEffectsSupporting.h"
++#else
+ #import "RNSTabsSpecialEffectsSupporting.h"
++#endif
+ 
+ #if !TARGET_OS_TV
+ #import "RNSOrientationProviding.h"
+diff --git a/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h b/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h
+index b1c43b7..d67db42 100644
+--- a/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h
++++ b/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h
+@@ -1,6 +1,10 @@
+ #pragma once
+ 
++#if __has_include("../../RNSEnums.h")
++#import "../../RNSEnums.h"
++#else
+ #import "RNSEnums.h"
++#endif
+ 
+ @protocol RNSScrollEdgeEffectProviding
+ - (RNSScrollEdgeEffect)bottomScrollEdgeEffect;
+diff --git a/package.json b/package.json
+index ded33af..3f1a7fe 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,8 @@
+ {
+   "name": "react-native-screens",
++  "swiftpmConfig": {
++    "name": "RNScreens"
++  },
+   "version": "4.30.1",
+   "description": "Native navigation primitives for your React Native app.",
+   "scripts": {
+diff --git a/swiftpm-headers/RNScreensSwiftPM.h b/swiftpm-headers/RNScreensSwiftPM.h
+new file mode 100644
+index 0000000..1dda201
+--- /dev/null
++++ b/swiftpm-headers/RNScreensSwiftPM.h
+@@ -0,0 +1,8 @@
++#pragma once
++
++// Swift-facing iOS interfaces used by Expo Router. SwiftPM's generated
++// directory umbrella would also expose internal Fabric and conversion headers.
++#import <UIKit/UIKit.h>
++#import "../ios/RNSScreen.h"
++#import "../ios/RNSScreenStack.h"
++#import "../ios/integrations/RNSDismissibleModalProtocol.h"
+diff --git a/swiftpm-headers/module.modulemap b/swiftpm-headers/module.modulemap
+new file mode 100644
+index 0000000..6cb62be
+--- /dev/null
++++ b/swiftpm-headers/module.modulemap
+@@ -0,0 +1,4 @@
++module RNScreens {
++  header "RNScreensSwiftPM.h"
++  export *
++}
