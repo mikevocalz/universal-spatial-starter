@@ -48,7 +48,7 @@ Not run: any storefront, native app, browser or device check; any live provider.
 
 ## Not in this PR
 
-1. Dedicated Medusa Admin screens for business accounts, quote history across drafts, invoices, vendors and the ledger, and a vendor portal. The draft-order widget below handles issue and withdrawal for the draft on screen; it is not a parallel authoring tool.
+1. Dedicated Medusa Admin screens for business account management, invoices, vendors and the ledger, and a vendor portal. Wholesale quote history is in the read-only register below; issue and withdrawal stay on the existing draft-order widget.
 2. Pointing the Payload inbox quote builder (`packages/payload/src/inbox/quotes.ts`) at `/admin/b2b/quotes`.
 3. Tax-exempt accounts: they need exemption certificates handled by the tax provider (Stripe Tax), which is an account-side setup this PR cannot verify.
 4. Industry-module gating (#123) of these routes.
@@ -65,3 +65,12 @@ The work adds authenticated client and native-render regression tests and extend
 The Medusa Admin draft detail's `draft_order.details.after` widget reads `GET /admin/b2b/quote-drafts/:id` through the existing dashboard SDK. An authenticated Medusa user can issue a ready draft on the buyer account's default or selected terms, with an expiry. Existing issue and withdrawal handlers are the only write paths. The widget re-reads the persisted quote after both actions and never prices, charges, edits the draft lines or places an order. Withdrawal requires an explicit second press and the quote lock now also refuses a converted order whose quote bookkeeping has not finished.
 
 On disposable local PostgreSQL 16, the B2B HTTP suite passed 9/9: anonymous and Store customer callers cannot read the staff preview or write through staff routes; staff issue an actual draft, re-read the stored terms and identity, the Store buyer sees it, staff withdraw and re-read it, and late withdrawal cannot block interrupted-order recovery. Backend typecheck passed. A component fixture exercised the supported widget zone, required input, issue/re-read and explicit withdrawal/re-read. Hosted build and interactive browser UI were not claimed. No live data or provider credentials were used.
+
+
+## Staff: wholesale quote register
+
+The Medusa Admin sidebar's **Wholesale quotes** page lists 25 quote summaries per page. Filter all, issued/expired, accepted or withdrawn; each row opens its existing draft or completed order. This page neither authors nor mutates quotes. The existing draft widget remains the only staff issue/withdraw UI.
+
+`GET /admin/b2b/quote-register` requires a Medusa staff session, validates filters and page offsets, applies a deterministic order, and sends `Cache-Control: no-store`. It exposes only the fields in the table, not customer or creator IDs, PO values, full quote lines or hidden financial metadata. It neither calls providers nor touches payouts. Hosted dashboard mounting is a separate verification gate.
+
+Verification: the full mounted B2B HTTP suite passed 10/10 on disposable PostgreSQL 16.16, including anonymous/customer denial, invalid filter refusal, non-overlapping pages, state/account filters, and private-field exclusion. A local Chromium fixture rendered the actual dashboard page and shared components with synthetic transport, covering error/retry, status filter and pagination, draft/order links, response races, and empty state.

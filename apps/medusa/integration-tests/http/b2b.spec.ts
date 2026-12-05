@@ -250,6 +250,52 @@ medusaIntegrationTestRunner({
         expect((await api.get(`/admin/draft-orders/${draft.id}`, admin)).data.draft_order.status).toBe("draft")
       })
 
+      it("exposes a paged and minimized quote register only to signed-in staff", async () => {
+        const { acct, buyer, quote } = await quoted()
+        const route = "/admin/b2b/quote-register"
+        expect((await refused(api.get(route, store))).status).toBe(401)
+        expect((await refused(api.get(route, buyer.headers))).status).toBe(401)
+        for (const query of ["status=unknown", "status=issued&status=withdrawn", "offset=1", "offset=10000", "account_id=%25"]) {
+          expect((await refused(api.get(`${route}?${query}`, admin))).status).toBe(400)
+        }
+        const service = b2b(container)
+        const quarantine = await service.createBusinessAccounts({
+          name: "Different business", customer_group_id: "cgroup_quote_register_fixture", payment_terms: "prepaid",
+        })
+        const fixture = Array.from({ length: 26 }, (_, idx) => ({
+          draft_order_id: `draft_quote_register_${idx}`,
+          account_id: idx === 25 ? quarantine.id : acct.id,
+          customer_id: buyer.id,
+          currency_code: "usd",
+          lines: { private: "never returned" },
+          agreed_subtotal: 40,
+          payment_terms: "net_30" as const,
+          expires_at: new Date("2020-01-01"),
+          status: idx === 24 ? "withdrawn" as const : "issued" as const,
+          issued_by: "fixture-staff",
+        }))
+        await service.createB2BQuotes(fixture)
+        const first = await rawApi.get(route, admin)
+        expect(first.headers["cache-control"]).toBe("no-store")
+        expect(first.data).toMatchObject({ count: 27, offset: 0, limit: 25 })
+        expect(first.data.quotes).toHaveLength(25)
+        expect(first.data.quotes[0]).toEqual({
+          id: expect.any(String), draft_order_id: expect.any(String), order_id: null,
+          account_name: expect.any(String), status: expect.any(String), payment_terms: "net_30", agreed_subtotal: 40, currency_code: "usd", expires_at: expect.any(String),
+        })
+        const second = (await api.get(`${route}?offset=25`, admin)).data
+        const firstIds = first.data.quotes.map(({ id }: { id: string }) => id)
+        expect(second.quotes).toHaveLength(2)
+        expect(second.quotes.every(({ id }: { id: string }) => !firstIds.includes(id))).toBe(true)
+        expect(second.quotes).toContainEqual(expect.objectContaining({ id: quote.id, status: "issued" }))
+        const filtered = (await api.get(`${route}?status=withdrawn&account_id=${acct.id}`, admin)).data
+        expect(filtered.count).toBe(1)
+        expect(filtered.quotes).toEqual([expect.objectContaining({ account_name: "Hotel Moderne", status: "withdrawn" })])
+        const other = (await api.get(`${route}?status=issued&account_id=${quarantine.id}`, admin)).data
+        expect(other.count).toBe(1)
+        expect(other.quotes).toEqual([expect.objectContaining({ account_name: "Different business", status: "expired" })])
+      })
+
       it("converts the quote into one order at the agreed prices and terms, however often or concurrently it is accepted", async () => {
         const { buyer, approver, draft, quote } = await quoted()
         expect(quote).toMatchObject({ status: "issued", payment_terms: "net_30", agreed_subtotal: BULK * BULK_FROM })
