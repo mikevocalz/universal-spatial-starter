@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 43,
-  "missingFurniture": 33,
+  "generatedFurniture": 50,
+  "missingFurniture": 26,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -634,7 +634,7 @@
       "material": "walnut",
       "sku": "linea-writing-desk-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/linea-writing-desk-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "linea-writing-desk",
@@ -655,14 +655,14 @@
       "material": "espresso-leather",
       "sku": "atlas-task-chair-espresso-leather",
       "sourcePhoto": "packages/assets/seed/media/products/atlas-task-chair-lifestyle.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "atlas-task-chair",
       "material": "charcoal-felt",
       "sku": "atlas-task-chair-charcoal-felt",
       "sourcePhoto": "packages/assets/seed/media/products/atlas-task-chair-lifestyle.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "ledger-shelving",
@@ -676,7 +676,7 @@
       "material": "walnut",
       "sku": "ledger-shelving-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/ledger-shelving-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "folio-cabinet",
@@ -690,7 +690,7 @@
       "material": "natural-oak",
       "sku": "folio-cabinet-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/folio-cabinet-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "perch-stool",
@@ -704,14 +704,14 @@
       "material": "terracotta-velvet",
       "sku": "perch-stool-terracotta-velvet",
       "sourcePhoto": "packages/assets/seed/media/products/perch-stool-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "perch-stool",
       "material": "ivory-boucle",
       "sku": "perch-stool-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/perch-stool-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "ember-table-lamp",

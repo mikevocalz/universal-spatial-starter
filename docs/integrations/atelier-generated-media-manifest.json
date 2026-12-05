@@ -584,6 +584,83 @@
       "width": 768,
       "height": 512,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "linea-writing-desk",
+      "material": "walnut",
+      "sku": "linea-writing-desk-walnut",
+      "file": "products/linea-writing-desk/walnut.jpg",
+      "sha256": "035add909293d762c1af307f5e14dbafd5e4efa7fda95e2d4fbff7ef39f4b213",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "ledger-shelving",
+      "material": "walnut",
+      "sku": "ledger-shelving-walnut",
+      "file": "products/ledger-shelving/walnut.jpg",
+      "sha256": "ab4ab15384389a41ed3432d31338e59d0c6654426c8e9de202ca356867aa4e4a",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "atlas-task-chair",
+      "material": "espresso-leather",
+      "sku": "atlas-task-chair-espresso-leather",
+      "file": "products/atlas-task-chair/espresso-leather.jpg",
+      "sha256": "d81de609bbd846d352503962e82b43fe3377df9cae9fe07e92fac0afc7dbd81c",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "atlas-task-chair",
+      "material": "charcoal-felt",
+      "sku": "atlas-task-chair-charcoal-felt",
+      "file": "products/atlas-task-chair/charcoal-felt.jpg",
+      "sha256": "843ff92786b8c801b009ef2b2b436b10347f421f2104024e41b465df61e2e84e",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "folio-cabinet",
+      "material": "natural-oak",
+      "sku": "folio-cabinet-natural-oak",
+      "file": "products/folio-cabinet/natural-oak.jpg",
+      "sha256": "8a22fcab33f516cb1c14c349fc63fd15487f0d75ad30f3de31cc1f4217b073f4",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "perch-stool",
+      "material": "terracotta-velvet",
+      "sku": "perch-stool-terracotta-velvet",
+      "file": "products/perch-stool/terracotta-velvet.jpg",
+      "sha256": "c1db943b7547ee237f7e058a00d3f44953d325b7509be931a59d780e7996f58c",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "perch-stool",
+      "material": "ivory-boucle",
+      "sku": "perch-stool-ivory-boucle",
+      "file": "products/perch-stool/ivory-boucle.jpg",
+      "sha256": "877ed899e33561b26f42c48484af3c3f365ea21cddeac76ac3d92a2b8f8d66a2",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
     }
   ]
 }
