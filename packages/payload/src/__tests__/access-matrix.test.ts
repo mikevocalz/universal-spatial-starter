@@ -11,7 +11,7 @@ import { loadConfig } from './load-config.ts';
 type Who = 'anonymous' | Role | 'service-account';
 type Op = 'create' | 'read' | 'update' | 'delete';
 /** What one access result means for the caller. */
-type Grant = 'all' | 'none' | 'own' | 'own-or-shared' | 'published' | 'approved' | 'participant' | 'eligible-slot' | 'own-open-slot';
+type Grant = 'all' | 'none' | 'own' | 'own-or-shared' | 'published' | 'approved' | 'participant' | 'eligible-slot' | 'own-open-slot' | 'assigned-customer';
 
 const WHO: readonly Who[] = ['anonymous', ...ROLES, 'service-account'];
 const OPS: readonly Op[] = ['create', 'read', 'update', 'delete'];
@@ -117,6 +117,14 @@ const EXPECTED: Record<string, Record<Op, Record<Who, Grant>>> = {
     update: editSlots,
     delete: editSlots,
   },
+  // PR #125: CRM notes. Written only by POST /users/:id/crm/notes; managers
+  // read all, an advisor the notes on customers assigned to them; customers none.
+  'customer-notes': {
+    create: nobody,
+    read: { ...allFor(['admin', 'ops'], 'none'), 'sales-rep': 'assigned-customer', designer: 'assigned-customer' },
+    update: nobody,
+    delete: adminOnly,
+  },
   // #107: written only by the consultation endpoints, in the slot's own
   // transaction; read by the staff who run operations and by the Medusa
   // relay, which also stamps `dispatchedAt` (its other fields are read-only).
@@ -205,6 +213,7 @@ function grantOf(result: unknown, slug: string, op: Op, who: Who): Grant {
     if (Number.isFinite(Date.parse(now)) && Math.abs(Date.now() - Date.parse(now)) < 5000
         && query === JSON.stringify({ or: [{ and: [open, { startsAt: { greater_than: now } }] }, { customer: { equals: USER_ID } }, staff] })) return 'eligible-slot';
   }
+  if (slug === 'customer-notes' && query === JSON.stringify({ 'customer.advisor': { equals: USER_ID } })) return 'assigned-customer';
   if (who === 'service-account' && slug === 'payload-preferences' && query === JSON.stringify(SERVICE_ACCOUNT_OWN_PREFERENCES)) return 'own';
   if (query === JSON.stringify({ _status: { equals: 'published' } })) return 'published';
   if (query === JSON.stringify({ status: { equals: 'approved' } })) return 'approved';

@@ -93,6 +93,11 @@ export const NAV_REGISTRY = [
   { id: 'wishlist', contentGlobal: 'wishlist', path: '/wishlist', status: 'live', surfaces: PRIMARY, label: 'Saved', icon: 'Heart', apps: BOTH, module: 'wishlist' },
   { id: 'bag', contentGlobal: 'bag', path: '/bag', status: 'live', surfaces: PRIMARY, label: 'Bag', icon: 'ShoppingBag', badge: 'bagCount', apps: BOTH },
 
+  // Journal is direct-url only while its publishing workflow is being verified.
+  { id:'journal', contentGlobal:'journal', path:'/blog', status:'live', surfaces:['stack'], label:'Journal', apps:['web'] },
+  { id:'journal-article', contentGlobal:'journal-article', path:'/blog/[slug]', status:'live', surfaces:['stack'], label:'Journal article', apps:['web'] },
+  { id:'journal-author', contentGlobal:'journal-author', path:'/blog/author/[slug]', status:'live', surfaces:['stack'], label:'Journal author', apps:['web'] },
+
   // Global actions.
   { id: 'search', contentGlobal: 'search', path: '/search', status: 'live', surfaces: ['action'], label: 'Search', icon: 'Search', nativeToolbar: 'home', apps: BOTH },
   // Keep old links working; do not surface a button until there is a notification feed.
@@ -118,6 +123,8 @@ export const NAV_REGISTRY = [
   { id: 'gift-cards', contentGlobal: 'gift-cards', path: '/gift-cards', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Gift cards', icon: 'Gift', apps: BOTH },
   { id: 'care', contentGlobal: 'customer-care', path: '/care', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Customer care', shortLabel: 'Care', icon: 'LifeBuoy', apps: BOTH },
   { id: 'settings', contentGlobal: 'settings', path: '/settings', status: 'planned', surfaces: ['drawer'], group: 'customer', label: 'Settings', icon: 'Settings', apps: BOTH },
+  // Staff CRM: customer records. Staff reach the list from Account; the server scopes every read.
+  { id: 'crm-customers', contentGlobal: 'crm-customers', path: '/customers', status: 'live', surfaces: ['stack'], label: 'Customers', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
 
   // Pushed screens.
   { id: 'spaces-detail', contentGlobal: 'room-project', path: '/spaces/[id]', status: 'live', surfaces: ['stack'], label: 'Room project', apps: BOTH, auth: 'signed-in', module: 'spaces' },
@@ -126,6 +133,7 @@ export const NAV_REGISTRY = [
   { id: 'showroom', contentGlobal: 'showroom', path: '/showroom', status: 'live', surfaces: ['stack'], label: 'Showroom', apps: BOTH, module: 'showroom' },
   { id: 'showroom-detail', contentGlobal: 'showroom-room', path: '/showroom/[slug]', status: 'live', surfaces: ['stack'], label: 'Showroom room', apps: BOTH, module: 'showroom' },
   { id: 'inbox-thread', contentGlobal: 'conversation', path: '/inbox/[id]', status: 'live', surfaces: ['stack'], label: 'Conversation', apps: BOTH, auth: 'signed-in', module: 'inbox' },
+  { id: 'crm-customer', contentGlobal: 'crm-customer', path: '/customers/[id]', status: 'live', surfaces: ['stack'], label: 'Customer', apps: BOTH, auth: 'signed-in', roles: ['admin', 'ops', 'sales-rep', 'designer'] },
   // Account and sign-in (W4b). They share the Account stack so sign-in
   // can dismiss back to its Account root.
   { id: 'sign-in', contentGlobal: 'sign-in', path: '/account/sign-in', status: 'live', surfaces: ['stack'], label: 'Sign in', apps: BOTH, auth: 'signed-out' },

@@ -47,6 +47,8 @@ const dom = <T extends P>(Tag: string) => {
   return Component;
 };
 
+/** Document language belongs to the real article element, not its styling wrapper. */
+export const LocalizedArticleBase = dom<P & { lang: string }>('article');
 export const FigcaptionBase = dom('figcaption');
 export const AddressBase = dom('address');
 export const DetailsBase = dom<P & { open?: boolean }>('details');
