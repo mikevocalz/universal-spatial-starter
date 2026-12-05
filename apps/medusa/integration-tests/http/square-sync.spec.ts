@@ -14,7 +14,7 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 import squareSale from "../../src/subscribers/square-sale"
 import { findSquareBookingCustomer } from "../../src/modules/square-sync/booking-customer"
-import { dispatchOutbox, enqueueSale, processInbox } from "../../src/modules/square-sync/engine"
+import { dispatchOutbox, enqueueSale, processInbox, replayEvent } from "../../src/modules/square-sync/engine"
 import { signSquarePayload } from "../../src/modules/square-sync/signature"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
@@ -160,6 +160,42 @@ medusaIntegrationTestRunner({
       await expect(find(owner.id)).resolves.toBeNull()
       await rows(`UPDATE square_customer_map SET square_deleted = false, booking_customer_id = NULL, booking_consent_ref = NULL, booking_consent_expires_at = NULL WHERE id = 'sqcus_booking_test'`)
       await expect(find(owner.id)).resolves.toBeNull()
+    })
+
+    it("accepts only signed, scoped booking notifications and does not replay them into POS sync", async () => {
+      const previous = process.env.SQUARE_SANDBOX_BOOKING_WEBHOOK_INTAKE
+      try {
+        const binding = await connect()
+        await selectLocations(binding)
+        const eventId = "booking-appt-test"
+        const created = new Date(Date.now() + 1_000).toISOString()
+        const booking = { id: "booking-id", location_id: SQ_STORE, version: 0, status: "ACCEPTED", customer_id: "private-id", customer_note: "réservé" }
+        const notification = (merchant = MERCHANT, outerLocation = SQ_STORE, inner = booking, id = eventId, time = created, type = "booking.created") =>
+          JSON.stringify({ merchant_id: merchant, location_id: outerLocation, event_id: id, created_at: time, type, data: { type: "booking", id: "booking-id:0", object: { booking: inner } } }, null, 2)
+        const raw = notification()
+        delete process.env.SQUARE_SANDBOX_BOOKING_WEBHOOK_INTAKE
+        expect((await deliver(raw)).data).toEqual({ received: true, duplicate: false, ignored: true })
+        process.env.SQUARE_SANDBOX_BOOKING_WEBHOOK_INTAKE = "1"
+        expect((await refused(deliver(raw, signSquarePayload(raw, WEBHOOK_URL + "/", WEBHOOK_KEY)))).status).toBe(401)
+        expect((await refused(deliver(raw.replace("réservé", "changed"), signSquarePayload(raw, WEBHOOK_URL, WEBHOOK_KEY)))).status).toBe(401)
+        expect((await refused(deliver(notification(MERCHANT, SQ_WAREHOUSE)))).status).toBe(400)
+        expect((await deliver(notification("unmapped-merchant"))).data.ignored).toBe(true)
+        expect((await deliver(notification(MERCHANT, "unmapped-location", { ...booking, location_id: "unmapped-location" }))).data.ignored).toBe(true)
+        expect((await deliver(notification(MERCHANT, SQ_STORE, booking, eventId, "2020-12-08T20:05:00Z"))).data.ignored).toBe(true)
+        expect((await deliver(notification(MERCHANT, SQ_STORE, booking, eventId, created, "booking.custom_attribute.created"))).data.ignored).toBe(true)
+        expect(await rows("SELECT id FROM square_inbox_event WHERE event_id = $1", [eventId])).toHaveLength(0)
+        const replies = await Promise.all([deliver(raw), deliver(raw)])
+        expect(replies.map((response) => response.data.duplicate).sort()).toEqual([false, true])
+        expect((await deliver(notification(MERCHANT, SQ_STORE, { ...booking, status: "PENDING" }))).data.ignored).toBe(true)
+        const stored = await rows("SELECT id, binding_id, status, status_reason, payload, duplicate_count FROM square_inbox_event WHERE event_id = $1", [eventId])
+        expect(stored).toHaveLength(1)
+        expect(stored[0]).toMatchObject({ binding_id: binding, status: "ignored", status_reason: "booking_projection_disabled", duplicate_count: 1 })
+        expect(stored[0].payload.data.object.booking).toEqual({ id: "booking-id", location_id: SQ_STORE, version: 0, status: "ACCEPTED" })
+        await expect(replayEvent(db(), stored[0].id)).resolves.toBe(false)
+      } finally {
+        if (previous === undefined) delete process.env.SQUARE_SANDBOX_BOOKING_WEBHOOK_INTAKE
+        else process.env.SQUARE_SANDBOX_BOOKING_WEBHOOK_INTAKE = previous
+      }
     })
 
     it("receives only signed, well-formed webhooks and stores each event id once", async () => {
