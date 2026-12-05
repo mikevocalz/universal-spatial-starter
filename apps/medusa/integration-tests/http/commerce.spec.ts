@@ -11,11 +11,12 @@
 // which is an owner action (docs/adr/0015-commerce-and-stripe-boundary.md).
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 
 import { cancelExpiredAuthorizations } from "../../src/jobs/cancel-expired-authorizations"
 import { releaseExpiredDeliveryHolds } from "../../src/jobs/release-expired-delivery-holds"
-import { bookableDates } from "../../src/modules/delivery-slot/schedule"
+import { NOTIFICATION_TABLE, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
+import { bookableDates, deliveryWindowInstants } from "../../src/modules/delivery-slot/schedule"
 import type { Booking } from "../../src/modules/delivery-slot/service"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, STORE, type SeedResult } from "../../src/scripts/seed"
@@ -229,7 +230,18 @@ medusaIntegrationTestRunner({
         expect((await api.get(`/store/carts/${other.id}/delivery-slots`, store)).data.slots.find((s: { id: string }) => s.id === slot.id).remaining).toBe(3)
       })
 
-      it("reschedules a confirmed delivery without losing capacity on rejected or concurrent moves", async () => {
+      it("reschedules a confirmed delivery without losing capacity or duplicating the outbox on rejected or concurrent moves", async () => {
+        const restoreEnv = jest.replaceProperty(process, "env", {
+          ...process.env, BUSINESS_NOTIFICATION_CAPTURE_ENABLED: "true", BUSINESS_NOTIFICATION_DISPATCH_ENABLED: "false",
+        })
+        try {
+          await exerciseDeliveryMove()
+        } finally {
+          restoreEnv.restore()
+        }
+      })
+
+      async function exerciseDeliveryMove() {
         const cart = await bag([{ variant_id: oak, quantity: 1 }])
         await ship(cart.id, seeded.whiteGloveOptionId)
         const slot = await firstSlot(cart.id)
@@ -290,7 +302,17 @@ medusaIntegrationTestRunner({
         expect(reread.booking).toMatchObject({ schedule_revision: 1, window: { id: moved!.window_id } })
         const fresh = (await api.get(`/store/carts/${last.id}/delivery-slots`, store)).data.slots
         expect(fresh.find((candidate: { id: string }) => candidate.id === slot.id).remaining).toBe(4)
-      })
+        const db = container.resolve<OutboxConnection>(ContainerRegistrationKeys.PG_CONNECTION)
+        const { rows } = await db.raw(
+          `select subject_type, occurrence_id, context from ${NOTIFICATION_TABLE} where event = ? and subject_id = ?`,
+          ["delivery_rescheduled", done.order.id],
+        )
+        expect(rows).toEqual([{
+          subject_type: "order",
+          occurrence_id: `${moved!.id}:1`,
+          context: { ...deliveryWindowInstants(reread.booking.time_zone, slot.date, reread.booking.window), timeZone: reread.booking.time_zone, displayId: done.order.display_id },
+        }])
+      }
 
       it("refuses a white-glove checkout without a slot", async () => {
         const cart = await bag([{ variant_id: oak, quantity: 1 }])

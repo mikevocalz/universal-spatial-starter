@@ -2,7 +2,8 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 
 import { deliverySlots, withDeliverySlotLocks } from "../../white-glove"
-import { isRescheduleWindow, remainingCapacity, slotId, zoneCovers } from "./schedule"
+import { enqueueNotification, notificationCaptureEnabled, type OutboxConnection } from "../business-notifications/outbox"
+import { deliveryWindowInstants, isRescheduleWindow, remainingCapacity, slotId, zoneCovers } from "./schedule"
 import type { Booking, Window, Zone } from "./service"
 
 export class DeliveryRescheduleError extends Error {
@@ -23,6 +24,7 @@ async function confirmedBooking(container: MedusaContainer, id: string) {
 
 type OrderRow = {
   status?: string
+  display_id?: number | string | null
   shipping_address?: { postal_code?: string | null } | null
   fulfillments?: ({ shipped_at?: unknown; delivered_at?: unknown; canceled_at?: unknown } | null)[] | null
 }
@@ -38,7 +40,7 @@ async function scheduledDelivery(container: MedusaContainer, id: string) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = await query.graph({
     entity: "order",
-    fields: ["id", "status", "shipping_address.postal_code", "fulfillments.shipped_at", "fulfillments.delivered_at", "fulfillments.canceled_at"],
+    fields: ["id", "display_id", "status", "shipping_address.postal_code", "fulfillments.shipped_at", "fulfillments.delivered_at", "fulfillments.canceled_at"],
     filters: { id: orderId },
   })
   const order: OrderRow | undefined = data[0]
@@ -48,7 +50,7 @@ async function scheduledDelivery(container: MedusaContainer, id: string) {
     || !zoneCovers(zone, order.shipping_address?.postal_code)) {
     throw new DeliveryRescheduleError(409, "This order is no longer eligible for a delivery calendar change.")
   }
-  return { booking, window, zone }
+  return { booking, window, zone, orderId, displayId: order.display_id }
 }
 
 function deliveryWindowLabel(window: Window) {
@@ -98,7 +100,7 @@ export async function rescheduleDelivery(
   // A checkout hold uses the same destination lock. A single UPDATE moves the
   // booking (and capacity); it can never release the original window first.
   return await withDeliverySlotLocks(container, [from, to], async () => {
-    const { booking, window: current, zone } = await scheduledDelivery(container, bookingId)
+    const { booking, window: current, zone, orderId, displayId } = await scheduledDelivery(container, bookingId)
     if (booking.schedule_revision !== input.expected_revision || slotId(booking.window_id, booking.slot_date) !== from) throw changed()
     if (from === to) return forCalendar(booking, current, zone)
     const service = deliverySlots(container)
@@ -108,9 +110,33 @@ export async function rescheduleDelivery(
 
     const taken = await service.bookingsFor([destination.id], [input.date])
     if (!remainingCapacity(destination.capacity, taken, now)) throw unavailable()
-    const updated = await service.updateDeliveryBookings({
-      id: booking.id, window_id: destination.id, slot_date: input.date, schedule_revision: booking.schedule_revision + 1,
+    const window = deliveryWindowInstants(zone.time_zone, input.date, destination)
+    if (!window) throw unavailable()
+    const revision = booking.schedule_revision + 1
+    const db = container.resolve<{ transaction<T>(run: (trx: OutboxConnection) => Promise<T>): Promise<T> }>(
+      ContainerRegistrationKeys.PG_CONNECTION,
+    )
+    return db.transaction(async (trx) => {
+      // Source and revision are checked again by PostgreSQL. The confirmation
+      // and outbox request are one commit, even on a worker/process failure.
+      const { rows } = await trx.raw(
+        `update "delivery_booking"
+          set "window_id" = ?, "slot_date" = ?, "schedule_revision" = ?, "updated_at" = now()
+          where "id" = ? and "schedule_revision" = ? and "window_id" = ? and "slot_date" = ?
+            and "order_id" = ? and "status" = 'confirmed' and "deleted_at" is null
+          returning "id"`,
+        [destination.id, input.date, revision, booking.id, input.expected_revision, booking.window_id, booking.slot_date, orderId],
+      )
+      if (rows.length !== 1) throw changed()
+      if (notificationCaptureEnabled(process.env)) {
+        await enqueueNotification(trx, {
+          event: "delivery_rescheduled",
+          subjectId: orderId,
+          occurrenceId: `${booking.id}:${revision}`,
+          context: { ...window, timeZone: zone.time_zone, ...(displayId == null ? {} : { displayId }) },
+        })
+      }
+      return forCalendar({ ...booking, window_id: destination.id, slot_date: input.date, schedule_revision: revision }, destination, zone)
     })
-    return forCalendar(updated, destination, zone)
   }, source.cart_id)
 }
