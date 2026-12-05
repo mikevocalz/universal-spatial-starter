@@ -1,3 +1,4 @@
+import { JournalParagraphField as JournalParagraphField_8d7899e18f47c1ef29253ba64d6c3899 } from '../../../../../packages/payload/src/admin/JournalParagraphField.tsx'
 import { CustomerCrmPanel as CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24 } from '../../../../../packages/payload/src/admin/CustomerCrmPanel.tsx'
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from '@delmaredigital/payload-better-auth/components/passkey'
@@ -39,6 +40,7 @@ export const importMap = {
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,
   "./admin/SemanticTextField.tsx#SemanticTextField": SemanticTextField_afd643bb0b013361aadd783c02c97d34,
   "./admin/SemanticSelectField.tsx#SemanticSelectField": SemanticSelectField_06803650217546d7210f101c83ea9652,
+  "./admin/JournalParagraphField.tsx#JournalParagraphField": JournalParagraphField_8d7899e18f47c1ef29253ba64d6c3899,
   "./admin/SemanticTextareaField.tsx#SemanticTextareaField": SemanticTextareaField_ed61cda021a673502d689d0ca9f6de72,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,

@@ -1,4 +1,5 @@
 // This projection is intentionally independent of Payload auth/session documents.
+import { JOURNAL_PARAGRAPH_MAX, normalizeJournalInlineFormat } from './inline-format.ts';
 const keyPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const localePattern = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 const text = (value: unknown, max: number) =>
@@ -43,9 +44,13 @@ export function projectJournalArticle(input: unknown, now: Date) {
   });
   if (!authors.length) return null;
   const body = (Array.isArray(doc.sections) ? doc.sections : []).slice(0, 80).flatMap(section => {
-    const { heading, paragraph } = object(section);
-    const content = text(paragraph, 3200);
-    return content ? [{ heading: text(heading, 180), paragraph: content }] : [];
+    const { heading, paragraph, inlineFormat } = object(section);
+    const content = text(paragraph, JOURNAL_PARAGRAPH_MAX);
+    if (!content) return [];
+    // Approval hashes formatting against stored text. Never revive a stale run
+    // that only matches after trimming or truncating the plain paragraph.
+    const format = content === paragraph ? normalizeJournalInlineFormat(paragraph, inlineFormat) : null;
+    return [{ heading: text(heading, 180), paragraph: content, ...(format ? { inlineFormat: format } : {}) }];
   });
   if (!body.length) return null;
   const words = body.reduce((sum, node) =>

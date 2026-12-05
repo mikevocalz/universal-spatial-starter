@@ -1,33 +1,12 @@
-import { createHash } from 'node:crypto';
 import type { CollectionBeforeChangeHook, Endpoint, PayloadRequest } from 'payload';
 import { APIError } from 'payload';
 import { readRole } from '../access/roles.ts';
+import { journalFingerprint } from './fingerprint.ts';
+
+export { journalFingerprint } from './fingerprint.ts';
 
 const PRIVATE = { 'Cache-Control': 'private, no-store' } as const;
 export const privateJson = (body: unknown, status = 200) => Response.json(body, { status, headers: PRIVATE });
-
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-const relationId = (value: unknown) => {
-  const id = typeof value === 'object' && value !== null ? record(value).id : value;
-  return typeof id === 'number' || typeof id === 'string' ? String(id) : '';
-};
-
-/**
- * A hash of the fields a reader sees. Approval stores this value, so any edit
- * to copy, authors, language or address after approval blocks publishing
- * until someone approves the new revision.
- */
-export function journalFingerprint(input: unknown): string {
-  const doc = record(input);
-  const sections = (Array.isArray(doc.sections) ? doc.sections : []).map((section) => {
-    const { heading, paragraph } = record(section);
-    return [heading ?? '', paragraph ?? ''];
-  });
-  const authors = (Array.isArray(doc.authors) ? doc.authors : []).map(relationId);
-  const visible = [doc.slug, doc.title, doc.deck ?? '', doc.excerpt ?? '', doc.language, authors, sections];
-  return createHash('sha256').update(JSON.stringify(visible)).digest('hex');
-}
 
 const APPROVAL = 'journalApproval';
 
