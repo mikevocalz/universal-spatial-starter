@@ -1,6 +1,6 @@
 diff --git a/Package.swift b/Package.swift
 new file mode 100644
-index 0000000..6367eb8
+index 0000000..bf91b56
 --- /dev/null
 +++ b/Package.swift
 @@ -0,0 +1,53 @@
@@ -49,7 +49,7 @@ index 0000000..6367eb8
 +            path: ".",
 +            exclude: ["ios/RNScreens.xcodeproj", useGamma ? "ios/stubs" : "ios/gamma"],
 +            sources: ["ios", "common/cpp", "cpp"],
-+            publicHeadersPath: "ios",
++            publicHeadersPath: "swiftpm-headers",
 +            cSettings: cSettings,
 +            cxxSettings: cxxSettings,
 +            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("QuartzCore")]
@@ -70,6 +70,86 @@ index 05f3cc6..951aabc 100644
  typedef NS_ENUM(NSInteger, RNSScreenStackPresentation) {
    RNSScreenStackPresentationPush,
    RNSScreenStackPresentationModal,
+diff --git a/ios/RNSScreen.h b/ios/RNSScreen.h
+index fd9ecff..c14da99 100644
+--- a/ios/RNSScreen.h
++++ b/ios/RNSScreen.h
+@@ -6,17 +6,17 @@
+ #endif // __cplusplus
+ 
+ #import "RNSEnums.h"
+-#import "RNSSafeAreaProviding.h"
++#import "safe-area/RNSSafeAreaProviding.h"
+ #import "RNSScreenContainer.h"
+ #import "RNSScreenContentWrapper.h"
+-#import "RNSScrollEdgeEffectApplicator.h"
++#import "helpers/scroll-view/RNSScrollEdgeEffectApplicator.h"
+ #import "RNSScrollViewBehaviorOverriding.h"
+ 
+ #if !TARGET_OS_TV
+ #import "RNSOrientationProviding.h"
+ #endif // !TARGET_OS_TV
+ 
+-#import "RNSReactBaseView.h"
++#import "bridging/RNSReactBaseView.h"
+ 
+ #if defined(__cplusplus)
+ namespace react = facebook::react;
+diff --git a/ios/RNSScreenContainer.h b/ios/RNSScreenContainer.h
+index 5364873..f3512a4 100644
+--- a/ios/RNSScreenContainer.h
++++ b/ios/RNSScreenContainer.h
+@@ -3,7 +3,7 @@
+ #if defined(__cplusplus)
+ #import <React/RCTViewManager.h>
+ #endif // __cplusplus
+-#import "RNSReactBaseView.h"
++#import "bridging/RNSReactBaseView.h"
+ 
+ NS_ASSUME_NONNULL_BEGIN
+ 
+diff --git a/ios/RNSScreenContentWrapper.h b/ios/RNSScreenContentWrapper.h
+index ffe052c..33c163b 100644
+--- a/ios/RNSScreenContentWrapper.h
++++ b/ios/RNSScreenContentWrapper.h
+@@ -4,8 +4,8 @@
+ #import <React/RCTViewManager.h>
+ #endif // __cplusplus
+ #import <UIKit/UIKit.h>
+-#import "RNSDefines.h"
+-#import "RNSReactBaseView.h"
++#import "utils/RNSDefines.h"
++#import "bridging/RNSReactBaseView.h"
+ 
+ #if defined(__cplusplus)
+ #import <React/RCTFabricComponentsPlugins.h>
+diff --git a/ios/RNSScreenStack.h b/ios/RNSScreenStack.h
+index 9ae11c3..5a4e92f 100644
+--- a/ios/RNSScreenStack.h
++++ b/ios/RNSScreenStack.h
+@@ -1,8 +1,8 @@
+ #pragma once
+ 
+-#import "RNSReactBaseView.h"
++#import "bridging/RNSReactBaseView.h"
+ #import "RNSScreenContainer.h"
+-#import "RNSTabsSpecialEffectsSupporting.h"
++#import "tabs/RNSTabsSpecialEffectsSupporting.h"
+ 
+ #if !TARGET_OS_TV
+ #import "RNSOrientationProviding.h"
+diff --git a/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h b/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h
+index b1c43b7..8e5f034 100644
+--- a/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h
++++ b/ios/helpers/scroll-view/RNSScrollEdgeEffectApplicator.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#import "RNSEnums.h"
++#import "../../RNSEnums.h"
+ 
+ @protocol RNSScrollEdgeEffectProviding
+ - (RNSScrollEdgeEffect)bottomScrollEdgeEffect;
 diff --git a/package.json b/package.json
 index ded33af..3f1a7fe 100644
 --- a/package.json
@@ -83,3 +163,27 @@ index ded33af..3f1a7fe 100644
    "version": "4.30.1",
    "description": "Native navigation primitives for your React Native app.",
    "scripts": {
+diff --git a/swiftpm-headers/RNScreensSwiftPM.h b/swiftpm-headers/RNScreensSwiftPM.h
+new file mode 100644
+index 0000000..1dda201
+--- /dev/null
++++ b/swiftpm-headers/RNScreensSwiftPM.h
+@@ -0,0 +1,8 @@
++#pragma once
++
++// Swift-facing iOS interfaces used by Expo Router. SwiftPM's generated
++// directory umbrella would also expose internal Fabric and conversion headers.
++#import <UIKit/UIKit.h>
++#import "../ios/RNSScreen.h"
++#import "../ios/RNSScreenStack.h"
++#import "../ios/integrations/RNSDismissibleModalProtocol.h"
+diff --git a/swiftpm-headers/module.modulemap b/swiftpm-headers/module.modulemap
+new file mode 100644
+index 0000000..6cb62be
+--- /dev/null
++++ b/swiftpm-headers/module.modulemap
+@@ -0,0 +1,4 @@
++module RNScreens {
++  header "RNScreensSwiftPM.h"
++  export *
++}
