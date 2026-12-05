@@ -74,6 +74,16 @@ async function claimedElsewhere(container: MedusaContainer, stockLocationId: str
   return claimed
 }
 
+/** A non-binding availability preview, with the same existing checkout claims accounted for. */
+export async function kitchenStockPreview(container: MedusaContainer, cartId: string, stockLocationId: string, demand: ReadonlyMap<string, number>): Promise<boolean> {
+  const claimed = await claimedElsewhere(container, stockLocationId, [...demand.keys()], cartId)
+  for (const [itemId, needed] of demand) {
+    const free = (await availableAt(container, stockLocationId, itemId)) - (claimed.get(itemId) ?? 0)
+    if (!Number.isFinite(free) || free < needed) return false
+  }
+  return true
+}
+
 /**
  * Checks that the kitchen can make the bag and claims the stock, as one step
  * under the kitchen's stock lock. Refuses with "… is sold out at this
