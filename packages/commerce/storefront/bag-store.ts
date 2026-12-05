@@ -9,6 +9,7 @@ import type { CommerceClient } from './client.ts';
 import { CommerceError, toCommerceError } from './errors.ts';
 import { resolveRoom, RoomReadError, type RoomLineProblem, type RoomSource } from './room-bag.ts';
 import type { StoreCart } from './types.ts';
+import type { MenuChoice, RestaurantContext } from './restaurant.ts';
 
 /** The most of one piece a bag line takes; Medusa checks stock on top of it. */
 export const MAX_LINE_QUANTITY = 8;
@@ -31,6 +32,7 @@ export interface BagState {
   /** Reads the stored cart back from Medusa. A cart Medusa no longer has, or one already ordered, is forgotten. */
   load(): Promise<void>;
   add(variantId: string, quantity?: number): Promise<boolean>;
+  addMenuItem(context: RestaurantContext, item: MenuChoice): Promise<boolean>;
   /**
    * "Add this room to bag": every piece placed in a saved room, as cart lines
    * in one action. Needs `rooms` in the store options.
@@ -138,6 +140,10 @@ export function createBagStore({ client, rooms, storage, name = 'atelier-bag' }:
           },
 
           add: (variantId, quantity = 1) => change((api, cartId) => api.cart.addLine(cartId, variantId, Math.min(MAX_LINE_QUANTITY, Math.max(1, quantity))), true),
+          addMenuItem: (context, item) => change(async (api, cartId) => {
+            const { addToRestaurantCart } = await import('./restaurant.ts');
+            return addToRestaurantCart(api.cart, cartId, context, item);
+          }, true),
           async addRoomToBag(roomId) {
             if (get().busy) return { ok: false, reason: 'The bag is still saving your last change.', skipped: [] };
             if (!rooms) return { ok: false, reason: 'Rooms are not available here.', skipped: [] };

@@ -17,7 +17,7 @@ export default async function fulfillmentNotificationCapture({ event, container 
   const fulfillmentId = event.data.fulfillment_id ?? event.data.id
   if (!fulfillmentId) return
   const facts = await fulfillmentFacts(container, fulfillmentId)
-  const notification = fulfillmentNotificationEvent(event.name, facts.pickup)
+  const notification = fulfillmentNotificationEvent(event.name, facts.pickup, facts.kitchenManaged)
   const orderId = event.data.order_id ?? facts.orderId
   if (!notification || !orderId) return
   await enqueueOrderEvent(container, outboxConnection(container), { event: notification, orderId, occurrenceId: fulfillmentId })

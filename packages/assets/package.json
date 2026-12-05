@@ -12,6 +12,7 @@
     "./images": "./images/index.ts",
     "./images/keys": "./images/keys.ts",
     "./seed/catalog": "./seed/catalog.ts",
+    "./seed/lead-product-preview": "./seed/lead-product-preview.ts",
     "./motif": "./motif/index.ts"
   },
   "scripts": {

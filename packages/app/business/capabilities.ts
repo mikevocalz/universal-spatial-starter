@@ -13,7 +13,8 @@
  * Catalog, bag, checkout, orders and accounts are the commerce core and are
  * always on; only the modules below can be switched.
  *
- * Imported by Node (`node --test`, Payload's config), Metro and Next, so it
+ * Imported by Node (`node --test`, Payload's config), Metro, Next and Medusa
+ * (the kitchen gate in apps/medusa/src/modules/restaurant/feature.ts), so it
  * imports nothing.
  */
 
@@ -29,6 +30,7 @@ export const BUSINESS_MODULES = [
   'membership',
   'delivery-tracking',
   'returns',
+  'kitchen',
 ] as const;
 
 export type BusinessModule = (typeof BUSINESS_MODULES)[number];
@@ -47,6 +49,7 @@ export const MODULE_PREREQUISITES: Readonly<Record<BusinessModule, readonly Busi
   membership: ['spaces'],
   'delivery-tracking': [],
   returns: [],
+  kitchen: [],
 };
 
 export const INDUSTRIES = ['furniture', 'restaurant', 'apparel', 'grocery', 'education', 'services', 'wholesale', 'digital'] as const;
@@ -59,12 +62,16 @@ export interface IndustryTemplate {
   readonly modules: readonly BusinessModule[];
 }
 
-/** Starting points per industry. Furniture is the ATELIER demo and keeps every module. */
+/**
+ * Starting points per industry. Furniture is the ATELIER demo and keeps every
+ * module except `kitchen`, the menu, kitchen display and pickup that only food
+ * businesses run.
+ */
 export const INDUSTRY_TEMPLATES: Readonly<Record<Industry, IndustryTemplate>> = {
-  furniture: { label: 'Furniture and interiors', modules: BUSINESS_MODULES },
-  restaurant: { label: 'Restaurant', modules: ['wishlist', 'inbox', 'delivery-tracking'] },
+  furniture: { label: 'Furniture and interiors', modules: BUSINESS_MODULES.filter((module) => module !== 'kitchen') },
+  restaurant: { label: 'Restaurant', modules: ['wishlist', 'inbox', 'delivery-tracking', 'kitchen'] },
   apparel: { label: 'Apparel', modules: ['wishlist', 'inbox', 'delivery-tracking', 'returns'] },
-  grocery: { label: 'Grocery', modules: ['wishlist', 'inbox', 'delivery-tracking'] },
+  grocery: { label: 'Grocery', modules: ['wishlist', 'inbox', 'delivery-tracking', 'kitchen'] },
   education: { label: 'Education', modules: ['inbox', 'consultations'] },
   services: { label: 'Services', modules: ['inbox', 'consultations'] },
   wholesale: { label: 'Wholesale', modules: ['wishlist', 'inbox', 'consultations', 'delivery-tracking', 'returns'] },

@@ -181,6 +181,10 @@ module.exports = defineConfig({
     // registers it (step 3e). Off until PAYLOAD_SERVER_URL and
     // PAYLOAD_API_KEY are set.
     { resolve: "./src/modules/payload", options: payloadSync },
+    // Restaurant menus, modifiers and the kitchen display (#130). Always
+    // registered so its tables exist; BUSINESS_INDUSTRY decides whether its
+    // routes answer (src/modules/restaurant/feature.ts).
+    { resolve: "./src/modules/restaurant" },
     ...infrastructureModules,
   ],
 })

@@ -21,6 +21,7 @@
     "reconcile:lighting-materials": "medusa exec ./src/scripts/reconcile-lighting-materials.ts"
   },
   "dependencies": {
+    "@acme/app": "workspace:*",
     "@acme/ui": "workspace:*",
     "@medusajs/admin-sdk": "catalog:",
     "@medusajs/admin-shared": "catalog:",
