@@ -43,7 +43,8 @@ export class MedusaAdminError extends Error {
   }
 }
 
-async function call<T>(env: MedusaAdminEnv, method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown, fetchImpl: typeof fetch = fetch): Promise<T> {
+/** A Medusa Admin API call with the server's key. Exported for read-only callers such as the CRM history (src/crm/medusa-history.ts). */
+export async function medusaAdminCall<T>(env: MedusaAdminEnv, method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown, fetchImpl: typeof fetch = fetch): Promise<T> {
   let response: Response;
   try {
     response = await fetchImpl(`${env.backendUrl}${path}`, {
@@ -80,7 +81,7 @@ const DRAFT_FIELDS = 'id,status,customer_id,currency_code,total,*items';
 
 async function regionFor(env: MedusaAdminEnv, fetchImpl: typeof fetch): Promise<string> {
   if (env.regionId) return env.regionId;
-  const { regions } = await call<{ regions: { id: string }[] }>(env, 'GET', '/admin/regions?limit=1&fields=id', undefined, fetchImpl);
+  const { regions } = await medusaAdminCall<{ regions: { id: string }[] }>(env, 'GET', '/admin/regions?limit=1&fields=id', undefined, fetchImpl);
   const region = regions[0];
   if (!region) throw new MedusaAdminError('Medusa has no region to price the quote in.');
   return region.id;
@@ -93,7 +94,7 @@ export async function createDraftOrder(
   fetchImpl: typeof fetch = fetch,
 ): Promise<DraftOrder> {
   const region_id = await regionFor(env, fetchImpl);
-  const { draft_order } = await call<{ draft_order: DraftOrder }>(
+  const { draft_order } = await medusaAdminCall<{ draft_order: DraftOrder }>(
     env,
     'POST',
     `/admin/draft-orders?fields=${encodeURIComponent(DRAFT_FIELDS)}`,
@@ -110,11 +111,11 @@ export async function createDraftOrder(
 }
 
 export async function retrieveDraftOrder(env: MedusaAdminEnv, id: string, fetchImpl: typeof fetch = fetch): Promise<DraftOrder> {
-  const { draft_order } = await call<{ draft_order: DraftOrder }>(env, 'GET', `/admin/draft-orders/${encodeURIComponent(id)}?fields=${encodeURIComponent(DRAFT_FIELDS)}`, undefined, fetchImpl);
+  const { draft_order } = await medusaAdminCall<{ draft_order: DraftOrder }>(env, 'GET', `/admin/draft-orders/${encodeURIComponent(id)}?fields=${encodeURIComponent(DRAFT_FIELDS)}`, undefined, fetchImpl);
   return draft_order;
 }
 
 /** Removes a draft that will never be accepted. Best effort: a failure is reported to the caller to log. */
 export async function deleteDraftOrder(env: MedusaAdminEnv, id: string, fetchImpl: typeof fetch = fetch): Promise<void> {
-  await call<unknown>(env, 'DELETE', `/admin/draft-orders/${encodeURIComponent(id)}`, undefined, fetchImpl);
+  await medusaAdminCall<unknown>(env, 'DELETE', `/admin/draft-orders/${encodeURIComponent(id)}`, undefined, fetchImpl);
 }

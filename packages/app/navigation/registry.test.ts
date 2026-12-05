@@ -33,8 +33,8 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     '/home', '/shop', '/spaces', '/wishlist', '/bag',
     '/blog', '/blog/[slug]', '/blog/author/[slug]',
     '/search', '/notifications',
-    '/orders', '/track', '/returns', '/consultations', '/account', '/inbox',
-    '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]',
+    '/orders', '/track', '/returns', '/consultations', '/account', '/inbox', '/customers',
+    '/spaces/[id]', '/spaces/measure', '/showroom', '/showroom/[slug]', '/inbox/[id]', '/customers/[id]',
     '/account/sign-in', '/account/sign-up', '/account/verify-email', '/account/forgot-password', '/account/reset-password',
     '/account/membership', '/account/membership/plans', '/account/square',
     '/account/privacy',
@@ -55,6 +55,16 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'pos';
     const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author'].includes(entry.id);
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
+  }
+});
+
+test('customer records are signed-in stack routes for CRM staff only', () => {
+  for (const id of ['crm-customers', 'crm-customer']) {
+    const entry: NavEntry | undefined = NAV_REGISTRY.find((e) => e.id === id);
+    assert.ok(entry, id);
+    assert.deepEqual(entry.surfaces, ['stack'], id);
+    assert.equal(entry.auth, 'signed-in', id);
+    assert.deepEqual(entry.roles, ['admin', 'ops', 'sales-rep', 'designer'], id);
   }
 });
 

@@ -1,3 +1,4 @@
+import { CustomerCrmPanel as CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24 } from '../../../../../packages/payload/src/admin/CustomerCrmPanel.tsx'
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from '@delmaredigital/payload-better-auth/components/passkey'
 import { SemanticTextField as SemanticTextField_afd643bb0b013361aadd783c02c97d34 } from '../../../../../packages/payload/src/admin/SemanticTextField.tsx'
@@ -31,6 +32,7 @@ import { UploadDropzoneCollectionsField as UploadDropzoneCollectionsField_3817bf
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./admin/CustomerCrmPanel.tsx#CustomerCrmPanel": CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24,
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,
   "./admin/SemanticTextField.tsx#SemanticTextField": SemanticTextField_afd643bb0b013361aadd783c02c97d34,
