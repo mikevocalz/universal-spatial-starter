@@ -8,6 +8,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | --- | --- |
 | [Getting started](GETTING_STARTED.md) | You have a fresh clone and want the apps running |
 | [Commands](COMMANDS.md) | You want to know what a script does, or which one to run |
+| [Seed catalog and products](SEED-CATALOG.md) | Complete product/SKU inventory, seed schema, original and generated media, setup, reconciliation and batched publication |
 | [Monorepo map](MONOREPO.md) | You need to know which package owns something, or where new code goes |
 | [Environments](ENVIRONMENT.md) | You are setting variables for development, staging or production |
 | [Business profiles](BUSINESS-PROFILES.md) | You are running a business other than the furniture demo, or several businesses from one codebase |

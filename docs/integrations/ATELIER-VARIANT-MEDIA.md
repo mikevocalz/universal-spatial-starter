@@ -1,5 +1,8 @@
 # ATELIER variant media
 
+For the complete product inventory, schema, seed setup and deterministic publication batch ranges, start at [Seed catalog and products](../SEED-CATALOG.md). This page retains implementation history; the current coverage and release state are reported separately in the canonical guide and live provider readbacks.
+
+
 The approved Square demo catalog contains 51 items and 129 variants (50 furniture products / 119 variants plus 10 material sample variations). A seller-side readback on 2026-12-04 matched all SKUs/prices/categories, with no inventory quantity changes. No image upload was performed by that catalog import.
 
 ## Generated image pack
@@ -130,9 +133,9 @@ The approved lighting overrides are now explicit in the seed catalog. Legacy mat
 In the configured ATELIER Medusa runtime, run a dry-run first:
 
 ```sh
-BUSINESS_SLUG=atelier pnpm --filter medusa exec ./src/scripts/reconcile-lighting-materials.ts
+BUSINESS_SLUG=atelier pnpm --filter medusa reconcile:lighting-materials
 # Only after verifying the dry-run against the intended merchant and database:
-BUSINESS_SLUG=atelier ATELIER_LIGHTING_RECONCILE=apply pnpm --filter medusa exec ./src/scripts/reconcile-lighting-materials.ts
+BUSINESS_SLUG=atelier ATELIER_LIGHTING_RECONCILE=apply pnpm --filter medusa reconcile:lighting-materials
 ````
 
 This uses the native updateProductOptionValuesWorkflow and updateProductVariantsWorkflow for three existing product-exclusive option values, then the existing Payload sync. It refuses missing/duplicate SKUs and shared option/value IDs, verifies stable variant/option IDs and inventory flags, and checks the synced option and variant labels. Catalog editing must be paused during the run. Existing authored Payload material relationships, spatial mappings, and any legacy gallery tags require scoped review; do not rename shared materials or relabel existing photographs automatically. No runtime execution, provider image upload or release of the three holds has been performed in this commit.

@@ -56,6 +56,9 @@ To hide a screen, set it back to `planned` or give it a `flag`. Nav surfaces nev
 
 ## 6. Catalog and images
 
+Start with the [complete catalog and seed guide](SEED-CATALOG.md). It explains stable SKU identities versus display material values, seed ownership, how to adapt the reference catalog without affecting a live merchant, and publication review. The ATELIER-only fixture and importer assumptions must be reviewed when moving to another industry. Preserve the reviewed lighting override file during asset-pack regeneration, or replace it with a reviewed mapping for the new catalog.
+
+
 Replace the ATELIER products in `packages/assets/seed/products.json`, the images in `packages/assets/seed/media/`, and the materials in `packages/app/storefront/materials.ts`. Regenerate `catalog.ts` and the bundled images with `tooling/build-starter-images.mjs` (its header lists the arguments), then validate:
 
 ```bash

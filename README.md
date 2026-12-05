@@ -13,7 +13,7 @@ One TypeScript codebase for iPhone, iPad, Android phones and foldables, Meta Que
 - **Camera Lab.** VisionCamera 5 with on-device EfficientDet-Lite0 detection on every native target. The web build has no camera.
 - **A design system.** Tokens in one file (`packages/theme/tokens.ts`), generated CSS for Uniwind and Tailwind 4, components with Storybook 10 stories, a11y checks and interaction tests.
 - **A backend.** Payload v4 and Better Auth on Postgres for content and accounts, with the Payload admin in `apps/admin-vite`, and Medusa 2 for prices, stock, carts and orders on its own database. Medusa accepts Better Auth sign-ins through `@acme/auth`, so a customer has one account for both. See [Backend](docs/BACKEND.md).
-- **Seed data.** A 50-product ATELIER catalog with photography and materials, validated by `pnpm seed` and loaded into Payload and Medusa by their seed commands.
+- **Seed data.** A 50-product ATELIER catalog plus a material-sample product (129 stable commerce SKUs), with photography, material overrides and review-gated variant images. See the [complete seed/catalog guide](docs/SEED-CATALOG.md) for schema, setup, ownership, adaptation and provider publication.
 - **Three environments.** `development`, `staging` and `production` env templates with every variable the stack needs, loaded by one script for both apps.
 - **Guard rails in CI.** Typecheck, lint, tests (Payload's on a real Postgres), route and Rive contract checks, Expo prebuild, a Medusa boot on Postgres alone (no Redis), the multi-process Medusa infrastructure suite, both production exports and bundle-size budgets on every PR.
 

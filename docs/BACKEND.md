@@ -97,6 +97,9 @@ Each one loads the root env files first (through `tooling/with-env.mjs`), then r
 
 ## Seed data
 
+The [seed catalog and products guide](SEED-CATALOG.md) is the canonical inventory/schema and end-to-end seed, reconciliation, and media publication runbook. It distinguishes the 129 staged image records from actual provider publication, and keeps stable SKUs separate from physical material labels.
+
+
 The ATELIER catalog lives in [`packages/assets/seed`](../packages/assets/seed):
 
 | File | What it is |

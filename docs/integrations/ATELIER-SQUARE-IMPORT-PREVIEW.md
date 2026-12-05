@@ -57,3 +57,7 @@ Source: `packages/assets/seed/products.json`, `apps/medusa/src/scripts/seed-cata
 | Sol Sun Lounger | outdoor | $1995.00 | oatmeal-linen, charcoal-felt | sol-sun-lounger- |
 | Basalt Fire Table | outdoor | $2795.00 | travertine | basalt-fire-table- |
 | Material samples | No category | $5.00 | charcoal-felt, cognac-leather, espresso-leather, ivory-boucle, natural-oak, oatmeal-linen, sage-wool, terracotta-velvet, travertine, walnut | sample- |
+
+## Current reconciliation status
+
+This table is the historical import preview. Subsequent owner-approved Square writes and catalog readback verified 51 items and 129 unique SKUs. The three lighting variation display names were corrected in place; existing SKU keys and prices remain stable. For current seed definitions, physical material overrides and live media blockers, use the [canonical seed catalog guide](../SEED-CATALOG.md). No image upload is implied by the import readback.
