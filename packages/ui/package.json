@@ -40,6 +40,7 @@
     "./FixedPhoto": "./FixedPhoto.tsx",
     "./StatusDot": "./StatusDot.tsx",
     "./Button": "./Button.tsx",
+    "./TextField": "./TextField.tsx",
     "./KitIconButton": "./KitIconButton.tsx",
     "./BottomSheet": "./BottomSheet.tsx",
     "./LinkButton": "./LinkButton.tsx",

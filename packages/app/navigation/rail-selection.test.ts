@@ -23,3 +23,12 @@ test('rail closes an overlay and targets the original tabs without reopening a t
 test('selecting the current tab again leaves its nested history alone', () => {
   assert.deepEqual(railSelection({ ...root, index: 0 }, 'home'), []);
 });
+
+test('direct spatial tab selection traverses the storefront drawer without remounting its tab stack', () => {
+  const drawer = { key: 'drawer', index: 0, routes: [{ name: '(shop)', state: root }] };
+  const outer = { key: 'outer', index: 0, routes: [{ name: '(storefront)', state: drawer }] };
+  assert.deepEqual(railSelection(outer, 'spaces'), [
+    { type: 'POP', target: 'root', payload: { count: 1 } },
+    { type: 'JUMP_TO', target: 'tabs-original', payload: { name: 'spaces' } },
+  ]);
+});

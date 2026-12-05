@@ -1,19 +1,4 @@
-/**
- * The contract between the shared shell and the platform navigation hosts:
- * the Compose rail and Material 3 modal drawer on Android (W2a) and the
- * SwiftUI rail and leading panel on Apple (W2b). The shell builds these props
- * from the navigation registry and the placement policy; a host renders them
- * and reports presses back. Hosts own no navigation state: selection follows
- * the router, and the drawer's open state lives in the shell's store.
- *
- * How a host plugs in: `NativeNavigation.android.tsx` and
- * `NativeNavigation.ios.tsx` beside this file export `nativeNavigation`, a
- * `NativeNavigationHost`. The default `NativeNavigation.tsx` exports `null`;
- * the shell then keeps the native tab bar on every layout and shows no menu
- * button, because there is no native drawer for it to open.
- *
- * Imports types only, so Node's test runner can load it.
- */
+/** Native hardware-aware rail host contract. Expo Router owns drawer state and gestures. */
 import type { ComponentType } from 'react';
 import type { DrawerGroup } from './registry';
 import type { NavSymbol } from './nav-symbols';
@@ -38,17 +23,15 @@ export interface NativeNavSection {
 export interface NativeNavProps {
   /** Rail destinations in registry order. */
   readonly items: readonly NativeNavItem[];
-  /** Drawer contents in group order; empty groups are already removed. */
-  readonly drawerSections: readonly NativeNavSection[];
   /** The rail or drawer entry the current route belongs to; `null` on a route no surface lists. */
   readonly selectedId: string | null;
   /** Badge counts by entry id. A missing id or 0 shows no badge. */
   readonly badges: Readonly<Partial<Record<string, number>>>;
-  /** True while the drawer is open. The host opens and closes its drawer to match. */
+  /** Read-only Expo Router drawer status for the rail menu glyph. */
   readonly menuOpen: boolean;
   /**
    * False on compact phones, where NativeTabs is the primary navigation: the
-   * host renders the drawer only, and no rail.
+   * host renders no rail.
    */
   readonly rail: boolean;
   /**
@@ -60,12 +43,10 @@ export interface NativeNavProps {
   readonly expanded: boolean;
   /** Width of a hardware control column the rail must sit inside (Apple), else 0. */
   readonly hardwareWidth: number;
-  /** A rail item or drawer row was pressed. The shell navigates and closes the drawer. */
+  /** A rail item was pressed. The shell navigates and closes the Expo drawer. */
   readonly onSelect: (id: string) => void;
   /** The menu button in the rail was pressed. */
   readonly onMenuPress: () => void;
-  /** The drawer was dismissed by its scrim, a swipe, Escape or system back. */
-  readonly onDrawerClose: () => void;
 }
 
 /**
@@ -84,6 +65,6 @@ export const RAIL_SPACING = {
 
 /** What a platform host exports as `nativeNavigation`. */
 export interface NativeNavigationHost {
-  /** Renders the rail (when `rail`) and the left drawer. Placed on the physical right edge by the shell. */
+  /** Renders only the rail (when `rail`). Placed on the physical right edge by the shell. */
   readonly Navigation: ComponentType<NativeNavProps>;
 }

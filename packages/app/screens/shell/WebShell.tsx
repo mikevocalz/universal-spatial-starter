@@ -8,6 +8,7 @@ import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_SQUARE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
 import { Footer, Header, H2, Main, Nav, P, Pressable, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
+import { atelierAdminHref } from '../../admin/destination';
 import type { NavEntry } from '../../navigation/registry';
 import { selectedEntryId } from '../../navigation/shell-model';
 import type { WebSiteModel } from '../../navigation/web-site-model';
@@ -23,6 +24,7 @@ const menuId = 'atelier-website-menu';
 const utilityIcons = { search: Search, wishlist: Heart, account: User, bag: ShoppingBag };
 const KineticDrawer = lazy(() => import('@acme/ui/motion-recipes/web').then((m) => ({ default: m.KineticDrawer })));
 const SessionEffects = lazy(() => import('../../account/session-effects').then((m) => ({ default: m.SessionEffects })));
+const WebAdminEntry = lazy(() => import('../../admin/WebAdminEntry'));
 const noSubscribe = () => () => undefined;
 
 function markConsentDock(node: unknown) {
@@ -80,6 +82,7 @@ function SiteFooter({ model }: { model: WebSiteModel }) {
 
 export function WebShell({ model: anonymous, signedInModel, children }: { model: WebSiteModel; signedInModel?: WebSiteModel; children: ReactNode }) {
   const signedIn = useShellStore((s) => s.signedIn);
+  const adminHref = signedIn ? atelierAdminHref(process.env.NEXT_PUBLIC_ADMIN_URL) : null;
   const model = signedIn ? signedInModel ?? anonymous : anonymous;
   const pathname = usePathname() ?? '/';
   const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -118,6 +121,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
           </Nav>
           <Nav aria-label="Shopping tools" className="flex-row justify-end md:gap-1">
             {model.utilities.map((entry) => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}
+            {adminHref ? <Suspense fallback={null}><WebAdminEntry href={adminHref} /></Suspense> : null}
           </Nav>
         </View>
       </Header>
@@ -134,6 +138,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
             </View>
             <Nav aria-label="Main navigation" className="gap-1">
               {model.mobile.map((entry) => <Link key={entry.id} href={entry.path} aria-current={current === entry.id ? 'page' : undefined} onClick={() => setMenu(false)} className={`flex min-h-11 items-center border-b border-border py-2 font-sans text-base text-text ${focus}`}>{entry.label}</Link>)}
+              {menu && adminHref ? <WebAdminEntry href={adminHref} mobile /> : null}
             </Nav>
           </View>
         </KineticDrawer>

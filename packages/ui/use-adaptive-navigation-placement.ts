@@ -53,15 +53,16 @@ export function useAdaptiveNavigationPlacement(): AdaptiveNavigationPlacement {
   const hasFold = Boolean(capabilities?.isFoldable || regions.some((region) => region.kind === 'division') || hardwareEdgeColumn(left, right));
   useEffect(() => { if (hasFold) useDeviceFamily.setState({ foldable: true }); }, [hasFold]);
 
+  const appleSpatial = (Platform.OS === 'ios' && 'isVision' in Platform && Platform.isVision === true) || String(Platform.OS) === 'visionos';
   return resolveAdaptiveNavigationPlacement({
-    platform: Platform.OS === 'android' ? 'android' : Platform.OS === 'ios' ? 'ios' : 'other',
+    platform: Platform.OS === 'android' ? 'android' : Platform.OS === 'ios' || appleSpatial ? 'ios' : 'other',
     sizeClass,
     heightDp: height,
     folds: foldLayoutsFromRegions(regions),
     hardwareEdge: hardwareEdgeColumn(left, right),
     isRTL: I18nManager.isRTL,
     isFoldable: hasFold || rememberedFold,
-    isHeadset: capabilities?.isHeadset,
+    isHeadset: capabilities?.isHeadset || appleSpatial,
     isTablet: Platform.OS === 'ios' ? Platform.isPad
       : capabilities?.isTablet ?? Math.min(screen.width, screen.height) >= 600,
   });
