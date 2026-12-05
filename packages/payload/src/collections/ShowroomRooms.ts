@@ -72,7 +72,10 @@ export const showroomPresentationEndpoint: Endpoint = {
 export const ShowroomRooms: CollectionConfig = {
   slug: 'showroom-rooms',
   labels: { singular: 'Showroom room', plural: 'Showroom rooms' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'slug', '_status', 'updatedAt'], group: 'Storefront' },
+  admin: {
+    useAsTitle: 'title', defaultColumns: ['title', 'slug', '_status', 'updatedAt'], group: 'Storefront',
+    components: { views: { list: { Component: './admin/SemanticCollectionList.tsx#SemanticCollectionList' } } },
+  },
   versions: { drafts: { autosave: { interval: 800 } }, maxPerDoc: 25 },
   access: {
     read: staffOrPublished,
@@ -94,9 +97,9 @@ export const ShowroomRooms: CollectionConfig = {
       label: 'Studio+ presentation',
       type: 'checkbox',
       defaultValue: false,
-      admin: { position: 'sidebar', description: 'Everyone sees the room and can buy its pieces. Only Studio+ members can step into it in 3D.' },
+      admin: { position: 'sidebar', components: { Field: './admin/SemanticScalarFields.tsx#SemanticCheckboxField' }, description: 'Everyone sees the room and can buy its pieces. Only Studio+ members can step into it in 3D.' },
     },
-    { name: 'order', type: 'number', defaultValue: 0, admin: { position: 'sidebar', description: 'Lower numbers show first in the Showroom.' } },
+    { name: 'order', type: 'number', defaultValue: 0, admin: { position: 'sidebar', components: { Field: './admin/SemanticScalarFields.tsx#SemanticNumberField' }, description: 'Lower numbers show first in the Showroom.' } },
     {
       name: 'pieces',
       type: 'relationship',

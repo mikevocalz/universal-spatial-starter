@@ -9,7 +9,12 @@ type SharedText = Chrome & { value?: string; onChangeText?: (value: string) => v
 export type HostTextFieldProps = SharedText & Omit<ComponentPropsWithRef<typeof Input>, 'id' | 'children' | 'className' | 'value' | 'defaultValue' | 'onChange' | 'onBlur'>;
 export type HostTextareaProps = SharedText & Omit<ComponentPropsWithRef<typeof DomTextarea>, 'id' | 'children' | 'className' | 'value' | 'defaultValue' | 'onChange' | 'onBlur'>;
 export type HostSelectProps = Chrome & { value?: string; onValueChange?: (value: string) => void; options: readonly { value: string; label?: string; disabled?: boolean }[]; name?: string; readOnly?: boolean };
-export interface HostCheckboxProps { label: string; checked: boolean; onChange: (next: boolean) => void; disabled?: boolean; error?: string; className?: string }
+export type HostCheckboxProps = Chrome & {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  name?: string;
+  'aria-invalid'?: boolean;
+};
 export interface HostSwitchProps { label: string; value: boolean; onChange: (next: boolean) => void; disabled?: boolean; className?: string }
 export interface HostButtonProps { title: string; onPress?: () => void; disabled?: boolean; loading?: boolean; className?: string }
 
@@ -41,10 +46,13 @@ export function Select({ id: suppliedId, label, error, hint, required, className
   </FormField>;
 }
 
-export function Checkbox({ label, checked, onChange, disabled, error, className }: HostCheckboxProps) {
-  const id = useId();
-  return <FormField id={id} label={label} error={error} className={className}>
-    <Input id={id} type="checkbox" checked={checked} disabled={disabled} aria-invalid={Boolean(error)} aria-describedby={error ? id + '-error' : undefined} onChange={e => onChange(e.currentTarget.checked)} />
+export function Checkbox({ id: suppliedId, label, checked, onChange, disabled, error, className, name, required, labelSlot, errorSlot, descriptionSlot, beforeInput, afterInput, 'aria-invalid': invalid }: HostCheckboxProps) {
+  const auto = useId(), id = suppliedId ?? auto;
+  return <FormField id={id} label={label} error={error} className={className} required={required}
+    labelSlot={labelSlot} errorSlot={errorSlot} descriptionSlot={descriptionSlot} beforeInput={beforeInput} afterInput={afterInput}>
+    <Input id={id} name={name} type="checkbox" checked={checked} disabled={disabled}
+      aria-invalid={invalid ?? Boolean(error)} aria-describedby={error && !errorSlot ? id + '-error' : undefined}
+      onChange={event => { if (!disabled) onChange(event.currentTarget.checked); }} />
   </FormField>;
 }
 export function Switch({ label, value, onChange, disabled, className }: HostSwitchProps) {

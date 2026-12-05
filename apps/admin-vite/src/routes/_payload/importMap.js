@@ -1,6 +1,8 @@
 import { CustomerCrmPanel as CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24 } from '../../../../../packages/payload/src/admin/CustomerCrmPanel.tsx'
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
 import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from '@delmaredigital/payload-better-auth/components/passkey'
+import { SemanticCheckboxField as SemanticCheckboxField_a82b905ec85f464fee38b3e3b8de98ae } from '../../../../../packages/payload/src/admin/SemanticScalarFields.tsx'
+import { SemanticNumberField as SemanticNumberField_a82b905ec85f464fee38b3e3b8de98ae } from '../../../../../packages/payload/src/admin/SemanticScalarFields.tsx'
 import { SemanticTextField as SemanticTextField_afd643bb0b013361aadd783c02c97d34 } from '../../../../../packages/payload/src/admin/SemanticTextField.tsx'
 import { SemanticSelectField as SemanticSelectField_06803650217546d7210f101c83ea9652 } from '../../../../../packages/payload/src/admin/SemanticSelectField.tsx'
 import { SemanticTextareaField as SemanticTextareaField_ed61cda021a673502d689d0ca9f6de72 } from '../../../../../packages/payload/src/admin/SemanticTextareaField.tsx'
@@ -35,6 +37,8 @@ export const importMap = {
   "./admin/CustomerCrmPanel.tsx#CustomerCrmPanel": CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24,
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,
+  "./admin/SemanticScalarFields.tsx#SemanticCheckboxField": SemanticCheckboxField_a82b905ec85f464fee38b3e3b8de98ae,
+  "./admin/SemanticScalarFields.tsx#SemanticNumberField": SemanticNumberField_a82b905ec85f464fee38b3e3b8de98ae,
   "./admin/SemanticTextField.tsx#SemanticTextField": SemanticTextField_afd643bb0b013361aadd783c02c97d34,
   "./admin/SemanticSelectField.tsx#SemanticSelectField": SemanticSelectField_06803650217546d7210f101c83ea9652,
   "./admin/SemanticTextareaField.tsx#SemanticTextareaField": SemanticTextareaField_ed61cda021a673502d689d0ca9f6de72,

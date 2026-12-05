@@ -36,7 +36,7 @@ export const JournalPosts: CollectionConfig = {
     { name:'contentModifiedAt', type:'date', admin:{ readOnly:true } },
     { name:'approvedFingerprint', type:'text', maxLength:64, access:{ read:adminOnlyFieldAccess }, admin:{ hidden:true } },
     { name:'discussionLocked', type:'checkbox', defaultValue:false,
-      admin:{ description:'Close comments on this story. Existing comments stay visible.' } },
+      admin:{ components:{ Field:'./admin/SemanticScalarFields.tsx#SemanticCheckboxField' }, description:'Close comments on this story. Existing comments stay visible.' } },
   ],
   endpoints: [approveJournalRevision, journalAssistEndpoint],
   hooks: { beforeChange: [journalPublishGate] },
