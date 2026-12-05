@@ -37,7 +37,7 @@ import {
 } from './contract.ts';
 
 const ERROR_CODES: ReadonlySet<string> = new Set<SquarePosErrorCode>([
-  'invalid_input', 'not_found', 'not_connected', 'missing_permission', 'square_unavailable', 'payment_declined',
+  'invalid_input', 'not_found', 'not_connected', 'missing_permission', 'square_unavailable', 'catalog_search_unavailable', 'payment_declined',
   'conflict', 'amount_mismatch', 'out_of_stock', 'unsupported', 'forbidden', 'register_closed',
 ]);
 

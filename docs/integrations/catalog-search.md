@@ -1,73 +1,95 @@
 # Catalog search
 
-The dedicated storefront Search screen uses Medusa's v2.23.1 Search Module
-for discoverability. This does not change Shop, cart, checkout, stock or prices.
-Medusa still owns availability and regional pricing; the index ranks candidate
-IDs. The server checks current publication, category visibility and
-publishable-key channel scope against Medusa before returning any ID. The
-app then loads regional cards through the existing Store Product API and
-restores the ranking. Newly unpublished or reassigned items are withheld
-even if the index misses an event. There are no raw filter expressions,
-provider credentials, draft CMS documents, customer data or prices in the
-search response.
+Shop, Search and the Inbox product pickers use Meilisearch for typed public
+product queries. It returns ranked IDs through the Medusa store API. Medusa
+checks current publication, category visibility and sales-channel scope and
+supplies the live cards, regional prices and inventory. Inbox also checks the
+published Payload relationship using the existing session. An unavailable
+index produces a retry state. It never changes engines silently.
 
-## Configure
+## Provision public search
 
-1. Make a separate Meilisearch deployment per environment or assign an isolated
-   namespace. Use Meilisearch 1.18.0 or verify a newer version with the smoke
-   command below. Use HTTPS on deployed environments; HTTP is accepted only
-   for a local loopback test/development server. Keep the master key outside
-   this app.
-2. Configure the Medusa API and worker with `CATALOG_SEARCH_MODE=meilisearch`,
-   a stable nonshared `CATALOG_SEARCH_PREFIX` such as `atelier-staging`, and
-   `MEILISEARCH_ORIGIN`. Create two keys restricted to
-   `${CATALOG_SEARCH_PREFIX}_*`: a search-only key (`search`) and a separate
-   writer (`indexes.*`, `settings.*`, `documents.*`, `tasks.*`, `stats.get`).
-   Put them only in the Medusa server environments as
-   `MEILISEARCH_QUERY_KEY` and `MEILISEARCH_WRITE_KEY`. Do not put either in
-   browser, Expo, CMS, or analytics variables. Keep production keys separate
-   from staging. Keep the writer available to the worker where seeding runs.
-3. On a **disposable local** Medusa database run its normal migration and
-   seeded development initialization, then start the worker. The Search Module
-   owns versioned physical indexes, seed batches, change-event dispatch and
-   active-version swaps. Verify its per-index log and provider task status
-   before directing storefront traffic to it. A configured provider failing
-   a query returns a retryable error; it never silently switches technology.
-4. `CATALOG_SEARCH_MODE=postgres` explicitly opts into the standard Medusa
-   PostgreSQL search provider and the Search screen labels it Basic. Off is
-   the default and preserves the previous Store Products filter, not the Search
-   Module. Older servers without the capability endpoint also keep that filter.
-   A configured provider search failure still does not fall back. None of these
-   modes adds Redis. Use an edge limiter before
-   horizontal scale; the endpoint's bounded per-process burst limit does not
-   coordinate across replicas. Keep edge/proxy logs free of search bodies.
+1. Create a Meilisearch deployment or isolated namespace for each environment.
+   Use 1.18.0 or verify the chosen version with the provider smoke below.
+2. On the Medusa API and worker, set `CATALOG_SEARCH_MODE=meilisearch`,
+   `CATALOG_SEARCH_PREFIX` (such as `atelier-staging`) and `MEILISEARCH_ORIGIN`.
+   Use HTTPS outside local development. A localhost HTTP URL works for local
+   development and disposable tests.
+3. Set `MEILISEARCH_QUERY_KEY` to a server-only, search-only key and
+   `MEILISEARCH_WRITE_KEY` to a separate server-only key with
+   `indexes.*`, `settings.*`, `documents.*`, `tasks.*` and `stats.get`.
+   Scope both keys to `${CATALOG_SEARCH_PREFIX}_*` on the public deployment.
+   Do not put these keys in Next.js public variables, Expo, Payload, or analytics.
+4. Run Medusa migrations, seed the development catalog and start the Medusa
+   worker. Check the versioned index seed and the Meilisearch task status.
+   Confirm `GET /store/catalog-search` reports `meilisearch`, then query
+   `POST /store/catalog-search` with a storefront publishable key and verify
+   a known published product and a misspelling. A second sales channel should
+   not see products outside its key scope.
+5. Use a shared edge rate limiter for multi-replica production. Keep query
+   text out of analytics and proxy logs. Never reuse production keys in staging.
 
-Measure provider availability before activation. Existing deployments are
-not changed by a branch push. Consult the [Medusa Search Module guide](
-https://docs.medusajs.com/resources/infrastructure-modules/search) and
-[Meilisearch access policy guide](https://www.meilisearch.com/docs/learn/security/master_api_keys).
+A fresh standalone install can still browse without running Meilisearch.
+An empty query is browsing through Store Products, not alternate search.
+`off` and `postgres` are backend boot modes for deployments and tests without
+Meilisearch. Neither handles the storefront's typed catalog queries. Those
+return 503 until Meilisearch is configured and serving.
 
-## Verification
+## Provision staff POS search
+
+Set `MEILISEARCH_STAFF_ORIGIN`, `MEILISEARCH_STAFF_QUERY_KEY` and
+`MEILISEARCH_STAFF_WRITE_KEY` on the Medusa API and worker **in addition** to
+the public configuration. Use a separate Meilisearch deployment and distinct
+credentials. Scope the staff keys to
+`${CATALOG_SEARCH_PREFIX}_starters_staff_variants_v*` on that deployment with
+the same query/write permissions as above. Partial configuration, matching
+origins or shared keys are refused at boot. Do not add this index to Medusa's
+generic public search allowlist.
+
+The POS free-text lookup checks the staff member's location grant before
+querying. Medusa rechecks the live channel, publication and category before
+returning price and inventory. Generic admin search gets no private index hits
+without a location channel. Email addresses, customers, attendee records,
+payment data, prices and inventory are not written to this index. Without the
+staff instance, typed POS lookup gives a retryable unavailable state. Browsing
+and exact barcode/SKU scans continue to use live Medusa data.
+
+## Search surface audit
+
+| Surface | Control | Data and scope |
+| --- | --- | --- |
+| Web header, phone navigation, tablet/foldable/XR shell | Existing Search affordance | Opens the same catalog search without changing navigation rules |
+| Dedicated Search, Shop catalog, restaurant catalog fallback | Shared `SemanticSearchBar` | Meilisearch; ranked IDs rechecked and hydrated by Medusa |
+| Inbox product share and quote picker | Shared `SemanticSearchBar` | Same public Meilisearch ranking, live variants, published Payload relationship |
+| Native/web POS Sell | Shared `SemanticSearchBar` | Staff Meilisearch for typed lookup; exact live Medusa for scans |
+| Medusa Admin POS register and Ticketing attendees | Shared DOM-host search treatment | Staff Meilisearch for POS; session-scoped transactional attendee lookup |
+| CRM Customer directory | Shared `SemanticSearchBar` | Existing Payload staff/advisor-scoped lookup; names and email stay out of the index |
+| Native lab and adaptive pane filters | Shared `SemanticSearchBar` | Local filtering of already-loaded content; no network request |
+| Spaces, Showroom, product/configurator, account, checkout | No standalone typed search found | Use the existing global Search affordance |
+| Framework-owned Medusa/Payload admin lists | Framework controls | Their original permissions apply; not wired to the public search index |
+
+The public catalog exposes product results today. Category and collection
+indexes support the catalog's taxonomy, not standalone result cards. Editorial
+CMS pages and private business records are not indexed by this change.
+
+## Verify before launch
 
 ```sh
-# Run at the repo root; executable must be local. This test spins up its own
-# loopback Meilisearch process and data directory with disposable access keys.
-MEILISEARCH_TEST_BIN=/path/to/local/meilisearch \
-CATALOG_SEARCH_TEST_POSTGRES_URL=postgresql://local@127.0.0.1:5432/disposable \
-node --experimental-transform-types apps/medusa/scripts/catalog-search-provider-smoke.mts
+MEILISEARCH_TEST_BIN=/path/to/meilisearch \
+  node --experimental-transform-types apps/medusa/scripts/catalog-search-provider-smoke.mts
+pnpm --filter @acme/commerce test
+pnpm --filter @acme/app test:native
+pnpm --filter storybook test SearchBar.stories
 ```
 
-PostgreSQL is optional for the provider smoke; give it a disposable local
-server to exercise serving against newer DB visibility than the index. The
-fixture uses a temporary table, not the real commerce tables. This is not
-a full boot of Medusa over HTTP. Verify that boot, browser/native Search
-view, index upgrade, and provider downtime against your configuration before
-activation. Storefront analytics uses the consent-aware event registry and
-counts visible first-page matches without sending typed text.
+The provider smoke owns its server and keys. An optional disposable
+`CATALOG_SEARCH_TEST_POSTGRES_URL` exercises the live-visibility rule against a
+database fixture. It is not a deployed end-to-end test.
 
-Current scope: Product results, live scoped category filtering, category and
-collection index lifecycle, typeahead updates, sorting/paging/error states.
-The category and collection indexes are not yet public result types; there is
-no public brand/CMS index or region-aware price index. Scope for ongoing work:
-cross-entity update fan-out (category and channel association changes),
-distributed limits, fresh full checkout and actual native/XR runtime evidence.
+At a minimum, check typing, debouncing, keyboard submit, clear/focus, loading,
+empty, pagination and retry at narrow and wide web widths, on iOS and Android,
+and on the supported tablet, folded/unfolded and spatial targets. In a seeded
+staging stack, also verify wrong-channel products, staff denial before lookup,
+an exact barcode scan while the index is down, and a product removed from the
+channel while its index document is stale. Product changes that affect linked
+variants or taxonomy can require a reindex until their event fan-out is verified.

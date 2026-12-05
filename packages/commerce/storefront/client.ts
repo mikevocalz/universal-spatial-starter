@@ -29,7 +29,7 @@ import type {
  */
 export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*variants.images,*options.values,*payload_product';
 /** A product card: enough for a wishlist row. */
-export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
+export const CARD_FIELDS = 'id,handle,title,thumbnail,variants.id,*variants.calculated_price,*payload_product';
 /** Medusa's default cart plus each line's totals and whether it is shipped, which the bag and checkout read, and the gift card or store credit on it. */
 export const CART_FIELDS = '+items.total,+items.subtotal,+items.requires_shipping,+credit_line_total,*credit_lines';
 /** Orders with what tracking and returns read: fulfilments and per-item return counts. */
@@ -51,7 +51,7 @@ export type CheckoutKitchenStatus = {
 
 export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
 export type CatalogSearchOrder = 'relevance' | CatalogOrder;
-export type CatalogSearchMode = 'legacy' | 'postgres' | 'meilisearch';
+export type CatalogSearchMode = 'meilisearch';
 export type CatalogPage = {
   readonly products: StoreProductWithContent[];
   readonly nextOffset: number | null;
@@ -144,24 +144,6 @@ export function createCommerceClient(config: CommerceConfig) {
     });
   }
 
-  let searchMode: Promise<'off' | 'meilisearch' | 'postgres'> | undefined;
-  function catalogSearchCapability() {
-    searchMode ??= call(async () => {
-      const { mode } = await sdk.client.fetch<{ mode?: unknown }>('/store/catalog-search', { cache: 'no-store' });
-      if (mode !== 'off' && mode !== 'postgres' && mode !== 'meilisearch') {
-        throw new CommerceError('unavailable', 'Invalid catalog search configuration.');
-      }
-      return mode;
-    }).catch((error: unknown) => {
-      // Older storefront servers lack the capability route entirely. This is
-      // only an availability check; no failed search request falls back.
-      if (error instanceof CommerceError && error.status === 404) return 'off' as const;
-      searchMode = undefined;
-      throw error;
-    });
-    return searchMode;
-  }
-
   const products = {
     /** Published products for this key and region; filter and order before paging. */
     list: listProductCards,
@@ -169,12 +151,6 @@ export function createCommerceClient(config: CommerceConfig) {
     async search({ query, categoryId, order = 'relevance', offset = 0 }: Omit<CatalogFilters, 'order'> & { order?: CatalogSearchOrder }): Promise<CatalogPage> {
       const q = query?.trim().slice(0, 120) ?? '';
       if (q.length < 2) return { products: [], nextOffset: null };
-      const capability = await catalogSearchCapability();
-      if (capability === 'off') return {
-        ...await listProductCards({ query: q, ...(categoryId ? { categoryId } : {}), offset, order: order === 'relevance' ? 'newest' : order }),
-        mode: 'legacy' as const,
-      };
-
       const ranked = await call(() => sdk.client.fetch<unknown>('/store/catalog-search', {
         method: 'POST',
         cache: 'no-store',
@@ -182,7 +158,7 @@ export function createCommerceClient(config: CommerceConfig) {
       }));
       if (
         ranked === null || typeof ranked !== 'object' ||
-        !('mode' in ranked) || (ranked.mode !== 'meilisearch' && ranked.mode !== 'postgres') ||
+        !('mode' in ranked) || ranked.mode !== 'meilisearch' ||
         !('ids' in ranked) || !Array.isArray(ranked.ids) || ranked.ids.length > CATALOG_PAGE_SIZE ||
         !ranked.ids.every((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 128) ||
         !('nextOffset' in ranked) || (ranked.nextOffset !== null &&

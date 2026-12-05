@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 import type { RegisterState } from '@acme/commerce/square-pos/register-store';
 import { errorMessage, formatMoney } from '@acme/commerce/square-pos/copy';
-import { Banner, Button, LoadingSkeleton, SearchBar, TextField, useStore } from '@acme/ui';
+import { Banner, Button, LoadingSkeleton, TextField, useStore } from '@acme/ui';
+import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
 import { Pressable, Section, Text, View } from '@acme/ui/tw';
 import { posCopy as copy } from './copy';
 import { PanelHeading, useWide, variantName } from './parts';
@@ -128,7 +129,7 @@ export function SellPanel({ register }: { register: Register }) {
     <Section aria-labelledby="pos-sell" className="gap-4">
       <PanelHeading id="pos-sell">{copy.views.sell}</PanelHeading>
       <CodeField register={register} />
-      <SearchBar
+      <SemanticSearchBar
         value={query}
         aria-label={copy.search.label}
         placeholder={copy.search.placeholder}

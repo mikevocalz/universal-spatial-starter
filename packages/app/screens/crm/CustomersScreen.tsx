@@ -1,7 +1,8 @@
 'use client';
 import { useEffect } from 'react';
 import { Link } from 'solito/link';
-import { Banner, Select, Switch, TextField } from '@acme/ui';
+import { Banner, Select, Switch } from '@acme/ui';
+import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
 import { H2, Section, Text, View } from '@acme/ui/tw';
 import { crmCopy, SEGMENT_LABELS } from '../../copy/crm';
 import { listCustomers } from '../../crm/api';
@@ -57,16 +58,16 @@ function CustomerDirectory() {
   return (
     <>
       <Section aria-label={crmCopy.listHeading} className="gap-4">
-        <TextField
-          surface="raised"
-          label={crmCopy.searchLabel}
+        <SemanticSearchBar
+          aria-label={crmCopy.searchLabel}
+          placeholder={crmCopy.searchLabel}
           value={search}
-          onChangeText={(value) => set('search', value)}
-          onSubmitEditing={() => apply({ q: search })}
-          onBlur={() => search.trim() !== filters.q && apply({ q: search })}
-          returnKeyType="search"
-          autoCapitalize="none"
-          maxLength={120}
+          onChangeText={(value) => {
+            set('search', value.slice(0, 120));
+            if (!value.trim() && filters.q) apply({ q: '' });
+          }}
+          onSubmit={() => apply({ q: search.trim() })}
+          onBlur={() => search.trim() !== filters.q && apply({ q: search.trim() })}
         />
         <Select
           label={crmCopy.segmentLabel}

@@ -6,6 +6,7 @@ import { useInstanceStore, useStore } from './use-instance-store';
 import { Pressable } from './tw';
 import { X } from './icons';
 import { Input } from './html';
+import type { InputHandle } from './html/dom';
 
 export interface SearchFieldProps {
   value: string;
@@ -45,6 +46,7 @@ export function useSearchField({
   }, [value, debounceMs, debounced, echo]);
   useEffect(() => () => debounced.cancel(), [debounceMs, debounced]);
 
+  const inputRef = useRef<InputHandle>(null);
   const shownValue = debounceMs ? text : value;
   const handleChange = (next: string) => {
     if (debounceMs) {
@@ -61,11 +63,13 @@ export function useSearchField({
     debounced.cancel();
     if (debounceMs) echo.setState({ text: '', external: '' });
     onChangeText('');
+    inputRef.current?.focus();
   };
 
   const field = (inputClass: string, clearClass: string, clearIconClass: string) => (
     <>
       <Input
+        ref={inputRef}
         role="searchbox"
         aria-label={ariaLabel}
         value={shownValue}
@@ -75,6 +79,8 @@ export function useSearchField({
         onFocus={onFocus}
         onBlur={onBlur}
         returnKeyType="search"
+        autoCapitalize="none"
+        autoCorrect={false}
         className={inputClass}
       />
       {shownValue ? (

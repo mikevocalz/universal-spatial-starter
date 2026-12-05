@@ -316,7 +316,7 @@ medusaIntegrationTestRunner({
     })
 
     it("lists catalog, devices, gift card balance and capabilities for the location", async () => {
-      const catalog = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=POS-CANDLE`, manager)).data
+      const catalog = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&code=POS-CANDLE`, manager)).data
       expect(catalog.variants).toEqual([expect.objectContaining({ variant_id: variant, sku: "POS-CANDLE", price: { amount: 2500, currency: "USD" }, available_quantity: 20 })])
       expect((await api.get(`/admin/square-pos/devices?square_location_id=${LOC}`, manager)).data.devices[0].id).toBe("DEV1")
       const card = (await api.post("/admin/square-pos/gift-cards/lookup", { square_location_id: LOC, gan: "7783320000000000" }, manager)).data

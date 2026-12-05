@@ -138,18 +138,16 @@ describe('createCommerceClient', () => {
 
   it('keeps server search ranking and loads only live cards at the active region price', async () => {
     reply = request => request.path === '/store/catalog-search'
-      ? request.method === 'GET' ? { mode: 'meilisearch' }
-        : { ids: ['prod_2', 'prod_1', 'prod_gone'], nextOffset: 24, mode: 'meilisearch' }
+      ? { ids: ['prod_2', 'prod_1', 'prod_gone'], nextOffset: 24, mode: 'meilisearch' }
       : { products: [{ id: 'prod_1', title: 'One' }, { id: 'prod_2', title: 'Two' }] };
     const api = client();
     const result = await api.products.search({ query: '  chair  ', categoryId: 'pcat_living', offset: 12 });
     assert.deepEqual(result.products.map(p => p.id), ['prod_2', 'prod_1']);
     assert.equal(result.mode, 'meilisearch');
     assert.equal(result.nextOffset, 24);
-    assert.equal(calls[0]?.method, 'GET');
-    assert.deepEqual(calls[1]?.body, { q: 'chair', offset: 12, sort: 'relevance', categoryId: 'pcat_living' });
-    assert.equal(calls[1]?.method, 'POST');
-    assert.equal(calls[1]?.headers.get('x-publishable-api-key'), 'pk_web');
+    assert.deepEqual(calls[0]?.body, { q: 'chair', offset: 12, sort: 'relevance', categoryId: 'pcat_living' });
+    assert.equal(calls[0]?.method, 'POST');
+    assert.equal(calls[0]?.headers.get('x-publishable-api-key'), 'pk_web');
     const read = calls.find(request => request.path === '/store/products');
     assert.match(read?.query.toString() ?? '', /prod_2/);
     assert.equal(read?.query.get('region_id'), 'reg_us');
@@ -163,41 +161,30 @@ describe('createCommerceClient', () => {
   it('rejects malformed indexed search pages before requesting product hydration', async () => {
     const invalid = [
       null,
-      { ids: ['prod_1'], nextOffset: null, mode: 'legacy' },
+      { ids: ['prod_1'], nextOffset: null, mode: 'off' },
       { ids: [42], nextOffset: null, mode: 'meilisearch' },
-      { ids: ['prod_1'], nextOffset: 0, mode: 'postgres' },
+      { ids: ['prod_1'], nextOffset: null, mode: 'postgres' },
+      { ids: ['prod_1'], nextOffset: 0, mode: 'meilisearch' },
     ];
     for (const page of invalid) {
       calls.length = 0;
-      reply = request => request.method === 'GET' ? { mode: 'meilisearch' } : page;
+      reply = () => page;
       await assert.rejects(client().products.search({ query: 'bench' }), /Invalid catalog search results/);
-      assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search', '/store/catalog-search']);
+      assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search']);
     }
   });
 
-  it('preserves the live catalog filter when indexed search is off or the server predates it', async () => {
-    for (const capability of [{ mode: 'off' }, new Response('{}', { status: 404 })]) {
-      calls.length = 0;
-      reply = request => request.path === '/store/catalog-search'
-        ? capability
-        : { products: [{ id: 'prod_1', title: 'Bench' }], count: 1 };
-      const api = client();
-      const result = await api.products.search({ query: 'bench', categoryId: 'pcat_1', order: 'name-desc' });
-      assert.equal(result.mode, 'legacy');
-      assert.equal(result.products[0]?.id, 'prod_1');
-      assert.equal(calls.filter(c => c.method === 'POST').length, 0);
-      const filter = calls.find(c => c.path === '/store/products')!;
-      assert.equal(filter.query.get('q'), 'bench');
-      assert.equal(filter.query.get('order'), '-title');
-      assert.match(filter.query.toString(), /pcat_1/);
-    }
+  it('does not fall back when the server predates indexed search', async () => {
+    reply = () => new Response('{}', { status: 404 });
+    await assert.rejects(client().products.search({ query: 'bench' }), { status: 404 });
+    assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search']);
   });
 
   it('does not treat discovery outages as a signal to use the legacy filter', async () => {
     reply = () => new Response(JSON.stringify({ message: 'temporarily unavailable' }), { status: 503 });
     const api = client();
     await assert.rejects(api.products.search({ query: 'chair' }), { status: 503 });
-    assert.deepEqual(calls.map(c => [c.method, c.path]), [['GET', '/store/catalog-search']]);
+    assert.deepEqual(calls.map(c => [c.method, c.path]), [['POST', '/store/catalog-search']]);
   });
 
   it('asks for the Payload content, the region price and the stock on a product read', async () => {

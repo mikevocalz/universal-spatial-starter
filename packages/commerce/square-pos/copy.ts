@@ -48,6 +48,8 @@ export function errorMessage(code: SquarePosClientErrorCode): string {
       return 'Square is not connected for this business. Connect it in Integrations, then try again.';
     case 'missing_permission':
       return 'Square has not granted the permission this needs. Reconnect Square and grant it.';
+    case 'catalog_search_unavailable':
+      return 'Product search is temporarily unavailable. Try again or scan the item’s code.';
     case 'square_unavailable':
       return 'Square did not answer. Nothing was charged. Try again.';
     case 'payment_declined':

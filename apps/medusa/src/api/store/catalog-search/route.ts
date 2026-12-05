@@ -12,9 +12,6 @@ const ordering: Partial<Record<NonNullable<ReturnType<typeof parseCatalogSearchI
   "name-desc": { title: "DESC", id: "ASC" },
 }
 
-// Discover the optional feature before querying. This keeps an older
-// deployment's built-in Store Products filter usable, without retrying
-// after an available provider fails a search.
 export async function GET(_req: MedusaStoreRequest, res: MedusaResponse) {
   res.setHeader("Cache-Control", "private, no-store")
   res.json({ mode: searchMode() })
@@ -23,8 +20,8 @@ export async function GET(_req: MedusaStoreRequest, res: MedusaResponse) {
 export async function POST(req: MedusaStoreRequest, res: MedusaResponse) {
   res.setHeader("Cache-Control", "private, no-store")
   const mode = searchMode()
-  if (mode === "off") {
-    res.status(404).json({ code: "catalog_search_disabled", message: "Catalog search is not enabled" })
+  if (mode !== "meilisearch") {
+    res.status(503).json({ code: "catalog_search_unavailable", message: "Catalog search is temporarily unavailable" })
     return
   }
   const parsed = parseCatalogSearchInput(req.body)

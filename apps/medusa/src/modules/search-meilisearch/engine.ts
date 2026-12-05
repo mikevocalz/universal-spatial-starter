@@ -9,6 +9,29 @@ export type MeiliOptions = {
   pollMs?: number
 }
 
+export const STAFF_CATALOG_INDEX = "starters_staff_variants"
+
+export function staffMeiliOptions(env: NodeJS.ProcessEnv = process.env): MeiliOptions | undefined {
+  if (!env.MEILISEARCH_STAFF_ORIGIN && !env.MEILISEARCH_STAFF_QUERY_KEY && !env.MEILISEARCH_STAFF_WRITE_KEY) return
+  const options = meiliOptions({
+    ...env,
+    MEILISEARCH_ORIGIN: env.MEILISEARCH_STAFF_ORIGIN,
+    MEILISEARCH_QUERY_KEY: env.MEILISEARCH_STAFF_QUERY_KEY,
+    MEILISEARCH_WRITE_KEY: env.MEILISEARCH_STAFF_WRITE_KEY,
+  })
+  const publicOptions = meiliOptions(env)
+  if (options.origin === publicOptions.origin ||
+      [options.queryKey, options.writeKey].some((key) => key === publicOptions.queryKey || key === publicOptions.writeKey)) {
+    throw new Error("Staff catalog search needs a separate Meilisearch deployment and credentials.")
+  }
+  return options
+}
+
+export function isStaffCatalogIndex(index: string, prefix: string) {
+  const stem = `${prefix}_${STAFF_CATALOG_INDEX}_v`
+  return index.startsWith(stem) && /^[1-9]\d*$/.test(index.slice(stem.length))
+}
+
 const fieldName = /^[a-zA-Z][a-zA-Z0-9_.]*$/
 const indexName = /^[a-zA-Z0-9_-]{1,100}$/
 const publicError = "Catalog search is unavailable"

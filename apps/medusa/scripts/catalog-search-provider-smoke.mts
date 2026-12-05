@@ -12,7 +12,7 @@ import { setTimeout as delay } from "node:timers/promises"
 import type { SearchTypes } from "@medusajs/framework/types"
 
 import { parseCatalogSearchInput, publicCandidateIds, catalogSearchLimiter } from "../src/api/store/catalog-search/input.ts"
-import { compileFilter, MeiliEngine, meiliOptions } from "../src/modules/search-meilisearch/engine.ts"
+import { compileFilter, MeiliEngine, meiliOptions, isStaffCatalogIndex, staffMeiliOptions } from "../src/modules/search-meilisearch/engine.ts"
 
 const binary = process.env.MEILISEARCH_TEST_BIN
 if (!binary) throw new Error("Point MEILISEARCH_TEST_BIN to a local Meilisearch executable")
@@ -60,6 +60,20 @@ try {
   const environment = { NODE_ENV: "test", MEILISEARCH_ORIGIN: origin, MEILISEARCH_WRITE_KEY: writeKey, MEILISEARCH_QUERY_KEY: queryKey, CATALOG_SEARCH_PREFIX: prefix }
   assert.throws(() => meiliOptions({ ...environment, NODE_ENV: "production" }), /HTTPS/)
   assert.throws(() => meiliOptions({ ...environment, MEILISEARCH_QUERY_KEY: writeKey }), /different/)
+  assert.equal(staffMeiliOptions(environment), undefined)
+  assert.throws(() => staffMeiliOptions({ ...environment, MEILISEARCH_STAFF_ORIGIN: origin }), /needs an origin/)
+  const staffEnv = {
+    ...environment,
+    MEILISEARCH_STAFF_ORIGIN: "http://127.0.0.1:9922",
+    MEILISEARCH_STAFF_QUERY_KEY: "fixture-staff-reader",
+    MEILISEARCH_STAFF_WRITE_KEY: "fixture-staff-writer",
+  }
+  assert.equal(staffMeiliOptions(staffEnv)?.queryKey, "fixture-staff-reader")
+  assert.throws(() => staffMeiliOptions({ ...staffEnv, MEILISEARCH_STAFF_ORIGIN: origin }), /separate/)
+  assert.throws(() => staffMeiliOptions({ ...staffEnv, MEILISEARCH_STAFF_QUERY_KEY: queryKey }), /separate/)
+  assert.ok(isStaffCatalogIndex(prefix + "_starters_staff_variants_v12", prefix))
+  assert.ok(!isStaffCatalogIndex(uid, prefix))
+  assert.ok(!isStaffCatalogIndex("other" + "_starters_staff_variants_v12", prefix))
   const engine = new MeiliEngine({ ...meiliOptions(environment), pollMs: 20 })
   const definition: SearchTypes.ResolvedSearchIndexDefinition = {
     name: "starters_catalog",

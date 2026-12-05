@@ -1,6 +1,6 @@
 import { defineSearchIndex, graphConsume, graphSeed, search } from "@medusajs/framework/utils"
 
-import { searchMode } from "../modules/search-meilisearch/engine"
+import { searchMode, staffMeiliOptions, STAFF_CATALOG_INDEX } from "../modules/search-meilisearch/engine"
 
 const productFields = search.define({
   id: search.keyword().filterable().sortable(),
@@ -87,5 +87,47 @@ if (mode !== "off") {
     events: ["product-collection.created", "product-collection.updated", "product-collection.deleted"],
     consume: graphConsume<typeof taxonomyFields, Parameters<typeof collectionSource.transform>[0][number]>({ ...collectionSource, is_delete: () => false }),
     seed: graphSeed<typeof taxonomyFields, Parameters<typeof collectionSource.transform>[0][number]>(collectionSource),
+  })
+}
+
+const staffVariantFields = search.define({
+  id: search.keyword().filterable(),
+  title: search.text().searchable(),
+  product_title: search.text().searchable({ weight: 3 }),
+  sku: search.text().searchable({ weight: 5 }).retrievable(false),
+  barcode: search.text().searchable({ weight: 5 }).retrievable(false),
+  sales_channel_ids: search.keyword().array().filterable().retrievable(false),
+})
+
+type StaffVariant = {
+  id: string
+  title?: string | null
+  sku?: string | null
+  barcode?: string | null
+  product?: { title: string; sales_channels?: { id: string }[] } | null
+}
+
+const staffVariantSource = {
+  fields: ["id", "title", "sku", "barcode", "product.title", "product.sales_channels.id"],
+  transform: (rows: StaffVariant[]) => rows.map((row) => ({
+    id: row.id,
+    title: row.title ?? null,
+    product_title: row.product?.title ?? null,
+    sku: row.sku ?? null,
+    barcode: row.barcode ?? null,
+    sales_channel_ids: row.product?.sales_channels?.map(({ id }) => id) ?? [],
+  })),
+}
+
+if (mode === "meilisearch" && staffMeiliOptions()) {
+  defineSearchIndex({
+    name: STAFF_CATALOG_INDEX,
+    entity: "product_variant",
+    provider: "meilisearch",
+    fields: staffVariantFields,
+    settings: { typo_tolerance: { disabled_on_attributes: ["sku", "barcode"] } },
+    events: ["product-variant.created", "product-variant.updated", "product-variant.deleted"],
+    consume: graphConsume<typeof staffVariantFields, StaffVariant>({ ...staffVariantSource, is_delete: () => false }),
+    seed: graphSeed<typeof staffVariantFields, StaffVariant>(staffVariantSource),
   })
 }

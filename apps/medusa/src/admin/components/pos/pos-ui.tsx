@@ -3,7 +3,7 @@
 // which Medusa's admin bundle does not carry, so this page builds on
 // @acme/ui/html/host and @acme/ui/html/elements and colours them with the
 // dashboard's own ui-* Tailwind tokens, as components/square/sync-ui.tsx does.
-import type { KeyboardEvent, ReactNode, Ref } from "react"
+import { useRef, type KeyboardEvent, type ReactNode, type Ref } from "react"
 import { Button as DomButton, Form as DomForm } from "@acme/ui/html/elements"
 import { Button, Header, Heading, Input, Label, Paragraph, Section, Select, Text, View } from "@acme/ui/html/host"
 
@@ -159,6 +159,8 @@ export function Field({
   required?: boolean
   className?: string
 }) {
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const isSearch = type === "search"
   const described = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined
   const onKeyDown = onEnter
     ? (event: KeyboardEvent<HTMLInputElement>) => {
@@ -172,26 +174,43 @@ export function Field({
       <Label htmlFor={id} className="txt-compact-small-plus text-ui-fg-base">
         {label}
       </Label>
-      <Input
-        ref={inputRef}
-        id={id}
-        type={type}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        onKeyDown={onKeyDown}
-        placeholder={placeholder}
-        disabled={disabled}
-        inputMode={inputMode}
-        autoComplete={autoComplete}
-        spellCheck={false}
-        maxLength={maxLength}
-        // Focus on load is the scanner's entry point (docs/design/square/pos-register/handoff.md).
-        autoFocus={autoFocus}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={described}
-        className={FIELD}
-      />
+      <View role={isSearch ? "search" : undefined} className={isSearch ? "relative" : undefined}>
+        {isSearch ? (
+          <View aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-ui-fg-muted">
+            <View className="relative mr-0.5 h-3 w-3 rounded-full border-2 border-current after:absolute after:-bottom-1 after:-right-1 after:h-1.5 after:w-0.5 after:-rotate-45 after:rounded-full after:bg-current" />
+          </View>
+        ) : null}
+        <Input
+          ref={isSearch ? searchInputRef : inputRef}
+          id={id}
+          type={type}
+          value={value}
+          onChange={(event) => onChange(event.currentTarget.value)}
+          onKeyDown={onKeyDown}
+          placeholder={placeholder}
+          disabled={disabled}
+          inputMode={inputMode}
+          autoComplete={autoComplete}
+          spellCheck={false}
+          maxLength={maxLength}
+          // Focus on load is the scanner's entry point (docs/design/square/pos-register/handoff.md).
+          autoFocus={autoFocus}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={described}
+          className={isSearch ? `${FIELD} pl-10 pr-12 [&::-webkit-search-cancel-button]:appearance-none` : FIELD}
+        />
+        {isSearch && value && !disabled ? (
+          <DomButton
+            type="button"
+            aria-label="Clear search"
+            className={`absolute inset-y-0 right-0 w-11 rounded-md text-xl text-ui-fg-muted hover:bg-ui-bg-field-hover ${FOCUS}`}
+            onClick={() => { onChange(""); searchInputRef.current?.focus() }}
+          >
+            ×
+          </DomButton>
+        ) : null}
+      </View>
       {hint ? (
         <Paragraph id={`${id}-hint`} className="txt-compact-xsmall text-ui-fg-subtle">
           {hint}

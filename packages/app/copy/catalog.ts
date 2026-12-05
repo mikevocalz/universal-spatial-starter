@@ -5,16 +5,15 @@
 
 export const catalogCopy = {
   searchLabel: 'Search furniture',
-  searchAction: 'Search',
   categoryLabel: 'Filter by category',
   allCategories: 'All furniture',
   sortLabel: 'Sort by',
   sortRelevance: 'Relevance',
-  searchBasicMode: 'Using basic catalog search.',
-  searchLegacyMode: 'Using the catalog filter.',
   sortNewest: 'Newest',
   sortNameAsc: 'Name A–Z',
   sortNameDesc: 'Name Z–A',
+  minimumQuery: 'Enter at least two characters to search.',
+  resultCount: (count: number) => count === 1 ? '1 item found' : `${count} items shown`,
   loading: 'Loading furniture',
   noMatchHeading: 'Nothing matches that search',
   noMatchBody: 'Try another word, or clear the category to see the whole catalog.',

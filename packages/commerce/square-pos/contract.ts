@@ -57,6 +57,7 @@ export type SquarePosErrorCode =
   | 'missing_permission'
   /** Square's API did not answer, or answered 5xx. Safe to retry with the same idempotency key. */
   | 'square_unavailable'
+  | 'catalog_search_unavailable'
   /** Square declined or rejected the payment. The checkout is `failed`; start a new attempt with a new key. */
   | 'payment_declined'
   /** The cart is already completed or another checkout for it is in progress. */
@@ -127,8 +128,10 @@ export interface SquarePosCapabilitiesResponse {
 /** GET /admin/square-pos/catalog query string. */
 export interface SquarePosCatalogQuery {
   square_location_id: string;
-  /** Matches title, SKU or barcode. */
+  /** Ranked lookup in the staff index. */
   q?: string;
+  /** Exact live SKU or barcode lookup, independent of the index. */
+  code?: string;
   category_id?: string;
   /** 1 to 200, default 50. */
   limit?: number;
@@ -159,6 +162,8 @@ export interface SquarePosCatalogResponse {
   currency: CurrencyCode;
   variants: SquarePosCatalogVariant[];
   count: number;
+  /** Only ranked results use this indicator. Hidden or stale hits are not returned. */
+  has_more?: boolean;
   limit: number;
   offset: number;
 }
