@@ -112,12 +112,12 @@ index 0000000..a10ace7
 +                .headerSearchPath("."),
 +                .define("RCT_NEW_ARCH_ENABLED", to: "1"),
 +                .define("STRIPE_REACT_NATIVE_SWIFTPM"),
-++            ],
++            ],
 +            cxxSettings: [
 +                .headerSearchPath("."),
 +                .define("RCT_NEW_ARCH_ENABLED", to: "1"),
 +                .define("STRIPE_REACT_NATIVE_SWIFTPM"),
-++            ]
++            ]
 +        ),
 +    ],
 +    swiftLanguageModes: [.v5],
