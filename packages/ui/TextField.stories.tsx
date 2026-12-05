@@ -79,8 +79,9 @@ export const WithPaste: Story = {
 /** Labs only: the neon night well with a tone nameplate, opt-in through `surface="well"`. */
 export const LabsWell: Story = {
   name: 'Labs (neon) well',
+  parameters: { a11y: { test: 'error' } },
   render: () => (
-    <View className="max-w-content-form gap-5 bg-ink-950 p-4">
+    <View className="scheme-dark max-w-content-form gap-5 bg-ink-950 p-4">
       <TextField surface="well" preset="cobalt" label="Room name" placeholder="North living room" />
       <TextField surface="well" preset="amber" label="Delivery address" placeholder="40 Linden Row" />
       <TextField surface="well" preset="clay" label="Floor" placeholder="Second floor" hint="White-glove delivery carries it up." />

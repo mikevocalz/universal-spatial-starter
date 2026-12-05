@@ -70,7 +70,7 @@ const dataTable = /*#__PURE__*/ tv({
   variants: {
     surface: {
       night: {
-        root: 'border-ink-800 bg-ink-950',
+        root: 'border-ink-800 bg-ink-950 text-silver-100',
         titleText: 'text-ink-950',
         headRow: 'border-l-4 border-l-transparent bg-ink-900',
         headCell: 'text-silver-300',
@@ -88,7 +88,7 @@ const dataTable = /*#__PURE__*/ tv({
         detailsLabel: 'text-silver-200',
       },
       page: {
-        root: 'border-border bg-surface-raised',
+        root: 'border-border bg-surface-raised text-text',
         titleText: 'text-text',
         headRow: 'bg-surface-sunken',
         headCell: 'text-text-muted',

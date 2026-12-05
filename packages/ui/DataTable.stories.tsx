@@ -135,6 +135,8 @@ export const PageSurface: Story = {
 
 /** Page surface under the night scheme. */
 export const PageSurfaceNight: Story = {
+  globals: { theme: 'light' },
+  parameters: { a11y: { test: 'error' } },
   render: () => (
     <View className="scheme-dark max-w-3xl bg-ink-950 p-4">
       <DataTable
