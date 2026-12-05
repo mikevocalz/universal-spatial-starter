@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { adminAccess, adminCustomers, adminOverview, type AdminWorkspaceStore } from './workspace-endpoint.ts';
+import type { PayloadRequest } from 'payload';
+import { adminAccess, adminCustomers, adminOverview, adminWorkspaceEndpoint, type AdminWorkspaceStore } from './workspace-endpoint.ts';
 
 const admin = { collection: 'users', id: 47, role: 'admin' };
 function fixture(row: unknown = admin, failure = false) {
@@ -74,6 +75,44 @@ test('a profile without consultations keeps its authorized webhook overview avai
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { principalId: '47', bookedConsultations: null, failedWebhookEvents: 2 });
   assert.deepEqual(f.calls, ['user:47', 'failed']);
+});
+
+// Mirrors gateCollection: a disabled module's collection denies every
+// access-checked read, administrators included, so only the endpoint's own
+// capability flag may keep the overview from touching it.
+function payloadRequest(consultationsEnabled: boolean) {
+  const reads: { collection: string; overrideAccess: unknown; user: unknown }[] = [];
+  const req = {
+    user: admin,
+    payload: {
+      async findByID() { return admin; },
+      async count(args: { collection: string; overrideAccess?: boolean; user?: unknown }) {
+        reads.push({ collection: args.collection, overrideAccess: args.overrideAccess, user: args.user });
+        if (args.collection === 'consultation-slots' && !consultationsEnabled && args.overrideAccess !== true) {
+          throw Object.assign(new Error('You are not allowed to perform this action.'), { status: 403 });
+        }
+        return { totalDocs: args.collection === 'consultation-slots' ? 3 : 2 };
+      },
+    },
+  } as unknown as PayloadRequest;
+  return { reads, req };
+}
+
+test('the registered overview skips a disabled consultation module without overriding its access', async () => {
+  const { reads, req } = payloadRequest(false);
+  const response = await adminWorkspaceEndpoint(false).handler(req);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { principalId: '47', bookedConsultations: null, failedWebhookEvents: 2 });
+  assert.deepEqual(reads, [{ collection: 'webhook-events', overrideAccess: false, user: admin }]);
+});
+
+test('the registered overview counts consultations as the viewer when the module is enabled', async () => {
+  const { reads, req } = payloadRequest(true);
+  const response = await adminWorkspaceEndpoint(true).handler(req);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { principalId: '47', bookedConsultations: 3, failedWebhookEvents: 2 });
+  assert.deepEqual(reads.map(read => read.collection).sort(), ['consultation-slots', 'webhook-events']);
+  assert.ok(reads.every(read => read.overrideAccess === false && read.user === admin));
 });
 
 test('the customer directory lists only limited fields from customer records', async () => {
