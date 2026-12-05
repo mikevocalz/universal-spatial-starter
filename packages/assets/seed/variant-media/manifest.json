@@ -946,6 +946,50 @@
       "width": 512,
       "height": 512,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "canto-dining-chair",
+      "material": "oatmeal-linen",
+      "sku": "canto-dining-chair-oatmeal-linen",
+      "file": "products/canto-dining-chair/oatmeal-linen.jpg",
+      "sha256": "fa740ea10668e06bb2422ea54e4eaec6e451250fb53f1609fbcc2d76aebfc74f",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "canto-dining-chair",
+      "material": "cognac-leather",
+      "sku": "canto-dining-chair-cognac-leather",
+      "file": "products/canto-dining-chair/cognac-leather.jpg",
+      "sha256": "c7dba8a581a65c07a09b7a504544e921c4de26b360072f46d9e31d9d4f6ac882",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "keel-dining-bench",
+      "material": "walnut",
+      "sku": "keel-dining-bench-walnut",
+      "file": "products/keel-dining-bench/walnut.jpg",
+      "sha256": "bfc370fed5e98f3f6dec42fedb88d2cd435d7107ab3e279da2154b9927066b10",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "nave-sideboard",
+      "material": "walnut",
+      "sku": "nave-sideboard-walnut",
+      "file": "products/nave-sideboard/walnut.jpg",
+      "sha256": "12dadeb4bec1cade5b8bf66e430d677f38c68ae09d53b5ff4d3d97be445e78b6",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
     }
   ]
 }

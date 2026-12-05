@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 29,
-  "missingFurniture": 47,
+  "generatedFurniture": 33,
+  "missingFurniture": 43,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -382,14 +382,14 @@
       "material": "oatmeal-linen",
       "sku": "canto-dining-chair-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/canto-dining-chair-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "canto-dining-chair",
       "material": "cognac-leather",
       "sku": "canto-dining-chair-cognac-leather",
       "sourcePhoto": "packages/assets/seed/media/products/canto-dining-chair-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "keel-dining-bench",
@@ -403,7 +403,7 @@
       "material": "walnut",
       "sku": "keel-dining-bench-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/keel-dining-bench-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "keel-dining-bench",
@@ -424,7 +424,7 @@
       "material": "walnut",
       "sku": "nave-sideboard-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/nave-sideboard-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "grove-round-table",
