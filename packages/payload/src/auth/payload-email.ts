@@ -3,16 +3,9 @@
 import type { PayloadEmailAdapter } from 'payload';
 import type { SendTransactionalMail } from './email.ts';
 
-const addressPattern = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63}$/i;
-const allowedFields = new Set(['from', 'to', 'subject', 'text', 'html']);
+import { senderParts, singleMailbox } from './mail-address.ts';
 
-function senderParts(value: string | undefined) {
-  if (value === undefined || /[\r\n]/.test(value)) return undefined;
-  const formatted = /^([^"<>]+) <([^<>]+)>$/.exec(value);
-  const name = formatted?.[1]?.trim();
-  const address = formatted?.[2]?.trim() ?? value.trim();
-  return addressPattern.test(address) ? { address, name: name ?? 'ATELIER' } : undefined;
-}
+const allowedFields = new Set(['from', 'to', 'subject', 'text', 'html']);
 
 /** Only the supported transactional subset, with a single recipient and a fixed verified sender. */
 export function createPayloadEmailAdapter(from: string | undefined, send: SendTransactionalMail | undefined): PayloadEmailAdapter<void> {
@@ -31,7 +24,7 @@ export function createPayloadEmailAdapter(from: string | undefined, send: SendTr
         throw new Error('Unsupported Payload email option.');
       }
       const { to, subject, html, text } = message;
-      if (typeof to !== 'string' || !addressPattern.test(to) || to.length > 254 ||
+      if (!singleMailbox(to) ||
         typeof subject !== 'string' || subject.trim().length === 0 || subject.length > 255 || /[\r\n]/.test(subject)) {
         throw new Error('Payload email requires one recipient and a valid subject.');
       }

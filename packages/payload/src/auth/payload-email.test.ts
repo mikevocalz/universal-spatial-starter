@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Payload } from 'payload';
+import { providerHealth } from '../admin/providers.ts';
 import { createAuthMailer } from './email.ts';
 import { createPayloadEmailAdapter } from './payload-email.ts';
 
@@ -9,6 +10,7 @@ const payload = {} as Payload; // Adapter has no database or request-context dep
 const recipient = 'customer@example.net';
 
 test('Payload is registered with a fail-closed adapter when Resend is unavailable', async () => {
+  assert.equal(createAuthMailer({ resendApiKey: 'fixture-value', emailFrom: 'not a mailbox' }), undefined);
   const options = [
     createPayloadEmailAdapter(undefined, undefined),
     createPayloadEmailAdapter(sender, undefined),
@@ -74,4 +76,16 @@ test('provider errors omit links, recipient details, and provider bodies', async
   await assert.rejects(send({ to: recipient, subject: secret, text: secret }), {
     message: 'Resend could not send transactional email.',
   });
+});
+
+test('Health reports host setup without asserting delivery or exposing settings', () => {
+  const row = (env: Record<string, string>) => providerHealth(env).find((provider) => provider.provider === 'payload-email');
+  assert.equal(row({})?.status, 'unconfigured');
+  assert.equal(row({ RESEND_API_KEY: 'fixture-value' })?.status, 'invalid');
+  assert.equal(row({ RESEND_API_KEY: 'fixture-value', AUTH_EMAIL_FROM: 'wrong' })?.status, 'invalid');
+  const configured = row({ RESEND_API_KEY: 'fixture-value', AUTH_EMAIL_FROM: sender });
+  assert.equal(configured?.status, 'configured');
+  assert.match(configured?.detail ?? '', /not been checked/);
+  assert.ok(!JSON.stringify(configured).includes('example.com'));
+  assert.ok(!JSON.stringify(configured).includes('fixture-value'));
 });

@@ -145,6 +145,7 @@ export default defineMiddlewares({
       matcher: "/store/identity/marketing-consent",
         middlewares: [authenticate("customer", ["bearer"])],
       },
+    { matcher: "/hooks/notifications/resend", method: ["POST"], bodyParser: { preserveRawBody: true, sizeLimit: "128kb" } },
     // The Square sync webhook's signature covers the exact bytes (src/api/hooks/square-sync).
     { matcher: "/hooks/square-sync", method: ["POST"], bodyParser: { preserveRawBody: true, sizeLimit: "1mb" } },
     {

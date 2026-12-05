@@ -50,7 +50,7 @@ export async function medusaAdminCall<T>(env: MedusaAdminEnv, method: 'GET' | 'P
     response = await fetchImpl(`${env.backendUrl}${path}`, {
       method,
       headers: { authorization: `Basic ${env.apiKey}`, accept: 'application/json', ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       redirect: 'error',
     });

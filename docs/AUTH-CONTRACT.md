@@ -64,6 +64,8 @@ does not allow callers to override the sender, add recipients, or attach
 files. Without a sender it rejects instead of using Payload's console
 transport. Better Auth still owns sign-in, recovery and verification;
 Medusa's order and appointment messages still use its existing outbox.
+Admin Health shows account/Payload mail separately from Medusa mail. Its
+configuration status does not verify provider access or delivery.
 
 Sign-in requires a verified email only when `AUTH_REQUIRE_EMAIL_VERIFICATION=true`. Setting it without a sender fails the boot, because every new account would be locked out.
 

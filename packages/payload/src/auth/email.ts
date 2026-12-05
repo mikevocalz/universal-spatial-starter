@@ -1,6 +1,7 @@
 // Transactional email through Resend. One sender for every Better Auth mail;
 // the words live in ./templates.ts.
 import { Resend } from 'resend';
+import { senderParts } from './mail-address.ts';
 import type { AuthEnv } from './env.ts';
 
 /** One outgoing mail. */
@@ -24,7 +25,7 @@ export type SendTransactionalMail = (mail: TransactionalMail) => Promise<void>;
  */
 export function createAuthMailer(env: Pick<AuthEnv, 'resendApiKey' | 'emailFrom'>): SendTransactionalMail | undefined {
   const { resendApiKey, emailFrom } = env;
-  if (resendApiKey === undefined || emailFrom === undefined) return undefined;
+  if (resendApiKey === undefined || emailFrom === undefined || senderParts(emailFrom) === undefined) return undefined;
 
   const resend = new Resend(resendApiKey);
 

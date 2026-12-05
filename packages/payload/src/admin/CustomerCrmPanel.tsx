@@ -13,7 +13,7 @@ import { useConfig, useDocumentInfo } from '@payloadcms/ui';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { DataTable, type ColumnDef } from '@acme/ui/admin/table';
 import { Button, Checkbox, Select, Textarea } from '@acme/ui/admin/form-controls';
-import { Fieldset, Heading, Legend, List, ListItem, Paragraph, Section, Text, View } from '@acme/ui/html/host';
+import { Fieldset, Heading, Legend, Link, List, ListItem, Paragraph, Section, Text, View } from '@acme/ui/html/host';
 import type { CrmAppointmentView, CrmConversationView, CrmProfileResponse, CrmQuoteView } from '../crm/endpoints.ts';
 import type { CrmOrder, CrmReturn } from '../crm/medusa-history.ts';
 import { CUSTOMER_SEGMENTS, MAX_NOTE_LENGTH, NOTE_KINDS, SEGMENT_LABELS, type CustomerSegment, type NoteKind } from '../crm/vocabulary.ts';
@@ -43,7 +43,17 @@ const words = (value: string | null | undefined) => (value ? value.replace(/_/g,
 const number = (displayId: number | null, id: string) => (displayId === null ? id : `#${displayId}`);
 
 const orderColumns: ColumnDef<CrmOrder>[] = [
-  { id: 'order', header: 'Order', cell: ({ row }) => number(row.original.displayId, row.original.id) },
+  {
+    id: 'order',
+    header: 'Order',
+    cell: ({ row }) => {
+      const { adminUrl, displayId, id } = row.original;
+      const label = number(displayId, id);
+      return adminUrl
+        ? <Link href={adminUrl} aria-label={`Open order ${label} in Medusa Admin (opens in a new tab)`} target="_blank" rel="noopener noreferrer">{label}</Link>
+        : label;
+    },
+  },
   { id: 'placed', header: 'Placed', cell: ({ row }) => when(row.original.createdAt) },
   { id: 'status', header: 'Status', cell: ({ row }) => words(row.original.status) },
   { id: 'payment', header: 'Payment', cell: ({ row }) => words(row.original.paymentStatus), meta: { priority: 2 } },
@@ -108,6 +118,10 @@ function Commerce({ commerce }: { commerce: CrmProfileResponse['commerce'] }) {
 
 export function CustomerCrmPanel() {
   const { id } = useDocumentInfo();
+  return id === undefined ? null : <CustomerCrmRecord key={String(id)} id={String(id)} />;
+}
+
+function CustomerCrmRecord({ id }: { id: string }) {
   const { config } = useConfig();
   const base = `${config.serverURL ?? ''}${config.routes.api}/users/${encodeURIComponent(String(id))}/crm`;
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
@@ -140,7 +154,6 @@ export function CustomerCrmPanel() {
   }, []);
 
   useEffect(() => {
-    if (id === undefined) return;
     let current = true;
     void read().then((next) => current && apply(next));
     return () => {
@@ -165,9 +178,6 @@ export function CustomerCrmPanel() {
       setSaving(null);
     }
   };
-
-  // A record that is not saved yet has no history.
-  if (id === undefined) return null;
 
   return (
     <Section className="acme-admin acme-panel" aria-labelledby={headingId} aria-busy={load.kind === 'loading'}>

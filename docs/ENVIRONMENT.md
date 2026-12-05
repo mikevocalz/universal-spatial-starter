@@ -149,6 +149,15 @@ Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs
 
 Medusa keeps its own file and its own database. [`apps/medusa/.env.example`](../apps/medusa/.env.example) lists every variable with its default: `DATABASE_URL` (a database that is never Payload's) and `DATABASE_URL_UNPOOLED` (its direct host), the pool sizes, `JWT_SECRET` and `COOKIE_SECRET` (required in production), the CORS origins, `MEDUSA_WORKER_MODE`, the Better Auth JWKS settings that let Medusa trust a storefront sign-in, Stripe (`STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`; test keys only unless `STRIPE_LIVE_MODE=true`), the Payload sync key, and the transactional notification settings (`BUSINESS_NOTIFICATION_*`, `TWILIO_*`, `RESEND_API_KEY`, `EXPO_ACCESS_TOKEN`; capture and dispatch are off unless switched on, a channel with missing settings fails closed, and `GET /admin/notifications/health` and Payload's Health view report each channel as configured, not configured or misconfigured). Email and push use the same SDKs as Payload's auth mail and Inbox pushes ([Resend Node SDK](https://resend.com/docs/send-with-nodejs), [expo-server-sdk](https://github.com/expo/expo-server-sdk-node)); Twilio is called over its [Messages REST API](https://www.twilio.com/docs/messaging/api/message-resource). [ADR 0012](adr/0012-medusa-backend.md) and [ADR 0013](adr/0013-medusa-on-postgres-only.md) explain each. There is no Redis variable.
 
+For signed Medusa email receipts, set `RESEND_BUSINESS_WEBHOOK_SECRET` on the
+Medusa host only and point [Resend’s webhook](https://resend.com/docs/dashboard/webhooks/verify-webhooks-requests)
+at `/hooks/notifications/resend` for delivered, bounced, complained and
+suppressed events. Existing retries should finish before enabling receipt tags
+to avoid changing the payload of a send Resend already idempotently accepted.
+The endpoint records only message/delivery IDs and outcomes, never addresses
+or email content. Bounce, complaint and suppression outcomes cannot be
+retried from the same failed delivery; resolve the recipient problem first.
+
 Delivery fulfillment (`src/fulfillment-providers.ts`): manual fulfillment (parcel, white-glove) is always on. `DELIVERY_OWN_DRIVER_ENABLED=true` adds local delivery by the store's own drivers, offered where a white-glove delivery zone covers the address. `GET /admin/delivery-providers` reports which providers are on and which variable names are missing, never their values. No courier service (Uber Direct, DoorDash Drive, Roadie, Shippo, ShipStation) is wired yet.
 
 ## Planned for later waves

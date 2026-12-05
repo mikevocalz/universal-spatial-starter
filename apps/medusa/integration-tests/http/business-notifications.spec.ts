@@ -12,7 +12,7 @@
 // number, transient retry to the failure queue and requeue, and a channel
 // with no provider failing closed. NOT VERIFIED here: delivery through a real
 // Twilio, Resend or Expo sandbox (owner credentials needed).
-import { randomBytes } from "node:crypto"
+import { createHmac, randomBytes } from "node:crypto"
 
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { ContainerRegistrationKeys, Modules, generateJwtToken } from "@medusajs/framework/utils"
@@ -32,6 +32,10 @@ jest.setTimeout(240 * 1000)
 // medusa-config and the routes read these from the process environment.
 const AUTH_TOKEN = randomBytes(16).toString("hex")
 const BASE = "https://medusa.atelier.test"
+const RESEND_SIGNING_BYTES = randomBytes(32)
+const RESEND_SIGNING_KEY = `whsec_${RESEND_SIGNING_BYTES.toString("base64")}`
+const RESEND_CALLBACK = "/hooks/notifications/resend"
+process.env.RESEND_BUSINESS_WEBHOOK_SECRET = RESEND_SIGNING_KEY
 process.env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED = "true"
 process.env.TWILIO_ACCOUNT_SID = "AC" + "0".repeat(32)
 process.env.TWILIO_AUTH_TOKEN = AUTH_TOKEN
@@ -140,7 +144,7 @@ medusaIntegrationTestRunner({
       // The runner empties Medusa's own tables between tests, not this schema.
       await db.raw(
         `truncate medusa_infra.business_notification, medusa_infra.business_notification_delivery, medusa_infra.business_notification_attempt,
-         medusa_infra.business_notification_preference, medusa_infra.business_notification_sms_stop, medusa_infra.business_notification_webhook_event`,
+         medusa_infra.business_notification_preference, medusa_infra.business_notification_sms_stop, medusa_infra.business_notification_webhook_event, medusa_infra.business_notification_resend_receipt`,
       )
       seeded = await seedStore(container)
       admin = await adminSession(container)
@@ -161,6 +165,39 @@ medusaIntegrationTestRunner({
         )
       ).data.product
       variantId = product.variants[0].id
+    })
+
+    it("verifies signed raw Resend outcomes, retrieves early receipts, and refuses to retry suppression", async () => {
+      const order = await placeOrder()
+      const emailId = "12345678-1234-1234-1234-123456789abc"
+      const { providers, behaviour } = doubles()
+      const post = (kind: string, eventId: string, deliveryId: string, tamper = false) => {
+        const body = JSON.stringify({ type: kind, data: { email_id: emailId, tags: { starter_delivery: deliveryId }, to: ["private@atelier.test"] } })
+        const timestamp = String(Math.floor(Date.now() / 1000))
+        const sig = createHmac("sha256", RESEND_SIGNING_BYTES).update(`${eventId}.${timestamp}.${body}`).digest("base64")
+        return api.post(RESEND_CALLBACK, tamper ? body + " " : body, { headers: {
+          "content-type": "application/json", "svix-id": eventId, "svix-timestamp": timestamp, "svix-signature": `v1,${sig}`,
+        } })
+      }
+      behaviour.email = async (message) => {
+        // Arrives while this row is leased and the provider id is not yet in the database.
+        const verified = await post("email.delivered", "msg_delivered1", message.deliveryId)
+        expect(verified.status).toBe(204)
+        return emailId
+      }
+      await dispatchDueNotifications(deps(providers))
+      let row = (await deliveries(order.id)).find((item) => item.channel === "email")!
+      expect(row.status).toBe("delivered")
+      await expect(post("email.complained", "msg_complained1", row.id, true)).rejects.toMatchObject({ response: { status: 401 } })
+      expect((await post("email.complained", "msg_complained1", row.id)).status).toBe(204)
+      expect((await post("email.complained", "msg_complained1", row.id)).status).toBe(204)
+      expect((await post("email.delivered", "msg_delivered2", row.id)).status).toBe(204)
+      row = (await deliveries(order.id)).find((item) => item.channel === "email")!
+      expect(row).toMatchObject({ status: "failed", reason: "resend_complained" })
+      await expect(api.post(`/admin/notifications/failures/${row.id}/retry`, {}, admin)).rejects.toMatchObject({ response: { status: 404 } })
+      const inbox = (await db.raw("select * from medusa_infra.business_notification_resend_receipt")).rows
+      expect(inbox).toHaveLength(2)
+      expect(JSON.stringify(inbox)).not.toContain("private@atelier.test")
     })
 
     it("notifies a committed guest order once by email, however often the event is replayed", async () => {
