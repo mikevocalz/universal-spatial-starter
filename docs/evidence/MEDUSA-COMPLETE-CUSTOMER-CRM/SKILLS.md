@@ -73,7 +73,7 @@ live from the Medusa Admin API by the immutable `users.medusaCustomerId` link.
 - [x] Payload's history reader against a booted Medusa: `packages/payload/src/crm/medusa-history.live.test.ts` places two orders through the Store API, makes a secret key, and runs `readCommerceHistory` (the function the profile endpoint calls) against the real server. Each shopper gets only their own order. CI's `medusa` job runs it after `pnpm seed` and `medusa develop`. Local run on PostgreSQL 18: 2/2 pass.
 - [x] Customer-facing marketing choices in the app: Account shows email, text and push switches for a signed-in customer (`screens/crm/AccountCrm.tsx`), written to `users.communication` with the customer's own session.
 - [x] Staff list and record screens in the mobile and web apps (`screens/crm/CustomersScreen.tsx`, `CustomerScreen.tsx`), reached from Account by staff roles. Jest render tests only; not opened on a device, simulator or browser.
-- [ ] The Payload endpoint and a real Medusa in one run. The endpoint is tested on Postgres with Better Auth sessions and an HTTP fake of Medusa; the reader it calls is tested against a real Medusa. The live `users/medusa-link` flow is not part of either run.
+- [x] The mounted Payload HTTP handler and real Medusa in one run, on separate disposable PostgreSQL databases. Two customers sign up, exchange real Better Auth JWTs, link their Medusa identities and complete system-provider orders. The wrong customer token is refused. The assigned advisor sees only the correct order, the other customer is not found, and the customer cannot open the staff record.
 - [ ] Admin panel and web routes opened in a browser. CI typechecks and builds them; nobody has looked at them.
 - Decision: deleting a customer erases their Payload CRM record (notes, threads, quotes, booked slots) and leaves Medusa's customer and orders in place. Orders are commercial and tax records that Medusa owns; erasing them is a Medusa admin action, outside the CRM.
 
@@ -112,3 +112,11 @@ The screens gate on the role from `users/me` for what to show; the server checks
 - `engineering:code-review`: run on this diff before the push.
 - `no-ai-slop`, `design:ux-copy`, `verification-before-completion`, `ecc:security-review` (2026-12-04): screen copy says what is empty and why, and errors say what to do next; every claim above names the command that produced it.
 - Not loaded or not available here: Web Designer Pro, Impeccable, Callstack native testing, device runs.
+
+### Joined CRM acceptance (2026-12-05)
+
+`ATELIER_CRM_TEST_PAYLOAD_DATABASE_URL` points to a separate local database ending in `_test`. Use a seeded local Medusa with the development system payment provider and its default local Better Auth issuer/JWKS. Run `src/crm/medusa-history.live.test.ts` with the local Medusa URL and disposable admin login. The test starts the same Payload request handler the web and admin hosts mount at `http://localhost:3000/payload-api` and stops it afterward. It does not use a production database, payment provider, secrets, or an external message sender.
+
+The live suite passed 3 tests on PostgreSQL 16.16. The joined case verified customer sign-in, linking, order ownership and the CRM total, the advisor's scoped CRM read and private cache policy. The Medusa CI job now creates a separate database and runs the joined case. A browser run through the actual Next/Payload admin route and a device run remain unverified.
+
+- `payload` installed package skill, `skills/payload/SKILL.md`: exercise the real mounted endpoint and its existing access controls without changing data ownership.
