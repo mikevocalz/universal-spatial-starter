@@ -1,22 +1,19 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
-import type { BusinessModule, Industry } from './capabilities.ts';
-import { DEFAULT_CLIENT_INDUSTRY } from './industry';
+import type { BusinessModule } from './capabilities.ts';
 
 // Type-only import: the registry's templates and parsing stay on the server.
-// No provider means the ATELIER default, where every module is on.
+// No provider means the ATELIER furniture default, where every module but the
+// kitchen is on (capabilities.test.ts holds the template to that).
 const ModulesContext = createContext<readonly BusinessModule[] | null>(null);
-const IndustryContext = createContext<Industry>(DEFAULT_CLIENT_INDUSTRY);
 
 /** Gives shared screens the deployment's modules (web: the shell layout; native: the root layout). */
-export function BusinessModulesProvider({ modules, industry = DEFAULT_CLIENT_INDUSTRY, children }: { modules: readonly BusinessModule[]; industry?: Industry; children: ReactNode }) {
-  return <IndustryContext.Provider value={industry}><ModulesContext.Provider value={modules}>{children}</ModulesContext.Provider></IndustryContext.Provider>;
+export function BusinessModulesProvider({ modules, children }: { modules: readonly BusinessModule[]; children: ReactNode }) {
+  return <ModulesContext.Provider value={modules}>{children}</ModulesContext.Provider>;
 }
 
 /** Whether the deployment's business has `module` on, for links into a module from a core screen. */
 export function useBusinessModule(module: BusinessModule): boolean {
   const modules = useContext(ModulesContext);
-  return modules === null || modules.includes(module);
+  return modules === null ? module !== 'kitchen' : modules.includes(module);
 }
-
-export const useBusinessIndustry = (): Industry => useContext(IndustryContext);

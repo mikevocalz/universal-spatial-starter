@@ -835,6 +835,9 @@ importers:
 
   apps/medusa:
     dependencies:
+      '@acme/app':
+        specifier: workspace:*
+        version: link:../../packages/app
       '@acme/ui':
         specifier: workspace:*
         version: link:../../packages/ui

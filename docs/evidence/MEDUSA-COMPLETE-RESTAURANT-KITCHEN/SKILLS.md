@@ -1,6 +1,46 @@
 # Restaurant commerce, kitchen display and pickup
 
-Status: implementation draft; **not implemented by this commit**. Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02). Follows #96 and #98; merged foundations must not be treated as completion.
+Status (2026-12-05): **implemented and verified on real PostgreSQL for the restaurant ordering, kitchen display and pickup/delivery hand-over lanes; still a draft PR.** The lanes listed under "Not in this PR" are follow-ups, not hidden gaps. Priority P1. Baseline `33ede201399ac3d54e78a3f4e39d8cca9489dc69` (2026-12-02); kept current with main by merge. Follows #96 and #98.
+
+## Current status
+
+The `kitchen` business module (#123's registry, `packages/app/business/capabilities.ts`) is on by default for restaurant and grocery deployments and switches with `BUSINESS_ENABLE=kitchen` / `BUSINESS_DISABLE=kitchen` like every other module. Payload, the web shell, the native app and Medusa (`apps/medusa/src/modules/restaurant/feature.ts`) all read the same `resolveBusinessProfile`. With the module on, Shop shows the menu and the receipt shows the kitchen's status; with it off, Medusa's restaurant routes answer 404 and orders get no kitchen ticket.
+
+Checkout claims the kitchen's stock instead of only reading it (`apps/medusa/src/restaurant-stock.ts`): under a transaction-scoped Postgres advisory lock per kitchen stock location and inventory item, the complete-cart hook counts what is free at the kitchen less what other checkouts have claimed and not yet moved there, refuses a bag that does not fit, and records its claim before the lock is released. The kitchen ticket moves the order's reservations to the kitchen and drops the claim under the same lock. Two shoppers buying a kitchen's last unit at once get one order and one "sold out" refusal.
+
+| Acceptance item | State | Evidence |
+|---|---|---|
+| Test order with required/optional modifiers, exact totals | Done | `integration-tests/http/restaurant-kitchen.spec.ts` (19.73 unit price, 42.96 item total); `src/__tests__/restaurant-menu.unit.spec.ts` |
+| Inventory at the chosen kitchen, no oversell | Done | spec: sold out per location, reservation moved to the kitchen, concurrent last-unit checkouts (one order, one refusal), claim counting and expiry |
+| Kitchen receives once | Done | spec: repeated and concurrent `order.placed`, one ticket |
+| Staff progresses valid states with timestamps | Done | spec; `restaurant-kitchen-state.unit.spec.ts` |
+| Customer sees status and notification | Done | shared receipt polls `GET /store/carts/:id/kitchen-status`; acceptance and ready go through the business notification outbox (#126) when capture is on; spec checks outbox rows and retries without provider sends |
+| Pickup and delivery hand-over complete | Done | spec: kitchen fulfilment delivered for pickup modes, shipped and out for delivery for delivery |
+| Rejected items, rejection and cancellation with refunds | Done | spec: order edit plus exact partial refund, full refund on cancel, retries that never refund twice or leave an order edit open |
+| Two locations, staff scoping | Done | spec |
+| Concurrent updates and offline/retry recovery | Done (server); kitchen display queue unit-tested | spec: stale and concurrent taps answer 409, `request_id` replay; `packages/ui/kitchen/kitchen-model.test.ts` |
+| Scheduled pickup and timed prep | Done | spec: scheduled time carried to one ticket, prep queued and released when due |
+| Guest to signed-in bag | Done | spec: merge under both cart locks, refusals leave both bags intact |
+| Customer menu and cart, web and native | Done in code (one shared screen) | `packages/app/screens/commerce/RestaurantMenu.tsx`, `ShopScreen.tsx`; spec drives the same bag and checkout stores end to end |
+| Feature off | Done | spec: furniture deployment and a restaurant with `BUSINESS_DISABLE=kitchen` both get 404s and no ticket; resolver tests in `packages/app` and `packages/payload` |
+| Accessible web and native screens | Reviewed in code (labels, live regions, focus return, 44px targets); no browser or device run | see "Not in this PR" |
+
+## Not in this PR
+
+- **Grocery substitutions and weighted goods.** Grocers get the menu, kitchen and pickup flow today. Substitution choices (allow, refuse, pick a replacement) and priced-by-weight lines need their own line metadata, a staff step to confirm the final weight or replacement, and an order edit for the price difference. Follow-up issue.
+- **POS (#128) and delivery-provider lanes.** Tickets carry the Medusa order id, so a POS or delivery adapter can subscribe to `order.placed` and the kitchen events without coupling. Wiring them is the follow-up once #128 and a provider lane land.
+- **Stripe test-mode leg.** Refunds are verified with Medusa's system payment provider. A Stripe test-mode run of reject, partial reject and cancel needs a sandbox account and keys, which this work did not use.
+- **Browser and device accessibility runs.** The menu, receipt and kitchen display were reviewed in code against WCAG 2.1 AA. A screen-reader pass on iOS, Android and a desktop browser, and a keyboard-only kitchen display run, are still to do.
+
+## Known limits
+
+- The pickup hand-over marks the fulfilment "delivered" (Medusa's word for a completed fulfilment); the customer copy says "picked up".
+- A ticket update and its timeline event are separate writes; if the event write fails after the version bump, a retry gets a 409 and staff reload.
+- A checkout's claim on kitchen stock counts for 30 minutes at most. The kitchen ticket drops it seconds after the order is placed, and a failed checkout drops it at once; only a checkout process killed mid-way leaves a claim that holds stock until it expires.
+
+---
+
+Earlier passes follow, kept as the record of what was checked when.
 
 ## Implementation scope
 Extend existing Medusa product/catalog/order modules for menus, modifiers with validation and pricing, stock/availability, timed preparation, dine-in/takeout/pickup/curbside and delivery, grocery substitutions and weighted goods where applicable. Build restaurant customer menu/cart and actual staff kitchen display with location-scoped order queues, accept/prepare/ready/handoff transitions and timestamps; connect POS and delivery lanes without coupling. Apply industry configuration #123, messaging #126, shared UI, and native controls. No duplicate authoritative orders.
@@ -25,7 +65,7 @@ Place restaurant test order with required/optional modifiers, check exact totals
 Status after this pass: **backend and staff kitchen display implemented and tested on real PostgreSQL; customer screens, native controls and several scope items remain.** Still a draft; not ready to merge.
 
 Dependencies: none stacked. Industry configuration (#123) and messaging (#126) are reached through narrow ports in this branch so it stands on main:
-- `apps/medusa/src/modules/restaurant/feature.ts` reads `BUSINESS_INDUSTRY` (restaurant or grocery), `BUSINESS_ENABLE` / `BUSINESS_DISABLE` (module id `kitchen`; disable wins). Swap for #123's resolver once merged.
+- `apps/medusa/src/modules/restaurant/feature.ts` read `BUSINESS_INDUSTRY` and the enable/disable lists directly at first. It now calls #123's `resolveBusinessProfile` for the `kitchen` module (see "Current status").
 - `apps/medusa/src/modules/restaurant/notifications.ts` `KitchenNotifier` port. The default adapter sends nothing and leaves events pending; `src/jobs/flush-kitchen-notifications.ts` retries every minute. #126's `enqueueNotification` is the adapter to plug in once merged.
 
 ### What exists
@@ -75,7 +115,7 @@ Dependencies: none stacked. Industry configuration (#123) and messaging (#126) a
 
 ### Integration with current main
 
-- Retained the consolidated Medusa checkout hooks and all existing retail ticket, delivery and credit checks. Kitchen validation is read-only and runs before any hold or payment side effect.
+- Retained the consolidated Medusa checkout hooks and all existing retail ticket, delivery and credit checks. Kitchen validation runs before any hold or payment side effect; the kitchen stock claim is taken with the other holds and released by the same compensation.
 - Kitchen transitions now feed the existing business notification outbox when capture is configured. Order placement does not claim kitchen acceptance. Kitchen-owned fulfilments do not duplicate ready/dispatched notices; delivery confirmation still comes from Medusa. The HTTP regression checks actual outbox rows and retry behavior with no provider sends.
 - The shared web/native confirmation receipt now polls the real kitchen-status route for restaurant/grocery deployments only. It renders the kitchen status and unavailable items, clears if access is refused, never guesses a status, and leaves the retail receipt untouched. Guest capability and account bearer behavior are covered at the client transport. The separate menu/cart ordering entry point, native ordering controls, scheduled preparation, grocery substitution/weight handling, and POS/provider integration remain open.
 - The custom menu and fulfillment writes also enforce that the publishable key covers the cart's sales channel, and that account carts have their owner's bearer token. Guest carts still work on their own channel. The HTTP regression asserts both write routes reject the wrong channel or missing account auth and that neither writes anything.

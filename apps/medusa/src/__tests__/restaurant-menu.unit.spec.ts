@@ -1,5 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
 
+import { INDUSTRIES, resolveBusinessProfile } from "@acme/app/business/capabilities"
+
 import { restaurantEnabled } from "../modules/restaurant/feature"
 import {
   assertGroupRule,
@@ -125,17 +127,28 @@ describe("menu configuration and notes", () => {
   })
 })
 
-describe("feature gate (business configuration port)", () => {
+describe("feature gate (the kitchen business module)", () => {
   it("is on for restaurant and grocery deployments, off otherwise", () => {
     expect(restaurantEnabled({ BUSINESS_INDUSTRY: "restaurant" })).toBe(true)
-    expect(restaurantEnabled({ BUSINESS_INDUSTRY: "Grocery" })).toBe(true)
+    expect(restaurantEnabled({ BUSINESS_INDUSTRY: "grocery" })).toBe(true)
     expect(restaurantEnabled({ BUSINESS_INDUSTRY: "furniture" })).toBe(false)
+    expect(restaurantEnabled({ BUSINESS_INDUSTRY: "apparel" })).toBe(false)
     expect(restaurantEnabled({})).toBe(false)
   })
 
-  it("follows explicit enable and disable lists, disable winning", () => {
+  it("switches with BUSINESS_ENABLE and BUSINESS_DISABLE like every other module", () => {
     expect(restaurantEnabled({ BUSINESS_INDUSTRY: "furniture", BUSINESS_ENABLE: "returns, kitchen" })).toBe(true)
     expect(restaurantEnabled({ BUSINESS_INDUSTRY: "restaurant", BUSINESS_DISABLE: "kitchen" })).toBe(false)
-    expect(restaurantEnabled({ BUSINESS_ENABLE: "kitchen", BUSINESS_DISABLE: "kitchen" })).toBe(false)
+    expect(restaurantEnabled({ BUSINESS_INDUSTRY: "grocery", BUSINESS_DISABLE: "wishlist, kitchen" })).toBe(false)
+  })
+
+  it("agrees with the shared resolver for every industry and refuses what it refuses", () => {
+    for (const industry of INDUSTRIES) {
+      expect(restaurantEnabled({ BUSINESS_INDUSTRY: industry })).toBe(resolveBusinessProfile({ industry }).modules.includes("kitchen"))
+      expect(restaurantEnabled({ BUSINESS_INDUSTRY: industry, BUSINESS_DISABLE: "kitchen" })).toBe(false)
+      expect(restaurantEnabled({ BUSINESS_INDUSTRY: industry, BUSINESS_ENABLE: "kitchen" })).toBe(true)
+    }
+    expect(() => restaurantEnabled({ BUSINESS_INDUSTRY: "restaurant", BUSINESS_ENABLE: "kitchen", BUSINESS_DISABLE: "kitchen" })).toThrow(/both list kitchen/)
+    expect(() => restaurantEnabled({ BUSINESS_INDUSTRY: "diner" })).toThrow(/BUSINESS_INDUSTRY/)
   })
 })

@@ -11,6 +11,7 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, generateJwtToken, Modules } from "@medusajs/framework/utils"
 import { beginOrderEditOrderWorkflow, cancelBeginOrderEditWorkflow } from "@medusajs/medusa/core-flows"
+import { resolveBusinessProfile } from "@acme/app/business/capabilities"
 
 import { createBagStore, type BagStoreOptions } from "../../../../packages/commerce/storefront/bag-store.ts"
 import { createCheckoutStore } from "../../../../packages/commerce/storefront/checkout-store.ts"
@@ -24,6 +25,7 @@ import { setKitchenNotifier, type KitchenNotification } from "../../src/modules/
 import type { Ticket, TicketEvent } from "../../src/modules/restaurant/service"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { restaurant } from "../../src/restaurant"
+import { dropOrderKitchenClaims, holdKitchenStock, releaseKitchenStock } from "../../src/restaurant-stock"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { flushKitchenNotifications } from "../../src/workflows/restaurant/kitchen-notifications"
 import { restaurantCartMergeTransactionId } from "../../src/workflows/restaurant/merge-restaurant-cart"
@@ -157,7 +159,14 @@ medusaIntegrationTestRunner({
       const cartId = await bag(lines, context)
       const done = (await api.post(`/store/carts/${cartId}/complete`, {}, store)).data
       expect(done.type).toBe("order")
-      return { cartId, order: done.order, ticket: await ticketFor(done.order.id) }
+      const ticket = await ticketFor(done.order.id)
+      await settled(cartId)
+      return { cartId, order: done.order, ticket }
+    }
+
+    // After the ticket, its workflow moves the reservations to the kitchen and drops the checkout's stock claim.
+    async function settled(cartId: string) {
+      for (let i = 0; i < 80 && (await restaurant(container).listKitchenStockHolds({ cart_id: cartId })).length; i++) await new Promise((r) => setTimeout(r, 250))
     }
 
     const move = (ticketId: string, body: Record<string, unknown>) => api.post(`/admin/kitchen/tickets/${ticketId}/transitions`, body, admin)
@@ -430,7 +439,9 @@ medusaIntegrationTestRunner({
           expect(bagStore.getState().cartId).toBeNull()
           const order = checkoutStore.getState().order!
           expect(order.total).toBe(Number((19.73 * quantity).toFixed(2)))
-          return { cartId: cartId!, order, ticket: await ticketFor(order.id) }
+          const ticket = await ticketFor(order.id)
+          await settled(cartId!)
+          return { cartId: cartId!, order, ticket }
         }
 
         const pickupOrder = await submit(2)
@@ -570,6 +581,49 @@ medusaIntegrationTestRunner({
         const collection = (await api.post("/store/payment-collections", { cart_id: none.id }, store)).data.payment_collection
         await api.post(`/store/payment-collections/${collection.id}/payment-sessions`, { provider_id: SYSTEM_PROVIDER_ID }, store)
         expect((await refused(api.post(`/store/carts/${none.id}/complete`, {}, store))).data.message).toBe("Choose a location and how you'll get your order.")
+      })
+
+      it("sells a kitchen's last unit to one of two checkouts at once and refuses the other", async () => {
+        // One lemonade left downtown; uptown has plenty, so Medusa could reserve the
+        // loser's unit uptown and the kitchen ticket would then move it downtown.
+        await container.resolve(Modules.INVENTORY).updateInventoryLevels([{ inventory_item_id: lemonadeInventory, location_id: downtownStock, stocked_quantity: 1 }])
+        const context = { location_id: downtown, fulfillment_mode: "pickup" }
+        const carts = [await bag([{ variant_id: lemonade }], context), await bag([{ variant_id: lemonade }], context)]
+        const results = await Promise.allSettled(carts.map((id) => api.post(`/store/carts/${id}/complete`, {}, store)))
+        const won = results.flatMap((r) => (r.status === "fulfilled" && r.value.data.type === "order" ? [r.value.data.order] : []))
+        const lost = results.flatMap((r) => (r.status === "rejected" ? [(r.reason as { response?: { data?: { message?: string } } }).response?.data?.message] : []))
+        expect(won).toHaveLength(1)
+        expect(lost).toEqual(["Lemonade is sold out at this location."])
+        await ticketFor(won[0].id)
+        await Promise.all(carts.map(settled))
+        expect(await reservedAt(lemonadeInventory, downtownStock)).toBe(1)
+        expect(await reservedAt(lemonadeInventory, seeded.stockLocationId)).toBe(0)
+        // The winner's claim went with the move; the loser never kept one.
+        expect(await restaurant(container).listKitchenStockHolds({})).toEqual([])
+      })
+
+      it("counts a checkout's claim on the kitchen until its reservations reach the kitchen", async () => {
+        await container.resolve(Modules.INVENTORY).updateInventoryLevels([{ inventory_item_id: lemonadeInventory, location_id: downtownStock, stocked_quantity: 2 }])
+        const one = [{ variant_id: lemonade, quantity: 1 }]
+        const first = await holdKitchenStock(container, "cart_claim_a", downtownStock, one)
+        // A retried checkout replaces its own claim instead of adding to it.
+        const retried = await holdKitchenStock(container, "cart_claim_a", downtownStock, one)
+        expect(await restaurant(container).listKitchenStockHolds({ id: first })).toEqual([])
+        await holdKitchenStock(container, "cart_claim_b", downtownStock, one)
+        await expect(holdKitchenStock(container, "cart_claim_c", downtownStock, one)).rejects.toThrow("Lemonade is sold out at this location.")
+        await expect(holdKitchenStock(container, "cart_claim_c", downtownStock, [{ variant_id: burger, quantity: 1 }])).rejects.toThrow("Smash burger is sold out at this location.")
+        // A failed checkout's claim is released and the unit sells again.
+        await releaseKitchenStock(container, retried)
+        expect(await holdKitchenStock(container, "cart_claim_c", downtownStock, one)).toHaveLength(1)
+        // An abandoned claim stops counting when it expires.
+        const holds = (await restaurant(container).listKitchenStockHolds({ stock_location_id: downtownStock })) as unknown as { id: string }[]
+        await restaurant(container).updateKitchenStockHolds(holds.map((h) => ({ id: h.id, expires_at: new Date(Date.now() - 1000) })))
+        expect(await holdKitchenStock(container, "cart_claim_d", downtownStock, [{ variant_id: lemonade, quantity: 2 }])).toHaveLength(1)
+        // An order cancelled before its ticket moved its stock drops its checkout's claim.
+        const { cartId, order } = await placed([{ variant_id: lemonade }])
+        await holdKitchenStock(container, cartId, seeded.stockLocationId, one)
+        await dropOrderKitchenClaims(container, order.id)
+        expect(await restaurant(container).listKitchenStockHolds({ cart_id: cartId })).toEqual([])
       })
     })
 
@@ -867,8 +921,16 @@ medusaIntegrationTestRunner({
     })
 
     describe("feature off", () => {
-      it("answers 404 on every restaurant route and sends ordinary orders to no kitchen", async () => {
-        process.env.BUSINESS_INDUSTRY = "furniture"
+      // The second case is the shared resolver's own switch: BUSINESS_DISABLE=kitchen
+      // on a restaurant is a valid profile on every surface (Payload, web and native
+      // read the same resolveBusinessProfile), and Medusa turns the kitchen off with it.
+      it.each([
+        ["a furniture deployment", { BUSINESS_INDUSTRY: "furniture" }],
+        ["a restaurant with BUSINESS_DISABLE=kitchen", { BUSINESS_INDUSTRY: "restaurant", BUSINESS_DISABLE: "kitchen" }],
+      ])("answers 404 on every restaurant route and sends ordinary orders to no kitchen for %s", async (_, env: Record<string, string>) => {
+        Object.assign(process.env, env)
+        const profile = resolveBusinessProfile({ industry: process.env.BUSINESS_INDUSTRY, disable: process.env.BUSINESS_DISABLE })
+        expect(profile.modules).not.toContain("kitchen")
         const cart = (await api.post("/store/carts", { region_id: seeded.regionId, email: "guest@kitchen.test" }, store)).data.cart
         for (const request of [
           api.get(`/store/restaurant/menu?location_id=${uptown}`, store),

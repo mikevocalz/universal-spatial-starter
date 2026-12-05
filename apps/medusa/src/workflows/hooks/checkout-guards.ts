@@ -10,6 +10,7 @@ import { assertLocalDeliveryOffered } from "../../delivery/dispatch"
 import { assertDigitalBuyer } from "../../digital"
 import { curbsideVehicle } from "../../modules/pickup/rules"
 import { assertSharedStock, needsFor, notInShowroom, pickupOptions, shortAt } from "../../pickup"
+import { holdKitchenStock, releaseKitchenStock } from "../../restaurant-stock"
 import { redeemCartCredit, storeCredit } from "../../store-credit"
 import { confirmCartTickets, undoCartTickets, type ConfirmedCartHold } from "../../ticketing-online"
 import { assertWhiteGloveOffered, confirmWhiteGloveSlot, restoreWhiteGloveSlot, type ConfirmedSlot } from "../../white-glove"
@@ -67,33 +68,38 @@ async function assertStock(container: Parameters<typeof pickupOptions>[0], cart:
   if (!pickup) await assertSharedStock(container, cart.sales_channel_id, lines)
 }
 
-type Undo = { slot: ConfirmedSlot; credit: string[]; tickets: ConfirmedCartHold[] }
+type Undo = { slot: ConfirmedSlot; credit: string[]; tickets: ConfirmedCartHold[]; kitchen: string[] }
 
 // Runs inside completeCartWorkflow before the order is created and before
 // payment is authorised (dist/cart/workflows/complete-cart.js), so the
 // compensation runs when anything after it fails. A failure inside this
 // handler undoes what the handler itself already did. Ticket holds
 // (src/ticketing-online.ts) are confirmed here and sold by the order.placed
-// subscriber (src/subscribers/ticketing-order.ts).
+// subscriber (src/subscribers/ticketing-order.ts). A restaurant bag's claim
+// on its kitchen's stock (src/restaurant-stock.ts) is taken here and dropped
+// by the kitchen ticket once the reservations are at the kitchen.
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
     // The address may have changed since local delivery was chosen.
     await assertLocalDeliveryOffered(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id), cart)
-    // Restaurant checks are read-only and run before checkout side effects.
-    if (!c.completed_at) await assertRestaurantCheckout(container, c.id)
+    // The restaurant checks read; the stock they name is claimed below.
+    const kitchenClaim = c.completed_at ? null : await assertRestaurantCheckout(container, c.id)
     await assertStock(container, c)
     if (!c.completed_at) await assertDigitalBuyer(container, c)
     const tickets = await confirmCartTickets(container, c.id)
     let slot: ConfirmedSlot = null
+    let kitchen: string[] = []
     try {
+      if (kitchenClaim) kitchen = await holdKitchenStock(container, kitchenClaim.cart_id, kitchenClaim.stock_location_id, kitchenClaim.lines)
       slot = await confirmWhiteGloveSlot(container, cart)
       const credit = await redeemCartCredit(container, cart as Parameters<typeof redeemCartCredit>[1])
-      const undo: Undo = { slot, credit, tickets }
+      const undo: Undo = { slot, credit, tickets, kitchen }
       return new StepResponse(undefined, undo)
     } catch (error) {
       await restoreWhiteGloveSlot(container, slot)
       await undoCartTickets(container, tickets)
+      await releaseKitchenStock(container, kitchen)
       throw error
     }
   },
@@ -102,5 +108,6 @@ completeCartWorkflow.hooks.validate(
     if (undo.credit.length) await storeCredit(container).deleteCreditEntries(undo.credit)
     await undoCartTickets(container, undo.tickets ?? [])
     await restoreWhiteGloveSlot(container, undo.slot)
+    await releaseKitchenStock(container, undo.kitchen ?? [])
   },
 )

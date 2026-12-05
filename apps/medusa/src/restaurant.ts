@@ -157,22 +157,23 @@ export async function assertMenuLines(
   }
 }
 
+/** What a bag takes from a kitchen's stock: inventory units per inventory item, with a product title to name it by. */
+export type StockNeed = { inventory_item_id: string; quantity: number; title: string }
+
 /**
- * Refuses a bag the chosen kitchen cannot make: for each variant that tracks
- * stock, the quantity in the bag must be available at the kitchen's stock
- * location (Medusa Inventory: stocked minus reserved).
+ * The inventory units these lines take, summed per inventory item. Variants
+ * that do not track stock, or that allow backorders, take none.
  */
-export async function assertStockAt(container: MedusaContainer, stockLocationId: string, lines: { variant_id?: string | null; quantity: unknown }[]): Promise<void> {
+export async function stockNeeds(container: MedusaContainer, lines: { variant_id?: string | null; quantity: unknown }[]): Promise<StockNeed[]> {
   const wanted = new Map<string, number>()
   for (const line of lines) if (line.variant_id) wanted.set(line.variant_id, (wanted.get(line.variant_id) ?? 0) + Number(line.quantity))
-  if (!wanted.size) return
+  if (!wanted.size) return []
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = await query.graph({
     entity: "product_variant",
     fields: ["id", "title", "product.title", "manage_inventory", "allow_backorder", "inventory_items.inventory_item_id", "inventory_items.required_quantity"],
     filters: { id: [...wanted.keys()] },
   })
-  const inventory = container.resolve(Modules.INVENTORY)
   type Row = {
     id: string
     title?: string | null
@@ -181,15 +182,35 @@ export async function assertStockAt(container: MedusaContainer, stockLocationId:
     allow_backorder?: boolean
     inventory_items?: { inventory_item_id: string; required_quantity?: number | null }[] | null
   }
+  const needs = new Map<string, StockNeed>()
   for (const variant of data as Row[]) {
     if (!variant.manage_inventory || variant.allow_backorder) continue
     for (const link of variant.inventory_items ?? []) {
-      const need = (wanted.get(variant.id) ?? 0) * Number(link.required_quantity ?? 1)
-      const available = Number(await inventory.retrieveAvailableQuantity(link.inventory_item_id, [stockLocationId]).catch(() => 0))
-      if (available < need) {
-        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `${variant.product?.title ?? variant.title ?? "An item"} is sold out at this location.`)
-      }
+      const quantity = (wanted.get(variant.id) ?? 0) * Number(link.required_quantity ?? 1)
+      const need = needs.get(link.inventory_item_id)
+      if (need) need.quantity += quantity
+      else needs.set(link.inventory_item_id, { inventory_item_id: link.inventory_item_id, quantity, title: variant.product?.title ?? variant.title ?? "An item" })
     }
+  }
+  return [...needs.values()]
+}
+
+/** Stocked minus reserved at one stock location (Medusa Inventory); an item with no level there has none. */
+export async function availableAt(container: MedusaContainer, stockLocationId: string, inventoryItemId: string): Promise<number> {
+  return Number(await container.resolve(Modules.INVENTORY).retrieveAvailableQuantity(inventoryItemId, [stockLocationId]).catch(() => 0))
+}
+
+export const soldOut = (title: string) => new MedusaError(MedusaError.Types.NOT_ALLOWED, `${title} is sold out at this location.`)
+
+/**
+ * Refuses a bag the chosen kitchen cannot make: each tracked inventory item
+ * must be available at the kitchen's stock location. A read, for the menu and
+ * for merging bags; checkout claims the stock under a lock instead
+ * (holdKitchenStock, src/restaurant-stock.ts).
+ */
+export async function assertStockAt(container: MedusaContainer, stockLocationId: string, lines: { variant_id?: string | null; quantity: unknown }[]): Promise<void> {
+  for (const need of await stockNeeds(container, lines)) {
+    if ((await availableAt(container, stockLocationId, need.inventory_item_id)) < need.quantity) throw soldOut(need.title)
   }
 }
 

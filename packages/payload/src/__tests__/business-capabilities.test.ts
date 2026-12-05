@@ -23,7 +23,7 @@ test('the capability endpoint answers the deployment profile whatever the reques
   assert.ok(capabilities);
   const response = await capabilities.handler(admin);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await response.json(), { slug: 'lunch-counter', industry: 'restaurant', modules: ['wishlist', 'inbox', 'delivery-tracking'] });
+  assert.deepEqual(await response.json(), { slug: 'lunch-counter', industry: 'restaurant', modules: ['wishlist', 'inbox', 'delivery-tracking', 'kitchen'] });
 });
 
 // The collections' own endpoints, as written. Payload appends its built-in

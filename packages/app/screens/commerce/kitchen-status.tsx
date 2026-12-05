@@ -4,7 +4,7 @@ import { Card, useInstanceStore, useStore } from '@acme/ui';
 import { H2, Text, View } from '@acme/ui/tw';
 import { pickupTimeLabel } from '@acme/commerce/storefront/restaurant';
 import type { CheckoutKitchenStatus } from '@acme/commerce/storefront/client';
-import { useBusinessIndustry } from '../../business/modules-context';
+import { useBusinessModule } from '../../business/modules-context';
 import { commerceClient } from '../../storefront/bag';
 
 const TERMINAL = new Set<CheckoutKitchenStatus['status']>(['handed_off', 'rejected', 'cancelled']);
@@ -13,8 +13,7 @@ const MAX_SILENT_READS = 8;
 
 /** Shared native/web receipt panel. A disabled or unrelated order has no kitchen card. */
 export function KitchenStatus({ cartId }: { cartId: string | null }) {
-  const industry = useBusinessIndustry();
-  const enabled = industry === 'restaurant' || industry === 'grocery';
+  const enabled = useBusinessModule('kitchen');
   const store = useInstanceStore<{ cartId: string | null; kitchen: CheckoutKitchenStatus | null }>(() => ({ cartId: null, kitchen: null }));
   const kitchen = useStore(store, (s) => s.cartId === cartId ? s.kitchen : null);
 

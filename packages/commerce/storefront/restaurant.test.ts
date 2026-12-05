@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addToRestaurantCart, menuChoice, menuLineDetails, readRestaurantContext, restaurantContext, toggleModifier, type MenuItem, type RestaurantContext } from './restaurant.ts';
+import { addToRestaurantCart, menuChoice, menuLineDetails, minorToAmount, readRestaurantContext, restaurantContext, toggleModifier, type MenuItem, type RestaurantContext } from './restaurant.ts';
 
 const location = { id: 'uptown', name: 'Uptown', accepting_orders: true, fulfillment_modes: ['dine_in', 'pickup', 'curbside'] as RestaurantContext['fulfillment_mode'][] };
 const item: MenuItem = {
@@ -75,4 +75,12 @@ test('reads the active Medusa bag before setting context, then writes only IDs a
   cart = { ...cart, items: [{ metadata: {} }] };
   await assert.rejects(addToRestaurantCart(api, 'current', context, selection), /already has items/);
   assert.deepEqual(calls, [['get', 'current']]);
+});
+
+test('modifier prices convert from minor units with the currency exponent', () => {
+  assert.equal(minorToAmount(350, 'usd'), 3.5);
+  assert.equal(minorToAmount(350, 'JPY'), 350);
+  assert.equal(minorToAmount(1250, 'kwd'), 1.25);
+  assert.equal(minorToAmount(-125, 'eur'), -1.25);
+  assert.equal(minorToAmount(199, 'not-a-currency'), 1.99);
 });

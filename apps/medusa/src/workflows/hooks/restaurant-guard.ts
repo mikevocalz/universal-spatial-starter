@@ -4,7 +4,6 @@ import { updateLineItemInCartWorkflow } from "@medusajs/medusa/core-flows"
 
 import {
   assertMenuLines,
-  assertStockAt,
   checkedContext,
   readRestaurantContext,
   restaurant,
@@ -26,13 +25,18 @@ type CartRow = {
   items?: ({ id: string; variant_id?: string | null; product_id?: string | null; quantity: unknown; unit_price?: unknown; metadata?: unknown; title?: string | null } | null)[] | null
 }
 
+/** The kitchen stock a restaurant checkout must claim (holdKitchenStock, src/restaurant-stock.ts). */
+export type KitchenClaim = { cart_id: string; stock_location_id: string; lines: { variant_id?: string | null; quantity: unknown }[] }
+
 /**
  * Before a bag becomes an order: a bag with menu items names a kitchen that
- * is open and offers the chosen mode, the kitchen has the stock, and every
- * menu line still has valid choices at exactly the price it was added at.
+ * is open and offers the chosen mode, at a time it can make, and every menu
+ * line still has valid choices at exactly the price it was added at. Reads
+ * only; answers the stock the caller then claims, or null for a bag without
+ * menu items.
  */
-export async function assertRestaurantCheckout(container: MedusaContainer, cartId: string): Promise<void> {
-  if (!restaurantEnabled()) return
+export async function assertRestaurantCheckout(container: MedusaContainer, cartId: string): Promise<KitchenClaim | null> {
+  if (!restaurantEnabled()) return null
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = await query.graph({
     entity: "cart",
@@ -40,17 +44,17 @@ export async function assertRestaurantCheckout(container: MedusaContainer, cartI
     filters: { id: cartId },
   })
   const cart = data[0] as CartRow | undefined
-  if (!cart) return
+  if (!cart) return null
   const items = (cart.items ?? []).filter((i): i is NonNullable<typeof i> => Boolean(i))
   const context = readRestaurantContext(cart.metadata)
   const rules = await restaurant(container).menuRules(items.map((i) => i.product_id ?? ""))
-  if (!context && !rules.items.length) return
+  if (!context && !rules.items.length) return null
   if (!context) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Choose a location and how you'll get your order.")
   const { location } = await checkedContext(container, context)
   // Recheck against all current items before checkout holds or payments.
   assertPickupSchedule(context.scheduled_for, context.fulfillment_mode, leadMinutes(location.default_prep_minutes, rules.items))
-  await assertStockAt(container, location.stock_location_id, items)
   await assertMenuLines(container, cart, items)
+  return { cart_id: cart.id, stock_location_id: location.stock_location_id, lines: items }
 }
 
 // Choices are part of what was priced: a menu line's metadata cannot be

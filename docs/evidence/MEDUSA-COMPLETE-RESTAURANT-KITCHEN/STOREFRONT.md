@@ -1,6 +1,6 @@
 # Restaurant menu and cart
 
-The shared Shop screen selects this menu only for a Restaurant business profile. The normal catalog remains the fallback if the kitchen API is disabled. It asks Medusa for locations, regional currency, published product prices, modifier rules, and per-location availability. Use the configured deployment and its sales-channel key; do not use the furniture demo's account.
+The shared Shop screen selects this menu for a business with the `kitchen` module on (restaurants and grocers by default; `BUSINESS_ENABLE` and `BUSINESS_DISABLE` switch it). The normal catalog remains the fallback if the kitchen API is disabled. It asks Medusa for locations, regional currency, published product prices, modifier rules, and per-location availability. Use the configured deployment and its sales-channel key; do not use the furniture demo's account.
 
 1. Open Shop as a guest or already signed in.
 2. Choose an accepting location and available handoff. Dine-in needs a table number; curbside needs a description.

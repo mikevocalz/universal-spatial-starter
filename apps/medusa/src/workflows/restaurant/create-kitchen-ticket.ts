@@ -2,6 +2,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@medusajs/framework/workflows-sdk"
 
 import { readRestaurantContext, restaurant, restaurantEnabled } from "../../restaurant"
+import { settleKitchenStock } from "../../restaurant-stock"
 import { kitchenPrepTimes, leadMinutes } from "../../modules/restaurant/prep-window"
 import { readMenuLine } from "../../modules/restaurant/menu"
 import type { Location, MenuItemRow, Ticket } from "../../modules/restaurant/service"
@@ -109,18 +110,14 @@ type Moved = { id: string; location_id: string }[]
 /**
  * Medusa reserves an order's stock at a stock location of its sales channel
  * that has it. The kitchen the shopper chose is the one that cooks and hands
- * over, so its reservations move there (the checkout already refused a bag
- * that location could not make, src/workflows/hooks/restaurant-guard.ts).
+ * over, so its reservations move there, and the checkout's claim on that
+ * kitchen's stock (src/restaurant-stock.ts) is dropped in the same locked step.
  */
 export const moveReservationsToKitchenStep = createStep(
   "move-reservations-to-kitchen",
   async (input: Created, { container }) => {
-    if (!input.created || !input.stock_location_id || !input.item_ids.length) return new StepResponse(undefined, [] as Moved)
-    const inventory = container.resolve(Modules.INVENTORY)
-    const reservations = (await inventory.listReservationItems({ line_item_id: input.item_ids })) as { id: string; location_id: string }[]
-    const away = reservations.filter((r) => r.location_id !== input.stock_location_id)
-    if (away.length) await inventory.updateReservationItems(away.map((r) => ({ id: r.id, location_id: input.stock_location_id! })))
-    return new StepResponse(undefined, away.map((r) => ({ id: r.id, location_id: r.location_id })))
+    if (!input.created || !input.ticket || !input.stock_location_id || !input.item_ids.length) return new StepResponse(undefined, [] as Moved)
+    return new StepResponse(undefined, await settleKitchenStock(container, input.ticket.order_id, input.stock_location_id, input.item_ids))
   },
   async (moved: Moved | undefined, { container }) => {
     if (!moved?.length) return

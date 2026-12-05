@@ -31,6 +31,21 @@ export type RestaurantMenu = { location: RestaurantLocation; currency_code: stri
 export type RestaurantContext = { location_id: string; fulfillment_mode: Mode; handoff_detail?: string; scheduled_for?: string };
 export type MenuChoice = { variant_id: string; quantity: number; modifiers: string[]; note?: string };
 
+/**
+ * A modifier price from the menu (integer minor units) in Medusa's major
+ * units, over the currency's own exponent: 350 is 3.50 USD but 350 JPY, which
+ * has no minor unit. An unknown code falls back to two digits.
+ */
+export function minorToAmount(minor: number, currencyCode: string): number {
+  let digits = 2;
+  try {
+    digits = new Intl.NumberFormat('en', { style: 'currency', currency: currencyCode.toUpperCase() }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    // Not an ISO 4217 code Intl knows; Medusa would not have priced in it.
+  }
+  return minor / 10 ** digits;
+}
+
 export function readRestaurantContext(metadata: unknown): RestaurantContext | null {
   if (!metadata || typeof metadata !== 'object' || !('restaurant' in metadata)) return null;
   const value = metadata.restaurant;

@@ -5,7 +5,7 @@ import { Button, Card, Checkbox, ErrorMessage, TextField } from '@acme/ui';
 import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
 import { H1, H2, H3, P, Section, Text, View } from '@acme/ui/tw';
 import {
-  isScheduledPickupMode, menuChoice, pickupDelays, pickupTimeLabel, readRestaurantContext, restaurantContext, RESTAURANT_MODES, toggleModifier,
+  isScheduledPickupMode, menuChoice, minorToAmount, pickupDelays, pickupTimeLabel, readRestaurantContext, restaurantContext, RESTAURANT_MODES, toggleModifier,
   type MenuItem, type RestaurantContext, type RestaurantLocation, type RestaurantMenu as Menu,
 } from '@acme/commerce/storefront/restaurant';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
@@ -182,12 +182,15 @@ function MenuCard({ item, product, context, currency }: { item: MenuItem; produc
             return (
               <View key={group.id} role="group" aria-label={`${product.title}: ${group.name}`} className="gap-1">
                 <Text className="font-semibold text-text">{group.name} · {range}</Text>
-                {group.modifiers.map(({ id, name, price_minor, available }) => (
-                  <Checkbox key={id} checked={selected.includes(id)}
-                    disabled={!available || (!selected.includes(id) && group.max_select !== 1 && selectedInGroup >= group.max_select)}
-                    label={`${name}${price_minor ? ` (${price_minor > 0 ? '+' : ''}${amountText(price_minor / 100, currency)})` : ''}${available ? '' : ' (unavailable)'}`}
-                    onChange={() => setSelected((current) => toggleModifier(item, current, id))} />
-                ))}
+                {group.modifiers.map(({ id, name, price_minor, available }) => {
+                  const price = price_minor ? amountText(minorToAmount(price_minor, currency), currency) : '';
+                  return (
+                    <Checkbox key={id} checked={selected.includes(id)}
+                      disabled={!available || (!selected.includes(id) && group.max_select !== 1 && selectedInGroup >= group.max_select)}
+                      label={`${name}${price ? ` (${price_minor > 0 ? '+' : ''}${price})` : ''}${available ? '' : ' (unavailable)'}`}
+                      onChange={() => setSelected((current) => toggleModifier(item, current, id))} />
+                  );
+                })}
               </View>
             );
           })}

@@ -2,6 +2,7 @@ import { MedusaService } from "@medusajs/framework/utils"
 
 import type { FulfillmentMode, GroupRule, ModifierRule } from "./menu"
 import type { TicketStatus } from "./kitchen-state"
+import { KitchenStockHold } from "./models/kitchen-stock-hold"
 import { KitchenTicket } from "./models/kitchen-ticket"
 import { KitchenTicketEvent } from "./models/kitchen-ticket-event"
 import { KitchenTicketItem } from "./models/kitchen-ticket-item"
@@ -77,6 +78,7 @@ class RestaurantModuleService extends MedusaService({
   KitchenTicket,
   KitchenTicketItem,
   KitchenTicketEvent,
+  KitchenStockHold,
 }) {
   /** Menu configuration for these products: which are menu items, their groups and choices. */
   async menuRules(productIds: string[]): Promise<MenuRules> {
