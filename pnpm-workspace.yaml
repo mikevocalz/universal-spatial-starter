@@ -481,6 +481,8 @@ patchedDependencies:
   # ExpoModulesMacros scan-modules timeout: 5000 ms hardcoded at build/platforms/apple/moduleScanner.js:140
   # (src/platforms/apple/moduleScanner.ts:153); EXPO_MODULES_SCAN_TIMEOUT_MS overrides the patched 30000 default.
   expo-modules-autolinking@58.1.0: patches/expo-modules-autolinking@58.1.0.patch
+  # Keep the Swift bridge independent of a separately built stdint module.
+  nitro-canvas-in-Vision: patches/nitro-canvas-in-Vision.patch
   react-native-fast-tflite@3.0.1-nitro-v1.0: patches/react-native-fast-tflite@3.0.1-nitro-v1.0.patch
   react-native-graph@1.4.0: patches/react-native-graph@1.4.0.patch
   react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101: patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch
