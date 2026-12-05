@@ -14,7 +14,10 @@ export function expectedCatalog(seed = JSON.parse(readFileSync(seedFile, 'utf8')
       const sku = product.slug + '-' + material;
       if (expected.has(sku)) throw Error('Duplicate seed SKU: ' + sku);
       const packshot = 'products/' + product.slug + '-packshot.jpg';
-      const sourceFile = material === product.materialOptions[0] && product.gallery?.includes(packshot) ? 'media/' + packshot : undefined;
+      // The seed gallery lists two unavailable packshots. Only their visually verified original lifestyle photographs may be used for the default finish.
+      const lifestyleOnly = ['arbor-extending-table', 'atlas-task-chair'].includes(product.slug);
+      const sourcePhoto = lifestyleOnly ? 'products/' + product.slug + '-lifestyle.jpg' : packshot;
+      const sourceFile = material === product.materialOptions[0] && product.gallery?.includes(sourcePhoto) ? 'media/' + sourcePhoto : undefined;
       expected.set(sku, { sku, handle: product.slug, material, kind: 'product', title: product.title, priceCents: product.priceFromUSDCents, sourceFile });
       materials.add(material);
     }
@@ -33,7 +36,7 @@ export function validateManifest(manifest, expected = expectedCatalog()) {
     if (!entry || seen.has(row.sku) || entry.handle !== row.handle || entry.kind !== row.kind || entry.material !== row.material) throw Error('Invalid or repeated catalog SKU.');
     const file = (entry.kind === 'swatch' ? 'swatches/' : 'products/' + entry.handle + '/') + entry.material + '.jpg';
     if (row.file !== file || !/^[a-f0-9]{64}$/.test(row.sha256) || !['generated-preview','source-preview'].includes(row.review) || !Number.isInteger(row.width) || !Number.isInteger(row.height) || row.width < 512 || row.height < 512) throw Error('Invalid asset descriptor: ' + row.sku);
-    if (row.review === 'source-preview' && (!entry.sourceFile || row.sourceFile !== entry.sourceFile || entry.kind !== 'product')) throw Error('Invalid source packshot mapping: ' + row.sku);
+    if (row.review === 'source-preview' && (!entry.sourceFile || row.sourceFile !== entry.sourceFile || entry.kind !== 'product')) throw Error('Invalid source photograph mapping: ' + row.sku);
     if (row.review === 'generated-preview' && row.sourceFile !== undefined) throw Error('Generated preview cannot claim an original packshot.');
     seen.add(row.sku);
     return { ...entry, file, sha256: row.sha256, width: row.width, height: row.height, review: row.review };
@@ -47,7 +50,7 @@ export function readPack(manifestPath) {
     if (!path.startsWith(root + sep)) throw Error('Asset escapes media pack.');
     const bytes = readFileSync(path);
     if (bytes.length > 15 * 1024 * 1024 || bytes.length < 4 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 || sha(bytes) !== entry.sha256) throw Error('Invalid image bytes: ' + entry.sku);
-    if (entry.review === 'source-preview' && sha(readFileSync(resolve(dirname(seedFile), entry.sourceFile))) !== entry.sha256) throw Error('Source packshot bytes differ: ' + entry.sku);
+    if (entry.review === 'source-preview' && sha(readFileSync(resolve(dirname(seedFile), entry.sourceFile))) !== entry.sha256) throw Error('Source photograph bytes differ: ' + entry.sku);
     return { ...entry, bytes };
   });
   const provided = new Set(assets.map(row => row.sku));

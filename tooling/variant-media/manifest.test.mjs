@@ -36,3 +36,13 @@ test('only the documented default material can reuse its own original catalog pa
   assert.throws(()=>validateManifest(doc([{...source,sku:'form-lounge-chair-espresso-leather',material:'espresso-leather',file:'products/form-lounge-chair/espresso-leather.jpg'}]),expected));
   assert.throws(()=>validateManifest(doc([{...source,review:'generated-preview'}]),expected));
 });
+
+test('only explicitly verified lifestyle originals can represent their default finish', () => {
+  for (const [handle,material,alternate] of [['arbor-extending-table','walnut','natural-oak'],['atlas-task-chair','cognac-leather','espresso-leather']]) {
+    const source = {kind:'product',handle,material,sku:handle+'-'+material,file:'products/'+handle+'/'+material+'.jpg',sha256:'a'.repeat(64),width:1024,height:1024,review:'source-preview',sourceFile:'media/products/'+handle+'-lifestyle.jpg'};
+    assert.equal(validateManifest(doc([source]),expected)[0].sourceFile,source.sourceFile);
+    assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/'+handle+'-packshot.jpg'}]),expected));
+    assert.throws(()=>validateManifest(doc([{...source,material:alternate,sku:handle+'-'+alternate,file:'products/'+handle+'/'+alternate+'.jpg'}]),expected));
+    assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/form-lounge-chair-lifestyle.jpg'}]),expected));
+  }
+});

@@ -834,6 +834,30 @@
       "width": 512,
       "height": 512,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "arbor-extending-table",
+      "material": "walnut",
+      "sku": "arbor-extending-table-walnut",
+      "file": "products/arbor-extending-table/walnut.jpg",
+      "sha256": "228f454b028bc0c20f564f42e1bfb1b2105590398d1f6d3541eb6d27b78d205c",
+      "height": 1024,
+      "width": 1536,
+      "review": "source-preview",
+      "sourceFile": "media/products/arbor-extending-table-lifestyle.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "atlas-task-chair",
+      "material": "cognac-leather",
+      "sku": "atlas-task-chair-cognac-leather",
+      "file": "products/atlas-task-chair/cognac-leather.jpg",
+      "sha256": "e60d7553d613a6c890b20ff304b5cec86c3ce4f2416d58bcb5841e3238e7200c",
+      "height": 1280,
+      "width": 1024,
+      "review": "source-preview",
+      "sourceFile": "media/products/atlas-task-chair-lifestyle.jpg"
     }
   ]
 }

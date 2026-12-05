@@ -2,7 +2,7 @@
   "version": 1,
   "totalFurniture": 119,
   "generatedFurniture": 21,
-  "missingFurniture": 57,
+  "missingFurniture": 55,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -480,7 +480,7 @@
       "material": "walnut",
       "sku": "arbor-extending-table-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/arbor-extending-table-lifestyle.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "arbor-extending-table",
@@ -648,7 +648,7 @@
       "material": "cognac-leather",
       "sku": "atlas-task-chair-cognac-leather",
       "sourcePhoto": "packages/assets/seed/media/products/atlas-task-chair-lifestyle.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "atlas-task-chair",
@@ -840,5 +840,5 @@
       "state": "source-preview"
     }
   ],
-  "sourceFurniture": 41
+  "sourceFurniture": 43
 }
