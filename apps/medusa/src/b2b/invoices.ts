@@ -18,17 +18,17 @@ type OrderMoney = {
   payment_collections?: ({ captured_amount?: Amount | null; refunded_amount?: Amount | null } | null)[] | null
 }
 
-async function orderMoney(container: MedusaContainer, orderId: string): Promise<OrderMoney | null> {
+async function ordersMoney(container: MedusaContainer, orderIds: string[]): Promise<Map<string, OrderMoney>> {
+  if (orderIds.length === 0) return new Map()
   const { data } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({
     entity: "order",
     fields: ["id", "total", "payment_collections.captured_amount", "payment_collections.refunded_amount"],
-    filters: { id: orderId },
+    filters: { id: orderIds },
   })
-  const [order] = data as OrderMoney[]
-  return order ?? null
+  return new Map((data as OrderMoney[]).map((order) => [order.id, order]))
 }
 
-function asInvoice(row: { id: string; number: string; account_id: string; quote_id: string; order_id: string; currency_code: string; amount: Amount; payment_terms: Invoice["payment_terms"]; po_number: string | null; issued_at: Date | string; due_at: Date | string }): Invoice {
+export function asInvoice(row: { id: string; number: string; account_id: string; quote_id: string; order_id: string; currency_code: string; amount: Amount; payment_terms: Invoice["payment_terms"]; po_number: string | null; issued_at: Date | string; due_at: Date | string }): Invoice {
   return { ...row, amount: fromMinor(toMinor(row.amount)) }
 }
 
@@ -46,7 +46,7 @@ export async function issueInvoice(container: MedusaContainer, quote: Quote, ord
     async () => {
       const [again] = await invoicesFor(container, { quote_id: quote.id })
       if (again) return again
-      const order = await orderMoney(container, orderId)
+      const order = (await ordersMoney(container, [orderId])).get(orderId)
       if (!order) throw new MedusaError(MedusaError.Types.NOT_FOUND, "The quote's order is gone.")
       const [, count] = await b2b(container).listAndCountB2BInvoices({}, { select: ["id"], withDeleted: true })
       const issuedAt = new Date()
@@ -79,9 +79,10 @@ export type InvoiceReconciliation = {
 
 /** Where each invoice stands against its order's payments, and how it disagrees with the order. */
 export async function reconcileInvoices(container: MedusaContainer, invoices: Invoice[], now = new Date()): Promise<InvoiceReconciliation[]> {
+  const orders = await ordersMoney(container, [...new Set(invoices.map((invoice) => invoice.order_id))])
   const out: InvoiceReconciliation[] = []
   for (const invoice of invoices) {
-    const order = await orderMoney(container, invoice.order_id)
+    const order = orders.get(invoice.order_id)
     const discrepancies: string[] = []
     const sum = (key: "captured_amount" | "refunded_amount") =>
       (order?.payment_collections ?? []).reduce((total, pc) => total + toMinor(pc?.[key] ?? 0), 0)

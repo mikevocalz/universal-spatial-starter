@@ -48,7 +48,7 @@ Not run: any storefront, native app, browser or device check; any live provider.
 
 ## Not in this PR
 
-1. Dedicated Medusa Admin screens for business account management, invoices, vendors and the ledger, and a vendor portal. Wholesale quote history is in the read-only register below; issue and withdrawal stay on the existing draft-order widget.
+1. Dedicated Medusa Admin screens for business account management, vendors and the ledger, and a vendor portal. The read-only wholesale invoice register does not send, edit or collect invoices. Wholesale quote history is in the read-only register below; issue and withdrawal stay on the existing draft-order widget.
 2. Pointing the Payload inbox quote builder (`packages/payload/src/inbox/quotes.ts`) at `/admin/b2b/quotes`.
 3. Tax-exempt accounts: they need exemption certificates handled by the tax provider (Stripe Tax), which is an account-side setup this PR cannot verify.
 4. Industry-module gating (#123) of these routes.
@@ -74,3 +74,12 @@ The Medusa Admin sidebar's **Wholesale quotes** page lists 25 quote summaries pe
 `GET /admin/b2b/quote-register` requires a Medusa staff session, validates filters and page offsets, applies a deterministic order, and sends `Cache-Control: no-store`. It exposes only the fields in the table, not customer or creator IDs, PO values, full quote lines or hidden financial metadata. It neither calls providers nor touches payouts. Hosted dashboard mounting is a separate verification gate.
 
 Verification: the full mounted B2B HTTP suite passed 10/10 on disposable PostgreSQL 16.16, including anonymous/customer denial, invalid filter refusal, non-overlapping pages, state/account filters, and private-field exclusion. A local Chromium fixture rendered the actual dashboard page and shared components with synthetic transport, covering error/retry, status filter and pagination, draft/order links, response races, and empty state.
+
+
+## Staff: wholesale invoice register
+
+The Medusa Admin sidebar's **Wholesale invoices** page reads invoice amount, net paid and current balance from the existing order/payment reconciliation. It uses the shared semantic table, 25-row pages, and canonical Medusa order links to investigate discrepancies. Paid, overdue and open remain derived from the stored order. When the original order is unavailable, the register shows **Needs review**, hides the order link and does not guess a paid amount or balance.
+
+The staff-only no-store route returns invoice summaries, not PO numbers, customer IDs, individual payment records or raw discrepancy details. Reconciliation batches its existing order-and-payment graph reads rather than reading orders sequentially. No invoice email, payment collection, refund, transfer, migration or provider action is added.
+
+Verification: mounted Medusa's full B2B suite on disposable PostgreSQL 16.16 passed 10/10, including staff-only access, no-store and reduced projection, paid and changed-order variance, stable 25-row paging, and unavailable-order handling. Local Chromium exercised the actual shared page with synthetic transport and validated retry, order navigation, amounts, pagination and omission of missing-order payment information. Medusa backend, admin and storefront typechecks passed. Hosted dashboard mounting is not yet claimed.

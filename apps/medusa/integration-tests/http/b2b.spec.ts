@@ -402,11 +402,44 @@ medusaIntegrationTestRunner({
         await api.post(`/admin/payment-collections/${collectionId}/mark-as-paid`, { order_id: draft.id }, admin)
         ;[standing] = (await api.get(`/admin/b2b/invoices?account_id=${acct.id}`, admin)).data.invoices
         expect(standing).toMatchObject({ status: "paid", paid: order.total, balance: 0, discrepancies: [] })
+        const register = "/admin/b2b/invoice-register"
+        expect((await refused(api.get(register, store))).status).toBe(401)
+        expect((await refused(api.get(register, buyer.headers))).status).toBe(401)
+        for (const query of ["offset=-1", "offset=1", "offset=10000", "offset=0&offset=25", "account_id=%25"]) {
+          expect((await refused(api.get(`${register}?${query}`, admin))).status).toBe(400)
+        }
+        const registered = await rawApi.get(`${register}?account_id=${acct.id}`, admin)
+        expect(registered.headers["cache-control"]).toBe("no-store")
+        expect(registered.data).toEqual({ count: 1, offset: 0, limit: 25, invoices: [{
+          id: accepted.invoice.id, number: "INV-000001", account_name: "Hotel Moderne", order_id: draft.id,
+          currency_code: "usd", amount: order.total, paid: order.total, balance: 0, status: "paid",
+          due_at: expect.any(String), discrepancy_count: 0,
+        }] })
 
         // An invoice that no longer matches its order is reported.
         await b2b(container).updateB2BInvoices({ id: accepted.invoice.id, amount: order.total + 1 })
         ;[standing] = (await api.get(`/admin/b2b/invoices?account_id=${acct.id}`, admin)).data.invoices
         expect(standing.discrepancies).toEqual([expect.stringMatching(/its order totals/)])
+        const [different] = (await api.get(register, admin)).data.invoices
+        expect(different).toMatchObject({ status: "overdue", paid: order.total, balance: 1, discrepancy_count: 1 })
+
+        // Historical rows whose original orders no longer exist cannot report
+        // a guessed unpaid amount or an order link. They page alongside real orders.
+        await b2b(container).createB2BInvoices(Array.from({ length: 25 }, (_, n) => ({
+          number: `INV-FIXTURE-${n}`, account_id: acct.id, quote_id: `quote_fixture_${n}`, order_id: `order_fixture_${n}`,
+          currency_code: "usd", amount: 55, payment_terms: "net_30" as const, po_number: "PRIVATE-REF",
+          issued_at: new Date("2020-01-01"), due_at: new Date("2020-01-31"),
+        })))
+        const page = (await api.get(register, admin)).data
+        expect(page).toMatchObject({ count: 26, offset: 0, limit: 25 })
+        expect(page.invoices).toHaveLength(25)
+        expect(page.invoices[0]).toMatchObject({ id: accepted.invoice.id, order_id: draft.id, discrepancy_count: 1 })
+        const next = (await api.get(`${register}?offset=25`, admin)).data
+        expect(next.invoices).toEqual([{
+          id: expect.any(String), number: expect.stringMatching(/^INV-FIXTURE-/), account_name: "Hotel Moderne",
+          order_id: null, currency_code: "usd", amount: 55, paid: null, balance: null, status: "unavailable",
+          due_at: expect.any(String), discrepancy_count: 1,
+        }])
       })
 
       it("refuses an acceptance that would not be at the agreed terms", async () => {
