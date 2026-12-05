@@ -9,7 +9,8 @@ import { ActionButton, AuthSection, LiveStatus } from './parts';
 type Invoice = BusinessInvoice & { paid: number; balance: number; status: string };
 type Load =
   | { kind: 'loading' | 'unavailable' | 'hidden' }
-  | { kind: 'ready'; purchases: BusinessPurchases; invoices: Invoice[] | null };
+  // `readAt` dates the read, so a quote's expiry is judged against it, not re-read each render.
+  | { kind: 'ready'; purchases: BusinessPurchases; invoices: Invoice[] | null; readAt: number };
 type State = { load: Load; version: number; selected: string | null; accepted: string | null };
 
 const terms: Record<BusinessPaymentTerms, string> = {
@@ -46,7 +47,7 @@ export function BusinessPurchasesSection() {
         store.setState({ load: { kind: 'hidden' } });
       } else {
         const invoices = await session.businessInvoices();
-        if (active) store.setState({ load: { kind: 'ready', purchases: result.data, invoices: invoices.ok ? invoices.data.invoices : null } });
+        if (active) store.setState({ load: { kind: 'ready', purchases: result.data, invoices: invoices.ok ? invoices.data.invoices : null, readAt: Date.now() } });
       }
     }
     void read().catch(() => {
@@ -82,7 +83,7 @@ export function BusinessPurchasesSection() {
         {quotes.length === 0 ? <P className="my-0 font-sans text-sm text-text-muted">No quotes yet.</P> : null}
         {quotes.map((quote) => {
           const open = selected === quote.id;
-          const expired = Date.parse(quote.expires_at) <= Date.now();
+          const expired = Date.parse(quote.expires_at) <= load.readAt;
           return (
             <View key={quote.id} className="gap-2 border-b border-border pb-3">
               <Text className="font-sans text-base font-semibold text-text">
