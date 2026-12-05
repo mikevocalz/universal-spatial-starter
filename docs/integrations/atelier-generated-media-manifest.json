@@ -705,6 +705,50 @@
       "width": 768,
       "height": 512,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "quarry-side-table",
+      "material": "walnut",
+      "sku": "quarry-side-table-walnut",
+      "file": "products/quarry-side-table/walnut.jpg",
+      "sha256": "860972088defb34a99d267b632db387a49b7e7a7cc11802e7021b84bbbbd7a4c",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "dune-sofa",
+      "material": "ivory-boucle",
+      "sku": "dune-sofa-ivory-boucle",
+      "file": "products/dune-sofa/ivory-boucle.jpg",
+      "sha256": "4043796003b11221de1c44aa819df8ffd683740cacb124371be6a944b6223982",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "dune-sofa",
+      "material": "sage-wool",
+      "sku": "dune-sofa-sage-wool",
+      "file": "products/dune-sofa/sage-wool.jpg",
+      "sha256": "eac2f00e700b58306cf3a7af32de214ebbe4930f6b34ca6969ceeb2d02f56d53",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "dune-sofa",
+      "material": "charcoal-felt",
+      "sku": "dune-sofa-charcoal-felt",
+      "file": "products/dune-sofa/charcoal-felt.jpg",
+      "sha256": "58de7bf62c1358b2dbc3ee9cbe7af3e3414bb76406dee72c9b79d93e979d2e59",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
     }
   ]
 }

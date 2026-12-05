@@ -77,3 +77,7 @@ Four distinct 627 × 627 generated JPEG previews cover Grove walnut, Sill walnut
 ### Bedroom variant batch
 
 Six review-gated previews cover Weft walnut, Sable natural oak, Bower ivory bouclé and sage wool, Fathom natural oak, and Cairn natural oak. Native 627 × 418 panels were proportionally resampled to 768 × 512 to meet the validator minimum. Cairn natural oak proposes an oak drawer with retained travertine slabs; the walnut finish remains missing pending clarification. No provider upload is claimed.
+
+### Corrected Quarry and Dune previews
+
+Four additional native-resolution 627 × 627 JPEG previews are committed: Quarry walnut, and Dune ivory bouclé, sage wool, and charcoal felt. The corrected renders preserve the recessed and downward-tapered drum form and the Dune two-back-cushion, single bench cushion, separate upholstered front rail and oak plinth design. Cove and Harbor attempts remain excluded for construction mismatches. Coverage at this commit: 111/129; 18 remaining. These remain generated previews, not publication-approved images.

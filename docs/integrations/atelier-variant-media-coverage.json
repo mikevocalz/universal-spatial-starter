@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 54,
-  "missingFurniture": 22,
+  "generatedFurniture": 58,
+  "missingFurniture": 18,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -172,7 +172,7 @@
       "material": "walnut",
       "sku": "quarry-side-table-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/quarry-side-table-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "dune-sofa",
@@ -186,21 +186,21 @@
       "material": "ivory-boucle",
       "sku": "dune-sofa-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "dune-sofa",
       "material": "sage-wool",
       "sku": "dune-sofa-sage-wool",
       "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "dune-sofa",
       "material": "charcoal-felt",
       "sku": "dune-sofa-charcoal-felt",
       "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "cove-loveseat",
