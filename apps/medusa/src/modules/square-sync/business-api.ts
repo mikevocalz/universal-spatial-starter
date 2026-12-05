@@ -183,6 +183,38 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
         location_id: locationId, appointment_segments: segments(row.appointment_segments),
       })) }
     },
+    async readBookingCalendarSnapshot(merchantId: string, input: AppointmentCancellation) {
+      // This reader is internal to the gated preview. Never accept path or origin from callers.
+      if (![merchantId, input.bookingId, input.locationId].every((id) => /^[A-Za-z0-9_-]{1,192}$/.test(id)) ||
+          !Number.isInteger(input.version) || input.version < 0 || input.version > 2_147_483_647) {
+        throw new SquareApiError(400, "INVALID_BOOKING_SNAPSHOT")
+      }
+      const body = await call(merchantId, BUSINESS_SCOPES.appointments, "/v2/bookings/" + encodeURIComponent(input.bookingId))
+      const current = cancellationView(body, input)
+      const row = body.booking as JsonRecord
+      // Square documents no merchant_id field on Booking; the scoped token is authoritative.
+      // If the transport supplies an explicit merchant, it must agree as well.
+      if ((body.merchant_id !== undefined && body.merchant_id !== merchantId) ||
+          (row.merchant_id !== undefined && row.merchant_id !== merchantId)) {
+        throw new SquareApiError(404, "BOOKING_NOT_FOUND")
+      }
+      if (current.version < input.version) throw new SquareApiError(409, "BOOKING_READBACK_STALE")
+      const statuses = ["PENDING", "ACCEPTED", "CANCELLED_BY_CUSTOMER", "CANCELLED_BY_SELLER", "DECLINED", "NO_SHOW"] as const
+      const status = statuses.find((entry) => entry === current.status)
+      if (!status || typeof row.customer_id !== "string" || !/^[A-Za-z0-9_-]{1,192}$/.test(row.customer_id)) {
+        throw new SquareApiError(502, "INVALID_BOOKING_SNAPSHOT")
+      }
+      const snapshot = { bookingId: input.bookingId, version: current.version, status, providerCustomerId: row.customer_id }
+      if (!isActiveAppointment(status)) return snapshot
+      const [segment] = Array.isArray(row.appointment_segments) && row.appointment_segments.length === 1 ? row.appointment_segments : []
+      if (!object(segment) || typeof segment.duration_minutes !== "number" || !Number.isInteger(segment.duration_minutes) ||
+          segment.duration_minutes < 1 || segment.duration_minutes > 1_440 ||
+          typeof row.start_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(row.start_at)) {
+        throw new SquareApiError(502, "INVALID_BOOKING_SCHEDULE")
+      }
+      appointmentStart(row.start_at)
+      return { ...snapshot, startAt: row.start_at, segments: [{ durationMinutes: segment.duration_minutes }] }
+    },
     async cancelAppointment(merchantId: string, input: AppointmentCancellation) {
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(input.bookingId)
         || !Number.isInteger(input.version) || input.version < 0 || input.version > 2_147_483_647) {
