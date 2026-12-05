@@ -27,14 +27,18 @@ type Transport = {
 
 /** The fixed path is bound to the same Payload origin as the admin overview. */
 export async function fetchAdminCustomers(
-  transport: Transport, principal: string, page: number, signal: AbortSignal, request = fetch,
+  transport: Transport, principal: string, page: number, signal: AbortSignal, request = fetch, term = '',
 ): Promise<CustomersResult> {
   try {
     const headers = await transport.headers?.();
     if (signal.aborted) return { kind: 'error' };
-    const response = await request(new URL(`/payload-api/admin-workspace/customers?page=${page}`, transport.baseUrl).toString(), {
-      headers, credentials: transport.credentials,
-      method: 'GET', redirect: 'error', cache: 'no-store', signal,
+    const path = '/payload-api/admin-workspace/customers';
+    const response = await request(new URL(term ? `${path}/search` : `${path}?page=${page}`, transport.baseUrl).toString(), {
+      ...(term ? {
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        method: 'POST', body: JSON.stringify({ page, term }),
+      } : { method: 'GET', headers }),
+      credentials: transport.credentials, redirect: 'error', cache: 'no-store', signal,
     });
     if (response.status === 401 || response.status === 403) return { kind: 'denied' };
     const data = response.ok ? parseCustomersPage(await response.json(), principal, page) : null;

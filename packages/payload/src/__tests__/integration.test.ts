@@ -216,6 +216,7 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
   it('protects the admin workspace for cookie and bearer sessions and revokes a live session after demotion', async () => {
     const path = '/payload-api/admin-workspace/overview';
     const directoryPath = '/payload-api/admin-workspace/customers';
+    const searchPath = `${directoryPath}/search`;
     assert.equal((await call(path)).status, 401);
     assert.equal((await call(directoryPath)).status, 401);
     const email = 'workspace-fixture@example.com';
@@ -230,9 +231,11 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
     assert.equal((await call(path, { jar })).status, 403);
     assert.equal((await call(directoryPath, { jar })).status, 403);
     await setRole('admin');
-    const customerEmail = 'directory-fixture@example.com';
+    const customerEmail = 'directory_fixture@example.com';
     const { response: createdCustomer } = await signUp(customerEmail);
     assert.equal(createdCustomer.status, 200, await createdCustomer.clone().text());
+    const decoy = await signUp('directoryXfixture@example.com');
+    assert.equal(decoy.response.status, 200, await decoy.response.clone().text());
     const signIn = await call('/payload-api/auth/sign-in/email', {
       body: { email, password: 'correct horse battery' }, headers: { origin: 'spatialstarter://' },
     });
@@ -255,12 +258,25 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       assert.equal(listing.page, 1);
       assert.ok(listing.customers.some(row => row.email === customerEmail));
       assert.ok(listing.customers.every(row => row.email !== email && Object.keys(row).sort().join(',') === 'email,id,name'));
+      const search = await call(searchPath, { ...client, body: { page: 1, term: ' DIRECTORY_fixture ' } });
+      assert.equal(search.status, 200, await search.clone().text());
+      assert.match(search.headers.get('cache-control') ?? '', /no-store/);
+      const matches = await search.json() as typeof listing;
+      assert.equal(matches.principalId, String(me.user.id));
+      assert.deepEqual(matches.customers.map(row => row.email), [customerEmail]);
+      assert.equal((await call(searchPath, { ...client, body: { page: 10001, term: 'directory' } })).status, 400);
+      const names = await call(searchPath, { ...client, body: { page: 1, term: 'test customer' } });
+      assert.equal(names.status, 200, await names.clone().text());
+      assert.ok((await names.json() as typeof listing).customers.some(row => row.email === customerEmail));
+      assert.ok(!(await call(searchPath, { ...client, body: { page: 2, term: 'directory_fixture' } })
+        .then(r => r.json()) as typeof listing).customers.length);
     }
     await setRole('ops');
     assert.equal((await call(path, { jar })).status, 403);
     assert.equal((await call(path, { headers: native })).status, 403);
     assert.equal((await call(directoryPath, { jar })).status, 403);
     assert.equal((await call(directoryPath, { headers: native })).status, 403);
+    assert.equal((await call(searchPath, { headers: native, body: { page: 1, term: 'directory' } })).status, 403);
   });
 
   it('refuses a cookie-carrying auth call from an untrusted origin', async () => {

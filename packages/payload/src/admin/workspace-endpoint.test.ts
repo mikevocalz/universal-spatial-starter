@@ -115,3 +115,30 @@ test('customer reads deny invalid paging, non-admins and revoked sessions withou
     assert.equal(response.status, status);
   }
 });
+
+test('search validates bounds and escapes literal substring before the customer-only store read', async () => {
+  const f = fixture();
+  const store = { currentUser: f.store.currentUser, async findCustomers(page: number, term?: string) {
+    assert.equal(page, 3);
+    assert.equal(term, String.raw`Ann\_\%\\a`);
+    return { docs: [], hasNextPage: false };
+  } };
+  const response = await adminCustomers(admin, store, new URLSearchParams(), async () => ({ page: 3, term: '  Ann_%\\a  ' }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { principalId: '47', page: 3, customers: [], hasNextPage: false });
+  for (const body of [
+    null, { page: 2, term: 'a' }, { page: 2, term: 'a'.repeat(121) }, { page: 2, term: 'na\u0000me' },
+    { page: 0, term: 'name' }, { page: 10_001, term: 'name' }, { page: 1.2, term: 'name' },
+    { page: 1, term: { name: 'not a string' } },
+  ]) assert.equal((await adminCustomers(admin, {
+    currentUser: f.store.currentUser, async findCustomers() { assert.fail('Invalid input must not reach the store'); },
+  }, new URLSearchParams(), async () => body)).status, 400);
+});
+
+test('a revoked administrator cannot read or submit search input to the store', async () => {
+  const f = fixture({ ...admin, role: 'customer' });
+  const response = await adminCustomers(admin, {
+    currentUser: f.store.currentUser, async findCustomers() { assert.fail('revoked'); },
+  }, new URLSearchParams(), async () => assert.fail('Do not read search input from a revoked principal'));
+  assert.equal(response.status, 403);
+});

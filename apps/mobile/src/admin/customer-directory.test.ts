@@ -41,3 +41,15 @@ test('directory distinguishes access refusal and clears rather than reusing an u
     return { Authorization: 'Bearer stale-fixture' };
   } }, '7', 2, controller.signal, async () => assert.fail('Canceled request must not send')), { kind: 'error' });
 });
+
+test('directory search sends name/email only in a private body and retains the matching page', async () => {
+  const signal = new AbortController().signal;
+  const term = 'fixture@example.invalid';
+  const result = await fetchAdminCustomers({ baseUrl: 'https://store.example.invalid' }, '7', 2, signal, async (url, init) => {
+    assert.equal(url, 'https://store.example.invalid/payload-api/admin-workspace/customers/search');
+    assert.deepEqual(init, { method: 'POST', redirect: 'error', cache: 'no-store', signal,
+      credentials: undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: 2, term }) });
+    return Response.json(sample);
+  }, term);
+  assert.equal(result.kind, 'ready');
+});
