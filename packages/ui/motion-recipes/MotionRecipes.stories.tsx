@@ -1,7 +1,7 @@
 import { Link as DomLink } from '../html/elements.web';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { productImage, swatchImage, heroImage, type ImageAsset, type StarterProduct, type StarterSwatch } from '@acme/assets/images';
-import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
+import { productImage, swatchImage, heroImage, type ImageAsset, type StarterSwatch } from '@acme/assets/images';
+import { LEAD_PRODUCT_PREVIEWS } from '@acme/assets/seed/lead-product-preview';
 import { Collapsible } from '../Collapsible';
 import { Image } from '../Image';
 import { Text } from '../Text';
@@ -31,15 +31,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const LEADS: readonly StarterProduct[] = ['arc-sofa', 'form-lounge-chair', 'terra-dining-table'];
-const product = (slug: StarterProduct) => {
-  const row = SEED_PRODUCTS.find((p) => p.slug === slug);
-  if (!row) throw new Error(`${slug} is not in the seed catalog`);
-  return row;
-};
+type FeaturedProduct = keyof typeof LEAD_PRODUCT_PREVIEWS;
+const LEADS: readonly FeaturedProduct[] = ['arc-sofa', 'form-lounge-chair', 'terra-dining-table'];
+const product = (slug: FeaturedProduct) => LEAD_PRODUCT_PREVIEWS[slug];
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const price = (cents: number) => `From ${usd.format(cents / 100)}`;
-const photo = (slug: StarterProduct, view: 'packshot' | 'lifestyle') => productImage(slug, view);
+const photo = (slug: FeaturedProduct, view: 'packshot' | 'lifestyle') => productImage(slug, view);
 
 /** Storybook is a web bundle: image imports are URLs, never Metro asset ids. */
 function Photo({ asset, alt, sizes, className }: { asset: ImageAsset; alt: string; sizes: string; className: string }) {
@@ -47,12 +44,12 @@ function Photo({ asset, alt, sizes, className }: { asset: ImageAsset; alt: strin
   return <Image src={asset.src} alt={alt} framed={false} placeholder="blur" blurDataURL={asset.placeholder} sizes={sizes} unoptimized className={className} />;
 }
 
-function Packshot({ slug, sizes }: { slug: StarterProduct; sizes: string }) {
+function Packshot({ slug, sizes }: { slug: FeaturedProduct; sizes: string }) {
   return <Photo asset={photo(slug, 'packshot')} alt={product(slug).title} sizes={sizes} className="h-full w-full" />;
 }
 
 function SharedElementDemo() {
-  const store = useInstanceStore(() => ({ open: null as StarterProduct | null }));
+  const store = useInstanceStore(() => ({ open: null as FeaturedProduct | null }));
   const open = useStore(store, (s) => s.open);
   if (open) {
     const row = product(open);
@@ -100,7 +97,7 @@ function SharedElementDemo() {
 /** Press a card: its packshot flies to its place on the product page. */
 export const SharedElementCardToPage: Story = { render: () => <SharedElementDemo /> };
 
-const BENTO: readonly { slug: StarterProduct; span: string }[] = [
+const BENTO: readonly { slug: FeaturedProduct; span: string }[] = [
   { slug: 'arc-sofa', span: 'md:col-span-2 md:row-span-2' },
   { slug: 'form-lounge-chair', span: '' },
   { slug: 'terra-dining-table', span: '' },
