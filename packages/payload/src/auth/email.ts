@@ -12,30 +12,32 @@ export interface AuthMail {
   html?: string;
 }
 
-/** Sends one mail or rejects with the provider's reason. */
-export type SendAuthMail = (mail: AuthMail) => Promise<void>;
+type TransactionalMail = AuthMail | { to: string; subject: string; text?: never; html: string };
+
+/** Sends through the shared Resend account, or rejects without exposing message content. */
+export type SendTransactionalMail = (mail: TransactionalMail) => Promise<void>;
 
 /**
  * A sender, or `undefined` when Resend is not configured. `undefined` means
  * this environment cannot send mail, and every flow that depends on mail
  * stays switched off.
  */
-export function createAuthMailer(env: Pick<AuthEnv, 'resendApiKey' | 'emailFrom'>): SendAuthMail | undefined {
+export function createAuthMailer(env: Pick<AuthEnv, 'resendApiKey' | 'emailFrom'>): SendTransactionalMail | undefined {
   const { resendApiKey, emailFrom } = env;
   if (resendApiKey === undefined || emailFrom === undefined) return undefined;
 
   const resend = new Resend(resendApiKey);
 
   return async ({ to, subject, text, html }) => {
-    const { error } = await resend.emails.send({
-      from: emailFrom,
-      to,
-      subject,
-      text,
-      ...(html === undefined ? {} : { html }),
-    });
-    if (error) {
-      throw new Error(`Resend refused the "${subject}" mail: ${error.name}: ${error.message}`);
+    try {
+      const body = text === undefined && html !== undefined
+        ? { html }
+        : { text: text ?? '', ...(html === undefined ? {} : { html }) };
+      const result = await resend.emails.send({ from: emailFrom, to, subject, ...body });
+      if (result.data?.id) return;
+    } catch {
+      // SDK and network errors can contain message data. Don't propagate them.
     }
+    throw new Error('Resend could not send transactional email.');
   };
 }
