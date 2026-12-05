@@ -175,7 +175,9 @@ medusaIntegrationTestRunner({
         const body = JSON.stringify({ type: kind, data: { email_id: emailId, tags: { starter_delivery: deliveryId }, to: ["private@atelier.test"] } })
         const timestamp = String(Math.floor(Date.now() / 1000))
         const sig = createHmac("sha256", RESEND_SIGNING_BYTES).update(`${eventId}.${timestamp}.${body}`).digest("base64")
-        return api.post(RESEND_CALLBACK, tamper ? body + " " : body, { headers: {
+        // Send bytes so Axios does not trim the deliberately changed JSON string.
+        const rawBody = Buffer.from(tamper ? body + " " : body, "utf8")
+        return api.post(RESEND_CALLBACK, rawBody, { headers: {
           "content-type": "application/json", "svix-id": eventId, "svix-timestamp": timestamp, "svix-signature": `v1,${sig}`,
         } })
       }
