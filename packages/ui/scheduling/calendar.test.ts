@@ -16,3 +16,10 @@ test('keyboard move times parse only valid 24-hour values',()=>{
   assert.equal(parseWallTime('00:00'),0);assert.equal(parseWallTime('23:45'),1425);
   assert.equal(parseWallTime('24:00'),undefined);assert.equal(parseWallTime('9:00'),undefined);assert.equal(parseWallTime(''),undefined);
 });
+
+test('keyboard and pointer moves respect the host interval up to the last available slot', () => {
+  assert.equal(parseWallTime('09:07', 15), undefined);
+  assert.equal(parseWallTime('09:15', 15), 555);
+  assert.equal(parseWallTime('09:05', 5), 545);
+  assert.equal(dropMinute(99999, 1.05, 8, 15, 43), 1395);
+});

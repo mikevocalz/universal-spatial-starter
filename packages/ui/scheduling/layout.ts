@@ -31,9 +31,11 @@ export function wallTime(minutes:number):string{
 }
 
 /** Minutes past midnight for an `HH:MM` value, or undefined. */
-export function parseWallTime(value:string):number|undefined{
+export function parseWallTime(value:string, step = 1):number|undefined{
   const match=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
-  return match?Number(match[1])*60+Number(match[2]):undefined;
+  if (!match) return undefined;
+  const minute = Number(match[1]) * 60 + Number(match[2]);
+  return minute % step === 0 ? minute : undefined;
 }
 /**
  * The start minute for a drop `offset` pixels below the top of a lane that
@@ -43,5 +45,5 @@ export function parseWallTime(value:string):number|undefined{
 export function dropMinute(offset:number,scale:number,startHour:number,step:number,duration:number):number{
   const raw=startHour*60+offset/scale;
   const snapped=Math.round(raw/step)*step;
-  return Math.min(Math.max(0,snapped),Math.max(0,1440-duration));
+  return Math.min(Math.max(0,snapped),Math.max(0, Math.floor((1440-duration)/step)*step));
 }

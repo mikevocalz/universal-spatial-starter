@@ -80,9 +80,9 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
   }
 
   function submitDraft(entry: CalendarEntry) {
-    const minute = parseWallTime(drafts[entry.id] ?? wallTime(entry.startMinute));
+    const minute = parseWallTime(drafts[entry.id] ?? wallTime(entry.startMinute), moveStep);
     if (minute === undefined || minute + elapsedMinutes(entry) > 1440) {
-      setNotice({ tone: 'alert', text: 'Enter a start time for ' + entry.title + ' that ends on this day, as HH:MM.' });
+      setNotice({ tone: 'alert', text: 'Enter a start time for ' + entry.title + ' in ' + moveStep + '-minute intervals. The appointment must end on this day.' });
       return;
     }
     void move(entry, minute);
@@ -168,7 +168,7 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
                     {movable(entry) ? (
                       <View className="acme-schedule-move">
                         <Label htmlFor={field}>New start for {entry.title}, now {wallTime(entry.startMinute)}</Label>
-                        <Input id={field} type="time" step={moveStep * 60} className="acme-control" disabled={busy}
+                        <Input id={field} type="time" min="00:00" step={moveStep * 60} className="acme-control" disabled={busy}
                           value={drafts[entry.id] ?? wallTime(entry.startMinute)}
                           onChange={(event) => { const value = event.currentTarget.value; setDrafts((current) => ({ ...current, [entry.id]: value })); }}
                           onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); submitDraft(entry); } }} />
