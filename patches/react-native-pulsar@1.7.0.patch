@@ -44,21 +44,22 @@ index 0000000..a9197cd
 +    cxxLanguageStandard: .cxx20
 +)
 diff --git a/ios/Haptics.mm b/ios/Haptics.mm
-index f0b5be2..5b2e3ba 100644
+index f0b5be2..187ca80 100644
 --- a/ios/Haptics.mm
 +++ b/ios/Haptics.mm
-@@ -1,3 +1,10 @@
+@@ -1,3 +1,11 @@
 +#if defined(RN_PULSAR_SWIFTPM)
 +// The generated TurboModule header uses these types. With Clang C++ modules
 +// enabled for Pulsar's Swift interface, React's transitive imports don't make
 +// them visible in this translation unit.
 +#include <jsi/jsi.h>
 +#include <ReactCommon/SchedulerPriority.h>
++#include <ReactCommon/CallInvoker.h>
 +#endif
  #import "Haptics.h"
  #import <UIKit/UIKit.h>
  #if __has_include(<Pulsar/Pulsar-Swift.h>)
-@@ -9,6 +16,9 @@
+@@ -9,6 +17,9 @@
  // generated Swift header is not reachable via the framework-style <Pulsar/...> path,
  // only via the quote form on the target's own header search path.
  #import "Pulsar-Swift.h"
