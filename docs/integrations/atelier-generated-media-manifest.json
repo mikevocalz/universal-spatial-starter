@@ -749,6 +749,83 @@
       "width": 627,
       "height": 627,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "cove-loveseat",
+      "material": "ivory-boucle",
+      "sku": "cove-loveseat-ivory-boucle",
+      "file": "products/cove-loveseat/ivory-boucle.jpg",
+      "sha256": "7eb5a03ab675242e260b920eda348398612890b9ef28d73e61d0c398f0557e94",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "cove-loveseat",
+      "material": "terracotta-velvet",
+      "sku": "cove-loveseat-terracotta-velvet",
+      "file": "products/cove-loveseat/terracotta-velvet.jpg",
+      "sha256": "bfc67c82f8f1170b6397a9e41b8bf7e05c582374cdfbdccef599f9ec4bb0e725",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "harbor-sectional",
+      "material": "oatmeal-linen",
+      "sku": "harbor-sectional-oatmeal-linen",
+      "file": "products/harbor-sectional/oatmeal-linen.jpg",
+      "sha256": "b06a7db0a2c5bb4fdc627f0125b4a7dc5c33eca7df27ce87de447b6b2e8b86df",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "harbor-sectional",
+      "material": "ivory-boucle",
+      "sku": "harbor-sectional-ivory-boucle",
+      "file": "products/harbor-sectional/ivory-boucle.jpg",
+      "sha256": "e9abbf3b882355e20d59f059bf4332638e47a9a89adcdaa724b13927251526aa",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "hearth-bed",
+      "material": "natural-oak",
+      "sku": "hearth-bed-natural-oak",
+      "file": "products/hearth-bed/natural-oak.jpg",
+      "sha256": "f8ce42cfbfcdc742d33385d5a91fea8c218439ca791d56361c2ff2304afd8922",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "lune-upholstered-bed",
+      "material": "oatmeal-linen",
+      "sku": "lune-upholstered-bed-oatmeal-linen",
+      "file": "products/lune-upholstered-bed/oatmeal-linen.jpg",
+      "sha256": "6487ab73f80f5f0449a09a2403da396b387b6aa8c858ea4f4ca8b6ac2b0e4cb8",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "lune-upholstered-bed",
+      "material": "sage-wool",
+      "sku": "lune-upholstered-bed-sage-wool",
+      "file": "products/lune-upholstered-bed/sage-wool.jpg",
+      "sha256": "daba3f697146659dd55fb0c911f0089920890be8174d906b367181a7c396944d",
+      "width": 683,
+      "height": 512,
+      "review": "generated-preview"
     }
   ]
 }

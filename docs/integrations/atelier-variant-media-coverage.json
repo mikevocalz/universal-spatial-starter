@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 58,
-  "missingFurniture": 18,
+  "generatedFurniture": 65,
+  "missingFurniture": 11,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -214,14 +214,14 @@
       "material": "ivory-boucle",
       "sku": "cove-loveseat-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/cove-loveseat-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "cove-loveseat",
       "material": "terracotta-velvet",
       "sku": "cove-loveseat-terracotta-velvet",
       "sourcePhoto": "packages/assets/seed/media/products/cove-loveseat-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "harbor-sectional",
@@ -235,14 +235,14 @@
       "material": "oatmeal-linen",
       "sku": "harbor-sectional-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/harbor-sectional-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "harbor-sectional",
       "material": "ivory-boucle",
       "sku": "harbor-sectional-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/harbor-sectional-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "ridge-armchair",
@@ -501,7 +501,7 @@
       "material": "natural-oak",
       "sku": "hearth-bed-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/hearth-bed-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "lune-upholstered-bed",
@@ -515,14 +515,14 @@
       "material": "oatmeal-linen",
       "sku": "lune-upholstered-bed-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/lune-upholstered-bed-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "lune-upholstered-bed",
       "material": "sage-wool",
       "sku": "lune-upholstered-bed-sage-wool",
       "sourcePhoto": "packages/assets/seed/media/products/lune-upholstered-bed-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "cairn-nightstand",
