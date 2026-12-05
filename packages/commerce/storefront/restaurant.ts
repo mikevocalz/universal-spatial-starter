@@ -29,6 +29,21 @@ export type MenuItem = {
 };
 export type RestaurantMenu = { location: RestaurantLocation; currency_code: string; items: MenuItem[] };
 export type RestaurantContext = { location_id: string; fulfillment_mode: Mode; handoff_detail?: string; scheduled_for?: string };
+export type GroceryConsent = {
+  line_id: string;
+  original_variant_id: string;
+  substitute_variant_id: string | null;
+  location_id: string;
+  currency_code: string;
+  quantity: number;
+  max_unit_minor: number;
+  version: number;
+};
+export type GroceryConsentChange = {
+  line_id: string;
+  expected_version: number;
+  request_id: string;
+} & ({ allow_substitution: true; substitute_variant_id: string } | { allow_substitution: false });
 export type MenuChoice = { variant_id: string; quantity: number; modifiers: string[]; note?: string };
 
 /**

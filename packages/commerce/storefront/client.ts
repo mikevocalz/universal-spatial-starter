@@ -6,7 +6,7 @@
 import { Client } from '@medusajs/js-sdk/dist/esm/client.js';
 import { Store } from '@medusajs/js-sdk/dist/esm/store/index.js';
 import { CommerceError, toCommerceError } from './errors.ts';
-import type { MenuChoice, RestaurantContext, RestaurantLocation, RestaurantMenu } from './restaurant.ts';
+import type { GroceryConsent, GroceryConsentChange, MenuChoice, RestaurantContext, RestaurantLocation, RestaurantMenu } from './restaurant.ts';
 import type {
   CompleteResult,
   DeliverySlots,
@@ -218,6 +218,18 @@ export function createCommerceClient(config: CommerceConfig) {
         `/store/carts/${encodeURIComponent(cartId)}/menu-items`,
         { method: 'POST', body: choice, headers: await headers() },
       )).cart);
+    },
+    async groceryConsent(cartId: string, lineId: string): Promise<GroceryConsent | null> {
+      return call(async () => (await sdk.client.fetch<{ consent: GroceryConsent | null }>(
+        `/store/carts/${encodeURIComponent(cartId)}/grocery-substitution-consent`,
+        { query: { line_id: lineId }, headers: await headers(), cache: 'no-store' },
+      )).consent);
+    },
+    async setGroceryConsent(cartId: string, change: GroceryConsentChange): Promise<GroceryConsent> {
+      return call(async () => (await sdk.client.fetch<{ consent: GroceryConsent }>(
+        `/store/carts/${encodeURIComponent(cartId)}/grocery-substitution-consent`,
+        { method: 'POST', body: change, headers: await headers() },
+      )).consent);
     },
     async setQuantity(cartId: string, lineId: string, quantity: number): Promise<StoreCart> {
       return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, { fields: CART_FIELDS }, await headers())).cart);

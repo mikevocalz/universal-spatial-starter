@@ -1,14 +1,18 @@
 'use client';
+import { lazy, Suspense } from 'react';
 import type { StoreCart, StoreCartLineItem } from '@acme/commerce/storefront/types';
 import { menuLineDetails, readRestaurantContext, RESTAURANT_MODES } from '@acme/commerce/storefront/restaurant';
 import { ErrorMessage } from '@acme/ui';
 import { Text, View } from '@acme/ui/tw';
+import { useGrocerySubstitutions } from '../../business/modules-context';
 import { entryPath } from '../../navigation/registry';
 import { bagStore, useBag } from '../../storefront/bag';
 import { bagCopy } from '../../storefront/copy/bag';
 import { QuantityStepper } from '../../storefront/QuantityStepper';
 import { Amount, Block, ChangeLink, LineThumbnail, MaterialCard, SummaryAside, SummaryRow, amountText, materialName } from '../commerce/parts';
 import { ActionLink, CommercePage, LinesSkeleton, StateBlock } from '../commerce/surface';
+
+const GroceryPreference = lazy(() => import('../commerce/GroceryPreference'));
 
 /**
  * The bag behind the header action: the Medusa cart this device holds
@@ -51,11 +55,12 @@ export function BagScreen() {
       </CommercePage>
     );
   }
+  const groceryLocation = readRestaurantContext(cart.metadata)?.location_id;
   const count = items.reduce((n, item) => n + item.quantity, 0);
   return (
     <CommercePage title={bagCopy.heading} wide>
       <View className="gap-8 lg:flex-row lg:items-start lg:gap-12">
-        <BagLines items={items} currency={cart.currency_code} count={count} />
+        <BagLines items={items} currency={cart.currency_code} count={count} cartId={cart.id} locationId={groceryLocation} />
         <BagSummary cart={cart} />
       </View>
       <CheckoutBar cart={cart} />
@@ -63,7 +68,8 @@ export function BagScreen() {
   );
 }
 
-function BagLines({ items, currency, count }: { items: readonly StoreCartLineItem[]; currency: string; count: number }) {
+function BagLines({ items, currency, count, cartId, locationId }: { items: readonly StoreCartLineItem[]; currency: string; count: number; cartId: string; locationId?: string }) {
+  const grocery = useGrocerySubstitutions() && locationId ? { cartId, locationId } : undefined;
   const busy = useBag((s) => s.busy);
   const error = useBag((s) => s.error);
   return (
@@ -71,7 +77,7 @@ function BagLines({ items, currency, count }: { items: readonly StoreCartLineIte
       <Text className="font-sans text-base tabular-nums lining-nums text-text-muted">{count === 1 ? bagCopy.countOne : bagCopy.countMany(count)}</Text>
       <View role="list" aria-busy={busy} className="border-t border-border">
         {items.map((item) => (
-          <BagLine key={item.id} item={item} currency={currency} />
+          <BagLine key={item.id} item={item} currency={currency} grocery={grocery} />
         ))}
       </View>
       <View aria-live="polite" className="empty:hidden">{busy ? <Text className="font-sans text-sm text-text-muted">{bagCopy.updating}</Text> : null}</View>
@@ -80,7 +86,7 @@ function BagLines({ items, currency, count }: { items: readonly StoreCartLineIte
   );
 }
 
-function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string }) {
+function BagLine({ item, currency, grocery }: { item: StoreCartLineItem; currency: string; grocery?: { cartId: string; locationId: string } }) {
   const title = item.product_title ?? item.title;
   const menu = menuLineDetails(item.metadata);
   const { setQuantity, remove } = bagStore.getState();
@@ -98,6 +104,13 @@ function BagLine({ item, currency }: { item: StoreCartLineItem; currency: string
         </View>
         {menu?.names.length ? <Text className="font-sans text-sm text-text-muted">{menu.names.join(' · ')}</Text> : null}
         {menu?.note ? <Text className="font-sans text-sm text-text-muted">{menu.note}</Text> : null}
+        {grocery && menu && !menu.names.length && !menu.note && item.product_handle && item.product_id && item.variant_id ? (
+          <Suspense fallback={null}>
+            <GroceryPreference key={`${grocery.cartId}:${grocery.locationId}:${item.id}:${item.quantity}:${item.unit_price}`}
+              {...grocery} lineId={item.id} title={title} variantId={item.variant_id} productId={item.product_id}
+              handle={item.product_handle} currency={currency} quantity={item.quantity} unitPrice={item.unit_price} />
+          </Suspense>
+        ) : null}
         <View className="flex-row flex-wrap items-center justify-between gap-3 pt-1">
           <QuantityStepper quantity={item.quantity} label={title} onChange={(next) => void setQuantity(item.id, next)} />
           <ChangeLink label={bagCopy.remove} accessibilityLabel={bagCopy.removeLine(title)} onPress={() => void remove(item.id)} />

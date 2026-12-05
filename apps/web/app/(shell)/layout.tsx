@@ -21,7 +21,7 @@ export default function ShellLayout({ children }: Readonly<{ children: React.Rea
   return (
     <>
       <TopLoader />
-      <BusinessModulesProvider modules={webBusiness.modules}>
+      <BusinessModulesProvider modules={webBusiness.modules} industry={webBusiness.industry}>
         <WebShell model={model} signedInModel={signedInModel}>{children}</WebShell>
       </BusinessModulesProvider>
     </>
