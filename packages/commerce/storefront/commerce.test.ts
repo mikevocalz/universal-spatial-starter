@@ -160,6 +160,21 @@ describe('createCommerceClient', () => {
     assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search']);
   });
 
+  it('rejects malformed indexed search pages before requesting product hydration', async () => {
+    const invalid = [
+      null,
+      { ids: ['prod_1'], nextOffset: null, mode: 'legacy' },
+      { ids: [42], nextOffset: null, mode: 'meilisearch' },
+      { ids: ['prod_1'], nextOffset: 0, mode: 'postgres' },
+    ];
+    for (const page of invalid) {
+      calls.length = 0;
+      reply = request => request.method === 'GET' ? { mode: 'meilisearch' } : page;
+      await assert.rejects(client().products.search({ query: 'bench' }), /Invalid catalog search results/);
+      assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search', '/store/catalog-search']);
+    }
+  });
+
   it('preserves the live catalog filter when indexed search is off or the server predates it', async () => {
     for (const capability of [{ mode: 'off' }, new Response('{}', { status: 404 })]) {
       calls.length = 0;

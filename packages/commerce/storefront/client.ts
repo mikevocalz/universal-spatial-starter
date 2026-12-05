@@ -52,6 +52,11 @@ export type CheckoutKitchenStatus = {
 export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
 export type CatalogSearchOrder = 'relevance' | CatalogOrder;
 export type CatalogSearchMode = 'legacy' | 'postgres' | 'meilisearch';
+export type CatalogPage = {
+  readonly products: StoreProductWithContent[];
+  readonly nextOffset: number | null;
+  readonly mode?: CatalogSearchMode | undefined;
+};
 export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
 const CATALOG_ORDER: Readonly<Record<CatalogOrder, string>> = { newest: '-created_at', 'name-asc': 'title', 'name-desc': '-title' };
 const CATALOG_PAGE_SIZE = 12;
@@ -119,7 +124,7 @@ export function createCommerceClient(config: CommerceConfig) {
     });
   }
 
-  async function listProductCards({ query, categoryId, order = 'newest', offset = 0 }: CatalogFilters = {}) {
+  async function listProductCards({ query, categoryId, order = 'newest', offset = 0 }: CatalogFilters = {}): Promise<CatalogPage> {
     const { id: region_id } = await usRegion();
     const q = query?.trim().slice(0, 120);
     return call(async () => {
@@ -161,24 +166,30 @@ export function createCommerceClient(config: CommerceConfig) {
     /** Published products for this key and region; filter and order before paging. */
     list: listProductCards,
     /** Ranking comes from the server index; cards and regional price come from Store Products. */
-    async search({ query, categoryId, order = 'relevance', offset = 0 }: Omit<CatalogFilters, 'order'> & { order?: CatalogSearchOrder }) {
+    async search({ query, categoryId, order = 'relevance', offset = 0 }: Omit<CatalogFilters, 'order'> & { order?: CatalogSearchOrder }): Promise<CatalogPage> {
       const q = query?.trim().slice(0, 120) ?? '';
       if (q.length < 2) return { products: [], nextOffset: null };
       const capability = await catalogSearchCapability();
       if (capability === 'off') return {
-        ...await listProductCards({ query: q, categoryId, offset, order: order === 'relevance' ? 'newest' : order }),
+        ...await listProductCards({ query: q, ...(categoryId ? { categoryId } : {}), offset, order: order === 'relevance' ? 'newest' : order }),
         mode: 'legacy' as const,
       };
 
-      const ranked = await call(() => sdk.client.fetch<{
-        ids: string[];
-        nextOffset: number | null;
-        mode: 'meilisearch' | 'postgres';
-      }>('/store/catalog-search', {
+      const ranked = await call(() => sdk.client.fetch<unknown>('/store/catalog-search', {
         method: 'POST',
         cache: 'no-store',
         body: { q, offset, sort: order, ...(categoryId ? { categoryId } : {}) },
       }));
+      if (
+        ranked === null || typeof ranked !== 'object' ||
+        !('mode' in ranked) || (ranked.mode !== 'meilisearch' && ranked.mode !== 'postgres') ||
+        !('ids' in ranked) || !Array.isArray(ranked.ids) || ranked.ids.length > CATALOG_PAGE_SIZE ||
+        !ranked.ids.every((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 128) ||
+        !('nextOffset' in ranked) || (ranked.nextOffset !== null &&
+          (typeof ranked.nextOffset !== 'number' || !Number.isSafeInteger(ranked.nextOffset) || ranked.nextOffset <= offset))
+      ) {
+        throw new CommerceError('unavailable', 'Invalid catalog search results.');
+      }
       const loaded = await loadProductsByIds(ranked.ids);
       const cards = new Map(loaded.map((product) => [product.id, product]));
       return { products: ranked.ids.flatMap((id) => cards.get(id) ?? []), nextOffset: ranked.nextOffset, mode: ranked.mode };

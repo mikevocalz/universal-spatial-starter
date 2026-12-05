@@ -22,7 +22,7 @@ const SORTS: { id: CatalogOrder; title: string }[] = [
 ];
 type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogSearchOrder };
 type Request = { readonly filters: Filters; readonly offset: number };
-type PageState = { readonly products: readonly StoreProductWithContent[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error'; readonly mode?: CatalogSearchMode };
+type PageState = { readonly products: readonly StoreProductWithContent[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error'; readonly mode?: CatalogSearchMode | undefined };
 type CatalogState = { draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
@@ -55,8 +55,7 @@ export function CatalogSection({ title = 'Shop', indexedSearch = false }: { titl
       : client.products.list({ query, categoryId, order: order === 'relevance' ? 'newest' : order, offset }),
     ).then(
       (reply) => {
-        const { products, nextOffset } = reply;
-        const mode = 'mode' in reply ? reply.mode : undefined;
+        const { products, nextOffset, mode } = reply;
         if (current && mode && mode !== 'legacy' && offset === 0) {
           void import('@acme/analytics/client').then(({ analytics }) => {
             if (current) analytics.capture('product_searched', { result_count: products.length, surface: 'search_screen', filtered: !!categoryId, engine: mode });
