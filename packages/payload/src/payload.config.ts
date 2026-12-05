@@ -13,6 +13,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo';
 import { betterAuth } from 'better-auth';
 import { buildConfig } from 'payload';
 import { STAFF_ROLES } from './access/roles.ts';
+import { adminWorkspaceAccessEndpoint, adminWorkspaceCustomersEndpoint, adminWorkspaceCustomerSearchEndpoint, adminWorkspaceEndpoint } from './admin/workspace-endpoint.ts';
 import { customizeAuthCollection } from './auth/collections.ts';
 import { AUTH_BASE_PATH, betterAuthOptions, MIN_PASSWORD_LENGTH, PAYLOAD_API_ROUTE, PAYLOAD_ORIGINS } from './auth/options.ts';
 import { AnalyticsConsent } from './collections/AnalyticsConsent.ts';
@@ -172,6 +173,10 @@ export default buildConfig({
     revenueCatWebhookEndpoint,
     gateEndpoint(pieceExportEndpoint, on('configurator')),
     businessCapabilitiesEndpoint(business),
+    adminWorkspaceAccessEndpoint,
+    adminWorkspaceEndpoint(on('consultations')),
+    adminWorkspaceCustomersEndpoint,
+    adminWorkspaceCustomerSearchEndpoint,
     ...conciergeTextEndpoints(),
     ...conciergeAvatarEndpoints(),
   ],

@@ -1,5 +1,5 @@
 'use client';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, use, useEffect, useId, useMemo } from 'react';
 import { Platform } from 'react-native';
 import { Button } from '@acme/ui/Button';
 import { ErrorMessage } from '@acme/ui/ErrorMessage';
@@ -12,6 +12,7 @@ import { Photo } from '@acme/ui/Photo';
 import { StorefrontMediaMotion } from '../StorefrontMediaMotion';
 import { H1, H2, P, Pressable, Section, Text, View } from '@acme/ui/tw';
 import { StorefrontPage } from '../StorefrontPage';
+import { SpatialWorkspaceContext } from '../shell/spatial-workspace-context';
 import { ModelStage } from '../../content/ModelStage';
 import { contentCopy } from '../../content/copy';
 import type { Load } from '../../content/load';
@@ -54,11 +55,35 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
   const selectedSwatch = detail.options.flatMap((option) =>
     option.values.filter((value) => value.value === chosen[option.id] && value.swatch),
   )[0];
-  if (Platform.OS === 'web') return <WebProductBody detail={detail} store={buy} swatch={selectedSwatch} />;
+  // Clear an old cart error once per product, not when the same BuyBox moves
+  // between inline content and the optional spatial panel.
+  useEffect(() => { bagStore.getState().clearError(); }, []);
+  const { canOpen, activePanelId, show, update, close } = use(SpatialWorkspaceContext);
+  const panelId = useId();
+  const panelOpen = activePanelId === panelId;
+  const panel = useMemo(() => ({
+    id: panelId,
+    title: productCopy.configurationPanelTitle,
+    closeLabel: productCopy.closeConfigurationPanel,
+    content: (
+      <>
+        <Text className="font-display text-xl font-semibold text-text">{detail.content.title}</Text>
+        <BuyBox detail={detail} store={buy} />
+      </>
+    ),
+  }), [panelId, detail, buy]);
+  useEffect(() => { update(panel); }, [update, panel]);
+  useEffect(() => () => close(panelId), [close, panelId]);
+  if (Platform.OS === 'web') return (
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
+      <WebProductBody detail={detail} store={buy} swatch={selectedSwatch} />
+    </StorefrontPage>
+  );
   return (
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
     <Main>
-      <View className="gap-10 lg:flex-row lg:items-start">
-        <View className="gap-6 lg:basis-7/12">
+      <View className={panelOpen ? 'gap-10' : 'gap-10 lg:flex-row lg:items-start'}>
+        <View className={panelOpen ? 'gap-6' : 'gap-6 lg:basis-7/12'}>
           {lead ? (
             <View className="relative gap-3">
               <View className="relative">
@@ -83,10 +108,11 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
           ))}
         </View>
 
-        <Section aria-labelledby="product-title" className="gap-6 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1">
+        <Section aria-labelledby="product-title" className={panelOpen ? 'gap-6' : 'gap-6 lg:sticky lg:top-6 lg:min-w-0 lg:flex-1'}>
           {product.collection ? <Text className={`${reading} text-sm text-text-muted`}>{product.collection}</Text> : null}
           <H1 id="product-title" className={`${display} my-0 text-4xl font-bold leading-none md:text-5xl`}>{product.title}</H1>
-          <BuyBox detail={detail} store={buy} />
+          {canOpen && !panelOpen ? <Button title={productCopy.openConfigurationPanel} variant="outline" onPress={() => show(panel)} /> : null}
+          {!panelOpen ? <BuyBox detail={detail} store={buy} /> : null}
           {showProductConcierge ? <Suspense fallback={null}><ProductConciergeText title={product.title} /></Suspense> : null}
           <P className={`${reading} my-0 text-lg leading-relaxed`}>{product.designNote}</P>
 
@@ -112,6 +138,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
       </View>
       <SectionList sections={product.sections} />
     </Main>
+    </StorefrontPage>
   );
 }
 
@@ -240,10 +267,6 @@ function BuyBox({ detail, store }: { detail: ProductDetail; store: ReturnType<ty
   const busy = useBag((s) => s.busy);
   const error = useBag((s) => s.error);
   const variant = variantFor(detail, chosen);
-  // An error from a change made elsewhere (the bag screen) is not this page's.
-  useEffect(() => {
-    bagStore.getState().clearError();
-  }, []);
   // The configurator and AR placement read this pick (M6), so a fabric chosen
   // here is the one they retexture with, and the one their bag button adds.
   const handle = detail.content.handle;
@@ -330,9 +353,10 @@ function OptionRows({ option, value, onChange }: { option: OptionView; value: st
 
 export function ProductScreen({ handle, initial }: { handle: string; initial?: Load<ProductDetail> }) {
   const { load, retry } = useProduct(handle, initial);
+  if (load.state === 'ready') return <ProductBody key={handle} detail={load.value} />;
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
-      {load.state === 'ready' ? <ProductBody detail={load.value} /> : load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
+      {load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
     </StorefrontPage>
   );
 }

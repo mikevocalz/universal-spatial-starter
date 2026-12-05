@@ -65,18 +65,4 @@ final class NavItemModelTests: XCTestCase {
     XCTAssertEqual(blank.shortLabel, "Customer care")
   }
 
-  func testDrawerSectionsDropEmptyGroupsAndKeepOrder() {
-    let sections = DrawerSectionModel.models(
-      sections: [
-        DrawerSectionInput(id: "shopping", label: "Shopping services", items: [NavItemInput(id: "wishlist", label: "Wishlist", systemImage: "heart")]),
-        DrawerSectionInput(id: "design", label: "Design services", items: []),
-        DrawerSectionInput(id: "labs", label: "Starter labs", items: [NavItemInput(id: "labs-native", label: "Native", systemImage: "cube")]),
-      ],
-      selectedId: "labs-native",
-      badges: [:],
-      badgeNoun: "new"
-    )
-    XCTAssertEqual(sections.map(\.id), ["shopping", "labs"])
-    XCTAssertEqual(sections[1].items.first?.isSelected, true)
-  }
 }

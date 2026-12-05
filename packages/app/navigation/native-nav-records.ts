@@ -1,13 +1,5 @@
-/**
- * Turns the shared `NativeNavProps` into the plain records the SwiftUI rail
- * and drawer views decode (`NavItemRecord`, `DrawerSectionRecord` in
- * apps/mobile/modules/native-navigation/ios/Records), and native events back
- * into registry ids. NativeRail.ios.tsx and NativeDrawer.ios.tsx are thin
- * wrappers over these functions, so `node --test` covers what they send.
- *
- * Imports types and constants only, so Node's test runner can load it.
- */
-import { RAIL_SPACING, type NativeNavItem, type NativeNavProps, type NativeNavSection } from './native-nav.types.ts';
+/** Serialize rail props for the hardware-aware SwiftUI host. */
+import { RAIL_SPACING, type NativeNavItem, type NativeNavProps } from './native-nav.types.ts';
 
 export interface NativeNavItemRecord {
   readonly id: string;
@@ -17,28 +9,16 @@ export interface NativeNavItemRecord {
   readonly systemImage: string;
 }
 
-export interface NativeDrawerSectionRecord {
-  readonly id: string;
-  readonly label: string;
-  readonly items: readonly NativeNavItemRecord[];
-}
-
 /** VoiceOver and visible copy the native views need; strings never live in Swift. */
 export const NATIVE_NAV_COPY = {
   navigationLabel: 'Main navigation',
   menuLabel: 'Open navigation menu',
-  drawerTitle: 'Menu',
-  closeLabel: 'Close navigation menu',
   /** Spoken after a badge count: "3 new". */
   badgeNoun: 'new',
 } as const;
 
 export function navItemRecord({ id, label, shortLabel, symbol }: NativeNavItem): NativeNavItemRecord {
   return shortLabel ? { id, label, shortLabel, systemImage: symbol.sf } : { id, label, systemImage: symbol.sf };
-}
-
-export function drawerSectionRecords(sections: readonly NativeNavSection[]): readonly NativeDrawerSectionRecord[] {
-  return sections.map(({ id, label, items }) => ({ id, label, items: items.map(navItemRecord) }));
 }
 
 /** Whole positive counts only; Swift decodes the map as `[String: Int]`. */
@@ -88,22 +68,3 @@ export function railNativeProps(props: NativeNavProps, tint: string) {
   };
 }
 
-/** `tint` is `nativeNavTint(scheme)`; DrawerProps.swift decodes it as a SwiftUI `Color`. */
-export function drawerNativeProps(props: NativeNavProps, tint: string) {
-  const rows = props.drawerSections.flatMap((section) => section.items);
-  return {
-    tint,
-    sections: drawerSectionRecords(props.drawerSections),
-    selectedId: props.selectedId,
-    badges: badgeRecord(props.badges),
-    badgeNoun: NATIVE_NAV_COPY.badgeNoun,
-    isOpen: props.menuOpen,
-    title: NATIVE_NAV_COPY.drawerTitle,
-    closeLabel: NATIVE_NAV_COPY.closeLabel,
-    onItemSelect: (event: NativeSelectEvent) => {
-      const id = selectedId(event, rows);
-      if (id) props.onSelect(id);
-    },
-    onClose: () => props.onDrawerClose(),
-  };
-}

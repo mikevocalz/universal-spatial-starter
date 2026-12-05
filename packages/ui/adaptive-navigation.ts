@@ -13,7 +13,8 @@ export type AdaptiveNavigationKind =
   | 'rail-expanded'
   | 'apple-system-tabs'
   | 'apple-hardware-rail'
-  | 'apple-sidebar';
+  | 'apple-sidebar'
+  | 'spatial-tab-rail';
 
 /** A full-height system-reserved column on a PHYSICAL edge (Apple). */
 export interface HardwareEdgeColumn {
@@ -27,7 +28,7 @@ export interface HardwareEdgeColumn {
  */
 export interface AdaptiveNavigationPlacement {
   kind: AdaptiveNavigationKind;
-  /** Where the navigation sits. Rails use the physical right edge, including RTL. */
+  /** Where the navigation sits. Foldable/tablet rails use physical right; spatial tab rails use physical left. */
   position: 'top' | 'bottom' | 'left' | 'right';
   /** True when the app owns a side rail, sidebar, or hardware column. */
   rail: boolean;
@@ -61,8 +62,8 @@ export interface ResolveAdaptiveNavigationPlacementInput {
 
 /**
  * Native navigation follows device family, not fold posture or current window
- * width. Foldables (including closed covers), tablets and headsets keep a
- * physical right rail. Ordinary phones keep bottom tabs, even in landscape. On
+ * width. Foldables (including closed covers) and tablets keep a
+ * physical right rail. Headsets use a compact physical-left tab rail. Ordinary phones keep bottom tabs, even in landscape. On
  * native tablets and foldables the header menu button lives at the foot of the
  * app rail. Verified iOS foldable system placement can take ownership instead.
  *
@@ -75,6 +76,9 @@ export interface ResolveAdaptiveNavigationPlacementInput {
 export function resolveAdaptiveNavigationPlacement({
   platform, sizeClass, folds, hardwareEdge, systemNativeTabs, isFoldable, isTablet, isHeadset,
 }: ResolveAdaptiveNavigationPlacementInput): AdaptiveNavigationPlacement {
+  if (isHeadset && platform !== 'other') {
+    return { kind: 'spatial-tab-rail', position: 'left', rail: true, expanded: false, hardwareWidth: 0, menuInRail: true };
+  }
   if (platform === 'other') {
     const rail = WEB_RAIL_SIZE_CLASSES.includes(sizeClass);
     return {
