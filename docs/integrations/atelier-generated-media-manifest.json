@@ -221,6 +221,28 @@
       "width": 1254,
       "height": 1254,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "form-lounge-chair",
+      "material": "espresso-leather",
+      "sku": "form-lounge-chair-espresso-leather",
+      "file": "products/form-lounge-chair/espresso-leather.jpg",
+      "sha256": "21516d42484748c0997044e0b983291558748844d7f10055c56c93537a6b2585",
+      "width": 876,
+      "height": 876,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "form-lounge-chair",
+      "material": "ivory-boucle",
+      "sku": "form-lounge-chair-ivory-boucle",
+      "file": "products/form-lounge-chair/ivory-boucle.jpg",
+      "sha256": "9db58027bce9a3d910fa13dc5513f7a84ee83938239b55d2d6d70fcc1d4f341c",
+      "width": 876,
+      "height": 876,
+      "review": "generated-preview"
     }
   ]
 }
