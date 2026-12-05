@@ -78,9 +78,11 @@ The Journal flag was off for this fixture. Its index, article and author routes 
 
 ## Signed-in browser follow-up
 
-A disposable shopper signed up via the real Better Auth endpoint. Its session was checked before browsing eight routes at 390 px. Account, Orders, Wishlist, Consultations, Inbox and Spaces returned HTTP 200 with one main landmark and no horizontal overflow. With commerce unavailable the product route rendered “The shop did not load”. A missing room rendered “This room is not on show”. Both were first-level headings. These checks cover customer shell and fallback states. Staff access, live transactions and populated detail views need separate fixtures.
+A disposable shopper signed up via the real Better Auth endpoint. Its session was checked before browsing eight routes at 390 px. Account, Orders, Wishlist, Consultations, Inbox and Spaces returned HTTP 200 with one main landmark and no horizontal overflow. With commerce unavailable the product route rendered “The shop did not load”. A missing room rendered “This room is not on show”. Both were first-level headings. These checks cover customer shell and fallback states. A second account test opened the room editor, rejected an invalid width, saved the corrected room and confirmed that the name survived a reload. Axe reported zero WCAG A/AA violations in the main region of that room editor. Populated commerce detail views and provider transactions require their own fixtures.
 
 The Medusa Payload settings screen now cancels in-flight status reads on navigation and superseding refreshes. A late response can no longer restart polling after the page closes. The settings and reconciliation panels use the existing instance store and semantic host. Two regression tests exercise completion, cancellation and stale requests, and the Medusa admin typecheck passed.
+
+A staff fixture signed in to a local Medusa instance with its real seed and PostgreSQL migrations. All 11 routes in the Medusa row below returned 200, displayed their route-specific headings and had no horizontal overflow at 390, 768 or 1440 px. API and browser requests were limited to loopback. Production services received no fixture traffic during this run.
 
 ## Components and admin surfaces
 
@@ -88,15 +90,15 @@ The [component inventory](COMPONENT-INVENTORY.csv) lists 1,233 named declaration
 
 | Host | Surfaces inspected in source | Remaining runtime evidence |
 | --- | --- | --- |
-| Medusa | Calendar, delivery, gift cards, kitchen, pickups, point of sale, Payload settings, Square sync, ticketing, wholesale invoices and wholesale quotes | Signed-in staff workflows across locations, native scanning and payment hardware |
+| Medusa | Calendar, delivery, gift cards, kitchen, pickups, point of sale, Payload settings, Square sync, ticketing, wholesale invoices and wholesale quotes | Multi-location changes, native scanning and payment hardware |
 | Payload | Semantic text, textarea, select and list controls, health and overview tables/widgets, consultation calendar, customer CRM, Medusa commerce, option-value select and Square settings | Browser validation for each admin role and model transfer on the configured external storage provider |
 | Expo | Native routes in the table, shared screen render tests, navigation registry and placement policy | Physical or simulator sign-off for phone tabs, tablet and foldable rails, cover-screen posture, touch, assistive technology and XR |
 | Storybook | 102 discovered modules, 404 browser-rendered stories. Direct play assertions for fields, table and calendar, and keyboard gallery navigation | Manual per-variant design review and VoiceOver/TalkBack. The default Storybook accessibility configuration surfaces findings for review. |
 
 ## Integration tests and release blockers
 
-- Medusa passed 330 unit tests. Native shared screens passed 50 Jest tests. Against disposable PostgreSQL, the Payload suite passed 586 tests. It skipped one conditional integration case. Live commerce-to-CRM acceptance requires a seeded Medusa host and a fixture admin.
+- Medusa passed 330 unit tests. Native shared screens passed 50 Jest tests. Against disposable PostgreSQL, the Payload suite passed 586 tests. It skipped the conditional commerce-to-CRM suite in that run. With the seeded Medusa service and a fixture admin, a separate run passed all three tests in that suite, including a mounted CRM and a real storefront session.
 - The shared UI reuses the existing semantic adapters. The strict JSX audit, route checker, Rive artboard verifier and token gates provide independent source checks. The color and radius gates retain historical findings. A clean delta does not certify those remaining findings as fixed.
 - The publicly readable Meilisearch endpoint uses the public projection. Multi-location POS, update fan-out for related catalog records, and a full live-device purchase still need acceptance on the search branch.
 - Before migrating an existing production Payload database, verify its editorial schema baseline and the corresponding migration registration. Before enabling booking receipts and payments, capture a sandbox or live provider receipt and a delivery event. The Apple SPM migration needs an Xcode build and device evidence.
-- CI first measured the new UI branch at 7,508 bytes over the iOS Hermes budget and 3,912 bytes over the Storybook gzip budget. The follow-up narrows mobile CSS scanning to runtime sources and serves story media as cacheable assets. The installed native Tailwind scanner generated 111,063 bytes of CSS, down from 127,706 bytes with the previous source rules. Hosted bundle measurements determine whether the existing thresholds are met.
+- CI first measured the new UI branch at 7,508 bytes over the iOS Hermes budget and 3,912 bytes over the Storybook gzip budget. The follow-up narrows mobile CSS scanning to runtime sources, uses Terser for the published stories, and lazy-loads the missing-page content in the same client boundary used by the root 404. The installed native Tailwind scanner generated 111,063 bytes of CSS, down from 127,706 bytes with the previous source rules. Hosted bundle measurements determine whether the existing thresholds are met.

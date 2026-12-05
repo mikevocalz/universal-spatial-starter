@@ -79,8 +79,13 @@ const config: StorybookConfig = {
           ]
         : []),
     ];
-    // Serve imported media as cacheable files shared by every story that uses them.
-    viteConfig.build = { ...viteConfig.build, assetsInlineLimit: 0 };
+    // Minify the published preview, including its spatial and accessibility
+    // dependencies. Dev serves the original modules for interactive debugging.
+    viteConfig.build = {
+      ...viteConfig.build,
+      minify: 'terser',
+      terserOptions: { ...viteConfig.build?.terserOptions, maxWorkers: 1 },
+    };
     const existingAlias = viteConfig.resolve?.alias;
     const aliasEntries = Array.isArray(existingAlias)
       ? existingAlias
