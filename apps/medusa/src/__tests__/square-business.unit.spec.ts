@@ -28,6 +28,21 @@ test("appointment location mismatch and provider failures fail closed", async ()
   await expect(api.appointments("merchant", "location", start, end)).rejects.toMatchObject({ code: "LOCATION_MISMATCH" })
   await expect(fixture({}, 403).api.bookableStaff("merchant", "location")).rejects.toBeInstanceOf(SquareApiError)
 })
+test("appointments keep a segment without a service variation as nullable (Square marks it optional)", async () => {
+  // https://developer.squareup.com/reference/square/objects/AppointmentSegment: only team_member_id is required.
+  const { team_member_id, service_variation_version, duration_minutes } = segment
+  const booking = { id: "booking", version: 2, start_at: start, status: "ACCEPTED", location_id: "location", appointment_segments: [{ team_member_id, service_variation_version, duration_minutes }] }
+  await expect(fixture({ bookings: [booking] }).api.appointments("merchant", "location", start, end)).resolves.toEqual({
+    cursor: null,
+    appointments: [{ ...booking, appointment_segments: [{ team_member_id, service_variation_id: null, service_variation_version, duration_minutes }] }],
+  })
+  const blank = { ...booking, appointment_segments: [{ ...segment, service_variation_id: "" }] }
+  await expect(fixture({ bookings: [blank] }).api.appointments("merchant", "location", start, end)).resolves.toMatchObject({
+    appointments: [{ appointment_segments: [{ service_variation_id: null }] }],
+  })
+  const unassigned = { ...booking, appointment_segments: [{ service_variation_id: "service", service_variation_version, duration_minutes }] }
+  await expect(fixture({ bookings: [unassigned] }).api.appointments("merchant", "location", start, end)).rejects.toMatchObject({ code: "INVALID_RESPONSE" })
+})
 test("pagination is preserved and encoded; invalid dates never call the provider", async () => {
   const { api, fetcher } = fixture({ bookings: [], cursor: "next" })
   await expect(api.appointments("merchant", "location", start, end, "a&b")).resolves.toEqual({ appointments: [], cursor: "next" })

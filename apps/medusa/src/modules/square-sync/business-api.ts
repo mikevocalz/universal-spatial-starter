@@ -34,11 +34,13 @@ function required(value: string | null): string {
   if (!value) throw new SquareApiError(502, "INVALID_RESPONSE")
   return value
 }
+// Square's AppointmentSegment requires only team_member_id; service_variation_id is optional:
+// https://developer.squareup.com/reference/square/objects/AppointmentSegment
 function segments(value: unknown) {
   if (!Array.isArray(value) || !value.every(object)) throw new SquareApiError(502, "INVALID_RESPONSE")
   return value.map((row) => ({
     team_member_id: required(str(row.team_member_id)),
-    service_variation_id: required(str(row.service_variation_id)),
+    service_variation_id: str(row.service_variation_id) || null,
     service_variation_version: num(row.service_variation_version),
     duration_minutes: num(row.duration_minutes),
   }))
@@ -227,7 +229,9 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
       const [segment] = current.appointment_segments
       // Keep the pilot narrow: no changes to location, staff, service, customer,
       // or multi-segment assignments. Booking version + provider remains authoritative.
-      if (current.appointment_segments.length !== 1 || !segment || segment.service_variation_version === null
+      // Availability search needs a service variation, so a segment without one is unsupported.
+      if (current.appointment_segments.length !== 1 || !segment || segment.service_variation_id === null
+        || segment.service_variation_version === null
         || segment.service_variation_version < 0 || segment.duration_minutes === null
         || segment.duration_minutes <= 0 || segment.duration_minutes > 1_440) {
         throw new SquareApiError(409, "UNSUPPORTED_APPOINTMENT")

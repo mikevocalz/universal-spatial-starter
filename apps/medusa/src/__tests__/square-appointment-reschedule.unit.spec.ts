@@ -113,6 +113,16 @@ test.each<[typeof booking, number]>([
   expect(fetcher).toHaveBeenCalledTimes(1)
 })
 
+test("an appointment without a service variation is unsupported and never searched or written", async () => {
+  const { team_member_id, service_variation_version, duration_minutes } = segment
+  const record = { ...booking, appointment_segments: [{ team_member_id, service_variation_version, duration_minutes }] }
+  const { fetcher } = fixture([Response.json({ booking: record })])
+  const res = await request()
+  expect(res.status).toHaveBeenCalledWith(409)
+  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: "conflict" }))
+  expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
 test("a different staff member or location cannot satisfy availability", async () => {
   const availability = (row: typeof slot) => Response.json({ availabilities: [row] })
   const { fetcher } = fixture([
