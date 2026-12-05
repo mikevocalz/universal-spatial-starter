@@ -44,6 +44,29 @@ describe('admin Health: notification channels', () => {
     assert.equal(rows.resend?.status, 'unknown');
   });
 
+  it('keeps malformed Health responses from taking down the dashboard', async () => {
+    for (const body of [null, false, 'warming up', [], {}]) {
+      const rows = await notificationProviderHealth(ENV, answering(200, body).impl);
+      assert.equal(rows.length, 3);
+      assert.ok(rows.every((row) => row.status === 'unknown'));
+    }
+    const rows = byProvider(await notificationProviderHealth(ENV, answering(200, {
+      dispatch: true,
+      channels: [null, 'email', undefined, { channel: 'email', status: 'configured', detail: 'Sender settings are present.' }],
+    }).impl));
+    assert.equal(rows.resend?.status, 'configured');
+    assert.equal(rows.twilio?.status, 'unknown');
+    assert.equal(rows['expo-push']?.status, 'unknown');
+  });
+
+  it('does not report an ambiguous duplicate channel as configured', async () => {
+    const rows = byProvider(await notificationProviderHealth(ENV, answering(200, {
+      dispatch: true,
+      channels: [{ channel: 'email', status: 'configured' }, { channel: 'email', status: 'invalid' }],
+    }).impl));
+    assert.equal(rows.resend?.status, 'unknown');
+  });
+
   it('says "unknown", never "configured", when Medusa cannot be asked or answers something else', async () => {
     const unset = await notificationProviderHealth({});
     assert.deepEqual([...new Set(unset.map((row) => row.status))], ['unknown']);
