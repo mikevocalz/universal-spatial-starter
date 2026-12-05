@@ -191,3 +191,24 @@ initiated by this form.
 This advances #107 without closing it. Delivery-specific notifications,
 consultation deposits/holds/waitlist, capacity above one for consultations,
 whole-series changes and device acceptance still need their own verification.
+
+### Consultation calendar DST and browser proof
+
+A Chromium fixture running the actual Payload calendar and shared schedule
+reproduced a booking that incorrectly grew from 30 to 90 minutes when moved
+off a spring-forward transition. The calendar now preserves elapsed minutes,
+rejects ambiguous fall-back target times rather than choosing an offset, and
+identifies offsets in event labels on transition days (including bookings that
+cross the repeated hour). Conflicts refresh the calendar without asserting
+that another operator's move did not happen.
+
+- Exact browser components exercised in a 430px New York browser fixture,
+  with Payload transport stubbed: keyboard and drag, spring gap and fold
+  refusal, committed UTC duration and revision after refresh, offset labels,
+  and calendar conflict/reload. Before the patch the same keyboard move
+  POSTed 09:30Z instead of 08:30Z. Browser evidence is not native evidence.
+- Seven Node tests covered the move helper and existing calendar layout.
+  Focused strict TypeScript passed on both admin calendar hosts.
+- Used the exact Payload 4.0.0-beta.12 release's shipped
+  `skills/payload/SKILL.md` for the existing custom REST boundary; no new
+  Payload endpoint, dependency, schema or credentials in this DST fix.

@@ -2,6 +2,8 @@
 export interface CalendarEntry {
   id:string; resourceId:string; resourceLabel:string; title:string; status:string;
   startMinute:number; endMinute:number; href?:string; timeZone?:string;
+  /** Actual elapsed minutes and an offset-aware label for transition days. Layout still uses the wall-clock grid. */
+  durationMinutes?:number; timeLabel?:string;
   /** Present when the host can move this entry; sent back as the expected revision. */
   revision?:number;
 }
