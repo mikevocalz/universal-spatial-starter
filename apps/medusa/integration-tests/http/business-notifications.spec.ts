@@ -168,6 +168,7 @@ medusaIntegrationTestRunner({
     })
 
     it("verifies signed raw Resend outcomes, retrieves early receipts, and refuses to retry suppression", async () => {
+      expect((await api.get("/admin/notifications/health", admin)).data.resendReceipts).toBe("not_observed")
       const order = await placeOrder()
       const emailId = "12345678-1234-1234-1234-123456789abc"
       const { providers, behaviour } = doubles()
@@ -200,6 +201,10 @@ medusaIntegrationTestRunner({
       const inbox = (await db.raw("select * from medusa_infra.business_notification_resend_receipt")).rows
       expect(inbox).toHaveLength(2)
       expect(JSON.stringify(inbox)).not.toContain("private@atelier.test")
+      const health = await api.get("/admin/notifications/health", admin)
+      expect(health.data.resendReceipts).toBe("observed")
+      expect(health.headers["cache-control"]).toBe("private, no-store")
+      expect(JSON.stringify(health.data)).not.toContain(emailId)
     })
 
     it("notifies a committed guest order once by email, however often the event is replayed", async () => {

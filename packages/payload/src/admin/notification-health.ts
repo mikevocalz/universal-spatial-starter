@@ -65,7 +65,11 @@ export async function notificationProviderHealth(env: Env, fetchImpl: FetchLike 
     const found = matches.length === 1 ? matches[0] : undefined;
     const status = STATES.find((state) => state === found?.status) ?? 'unknown';
     const said = typeof found?.detail === 'string' ? found.detail.slice(0, 200) : 'Medusa did not report this channel.';
-    const detail = status === 'configured' && off ? `${said} Sending stays off until Medusa has BUSINESS_NOTIFICATION_DISPATCH_ENABLED=true.` : said;
+    let detail = status === 'configured' && off ? `${said} Sending stays off until Medusa has BUSINESS_NOTIFICATION_DISPATCH_ENABLED=true.` : said;
+    if (row.channel === 'email' && status === 'configured') {
+      if (answer?.resendReceipts === 'observed') detail += ' A signed receipt matched a stored delivery. That does not verify delivery now.';
+      if (answer?.resendReceipts === 'not_observed') detail += ' No signed receipt has matched a stored delivery yet.';
+    }
     return { provider: row.provider, label: row.label, status, detail, dashboardUrl: row.dashboardUrl, linkNeeds: [] };
   });
 }

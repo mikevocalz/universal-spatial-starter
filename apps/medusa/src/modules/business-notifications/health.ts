@@ -42,7 +42,7 @@ function resendHealth(env: NodeJS.ProcessEnv): ChannelHealth {
   const config = readResendConfig(env)
   if (config) {
     const receipts = config.receiptsEnabled
-      ? " Signed receipts enabled; delivery has not been checked."
+      ? " Signed receipt verification is on."
       : set(env, "RESEND_BUSINESS_WEBHOOK_SECRET")
         ? " Receipts are off: check RESEND_BUSINESS_WEBHOOK_SECRET."
         : ""
