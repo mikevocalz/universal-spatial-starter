@@ -232,6 +232,83 @@ medusaIntegrationTestRunner({
       expect((await refused(api.post("/vendor-invites/accept", { invite_token: late.invite_token }, bearer(lateToken)))).data.message).toMatch(/not valid/)
     })
 
+    it("returns exact statement totals and only the invited identity's own vendor rows", async () => {
+      const register = async (handle: string, email: string) => {
+        const created = (await api.post("/admin/marketplace/vendors", {
+          handle, name: handle, commission_rate_bps: 1000,
+        }, admin)).data.vendor
+        const invite = (await api.post(`/admin/marketplace/vendors/${created.id}/admins`, { email }, admin)).data
+        const bearer = (token: string): Headers => ({ headers: { authorization: `Bearer ${token}` } })
+        const auth = { email, password: "fixture password only" }
+        const unlinked = (await api.post("/auth/vendor/emailpass/register", auth)).data.token as string
+        const endpoint = "/vendors/statement?start=2026-12-01&end=2026-12-04"
+        expect((await refused(api.get(endpoint, bearer(unlinked)))).status).toBe(401)
+        await api.post("/vendor-invites/accept", { invite_token: invite.invite_token }, bearer(unlinked))
+        const linked = (await api.post("/auth/vendor/emailpass", auth)).data.token as string
+        return { id: created.id as string, person: invite.vendor_admin.id as string, headers: bearer(linked) }
+      }
+
+      const a = await register("scope-a", "scope-a@example.test")
+      const b = await register("scope-b", "scope-b@example.test")
+      const path = "/vendors/statement?start=2026-12-01&end=2026-12-04"
+      expect((await refused(api.get(path, store))).status).toBe(401)
+      expect((await refused(api.get(path, admin))).status).toBe(401)
+      for (const query of [
+        "start=2026-02-29&end=2026-03-02",
+        "start=2026-12-04&end=2026-12-04",
+        "start=2026-01-01&end=2026-04-05",
+        "start=2026-12-01&end=2026-12-04&offset=1",
+        "start=2026-12-01&end=2026-12-04&start=2026-12-02",
+      ]) expect((await refused(api.get(`/vendors/statement?${query}`, a.headers))).status).toBe(400)
+      expect((await refused(api.get(`${path}&vendor_id=${b.id}`, a.headers))).status).toBe(400)
+
+      const service = marketplace(container)
+      const ledger = (vendor: string, suffix: string, currency: string, gross: number, commission: number, posted: string, kind: "accrual" | "reversal" = "accrual") => ({
+        vendor_id: vendor, order_id: `order_${suffix}`, line_item_id: `line_${suffix}`, kind, reference: `private_${suffix}`,
+        currency_code: currency, gross_amount: gross, rate_bps: 1000, commission_amount: commission, quantity: 1,
+        created_at: new Date(posted),
+      })
+      await service.createCommissionEntries([
+        // The lower boundary is included and the upper boundary is excluded.
+        ledger(a.id, "lower", "usd", 12.34, 1.23, "2026-12-01T00:00:00.000Z"),
+        ledger(a.id, "end", "usd", 999, 99, "2026-12-04T00:00:00.000Z"),
+        ledger(a.id, "reverse", "USD", -2.34, -0.23, "2026-12-02T00:00:00.000Z", "reversal"),
+        ledger(a.id, "euro", "eur", 20, 2, "2026-12-03T00:00:00.000Z"),
+        ledger(b.id, "other", "usd", 5000, 500, "2026-12-02T00:00:00.000Z"),
+        ...Array.from({ length: 24 }, (_, n) => ledger(a.id, `paged_${n}`, "usd", 0.01, 0, "2026-12-03T00:00:00.000Z")),
+      ])
+
+      const first = await rawApi.get(path, a.headers)
+      expect(first.headers["cache-control"]).toBe("no-store")
+      expect(first.data).toMatchObject({
+        vendor: { id: a.id, name: "scope-a" }, count: 27, offset: 0, limit: 25,
+        start: "2026-12-01T00:00:00.000Z", end: "2026-12-04T00:00:00.000Z", basis: "commission_ledger",
+        totals: [
+          { currency_code: "eur", accrual_count: 1, reversal_count: 0, gross_amount: "20.00", commission_amount: "2.00", ledger_net: "18.00" },
+          { currency_code: "usd", accrual_count: 25, reversal_count: 1, gross_amount: "10.24", commission_amount: "1.00", ledger_net: "9.24" },
+        ],
+      })
+      expect(first.data.entries).toHaveLength(25)
+      expect(first.data.entries.find((row: { order_id: string }) => row.order_id === "order_euro")).toEqual({
+        id: expect.any(String), order_id: "order_euro", kind: "accrual", currency_code: "eur",
+        gross_amount: "20.00", commission_amount: "2.00", ledger_net: "18.00", posted_at: expect.any(String),
+      })
+      const next = (await api.get(`${path}&offset=25`, a.headers)).data
+      expect(next.entries.map((entry: { order_id: string }) => entry.order_id)).toEqual(["order_reverse", "order_lower"])
+      expect(next.totals).toEqual(first.data.totals)
+      const other = (await api.get(path, b.headers)).data
+      expect(other.entries).toEqual([expect.objectContaining({ order_id: "order_other", gross_amount: "5000.00" })])
+      expect((await api.get("/vendors/statement?start=2026-11-01&end=2026-11-02", a.headers)).data).toMatchObject({ count: 0, entries: [], totals: [] })
+
+      const { jwtSecret } = container.resolve("configModule").projectConfig.http
+      const fakeLink = generateJwtToken({ actor_id: a.person, actor_type: "vendor", auth_identity_id: "identity_other", app_metadata: {} }, { secret: jwtSecret as string, expiresIn: "1h" })
+      expect((await refused(api.get(path, { headers: { authorization: `Bearer ${fakeLink}` } }))).status).toBe(401)
+      await service.updateVendors({ id: a.id, status: "suspended" })
+      expect((await refused(api.get(path, a.headers))).status).toBe(401)
+      await service.softDeleteVendorAdmins(b.person)
+      expect((await refused(api.get(path, b.headers))).status).toBe(401)
+    })
+
     it("reverses the commission still accrued when an order is canceled, once", async () => {
       const lamp = await product("atelier-lamp", 200)
       const a = await vendor("lumen", 1500, "ops@lumen.test")
