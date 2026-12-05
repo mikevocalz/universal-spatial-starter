@@ -858,6 +858,39 @@
       "width": 1024,
       "review": "source-preview",
       "sourceFile": "media/products/atlas-task-chair-lifestyle.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "ridge-armchair",
+      "material": "oatmeal-linen",
+      "sku": "ridge-armchair-oatmeal-linen",
+      "file": "products/ridge-armchair/oatmeal-linen.jpg",
+      "sha256": "8810cbad75b1218660d43b2066dedff3f7f6b11d0a98bb8d68ceae8b1bdf0b1e",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "loom-ottoman",
+      "material": "ivory-boucle",
+      "sku": "loom-ottoman-ivory-boucle",
+      "file": "products/loom-ottoman/ivory-boucle.jpg",
+      "sha256": "da560c834287ffd5652f3758b1e00713ce0ee9287ab9e0a246f9ad3c1abcbec0",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "loom-ottoman",
+      "material": "sage-wool",
+      "sku": "loom-ottoman-sage-wool",
+      "file": "products/loom-ottoman/sage-wool.jpg",
+      "sha256": "9f032123a6cf5ac02a8e0b10d41ae3e96a646e4c3e9de57dcf7bb3c6dc6487f7",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
     }
   ]
 }
