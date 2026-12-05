@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 37,
-  "missingFurniture": 39,
+  "generatedFurniture": 43,
+  "missingFurniture": 33,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -543,7 +543,7 @@
       "material": "natural-oak",
       "sku": "cairn-nightstand-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/cairn-nightstand-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "weft-dresser",
@@ -557,7 +557,7 @@
       "material": "walnut",
       "sku": "weft-dresser-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/weft-dresser-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "sable-wardrobe",
@@ -571,7 +571,7 @@
       "material": "natural-oak",
       "sku": "sable-wardrobe-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/sable-wardrobe-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "bower-bedroom-bench",
@@ -585,14 +585,14 @@
       "material": "ivory-boucle",
       "sku": "bower-bedroom-bench-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/bower-bedroom-bench-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "bower-bedroom-bench",
       "material": "sage-wool",
       "sku": "bower-bedroom-bench-sage-wool",
       "sourcePhoto": "packages/assets/seed/media/products/bower-bedroom-bench-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "fathom-tallboy",
@@ -606,7 +606,7 @@
       "material": "natural-oak",
       "sku": "fathom-tallboy-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/fathom-tallboy-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "slate-desk",

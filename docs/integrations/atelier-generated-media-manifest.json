@@ -518,6 +518,72 @@
       "width": 627,
       "height": 627,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "weft-dresser",
+      "material": "walnut",
+      "sku": "weft-dresser-walnut",
+      "file": "products/weft-dresser/walnut.jpg",
+      "sha256": "306b139584d4e951c397888e6dde01ef6eac2a05410b9420d8a502acd15cea11",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "sable-wardrobe",
+      "material": "natural-oak",
+      "sku": "sable-wardrobe-natural-oak",
+      "file": "products/sable-wardrobe/natural-oak.jpg",
+      "sha256": "0e50f07b472538c94d53d09a14ca02ed62106c3fdddd4680c116d54b0b016b7e",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "bower-bedroom-bench",
+      "material": "ivory-boucle",
+      "sku": "bower-bedroom-bench-ivory-boucle",
+      "file": "products/bower-bedroom-bench/ivory-boucle.jpg",
+      "sha256": "6f04b798434a5f1a7b9755d47b557322f43adc09e6a2db91b7e63a3615cefe54",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "bower-bedroom-bench",
+      "material": "sage-wool",
+      "sku": "bower-bedroom-bench-sage-wool",
+      "file": "products/bower-bedroom-bench/sage-wool.jpg",
+      "sha256": "57ed9072c24815c4f3cf5cc400a8167a55b8a60cbca901e5cf89be8959c4d3e7",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "fathom-tallboy",
+      "material": "natural-oak",
+      "sku": "fathom-tallboy-natural-oak",
+      "file": "products/fathom-tallboy/natural-oak.jpg",
+      "sha256": "360597e05a654537f54ca935e7c5a4280b9de482c0db1d4d37a30801bf36e82f",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "cairn-nightstand",
+      "material": "natural-oak",
+      "sku": "cairn-nightstand-natural-oak",
+      "file": "products/cairn-nightstand/natural-oak.jpg",
+      "sha256": "4cfda2343e05c66451547b05a42010f9a29781a31b34d6fee80234eeb6a3c721",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
     }
   ]
 }
