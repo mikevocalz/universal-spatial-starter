@@ -2,7 +2,7 @@
   "version": 1,
   "totalFurniture": 119,
   "generatedFurniture": 10,
-  "missingFurniture": 80,
+  "missingFurniture": 68,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -669,7 +669,7 @@
       "material": "natural-oak",
       "sku": "ledger-shelving-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/ledger-shelving-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "ledger-shelving",
@@ -683,7 +683,7 @@
       "material": "walnut",
       "sku": "folio-cabinet-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/folio-cabinet-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "folio-cabinet",
@@ -697,7 +697,7 @@
       "material": "sage-wool",
       "sku": "perch-stool-sage-wool",
       "sourcePhoto": "packages/assets/seed/media/products/perch-stool-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "perch-stool",
@@ -718,7 +718,7 @@
       "material": "travertine",
       "sku": "ember-table-lamp-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/ember-table-lamp-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "ember-table-lamp",
@@ -746,7 +746,7 @@
       "material": "walnut",
       "sku": "beacon-floor-lamp-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/beacon-floor-lamp-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "beacon-floor-lamp",
@@ -760,7 +760,7 @@
       "material": "walnut",
       "sku": "lantern-portable-lamp-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/lantern-portable-lamp-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "lantern-portable-lamp",
@@ -781,7 +781,7 @@
       "material": "oatmeal-linen",
       "sku": "atoll-outdoor-sofa-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/atoll-outdoor-sofa-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "atoll-outdoor-sofa",
@@ -795,7 +795,7 @@
       "material": "oatmeal-linen",
       "sku": "shore-lounge-chair-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/shore-lounge-chair-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "shore-lounge-chair",
@@ -809,21 +809,21 @@
       "material": "travertine",
       "sku": "terrace-dining-table-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/terrace-dining-table-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "pier-outdoor-chair",
       "material": "oatmeal-linen",
       "sku": "pier-outdoor-chair-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/pier-outdoor-chair-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "sol-sun-lounger",
       "material": "oatmeal-linen",
       "sku": "sol-sun-lounger-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/sol-sun-lounger-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "sol-sun-lounger",
@@ -837,8 +837,8 @@
       "material": "travertine",
       "sku": "basalt-fire-table-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/basalt-fire-table-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     }
   ],
-  "sourceFurniture": 29
+  "sourceFurniture": 41
 }
