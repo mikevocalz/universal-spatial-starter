@@ -82,6 +82,7 @@ export const SpatialModels: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 120 },
+    { name: 'viroPreview', type: 'ui', admin: { components: { Field: './admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField' } } },
     {
       name: 'status',
       type: 'select',

@@ -15,7 +15,7 @@ function model(last = 1, name = 'chair.glb') {
   bytes[size - 1] = last;
   return new File([bytes], name);
 }
-function fixture() {
+function fixture(target: { productId?: number; replaceId?: number } = {}) {
   const calls: string[] = [];
   let lastCheckpoint: ModelUploadCheckpoint | undefined;
   let reply: 'interrupt' | 'success' | 'lost' | 'rejected' | 'bad-ack' = 'interrupt';
@@ -25,7 +25,7 @@ function fixture() {
       calls.push(method + path);
       if (path === '') return Response.json({ token, chunkBytes: MODEL_CHUNK_BYTES, chunks: 2 });
       if (path.endsWith('/complete')) {
-        assert.deepEqual(body, { title: 'Chair' });
+        assert.deepEqual(body, { ...(target.replaceId == null ? { title: 'Chair' } : { id: target.replaceId }), ...(target.productId == null ? {} : { productId: target.productId }) });
         assert.equal(lastCheckpoint?.finishing, true, 'marker persisted before final POST');
         if (reply === 'lost') throw new TypeError('mock lost response');
         if (reply === 'rejected') return Response.json({ errors: [{ message: 'GLB is invalid' }] }, { status: 400 });
@@ -40,7 +40,7 @@ function fixture() {
   return {
     calls, setReply: (state: typeof reply) => { reply = state; }, get checkpoint() { return lastCheckpoint; }, get rejects() { return rejects; },
     run: (file: File, title = 'Chair') => uploadResumableModel({
-      file, title, previous: lastCheckpoint, transport,
+      file, title, ...target, previous: lastCheckpoint, transport,
       onCheckpoint: (newValue) => { lastCheckpoint = readModelCheckpoint(JSON.stringify(newValue)); assert.deepEqual(lastCheckpoint, newValue); },
       onCommitRejected: () => { rejects++; lastCheckpoint = undefined; },
     }),
@@ -62,6 +62,13 @@ describe('admin GLB resume', () => {
     await assert.rejects(f.run(model(2)), /same GLB/);
     await assert.rejects(f.run(model(), 'Other title'), /original title/);
     assert.equal(f.calls.length, count);
+  });
+  it('sends the selected product and preserves the existing model ID on replacement', async () => {
+    for (const target of [{ productId: 42 }, { productId: 42, replaceId: 12 }]) {
+      const f = fixture(target);
+      f.setReply('success');
+      assert.deepEqual(await f.run(model()), { id: 12 });
+    }
   });
   it('never repeats a final POST whose response was lost', async () => {
     const f = fixture();

@@ -32,3 +32,16 @@ If you are changing what something costs, how many you have, or how it gets to t
 ## Seed catalog and variant photography
 
 See the [complete seed/catalog guide](SEED-CATALOG.md) for the original demo inventory, which fields are commerce-owned versus editorial, stable SKU identities, material corrections and the provider media workflow. Use existing admin tools for a real merchant; do not re-seed demo stock or replace an existing merchant's products.
+
+
+### Product model previews and replacement
+
+Open **Catalog → Products** in the CRM. To import the Atelier catalog, select the 50 GLBs from the kit’s `models` directory or drop them into **Import product models**. The filename matches the product handle. The importer skips products that already have a model and reports the result for each file. Finish variants share the product’s assigned model.
+
+Open a product to view its Bunny file in Viro. Drag inside the preview to turn it or use the arrow keys. On the product form, drop a replacement GLB or use the file picker on a phone. Inspect the local file in Viro, then choose **Save replacement**. The server transfers the file to Bunny, retains the model record ID, and returns the file to review. For a first upload, **Save model** attaches the new record to the product draft. Review dimensions and material mappings before approving. The native mobile admin drawer also has **Products** for viewing saved models in Viro.
+
+### Shared Bunny storage for Atelier
+
+Atelier uses one storage zone and its connected CDN for public assets. Upload product photos, finish-specific photos, room and hero images, public avatars, and public PDF manuals or care sheets through **Media**. Give each file a descriptive label. The Media collection accepts JPEG, PNG, WebP, AVIF and PDF files up to 20 MB. Upload GLBs through the product form or **3D models** for Viro preview and validation. Media keeps its existing keys at the zone root. GLBs use the `spatial-models/` directory. Anyone with a CDN URL can download its contents. Keep customer records and confidential documents in access-controlled storage.
+
+On the Payload host, set `BUNNY_STORAGE_ZONE` to the zone name, `BUNNY_STORAGE_REGION` to the region code, `BUNNY_CDN_URL` to the HTTPS pull-zone origin, and `BUNNY_STORAGE_PASSWORD` to the zone's write password as a server secret. The Atelier installation uses `atelier-studio-media`, region `ny`, and `https://atelier-studio-media.b-cdn.net`. Other installations supply their own zone. The pull zone must allow the CRM origin to fetch GLBs. The workspace asset-copy step supplies the versioned Viro WASM files for the admin, web and mobile web builds.

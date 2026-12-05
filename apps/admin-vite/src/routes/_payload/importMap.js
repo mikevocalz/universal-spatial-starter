@@ -1,3 +1,6 @@
+import { SpatialModelPreviewField } from '../../../../../packages/payload/src/admin/SpatialModelPreviewField.tsx'
+import { ProductModelImport } from '../../../../../packages/payload/src/admin/ProductModelImport.tsx'
+import { ProductModelPanel } from '../../../../../packages/payload/src/admin/ProductModelPanel.tsx'
 import { JournalParagraphField as JournalParagraphField_8d7899e18f47c1ef29253ba64d6c3899 } from '../../../../../packages/payload/src/admin/JournalParagraphField.tsx'
 import { CustomerCrmPanel as CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24 } from '../../../../../packages/payload/src/admin/CustomerCrmPanel.tsx'
 import { TwoFactorField as TwoFactorField_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
@@ -35,6 +38,9 @@ import { SpatialModelUploadManager as SpatialModelUploadManager_87f79b07f0e225ea
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./admin/SpatialModelPreviewField.tsx#SpatialModelPreviewField": SpatialModelPreviewField,
+  "./admin/ProductModelImport.tsx#ProductModelImport": ProductModelImport,
+  "./admin/ProductModelPanel.tsx#ProductModelPanel": ProductModelPanel,
   "./admin/CustomerCrmPanel.tsx#CustomerCrmPanel": CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24,
   "@delmaredigital/payload-better-auth/components#TwoFactorField": TwoFactorField_aa8e4427b70b37c7820895ace344eb78,
   "@delmaredigital/payload-better-auth/components/passkey#PasskeysField": PasskeysField_b43647e48ab3e028b782c335a88830d2,

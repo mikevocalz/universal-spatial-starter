@@ -97,6 +97,14 @@ try {
   // Public npm Viro has no vendored renderer; keep the npm WASM.
 }
 
+// Payload uses the DOM-only preview with the published renderer on mobile and desktop.
+const adminPreviewAssets = join(root, 'apps/admin-vite/public/viro', 'orbit-' + orbitRendererVersion);
+await mkdir(adminPreviewAssets, { recursive: true });
+await cp(orbitRendererDir, join(adminPreviewAssets, 'wasm'), { recursive: true, force: true });
+for (const license of ['LICENSE', 'THIRD-PARTY-LICENSES.md']) {
+  await cp(join(rendererRoot, license), join(adminPreviewAssets, license));
+}
+
 const targets = [
   join(root, 'apps/web/public/viro'),
   join(root, 'apps/mobile/public/viro'),

@@ -35,6 +35,15 @@ export const modelBytesAcknowledged = (checkpoint: ModelUploadCheckpoint) =>
 export type ModelUploadTransport = {
   request: (path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown) => Promise<Response>;
 };
+export function browserModelTransport(api: string, signal?: AbortSignal): ModelUploadTransport {
+  return {
+    request: (suffix, method, body) => fetch(api.replace(/\/$/, '') + '/spatial-models/uploads' + suffix, {
+      method, credentials: 'same-origin', redirect: 'error', signal,
+      headers: body === undefined ? undefined : { 'Content-Type': method === 'PUT' ? 'application/octet-stream' : 'application/json' },
+      body: body === undefined ? undefined : method === 'PUT' ? body as Blob : JSON.stringify(body),
+    }),
+  };
+}
 const errorText = async (response: Response, fallback: string) => {
   const body = await response.json().catch(() => undefined) as { errors?: { message?: string }[] } | undefined;
   return body?.errors?.[0]?.message || fallback;
@@ -46,7 +55,7 @@ export function modelUploadUrl(checkpoint: ModelUploadCheckpoint) {
 
 /** PUT repeats are safe (same chunk key and bytes). Never replay an uncertain final POST. */
 export async function uploadResumableModel(input: {
-  file: File; title: string; previous?: ModelUploadCheckpoint; transport: ModelUploadTransport;
+  file: File; title: string; replaceId?: string | number; productId?: string | number; previous?: ModelUploadCheckpoint; transport: ModelUploadTransport;
   onCheckpoint: (value: ModelUploadCheckpoint) => void; onCommitRejected: () => void;
   signal?: AbortSignal;
 }): Promise<{ id: string | number }> {
@@ -96,7 +105,7 @@ export async function uploadResumableModel(input: {
   input.onCheckpoint({ ...active, finishing: true });
   let result: Response;
   try {
-    result = await transport.request(base + '/complete', 'POST', { title });
+    result = await transport.request(base + '/complete', 'POST', { ...(input.replaceId === undefined ? { title } : { id: input.replaceId }), ...(input.productId === undefined ? {} : { productId: input.productId }) });
   } catch { throw Error(uncertain); }
   if (!result.ok) {
     // Gateway/server failures may follow a successful create. The list is the source of truth.

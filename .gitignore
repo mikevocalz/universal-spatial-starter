@@ -50,3 +50,5 @@ apps/*/public/skia-wasm/
 # tooling/copy-viro-web-assets.mjs (postinstall); `pnpm install` recreates them.
 apps/*/public/canvaskit/
 apps/*/public/viro/
+
+/apps/admin-vite/public/viro/

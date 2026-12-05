@@ -1990,6 +1990,9 @@ importers:
       '@acme/observability':
         specifier: workspace:*
         version: link:../observability
+      '@acme/spatial':
+        specifier: workspace:*
+        version: link:../spatial
       '@acme/theme':
         specifier: workspace:*
         version: link:../theme

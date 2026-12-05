@@ -324,7 +324,19 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
     assert.equal(graphql.status, 404);
   });
 
-  it('accepts raster photographs only', async () => {
+  it('uploads a public PDF and rejects a mislabeled document', async () => {
+    const upload = async (content: string) => {
+      const form = new FormData();
+      form.append('file', new Blob([content], { type: 'application/pdf' }), 'care-guide.pdf');
+      form.append('_payload', JSON.stringify({ alt: 'Furniture care guide' }));
+      return call('/payload-api/media', { jar: jars.merchandiser, form });
+    };
+    const response = await upload('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF');
+    assert.equal(response.status, 201, await response.clone().text());
+    assert.equal((await upload('unrecognized file')).status, 400);
+  });
+
+  it('refuses active markup in public media', async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>');
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(svg)], { type: 'image/svg+xml' }), 'logo.svg');
