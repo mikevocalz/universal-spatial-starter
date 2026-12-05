@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { glob, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
@@ -63,6 +64,23 @@ const config: StorybookConfig = {
             : null;
         },
       },
+      {
+        name: 'optimize-published-manager-addons',
+        apply: 'build',
+        async writeBundle({ dir }) {
+          // Storybook writes its manager before building the Vite preview and
+          // leaves addon JavaScript unminified. Keep the separate license files
+          // and preserve license comments in the published ES modules.
+          if (!dir) return;
+          const { minify } = await import('terser');
+          for await (const entry of glob('sb-addons/**/*.js', { cwd: dir })) {
+            const file = resolve(dir, entry);
+            const source = await readFile(file, 'utf8');
+            const output = await minify(source, { module: true, format: { comments: 'some' } });
+            if (output.code && output.code.length < source.length) await writeFile(file, output.code);
+          }
+        },
+      },
       ...(viteConfig.plugins ?? []),
       typegpu(),
       react(),
@@ -79,13 +97,6 @@ const config: StorybookConfig = {
           ]
         : []),
     ];
-    // Minify the published preview, including its spatial and accessibility
-    // dependencies. Dev serves the original modules for interactive debugging.
-    viteConfig.build = {
-      ...viteConfig.build,
-      minify: 'terser',
-      terserOptions: { ...viteConfig.build?.terserOptions, maxWorkers: 1 },
-    };
     const existingAlias = viteConfig.resolve?.alias;
     const aliasEntries = Array.isArray(existingAlias)
       ? existingAlias
