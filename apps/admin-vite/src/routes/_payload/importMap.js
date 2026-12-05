@@ -30,6 +30,8 @@ import { CollectionFilter as CollectionFilter_3817bf644402e67bfe6577f60ef982de }
 import { UploadDropzoneWidget as UploadDropzoneWidget_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { UploadDropzoneCollectionsField as UploadDropzoneCollectionsField_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 
+import { SpatialModelUploadManager as SpatialModelUploadManager_87f79b07f0e225ea1275daecf4ae7db8 } from '../../../../../packages/payload/src/admin/SpatialModelUploadManager.tsx'
+
 /** @type import('payload').ImportMap */
 export const importMap = {
   "./admin/CustomerCrmPanel.tsx#CustomerCrmPanel": CustomerCrmPanel_8d43996f4bf1f4ab6731f67444d68d24,
@@ -62,5 +64,6 @@ export const importMap = {
   "@payloadcms/ui/rsc#ActivityWidget": ActivityWidget_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui#CollectionFilter": CollectionFilter_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#UploadDropzoneWidget": UploadDropzoneWidget_ab83ff7e88da8d3530831f296ec4756a,
-  "@payloadcms/ui#UploadDropzoneCollectionsField": UploadDropzoneCollectionsField_3817bf644402e67bfe6577f60ef982de
+  "@payloadcms/ui#UploadDropzoneCollectionsField": UploadDropzoneCollectionsField_3817bf644402e67bfe6577f60ef982de,
+  "./admin/SpatialModelUploadManager.tsx#SpatialModelUploadManager": SpatialModelUploadManager_87f79b07f0e225ea1275daecf4ae7db8
 }
