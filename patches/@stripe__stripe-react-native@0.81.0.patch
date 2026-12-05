@@ -133,3 +133,64 @@ index 8b7edd8..f8002d7 100644
    "version": "0.81.0",
    "author": "Stripe",
    "description": "Stripe SDK for React Native",
+diff --git a/ios/CustomerSheet/CustomerSheetUtils.swift b/ios/CustomerSheet/CustomerSheetUtils.swift
+index 38d8ddb..f5448cb 100644
+--- a/ios/CustomerSheet/CustomerSheetUtils.swift
++++ b/ios/CustomerSheet/CustomerSheetUtils.swift
+@@ -6,6 +6,7 @@
+ //
+
+ import Foundation
++import UIKit
+ @_spi(PrivateBetaCustomerSheet) @_spi(STP) import StripePaymentSheet
+
+ class CustomerSheetUtils {
+diff --git a/ios/Errors.swift b/ios/Errors.swift
+index 182d356..eafb568 100644
+--- a/ios/Errors.swift
++++ b/ios/Errors.swift
+@@ -1,3 +1,4 @@
++import Foundation
+ import Stripe
+ @_spi(STP) import StripeCore
+
+diff --git a/ios/PaymentMethodMessagingElementConfig.swift b/ios/PaymentMethodMessagingElementConfig.swift
+index b1a6c9d..f3f1a0e 100644
+--- a/ios/PaymentMethodMessagingElementConfig.swift
++++ b/ios/PaymentMethodMessagingElementConfig.swift
+@@ -5,6 +5,8 @@
+ //  Created by Tyler Clawson on 2/18/26.
+ //
+
++import Foundation
++import UIKit
+ @_spi(PaymentMethodMessagingElementPreview) @_spi(STP) import StripePaymentSheet
+
+ internal class PaymentMethodMessagingElementConfig {
+diff --git a/ios/PaymentSheetAppearance.swift b/ios/PaymentSheetAppearance.swift
+index 6e7e0fc..0612331 100644
+--- a/ios/PaymentSheetAppearance.swift
++++ b/ios/PaymentSheetAppearance.swift
+@@ -4,6 +4,8 @@
+ //
+ //  Created by Charles Cruzan on 5/11/22.
+ //
++import Foundation
++import UIKit
+ import StripePaymentSheet
+
+ internal class PaymentSheetAppearance {
+diff --git a/ios/UIColorExtension.swift b/ios/UIColorExtension.swift
+index aa88f62..98fb8bf 100644
+--- a/ios/UIColorExtension.swift
++++ b/ios/UIColorExtension.swift
+@@ -5,6 +5,9 @@
+ //  Created by Arkadiusz Kubaczkowski on 24/11/2020.
+ //
+
++import Foundation
++import UIKit
++
+ extension UIColor {
+     public convenience init(hexString: String) {
+         let hex = hexString.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
