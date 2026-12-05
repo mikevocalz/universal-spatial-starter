@@ -29,7 +29,7 @@ Payload already has `products.gallery[].materialKey`. Product detail now retains
 
 ## Verify and import
 
-All commands are operator-run. Default is dry-run; use `--apply --reviewed` only after reviewing the generated previews and selecting the correct merchant/deployment. Pause catalog editing during the apply because gallery/product image arrays are read-modify-write. Do not run against another business's catalog.
+All commands are operator-run. Default is dry-run; use `--batch=N --apply --reviewed` only after reviewing the generated previews and selecting the correct merchant/deployment. Pause catalog editing during the apply because gallery/product image arrays are read-modify-write. Do not run against another business's catalog.
 
 ```sh
 node tooling/variant-media/check.mjs packages/assets/seed/variant-media/manifest.json
@@ -42,7 +42,7 @@ For Payload/Bunny, use the existing deployment credentials (do not paste them in
 ```sh
 node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/variant-media-cli.mjs ../assets/seed/variant-media/manifest.json
 # Only after reviewing the images and checking the target:
-node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/variant-media-cli.mjs ../assets/seed/variant-media/manifest.json --apply --reviewed
+node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/seed/variant-media-cli.mjs ../assets/seed/variant-media/manifest.json --batch=N --apply --reviewed
 ```
 
 It uses the existing Payload media collection and Bunny hooks; uploads content-addressed JPEGs, verifies Bunny delivery, adds gallery rows without replacing other photography, and writes a local CDN manifest alongside the input (do not commit the generated CDN manifest). Drafts remain drafts; a Medusa-only sample product can receive its photo via the Medusa linker instead. It does not change Materials.swatch, which is also used for spatial material retexturing.
@@ -50,8 +50,8 @@ It uses the existing Payload media collection and Bunny hooks; uploads content-a
 For Medusa, use the native admin token in MEDUSA_MEDIA_ADMIN_TOKEN, MEDUSA_MEDIA_BASE_URL and MEDUSA_MEDIA_CDN_ORIGIN, from the correct ATELIER deployment. Run:
 
 ```sh
-node tooling/variant-media/link-medusa.mjs packages/assets/seed/variant-media/cdn-manifest.json
-node tooling/variant-media/link-medusa.mjs packages/assets/seed/variant-media/cdn-manifest.json --apply --reviewed
+node tooling/variant-media/link-medusa.mjs packages/assets/seed/variant-media/cdn-manifest-batch-N.json
+node tooling/variant-media/link-medusa.mjs packages/assets/seed/variant-media/cdn-manifest-batch-N.json --apply --reviewed
 ```
 
 The linker validates SKUs and CDN origin, preserves existing images/IDs, adds new images to the parent product, then links each image to the Medusa variant through its native image association endpoint. It reads back the association. No price, stock or variant-list mutations.
@@ -60,7 +60,7 @@ For Square use the connected merchant's scoped token (ITEMS_READ, ITEMS_WRITE, M
 
 ```sh
 node tooling/variant-media/publish-square.mjs packages/assets/seed/variant-media/manifest.json
-node tooling/variant-media/publish-square.mjs packages/assets/seed/variant-media/manifest.json --apply --reviewed
+node tooling/variant-media/publish-square.mjs packages/assets/seed/variant-media/manifest.json --batch=N --apply --reviewed
 ```
 
 It checks the connected merchant/location and exact seed product/variant/SKU/price, sends multipart CreateCatalogImage to Square, attaches it to the matching existing variant, supplies an item cover only when the parent lacks one, and verifies the image association. Existing photos stay; no price or stock is changed. Uses stable request keys. Do not invoke the JSON catalog upsert as a substitute for binary upload. Provider acceptance and full repo CI still need execution; these scripts are not evidence that uploads occurred.
@@ -97,3 +97,16 @@ Tide natural oak, Arbor natural oak and Lantern natural oak were added as three 
 ### Final coverage readback
 
 129/129 image records staged; 126 normal previews awaiting publication review and 3 material-conflict originals on enforced hold. Zero absent images. No production publication or full CI success is claimed. Review the exact SKU/material mapping and reconcile the lighting material labels without recreating or deleting seller variants.
+
+
+### Batched publication protocol
+
+The 126 non-held previews are partitioned in stable ascending SKU order, ten at a time (13 batches; the final batch contains six). The three legacy lighting holds remain excluded. Dry-run without a batch enumerates the plan; dry-run with `--batch=N` selects exactly one batch. Every actual Square or Payload write requires both the explicit batch and `--reviewed`. Use the same manifest commit for all three systems. Do not run concurrent catalog writers. Review each batch's full product geometry, physical material definition and identity before applying it, especially Keel's proposed seat pad, outdoor fabric weather resistance and shared-assembly previews.
+
+1. Run the asset checker and manifest tests, then dry-run Square and Payload for batch N. The Payload dry-run reports local validation only; its deployment/database preflight runs before writes.
+2. Upload the reviewed batch through the existing Payload/Bunny importer. It reads back the exact delivered JPEG hash and Payload material gallery tag; CDN transformations must not change the original bytes used for the import.
+3. Dry-run then apply Medusa using the matching `cdn-manifest-batch-N.json` receipt, which contains the batch index, total, count and digest. Never regenerate the manifest from guessed URLs. Read back variant links.
+4. Dry-run then apply Square for the same batch. Attach images to exact existing variants; a missing parent cover is added only from the documented default variant, never whichever alternate happened to be in a batch first.
+5. Record the provider IDs, hash, and verified readback before proceeding. A failed batch can be retried using the same manifest and batch number; do not advance past a failure or create duplicate products. No inventory, price, or SKU changes are part of this operation.
+
+The material reconciliation preview is separate: rename the three existing Square variation display names in place (Orb Pendant and Trio Chandelier: Ivory boucle → Opal glass; Kiln Wall Sconce: Travertine → Unglazed ceramic). Preserve the legacy SKU and variation/product identities, existing prices, and location/stock settings. Only release the lighting holds after corresponding Medusa option labels, Payload customer-facing material descriptions and provider readbacks agree. Do not treat a legacy SKU suffix as the physical material. The owner must confirm the exact seller-side changes before writing them. These are proposed edits, not completed provider changes.

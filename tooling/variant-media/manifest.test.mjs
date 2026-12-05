@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { expectedCatalog, validateManifest, validateBlockedAssets, flags, readPack } from './manifest.mjs';
+import { expectedCatalog, validateManifest, validateBlockedAssets, flags, readPack, publicationBatches, selectPublicationBatch, validateCdnBatch } from './manifest.mjs';
 const expected = expectedCatalog();
 const row = { kind:'product',handle:'arc-sofa',material:'sage-wool',sku:'arc-sofa-sage-wool',file:'products/arc-sofa/sage-wool.jpg',sha256:'a'.repeat(64),width:1254,height:1254,review:'generated-preview' };
 const doc = assets => ({version:1,catalog:'atelier',assets});
@@ -18,7 +18,10 @@ test('manifest validates exact SKU, handle, kind and material, rejects substitut
 test('default is dry-run and writes require review', () => {
   assert.equal(flags(['manifest.json']).apply,false);
   assert.throws(()=>flags(['manifest.json','--apply']));
-  assert.equal(flags(['manifest.json','--apply','--reviewed']).apply,true);
+  assert.throws(()=>flags(['manifest.json','--apply','--reviewed']));
+  assert.equal(flags(['manifest.json','--batch=1','--apply','--reviewed']).apply,true);
+  assert.equal(flags(['manifest.json','--batch=1']).batch,1);
+  for(const args of [['--batch=0'],['--batch=1','--batch=2'],['--batch=9007199254740992'],['--batch=1','--apply']]) assert.throws(()=>flags(['manifest.json',...args]));
 });
 
 test('committed demo preview assets match their SHA-256 manifest', () => {
@@ -88,4 +91,23 @@ test('material-conflict originals are staged, byte-verified and never publishabl
     assert.equal(pack.assets.some(x=>x.sku===sku),false);
     assert.equal(pack.blocked.find(x=>x.sku===sku).bytes,undefined);
   }
+});
+
+
+test('all 126 eligible assets are partitioned deterministically into bounded batches without holds',()=>{
+  const pack=readPack(fileURLToPath(new URL('../../packages/assets/seed/variant-media/manifest.json', import.meta.url)));
+  const batches=publicationBatches(pack.assets);
+  assert.equal(batches.length,13);
+  assert.equal(batches[12].count,6);
+  assert.deepEqual(batches.map(x=>x.digest),publicationBatches([...pack.assets].reverse()).map(x=>x.digest));
+  const all=batches.flatMap(x=>x.assets.map(y=>y.sku));
+  assert.equal(new Set(all).size,126);
+  assert.ok(batches.every(x=>x.count<=10&&x.count>0));
+  assert.ok(pack.blocked.every(x=>!all.includes(x.sku)));
+  const {assets,batch}=selectPublicationBatch(pack,1);
+  assert.equal(assets.length,10);
+  assert.equal(validateCdnBatch({assets,batch}).digest,batch.digest);
+  assert.throws(()=>validateCdnBatch({assets:[...assets].reverse(),batch}));
+  assert.throws(()=>validateCdnBatch({assets:assets.slice(1),batch}));
+  assert.throws(()=>selectPublicationBatch(pack,14));
 });

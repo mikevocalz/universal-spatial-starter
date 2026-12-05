@@ -1,12 +1,13 @@
 // Run after the Payload/Bunny importer. The CDN manifest contains approved
 // URLs; use native Medusa variant-image associations, never recreate variants.
 import { readFileSync } from 'node:fs';
-import { expectedCatalog } from './manifest.mjs';
+import { expectedCatalog, validateCdnBatch } from './manifest.mjs';
 const [path,...args]=process.argv.slice(2);
 const apply=args.includes('--apply');
 if(!path || args.some(x=>!['--apply','--reviewed'].includes(x)) || (apply&&!args.includes('--reviewed'))) throw Error('Usage: node tooling/variant-media/link-medusa.mjs cdn-manifest.json [--apply --reviewed]');
 const source=JSON.parse(readFileSync(path,'utf8'));
 const expected=expectedCatalog();
+const batch=validateCdnBatch(source);
 const base=new URL(process.env.MEDUSA_MEDIA_BASE_URL);
 const cdn=new URL(process.env.MEDUSA_MEDIA_CDN_ORIGIN);
 const token=process.env.MEDUSA_MEDIA_ADMIN_TOKEN;
@@ -43,7 +44,7 @@ for(const [handle,rows] of groups) {
   for(const row of rows) if(product.variants?.filter(v=>v.sku===row.sku).length!==1) throw Error('Missing/duplicate Medusa SKU '+row.sku);
   plan.push({handle,rows,productId:product.id});
 }
-console.log(JSON.stringify({apply,products:plan.map(p=>({handle:p.handle,skus:p.rows.map(x=>x.sku)}))},null,2));
+console.log(JSON.stringify({apply,batch,products:plan.map(p=>({handle:p.handle,skus:p.rows.map(x=>x.sku)}))},null,2));
 if(apply) for(const {handle,rows,productId} of plan) {
   let product=await find(handle);
   if(product.id!==productId) throw Error('Product changed during import.');

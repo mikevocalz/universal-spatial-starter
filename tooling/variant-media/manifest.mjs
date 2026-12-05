@@ -32,7 +32,7 @@ export function expectedCatalog(seed = JSON.parse(readFileSync(seedFile, 'utf8')
       };
       const permittedSource = material === product.materialOptions[0] ? sourcePhoto : sharedAssemblySources[sku];
       const sourceFile = permittedSource && product.gallery?.includes(permittedSource) ? 'media/' + permittedSource : undefined;
-      expected.set(sku, { sku, handle: product.slug, material, kind: 'product', title: product.title, priceCents: product.priceFromUSDCents, sourceFile, materialConflict: MATERIAL_CONFLICTS.get(sku) });
+      expected.set(sku, { sku, handle: product.slug, material, kind: 'product', title: product.title, priceCents: product.priceFromUSDCents, defaultMaterial: material === product.materialOptions[0], sourceFile, materialConflict: MATERIAL_CONFLICTS.get(sku) });
       materials.add(material);
     }
   }
@@ -94,11 +94,43 @@ export function readPack(manifestPath) {
   const unpictured = missing.filter(sku => !held.has(sku));
   return { assets, blocked, expected: expected.size, missing, unpictured };
 }
+// Ten is the maximum write scope; use a deterministic SKU order for replay.
+export const PUBLICATION_BATCH_SIZE = 10;
+export function batchDigest(rows) {
+  return sha(JSON.stringify(rows.map(({sku,sha256})=>[sku,sha256])));
+}
+export function publicationBatches(rows) {
+  const sorted = [...rows].sort((a,b)=>a.sku < b.sku ? -1 : a.sku > b.sku ? 1 : 0);
+  if (new Set(sorted.map(row=>row.sku)).size !== sorted.length) throw Error('Duplicate publication SKU.');
+  const total = Math.ceil(sorted.length / PUBLICATION_BATCH_SIZE);
+  return Array.from({length:total},(_,i)=>{
+    const assets=sorted.slice(i*PUBLICATION_BATCH_SIZE,(i+1)*PUBLICATION_BATCH_SIZE);
+    return { index:i+1,total,count:assets.length,digest:batchDigest(assets),assets };
+  });
+}
+export function selectPublicationBatch(pack, index) {
+  const batches=publicationBatches(pack.assets);
+  if(index===null) return {assets:pack.assets,batch:null,batches:batches.map(({assets,...meta})=>({...meta,skus:assets.map(x=>x.sku)}))};
+  const batch=batches.find(x=>x.index===index);
+  if(!batch) throw Error('Publication batch is out of range.');
+  const {assets,...meta}=batch;
+  return {assets,batch:meta,batches:batches.map(({assets,...row})=>({...row,skus:assets.map(x=>x.sku)}))};
+}
+export function validateCdnBatch(source) {
+  const batch=source?.batch, rows=source?.assets;
+  if(!Array.isArray(rows)||!rows.length||rows.length>PUBLICATION_BATCH_SIZE||!batch||!Number.isSafeInteger(batch.index)||!Number.isSafeInteger(batch.total)||batch.index<1||batch.index>batch.total||batch.count!==rows.length||batch.digest!==batchDigest(rows)) throw Error('Invalid CDN publication batch.');
+  if(new Set(rows.map(x=>x.sku)).size!==rows.length||rows.some((x,i)=>i>0&&rows[i-1].sku>=x.sku)) throw Error('CDN batch SKU order or uniqueness mismatch.');
+  return batch;
+}
 export function flags(argv = process.argv.slice(2)) {
   const manifestPath = argv[0];
-  if (!manifestPath || manifestPath.startsWith('--') || argv.slice(1).some(arg => !['--apply','--reviewed'].includes(arg))) throw Error('Usage: <manifest.json> [--apply --reviewed]');
-  const apply = argv.includes('--apply');
-  if (apply && !argv.includes('--reviewed')) throw Error('Review every generated image against the original product before --apply --reviewed.');
-  return { manifestPath, apply };
+  const args=argv.slice(1);
+  if (!manifestPath || manifestPath.startsWith('--') || args.some(arg => !['--apply','--reviewed'].includes(arg)&&!/^--batch=[1-9][0-9]*$/.test(arg)) || new Set(args).size!==args.length || args.filter(x=>x.startsWith('--batch=')).length>1) throw Error('Usage: <manifest.json> [--batch=N] [--apply --reviewed].');
+  const apply = args.includes('--apply');
+  const batchArg=args.find(x=>x.startsWith('--batch='));
+  const batch=batchArg?Number(batchArg.slice(8)):null;
+  if(batch!==null&&!Number.isSafeInteger(batch)) throw Error('Invalid batch index.');
+  if(apply&&(!args.includes('--reviewed')||batch===null)) throw Error('An explicit reviewed publication batch is required: --batch=N --apply --reviewed.');
+  return { manifestPath, apply, batch };
 }
 export function label(material) { return material.replaceAll('-', ' ').replace(/^./, s => s.toUpperCase()); }

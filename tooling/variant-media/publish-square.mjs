@@ -1,7 +1,8 @@
-import { flags, readPack, sha, label } from './manifest.mjs';
+import { flags, readPack, sha, label, selectPublicationBatch } from './manifest.mjs';
 
-const { manifestPath, apply } = flags();
+const { manifestPath, apply, batch } = flags();
 const pack = readPack(manifestPath);
+const selected = selectPublicationBatch(pack,batch);
 const token = process.env.SQUARE_MEDIA_ACCESS_TOKEN;
 const merchant = process.env.SQUARE_MEDIA_MERCHANT_ID;
 const location = process.env.SQUARE_MEDIA_LOCATION_ID;
@@ -43,13 +44,13 @@ for(const item of items) for(const variation of item.item_data?.variations ?? []
 function present(row) {
   return row.is_deleted !== true && !(row.absent_at_location_ids ?? []).includes(location) && (row.present_at_all_locations === true || (row.present_at_location_ids ?? []).includes(location));
 }
-const plan = pack.assets.map(entry=>{
+const plan = selected.assets.map(entry=>{
   const found = bySku.get(entry.sku);
   const price = found?.variation.item_variation_data?.price_money;
   if (!found || found.item.item_data?.name !== entry.title || price?.amount !== entry.priceCents || price.currency !== 'USD' || !present(found.item) || !present(found.variation)) throw Error('Square catalog does not match approved demo SKU ' + entry.sku);
   return {...entry,...found};
 });
-console.log(JSON.stringify({environment:env,expected:pack.expected,missing:pack.missing.length,blocked:pack.blocked.map(x=>({sku:x.sku,depictedMaterial:x.depictedMaterial})),unpictured:pack.unpictured,apply,targets:plan.map(x=>({sku:x.sku,variantId:x.variation.id,productId:x.item.id}))},null,2));
+console.log(JSON.stringify({environment:env,expected:pack.expected,missing:pack.missing.length,blocked:pack.blocked.map(x=>({sku:x.sku,depictedMaterial:x.depictedMaterial})),unpictured:pack.unpictured,batch:selected.batch,batches:selected.batches,apply,targets:plan.map(x=>({sku:x.sku,variantId:x.variation.id,productId:x.item.id}))},null,2));
 if (apply) {
   const checked = new Set();
   async function attach(entry,id,dataKey) {
@@ -71,7 +72,7 @@ if (apply) {
   }
   for(const entry of plan) {
     await attach(entry,entry.variation.id,'item_variation_data');
-    if(!checked.has(entry.item.id)) {
+    if(entry.defaultMaterial === true && !checked.has(entry.item.id)) {
       checked.add(entry.item.id);
       const current=await call('/v2/catalog/object/'+encodeURIComponent(entry.item.id));
       if(!(current.object?.item_data?.image_ids??[]).length) await attach(entry,entry.item.id,'item_data');
