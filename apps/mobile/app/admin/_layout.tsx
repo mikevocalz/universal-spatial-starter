@@ -7,6 +7,9 @@ import { Text, View } from '@acme/ui/tw';
 import { AdminOverviewContext, AdminPrincipalContext } from '../../admin/context';
 import { parseAdminOverview, type AdminOverview } from '../../admin/overview';
 
+// Expo Router owns the initial route for this layout, including deep links.
+export const unstable_settings = { initialRouteName: 'index' };
+
 type Result = { principalId: string; overview: AdminOverview | null };
 function AdminDrawerContent(props: DrawerContentComponentProps) {
   const router = useRouter();
@@ -88,7 +91,7 @@ export default function AdminLayout() {
   return (
     <AdminOverviewContext value={result.overview}>
       <AdminPrincipalContext value={result.principalId}>
-        <Drawer initialRouteName="index" drawerContent={(props) => <AdminDrawerContent {...props} />} screenOptions={{ drawerPosition: 'left' }}>
+        <Drawer drawerContent={(props) => <AdminDrawerContent {...props} />} screenOptions={{ drawerPosition: 'left' }}>
           <Drawer.Screen name="index" options={{ title: 'Atelier Admin' }} />
           <Drawer.Screen name="customers" options={{ title: 'Customers' }} />
         </Drawer>
