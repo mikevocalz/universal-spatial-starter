@@ -184,8 +184,8 @@ goes:
 - The Android module exposes stable hinge/supported-posture capability; iOS includes inactive division regions. Once a fold is observed the hook retains that device identity.
 - Duo's right hardware column supplies the rail width. Consume that inset once, and vertically center the navigation group.
 - On app-owned foldable and tablet rails Menu sits at the foot, below the scrolling destinations. Ordinary phones retain their header menu. Headsets have no duplicate header menu or bottom tabs. The planned system-owned iPhone Duo transition is not enabled; see [ADR 0018](../../../docs/adr/0018-atelier-native-spatial-navigation.md).
-- Web follows window width, since a browser reports no device family. Below the expanded class (840 px, the theme's `expanded` breakpoint) it shows bottom tabs and a header menu button; from there, a right rail with the menu button at its foot. Browser window segments do not activate the native rail policy.
-- The shell lives in `packages/app/screens/shell/`: `WebShell.tsx` draws the web header, tabs, rail and drawer, and `NativeShell.tsx` places the hardware rail or compact spatial tab rail beside the stack; Expo Router owns the drawer. Both read `packages/app/navigation/shell-model.ts`.
+- The website uses its masthead, compact menu and footer at every width. Browser window segments do not activate the native rail policy.
+- `WebShell.tsx` renders the website chrome. `NativeShell.tsx` places the hardware rail or compact spatial tab rail beside the stack. Expo Router owns the native drawer.
 - The starter's Native Workspace measures its available content: 40/60 columns at 600dp and above, a 30% right inspector overlay, one full-width pane below that. Inspector visibility never changes column geometry. This is a screen recipe, not a forced policy for every adaptive-pane consumer.
 
 ### Spatial context workspace

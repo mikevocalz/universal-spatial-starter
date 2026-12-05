@@ -7,6 +7,17 @@ import { useInstanceStore, useStore } from '../use-instance-store';
 type ModuleWithDefault<P extends object> = { default: ComponentType<P> };
 
 let skiaReady: Promise<void> | null = null;
+let webGLAvailable: boolean | undefined;
+
+function supportsSkiaCanvas() {
+  if (webGLAvailable !== undefined) return webGLAvailable;
+  const probe = typeof OffscreenCanvas === 'undefined'
+    ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
+  const gl = probe.getContext('webgl2') ?? probe.getContext('webgl');
+  webGLAvailable = Boolean(gl);
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return webGLAvailable;
+}
 
 // The loader is imported on first use, not at module scope: it pulls in the
 // CanvasKit glue (~35 KB gzip), and every page that renders a gated scene
@@ -14,7 +25,10 @@ let skiaReady: Promise<void> | null = null;
 function prepareSkia() {
   skiaReady ??= import('react-native-skia/lib/module/web').then(({ LoadSkiaWeb }) =>
     LoadSkiaWeb({ locateFile: (file) => `/canvaskit/${file}` }),
-  );
+  ).catch((error: unknown) => {
+    skiaReady = null;
+    throw error;
+  });
   return skiaReady;
 }
 
@@ -31,6 +45,7 @@ export function SkiaWebGate<P extends object>({
   const Component = useStore(store, (state) => state.Component);
 
   useEffect(() => {
+    if (!supportsSkiaCanvas()) return;
     let active = true;
     void prepareSkia()
       .then(load)

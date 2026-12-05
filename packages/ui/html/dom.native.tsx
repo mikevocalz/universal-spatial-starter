@@ -194,5 +194,5 @@ function toNativeInputProps(
   };
 }
 
-export const LabelBase = (props: P) => <Span role={'label' as never} {...props} />;
+export const LabelBase = ({ htmlFor: _htmlFor, ...props }: P & { htmlFor?: string }) => <Span role={'label' as never} {...props} />;
 export const FormBase = (props: P) => <Div role="form" {...props} />;

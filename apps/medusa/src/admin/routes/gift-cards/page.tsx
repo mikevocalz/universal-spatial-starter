@@ -118,7 +118,7 @@ const GiftCardsPage = () => {
             </View>
             <View className="flex flex-col gap-y-1">
               <Label htmlFor={noteId}>Note (optional)</Label>
-              <Input id={noteId} value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="For example: goodwill, order #1042" />
+              <Input id={noteId} value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="For example: goodwill, order 1042" />
             </View>
           </View>
           {formError ? (
