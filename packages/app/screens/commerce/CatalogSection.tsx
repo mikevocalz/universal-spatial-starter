@@ -28,7 +28,8 @@ const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
 
 export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { title?: string; defaultOrder?: CatalogOrder | 'relevance' }) {
-  const store = useInstanceStore<CatalogState>(() => ({ draft: '', request: { filters: { ...INITIAL_FILTERS, order: defaultOrder }, offset: 0 }, page: INITIAL_PAGE, categories: [] }));
+  const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
+  const store = useInstanceStore<CatalogState>(() => ({ draft: '', request: { filters: { ...INITIAL_FILTERS, order: browseOrder }, offset: 0 }, page: INITIAL_PAGE, categories: [] }));
   const draft = useStore(store, (s) => s.draft);
   const request = useStore(store, (s) => s.request);
   const page = useStore(store, (s) => s.page);
@@ -80,7 +81,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
     if (query.length === 1) return;
     if (query !== filters.query || page.status === 'error') apply({ query, ...(query && !filters.query ? { order: 'relevance' } : {}) });
   };
-  const sortOptions: { id: CatalogSearchOrder; title: string }[] = [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...SORTS];
+  const sortOptions: { id: CatalogSearchOrder; title: string }[] = filters.query ? [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...SORTS] : SORTS;
   // Search-as-you-type uses the same URL-safe input, filter controls and result
   // cards on web and native. A submit clears the timer by updating the query.
   useEffect(() => {
@@ -102,7 +103,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
         value={draft}
         onChangeText={(next) => {
           store.setState({ draft: next.slice(0, 120) });
-          if (next.trim().length < 2 && filters.query) apply({ query: '', order: defaultOrder });
+          if (next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
         }}
         onSubmit={search}
       />
@@ -133,7 +134,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
       {page.status === 'error' || (page.status === 'ready' && (page.products.length === 0 || page.nextOffset !== null)) ? (
         <Suspense fallback={null}>
           <CatalogFeedback status={page.status} hasProducts={page.products.length > 0} filtered={filtered} nextOffset={page.nextOffset}
-            onClear={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '' }); }}
+            onClear={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '', order: browseOrder }); }}
             onRetry={() => fetchPage(request.offset)} onMore={fetchPage} />
         </Suspense>
       ) : null}

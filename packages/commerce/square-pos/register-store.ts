@@ -243,9 +243,11 @@ export function createRegisterStore(options: RegisterStoreOptions): StoreApi<Reg
         const { locationId } = get();
         const value = code.trim();
         if (!locationId || !value) return false;
+        const ticket = generation;
         set({ scanMiss: null });
         try {
           const reply = await client.catalog({ square_location_id: locationId, code: value, limit: 5 });
+          if (ticket !== generation) return false;
           const exact = reply.variants.filter((v) => v.barcode === value || v.sku === value);
           if (exact.length === 1 && exact[0]) {
             await get().add(exact[0].variant_id);
@@ -254,7 +256,7 @@ export function createRegisterStore(options: RegisterStoreOptions): StoreApi<Reg
           set({ scanMiss: value, variants: reply.variants, query: value, catalogStatus: 'ready' });
           return false;
         } catch (error) {
-          set({ catalogError: asRequestError(error) });
+          if (ticket === generation) set({ catalogError: asRequestError(error) });
           return false;
         }
       },

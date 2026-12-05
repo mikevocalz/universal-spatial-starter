@@ -32,7 +32,7 @@ it.each([
 ] as const)('%s submits typed search and clears back to browse', async (title, defaultOrder) => {
   await renderScreen(<CatalogSection title={title} defaultOrder={defaultOrder} />);
   const field = () => screen.getByLabelText('Search furniture');
-  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: defaultOrder }, 0);
+  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest' }, 0);
   await act(async () => { await fireEvent.changeText(field(), 'w'); });
   expect(screen.getByText('Enter at least two characters to search.')).toBeOnTheScreen();
   await act(async () => { await fireEvent.changeText(field(), 'walnut'); });
@@ -40,5 +40,5 @@ it.each([
   expect(fetchPage).toHaveBeenLastCalledWith({ query: 'walnut', categoryId: '', order: 'relevance' }, 0);
   await act(async () => { await fireEvent.press(screen.getByRole('button', { name: 'Clear search' })); });
   expect(field().props.value).toBe('');
-  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: defaultOrder }, 0);
+  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest' }, 0);
 });

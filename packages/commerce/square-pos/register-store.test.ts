@@ -145,6 +145,29 @@ describe('register store', () => {
     assert.equal(store.getState().scanMiss, '9999');
   });
 
+  it('drops a barcode lookup after the worker changes locations', async () => {
+    baseRoutes(['payments_card']);
+    const wait = Promise.withResolvers<void>();
+    const store = createRegisterStore({
+      newKey: () => 'test-scan-key',
+      client: {
+        ...client,
+        async catalog(input) {
+          if (input.code) await wait.promise;
+          return client.catalog(input);
+        },
+      },
+    });
+    await store.getState().selectLocation('L1');
+    const scan = store.getState().scan('0002');
+    await store.getState().selectLocation('L2');
+    wait.resolve();
+    assert.equal(await scan, false);
+    assert.equal(store.getState().cart, null);
+    assert.equal(store.getState().scanMiss, null);
+    assert.equal(calls.some(call => call.method === 'POST'), false);
+  });
+
   it('reuses the idempotency key after an outage and replaces it after a decline', async () => {
     baseRoutes(['payments_card']);
     const store = newStore();
