@@ -22,6 +22,8 @@ export interface AdminScheduleProps {
   description: string;
   /** When set, entries with a `revision` can be dragged, or moved from the list with the keyboard. */
   onMove?: ScheduleMove;
+  /** Alternate instructions for hosts with their own scheduling controls. */
+  listInstructions?: string;
   /** Snap for drags and the time field, in minutes. */
   moveStep?: number;
 }
@@ -29,7 +31,7 @@ export interface AdminScheduleProps {
 const DRAG_TYPE = 'application/x-acme-schedule-entry';
 
 /** Browser-only calendar, shared by both admin hosts. Only computed event geometry uses inline styles. */
-export function AdminSchedule({ day, onDayChange, title, entries, loading, error, truncated, onRefresh, description, onMove, moveStep = 15 }: AdminScheduleProps) {
+export function AdminSchedule({ day, onDayChange, title, entries, loading, error, truncated, onRefresh, description, onMove, listInstructions, moveStep = 15 }: AdminScheduleProps) {
   const listId = useId();
   const [pending, setPending] = useState<string>();
   const [notice, setNotice] = useState<{ tone: 'status' | 'alert'; text: string }>();
@@ -98,7 +100,7 @@ export function AdminSchedule({ day, onDayChange, title, entries, loading, error
       </Header>
       {onMove
         ? <Paragraph className="acme-muted">Drag an appointment to a new time, or change its start in the appointment list below. If the time is taken or the appointment changed elsewhere, it stays where it was.</Paragraph>
-        : <Paragraph className="acme-muted">View only. Change a booking from its own page.</Paragraph>}
+        : <Paragraph className="acme-muted">{listInstructions ?? "View only. Change a booking from its own page."}</Paragraph>}
       {/* Kept mounted so screen readers announce each change of progress. */}
       {onMove ? <Paragraph role="status" className="acme-schedule-live">{notice?.tone === 'status' ? notice.text : ''}</Paragraph> : null}
       {notice?.tone === 'alert' ? <Paragraph role="alert" className="acme-warning">{notice.text}</Paragraph> : null}

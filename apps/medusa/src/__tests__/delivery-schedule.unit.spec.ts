@@ -2,6 +2,7 @@ import {
   addDays,
   bookableDates,
   isBookableDate,
+  isRescheduleWindow,
   localDate,
   normalizePostcode,
   parseSlotId,
@@ -87,5 +88,28 @@ describe("slot ids", () => {
     expect(parseSlotId("dwin_01ABC@2026-12-1")).toBeNull()
     expect(parseSlotId("prod_01ABC@2026-12-01")).toBeNull()
     expect(parseSlotId("dwin_01ABC@2026-12-01;drop")).toBeNull()
+  })
+})
+
+describe("reschedule windows", () => {
+  const everyDay = { ...zone, weekdays: [0, 1, 2, 3, 4, 5, 6], lead_days: 0, horizon_days: 7 }
+  const window = (start_hour: number, end_hour: number) => ({ start_hour, end_hour })
+
+  it("rejects New York's spring gap, fall fold, and a window crossing the transition", () => {
+    const march = new Date("2026-03-07T12:00:00Z")
+    expect(isRescheduleWindow(everyDay, "2026-03-08", window(2, 4), march)).toBe(false)
+    expect(isRescheduleWindow(everyDay, "2026-03-08", window(1, 4), march)).toBe(false)
+    expect(isRescheduleWindow(everyDay, "2026-03-08", window(3, 5), march)).toBe(true)
+    const november = new Date("2026-10-31T12:00:00Z")
+    expect(isRescheduleWindow(everyDay, "2026-11-01", window(1, 3), november)).toBe(false)
+    expect(isRescheduleWindow(everyDay, "2026-11-01", window(2, 5), november)).toBe(true)
+  })
+
+  it("compares local midnight and same-day starts to actual UTC instants", () => {
+    const now = new Date("2026-11-28T02:30:00Z") // Nov 27, 21:30 in New York
+    expect(isRescheduleWindow(everyDay, "2026-11-27", window(21, 23), now)).toBe(false)
+    expect(isRescheduleWindow(everyDay, "2026-11-27", window(22, 24), now)).toBe(true)
+    expect(isRescheduleWindow(everyDay, "2026-11-27", window(22, 24), new Date("2026-11-28T03:00:00Z"))).toBe(false)
+    expect(isRescheduleWindow({ ...everyDay, time_zone: "Invalid/Zone" }, "2026-11-27", window(22, 24), now)).toBe(false)
   })
 })

@@ -10,6 +10,7 @@ export const DeliveryBooking = model
     slot_date: model.text(),
     cart_id: model.text(),
     order_id: model.text().nullable(),
+    schedule_revision: model.number().default(0),
     status: model.enum(["held", "confirmed", "released"]),
     /** When a held booking lapses. Null once confirmed. */
     expires_at: model.dateTime().nullable(),

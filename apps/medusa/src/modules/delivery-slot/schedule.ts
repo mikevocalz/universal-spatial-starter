@@ -81,3 +81,43 @@ export function parseSlotId(id: string): { window_id: string; slot_date: string 
   const match = SLOT_ID.exec(id)
   return match ? { window_id: match[1]!, slot_date: match[2]! } : null
 }
+
+/** A configured wall-clock window must still be in the future and must not
+ * cross a zone transition that creates a missing/repeated hour. */
+export function isRescheduleWindow(
+  zone: ZoneRules,
+  date: string,
+  window: { start_hour: number; end_hour: number },
+  now: Date,
+): boolean {
+  const { start_hour, end_hour } = window
+  if (!Number.isInteger(start_hour) || !Number.isInteger(end_hour)
+    || start_hour < 0 || end_hour > 24 || start_hour >= end_hour) return false
+  try {
+    if (!isBookableDate(zone, date, now)) return false
+    const wall = new Intl.DateTimeFormat("en-CA", {
+      timeZone: zone.time_zone, hourCycle: "h23", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit",
+    })
+    const wallAsUtc = (value: number) => {
+      const parts = Object.fromEntries(wall.formatToParts(value).map((p) => [p.type, p.value]))
+      return Date.parse(`${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:00Z`)
+    }
+    const lookup = (hour: number) => {
+      const nominal = Date.parse(date + "T00:00:00Z") + hour * 3_600_000
+      const matches = new Set<number>()
+      for (const probe of [nominal - 86_400_000, nominal, nominal + 86_400_000]) {
+        const instant = nominal - (wallAsUtc(probe) - probe)
+        if (wallAsUtc(instant) === nominal) matches.add(instant)
+      }
+      return matches.size === 1 ? [...matches][0] : undefined
+    }
+    const start = lookup(start_hour)
+    const end = lookup(end_hour)
+    return start !== undefined && end !== undefined && start > now.getTime()
+      && end - start === (end_hour - start_hour) * 3_600_000
+  } catch (error) {
+    if (error instanceof RangeError) return false
+    throw error
+  }
+}

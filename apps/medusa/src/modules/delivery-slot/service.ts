@@ -7,7 +7,7 @@ import { bookableDates, remainingCapacity, slotId, zoneCovers, type BookingState
 
 export type Zone = ZoneRules & { id: string; name: string; hold_minutes: number }
 export type Window = { id: string; zone_id: string; label: string; start_hour: number; end_hour: number; capacity: number }
-export type Booking = BookingState & { id: string; window_id: string; slot_date: string; order_id: string | null }
+export type Booking = BookingState & { id: string; window_id: string; slot_date: string; order_id: string | null; schedule_revision: number }
 
 export type Slot = {
   id: string

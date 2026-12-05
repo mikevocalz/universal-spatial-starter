@@ -229,6 +229,69 @@ medusaIntegrationTestRunner({
         expect((await api.get(`/store/carts/${other.id}/delivery-slots`, store)).data.slots.find((s: { id: string }) => s.id === slot.id).remaining).toBe(3)
       })
 
+      it("reschedules a confirmed delivery without losing capacity on rejected or concurrent moves", async () => {
+        const cart = await bag([{ variant_id: oak, quantity: 1 }])
+        await ship(cart.id, seeded.whiteGloveOptionId)
+        const slot = await firstSlot(cart.id)
+        await api.post(`/store/carts/${cart.id}/delivery-slot`, { slot_id: slot.id }, store)
+        await pay(cart.id)
+        const done = (await complete(cart.id)).data
+        expect(done.type).toBe("order")
+        let booking: Booking | undefined
+        for (let i = 0; i < 40 && !booking?.order_id; i++) {
+          booking = (await bookingsFor(cart.id))[0]
+          if (!booking?.order_id) await new Promise((resolve) => setTimeout(resolve, 250))
+        }
+        expect(booking).toMatchObject({ order_id: done.order.id, schedule_revision: 0 })
+        const route = `/admin/delivery-calendar/${booking!.id}/reschedule`
+        const read = `${route}?date=${slot.date}`
+        expect((await refused(api.get(read, store))).status).toBe(401)
+        expect((await refused(api.get(`${route}?date=2026-02-30`, admin))).status).toBe(400)
+        const options = (await api.get(read, admin)).data
+        expect(options.booking).toMatchObject({ order_id: done.order.id, time_zone: STORE.deliveryZone.time_zone, date: slot.date })
+        expect(options.booking).not.toHaveProperty("cart_id")
+        expect(options.options).toHaveLength(2)
+        const [full, free] = options.options as [{ id: string }, { id: string }]
+        const change = (window_id: string) => ({ date: slot.date, window_id, expected_revision: 0 })
+        expect((await refused(api.post(route, change(free.id), store))).status).toBe(401)
+        expect((await refused(api.post(route, { ...change(free.id), date: "2001-01-01" }, admin))).status).toBe(409)
+
+        // Reserve three of four destinations. A staff move and a real
+        // checkout hold compete for the remaining place via the same lock.
+        for (let i = 0; i < 3; i++) {
+          const competitor = await bag([{ variant_id: walnut, quantity: 1 }])
+          await ship(competitor.id, seeded.whiteGloveOptionId)
+          await api.post(`/store/carts/${competitor.id}/delivery-slot`, { slot_id: `${full.id}@${slot.date}` }, store)
+        }
+        const last = await bag([{ variant_id: walnut, quantity: 1 }])
+        await ship(last.id, seeded.whiteGloveOptionId)
+        const capacityRace = await Promise.allSettled([
+          api.post(route, change(full.id), admin),
+          api.post(`/store/carts/${last.id}/delivery-slot`, { slot_id: `${full.id}@${slot.date}` }, store),
+        ])
+        expect(capacityRace.filter((outcome) => outcome.status === "fulfilled")).toHaveLength(1)
+        if (capacityRace[0]?.status === "rejected") {
+          expect(capacityRace[0].reason.response.status).toBe(409)
+          expect((await bookingsFor(cart.id))[0]).toMatchObject({ window_id: booking!.window_id, schedule_revision: 0 })
+          const concurrent = await Promise.allSettled([
+            api.post(route, change(free.id), admin),
+            api.post(route, change(free.id), admin),
+          ])
+          expect(concurrent.filter((outcome) => outcome.status === "fulfilled")).toHaveLength(1)
+          const stale = concurrent.find((outcome) => outcome.status === "rejected")
+          expect(stale?.reason.response.status).toBe(409)
+        } else {
+          expect((await refused(api.post(route, change(free.id), admin))).status).toBe(409)
+        }
+        const [moved] = await bookingsFor(cart.id)
+        expect(moved).toMatchObject({ id: booking!.id, order_id: done.order.id, schedule_revision: 1, status: "confirmed" })
+        expect([full.id, free.id]).toContain(moved!.window_id)
+        const reread = (await api.get(read, admin)).data
+        expect(reread.booking).toMatchObject({ schedule_revision: 1, window: { id: moved!.window_id } })
+        const fresh = (await api.get(`/store/carts/${last.id}/delivery-slots`, store)).data.slots
+        expect(fresh.find((candidate: { id: string }) => candidate.id === slot.id).remaining).toBe(4)
+      })
+
       it("refuses a white-glove checkout without a slot", async () => {
         const cart = await bag([{ variant_id: oak, quantity: 1 }])
         await ship(cart.id, seeded.whiteGloveOptionId)
