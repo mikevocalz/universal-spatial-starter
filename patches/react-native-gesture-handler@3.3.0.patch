@@ -137,3 +137,67 @@ index d19502f02d..fbb5ecbe7b 100644
    dependency: {
      platforms: {
        android: {
+diff --git a/apple/RNGHTouchEventType.h b/apple/RNGHTouchEventType.h
+--- a/apple/RNGHTouchEventType.h
++++ b/apple/RNGHTouchEventType.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGHTOUCHEVENTTYPE_H_INCLUDED
++#define RNGH_RNGHTOUCHEVENTTYPE_H_INCLUDED
++
+ #import <Foundation/Foundation.h>
+ 
+ typedef NS_ENUM(NSInteger, RNGHTouchEventType) {
+@@ -7,3 +10,5 @@
+   RNGHTouchEventTypePointerUp,
+   RNGHTouchEventTypePointerCancel,
+ };
++
++#endif // RNGH_RNGHTOUCHEVENTTYPE_H_INCLUDED
+diff --git a/apple/RNGestureHandlerActionType.h b/apple/RNGestureHandlerActionType.h
+--- a/apple/RNGestureHandlerActionType.h
++++ b/apple/RNGestureHandlerActionType.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGESTUREHANDLERACTIONTYPE_H_INCLUDED
++#define RNGH_RNGESTUREHANDLERACTIONTYPE_H_INCLUDED
++
+ #import <Foundation/Foundation.h>
+ 
+ typedef NS_ENUM(NSInteger, RNGestureHandlerActionType) {
+@@ -11,3 +14,5 @@
+   RNGestureHandlerActionTypeNativeDetector,
+   RNGestureHandlerActionTypeVirtualDetector,
+ };
++
++#endif // RNGH_RNGESTUREHANDLERACTIONTYPE_H_INCLUDED
+diff --git a/apple/RNGestureHandlerEventHandlerType.h b/apple/RNGestureHandlerEventHandlerType.h
+--- a/apple/RNGestureHandlerEventHandlerType.h
++++ b/apple/RNGestureHandlerEventHandlerType.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGESTUREHANDLEREVENTHANDLERTYPE_H_INCLUDED
++#define RNGH_RNGESTUREHANDLEREVENTHANDLERTYPE_H_INCLUDED
++
+ //
+ //  RNGHEventTarget.h
+ //  Pods
+@@ -12,3 +15,5 @@
+   RNGestureHandlerEventHandlerTypeReanimated,
+   RNGestureHandlerEventHandlerTypeAnimated
+ };
++
++#endif // RNGH_RNGESTUREHANDLEREVENTHANDLERTYPE_H_INCLUDED
+diff --git a/apple/RNGestureHandlerState.h b/apple/RNGestureHandlerState.h
+--- a/apple/RNGestureHandlerState.h
++++ b/apple/RNGestureHandlerState.h
+@@ -1,3 +1,6 @@
++#ifndef RNGH_RNGESTUREHANDLERSTATE_H_INCLUDED
++#define RNGH_RNGESTUREHANDLERSTATE_H_INCLUDED
++
+ #import <Foundation/Foundation.h>
+ 
+ typedef NS_ENUM(NSInteger, RNGestureHandlerState) {
+@@ -8,3 +11,5 @@
+   RNGestureHandlerStateActive,
+   RNGestureHandlerStateEnd,
+ };
++
++#endif // RNGH_RNGESTUREHANDLERSTATE_H_INCLUDED
