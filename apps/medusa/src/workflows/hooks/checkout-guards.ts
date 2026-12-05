@@ -74,12 +74,11 @@ type Undo = { slot: ConfirmedSlot; credit: string[]; tickets: ConfirmedCartHold[
 // compensation runs when anything after it fails. A failure inside this
 // handler undoes what the handler itself already did. Ticket holds
 // (src/ticketing-online.ts) are confirmed here and sold by the order.placed
-// subscriber (src/subscribers/ticketing-order.ts). First it refuses business
-// prices the customer is no longer entitled to (src/b2b/price-guard.ts), which
-// writes nothing and so needs no compensation.
+// subscriber (src/subscribers/ticketing-order.ts).
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
+    // Refuse stale business prices before any writes; no compensation needed.
     await assertEntitledPrices(container, c.id)
     // The address may have changed since local delivery was chosen.
     await assertLocalDeliveryOffered(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id), cart)
