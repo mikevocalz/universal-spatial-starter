@@ -1,5 +1,6 @@
 import { allowFields, authenticate, defineMiddlewares } from "@medusajs/framework/http"
 
+import { refuseBusinessGroupChange } from "./b2b-guards"
 import {
   closeGenericProviderRoute,
   protectIdentityMetadata,
@@ -57,6 +58,27 @@ export default defineMiddlewares({
       matcher: "/store/identity/me",
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      matcher: "/store/identity/business",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    // B2B (PR #132): the signed-in buyer's own account and quotes; business
+    // groups change only through /admin/b2b/accounts (src/api/b2b-guards.ts).
+    { matcher: "/store/b2b{*splat}", middlewares: [authenticate("customer", ["bearer"])] },
+    { matcher: "/admin/customer-groups/:id/customers", method: ["POST"], middlewares: [refuseBusinessGroupChange("param")] },
+    { matcher: "/admin/customer-groups/:id", method: ["DELETE"], middlewares: [refuseBusinessGroupChange("param")] },
+    { matcher: "/admin/customers/:id/customer-groups", method: ["POST"], middlewares: [refuseBusinessGroupChange("body")] },
+    // Marketplace vendors (PR #132): a vendor token (actor_type "vendor") reaches
+    // only /vendors, and every route there scopes to its own vendor.
+    { matcher: "/vendors{*splat}", middlewares: [authenticate("vendor", ["bearer"])] },
+    // A vendor person's emailpass registration token redeems their staff invite
+    // here; it reaches nothing else (src/marketplace/vendor-invites.ts).
+    {
+      matcher: "/vendor-invites/accept",
+      method: ["POST"],
+      middlewares: [authenticate("vendor", ["bearer"], { allowUnregistered: true })],
     },
     // M5: an order is read, and a return requested, only by the customer who placed it.
     {

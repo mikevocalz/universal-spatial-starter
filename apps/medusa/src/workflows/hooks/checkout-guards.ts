@@ -2,10 +2,12 @@
 // place: Medusa allows one handler per workflow hook
 // (@medusajs/workflows-sdk dist/utils/composer/create-hook.js, "Cannot define
 // multiple hook handlers"), so white-glove, local delivery, pickup, store
-// credit, digital goods and ticket holds share these two.
+// credit, digital goods, ticket holds and B2B price entitlement share these
+// two.
 import { StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addShippingMethodToCartWorkflow, completeCartWorkflow } from "@medusajs/medusa/core-flows"
 
+import { assertEntitledPrices } from "../../b2b/price-guard"
 import { assertLocalDeliveryOffered } from "../../delivery/dispatch"
 import { assertDigitalBuyer } from "../../digital"
 import { curbsideVehicle } from "../../modules/pickup/rules"
@@ -81,6 +83,8 @@ type Undo = { slot: ConfirmedSlot; credit: string[]; tickets: ConfirmedCartHold[
 completeCartWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
     const c = cart as CartShape
+    // Refuse stale business prices before any writes; no compensation needed.
+    await assertEntitledPrices(container, c.id)
     // The address may have changed since local delivery was chosen.
     await assertLocalDeliveryOffered(container, (c.shipping_methods ?? []).map((m) => m?.shipping_option_id), cart)
     // The restaurant checks read; the stock they name is claimed below.

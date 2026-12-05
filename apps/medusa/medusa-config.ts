@@ -93,9 +93,12 @@ module.exports = defineConfig({
       // (P3-0 DECISIONS.md 4). The map limits which provider each actor may
       // use (https://docs.medusajs.com/learn/configurations/medusa-config#httpauthmethodsperactor),
       // so POST /auth/customer/emailpass/register, a second sign-up, is refused.
+      // Marketplace vendor people sign in with emailpass too, and only after
+      // redeeming a staff invite (src/marketplace/vendor-invites.ts).
       authMethodsPerActor: {
         user: ["emailpass"],
         customer: [BETTER_AUTH_PROVIDER],
+        vendor: ["emailpass"],
       },
     },
   },
@@ -148,6 +151,10 @@ module.exports = defineConfig({
     },
     // White-glove delivery slots (M4).
     { resolve: "./src/modules/delivery-slot" },
+    // Approved business accounts, buyers and quote terms (B2B, PR #132).
+    { resolve: "./src/modules/b2b" },
+    // Marketplace vendors and the commission ledger (PR #132). No payouts.
+    { resolve: "./src/modules/marketplace" },
     // Showroom and curbside pickup handovers (src/pickup.ts).
     { resolve: "./src/modules/pickup" },
     // Gift cards and store credit: a balance ledger redeemed through Medusa's
