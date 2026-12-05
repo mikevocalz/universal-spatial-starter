@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 12,
-  "missingFurniture": 66,
+  "generatedFurniture": 15,
+  "missingFurniture": 63,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -74,21 +74,21 @@
       "material": "oatmeal-linen",
       "sku": "solace-swivel-chair-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "solace-swivel-chair",
       "material": "sage-wool",
       "sku": "solace-swivel-chair-sage-wool",
       "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "solace-swivel-chair",
       "material": "terracotta-velvet",
       "sku": "solace-swivel-chair-terracotta-velvet",
       "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "terra-dining-table",

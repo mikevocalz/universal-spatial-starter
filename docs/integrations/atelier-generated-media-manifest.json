@@ -243,6 +243,39 @@
       "width": 876,
       "height": 876,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "solace-swivel-chair",
+      "material": "oatmeal-linen",
+      "sku": "solace-swivel-chair-oatmeal-linen",
+      "file": "products/solace-swivel-chair/oatmeal-linen.jpg",
+      "sha256": "49a42aea81ee7897e7de7d78aeb291b4a9399540a917615bce9f693c1bec1a3c",
+      "width": 621,
+      "height": 621,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "solace-swivel-chair",
+      "material": "sage-wool",
+      "sku": "solace-swivel-chair-sage-wool",
+      "file": "products/solace-swivel-chair/sage-wool.jpg",
+      "sha256": "8b9efb6f114a1c4adbb53b4e23c0af1bced0753ffd13d178718fb42414f5953f",
+      "width": 621,
+      "height": 621,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "solace-swivel-chair",
+      "material": "terracotta-velvet",
+      "sku": "solace-swivel-chair-terracotta-velvet",
+      "file": "products/solace-swivel-chair/terracotta-velvet.jpg",
+      "sha256": "c221f360d396b21a48ab30708bcbc76407bec11e572f89e7f8b4e8015e43abf6",
+      "width": 621,
+      "height": 621,
+      "review": "generated-preview"
     }
   ]
 }
