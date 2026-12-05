@@ -15,12 +15,12 @@ export type CrmAccess = 'checking' | 'signed-out' | 'staff' | 'not-staff' | 'fai
  */
 export function useCrmAccess(): { access: CrmAccess; retry: () => void } {
   const session = auth().useSession();
-  const signedIn = session.user !== null;
-  const store = useInstanceStore<{ role: CrmAccess; attempt: number }>(() => ({ role: 'checking', attempt: 0 }));
-  const { role, attempt } = useStore(store);
+  const userId = session.user?.id ?? null;
+  const store = useInstanceStore<{ role: CrmAccess; forUser: string | null; attempt: number }>(() => ({ role: 'checking', forUser: null, attempt: 0 }));
+  const { role, forUser, attempt } = useStore(store);
   useEffect(() => {
-    store.setState({ role: 'checking' });
-    if (!signedIn) return;
+    store.setState({ role: 'checking', forUser: userId });
+    if (userId === null) return;
     let live = true;
     fetchMe()
       .then((me) => live && store.setState({ role: opensCrm(me?.role) ? 'staff' : 'not-staff' }))
@@ -28,10 +28,13 @@ export function useCrmAccess(): { access: CrmAccess; retry: () => void } {
     return () => {
       live = false;
     };
-  }, [signedIn, store, attempt]);
+  }, [userId, store, attempt]);
   const retry = () => store.setState((s) => ({ attempt: s.attempt + 1 }));
   if (session.isPending) return { access: 'checking', retry };
-  return { access: signedIn ? role : 'signed-out', retry };
+  if (userId === null) return { access: 'signed-out', retry };
+  // A stale role must not keep the previous account's mounted record or
+  // directory visible even for the render before the effect runs.
+  return { access: forUser === userId ? role : 'checking', retry };
 }
 
 /** A titled block on the customer record: an h2 and what is under it. */

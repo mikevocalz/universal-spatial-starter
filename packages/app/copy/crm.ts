@@ -62,6 +62,9 @@ export const crmCopy = {
   noConversations: 'No conversations yet.',
   latestOnly: (what: string) => `Showing the latest 20 ${what}.`,
 
+  activityHeading: 'Recent activity',
+  noActivity: 'No activity yet.',
+
   notesHeading: 'Notes',
   noNotes: 'No notes yet. The customer never sees staff notes.',
   noteKindLabel: 'Type',

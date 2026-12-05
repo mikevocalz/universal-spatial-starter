@@ -120,6 +120,22 @@ function History({ record }: { record: CustomerRecord }) {
   );
 }
 
+function Activity({ entries }: { entries: CustomerRecord['activity'] }) {
+  return (
+    <RecordSection id="crm-activity" heading={crmCopy.activityHeading}>
+      {entries.length === 0 ? (
+        <Muted>{crmCopy.noActivity}</Muted>
+      ) : (
+        <View role="list">
+          {entries.map((entry) => (
+            <HistoryRow key={`${entry.kind}:${entry.id}`} title={entry.label} detail={when(entry.at)} />
+          ))}
+        </View>
+      )}
+    </RecordSection>
+  );
+}
+
 type NoteFields = { kind: NoteKind; body: string; busy: boolean; problem: string | undefined; status: string | undefined };
 
 function Notes({ id, record, onAdded }: { id: string; record: CustomerRecord; onAdded: () => void }) {
@@ -217,6 +233,7 @@ function Record({ id }: { id: string }) {
       <Profile record={record} />
       <Commerce commerce={record.commerce} />
       <History record={record} />
+      <Activity entries={record.activity} />
       <Notes id={id} record={record} onAdded={reload} />
     </>
   );

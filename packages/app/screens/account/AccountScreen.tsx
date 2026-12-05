@@ -207,7 +207,7 @@ function SignedIn({ user }: { user: SessionUser }) {
         <NotificationPreferencesSection />
       </Suspense>
       <Suspense fallback={null}>
-        <AccountCrmSection />
+        <AccountCrmSection key={user.id} />
         <RewardsSection />
       </Suspense>
       <SignOutSection />

@@ -68,7 +68,10 @@ const RECORD = {
   appointments: { items: [], hasMore: false },
   conversations: { items: [], hasMore: false },
   notes: { items: [{ id: '9', kind: 'call', body: 'Wants the oak finish.', createdAt: '2026-11-06T10:00:00.000Z', author: { id: '7', name: 'Rhea Rep' } }], hasMore: false },
-  activity: [],
+  activity: [
+    { kind: 'note', id: '9', at: '2026-11-06T10:00:00.000Z', label: 'Call logged' },
+    { kind: 'appointment', id: '9', at: '2026-11-05T10:00:00.000Z', label: 'Consultation booked' },
+  ],
   permissions: PERMISSIONS,
 };
 
@@ -132,11 +135,37 @@ describe('CustomerScreen (native)', () => {
     expect(screen.getByText('Living room proposal')).toBeOnTheScreen();
     expect(screen.getByText('Wants the oak finish.')).toBeOnTheScreen();
     expect(screen.getByText(crmCopy.noAppointments)).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: crmCopy.activityHeading })).toBeOnTheScreen();
+    expect(screen.getByText('Call logged')).toBeOnTheScreen();
+    expect(screen.getByText('Consultation booked')).toBeOnTheScreen();
 
     await act(async () => fireEvent.changeText(screen.getByLabelText(crmCopy.noteLabel), 'Sent swatches.'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: crmCopy.addNote })));
     expect(posted).toEqual([{ kind: 'note', body: 'Sent swatches.' }]);
     expect(await screen.findByText(crmCopy.noteAdded)).toBeOnTheScreen();
+  });
+
+  it('removes an open record when the signed-in account changes and rechecks the new role', async () => {
+    setSession({ user: SIGNED_IN_USER });
+    let allowRecord = true;
+    const fetch = payload((url) => {
+      if (url.pathname === '/payload-api/users/me') return { body: allowRecord ? STAFF : { user: { id: 88, role: 'customer' } } };
+      if (url.pathname === '/payload-api/users/12/crm' && allowRecord) return { body: RECORD };
+      return undefined;
+    });
+    const { rerender } = await renderScreen(<CustomerScreen id="12" />);
+    expect(await screen.findByRole('header', { name: 'Ada Lovelace' })).toBeOnTheScreen();
+
+    allowRecord = false;
+    setSession({ user: { ...SIGNED_IN_USER, id: 'user_other', email: 'other@example.test' } });
+    await rerender(<CustomerScreen id="12" />);
+    expect(screen.queryByText('Wants the oak finish.')).not.toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: crmCopy.notStaffHeading })).toBeOnTheScreen();
+    expect(fetch.mock.calls.map(([input]) => new URL(String(input)).pathname)).toEqual([
+      '/payload-api/users/me',
+      '/payload-api/users/12/crm',
+      '/payload-api/users/me',
+    ]);
   });
 
   it('reads a customer outside the caller’s scope as not available', async () => {
