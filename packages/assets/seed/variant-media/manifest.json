@@ -461,6 +461,114 @@
       "height": 1280,
       "review": "source-preview",
       "sourceFile": "media/products/brim-bar-stool-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "sill-counter-stool",
+      "material": "natural-oak",
+      "sku": "sill-counter-stool-natural-oak",
+      "file": "products/sill-counter-stool/natural-oak.jpg",
+      "sha256": "0d29582b81f71e346ca7284a461ad1a0936495668822be82620133269906b4ca",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/sill-counter-stool-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "hearth-bed",
+      "material": "walnut",
+      "sku": "hearth-bed-walnut",
+      "file": "products/hearth-bed/walnut.jpg",
+      "sha256": "246d67bb843fd986c77eb96474b3a349aefbb56fabb8d1bd87599af0ac667c75",
+      "width": 832,
+      "height": 1040,
+      "review": "source-preview",
+      "sourceFile": "media/products/hearth-bed-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "lune-upholstered-bed",
+      "material": "ivory-boucle",
+      "sku": "lune-upholstered-bed-ivory-boucle",
+      "file": "products/lune-upholstered-bed/ivory-boucle.jpg",
+      "sha256": "8be562f0df9b06e077d93a1ed288b39a05fea39be8fb9fcac7454149f85d1710",
+      "width": 832,
+      "height": 1040,
+      "review": "source-preview",
+      "sourceFile": "media/products/lune-upholstered-bed-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "cairn-nightstand",
+      "material": "travertine",
+      "sku": "cairn-nightstand-travertine",
+      "file": "products/cairn-nightstand/travertine.jpg",
+      "sha256": "b33e734f2fbccf11000a5d09e52c29c4fda233fefdbd555bc2667194bb301e9d",
+      "width": 832,
+      "height": 1040,
+      "review": "source-preview",
+      "sourceFile": "media/products/cairn-nightstand-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "weft-dresser",
+      "material": "natural-oak",
+      "sku": "weft-dresser-natural-oak",
+      "file": "products/weft-dresser/natural-oak.jpg",
+      "sha256": "1a47fc7c0d9706e61b11ae84ea9916d937fc821bbf1907fa528274be64a7856d",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/weft-dresser-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "sable-wardrobe",
+      "material": "walnut",
+      "sku": "sable-wardrobe-walnut",
+      "file": "products/sable-wardrobe/walnut.jpg",
+      "sha256": "26345e7d5dc90dfc30c34594b3e7a1e3663dc610aeab25f17a49b2d4f83d7bf0",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/sable-wardrobe-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "bower-bedroom-bench",
+      "material": "oatmeal-linen",
+      "sku": "bower-bedroom-bench-oatmeal-linen",
+      "file": "products/bower-bedroom-bench/oatmeal-linen.jpg",
+      "sha256": "11381ee919b731b8ea8bc737f0aacb72162e628ad21b54564d0607cbab19a2f3",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/bower-bedroom-bench-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "fathom-tallboy",
+      "material": "walnut",
+      "sku": "fathom-tallboy-walnut",
+      "file": "products/fathom-tallboy/walnut.jpg",
+      "sha256": "9f825dd90d484d6b01cc49d7b5fbb1467b8ba1fe4923569e5ba6379dc3af83a3",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/fathom-tallboy-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "linea-writing-desk",
+      "material": "natural-oak",
+      "sku": "linea-writing-desk-natural-oak",
+      "file": "products/linea-writing-desk/natural-oak.jpg",
+      "sha256": "514c8feab72b0e17b2e7d4b9a614add399eb251ba8ff2ff4517fb7bb5aae0d27",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/linea-writing-desk-packshot.jpg"
     }
   ]
 }

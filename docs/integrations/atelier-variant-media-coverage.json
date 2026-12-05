@@ -2,7 +2,7 @@
   "version": 1,
   "totalFurniture": 119,
   "generatedFurniture": 10,
-  "missingFurniture": 89,
+  "missingFurniture": 80,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -466,7 +466,7 @@
       "material": "natural-oak",
       "sku": "sill-counter-stool-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/sill-counter-stool-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "sill-counter-stool",
@@ -494,7 +494,7 @@
       "material": "walnut",
       "sku": "hearth-bed-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/hearth-bed-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "hearth-bed",
@@ -508,7 +508,7 @@
       "material": "ivory-boucle",
       "sku": "lune-upholstered-bed-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/lune-upholstered-bed-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "lune-upholstered-bed",
@@ -529,7 +529,7 @@
       "material": "travertine",
       "sku": "cairn-nightstand-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/cairn-nightstand-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "cairn-nightstand",
@@ -550,7 +550,7 @@
       "material": "natural-oak",
       "sku": "weft-dresser-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/weft-dresser-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "weft-dresser",
@@ -564,7 +564,7 @@
       "material": "walnut",
       "sku": "sable-wardrobe-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/sable-wardrobe-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "sable-wardrobe",
@@ -578,7 +578,7 @@
       "material": "oatmeal-linen",
       "sku": "bower-bedroom-bench-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/bower-bedroom-bench-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "bower-bedroom-bench",
@@ -599,7 +599,7 @@
       "material": "walnut",
       "sku": "fathom-tallboy-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/fathom-tallboy-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "fathom-tallboy",
@@ -627,7 +627,7 @@
       "material": "natural-oak",
       "sku": "linea-writing-desk-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/linea-writing-desk-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "linea-writing-desk",
@@ -840,5 +840,5 @@
       "state": "missing"
     }
   ],
-  "sourceFurniture": 20
+  "sourceFurniture": 29
 }
