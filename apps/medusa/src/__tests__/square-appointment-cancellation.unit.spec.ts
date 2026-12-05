@@ -19,8 +19,17 @@ function fixture(response = [Response.json({ booking }), Response.json({ booking
   response.forEach((item) => fetcher.mockResolvedValueOnce(item))
   fetcher.mockRejectedValue(new Error("Unexpected provider call"))
   const query = jest.fn().mockResolvedValue([staff])
-  jest.mocked(squareSyncDb).mockReturnValue({ query } as ReturnType<typeof squareSyncDb>)
-  jest.mocked(squareTokenBroker).mockReturnValue({ token } as unknown as ReturnType<typeof squareTokenBroker>)
+  const db: ReturnType<typeof squareSyncDb> = {
+    query,
+    tx: async () => { throw new Error("Unexpected database transaction") },
+  }
+  const broker: ReturnType<typeof squareTokenBroker> = {
+    token,
+    grantedScopes: async () => { throw new Error("Unexpected unscoped token lookup") },
+    deviceToken: async () => { throw new Error("Unexpected device token request") },
+  }
+  jest.mocked(squareSyncDb).mockReturnValue(db)
+  jest.mocked(squareTokenBroker).mockReturnValue(broker)
   return { fetcher, query }
 }
 
