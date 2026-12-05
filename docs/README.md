@@ -23,6 +23,7 @@ Read the first section and you can run, change and ship the starter. The rest ex
 | [Backend](BACKEND.md) | Payload and Better Auth (content, accounts, the admin) and Medusa (prices, stock, orders) on their own Postgres databases: running them, migrations, the sync and the seed data |
 | [Auth contract](AUTH-CONTRACT.md) | The sign-in endpoints, sessions on web and native, the session JWT, how Medusa verifies it, and the guest cart merge |
 | [Operations](OPERATIONS.md) | Deploy topology, secrets per service, backups of both Neon databases, the nightly reconcile, and runbooks for sync, webhook and sign-in failures |
+| [Provider setup and acceptance](integrations/README.md) | Integration ownership, setup guides and what to verify before release |
 | [Square](integrations/square.md) | Connecting a Square merchant: Sandbox app setup, every `SQUARE_*` variable, OAuth scopes per capability, the point of sale, Terminal, readers and Tap to Pay, sync, the box office, troubleshooting and what has been verified |
 | [Ticketing](TICKETING.md) | Event tickets online and at the box office: capacity, holds, Square card payments, QR admission, refunds, reports and the ATELIER showroom seed |
 | [Merchant guide](MERCHANT-GUIDE.md) | Which admin does what: products, prices and stock in Medusa Admin, words, photographs and 3D models in Payload |

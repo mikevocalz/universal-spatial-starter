@@ -45,6 +45,36 @@ export default class StripeTaxProvider implements ITaxProvider {
   ): Promise<(ItemTaxLineDTO | ShippingTaxLineDTO)[]> {
     if (!itemLines.length && !shippingLines.length) return []
     const calculation = await this.stripe.tax.calculations.create(calculationParams(itemLines, shippingLines, context))
-    return taxLinesFromCalculation(calculation, itemLines, shippingLines, this.getIdentifier())
+    // The expanded Stripe list can be partial. Continue with the resource API,
+    // keeping the initial page and the original shipping tax calculation.
+    const first = calculation.line_items
+    if (!first?.has_more) return taxLinesFromCalculation(calculation, itemLines, shippingLines, this.getIdentifier())
+    if (!calculation.id) throw new Error("Stripe Tax returned an invalid or repeated line page.")
+
+    const lines: Stripe.Tax.CalculationLineItem[] = []
+    const seen = new Set<string>()
+    const expected = new Set(itemLines.map((line) => line.line_item.id))
+    let page = first
+    while (true) {
+      for (const line of page.data) {
+        if (!line.id || seen.has(line.id) || typeof line.reference !== "string" || !expected.delete(line.reference)) {
+          throw new Error("Stripe Tax returned an invalid or repeated line page.")
+        }
+        seen.add(line.id)
+        lines.push(line)
+      }
+      if (!page.has_more) break
+      // Progress is limited to one unseen cart line per item. An inconsistent
+      // empty/trailing page must never loop or produce a partial tax quote.
+      const cursor = page.data.at(-1)?.id
+      if (!cursor || expected.size === 0) {
+        throw new Error("Stripe Tax returned an invalid or repeated line page.")
+      }
+      page = await this.stripe.tax.calculations.listLineItems(calculation.id, { starting_after: cursor, limit: 100 })
+    }
+    return taxLinesFromCalculation(
+      { ...calculation, line_items: { ...first, has_more: false, data: lines } },
+      itemLines, shippingLines, this.getIdentifier(),
+    )
   }
 }

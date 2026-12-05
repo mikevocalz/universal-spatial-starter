@@ -17,6 +17,12 @@ const ROWS = [
 
 const STATES: readonly ProviderStatus[] = ['configured', 'unconfigured', 'invalid'];
 
+function record(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
+}
+
 type FetchLike = (url: string, init: { headers: Record<string, string>; signal: AbortSignal; redirect: 'error' }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
 function rows(status: ProviderStatus, detailFor: (channel: (typeof ROWS)[number]['channel']) => string): ProviderHealth[] {
@@ -51,14 +57,19 @@ export async function notificationProviderHealth(env: Env, fetchImpl: FetchLike 
   } catch {
     return rows('unknown', () => 'Medusa did not answer. Check MEDUSA_BACKEND_URL and that Medusa is running.');
   }
-  const answer = body as { dispatch?: unknown; channels?: unknown };
-  const channels = Array.isArray(answer.channels) ? (answer.channels as { channel?: unknown; status?: unknown; detail?: unknown }[]) : [];
-  const off = answer.dispatch !== true;
+  const answer = record(body);
+  const channels: readonly unknown[] = Array.isArray(answer?.channels) ? answer.channels : [];
+  const off = answer?.dispatch !== true;
   return ROWS.map((row) => {
-    const found = channels.find((c) => c.channel === row.channel);
+    const matches = channels.map(record).filter((entry) => entry?.channel === row.channel);
+    const found = matches.length === 1 ? matches[0] : undefined;
     const status = STATES.find((state) => state === found?.status) ?? 'unknown';
     const said = typeof found?.detail === 'string' ? found.detail.slice(0, 200) : 'Medusa did not report this channel.';
-    const detail = status === 'configured' && off ? `${said} Sending stays off until Medusa has BUSINESS_NOTIFICATION_DISPATCH_ENABLED=true.` : said;
+    let detail = status === 'configured' && off ? `${said} Sending stays off until Medusa has BUSINESS_NOTIFICATION_DISPATCH_ENABLED=true.` : said;
+    if (row.channel === 'email' && status === 'configured') {
+      if (answer?.resendReceipts === 'observed') detail += ' A signed receipt matched a stored delivery. That does not verify delivery now.';
+      if (answer?.resendReceipts === 'not_observed') detail += ' No signed receipt has matched a stored delivery yet.';
+    }
     return { provider: row.provider, label: row.label, status, detail, dashboardUrl: row.dashboardUrl, linkNeeds: [] };
   });
 }

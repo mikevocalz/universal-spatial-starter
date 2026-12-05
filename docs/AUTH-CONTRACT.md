@@ -58,6 +58,15 @@ Account linking needs a verified local email and never trusts a provider's `emai
 
 Mail goes through Resend when both `RESEND_API_KEY` and `AUTH_EMAIL_FROM` are set (`createAuthMailer` in `packages/payload/src/auth/email.ts`). With a sender, Better Auth sends reset links, verification links on sign-up and sign-in, change-email confirmations and security notices. Without one, reset and change-email are off and notices are skipped with a log line.
 
+Payload's server-side `payload.sendEmail` uses the same Resend sender. It
+accepts one plain recipient address, a subject, and text and/or HTML. It
+does not allow callers to override the sender, add recipients, or attach
+files. Without a sender it rejects instead of using Payload's console
+transport. Better Auth still owns sign-in, recovery and verification;
+Medusa's order and appointment messages still use its existing outbox.
+Admin Health shows account/Payload mail separately from Medusa mail. Its
+configuration status does not verify provider access or delivery.
+
 Sign-in requires a verified email only when `AUTH_REQUIRE_EMAIL_VERIFICATION=true`. Setting it without a sender fails the boot, because every new account would be locked out.
 
 ## User shape
