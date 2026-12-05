@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import type { BusinessInvoice, BusinessPaymentTerms, BusinessPurchases, BusinessQuote } from '@acme/auth';
 import { Banner, ErrorMessage, TextField, useInstanceStore, useStore } from '@acme/ui';
 import { H3, P, Text, View } from '@acme/ui/tw';
@@ -9,8 +10,8 @@ import { ActionButton, AuthSection, LiveStatus } from './parts';
 type Invoice = BusinessInvoice & { paid: number; balance: number; status: string };
 type Load =
   | { kind: 'loading' | 'unavailable' | 'hidden' }
-  // `readAt` dates the read, so a quote's expiry is judged against it, not re-read each render.
-  | { kind: 'ready'; purchases: BusinessPurchases; invoices: Invoice[] | null; readAt: number };
+  // Take wall-clock snapshots outside render and update them at expiry or on resume.
+  | { kind: 'ready'; purchases: BusinessPurchases; invoices: Invoice[] | null; observedAt: number };
 type State = { load: Load; version: number; selected: string | null; accepted: string | null };
 
 const terms: Record<BusinessPaymentTerms, string> = {
@@ -47,7 +48,7 @@ export function BusinessPurchasesSection() {
         store.setState({ load: { kind: 'hidden' } });
       } else {
         const invoices = await session.businessInvoices();
-        if (active) store.setState({ load: { kind: 'ready', purchases: result.data, invoices: invoices.ok ? invoices.data.invoices : null, readAt: Date.now() } });
+        if (active) store.setState({ load: { kind: 'ready', purchases: result.data, invoices: invoices.ok ? invoices.data.invoices : null, observedAt: Date.now() } });
       }
     }
     void read().catch(() => {
@@ -57,6 +58,37 @@ export function BusinessPurchasesSection() {
       active = false;
     };
   }, [store, version]);
+
+  const purchases = load.kind === 'ready' ? load.purchases : null;
+  useEffect(() => {
+    if (!purchases || !purchases.quotes.some((quote) => quote.status === 'issued')) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let active = true;
+    function observe() {
+      clearTimeout(timer);
+      if (!active || !purchases) return;
+      const observedAt = Date.now();
+      const current = store.getState().load;
+      if (current.kind !== 'ready' || current.purchases !== purchases) return;
+      if (current.observedAt !== observedAt) store.setState({ load: { ...current, observedAt } });
+      let next = Infinity;
+      for (const quote of purchases.quotes) {
+        const deadline = Date.parse(quote.expires_at);
+        if (quote.status === 'issued' && deadline > observedAt) next = Math.min(next, deadline);
+      }
+      // Timers use signed 32-bit delays. Re-arm rather than wrapping a far future date.
+      if (Number.isFinite(next)) timer = setTimeout(observe, Math.min(next - observedAt, 2_147_483_647));
+    }
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') observe();
+    });
+    observe();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      subscription?.remove();
+    };
+  }, [purchases, store]);
 
   function reload() {
     store.setState((state) => ({ load: { kind: 'loading' }, selected: null, version: state.version + 1 }));
@@ -83,14 +115,15 @@ export function BusinessPurchasesSection() {
         {quotes.length === 0 ? <P className="my-0 font-sans text-sm text-text-muted">No quotes yet.</P> : null}
         {quotes.map((quote) => {
           const open = selected === quote.id;
-          const expired = Date.parse(quote.expires_at) <= load.readAt;
+          const deadline = Date.parse(quote.expires_at);
+          const expired = !(deadline > load.observedAt);
           return (
             <View key={quote.id} className="gap-2 border-b border-border pb-3">
               <Text className="font-sans text-base font-semibold text-text">
                 {amount(quote.agreed_subtotal, quote.currency_code)} quoted subtotal
               </Text>
               <Text className="font-sans text-sm text-text-muted">
-                {quote.status === 'converted' ? 'Accepted' : quote.status === 'withdrawn' ? 'Withdrawn' : expired ? 'Expired' : 'Issued'} · {dateFormat.format(new Date(quote.expires_at))} expiry · {terms[quote.payment_terms]}
+                {quote.status === 'converted' ? 'Accepted' : quote.status === 'withdrawn' ? 'Withdrawn' : expired ? 'Expired' : 'Issued'} · {Number.isFinite(deadline) ? dateFormat.format(deadline) : 'Unknown'} expiry · {terms[quote.payment_terms]}
               </Text>
               <View className="self-start">
                 <ActionButton look="secondary" title={open ? 'Close quote' : 'Review quote'} onPress={() => store.setState({ selected: open ? null : quote.id })} />
@@ -144,14 +177,17 @@ function QuoteDetails({ quote, canAccept, poRequired, expired, onAccepted }: {
 
   async function accept() {
     if (store.getState().busy || !canAccept || quote.status !== 'issued') return;
-    const po = store.getState().value.trim();
-    if ((!po && poRequired && !expired) || (po && !poPattern.test(po))) {
+    // Backgrounded or busy JS can delay the timer. Re-check on press so a
+    // stale Accept button can only recover an order, never create a late one.
+    const recoverOnly = expired || !(Date.parse(quote.expires_at) > Date.now());
+    const po = recoverOnly ? '' : store.getState().value.trim();
+    if (!recoverOnly && ((!po && poRequired) || (po && !poPattern.test(po)))) {
       store.setState({ error: po ? 'Use up to 64 letters, numbers, or standard PO punctuation.' : 'Enter a purchase-order number.' });
       return;
     }
     store.setState({ busy: true, error: undefined });
     try {
-      const result = await commerceSession().acceptBusinessQuote(quote.id, po || undefined, expired);
+      const result = await commerceSession().acceptBusinessQuote(quote.id, po || undefined, recoverOnly);
       if (result.ok) {
         onAccepted(result.data.invoice);
       } else {

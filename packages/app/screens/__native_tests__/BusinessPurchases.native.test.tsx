@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 import { BusinessPurchasesSection } from '../account/BusinessPurchases';
 import { renderScreen } from './render';
 
@@ -74,4 +75,65 @@ it('recovers an expired order without allowing a new order to be placed', async 
   expect(screen.queryByRole('button', { name: 'Accept quote and place order' })).not.toBeOnTheScreen();
   await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Check existing order' })); });
   expect(mockAccept).toHaveBeenCalledWith('quote_1', undefined, true);
+});
+
+
+describe('issued quote deadline', () => {
+  const expiresAt = '2026-12-05T03:00:00Z';
+  const deadline = Date.parse(expiresAt);
+  const acceptLabel = 'Accept quote and place order';
+  const recoveryLabel = 'Check existing order';
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: deadline - 1_000 });
+    mockQuotes.mockResolvedValue(purchases(true, { ...quote, expires_at: expiresAt }));
+    mockAccept.mockResolvedValue({ ok: false, reason: 'refused' });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  async function openQuote() {
+    const result = await renderScreen(<BusinessPurchasesSection />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Review quote' }));
+    return result;
+  }
+
+  it('replaces the accept button with recovery on the exact deadline', async () => {
+    const view = await openQuote();
+    await act(async () => { jest.advanceTimersByTime(999); });
+    expect(screen.getByRole('button', { name: acceptLabel })).toBeOnTheScreen();
+    await act(async () => { jest.advanceTimersByTime(1); });
+    expect(screen.queryByRole('button', { name: acceptLabel })).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText('Purchase-order number (required)')).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: recoveryLabel }));
+    expect(mockAccept).toHaveBeenCalledWith('quote_1', undefined, true);
+    await view.unmount();
+  });
+
+  it('uses recovery if the timer has not run yet, and refreshes on foreground resume', async () => {
+    let notify: ((status: AppStateStatus) => void) | undefined;
+    const remove = jest.fn();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
+      notify = handler;
+      return { remove };
+    });
+    const schedule = jest.spyOn(globalThis, 'setTimeout');
+    const cancel = jest.spyOn(globalThis, 'clearTimeout');
+    const view = await openQuote();
+    const quoteTimer = schedule.mock.results[schedule.mock.calls.findIndex(([callback, delay]) =>
+      typeof callback === 'function' && callback.name === 'observe' && delay === 1_000)]?.value;
+    expect(quoteTimer).toBeDefined();
+    // Simulate the clock passing the deadline while app timers are suspended.
+    jest.setSystemTime(deadline + 1);
+    await fireEvent.press(screen.getByRole('button', { name: acceptLabel }));
+    expect(mockAccept).toHaveBeenCalledWith('quote_1', undefined, true);
+    await act(async () => { notify?.('active'); });
+    expect(screen.getByRole('button', { name: recoveryLabel })).toBeOnTheScreen();
+    await view.unmount();
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledWith(quoteTimer);
+  });
 });
