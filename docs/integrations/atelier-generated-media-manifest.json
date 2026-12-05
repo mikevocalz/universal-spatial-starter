@@ -859,6 +859,28 @@
       "width": 623,
       "height": 623,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "atoll-outdoor-sofa",
+      "material": "charcoal-felt",
+      "sku": "atoll-outdoor-sofa-charcoal-felt",
+      "file": "products/atoll-outdoor-sofa/charcoal-felt.jpg",
+      "sha256": "a83bb473e013bd7eeafd4dad33ef3a858cc691646b3a8cd4525a8666eb9b0d54",
+      "width": 883,
+      "height": 883,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "keel-dining-bench",
+      "material": "oatmeal-linen",
+      "sku": "keel-dining-bench-oatmeal-linen",
+      "file": "products/keel-dining-bench/oatmeal-linen.jpg",
+      "sha256": "9ae96ea6516e448706f6e0f00803f1d7b090ad07242a070ddd57c32fe58b7f0e",
+      "width": 883,
+      "height": 883,
+      "review": "generated-preview"
     }
   ]
 }

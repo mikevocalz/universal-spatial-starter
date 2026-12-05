@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 68,
-  "missingFurniture": 5,
+  "generatedFurniture": 70,
+  "missingFurniture": 0,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -411,7 +411,8 @@
       "material": "oatmeal-linen",
       "sku": "keel-dining-bench-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/keel-dining-bench-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview",
+      "note": "Proposed removable oatmeal linen seat pad on original oak frame; confirm construction before publication."
     },
     {
       "handle": "nave-sideboard",
@@ -735,14 +736,18 @@
       "material": "ivory-boucle",
       "sku": "orb-pendant-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/orb-pendant-packshot.jpg",
-      "state": "missing"
+      "state": "material-conflict",
+      "depictedMaterial": "opal-glass",
+      "note": "Exact original fixture photo staged; legacy SKU material label conflicts with design note. Excluded from provider import until taxonomy reconciliation."
     },
     {
       "handle": "kiln-wall-sconce",
       "material": "travertine",
       "sku": "kiln-wall-sconce-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/kiln-wall-sconce-packshot.jpg",
-      "state": "missing"
+      "state": "material-conflict",
+      "depictedMaterial": "unglazed-ceramic",
+      "note": "Exact original fixture photo staged; legacy SKU material label conflicts with design note. Excluded from provider import until taxonomy reconciliation."
     },
     {
       "handle": "beacon-floor-lamp",
@@ -777,7 +782,9 @@
       "material": "ivory-boucle",
       "sku": "trio-chandelier-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/trio-chandelier-packshot.jpg",
-      "state": "missing"
+      "state": "material-conflict",
+      "depictedMaterial": "opal-glass",
+      "note": "Exact original fixture photo staged; legacy SKU material label conflicts with design note. Excluded from provider import until taxonomy reconciliation."
     },
     {
       "handle": "atoll-outdoor-sofa",
@@ -791,7 +798,8 @@
       "material": "charcoal-felt",
       "sku": "atoll-outdoor-sofa-charcoal-felt",
       "sourcePhoto": "packages/assets/seed/media/products/atoll-outdoor-sofa-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview",
+      "note": "Corrected four-side-board, two-front-rail teak frame; confirm outdoor upholstery performance before publication."
     },
     {
       "handle": "shore-lounge-chair",
@@ -843,5 +851,6 @@
       "state": "source-preview"
     }
   ],
-  "sourceFurniture": 46
+  "sourceFurniture": 46,
+  "blockedFurniture": 3
 }

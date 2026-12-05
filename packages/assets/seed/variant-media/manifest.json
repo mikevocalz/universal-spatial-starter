@@ -1411,6 +1411,69 @@
       "width": 1536,
       "review": "source-preview",
       "sourceFile": "media/products/linea-writing-desk-lifestyle.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "atoll-outdoor-sofa",
+      "material": "charcoal-felt",
+      "sku": "atoll-outdoor-sofa-charcoal-felt",
+      "file": "products/atoll-outdoor-sofa/charcoal-felt.jpg",
+      "sha256": "a83bb473e013bd7eeafd4dad33ef3a858cc691646b3a8cd4525a8666eb9b0d54",
+      "width": 883,
+      "height": 883,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "keel-dining-bench",
+      "material": "oatmeal-linen",
+      "sku": "keel-dining-bench-oatmeal-linen",
+      "file": "products/keel-dining-bench/oatmeal-linen.jpg",
+      "sha256": "9ae96ea6516e448706f6e0f00803f1d7b090ad07242a070ddd57c32fe58b7f0e",
+      "width": 883,
+      "height": 883,
+      "review": "generated-preview"
+    }
+  ],
+  "blockedAssets": [
+    {
+      "kind": "product",
+      "handle": "orb-pendant",
+      "material": "ivory-boucle",
+      "sku": "orb-pendant-ivory-boucle",
+      "file": "blocked/products/orb-pendant/ivory-boucle.jpg",
+      "sha256": "09718ec6613d695f186b57f01746b7c905b91b69b5546d10fdcfa1c219674ac5",
+      "height": 1280,
+      "width": 1024,
+      "review": "material-conflict",
+      "sourceFile": "media/products/orb-pendant-packshot.jpg",
+      "depictedMaterial": "opal-glass"
+    },
+    {
+      "kind": "product",
+      "handle": "kiln-wall-sconce",
+      "material": "travertine",
+      "sku": "kiln-wall-sconce-travertine",
+      "file": "blocked/products/kiln-wall-sconce/travertine.jpg",
+      "sha256": "d436c6f1c1709770e42b45a56ef09ee4d57b7824270bc0aa00483ddcffc2299d",
+      "height": 1280,
+      "width": 1024,
+      "review": "material-conflict",
+      "sourceFile": "media/products/kiln-wall-sconce-packshot.jpg",
+      "depictedMaterial": "unglazed-ceramic"
+    },
+    {
+      "kind": "product",
+      "handle": "trio-chandelier",
+      "material": "ivory-boucle",
+      "sku": "trio-chandelier-ivory-boucle",
+      "file": "blocked/products/trio-chandelier/ivory-boucle.jpg",
+      "sha256": "5e0d620005c7c61e52fee59d882a135ed92ec3609d0cee2b46425a61339ec84b",
+      "height": 1280,
+      "width": 1024,
+      "review": "material-conflict",
+      "sourceFile": "media/products/trio-chandelier-packshot.jpg",
+      "depictedMaterial": "opal-glass"
     }
   ]
 }

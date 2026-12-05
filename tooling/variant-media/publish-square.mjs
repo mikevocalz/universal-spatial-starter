@@ -49,7 +49,7 @@ const plan = pack.assets.map(entry=>{
   if (!found || found.item.item_data?.name !== entry.title || price?.amount !== entry.priceCents || price.currency !== 'USD' || !present(found.item) || !present(found.variation)) throw Error('Square catalog does not match approved demo SKU ' + entry.sku);
   return {...entry,...found};
 });
-console.log(JSON.stringify({environment:env,expected:pack.expected,missing:pack.missing.length,apply,targets:plan.map(x=>({sku:x.sku,variantId:x.variation.id,productId:x.item.id}))},null,2));
+console.log(JSON.stringify({environment:env,expected:pack.expected,missing:pack.missing.length,blocked:pack.blocked.map(x=>({sku:x.sku,depictedMaterial:x.depictedMaterial})),unpictured:pack.unpictured,apply,targets:plan.map(x=>({sku:x.sku,variantId:x.variation.id,productId:x.item.id}))},null,2));
 if (apply) {
   const checked = new Set();
   async function attach(entry,id,dataKey) {

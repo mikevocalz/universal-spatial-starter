@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { expectedCatalog, validateManifest, flags, readPack } from './manifest.mjs';
+import { expectedCatalog, validateManifest, validateBlockedAssets, flags, readPack } from './manifest.mjs';
 const expected = expectedCatalog();
 const row = { kind:'product',handle:'arc-sofa',material:'sage-wool',sku:'arc-sofa-sage-wool',file:'products/arc-sofa/sage-wool.jpg',sha256:'a'.repeat(64),width:1254,height:1254,review:'generated-preview' };
 const doc = assets => ({version:1,catalog:'atelier',assets});
@@ -59,5 +59,33 @@ test('only the three documented same-assembly material SKUs may reuse their own 
     assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/'+handle+'-packshot.jpg'}]),expected));
     assert.throws(()=>validateManifest(doc([{...source,material:other,sku:handle+'-'+other,file:'products/'+handle+'/'+other+'.jpg'}]),expected));
     assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/arc-sofa-lifestyle.jpg'}]),expected));
+  }
+});
+
+
+test('material-conflict originals are staged, byte-verified and never publishable', () => {
+  const pack = readPack(fileURLToPath(new URL('../../packages/assets/seed/variant-media/manifest.json', import.meta.url)));
+  assert.equal(pack.assets.length,126);
+  assert.equal(pack.blocked.length,3);
+  assert.equal(pack.assets.length + pack.blocked.length, pack.expected);
+  assert.deepEqual(pack.unpictured, []);
+  const expectedConflicts = [
+    ['orb-pendant','ivory-boucle','opal-glass'],
+    ['kiln-wall-sconce','travertine','unglazed-ceramic'],
+    ['trio-chandelier','ivory-boucle','opal-glass'],
+  ];
+  assert.deepEqual(new Set(pack.missing), new Set(expectedConflicts.map(([h,m])=>h+'-'+m)));
+  for (const [handle,material,depictedMaterial] of expectedConflicts) {
+    const sku = handle+'-'+material;
+    const held = {kind:'product',handle,material,sku,file:'blocked/products/'+handle+'/'+material+'.jpg',sha256:'a'.repeat(64),width:1024,height:1280,review:'material-conflict',sourceFile:'media/products/'+handle+'-packshot.jpg',depictedMaterial};
+    assert.equal(validateBlockedAssets({...doc([row]),blockedAssets:[held]},expected)[0].depictedMaterial,depictedMaterial);
+    assert.throws(()=>validateManifest(doc([{...held,file:'products/'+handle+'/'+material+'.jpg',review:'source-preview'}]),expected));
+    assert.throws(()=>validateManifest(doc([{...held,file:'products/'+handle+'/'+material+'.jpg',sourceFile:undefined,review:'generated-preview'}]),expected));
+    assert.throws(()=>validateBlockedAssets({...doc([row]),blockedAssets:[{...held,depictedMaterial:material}]},expected));
+    assert.throws(()=>validateBlockedAssets({...doc([row]),blockedAssets:[{...held,sourceFile:'media/products/arc-sofa-packshot.jpg'}]},expected));
+    assert.throws(()=>validateBlockedAssets({...doc([row]),blockedAssets:[{...held,file:'../escape.jpg'}]},expected));
+    assert.throws(()=>validateBlockedAssets({...doc([row]),blockedAssets:[held,held]},expected));
+    assert.equal(pack.assets.some(x=>x.sku===sku),false);
+    assert.equal(pack.blocked.find(x=>x.sku===sku).bytes,undefined);
   }
 });

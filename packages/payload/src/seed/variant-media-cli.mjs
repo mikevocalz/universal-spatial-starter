@@ -11,7 +11,7 @@ import { flags, label, readPack } from '../../../../tooling/variant-media/manife
 
 const { manifestPath, apply } = flags();
 const pack = readPack(manifestPath);
-console.log(JSON.stringify({expected:pack.expected, ready:pack.assets.length, missing:pack.missing, apply},null,2));
+console.log(JSON.stringify({expected:pack.expected, ready:pack.assets.length, missing:pack.missing, blocked:pack.blocked.map(x=>({sku:x.sku,depictedMaterial:x.depictedMaterial})), unpictured:pack.unpictured, apply},null,2));
 if (!apply) process.exit(0);
 if (process.env.BUSINESS_SLUG !== 'atelier' || !bunnyStorageConfigured()) throw Error('Explicit atelier deployment and configured Bunny Storage are required.');
 const cdn = new URL(process.env.BUNNY_CDN_URL);
