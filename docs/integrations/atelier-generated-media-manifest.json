@@ -375,6 +375,61 @@
       "width": 512,
       "height": 512,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "pillar-console",
+      "material": "walnut",
+      "sku": "pillar-console-walnut",
+      "file": "products/pillar-console/walnut.jpg",
+      "sha256": "0552dde46abed483d71dc7d1696537dcc6f3265068f2fabdf313cbaff15810c5",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "strata-media-unit",
+      "material": "natural-oak",
+      "sku": "strata-media-unit-natural-oak",
+      "file": "products/strata-media-unit/natural-oak.jpg",
+      "sha256": "f987887d89b14fcb69e3db4392adaca23f7ac97f64cabd4dce3893b78414b3c7",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "reed-bookcase",
+      "material": "walnut",
+      "sku": "reed-bookcase-walnut",
+      "file": "products/reed-bookcase/walnut.jpg",
+      "sha256": "bb7b6371801470b99dbc716938254264051bd019f5a761d71747d9fdeb6055dd",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "vale-accent-chair",
+      "material": "sage-wool",
+      "sku": "vale-accent-chair-sage-wool",
+      "file": "products/vale-accent-chair/sage-wool.jpg",
+      "sha256": "8b6237642a71a595e0d615994682cfe52120ddd57046d0afba473b8c40f5084b",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "vale-accent-chair",
+      "material": "terracotta-velvet",
+      "sku": "vale-accent-chair-terracotta-velvet",
+      "file": "products/vale-accent-chair/terracotta-velvet.jpg",
+      "sha256": "f7a9b137ff21ccede30998cdf6adf0b645d4386186acfbf0b9f39b66711462a7",
+      "width": 512,
+      "height": 512,
+      "review": "generated-preview"
     }
   ]
 }
