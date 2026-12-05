@@ -255,10 +255,12 @@ catalog:
   # runs inference from a VisionCamera worklet through its synchronous runSync.
   # Nitro V1 ports of the npm releases named in each version field
   # (5.2.5, 0.15.2 and 3.0.1), pinned to their release-branch commits.
-  react-native-vision-camera: github:mikevocalz/react-native-vision-camera-nitro-v1#b49f9aafd42de2d27ff8aab9a929a6aa0ccf6cdb
+  # VisionCamera and Nitro Image are also used as peers. Use their exact
+  # local archives so pnpm can enforce its transitive Git dependency policy.
+  react-native-vision-camera: file:vendor/react-native-vision-camera-5.2.5-nitro-v1.1-b49f9aa.tgz
   react-native-vision-camera-worklets: github:mikevocalz/react-native-vision-camera-nitro-v1#74630fe4998208f75511805c9f48d27841d7601b
   react-native-vision-camera-resizer: github:mikevocalz/react-native-vision-camera-nitro-v1#db7dc6f26557afbb37039230033b90b9d0dc6282
-  react-native-nitro-image: github:mikevocalz/react-native-nitro-image-nitro-v1#46eaee14a4ff079243a421d2002d9f6039acecc0
+  react-native-nitro-image: file:vendor/react-native-nitro-image-0.15.2-nitro-v1.1-46eaee1.tgz
   react-native-fast-tflite: github:mikevocalz/react-native-fast-tflite-nitro-v1#8de48fb3269bc667acb418f42e5e30eef166800b
 
   # web
