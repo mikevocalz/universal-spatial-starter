@@ -1,10 +1,17 @@
 import type { ExpoConfig } from 'expo/config';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { palette } from '@acme/theme';
 import { loadEnv } from '../../tooling/env.mjs';
 
 const appDir = dirname(fileURLToPath(import.meta.url));
+// This config is evaluated by Node before Metro starts. Read the same file
+// as the storefront, without relying on Metro's JSON-module semantics.
+const spatialMainWindow = JSON.parse(
+  readFileSync(join(appDir, 'spatial-window.json'), 'utf8'),
+) as typeof import('./spatial-window.json');
+
 // Root .env files for APP_ENV (development, staging or production). See
 // tooling/env.mjs and docs/ENVIRONMENT.md.
 loadEnv({ root: join(appDir, '../..') });
@@ -158,9 +165,9 @@ const config: ExpoConfig & { newArchEnabled: true } = {
       'expo-horizon-core',
       {
         // Horizon OS opens a 2D app at phone size unless the activity names a
-        // window size; 1280x800 is landscape 16:10, the same as the PICO window.
-        defaultWidth: '1280dp',
-        defaultHeight: '800dp',
+        // window size. The shared dimensions also drive the main spatial UI.
+        defaultWidth: `${spatialMainWindow.widthDp}dp`,
+        defaultHeight: `${spatialMainWindow.heightDp}dp`,
         supportedDevices: 'quest2|questpro|quest3|quest3s',
         disableVrHeadtracking: false,
         allowBackup: false,
@@ -217,8 +224,8 @@ const config: ExpoConfig & { newArchEnabled: true } = {
         targetDevices: ['pico-4', 'pico-4-ultra'],
         spatialMode: 'windowed',
         defaultContainerMode: 'window-container',
-        defaultWidth: '1280dp',
-        defaultHeight: '800dp',
+        defaultWidth: `${spatialMainWindow.widthDp}dp`,
+        defaultHeight: `${spatialMainWindow.heightDp}dp`,
         handTracking: true,
         passthrough: true,
         sceneUnderstanding: false,
@@ -248,6 +255,7 @@ const config: ExpoConfig & { newArchEnabled: true } = {
   // BUSINESS_* settings its Payload server reads, fixed into this build.
   extra: {
     appEnv,
+    spatialMainWindow,
     business: {
       slug: process.env.BUSINESS_SLUG,
       industry: process.env.BUSINESS_INDUSTRY,

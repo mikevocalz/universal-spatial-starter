@@ -89,11 +89,11 @@
   "native": {
     "ios": {
       "metric": "Hermes .hbc bytes from expo export",
-      "hbc": 8754676
+      "hbc": 8803844
     },
     "android": {
       "metric": "Hermes .hbc bytes from expo export",
-      "hbc": 9039908
+      "hbc": 9081660
     }
   },
   "storybook": {

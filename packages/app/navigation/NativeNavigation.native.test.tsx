@@ -30,26 +30,21 @@ jest.mock('expo', () => ({
 }));
 
 const props: NativeNavProps = {
-  items: [], drawerSections: [], selectedId: null, badges: {},
+  items: [], selectedId: null, badges: {},
   rail: true, menuInRail: true, expanded: false, menuOpen: false, hardwareWidth: 84,
-  onSelect: jest.fn(), onMenuPress: jest.fn(), onDrawerClose: jest.fn(),
+  onSelect: jest.fn(), onMenuPress: jest.fn(),
 };
 const Navigation = nativeNavigation.Navigation;
 
-it('hosts both SwiftUI views and leaves the closed drawer out of hit testing', async () => {
+it('renders only the SwiftUI hardware rail, never a native drawer', async () => {
   await render(<Navigation {...props} />);
   expect(screen.getByTestId('RailView')).toBeOnTheScreen();
-  expect(screen.getByTestId('DrawerView')).toBeOnTheScreen();
-  const [rail, drawer] = screen.getAllByTestId('swiftui-host');
-  expect(rail).toHaveStyle({ width: 84 });
-  expect(drawer).toHaveStyle({ left: 0, right: 84 });
-  expect(drawer).toHaveProp('pointerEvents', 'none');
+  expect(screen.queryByTestId('DrawerView')).toBeNull();
+  expect(screen.getByTestId('swiftui-host')).toHaveStyle({ width: 84 });
 });
 
-it('hosts an open drawer over the content on a phone without the rail', async () => {
+it('renders neither native view on a compact phone even with the Expo drawer open', async () => {
   await render(<Navigation {...props} rail={false} menuInRail={false} menuOpen />);
   expect(screen.queryByTestId('RailView')).toBeNull();
-  expect(screen.getByTestId('DrawerView')).toBeOnTheScreen();
-  expect(screen.getByTestId('swiftui-host')).toHaveStyle({ left: 0, right: 0 });
-  expect(screen.getByTestId('swiftui-host')).toHaveProp('pointerEvents', 'auto');
+  expect(screen.queryByTestId('DrawerView')).toBeNull();
 });

@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { Stack, useRouter, type Href } from 'expo-router';
+import { Stack, useNavigation, useRouter, type Href } from 'expo-router';
 import { navigationCopy } from '@acme/app/copy/navigation';
 import { isNavSymbolName } from '@acme/app/navigation/nav-symbols';
 import { featureFlags, nativeToolbarActions, type NativeToolbarScreen } from '@acme/app/navigation/registry';
@@ -55,7 +55,7 @@ function ContextActions({ screen }: { screen: NativeToolbarScreen }) {
  */
 export function ShellHeader({ screen }: { screen?: NativeToolbarScreen } = {}) {
   const { surfaces } = useNativeShellSurfaces();
-  const setMenuOpen = useShellStore((s) => s.setMenuOpen);
+  const drawer = useNavigation<{ openDrawer(): void }>('/(storefront)');
   return (
     <>
       {surfaces.menu === 'header' ? (
@@ -63,7 +63,7 @@ export function ShellHeader({ screen }: { screen?: NativeToolbarScreen } = {}) {
           <Stack.Toolbar.Button
             icon={toolbarIcon(MENU)}
             accessibilityLabel={navigationCopy.openMenu}
-            onPress={() => setMenuOpen(true)}
+            onPress={() => drawer.openDrawer()}
           >
             {navigationCopy.openMenu}
           </Stack.Toolbar.Button>

@@ -26,7 +26,7 @@ test('the shipped registry is well formed', () => {
 });
 
 test('live routes cover the ATELIER storefront, rooms, design services and account', () => {
-  const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live');
+  const live: readonly NavEntry[] = NAV_REGISTRY.filter((entry) => entry.status === 'live' && !entry.id.startsWith('admin-workspace'));
   assert.deepEqual(live.map((entry) => entry.path), [
     '/', '/native', '/hybrid', '/game', '/immersive', '/labs',
     '/labs/directions/[direction]', '/labs/directions/[direction]/products/[slug]', '/labs/directions/[direction]/bag', '/labs/directions/[direction]/checkout',
@@ -235,6 +235,31 @@ test('a screen nested under a module screen belongs to the same module', () => {
   const parent = live({ id: 'parent', path: '/parent', module: 'spaces' });
   assert.match(registryProblems([parent, live({ id: 'child', path: '/parent/child', surfaces: ['stack'], group: undefined, icon: undefined })]).join(), /nested under parent, so it must belong to module spaces/);
   assert.deepEqual(registryProblems([parent, live({ id: 'child', path: '/parent/child', surfaces: ['stack'], group: undefined, icon: undefined, module: 'spaces' })]), []);
+});
+
+test('admin route is a signed-in administrator-only native workspace outside the shopper stack', () => {
+  const admin: NavEntry | undefined = NAV_REGISTRY.find(entry => entry.id === 'admin-workspace');
+  assert.ok(admin);
+  assert.equal(admin.path, '/admin');
+  assert.equal(admin.status, 'live');
+  assert.deepEqual(admin.apps, ['mobile']);
+  assert.deepEqual(admin.roles, ['admin']);
+  assert.equal(admin.auth, 'signed-in');
+  assert.deepEqual(admin.surfaces, ['stack']);
+  const customers: NavEntry | undefined = NAV_REGISTRY.find(entry => entry.id === 'admin-workspace-customers');
+  assert.ok(customers);
+  assert.equal(customers.path, '/admin/customers');
+  assert.equal(customers.status, 'live');
+  assert.deepEqual(customers.apps, ['mobile']);
+  assert.deepEqual(customers.roles, ['admin']);
+  assert.equal(customers.auth, 'signed-in');
+  assert.deepEqual(customers.surfaces, ['stack']);
+  assert.ok(!nativeRootScreens(BUSINESS_MODULES).some(screen => screen.name.startsWith('admin')));
+  for (const session of [null, { roles: ['customer'] as const }, { roles: ['ops'] as const }, { roles: ['admin'] as const }]) {
+    for (const surface of ['tab', 'rail'] as const) {
+      assert.ok(!navigationFor(surface, { ...prod, session }).some(entry => entry.id.startsWith('admin-workspace')));
+    }
+  }
 });
 
 test('Journal reading routes stay web-only and do not expose navigation before launch', () => {

@@ -29,9 +29,9 @@ test('folded, unfolded and tabletop foldables retain a physical right rail inclu
   assert.equal(resolve({ folds: [{ orientation: 'horizontal', state: 'halfOpened', posture: 'tabletop', separating: true, x: 0, y: 400, width: 900, height: 0 }] }).position, 'right');
 });
 
-test('tablets and headsets retain rails in narrow windows', () => {
+test('tablets retain a right rail; headsets use the compact left tab rail', () => {
   assert.equal(resolve({ isTablet: true }).position, 'right');
-  assert.equal(resolve({ isHeadset: true }).position, 'right');
+  assert.equal(resolve({ isHeadset: true }).position, 'left');
 });
 
 test('Duo hardware column width is consumed on the right once', () => {
@@ -58,13 +58,13 @@ test('web: bottom tabs below the expanded class, the right rail from it, menu at
   }
 });
 
-test('native foldables and tablets put the menu at the rail foot; native phones and headsets keep it in the header', () => {
+test('native foldables and tablets put the menu at the rail foot; native phones keep it in the header; headsets use the left tab rail', () => {
   for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
     assert.equal(resolve({ sizeClass, isFoldable: true, isTablet: false }).menuInRail, true);
     assert.equal(resolve({ platform: 'ios', sizeClass, hardwareEdge: { edge: 'right', width: 84 } }).menuInRail, true);
     assert.equal(resolve({ sizeClass, isTablet: true }).menuInRail, true);
     assert.equal(resolve({ platform: 'ios', sizeClass, isTablet: true }).menuInRail, true);
-    assert.equal(resolve({ platform: 'ios', sizeClass, isHeadset: true, isTablet: true }).menuInRail, false);
+    assert.equal(resolve({ platform: 'ios', sizeClass, isHeadset: true, isTablet: true }).menuInRail, true);
     assert.equal(resolve({ sizeClass, isTablet: false }).menuInRail, false);
   }
 });
@@ -118,8 +118,17 @@ test('iOS foldable system hand-off is opt-in and requires foldable evidence', ()
   assert.equal(resolve({ platform: 'ios', isFoldable: true }).kind, 'rail-collapsed');
   assert.equal(resolve({ platform: 'ios', isTablet: false, systemNativeTabs }).kind, 'bottom-compact');
   assert.equal(resolve({ platform: 'ios', isTablet: true, systemNativeTabs }).kind, 'rail-collapsed');
-  assert.equal(resolve({ platform: 'ios', isHeadset: true, isFoldable: true, systemNativeTabs }).kind, 'rail-collapsed');
+  assert.equal(resolve({ platform: 'ios', isHeadset: true, isFoldable: true, systemNativeTabs }).kind, 'spatial-tab-rail');
   assert.equal(resolve({ platform: 'android', isFoldable: true, systemNativeTabs }).kind, 'rail-collapsed');
   assert.equal(resolve({ platform: 'other', isFoldable: true, systemNativeTabs }).kind, 'bottom-compact');
   assert.equal(resolve({ platform: 'ios', hardwareEdge: { edge: 'right', width: 84 }, systemNativeTabs }).kind, 'apple-system-tabs');
+});
+
+test('spatial capability wins over screen width, tablet, fold and RTL', () => {
+  for (const platform of ['ios', 'android'] as const)
+    for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const)
+      for (const isRTL of [false, true])
+        assert.deepEqual(resolve({ platform, sizeClass, isHeadset: true, isTablet: true, isFoldable: true, isRTL, systemNativeTabs: { placement: 'right' } }), {
+          kind: 'spatial-tab-rail', position: 'left', rail: true, expanded: false, hardwareWidth: 0, menuInRail: true,
+        });
 });
