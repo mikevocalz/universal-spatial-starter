@@ -9,6 +9,7 @@ const LOOKS = ['solid', 'outline', 'ghost'] as const;
 const SIZES = ['sm', 'md', 'lg'] as const;
 
 const meta = {
+  parameters: { a11y: { test: 'error' } },
   title: 'UI/Button',
   component: Button,
   args: { title: 'Add to bag', onPress: () => {} },

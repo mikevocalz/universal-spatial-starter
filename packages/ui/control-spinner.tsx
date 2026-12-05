@@ -13,5 +13,5 @@ export type SpinnerRole = 'on-cta' | 'on-danger' | 'text' | 'text-muted' | 'dang
  */
 export function ControlSpinner({ role }: { role: SpinnerRole }) {
   const scheme = schemeOf(useUniwind().theme);
-  return <ActivityIndicator size="small" color={semantic[role][scheme]} />;
+  return <ActivityIndicator aria-hidden size="small" color={semantic[role][scheme]} />;
 }

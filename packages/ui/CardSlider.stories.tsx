@@ -46,6 +46,7 @@ const meta = {
   title: 'Cards/Card slider',
   component: CardSlider,
   parameters: {
+    a11y: { test: 'error' },
     layout: 'fullscreen',
     docs: { description: { component: 'CardSlider, the port of NeonBlade card-slider (Card Slider). Slides here are CardSliderImageItem: bundled catalog photographs in a notch, corner-cut or beam frame with a solid title band in the preset tone. CardSlider itself takes any children.' } },
   },
