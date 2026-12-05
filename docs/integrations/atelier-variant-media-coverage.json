@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 50,
-  "missingFurniture": 26,
+  "generatedFurniture": 54,
+  "missingFurniture": 22,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -725,7 +725,7 @@
       "material": "walnut",
       "sku": "ember-table-lamp-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/ember-table-lamp-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "orb-pendant",
@@ -753,7 +753,7 @@
       "material": "natural-oak",
       "sku": "beacon-floor-lamp-natural-oak",
       "sourcePhoto": "packages/assets/seed/media/products/beacon-floor-lamp-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "lantern-portable-lamp",
@@ -802,7 +802,7 @@
       "material": "charcoal-felt",
       "sku": "shore-lounge-chair-charcoal-felt",
       "sourcePhoto": "packages/assets/seed/media/products/shore-lounge-chair-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "terrace-dining-table",
@@ -830,7 +830,7 @@
       "material": "charcoal-felt",
       "sku": "sol-sun-lounger-charcoal-felt",
       "sourcePhoto": "packages/assets/seed/media/products/sol-sun-lounger-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "basalt-fire-table",

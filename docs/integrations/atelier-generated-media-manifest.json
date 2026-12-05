@@ -661,6 +661,50 @@
       "width": 683,
       "height": 512,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "ember-table-lamp",
+      "material": "walnut",
+      "sku": "ember-table-lamp-walnut",
+      "file": "products/ember-table-lamp/walnut.jpg",
+      "sha256": "066894c65b3c39291722f70bc4a2e0a8c43435ff24f6c4d7ad0668add4c92416",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "beacon-floor-lamp",
+      "material": "natural-oak",
+      "sku": "beacon-floor-lamp-natural-oak",
+      "file": "products/beacon-floor-lamp/natural-oak.jpg",
+      "sha256": "e2eae8d33cd120d65fa8d1908d8618a732cddab6bb56cdc4687a2a59aa3a2670",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "shore-lounge-chair",
+      "material": "charcoal-felt",
+      "sku": "shore-lounge-chair-charcoal-felt",
+      "file": "products/shore-lounge-chair/charcoal-felt.jpg",
+      "sha256": "e19491918dfee9fbfbd1ce858d1d9fbd20cd01aff69beebd7838362824ab5eab",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "sol-sun-lounger",
+      "material": "charcoal-felt",
+      "sku": "sol-sun-lounger-charcoal-felt",
+      "file": "products/sol-sun-lounger/charcoal-felt.jpg",
+      "sha256": "8173dcca85e63ec7d3dc0905514fe37bffab384d031e5908b583de919b950b6c",
+      "width": 768,
+      "height": 512,
+      "review": "generated-preview"
     }
   ]
 }
