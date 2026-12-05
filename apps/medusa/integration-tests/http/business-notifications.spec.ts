@@ -203,7 +203,7 @@ medusaIntegrationTestRunner({
       expect(JSON.stringify(inbox)).not.toContain("private@atelier.test")
       const health = await api.get("/admin/notifications/health", admin)
       expect(health.data.resendReceipts).toBe("observed")
-      expect(health.headers["cache-control"]).toBe("private, no-store")
+      expect(health).toHaveProperty(["headers", "cache-control"], "private, no-store")
       expect(JSON.stringify(health.data)).not.toContain(emailId)
     })
 
