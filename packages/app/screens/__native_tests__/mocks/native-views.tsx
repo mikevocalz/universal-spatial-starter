@@ -10,8 +10,7 @@
 // as a component it renders its children and nothing else; read as a namespace (Skia.Path) or called as a function at module
 // scope (a modifier, a factory) it answers another inert value. Nothing a
 // test asserts goes through an inert export.
-import { Fragment, createElement, useRef, type ReactNode } from 'react';
-import { TextInput, type TextInputProps } from 'react-native';
+import { Fragment, createElement, useState, type ReactNode } from 'react';
 
 // Keep the kit's real NativeInput implementation in the tests. Only replace
 // Expo's missing native universal input with a host that exposes the same
@@ -22,14 +21,22 @@ function UniversalHost({ children }: { children?: ReactNode }) {
 
 type NativeTextState = { value: string };
 function useNativeState(initial: string): NativeTextState {
-  return useRef({ value: initial }).current;
+  return useState(() => ({ value: initial }))[0];
 }
 
 function UniversalTextInput({
   value, accessibilityLabel, editable, onChangeText,
-}: Pick<TextInputProps, 'accessibilityLabel' | 'editable' | 'onChangeText'> & { value: NativeTextState }) {
-  return <TextInput accessibilityLabel={accessibilityLabel} editable={editable} value={value.value}
-    onChangeText={(text) => { value.value = text; onChangeText?.(text); }} />;
+}: {
+  value: NativeTextState;
+  accessibilityLabel?: string;
+  editable?: boolean;
+  onChangeText?: (text: string) => void;
+}) {
+  // This is an RNTL host node, not a production React Native control.
+  return createElement('TextInput', {
+    accessibilityLabel, editable, value: value.value,
+    onChangeText: (text: string) => { value.value = text; onChangeText?.(text); },
+  });
 }
 
 type Inert = ((props?: { children?: ReactNode }) => ReactNode) & { [key: string]: Inert };
