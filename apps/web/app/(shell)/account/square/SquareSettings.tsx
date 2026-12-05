@@ -200,8 +200,8 @@ export function SquareSettings() {
           <ErrorMessage message={dialogError} />
         </Card>
 
-        {confirm && ConfirmDestructive ? (
-          <ConfirmDestructive open title={'Disconnect ' + org.name + '?'}
+        {ConfirmDestructive ? (
+          <ConfirmDestructive open={confirm} title={'Disconnect ' + org.name + '?'}
             consequences={['Revoke the business grant with Square.', 'Remove stored credentials and stop automatic renewal.', 'Stop Square sync and POS sales for this business.']}
             confirmText="DISCONNECT" confirmLabel="Disconnect Square" onClose={closeDisconnect} onConfirm={() => actions.disconnect()} />
         ) : null}
