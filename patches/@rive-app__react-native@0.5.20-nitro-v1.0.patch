@@ -1,3 +1,31 @@
+diff --git a/Package.swift b/Package.swift
+index bd7652219bc109f6682274461d3189282e5f1cfb..c7931a6678284e2badebf17d137afe7b0be456a1 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -31,12 +31,19 @@ let package = Package(
+ addNitrogenTargets(
+   to: package,
+   swiftSources: ["apple/shared", useLegacyBackend ? "apple/legacy" : "apple/new"],
+-  dependencies: [
+-    "RNRiveObjC",
+-    .product(name: "RiveRuntime", package: "rive-ios"),
+-  ]
++  dependencies: []
+ )
+
++// Only Swift imports the Apple binary. Keep it out of Nitrogen’s C++
++// module inputs, which are scanned under a different Clang context.
++guard let riveSwiftTarget = package.targets.first(where: { $0.name == "RNRive" }) else {
++  fatalError("Nitrogen did not add the RNRive Swift target")
++}
++riveSwiftTarget.dependencies += [
++  "RNRiveObjC",
++  .product(name: "RiveRuntime", package: "rive-ios"),
++]
++
+ // The RCTLog bridge Swift logs through, and the libc++ exception_ptr backport
+ // for iOS < 18. Objective-C cannot live in the Swift target.
+ package.targets.append(
 diff --git a/RNRive.podspec b/RNRive.podspec
 index 8c83a1993e4662f579d96470809eea0bf9fca4d9..cac728af8c45b26ec64e1060ea1dabb54a6e83da 100644
 --- a/RNRive.podspec
