@@ -49,6 +49,18 @@ if ! pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$logs/prebuild.l
     exit 1
   fi
 fi
+# These C++ interop packages must stay on the generated physical paths.
+check_rive_package_paths() {
+  local package alias
+  for package in RNRive NitroModules; do
+    alias="ios/build/generated/autolinking/libs/$package"
+    if [[ -L "$alias" || ! -f "$alias/Package.swift" ]]; then
+      echo "Expected a physical SwiftPM package at $alias." >&2
+      return 1
+    fi
+  done
+}
+check_rive_package_paths
 # Do not fall through to a long Xcode build if Expo Router's native screen
 # package is once again linked only to the app and not to ExpoRouter itself.
 router_manifest="ios/build/generated/autolinking/expo/expo-source/ExpoRouter/Package.swift"
@@ -75,5 +87,7 @@ xcodebuild -project "$project" -scheme "$scheme" -configuration Debug \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$logs/DerivedData" -clonedSourcePackagesDirPath "$logs/SourcePackages" \
   CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$logs/build.log"
+# The Xcode scheme runs React Native autolinking again at build time.
+check_rive_package_paths
 # Keep uploaded diagnostics focused; derived products and downloaded sources
 # are not evidence logs and are too large to upload.
