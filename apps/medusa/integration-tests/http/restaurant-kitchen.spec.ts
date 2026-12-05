@@ -9,7 +9,7 @@
 // Payment uses Medusa's system provider; no Stripe, no real sends.
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, generateJwtToken, Modules } from "@medusajs/framework/utils"
 
 import { createBagStore, type BagStoreOptions } from "../../../../packages/commerce/storefront/bag-store.ts"
 import { createCheckoutStore } from "../../../../packages/commerce/storefront/checkout-store.ts"
@@ -25,6 +25,7 @@ import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { restaurant } from "../../src/restaurant"
 import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { flushKitchenNotifications } from "../../src/workflows/restaurant/kitchen-notifications"
+import { restaurantCartMergeTransactionId } from "../../src/workflows/restaurant/merge-restaurant-cart"
 import { createKitchenTicketWorkflow } from "../../src/workflows/restaurant/create-kitchen-ticket"
 import { address, adminSession, refused, type Api, type Headers } from "../helpers"
 
@@ -171,6 +172,151 @@ medusaIntegrationTestRunner({
       ((await api.get(`/admin/reservations?inventory_item_id[]=${inventoryItemId}`, admin)).data.reservations as { quantity: number; location_id: string }[])
         .filter((r) => r.location_id === location)
         .reduce((sum, r) => sum + r.quantity, 0)
+
+    describe("guest-to-existing-account restaurant bag", () => {
+      async function customerSession(): Promise<Headers> {
+        const email = "signed-in@kitchen.test"
+        const customer = await container.resolve(Modules.CUSTOMER).createCustomers({ email, has_account: true })
+        const identity = await container.resolve(Modules.AUTH).createAuthIdentities({
+          provider_identities: [{ provider: "emailpass", entity_id: email }],
+          app_metadata: { customer_id: customer.id },
+        })
+        const { jwtSecret } = container.resolve("configModule").projectConfig.http
+        const token = generateJwtToken(
+          { actor_id: customer.id, actor_type: "customer", auth_identity_id: identity.id, app_metadata: { customer_id: customer.id } },
+          { secret: jwtSecret as string, expiresIn: "1h" },
+        )
+        return { headers: { ...store.headers, authorization: `Bearer ${token}` } }
+      }
+
+      const merge = (id: string, auth: Headers) => api.post("/store/identity/cart", { cart_id: id }, auth)
+      const current = (id: string) => container.resolve(Modules.CART).retrieveCart(id, { relations: ["items"] })
+
+      it("transfers the whole first bag and keeps distinct same-variant choices and note on a repeated merge", async () => {
+        const auth = await customerSession()
+        const target = await bag([{ variant_id: burger, modifiers: [mods.Single!, mods.Cheese!], note: "cut in half" }], { location_id: uptown, fulfillment_mode: "pickup" })
+        const source = await bag([{ variant_id: burger, modifiers: [mods.Double!, mods.Bacon!], note: "no salt" }], { location_id: uptown, fulfillment_mode: "pickup" })
+
+        const transferred = (await merge(target, auth)).data.cart
+        expect(transferred.id).toBe(target)
+        expect(transferred.items[0].metadata.restaurant.note).toBe("cut in half")
+        expect(transferred.metadata.restaurant.location_id).toBe(uptown)
+
+        const concurrent = await Promise.all([merge(source, auth), merge(source, auth)])
+        for (const response of concurrent) {
+          const result = response.data.cart
+          expect(result.id).toBe(target)
+          expect(result.items).toHaveLength(2)
+          expect(result.items).toEqual(expect.arrayContaining([
+            expect.objectContaining({ variant_id: burger, quantity: 1, unit_price: 14.24, metadata: { restaurant: expect.objectContaining({ note: "cut in half" }) } }),
+            expect.objectContaining({ variant_id: burger, quantity: 1, unit_price: 18.48, metadata: { restaurant: expect.objectContaining({ note: "no salt" }) } }),
+          ]))
+        }
+        expect((await current(source)).items).toHaveLength(0)
+        expect(await reservedAt(burgerInventory, seeded.stockLocationId)).toBe(0)
+      })
+
+      it("refuses to change either bag when the source uses another kitchen", async () => {
+        const auth = await customerSession()
+        const target = await bag([{ variant_id: lemonade }], { location_id: uptown, fulfillment_mode: "pickup" })
+        const source = await bag([{ variant_id: lemonade }], { location_id: downtown, fulfillment_mode: "pickup" })
+        await merge(target, auth)
+        const before = await Promise.all([current(target), current(source)])
+        expect((await refused(merge(source, auth))).data.message).toMatch(/guest bag was kept/)
+        expect(await Promise.all([current(target), current(source)])).toEqual(before)
+      })
+
+      it("does not reprice or move an item when the saved menu price changed", async () => {
+        const auth = await customerSession()
+        const context = { location_id: uptown, fulfillment_mode: "pickup" }
+        const target = await bag([{ variant_id: lemonade }], context)
+        const source = await bag([{ variant_id: burger, modifiers: [mods.Single!, mods.Cheese!] }], context)
+        await merge(target, auth)
+        const before = await Promise.all([current(target), current(source)])
+        await restaurant(container).updateModifiers({ id: mods.Cheese!, prices: { usd: 300 } })
+        expect((await refused(merge(source, auth))).data.message).toMatch(/menu changed/)
+        expect(await Promise.all([current(target), current(source)])).toEqual(before)
+      })
+
+      it("does not move bags while a storefront operation already holds a cart lock", async () => {
+        const auth = await customerSession()
+        const context = { location_id: uptown, fulfillment_mode: "pickup" }
+        const target = await bag([{ variant_id: lemonade }], context)
+        const source = await bag([{ variant_id: lemonade }], context)
+        await merge(target, auth)
+        const before = await Promise.all([current(target), current(source)])
+        const lock = container.resolve(Modules.LOCKING)
+        const ownerId = "restaurant-test-inflight-operation"
+        await lock.acquire(target, { ownerId, expire: 30 })
+        try {
+          expect((await refused(merge(source, auth))).data.message).toMatch(/being updated/)
+          expect(await Promise.all([current(target), current(source)])).toEqual(before)
+        } finally {
+          await lock.release(target, { ownerId })
+        }
+        expect((await merge(source, auth)).data.cart.items[0].quantity).toBe(2)
+        expect((await current(source)).items).toHaveLength(0)
+      })
+
+      it("does not start a duplicate add when a previous workflow checkpoint is still active", async () => {
+        const auth = await customerSession()
+        const context = { location_id: uptown, fulfillment_mode: "pickup" }
+        const target = await bag([{ variant_id: lemonade }], context)
+        const source = await bag([{ variant_id: lemonade }], context)
+        await merge(target, auth)
+        const before = await Promise.all([current(target), current(source)])
+        const transactionId = restaurantCartMergeTransactionId(source)
+        const db = container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        await db.raw(
+          "insert into workflow_execution (id, workflow_id, transaction_id, run_id, state) values (?, ?, ?, ?, ?)",
+          ["wf_exec_restaurant_previous", "merge-restaurant-cart", transactionId, "previous-test-run", "invoking"]
+        )
+        try {
+          expect((await refused(merge(source, auth))).data.message).toMatch(/previous bag move/)
+          expect(await Promise.all([current(target), current(source)])).toEqual(before)
+        } finally {
+          await db.raw("delete from workflow_execution where transaction_id = ?", [transactionId])
+        }
+        expect((await merge(source, auth)).data.cart.items[0].quantity).toBe(2)
+        expect((await current(source)).items).toHaveLength(0)
+      })
+
+      it("rolls back the destination if source cleanup fails, then retries without duplicate quantities", async () => {
+        const auth = await customerSession()
+        const target = await bag([{ variant_id: lemonade, note: "same" }], { location_id: uptown, fulfillment_mode: "pickup" })
+        const source = await bag([{ variant_id: lemonade, note: "same" }], { location_id: uptown, fulfillment_mode: "pickup" })
+        await merge(target, auth)
+        const before = await Promise.all([current(target), current(source)])
+        const sourceLine = before[1].items?.[0]?.id
+        if (!sourceLine) throw Error("expected a source line for the cleanup fault")
+        expect(sourceLine).toMatch(/^cali_[a-zA-Z0-9]+$/)
+        const db = container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        await db.raw(`CREATE FUNCTION restaurant_test_refuse_line_cleanup() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            IF OLD.id = TG_ARGV[0] AND OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL THEN
+              PERFORM pg_sleep(0.2);
+              RAISE EXCEPTION 'temporary restaurant test source cleanup failure';
+            END IF;
+            RETURN NEW;
+          END $$`)
+        await db.raw(`CREATE TRIGGER restaurant_test_refuse_line_cleanup BEFORE UPDATE ON cart_line_item FOR EACH ROW EXECUTE FUNCTION restaurant_test_refuse_line_cleanup('${sourceLine}')`)
+        try {
+          expect((await refused(merge(source, auth))).status).toBeGreaterThanOrEqual(400)
+        } finally {
+          await db.raw("DROP TRIGGER restaurant_test_refuse_line_cleanup ON cart_line_item")
+          await db.raw("DROP FUNCTION restaurant_test_refuse_line_cleanup()")
+        }
+        const after = await Promise.all([current(target), current(source)])
+        const quantities = (c: Awaited<ReturnType<typeof current>>) => (c.items ?? []).map(({ id, quantity, unit_price, metadata }) => ({ id, quantity, unit_price, metadata }))
+        expect(after.map(quantities)).toEqual(before.map(quantities))
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const result = (await merge(source, auth)).data.cart
+          expect(result.items).toHaveLength(1)
+          expect(result.items[0]).toMatchObject({ variant_id: lemonade, quantity: 2, unit_price: 3.5 })
+        }
+        expect((await current(source)).items).toHaveLength(0)
+      })
+    })
 
     describe("menu and checkout", () => {
       it("lists the menu with required groups, choice prices and what each kitchen has sold out", async () => {

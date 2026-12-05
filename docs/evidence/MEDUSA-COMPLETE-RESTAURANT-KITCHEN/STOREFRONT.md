@@ -12,3 +12,16 @@ The storefront only sends location/handoff and variant/quantity/modifier IDs. Me
 Local verification: strict TypeScript for the Commerce client, store and domain; 23 unit and SDK-backed recorded transport tests, including guest and account requests. The PostgreSQL HTTP suite also exercises the unmocked Commerce SDK, Bag and Checkout stores end to end: two $19.73 items total $39.46, the selected kitchen reserves two, repeated placement events create one ticket, and the guest receipt progresses to ready and handed off. Acceptance and ready notifications use the in-process capture port. A second $19.73 system-provider order is captured and refunded once despite a repeated cancel request. The test uses disposable PostgreSQL 16.16; it never sends provider payments or messages.
 
 Not claimed: live payments, device or browser accessibility, switching an existing guest menu bag into an already-populated signed-in bag, new scheduled-prep flows, grocery substitution/weight, and POS/provider verification.
+
+
+### Switching from guest to signed-in
+
+A first guest bag becomes the signed-in shopper's bag. When an account
+already has a bag, the merge requires the same kitchen, fulfillment mode,
+handoff instructions, region, and currency. Both cart locks protect the
+revalidation of current stock, choices and prices. The standard Medusa
+add and source-line cleanup run in one compensating workflow. Distinct
+modifiers and notes for the same variant remain separate; a refusal leaves
+both bags intact. A disposable Postgres HTTP test covers concurrent replay,
+a changed menu price, a competing cart lock, an existing unfinished execution, and a delayed deletion failure
+followed by a successful retry. No real payment or notification is sent.
