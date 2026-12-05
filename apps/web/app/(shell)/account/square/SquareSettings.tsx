@@ -1,14 +1,20 @@
 'use client';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Badge, Banner, Button, Card, Checkbox, ErrorMessage, Heading, KeyValueList, LinkButton, LoadingSkeleton, Timestamp } from '@acme/ui';
-import { ConfirmDestructive } from '@acme/ui/ConfirmDestructive';
+import type { ConfirmDestructive as ConfirmDestructiveType } from '@acme/ui/ConfirmDestructive';
 import { View, Text } from '@acme/ui/tw';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import {
   createSquareSettingsApi, hasSquareGrant, initialSquareSettings, isSquareScopeLocked, RENEWAL_LABEL, renewalKind, scopeRows,
   squareSettingsActions, STATUS_LABEL, type SelectionMemory, type SquareSnapshot,
 } from '@acme/payload/square/settings';
+
+interface DisconnectDialogState {
+  Component?: typeof ConfirmDestructiveType;
+  loading: boolean;
+  error?: string;
+}
 
 const storageKey = 'square-selected-business';
 const memory: SelectionMemory = {
@@ -25,33 +31,15 @@ const STATUS_TONE: Record<SquareSnapshot['connection']['status'], 'success' | 'd
   expired: 'danger', revoked: 'danger', reauthorization_required: 'danger',
 };
 
-export function SquareAccountEntry() {
-  const store = useInstanceStore(() => ({ visible: false }));
-  const visible = useStore(store, (s) => s.visible);
-  useEffect(() => {
-    const abort = new AbortController();
-    void createSquareSettingsApi().organizations(abort.signal).then((result) => {
-      if (!abort.signal.aborted) store.setState({ visible: result.organizations.length > 0 });
-    }).catch(() => {});
-    return () => abort.abort();
-  }, [store]);
-  return visible ? (
-    <View className="mx-auto w-full max-w-3xl gap-2 px-4 pb-6">
-      <Card surface="page">
-        <Heading level={2} size="title">Business integrations</Heading>
-        <Text className="text-text-muted">Manage your Square Sandbox merchant connection.</Text>
-        <LinkButton title="Square settings" href="/account/square" />
-      </Card>
-    </View>
-  ) : null;
-}
-
 export function SquareSettings() {
   const params = useSearchParams();
   const outcome = params.get('square');
   const store = useInstanceStore(initialSquareSettings);
   const actions = useMemo(() => squareSettingsActions(store, createSquareSettingsApi(), memory), [store]);
   const { access, selected, snapshot, scopes, error, busy, confirm } = useStore(store);
+  const dialogStore = useInstanceStore<DisconnectDialogState>(() => ({ loading: false }));
+  const { Component: ConfirmDestructive, loading: dialogLoading, error: dialogError } = useStore(dialogStore);
+  const disconnectOpener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -62,7 +50,7 @@ export function SquareSettings() {
   const current = snapshot?.id === selected ? snapshot.value : undefined;
   const org = access?.organizations.find((item) => item.id === selected);
   const hasGrant = current !== undefined && hasSquareGrant(current.connection);
-  const locked = busy || confirm || !current;
+  const locked = busy || confirm || dialogLoading || !current;
   const renewal = current?.renewal;
   const rows = scopeRows(access?.allowedScopes ?? [], current);
   const at = (iso: string | null | undefined, label: string, key: string) => iso ? [{ key, label, value: <Timestamp at={new Date(iso)} format="both" /> }] : [];
@@ -70,6 +58,43 @@ export function SquareSettings() {
   async function connect() {
     const destination = await actions.connect();
     if (destination) window.location.assign(destination);
+  }
+
+  async function openDisconnect() {
+    const before = store.getState();
+    if (before.busy || before.confirm || dialogStore.getState().loading ||
+        before.snapshot?.id !== before.selected || !hasSquareGrant(before.snapshot.value.connection)) return;
+
+    // Keep the trigger focused while loading so both modal vessels can restore it.
+    disconnectOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialogStore.getState().Component) {
+      dialogStore.setState({ loading: true, error: undefined });
+      try {
+        // The dialog, compact sheet, typed field and optional Select are not
+        // needed to render settings or to load the account entry card.
+        const { ConfirmDestructive: Component } = await import('@acme/ui/ConfirmDestructive');
+        dialogStore.setState({ Component, loading: false });
+      } catch {
+        dialogStore.setState({ loading: false, error: 'Couldn’t open the confirmation. Reload this page and try again.' });
+        return;
+      }
+    }
+
+    const after = store.getState();
+    if (after.selected === before.selected && !after.busy &&
+        after.snapshot?.id === after.selected && hasSquareGrant(after.snapshot.value.connection)) {
+      actions.setConfirm(true);
+    }
+  }
+
+  function closeDisconnect() {
+    actions.setConfirm(false);
+    const opener = disconnectOpener.current;
+    disconnectOpener.current = null;
+    // The desktop dialog and compact sheet finish closing in their own effects.
+    requestAnimationFrame(() => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    });
   }
 
   return (
@@ -93,7 +118,7 @@ export function SquareSettings() {
             <View className="flex-row flex-wrap gap-2">
               {access.organizations.map((item) => (
                 <Button key={item.id} title={item.name} variant={selected === item.id ? 'solid' : 'outline'}
-                  disabled={busy || confirm || selected === item.id} onPress={() => void actions.choose(item.id)} />
+                  disabled={busy || confirm || dialogLoading || selected === item.id} onPress={() => void actions.choose(item.id)} />
               ))}
             </View>
           </Card>
@@ -118,7 +143,7 @@ export function SquareSettings() {
           )}
           {current?.detailsUnavailable ? <Text className="text-text-muted">Square did not return the merchant details. Check the connection to try again.</Text> : null}
           <View className="flex-row flex-wrap gap-3">
-            <Button title="Check connection" variant="outline" disabled={busy || confirm} onPress={() => void actions.check()} />
+            <Button title="Check connection" variant="outline" disabled={busy || confirm || dialogLoading} onPress={() => void actions.check()} />
             {hasGrant ? <Button title="Renew now" variant="outline" disabled={locked} onPress={() => void actions.renew()} /> : null}
           </View>
         </Card>
@@ -169,13 +194,17 @@ export function SquareSettings() {
           </View>
           <View className="flex-row flex-wrap gap-3">
             <Button title={hasGrant ? 'Reconnect with these permissions' : 'Connect Square'} disabled={locked} onPress={() => void connect()} />
-            {hasGrant ? <Button title="Disconnect" variant="outline" disabled={locked} onPress={() => actions.setConfirm(true)} /> : null}
+            {hasGrant ? <Button title="Disconnect" variant="outline" disabled={busy} onPress={() => void openDisconnect()} /> : null}
           </View>
+          {dialogLoading ? <Text role="status" className="text-text-muted">Opening confirmation…</Text> : null}
+          <ErrorMessage message={dialogError} />
         </Card>
 
-        <ConfirmDestructive open={confirm} title={'Disconnect ' + org.name + '?'}
-          consequences={['Revoke the business grant with Square.', 'Remove stored credentials and stop automatic renewal.', 'Stop Square sync and POS sales for this business.']}
-          confirmText="DISCONNECT" confirmLabel="Disconnect Square" onClose={() => actions.setConfirm(false)} onConfirm={() => actions.disconnect()} />
+        {ConfirmDestructive ? (
+          <ConfirmDestructive open={confirm} title={'Disconnect ' + org.name + '?'}
+            consequences={['Revoke the business grant with Square.', 'Remove stored credentials and stop automatic renewal.', 'Stop Square sync and POS sales for this business.']}
+            confirmText="DISCONNECT" confirmLabel="Disconnect Square" onClose={closeDisconnect} onConfirm={() => actions.disconnect()} />
+        ) : null}
       </> : null}
     </View>
   );
