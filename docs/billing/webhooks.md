@@ -61,3 +61,19 @@ Nothing in this repo schedules either. Run them from a cron job you schedule, fo
 ```
 */15 * * * * cd /srv/atelier && pnpm --filter @acme/payload reconcile:entitlements
 ```
+
+## Stripe verification boundaries
+
+The Medusa Stripe webhook suite verifies registration, test signatures and
+action mapping without a Stripe account. The
+[Stripe Tax SDK loopback suite](../../apps/medusa/src/__tests__/stripe-tax-transport.unit.spec.ts)
+verifies the installed SDK's request and cursor encoding, multi-page rate
+projection, and closed failure on incomplete or repeated pages. The local
+system-provider checkout tests are evidence for cart and inventory behavior,
+not Stripe acceptance.
+
+Still verify separately in one enrolled Stripe sandbox: guest and signed-in
+checkout, the existing customer link for signed-in shoppers, authorization,
+capture, partial/full refund, cancellation and inventory effects. Verify Stripe
+Tax itself with a test account that has Tax configured. The local tax fallback
+is not a Tax verification. See the [test-mode guide](../release/TEST-MODE.md).
