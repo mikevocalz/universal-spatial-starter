@@ -1,4 +1,5 @@
 'use client';
+import { useId } from 'react';
 import { tv } from 'tailwind-variants';
 import { PasteWrapper, type PasteEventPayload } from './paste-wrapper';
 import { View, Text as TWText } from './tw';
@@ -56,20 +57,27 @@ export interface TextareaProps extends React.ComponentProps<typeof PrimitiveText
 export function Textarea({
   rounded = true, label, hint, error, disabled, className, containerClassName, variant = 'default', tone, preset, onPaste, ...inputProps
 }: TextareaProps) {
+  const generatedId = useId();
+  const inputId = inputProps.id ?? generatedId;
+  const messageId = error || hint ? generatedId + '-message' : undefined;
+  const describedBy = [inputProps['aria-describedby'], messageId].filter(Boolean).join(' ') || undefined;
   const well = variant === 'neon';
   const s = well ? field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) }) : raised({ error: !!error, disabled });
   const input = (
     <PrimitiveTextarea
       aria-label={label}
       aria-invalid={!!error}
-      editable={!disabled}
       className={s.input({ className: `${well && rounded ? 'rounded-control' : ''} ${onPaste ? 'pr-12' : ''} ${className ?? ''}` })}
       {...inputProps}
+      id={inputId}
+      disabled={disabled}
+      editable={disabled ? false : inputProps.editable}
+      aria-describedby={describedBy}
     />
   );
   return (
     <View className={s.root({ className: containerClassName })}>
-      <Label className={s.label()}>{label}</Label>
+      <Label htmlFor={inputId} className={s.label()}>{label}</Label>
       {onPaste ? (
         <PasteWrapper onPaste={onPaste}>
           <View className="relative">
@@ -84,9 +92,9 @@ export function Textarea({
         </PasteWrapper>
       ) : input}
       {error ? (
-        <Text role="alert" className={s.message()}>{error}</Text>
+        <Text nativeID={messageId} role="alert" className={s.message()}>{error}</Text>
       ) : hint ? (
-        <Text className={well ? NEON_FIELD.hint : FIELD_FACE.hint}>{hint}</Text>
+        <Text nativeID={messageId} className={well ? NEON_FIELD.hint : FIELD_FACE.hint}>{hint}</Text>
       ) : null}
     </View>
   );

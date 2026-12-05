@@ -39,7 +39,7 @@ export function ticketDeliveryMail(message: TicketDeliveryMessage, timeZone = "A
   const tickets = message.tickets
     .map(
       (ticket) =>
-        `<div style="margin:0 0 24px;padding:16px;border:1px solid #d9d6d0;">` +
+        `<div style="margin:0 0 24px;padding:16px;border:1px solid currentColor;">` +
         ticketLines(ticket, timeZone)
           .map((line, i) => `<p style="margin:0 0 4px;font-family:${SANS};font-size:${i === 0 ? 18 : 15}px;${i === 0 ? "font-weight:600;" : ""}">${escapeHtml(line)}</p>`)
           .join("") +

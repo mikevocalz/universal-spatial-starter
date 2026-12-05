@@ -19,6 +19,12 @@ export function ThreeSurface({ ref }: { ref?: Ref<ThreeSurfaceHandle> }) {
     createRenderer: (THREE, { backend, device }) => {
       const canvas = node.getState().canvas;
       if (!canvas) throw new Error('[ThreeCanvas] canvas is not attached yet');
+      // Acquire the actual fallback canvas before Three starts its async init.
+      // With GPU access disabled the browser returns null; the outer boundary
+      // then keeps the section's fallback and reports the unavailable backend.
+      if (backend === 'webgl2' && !canvas.getContext('webgl2', { antialias: true, alpha: true, depth: true, stencil: false })) {
+        throw new Error('[ThreeCanvas] WebGL 2 is unavailable');
+      }
       return new THREE.WebGPURenderer({
         canvas,
         antialias: true,

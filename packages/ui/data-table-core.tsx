@@ -17,7 +17,7 @@ import {
 import { useInstanceStore, useStore } from './use-instance-store';
 import { presetTone, type ChartTone } from './preset/series';
 import type { Preset } from './preset/presets';
-import { useCallback, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useId, type ComponentType, type ReactNode } from 'react';
 
 /**
  * The kit's table. The default is the ATELIER face (`surface="page"`, tone
@@ -323,6 +323,7 @@ export function DataTableCore<T extends RowData>({
   className, rounded = true,
 }: DataTableProps<T> & { parts: DataTableParts }) {
   const { View, MeasureView, Text, Pressable, ScrollView, Link, Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell, TableCaption, VisuallyHidden, Checkbox } = parts;
+  const tableId = useId();
   const server = mode?.kind === 'server' ? mode : undefined;
   const rows_ = server ? server.rows : (data ?? []);
   const pageSize = server ? 0 : mode?.kind === 'client' && mode.pageSize !== undefined ? mode.pageSize : pageSizeProp;
@@ -506,22 +507,24 @@ export function DataTableCore<T extends RowData>({
     return { main, rest };
   };
 
-  const recordBlock = (row: TanStackRow<typeof features, T>) => {
+  const recordBlock = (row: TanStackRow<typeof features, T>, href: string | undefined) => {
     const { id } = rowState(row, 0);
     const { main, rest } = recordFields(row);
     const isOpen = expanded.includes(id);
+    const detailsId = tableId + '-row-' + id;
+    const fields = main.map((cell) => (
+      <View key={cell.id} className={classFor('recordField', s.recordField())}>
+        <Text className={classFor('recordLabel', s.recordLabel())}>{recordLabel(cell)}</Text>
+        <View>{flexRender(cell.column.columnDef.cell, cell.getContext())}</View>
+      </View>
+    ));
     return (
       <View className={classFor('record', s.record())}>
-        {main.map((cell) => (
-          <View key={cell.id} className={classFor('recordField', s.recordField())}>
-            <Text className={classFor('recordLabel', s.recordLabel())}>{recordLabel(cell)}</Text>
-            <View>{flexRender(cell.column.columnDef.cell, cell.getContext())}</View>
-          </View>
-        ))}
+        {href ? <Link href={href} aria-current={selectedRowId === id ? 'page' : undefined} className="no-underline">{fields}</Link> : fields}
         {rest.length > 0 ? (
           <>
             {/* The controlled region exists at every state so aria-controls resolves. */}
-            <View nativeID={`row-${id}-details`}>
+            <View nativeID={detailsId}>
               {isOpen
                 ? rest.map((cell) => (
                     <View key={cell.id} className={classFor('recordField', s.recordField())}>
@@ -534,7 +537,7 @@ export function DataTableCore<T extends RowData>({
             <Pressable
               role="button"
               aria-expanded={isOpen}
-              aria-controls={`row-${id}-details`}
+              aria-controls={detailsId}
               onPress={() => toggleExpanded(id)}
               className={classFor('detailsButton', s.detailsButton())}
             >
@@ -550,18 +553,11 @@ export function DataTableCore<T extends RowData>({
     const { id, selected, cls } = rowState(row, r);
     const href = getRowHref?.(row.original);
     if (recordsLayout) {
-      const block = recordBlock(row);
       return (
         <TableRow key={id} className={cls}>
           {selectionCell(row)}
           <TableCell className={classFor('recordCell', s.recordCell())} colSpan={visibleLeafIds.size}>
-            {href ? (
-              <Link href={href} aria-current={selected && selectedRowId === id ? 'page' : undefined} className="no-underline">
-                {block}
-              </Link>
-            ) : (
-              block
-            )}
+            {recordBlock(row, href)}
           </TableCell>
         </TableRow>
       );

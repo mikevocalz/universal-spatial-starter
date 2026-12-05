@@ -42,7 +42,7 @@ export function SpatialTabRail({ entries, selectedId, badges, onSelect, menuOpen
                 className={`relative min-h-12 w-full items-center justify-center gap-1 rounded-control border px-1 py-2 focus-visible:outline-2 focus-visible:outline-focus ${selected ? 'border-border bg-surface-sunken' : 'border-transparent hover:bg-surface-sunken'}`}>
                 {Icon ? <Icon size={23} className={selected ? 'text-accent' : 'text-text'} aria-hidden /> : null}
                 <Text className={`text-center text-xs ${selected ? 'font-semibold text-accent' : 'text-text-muted'}`}>{label}</Text>
-                {count > 0 ? <View aria-hidden className="absolute right-0 top-0 rounded-full bg-text px-1"><Text className="text-xs font-semibold tabular-nums text-text-inverse">{count > 99 ? '99+' : count}</Text></View> : null}
+                {count > 0 ? <View aria-hidden className="absolute right-0 top-0 rounded-control bg-text px-1"><Text className="text-xs font-semibold tabular-nums text-text-inverse">{count > 99 ? '99+' : count}</Text></View> : null}
               </Pressable>
             );
           })}

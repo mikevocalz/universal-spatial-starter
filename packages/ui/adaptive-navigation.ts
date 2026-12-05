@@ -7,6 +7,7 @@ import type { FoldLayout } from './adaptive-panes/fold-layout.ts';
 
 /** Which navigation chrome a window gets. */
 export type AdaptiveNavigationKind =
+  | 'website-header'
   | 'bottom-compact'
   | 'bottom-medium'
   | 'rail-collapsed'
@@ -40,12 +41,16 @@ export interface AdaptiveNavigationPlacement {
   menuInRail: boolean;
 }
 
-/** Web window classes that get the right rail; narrower windows get bottom tabs. */
+/** Legacy width-based placement for other native platforms. */
 export const WEB_RAIL_SIZE_CLASSES: readonly WindowSizeClass[] = ['expanded', 'large', 'extraLarge'];
+
+export const websiteHeaderPlacement: AdaptiveNavigationPlacement = {
+  kind: 'website-header', position: 'top', rail: false, expanded: false, hardwareWidth: 0, menuInRail: false,
+};
 
 /** Input to {@linkcode resolveAdaptiveNavigationPlacement}. */
 export interface ResolveAdaptiveNavigationPlacementInput {
-  platform: 'android' | 'ios' | 'other';
+  platform: 'android' | 'ios' | 'web' | 'other';
   sizeClass: WindowSizeClass;
   /** Current window height in dp/points. Android compact height is <480dp. */
   heightDp: number;
@@ -67,15 +72,13 @@ export interface ResolveAdaptiveNavigationPlacementInput {
  * native tablets and foldables the header menu button lives at the foot of the
  * app rail. Verified iOS foldable system placement can take ownership instead.
  *
- * Web has no device family to read, so it follows window width: bottom tabs
- * with the menu in the header below the expanded class (840 px), and from
- * there the right rail with the menu at its foot (navigation spec, "Web and
- * desktop"). The web shell applies the same threshold in CSS through the
- * theme's `expanded` breakpoint, so server and client render one layout.
+ * Web always uses the website header. Other native platforms retain the
+ * width-based fallback.
  */
 export function resolveAdaptiveNavigationPlacement({
   platform, sizeClass, folds, hardwareEdge, systemNativeTabs, isFoldable, isTablet, isHeadset,
 }: ResolveAdaptiveNavigationPlacementInput): AdaptiveNavigationPlacement {
+  if (platform === 'web') return websiteHeaderPlacement;
   if (isHeadset && platform !== 'other') {
     return { kind: 'spatial-tab-rail', position: 'left', rail: true, expanded: false, hardwareWidth: 0, menuInRail: true };
   }

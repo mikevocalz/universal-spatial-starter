@@ -5,6 +5,7 @@ import { SolitoImage } from 'solito/image';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { tv } from 'tailwind-variants';
 import { useSafeInsets } from './use-safe-insets';
+import { useReducedMotion } from './backgrounds/use-reduced-motion';
 import { Modal } from './Modal';
 import { FOCUS_RING } from './control-look';
 import { View, Text, Pressable } from './tw';
@@ -67,6 +68,7 @@ export interface LightboxProps {
 }
 
 export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone }: LightboxProps) {
+  const reducedMotion = useReducedMotion();
   const insets = useSafeInsets();
   const viewport = useWindowDimensions();
   const store = useInstanceStore<{ index: number }>(() => ({ index: initialIndex }));
@@ -114,7 +116,7 @@ export function Lightbox({ images, initialIndex = 0, open, onClose, preset, tone
   const tile = s.tile({ className: t ? t.focusBorder : FOCUS_RING });
 
   return (
-    <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent visible={open} animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onClose}>
       <NightScope>
       <View className={s.scrim({ className: NIGHT_SCHEME })}>
         <Pressable style={{ top: insets.top + 16, right: insets.right + 16 }} onPress={onClose} accessibilityLabel="Close image" role="button" className={`${s.close()} ${tile}`}>

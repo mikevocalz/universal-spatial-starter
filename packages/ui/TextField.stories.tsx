@@ -131,7 +131,7 @@ export const Clearable: Story = {
 
 /** Keyboard focus: the edge turns to the `focus` role. */
 export const Focus: Story = {
-  args: { label: 'Email', placeholder: 'you@example.com' },
+  args: { hint: 'Visible to your team.', label: 'Email', placeholder: 'you@example.com' },
   render: (args) => (
     <View className="max-w-content-form bg-bg p-4">
       <TextField {...args} />
@@ -140,7 +140,11 @@ export const Focus: Story = {
   play: ({ canvasElement }) => {
     const input = canvasElement.querySelector<HTMLInputElement>('input');
     check(input, 'no input rendered');
-    input.focus();
+    const label = canvasElement.querySelector('label');
+    check(label?.control === input, 'the visible label must activate the field');
+    label.click();
+    const description = input.getAttribute('aria-describedby');
+    check(description && document.getElementById(description)?.textContent === 'Visible to your team.', 'the field must expose its hint');
     check(document.activeElement === input, 'the field did not take focus');
     check(getComputedStyle(input).borderTopLeftRadius === '8px', 'the field is not on the control radius');
   },
