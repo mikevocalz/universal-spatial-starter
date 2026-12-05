@@ -941,7 +941,10 @@
       "products/orb-pendant-packshot.jpg",
       "products/orb-pendant-lifestyle.jpg"
     ],
-    "status": "draft"
+    "status": "draft",
+    "materialOptionOverrides": {
+      "ivory-boucle": "opal-glass"
+    }
   },
   {
     "slug": "kiln-wall-sconce",
@@ -963,7 +966,10 @@
       "products/kiln-wall-sconce-packshot.jpg",
       "products/kiln-wall-sconce-lifestyle.jpg"
     ],
-    "status": "draft"
+    "status": "draft",
+    "materialOptionOverrides": {
+      "travertine": "unglazed-ceramic"
+    }
   },
   {
     "slug": "beacon-floor-lamp",
@@ -1031,7 +1037,10 @@
       "products/trio-chandelier-packshot.jpg",
       "products/trio-chandelier-lifestyle.jpg"
     ],
-    "status": "draft"
+    "status": "draft",
+    "materialOptionOverrides": {
+      "ivory-boucle": "opal-glass"
+    }
   },
   {
     "slug": "atoll-outdoor-sofa",

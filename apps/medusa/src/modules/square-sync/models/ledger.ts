@@ -178,8 +178,17 @@ export const SquareCustomerMap = model
     email_hash: model.text().nullable(),
     customer_id: model.text().nullable(),
     square_deleted: model.boolean().default(false),
+    // Separate from order-sync matching. No existing rows are grandfathered in.
+    booking_customer_id: model.text().nullable(),
+    booking_consent_ref: model.text().nullable(),
+    booking_consent_expires_at: model.dateTime().nullable(),
   })
-  .indexes([{ on: ["binding_id", "square_customer_id"], unique: true }])
+  .indexes([
+    { on: ["binding_id", "square_customer_id"], unique: true },
+    { on: ["binding_id", "booking_customer_id"], unique: true, where: "booking_customer_id IS NOT NULL AND deleted_at IS NULL" },
+    { on: ["booking_consent_ref"], unique: true, where: "booking_consent_ref IS NOT NULL AND deleted_at IS NULL" },
+  ])
+  .checks([{ name: "square_customer_map_booking_consent_complete", expression: "(booking_customer_id IS NULL AND booking_consent_ref IS NULL AND booking_consent_expires_at IS NULL) OR (booking_customer_id IS NOT NULL AND btrim(booking_customer_id) <> '' AND booking_consent_ref IS NOT NULL AND btrim(booking_consent_ref) <> '' AND booking_consent_expires_at IS NOT NULL)" }])
 
 /** Something the sync refused to decide alone; staff resolve it from the dashboard. */
 export const SquareConflict = model

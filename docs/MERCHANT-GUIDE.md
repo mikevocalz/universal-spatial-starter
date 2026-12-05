@@ -28,3 +28,7 @@ If you are changing what something costs, how many you have, or how it gets to t
 - **The title is copied from Medusa once**, when the product is created. After that, the title customers read is edited in Payload. Variants are added, removed and renamed in Medusa.
 - **Deleting a product** is done in Medusa. Its Payload page goes with it.
 - **Settings > Payload in Medusa** has a **Sync now** button. You only need it if Payload was down for a while; normally every change reaches Payload by itself. The page shows when the last full sync ran, how many products it checked, and any product that did not make it across, with the reason.
+
+## Seed catalog and variant photography
+
+See the [complete seed/catalog guide](SEED-CATALOG.md) for the original demo inventory, which fields are commerce-owned versus editorial, stable SKU identities, material corrections and the provider media workflow. Use existing admin tools for a real merchant; do not re-seed demo stock or replace an existing merchant's products.

@@ -118,3 +118,7 @@ Medusa (prices, stock, carts and orders) is a separate server and optional for c
 - [Customizing](CUSTOMIZING.md): make the starter your product.
 
 [Back to the docs index](README.md)
+
+## Catalog next steps
+
+The [seed/catalog guide](SEED-CATALOG.md) explains the full Medusa-backed setup, sample products, standalone preview limitations, editing the catalog, photo provenance and review-gated publication. Follow it before importing to an existing merchant.

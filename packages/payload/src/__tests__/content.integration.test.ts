@@ -156,6 +156,20 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
   it('seeds once: a second run creates nothing', async () => {
     const { seedContent } = await import('../seed/content.ts');
     assert.deepEqual(await seedContent(payload, { catalogPhotos: false, products: 'create' }), { media: 0, materials: 0, products: 0, attached: 0, waiting: 0, pages: 0 });
+    // An unavailable physical lighting finish never falls back to the
+    // material named in its stable legacy SKU.
+    for (const handle of ['orb-pendant', 'trio-chandelier', 'kiln-wall-sconce']) {
+      const { docs } = await payload.find({
+        collection: 'products',
+        where: { handle: { equals: handle } },
+        limit: 1,
+        depth: 0,
+        draft: true,
+        overrideAccess: true,
+      });
+      assert.equal(docs.length, 1, handle);
+      assert.deepEqual(docs[0]!.materials ?? [], [], handle);
+    }
     // The bundled photographs went to Bunny under their own keys.
     assert.ok([...bunny.keys()].some((key) => key.endsWith('arc-sofa-lifestyle-1264.webp')));
   });

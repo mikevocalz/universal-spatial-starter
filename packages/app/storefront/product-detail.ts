@@ -39,6 +39,8 @@ export interface VariantView {
   /** Units Medusa can sell; null when Medusa does not track the variant's stock. */
   readonly stock: number | null;
   readonly available: boolean;
+  /** Variant-scoped Medusa images, when the Store API supplied them. */
+  readonly images?: readonly ImageRef[];
 }
 
 export interface ProductDetail {
@@ -52,6 +54,8 @@ export interface ProductDetail {
   readonly priceFrom: Money | null;
   /** Payload's retexture table: which model material each Medusa option value changes (M6). */
   readonly materialMappings: readonly MaterialMapping[];
+  /** Authored Payload images retain their existing materialKey for the product page. */
+  readonly galleryEntries?: readonly { materialKey: string | null; image: ImageRef }[];
 }
 
 type Doc = Record<string, unknown>;
@@ -118,7 +122,7 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
       const bundled = MATERIALS.find((material) => material.id === value);
       return {
         value,
-        label: authored?.label ?? bundled?.name ?? value,
+        label: authored?.label ?? bundled?.name ?? (value === 'opal-glass' ? 'Opal glass' : value === 'unglazed-ceramic' ? 'Unglazed ceramic' : value),
         swatch: authored?.swatch ?? (bundled ? imageRef({ starterAsset: `swatches/${bundled.id}` }) : null),
       };
     }),
@@ -128,6 +132,10 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
     const tracked = variant.manage_inventory === true && variant.allow_backorder !== true;
     const stock = tracked ? Math.max(0, variant.inventory_quantity ?? 0) : null;
     const price = moneyFromMedusa(variant.calculated_price?.calculated_amount, variant.calculated_price?.currency_code);
+    const raw: unknown = variant;
+    const images = isDoc(raw) && Array.isArray(raw.images)
+      ? raw.images.flatMap((row) => isDoc(row) ? [imageRef({ url: row.url, alt: product.title + ' — ' + (variant.title ?? '') })].filter((image): image is ImageRef => image !== null) : [])
+      : [];
     return {
       id: variant.id,
       title: variant.title ?? '',
@@ -136,6 +144,7 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
       price,
       stock,
       available: price !== null && (stock === null || stock > 0),
+      ...(images.length ? { images } : {}),
     };
   });
 
@@ -151,6 +160,11 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
     variants,
     priceFrom: prices.length ? prices.reduce((low, p) => (p.amount < low.amount ? p : low)) : null,
     materialMappings: readMaterialMappings(doc),
+    ...(doc && Array.isArray(doc.gallery) ? { galleryEntries: doc.gallery.flatMap((row) => {
+      if (!isDoc(row)) return [];
+      const image = imageRef(row.image);
+      return image ? [{ materialKey: text(row.materialKey).trim() || null, image }] : [];
+    }) } : {}),
   };
 }
 
@@ -169,4 +183,29 @@ export function defaultChoice(detail: ProductDetail): Record<string, string> {
 export function variantOptionsFor(variant: VariantView | null): { options: { id: string; value: string }[] } | null {
   if (!variant) return null;
   return { options: [...variant.optionValueIds.map((id) => ({ id, value: '' })), ...Object.values(variant.options).map((value) => ({ id: '', value }))] };
+}
+
+/** The chosen material's photographs first, then untagged editorial imagery.
+ * Never borrow a different material's tagged photo when a finish is missing.
+ * The Medusa-only fallback uses variant-scoped media where the API supplied it.
+ */
+export function galleryForChoice(detail: ProductDetail, chosen: Readonly<Record<string, string>>): { images: readonly ImageRef[]; matchedMaterial: boolean } {
+  const variant = variantFor(detail, chosen);
+  const values = new Set(variant ? Object.values(variant.options) : []);
+  const entries = detail.galleryEntries ?? [];
+  const tagged = entries.filter((entry) => entry.materialKey !== null);
+  const matches = tagged.filter((entry) => entry.materialKey !== null && values.has(entry.materialKey));
+  const shared = entries.filter((entry) => entry.materialKey === null).map((entry) => entry.image);
+  if (matches.length) return { images: [...matches.map((entry) => entry.image), ...shared], matchedMaterial: true };
+  if (variant?.images?.length) {
+    const editorial = detail.contentSource === 'payload' ? (tagged.length ? shared : detail.content.gallery) : [];
+    const unique = new Map<string, ImageRef>();
+    for (const image of [...variant.images, ...editorial]) {
+      const key = image.kind === 'bundled' ? 'bundled:' + image.key : image.url;
+      if (!unique.has(key)) unique.set(key, image);
+    }
+    return { images: [...unique.values()], matchedMaterial: false };
+  }
+  if (tagged.length) return { images: shared, matchedMaterial: false };
+  return { images: detail.content.gallery, matchedMaterial: false };
 }

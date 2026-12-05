@@ -9,6 +9,7 @@
     ".": "./index.ts",
     "./navigation/registry": "./navigation/registry.ts",
     "./business/capabilities": "./business/capabilities.ts",
+    "./business/adaptation": "./business/adaptation.ts",
     "./business/app-profile": "./business/app-profile.ts",
     "./business/modules-context": "./business/modules-context.tsx",
     "./navigation/native-nav.types": "./navigation/native-nav.types.ts",

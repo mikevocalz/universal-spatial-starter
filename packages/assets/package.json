@@ -18,7 +18,7 @@
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test '**/*.test.ts'"
+    "test": "node --test '**/*.test.ts' && node --test ../../tooling/variant-media/manifest.test.mjs"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

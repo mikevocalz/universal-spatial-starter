@@ -8,7 +8,7 @@ export default [
   {
     // This package is the one place Payload and @payloadcms/* are imported
     // (FORBID_BACKEND_DIRECT in boundaries.mjs points everyone else here).
-    files: ['**/*.ts', '**/*.tsx'],
+    files: ['**/*.ts', '**/*.tsx', 'src/seed/variant-media-cli.mjs'],
     rules: { 'no-restricted-imports': ['error', { patterns: FORBID_DEEP_IMPORTS }] },
   },
   semanticJsxConfig(['src/admin/**/*.tsx']),

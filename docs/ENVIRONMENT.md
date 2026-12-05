@@ -177,3 +177,7 @@ Per-environment values for each provider, and the provider steps of a release, a
 `BUSINESS_SLUG`, `BUSINESS_INDUSTRY`, `BUSINESS_ENABLE` and `BUSINESS_DISABLE` choose the business a deployment serves and its optional modules. Unset, the deployment is the ATELIER furniture demo. Set the same values for the web app (which serves Payload) and in the EAS profile of that business's mobile builds. Each business needs its own Payload and Medusa databases: Payload refuses to start against a database another business owns. Values, modules, provisioning and recovery are in [Business profiles](BUSINESS-PROFILES.md).
 
 [Back to the docs index](README.md)
+
+## ATELIER catalog publication environment
+
+The [seed/catalog guide](SEED-CATALOG.md#8-media-and-publication-requirements) lists every media importer variable, its owner and target. Configure server-side secrets only in the protected environment. `BUSINESS_SLUG=atelier` is mandatory for the ATELIER-only importers even when the storefront's default business is ATELIER. Do not use public publishable keys for admin media upload or reuse one business's credentials for another.

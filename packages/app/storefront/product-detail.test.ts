@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { defaultChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
+import { defaultChoice, galleryForChoice, moneyFromMedusa, productDetail, variantFor } from './product-detail.ts';
 
 const media = (key: string, alt: string) => ({ id: 1, alt, starterAsset: key, url: '' });
 
@@ -87,4 +87,54 @@ describe('productDetail', () => {
     assert.equal(moneyFromMedusa(10, 'eur'), null);
     assert.equal(moneyFromMedusa(undefined, 'usd'), null);
   });
+});
+
+describe('variant photography', () => {
+  const tagged = {
+    ...PAYLOAD_DOC,
+    gallery: [
+      { image: { url: 'https://cdn.atelier.test/ivory.jpg', alt: 'Ivory sofa' }, materialKey: 'ivory-boucle' },
+      { image: { url: 'https://cdn.atelier.test/sage.jpg', alt: 'Sage sofa' }, materialKey: 'sage-wool' },
+      { image: { url: 'https://cdn.atelier.test/shared.jpg', alt: 'Shared detail' } },
+    ],
+  };
+  it('uses only the selected material photos plus shared images on web and native', () => {
+    for (const surface of ['web', 'app'] as const) {
+      const detail = productDetail(medusaProduct(tagged), surface);
+      const sage = galleryForChoice(detail, { opt_material: 'sage-wool' });
+      assert.deepEqual(sage.images.map((image) => image.alt), ['Sage sofa', 'Shared detail']);
+      assert.equal(sage.matchedMaterial, true);
+      assert.deepEqual(galleryForChoice(detail, { opt_material: 'ivory-boucle' }).images.map((image) => image.alt), ['Ivory sofa', 'Shared detail']);
+      assert.deepEqual(galleryForChoice(detail, { opt_material: 'unknown' }).images.map((image) => image.alt), ['Shared detail']);
+    }
+  });
+  it('does not substitute another tagged finish when an exact photograph is absent', () => {
+    const detail = productDetail(medusaProduct({ ...tagged, gallery: tagged.gallery.slice(0, 1) }), 'app');
+    assert.deepEqual(galleryForChoice(detail, { opt_material: 'sage-wool' }), { images: [], matchedMaterial: false });
+  });
+  it('keeps legacy shared galleries working', () => {
+    const detail = productDetail(medusaProduct(PAYLOAD_DOC), 'web');
+    assert.deepEqual(galleryForChoice(detail, defaultChoice(detail)), { images: detail.content.gallery, matchedMaterial: false });
+  });
+});
+
+
+describe('corrected lighting materials', () => {
+  for (const [handle,value,label] of [
+    ['orb-pendant','opal-glass','Opal glass'],
+    ['kiln-wall-sconce','unglazed-ceramic','Unglazed ceramic'],
+    ['trio-chandelier','opal-glass','Opal glass'],
+  ] as const) {
+    it('uses the physical option label without fabric or stone sample art for '+handle, () => {
+      const product=medusaProduct(null);
+      const first=product.variants![0]!;
+      const detail=productDetail({
+        ...product,handle,options:[{id:'opt_material',title:'Material',values:[{id:'v1',value}]}],
+        variants:[{...first,options:[{option_id:'opt_material',value}]}],
+      } as unknown as StoreProductWithContent,'app');
+      assert.equal(detail.options[0]!.values[0]!.label,label);
+      assert.equal(detail.options[0]!.values[0]!.swatch,null);
+      assert.equal(variantFor(detail,{opt_material:value})?.id,first.id);
+    });
+  }
 });

@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
+import { parseSquareBookingWebhook, receiveBookingEvent } from "../../../modules/square-sync/booking-webhook"
 import { receiveEvent } from "../../../modules/square-sync/engine"
 import { parseSquareWebhook } from "../../../modules/square-sync/events"
 import { verifySquareSignature } from "../../../modules/square-sync/signature"
@@ -30,9 +31,22 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   if (!verifySquareSignature(typeof signature === "string" ? signature : null, raw, config.notificationUrl, config.signatureKey)) {
     return void res.sendStatus(401)
   }
-  const envelope = parseSquareWebhook(raw.toString("utf8"))
+  const json = raw.toString("utf8")
+  const envelope = parseSquareWebhook(json)
   if (!envelope) return void res.sendStatus(400)
   try {
+    // Booking notifications, including unsupported booking subtypes, never enter
+    // regular sync storage with private provider payloads.
+    if (envelope.type.startsWith("booking.")) {
+      if (process.env.SQUARE_SANDBOX_BOOKING_WEBHOOK_INTAKE !== "1" ||
+          (envelope.type !== "booking.created" && envelope.type !== "booking.updated")) {
+        return void res.status(200).json({ received: true, duplicate: false, ignored: true })
+      }
+      const booking = parseSquareBookingWebhook(json)
+      if (!booking) return void res.sendStatus(400)
+      const result = await receiveBookingEvent(squareSyncDb(req.scope), booking)
+      return void res.status(200).json({ received: true, ...result })
+    }
     const stored = await receiveEvent(squareSyncDb(req.scope), envelope)
     res.status(200).json({ received: true, duplicate: stored.duplicate })
   } catch {
