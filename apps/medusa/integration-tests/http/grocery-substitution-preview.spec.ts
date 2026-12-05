@@ -12,7 +12,7 @@ medusaIntegrationTestRunner({
   testSuite: ({ api: rawApi, getContainer }) => {
     const api = rawApi as unknown as Api
 
-    it("previews only a chosen same-product variant in stock at this grocery location without charging or editing the cart", async () => {
+    it("previews and records an eligible grocery preference without charging or editing the cart", async () => {
       const container = getContainer()
       const seeded = await seedStore(container)
       const admin = await adminSession(container)
@@ -72,9 +72,44 @@ medusaIntegrationTestRunner({
       expect((await refused(select({ substitute_variant_id: berries.variants[0].id }))).data.message).toMatch(/variant of this product/)
       expect((await refused(api.post(route, body, foreignChannel))).status).toBe(404)
 
+      const preference = `/store/carts/${cart.id}/grocery-substitution-consent`
+      const readConsent = () => api.get(`${preference}?line_id=${line.id}`, store)
+      const saveConsent = (input: object) => api.post(preference, { ...body, ...input }, store)
+      expect((await readConsent()).data.consent).toBeNull()
+      expect((await refused(saveConsent({ expected_version: 0, request_id: "consent-no-stock-001", substitute_variant_id: variants.unavailable }))).data.message).toMatch(/unavailable/)
+      const changes = [
+        { expected_version: 0, request_id: "consent-approve-001", max_unit_minor: 99_999 },
+        { expected_version: 0, request_id: "consent-approve-002" },
+      ]
+      const results = await Promise.allSettled(changes.map(saveConsent))
+      const winningIndex = results.findIndex((result) => result.status === "fulfilled")
+      const winner = results[winningIndex]
+      const loser = results[1 - winningIndex]
+      expect(winner?.status).toBe("fulfilled")
+      expect(loser?.status).toBe("rejected")
+      if (winner?.status !== "fulfilled" || loser?.status !== "rejected") throw new Error("Expected exactly one preference revision to be written")
+      expect(loser.reason.response.status).toBe(409)
+      const accepted = winner.value.data.consent
+      const { substitute_unit_minor, ...frozenLine } = ok.data.preview
+      expect(substitute_unit_minor).toBe(425)
+      expect(accepted).toEqual({ ...frozenLine, version: 1 })
+      expect((await saveConsent(changes[winningIndex]!)).data.consent).toEqual(accepted)
+      expect((await readConsent()).data.consent).toEqual(accepted)
+      expect((await refused(saveConsent({ ...changes[winningIndex], substitute_variant_id: variants.expensive }))).status).toBe(409)
+      expect((await refused(api.get(`${preference}?line_id=${line.id}`, foreignChannel))).status).toBe(404)
+
+      const revoke = { line_id: line.id, allow_substitution: false, expected_version: 1, request_id: "consent-revoke-001" }
+      const revoked = (await api.post(preference, revoke, store)).data.consent
+      expect(revoked).toEqual({ ...accepted, substitute_variant_id: null, version: 2 })
+      expect((await api.post(preference, revoke, store)).data.consent).toEqual(revoked)
+      expect((await refused(saveConsent(changes[winningIndex]!))).status).toBe(409)
+      expect((await readConsent()).data.consent).toEqual(revoked)
+
       const customer = await container.resolve(Modules.CUSTOMER).createCustomers({ email: "private@grocery.test", has_account: true })
       await cartModule.updateCarts(cart.id, { customer_id: customer.id })
       expect((await refused(select())).status).toBe(404)
+      expect((await refused(readConsent())).status).toBe(404)
+      expect((await refused(saveConsent({ expected_version: 2, request_id: "consent-unauthorized" }))).status).toBe(404)
       await cartModule.updateCarts(cart.id, { customer_id: null })
       const after = await cartModule.retrieveCart(cart.id, { relations: ["items"] })
       expect(after.metadata).toEqual(before.metadata)
@@ -82,8 +117,16 @@ medusaIntegrationTestRunner({
       const { count } = await container.resolve(Modules.PAYMENT).listAndCountPaymentCollections({}).then(([, count]) => ({ count }))
       expect(count).toBe(0)
 
+      // A later cart edit cannot change the saved price/location/quantity fence.
+      await api.post(`/store/carts/${cart.id}/line-items/${line.id}`, { quantity: 3 }, store)
+      expect((await refused(saveConsent({ expected_version: 2, request_id: "consent-after-cart-edit" }))).status).toBe(409)
+      expect((await readConsent()).data.consent).toEqual(revoked)
+
       process.env.BUSINESS_DISABLE = "kitchen"
-      try { expect((await refused(select())).status).toBe(404) }
+      try {
+        expect((await refused(select())).status).toBe(404)
+        expect((await refused(readConsent())).status).toBe(404)
+      }
       finally { delete process.env.BUSINESS_DISABLE }
     })
   },

@@ -22,6 +22,7 @@ export default defineMiddlewares({
     { matcher: "/store/carts/:id/menu-items", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
     { matcher: "/store/carts/:id/restaurant", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
     { matcher: "/store/carts/:id/grocery-substitution-preview", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/carts/:id/grocery-substitution-consent", method: ["GET", "POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
     {
       // Kitchen status of a placed order: the completed cart is the guest's
       // capability, as for checkout-status; an account order needs its owner's token.
