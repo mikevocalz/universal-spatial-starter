@@ -23,11 +23,12 @@ Checkout claims the kitchen's stock instead of only reading it (`apps/medusa/src
 | Guest to signed-in bag | Done | spec: merge under both cart locks, refusals leave both bags intact |
 | Customer menu and cart, web and native | Done in code (one shared screen) | `packages/app/screens/commerce/RestaurantMenu.tsx`, `ShopScreen.tsx`; spec drives the same bag and checkout stores end to end |
 | Feature off | Done | spec: furniture deployment and a restaurant with `BUSINESS_DISABLE=kitchen` both get 404s and no ticket; resolver tests in `packages/app` and `packages/payload` |
+| Grocery substitutions | Preference record and preview done; picker approval, inventory exchange, payment for the difference and weighted goods not in this PR | `integration-tests/http/grocery-substitution-preview.spec.ts`; `packages/app/screens/__native_tests__/GroceryPreference.native.test.tsx` |
 | Accessible web and native screens | Reviewed in code (labels, live regions, focus return, 44px targets); no browser or device run | see "Not in this PR" |
 
 ## Not in this PR
 
-- **Grocery substitutions and weighted goods.** Grocers get the menu, kitchen and pickup flow today. Substitution choices (allow, refuse, pick a replacement) and priced-by-weight lines need their own line metadata, a staff step to confirm the final weight or replacement, and an order edit for the price difference. Follow-up issue.
+- **Grocery substitution handling and weighted goods.** Grocers get the menu, kitchen and pickup flow, and a shopper can now record a per-line substitution preference (allow one equal-or-cheaper alternative of the same product, or revoke it) and preview that substitute (see "Grocery: line-specific substitution preview" below). That is a preference record only. Picker proposal and approval, the inventory exchange, payment settlement for the price difference, and priced-by-weight lines are follow-ups.
 - **POS (#128) and delivery-provider lanes.** Tickets carry the Medusa order id, so a POS or delivery adapter can subscribe to `order.placed` and the kitchen events without coupling. Wiring them is the follow-up once #128 and a provider lane land.
 - **Stripe test-mode leg.** Refunds are verified with Medusa's system payment provider. A Stripe test-mode run of reject, partial reject and cancel needs a sandbox account and keys, which this work did not use.
 - **Browser and device accessibility runs.** The menu, receipt and kitchen display were reviewed in code against WCAG 2.1 AA. A screen-reader pass on iOS, Android and a desktop browser, and a keyboard-only kitchen display run, are still to do.
@@ -94,7 +95,7 @@ Dependencies: none stacked. Industry configuration (#123) and messaging (#126) a
 | Accessible web screens | Staff display built and reviewed against WCAG 2.1 AA in code (labels, live counts, focus return, Escape, 44px targets); no screen-reader or browser run | — |
 | Native screens / native controls | Remaining | — |
 | Customer menu/cart web screens | Remaining (store APIs exist) | — |
-| Timed/scheduled preparation, grocery substitutions, weighted goods | Remaining (promised_at uses prep minutes only) | — |
+| Timed/scheduled preparation, grocery substitutions, weighted goods | Remaining at this pass (promised_at used prep minutes only). Since done: scheduled pickup and timed prep, and a grocery substitution preference record and preview; still not in this PR: picker approval, the inventory exchange, payment for the difference and weighted goods (see Current status) | — |
 | POS (#128) and delivery-provider lanes | Remaining; tickets carry order ids so adapters can subscribe without coupling | — |
 | Stripe test-mode leg | Not run (no credentials used); refunds verified with Medusa's system provider only | — |
 
