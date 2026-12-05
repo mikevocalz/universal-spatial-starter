@@ -8,7 +8,8 @@
 //   ATELIER_MEDUSA_TEST_ADMIN_EMAIL     an admin made with `medusa user -e ... -p ...`
 //   ATELIER_MEDUSA_TEST_ADMIN_PASSWORD
 //   ATELIER_CRM_TEST_PAYLOAD_DATABASE_URL  Optional, a separate loopback database ending in _test.
-//     Runs the combined CRM acceptance case. Medusa's Better Auth issuer and
+//   ATELIER_CRM_TEST_MEDUSA_DATABASE_URL   Required when the Payload URL is set; the local Medusa fixture database.
+//     Together these run the combined CRM acceptance case. Medusa's Better Auth issuer and
 //     JWKS must point to the test Payload HTTP listener at http://localhost:3000.
 //
 // Two shoppers each place a test order through the Store API, paid on
@@ -151,9 +152,14 @@ describe('CRM order history against a running apps/medusa', { skip: baseUrl === 
     assertLocal(database.toString());
     assert.ok(['postgresql:', 'postgres:'].includes(database.protocol) && database.search === '' && /_test$/.test(database.pathname),
       'The joined CRM test requires a separate disposable Payload Postgres database ending in _test.');
-    if (process.env.DATABASE_URL) {
-      assert.notEqual(database.pathname, new URL(process.env.DATABASE_URL).pathname, 'Payload must not share the Medusa database.');
-    }
+    const medusaDbUrl = process.env.ATELIER_CRM_TEST_MEDUSA_DATABASE_URL;
+    assert.ok(medusaDbUrl, 'Set ATELIER_CRM_TEST_MEDUSA_DATABASE_URL to the local Medusa fixture database.');
+    const medusaDatabase = new URL(medusaDbUrl);
+    assertLocal(medusaDatabase.toString());
+    assert.ok(['postgresql:', 'postgres:'].includes(medusaDatabase.protocol) && medusaDatabase.search === '' && medusaDatabase.pathname.length > 1,
+      'The joined CRM test requires the local Medusa Postgres fixture database URL.');
+    assert.notEqual(decodeURIComponent(database.pathname), decodeURIComponent(medusaDatabase.pathname),
+      'Payload must not share the Medusa database.');
     applyTestEnv();
     assert.equal(process.env.BETTER_AUTH_URL, TEST_ENV.BETTER_AUTH_URL);
     process.env.DATABASE_URL = database.toString();
