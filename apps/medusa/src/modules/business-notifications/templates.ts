@@ -22,6 +22,12 @@ const COPY: Record<NotificationEvent, (context: NotificationContext, timeZone: s
   order_accepted: (c) => ({ subject: "We have your order", body: `${orderLabel(c)} is confirmed. We will tell you when it is on its way.` }),
   ready_for_pickup: (c) => ({ subject: "Ready for pickup", body: `${orderLabel(c)} is ready for pickup. Bring your order number.` }),
   out_for_delivery: (c) => ({ subject: "On its way", body: `${orderLabel(c)} has left us and is on its way to you.` }),
+  delivery_rescheduled: (c, tz) => ({
+    subject: "Delivery rescheduled",
+    body: c.startsAt && c.endsAt
+      ? `${orderLabel(c)} was rescheduled for delivery from ${when(c.startsAt, c.timeZone ?? tz)} to ${when(c.endsAt, c.timeZone ?? tz)} (${c.timeZone ?? tz}).`
+      : `The delivery window for ${orderLabel(c).toLowerCase()} has changed.`,
+  }),
   delivered: (c) => ({ subject: "Delivered", body: `${orderLabel(c)} has been delivered.` }),
   appointment_booked: (c, tz) => ({ subject: "Appointment booked", body: `Your appointment is booked for ${when(c.startsAt, tz)}.` }),
   appointment_moved: (c, tz) => ({ subject: "Appointment moved", body: `Your appointment has moved to ${when(c.startsAt, tz)}.` }),

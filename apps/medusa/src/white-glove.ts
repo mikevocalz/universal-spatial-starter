@@ -26,7 +26,12 @@ export function deliverySlots(container: MedusaContainer): DeliverySlotModuleSer
  * for different slots cannot each miss the others and hold them all.
  */
 export function withSlotLock<T>(container: MedusaContainer, slotId: string, job: () => Promise<T>, cartId?: string): Promise<T> {
-  const keys = cartId ? [`delivery-cart:${cartId}`, `delivery-slot:${slotId}`] : `delivery-slot:${slotId}`
+  return withDeliverySlotLocks(container, [slotId], job, cartId)
+}
+
+export function withDeliverySlotLocks<T>(container: MedusaContainer, slotIds: readonly string[], job: () => Promise<T>, cartId?: string): Promise<T> {
+  const keys = [...new Set(slotIds.map((id) => `delivery-slot:${id}`))]
+  if (cartId) keys.unshift(`delivery-cart:${cartId}`)
   return container.resolve(Modules.LOCKING).execute(keys, job, { timeout: 5 })
 }
 

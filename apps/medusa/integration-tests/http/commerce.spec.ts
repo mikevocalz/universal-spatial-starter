@@ -11,11 +11,12 @@
 // which is an owner action (docs/adr/0015-commerce-and-stripe-boundary.md).
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 
 import { cancelExpiredAuthorizations } from "../../src/jobs/cancel-expired-authorizations"
 import { releaseExpiredDeliveryHolds } from "../../src/jobs/release-expired-delivery-holds"
-import { bookableDates } from "../../src/modules/delivery-slot/schedule"
+import { NOTIFICATION_TABLE, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
+import { bookableDates, deliveryWindowInstants } from "../../src/modules/delivery-slot/schedule"
 import type { Booking } from "../../src/modules/delivery-slot/service"
 import { SYSTEM_PROVIDER_ID } from "../../src/payment-providers"
 import { seedStore, STORE, type SeedResult } from "../../src/scripts/seed"
@@ -228,6 +229,90 @@ medusaIntegrationTestRunner({
         const other = await bag([{ variant_id: walnut, quantity: 1 }])
         expect((await api.get(`/store/carts/${other.id}/delivery-slots`, store)).data.slots.find((s: { id: string }) => s.id === slot.id).remaining).toBe(3)
       })
+
+      it("reschedules a confirmed delivery without losing capacity or duplicating the outbox on rejected or concurrent moves", async () => {
+        const restoreEnv = jest.replaceProperty(process, "env", {
+          ...process.env, BUSINESS_NOTIFICATION_CAPTURE_ENABLED: "true", BUSINESS_NOTIFICATION_DISPATCH_ENABLED: "false",
+        })
+        try {
+          await exerciseDeliveryMove()
+        } finally {
+          restoreEnv.restore()
+        }
+      })
+
+      async function exerciseDeliveryMove() {
+        const cart = await bag([{ variant_id: oak, quantity: 1 }])
+        await ship(cart.id, seeded.whiteGloveOptionId)
+        const slot = await firstSlot(cart.id)
+        await api.post(`/store/carts/${cart.id}/delivery-slot`, { slot_id: slot.id }, store)
+        await pay(cart.id)
+        const done = (await complete(cart.id)).data
+        expect(done.type).toBe("order")
+        let booking: Booking | undefined
+        for (let i = 0; i < 40 && !booking?.order_id; i++) {
+          booking = (await bookingsFor(cart.id))[0]
+          if (!booking?.order_id) await new Promise((resolve) => setTimeout(resolve, 250))
+        }
+        expect(booking).toMatchObject({ order_id: done.order.id, schedule_revision: 0 })
+        const route = `/admin/delivery-calendar/${booking!.id}/reschedule`
+        const read = `${route}?date=${slot.date}`
+        expect((await refused(api.get(read, store))).status).toBe(401)
+        expect((await refused(api.get(`${route}?date=2026-02-30`, admin))).status).toBe(400)
+        const options = (await api.get(read, admin)).data
+        expect(options.booking).toMatchObject({ order_id: done.order.id, time_zone: STORE.deliveryZone.time_zone, date: slot.date })
+        expect(options.booking).not.toHaveProperty("cart_id")
+        expect(options.options).toHaveLength(2)
+        const [full, free] = options.options as [{ id: string }, { id: string }]
+        const change = (window_id: string) => ({ date: slot.date, window_id, expected_revision: 0 })
+        expect((await refused(api.post(route, change(free.id), store))).status).toBe(401)
+        expect((await refused(api.post(route, { ...change(free.id), date: "2001-01-01" }, admin))).status).toBe(409)
+
+        // Reserve three of four destinations. A staff move and a real
+        // checkout hold compete for the remaining place via the same lock.
+        for (let i = 0; i < 3; i++) {
+          const competitor = await bag([{ variant_id: walnut, quantity: 1 }])
+          await ship(competitor.id, seeded.whiteGloveOptionId)
+          await api.post(`/store/carts/${competitor.id}/delivery-slot`, { slot_id: `${full.id}@${slot.date}` }, store)
+        }
+        const last = await bag([{ variant_id: walnut, quantity: 1 }])
+        await ship(last.id, seeded.whiteGloveOptionId)
+        const capacityRace = await Promise.allSettled([
+          api.post(route, change(full.id), admin),
+          api.post(`/store/carts/${last.id}/delivery-slot`, { slot_id: `${full.id}@${slot.date}` }, store),
+        ])
+        expect(capacityRace.filter((outcome) => outcome.status === "fulfilled")).toHaveLength(1)
+        if (capacityRace[0]?.status === "rejected") {
+          expect(capacityRace[0].reason.response.status).toBe(409)
+          expect((await bookingsFor(cart.id))[0]).toMatchObject({ window_id: booking!.window_id, schedule_revision: 0 })
+          const concurrent = await Promise.allSettled([
+            api.post(route, change(free.id), admin),
+            api.post(route, change(free.id), admin),
+          ])
+          expect(concurrent.filter((outcome) => outcome.status === "fulfilled")).toHaveLength(1)
+          const stale = concurrent.find((outcome) => outcome.status === "rejected")
+          expect(stale?.reason.response.status).toBe(409)
+        } else {
+          expect((await refused(api.post(route, change(free.id), admin))).status).toBe(409)
+        }
+        const [moved] = await bookingsFor(cart.id)
+        expect(moved).toMatchObject({ id: booking!.id, order_id: done.order.id, schedule_revision: 1, status: "confirmed" })
+        expect([full.id, free.id]).toContain(moved!.window_id)
+        const reread = (await api.get(read, admin)).data
+        expect(reread.booking).toMatchObject({ schedule_revision: 1, window: { id: moved!.window_id } })
+        const fresh = (await api.get(`/store/carts/${last.id}/delivery-slots`, store)).data.slots
+        expect(fresh.find((candidate: { id: string }) => candidate.id === slot.id).remaining).toBe(4)
+        const db = container.resolve<OutboxConnection>(ContainerRegistrationKeys.PG_CONNECTION)
+        const { rows } = await db.raw(
+          `select subject_type, occurrence_id, context from ${NOTIFICATION_TABLE} where event = ? and subject_id = ?`,
+          ["delivery_rescheduled", done.order.id],
+        )
+        expect(rows).toEqual([{
+          subject_type: "order",
+          occurrence_id: `${moved!.id}:1`,
+          context: { ...deliveryWindowInstants(reread.booking.time_zone, slot.date, reread.booking.window), timeZone: reread.booking.time_zone, displayId: done.order.display_id },
+        }])
+      }
 
       it("refuses a white-glove checkout without a slot", async () => {
         const cart = await bag([{ variant_id: oak, quantity: 1 }])

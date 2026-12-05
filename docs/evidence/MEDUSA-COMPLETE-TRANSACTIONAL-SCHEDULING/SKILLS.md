@@ -62,8 +62,8 @@ Production call sites, all registered on the `consultation-slots` collection
   403 for time edits, non-participants 404, a stale revision or overlap 409.
 - One lock order for every write: customers → slots → advisors (each group
   ascending). Book, cancel, join, move and series all follow it. A time edit
-  made through the collection (admin REST/admin UI) takes the same locks in a
-  `beforeChange` hook and refuses to overlap either participant's bookings.
+  made through the collection (admin REST/admin UI) initially took those locks;
+  the follow-up below now requires the calendar endpoint for any existing time edit.
 - `revision` on every slot, bumped by a field hook on every update, exposed in
   `SlotView` and accepted as `expectedRevision` by book/cancel (optional) and
   move (required).
@@ -150,3 +150,83 @@ Production call sites, all registered on the `consultation-slots` collection
   now 400s.
 - Not available or not run here: Web Designer Pro, Impeccable, Callstack
   native testing, device runs, Mobbin.
+
+## Confirmed white-glove delivery reschedule (2026-12-05)
+
+The Medusa Delivery calendar has a separate staff-only rescheduling form for
+confirmed orders. Its destination picker lists open configured windows for a
+chosen civil day in the current delivery zone. Checkout holds never appear in
+the picker as movable orders. The browser reads the current revision with options,
+sends it with the selection, and refreshes options on a conflict. The server
+rechecks the order's delivery zone and fulfillment status, disallows expired
+or DST-ambiguous windows, checks capacity under the same PostgreSQL lock as
+checkout, and moves the existing booking in one update. Failed moves leave
+the old slot booked. No payment, fulfillment, email, or Square action is
+initiated by this form.
+
+- Routes: `GET /admin/delivery-calendar/:id/reschedule?date=YYYY-MM-DD` and
+  `POST /admin/delivery-calendar/:id/reschedule` with
+  `{ date, window_id, expected_revision }`, using a staff actor. Reads and
+  writes are no-store. No customer identity or contact details are returned.
+- `Migration20261205114800` adds the booking schedule revision with a default
+  for existing rows; local test only, no production migration applied.
+- Focused PostgreSQL 16.16 fixture ran the real migration SQL and the exact
+  production handlers with a test adapter for the Medusa query/service. It
+  passed access and privacy, expiry/wrong zone/fulfilled order rejection, a
+  checkout hold competing on the same destination lock, stale moves, and
+  readback and capacity conservation. The registered Medusa HTTP regression
+  in `commerce.spec.ts` exercises the same race through full checkout; it is not
+  yet run in the full workspace. The filtered install ran out of local disk.
+- Eight independent unit vectors checked New York spring-forward, fall-back,
+  midnight and already-started windows. Headless Chromium at 430px with its
+  zone set to Los Angeles exercised the real form and shared UI components
+  against a fixture: keyboard use, local calendar day, exclusion of holds,
+  refusal/refresh with a new revision, and successful save. Focused strict
+  TypeScript passed for the calendar route and UI with SDK declarations.
+- Source references: repo's `internal/skills/mattpocock/engineering/tdd/SKILL.md`
+  and existing Medusa Service Factory and Locking Module integration. New
+  controls use the existing semantic host library; no new UI or date package.
+  Web Designer Pro, Impeccable and native/device tests were not used here.
+
+This advances #107 without closing it. Delivery-specific notifications,
+consultation deposits/holds/waitlist, capacity above one for consultations,
+whole-series changes and device acceptance still need their own verification.
+
+### Consultation calendar DST and browser proof
+
+A Chromium fixture running the actual Payload calendar and shared schedule
+reproduced a booking that incorrectly grew from 30 to 90 minutes when moved
+off a spring-forward transition. The calendar now preserves elapsed minutes,
+rejects ambiguous fall-back target times rather than choosing an offset, and
+identifies offsets in event labels on transition days (including bookings that
+cross the repeated hour). Conflicts refresh the calendar without asserting
+that another operator's move did not happen.
+
+- Exact browser components exercised in a 430px New York browser fixture,
+  with Payload transport stubbed: keyboard and drag, spring gap and fold
+  refusal, committed UTC duration and revision after refresh, offset labels,
+  and calendar conflict/reload. Before the patch the same keyboard move
+  POSTed 09:30Z instead of 08:30Z. Browser evidence is not native evidence.
+- Seven Node tests covered the move helper and existing calendar layout.
+  Focused strict TypeScript passed on both admin calendar hosts.
+- Used the exact Payload 4.0.0-beta.12 release's shipped
+  `skills/payload/SKILL.md` for the existing custom REST boundary; no new
+  Payload endpoint, dependency, schema or credentials in this DST fix.
+
+### Keep every existing consultation move on the same path
+
+Editing a consultation's date in the generic Payload document form could move
+a booked consultation without adding an inbox message or notification event.
+It could also change an open slot without joining the booking lock. Existing
+start/end writes now require the same calendar move endpoint for admins and
+advisors. First-time availability creation and normal note edits still work.
+
+The focused fixture used Payload 4.0.0-beta.12, PostgreSQL 16.16, the actual
+consultation/outbox collections and the registered book and move handlers.
+Provider transports were stubbed to prevent delivery. Before the fix a generic
+nonoverlapping booked-slot time update succeeded; the same fixture now checks
+409 for both booked and open slots without changing their date/revision. The
+calendar move preserves the edited note and writes exactly one new notification
+event and inbox message. Added those expectations to the full scheduling test.
+The Payload skill's standard document-hook/local transaction boundary informed
+this change. No new schema, permission role, or live send.

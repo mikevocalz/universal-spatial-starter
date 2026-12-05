@@ -81,3 +81,56 @@ export function parseSlotId(id: string): { window_id: string; slot_date: string 
   const match = SLOT_ID.exec(id)
   return match ? { window_id: match[1]!, slot_date: match[2]! } : null
 }
+
+/** Resolve an unambiguous configured window to its two actual instants. */
+export function deliveryWindowInstants(
+  timeZone: string,
+  date: string,
+  window: { start_hour: number; end_hour: number },
+): { startsAt: string; endsAt: string } | undefined {
+  const { start_hour, end_hour } = window
+  if (!Number.isInteger(start_hour) || !Number.isInteger(end_hour)
+    || start_hour < 0 || end_hour > 24 || start_hour >= end_hour) return undefined
+  try {
+    const wall = new Intl.DateTimeFormat("en-CA", {
+      timeZone, hourCycle: "h23", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit",
+    })
+    const wallAsUtc = (value: number) => {
+      const parts = Object.fromEntries(wall.formatToParts(value).map((p) => [p.type, p.value]))
+      return Date.parse(`${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:00Z`)
+    }
+    const lookup = (hour: number) => {
+      const nominal = Date.parse(date + "T00:00:00Z") + hour * 3_600_000
+      if (!Number.isFinite(nominal)) return undefined
+      const matches = new Set<number>()
+      for (const probe of [nominal - 86_400_000, nominal, nominal + 86_400_000]) {
+        const instant = nominal - (wallAsUtc(probe) - probe)
+        if (wallAsUtc(instant) === nominal) matches.add(instant)
+      }
+      return matches.size === 1 ? [...matches][0] : undefined
+    }
+    const start = lookup(start_hour)
+    const end = lookup(end_hour)
+    if (start === undefined || end === undefined || end - start !== (end_hour - start_hour) * 3_600_000) return undefined
+    return { startsAt: new Date(start).toISOString(), endsAt: new Date(end).toISOString() }
+  } catch (error) {
+    if (error instanceof RangeError) return undefined
+    throw error
+  }
+}
+
+/** A configured wall-clock window must still be in the future and must not
+ * cross a zone transition that creates a missing/repeated hour. */
+export function isRescheduleWindow(
+  zone: ZoneRules, date: string, window: { start_hour: number; end_hour: number }, now: Date,
+): boolean {
+  try {
+    if (!isBookableDate(zone, date, now)) return false
+    const instants = deliveryWindowInstants(zone.time_zone, date, window)
+    return instants !== undefined && Date.parse(instants.startsAt) > now.getTime()
+  } catch (error) {
+    if (error instanceof RangeError) return false
+    throw error
+  }
+}
