@@ -186,6 +186,9 @@ function EmailLink({ disabled }: { disabled: boolean }) {
 }
 
 function SignedIn({ user }: { user: SessionUser }) {
+  // The profile wrapper updates on session changes, not when its lazy sections
+  // render. Avoid emitting a memo cache for this low-frequency wrapper.
+  'use no memo';
   const params = useSearchParams();
   const justVerified = params?.get('verified') === '1' && user.emailVerified;
   return (
@@ -245,6 +248,8 @@ function UnverifiedNotice({ email }: { email: string }) {
 type PasskeyList = { kind: 'loading' } | { kind: 'ready'; count: number } | { kind: 'unreadable' };
 
 function PasskeySection() {
+  // This status/action section changes only on the passkey request lifecycle.
+  'use no memo';
   const supported = isPasskeySupported();
   // `version` is bumped after an enrolment so the count is read again.
   const store = useInstanceStore<{ list: PasskeyList; adding: boolean; added: boolean; error: string | undefined; version: number }>(() => ({

@@ -28,6 +28,9 @@ function amount(value: number, currency: string) {
 
 /** Loaded only while signed in; Medusa supplies access, amounts and acceptance. */
 export function BusinessPurchasesSection() {
+  // Server reads and opening a quote are infrequent. Compiler cache slots for
+  // the nested render closures cost native bundle space without helping input.
+  'use no memo';
   const store = useInstanceStore<State>(() => ({ load: { kind: 'loading' }, version: 0, selected: null, accepted: null }));
   const { load, version, selected, accepted } = useStore(store);
 
