@@ -227,18 +227,25 @@ describe('transactional scheduling on Postgres', { skip: !databaseUrl }, () => {
     assert.equal(new Set(outbox.map(event => event.occurrenceKey)).size, outbox.length);
   });
 
-  it('guards a time edit made through the collection, and bumps the revision', async () => {
-    const [staff, admin, alice, bob] = await Promise.all([person('designer'), person('admin'), person('customer'), person('customer')]);
-    const a = await booked(staff, alice, later(24));
-    const b = await booked(staff, bob, later(25));
+  it('requires the calendar move endpoint for schedule changes, including for an admin', async () => {
+    const [staff, admin, customer] = await Promise.all([person('designer'), person('admin'), person('customer')]);
+    const bookedSlot = await booked(staff, customer, later(24));
+    const openSlot = await read(await offer(staff, later(25)));
     const user = { ...admin, collection: 'users' } as never;
-    await assert.rejects(
-      payload.update({ collection: 'consultation-slots', id: a.id, data: { startsAt: b.startsAt, endsAt: b.endsAt }, user, overrideAccess: false }),
-      (error: { status?: number }) => error.status === 409,
-    );
-    assert.equal((await read(a.id)).revision, a.revision);
-    const note = await payload.update({ collection: 'consultation-slots', id: a.id, data: { note: 'Bring swatches' }, user, overrideAccess: false });
-    assert.equal(note.revision, a.revision + 1);
+    const startsAt = later(27).toISOString(), endsAt = new Date(Date.parse(startsAt) + 30 * 60_000).toISOString();
+    for (const slot of [bookedSlot, openSlot]) {
+      await assert.rejects(
+        payload.update({ collection: 'consultation-slots', id: slot.id, data: { startsAt, endsAt }, user, overrideAccess: false }),
+        (error: { status?: number; message?: string }) => error.status === 409 && /Consultation calendar/.test(error.message ?? ''),
+      );
+      assert.deepEqual(await read(slot.id).then(current => [current.startsAt, current.revision]), [slot.startsAt, slot.revision]);
+    }
+    const note = await payload.update({ collection: 'consultation-slots', id: bookedSlot.id, data: { note: 'Bring swatches' }, user, overrideAccess: false });
+    assert.equal(note.revision, bookedSlot.revision + 1);
+    const saved = await move(bookedSlot.id, admin, { startsAt, endsAt, expectedRevision: note.revision });
+    assert.equal(saved.status, 200, await saved.text());
+    assert.equal((await read(bookedSlot.id)).startsAt, startsAt);
+    assert.deepEqual((await events(bookedSlot.id)).map(event => event.type), ['appointment.booked', 'appointment.moved']);
   });
 
   it('offers a weekly time across DST in the advisor’s zone, skipping the gap and taking the first fold reading', async () => {

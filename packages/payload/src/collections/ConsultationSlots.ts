@@ -2,9 +2,7 @@ import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from
 import { APIError } from 'payload';
 import { readRole, readUserId, userHasRole } from '../access/roles.ts';
 import { consultationEndpoints } from '../inbox/consultations.ts';
-import { relId } from '../inbox/access.ts';
 import { ADVISOR_ROLES, MAX_SLOT_MINUTES, MIN_SLOT_MINUTES } from '../inbox/limits.ts';
-import { bookedOverlap, lockAdvisors, lockCustomers, lockSlots } from '../inbox/scheduling.ts';
 
 const SLOT_OWNERS = [...ADVISOR_ROLES, 'admin'] as const;
 
@@ -49,25 +47,17 @@ const checkSlot: CollectionBeforeChangeHook = ({ data, req, operation, originalD
 };
 
 /**
- * A time change made outside the consultation endpoints (an advisor or admin
- * editing the row) takes the same locks as a move and refuses to overlap a
- * booking of either participant. The endpoints set `context.scheduling` after
- * doing this themselves.
+ * Once offered, change a slot's time through /:id/move. That endpoint checks
+ * the latest revision under locks and records a booked move in the thread and
+ * outbox. Generic document edits (even by admins) must not bypass it.
  */
-const guardTimeChange: CollectionBeforeChangeHook = async ({ data, req, operation, originalDoc, context }) => {
+const guardTimeChange: CollectionBeforeChangeHook = ({ data, operation, originalDoc, context }) => {
   if (operation !== 'update' || originalDoc === undefined || context?.scheduling === true) return data;
-  const startsAt = new Date(String(data.startsAt ?? originalDoc.startsAt));
-  const endsAt = new Date(String(data.endsAt ?? originalDoc.endsAt));
-  const moved = startsAt.getTime() !== new Date(String(originalDoc.startsAt)).getTime() || endsAt.getTime() !== new Date(String(originalDoc.endsAt)).getTime();
-  if (!moved || originalDoc.status !== 'booked') return data;
-  const customer = relId(originalDoc.customer);
-  const staff = relId(originalDoc.staff);
-  await lockCustomers(req, [customer]);
-  await lockSlots(req, [originalDoc.id as number]);
-  await lockAdvisors(req, [staff]);
-  if (startsAt.getTime() <= Date.now()) throw new APIError('A booked consultation can only move to a future time.', 409);
-  const clash = await bookedOverlap(req, { start: startsAt, end: endsAt }, { staff: staff === undefined ? [] : [staff], customers: customer === undefined ? [] : [customer] }, [originalDoc.id as number]);
-  if (clash !== undefined) throw new APIError('This time overlaps another consultation.', 409);
+  const timeChanged = (name: 'startsAt' | 'endsAt') =>
+    name in data && new Date(String(data[name])).getTime() !== new Date(String(originalDoc[name])).getTime();
+  if (timeChanged('startsAt') || timeChanged('endsAt')) {
+    throw new APIError('Change an existing consultation time from the Consultation calendar.', 409);
+  }
   return data;
 };
 
@@ -101,8 +91,8 @@ export const ConsultationSlots: CollectionConfig = {
   endpoints: consultationEndpoints,
   fields: [
     { name: 'staff', type: 'relationship', relationTo: 'users', required: true, index: true, access: { update: () => false } },
-    { name: 'startsAt', type: 'date', required: true, index: true, admin: { date: { pickerAppearance: 'dayAndTime' } } },
-    { name: 'endsAt', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'startsAt', type: 'date', required: true, index: true, admin: { description: 'To change an existing slot, use the Consultation calendar.', date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'endsAt', type: 'date', required: true, admin: { description: 'To change an existing slot, use the Consultation calendar.', date: { pickerAppearance: 'dayAndTime' } } },
     // The advisor's note, shown with the open slot.
     { name: 'note', type: 'text', maxLength: 240 },
     // The customer's note from booking. Read by the two participants only

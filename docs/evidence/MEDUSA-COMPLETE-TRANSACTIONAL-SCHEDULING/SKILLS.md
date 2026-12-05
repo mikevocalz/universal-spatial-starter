@@ -62,8 +62,8 @@ Production call sites, all registered on the `consultation-slots` collection
   403 for time edits, non-participants 404, a stale revision or overlap 409.
 - One lock order for every write: customers → slots → advisors (each group
   ascending). Book, cancel, join, move and series all follow it. A time edit
-  made through the collection (admin REST/admin UI) takes the same locks in a
-  `beforeChange` hook and refuses to overlap either participant's bookings.
+  made through the collection (admin REST/admin UI) initially took those locks;
+  the follow-up below now requires the calendar endpoint for any existing time edit.
 - `revision` on every slot, bumped by a field hook on every update, exposed in
   `SlotView` and accepted as `expectedRevision` by book/cancel (optional) and
   move (required).
@@ -212,3 +212,21 @@ that another operator's move did not happen.
 - Used the exact Payload 4.0.0-beta.12 release's shipped
   `skills/payload/SKILL.md` for the existing custom REST boundary; no new
   Payload endpoint, dependency, schema or credentials in this DST fix.
+
+### Keep every existing consultation move on the same path
+
+Editing a consultation's date in the generic Payload document form could move
+a booked consultation without adding an inbox message or notification event.
+It could also change an open slot without joining the booking lock. Existing
+start/end writes now require the same calendar move endpoint for admins and
+advisors. First-time availability creation and normal note edits still work.
+
+The focused fixture used Payload 4.0.0-beta.12, PostgreSQL 16.16, the actual
+consultation/outbox collections and the registered book and move handlers.
+Provider transports were stubbed to prevent delivery. Before the fix a generic
+nonoverlapping booked-slot time update succeeded; the same fixture now checks
+409 for both booked and open slots without changing their date/revision. The
+calendar move preserves the edited note and writes exactly one new notification
+event and inbox message. Added those expectations to the full scheduling test.
+The Payload skill's standard document-hook/local transaction boundary informed
+this change. No new schema, permission role, or live send.
