@@ -32,13 +32,14 @@ async function scheduledDelivery(container: MedusaContainer, id: string) {
   const booking = await confirmedBooking(container, id)
   const [window] = await service.listDeliveryWindows({ id: booking.window_id })
   const [zone] = window ? (await service.listDeliveryZones({ id: window.zone_id })) as unknown as Zone[] : []
-  if (!window || !zone) throw missing()
+  const orderId = booking.order_id
+  if (!window || !zone || !orderId) throw missing()
 
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = await query.graph({
     entity: "order",
     fields: ["id", "status", "shipping_address.postal_code", "fulfillments.shipped_at", "fulfillments.delivered_at", "fulfillments.canceled_at"],
-    filters: { id: booking.order_id },
+    filters: { id: orderId },
   })
   const order: OrderRow | undefined = data[0]
   if (!order) throw missing()
