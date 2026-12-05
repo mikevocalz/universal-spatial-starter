@@ -1,4 +1,4 @@
-name: Focused Starter Rive compiler diagnostic
+name: Focused Starter Rive in generated app host
 on:
   push:
     branches: [ci/starter-105-rive-focused]
@@ -24,7 +24,7 @@ jobs:
           cache: pnpm
       - name: Install pinned packages
         run: pnpm install --frozen-lockfile
-      - name: Generate native dependency graph, then compile Rive only
+      - name: Generate the app project and test its limited Rive graph
         shell: bash
         run: |
           set -euo pipefail
@@ -32,39 +32,30 @@ jobs:
           mkdir -p "$out"
           { xcodebuild -version; swift --version; xcrun --sdk iphonesimulator --show-sdk-build-version; } > "$out/toolchain.log"
           cd apps/mobile
-          pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$out/prebuild.log"
-          cd ios/build/generated/autolinking/libs
-          # Xcode project resolution preserves the logical paths to autolinked
-          # symlinks. Direct package builds start in a real cwd instead.
-          for package in RNRive NitroModules; do
-            if test -L "$package"; then
-              cp -R "$(realpath "$package")" "$package.focused-copy"
-              unlink "$package"
-              mv "$package.focused-copy" "$package"
+          if ! pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$out/prebuild.log"; then
+            if grep -Eq 'Failed to download [0-9]+ of [0-9]+ artifact\(s\)' "$out/prebuild.log" &&
+               grep -Eiq 'FAILED - (terminated|.*timed out|.*connection reset)' "$out/prebuild.log"; then
+              mv "$out/prebuild.log" "$out/prebuild-first-attempt.log"
+              pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$out/prebuild.log"
+            else
+              exit 1
             fi
-          done
-          cd RNRive
-          test -f Package.swift
-          xcodebuild -list -clonedSourcePackagesDirPath "$RUNNER_TEMP/RiveSourcePackages" 2>&1 | tee "$out/schemes.log"
-          xcodebuild -scheme RNRive -configuration Debug -destination 'generic/platform=iOS Simulator' \
+          fi
+          ruby ../../tooling/rive-generated-host-diagnostic.rb ios/SpatialStarter.xcodeproj mixed | tee "$out/fixture.log"
+          # Diagnostic only: the original native failure is Intel simulator
+          # source compilation. The release gate retains both architectures.
+          xcodebuild -project ios/SpatialStarter.xcodeproj -scheme SpatialStarter \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/RiveDerivedData" -clonedSourcePackagesDirPath "$RUNNER_TEMP/RiveSourcePackages" \
-            -jobs 3 CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build 2>&1 | tee "$out/rive-only.log"
+            -jobs 3 ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$out/rive-app-host.log"
       - name: Collect Rive dependency inputs
         if: always()
         shell: bash
         run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/rive-diagnostics"
-          mkdir -p "$out"
-          test -d "$RUNNER_TEMP/RiveDerivedData" || exit 0
-          while IFS= read -r -d '' file; do
-            relative="${file#"$RUNNER_TEMP/RiveDerivedData/"}"
-            mkdir -p "$out/$(dirname "$relative")"
-            cp "$file" "$out/$relative"
-          done < <(find "$RUNNER_TEMP/RiveDerivedData" -type f \( -name 'RNRive-dependencies*.json' -o -name 'RNRive.SwiftFileList' \) -print0)
+          bash tooling/rive-collect-compiler-inputs.sh "$RUNNER_TEMP/RiveDerivedData" "$RUNNER_TEMP/rive-diagnostics"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rive-only-compiler-inputs
+          name: rive-app-host-compiler-inputs
           path: ${{ runner.temp }}/rive-diagnostics/
           retention-days: 5
