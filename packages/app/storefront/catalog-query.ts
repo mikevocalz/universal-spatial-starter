@@ -1,5 +1,6 @@
 import type { CatalogOrder, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { commerceClient } from './bag';
+import { catalogKeys } from './catalog.keys';
 
 type Filters = { query: string; categoryId: string; order: CatalogSearchOrder };
 
@@ -20,7 +21,7 @@ export async function fetchCatalogPage({ query, categoryId, order }: Filters, of
     throw error;
   }));
   return queryClient.fetchQuery({
-    queryKey: ['public-catalog', query, categoryId, order, offset],
+    queryKey: catalogKeys.search(query, categoryId, order, offset),
     queryFn: () => client.products.search({ query, ...category, order, offset }),
     // Recheck live price and visibility every time. Only dedupe concurrent requests.
     staleTime: 0,

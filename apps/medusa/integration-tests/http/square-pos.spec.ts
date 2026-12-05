@@ -12,7 +12,7 @@
 // NOT prove the real Square Sandbox (http/square-sandbox.spec.ts) or any
 // hardware.
 import { asValue } from "@medusajs/framework/awilix"
-import type { MedusaContainer } from "@medusajs/framework/types"
+import type { MedusaContainer, SearchTypes } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
@@ -30,6 +30,16 @@ jest.setTimeout(300 * 1000)
 const MERCHANT = "MLPOS1"
 const LOC = "LSTORE"
 const key = (label: string) => `${label}-${Math.random().toString(36).slice(2, 12)}`
+
+const testIndexedCatalog = process.env.CATALOG_SEARCH_STACK_TEST === "true"
+if (testIndexedCatalog) {
+  const local = (host: string) => ["localhost", "127.0.0.1", "[::1]"].includes(host)
+  const endpoints = [process.env.MEILISEARCH_ORIGIN, process.env.MEILISEARCH_STAFF_ORIGIN]
+  if (process.env.CATALOG_SEARCH_MODE !== "meilisearch" || !local(process.env.DB_HOST ?? "") ||
+      endpoints.some((origin) => !origin || !local(new URL(origin).hostname))) {
+    throw new Error("Catalog search stack tests require disposable local PostgreSQL and both Meilisearch deployments.")
+  }
+}
 
 medusaIntegrationTestRunner({
   env: {},
@@ -313,6 +323,25 @@ medusaIntegrationTestRunner({
       expect(sentKeys.size).toBe(3)
       expect(await rows(`SELECT status, count(*)::int AS n FROM square_outbox WHERE binding_id = $1 GROUP BY status`, [binding])).toEqual([{ status: "sent", n: 3 }])
       expect((await stocked())?.stocked_quantity).toBe(20)
+    })
+
+    const indexedCatalog = testIndexedCatalog ? it : it.skip
+    indexedCatalog("checks both real Meilisearch indexes over HTTP", async () => {
+      const pub = { headers: { "x-publishable-api-key": seeded.publishableKeys.web } }
+      expect((await api.get("/store/catalog-search", pub)).data.mode).toBe("meilisearch")
+      // Creating Jest's database snapshot can interrupt the startup seed.
+      // Rebuild against the current fixture rather than relying on a timed wait.
+      await container.resolve<SearchTypes.ISearchModuleService>(Modules.SEARCH).reindex()
+      const publicResults = (await api.post("/store/catalog-search", { q: "Lumen candle" }, pub)).data
+      expect(publicResults).toMatchObject({ mode: "meilisearch", ids: [expect.stringMatching(/^prod_/)] })
+      const staffResults = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=Lumen%20candle`, manager)).data
+      expect(staffResults.variants).toEqual([expect.objectContaining({ variant_id: variant, sku: "POS-CANDLE", available_quantity: 20 })])
+      expect(publicResults.ids[0]).toBe(staffResults.variants[0].product_id)
+      const outsider = await adminSession(container, "search-outsider@atelier.test")
+      expect((await refused(api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=Lumen`, outsider))).status).toBe(404)
+      const generic = (await api.get("/admin/search?entity[]=starters_staff_variants&q=Lumen", manager)).data
+      expect(JSON.stringify(generic)).not.toContain(variant)
+      expect((await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&code=POS-CANDLE`, manager)).data.variants).toHaveLength(1)
     })
 
     it("lists catalog, devices, gift card balance and capabilities for the location", async () => {

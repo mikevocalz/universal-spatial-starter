@@ -86,6 +86,18 @@ The provider smoke owns its server and keys. An optional disposable
 `CATALOG_SEARCH_TEST_POSTGRES_URL` exercises the live-visibility rule against a
 database fixture. It is not a deployed end-to-end test.
 
+For the full Medusa HTTP test, point the documented public and staff variables
+at two **disposable local** Meilisearch processes and set the test database
+variables (`DB_HOST=localhost`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`).
+Use a unique index prefix. The suite creates its own database and reindexes
+the fixture before checking public results, location-scoped POS results, staff
+denial, generic admin isolation and exact SKU lookup.
+
+```sh
+CATALOG_SEARCH_STACK_TEST=true TEST_TYPE=integration:http MEDUSA_DISABLE_TELEMETRY=true   pnpm --filter medusa exec node --experimental-vm-modules ./node_modules/jest/bin/jest.js   --runInBand --forceExit --runTestsByPath integration-tests/http/square-pos.spec.ts   -t 'checks both real Meilisearch indexes'
+```
+
+
 At a minimum, check typing, debouncing, keyboard submit, clear/focus, loading,
 empty, pagination and retry at narrow and wide web widths, on iOS and Android,
 and on the supported tablet, folded/unfolded and spatial targets. In a seeded
