@@ -1,7 +1,7 @@
 'use client';
 import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
-import type { CatalogOrder, CatalogSearchOrder } from '@acme/commerce/storefront/client';
+import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
@@ -22,7 +22,7 @@ const SORTS: { id: CatalogOrder; title: string }[] = [
 ];
 type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogSearchOrder };
 type Request = { readonly filters: Filters; readonly offset: number };
-type PageState = { readonly products: readonly StoreProductWithContent[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error'; readonly mode?: 'meilisearch' | 'postgres' };
+type PageState = { readonly products: readonly StoreProductWithContent[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error'; readonly mode?: CatalogSearchMode };
 type CatalogState = { draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
@@ -57,7 +57,7 @@ export function CatalogSection({ title = 'Shop', indexedSearch = false }: { titl
       (reply) => {
         const { products, nextOffset } = reply;
         const mode = 'mode' in reply ? reply.mode : undefined;
-        if (current && mode && offset === 0) {
+        if (current && mode && mode !== 'legacy' && offset === 0) {
           void import('@acme/analytics/client').then(({ analytics }) => {
             if (current) analytics.capture('product_searched', { result_count: products.length, surface: 'search_screen', filtered: !!categoryId, engine: mode });
           }).catch(() => { /* Search does not depend on analytics. */ });
@@ -129,7 +129,9 @@ export function CatalogSection({ title = 'Shop', indexedSearch = false }: { titl
           />
         </View>
       </View>
-      {page.mode === 'postgres' ? <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.searchBasicMode}</P> : null}
+      {page.mode && page.mode !== 'meilisearch' ? (
+        <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{page.mode === 'postgres' ? catalogCopy.searchBasicMode : catalogCopy.searchLegacyMode}</P>
+      ) : null}
       {page.products.length > 0 ? (
         <Suspense fallback={null}><CatalogGrid products={page.products} /></Suspense>
       ) : null}

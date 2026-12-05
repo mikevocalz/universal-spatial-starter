@@ -66,7 +66,7 @@ function operand(value: unknown): string {
   if (value instanceof Date) return JSON.stringify(value.toISOString())
   if (typeof value === "number" && Number.isFinite(value)) return String(value)
   if (typeof value === "boolean") return String(value)
-  if (typeof value === "string" && !/[\u0000-\u001f\u007f]/.test(value) && value.length <= 200) return JSON.stringify(value)
+  if (typeof value === "string" && !Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) && value.length <= 200) return JSON.stringify(value)
   throw new Error("Unsupported search operand")
 }
 

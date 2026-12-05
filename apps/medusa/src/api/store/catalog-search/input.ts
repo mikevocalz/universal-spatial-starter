@@ -13,7 +13,7 @@ export function parseCatalogSearchInput(value: unknown): CatalogSearchInput | nu
   const input = value as Record<string, unknown>
   if (Object.keys(input).some((key) => !keys.has(key))) return null
   const { q, offset = 0, sort = "relevance", categoryId } = input
-  if (typeof q !== "string" || q.length > 120 || /[\u0000-\u001f\u007f]/.test(q) || q.trim().length < 2
+  if (typeof q !== "string" || q.length > 120 || Array.from(q).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) || q.trim().length < 2
       || typeof offset !== "number" || !Number.isSafeInteger(offset) || offset < 0 || offset % CATALOG_PAGE !== 0 || offset >= CATALOG_MAX
       || (sort !== "relevance" && sort !== "newest" && sort !== "name-asc" && sort !== "name-desc")
       || (categoryId !== undefined && (typeof categoryId !== "string" || !id.test(categoryId)))) return null

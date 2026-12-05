@@ -40,6 +40,12 @@ test('search queries past the cap fail validation instead of being cut', () => {
   assert.equal(named('capture').length, 1);
 });
 
+test('search may report counts without providing raw query text', () => {
+  const { engine, named } = setup();
+  assert.equal(engine.capture('product_searched', { result_count: 0, surface: 'search_screen', filtered: true, engine: 'meilisearch' }), true);
+  assert.deepEqual(named('capture'), [['capture', 'product_searched', { result_count: 0, surface: 'search_screen', filtered: true, engine: 'meilisearch' }]]);
+});
+
 test('identify takes an opaque id and refuses contact data', () => {
   assert.equal(isOpaqueUserId('usr_8fK2a91'), true);
   assert.equal(isOpaqueUserId('ada@example.com'), false);

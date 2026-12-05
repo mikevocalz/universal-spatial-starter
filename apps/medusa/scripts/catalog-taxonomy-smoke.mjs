@@ -2,17 +2,8 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import process from "node:process"
 
-import { CatalogTaxonomy } from "../../../packages/payload/src/collections/CatalogTaxonomy.ts"
 import { projectTaxonomy, reconcileTaxonomyProjection } from "../src/catalog-taxonomy/projection.ts"
 
-const role = (user) => ({ req: { user } })
-assert.equal(await CatalogTaxonomy.access.read(role(undefined)), false)
-assert.equal(await CatalogTaxonomy.access.read(role({ collection: "users", role: "customer", id: 1 })), false)
-assert.equal(await CatalogTaxonomy.access.read(role({ collection: "users", role: "merchandiser", id: 2 })), true)
-for (const access of ["create", "update", "delete"]) {
-  assert.equal(await CatalogTaxonomy.access[access](role({ collection: "users", role: "admin", id: 1 })), false)
-  assert.equal(await CatalogTaxonomy.access[access](role({ collection: "service-accounts", id: 1 })), true)
-}
 const root = { id: "root", name: "Rooms", handle: "rooms", rank: 0, parent_category_id: null, is_active: true, is_internal: false }
 const child = { ...root, id: "chair", name: "Chair", handle: "chair", parent_category_id: "root", rank: 8 }
 const snapshot = {

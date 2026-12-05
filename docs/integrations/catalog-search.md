@@ -35,7 +35,10 @@ search response.
    a query returns a retryable error; it never silently switches technology.
 4. `CATALOG_SEARCH_MODE=postgres` explicitly opts into the standard Medusa
    PostgreSQL search provider and the Search screen labels it Basic. Off is
-   the default. None of these modes adds Redis. Use an edge limiter before
+   the default and preserves the previous Store Products filter, not the Search
+   Module. Older servers without the capability endpoint also keep that filter.
+   A configured provider search failure still does not fall back. None of these
+   modes adds Redis. Use an edge limiter before
    horizontal scale; the endpoint's bounded per-process burst limit does not
    coordinate across replicas. Keep edge/proxy logs free of search bodies.
 

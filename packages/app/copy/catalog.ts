@@ -11,6 +11,7 @@ export const catalogCopy = {
   sortLabel: 'Sort by',
   sortRelevance: 'Relevance',
   searchBasicMode: 'Using basic catalog search.',
+  searchLegacyMode: 'Using the catalog filter.',
   sortNewest: 'Newest',
   sortNameAsc: 'Name A–Z',
   sortNameDesc: 'Name Z–A',

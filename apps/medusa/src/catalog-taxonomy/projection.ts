@@ -9,10 +9,10 @@ type RecordData = { rank: number; parentKey: Key | null; active: boolean; intern
 export type TaxonomyProjection = { externalKey: Key; kind: Kind; sourceId: string; label: string; handle: string | null; projection: RecordData }
 type Ref = { id: string }
 export type CatalogSnapshot = {
-  categories: Array<Ref & { name: string; handle: string; parent_category_id: string | null; rank: number; is_active: boolean; is_internal: boolean }>
-  collections: Array<Ref & { title: string; handle: string }>
-  tags: Array<Ref & { value: string }>
-  products: Array<Ref & {
+  categories: (Ref & { name: string; handle: string; parent_category_id: string | null; rank: number; is_active: boolean; is_internal: boolean })[]
+  collections: (Ref & { title: string; handle: string })[]
+  tags: (Ref & { value: string })[]
+  products: (Ref & {
     title: string
     handle: string
     status: string
@@ -20,7 +20,7 @@ export type CatalogSnapshot = {
     categories?: Ref[]
     tags?: Ref[]
     images?: Ref[]
-  }>
+  })[]
 }
 
 const validId = /^[A-Za-z0-9_-]{1,120}$/

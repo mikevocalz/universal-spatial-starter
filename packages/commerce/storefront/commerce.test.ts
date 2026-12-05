@@ -138,16 +138,18 @@ describe('createCommerceClient', () => {
 
   it('keeps server search ranking and loads only live cards at the active region price', async () => {
     reply = request => request.path === '/store/catalog-search'
-      ? { ids: ['prod_2', 'prod_1', 'prod_gone'], nextOffset: 12, mode: 'meilisearch' }
+      ? request.method === 'GET' ? { mode: 'meilisearch' }
+        : { ids: ['prod_2', 'prod_1', 'prod_gone'], nextOffset: 24, mode: 'meilisearch' }
       : { products: [{ id: 'prod_1', title: 'One' }, { id: 'prod_2', title: 'Two' }] };
     const api = client();
     const result = await api.products.search({ query: '  chair  ', categoryId: 'pcat_living', offset: 12 });
     assert.deepEqual(result.products.map(p => p.id), ['prod_2', 'prod_1']);
     assert.equal(result.mode, 'meilisearch');
-    assert.equal(result.nextOffset, 12);
-    assert.deepEqual(calls[0]?.body, { q: 'chair', offset: 12, sort: 'relevance', categoryId: 'pcat_living' });
-    assert.equal(calls[0]?.method, 'POST');
-    assert.equal(calls[0]?.headers.get('x-publishable-api-key'), 'pk_web');
+    assert.equal(result.nextOffset, 24);
+    assert.equal(calls[0]?.method, 'GET');
+    assert.deepEqual(calls[1]?.body, { q: 'chair', offset: 12, sort: 'relevance', categoryId: 'pcat_living' });
+    assert.equal(calls[1]?.method, 'POST');
+    assert.equal(calls[1]?.headers.get('x-publishable-api-key'), 'pk_web');
     const read = calls.find(request => request.path === '/store/products');
     assert.match(read?.query.toString() ?? '', /prod_2/);
     assert.equal(read?.query.get('region_id'), 'reg_us');
@@ -156,6 +158,31 @@ describe('createCommerceClient', () => {
     reply = () => new Response(JSON.stringify({ message: 'Temporarily unavailable' }), { status: 503 });
     await assert.rejects(api.products.search({ query: 'chair' }), { status: 503 });
     assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search']);
+  });
+
+  it('preserves the live catalog filter when indexed search is off or the server predates it', async () => {
+    for (const capability of [{ mode: 'off' }, new Response('{}', { status: 404 })]) {
+      calls.length = 0;
+      reply = request => request.path === '/store/catalog-search'
+        ? capability
+        : { products: [{ id: 'prod_1', title: 'Bench' }], count: 1 };
+      const api = client();
+      const result = await api.products.search({ query: 'bench', categoryId: 'pcat_1', order: 'name-desc' });
+      assert.equal(result.mode, 'legacy');
+      assert.equal(result.products[0]?.id, 'prod_1');
+      assert.equal(calls.filter(c => c.method === 'POST').length, 0);
+      const filter = calls.find(c => c.path === '/store/products')!;
+      assert.equal(filter.query.get('q'), 'bench');
+      assert.equal(filter.query.get('order'), '-title');
+      assert.match(filter.query.toString(), /pcat_1/);
+    }
+  });
+
+  it('does not treat discovery outages as a signal to use the legacy filter', async () => {
+    reply = () => new Response(JSON.stringify({ message: 'temporarily unavailable' }), { status: 503 });
+    const api = client();
+    await assert.rejects(api.products.search({ query: 'chair' }), { status: 503 });
+    assert.deepEqual(calls.map(c => [c.method, c.path]), [['GET', '/store/catalog-search']]);
   });
 
   it('asks for the Payload content, the region price and the stock on a product read', async () => {
