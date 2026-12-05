@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { heroImage, productImage, type ImageAsset } from '@acme/assets/images';
+import { until } from './story-assert';
 import { Lightbox } from './Lightbox';
 import { Button } from './Button';
 import { Image } from './Image';
@@ -78,6 +79,15 @@ export const Gallery: Story = {
  */
 export const Open: Story = {
   args: { images: IMAGES, initialIndex: 1, open: true },
+  play: async ({ canvasElement, userEvent }) => {
+    // The dialog is portalled outside the story canvas.
+    const body = canvasElement.ownerDocument.body;
+    await until(() => body.innerText.includes('2 / 3'), 'Expected the second photo');
+    await userEvent.keyboard('{ArrowRight}');
+    await until(() => body.innerText.includes('3 / 3'), 'Expected the last photo');
+    await userEvent.keyboard('{ArrowLeft}');
+    await until(() => body.innerText.includes('2 / 3'), 'Expected the second photo');
+  },
   render: function Render(args) {
     const store = useInstanceStore(() => ({ open: args.open }));
     const open = useStore(store, (s) => s.open);

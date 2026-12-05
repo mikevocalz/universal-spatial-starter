@@ -249,16 +249,16 @@ export const TextareaBase = ({
   const el = React.useRef<HTMLTextAreaElement>(null);
   React.useImperativeHandle(ref, () => ({ focus: () => el.current?.focus() }), []);
   return (
-  <textarea
-    ref={el}
-    readOnly={editable === false}
-    rows={numberOfLines}
-    autoCorrect={autoCorrect === undefined ? undefined : autoCorrect ? 'on' : 'off'}
-    autoCapitalize={autoCapitalize}
-    onChange={(e) => onChangeText?.(e.target.value)}
-    {...toDom(className, style)}
-    {...props}
-  />
+    <textarea
+      ref={el}
+      readOnly={editable === false}
+      rows={numberOfLines}
+      autoCorrect={autoCorrect === undefined ? undefined : autoCorrect ? 'on' : 'off'}
+      autoCapitalize={autoCapitalize}
+      onChange={(e) => onChangeText?.(e.target.value)}
+      {...toDom(className, style)}
+      {...props}
+    />
   );
 };
 

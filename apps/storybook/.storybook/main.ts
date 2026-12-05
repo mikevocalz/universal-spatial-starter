@@ -79,6 +79,8 @@ const config: StorybookConfig = {
           ]
         : []),
     ];
+    // Serve imported media as cacheable files shared by every story that uses them.
+    viteConfig.build = { ...viteConfig.build, assetsInlineLimit: 0 };
     const existingAlias = viteConfig.resolve?.alias;
     const aliasEntries = Array.isArray(existingAlias)
       ? existingAlias

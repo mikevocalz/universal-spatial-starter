@@ -4,7 +4,14 @@
 
 @source './app/**/*.{ts,tsx}';
 @source './src';
-@source '../../packages/ui';
-@source '../../packages/app/screens';
+@source '../../packages/ui/**/*.{ts,tsx}';
+@source '../../packages/app/**/*.{ts,tsx}';
 @source '../../packages/spatial';
 @source '../../packages/camera';
+
+/* Only native runtime components contribute utilities to the device stylesheet. */
+@source not '../../packages/ui/**/*.stories.{ts,tsx}';
+@source not '../../packages/app/**/*.stories.{ts,tsx}';
+@source not '../../packages/app/**/__fixtures__/**';
+@source not '../../packages/app/**/__native_tests__/**';
+@source not '../../packages/{ui,app}/**/*.{web,test,spec}.{ts,tsx}';
