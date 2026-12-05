@@ -10,8 +10,8 @@ has_reserved_regions =
 Pod::Spec.new do |s|
   s.name           = 'NativeNavigation'
   s.version        = '0.1.0'
-  s.summary        = 'SwiftUI right rail and left drawer'
-  s.description    = 'The trailing-edge navigation rail and leading drawer panel for iOS, as Expo Module SwiftUI views.'
+  s.summary        = 'SwiftUI right rail'
+  s.description    = 'The hardware-aware trailing-edge navigation rail for iOS, as an Expo Module SwiftUI view.'
   s.author         = 'Universal Spatial Starter'
   s.homepage       = 'https://github.com/mikevocalz/universal-spatial-starter'
   s.license        = 'MIT'

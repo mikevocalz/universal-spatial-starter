@@ -94,7 +94,7 @@ test('the repo route trees match the shipped registry', () => {
 });
 
 test('the Expo tabs group owns exactly the five static registry destinations', () => {
-  const tabs = join(repo, 'apps/mobile/app/(tabs)');
+  const tabs = join(repo, 'apps/mobile/app/(storefront)/(shop)/(tabs)');
   const nativeDestinations = readdirSync(tabs, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
   const registryDestinations = NAV_REGISTRY.filter((entry) => entry.status === 'live' && (entry.surfaces as readonly string[]).includes('tab')).map((entry) => entry.path.slice(1)).sort();
   assert.deepEqual(nativeDestinations, registryDestinations);
