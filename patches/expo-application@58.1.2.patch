@@ -1,0 +1,51 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000..56d0c79
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,31 @@
++// swift-tools-version: 6.2
++import PackageDescription
++
++// Expo mirrors this manifest against the app's React Native and Expo
++// interfaces. Keep the provisioning helper linked and copy the privacy
++// manifest by name, as the CocoaPods target already does.
++let package = Package(
++  name: "expo-application",
++  platforms: [.iOS("16.4")],
++  products: [
++    .library(name: "ExpoApplication", targets: ["ExpoApplication"]),
++  ],
++  dependencies: [],
++  targets: [
++    .target(
++      name: "ExpoApplication",
++      dependencies: ["ExpoApplicationObjC"],
++      path: "ios",
++      exclude: ["ExpoApplication.podspec", "ExpoApplication"],
++      resources: [.copy("PrivacyInfo.xcprivacy")],
++      linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("StoreKit")]
++    ),
++    .target(
++      name: "ExpoApplicationObjC",
++      path: "ios/ExpoApplication",
++      publicHeadersPath: ".",
++      linkerSettings: [.linkedFramework("Foundation")]
++    ),
++  ],
++  swiftLanguageModes: [.v5]
++)
+diff --git a/ios/ApplicationModule.swift b/ios/ApplicationModule.swift
+index e2da024..a148310 100644
+--- a/ios/ApplicationModule.swift
++++ b/ios/ApplicationModule.swift
+@@ -1,6 +1,9 @@
+ // Copyright 2018-present 650 Industries. All rights reserved.
+ import ExpoModulesCore
+ import StoreKit
++#if SWIFT_PACKAGE
++import ExpoApplicationObjC
++#endif
+ 
+ @ExpoModule("ExpoApplication")
+ public class ApplicationModule: Module {

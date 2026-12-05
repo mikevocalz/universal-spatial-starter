@@ -1,0 +1,65 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,29 @@
++// swift-tools-version: 6.0
++import PackageDescription
++
++// Mirrors the pinned pod's Objective-C module. Keep the platform name and
++// source path in sync with react-native-get-random-values.podspec.
++let package = Package(
++    name: "RNGetRandomValues",
++    platforms: [.iOS("15.1")],
++    products: [.library(name: "RNGetRandomValues", targets: ["RNGetRandomValues"])],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++    ],
++    targets: [
++        .target(
++            name: "RNGetRandomValues",
++            dependencies: [
++                .product(name: "ReactHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++            ],
++            path: "ios",
++            exclude: ["RNGetRandomValues.xcodeproj", "RNGetRandomValues.xcworkspace"],
++            sources: ["RNGetRandomValues.m"],
++            publicHeadersPath: "spm-headers",
++            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1")],
++            linkerSettings: [.linkedFramework("Security")]
++        ),
++    ]
++)
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,8 @@
+ {
+   "name": "react-native-get-random-values",
++  "swiftpmConfig": {
++    "name": "RNGetRandomValues"
++  },
+   "version": "1.11.0",
+   "license": "MIT",
+   "repository": "LinusU/react-native-get-random-values",
+diff --git a/ios/RNGetRandomValues.m b/ios/RNGetRandomValues.m
+--- a/ios/RNGetRandomValues.m
++++ b/ios/RNGetRandomValues.m
+@@ -1,4 +1,5 @@
+ #import "RNGetRandomValues.h"
++#import <Security/Security.h>
+ 
+ @implementation RNGetRandomValues
+ 
+
+diff --git a/ios/spm-headers/module.modulemap b/ios/spm-headers/module.modulemap
+new file mode 100644
+--- /dev/null
++++ b/ios/spm-headers/module.modulemap
+@@ -0,0 +1,4 @@
++module RNGetRandomValues {
++    header "../RNGetRandomValues.h"
++    export *
++}
