@@ -1,7 +1,7 @@
 'use client';
 import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
-import type { CatalogOrder } from '@acme/commerce/storefront/client';
+import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
 import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
@@ -20,15 +20,15 @@ const SORTS: { id: CatalogOrder; title: string }[] = [
   { id: 'name-asc', title: catalogCopy.sortNameAsc },
   { id: 'name-desc', title: catalogCopy.sortNameDesc },
 ];
-type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogOrder };
+type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogSearchOrder };
 type Request = { readonly filters: Filters; readonly offset: number };
-type PageState = { readonly products: readonly StoreProductWithContent[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error' };
+type PageState = { readonly products: readonly StoreProductWithContent[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error'; readonly mode?: CatalogSearchMode | undefined };
 type CatalogState = { draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
 
-export function CatalogSection({ title = 'Shop' }: { title?: string }) {
-  const store = useInstanceStore<CatalogState>(() => ({ draft: '', request: { filters: INITIAL_FILTERS, offset: 0 }, page: INITIAL_PAGE, categories: [] }));
+export function CatalogSection({ title = 'Shop', indexedSearch = false }: { title?: string; indexedSearch?: boolean }) {
+  const store = useInstanceStore<CatalogState>(() => ({ draft: '', request: { filters: indexedSearch ? { ...INITIAL_FILTERS, order: 'relevance' } : INITIAL_FILTERS, offset: 0 }, page: INITIAL_PAGE, categories: [] }));
   const draft = useStore(store, (s) => s.draft);
   const request = useStore(store, (s) => s.request);
   const page = useStore(store, (s) => s.page);
@@ -50,17 +50,26 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   useEffect(() => {
     let current = true;
     const { filters: { query, categoryId, order }, offset } = request;
-    void commerceClient().then((client) => client.products.list({ query, categoryId, order, offset })).then(
-      ({ products, nextOffset }) => {
+    void commerceClient().then((client) => indexedSearch && query.length >= 2
+      ? client.products.search({ query, categoryId, order, offset })
+      : client.products.list({ query, categoryId, order: order === 'relevance' ? 'newest' : order, offset }),
+    ).then(
+      (reply) => {
+        const { products, nextOffset, mode } = reply;
+        if (current && mode && mode !== 'legacy' && offset === 0) {
+          void import('@acme/analytics/client').then(({ analytics }) => {
+            if (current) analytics.capture('product_searched', { result_count: products.length, surface: 'search_screen', filtered: !!categoryId, engine: mode });
+          }).catch(() => { /* Search does not depend on analytics. */ });
+        }
         if (current) store.setState(({ page: previous }) => {
           const entries = new Map((offset === 0 ? products : [...previous.products, ...products]).map((product) => [product.id, product]));
-          return { page: { products: [...entries.values()], nextOffset, status: 'ready' } };
+          return { page: { products: [...entries.values()], nextOffset, status: 'ready', mode } };
         });
       },
       () => { if (current) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
     );
     return () => { current = false; };
-  }, [request, store]);
+  }, [request, store, indexedSearch]);
 
   function apply(change: Partial<Filters>) {
     store.setState({ page: INITIAL_PAGE, request: { filters: { ...filters, ...change }, offset: 0 } });
@@ -68,7 +77,26 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
   function fetchPage(offset: number) {
     store.setState(({ page: previous }) => ({ page: { ...previous, status: 'loading' }, request: { filters, offset } }));
   }
-  const search = () => apply({ query: draft.trim() });
+  const search = () => {
+    const query = draft.trim();
+    if (indexedSearch && query.length === 1) return;
+    if (query !== filters.query || page.status === 'error') apply({ query });
+  };
+  const sortOptions: { id: CatalogSearchOrder; title: string }[] = indexedSearch
+    ? [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...SORTS]
+    : SORTS;
+  // Search-as-you-type uses the same URL-safe input, filter controls and result
+  // cards on web and native. A submit clears the timer by updating the query.
+  useEffect(() => {
+    if (!indexedSearch) return;
+    const query = draft.trim();
+    if (query.length === 1 || query === filters.query) return;
+    const timer = setTimeout(() => {
+      const next = store.getState().request.filters;
+      if (next.query !== query) store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query }, offset: 0 } });
+    }, 360);
+    return () => clearTimeout(timer);
+  }, [draft, filters.query, indexedSearch, store]);
 
   return (
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
@@ -79,7 +107,7 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
           aria-label={catalogCopy.searchLabel}
           placeholder={catalogCopy.searchLabel}
           value={draft}
-          onChangeText={(next) => store.setState({ draft: next })}
+          onChangeText={(next) => store.setState({ draft: next.slice(0, 120) })}
           onSubmit={search}
         />
         <CatalogSubmit title={catalogCopy.searchAction} onPress={search} />
@@ -92,14 +120,17 @@ export function CatalogSection({ title = 'Shop' }: { title?: string }) {
         ) : null}
         <View className="w-full max-w-44 lg:shrink-0">
           <FixedSemanticSelect label={catalogCopy.sortLabel} value={filters.order}
-            options={SORTS.map(({ id, title: label }) => ({ value: id, label }))}
+            options={sortOptions.map(({ id, title: label }) => ({ value: id, label }))}
             onValueChange={(value) => {
-              const sort = SORTS.find(({ id }) => id === value);
+              const sort = sortOptions.find(({ id }) => id === value);
               if (sort && sort.id !== filters.order) apply({ order: sort.id });
             }}
           />
         </View>
       </View>
+      {page.mode && page.mode !== 'meilisearch' ? (
+        <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{page.mode === 'postgres' ? catalogCopy.searchBasicMode : catalogCopy.searchLegacyMode}</P>
+      ) : null}
       {page.products.length > 0 ? (
         <Suspense fallback={null}><CatalogGrid products={page.products} /></Suspense>
       ) : null}

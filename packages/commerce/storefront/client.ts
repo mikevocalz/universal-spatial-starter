@@ -50,6 +50,13 @@ export type CheckoutKitchenStatus = {
 };
 
 export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
+export type CatalogSearchOrder = 'relevance' | CatalogOrder;
+export type CatalogSearchMode = 'legacy' | 'postgres' | 'meilisearch';
+export type CatalogPage = {
+  readonly products: StoreProductWithContent[];
+  readonly nextOffset: number | null;
+  readonly mode?: CatalogSearchMode | undefined;
+};
 export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
 const CATALOG_ORDER: Readonly<Record<CatalogOrder, string>> = { newest: '-created_at', 'name-asc': 'title', 'name-desc': '-title' };
 const CATALOG_PAGE_SIZE = 12;
@@ -108,26 +115,84 @@ export function createCommerceClient(config: CommerceConfig) {
     return region;
   }
 
+  async function loadProductsByIds(ids: readonly string[]): Promise<StoreProductWithContent[]> {
+    if (ids.length === 0) return [];
+    const { id: region_id } = await usRegion();
+    return call(async () => {
+      const { products: found } = await sdk.store.product.list({ id: [...ids], region_id, fields: CARD_FIELDS, limit: ids.length });
+      return found as StoreProductWithContent[];
+    });
+  }
+
+  async function listProductCards({ query, categoryId, order = 'newest', offset = 0 }: CatalogFilters = {}): Promise<CatalogPage> {
+    const { id: region_id } = await usRegion();
+    const q = query?.trim().slice(0, 120);
+    return call(async () => {
+      const reply = await sdk.store.product.list({
+        region_id,
+        fields: CARD_FIELDS,
+        order: CATALOG_ORDER[order],
+        limit: CATALOG_PAGE_SIZE,
+        offset,
+        ...(q ? { q } : {}),
+        ...(categoryId ? { category_id: [categoryId] } : {}),
+      });
+      return {
+        products: reply.products as StoreProductWithContent[],
+        nextOffset: offset + reply.products.length < reply.count && reply.products.length > 0 ? offset + reply.products.length : null,
+      };
+    });
+  }
+
+  let searchMode: Promise<'off' | 'meilisearch' | 'postgres'> | undefined;
+  function catalogSearchCapability() {
+    searchMode ??= call(async () => {
+      const { mode } = await sdk.client.fetch<{ mode?: unknown }>('/store/catalog-search', { cache: 'no-store' });
+      if (mode !== 'off' && mode !== 'postgres' && mode !== 'meilisearch') {
+        throw new CommerceError('unavailable', 'Invalid catalog search configuration.');
+      }
+      return mode;
+    }).catch((error: unknown) => {
+      // Older storefront servers lack the capability route entirely. This is
+      // only an availability check; no failed search request falls back.
+      if (error instanceof CommerceError && error.status === 404) return 'off' as const;
+      searchMode = undefined;
+      throw error;
+    });
+    return searchMode;
+  }
+
   const products = {
     /** Published products for this key and region; filter and order before paging. */
-    async list({ query, categoryId, order = 'newest', offset = 0 }: CatalogFilters = {}) {
-      const { id: region_id } = await usRegion();
-      const q = query?.trim().slice(0, 120);
-      return call(async () => {
-        const reply = await sdk.store.product.list({
-          region_id,
-          fields: CARD_FIELDS,
-          order: CATALOG_ORDER[order],
-          limit: CATALOG_PAGE_SIZE,
-          offset,
-          ...(q ? { q } : {}),
-          ...(categoryId ? { category_id: [categoryId] } : {}),
-        });
-        return {
-          products: reply.products as StoreProductWithContent[],
-          nextOffset: offset + reply.products.length < reply.count && reply.products.length > 0 ? offset + reply.products.length : null,
-        };
-      });
+    list: listProductCards,
+    /** Ranking comes from the server index; cards and regional price come from Store Products. */
+    async search({ query, categoryId, order = 'relevance', offset = 0 }: Omit<CatalogFilters, 'order'> & { order?: CatalogSearchOrder }): Promise<CatalogPage> {
+      const q = query?.trim().slice(0, 120) ?? '';
+      if (q.length < 2) return { products: [], nextOffset: null };
+      const capability = await catalogSearchCapability();
+      if (capability === 'off') return {
+        ...await listProductCards({ query: q, ...(categoryId ? { categoryId } : {}), offset, order: order === 'relevance' ? 'newest' : order }),
+        mode: 'legacy' as const,
+      };
+
+      const ranked = await call(() => sdk.client.fetch<unknown>('/store/catalog-search', {
+        method: 'POST',
+        cache: 'no-store',
+        body: { q, offset, sort: order, ...(categoryId ? { categoryId } : {}) },
+      }));
+      if (
+        ranked === null || typeof ranked !== 'object' ||
+        !('mode' in ranked) || (ranked.mode !== 'meilisearch' && ranked.mode !== 'postgres') ||
+        !('ids' in ranked) || !Array.isArray(ranked.ids) || ranked.ids.length > CATALOG_PAGE_SIZE ||
+        !ranked.ids.every((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 128) ||
+        !('nextOffset' in ranked) || (ranked.nextOffset !== null &&
+          (typeof ranked.nextOffset !== 'number' || !Number.isSafeInteger(ranked.nextOffset) || ranked.nextOffset <= offset))
+      ) {
+        throw new CommerceError('unavailable', 'Invalid catalog search results.');
+      }
+      const loaded = await loadProductsByIds(ranked.ids);
+      const cards = new Map(loaded.map((product) => [product.id, product]));
+      return { products: ranked.ids.flatMap((id) => cards.get(id) ?? []), nextOffset: ranked.nextOffset, mode: ranked.mode };
     },
     /** Only Medusa's public categories, kept separate from Payload page copy. */
     async categories(): Promise<{ id: string; name: string }[]> {
@@ -147,14 +212,7 @@ export function createCommerceClient(config: CommerceConfig) {
       });
     },
     /** Products by Medusa id, for the wishlist. Ids Medusa no longer sells are simply absent. */
-    async byIds(ids: readonly string[]): Promise<StoreProductWithContent[]> {
-      if (ids.length === 0) return [];
-      const { id: region_id } = await usRegion();
-      return call(async () => {
-        const { products: found } = await sdk.store.product.list({ id: [...ids], region_id, fields: CARD_FIELDS, limit: ids.length });
-        return found as StoreProductWithContent[];
-      });
-    },
+    byIds: loadProductsByIds,
   };
 
   const restaurant = {

@@ -67,7 +67,9 @@ export function validateProperties(shape: Shape, input: Readonly<Record<string, 
     }
     const checked = checkField(field, value);
     if (checked === undefined) {
-      if (!field.optional) return { ok: false, problem: `property "${key}" does not match its schema` };
+      // Omitted optional free text is allowed; an explicitly supplied invalid
+      // query must not silently turn into a successful count-only event.
+      if (!field.optional || (field.kind === 'string' && field.freeText)) return { ok: false, problem: `property "${key}" does not match its schema` };
       dropped.push(key);
       continue;
     }

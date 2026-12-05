@@ -15,7 +15,7 @@ export const EVENT_DOCS: Record<EventName, { readonly description: string; reado
   showroom_viewed: { description: 'A showroom screen opened.', firedFrom: 'ShowroomScreen (packages/app), web and native' },
   collection_viewed: { description: 'A collection page opened.', firedFrom: 'Collection screen (planned: /collections/[slug])' },
   product_viewed: { description: 'A product detail page opened.', firedFrom: 'IndexProduct (web labs directions); product screen when it lands' },
-  product_searched: { description: 'A search ran. The query is kept only up to 64 characters and only when it holds no contact data.', firedFrom: 'Search screen (planned)' },
+  product_searched: { description: 'A catalog query returned its first page. The storefront records the number of visible results and does not send search text.', firedFrom: 'Search screen (packages/app), web and native' },
   product_variant_selected: { description: 'A material, size, finish or colour was picked on a product.', firedFrom: 'IndexProduct material picker' },
   wishlist_item_added: { description: 'A product was saved to the wishlist.', firedFrom: 'Wishlist (planned)' },
   product_3d_viewed: { description: 'A 3D view of a product or study object was opened.', firedFrom: 'ImmersiveScreen Orbit Lab' },
