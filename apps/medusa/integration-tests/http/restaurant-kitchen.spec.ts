@@ -10,6 +10,7 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, generateJwtToken, Modules } from "@medusajs/framework/utils"
+import { beginOrderEditOrderWorkflow, cancelBeginOrderEditWorkflow } from "@medusajs/medusa/core-flows"
 
 import { createBagStore, type BagStoreOptions } from "../../../../packages/commerce/storefront/bag-store.ts"
 import { createCheckoutStore } from "../../../../packages/commerce/storefront/checkout-store.ts"
@@ -740,6 +741,94 @@ medusaIntegrationTestRunner({
         await walk(ticket.id, ["start", "ready", "handoff"])
         const fulfilled = (await api.get(`/admin/orders/${order.id}?fields=fulfillment_status`, admin)).data.order
         expect(fulfilled.fulfillment_status).toBe("delivered")
+      })
+
+      it("retries a rejected item whose refund failed without leaving an order edit open or refunding twice", async () => {
+        const { order, ticket } = await placed([
+          { variant_id: burger, modifiers: [mods.Single!] },
+          { variant_id: lemonade, quantity: 2 },
+        ])
+        const payment = (await api.get(`/admin/orders/${order.id}?fields=*payment_collections.payments`, admin)).data.order.payment_collections[0].payments[0]
+        await api.post(`/admin/payments/${payment.id}/capture`, {}, admin)
+        const view = (await api.get(`/admin/kitchen/tickets/${ticket.id}`, admin)).data.ticket
+        const lemonadeItem = view.items.find((i: { title: string }) => i.title.startsWith("Lemonade"))
+        await walk(ticket.id, ["accept"])
+
+        // The payment provider is down for the first attempt: the order edit is confirmed, the refund is not.
+        const payments = container.resolve(Modules.PAYMENT)
+        const down = jest.spyOn(payments, "refundPayment").mockRejectedValueOnce(new Error("Payment provider unavailable"))
+        const body = { action: "reject_items", expected_version: 1, request_id: rid(), item_ids: [lemonadeItem.id], reason: "Out of lemons" }
+        try {
+          expect((await refused(move(ticket.id, body))).status).toBeGreaterThanOrEqual(500)
+        } finally {
+          down.mockRestore()
+        }
+        const unchanged = (await api.get(`/admin/kitchen/tickets/${ticket.id}`, admin)).data.ticket
+        expect(unchanged).toMatchObject({ version: 1, status: "accepted" })
+        expect(unchanged.items.find((i: { id: string }) => i.id === lemonadeItem.id).status).toBe("active")
+
+        // The tablet sends the same tap again once the provider is back.
+        const retried = (await move(ticket.id, body)).data
+        expect(retried.replayed).toBe(false)
+        expect(retried.ticket.items.find((i: { id: string }) => i.id === lemonadeItem.id)).toMatchObject({ status: "rejected", rejected_reason: "Out of lemons" })
+
+        const after = (await api.get(`/admin/orders/${order.id}?fields=total,*payment_collections.payments.refunds`, admin)).data.order
+        expect(after.total).toBe(12.99)
+        expect(after.payment_collections[0].payments[0].refunds.map((r: { amount: number }) => r.amount)).toEqual([7])
+        expect(await container.resolve(Modules.ORDER).listOrderChanges({ order_id: order.id, status: ["pending", "requested"] })).toEqual([])
+        // The remaining food is still handed over.
+        await walk(ticket.id, ["start", "ready", "handoff"])
+        expect((await api.get(`/admin/orders/${order.id}?fields=fulfillment_status`, admin)).data.order.fulfillment_status).toBe("delivered")
+      })
+
+      it("leaves no order edit open when the edit itself fails, so the tap can be retried", async () => {
+        const { order, ticket } = await placed([
+          { variant_id: burger, modifiers: [mods.Single!] },
+          { variant_id: lemonade },
+        ])
+        const view = (await api.get(`/admin/kitchen/tickets/${ticket.id}`, admin)).data.ticket
+        const lemonadeItem = view.items.find((i: { title: string }) => i.title.startsWith("Lemonade"))
+        await walk(ticket.id, ["accept"])
+
+        const orders = container.resolve(Modules.ORDER)
+        const broken = jest.spyOn(orders, "confirmOrderChange").mockRejectedValueOnce(new Error("Database hiccup"))
+        const body = { action: "reject_items", expected_version: 1, request_id: rid(), item_ids: [lemonadeItem.id] }
+        try {
+          expect((await refused(move(ticket.id, body))).status).toBeGreaterThanOrEqual(500)
+        } finally {
+          broken.mockRestore()
+        }
+        expect(await orders.listOrderChanges({ order_id: order.id, status: ["pending", "requested"] })).toEqual([])
+
+        const retried = (await move(ticket.id, body)).data.ticket
+        expect(retried.items.find((i: { id: string }) => i.id === lemonadeItem.id).status).toBe("rejected")
+        expect((await api.get(`/admin/orders/${order.id}?fields=total`, admin)).data.order.total).toBe(12.99)
+      })
+
+      it("clears its own order edit left open by a crashed attempt, but never a staff member's edit", async () => {
+        const { order, ticket } = await placed([
+          { variant_id: burger, modifiers: [mods.Single!] },
+          { variant_id: lemonade },
+        ])
+        const view = (await api.get(`/admin/kitchen/tickets/${ticket.id}`, admin)).data.ticket
+        const lemonadeItem = view.items.find((i: { title: string }) => i.title.startsWith("Lemonade"))
+        await walk(ticket.id, ["accept"])
+        const orders = container.resolve(Modules.ORDER)
+        const openEdits = async () => (await orders.listOrderChanges({ order_id: order.id, status: ["pending", "requested"] })) as { description?: string | null }[]
+
+        // Someone in Medusa Admin is editing the order: the kitchen does not discard their work.
+        await beginOrderEditOrderWorkflow(container).run({ input: { order_id: order.id, description: "Customer asked for extra napkins" } })
+        const body = { action: "reject_items", expected_version: 1, request_id: rid(), item_ids: [lemonadeItem.id] }
+        expect((await refused(move(ticket.id, body))).status).toBeGreaterThanOrEqual(400)
+        expect((await openEdits()).map((c) => c.description)).toEqual(["Customer asked for extra napkins"])
+        await cancelBeginOrderEditWorkflow(container).run({ input: { order_id: order.id } })
+
+        // A kitchen edit begun by a process that died before it finished is replaced.
+        await beginOrderEditOrderWorkflow(container).run({ input: { order_id: order.id, description: "Kitchen rejected items" } })
+        const retried = (await move(ticket.id, body)).data.ticket
+        expect(retried.items.find((i: { id: string }) => i.id === lemonadeItem.id).status).toBe("rejected")
+        expect(await openEdits()).toEqual([])
+        expect((await api.get(`/admin/orders/${order.id}?fields=total`, admin)).data.order.total).toBe(12.99)
       })
 
       it("rejecting a new order cancels it in Medusa and releases its stock", async () => {

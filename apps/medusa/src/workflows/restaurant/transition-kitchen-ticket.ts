@@ -1,8 +1,9 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@medusajs/framework/workflows-sdk"
 import {
   beginOrderEditOrderWorkflow,
+  cancelBeginOrderEditWorkflow,
   cancelOrderWorkflow,
   confirmOrderEditRequestWorkflow,
   createOrderFulfillmentWorkflow,
@@ -60,6 +61,7 @@ type OrderFacts = {
   status: string
   currency_code: string
   total: unknown
+  items?: ({ id: string; quantity: unknown } | null)[] | null
   fulfillments?: ({ id: string; canceled_at?: string | null; delivered_at?: string | null; shipped_at?: string | null; metadata?: Record<string, unknown> | null } | null)[] | null
   payment_collections?: ({
     payments?: ({ id: string; captures?: ({ amount: unknown } | null)[] | null; refunds?: ({ amount: unknown } | null)[] | null } | null)[] | null
@@ -75,6 +77,8 @@ async function orderFacts(container: MedusaContainer, orderId: string): Promise<
       "status",
       "currency_code",
       "total",
+      "items.id",
+      "items.quantity",
       "fulfillments.id",
       "fulfillments.canceled_at",
       "fulfillments.delivered_at",
@@ -129,18 +133,41 @@ async function handOver(container: MedusaContainer, ticket: Ticket, items: Ticke
 
 const sum = (values: unknown[], currency: string) => values.reduce<number>((total, v) => total + toMinor(Number(v ?? 0), currency), 0)
 
+const KITCHEN_EDIT = "Kitchen rejected items"
+
 /**
  * Removes rejected lines from the Medusa order with an order edit (so its
  * total, tax and stock reservations are Medusa's), then refunds whatever was
  * captured beyond the new total. An uncaptured authorisation needs no refund:
  * only the new total is left to capture.
+ *
+ * A retry after a failure must finish the job, so: lines already gone from
+ * the order are not edited again (the refund may be all that is left); an
+ * edit that fails part-way is cancelled rather than left open, because an
+ * open order change blocks every later edit of the order; and a kitchen edit
+ * left open by a process that died mid-way is cancelled before starting anew.
  */
 async function removeLines(container: MedusaContainer, ticket: Ticket, rejected: TicketItem[], actor?: string): Promise<void> {
   const by = actor ?? undefined
-  await beginOrderEditOrderWorkflow(container).run({ input: { order_id: ticket.order_id, ...(by ? { created_by: by } : {}), description: "Kitchen rejected items" } })
-  await orderEditUpdateItemQuantityWorkflow(container).run({ input: { order_id: ticket.order_id, items: rejected.map((i) => ({ id: i.line_item_id, quantity: 0 })) } })
-  await requestOrderEditRequestWorkflow(container).run({ input: { order_id: ticket.order_id, ...(by ? { requested_by: by } : {}) } })
-  await confirmOrderEditRequestWorkflow(container).run({ input: { order_id: ticket.order_id, ...(by ? { confirmed_by: by } : {}) } })
+  const before = await orderFacts(container, ticket.order_id)
+  const quantity = new Map((before.items ?? []).flatMap((i) => (i ? [[i.id, Number(i.quantity)] as const] : [])))
+  const lines = rejected.filter((i) => (quantity.get(i.line_item_id) ?? 0) > 0)
+  if (lines.length) {
+    // OrderChangeDTO does not type the stored description, so it is read as a plain field.
+    const open = (await container.resolve(Modules.ORDER).listOrderChanges({ order_id: ticket.order_id, status: ["pending", "requested"] })) as { change_type?: string | null; description?: string | null }[]
+    if (open.some((change) => change.change_type === "edit" && change.description === KITCHEN_EDIT)) {
+      await cancelBeginOrderEditWorkflow(container).run({ input: { order_id: ticket.order_id } })
+    }
+    await beginOrderEditOrderWorkflow(container).run({ input: { order_id: ticket.order_id, ...(by ? { created_by: by } : {}), description: KITCHEN_EDIT } })
+    try {
+      await orderEditUpdateItemQuantityWorkflow(container).run({ input: { order_id: ticket.order_id, items: lines.map((i) => ({ id: i.line_item_id, quantity: 0 })) } })
+      await requestOrderEditRequestWorkflow(container).run({ input: { order_id: ticket.order_id, ...(by ? { requested_by: by } : {}) } })
+      await confirmOrderEditRequestWorkflow(container).run({ input: { order_id: ticket.order_id, ...(by ? { confirmed_by: by } : {}) } })
+    } catch (error) {
+      await cancelBeginOrderEditWorkflow(container).run({ input: { order_id: ticket.order_id } }).catch(() => undefined)
+      throw error
+    }
+  }
 
   const order = await orderFacts(container, ticket.order_id)
   const currency = order.currency_code

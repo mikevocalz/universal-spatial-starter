@@ -71,7 +71,7 @@ Dependencies: none stacked. Industry configuration (#123) and messaging (#126) a
 
 ### Known limits
 - A ticket update and its timeline event are separate writes; if the event write fails after the version bump, a retry gets a 409 and staff reload.
-- A rejected-item retry after a partial failure re-runs the order edit; the refund is computed from captured minus total, so it is not repeated.
+- A rejected-item retry after a partial failure finishes the job: lines already removed from the order are not edited again, an order edit that fails part-way is cancelled instead of left open (an open order change blocks every later edit), and a kitchen edit left open by a crashed attempt is cancelled before the retry. A staff member's own open edit is never discarded; the kitchen's request is refused until it is finished. The refund is computed from captured minus total, so it is not repeated. Covered by three real PostgreSQL cases in `restaurant-kitchen.spec.ts` (refund provider down on the first try, order-change confirmation failing, a leftover kitchen edit versus a staff edit).
 
 ### Integration with current main
 
