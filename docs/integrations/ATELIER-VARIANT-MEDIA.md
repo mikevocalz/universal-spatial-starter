@@ -109,4 +109,16 @@ The 126 non-held previews are partitioned in stable ascending SKU order, ten at 
 4. Dry-run then apply Square for the same batch. Attach images to exact existing variants; a missing parent cover is added only from the documented default variant, never whichever alternate happened to be in a batch first.
 5. Record the provider IDs, hash, and verified readback before proceeding. A failed batch can be retried using the same manifest and batch number; do not advance past a failure or create duplicate products. No inventory, price, or SKU changes are part of this operation.
 
-The material reconciliation preview is separate: rename the three existing Square variation display names in place (Orb Pendant and Trio Chandelier: Ivory boucle → Opal glass; Kiln Wall Sconce: Travertine → Unglazed ceramic). Preserve the legacy SKU and variation/product identities, existing prices, and location/stock settings. Only release the lighting holds after corresponding Medusa option labels, Payload customer-facing material descriptions and provider readbacks agree. Do not treat a legacy SKU suffix as the physical material. The owner must confirm the exact seller-side changes before writing them. These are proposed edits, not completed provider changes.
+The material reconciliation preview is separate: rename the three existing Square variation display names in place (Orb Pendant and Trio Chandelier: Ivory boucle → Opal glass; Kiln Wall Sconce: Travertine → Unglazed ceramic). Preserve the legacy SKU and variation/product identities, existing prices, and location/stock settings. Only release the lighting holds after corresponding Medusa option labels, Payload customer-facing material descriptions and provider readbacks agree. Do not treat a legacy SKU suffix as the physical material. The owner approved the exact seller-side changes; all three Square display names were corrected and verified on 2026-12-04 at 23:14 ET (2026-12-05 04:14 UTC). Medusa/Payload reconciliation and image publication are still pending.
+
+### Square lighting material reconciliation — verified readback
+
+The approved three-object sparse update changed only the existing variation display names. A separate full catalog readback returned 51 items, 129 unique SKUs, and zero variant image attachments. Existing SKU keys remain stable for provider reconciliation; they are not customer-facing material names.
+
+| Product | Stable SKU | Verified Square variation name | Unchanged USD price |
+| --- | --- | --- | ---: |
+| Orb Pendant | orb-pendant-ivory-boucle | Opal glass | $595.00 |
+| Kiln Wall Sconce | kiln-wall-sconce-travertine | Unglazed ceramic | $295.00 |
+| Trio Chandelier | trio-chandelier-ivory-boucle | Opal glass | $1,895.00 |
+
+All three retained their original variation IDs, tracked-inventory and sold-out location settings, sellable/stockable flags and fixed USD prices. No inventory quantity write, variant creation, SKU change, or image upload was requested or performed in this batch. The legacy material holds remain enforced in the repository until the Medusa/Payload option labels and material descriptions are reconciled and verified in the target deployment. Do not re-seed or recreate these existing variations to change their display labels. Do not infer physical material from the legacy SKU suffix. The next deployment work must preserve the existing ten material-sample SKUs and avoid adding lighting material samples automatically.
