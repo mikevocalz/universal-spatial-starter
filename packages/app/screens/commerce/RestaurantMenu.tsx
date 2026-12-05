@@ -5,7 +5,7 @@ import { Button, Card, Checkbox, ErrorMessage, TextField } from '@acme/ui';
 import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
 import { H1, H2, H3, P, Section, Text, View } from '@acme/ui/tw';
 import {
-  menuChoice, readRestaurantContext, restaurantContext, RESTAURANT_MODES, toggleModifier,
+  isScheduledPickupMode, menuChoice, pickupDelays, pickupTimeLabel, readRestaurantContext, restaurantContext, RESTAURANT_MODES, toggleModifier,
   type MenuItem, type RestaurantContext, type RestaurantLocation, type RestaurantMenu as Menu,
 } from '@acme/commerce/storefront/restaurant';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
@@ -69,6 +69,7 @@ function LocationMenu({ location, saved }: { location: RestaurantLocation; saved
   const [reload, setReload] = useState(0);
   const [mode, setMode] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
+  const [pickup, setPickup] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -91,7 +92,10 @@ function LocationMenu({ location, saved }: { location: RestaurantLocation; saved
   const modes = menu.location.fulfillment_modes;
   const fulfillment = (mode && modes.find((value) => value === mode)) || (saved && modes.includes(saved.fulfillment_mode) ? saved.fulfillment_mode : modes[0]);
   const handoff = detail ?? (saved?.fulfillment_mode === fulfillment ? saved?.handoff_detail : '') ?? '';
-  const context = restaurantContext(menu.location, fulfillment ?? '', handoff);
+  const canSchedule = menu.location.accepting_orders && isScheduledPickupMode(fulfillment ?? '');
+  const scheduled = canSchedule ? pickup ?? (saved?.fulfillment_mode === fulfillment ? saved?.scheduled_for : undefined) ?? '' : '';
+  const scheduledLabel = scheduled ? pickupTimeLabel(scheduled) : null;
+  const context = restaurantContext(menu.location, fulfillment ?? '', handoff, scheduled);
   const actionNeeded = !menu.location.accepting_orders
     ? 'This location isn’t taking orders right now.'
     : !fulfillment ? 'This location doesn’t offer an ordering option right now.'
@@ -107,11 +111,22 @@ function LocationMenu({ location, saved }: { location: RestaurantLocation; saved
       {modes.length > 0 && fulfillment ? (
         <FixedSemanticSelect label="How you’ll get your order" value={fulfillment} options={modes.map((value) => ({
           value, label: RESTAURANT_MODES[value],
-        }))} onValueChange={(value) => { setMode(value); setDetail(null); }} />
+        }))} onValueChange={(value) => { setMode(value); setDetail(null); setPickup(null); }} />
       ) : null}
       {fulfillment === 'dine_in' || fulfillment === 'curbside' ? (
         <TextField label={fulfillment === 'dine_in' ? 'Table number' : 'Car description'} value={handoff} maxLength={140} onChangeText={setDetail} />
       ) : null}
+      {canSchedule ? (
+        <FixedSemanticSelect label="Pickup time" value={scheduledLabel ? 'scheduled' : 'asap'} options={[
+          { value: 'asap', label: 'As soon as possible' },
+          ...(scheduledLabel ? [{ value: 'scheduled', label: scheduledLabel }] : []),
+          ...pickupDelays.map((minutes) => ({ value: String(minutes), label: `In ${minutes} minutes` })),
+        ]} onValueChange={(value) => {
+          if (value === 'asap') setPickup('');
+          else if (pickupDelays.some((delay) => String(delay) === value)) setPickup(new Date(Date.now() + Number(value) * 60_000).toISOString());
+        }} />
+      ) : null}
+      {scheduledLabel ? <P className="my-0 text-text-muted">Pickup requested for {scheduledLabel}. This applies to the bag when you add an item.</P> : null}
       {actionNeeded ? <P accessibilityLiveRegion="polite" className="my-0 text-text-muted">{actionNeeded}</P> : null}
       <H2 className="my-0 font-display text-2xl font-semibold text-text">Menu items</H2>
       {items.length === 0 ? <P className="my-0 text-text-muted">There aren’t any menu items at this location yet.</P> : null}

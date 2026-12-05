@@ -2,6 +2,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@medusajs/framework/workflows-sdk"
 
 import { readRestaurantContext, restaurant, restaurantEnabled } from "../../restaurant"
+import { kitchenPrepTimes, leadMinutes } from "../../modules/restaurant/prep-window"
 import { readMenuLine } from "../../modules/restaurant/menu"
 import type { Location, MenuItemRow, Ticket } from "../../modules/restaurant/service"
 
@@ -50,7 +51,7 @@ export const createKitchenTicketStep = createStep(
 
     const items = (order.items ?? []).filter((i): i is NonNullable<typeof i> => Boolean(i))
     const menu = (await service.listMenuItems({ product_id: items.map((i) => i.product_id ?? "").filter(Boolean) })) as unknown as MenuItemRow[]
-    const prep = Math.max(location.default_prep_minutes, ...menu.map((m) => m.prep_minutes ?? location.default_prep_minutes))
+    const prep = leadMinutes(location.default_prep_minutes, menu)
     const now = input.now ?? new Date()
 
     let ticket: Ticket
@@ -64,7 +65,7 @@ export const createKitchenTicketStep = createStep(
         status: "received",
         version: 0,
         received_at: now,
-        promised_at: new Date(now.getTime() + prep * 60_000),
+        ...kitchenPrepTimes(context.scheduled_for, prep, now),
         handoff_detail: context.handoff_detail ?? null,
       })) as unknown as Ticket
     } catch (error) {

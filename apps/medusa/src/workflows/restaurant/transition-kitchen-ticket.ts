@@ -15,6 +15,7 @@ import {
 
 import { notFound, restaurant, withTicketLock } from "../../restaurant"
 import { canRejectItems, isTicketAction, nextStatus, notificationFor, STATUS_TIMESTAMP, type TicketAction, type TicketStatus } from "../../modules/restaurant/kitchen-state"
+import { waitingToStart } from "../../modules/restaurant/prep-window"
 import { cleanNote, fromMinor, toMinor } from "../../modules/restaurant/menu"
 import type { Location, Ticket, TicketEvent, TicketItem } from "../../modules/restaurant/service"
 import { flushKitchenNotifications } from "./kitchen-notifications"
@@ -198,6 +199,9 @@ export async function transitionKitchenTicket(container: MedusaContainer, input:
       await removeLines(container, ticket, rejected, input.actor_id)
     } else {
       to = nextStatus(ticket.status, input.action)
+      if (input.action === "start" && waitingToStart(ticket.prep_not_before, now)) {
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This pickup is scheduled for later. Prep is not due yet.")
+      }
       if (to === "rejected" || to === "cancelled") await cancelOrder(container, ticket, input.actor_id)
       if (to === "handed_off") await handOver(container, ticket, items, location, input.actor_id)
     }

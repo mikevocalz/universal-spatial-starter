@@ -21,6 +21,8 @@ import {
 import type { Location, MenuRules } from "./modules/restaurant/service"
 import type RestaurantModuleService from "./modules/restaurant/service"
 
+import { assertPickupSchedule, pickupInstant } from "./modules/restaurant/prep-window"
+
 export { restaurantEnabled }
 
 export function restaurant(container: MedusaContainer): RestaurantModuleService {
@@ -35,20 +37,23 @@ export function withTicketLock<T>(container: MedusaContainer, ticketId: string, 
 export const notFound = (what = "Not found") => new MedusaError(MedusaError.Types.NOT_FOUND, what)
 
 /** Where and how a bag's order is to be made and handed over (`cart.metadata.restaurant`, copied to the order). */
-export type RestaurantContext = { location_id: string; fulfillment_mode: FulfillmentMode; handoff_detail?: string }
+export type RestaurantContext = { location_id: string; fulfillment_mode: FulfillmentMode; handoff_detail?: string; scheduled_for?: string }
 
 export function readRestaurantContext(metadata: unknown): RestaurantContext | undefined {
   const value = (metadata as { restaurant?: Partial<RestaurantContext> } | null | undefined)?.restaurant
   if (!value || typeof value.location_id !== "string" || !isFulfillmentMode(value.fulfillment_mode)) return undefined
+  const scheduled = pickupInstant(value.scheduled_for)
+  if (value.scheduled_for != null && !scheduled) return undefined
   return {
     location_id: value.location_id,
+    ...(scheduled ? { scheduled_for: scheduled } : {}),
     fulfillment_mode: value.fulfillment_mode,
     ...(typeof value.handoff_detail === "string" ? { handoff_detail: value.handoff_detail } : {}),
   }
 }
 
 /** Validates a requested context against the kitchen: it exists, takes orders and offers the mode. */
-export async function checkedContext(container: MedusaContainer, input: { location_id?: unknown; fulfillment_mode?: unknown; handoff_detail?: unknown }): Promise<{ context: RestaurantContext; location: Location }> {
+export async function checkedContext(container: MedusaContainer, input: { location_id?: unknown; fulfillment_mode?: unknown; handoff_detail?: unknown; scheduled_for?: unknown }): Promise<{ context: RestaurantContext; location: Location }> {
   if (typeof input.location_id !== "string" || !input.location_id) throw new MedusaError(MedusaError.Types.INVALID_DATA, "location_id is required.")
   if (!isFulfillmentMode(input.fulfillment_mode)) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "fulfillment_mode must be dine_in, takeout, pickup, curbside or delivery.")
@@ -66,7 +71,8 @@ export async function checkedContext(container: MedusaContainer, input: { locati
       input.fulfillment_mode === "dine_in" ? "Add your table number." : "Describe your car so staff can find you.",
     )
   }
-  return { context: { location_id: location.id, fulfillment_mode: input.fulfillment_mode, ...(detail ? { handoff_detail: detail } : {}) }, location }
+  const scheduled = assertPickupSchedule(input.scheduled_for, input.fulfillment_mode, location.default_prep_minutes)
+  return { context: { location_id: location.id, fulfillment_mode: input.fulfillment_mode, ...(detail ? { handoff_detail: detail } : {}), ...(scheduled ? { scheduled_for: scheduled } : {}) }, location }
 }
 
 type VariantPrice = { id: string; product_id: string; title: string; amount: number | null }

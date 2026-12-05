@@ -43,6 +43,7 @@ export type CheckoutKitchenStatus = {
   fulfillment_mode: 'dine_in' | 'takeout' | 'pickup' | 'curbside' | 'delivery';
   received_at: string | null;
   promised_at: string | null;
+  scheduled_for?: string | null;
   ready_at: string | null;
   handed_off_at: string | null;
   rejected_items: { title: string; quantity: number }[];

@@ -10,6 +10,7 @@ import {
   restaurant,
   restaurantEnabled,
 } from "../../restaurant"
+import { assertPickupSchedule, leadMinutes } from "../../modules/restaurant/prep-window"
 
 // Restaurant checks on Medusa's cart workflows (#130). A workflow hook takes
 // one handler (@medusajs/workflows-sdk dist/utils/composer/create-hook.js),
@@ -46,6 +47,8 @@ export async function assertRestaurantCheckout(container: MedusaContainer, cartI
   if (!context && !rules.items.length) return
   if (!context) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Choose a location and how you'll get your order.")
   const { location } = await checkedContext(container, context)
+  // Recheck against all current items before checkout holds or payments.
+  assertPickupSchedule(context.scheduled_for, context.fulfillment_mode, leadMinutes(location.default_prep_minutes, rules.items))
   await assertStockAt(container, location.stock_location_id, items)
   await assertMenuLines(container, cart, items)
 }

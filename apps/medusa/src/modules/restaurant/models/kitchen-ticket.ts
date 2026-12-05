@@ -17,6 +17,7 @@ export const KitchenTicket = model
     version: model.number().default(0),
     received_at: model.dateTime(),
     promised_at: model.dateTime().nullable(),
+    prep_not_before: model.dateTime().nullable(),
     accepted_at: model.dateTime().nullable(),
     preparing_at: model.dateTime().nullable(),
     ready_at: model.dateTime().nullable(),

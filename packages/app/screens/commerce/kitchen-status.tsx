@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { Card, useInstanceStore, useStore } from '@acme/ui';
 import { H2, Text, View } from '@acme/ui/tw';
+import { pickupTimeLabel } from '@acme/commerce/storefront/restaurant';
 import type { CheckoutKitchenStatus } from '@acme/commerce/storefront/client';
 import { useBusinessIndustry } from '../../business/modules-context';
 import { commerceClient } from '../../storefront/bag';
@@ -48,10 +49,12 @@ export function KitchenStatus({ cartId }: { cartId: string | null }) {
   }, [cartId, enabled, store]);
 
   if (!enabled || !kitchen) return null;
+  const pickup = kitchen.scheduled_for && !TERMINAL.has(kitchen.status) ? pickupTimeLabel(kitchen.scheduled_for) : null;
   return (
     <Card size="md" aria-labelledby="receipt-kitchen-heading" className="gap-2">
       <H2 id="receipt-kitchen-heading" className="my-0 font-display text-xl font-semibold text-text">Kitchen status</H2>
       <Text accessibilityLiveRegion="polite" className="font-sans text-base text-text">{kitchen.status_text}</Text>
+      {pickup ? <Text className="font-sans text-sm text-text-muted">Requested pickup: {pickup}</Text> : null}
       {kitchen.rejected_items.length > 0 ? (
         <View role="list" aria-label="Unavailable items" className="gap-1">
           {kitchen.rejected_items.map((item, index) => (

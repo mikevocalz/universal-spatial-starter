@@ -50,7 +50,7 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
   const { title, locations, locationId, onLocationChange, accepting = true, tickets, now, loading, error, notice, queued, busy, onAction, onRejectItem, onRefresh } = props;
   const [confirming, setConfirming] = useState<Confirming | null>(null);
   const [reason, setReason] = useState('');
-  const byLane = lanes(tickets);
+  const byLane = lanes(tickets, now);
   const lateCount = tickets.filter((t) => minutesLate(t, now) > 0).length;
   const ask = (next: Confirming | null) => {
     const closing = !next && confirming;
@@ -87,7 +87,7 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
       {notice ? <Paragraph role="alert" className="acme-warning">{notice}</Paragraph> : null}
       {error ? <Paragraph role="alert" className="acme-warning">{error}</Paragraph> : null}
       <View className="acme-kds-lanes">
-        {LANES.map((lane) => (
+        {LANES.filter((lane) => lane.id !== 'scheduled' || byLane.scheduled.length > 0).map((lane) => (
           <Section key={lane.id} aria-labelledby={`kds-lane-${lane.id}`} className="acme-kds-lane">
             <Heading level={3} id={`kds-lane-${lane.id}`}>{lane.label} ({byLane[lane.id].length})</Heading>
             {!byLane[lane.id].length ? <Paragraph className="acme-muted">No orders here.</Paragraph> : null}
@@ -102,6 +102,12 @@ export function KitchenDisplay(props: KitchenDisplayProps) {
                       <Text id={`kds-ticket-${ticket.id}`} tabIndex={-1} className="acme-title acme-kds-ticket-name">{ticketName(ticket)}, {MODE_LABEL[ticket.fulfillment_mode]}</Text>
                       <Text className={lateBy ? 'acme-warning' : 'acme-muted'}>{lateBy ? `${lateBy} min late` : ticket.status === 'preparing' ? 'Cooking' : ticket.status === 'accepted' ? 'Accepted' : ''}</Text>
                     </View>
+                    {ticket.timestamps.prep_not_before && ticket.timestamps.promised_at ? (
+                      <Paragraph className="acme-muted">
+                        Prep from {new Date(ticket.timestamps.prep_not_before).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.
+                        Pickup at {new Date(ticket.timestamps.promised_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.
+                      </Paragraph>
+                    ) : null}
                     {ticket.handoff_detail ? (
                       <Paragraph>{ticket.fulfillment_mode === 'dine_in' ? `Table ${ticket.handoff_detail}` : ticket.handoff_detail}</Paragraph>
                     ) : null}

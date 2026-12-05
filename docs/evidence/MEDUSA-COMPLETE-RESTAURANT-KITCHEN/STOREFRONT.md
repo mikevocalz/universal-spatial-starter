@@ -25,3 +25,27 @@ modifiers and notes for the same variant remain separate; a refusal leaves
 both bags intact. A disposable Postgres HTTP test covers concurrent replay,
 a changed menu price, a competing cart lock, an existing unfinished execution, and a delayed deletion failure
 followed by a successful retry. No real payment or notification is sent.
+
+### Scheduled pickup and timed prep
+
+Pickup, takeout and curbside use the same menu, bag and Medusa order.
+The shared picker can request a time in 30, 60 or 120 minutes. The Store
+API accepts an exact UTC time up to 24 hours ahead while the kitchen is
+taking orders. Checkout checks the longest prep time on the current bag
+before it creates any holds or performs payment work. Delivery's existing
+slot and provider rules stay separate.
+
+Medusa copies the scheduled pickup to the one kitchen ticket. Its
+persisted prep start is the requested time minus the kitchen's prep lead.
+Staff can accept or cancel a future ticket; the Scheduled lane holds an
+accepted ticket until prep is due. The server refuses an early start even
+if a stale tablet still has that action. The shopper's receipt shows the
+requested pickup for an active order. Existing unscheduled orders stay on
+the normal queue and keep their existing estimate.
+
+The real PostgreSQL control tests cover impossible dates, early/unsupported
+requests, stale prep length before order placement, exact scheduled time
+on the customer receipt, and refusal/eligibility at the kitchen's prep
+boundary. Focused shared-control fixtures exercised the menu's timing
+selector and the kitchen display. There is no promise of future opening
+hours or capacity booking here, and no live provider or device test.

@@ -27,6 +27,7 @@ import { seedStore, type SeedResult } from "../../src/scripts/seed"
 import { flushKitchenNotifications } from "../../src/workflows/restaurant/kitchen-notifications"
 import { restaurantCartMergeTransactionId } from "../../src/workflows/restaurant/merge-restaurant-cart"
 import { createKitchenTicketWorkflow } from "../../src/workflows/restaurant/create-kitchen-ticket"
+import { transitionKitchenTicket } from "../../src/workflows/restaurant/transition-kitchen-ticket"
 import { address, adminSession, refused, type Api, type Headers } from "../helpers"
 
 jest.setTimeout(240 * 1000)
@@ -315,6 +316,68 @@ medusaIntegrationTestRunner({
           expect(result.items[0]).toMatchObject({ variant_id: lemonade, quantity: 2, unit_price: 3.5 })
         }
         expect((await current(source)).items).toHaveLength(0)
+      })
+    })
+
+    describe("scheduled pickup", () => {
+      const inMinutes = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString()
+
+      it("rejects malformed, unsupported and unrealistic requests without changing the bag", async () => {
+        const cartId = await bag([{ variant_id: burger, modifiers: [mods.Single!] }], { location_id: uptown, fulfillment_mode: "pickup" })
+        const route = `/store/carts/${cartId}/restaurant`
+        const invalid = [
+          ["pickup", "2026-02-30T12:00:00.000Z", /valid pickup time/],
+          ["pickup", inMinutes(2), /too soon/],
+          ["pickup", inMinutes(25 * 60), /24 hours/],
+          ["delivery", inMinutes(60), /only be scheduled for pickup/],
+        ] as const
+        for (const [fulfillment_mode, scheduled_for, message] of invalid) {
+          const error = await refused(api.post(route, { location_id: uptown, fulfillment_mode, scheduled_for }, store))
+          expect(error.data.message).toMatch(message)
+        }
+        const unchanged = await container.resolve(Modules.CART).retrieveCart(cartId)
+        expect(unchanged.metadata?.restaurant).toEqual({ location_id: uptown, fulfillment_mode: "pickup" })
+      })
+
+      it("revalidates the longest item prep before placing the order", async () => {
+        const cartId = await bag([{ variant_id: burger, modifiers: [mods.Single!] }], { location_id: uptown, fulfillment_mode: "pickup" })
+        // Uptown's base prep is 10m, while the burger needs 12m.
+        const when = inMinutes(11)
+        await api.post(`/store/carts/${cartId}/restaurant`, { location_id: uptown, fulfillment_mode: "pickup", scheduled_for: when }, store)
+        const error = await refused(api.post(`/store/carts/${cartId}/complete`, {}, store))
+        expect(error.data.message).toMatch(/too soon/)
+        const cart = await container.resolve(Modules.CART).retrieveCart(cartId)
+        expect(cart.completed_at).toBeFalsy()
+        expect(await reservedAt(burgerInventory, seeded.stockLocationId)).toBe(0)
+      })
+
+      it("carries the shopper's scheduled time into one kitchen ticket, queues prep and releases it when due", async () => {
+        const cartId = await bag([{ variant_id: burger, modifiers: [mods.Single!, mods.Cheese!] }], { location_id: uptown, fulfillment_mode: "pickup" })
+        const requested = inMinutes(60)
+        const client = createCommerceClient({ baseUrl: rawApi.defaults.baseURL as string, publishableKey: seeded.publishableKeys.web })
+        await client.cart.setRestaurant(cartId, { location_id: uptown, fulfillment_mode: "pickup", scheduled_for: requested })
+        const done = (await api.post(`/store/carts/${cartId}/complete`, {}, store)).data
+        expect(done.type).toBe("order")
+        const ticket = await ticketFor(done.order.id)
+        const due = new Date(Date.parse(requested) - 12 * 60_000)
+        expect(ticket.promised_at?.toISOString()).toBe(requested)
+        expect(ticket.prep_not_before?.toISOString()).toBe(due.toISOString())
+        expect((await client.cart.kitchenStatus(cartId))?.scheduled_for).toBe(requested)
+        const accepted = (await move(ticket.id, { action: "accept", expected_version: 0, request_id: rid() })).data.ticket
+        expect(accepted.allowed_actions).not.toContain("start")
+        const denied = await refused(move(ticket.id, { action: "start", expected_version: accepted.version, request_id: rid() }))
+        expect(denied.data.message).toMatch(/prep is not due/i)
+        const unchanged = (await api.get(`/admin/kitchen/tickets/${ticket.id}`, admin)).data.ticket
+        expect(unchanged).toMatchObject({ status: "accepted", version: accepted.version, timestamps: { prep_not_before: due.toISOString() } })
+
+        // The production transition uses the current wall-clock time for HTTP.
+        // Supply the due instant to the internal clock seam without waiting an hour.
+        const started = await transitionKitchenTicket(container, {
+          ticket_id: ticket.id, action: "start", expected_version: accepted.version, request_id: rid(), now: due,
+        })
+        expect(started.ticket.status).toBe("preparing")
+        expect(started.ticket.preparing_at?.toISOString()).toBe(due.toISOString())
+        expect(await reservedAt(burgerInventory, seeded.stockLocationId)).toBe(1)
       })
     })
 

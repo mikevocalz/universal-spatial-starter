@@ -173,6 +173,7 @@ async function mergeLockedRestaurantCarts(scope: MedusaContainer, source: MergeC
   if (!restaurantEnabled() || !sourceContext || !targetContext || !source.currency_code ||
     sourceContext.location_id !== targetContext.location_id ||
     sourceContext.fulfillment_mode !== targetContext.fulfillment_mode ||
+    sourceContext.scheduled_for !== targetContext.scheduled_for ||
     cleanNote(sourceContext.handoff_detail) !== cleanNote(targetContext.handoff_detail) ||
     source.region_id !== target.region_id || source.currency_code !== target.currency_code) throw refused()
 

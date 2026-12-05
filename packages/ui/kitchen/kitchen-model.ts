@@ -25,22 +25,29 @@ export interface KitchenTicket {
   version: number;
   allowed_actions: readonly KitchenAction[];
   can_reject_items: boolean;
-  timestamps: { received_at: string | null; promised_at: string | null; ready_at: string | null };
+  timestamps: { received_at: string | null; promised_at: string | null; prep_not_before?: string | null; ready_at: string | null };
   items: readonly KitchenTicketItem[];
 }
 
-export type LaneId = 'new' | 'cooking' | 'ready';
+export type LaneId = 'new' | 'scheduled' | 'cooking' | 'ready';
 export const LANES: readonly { id: LaneId; label: string; statuses: readonly KitchenStatus[] }[] = [
   { id: 'new', label: 'New', statuses: ['received'] },
+  { id: 'scheduled', label: 'Scheduled', statuses: ['accepted'] },
   { id: 'cooking', label: 'Cooking', statuses: ['accepted', 'preparing'] },
   { id: 'ready', label: 'Ready', statuses: ['ready'] },
 ];
 
 /** Tickets per lane, oldest first, so the next one to make is always on top. */
-export function lanes(tickets: readonly KitchenTicket[]): Record<LaneId, KitchenTicket[]> {
-  const out: Record<LaneId, KitchenTicket[]> = { new: [], cooking: [], ready: [] };
+export function lanes(tickets: readonly KitchenTicket[], now = new Date()): Record<LaneId, KitchenTicket[]> {
+  const out: Record<LaneId, KitchenTicket[]> = { new: [], scheduled: [], cooking: [], ready: [] };
+  const waiting = (t: KitchenTicket) => t.status === 'accepted' && Date.parse(t.timestamps.prep_not_before ?? '') > now.getTime();
   const time = (t: KitchenTicket) => Date.parse(t.timestamps.received_at ?? '') || 0;
-  for (const lane of LANES) out[lane.id] = tickets.filter((t) => lane.statuses.includes(t.status)).sort((a, b) => time(a) - time(b));
+  for (const lane of LANES) {
+    out[lane.id] = tickets.filter((t) => lane.statuses.includes(t.status) && (lane.id === 'scheduled' ? waiting(t) : !waiting(t)))
+      .sort(lane.id === 'scheduled'
+        ? (a, b) => Date.parse(a.timestamps.prep_not_before!) - Date.parse(b.timestamps.prep_not_before!)
+        : (a, b) => time(a) - time(b));
+  }
   return out;
 }
 
@@ -95,6 +102,10 @@ export function minutesWaiting(ticket: Pick<KitchenTicket, 'timestamps'>, now: D
 export function ticketSummary(ticket: KitchenTicket, now: Date): string {
   const parts = [`Order ${ticketName(ticket)}`, MODE_LABEL[ticket.fulfillment_mode]];
   if (ticket.handoff_detail) parts.push(ticket.fulfillment_mode === 'dine_in' ? `table ${ticket.handoff_detail}` : ticket.handoff_detail);
+  if (ticket.timestamps.prep_not_before && ticket.timestamps.promised_at) {
+    const promised = new Date(ticket.timestamps.promised_at);
+    if (Number.isFinite(promised.getTime())) parts.push(`pickup at ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(promised)}`);
+  }
   const waiting = minutesWaiting(ticket, now);
   parts.push(waiting === 1 ? '1 minute ago' : `${waiting} minutes ago`);
   const late = minutesLate(ticket, now);

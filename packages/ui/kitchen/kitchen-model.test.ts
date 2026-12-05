@@ -29,6 +29,16 @@ test('lanes put new, cooking and ready tickets apart, oldest first', () => {
   assert.deepEqual(out.ready.map((t) => t.id), ['c']);
 });
 
+test('accepted future pickups wait in Scheduled by prep time, then move to Cooking', () => {
+  const now = new Date('2026-12-04T12:00:00Z');
+  const a = ticket({ id: 'later', status: 'accepted', timestamps: { received_at: '2026-12-04T11:45:00Z', promised_at: '2026-12-04T13:15:00Z', prep_not_before: '2026-12-04T13:00:00Z', ready_at: null } });
+  const b = ticket({ id: 'first', status: 'accepted', timestamps: { received_at: '2026-12-04T11:55:00Z', promised_at: '2026-12-04T12:45:00Z', prep_not_before: '2026-12-04T12:30:00Z', ready_at: null } });
+  const c = ticket({ id: 'review', timestamps: a.timestamps });
+  assert.deepEqual(lanes([a, b, c], now).scheduled.map((t) => t.id), ['first', 'later']);
+  assert.deepEqual(lanes([a, b, c], now).new.map((t) => t.id), ['review']);
+  assert.deepEqual(lanes([a, b, c], new Date('2026-12-04T12:30:00Z')).cooking.map((t) => t.id), ['first']);
+});
+
 test('hand-over buttons name who gets the food', () => {
   assert.equal(actionLabel('handoff', 'delivery'), 'Hand to courier');
   assert.equal(actionLabel('handoff', 'dine_in'), 'Mark served');

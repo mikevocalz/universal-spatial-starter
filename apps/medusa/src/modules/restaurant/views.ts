@@ -1,11 +1,12 @@
 // JSON shapes the kitchen and customer routes return.
 import { allowedActions, canRejectItems, customerStatusText } from "./kitchen-state"
+import { waitingToStart } from "./prep-window"
 import type { Ticket, TicketItem } from "./service"
 
 const iso = (value: Date | string | null | undefined) => (value ? new Date(value).toISOString() : null)
 
 /** What staff see: the whole ticket, its lines and the buttons that apply. */
-export function staffTicketView(ticket: Ticket, items: TicketItem[]) {
+export function staffTicketView(ticket: Ticket, items: TicketItem[], now = new Date()) {
   return {
     id: ticket.id,
     order_id: ticket.order_id,
@@ -16,11 +17,12 @@ export function staffTicketView(ticket: Ticket, items: TicketItem[]) {
     status: ticket.status,
     version: ticket.version,
     reason: ticket.reason,
-    allowed_actions: allowedActions(ticket.status),
+    allowed_actions: allowedActions(ticket.status).filter((action) => action !== "start" || !waitingToStart(ticket.prep_not_before, now)),
     can_reject_items: canRejectItems(ticket.status) && items.filter((i) => i.status === "active").length > 1,
     timestamps: {
       received_at: iso(ticket.received_at),
       promised_at: iso(ticket.promised_at),
+      ...(ticket.prep_not_before ? { prep_not_before: iso(ticket.prep_not_before) } : {}),
       accepted_at: iso(ticket.accepted_at),
       preparing_at: iso(ticket.preparing_at),
       ready_at: iso(ticket.ready_at),
@@ -48,6 +50,7 @@ export function customerTicketView(ticket: Ticket, items: TicketItem[]) {
     fulfillment_mode: ticket.fulfillment_mode,
     received_at: iso(ticket.received_at),
     promised_at: iso(ticket.promised_at),
+    ...(ticket.prep_not_before ? { scheduled_for: iso(ticket.promised_at) } : {}),
     ready_at: iso(ticket.ready_at),
     handed_off_at: iso(ticket.handed_off_at),
     rejected_items: items.filter((i) => i.status === "rejected").map((i) => ({ title: i.title, quantity: i.quantity })),

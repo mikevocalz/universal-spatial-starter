@@ -30,6 +30,7 @@ export type Ticket = {
   version: number
   received_at: Date
   promised_at: Date | null
+  prep_not_before: Date | null
   accepted_at: Date | null
   preparing_at: Date | null
   ready_at: Date | null

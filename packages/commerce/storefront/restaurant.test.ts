@@ -21,6 +21,12 @@ test('handoff is required for tables and cars and never carried into pickup', ()
   assert.deepEqual(restaurantContext(location, 'dine_in', ' Table\n7 '), { location_id: 'uptown', fulfillment_mode: 'dine_in', handoff_detail: 'Table 7' });
   assert.deepEqual(restaurantContext(location, 'pickup', 'Table 7'), { location_id: 'uptown', fulfillment_mode: 'pickup' });
   assert.equal(readRestaurantContext({ restaurant: { location_id: 'l', fulfillment_mode: '__proto__' } }), null);
+  const scheduled = '2026-12-05T18:00:00.000Z';
+  assert.equal(restaurantContext(location, 'dine_in', '7', scheduled), null);
+  assert.equal(restaurantContext(location, 'pickup', '', '2026-02-30T18:00:00.000Z'), null);
+  const booked = restaurantContext(location, 'pickup', '', scheduled);
+  assert.equal(booked?.scheduled_for, scheduled);
+  assert.deepEqual(readRestaurantContext({ restaurant: booked }), booked);
 });
 
 test('only in-stock, priced variants with the exact allowed choices can be added', () => {
@@ -57,6 +63,13 @@ test('reads the active Medusa bag before setting context, then writes only IDs a
   assert.deepEqual(calls, [['get', 'current']]);
   calls.length = 0;
   await addToRestaurantCart(api, 'current', context, selection);
+  assert.deepEqual(calls, [['get', 'current'], ['menu-line', 'current', selection]]);
+  calls.length = 0;
+  const booked = { ...context, scheduled_for: '2026-12-05T18:00:00.000Z' };
+  await addToRestaurantCart(api, 'current', booked, selection);
+  assert.deepEqual(calls, [['get', 'current'], ['handoff', 'current', booked], ['menu-line', 'current', selection]]);
+  calls.length = 0;
+  await addToRestaurantCart(api, 'current', booked, selection);
   assert.deepEqual(calls, [['get', 'current'], ['menu-line', 'current', selection]]);
   calls.length = 0;
   cart = { ...cart, items: [{ metadata: {} }] };
