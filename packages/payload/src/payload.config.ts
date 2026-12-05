@@ -26,6 +26,7 @@ import { gateCollection, gateEndpoint } from './business/gate.ts';
 import { ConsultationSlots } from './collections/ConsultationSlots.ts';
 import { SchedulingEvents } from './collections/SchedulingEvents.ts';
 import { Conversations } from './collections/Conversations.ts';
+import { CustomerNotes } from './collections/CustomerNotes.ts';
 import { Entitlements } from './collections/Entitlements.ts';
 import { pieceExportEndpoint } from './exports/endpoints.ts';
 import { Materials } from './collections/Materials.ts';
@@ -163,6 +164,8 @@ export default buildConfig({
     // instead of failing every minute.
     SchedulingEvents,
     PushTokens,
+    // PR #125: staff notes on a customer; the CRM itself lives on `users`.
+    CustomerNotes,
   ],
   // W9: the configured-piece design export (packages/payload/src/exports).
   endpoints: [
