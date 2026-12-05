@@ -10,6 +10,7 @@ import { Amount, LineThumbnail, PanelBlock, SummaryRow, TextAction, lineMaterial
 import { ActionLink } from './surface';
 import { DeliveryPromise } from './delivery-window';
 import { Tracker } from './tracker';
+import { KitchenStatus } from './kitchen-status';
 
 type PlacedOrder = NonNullable<ReturnType<typeof checkoutStore.getState>['order']>;
 
@@ -35,6 +36,7 @@ export function ConfirmedOrderContent({ order, receiptCartId }: { order: PlacedO
         <H2 id="confirmed-next-heading" className="my-0 font-display text-xl font-semibold text-text">{checkoutCopy.confirmedNextHeading}</H2>
         <Tracker order={{ ...order, fulfillment_status: order.fulfillment_status ?? 'not_fulfilled' } as StoreOrder} status={null} />
       </Card>
+      <KitchenStatus cartId={cartId} />
       <PanelBlock id="confirmed" heading={checkoutCopy.confirmedItems}>
         <View role="list" aria-label={checkoutCopy.confirmedItems} className="gap-3">
           {(order.items ?? []).map((item) => (

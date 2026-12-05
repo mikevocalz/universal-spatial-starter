@@ -46,7 +46,7 @@ function RootLayout() {
       <KeyboardProvider>
         <SafeAreaProvider>
           <MembershipProvider>
-            <BusinessModulesProvider modules={APP_BUSINESS.modules}>
+            <BusinessModulesProvider modules={APP_BUSINESS.modules} industry={APP_BUSINESS.industry}>
               {/* The admin sibling checks server access before mounting its separate drawer. */}
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.bg[scheme] } }}>
                 <Stack.Screen name="(storefront)" />

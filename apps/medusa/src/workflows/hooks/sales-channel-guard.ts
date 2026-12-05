@@ -2,6 +2,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { addToCartWorkflow, createCartWorkflow } from "@medusajs/medusa/core-flows"
 
+import { assertMenuLines } from "../../restaurant"
 import { assertTicketLines } from "../../ticketing-online"
 
 // Medusa 2.23.1 lets a cart take a
@@ -34,16 +35,19 @@ export async function assertVariantsInChannel(
   }
 }
 
-// A workflow hook takes one handler, so the same hooks also refuse a ticket
-// line that does not come with a live hold for the cart
-// (src/ticketing-online.ts, recipe step 10).
+// A menu item enters a bag only with its choices at their exact price
+// (src/restaurant.ts, assertMenuLines; the menu-items route sends both).
+type PricedCart = { sales_channel_id?: string | null; region_id?: string | null; currency_code?: string | null }
+
 addToCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
-  await assertVariantsInChannel(container, (cart as { sales_channel_id?: string | null }).sales_channel_id, input.items)
+  await assertVariantsInChannel(container, (cart as PricedCart).sales_channel_id, input.items)
+  await assertMenuLines(container, cart as PricedCart, input.items)
   await assertTicketLines(container, input.cart_id, input.items ?? [])
 })
 
 createCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
-  await assertVariantsInChannel(container, (cart as { sales_channel_id?: string | null }).sales_channel_id, input.items)
+  await assertVariantsInChannel(container, (cart as PricedCart).sales_channel_id, input.items)
+  await assertMenuLines(container, cart as PricedCart, input.items)
   // A new cart has no hold yet, so any ticket line here is refused.
   await assertTicketLines(container, (cart as { id?: string }).id ?? "", input.items ?? [])
 })

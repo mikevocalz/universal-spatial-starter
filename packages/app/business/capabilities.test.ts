@@ -9,8 +9,8 @@ import {
   resolveBusinessProfile,
 } from './capabilities.ts';
 
-test('without settings a deployment is the ATELIER furniture demo with every module', () => {
-  assert.deepEqual(resolveBusinessProfile({}), { slug: 'atelier', industry: 'furniture', modules: BUSINESS_MODULES });
+test('without settings a deployment is the ATELIER furniture demo with every module but the kitchen', () => {
+  assert.deepEqual(resolveBusinessProfile({}), { slug: 'atelier', industry: 'furniture', modules: BUSINESS_MODULES.filter((m) => m !== 'kitchen') });
   assert.deepEqual(resolveBusinessProfile({ slug: ' ', industry: '', enable: '', disable: '  ' }), resolveBusinessProfile());
 });
 
@@ -27,7 +27,15 @@ test('two businesses resolve to distinct profiles from their own settings', () =
   const restaurant = resolveBusinessProfile({ slug: 'lunch-counter', industry: 'restaurant', enable: 'returns', disable: 'wishlist' });
   assert.equal(hasModule(furniture, 'spaces'), true);
   assert.equal(hasModule(furniture, 'membership'), false);
-  assert.deepEqual(restaurant, { slug: 'lunch-counter', industry: 'restaurant', modules: ['inbox', 'delivery-tracking', 'returns'] });
+  assert.deepEqual(restaurant, { slug: 'lunch-counter', industry: 'restaurant', modules: ['inbox', 'delivery-tracking', 'returns', 'kitchen'] });
+});
+
+test('the kitchen is on for restaurants and grocers and switches like any other module', () => {
+  for (const industry of INDUSTRIES) assert.equal(hasModule(resolveBusinessProfile({ industry }), 'kitchen'), industry === 'restaurant' || industry === 'grocery', industry);
+  assert.equal(hasModule(resolveBusinessProfile({ industry: 'restaurant', disable: 'kitchen' }), 'kitchen'), false);
+  assert.equal(hasModule(resolveBusinessProfile({ industry: 'grocery', disable: ' kitchen ' }), 'kitchen'), false);
+  assert.equal(hasModule(resolveBusinessProfile({ industry: 'furniture', enable: 'kitchen' }), 'kitchen'), true);
+  assert.throws(() => resolveBusinessProfile({ industry: 'restaurant', enable: 'kitchen', disable: 'kitchen' }), /both list kitchen/);
 });
 
 test('optional modules switch independently but never without their prerequisites', () => {

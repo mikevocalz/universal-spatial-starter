@@ -20,6 +20,7 @@
     "test:square-sandbox": "node scripts/square-sandbox.mjs"
   },
   "dependencies": {
+    "@acme/app": "workspace:*",
     "@acme/ui": "workspace:*",
     "@medusajs/admin-sdk": "catalog:",
     "@medusajs/admin-shared": "catalog:",

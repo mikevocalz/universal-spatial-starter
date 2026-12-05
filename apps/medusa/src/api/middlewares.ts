@@ -7,6 +7,7 @@ import {
   refuseCustomerSignUp,
   refuseCustomerTokenRenewal,
 } from "./identity-guards"
+import { requireRestaurant } from "./restaurant-guard"
 import { requireOrderOwner } from "./return-guard"
 import { refuseProcessMemorySessions } from "./session-guard"
 import { refuseAdminSquarePosRefund, refuseStoreSquarePosSession } from "./square-pos-guard"
@@ -16,6 +17,22 @@ import { systemPaymentGuard } from "./system-payment-guard"
 // (@medusajs/medusa dist/api/store/customers/middlewares.js, "/store/customers/me{*splat}").
 export default defineMiddlewares({
   routes: [
+    // Restaurant ordering and the kitchen display (#130): 404 unless the
+    // deployment is a restaurant (src/api/restaurant-guard.ts).
+    { matcher: "/store/restaurant{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/store/carts/:id/menu-items", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/carts/:id/restaurant", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/carts/:id/grocery-substitution-preview", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/carts/:id/grocery-substitution-consent", method: ["GET", "POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    {
+      // Kitchen status of a placed order: the completed cart is the guest's
+      // capability, as for checkout-status; an account order needs its owner's token.
+      matcher: "/store/carts/:id/kitchen-status",
+      method: ["GET"],
+      middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    { matcher: "/admin/kitchen{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/admin/restaurant{*splat}", middlewares: [requireRestaurant()] },
     // Lets storefronts ask for the Payload content with `fields=*payload_product`
     // (Medusa's Payload guide, step 9a; `allowFields` is in
     // @medusajs/framework dist/http/middlewares/allow-fields-middleware.d.ts).
