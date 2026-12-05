@@ -1375,6 +1375,42 @@
       "width": 623,
       "height": 623,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "tide-bench",
+      "material": "cognac-leather",
+      "sku": "tide-bench-cognac-leather",
+      "file": "products/tide-bench/cognac-leather.jpg",
+      "sha256": "d2e7b7367ac49a86f8da81d1ecb9caf74063883e91a9b9c54af7a434470ade0b",
+      "height": 1024,
+      "width": 1536,
+      "review": "source-preview",
+      "sourceFile": "media/products/tide-bench-lifestyle.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "cairn-nightstand",
+      "material": "walnut",
+      "sku": "cairn-nightstand-walnut",
+      "file": "products/cairn-nightstand/walnut.jpg",
+      "sha256": "b2ab4ac4e4913dbd242b76eba0130c3a4f5e099d4d77e006cfc69f177fed8ddc",
+      "height": 1040,
+      "width": 832,
+      "review": "source-preview",
+      "sourceFile": "media/products/cairn-nightstand-lifestyle.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "linea-writing-desk",
+      "material": "cognac-leather",
+      "sku": "linea-writing-desk-cognac-leather",
+      "file": "products/linea-writing-desk/cognac-leather.jpg",
+      "sha256": "242100c931f0719e070c6c1dd6ed811f1cb8a679ad9e14d8f0b083d151ddff9e",
+      "height": 1024,
+      "width": 1536,
+      "review": "source-preview",
+      "sourceFile": "media/products/linea-writing-desk-lifestyle.jpg"
     }
   ]
 }

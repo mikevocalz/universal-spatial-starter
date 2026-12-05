@@ -2,7 +2,7 @@
   "version": 1,
   "totalFurniture": 119,
   "generatedFurniture": 68,
-  "missingFurniture": 8,
+  "missingFurniture": 5,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -346,8 +346,9 @@
       "handle": "tide-bench",
       "material": "cognac-leather",
       "sku": "tide-bench-cognac-leather",
-      "sourcePhoto": "packages/assets/seed/media/products/tide-bench-packshot.jpg",
-      "state": "missing"
+      "sourcePhoto": "packages/assets/seed/media/products/tide-bench-lifestyle.jpg",
+      "state": "source-preview",
+      "note": "Shared assembly preview: existing cognac leather seat pad on walnut bench; separate construction not established. Publication review required."
     },
     {
       "handle": "vale-accent-chair",
@@ -535,8 +536,9 @@
       "handle": "cairn-nightstand",
       "material": "walnut",
       "sku": "cairn-nightstand-walnut",
-      "sourcePhoto": "packages/assets/seed/media/products/cairn-nightstand-packshot.jpg",
-      "state": "missing"
+      "sourcePhoto": "packages/assets/seed/media/products/cairn-nightstand-lifestyle.jpg",
+      "state": "source-preview",
+      "note": "Shared assembly preview: existing walnut drawer between travertine slabs; separate construction not established. Publication review required."
     },
     {
       "handle": "cairn-nightstand",
@@ -640,8 +642,9 @@
       "handle": "linea-writing-desk",
       "material": "cognac-leather",
       "sku": "linea-writing-desk-cognac-leather",
-      "sourcePhoto": "packages/assets/seed/media/products/linea-writing-desk-packshot.jpg",
-      "state": "missing"
+      "sourcePhoto": "packages/assets/seed/media/products/linea-writing-desk-lifestyle.jpg",
+      "state": "source-preview",
+      "note": "Shared assembly preview: existing cognac writing inset on natural-oak desk; separate construction not established. Publication review required."
     },
     {
       "handle": "atlas-task-chair",
@@ -840,5 +843,5 @@
       "state": "source-preview"
     }
   ],
-  "sourceFurniture": 43
+  "sourceFurniture": 46
 }

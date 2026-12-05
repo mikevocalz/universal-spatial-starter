@@ -46,3 +46,18 @@ test('only explicitly verified lifestyle originals can represent their default f
     assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/form-lounge-chair-lifestyle.jpg'}]),expected));
   }
 });
+
+
+test('only the three documented same-assembly material SKUs may reuse their own original lifestyle photograph', () => {
+  for (const [handle,material,other] of [
+    ['tide-bench','cognac-leather','natural-oak'],
+    ['cairn-nightstand','walnut','natural-oak'],
+    ['linea-writing-desk','cognac-leather','walnut']
+  ]) {
+    const source = {kind:'product',handle,material,sku:handle+'-'+material,file:'products/'+handle+'/'+material+'.jpg',sha256:'a'.repeat(64),width:1024,height:1024,review:'source-preview',sourceFile:'media/products/'+handle+'-lifestyle.jpg'};
+    assert.equal(validateManifest(doc([source]),expected)[0].sourceFile,source.sourceFile);
+    assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/'+handle+'-packshot.jpg'}]),expected));
+    assert.throws(()=>validateManifest(doc([{...source,material:other,sku:handle+'-'+other,file:'products/'+handle+'/'+other+'.jpg'}]),expected));
+    assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/arc-sofa-lifestyle.jpg'}]),expected));
+  }
+});

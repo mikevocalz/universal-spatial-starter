@@ -17,7 +17,14 @@ export function expectedCatalog(seed = JSON.parse(readFileSync(seedFile, 'utf8')
       // The seed gallery lists two unavailable packshots. Only their visually verified original lifestyle photographs may be used for the default finish.
       const lifestyleOnly = ['arbor-extending-table', 'atlas-task-chair'].includes(product.slug);
       const sourcePhoto = lifestyleOnly ? 'products/' + product.slug + '-lifestyle.jpg' : packshot;
-      const sourceFile = material === product.materialOptions[0] && product.gallery?.includes(sourcePhoto) ? 'media/' + sourcePhoto : undefined;
+      // Explicit same-assembly lifestyle previews: the material is visibly present in the original design, not a claim of a distinct construction.
+      const sharedAssemblySources = {
+        'tide-bench-cognac-leather': 'products/tide-bench-lifestyle.jpg',
+        'cairn-nightstand-walnut': 'products/cairn-nightstand-lifestyle.jpg',
+        'linea-writing-desk-cognac-leather': 'products/linea-writing-desk-lifestyle.jpg',
+      };
+      const permittedSource = material === product.materialOptions[0] ? sourcePhoto : sharedAssemblySources[sku];
+      const sourceFile = permittedSource && product.gallery?.includes(permittedSource) ? 'media/' + permittedSource : undefined;
       expected.set(sku, { sku, handle: product.slug, material, kind: 'product', title: product.title, priceCents: product.priceFromUSDCents, sourceFile });
       materials.add(material);
     }
