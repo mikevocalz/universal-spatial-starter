@@ -1,5 +1,32 @@
+diff --git a/scripts/spm/manifests.js b/scripts/spm/manifests.js
+index c42928b..fb8b2c2 100644
+--- a/scripts/spm/manifests.js
++++ b/scripts/spm/manifests.js
+@@ -622,8 +622,9 @@ function spmPackageIdentity(pkg) {
+  * `documentedPackage`. Only a dumped package has a range, and only a documented one
+  * has `from`, which `dump-package` widens into a range.
+  */
+-function packageDeclaration({ url, requirement }) {
++function packageDeclaration({ identity, path: localPath, url, requirement }) {
+   const quoted = (value) => `"${escapeSwiftString(value)}"`;
++  if (localPath != null) return `.package(name: ${quoted(identity)}, path: ${quoted(localPath)})`;
+   const pin =
+     requirement.kind === 'range'
+       ? `${quoted(requirement.lowerBound)}..<${quoted(requirement.upperBound)}`
+@@ -1022,7 +1023,10 @@ function emitPureSwiftSourcePackage(
+     excludes: sources.ignoredDirs,
+     iosDeploymentTarget,
+     hasPrivacyManifest: fs.existsSync(path.join(srcDir, PRIVACY_MANIFEST)),
+-    packages: spmPackages.map(documentedPackage),
++    packages: [
++      ...spmPackages.map(documentedPackage),
++      ...(emitContext.localSourcePackages?.get(product) ?? []),
++    ],
+   });
+   return emitPackage(manifest, moduleRoot, emitContext);
+ }
 diff --git a/scripts/spm/plugin.js b/scripts/spm/plugin.js
-index f682356..4938743 100644
+index f682356..3a3675d 100644
 --- a/scripts/spm/plugin.js
 +++ b/scripts/spm/plugin.js
 @@ -104,6 +104,7 @@ const {
@@ -10,7 +37,42 @@ index f682356..4938743 100644
  
  const CORE_POD = 'ExpoModulesCore';
  const CORE_PACKAGE = 'expo-modules-core';
-@@ -1139,15 +1140,52 @@ module.exports = function expoSpmPlugin(context) {
+@@ -1068,13 +1069,33 @@ module.exports = function expoSpmPlugin(context) {
+     : null;
+ 
+   const jsiHeadersPkgPath = linkExpoModulesJSI(identities, outDir, artifactCacheDir, appRoot);
++  // ExpoRouter's CocoaPods spec already declares RNScreens; source SwiftPM
++  // targets also need that direct edge to import it. Reuse RN's canonical alias.
++  const localSourcePackages = new Map();
++  if ([...identities.values()].some(({ podName, packageName }) =>
++    podName === 'ExpoRouter' && packageName === 'expo-router')) {
++    const screens = autolinking?.dependencies?.['react-native-screens'];
++    const alias = path.join(outputDir, 'libs', 'RNScreens');
++    if (!screens?.root || screens.platforms?.ios == null ||
++        !fs.existsSync(path.join(alias, 'Package.swift')) ||
++        fs.realpathSync(alias) !== fs.realpathSync(screens.root)) {
++      throw pluginError({
++        what: 'ExpoRouter requires the canonical autolinked iOS RNScreens package.',
++        why: 'ExpoRouter imports RNScreens in its native navigation and toolbar sources.',
++        how: 'Restore the pinned react-native-screens package and regenerate iOS SwiftPM autolinking.',
++      });
++    }
++    localSourcePackages.set('ExpoRouter', [
++      { identity: 'RNScreens', productName: 'RNScreens', path: alias },
++    ]);
++  }
+   const passOptions = {
+     modules,
+     identities,
+     cacheDir: artifactCacheDir,
+     matchBuildFromSource,
+     dumpManifest: manifestDumper(),
+-    sourceContext: { react, outDir, codegenPkgPath, jsiHeadersPkgPath },
++    sourceContext: { react, outDir, codegenPkgPath, jsiHeadersPkgPath, localSourcePackages },
+   };
+   // A pod a buildFromSource pattern matches is linked precompiled when no source route takes
+   // it, as ExpoModulesCore never is. Linking one changes what pass 2 decides — a sibling pod's
+@@ -1139,15 +1160,52 @@ module.exports = function expoSpmPlugin(context) {
    // Anything still uncovered has no xcframework and no way to be built from
    // source. Report it and fail — dropping a module here would surface as a
    // runtime "Cannot find native module" instead of a build error.
@@ -64,7 +126,7 @@ index f682356..4938743 100644
    const logListed = (label, names) =>
      console.log(`[expo-spm-plugin] ${label} (${names.length}): ${names.join(', ') || '—'}`);
    logListed('built by an app build phase', jsiHeadersPkgPath != null ? [JSI_POD] : []);
-@@ -1268,7 +1306,7 @@ module.exports = function expoSpmPlugin(context) {
+@@ -1268,7 +1326,7 @@ module.exports = function expoSpmPlugin(context) {
      productDependencies: summary.productDependencies,
      generatedSources,
      flavoredFrameworks,

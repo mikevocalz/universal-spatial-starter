@@ -37,6 +37,14 @@ printf 'iOS Simulator SDK: %s; reserved regions: %s\n' "$simulator_sdk" "$ATELIE
 
 # --no-install would skip Expo's SwiftPM conversion. Do not use it here.
 pnpm exec expo prebuild --clean --platform ios 2>&1 | tee "$logs/prebuild.log"
+# Do not fall through to a long Xcode build if Expo Router's native screen
+# package is once again linked only to the app and not to ExpoRouter itself.
+router_manifest="ios/build/generated/autolinking/expo/expo-source/ExpoRouter/Package.swift"
+if ! grep -Fq '.package(name: "RNScreens", path:' "$router_manifest" ||
+   ! grep -Fq '.product(name: "RNScreens", package: "RNScreens")' "$router_manifest"; then
+  echo "ExpoRouter SwiftPM target is missing its direct RNScreens dependency." >&2
+  exit 1
+fi
 markers=()
 while IFS= read -r marker; do markers+=("$marker"); done < <(find ios -maxdepth 2 -type f -name .spm-injected.json)
 if [[ "${#markers[@]}" != 1 ]]; then
