@@ -1,7 +1,7 @@
 // The upload rules for a 3D model file. Shared by the browser
 // (checked before any byte leaves it) and the collection hook (the trust
 // boundary, which also parses the whole file with readGlb).
-import { STAGED_CHUNK_BYTES, STAGED_UPLOAD_MAX_BYTES } from '../storage/stagedUpload.ts';
+import { STAGED_CHUNK_BYTES, STAGED_UPLOAD_MAX_BYTES } from '../storage/stagedUploadLimits.ts';
 
 /** 25 MB: Bunny and the viewers load the whole file, on phones too. */
 export const MODEL_MAX_BYTES = STAGED_UPLOAD_MAX_BYTES;

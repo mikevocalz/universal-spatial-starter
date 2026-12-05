@@ -18,7 +18,7 @@ If you are changing what something costs, how many you have, or how it gets to t
 2. Within a few seconds the product appears in Payload. On the product's page in Medusa, the **Content in Payload** box shows what is still missing: copy, photographs and the 3D model.
 3. Press **Edit content in Payload**. Payload opens on the same product.
 4. **In Payload**, write the design note, fill in the dimensions, choose a category and add at least one photograph. Press **Publish** when it reads well.
-5. For the 3D model, go to 3D models, upload the `.glb` file, then pick it in the product's **3D model** field. A new model starts **In review**. An admin or merchandiser opens it, checks it, and sets it to **Approved**. Customers only see approved models.
+5. For the 3D model, go to **3D models → Upload a 3D model**, choose one `.glb` (up to 25 MB), then pick it in the product's **3D model** field. A new model starts **In review**. An admin or merchandiser opens it, checks it, and sets it to **Approved**. Customers only see approved models. If an upload is interrupted, retry in the same tab. After reloading, reselect the identical file; it resumes from the last acknowledged part for up to one hour.
 6. Back in Medusa, press **Refresh** in the Content in Payload box. Every row should read Written, a photo count, and Approved.
 
 ## Things to know

@@ -78,6 +78,7 @@
     "./adaptive-navigation": "./adaptive-navigation.ts",
     "./html/host": "./html/host.web.tsx",
     "./admin/content": "./admin/content.web.tsx",
+    "./admin/upload-manager": "./admin/UploadManager.web.tsx",
     "./html/elements": "./html/elements.web.tsx",
     "./admin/table": "./DataTable.host.tsx",
     "./form": "./form.tsx",
