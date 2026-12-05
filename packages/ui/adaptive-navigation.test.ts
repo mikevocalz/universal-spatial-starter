@@ -43,7 +43,7 @@ test('Duo hardware column width is consumed on the right once', () => {
   assert.equal(leftColumn.hardwareWidth, 0);
 });
 
-test('web: bottom tabs below the expanded class, the right rail from it, menu at the rail foot', () => {
+test('other native platforms use width-based navigation and put the menu at the rail foot', () => {
   for (const isFoldable of [false, true]) {
     for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
       const result = resolve({ platform: 'other', sizeClass, isFoldable });
