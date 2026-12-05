@@ -1,9 +1,9 @@
 diff --git a/Package.swift b/Package.swift
 new file mode 100644
-index 0000000..014bf1e
+index 0000000..c13dfc8
 --- /dev/null
 +++ b/Package.swift
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,121 @@
 +// swift-tools-version: 6.0
 +import PackageDescription
 +
@@ -108,8 +108,18 @@ index 0000000..014bf1e
 +                "StripeSdkEventEmitterCompat.m"
 +            ],
 +            publicHeadersPath: "spm-headers",
-+            cSettings: [.headerSearchPath("."), .define("RCT_NEW_ARCH_ENABLED", to: "1")],
-+            cxxSettings: [.headerSearchPath("."), .define("RCT_NEW_ARCH_ENABLED", to: "1")]
++            cSettings: [
++                .headerSearchPath("."),
++                .define("RCT_NEW_ARCH_ENABLED", to: "1"),
++                .define("STRIPE_REACT_NATIVE_SWIFTPM"),
++                .unsafeFlags(["-fmodules"]),
++            ],
++            cxxSettings: [
++                .headerSearchPath("."),
++                .define("RCT_NEW_ARCH_ENABLED", to: "1"),
++                .define("STRIPE_REACT_NATIVE_SWIFTPM"),
++                .unsafeFlags(["-fmodules", "-fcxx-modules"]),
++            ]
 +        ),
 +    ],
 +    swiftLanguageModes: [.v5],
@@ -194,3 +204,15 @@ index aa88f62..98fb8bf 100644
  extension UIColor {
      public convenience init(hexString: String) {
          let hex = hexString.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+diff --git a/ios/StripeSwiftInterop.h b/ios/StripeSwiftInterop.h
+index ff6b4cf..6c5e5b4 100644
+--- a/ios/StripeSwiftInterop.h
++++ b/ios/StripeSwiftInterop.h
+@@ -21,3 +21,6 @@ typedef NS_ENUM(NSInteger, STPPaymentStatus);
+ // When using frameworks the import is different.
+-#if __has_include("stripe_react_native/stripe_react_native-Swift.h")
++#if defined(STRIPE_REACT_NATIVE_SWIFTPM)
++// SwiftPM exposes the generated Swift header through its Clang module map.
++@import stripe_react_native;
++#elif __has_include("stripe_react_native/stripe_react_native-Swift.h")
+ #import <stripe_react_native/stripe_react_native-Swift.h>
