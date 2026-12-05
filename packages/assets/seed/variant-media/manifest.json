@@ -990,6 +990,50 @@
       "width": 627,
       "height": 627,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "grove-round-table",
+      "material": "walnut",
+      "sku": "grove-round-table-walnut",
+      "file": "products/grove-round-table/walnut.jpg",
+      "sha256": "7d427e78866135298e089d0f6589b9dd07a5f1cb254fd066266b79de5705eda0",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "sill-counter-stool",
+      "material": "walnut",
+      "sku": "sill-counter-stool-walnut",
+      "file": "products/sill-counter-stool/walnut.jpg",
+      "sha256": "f68ecb865b2592a75a310ab6bf52aac9d3319a70833db853588d833dac04bf49",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "brim-bar-stool",
+      "material": "espresso-leather",
+      "sku": "brim-bar-stool-espresso-leather",
+      "file": "products/brim-bar-stool/espresso-leather.jpg",
+      "sha256": "faf6ee5cc746d24a40752fa2bbd4359ac9c9f6a3561e53cfc3dc1ebc9d441f76",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "brim-bar-stool",
+      "material": "ivory-boucle",
+      "sku": "brim-bar-stool-ivory-boucle",
+      "file": "products/brim-bar-stool/ivory-boucle.jpg",
+      "sha256": "a047c16c4c3f573e975f835db8377011a0ba200967b81ac678fa061602eb30a9",
+      "width": 627,
+      "height": 627,
+      "review": "generated-preview"
     }
   ]
 }

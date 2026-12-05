@@ -1,8 +1,8 @@
 {
   "version": 1,
   "totalFurniture": 119,
-  "generatedFurniture": 33,
-  "missingFurniture": 43,
+  "generatedFurniture": 37,
+  "missingFurniture": 39,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -438,7 +438,7 @@
       "material": "walnut",
       "sku": "grove-round-table-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/grove-round-table-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "brim-bar-stool",
@@ -452,14 +452,14 @@
       "material": "espresso-leather",
       "sku": "brim-bar-stool-espresso-leather",
       "sourcePhoto": "packages/assets/seed/media/products/brim-bar-stool-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "brim-bar-stool",
       "material": "ivory-boucle",
       "sku": "brim-bar-stool-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/brim-bar-stool-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "sill-counter-stool",
@@ -473,7 +473,7 @@
       "material": "walnut",
       "sku": "sill-counter-stool-walnut",
       "sourcePhoto": "packages/assets/seed/media/products/sill-counter-stool-packshot.jpg",
-      "state": "missing"
+      "state": "generated-preview"
     },
     {
       "handle": "arbor-extending-table",
