@@ -6,7 +6,7 @@ import type { QuoteLine } from "../modules/b2b/service"
 export const QUOTE_VALID_DAYS = { default: 30, min: 1, max: 90 } as const
 export const PO_NUMBER = /^[A-Za-z0-9][A-Za-z0-9 ._/#-]{0,63}$/
 
-type DraftItem = { id: string; variant_id?: string | null; quantity: number | string; unit_price: number | string }
+type DraftItem = { id: string; variant_id?: string | null; quantity: number | string; unit_price: number | string; title?: string | null }
 
 /** The lines of a draft order as a quote records them, in a stable order. */
 export function snapshotLines(items: DraftItem[]): QuoteLine[] {
@@ -16,6 +16,7 @@ export function snapshotLines(items: DraftItem[]): QuoteLine[] {
       variant_id: item.variant_id ?? null,
       quantity: Number(item.quantity),
       unit_price: Number(item.unit_price),
+      ...(item.title ? { title: item.title } : {}),
     }))
     .sort((a, b) => a.item_id.localeCompare(b.item_id))
 }

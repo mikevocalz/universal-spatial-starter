@@ -24,10 +24,10 @@ type DraftOrder = {
   customer_id: string | null
   currency_code: string
   metadata: Record<string, unknown> | null
-  items: { id: string; variant_id: string | null; quantity: number; unit_price: number }[]
+  items: { id: string; variant_id: string | null; quantity: number; unit_price: number; title?: string | null }[]
 }
 
-const DRAFT_FIELDS = ["id", "status", "is_draft_order", "customer_id", "currency_code", "metadata", "items.id", "items.variant_id", "items.quantity", "items.unit_price"]
+const DRAFT_FIELDS = ["id", "status", "is_draft_order", "customer_id", "currency_code", "metadata", "items.id", "items.title", "items.variant_id", "items.quantity", "items.unit_price"]
 
 async function draftOrder(container: MedusaContainer, id: string): Promise<DraftOrder | null> {
   const { data } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({ entity: "order", fields: DRAFT_FIELDS, filters: { id } })
@@ -93,7 +93,7 @@ export type Acceptance = { quote: Quote; order_id: string; replayed: boolean; in
  */
 export async function acceptQuote(
   container: MedusaContainer,
-  input: { quote_id: string; customer_id: string; po_number?: string },
+  input: { quote_id: string; customer_id: string; po_number?: string; recover_only?: boolean },
 ): Promise<Acceptance> {
   const notFound = () => new MedusaError(MedusaError.Types.NOT_FOUND, "Quote not found.")
   // Not yours and not found answer alike.
@@ -123,6 +123,7 @@ export async function acceptQuote(
         const converted = await markConverted(container, quote, draft.metadata as { po_number?: string | null; accepted_by_customer_id?: string })
         return { quote: converted, order_id: draft.id, replayed: true, invoice: await issueInvoice(container, converted, draft.id) }
       }
+      if (input.recover_only) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "No completed order was found for this quote.")
       if (new Date(quote.expires_at).getTime() <= Date.now()) {
         throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This quote has expired. Ask for a new one.")
       }

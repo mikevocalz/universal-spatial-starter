@@ -85,6 +85,31 @@ export interface RewardsEntry {
   expires_at: string | null;
 }
 
+
+export type BusinessPaymentTerms = 'prepaid' | 'net_15' | 'net_30' | 'net_60';
+export type BusinessQuote = {
+  id: string;
+  currency_code: string;
+  lines: { item_id: string; title?: string; quantity: number; unit_price: number }[];
+  agreed_subtotal: number;
+  payment_terms: BusinessPaymentTerms;
+  expires_at: string;
+  status: 'issued' | 'converted' | 'withdrawn';
+  po_number: string | null;
+};
+export type BusinessInvoice = {
+  id: string;
+  number: string;
+  currency_code: string;
+  amount: number;
+  due_at: string;
+  po_number: string | null;
+};
+export type BusinessPurchases = {
+  business: { can_accept_quotes: boolean; po_required: boolean } | null;
+  quotes: BusinessQuote[];
+};
+
 export type CommerceFailure = 'signed-out' | 'refused' | 'unavailable';
 
 export type CommerceResult<T> = { ok: true; data: T } | { ok: false; reason: CommerceFailure };
@@ -231,12 +256,28 @@ export function createCommerceSession(options: CommerceSessionOptions) {
     return reply.ok ? { ok: true, data: { status: reply.data.marketing_consent.status } } : reply;
   }
 
+  async function businessQuotes(): Promise<CommerceResult<BusinessPurchases | null>> {
+    const result = await medusaCall<BusinessPurchases>('/store/b2b/quotes', { method: 'GET', missing: true });
+    return result.ok ? { ok: true, data: result.data ?? null } : result;
+  }
+
+  async function businessInvoices(): Promise<CommerceResult<{ invoices: (BusinessInvoice & { paid: number; balance: number; status: string })[] }>> {
+    return medusaCall('/store/b2b/invoices', { method: 'GET' });
+  }
+
+  async function acceptBusinessQuote(quoteId: string, poNumber?: string, recoverOnly = false): Promise<CommerceResult<{ order_id: string; replayed: boolean; invoice: BusinessInvoice }>> {
+    return medusaCall(`/store/b2b/quotes/${encodeURIComponent(quoteId)}/accept`, {
+      method: 'POST',
+      body: recoverOnly ? { recover_only: true } : poNumber === undefined ? {} : { po_number: poNumber },
+    });
+  }
+
   /** Forget the Medusa session. Call it with Better Auth's signOut. */
   function signOut(): void {
     session = null;
   }
 
-  return { signIn, cart, token, notificationPreferences, rewards, rewardsMembership, marketingConsent, signOut };
+  return { signIn, cart, token, notificationPreferences, rewards, rewardsMembership, marketingConsent, businessQuotes, businessInvoices, acceptBusinessQuote, signOut };
 }
 
 export type CommerceSession = ReturnType<typeof createCommerceSession>;

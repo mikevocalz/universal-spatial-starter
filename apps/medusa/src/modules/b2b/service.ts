@@ -21,7 +21,7 @@ export type Account = {
 
 export type Buyer = { id: string; account_id: string; customer_id: string; role: BuyerRole }
 
-export type QuoteLine = { item_id: string; variant_id: string | null; quantity: number; unit_price: number }
+export type QuoteLine = { item_id: string; variant_id: string | null; quantity: number; unit_price: number; title?: string }
 
 export type Quote = {
   id: string

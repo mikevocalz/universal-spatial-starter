@@ -19,6 +19,7 @@ import { ActionButton, AuthPage, AuthSection, LiveStatus, SessionSkeleton, TextL
 
 // Loads the Medusa session client only once someone is signed in.
 const NotificationPreferencesSection = lazy(() => import('./NotificationPreferences').then((m) => ({ default: m.NotificationPreferencesSection })));
+const BusinessPurchasesSection = lazy(() => import('./BusinessPurchases').then((m) => ({ default: m.BusinessPurchasesSection })));
 const RewardsSection = lazy(() => import('./Rewards').then((m) => ({ default: m.RewardsSection })));
 
 /**
@@ -206,6 +207,9 @@ function SignedIn({ user }: { user: SessionUser }) {
       </Suspense>
       <Suspense fallback={null}>
         <RewardsSection />
+      </Suspense>
+      <Suspense fallback={null}>
+        <BusinessPurchasesSection key={user.id} />
       </Suspense>
       <SignOutSection />
     </>

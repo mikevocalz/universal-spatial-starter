@@ -221,8 +221,14 @@ medusaIntegrationTestRunner({
       it("converts the quote into one order at the agreed prices and terms, however often or concurrently it is accepted", async () => {
         const { buyer, approver, draft, quote } = await quoted()
         expect(quote).toMatchObject({ status: "issued", payment_terms: "net_30", agreed_subtotal: BULK * BULK_FROM })
-        expect(quote.lines).toEqual([expect.objectContaining({ variant_id: variantId, quantity: BULK_FROM, unit_price: BULK })])
-        expect((await api.get("/store/b2b/quotes", buyer.headers)).data.quotes.map((q: { id: string }) => q.id)).toEqual([quote.id])
+        expect(quote.lines).toEqual([expect.objectContaining({ variant_id: variantId, title: expect.any(String), quantity: BULK_FROM, unit_price: BULK })])
+        const buyerView = (await api.get("/store/b2b/quotes", buyer.headers)).data
+        expect(buyerView.business).toEqual({ can_accept_quotes: false, po_required: false })
+        expect(buyerView.quotes.map((q: { id: string }) => q.id)).toEqual([quote.id])
+        expect((await api.get("/store/b2b/quotes", approver.headers)).data.business.can_accept_quotes).toBe(true)
+        const unconverted = await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, { recover_only: true }, approver.headers))
+        expect(unconverted.data.message).toMatch(/No completed order/)
+        expect((await api.get(`/admin/draft-orders/${draft.id}`, admin)).data.draft_order.status).toBe("draft")
 
         // A plain buyer may read it but not commit the account.
         const denied = await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, {}, buyer.headers))
@@ -270,7 +276,7 @@ medusaIntegrationTestRunner({
         const outsider = await customer("outsider@elsewhere.test")
         expect((await refused(api.post(`/store/b2b/quotes/${quote.id}/accept`, {}, outsider.headers))).status).toBe(404)
 
-        const recovered = (await api.post(`/store/b2b/quotes/${quote.id}/accept`, { po_number: "PO-retry" }, approver.headers)).data
+        const recovered = (await api.post(`/store/b2b/quotes/${quote.id}/accept`, { po_number: "PO-retry", recover_only: true }, approver.headers)).data
         expect(recovered).toMatchObject({
           order_id: draft.id,
           replayed: true,

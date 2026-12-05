@@ -16,6 +16,9 @@ function harness(options: { signedIn?: () => boolean; expiresInMs?: number; prog
       issued += 1;
       return Response.json({ token: `medusa-${issued}`, customer_id: 'cus_1', expires_at: new Date(Date.now() + (options.expiresInMs ?? 900_000)).toISOString() });
     }
+    if (url.endsWith('/store/b2b/quotes')) return Response.json({ business: { can_accept_quotes: true, po_required: true }, quotes: [] });
+    if (url.endsWith('/store/b2b/invoices')) return Response.json({ invoices: [{ id: 'invoice_1' }] });
+    if (url.endsWith('/store/b2b/quotes/quote_1/accept')) return Response.json({ order_id: 'order_1', replayed: false, invoice: { id: 'invoice_1' } });
     if (url.endsWith('/store/identity/cart')) return Response.json({ cart: { id: 'cart_1', items: [] } });
     if (url.endsWith('/store/identity/notification-preferences')) {
       const sms = typeof init?.body === 'string' && JSON.parse(init.body).sms === true;
@@ -138,5 +141,27 @@ describe('createCommerceSession', () => {
     session.signOut();
     await session.token();
     assert.equal(calls.filter((c) => c.url.endsWith('/store/identity/session')).length, 2);
+  });
+});
+
+describe('business account checkout', () => {
+  it('authenticates quote and invoice reads; sends only the requested PO or a recovery-only flag', async () => {
+    const { session, calls } = harness();
+    assert.deepEqual(await session.businessQuotes(), { ok: true, data: { business: { can_accept_quotes: true, po_required: true }, quotes: [] } });
+    assert.equal((await session.businessInvoices()).ok, true);
+    assert.equal((await session.acceptBusinessQuote('quote_1', 'PO-123')).ok, true);
+    assert.equal((await session.acceptBusinessQuote('quote_1', 'PO-ignored', true)).ok, true);
+    const routes = calls.slice(1);
+    assert.equal(routes.length, 4);
+    assert.ok(routes.every((c) => c.headers.authorization === 'Bearer medusa-1'));
+    assert.deepEqual(routes.map((c) => c.body), [undefined, undefined, { po_number: 'PO-123' }, { recover_only: true }]);
+  });
+
+  it('does not call any B2B route without a signed-in customer', async () => {
+    const { session, calls } = harness({ signedIn: () => false });
+    assert.deepEqual(await session.businessQuotes(), { ok: false, reason: 'signed-out' });
+    assert.deepEqual(await session.businessInvoices(), { ok: false, reason: 'signed-out' });
+    assert.deepEqual(await session.acceptBusinessQuote('quote_1'), { ok: false, reason: 'signed-out' });
+    assert.deepEqual(calls, []);
   });
 });
