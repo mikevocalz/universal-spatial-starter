@@ -6,11 +6,38 @@
 // drag-and-drop views) that throw at import time without their native
 // bindings. Importing @acme/ui would otherwise fail before any screen renders.
 //
-// Every export is inert: rendered as a component it renders its children
-// and nothing else; read as a namespace (Skia.Path) or called as a function at module
+// Other than the universal input bridge below, each export is inert: rendered
+// as a component it renders its children and nothing else; read as a namespace (Skia.Path) or called as a function at module
 // scope (a modifier, a factory) it answers another inert value. Nothing a
-// test asserts goes through here.
-import { Fragment, createElement, type ReactNode } from 'react';
+// test asserts goes through an inert export.
+import { Fragment, createElement, useState, type ReactNode } from 'react';
+
+// Keep the kit's real NativeInput implementation in the tests. Only replace
+// Expo's missing native universal input with a host that exposes the same
+// accessibility name and onChangeText contract to the renderer.
+function UniversalHost({ children }: { children?: ReactNode }) {
+  return <>{children}</>;
+}
+
+type NativeTextState = { value: string };
+function useNativeState(initial: string): NativeTextState {
+  return useState(() => ({ value: initial }))[0];
+}
+
+function UniversalTextInput({
+  value, accessibilityLabel, editable, onChangeText,
+}: {
+  value: NativeTextState;
+  accessibilityLabel?: string;
+  editable?: boolean;
+  onChangeText?: (text: string) => void;
+}) {
+  // This is an RNTL host node, not a production React Native control.
+  return createElement('TextInput', {
+    accessibilityLabel, editable, value: value.value,
+    onChangeText: (text: string) => { value.value = text; onChangeText?.(text); },
+  });
+}
 
 type Inert = ((props?: { children?: ReactNode }) => ReactNode) & { [key: string]: Inert };
 
@@ -24,6 +51,9 @@ function inert(path: string): Inert {
   } as Inert;
   const value = new Proxy(target, {
     get(fn, key) {
+      if (path === 'module' && key === 'Host') return UniversalHost;
+      if (path === 'module' && key === 'TextInput') return UniversalTextInput;
+      if (path === 'module' && key === 'useNativeState') return useNativeState;
       if (key === '__esModule') return true;
       if (key === 'prototype' || key === 'name' || key === 'length') return Reflect.get(fn, key);
       if (key === 'displayName') return `NativeOnly(${path})`;

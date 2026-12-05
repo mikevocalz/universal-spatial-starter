@@ -43,6 +43,7 @@ Catalog, product pages, search, bag, checkout, orders and accounts are the comme
 | `membership` | `spaces` | Membership and Studio+ plans (`/account/membership`) | `membership-plans` |
 | `delivery-tracking` | | Track delivery (`/track`) | |
 | `returns` | | Returns and exchanges (`/returns`) | |
+| `kitchen` | | Shop shows the menu instead of the catalog; the order receipt shows the kitchen's status. On by default for `restaurant` and `grocery`, off for the furniture demo | None. Medusa gates it instead: the menu, kitchen-status and kitchen display routes answer 404 and placed orders get no kitchen ticket ([`apps/medusa/src/modules/restaurant/feature.ts`](../apps/medusa/src/modules/restaurant/feature.ts)) |
 
 When a module is off:
 
@@ -98,8 +99,8 @@ In production, the same order applies per business: database, `pnpm db:migrate` 
 ## What this does not cover yet
 
 - Theme, brand name and copy per business: the storefront still says ATELIER. The settings choose modules, not a look.
-- Industry-specific features (menus and table booking, sizes and fits, perishables, course enrolment, tiered wholesale prices, digital delivery). Those are modules still to build; each adds a registry entry, a prerequisite list, and the gates above.
-- A Medusa-side ownership marker and per-module gates in Medusa's store API.
+- Industry-specific features beyond the `kitchen` module (table booking, sizes and fits, perishables, course enrolment, tiered wholesale prices, digital delivery). Those are modules still to build; each adds a registry entry, a prerequisite list, and the gates above.
+- A Medusa-side ownership marker. Of the modules, only `kitchen` is gated in Medusa so far: its feature gate calls the same `resolveBusinessProfile`, so set the same `BUSINESS_*` values on the Medusa deployment.
 - Seed catalogs for industries other than furniture.
 
 ## Recovery

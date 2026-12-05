@@ -487,6 +487,7 @@ patchedDependencies:
   # SwiftPM backports preserve the pinned Expo SDK 58 compatibility matrix.
   '@expo/ui@58.1.0': patches/@expo__ui@58.1.0.patch
   expo-application@58.1.2: patches/expo-application@58.1.2.patch
+  expo-notifications@58.1.11: patches/expo-notifications@58.1.11.patch
   expo@58.1.1: patches/expo@58.1.1.patch
   expo-modules-core@58.2.1: patches/expo-modules-core@58.2.1.patch
   # Remove when Expo's bundled versions include the upstream manifests.

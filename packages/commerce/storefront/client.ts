@@ -6,6 +6,7 @@
 import { Client } from '@medusajs/js-sdk/dist/esm/client.js';
 import { Store } from '@medusajs/js-sdk/dist/esm/store/index.js';
 import { CommerceError, toCommerceError } from './errors.ts';
+import type { GroceryConsent, GroceryConsentChange, MenuChoice, RestaurantContext, RestaurantLocation, RestaurantMenu } from './restaurant.ts';
 import type {
   CompleteResult,
   DeliverySlots,
@@ -26,7 +27,7 @@ import type {
  * each variant's price for the region and its stock in the key's sales
  * channel. `+`/`*` add to Medusa's defaults instead of replacing them.
  */
-export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options.values,*payload_product';
+export const PRODUCT_FIELDS = '*variants.calculated_price,+variants.inventory_quantity,*variants.options,*variants.images,*options.values,*payload_product';
 /** A product card: enough for a wishlist row. */
 export const CARD_FIELDS = 'id,handle,title,thumbnail,*variants.calculated_price,*payload_product';
 /** Medusa's default cart plus each line's totals and whether it is shipped, which the bag and checkout read, and the gift card or store credit on it. */
@@ -35,6 +36,18 @@ export const CART_FIELDS = '+items.total,+items.subtotal,+items.requires_shippin
 export const ORDER_FIELDS = '*items,*items.detail,*fulfillments,*shipping_methods,+fulfillment_status,+payment_status,+cart.id';
 /** A completed guest cart yields only this receipt, never full order data. */
 export type CheckoutReceipt = Pick<StoreOrder, 'id' | 'display_id' | 'status' | 'payment_status' | 'total' | 'currency_code'>;
+/** Minimal kitchen view for the owner or capability holder of a completed cart. */
+export type CheckoutKitchenStatus = {
+  status: 'received' | 'accepted' | 'preparing' | 'ready' | 'handed_off' | 'rejected' | 'cancelled';
+  status_text: string;
+  fulfillment_mode: 'dine_in' | 'takeout' | 'pickup' | 'curbside' | 'delivery';
+  received_at: string | null;
+  promised_at: string | null;
+  scheduled_for?: string | null;
+  ready_at: string | null;
+  handed_off_at: string | null;
+  rejected_items: { title: string; quantity: number }[];
+};
 
 export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
 export type CatalogFilters = { readonly query?: string; readonly categoryId?: string; readonly order?: CatalogOrder; readonly offset?: number };
@@ -144,6 +157,29 @@ export function createCommerceClient(config: CommerceConfig) {
     },
   };
 
+  const restaurant = {
+    async locations(): Promise<RestaurantLocation[]> {
+      return call(async () => (await sdk.client.fetch<{ locations: RestaurantLocation[] }>('/store/restaurant/locations', { cache: 'no-store' })).locations);
+    },
+    async menu(locationId: string): Promise<{ menu: RestaurantMenu; products: StoreProductWithContent[] }> {
+      const { id: region_id, currency_code } = await usRegion();
+      return call(async () => {
+        const menu = await sdk.client.fetch<RestaurantMenu>('/store/restaurant/menu', {
+          query: { location_id: locationId, currency_code },
+          cache: 'no-store',
+        });
+        const ids = Array.from(new Set(menu.items.map(({ product_id }) => product_id)));
+        const products: StoreProductWithContent[] = [];
+        for (let index = 0; index < ids.length; index += 25) {
+          const page = ids.slice(index, index + 25);
+          const reply = await sdk.store.product.list({ id: page, region_id, fields: PRODUCT_FIELDS, limit: page.length });
+          products.push(...reply.products as StoreProductWithContent[]);
+        }
+        return { menu, products };
+      });
+    },
+  };
+
   const cart = {
     async retrieve(id: string): Promise<StoreCart> {
       return call(async () => (await sdk.store.cart.retrieve(id, { fields: CART_FIELDS }, await headers())).cart);
@@ -169,6 +205,31 @@ export function createCommerceClient(config: CommerceConfig) {
         });
         return reply.cart;
       });
+    },
+    async setRestaurant(cartId: string, context: RestaurantContext): Promise<void> {
+      return call(async () => {
+        await sdk.client.fetch(`/store/carts/${encodeURIComponent(cartId)}/restaurant`, {
+          method: 'POST', body: context, headers: await headers(),
+        });
+      });
+    },
+    async addMenuItem(cartId: string, choice: MenuChoice): Promise<StoreCart> {
+      return call(async () => (await sdk.client.fetch<{ cart: StoreCart }>(
+        `/store/carts/${encodeURIComponent(cartId)}/menu-items`,
+        { method: 'POST', body: choice, headers: await headers() },
+      )).cart);
+    },
+    async groceryConsent(cartId: string, lineId: string): Promise<GroceryConsent | null> {
+      return call(async () => (await sdk.client.fetch<{ consent: GroceryConsent | null }>(
+        `/store/carts/${encodeURIComponent(cartId)}/grocery-substitution-consent`,
+        { query: { line_id: lineId }, headers: await headers(), cache: 'no-store' },
+      )).consent);
+    },
+    async setGroceryConsent(cartId: string, change: GroceryConsentChange): Promise<GroceryConsent> {
+      return call(async () => (await sdk.client.fetch<{ consent: GroceryConsent }>(
+        `/store/carts/${encodeURIComponent(cartId)}/grocery-substitution-consent`,
+        { method: 'POST', body: change, headers: await headers() },
+      )).consent);
     },
     async setQuantity(cartId: string, lineId: string, quantity: number): Promise<StoreCart> {
       return call(async () => (await sdk.store.cart.updateLineItem(cartId, lineId, { quantity }, { fields: CART_FIELDS }, await headers())).cart);
@@ -243,6 +304,9 @@ export function createCommerceClient(config: CommerceConfig) {
     async complete(cartId: string): Promise<CompleteResult> {
       return call(async () => (await sdk.store.cart.complete(cartId, {}, await headers())) as CompleteResult);
     },
+    async kitchenStatus(cartId: string): Promise<CheckoutKitchenStatus | null> {
+      return call(async () => (await sdk.client.fetch<{ kitchen: CheckoutKitchenStatus | null }>(`/store/carts/${encodeURIComponent(cartId)}/kitchen-status`, { headers: await headers() })).kitchen);
+    },
     async checkoutReceipt(cartId: string): Promise<CheckoutReceipt> {
       return call(async () => (await sdk.client.fetch<{ order: CheckoutReceipt }>(`/store/carts/${encodeURIComponent(cartId)}/checkout-status`, { headers: await headers() })).order);
     },
@@ -309,7 +373,7 @@ export function createCommerceClient(config: CommerceConfig) {
     },
   };
 
-  return { sdk, region: usRegion, products, cart, orders };
+  return { sdk, region: usRegion, products, cart, orders, restaurant };
 }
 
 /** One row of GET /store/return-reasons, with the fields the storefront asks for. */

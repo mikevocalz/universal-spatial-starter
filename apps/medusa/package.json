@@ -17,9 +17,11 @@
     "seed:catalog": "medusa exec ./src/scripts/seed-catalog.ts",
     "seed:ticketing": "medusa exec ./src/scripts/seed-ticketing.ts",
     "test:infra": "node scripts/test.mjs --infra",
-    "test:square-sandbox": "node scripts/square-sandbox.mjs"
+    "test:square-sandbox": "node scripts/square-sandbox.mjs",
+    "reconcile:lighting-materials": "medusa exec ./src/scripts/reconcile-lighting-materials.ts"
   },
   "dependencies": {
+    "@acme/app": "workspace:*",
     "@acme/ui": "workspace:*",
     "@medusajs/admin-sdk": "catalog:",
     "@medusajs/admin-shared": "catalog:",

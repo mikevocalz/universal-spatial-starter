@@ -146,6 +146,15 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
     created.materials++;
   }
 
+  // Bridge independently approved physical finishes without inventing a
+  // material family, swatch, or relation to a legacy sample.
+  const correctedKeys = new Set(SEED_PRODUCTS.flatMap((seed) => Object.values(seed.materialOptionOverrides ?? {})));
+  for (const key of correctedKeys) {
+    if (materialIds.has(key)) continue;
+    const existing = await findOne('materials', 'key', key);
+    if (existing) materialIds.set(key, existing.id as Id);
+  }
+
   const productIds = new Map<string, Id>();
   async function product(seed: SeedProduct): Promise<void> {
     const existing = await findOne('products', 'handle', seed.slug);
@@ -188,7 +197,7 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
         dimensionsMm: seed.dimensionsMm,
         deliveryClass: seed.category === 'lighting' ? 'parcel' : 'white-glove',
         gallery,
-        materials: seed.materialOptions.flatMap((key) => materialIds.get(key) ?? []),
+        materials: seed.materialOptions.flatMap((key) => materialIds.get(seed.materialOptionOverrides?.[key] ?? key) ?? []),
         _status: publish ? 'published' : 'draft',
       } as never,
       overrideAccess: true,
@@ -209,7 +218,12 @@ export async function seedContent(payload: Payload, options: SeedOptions): Promi
     if (empty(doc.collection)) fill.collection = seed.collection;
     if (empty(doc.designNote)) fill.designNote = seed.designNote;
     if (!dimensions || empty(dimensions.width) || empty(dimensions.depth) || empty(dimensions.height)) fill.dimensionsMm = seed.dimensionsMm;
-    if (empty(doc.materials)) fill.materials = seed.materialOptions.flatMap((key) => materialIds.get(key) ?? []);
+    if (empty(doc.materials)) {
+      const materials = seed.materialOptions.flatMap((key) => materialIds.get(seed.materialOptionOverrides?.[key] ?? key) ?? []);
+      // A corrected lighting finish may not exist in the CMS material library
+      // yet. Leave the relationship empty instead of rewriting an empty array.
+      if (materials.length > 0) fill.materials = materials;
+    }
     if (gallery.length > 0) fill.gallery = gallery;
     const hasGallery = gallery.length > 0 || (Array.isArray(doc.gallery) && doc.gallery.length > 0);
     const publish = hasGallery && doc._status !== 'published';

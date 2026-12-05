@@ -250,7 +250,8 @@ export async function replayEvent(db: SyncDb, inboxId: string): Promise<boolean>
   const rows = await db.query(
     `UPDATE square_inbox_event e SET status = 'pending', status_reason = 'replayed', attempts = 0, updated_at = now()
      FROM square_binding b
-     WHERE e.id = $1 AND b.id = e.binding_id AND b.state = 'active' AND e.status <> 'pending' RETURNING e.id`,
+     WHERE e.id = $1 AND b.id = e.binding_id AND b.state = 'active' AND e.status <> 'pending'
+       AND e.event_type NOT LIKE 'booking.%' RETURNING e.id`,
     [inboxId]
   )
   return rows.length > 0

@@ -12,12 +12,13 @@
     "./images": "./images/index.ts",
     "./images/keys": "./images/keys.ts",
     "./seed/catalog": "./seed/catalog.ts",
+    "./seed/lead-product-preview": "./seed/lead-product-preview.ts",
     "./motif": "./motif/index.ts"
   },
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test '**/*.test.ts'"
+    "test": "node --test '**/*.test.ts' && node --test ../../tooling/variant-media/manifest.test.mjs"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

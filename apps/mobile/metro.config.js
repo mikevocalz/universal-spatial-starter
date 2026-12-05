@@ -86,13 +86,15 @@ const VENDORED_NAVIGATION = {
  * renders at full opacity. Metro does not tree-shake CommonJS, so native
  * bundles get culori's own CommonJS build (the `culori/require` export) instead.
  */
-const CULORI_CJS = require.resolve("culori/require", {
-  paths: [
-    path.dirname(
-      require.resolve("uniwind/package.json", { paths: [__dirname] }),
-    ),
-  ],
-});
+const UNIWIND_PACKAGE = require.resolve("uniwind/package.json", { paths: [__dirname] });
+const uniwindSearch = { paths: [path.dirname(UNIWIND_PACKAGE)] };
+const CULORI_CJS = require.resolve("culori/require", uniwindSearch);
+const CULORI_PACKAGE = require.resolve("culori/package.json", uniwindSearch);
+const CULORI_NATIVE = path.join(__dirname, "../../vendor/culori-native/runtime.cjs");
+const culoriNativeVersionsMatch = require(UNIWIND_PACKAGE).version === "1.14.0" &&
+  require(CULORI_PACKAGE).version === "4.0.2";
+const UNIWIND_NATIVE_COLOR_IMPORTER =
+  /[\\/]uniwind[\\/]src[\\/]core[\\/]native[\\/]native-utils\.ts$/;
 
 // Sentry's resolver, kept as the fallback below (assigning resolveRequest
 // replaces it otherwise).
@@ -147,7 +149,10 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     return { type: "sourceFile", filePath: vendored };
   }
   if (moduleName === "culori" && platform !== "web") {
-    return { type: "sourceFile", filePath: CULORI_CJS };
+    const useNarrowRuntime = culoriNativeVersionsMatch &&
+      (platform === "ios" || platform === "android") &&
+      UNIWIND_NATIVE_COLOR_IMPORTER.test(context.originModulePath);
+    return { type: "sourceFile", filePath: useNarrowRuntime ? CULORI_NATIVE : CULORI_CJS };
   }
   if (moduleName === "posthog-react-native" && platform !== "web") {
     return { type: "sourceFile", filePath: POSTHOG_RN_CLIENT };

@@ -1,11 +1,13 @@
 import { allowFields, authenticate, defineMiddlewares } from "@medusajs/framework/http"
 
+import { refuseBusinessGroupChange } from "./b2b-guards"
 import {
   closeGenericProviderRoute,
   protectIdentityMetadata,
   refuseCustomerSignUp,
   refuseCustomerTokenRenewal,
 } from "./identity-guards"
+import { requireRestaurant } from "./restaurant-guard"
 import { requireOrderOwner } from "./return-guard"
 import { refuseProcessMemorySessions } from "./session-guard"
 import { refuseAdminSquarePosRefund, refuseStoreSquarePosSession } from "./square-pos-guard"
@@ -15,6 +17,22 @@ import { systemPaymentGuard } from "./system-payment-guard"
 // (@medusajs/medusa dist/api/store/customers/middlewares.js, "/store/customers/me{*splat}").
 export default defineMiddlewares({
   routes: [
+    // Restaurant ordering and the kitchen display (#130): 404 unless the
+    // deployment is a restaurant (src/api/restaurant-guard.ts).
+    { matcher: "/store/restaurant{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/store/carts/:id/menu-items", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/carts/:id/restaurant", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/carts/:id/grocery-substitution-preview", method: ["POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/carts/:id/grocery-substitution-consent", method: ["GET", "POST"], middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })] },
+    {
+      // Kitchen status of a placed order: the completed cart is the guest's
+      // capability, as for checkout-status; an account order needs its owner's token.
+      matcher: "/store/carts/:id/kitchen-status",
+      method: ["GET"],
+      middlewares: [requireRestaurant(), authenticate("customer", ["bearer"], { allowUnauthenticated: true })],
+    },
+    { matcher: "/admin/kitchen{*splat}", middlewares: [requireRestaurant()] },
+    { matcher: "/admin/restaurant{*splat}", middlewares: [requireRestaurant()] },
     // Lets storefronts ask for the Payload content with `fields=*payload_product`
     // (Medusa's Payload guide, step 9a; `allowFields` is in
     // @medusajs/framework dist/http/middlewares/allow-fields-middleware.d.ts).
@@ -40,6 +58,27 @@ export default defineMiddlewares({
       matcher: "/store/identity/me",
       method: ["GET"],
       middlewares: [authenticate("customer", ["bearer"])],
+    },
+    {
+      matcher: "/store/identity/business",
+      method: ["GET"],
+      middlewares: [authenticate("customer", ["bearer"])],
+    },
+    // B2B (PR #132): the signed-in buyer's own account and quotes; business
+    // groups change only through /admin/b2b/accounts (src/api/b2b-guards.ts).
+    { matcher: "/store/b2b{*splat}", middlewares: [authenticate("customer", ["bearer"])] },
+    { matcher: "/admin/customer-groups/:id/customers", method: ["POST"], middlewares: [refuseBusinessGroupChange("param")] },
+    { matcher: "/admin/customer-groups/:id", method: ["DELETE"], middlewares: [refuseBusinessGroupChange("param")] },
+    { matcher: "/admin/customers/:id/customer-groups", method: ["POST"], middlewares: [refuseBusinessGroupChange("body")] },
+    // Marketplace vendors (PR #132): a vendor token (actor_type "vendor") reaches
+    // only /vendors, and every route there scopes to its own vendor.
+    { matcher: "/vendors{*splat}", middlewares: [authenticate("vendor", ["bearer"])] },
+    // A vendor person's emailpass registration token redeems their staff invite
+    // here; it reaches nothing else (src/marketplace/vendor-invites.ts).
+    {
+      matcher: "/vendor-invites/accept",
+      method: ["POST"],
+      middlewares: [authenticate("vendor", ["bearer"], { allowUnregistered: true })],
     },
     // M5: an order is read, and a return requested, only by the customer who placed it.
     {

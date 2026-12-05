@@ -1,0 +1,20 @@
+[
+  {
+    "handle": "orb-pendant",
+    "legacy": "ivory-boucle",
+    "actual": "opal-glass",
+    "label": "Opal glass"
+  },
+  {
+    "handle": "kiln-wall-sconce",
+    "legacy": "travertine",
+    "actual": "unglazed-ceramic",
+    "label": "Unglazed ceramic"
+  },
+  {
+    "handle": "trio-chandelier",
+    "legacy": "ivory-boucle",
+    "actual": "opal-glass",
+    "label": "Opal glass"
+  }
+]

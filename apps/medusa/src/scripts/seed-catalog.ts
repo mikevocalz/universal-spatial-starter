@@ -28,6 +28,7 @@ export type CatalogProduct = {
   priceFromUSDCents: number
   dimensionsMm: { width: number; depth: number; height: number }
   materialOptions: string[]
+  materialOptionOverrides?: Record<string, string>
 }
 
 export const MATERIAL_OPTION = "Material"
@@ -41,6 +42,10 @@ export function readCatalog(file = process.env.CATALOG_PATH || path.resolve(proc
 
 /** "ivory-boucle" to "Ivory boucle". */
 const label = (key: string) => key.charAt(0).toUpperCase() + key.slice(1).replace(/-/g, " ")
+
+export function physicalMaterial(item: Pick<CatalogProduct, "materialOptionOverrides">, legacy: string): string {
+  return item.materialOptionOverrides?.[legacy] ?? legacy
+}
 
 export async function seedCatalog(container: MedusaContainer, catalog: CatalogProduct[] = readCatalog()): Promise<{ created: number; skipped: number }> {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -96,11 +101,11 @@ export async function seedCatalog(container: MedusaContainer, catalog: CatalogPr
               shipping_profile_id: profile.id,
               sales_channels: channels.map((c) => ({ id: c.id })),
               ...(categoryId ? { category_ids: [categoryId] } : {}),
-              options: [{ title: MATERIAL_OPTION, values: item.materialOptions }],
+              options: [{ title: MATERIAL_OPTION, values: item.materialOptions.map((material) => physicalMaterial(item, material)) }],
               variants: item.materialOptions.map((material) => ({
-                title: label(material),
+                title: label(physicalMaterial(item, material)),
                 sku: `${item.slug}-${material}`,
-                options: { [MATERIAL_OPTION]: material },
+                options: { [MATERIAL_OPTION]: physicalMaterial(item, material) },
                 manage_inventory: true,
                 prices: [{ currency_code: STORE.currency, amount }],
               })),

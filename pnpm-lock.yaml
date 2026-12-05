@@ -729,6 +729,7 @@ patchedDependencies:
   expo-application@58.1.2: 97afdb98413b749cfd002c95070b928389fb409856cbb619f78b41b617e13bbd
   expo-modules-autolinking@58.1.0: 1f99c5b8c1bd3c31b087cd6aec8ab356370da9f57411e5a9be01820c0f281c4d
   expo-modules-core@58.2.1: 9f3231d9071b58b6ea72bb342a282b3e57eaee1d2f3fd9d43c834331525365d3
+  expo-notifications@58.1.11: d7c93659584de8f3e515ae271936d320814dbf6ea193aac4c3b66bb6191cb677
   expo@58.1.1: d683147caddce482e18640035750ad9caf9d5e984739b791592aad674919ccaa
   react-native-fast-tflite@3.0.1-nitro-v1.0: 9a464ac9d2f37b0701eb2b8cc1cbf0d8b85e58645acd88156d046673eda3f4f2
   react-native-gesture-handler@3.3.0: f46bd12b2e0aa11cf4fed1bb188390d3ebe08e70fc4e236818aa6da96996d360
@@ -852,6 +853,9 @@ importers:
 
   apps/medusa:
     dependencies:
+      '@acme/app':
+        specifier: workspace:*
+        version: link:../../packages/app
       '@acme/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -1089,7 +1093,7 @@ importers:
         version: 58.0.5(9481078b3fa27b540ae860cf5330b859)
       expo-notifications:
         specifier: 'catalog:'
-        version: 58.1.11(b0f84ad3dbd0b7a0b930209a7b137037)
+        version: 58.1.11(patch_hash=d7c93659584de8f3e515ae271936d320814dbf6ea193aac4c3b66bb6191cb677)(b0f84ad3dbd0b7a0b930209a7b137037)
       expo-paste-input:
         specifier: 'catalog:'
         version: 0.2.2(9481078b3fa27b540ae860cf5330b859)
@@ -1573,7 +1577,7 @@ importers:
         version: 58.0.16(8d9c3b9e112b765d3c84f4d8877fecdf)
       expo-notifications:
         specifier: 'catalog:'
-        version: 58.1.11(b0f84ad3dbd0b7a0b930209a7b137037)
+        version: 58.1.11(patch_hash=d7c93659584de8f3e515ae271936d320814dbf6ea193aac4c3b66bb6191cb677)(b0f84ad3dbd0b7a0b930209a7b137037)
       expo-router:
         specifier: 'catalog:'
         version: 58.0.34(1b2909f4c99434108b8380918ecc6653)
@@ -26468,7 +26472,7 @@ snapshots:
       '@expo/modules-macros-win32-arm64': 0.33.0
       '@expo/modules-macros-win32-x64': 0.33.0
 
-  expo-notifications@58.1.11(b0f84ad3dbd0b7a0b930209a7b137037):
+  expo-notifications@58.1.11(patch_hash=d7c93659584de8f3e515ae271936d320814dbf6ea193aac4c3b66bb6191cb677)(b0f84ad3dbd0b7a0b930209a7b137037):
     dependencies:
       '@expo/image-utils': 0.12.7(supports-color@8.1.1)(typescript@6.0.3)
       abort-controller: 3.0.0

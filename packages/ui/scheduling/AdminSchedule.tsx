@@ -4,8 +4,8 @@ import { CalendarDatePicker } from '../CalendarDatePicker';
 import { Section, Header, View, Text, Paragraph, Link, Details, Summary, List, ListItem, Label, Input } from '../html/elements.web';
 import { Heading, Button } from '../html/host.web';
 import { dropMinute, layoutEntries, parseWallTime, wallTime, type CalendarEntry } from './layout';
-export type { CalendarEntry } from './layout';
 import './admin-schedule.css';
+export type { CalendarEntry } from './layout';
 
 /** Moves `entry` to start at `startMinute` on the shown day. Resolves to an error message, or undefined once saved. */
 export type ScheduleMove = (entry: CalendarEntry, startMinute: number) => Promise<string | undefined>;

@@ -114,3 +114,16 @@ pnpm turbo build --filter=web...     # web and everything it depends on
 Turborepo filters: https://turborepo.com/docs/crafting-your-repository/running-tasks
 
 [Back to the docs index](README.md)
+
+## Catalog and variant-media operations
+
+See [Seed catalog and products](SEED-CATALOG.md) for the complete schema and sequence. These are review-gated operator commands; do not use them against another business.
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm --filter medusa reconcile:lighting-materials` | Preview three in-place option/variant corrections (requires configured ATELIER runtime and `BUSINESS_SLUG=atelier`); apply only with `ATELIER_LIGHTING_RECONCILE=apply` |
+| `node tooling/variant-media/check.mjs packages/assets/seed/variant-media/manifest.json` | Validate JPEG bytes, hashes, exact SKUs, blocked assets and coverage |
+| `node --test tooling/variant-media/manifest.test.mjs` | Manifest, source provenance, review holds and batch regression tests |
+| `node tooling/variant-media/publish-square.mjs packages/assets/seed/variant-media/manifest.json --batch=N` | Square provider dry-run for one bounded batch; writes additionally require `--apply --reviewed` |
+
+The Payload/Bunny and Medusa link commands and all 13 batch ranges are in the [catalog guide](SEED-CATALOG.md#9-deterministic-13-batch-publication-runbook). The live provider prerequisites and remaining holds must be satisfied before publication.

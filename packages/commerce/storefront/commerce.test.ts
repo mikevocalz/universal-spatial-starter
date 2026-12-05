@@ -62,6 +62,62 @@ function keys(value: unknown, out = new Set<string>()): Set<string> {
 const MONEY_KEYS = ['price', 'amount', 'unit_price', 'total', 'subtotal', 'discount_total', 'tax_total', 'calculated_price'];
 
 describe('createCommerceClient', () => {
+  it('reads kitchen status through the completed cart, using account auth only when present', async () => {
+    const kitchen = { status: 'ready', status_text: 'Ready for pickup', fulfillment_mode: 'pickup', received_at: '2026-12-04T17:00:00.000Z', promised_at: null, ready_at: null, handed_off_at: null, rejected_items: [] };
+    reply = () => ({ kitchen });
+    assert.deepEqual(await client().cart.kitchenStatus('cart_1'), kitchen);
+    assert.equal(calls.at(-1)?.path, '/store/carts/cart_1/kitchen-status');
+    assert.equal(calls.at(-1)?.method, 'GET');
+    assert.equal(calls.at(-1)?.headers.get('authorization'), null);
+    assert.deepEqual(await client('customer-test').cart.kitchenStatus('cart_1'), kitchen);
+    assert.equal(calls.at(-1)?.headers.get('authorization'), 'Bearer customer-test');
+    reply = () => new Response(JSON.stringify({ message: 'Not found' }), { status: 404 });
+    await assert.rejects(client().cart.kitchenStatus('cart_1'), { kind: 'not-found' });
+  });
+
+  it('prices the published menu in the active region and adds choices to the same cart across guest and account routes', async () => {
+    const context = { location_id: 'uptown', fulfillment_mode: 'pickup' } as const;
+    const selection = { variant_id: 'variant_soup', quantity: 2, modifiers: ['rye'] };
+    const menu = { location: { id: 'uptown', fulfillment_modes: ['pickup'], accepting_orders: true }, currency_code: 'usd', items: [{ product_id: 'prod_soup' }] };
+    for (const token of [null, 'customer-token']) {
+      calls.length = 0;
+      let cart: ReturnType<typeof cartWith> & { metadata?: unknown } = cartWith([], { currency_code: 'usd' });
+      reply = (request) => {
+        if (request.path === '/store/restaurant/locations') return { locations: [menu.location] };
+        if (request.path === '/store/restaurant/menu') return menu;
+        if (request.path === '/store/products') return { products: [{ id: 'prod_soup' }] };
+        if (request.path === '/store/carts/cart_1/restaurant') {
+          cart = { ...cart, metadata: { restaurant: request.body } };
+          return { restaurant: request.body };
+        }
+        if (request.path === '/store/carts/cart_1/menu-items') {
+          cart = { ...cart, items: [line('soup', 2)], total: 8 };
+        }
+        return { cart };
+      };
+      const api = client(token);
+      assert.equal((await api.restaurant.locations())[0]?.id, 'uptown');
+      assert.equal((await api.restaurant.menu('uptown')).products[0]?.id, 'prod_soup');
+      const menuRequest = calls.find((request) => request.path === '/store/restaurant/menu');
+      assert.equal(menuRequest?.query.get('currency_code'), 'usd');
+      assert.equal(menuRequest?.query.get('location_id'), 'uptown');
+      assert.match(calls.find((request) => request.path === '/store/products')?.query.toString() ?? '', /prod_soup/);
+      const bag = createBagStore({ storage: memoryStorage(), client: async () => api });
+      assert.equal(await bag.getState().addMenuItem(context, selection), true);
+      assert.equal(bag.getState().cartId, 'cart_1');
+      assert.equal(bag.getState().count, 2);
+      assert.equal(bag.getState().cart?.total, 8);
+      const mutations = calls.filter(({ method }) => method === 'POST');
+      assert.deepEqual(mutations.map(({ path, body }) => [path, body]), [
+        ['/store/carts', { region_id: 'reg_us' }],
+        ['/store/carts/cart_1/restaurant', context],
+        ['/store/carts/cart_1/menu-items', selection],
+      ]);
+      mutations.forEach(({ headers }) => assert.equal(headers.get('authorization'), token ? `Bearer ${token}` : null));
+      assert.equal([...keys(mutations.map(({ body }) => body))].some((key) => MONEY_KEYS.includes(key)), false);
+    }
+  });
+
   it('sends catalog search, sort and category before paging', async () => {
     reply = (request) => request.path === '/store/product-categories'
       ? { product_categories: [{ id: 'pcat_living', name: 'Living' }] }

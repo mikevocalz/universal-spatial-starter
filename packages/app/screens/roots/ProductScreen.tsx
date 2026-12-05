@@ -27,7 +27,7 @@ import { bagStore, useBag } from '../../storefront/bag';
 import { productCopy } from '../../storefront/copy/product';
 import { formatDimensions } from '../../storefront/dimensions';
 import { formatMoney } from '../../storefront/money';
-import { defaultChoice, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
+import { defaultChoice, galleryForChoice, variantFor, type OptionView, type ProductDetail, type VariantView } from '../../storefront/product-detail';
 import { useProduct } from '../../storefront/use-product';
 
 // The Better Auth client and the wishlist store (about 40 kB gzip) load after
@@ -49,9 +49,10 @@ const reading = 'font-sans text-text';
  */
 function ProductBody({ detail }: { detail: ProductDetail }) {
   const product = detail.content;
-  const [lead, ...rest] = product.gallery;
   const buy = useInstanceStore<BuyState>(() => ({ chosen: defaultChoice(detail), added: false }));
   const chosen = useStore(buy, (state) => state.chosen);
+  const gallery = galleryForChoice(detail, chosen);
+  const [lead, ...rest] = gallery.images;
   const selectedSwatch = detail.options.flatMap((option) =>
     option.values.filter((value) => value.value === chosen[option.id] && value.swatch),
   )[0];
@@ -94,9 +95,9 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
                   </View>
                 ) : null}
               </View>
-              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label)}</Text> : null}
+              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label, gallery.matchedMaterial)}</Text> : null}
             </View>
-          ) : null}
+          ) : <P className="my-0 text-text-muted">{productCopy.galleryUnavailable}</P>}
           {product.model ? (
             <Section aria-labelledby="product-model" className="gap-3">
               <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
@@ -148,16 +149,25 @@ function WebProductBody({ detail, store, swatch }: {
   swatch?: { label: string; swatch: ImageRef | null };
 }) {
   const product = detail.content;
-  const view = useInstanceStore<{ index: number; enlarged: boolean }>(() => ({ index: 0, enlarged: false }));
-  const index = useStore(view, (s) => s.index);
-  const enlarged = useStore(view, (s) => s.enlarged);
-  const image = product.gallery[index] ?? product.gallery[0];
+  const chosen = useStore(store, (state) => state.chosen);
+  const choiceKey = variantFor(detail, chosen)?.id ?? JSON.stringify(chosen);
+  const gallery = galleryForChoice(detail, chosen);
+  const view = useInstanceStore<{ index: number; enlarged: boolean; choiceKey: string }>(() => ({ index: 0, enlarged: false, choiceKey }));
+  const selection = useStore(view);
+  useEffect(() => {
+    if (view.getState().choiceKey !== choiceKey) view.setState({ choiceKey, index: 0, enlarged: false });
+  }, [choiceKey, view]);
+  // Reset the photo index and close any previous variant's lightbox without
+  // remounting the option picker or losing keyboard focus.
+  const index = selection.choiceKey === choiceKey ? Math.min(selection.index, Math.max(0, gallery.images.length - 1)) : 0;
+  const enlarged = selection.choiceKey === choiceKey && selection.enlarged;
+  const image = gallery.images[index];
   // The room section: the first landscape photograph in the gallery (a lifestyle shot), cropped 3:2.
-  const room = product.gallery.find((photo) => {
+  const room = gallery.images.find((photo) => {
     const size = photoSize(photo);
     return size !== null && size.width > size.height;
   });
-  const sized = product.gallery.map((photo): string | LightboxImage => {
+  const sized = gallery.images.map((photo): string | LightboxImage => {
     const { src } = photoSource(photo);
     const size = photoSize(photo);
     // Only a remote photo can lack a size, and its source is a URL.
@@ -174,13 +184,13 @@ function WebProductBody({ detail, store, swatch }: {
         <Section aria-label={productCopy.galleryLabel} className="min-w-0 gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {image ? (
             <View className="relative">
-              <Pressable aria-label={productCopy.galleryEnlarge(index + 1)} onPress={() => view.setState({ enlarged: true })} className={`rounded-media ${FOCUS_RING}`}>
+              <Pressable aria-label={productCopy.galleryEnlarge(index + 1)} onPress={() => view.setState({ choiceKey, index, enlarged: true })} className={`rounded-media ${FOCUS_RING}`}>
                 <StorefrontMediaMotion mode="gallery" revision={index}>
                   <Photo image={photoSource(image)} alt={image.alt || product.title} className="aspect-[4/5] w-full max-h-[44rem] bg-surface-sunken" sizes="(min-width: 64rem) 55vw, 100vw" priority={index === 0} />
                 </StorefrontMediaMotion>
               </Pressable>
               {index === 0 && swatch?.swatch ? (
-                // The material sample sits on the packshot: changing the cloth happens on the photograph.
+                // A swatch identifies the finish; the gallery uses authored variant photography.
                 <View aria-hidden className={`absolute bottom-4 right-4 w-24 md:w-32 ${SWATCH_CHIP.base} ${SWATCH_CHIP.rest}`}>
                   <Photo image={photoSource(swatch.swatch)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="128px" />
                   <Text numberOfLines={1} className={SWATCH_CHIP.label}>{swatch.label}</Text>
@@ -188,17 +198,17 @@ function WebProductBody({ detail, store, swatch }: {
               ) : null}
             </View>
           ) : <View className="min-h-48 justify-center bg-surface-sunken px-6"><P className="my-0 text-text-muted">{productCopy.galleryUnavailable}</P></View>}
-          {product.gallery.length > 1 ? (
+          {gallery.images.length > 1 ? (
             <View className="flex-row flex-wrap gap-3">
-              {product.gallery.map((photo, photoIndex) => (
-                <Pressable key={photoIndex} aria-label={productCopy.galleryPhoto(photoIndex + 1)} aria-pressed={photoIndex === index} onPress={() => view.setState({ index: photoIndex })}
+              {gallery.images.map((photo, photoIndex) => (
+                <Pressable key={photoIndex} aria-label={productCopy.galleryPhoto(photoIndex + 1)} aria-pressed={photoIndex === index} onPress={() => view.setState({ choiceKey, index: photoIndex, enlarged: false })}
                   className={`w-16 md:w-20 ${SWATCH_CHIP.base} ${photoIndex === index ? SWATCH_CHIP.selected : SWATCH_CHIP.rest}`}>
                   <Photo image={photoSource(photo)} alt="" className={`aspect-square ${SWATCH_CHIP.photo}`} sizes="80px" />
                 </Pressable>
               ))}
             </View>
           ) : null}
-          {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label)}</P> : null}
+          {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label, gallery.matchedMaterial)}</P> : null}
           <Lightbox images={sized} initialIndex={index} open={enlarged} onClose={() => view.setState({ enlarged: false })} />
         </Section>
         <Section aria-label={productCopy.purchaseLabel} className="min-w-0 gap-7 border-t border-border pt-5 lg:col-start-2 lg:row-start-2">
