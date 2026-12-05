@@ -1,4 +1,4 @@
-name: Focused Starter Rive in generated app host
+name: Focused Starter Rive stable package paths
 on:
   push:
     branches: [ci/starter-105-rive-focused]
@@ -41,6 +41,17 @@ jobs:
               exit 1
             fi
           fi
+          # Keep the exact red app host, compiler and dependency group.
+          # Change only the two symlinked package roots, as in the green control.
+          libs=ios/build/generated/autolinking/libs
+          for package in RNRive NitroModules; do
+            test -L "$libs/$package"
+            cp -R "$(realpath "$libs/$package")" "$libs/$package.physical"
+            diff -qr "$(realpath "$libs/$package")" "$libs/$package.physical"
+            unlink "$libs/$package"
+            mv "$libs/$package.physical" "$libs/$package"
+            printf '%s stable package root: %s\n' "$package" "$(realpath "$libs/$package")"
+          done
           ruby ../../tooling/rive-generated-host-diagnostic.rb ios/SpatialStarter.xcodeproj mixed | tee "$out/fixture.log"
           # Diagnostic only: the original native failure is Intel simulator
           # source compilation. The release gate retains both architectures.
