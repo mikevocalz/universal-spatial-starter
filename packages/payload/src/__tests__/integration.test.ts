@@ -353,6 +353,71 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
       return { jar, id: me.user.id };
     }
 
+    it('projects CRM history only for the customer or an admin', async () => {
+      const first = await customer('crm-first@example.com');
+      const second = await customer('crm-second@example.com');
+      const advisor = await customer('crm-advisor@example.com');
+      const admin = await customer('crm-admin@example.com');
+      const adminUser = await payload.update({ collection: 'users', id: admin.id, data: { role: 'admin' }, overrideAccess: true });
+      await payload.update({ collection: 'users', id: advisor.id, data: { role: 'sales-rep' }, overrideAccess: true });
+      await payload.update({
+        collection: 'users',
+        id: first.id,
+        data: { medusaCustomerId: 'cus_01CRMTESTNOTAPUBLICID001' },
+        overrideAccess: true,
+      });
+      const startsAt = new Date(Date.now() + 86_400_000).toISOString();
+      const endsAt = new Date(Date.parse(startsAt) + 30 * 60_000).toISOString();
+
+      async function activityFor(id: number) {
+        const conversation = await payload.create({
+          collection: 'conversations',
+          data: { subject: 'Private conversation', topic: 'sales', customer: id, staff: advisor.id, status: 'open' },
+          overrideAccess: true,
+        });
+        const quote = await payload.create({
+          collection: 'quotes',
+          data: {
+            title: 'Private quote title', note: 'Private quote note', customer: id,
+            staff: advisor.id, conversation: conversation.id, status: 'sent',
+            medusaDraftOrderId: 'order_crm_draft_' + id, currencyCode: 'usd', total: 25, expiresAt: endsAt,
+          },
+          overrideAccess: true,
+        });
+        const appointment = await payload.create({
+          collection: 'consultation-slots',
+          data: {
+            staff: advisor.id, customer: id, conversation: conversation.id, status: 'booked',
+            note: 'Private appointment note', startsAt, endsAt,
+          },
+          req: { user: { ...adminUser, collection: 'users' } },
+          overrideAccess: true,
+        });
+        return { quote, appointment };
+      }
+
+      const own = await activityFor(first.id);
+      await activityFor(second.id);
+
+      const path = `/payload-api/users/${first.id}/crm-summary`;
+      const ownResult = await call(path, { jar: first.jar });
+      assert.equal(ownResult.status, 200, await ownResult.clone().text());
+      assert.match(ownResult.headers.get('cache-control') ?? '', /\bno-store\b/);
+      const expected = {
+        customer: { id: first.id, name: 'Test Customer', commerceLinked: true },
+        quotes: { items: [{ id: own.quote.id, createdAt: own.quote.createdAt, status: 'sent', expiresAt: endsAt }], hasMore: false },
+        appointments: { items: [{ id: own.appointment.id, startsAt, endsAt, status: 'booked' }], hasMore: false },
+      };
+      assert.deepEqual(await ownResult.json(), expected);
+      const adminResult = await call(path, { jar: admin.jar });
+      assert.equal(adminResult.status, 200, await adminResult.clone().text());
+      assert.deepEqual(await adminResult.json(), expected);
+      assert.equal((await call(path, { jar: second.jar })).status, 404);
+      assert.equal((await call(path, { jar: advisor.jar })).status, 404);
+      assert.equal((await call(path)).status, 401);
+      assert.equal((await call('/payload-api/users/2147483648/crm-summary', { jar: admin.jar })).status, 404);
+    });
+
     it('puts the name and whether the email is verified in the session JWT, for Medusa', async () => {
       const { jar } = await customer('named-jwt@example.com');
       const { token } = (await (await call('/payload-api/auth/token', { jar })).json()) as { token: string };
