@@ -3,7 +3,6 @@ import { APIError } from 'payload';
 import { readRole } from '../access/roles.ts';
 import { journalFingerprint } from './fingerprint.ts';
 
-export { journalFingerprint } from './fingerprint.ts';
 
 const PRIVATE = { 'Cache-Control': 'private, no-store' } as const;
 export const privateJson = (body: unknown, status = 200) => Response.json(body, { status, headers: PRIVATE });
