@@ -9,6 +9,6 @@ The shared Shop screen selects this menu only for a Restaurant business profile.
 
 The storefront only sends location/handoff and variant/quantity/modifier IDs. Medusa remains authoritative for availability, access, final pricing, and stock reservation. The menu write responds with the standard Medusa cart projection.
 
-Local verification: strict TypeScript for the Commerce client, store and domain; 23 unit and SDK-backed recorded transport tests, including guest and account requests. The PostgreSQL HTTP fixture asserts the response's cart and modifier metadata on the canonical mutation. It must run in hosted CI on this head.
+Local verification: strict TypeScript for the Commerce client, store and domain; 23 unit and SDK-backed recorded transport tests, including guest and account requests. The PostgreSQL HTTP suite also exercises the unmocked Commerce SDK, Bag and Checkout stores end to end: two $19.73 items total $39.46, the selected kitchen reserves two, repeated placement events create one ticket, and the guest receipt progresses to ready and handed off. Acceptance and ready notifications use the in-process capture port. A second $19.73 system-provider order is captured and refunded once despite a repeated cancel request. The test uses disposable PostgreSQL 16.16; it never sends provider payments or messages.
 
 Not claimed: live payments, device or browser accessibility, switching an existing guest menu bag into an already-populated signed-in bag, new scheduled-prep flows, grocery substitution/weight, and POS/provider verification.

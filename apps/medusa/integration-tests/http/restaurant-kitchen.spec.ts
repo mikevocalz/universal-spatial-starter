@@ -11,6 +11,11 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 
+import { createBagStore, type BagStoreOptions } from "../../../../packages/commerce/storefront/bag-store.ts"
+import { createCheckoutStore } from "../../../../packages/commerce/storefront/checkout-store.ts"
+import { createCommerceClient } from "../../../../packages/commerce/storefront/client.ts"
+import { menuChoice, menuLineDetails, restaurantContext } from "../../../../packages/commerce/storefront/restaurant.ts"
+
 import { NOTIFICATION_TABLE, type OutboxConnection } from "../../src/modules/business-notifications/outbox"
 import { enqueueOrderEvent } from "../../src/modules/business-notifications/producers"
 
@@ -178,6 +183,69 @@ medusaIntegrationTestRunner({
         const up = (await api.get(`/store/restaurant/menu?location_id=${uptown}`, store)).data
         expect(up.items.every((i: { sold_out_variant_ids: string[] }) => i.sold_out_variant_ids.length === 0)).toBe(true)
         expect((await api.get("/store/restaurant/locations", store)).data.locations.map((l: { name: string }) => l.name)).toEqual(["Downtown", "Uptown"])
+      })
+
+      it("takes the same customer bag and checkout stores from menu choices to pickup and an exact cancelled-order refund", async () => {
+        const client = createCommerceClient({ baseUrl: rawApi.defaults.baseURL as string, publishableKey: seeded.publishableKeys.web })
+        const memory = new Map<string, string>()
+        const storage: BagStoreOptions["storage"] = {
+          getItem: (key) => memory.get(key) ?? null,
+          setItem: (key, value) => void memory.set(key, value),
+          removeItem: (key) => void memory.delete(key),
+        }
+        const bagStore = createBagStore({ client: async () => client, storage })
+        const checkoutStore = createCheckoutStore({ client: async () => client, bag: bagStore, storage })
+        const locations = await client.restaurant.locations()
+        expect(locations.map(({ name }) => name)).toEqual(["Downtown", "Uptown"])
+        const { menu, products } = await client.restaurant.menu(uptown)
+        expect(menu.currency_code).toBe("usd")
+        const product = products.find(({ variants }) => variants?.some(({ id }) => id === burger))!
+        expect(product.title).toBe("Smash burger")
+        expect(product.variants?.find(({ id }) => id === burger)?.calculated_price?.calculated_amount).toBe(12.99)
+        const row = menu.items.find(({ product_id }) => product_id === product.id)!
+        const pickup = restaurantContext(menu.location, "pickup", "")!
+
+        async function submit(quantity: number) {
+          const choice = menuChoice(row, [burger], burger, quantity, [mods.Double!, mods.Cheese!, mods.Bacon!])!
+          expect(await bagStore.getState().addMenuItem(pickup, choice)).toBe(true)
+          const { cartId, cart } = bagStore.getState()
+          expect(cartId).toBeTruthy()
+          expect(cart?.metadata?.restaurant).toEqual(pickup)
+          expect(cart?.items?.[0]).toMatchObject({ variant_id: burger, unit_price: 19.73, quantity })
+          expect(menuLineDetails(cart?.items?.[0]?.metadata)?.names).toEqual(["Double", "Cheese", "Bacon"])
+          expect(await checkoutStore.getState().submitAddress("restaurant-e2e@example.test", { ...address("10001"), province: "us-ny" })).toBe(true)
+          expect(await checkoutStore.getState().chooseShipping(seeded.shippingOptionId)).toBe(true)
+          expect(await checkoutStore.getState().startPayment(SYSTEM_PROVIDER_ID)).toBe(true)
+          expect(await checkoutStore.getState().place()).toBe(true)
+          expect(bagStore.getState().cartId).toBeNull()
+          const order = checkoutStore.getState().order!
+          expect(order.total).toBe(Number((19.73 * quantity).toFixed(2)))
+          return { cartId: cartId!, order, ticket: await ticketFor(order.id) }
+        }
+
+        const pickupOrder = await submit(2)
+        expect(await reservedAt(burgerInventory, seeded.stockLocationId)).toBe(2)
+        await Promise.all([1, 2].map(() => createKitchenTicketWorkflow(container).run({ input: { order_id: pickupOrder.order.id } })))
+        expect(await restaurant(container).listKitchenTickets({ order_id: pickupOrder.order.id })).toHaveLength(1)
+        expect((await client.cart.kitchenStatus(pickupOrder.cartId))?.status).toBe("received")
+        await walk(pickupOrder.ticket.id, ["accept", "start", "ready"])
+        expect((await client.cart.kitchenStatus(pickupOrder.cartId))?.status_text).toBe("Ready for pickup")
+        await walk(pickupOrder.ticket.id, ["handoff"])
+        expect(await client.cart.kitchenStatus(pickupOrder.cartId)).toMatchObject({ status: "handed_off", handed_off_at: expect.any(String) })
+        expect(sent.filter((event) => event.orderId === pickupOrder.order.id).map((event) => event.event)).toEqual(["order_accepted", "ready_for_pickup"])
+
+        checkoutStore.getState().reset()
+        const cancelled = await submit(1)
+        const payment = (await api.get(`/admin/orders/${cancelled.order.id}?fields=*payment_collections.payments`, admin)).data.order.payment_collections[0].payments[0]
+        await api.post(`/admin/payments/${payment.id}/capture`, {}, admin)
+        const version = await walk(cancelled.ticket.id, ["accept", "start"])
+        const cancel = { action: "cancel", expected_version: version, request_id: rid(), reason: "Kitchen unavailable" }
+        await move(cancelled.ticket.id, cancel)
+        await move(cancelled.ticket.id, cancel)
+        const after = (await api.get(`/admin/orders/${cancelled.order.id}?fields=status,*payment_collections.payments.refunds`, admin)).data.order
+        expect(after.status).toBe("canceled")
+        expect(after.payment_collections[0].payments[0].refunds.map((refund: { amount: number }) => refund.amount)).toEqual([19.73])
+        expect((await client.cart.kitchenStatus(cancelled.cartId))?.status).toBe("cancelled")
       })
 
       it("prices required and optional modifiers exactly and reserves the stock at the chosen kitchen", async () => {
