@@ -5,7 +5,10 @@ product queries. It returns ranked IDs through the Medusa store API. Medusa
 checks current publication, category visibility and sales-channel scope and
 supplies the live cards, regional prices and inventory. Inbox also checks the
 published Payload relationship using the existing session. An unavailable
-index produces a retry state. It never changes engines silently.
+index produces a retry state. It never changes engines silently. Web uses
+TanStack Query to join duplicate in-flight requests. Native uses a small
+in-flight map to keep the same behavior without adding the full query runtime
+to Hermes. Neither stores results or search terms after completion.
 
 ## Provision public search
 
