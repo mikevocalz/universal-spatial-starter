@@ -86,6 +86,8 @@ export type AppointmentCancellation = {
   version: number
 }
 
+export type AppointmentReschedule = AppointmentCancellation & { startAt: string }
+
 function cancellationView(body: JsonRecord, input: AppointmentCancellation) {
   const row = body.booking
   if (!object(row) || row.id !== input.bookingId) throw new SquareApiError(502, "BOOKING_MISMATCH")
@@ -95,22 +97,44 @@ function cancellationView(body: JsonRecord, input: AppointmentCancellation) {
   return { id: input.bookingId, location_id: input.locationId, version, status: required(str(row.status)) }
 }
 
+function appointmentStart(raw: unknown): number {
+  const at = typeof raw === "string" ? Date.parse(raw) : NaN
+  if (!Number.isFinite(at)) throw new SquareApiError(502, "INVALID_BOOKING_START")
+  return at
+}
+
+function rescheduleView(body: JsonRecord, input: AppointmentReschedule) {
+  const current = cancellationView(body, input)
+  const row = body.booking as JsonRecord
+  const startsAt = appointmentStart(row.start_at)
+  const appointmentSegments = segments(row.appointment_segments)
+  return { ...current, start_at: new Date(startsAt).toISOString(), appointment_segments: appointmentSegments }
+}
+
+function schedulesMatch(
+  a: ReturnType<typeof segments>, b: ReturnType<typeof segments>,
+): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+const isActiveAppointment = (status: string) => status === "ACCEPTED" || status === "PENDING"
+
 const isCancelled = (status: string) => status === "CANCELLED_BY_SELLER" || status === "CANCELLED_BY_CUSTOMER"
 
 /** Fixed Sandbox origin and endpoint allowlist; no raw proxy or browser tokens.
  * The caller must resolve the merchant and location from an authorized binding.
- * Availability is a readonly search. Cancellation is exposed only by the
- * default-off admin route and requires mapped location plus seller write scopes.
+ * Availability is read-only. The separate default-off admin write routes
+ * require a mapped location and seller-level authorization.
  */
 export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSource; fetch?: FetchLike }) {
   const doFetch: FetchLike = options.fetch ?? (async (url, init) => {
     const response = await fetch(url, init)
     return { ok: response.ok, status: response.status, json: () => response.json() }
   })
-  async function call(merchantId: string, scopes: readonly string[], path: string, body?: unknown): Promise<JsonRecord> {
+  async function call(merchantId: string, scopes: readonly string[], path: string, body?: unknown, method: "POST" | "PUT" = "POST"): Promise<JsonRecord> {
     const token = await options.getAccessToken(merchantId, scopes)
     const response = await doFetch(SQUARE_SANDBOX_BASE + path, {
-      method: body === undefined ? "GET" : "POST",
+      method: body === undefined ? "GET" : method,
       headers: { authorization: "Bearer " + token, "square-version": SQUARE_API_VERSION, "content-type": "application/json", accept: "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       redirect: "error", signal: AbortSignal.timeout(15_000),
@@ -119,6 +143,17 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
     const json = await response.json()
     if (!object(json) || (Array.isArray(json.errors) && json.errors.length)) throw new SquareApiError(502, "INVALID_RESPONSE")
     return json
+  }
+  async function searchAvailability(merchantId: string, input: AppointmentSearch) {
+    range(input.start, input.end)
+    const filter = {
+      location_id: input.locationId, start_at_range: { start_at: input.start, end_at: input.end },
+      segment_filters: [{ service_variation_id: input.serviceVariationId, ...(input.teamMemberIds?.length ? { team_member_id_filter: { any: input.teamMemberIds } } : {}) }],
+    }
+    const body = await call(merchantId, BUSINESS_SCOPES.appointments, "/v2/bookings/availability/search", { query: { filter } })
+    return { availabilities: scoped(items(body, "availabilities"), input.locationId, (row) => ({
+      start_at: required(str(row.start_at)), location_id: input.locationId, appointment_segments: segments(row.appointment_segments),
+    })) }
   }
   return {
     async bookingSettings(merchantId: string) {
@@ -168,6 +203,53 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
       }), input)
       if (!isCancelled(result.status) || result.version <= current.version) {
         throw new SquareApiError(502, "CANCELLATION_NOT_CONFIRMED")
+      }
+      return { appointment: result, changed: true }
+    },
+    async rescheduleAppointment(merchantId: string, input: AppointmentReschedule) {
+      const requested = Date.parse(input.startAt)
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(input.bookingId)
+        || !Number.isInteger(input.version) || input.version < 0 || input.version > 2_147_483_647
+        || !Number.isFinite(requested) || requested <= Date.now()) {
+        throw new SquareApiError(400, "INVALID_RESCHEDULE")
+      }
+      const startAt = new Date(requested).toISOString()
+      const path = "/v2/bookings/" + encodeURIComponent(input.bookingId)
+      const current = rescheduleView(await call(merchantId, BUSINESS_SCOPES.appointments, path), input)
+      if (!isActiveAppointment(current.status) || current.version < input.version) {
+        throw new SquareApiError(409, "BOOKING_STATE_CHANGED")
+      }
+      // A lost success reply can be retried without moving the booking again.
+      if (current.start_at === startAt) return { appointment: current, changed: false }
+      if (current.version !== input.version || Date.parse(current.start_at) <= Date.now()) {
+        throw new SquareApiError(409, "BOOKING_STATE_CHANGED")
+      }
+      const [segment] = current.appointment_segments
+      // Keep the pilot narrow: no changes to location, staff, service, customer,
+      // or multi-segment assignments. Booking version + provider remains authoritative.
+      if (current.appointment_segments.length !== 1 || !segment || segment.service_variation_version === null
+        || segment.service_variation_version < 0 || segment.duration_minutes === null
+        || segment.duration_minutes <= 0 || segment.duration_minutes > 1_440) {
+        throw new SquareApiError(409, "UNSUPPORTED_APPOINTMENT")
+      }
+      const available = await searchAvailability(merchantId, {
+        locationId: input.locationId, start: startAt,
+        end: new Date(requested + segment.duration_minutes * 60_000).toISOString(),
+        serviceVariationId: segment.service_variation_id, teamMemberIds: [segment.team_member_id],
+      })
+      if (!available.availabilities.some((slot) =>
+        Date.parse(slot.start_at) === requested && schedulesMatch(slot.appointment_segments, current.appointment_segments))) {
+        throw new SquareApiError(409, "APPOINTMENT_TIME_UNAVAILABLE")
+      }
+      const key = createHash("sha256").update(JSON.stringify([
+        "starter:reschedule-square-appointment:v1", merchantId, input.locationId, input.bookingId, input.version, startAt,
+      ])).digest("hex")
+      const result = rescheduleView(await call(merchantId, BUSINESS_SCOPES.appointmentWrites, path, {
+        idempotency_key: key, booking: { version: input.version, start_at: startAt },
+      }, "PUT"), input)
+      if (!isActiveAppointment(result.status) || result.version <= current.version || result.start_at !== startAt
+        || !schedulesMatch(result.appointment_segments, current.appointment_segments)) {
+        throw new SquareApiError(502, "RESCHEDULE_NOT_CONFIRMED")
       }
       return { appointment: result, changed: true }
     },
@@ -246,16 +328,6 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
         id: required(str(row.id)), name: str(row.name), status: str(row.status), version: num(row.version),
       })) }
     },
-    async availability(merchantId: string, input: AppointmentSearch) {
-      range(input.start, input.end)
-      const filter = {
-        location_id: input.locationId, start_at_range: { start_at: input.start, end_at: input.end },
-        segment_filters: [{ service_variation_id: input.serviceVariationId, ...(input.teamMemberIds?.length ? { team_member_id_filter: { any: input.teamMemberIds } } : {}) }],
-      }
-      const body = await call(merchantId, BUSINESS_SCOPES.appointments, "/v2/bookings/availability/search", { query: { filter } })
-      return { availabilities: scoped(items(body, "availabilities"), input.locationId, (row) => ({
-        start_at: required(str(row.start_at)), location_id: input.locationId, appointment_segments: segments(row.appointment_segments),
-      })) }
-    },
+    availability: searchAvailability,
   }
 }
