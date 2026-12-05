@@ -48,6 +48,8 @@ const reading = 'font-sans text-text';
  * price for the chosen variant.
  */
 function ProductBody({ detail }: { detail: ProductDetail }) {
+  const product = detail.content;
+  const [lead, ...rest] = product.gallery;
   const buy = useInstanceStore<BuyState>(() => ({ chosen: defaultChoice(detail), added: false }));
   const chosen = useStore(buy, (state) => state.chosen);
   const selectedSwatch = detail.options.flatMap((option) =>
@@ -56,21 +58,6 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
   // Clear an old cart error once per product, not when the same BuyBox moves
   // between inline content and the optional spatial panel.
   useEffect(() => { bagStore.getState().clearError(); }, []);
-  if (Platform.OS === 'web') return (
-    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
-      <WebProductBody detail={detail} store={buy} swatch={selectedSwatch} />
-    </StorefrontPage>
-  );
-  return <NativeProductBody detail={detail} buy={buy} selectedSwatch={selectedSwatch} />;
-}
-
-function NativeProductBody({ detail, buy, selectedSwatch }: {
-  detail: ProductDetail;
-  buy: ReturnType<typeof useInstanceStore<BuyState>>;
-  selectedSwatch?: { label: string; swatch: ImageRef | null };
-}) {
-  const product = detail.content;
-  const [lead, ...rest] = product.gallery;
   const { canOpen, activePanelId, show, update, close } = use(SpatialWorkspaceContext);
   const panelId = useId();
   const panelOpen = activePanelId === panelId;
@@ -87,6 +74,11 @@ function NativeProductBody({ detail, buy, selectedSwatch }: {
   }), [panelId, detail, buy]);
   useEffect(() => { update(panel); }, [update, panel]);
   useEffect(() => () => close(panelId), [close, panelId]);
+  if (Platform.OS === 'web') return (
+    <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
+      <WebProductBody detail={detail} store={buy} swatch={selectedSwatch} />
+    </StorefrontPage>
+  );
   return (
     <StorefrontPage className="flex-1 bg-bg" contentInsetAdjustmentBehavior="automatic">
     <Main>
