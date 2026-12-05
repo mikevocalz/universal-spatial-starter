@@ -724,7 +724,7 @@ patchedDependencies:
   '@medusajs/js-sdk@2.23.1': 6dbed4fe61a2741642a3993876e436e967964430abb074fedfc75786058684d0
   '@rive-app/react-native@0.5.20-nitro-v1.0': 3d7cc4b5f72ea675388f7b9218a32a97dffe66c9aabdf1c976173a2cf1ce36f3
   '@sentry/react-native@8.28.1': a8db79243e818163b4f75d778b01c6198a09c089cf0cd3603c39b0c5f269e615
-  '@stripe/stripe-react-native@0.81.0': eed6198a30864273681a803ee2ce68ec1a7740efb40d07d0474d0597caa8f383
+  '@stripe/stripe-react-native@0.81.0': e989f3cbeebf9ead70d1c98185a5daea2c244119f767d7d1536d39406941b3eb
   better-call@1.4.6: 2150ebf44ee176b14ab041ceb022404f73bbedf6ee8960d86f8e845266102ee6
   expo-application@58.1.2: 97afdb98413b749cfd002c95070b928389fb409856cbb619f78b41b617e13bbd
   expo-modules-autolinking@58.1.0: 1f99c5b8c1bd3c31b087cd6aec8ab356370da9f57411e5a9be01820c0f281c4d
@@ -1042,7 +1042,7 @@ importers:
         version: 8.28.1(patch_hash=a8db79243e818163b4f75d778b01c6198a09c089cf0cd3603c39b0c5f269e615)(a8789d85ce3d0b9dbfcdb0fd9ca285ae)
       '@stripe/stripe-react-native':
         specifier: 'catalog:'
-        version: 0.81.0(patch_hash=eed6198a30864273681a803ee2ce68ec1a7740efb40d07d0474d0597caa8f383)(9481078b3fa27b540ae860cf5330b859)
+        version: 0.81.0(patch_hash=e989f3cbeebf9ead70d1c98185a5daea2c244119f767d7d1536d39406941b3eb)(9481078b3fa27b540ae860cf5330b859)
       expo:
         specifier: 'catalog:'
         version: 58.1.1(patch_hash=d683147caddce482e18640035750ad9caf9d5e984739b791592aad674919ccaa)(837628a3f4c4f2835c67a932513ee0a3)
@@ -1553,7 +1553,7 @@ importers:
         version: 10.4.0
       '@stripe/stripe-react-native':
         specifier: 'catalog:'
-        version: 0.81.0(patch_hash=eed6198a30864273681a803ee2ce68ec1a7740efb40d07d0474d0597caa8f383)(9481078b3fa27b540ae860cf5330b859)
+        version: 0.81.0(patch_hash=e989f3cbeebf9ead70d1c98185a5daea2c244119f767d7d1536d39406941b3eb)(9481078b3fa27b540ae860cf5330b859)
       expo:
         specifier: 'catalog:'
         version: 58.1.1(patch_hash=d683147caddce482e18640035750ad9caf9d5e984739b791592aad674919ccaa)(837628a3f4c4f2835c67a932513ee0a3)
@@ -1855,7 +1855,7 @@ importers:
         version: 2.23.1(express@5.3.0(supports-color@8.1.1))(redis@6.4.0(@opentelemetry/api@1.10.0))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
       '@stripe/stripe-react-native':
         specifier: 'catalog:'
-        version: 0.81.0(patch_hash=eed6198a30864273681a803ee2ce68ec1a7740efb40d07d0474d0597caa8f383)(9481078b3fa27b540ae860cf5330b859)
+        version: 0.81.0(patch_hash=e989f3cbeebf9ead70d1c98185a5daea2c244119f767d7d1536d39406941b3eb)(9481078b3fa27b540ae860cf5330b859)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -22834,7 +22834,7 @@ snapshots:
 
   '@stripe/stripe-js@10.4.0': {}
 
-  '@stripe/stripe-react-native@0.81.0(patch_hash=eed6198a30864273681a803ee2ce68ec1a7740efb40d07d0474d0597caa8f383)(9481078b3fa27b540ae860cf5330b859)':
+  '@stripe/stripe-react-native@0.81.0(patch_hash=e989f3cbeebf9ead70d1c98185a5daea2c244119f767d7d1536d39406941b3eb)(9481078b3fa27b540ae860cf5330b859)':
     dependencies:
       react: 19.3.1
       react-native: 0.88.1(patch_hash=46453dec722b83a547bc8be4ee99145e579d15c0820603669a3b689736439a31)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
