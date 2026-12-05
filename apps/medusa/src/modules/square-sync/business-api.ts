@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { SQUARE_API_VERSION, SQUARE_SANDBOX_BASE, SquareApiError, type FetchLike, type SquareTokenSource } from "./api"
 
 export const BUSINESS_SCOPES = {
@@ -79,9 +80,27 @@ export type AppointmentSearch = {
   teamMemberIds?: string[]
 }
 
+export type AppointmentCancellation = {
+  locationId: string
+  bookingId: string
+  version: number
+}
+
+function cancellationView(body: JsonRecord, input: AppointmentCancellation) {
+  const row = body.booking
+  if (!object(row) || row.id !== input.bookingId) throw new SquareApiError(502, "BOOKING_MISMATCH")
+  if (row.location_id !== input.locationId) throw new SquareApiError(404, "BOOKING_NOT_FOUND")
+  const version = num(row.version)
+  if (version === null || version < 0 || version > 2_147_483_647) throw new SquareApiError(502, "INVALID_BOOKING_VERSION")
+  return { id: input.bookingId, location_id: input.locationId, version, status: required(str(row.status)) }
+}
+
+const isCancelled = (status: string) => status === "CANCELLED_BY_SELLER" || status === "CANCELLED_BY_CUSTOMER"
+
 /** Fixed Sandbox origin and endpoint allowlist; no raw proxy or browser tokens.
  * The caller must resolve the merchant and location from an authorized binding.
- * Read-only: POST availability is a search, not a booking mutation.
+ * Availability is a readonly search. Cancellation is exposed only by the
+ * default-off admin route and requires mapped location plus seller write scopes.
  */
 export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSource; fetch?: FetchLike }) {
   const doFetch: FetchLike = options.fetch ?? (async (url, init) => {
@@ -126,6 +145,31 @@ export function createSquareBusinessApi(options: { getAccessToken: SquareTokenSo
         id: required(str(row.id)), version: num(row.version), start_at: required(str(row.start_at)), status: str(row.status),
         location_id: locationId, appointment_segments: segments(row.appointment_segments),
       })) }
+    },
+    async cancelAppointment(merchantId: string, input: AppointmentCancellation) {
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(input.bookingId)
+        || !Number.isInteger(input.version) || input.version < 0 || input.version > 2_147_483_647) {
+        throw new SquareApiError(400, "INVALID_CANCELLATION")
+      }
+      const path = "/v2/bookings/" + encodeURIComponent(input.bookingId)
+      // Verify the provider-returned ID and location before performing any write.
+      // A caller who retries after a lost reply can safely read the cancelled state.
+      const current = cancellationView(await call(merchantId, BUSINESS_SCOPES.appointments, path), input)
+      if (isCancelled(current.status)) return { appointment: current, changed: false }
+      if (current.version !== input.version || !["ACCEPTED", "PENDING"].includes(current.status)) {
+        throw new SquareApiError(409, "BOOKING_STATE_CHANGED")
+      }
+      const key = createHash("sha256").update(JSON.stringify([
+        "starter:cancel-square-appointment:v1", merchantId, input.locationId, input.bookingId, input.version,
+      ])).digest("hex")
+      const result = cancellationView(await call(merchantId, BUSINESS_SCOPES.appointmentWrites, path + "/cancel", {
+        booking_version: input.version,
+        idempotency_key: key,
+      }), input)
+      if (!isCancelled(result.status) || result.version <= current.version) {
+        throw new SquareApiError(502, "CANCELLATION_NOT_CONFIRMED")
+      }
+      return { appointment: result, changed: true }
     },
     async bookableServices(merchantId: string, locationId: string, cursor?: string) {
       const body = await call(merchantId, BUSINESS_SCOPES.catalog, "/v2/catalog/search-catalog-items", {
