@@ -57,7 +57,7 @@ if (apply) {
     const obj=current.object;
     if (obj?.id !== id) throw Error('Square object mismatch.');
     const name = 'ATELIER ' + entry.sku + ' ' + entry.sha256.slice(0,12);
-    const request = { idempotency_key:sha(merchant+'|'+id+'|'+entry.sha256), object_id:id, is_primary:false, image:{type:'IMAGE',id:'#variant-media',image_data:{name,caption:entry.title+' — '+label(entry.material)+' (generated demo preview)'}} };
+    const request = { idempotency_key:sha(merchant+'|'+id+'|'+entry.sha256), object_id:id, is_primary:false, image:{type:'IMAGE',id:'#variant-media',image_data:{name,caption:entry.title+' — '+label(entry.material)+(entry.review === 'source-preview' ? ' (original catalog preview)' : ' (generated demo preview)')}} };
     // Do not replace existing images. Stable request identity covers retries.
     const form=new FormData();
     form.set('request',new Blob([JSON.stringify(request)],{type:'application/json'}));

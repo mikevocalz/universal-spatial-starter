@@ -2,7 +2,7 @@
   "version": 1,
   "totalFurniture": 119,
   "generatedFurniture": 10,
-  "missingFurniture": 109,
+  "missingFurniture": 99,
   "generatedSamples": 10,
   "source": "packages/assets/seed/products.json",
   "rows": [
@@ -46,7 +46,7 @@
       "material": "cognac-leather",
       "sku": "form-lounge-chair-cognac-leather",
       "sourcePhoto": "packages/assets/seed/media/products/form-lounge-chair-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "form-lounge-chair",
@@ -67,7 +67,7 @@
       "material": "ivory-boucle",
       "sku": "solace-swivel-chair-ivory-boucle",
       "sourcePhoto": "packages/assets/seed/media/products/solace-swivel-chair-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "solace-swivel-chair",
@@ -95,7 +95,7 @@
       "material": "travertine",
       "sku": "terra-dining-table-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/terra-dining-table-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "terra-dining-table",
@@ -116,7 +116,7 @@
       "material": "cognac-leather",
       "sku": "drift-daybed-cognac-leather",
       "sourcePhoto": "packages/assets/seed/media/products/drift-daybed-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "drift-daybed",
@@ -137,7 +137,7 @@
       "material": "travertine",
       "sku": "halo-floor-lamp-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/halo-floor-lamp-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "mesa-coffee-table",
@@ -165,7 +165,7 @@
       "material": "travertine",
       "sku": "quarry-side-table-travertine",
       "sourcePhoto": "packages/assets/seed/media/products/quarry-side-table-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "quarry-side-table",
@@ -179,7 +179,7 @@
       "material": "oatmeal-linen",
       "sku": "dune-sofa-oatmeal-linen",
       "sourcePhoto": "packages/assets/seed/media/products/dune-sofa-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "dune-sofa",
@@ -207,7 +207,7 @@
       "material": "sage-wool",
       "sku": "cove-loveseat-sage-wool",
       "sourcePhoto": "packages/assets/seed/media/products/cove-loveseat-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "cove-loveseat",
@@ -228,7 +228,7 @@
       "material": "charcoal-felt",
       "sku": "harbor-sectional-charcoal-felt",
       "sourcePhoto": "packages/assets/seed/media/products/harbor-sectional-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "harbor-sectional",
@@ -270,7 +270,7 @@
       "material": "terracotta-velvet",
       "sku": "loom-ottoman-terracotta-velvet",
       "sourcePhoto": "packages/assets/seed/media/products/loom-ottoman-packshot.jpg",
-      "state": "missing"
+      "state": "source-preview"
     },
     {
       "handle": "loom-ottoman",
@@ -839,5 +839,6 @@
       "sourcePhoto": "packages/assets/seed/media/products/basalt-fire-table-packshot.jpg",
       "state": "missing"
     }
-  ]
+  ],
+  "sourceFurniture": 10
 }

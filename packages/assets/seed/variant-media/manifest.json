@@ -221,6 +221,126 @@
       "width": 1254,
       "height": 1254,
       "review": "generated-preview"
+    },
+    {
+      "kind": "product",
+      "handle": "form-lounge-chair",
+      "material": "cognac-leather",
+      "sku": "form-lounge-chair-cognac-leather",
+      "file": "products/form-lounge-chair/cognac-leather.jpg",
+      "sha256": "e2d6d1156dc7faedeb5bb45327103025ceeb1ae7a531ddb84989e702562099e5",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/form-lounge-chair-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "solace-swivel-chair",
+      "material": "ivory-boucle",
+      "sku": "solace-swivel-chair-ivory-boucle",
+      "file": "products/solace-swivel-chair/ivory-boucle.jpg",
+      "sha256": "1d890d9ddd3493356ab4e7e4d4eab14c33bd090bb3aac3ec43c41923bc6a0ea7",
+      "width": 928,
+      "height": 1152,
+      "review": "source-preview",
+      "sourceFile": "media/products/solace-swivel-chair-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "terra-dining-table",
+      "material": "travertine",
+      "sku": "terra-dining-table-travertine",
+      "file": "products/terra-dining-table/travertine.jpg",
+      "sha256": "fa99789ed1ede6ba1afb32f4383d10569b7833b882300b6275e99a0b859002a1",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/terra-dining-table-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "drift-daybed",
+      "material": "cognac-leather",
+      "sku": "drift-daybed-cognac-leather",
+      "file": "products/drift-daybed/cognac-leather.jpg",
+      "sha256": "6e8f44fbd35f81880936f2998117758a85e4ca8e8c89cde7beac9335e9ffc0be",
+      "width": 928,
+      "height": 1152,
+      "review": "source-preview",
+      "sourceFile": "media/products/drift-daybed-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "halo-floor-lamp",
+      "material": "travertine",
+      "sku": "halo-floor-lamp-travertine",
+      "file": "products/halo-floor-lamp/travertine.jpg",
+      "sha256": "246fda849f3f036dfd29f226bf70fb1d422ac90c03bf9997fa48f91affaa4902",
+      "width": 928,
+      "height": 1152,
+      "review": "source-preview",
+      "sourceFile": "media/products/halo-floor-lamp-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "quarry-side-table",
+      "material": "travertine",
+      "sku": "quarry-side-table-travertine",
+      "file": "products/quarry-side-table/travertine.jpg",
+      "sha256": "665472ebc12aec66991c8d93f1385515f04be6e4f99d294c7243631a4bfe0061",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/quarry-side-table-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "dune-sofa",
+      "material": "oatmeal-linen",
+      "sku": "dune-sofa-oatmeal-linen",
+      "file": "products/dune-sofa/oatmeal-linen.jpg",
+      "sha256": "27bbe688d7de2271acbdff25af5b3b7ea29643ef1cdf444f2cdb3f9ea1a73cee",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/dune-sofa-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "cove-loveseat",
+      "material": "sage-wool",
+      "sku": "cove-loveseat-sage-wool",
+      "file": "products/cove-loveseat/sage-wool.jpg",
+      "sha256": "3db62b08fee27d49e3b5468f573937db9f934cc2bc2718430cbceb4f79162f2a",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/cove-loveseat-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "harbor-sectional",
+      "material": "charcoal-felt",
+      "sku": "harbor-sectional-charcoal-felt",
+      "file": "products/harbor-sectional/charcoal-felt.jpg",
+      "sha256": "b10f3d96ac30c5d1c3c7e75763371d45f7590b68b7d4ed19822067ff8d9b6127",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/harbor-sectional-packshot.jpg"
+    },
+    {
+      "kind": "product",
+      "handle": "loom-ottoman",
+      "material": "terracotta-velvet",
+      "sku": "loom-ottoman-terracotta-velvet",
+      "file": "products/loom-ottoman/terracotta-velvet.jpg",
+      "sha256": "8b758e5f1a624682510631938aea50a30673ab70c523a59b4526ff83dc8714f7",
+      "width": 1024,
+      "height": 1280,
+      "review": "source-preview",
+      "sourceFile": "media/products/loom-ottoman-packshot.jpg"
     }
   ]
 }

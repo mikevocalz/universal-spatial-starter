@@ -28,3 +28,11 @@ test('committed demo preview assets match their SHA-256 manifest', () => {
   assert.ok(pack.assets.length >= 20);
   assert.equal(pack.assets.filter(asset => asset.kind === 'swatch').length, 10);
 });
+
+test('only the documented default material can reuse its own original catalog packshot', () => {
+  const source = {kind:'product',handle:'form-lounge-chair',material:'cognac-leather',sku:'form-lounge-chair-cognac-leather',file:'products/form-lounge-chair/cognac-leather.jpg',sha256:'a'.repeat(64),width:1024,height:1280,review:'source-preview',sourceFile:'media/products/form-lounge-chair-packshot.jpg'};
+  assert.equal(validateManifest(doc([source]),expected)[0].review,'source-preview');
+  assert.throws(()=>validateManifest(doc([{...source,sourceFile:'media/products/arc-sofa-packshot.jpg'}]),expected));
+  assert.throws(()=>validateManifest(doc([{...source,sku:'form-lounge-chair-espresso-leather',material:'espresso-leather',file:'products/form-lounge-chair/espresso-leather.jpg'}]),expected));
+  assert.throws(()=>validateManifest(doc([{...source,review:'generated-preview'}]),expected));
+});

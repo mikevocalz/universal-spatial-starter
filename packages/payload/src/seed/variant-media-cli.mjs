@@ -39,7 +39,7 @@ try {
     const filename='atelier-'+entry.sku+'-'+entry.sha256.slice(0,16)+'.jpg';
     const found=await payload.find({collection:'media',where:{filename:{equals:filename}},limit:2,depth:0,overrideAccess:true});
     if(found.docs.length>1) throw Error('Duplicate media record: '+entry.sku);
-    const doc=found.docs[0]??await payload.create({collection:'media',data:{alt:entry.title+' — '+label(entry.material)+' (generated demo preview)'},file:{data:entry.bytes,name:filename,size:entry.bytes.length,mimetype:'image/jpeg'},overrideAccess:true});
+    const doc=found.docs[0]??await payload.create({collection:'media',data:{alt:entry.title+' — '+label(entry.material)+(entry.review === 'source-preview' ? ' (original catalog preview)' : ' (generated demo preview)')},file:{data:entry.bytes,name:filename,size:entry.bytes.length,mimetype:'image/jpeg'},overrideAccess:true});
     const media=await payload.findByID({collection:'media',id:doc.id,depth:0,overrideAccess:true});
     const url=new URL(media.bunnyUrl??media.url);
     if(url.origin!==cdn.origin || url.protocol!=='https:') throw Error('Bunny URL not verified: '+entry.sku);
