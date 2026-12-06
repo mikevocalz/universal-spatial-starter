@@ -95,7 +95,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
                   </View>
                 ) : null}
               </View>
-              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label, gallery.matchedMaterial)}</Text> : null}
+              {selectedSwatch ? <Text className="font-sans text-sm text-text-muted">{productCopy.swatchNote(selectedSwatch.label, gallery.finishPhotoCount > 0)}</Text> : null}
             </View>
           ) : <P className="my-0 text-text-muted">{productCopy.galleryUnavailable}</P>}
           {product.model ? (
@@ -208,7 +208,7 @@ function WebProductBody({ detail, store, swatch }: {
               ))}
             </View>
           ) : null}
-          {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label, gallery.matchedMaterial)}</P> : null}
+          {swatch ? <P aria-live="polite" className="my-0 font-sans text-sm text-text-muted">{productCopy.swatchNote(swatch.label, index < gallery.finishPhotoCount)}</P> : null}
           <Lightbox images={sized} initialIndex={index} open={enlarged} onClose={() => view.setState({ enlarged: false })} />
         </Section>
         <Section aria-label={productCopy.purchaseLabel} className="min-w-0 gap-7 border-t border-border pt-5 lg:col-start-2 lg:row-start-2">
