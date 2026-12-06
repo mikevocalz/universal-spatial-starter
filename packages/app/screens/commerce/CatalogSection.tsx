@@ -33,7 +33,7 @@ export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'
 export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string }) {
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
-  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
+  const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
   const spacious = useStore(store, s => s.spacious);
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
@@ -76,7 +76,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
           return { page: { products: [...entries.values()], nextOffset, mode, total, status: 'ready' } };
         });
       },
-      () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: previous.status === 'ready' ? previous : { ...previous, status: 'error' } })); },
+      () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
     );
     return () => { current = false; };
   }, [request, store]);
@@ -197,7 +197,14 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
       {page.status === 'error' || (page.status === 'ready' && (page.products.length === 0 || (page.nextOffset !== null && (!discovery || filtered)))) ? (
         <Suspense fallback={null}>
           <CatalogFeedback status={page.status} hasProducts={page.products.length > 0} filtered={filtered} nextOffset={page.nextOffset}
-            onClear={() => { store.setState({ draft: '' }); apply({ query: '', categoryId: '', order: browseOrder }); }}
+            onClear={() => {
+              if (resultsQuery !== undefined && Platform.OS === 'web') {
+                window.location.assign('/search');
+                return;
+              }
+              store.setState({ draft: '' });
+              apply({ query: '', categoryId: '', order: browseOrder });
+            }}
             onRetry={() => fetchPage(request.offset)} onMore={fetchPage} />
         </Suspense>
       ) : null}
