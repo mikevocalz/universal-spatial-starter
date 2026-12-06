@@ -30,7 +30,7 @@ const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loadi
 
 export type CatalogInitial = Pick<PageState, 'products' | 'nextOffset' | 'total'> & Pick<CatalogState, 'categories'>;
 
-export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string }) {
+export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initial, resultsQuery, onResultsQueryChange }: { title?: string; defaultOrder?: CatalogOrder | 'relevance'; initial?: CatalogInitial | undefined; resultsQuery?: string; onResultsQueryChange?: (query: string) => void }) {
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
   const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, nextOffset: null, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
@@ -90,24 +90,26 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
   const search = () => {
     const query = draft.trim();
     if (query.length === 1) return;
-    if (resultsQuery !== undefined && query !== filters.query && Platform.OS === 'web') {
-      window.location.assign(query ? '/search?q=' + encodeURIComponent(query) : '/search');
-      return;
+    if (query !== filters.query || page.status === 'error') {
+      onResultsQueryChange?.(query);
+      apply({ query, order: query ? 'relevance' : browseOrder });
     }
-    if (query !== filters.query || page.status === 'error') apply({ query, ...(query && !filters.query ? { order: 'relevance' } : {}) });
   };
   const sortOptions: { id: CatalogSearchOrder; title: string }[] = filters.query ? [{ id: 'relevance', title: catalogCopy.sortRelevance }, ...SORTS] : SORTS;
   // Search-as-you-type uses the same URL-safe input, filter controls and result
   // cards on web and native. A submit clears the timer by updating the query.
   useEffect(() => {
     const query = draft.trim();
-    if (resultsQuery !== undefined || query.length === 1 || query === filters.query) return;
+    if (query.length === 1 || query === filters.query) return;
     const timer = setTimeout(() => {
       const next = store.getState().request.filters;
-      if (next.query !== query) store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query, ...(query && !next.query ? { order: 'relevance' } : {}) }, offset: 0 } });
+      if (next.query !== query) {
+        onResultsQueryChange?.(query);
+        store.setState({ page: INITIAL_PAGE, request: { filters: { ...next, query, order: query ? 'relevance' : browseOrder }, offset: 0 } });
+      }
     }, 360);
     return () => clearTimeout(timer);
-  }, [draft, filters.query, resultsQuery, store]);
+  }, [draft, filters.query, browseOrder, onResultsQueryChange, store]);
 
   const field = <SearchBar
     aria-label={catalogCopy.searchLabel}
@@ -116,14 +118,17 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
     maxLength={120}
     onChangeText={next => {
       store.setState({ draft: next.slice(0, 120) });
-      if (resultsQuery === undefined && next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });
+      if (!next.trim() && filters.query) {
+        onResultsQueryChange?.('');
+        apply({ query: '', order: browseOrder });
+      }
     }}
     onSubmit={search}
   />;
   const clearFilters = () => {
-    const query = resultsQuery ?? '';
-    store.setState({ draft: query });
-    apply({ query, categoryId: '', order: query ? 'relevance' : browseOrder });
+    onResultsQueryChange?.('');
+    store.setState({ draft: '' });
+    apply({ query: '', categoryId: '', order: browseOrder });
   };
   return (
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
@@ -152,11 +157,11 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
       ) : (
         <>
           <View role="group" aria-label="Catalog tools" className="atelier-catalog-tools w-full min-w-0 flex-row items-center gap-1 border-y border-border py-2 md:gap-3">
-            <View className="atelier-catalog-field min-w-0 flex-1 md:max-w-sm">{field}</View>
+            <View className={`atelier-catalog-field min-w-0 flex-1 md:max-w-sm ${draft ? 'has-query' : ''}`}>{field}</View>
             <Pressable role="button" aria-label={filters.categoryId ? 'Filters, one active' : 'Filters'} aria-expanded={filtersOpen} onPress={() => store.setState({ filtersOpen: true })} className="h-11 min-w-11 shrink-0 flex-row items-center justify-center gap-2 rounded-control bg-cta md:px-4">
               <Settings2 size={18} className="text-on-cta" aria-hidden /><Text className="hidden font-sans font-semibold text-on-cta md:flex">Filters{filters.categoryId ? ' (1)' : ''}</Text>
             </Pressable>
-            <Pressable role="button" aria-label="Clear filters" disabled={!filtered} onPress={clearFilters} className={`atelier-catalog-reset ${filtered ? 'is-active' : ''} h-11 items-center justify-center`}>
+            <Pressable role="button" aria-label="Clear filters" disabled={!filtered} onPress={clearFilters} className={`atelier-catalog-reset ${filters.categoryId ? 'is-active' : ''} h-11 items-center justify-center`}>
               <View className="atelier-reset-glyph md:hidden"><X size={16} aria-hidden className="text-text"/></View>
               <Text className={`atelier-reset-label ${filtered ? 'text-text underline' : 'text-text-muted'}`}>Clear filters</Text>
             </Pressable>
@@ -197,14 +202,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
       {page.status === 'error' || (page.status === 'ready' && (page.products.length === 0 || (page.nextOffset !== null && (!discovery || filtered)))) ? (
         <Suspense fallback={null}>
           <CatalogFeedback status={page.status} hasProducts={page.products.length > 0} filtered={filtered} nextOffset={page.nextOffset}
-            onClear={() => {
-              if (resultsQuery !== undefined && Platform.OS === 'web') {
-                window.location.assign('/search');
-                return;
-              }
-              store.setState({ draft: '' });
-              apply({ query: '', categoryId: '', order: browseOrder });
-            }}
+            onClear={clearFilters}
             onRetry={() => fetchPage(request.offset)} onMore={fetchPage} />
         </Suspense>
       ) : null}

@@ -88,7 +88,14 @@
   }
 }
 
-.atelier-masthead .atelier-masthead-row { transition: min-height 180ms ease-out; }
+/* The header occupies a fixed slot. A height transition would reflow its contents on every frame. */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atelier-editorial-image { animation: atelier-editorial-settle 300ms ease-out; }
+}
+@keyframes atelier-editorial-settle {
+  from { transform: scale(1.015); }
+  to { transform: scale(1); }
+}
 html { scroll-padding-top: 4rem; }
 @media (prefers-reduced-motion: reduce) {
   .atelier-masthead .atelier-masthead-row { transition: none; }
@@ -100,10 +107,13 @@ html { scroll-padding-top: 4rem; }
   @media (max-width: 767px) {
     .atelier-catalog-tools .atelier-density-choice.is-selected,
     .atelier-catalog-tools .atelier-catalog-reset:not(.is-active),
-    .atelier-catalog-tools .atelier-reset-label,
-    .atelier-catalog-field [aria-label="Clear search"] { display: none !important; }
+    .atelier-catalog-tools .atelier-reset-label { display: none !important; }
     .atelier-catalog-tools .atelier-catalog-reset.is-active { width: 36px; flex-shrink: 0; }
     .atelier-catalog-field input { min-width: 0; padding-left: 2.25rem !important; padding-right: .25rem !important; }
+    .atelier-catalog-field.has-query [aria-hidden="true"] { pointer-events: none; }
+    .atelier-catalog-field.has-query [role="search"] > [aria-hidden="true"] { display: none !important; }
+    .atelier-catalog-field.has-query input { padding-left: .45rem !important; padding-right: 2.25rem !important; }
+    .atelier-catalog-field [aria-label="Clear search"] { width: 2.25rem !important; }
   }
   @media (min-width: 768px) {
     .atelier-catalog-tools .atelier-reset-glyph { display: none !important; }

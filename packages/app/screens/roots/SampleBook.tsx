@@ -187,8 +187,16 @@ function useCentredRow(onRow: (id: MaterialId) => void) {
       const id = entries.find((e) => e.isIntersecting)?.target.getAttribute('data-row');
       if (isMaterialId(id)) onRow(id);
     }, { rootMargin: '-45% 0px -45% 0px' });
-    node.querySelectorAll('[data-row]').forEach((row) => observer.observe(row));
-    return () => observer.disconnect();
+    // Compact rows already contain their photographs. Updating the hidden
+    // sticky plate on every crossing makes touch scrolling rebuild the rows.
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const sync = () => {
+      observer.disconnect();
+      if (desktop.matches) node.querySelectorAll('[data-row]').forEach(row => observer.observe(row));
+    };
+    sync();
+    desktop.addEventListener('change', sync);
+    return () => { desktop.removeEventListener('change', sync); observer.disconnect(); };
   }, [onRow]);
   return list;
 }

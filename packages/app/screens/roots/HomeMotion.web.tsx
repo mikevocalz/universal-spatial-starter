@@ -74,7 +74,15 @@ export function HomeBentoMotion({ children }: { children: ReactNode }) {
       }
       observer.disconnect();
       completed.current = true;
-      stop = whenLoaded(({ playBentoReveal }) => playBentoReveal(tiles));
+      if (window.matchMedia('(pointer: coarse)').matches) {
+        const animations = tiles.map(tile => tile.animate(
+          [{ transform: 'translateY(6px)' }, { transform: 'translateY(0)' }],
+          { duration: 180, easing: 'ease-out' },
+        ));
+        stop = () => animations.forEach(animation => animation.cancel());
+      } else {
+        stop = whenLoaded(({ playBentoReveal }) => playBentoReveal(tiles));
+      }
     });
     observer.observe(node);
     node.addEventListener('focusin', settle);
@@ -90,16 +98,9 @@ export function HomeBentoMotion({ children }: { children: ReactNode }) {
 }
 
 export function HomeEditorialMotion({ children, className }: { children: ReactNode; className: string }) {
-  const image = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    const node = image.current;
-    if (!node || reduced) return;
-    return whenLoaded(({ playEditorialSettle }) => playEditorialSettle(node));
-  }, [reduced]);
   return (
     <MotionView className={`relative overflow-hidden ${className}`} dataSet={{ atelierMotion: 'editorial-photo' }}>
-      <View ref={image as Ref<never>} className="absolute inset-0">{children}</View>
+      <View className="atelier-editorial-image absolute inset-0">{children}</View>
     </MotionView>
   );
 }
