@@ -109,6 +109,12 @@ function optionTitles(doc: Doc | null): Map<string, string> {
   return titles;
 }
 
+function withCatalogPhotography(content: ProductView, surface: Surface): ProductView {
+  return surface === 'web' && content.gallery.length === 0
+    ? { ...content, gallery: starterCatalogPhotos(content.handle, content.title) }
+    : content;
+}
+
 /** Published catalog data for installations without a connected Medusa sales channel. */
 export function catalogProductDetail(doc: Doc, surface: Surface): ProductDetail | null {
   const content = productView(doc, surface);
@@ -135,7 +141,7 @@ export function catalogProductDetail(doc: Doc, surface: Surface): ProductDetail 
     return { id, title: text(row.title), values: values.map((value) => ({ value, label: labels.get(value)?.label ?? value, swatch: labels.get(value)?.swatch ?? null })) };
   }).filter((option) => option.values.length > 0);
   return {
-    id: text(doc.medusaId), contentSource: 'payload', catalogOnly: true, content, options, variants,
+    id: text(doc.medusaId), contentSource: 'payload', catalogOnly: true, content: withCatalogPhotography(content, surface), options, variants,
     priceFrom: null, materialMappings: readMaterialMappings(doc), galleryEntries: galleryEntries(doc),
   };
 }
@@ -189,13 +195,12 @@ export function productDetail(product: StoreProductWithContent, surface: Surface
   });
 
   const content = fromPayload ? { ...fromPayload, title: fromPayload.title || product.title, designNote: fromPayload.designNote || (product.description ?? '') } : medusaOnlyContent(product);
-  const webFallback = surface === 'web' && content.gallery.length === 0 ? starterCatalogPhotos(product.handle, content.title) : [];
 
   const prices = variants.flatMap((v) => (v.price ? [v.price] : []));
   return {
     id: product.id,
     contentSource: fromPayload ? 'payload' : 'medusa',
-    content: webFallback.length ? { ...content, gallery: webFallback } : content,
+    content: withCatalogPhotography(content, surface),
     options,
     variants,
     priceFrom: prices.length ? prices.reduce((low, p) => (p.amount < low.amount ? p : low)) : null,
