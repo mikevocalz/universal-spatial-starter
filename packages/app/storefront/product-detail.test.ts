@@ -108,6 +108,21 @@ describe('variant photography', () => {
       assert.deepEqual(galleryForChoice(detail, { opt_material: 'unknown' }).images.map((image) => image.alt), ['Shared detail']);
     }
   });
+  it('switches Medusa variant images and keeps the shared room photograph', () => {
+    const product = medusaProduct(null);
+    const detail = productDetail({
+      ...product, payload_product: {
+        ...PAYLOAD_DOC, gallery: [{ image: { filename: 'arc-sofa-lifestyle.jpg', url: '/payload-api/media/file/arc-sofa-lifestyle.jpg' } }],
+      },
+      variants: product.variants!.map((variant) => ({ ...variant, images: [{ url: `https://cdn.atelier.test/${variant.id}.jpg` }] })),
+    }, 'web');
+    for (const [finish, id] of [['sage-wool', 'var_sage'], ['ivory-boucle', 'var_ivory']]) {
+      const gallery = galleryForChoice(detail, { opt_material: finish! });
+      assert.equal(gallery.matchedMaterial, true);
+      assert.deepEqual(gallery.images.map((image) => image.kind === 'remote' && image.url),
+        [`https://cdn.atelier.test/${id}.jpg`, '/api/catalog-photos/arc-sofa-lifestyle.jpg']);
+    }
+  });
   it('does not substitute another tagged finish when an exact photograph is absent', () => {
     const detail = productDetail(medusaProduct({ ...tagged, gallery: tagged.gallery.slice(0, 1) }), 'app');
     assert.deepEqual(galleryForChoice(detail, { opt_material: 'sage-wool' }), { images: [], matchedMaterial: false });

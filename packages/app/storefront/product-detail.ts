@@ -245,7 +245,7 @@ export function galleryForChoice(detail: ProductDetail, chosen: Readonly<Record<
       const key = image.kind === 'bundled' ? 'bundled:' + image.key : image.url;
       if (!unique.has(key)) unique.set(key, image);
     }
-    return { images: [...unique.values()], matchedMaterial: false };
+    return { images: [...unique.values()], matchedMaterial: true };
   }
   if (tagged.length) return { images: shared, matchedMaterial: false };
   return { images: detail.content.gallery, matchedMaterial: false };
