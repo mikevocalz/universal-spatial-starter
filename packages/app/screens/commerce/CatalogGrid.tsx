@@ -13,14 +13,14 @@ import type { ProductDetail } from '../../storefront/product-detail';
 import { MATERIALS } from '../../storefront/materials';
 import { swatchImage } from '@acme/assets/images';
 
-function CatalogCard({ product }: { product: ProductDetail }) {
+function CatalogCard({ product, spacious, discovery }: { product: ProductDetail; spacious: boolean; discovery: boolean }) {
   const { content, priceFrom, variants } = product;
   // Material first: the cloths, leathers and woods a piece is sold in, as their swatch photographs, under its name.
   const values = new Set(variants.flatMap(({ options }) => Object.values(options)));
   const swatches = MATERIALS.filter(({ id }) => values.has(id));
   const image = content.gallery[0];
   return (
-    <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : "w-full md:w-[47%] xl:w-[30%]"}>
+    <View role="listitem" className={Platform.OS === 'web' ? "w-full min-w-0" : discovery || spacious ? "w-full md:w-[47%]" : "w-[47%] xl:w-[30%]"}>
       <Link href={`/products/${encodeURIComponent(content.handle)}`} aria-label={content.title} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
         <View className="gap-2">
           {image ? (
@@ -29,7 +29,7 @@ function CatalogCard({ product }: { product: ProductDetail }) {
                 image={photoSource(image)}
                 alt={image.alt}
                 className="aspect-[4/5] w-full bg-surface-sunken"
-                sizes="(min-width: 80rem) 30vw, (min-width: 36rem) 45vw, 95vw"
+                sizes={spacious ? "(min-width: 48rem) 47vw, 95vw" : "(min-width: 80rem) 30vw, 47vw"}
               />
             </StorefrontMediaMotion>
           ) : (
@@ -58,10 +58,13 @@ function CatalogCard({ product }: { product: ProductDetail }) {
  * catalog request after the page has painted: the photographs, the image
  * component and the product mapping load beside that request, not before it.
  */
-export function CatalogGrid({ products }: { products: readonly ProductDetail[] }) {
+export function CatalogGrid({ products, spacious = false, discovery = false }: { products: readonly ProductDetail[]; spacious?: boolean; discovery?: boolean }) {
+  const webGrid = discovery ? "grid grid-cols-2 gap-4 lg:grid-cols-4"
+    : spacious ? "grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2"
+    : "grid grid-cols-2 gap-x-3 gap-y-6 md:gap-x-6 xl:grid-cols-3";
   return (
-    <View role="list" aria-label={catalogCopy.listLabel} className={Platform.OS === 'web' ? "grid grid-cols-1 gap-x-6 gap-y-10 min-[36rem]:grid-cols-2 xl:grid-cols-3" : "gap-8 md:flex-row md:flex-wrap"}>
-      {products.map((product) => <CatalogCard key={product.content.handle} product={product} />)}
+    <View role="list" aria-label={catalogCopy.listLabel} className={Platform.OS === 'web' ? webGrid : "flex-row flex-wrap justify-between gap-y-8"}>
+      {products.map((product) => <CatalogCard key={product.content.handle} product={product} spacious={spacious} discovery={discovery} />)}
     </View>
   );
 }

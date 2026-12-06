@@ -11,15 +11,15 @@ type ShopCatalogFilters = Omit<CatalogFilters, 'order'> & { readonly order?: Cat
 
 export async function catalogPage({ query = '', categoryId = '', order = 'newest', offset = 0 }: ShopCatalogFilters, surface: Surface) {
   if (commerceConfig().publishableKey) {
-    const { products, nextOffset, mode } = await fetchCatalogPage({ query, categoryId, order }, offset);
-    return { products: products.map((product) => productDetail(product, surface)), nextOffset, mode };
+    const { products, nextOffset, mode, total } = await fetchCatalogPage({ query, categoryId, order }, offset);
+    return { products: products.map((product) => productDetail(product, surface)), nextOffset, mode, total };
   }
   // The CMS-only catalog has no Medusa credentials or ranked index. Keep it
   // explicitly separate from a configured Medusa search failure.
-  const { docs, nextOffset } = await publishedProducts(contentOrigin(), {
+  const { docs, nextOffset, total } = await publishedProducts(contentOrigin(), {
     query, categoryId, order: order === 'relevance' ? 'newest' : order, offset,
   });
-  return { products: docs.map((doc) => catalogProductDetail(doc, surface)).filter((product) => product !== null), nextOffset };
+  return { products: docs.map((doc) => catalogProductDetail(doc, surface)).filter((product) => product !== null), nextOffset, total };
 }
 
 export async function catalogCategories() {
