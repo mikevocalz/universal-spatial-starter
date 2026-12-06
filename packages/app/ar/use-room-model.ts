@@ -13,9 +13,9 @@ export function useRoomModel(detail: ProductDetail | null, variant: VariantView 
     const swatch = mapping.swatch;
     const url = mapping.swatchUrl || (swatch?.kind === 'bundled' && swatch.key.startsWith('swatches/')
       ? `${contentOrigin()}/api/material-tiles/${swatch.key.slice('swatches/'.length)}` : swatch?.kind === 'remote' ? swatch.url : null);
-    const tint = detail && authoredFinish(detail.content.handle, mapping.slot, variant);
+    const tint = authoredFinish(source, mapping);
     return url || tint ? [{ slot: mapping.slot, url, tint }] : [];
-  }), [detail, variant]);
+  }), [detail, variant, source]);
   const tileSpec = JSON.stringify(tiles);
   const key = JSON.stringify([source, tileSpec]);
   const store = useInstanceStore(() => ({ key: '', url: '', failed: false, attempt: 0 }));

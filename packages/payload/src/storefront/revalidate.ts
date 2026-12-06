@@ -103,7 +103,7 @@ export const settledRevalidations = async (): Promise<void> => {
 export function revalidateProductHooks(
   readEnv: () => RevalidateEnv | undefined,
   fetchImpl: typeof fetch = fetch,
-  collection: 'products' | 'pages' | 'journal' = 'products',
+  collection: 'products' | 'pages' | 'journal' | 'media' = 'products',
 ): { afterChange: CollectionAfterChangeHook; afterDelete: CollectionAfterDeleteHook } {
   const schedule = (req: PayloadRequest, tags: string[] | undefined): void => {
     if (tags === undefined || req.context.disableRevalidate === true) return;
@@ -123,6 +123,7 @@ export function revalidateProductHooks(
   };
   return {
     afterChange: ({ doc, previousDoc, req }) => {
+      if (collection === 'media' && previousDoc?.id) schedule(req, [PRODUCTS_TAG, 'page:home']);
       const published = isPublished(doc) || isPublished(previousDoc);
       if (collection === 'products') schedule(req, tagsForChange(doc, previousDoc));
       if (collection === 'journal' && published) schedule(req, ['journal:index']);
@@ -130,6 +131,7 @@ export function revalidateProductHooks(
       return doc;
     },
     afterDelete: ({ doc, req }) => {
+      if (collection === 'media') schedule(req, [PRODUCTS_TAG, 'page:home']);
       if (collection === 'products') schedule(req, tagsForDelete(doc));
       if (collection === 'journal') schedule(req, ['journal:index']);
       if (collection === 'pages' && doc.slug === 'home') schedule(req, ['page:home']);

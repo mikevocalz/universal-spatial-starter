@@ -1,5 +1,5 @@
 'use client';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { Columns2, LayoutGrid, Settings2, ArrowRight, X } from '@acme/ui/icons';
@@ -34,7 +34,6 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
   const discovery = defaultOrder === 'relevance';
   const browseOrder = defaultOrder === 'relevance' ? 'newest' : defaultOrder;
   const store = useInstanceStore<CatalogState>(() => ({ spacious: false, filtersOpen: false, draft: resultsQuery ?? '', request: { filters: { ...INITIAL_FILTERS, query: resultsQuery ?? '', order: resultsQuery ? 'relevance' : browseOrder }, offset: 0 }, page: initial && !resultsQuery ? { ...initial, status: 'ready' } : INITIAL_PAGE, categories: initial?.categories ?? [] }));
-  const prerenderedRequest = useRef(initial && !resultsQuery ? store.getState().request : null);
   const spacious = useStore(store, s => s.spacious);
   const filtersOpen = useStore(store, s => s.filtersOpen);
   const draft = useStore(store, (s) => s.draft);
@@ -59,7 +58,6 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
 
   useEffect(() => {
     let current = true;
-    if (request === prerenderedRequest.current) return;
     const { filters: { categoryId }, offset } = request;
     const surface = Platform.OS === 'web' ? 'web' : 'app';
     void import('../../storefront/shop-catalog').then(({ catalogPage }) =>
@@ -78,7 +76,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest', initia
           return { page: { products: [...entries.values()], nextOffset, mode, total, status: 'ready' } };
         });
       },
-      () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
+      () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: previous.status === 'ready' ? previous : { ...previous, status: 'error' } })); },
     );
     return () => { current = false; };
   }, [request, store]);
