@@ -66,6 +66,7 @@ export function ProductARScene({ model, surface, store }: { model: ProductModelS
           <Viro3DObject
             source={{ uri: model.url }}
             type="GLB"
+            {...(model.morph ? { morphTargets: [{ target: model.morph, weight: 1 }] } : {})}
             position={[x, y, z]}
             rotation={[model.rotation[0] + seat[0], model.rotation[1] + seat[1], model.rotation[2] + seat[2]]}
             scale={[model.scale, model.scale, model.scale]}

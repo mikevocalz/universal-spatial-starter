@@ -101,7 +101,7 @@ function ProductBody({ detail }: { detail: ProductDetail }) {
           {product.model ? (
             <Section aria-labelledby="product-model" className="gap-3">
               <H2 id="product-model" className={`${display} my-0 text-xl font-semibold`}>{contentCopy.modelHeading}</H2>
-              <ModelStage model={product.model} title={product.title} />
+              <ModelStage model={product.model} title={product.title} selected={chosen} />
             </Section>
           ) : null}
           {rest.map((image, i) => (
@@ -231,7 +231,7 @@ function WebProductBody({ detail, store, swatch }: {
       {!detail.catalogOnly ? <StickyBuyBar detail={detail} store={store} /> : null}
       {product.model ? <Section aria-labelledby="product-model" className="gap-3">
         <H2 id="product-model" className={`${display} my-0 text-2xl font-semibold`}>{contentCopy.modelHeading}</H2>
-        <ModelStage model={product.model} title={product.title} />
+        <ModelStage model={product.model} title={product.title} selected={chosen} />
       </Section> : null}
       <SectionList sections={product.sections} />
     </View>
