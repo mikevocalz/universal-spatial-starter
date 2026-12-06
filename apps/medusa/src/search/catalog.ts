@@ -126,8 +126,27 @@ if (mode === "meilisearch" && staffMeiliOptions()) {
     provider: "meilisearch",
     fields: staffVariantFields,
     settings: { typo_tolerance: { disabled_on_attributes: ["sku", "barcode"] } },
-    events: ["product-variant.created", "product-variant.updated", "product-variant.deleted"],
-    consume: graphConsume<typeof staffVariantFields, StaffVariant>({ ...staffVariantSource, is_delete: () => false }),
+    events: ["product-variant.created", "product-variant.updated", "product-variant.deleted", "product.updated"],
+    consume: graphConsume<typeof staffVariantFields, StaffVariant>({
+      ...staffVariantSource,
+      is_delete: () => false,
+      resolve_ids: async (event, { container }) => {
+        const id = event.data?.id
+        if (event.name !== "product.updated") return id
+        const ids = (Array.isArray(id) ? id : [id]).filter((value): value is string => typeof value === "string" && value.length > 0)
+        if (!ids.length) return []
+        // The staff document embeds its parent title. Resolve only the affected
+        // product's live variants; the standard consumer then reads each variant
+        // again and applies the provider's normal update/delete lifecycle.
+        const { data } = await container.query.graph({
+          entity: "product",
+          fields: ["id", "variants.id"],
+          filters: { id: ids },
+        })
+        const products = data as { variants?: ({ id: string } | null)[] | null }[]
+        return [...new Set(products.flatMap(({ variants }) => (variants ?? []).flatMap((variant) => variant ? [variant.id] : [])))]
+      },
+    }),
     seed: graphSeed<typeof staffVariantFields, StaffVariant>(staffVariantSource),
   })
 }
