@@ -35,6 +35,7 @@ import { Media } from './collections/Media.ts';
 import { MembershipPlans } from './collections/MembershipPlans.ts';
 import { Messages } from './collections/Messages.ts';
 import { Pages } from './collections/Pages.ts';
+import { CatalogTaxonomy } from './collections/CatalogTaxonomy.ts';
 import { OptionValues, ProductOptions } from './collections/ProductOptions.ts';
 import { Products } from './collections/Products.ts';
 import { PushTokens } from './collections/PushTokens.ts';
@@ -143,6 +144,7 @@ export default buildConfig({
     Pages,
     Products,
     ProductOptions,
+    CatalogTaxonomy,
     OptionValues,
     Materials,
     SpatialModels,

@@ -64,11 +64,11 @@ function CustomerDirectory() {
           placeholder={crmCopy.searchLabel}
           value={search}
           onChangeText={(value) => {
-            set('search', value);
-            if (!value && filters.q) apply({ q: '' });
+            set('search', value.slice(0, 120));
+            if (!value.trim() && filters.q) apply({ q: '' });
           }}
-          onSubmit={() => apply({ q: search })}
-          onBlur={() => search.trim() !== filters.q && apply({ q: search })}
+          onSubmit={() => apply({ q: search.trim() })}
+          onBlur={() => search.trim() !== filters.q && apply({ q: search.trim() })}
           maxLength={120}
         />
         <Select

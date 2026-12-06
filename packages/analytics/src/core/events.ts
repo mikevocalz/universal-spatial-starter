@@ -46,7 +46,7 @@ export const EVENTS = {
   product_searched: {
     category: 'discovery',
     source: 'client',
-    properties: { query: freeText(SEARCH_QUERY_MAX), result_count: int(), surface: optional(oneOf(['header', 'search_screen'])) },
+    properties: { query: optional(freeText(SEARCH_QUERY_MAX)), result_count: int(), surface: optional(oneOf(['header', 'search_screen'])), filtered: optional(bool()), engine: optional(oneOf(['meilisearch', 'postgres'])) },
   },
   product_variant_selected: {
     category: 'discovery',

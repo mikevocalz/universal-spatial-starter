@@ -8,7 +8,8 @@ import { CameraLab } from '@acme/camera';
 import { useLayoutSize } from '@acme/ui';
 import { resolveWorkspaceLayout } from './workspace-layout';
 import { prepareWorkspaceInspectorSheet, WorkspaceInspectorSheet } from './workspace-inspector-sheet';
-import { Pressable, Text, TextInput, View } from '@acme/ui/tw';
+import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
+import { Pressable, Text, View } from '@acme/ui/tw';
 import { useCameraLabStore, useWorkspaceStore } from '../state';
 import { ActionButton, Panel, ScreenFrame } from './parts';
 
@@ -43,13 +44,11 @@ export function NativeScreen() {
 
   const list = (
     <Panel label="Surfaces" className="flex-1">
-      {/* The kit's tw TextInput, not SearchBar: SearchBar's variants and debounce would put /native over its JS budget (DECISIONS). */}
-      <TextInput
+      <SemanticSearchBar
         value={query}
         onChangeText={setQuery}
         placeholder="Search surfaces"
         aria-label="Search surfaces"
-        className="min-h-12 rounded-control border border-ink-600 bg-ink-950 px-4 text-base text-silver-50 placeholder:text-silver-500 focus:border-royal-400"
       />
       {/* The empty state repeats what the visitor typed, so session replay masks it. */}
       {rows.length === 0 ? (

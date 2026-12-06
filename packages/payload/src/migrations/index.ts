@@ -17,6 +17,8 @@ import * as concierge from './20261204_034000_atelier_concierge.ts';
 
 import * as conciergeText from './20261204_040000_concierge_text.ts';
 
+import * as catalogTaxonomy from './20261205_120000_catalog_taxonomy.ts';
+
 export const migrations = [
   {
     up: migration_20261129_154419_initial.up,
@@ -90,4 +92,5 @@ export const migrations = [
   },
   { up: concierge.up, down: concierge.down, name: '20261204_034000_atelier_concierge' },
   { up: conciergeText.up, down: conciergeText.down, name: '20261204_040000_concierge_text' },
+  { up: catalogTaxonomy.up, down: catalogTaxonomy.down, name: '20261205_120000_catalog_taxonomy' },
 ];

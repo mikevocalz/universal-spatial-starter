@@ -4,6 +4,7 @@ import { payloadSyncOptions, readMedusaEnv, stripeOptions } from "./src/env"
 import { deliveryFulfillmentProviders } from "./src/fulfillment-providers"
 import { assertPostgresInfrastructure } from "./src/infra/postgres/guard"
 import { BETTER_AUTH_PROVIDER } from "./src/modules/better-auth/service"
+import { meiliOptions, searchMode, staffMeiliOptions } from "./src/modules/search-meilisearch/engine"
 import { ticketDeliveryEmailModule } from "./src/modules/ticket-delivery-email"
 import { squarePosProofKeyFrom } from "./src/square-pos-proof"
 import { stripeTaxOptions } from "./src/tax-providers"
@@ -16,6 +17,14 @@ const env = readMedusaEnv()
 const stripe = stripeOptions()
 const payloadSync = payloadSyncOptions()
 const stripeTax = stripeTaxOptions()
+const search = searchMode()
+const catalogSearchModules = search === "meilisearch" ? [{
+  resolve: "@medusajs/medusa/search",
+  options: {
+    index_prefix: meiliOptions().prefix,
+    providers: [{ resolve: "./src/modules/search-meilisearch", id: "meilisearch", options: { ...meiliOptions(), staff: staffMeiliOptions() } }],
+  },
+}] : []
 // A payment provider that declines every authorisation, so the integration
 // suite can test a failed payment without Stripe. Registered only under Jest
 // (NODE_ENV=test) on a local database. It lives under src/ because Medusa
@@ -108,6 +117,7 @@ module.exports = defineConfig({
     backendUrl: env.backendUrl,
   },
   modules: [
+    ...catalogSearchModules,
     {
       // Listing providers replaces the default list, so emailpass (staff) is
       // named again (https://docs.medusajs.com/resources/references/auth/provider).

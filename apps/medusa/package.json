@@ -10,6 +10,7 @@
     "start": "medusa start",
     "db:migrate": "medusa db:migrate",
     "reconcile": "medusa exec ./src/scripts/reconcile-payload.ts",
+    "sync:catalog-taxonomy": "medusa exec ./src/scripts/sync-catalog-taxonomy.ts",
     "seed": "medusa exec ./src/scripts/seed.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/admin && tsc --noEmit -p integration-tests/tsconfig.storefront.json",
     "lint": "eslint",
@@ -18,6 +19,8 @@
     "seed:ticketing": "medusa exec ./src/scripts/seed-ticketing.ts",
     "test:infra": "node scripts/test.mjs --infra",
     "test:square-sandbox": "node scripts/square-sandbox.mjs",
+    "test:catalog-search-provider": "node --experimental-transform-types scripts/catalog-search-provider-smoke.mts",
+    "test:catalog-taxonomy": "node scripts/catalog-taxonomy-smoke.mjs",
     "reconcile:lighting-materials": "medusa exec ./src/scripts/reconcile-lighting-materials.ts"
   },
   "dependencies": {

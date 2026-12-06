@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { Keyboard } from 'react-native';
 import { useDebouncedCallback } from '@tanstack/react-pacer';
-import { SearchBar } from '../SearchBar';
+import { SemanticSearchBar } from '../SemanticSearchBar';
 import { Text, View } from '../tw';
 import type { SearchablePane } from './pane-search.ts';
 import { usePaneSearch, usePaneSearchStore } from './pane-search.store.ts';
@@ -56,7 +56,7 @@ export function PaneSearchBar({ pane, placeholder, resultCount, className }: Pan
 
   return (
     <View className={`gap-1 ${className ?? ''}`}>
-      <SearchBar
+      <SemanticSearchBar
         value={draft}
         onChangeText={(text) => {
           // Immediate: what the field shows and what Back clears.
