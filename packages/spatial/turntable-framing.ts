@@ -19,5 +19,6 @@ export function turntablePosition(boundsMm: ModelDimensions | undefined, scale: 
   const fill = 0.84;
   const fitWidth = radius * Math.hypot(1, 1 / fill);
   const fitHeight = radius + halfHeight * (4 / 3) / fill;
-  return [0, -halfHeight - offset[1], -Math.max(0.12 + radius, fitWidth, fitHeight)];
+  // The authored Y offset already places the mesh base on the floor, including center-pivot assets.
+  return [0, -halfHeight, -Math.max(0.12 + radius, fitWidth, fitHeight)];
 }

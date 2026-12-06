@@ -24,10 +24,16 @@ test('keeps the rotating corners in view in both square and landscape stages', (
       const cameraDepth = -z + x * Math.sin(angle) - depth * Math.cos(angle);
       assert.ok(Math.abs(rotatedX) / cameraDepth <= 0.84);
       for (const aspect of [1, 4 / 3]) {
-        assert.ok(Math.abs(y + offset[1] + chair.height * scale / 1000) * aspect / cameraDepth <= 0.84);
+        assert.ok(Math.abs(y + chair.height * scale / 1000) * aspect / cameraDepth <= 0.84);
       }
     }
   }
+});
+
+test('preserves the authored floor correction for a center-pivot chair', () => {
+  const halfHeight = chair.height / 2000;
+  const [, y] = turntablePosition(chair, 1, [0, halfHeight, 0], origin);
+  assert.equal(y + halfHeight, 0);
 });
 
 test('keeps existing placement for legacy models and non-upright orientations', () => {
