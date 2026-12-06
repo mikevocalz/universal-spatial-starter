@@ -6,6 +6,7 @@ import { usePathname } from 'solito/navigation';
 import { Heart, Menu, Search, ShoppingBag, User, X } from '@acme/ui/icons';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { CONTROL_BASE, CONTROL_HEIGHT, CONTROL_SQUARE, FOCUS_RING, LINK_TEXT, LOOK_FACE } from '@acme/ui/control-look';
+import { Svg, SvgPath } from '@acme/ui/html/elements';
 import { Footer, Header, H2, Main, Nav, P, Pressable, Text, View } from '@acme/ui/tw';
 import { navigationCopy } from '../../copy/navigation';
 import { atelierAdminHref } from '../../admin/destination';
@@ -40,7 +41,10 @@ function markConsentDock(node: unknown) {
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link href="/home" aria-label={navigationCopy.brandLink} className={focus}>
-      <Text className={`font-display font-bold leading-none tracking-wider text-text ${footer ? 'text-4xl md:text-6xl' : 'atelier-wordmark text-2xl md:text-3xl'}`}>{navigationCopy.brand}</Text>
+      {footer ? <Text className="font-display font-bold leading-none tracking-wider text-text text-4xl md:text-6xl">{navigationCopy.brand}</Text> :
+        <Svg aria-hidden="true" width={138} height={24} viewBox="0 0 5838 1000" className="block text-text md:h-[30px] md:w-[173px]" fill="currentColor">
+          <SvgPath d="M21 800 362 113H556L897 800H709L649 676H258L198 800ZM321 543H586L513 386Q509 376 500 356Q491 336 483 315Q474 294 467 277Q460 260 458 256H450Q442 276 431 301Q420 326 411 349Q401 373 394 387ZM1296 800V259H993V113H1770V259H1468V800ZM1938 800V113H2642V249H2111V384H2580V518H2111V663H2650V800ZM2853 800V113H3026V654H3464V800ZM3633 800V113H3806V800ZM4040 800V113H4744V249H4213V384H4682V518H4213V663H4752V800ZM4955 800V113H5510Q5584 113 5632 143Q5679 173 5703 222Q5727 271 5727 331Q5727 393 5695 447Q5664 500 5600 531L5743 800H5549L5428 562H5128V800ZM5128 426H5459Q5501 426 5525 400Q5550 375 5550 335Q5550 307 5539 288Q5528 269 5508 259Q5488 249 5459 249H5128Z" />
+        </Svg>}
     </Link>
   );
 }
