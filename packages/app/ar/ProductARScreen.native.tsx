@@ -4,6 +4,8 @@ import { useInstanceStore, useStore } from '@acme/ui';
 import { H2, P, Pressable, Text, View } from '@acme/ui/tw';
 import { useStore as useZustand } from 'zustand';
 import { ARStage, ProductARScene, createProductARStore, requestPhotoSave, type ARStageHandle, type ProductARStore } from '@acme/spatial/ar';
+import { CloseRoom } from '../screens/CloseRoom';
+import { useRoomModel } from './use-room-model';
 import { arCopy } from '../copy/ar';
 import { finishMorphTarget, type ProductView } from '../content/model';
 import { LoadFailed } from '../content/load-failed';
@@ -22,7 +24,7 @@ type Notice = { readonly tone: 'ok' | 'problem'; readonly text: string } | null;
  * page's default.
  */
 function chosenVariant(detail: ProductDetail, requested: string | undefined): VariantView | null {
-  const named = requested ? detail.variants.find((v) => v.optionValueIds.includes(requested) || Object.values(v.options).includes(requested)) : undefined;
+  const named = requested ? detail.variants.find((v) => v.id === requested || v.optionValueIds.includes(requested) || Object.values(v.options).includes(requested)) : undefined;
   return named ?? variantFor(detail, initialChoice(detail));
 }
 
@@ -79,7 +81,7 @@ function Controls({ product, variant, materialName, store, stage, ask }: {
   };
 
   return (
-    <View pointerEvents="box-none" className="absolute inset-0 justify-between px-4 pb-8 pt-4">
+    <View pointerEvents="box-none" className="absolute inset-0 justify-between px-4 pb-8 pt-24">
       <TrackingHint text={hint} />
       <View className="gap-3 bg-surface-raised p-4">
         <View className="gap-1">
@@ -115,6 +117,7 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
   // Read once: the piece placed keeps the fabric it arrived in for the session.
   const variant = useInstanceStore(() => ({ v: chosenVariant(detail, material) })).getState().v;
   useEffect(() => rememberChoice(product.handle, variant), [product.handle, variant]);
+  const room = useRoomModel(detail, variant, phase === 'running');
   // A resumed session starts clean: the old anchors died with the camera.
   useEffect(() => {
     if (phase !== 'running') return;
@@ -145,9 +148,11 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
       />
     );
   }
+  if (room.failed) return <LoadFailed onRetry={room.retry} />;
+  if (!room.url) return <PageSkeleton />;
   return (
     <View className="flex-1 bg-surface-sunken">
-      <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: morph ? { ...product.model, morph } : product.model, surface: product.arPlacement, store }} />
+      <ARStage ref={stage} scene={ProductARScene} sceneProps={{ model: { ...product.model, url: room.url, morph }, surface: product.arPlacement, store }} />
       <Controls product={product} variant={variant} materialName={variantLabel(detail, variant)} store={store} stage={stage} ask={ask} />
     </View>
   );
@@ -159,8 +164,11 @@ function PlaceProduct({ detail, material }: { detail: ProductDetail; material?: 
  */
 export function ProductARScreen({ handle, material }: { handle: string; material?: string }) {
   const { load, retry } = useProduct(handle);
-  if (load.state === 'ready') return <PlaceProduct detail={load.value} material={material} />;
-  if (load.state === 'missing') return <ProductMissing />;
-  if (load.state === 'error') return <LoadFailed onRetry={retry} />;
-  return <PageSkeleton />;
+  return (
+    <View className="relative flex-1 bg-bg">
+      {load.state === 'ready' ? <PlaceProduct detail={load.value} material={material} />
+        : load.state === 'missing' ? <ProductMissing /> : load.state === 'error' ? <LoadFailed onRetry={retry} /> : <PageSkeleton />}
+      <CloseRoom handle={handle} finish={material} />
+    </View>
+  );
 }

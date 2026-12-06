@@ -36,6 +36,7 @@ import BrushIcon from 'lucide-react-native/icons/brush';
 import SmartphoneIcon from 'lucide-react-native/icons/smartphone';
 import LineChartIcon from 'lucide-react-native/icons/chart-line';
 import StarIcon from 'lucide-react-native/icons/star';
+import RectangleGogglesIcon from 'lucide-react-native/icons/rectangle-goggles';
 import BoxIcon from 'lucide-react-native/icons/box';
 import NavigationIcon from 'lucide-react-native/icons/navigation';
 import MoonIcon from 'lucide-react-native/icons/moon';
@@ -141,6 +142,7 @@ export const Brush = /*#__PURE__*/ icon(BrushIcon as React.ComponentType<object>
 export const Smartphone = /*#__PURE__*/ icon(SmartphoneIcon as React.ComponentType<object>, 'Smartphone');
 export const LineChart = /*#__PURE__*/ icon(LineChartIcon as React.ComponentType<object>, 'LineChart');
 export const Star = /*#__PURE__*/ icon(StarIcon as React.ComponentType<object>, 'Star');
+export const RectangleGoggles = /*#__PURE__*/ icon(RectangleGogglesIcon as React.ComponentType<object>, 'RectangleGoggles');
 export const Box = /*#__PURE__*/ icon(BoxIcon as React.ComponentType<object>, 'Box');
 export const Navigation = /*#__PURE__*/ icon(NavigationIcon as React.ComponentType<object>, 'Navigation');
 export const Moon = /*#__PURE__*/ icon(MoonIcon as React.ComponentType<object>, 'Moon');

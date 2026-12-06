@@ -73,7 +73,8 @@ export function NativeShell({ children, mainWindow }: { children: ReactNode; mai
 
   const Host = nativeNavigation?.Navigation;
   const select = useSelectStorefrontEntry();
-  const spatial = placement.kind === 'spatial-tab-rail';
+  const room = /^\/products\/[^/]+\/ar\/?$/.test(pathname);
+  const spatial = !room && placement.kind === 'spatial-tab-rail';
   const { right } = useSafeInsets();
   const onSelect = (id: string) => {
     const entry = entries.find(candidate => candidate.id === id);
@@ -97,10 +98,10 @@ export function NativeShell({ children, mainWindow }: { children: ReactNode; mai
         <SpatialContextWorkspace enabled={spatial} mainWindow={mainWindow} routeKey={pathname} rightInset={right}>
           <View className="min-h-0 flex-1">{children}</View>
           {/* Keep the docked prompt inside the configured primary surface. */}
-          <ConsentSlot hidden={pathname === entryPath('account-privacy')} />
+          <ConsentSlot hidden={room || pathname === entryPath('account-privacy')} />
         </SpatialContextWorkspace>
       </View>
-      {!spatial && Host ? (
+      {!room && !spatial && Host ? (
         <Host
           items={host.items}
           selectedId={selectedEntryId(pathname, entries)}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef, type ComponentRef } from 'react';
 import { useStore } from 'zustand';
 import { palette } from '@acme/theme';
 import type { ProductModelSource } from '../ProductModelScene';
@@ -32,6 +33,7 @@ const MIN_PLANE = { floor: 0.5, wall: 0.4 } as const;
  * Privacy: plane anchors live in the AR session only; nothing is stored or sent.
  */
 export function ProductARScene({ model, surface, store }: { model: ProductModelSource; surface: ARSurface; store: ProductARStore }) {
+  const selector = useRef<ComponentRef<typeof ViroARPlaneSelector>>(null);
   const normalTracking = useStore(store, (s) => s.tracking === 'normal');
   const placed = useStore(store, (s) => s.placed);
   const rotation = useStore(store, (s) => s.rotationDeg + s.gestureDeg);
@@ -43,13 +45,17 @@ export function ProductARScene({ model, surface, store }: { model: ProductModelS
   return (
     <ViroARScene
       anchorDetectionTypes={surface === 'wall' ? ['PlanesVertical'] : ['PlanesHorizontal']}
+      onAnchorFound={(anchor) => selector.current?.handleAnchorFound(anchor)}
+      onAnchorUpdated={(anchor) => selector.current?.handleAnchorUpdated(anchor)}
+      onAnchorRemoved={(anchor) => anchor && selector.current?.handleAnchorRemoved(anchor)}
       onTrackingUpdated={(state, reason) => store.getState().track(state, reason)}
     >
       <ViroAmbientLight color={palette.white} intensity={350} />
       <ViroDirectionalLight color={palette.white} direction={[-0.3, -1, -0.4]} intensity={800} />
       <ViroARPlaneSelector
+        ref={selector}
         key={session}
-        alignment={surface === 'wall' ? 'Vertical' : 'Horizontal'}
+        alignment={surface === 'wall' ? 'Vertical' : 'HorizontalUpward'}
         minWidth={MIN_PLANE[surface]}
         minHeight={MIN_PLANE[surface]}
         disableClickSelection={!normalTracking || placed !== null}

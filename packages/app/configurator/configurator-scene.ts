@@ -139,6 +139,7 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
       pending = decodeTile(url).then((bitmap) => {
         const texture = new THREE.Texture(bitmap);
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 4;
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
         texture.repeat.set(TILE_REPEAT, TILE_REPEAT);

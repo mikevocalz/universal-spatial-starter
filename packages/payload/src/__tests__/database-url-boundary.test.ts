@@ -9,6 +9,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { readDatabaseUrl } from '../env.ts';
 
 const repoRoot = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const SKIP = new Set(['node_modules', '.next', '.next-size', '.expo', '.turbo', 'dist', 'build', 'ios', 'android', '.git', 'vendor', 'storybook-static', '.vercel', '.output', '.tanstack', '.medusa']);
@@ -44,6 +45,13 @@ describe('DATABASE_URL stays on the server', () => {
   it('is read only by the Payload and Medusa env readers (the integration test may set it)', () => {
     const readers = files.filter((path) => /process\.env\.DATABASE_URL(?!\s*=[^=])|env\[['"]DATABASE_URL['"]\]|env\.DATABASE_URL(?!\s*=[^=])|\{[^}]*\bDATABASE_URL\b[^}]*\}\s*=\s*process\.env/.test(readFileSync(path, 'utf8')));
     assert.deepEqual(readers.map((path) => relative(repoRoot, path)), ['apps/medusa/src/env.ts', 'packages/payload/src/env.ts']);
+  });
+
+  it('lets an operator read the database URL without app or media configuration', () => {
+    const url = 'postgresql://localhost:5432/journal';
+    assert.equal(readDatabaseUrl({ NODE_ENV: 'production', DATABASE_URL: `  ${url}  ` }), url);
+    assert.equal(readDatabaseUrl({ NODE_ENV: 'production', DATABASE_URL: '  ' }), undefined);
+    assert.equal(readDatabaseUrl({ NODE_ENV: 'production' }), undefined);
   });
 
   it('is not forwarded by the Next or Expo config', () => {

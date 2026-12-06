@@ -150,7 +150,7 @@ const TABLE: Record<Tone, Omit<ToneClasses, 'ink'>> = {
   // White on apple-500 is 4.21:1, under AA for small text; night is 4.83:1.
   apple: {
     face: 'bg-apple-500', top: 'bg-apple-300', side: 'bg-apple-700', plate: 'bg-apple-700', deep: 'bg-apple-900',
-    shadow: 'bg-apple-950', light: 'bg-orange-200', text: 'text-apple-400', pageText: 'text-tone-apple-text', on: 'text-ink-950', onFace: 'text-ink-950',
+    shadow: 'bg-apple-950', light: 'bg-orange-200', text: 'text-apple-200', pageText: 'text-tone-apple-text', on: 'text-ink-950', onFace: 'text-ink-950',
     border: 'border-apple-500', keyline: 'border-apple-950', controlBorder: 'border-apple-500', controlKeyline: 'border-apple-950',
     focusBorder: 'focus:border-apple-300', soft: 'bg-apple-500/15', glow: 'shadow-glow-orange',
     focusGlow: 'focus:shadow-[0_0_18px_-4px_var(--color-apple-500)]',
