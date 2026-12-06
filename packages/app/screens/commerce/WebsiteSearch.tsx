@@ -15,11 +15,18 @@ const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 function SearchSurface({ onClose, brand, utilities }: { onClose?: () => void; brand?: ReactNode; utilities?: ReactNode }) {
   const field = useRef<HTMLInputElement>(null);
-  const store = useInstanceStore(() => ({ query: '', term: '', items: [] as ProductDetail[], failed: false }));
+  const store = useInstanceStore(() => ({
+    query: onClose && typeof window !== 'undefined' && window.location.pathname === '/search'
+      ? (new URLSearchParams(window.location.search).get('q') ?? '').slice(0, 120) : '',
+    term: '', items: [] as ProductDetail[], failed: false,
+  }));
   const { query, term, items, failed } = useStore(store, state => state);
   const search = query.trim();
   useLayoutEffect(() => {
-    if (onClose) field.current?.focus({ preventScroll: true });
+    if (onClose) {
+      field.current?.focus({ preventScroll: true });
+      field.current?.select();
+    }
     if (field.current?.value) store.setState({ query: field.current.value });
   }, [store, onClose]);
   useEffect(() => {
@@ -37,7 +44,7 @@ function SearchSurface({ onClose, brand, utilities }: { onClose?: () => void; br
     return () => { live = false; clearTimeout(timer); };
   }, [search, store]);
   return <>
-    <View className="mx-auto flex w-full max-w-[90rem] items-center gap-2 px-4 py-4 sm:px-6 md:gap-8 md:px-10 md:py-6">
+    <View className="sticky top-0 z-10 mx-auto flex w-full max-w-[90rem] items-center gap-2 bg-surface-sunken px-4 py-4 sm:px-6 md:gap-8 md:px-10 md:py-6">
       <Form role="search" action="/search" method="get" className="flex min-w-0 flex-1 items-center gap-1 rounded-control border border-border bg-bg px-1 focus-within:border-accent md:px-3">
         <Button type="submit" aria-label="Submit search" className={'grid size-11 shrink-0 place-items-center text-text ' + focusRing}><Search size={21}/></Button>
         <Input ref={field} type="search" name="q" aria-label="Search furniture" placeholder="Start typing to search" autoComplete="off" enterKeyHint="search" maxLength={120} required minLength={2}
@@ -58,10 +65,13 @@ function SearchSurface({ onClose, brand, utilities }: { onClose?: () => void; br
           </View>
         </Section>
         {search.length >= 2 ? <Section aria-label="Product suggestions" aria-live="polite" className="px-5 py-6 sm:px-6 md:px-12 md:py-8">
-          <H2 className={heading}>Product suggestions</H2>
+          <View className="mb-4 flex items-center justify-between gap-4 md:mb-0">
+            <H2 className="font-sans text-sm font-semibold uppercase tracking-wide text-text-muted md:mb-4">Product suggestions</H2>
+            <Link href={resultHref(search)} className={'inline-flex min-h-11 items-center font-sans text-sm font-semibold text-accent underline md:hidden ' + focusRing}>View all results</Link>
+          </View>
           {term !== search ? <Paragraph role="status">Searching…</Paragraph> : failed ? <Paragraph>Suggestions could not load.</Paragraph> : !items.length ? <Paragraph>No matching furniture. Try a product name or a shorter phrase.</Paragraph> :
             <Suspense fallback={<Paragraph>Loading matches…</Paragraph>}><SearchMatches items={items}/></Suspense>}
-          <Link href={resultHref(search)} className={'mt-5 inline-flex min-h-11 items-center font-sans text-base font-semibold text-accent underline underline-offset-4 ' + focusRing}>View all results</Link>
+          <Link href={resultHref(search)} className={'mt-5 hidden min-h-11 md:inline-flex items-center font-sans text-base font-semibold text-accent underline underline-offset-4 ' + focusRing}>View all results</Link>
         </Section> : null}
       </View>
     </View>
