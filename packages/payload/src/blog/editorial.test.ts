@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { journalFingerprint } from './editorial.ts';
+import { journalFingerprint } from './fingerprint.ts';
 import { publicCommentAuthor } from './comments.ts';
 
 const story = { slug: 'oak', title: 'Oak', language: 'en', authors: [{ id: 1, displayName: 'Atelier' }],

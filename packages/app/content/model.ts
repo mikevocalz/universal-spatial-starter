@@ -29,6 +29,15 @@ export interface ApprovedModel {
   readonly materialSlots: readonly string[];
 }
 
+/** A finish-specific accessory has a GLB morph target and material slot of the same name. */
+export function finishMorphTarget(slots: readonly string[], selected: Readonly<Record<string, string>> | undefined): string | undefined {
+  for (const value of Object.values(selected ?? {})) {
+    const name = 'finish_' + value.replace(/-/g, '_');
+    if (slots.includes(name)) return name;
+  }
+  return undefined;
+}
+
 export interface BentoModuleView extends BentoModuleSpec {
   readonly title: string;
   readonly body: string;

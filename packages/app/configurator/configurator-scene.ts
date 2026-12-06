@@ -23,6 +23,7 @@ export interface SlotTexture {
 
 export interface ConfiguratorParams {
   readonly modelUrl: string;
+  readonly morph?: string | undefined;
   readonly scale: number;
   readonly position: readonly [number, number, number];
   readonly rotation: readonly [number, number, number];
@@ -89,6 +90,10 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
   const slots = new Map<string, Material[]>();
   const ownMaps = new Map<Material, ThreeWebGpu.Texture | null>();
   const tiles = new Map<string, Promise<ThreeWebGpu.Texture>>();
+  const finishMeshes: { weights: number[]; index: number; target: string }[] = [];
+  const applyFinish = (selected: string | undefined) => {
+    for (const { weights, index, target } of finishMeshes) weights[index] = selected === target ? 1 : 0;
+  };
   let applied = '';
 
   // What was last applied; the screen memoizes the rig, so identity says whether it changed.
@@ -190,6 +195,11 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
       model.traverse((node) => {
         const mesh = node as ThreeWebGpu.Mesh;
         if (!mesh.isMesh) return;
+        if (mesh.morphTargetInfluences) {
+          for (const [target, index] of Object.entries(mesh.morphTargetDictionary ?? {})) {
+            if (target.startsWith('finish_')) finishMeshes.push({ weights: mesh.morphTargetInfluences, index, target });
+          }
+        }
         for (const material of (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as Material[]) {
           if (!material.name) continue;
           if (!ownMaps.has(material)) ownMaps.set(material, material.map ?? null);
@@ -198,6 +208,7 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
           slots.set(material.name, list);
         }
       });
+      applyFinish(latest.morph);
       pivot.add(model);
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
@@ -224,6 +235,7 @@ export const setup: ThreeSetup<ConfiguratorParams> = ({ THREE, invalidate }, ini
       camera.updateProjectionMatrix();
     },
     update: (frame: ThreeFrame, params) => {
+      if (latest.morph !== params.morph) { applyFinish(params.morph); invalidate(); }
       latest = params;
       const { pointer } = frame;
       if (pointer.pressed && pointer.inside) {

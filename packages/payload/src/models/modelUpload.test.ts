@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it, mock } from 'node:test';
 import type { PayloadRequest } from 'payload';
 import { MODEL_CHUNK_BYTES } from './modelFile.ts';
-import { assembleChunks, chunkCount, chunkKey, chunkLength, chunkProblem, issueUploadToken, readUploadToken, STAGED_UPLOAD_TTL_MS } from '../storage/stagedUpload.ts';
+import { assembleChunks, chunkCount, chunkKey, chunkLength, chunkProblem, issueUploadToken, readUploadToken } from '../storage/stagedUpload.ts';
+import { STAGED_UPLOAD_TTL_MS } from '../storage/stagedUploadLimits.ts';
 import { needsChunkedUpload, uploadModelInChunks, type ChunkTransport } from './modelUpload.ts';
 
 const SECRET = 'test-secret';

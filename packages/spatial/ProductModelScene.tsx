@@ -9,6 +9,7 @@ import { Viro3DObject, ViroAmbientLight, ViroAnimations, ViroDirectionalLight, V
 /** An approved product model as the storefront reads it (packages/app/content/model.ts, ApprovedModel). */
 export interface ProductModelSource {
   readonly url: string;
+  readonly morph?: string;
   readonly scale: number;
   readonly position: readonly [number, number, number];
   readonly rotation: readonly [number, number, number];
@@ -70,6 +71,7 @@ export function ProductModelScene({ model, lighting: lightingStore }: { model: P
         <Viro3DObject
           source={{ uri: model.url }}
           type="GLB"
+          {...(model.morph ? { morphTargets: [{ target: model.morph, weight: 1 }] } : {})}
           position={[x, y, z]}
           rotation={[...model.rotation]}
           scale={[model.scale, model.scale, model.scale]}
