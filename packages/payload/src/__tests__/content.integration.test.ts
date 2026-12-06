@@ -11,6 +11,7 @@
 // integration.test.ts; node --test runs the files one at a time
 // (--test-concurrency=1) because both drop the "payload" schema.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import type { Payload } from 'payload';
 import { pageView, productView, type Section } from '@acme/app/content/model';
@@ -325,14 +326,16 @@ describe('storefront content on Postgres', { skip: databaseUrl === undefined ? '
   });
 
   it('uploads a public PDF and rejects a mislabeled document', async () => {
-    const upload = async (content: string) => {
+    const upload = async (content: BlobPart) => {
       const form = new FormData();
       form.append('file', new Blob([content], { type: 'application/pdf' }), 'care-guide.pdf');
       form.append('_payload', JSON.stringify({ alt: 'Furniture care guide' }));
       return call('/payload-api/media', { jar: jars.merchandiser, form });
     };
-    const response = await upload('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF');
+    const pdf = readFileSync(new URL('./fixtures/care-guide.pdf', import.meta.url));
+    const response = await upload(new Uint8Array(pdf));
     assert.equal(response.status, 201, await response.clone().text());
+    assert.equal((await upload('%PDF-1.4\n%%EOF')).status, 400);
     assert.equal((await upload('unrecognized file')).status, 400);
   });
 
