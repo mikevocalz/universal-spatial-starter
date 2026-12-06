@@ -83,10 +83,21 @@ xcodebuild -resolvePackageDependencies -project "$project" -scheme "$scheme" \
   -clonedSourcePackagesDirPath "$logs/SourcePackages" 2>&1 | tee "$logs/resolve.log"
 # The destination selects the simulator SDK for the app. A global -sdk also
 # retargets build-time SwiftPM macro tools, which must stay on the Mac host.
-xcodebuild -project "$project" -scheme "$scheme" -configuration Debug \
+if ! xcodebuild -project "$project" -scheme "$scheme" -configuration Debug \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$logs/DerivedData" -clonedSourcePackagesDirPath "$logs/SourcePackages" \
-  CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$logs/build.log"
+  CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$logs/build.log"; then
+  # Paths and module names only. No environment, binary cache, or signing data.
+  app_build="$logs/DerivedData/Build/Intermediates.noindex/$scheme.build"
+  if [[ -d "$app_build" ]]; then
+    while IFS= read -r -d '' input; do
+      printf '\n--- %s ---\n' "${input#"$app_build/"}"
+      cat "$input"
+    done < <(find "$app_build" -type f \( -name "$scheme-dependencies-*.json" -o -name all-product-headers.yaml \) -print0) \
+      > "$logs/app-clang-inputs.log"
+  fi
+  exit 1
+fi
 # The Xcode scheme runs React Native autolinking again at build time.
 check_rive_package_paths
 # Keep uploaded diagnostics focused; derived products and downloaded sources

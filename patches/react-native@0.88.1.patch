@@ -169,7 +169,7 @@ diff --git a/scripts/spm/spm-utils.js b/scripts/spm/spm-utils.js
 index fc53136..cbbb2a3 100644
 --- a/scripts/spm/spm-utils.js
 +++ b/scripts/spm/spm-utils.js
-@@ -587,6 +587,17 @@ function buildPerAppHeaderTree(
+@@ -587,6 +587,21 @@ function buildPerAppHeaderTree(
      path.join(appRoot, 'build', 'generated', 'ios', 'ReactCodegen'),
    );
 
@@ -177,6 +177,10 @@ index fc53136..cbbb2a3 100644
 +  // Never ask Clang to eagerly compile the whole farm when a consumer includes
 +  // one codegen header. Keep the paths available as textual includes instead.
 +  const textualHeaders = Array.from(linker.seen.keys())
++    // The generated provider is already a public header in its own target.
++    // Leave its symlink available without claiming it in a competing map.
++    .filter(name => name !== 'ReactAppDependencyProvider/RCTAppDependencyProvider.h')
++    .filter(name => name !== 'RCTAppDependencyProvider.h')
 +    .sort()
 +    .map(name => '  textual header ' + JSON.stringify(name));
 +  fs.writeFileSync(
