@@ -1306,6 +1306,9 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
+      terser:
+        specifier: 5.46.0
+        version: 5.46.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1554,6 +1557,9 @@ importers:
       '@stripe/stripe-react-native':
         specifier: 'catalog:'
         version: 0.81.0(patch_hash=fc7b11230bdbbf6c71d063e055ddd1e625db72f470d527dad58dd2ad783dd108)(11955074aebb8be6e61f2a79cc3fb397)
+      '@tanstack/query-core':
+        specifier: 5.107.1
+        version: 5.107.1
       expo:
         specifier: 'catalog:'
         version: 58.1.1(patch_hash=d683147caddce482e18640035750ad9caf9d5e984739b791592aad674919ccaa)(09b167107c0e966129cb712c36b03e10)

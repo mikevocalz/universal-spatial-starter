@@ -25,9 +25,8 @@ export interface AvatarProps {
   /** bracket only: bracket and initials colour; overrides the preset. */
   tone?: ControlTone;
   /**
-   * A circle (`rounded-full`). Default true: Avatar is one of the kit's four
-   * fully round shapes. False is labs only: the cut tile, the bracket tile, or
-   * the plain tile at the control radius.
+   * Pass true for a circular portrait. Plain storefront avatars default to the small
+   * control radius. The optional gradient and bracket looks retain their round default.
    */
   rounded?: boolean;
 }

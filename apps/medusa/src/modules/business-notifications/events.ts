@@ -4,7 +4,7 @@
 // between enqueue and send, so it is never decided at enqueue).
 
 /** Order lifecycle events a customer is told about. */
-export const ORDER_EVENTS = ["order_accepted", "ready_for_pickup", "out_for_delivery", "delivered"] as const
+export const ORDER_EVENTS = ["order_accepted", "ready_for_pickup", "out_for_delivery", "delivered", "delivery_rescheduled"] as const
 /** Appointment events (consultations, white-glove visits). */
 export const APPOINTMENT_EVENTS = ["appointment_booked", "appointment_moved", "appointment_cancelled"] as const
 

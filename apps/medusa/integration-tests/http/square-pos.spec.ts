@@ -11,8 +11,10 @@
 // inventory write under the same key after its worker died mid-send. They do
 // NOT prove the real Square Sandbox (http/square-sandbox.spec.ts) or any
 // hardware.
+import { setTimeout as delay } from "node:timers/promises"
+
 import { asValue } from "@medusajs/framework/awilix"
-import type { MedusaContainer } from "@medusajs/framework/types"
+import type { MedusaContainer, SearchTypes } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
@@ -30,6 +32,16 @@ jest.setTimeout(300 * 1000)
 const MERCHANT = "MLPOS1"
 const LOC = "LSTORE"
 const key = (label: string) => `${label}-${Math.random().toString(36).slice(2, 12)}`
+
+const testIndexedCatalog = process.env.CATALOG_SEARCH_STACK_TEST === "true"
+if (testIndexedCatalog) {
+  const local = (host: string) => ["localhost", "127.0.0.1", "[::1]"].includes(host)
+  const endpoints = [process.env.MEILISEARCH_ORIGIN, process.env.MEILISEARCH_STAFF_ORIGIN]
+  if (process.env.CATALOG_SEARCH_MODE !== "meilisearch" || !local(process.env.DB_HOST ?? "") ||
+      endpoints.some((origin) => !origin || !local(new URL(origin).hostname))) {
+    throw new Error("Catalog search stack tests require disposable local PostgreSQL and both Meilisearch deployments.")
+  }
+}
 
 medusaIntegrationTestRunner({
   env: {},
@@ -315,8 +327,80 @@ medusaIntegrationTestRunner({
       expect((await stocked())?.stocked_quantity).toBe(20)
     })
 
+    const indexedCatalog = testIndexedCatalog ? it : it.skip
+    indexedCatalog("checks both real Meilisearch indexes over HTTP", async () => {
+      const pub = { headers: { "x-publishable-api-key": seeded.publishableKeys.web } }
+      expect((await api.get("/store/catalog-search", pub)).data.mode).toBe("meilisearch")
+      // Creating Jest's database snapshot can interrupt the startup seed.
+      // Rebuild against the current fixture rather than relying on a timed wait.
+      const search = container.resolve<SearchTypes.ISearchModuleService>(Modules.SEARCH)
+      await search.reindex()
+      const publicResults = (await api.post("/store/catalog-search", { q: "Lumen candle" }, pub)).data
+      expect(publicResults).toMatchObject({ mode: "meilisearch", ids: [expect.stringMatching(/^prod_/)] })
+      const staffResults = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=Lumen%20candle`, manager)).data
+      expect(staffResults.variants).toEqual([expect.objectContaining({ variant_id: variant, sku: "POS-CANDLE", available_quantity: 20 })])
+      expect(publicResults.ids[0]).toBe(staffResults.variants[0].product_id)
+      const outsider = await adminSession(container, "search-outsider@atelier.test")
+      expect((await refused(api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=Lumen`, outsider))).status).toBe(404)
+      const generic = (await api.get("/admin/search?entity[]=starters_staff_variants&q=Lumen", manager)).data
+      expect(JSON.stringify(generic)).not.toContain(variant)
+      expect((await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&code=POS-CANDLE`, manager)).data.variants).toHaveLength(1)
+
+      // Mutate through real Admin endpoints only after the baseline seed. The
+      // rest of this test must not call reindex: it proves event delivery, not
+      // just seed visibility. Check the index itself so the live Store route's
+      // fresh graph filter cannot mask a document left behind after removal.
+      const [profile] = await container.resolve(Modules.FULFILLMENT).listShippingProfiles({ type: "default" })
+      const createdTitle = "Cordovan ottoman"
+      const updatedTitle = "Marquetry credenza"
+      const created = (await api.post("/admin/products", {
+        title: createdTitle,
+        handle: "catalog-search-lifecycle-fixture",
+        status: "published",
+        shipping_profile_id: profile!.id,
+        options: [{ title: "Size", values: ["One"] }],
+        variants: [{ title: "One", sku: "CATALOG-SEARCH-LIFECYCLE", manage_inventory: false, options: { Size: "One" }, prices: [{ currency_code: "usd", amount: 52 }] }],
+        sales_channels: [{ id: seeded.salesChannels.web }],
+      }, manager)).data.product as { id: string }
+      expect(created.id).toMatch(/^prod_/)
+      const productPath = `/admin/products/${created.id}`
+
+      async function expectIndexed(stage: string, present: boolean, title?: string) {
+        const until = Date.now() + 30_000
+        let ids: string[] = []
+        do {
+          const result = await search.search({
+            entity: "starters_catalog",
+            fields: ["id"],
+            filters: { id: created.id, ...(title ? { q: title } : {}) },
+            pagination: { skip: 0, take: 1 },
+          })
+          ids = result.hits.map(({ id }) => id)
+          if (ids.includes(created.id) === present) return
+          await delay(200)
+        } while (Date.now() < until)
+        throw new Error(`Catalog index did not reach ${stage} for ${created.id}; received IDs: ${ids.join(", ")}`)
+      }
+
+      await expectIndexed("created", true, createdTitle)
+      await api.post(productPath, { title: updatedTitle }, manager)
+      await expectIndexed("renamed", true, updatedTitle)
+      await expectIndexed("old title removed", false, createdTitle)
+      expect((await api.post("/store/catalog-search", { q: updatedTitle }, pub)).data.ids).toContain(created.id)
+
+      await api.post(productPath, { status: "draft" }, manager)
+      await expectIndexed("unpublished", false)
+      expect((await api.post("/store/catalog-search", { q: updatedTitle }, pub)).data.ids).not.toContain(created.id)
+
+      await api.post(productPath, { status: "published" }, manager)
+      await expectIndexed("republished", true, updatedTitle)
+      await api.delete(productPath, manager)
+      await expectIndexed("deleted", false)
+      expect((await api.post("/store/catalog-search", { q: updatedTitle }, pub)).data.ids).not.toContain(created.id)
+    })
+
     it("lists catalog, devices, gift card balance and capabilities for the location", async () => {
-      const catalog = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=POS-CANDLE`, manager)).data
+      const catalog = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&code=POS-CANDLE`, manager)).data
       expect(catalog.variants).toEqual([expect.objectContaining({ variant_id: variant, sku: "POS-CANDLE", price: { amount: 2500, currency: "USD" }, available_quantity: 20 })])
       expect((await api.get(`/admin/square-pos/devices?square_location_id=${LOC}`, manager)).data.devices[0].id).toBe("DEV1")
       const card = (await api.post("/admin/square-pos/gift-cards/lookup", { square_location_id: LOC, gan: "7783320000000000" }, manager)).data

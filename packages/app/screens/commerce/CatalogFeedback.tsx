@@ -13,7 +13,7 @@ type Props = {
 export function CatalogFeedback({ status, hasProducts, filtered, nextOffset, onClear, onRetry, onMore }: Props) {
   return (
     <>
-    {status === 'ready' && !hasProducts ? (
+    {status === 'ready' && !hasProducts && nextOffset === null ? (
       <View accessibilityLiveRegion="polite">
         <CatalogEmpty filtered={filtered} onClear={onClear} />
       </View>

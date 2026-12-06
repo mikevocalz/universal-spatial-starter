@@ -12,6 +12,8 @@ export const homeCopy = {
   heroAction: 'Explore the Arc Modular Sofa',
   previousSeedHeroAction: 'Shop the Soft Forms collection',
   heroImageAlt: 'A limewashed living room in late-afternoon light, with the Arc Modular Sofa in ivory bouclé and a leather lounge chair',
+  bookHeading: 'The book, page by page',
+  bookBody: 'Explore each material at close range, beside a piece made in it.',
   leadHeading: 'Six pieces to start with',
   leadAction: 'See the piece',
   materialsHeading: 'Start with the material',

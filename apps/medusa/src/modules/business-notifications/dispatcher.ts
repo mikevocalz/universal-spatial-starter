@@ -26,6 +26,7 @@ import { redactText } from "./redact"
 import { renderMessage } from "./templates"
 import { ATTEMPT_TABLE, DELIVERY_TABLE, NOTIFICATION_TABLE, type NotificationContext, type OutboxConnection } from "./outbox"
 import { setSmsStopped } from "./preferences"
+import { applyResendReceipt } from "./resend-webhooks"
 
 export const MAX_ATTEMPTS = 6
 /** Delivery reason for an SMS skipped because Twilio is not configured. */
@@ -63,6 +64,7 @@ type Claimed = {
   attempts: number
   reclaimed: boolean
   notification_id: string
+  occurrence_id: string
   event: string
   subject_type: "order" | "appointment"
   subject_id: string
@@ -86,7 +88,7 @@ async function claim(deps: DispatchDeps, limit: number): Promise<Claimed[]> {
        returning d.id, d.channel, d.attempts, d.notification_id, due.reclaimed
      )
      select c.id, c.channel, c.attempts, c.reclaimed, c.notification_id,
-            n.event, n.subject_type, n.subject_id, n.customer_id, n.context
+            n.event, n.subject_type, n.subject_id, n.customer_id, n.occurrence_id, n.context
      from claimed c join ${NOTIFICATION_TABLE} n on n.id = c.notification_id`,
     [limit, deps.workerId, deps.leaseSeconds ?? DEFAULT_LEASE_SECONDS],
   )
@@ -160,6 +162,26 @@ async function deliver(deps: DispatchDeps, row: Claimed): Promise<Outcome> {
   // never sent and never silently dropped; it waits in the failure queue.
   if (!provider) return { kind: "failed", reason: "provider_not_configured" }
 
+  if (row.event === "delivery_rescheduled") {
+    // A failed/reclaimed old revision may become due after a newer move.
+    // Check the authoritative booking immediately before contacting the
+    // provider, even if capture was turned off for the newer move.
+    const occurrence = /^((?:dbook_)[A-Za-z0-9]+):([1-9][0-9]{0,9})$/.exec(row.occurrence_id)
+    if (!occurrence) return { kind: "failed", reason: "invalid_delivery_revision" }
+    try {
+      const { rows } = await deps.db.raw(
+        `select "id" from "delivery_booking"
+         where "id" = ? and "order_id" = ? and "schedule_revision" = ?
+           and "status" = 'confirmed' and "deleted_at" is null`,
+        [occurrence[1], row.subject_id, Number(occurrence[2])],
+      )
+      if (rows.length !== 1) return { kind: "suppressed", reason: "delivery_revision_superseded" }
+    } catch (error) {
+      const message = redactText(`delivery revision lookup failed: ${(error as Error).message}`)
+      if (row.attempts >= maxAttempts) return { kind: "failed", reason: "attempts_exhausted", error: message }
+      return { kind: "retry", reason: "delivery_revision_unavailable", error: message, delaySeconds: backoffSeconds(row.attempts, deps.random) }
+    }
+  }
   const message = renderMessage(row.event, row.channel, row.context ?? {}, { type: row.subject_type, id: row.subject_id }, deps.timeZone)
   const to = row.channel === "sms" ? recipient.verifiedPhone! : row.channel === "email" ? recipient.email! : recipient.pushTokens
   try {
@@ -204,7 +226,17 @@ export async function dispatchDueNotifications(deps: DispatchDeps, limit = 25): 
       deps.logger?.warn(`business-notifications: lost the lease on ${row.id} (${row.channel}); another worker owns it`)
       continue
     }
-    if (outcome.kind === "sent") summary.sent++
+    if (outcome.kind === "sent") {
+      summary.sent++
+      // The receipt may have arrived before Medusa saved the acceptance id.
+      if (row.channel === "email") {
+        try {
+          await applyResendReceipt(deps.db, row.id, outcome.providerMessageId)
+        } catch {
+          deps.logger?.warn("business-notifications: could not read a Resend delivery receipt")
+        }
+      }
+    }
     else if (outcome.kind === "retry") summary.retried++
     else if (outcome.kind === "failed") summary.failed++
     else summary.suppressed++
@@ -254,7 +286,8 @@ export async function listFailedDeliveries(db: OutboxConnection, limit = 50): Pr
 export async function requeueFailedDelivery(db: OutboxConnection, id: string): Promise<boolean> {
   const { rows } = await db.raw(
     `update ${DELIVERY_TABLE} set status = 'pending', attempts = 0, next_attempt_at = now(), reason = null, last_error = null, updated_at = now()
-     where id = ? and status = 'failed' returning id`,
+     where id = ? and status = 'failed'
+       and coalesce(reason, '') not in ('resend_bounced', 'resend_complained', 'resend_suppressed') returning id`,
     [id],
   )
   return rows.length === 1

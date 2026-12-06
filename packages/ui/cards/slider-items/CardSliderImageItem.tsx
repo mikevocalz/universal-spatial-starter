@@ -29,7 +29,7 @@ const item = /*#__PURE__*/ tv({
     body: 'flex-row items-end gap-3 px-4 pb-3 pt-2 md:px-5 md:pb-4',
     text: 'min-w-0 flex-1',
     title: 'my-0 font-display text-base leading-tight md:text-lg',
-    subtitle: 'my-0 mt-0.5 text-xs leading-snug opacity-85 md:text-sm',
+    subtitle: 'my-0 mt-0.5 text-xs leading-snug md:text-sm',
     meta: 'shrink-0 font-display text-sm leading-tight md:text-base',
     plate: 'h-1.5',
   },

@@ -54,6 +54,9 @@ export const threadCopy = {
 
   shareProduct: 'Share a product',
   shareRoom: 'Share a room project',
+  productSearchFailed: 'Product search is unavailable. Change your search to try again.',
+  productSearchLoading: 'Searching products…',
+  productSearchCount: (count: number) => count === 1 ? '1 product found' : `${count} products found`,
   searchLabel: 'Search products',
   noResults: 'No products match.',
   share: 'Share',

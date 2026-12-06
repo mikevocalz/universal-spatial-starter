@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveAdaptiveNavigationPlacement, type AdaptiveNavigationPlacement, type ResolveAdaptiveNavigationPlacementInput } from './adaptive-navigation.ts';
-import { breakpoints, widthClassMinDp } from '@acme/theme';
 import { windowSizeClassForWidth } from './adaptive-panes/constants.ts';
 
 const base: ResolveAdaptiveNavigationPlacementInput = {
@@ -44,7 +43,7 @@ test('Duo hardware column width is consumed on the right once', () => {
   assert.equal(leftColumn.hardwareWidth, 0);
 });
 
-test('web: bottom tabs below the expanded class, the right rail from it, menu at the rail foot', () => {
+test('other native platforms use width-based navigation and put the menu at the rail foot', () => {
   for (const isFoldable of [false, true]) {
     for (const sizeClass of ['compact', 'medium', 'expanded', 'large', 'extraLarge'] as const) {
       const result = resolve({ platform: 'other', sizeClass, isFoldable });
@@ -82,8 +81,8 @@ test('posture fixtures: folded, open, tablet, split-screen, web 320 and 1440', (
     ['iPad split-screen third (320 wide)', at(320, { platform: 'ios', isTablet: true }), { position: 'right', menuInRail: true }],
     ['Android tablet split-screen half (600 wide)', at(600, { isTablet: true }), { position: 'right', menuInRail: true }],
     ['phone in split-screen (Android, 412 wide)', at(412, { isTablet: false }), { position: 'bottom', menuInRail: false }],
-    ['web 320', at(320, { platform: 'other' }), { position: 'bottom', menuInRail: false }],
-    ['web 1440', at(1440, { platform: 'other' }), { position: 'right', menuInRail: true }],
+    ['web 320', at(320, { platform: 'web' }), { position: 'top', menuInRail: false }],
+    ['web 1440', at(1440, { platform: 'web' }), { position: 'top', menuInRail: false }],
   ];
   for (const [name, result, expected] of fixtures) {
     assert.deepEqual({ position: result.position, menuInRail: result.menuInRail }, expected, name);
@@ -91,13 +90,12 @@ test('posture fixtures: folded, open, tablet, split-screen, web 320 and 1440', (
   }
 });
 
-test('web switches to the rail exactly at the expanded class boundary', () => {
-  assert.equal(at(839, { platform: 'other' }).rail, false);
-  assert.equal(at(840, { platform: 'other' }).rail, true);
-});
-
-test('the CSS expanded breakpoint the web shell uses is the policy threshold', () => {
-  assert.equal(breakpoints.expanded, `${widthClassMinDp.expanded / 16}rem`);
+test('the browser header retains ownership across breakpoints and hardware hints', () => {
+  for (const width of [320, 390, 768, 839, 840, 1024, 1440]) {
+    const placement = at(width, { platform: 'web', isFoldable: true, isHeadset: true });
+    assert.equal(placement.kind, 'website-header');
+    assert.equal(placement.hardwareWidth, 0);
+  }
 });
 
 test('verified iOS foldable system tabs own placement without a second rail or reserved app width', () => {

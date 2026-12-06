@@ -39,7 +39,15 @@ function twilioHealth(env: NodeJS.ProcessEnv): ChannelHealth {
 
 function resendHealth(env: NodeJS.ProcessEnv): ChannelHealth {
   const health = (status: ChannelStatus, detail: string): ChannelHealth => ({ channel: "email", provider: "resend", status, detail })
-  if (readResendConfig(env)) return health("configured", "Sends from BUSINESS_NOTIFICATION_EMAIL_FROM.")
+  const config = readResendConfig(env)
+  if (config) {
+    const receipts = config.receiptsEnabled
+      ? " Signed receipt verification is on."
+      : set(env, "RESEND_BUSINESS_WEBHOOK_SECRET")
+        ? " Receipts are off: check RESEND_BUSINESS_WEBHOOK_SECRET."
+        : ""
+    return health("configured", `Sends from BUSINESS_NOTIFICATION_EMAIL_FROM.${receipts}`)
+  }
   const missing = unset(env, ["RESEND_API_KEY", "BUSINESS_NOTIFICATION_EMAIL_FROM"])
   return missing.length === 2 ? health("unconfigured", "Set RESEND_API_KEY and BUSINESS_NOTIFICATION_EMAIL_FROM.") : health("invalid", `Also set ${missing.join(", ")}.`)
 }

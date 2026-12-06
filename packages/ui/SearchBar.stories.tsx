@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SearchBar } from './SearchBar';
+import { SemanticSearchBar } from './SemanticSearchBar';
+import { useInstanceStore, useStore } from './use-instance-store';
 import { View } from './tw';
 import { Text } from './Text';
 import { create } from 'zustand';
@@ -78,9 +80,27 @@ export const Debounced: Story = {
 /** The public styled field still merges caller classes against its defaults. */
 export const ClassOverrides: Story = {
   args: { className: 'static' },
-  play: async ({ canvas }) => {
-    const root = canvas.getByRole('search');
-    check(root.classList.contains('static') && !root.classList.contains('relative'), 'the caller’s positioning override did not win');
+  play: async ({ canvas, canvasElement }) => {
+    const hasOverride = () => {
+      const root = canvas.queryByRole('search');
+      return root?.classList.contains('static') && !root.classList.contains('relative');
+    };
+
+    // The default face is visible while the styled face loads through Suspense.
+    if (!hasOverride()) {
+      await new Promise<void>((resolve) => {
+        const finish = () => {
+          observer.disconnect();
+          clearTimeout(timeout);
+          resolve();
+        };
+        const observer = new MutationObserver(() => { if (hasOverride()) finish(); });
+        const timeout = setTimeout(finish, 2_000);
+        observer.observe(canvasElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      });
+    }
+
+    check(hasOverride(), 'the caller’s positioning override did not win');
   },
 };
 
@@ -95,4 +115,36 @@ export const LabsNeon: Story = {
       <SearchBar variant="neon" rounded={false} tone="leaf" value="" onChangeText={() => {}} placeholder="Square well" />
     </View>
   ),
+};
+
+/** The production field shared by Shop, Search, Inbox, CRM and POS. */
+export const SharedSemantic: Story = {
+  render: function Render() {
+    const store = useInstanceStore(() => ({ value: '', submitted: '' }));
+    const value = useStore(store, (state) => state.value);
+    const submitted = useStore(store, (state) => state.submitted);
+    return (
+      <View className="gap-3">
+        <SemanticSearchBar
+          value={value}
+          aria-label="Search furniture"
+          placeholder="Search furniture"
+          onChangeText={(next) => store.setState({ value: next })}
+          onSubmit={() => store.setState({ submitted: store.getState().value })}
+        />
+        {submitted ? <Text>Submitted {submitted}</Text> : null}
+      </View>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const search = canvas.getByRole('searchbox', { name: 'Search furniture' });
+    await userEvent.tab();
+    check(document.activeElement === search, 'keyboard focus did not reach search');
+    await userEvent.type(search, 'Walnut{Enter}');
+    check(!!canvas.getByText('Submitted Walnut'), 'Enter did not submit');
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear search' }));
+    check((search as HTMLInputElement).value === '', 'clear left text behind');
+    check(document.activeElement === search, 'clear did not restore focus');
+    check(!canvas.queryByRole('button', { name: 'Clear search' }), 'clear stayed visible');
+  },
 };

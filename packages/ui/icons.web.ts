@@ -24,6 +24,7 @@ export {
   LineChart,
   Star,
   Box,
+  RectangleGoggles,
   Navigation,
   Moon,
   ShieldCheck,

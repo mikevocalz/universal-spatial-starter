@@ -1,9 +1,10 @@
 'use client';
 import { Link } from 'solito/link';
+import { Button } from '@acme/ui/Button';
 import { useRouter } from 'solito/navigation';
 import { PremiumGate } from '@acme/entitlements/react';
 import { useInstanceStore, useStore } from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
+import { Text, View } from '@acme/ui/tw';
 import { exportsCopy as copy } from '../copy/exports';
 import { entryPath } from '../navigation/registry';
 import { ActionButton, LiveStatus } from '../screens/account/parts';
@@ -47,7 +48,7 @@ export function ExportPanel({ run, disabled = false, note }: { run: (resolution:
     <View className="gap-4">
       {note ? <Text className="font-sans text-sm text-text-muted">{note}</Text> : null}
       <View className="gap-2">
-        <ActionButton look="secondary" title={busy && status.resolution === 'standard' ? copy.working : copy.standard} loading={busy && status.resolution === 'standard'} disabled={disabled || busy} onPress={() => void start('standard')} />
+        <ActionButton title={busy && status.resolution === 'standard' ? copy.working : copy.standard} loading={busy && status.resolution === 'standard'} disabled={disabled || busy} onPress={() => void start('standard')} />
         <Text className="font-sans text-sm text-text-muted">{copy.standardHint}</Text>
       </View>
       <PremiumGate
@@ -56,13 +57,11 @@ export function ExportPanel({ run, disabled = false, note }: { run: (resolution:
         onOpenPlans={() => router.push(entryPath('account-membership-plans'))}
         pending={<Text className="font-sans text-sm text-text-muted">{copy.checking}</Text>}
         locked={({ verifying, openPaywall }) => (
-          <Pressable role="button" onPress={verifying ? undefined : openPaywall} aria-disabled={verifying} className="min-h-11 justify-center self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            <Text className={`font-sans text-sm font-semibold ${LINK_TEXT}`}>{verifying ? copy.checking : copy.highLocked}</Text>
-          </Pressable>
+          <Button fullWidth title={verifying ? copy.checking : copy.highLocked} disabled={verifying} onPress={openPaywall} />
         )}
       >
         <View className="gap-2">
-          <ActionButton look="secondary" title={busy && status.resolution === 'high' ? copy.working : copy.high} loading={busy && status.resolution === 'high'} disabled={disabled || busy} onPress={() => void start('high')} />
+          <ActionButton title={busy && status.resolution === 'high' ? copy.working : copy.high} loading={busy && status.resolution === 'high'} disabled={disabled || busy} onPress={() => void start('high')} />
           <Text className="font-sans text-sm text-text-muted">{copy.highHint}</Text>
         </View>
       </PremiumGate>

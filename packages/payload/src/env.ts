@@ -12,6 +12,11 @@ export function clean(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === '' ? undefined : value.trim();
 }
 
+/** Read only the server database URL, without requiring app or media configuration. */
+export function readDatabaseUrl(env: Env): string | undefined {
+  return clean(env.DATABASE_URL);
+}
+
 /** Bunny Storage and CDN settings, all four or none. */
 export interface BunnyEnv {
   storageZone: string;
@@ -148,7 +153,7 @@ export function readServerEnv(env: Env): ServerEnv {
     throw new Error(`Server-only values are exposed under a public prefix: ${leaks.join(', ')}. Rename them without NEXT_PUBLIC_ or EXPO_PUBLIC_.`);
   }
   const isProduction = env.NODE_ENV === 'production';
-  const databaseUrl = clean(env.DATABASE_URL);
+  const databaseUrl = readDatabaseUrl(env);
   const payloadSecret = clean(env.PAYLOAD_SECRET);
   const push = env.PAYLOAD_PUSH === 'true';
   const bunny = readBunnyEnv(env);

@@ -35,6 +35,7 @@
       "react-native": "./ProductModelStage.native.tsx",
       "default": "./ProductModelStage.web.tsx"
     },
+    "./product-room": "./ar/ProductRoom.web.tsx",
     "./ar": "./ar/index.ts",
     "./showroom": {
       "react-native": "./showroom/ShowroomImmersive.native.tsx",

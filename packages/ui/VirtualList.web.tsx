@@ -52,7 +52,7 @@ export function VirtualList<T>({
   }, [lastVisible, data.length, onEndReached]);
 
   return (
-    <View ref={parentRef as never} className={`overflow-y-auto ${className ?? ''}`}>
+    <View ref={parentRef as never} tabIndex={0} className={`focus-visible:ring-2 focus-visible:ring-focus overflow-y-auto ${className ?? ''}`}>
       <View
         className="relative w-full"
         // Computed geometry: the total height comes from the virtualizer.

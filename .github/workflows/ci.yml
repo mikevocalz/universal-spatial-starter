@@ -61,7 +61,7 @@ jobs:
         env:
           SQUARE_TEST_DATABASE_URL: postgresql://atelier:atelier@localhost:5432/starter_test
       - name: Shared admin UI browser interactions
-        run: pnpm --filter storybook test ContentControls.stories DataTable.host.stories form.host.stories
+        run: pnpm --filter storybook test ContentControls.stories DataTable.host.stories form.host.stories SearchBar.stories
       # Every workspace package with a test script, so a new package's tests run
       # without editing this list. Packages without one are skipped.
       # Run every selected suite even if another fails, and fail the job on any failure.

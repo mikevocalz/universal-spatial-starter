@@ -43,3 +43,9 @@ test('preserves full metadata for other importer paths, platforms and package ve
   assert.equal(projectIosPackageMetadata({ originModulePath: viro }, 'react-native/package.json', 'ios',
     () => original, (p) => ({ version: p === original.filePath ? '0.88.2' : '3.3.0-moyo.3' })), original);
 });
+
+test('leaves non-source resolutions unchanged', () => {
+  const empty = { type: 'empty' };
+  assert.equal(projectIosPackageMetadata({ originModulePath: stripe }, '../../package.json', 'ios', () => empty,
+    () => assert.fail('must not read a non-source result')), empty);
+});

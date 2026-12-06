@@ -24,6 +24,7 @@ export const DELIVERY_TABLE = `${S}.business_notification_delivery`
 export const ATTEMPT_TABLE = `${S}.business_notification_attempt`
 export const PREFERENCE_TABLE = `${S}.business_notification_preference`
 export const SMS_STOP_TABLE = `${S}.business_notification_sms_stop`
+export const RESEND_RECEIPT_TABLE = `${S}.business_notification_resend_receipt`
 export const WEBHOOK_EVENT_TABLE = `${S}.business_notification_webhook_event`
 
 /** The Knex subset Medusa's PG connection and its transactions both expose. */
@@ -42,6 +43,9 @@ export type NotificationContext = {
   startsAt?: string
   /** ISO time the appointment had before a move. */
   previousStartsAt?: string
+  /** End of a delivery window, and its IANA time zone for rendering. */
+  endsAt?: string
+  timeZone?: string
 }
 
 export type EnqueueNotificationInput = {
@@ -60,7 +64,7 @@ export type EnqueueNotificationInput = {
 export type EnqueueResult = { id: string; created: boolean }
 
 const ID = /^[A-Za-z0-9_:.-]{1,128}$/
-const CONTEXT_KEYS = new Set(["displayId", "startsAt", "previousStartsAt"])
+const CONTEXT_KEYS = new Set(["displayId", "startsAt", "previousStartsAt", "endsAt", "timeZone"])
 
 export function notificationCaptureEnabled(env: { [name: string]: string | undefined }): boolean {
   return env.BUSINESS_NOTIFICATION_CAPTURE_ENABLED === "true"
@@ -82,11 +86,16 @@ function validContext(context: NotificationContext | undefined): NotificationCon
         throw new Error("Notification displayId must be an integer or a short id")
       }
       clean.displayId = value as string | number
+    } else if (key === "timeZone") {
+      if (typeof value !== "string" || !/^[A-Za-z0-9_+/-]{1,64}$/.test(value)) {
+        throw new Error("Notification timeZone must be a supported time zone")
+      }
+      clean.timeZone = new Intl.DateTimeFormat("en-US", { timeZone: value }).resolvedOptions().timeZone
     } else {
       if (typeof value !== "string" || Number.isNaN(Date.parse(value)) || value.length > 40) {
         throw new Error(`Notification ${key} must be an ISO date-time`)
       }
-      clean[key as "startsAt" | "previousStartsAt"] = new Date(value).toISOString()
+      clean[key as "startsAt" | "previousStartsAt" | "endsAt"] = new Date(value).toISOString()
     }
   }
   return clean

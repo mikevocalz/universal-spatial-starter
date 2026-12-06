@@ -13,7 +13,7 @@ export const THEME_BOOTSTRAP =
 
 export function setThemePreference(pref: ThemePreference) {
   const root = document.documentElement;
-  // Storefront documents default to system; keep the selected override across visits.
+  // Storefront documents open on the walnut board; keep the selected override across visits.
   root.setAttribute('data-theme', pref);
   document.cookie = `${THEME_COOKIE}=${pref}; path=/; max-age=31536000; samesite=lax`;
 }

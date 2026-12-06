@@ -6,7 +6,9 @@ import { selectionStore } from '@acme/commerce/storefront/selection-store';
 import { defaultChoice, type ProductDetail, type VariantView } from './product-detail.ts';
 
 /** The stored pick when it is still one of this product's variants, else the product page's default. */
-export function initialChoice(detail: ProductDetail): Record<string, string> {
+export function initialChoice(detail: ProductDetail, requested?: string): Record<string, string> {
+  const named = requested && detail.variants.find((v) => v.id === requested || v.optionValueIds.includes(requested) || Object.values(v.options).includes(requested));
+  if (named) return { ...named.options };
   const stored = selectionStore.getState().byHandle[detail.content.handle];
   const variant = stored ? detail.variants.find((v) => v.id === stored.variantId) : undefined;
   return variant ? { ...variant.options } : defaultChoice(detail);

@@ -35,7 +35,14 @@ export function findColour(source, path) {
   if (tokenSource.test(path)) return [];
   const findings = [];
   source.split('\n').forEach((text, i) => {
-    for (const m of text.matchAll(hex)) findings.push({ path, line: i + 1, rule: 'hex', match: m[0], text });
+    for (const m of text.matchAll(hex)) {
+      // Numeric issue references in prose comments are common. Keep checking
+      // numeric colour strings, CSS declarations and examples in comments.
+      const prefix = text.slice(0, m.index);
+      const comment = /^\s*(?:\/\/|\/\*|\*)/.test(text);
+      if (comment && /^#\d+$/.test(m[0]) && /(?:^|[\s(])$/.test(prefix)) continue;
+      findings.push({ path, line: i + 1, rule: 'hex', match: m[0], text });
+    }
     for (const m of text.matchAll(fn)) findings.push({ path, line: i + 1, rule: 'function', match: m[0], text });
   });
   return findings;
@@ -49,6 +56,8 @@ if (args.includes('--self-test')) {
   // URLs, anchors, entities and ids are not.
   assert.deepEqual(matches("href='#main' href='/docs#intro' href='https://a.b/c#add' '&#123;' '&#x27;' id='page#ff' '##fff'"), []);
   assert.deepEqual(matches("const ref = '#ff00ff-shadow';"), []);
+  assert.deepEqual(matches("// PR #132 (issue #105): '#123'"), ['#123']);
+  assert.deepEqual(matches("const bg = '#123'"), ['#123']);
   // Functional colours.
   assert.deepEqual(matches("const s = 'rgb(0 0 0)'; const t = 'rgba(0, 0, 0, 0.4)'; const u = 'hsl(120 50% 50%)';"), ['rgb(0', 'rgba(0', 'hsl(1']);
   assert.deepEqual(matches("const v = 'oklch(0.7 0.1 120)'; const w = 'hsla(-10, 5%, 5%, .5)'; const x = 'color(display-p3 1 0 0)';"), ['oklch(0', 'hsla(-', 'color(display-p3']);

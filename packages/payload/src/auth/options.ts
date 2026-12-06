@@ -27,6 +27,7 @@ export const AUTH_BASE_PATH = '/auth';
 const env = readAuthEnv(process.env);
 /** The Resend sender, or `undefined` when this environment cannot send mail. */
 export const sendMail = createAuthMailer(env);
+export const authEmailFrom = env.emailFrom;
 
 // Lockout guard: requireEmailVerification with no working
 // sender refuses every unverified sign-in forever. Fail the boot instead.

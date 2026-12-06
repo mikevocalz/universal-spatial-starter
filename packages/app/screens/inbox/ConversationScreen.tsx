@@ -2,6 +2,7 @@
 import { useCallback, useEffect } from 'react';
 import { Link } from 'solito/link';
 import { ErrorMessage, IconButton, TextField, Textarea } from '@acme/ui';
+import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
 import { Card } from '@acme/ui/Card';
 import { X } from '@acme/ui/icons';
 import { LINK_TEXT } from '@acme/ui/control-look';
@@ -186,24 +187,43 @@ function MessageItem({ item, mine, side, onQuoteChanged }: { item: Message; mine
 
 /** Search the published catalog; used by the product share and the quote builder. */
 function ProductSearch({ onPick, pickLabel }: { onPick: (product: CatalogProduct) => void; pickLabel: string }) {
-  const [{ term, results, error }, set] = useFields<{ term: string; results: CatalogProduct[] | undefined; error: string | undefined }>(() => ({ term: '', results: undefined, error: undefined }));
+  const [{ term, submitted, results, error }, set] = useFields<{ term: string; submitted: string; results: CatalogProduct[] | undefined; error: string | undefined }>(() => ({ term: '', submitted: '', results: undefined, error: undefined }));
+  const query = term.trim();
   useEffect(() => {
+    if (query.length < 2) return;
     let live = true;
     const timer = setTimeout(() => {
-      searchCatalog(term)
+      searchCatalog(query)
         .then((found) => live && (set('results', found), set('error', undefined)))
-        .catch((caught: unknown) => live && set('error', message(caught)));
-    }, 250);
+        .catch(() => live && set('error', threadCopy.productSearchFailed));
+    }, submitted === query ? 0 : 300);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [term, set]);
+  }, [query, submitted, set]);
   return (
     <View className="gap-3">
-      <TextField surface="raised" label={threadCopy.searchLabel} value={term} onChangeText={(value) => set('term', value)} autoCapitalize="none" />
+      <SemanticSearchBar
+        aria-label={threadCopy.searchLabel}
+        placeholder={threadCopy.searchLabel}
+        value={term}
+        onChangeText={(value) => {
+          if (value.trim() !== query) {
+            set('results', undefined);
+            set('error', undefined);
+            set('submitted', '');
+          }
+          set('term', value.slice(0, 120));
+        }}
+        onSubmit={() => set('submitted', query)}
+      />
       <ErrorMessage message={error} />
-      {results !== undefined && results.length === 0 ? <Text className="font-sans text-base text-text-muted">{threadCopy.noResults}</Text> : null}
+      {query.length >= 2 && !error ? (
+        <Text accessibilityLiveRegion="polite" role="status" className="font-sans text-sm text-text-muted">
+          {results === undefined ? threadCopy.productSearchLoading : results.length === 0 ? threadCopy.noResults : threadCopy.productSearchCount(results.length)}
+        </Text>
+      ) : null}
       <View role="list" className="gap-2">
         {(results ?? []).map((product) => (
           <View role="listitem" key={product.id} className="flex-row items-center justify-between gap-3 border-b border-border py-2">

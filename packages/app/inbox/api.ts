@@ -6,6 +6,7 @@
  */
 import { PAYLOAD_API_PATH } from '@acme/auth';
 import { payloadTransport } from '../account/auth-client';
+import { fetchCatalogPage } from '../storefront/catalog-query';
 import type { CatalogProduct, Conversation, Message, Quote, Role, RoomRef, Slot, Topic } from './types';
 
 /** A refused or failed Inbox call. `status` 0 means the network failed before an answer. */
@@ -96,10 +97,27 @@ export const joinCall = (id: string) => call<{ fishjamId: string; peerToken: str
 
 /** Published products with their Medusa variants, for the share and quote pickers. */
 export async function searchCatalog(term: string): Promise<CatalogProduct[]> {
-  const query = new URLSearchParams({ limit: '12', depth: '0', 'select[title]': 'true', 'select[variants]': 'true' });
-  if (term.trim() !== '') query.set('where[title][like]', term.trim());
-  const data = await call<{ docs: { id: number | string; title: string; variants?: { title: string; medusaId: string }[] | null }[] }>('GET', `/products?${query.toString()}`);
-  return data.docs.map((doc) => ({ id: String(doc.id), title: doc.title, variants: (doc.variants ?? []).map((variant) => ({ title: variant.title, medusaId: variant.medusaId })) }));
+  const q = term.trim().slice(0, 120);
+  if (q.length < 2) return [];
+  const { products } = await fetchCatalogPage({ query: q, categoryId: '', order: 'relevance' }, 0);
+  const ids = products.map((product) => product.id);
+  if (!ids.length) return [];
+  const query = new URLSearchParams({
+    limit: String(ids.length), depth: '0', 'select[title]': 'true', 'select[variants]': 'true',
+    'select[medusaId]': 'true', 'where[medusaId][in]': ids.join(','),
+    'where[_status][equals]': 'published',
+  });
+  // Payload supplies the conversation relationship ID, under existing session ACLs.
+  const data = await call<{ docs: { id: number | string; medusaId: string; title: string; variants?: { title: string; medusaId: string }[] | null }[] }>('GET', `/products?${query.toString()}`);
+  const byMedusaId = new Map(data.docs.map((doc) => [doc.medusaId, doc]));
+  return products.flatMap((product) => {
+    const doc = byMedusaId.get(product.id);
+    if (!doc) return [];
+    const liveVariants = new Set(product.variants?.map((variant) => variant.id));
+    return [{ id: String(doc.id), title: product.title, variants: (doc.variants ?? [])
+      .filter((variant) => liveVariants.has(variant.medusaId))
+      .map((variant) => ({ title: variant.title, medusaId: variant.medusaId })) }];
+  });
 }
 
 /** The thread customer's room projects, newest first, for the room share and the quote's "built from". */

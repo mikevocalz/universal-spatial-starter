@@ -90,7 +90,7 @@ export const LabsWell: Story = {
 
 /** Keyboard focus: the edge turns to the `focus` role. */
 export const Focus: Story = {
-  args: { label: 'Delivery notes', placeholder: 'Gate code, stairs, a parking spot' },
+  args: { hint: 'Visible to your team.', label: 'Delivery notes', placeholder: 'Gate code, stairs, a parking spot' },
   render: (args) => (
     <View className="max-w-content-form bg-bg p-4">
       <Textarea {...args} />
@@ -99,7 +99,11 @@ export const Focus: Story = {
   play: ({ canvasElement }) => {
     const area = canvasElement.querySelector<HTMLTextAreaElement>('textarea');
     check(area, 'no textarea rendered');
-    area.focus();
+    const label = canvasElement.querySelector('label');
+    check(label?.control === area, 'the visible label must activate the field');
+    label.click();
+    const description = area.getAttribute('aria-describedby');
+    check(description && document.getElementById(description)?.textContent === 'Visible to your team.', 'the field must expose its hint');
     check(document.activeElement === area, 'the textarea did not take focus');
     check(getComputedStyle(area).borderTopLeftRadius === '8px', 'the textarea is not on the control radius');
   },

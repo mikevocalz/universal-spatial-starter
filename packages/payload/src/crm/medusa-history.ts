@@ -25,6 +25,8 @@ export interface CrmOrder {
   displayId: number | null;
   status: string;
   paymentStatus: string | null;
+  /** Staff link only: Medusa Admin still authenticates the user on navigation. */
+  adminUrl: string | null;
   fulfillmentStatus: string | null;
   createdAt: string;
   currencyCode: string;
@@ -66,6 +68,21 @@ export function returnsPath(orderIds: readonly string[]): string {
 
 const str = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
 const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+function orderAdminUrl(backendUrl: string, orderId: string): string | null {
+  if (!/^order_[a-z0-9]{1,128}$/i.test(orderId)) return null;
+  let url: URL;
+  try {
+    url = new URL(backendUrl);
+  } catch {
+    return null;
+  }
+  if (url.username || url.password) return null;
+  const loopback = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (url.protocol !== 'https:' && !loopback) return null;
+  return new URL(`/app/orders/${orderId}`, url.origin).href;
+}
+
 
 interface RawOrder {
   id?: unknown;
@@ -110,6 +127,7 @@ export async function readCommerceHistory(
       displayId: num(order.display_id),
       status: str(order.status) ?? 'unknown',
       paymentStatus: str(order.payment_status),
+      adminUrl: orderAdminUrl(env.backendUrl, String(order.id)),
       fulfillmentStatus: str(order.fulfillment_status),
       createdAt: str(order.created_at) ?? '',
       currencyCode: (str(order.currency_code) ?? '').toLowerCase(),

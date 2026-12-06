@@ -12,6 +12,8 @@
 @source '../../../packages/app/storefront';
 /* The room editor and the panels it hosts (/spaces/[id]). */
 @source '../../../packages/app/spaces';
+@source '../../../packages/app/ar';
+@source '../../../packages/app/configurator';
 @source '../../../packages/app/exports';
 @source '../../../packages/app/lighting';
 @source '../../../packages/spatial';
@@ -84,4 +86,10 @@
   .motion-armed [id^='mfx-']:not([id^='mfx-hero-']) {
     opacity: 0;
   }
+}
+
+.atelier-masthead .atelier-masthead-row { transition: min-height 180ms ease-out; }
+html { scroll-padding-top: 4rem; }
+@media (prefers-reduced-motion: reduce) {
+  .atelier-masthead .atelier-masthead-row { transition: none; }
 }

@@ -52,7 +52,7 @@ test('live routes cover the ATELIER storefront, rooms, design services and accou
     assert.deepEqual(entry.apps, ['web']);
   }
   for (const entry of live.filter((e) => !e.flag)) {
-    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'product-ar' || entry.id === 'pos';
+    const nativeOnly = entry.id === 'spaces-measure' || entry.id === 'pos';
     const webOnly = ['account-square', 'journal', 'journal-article', 'journal-author'].includes(entry.id);
     assert.deepEqual(entry.apps, nativeOnly ? ['mobile'] : webOnly ? ['web'] : ['mobile', 'web'], entry.id);
   }
@@ -197,7 +197,7 @@ test('the sign-in and account screens stay in the pushed Account stack, not the 
   ]);
   const root = nativeRootScreens(BUSINESS_MODULES);
   assert.ok(root.every((screen) => screen.enabled), 'the furniture demo guards no screen');
-  assert.deepEqual(root.filter((screen) => !screen.headerShown).map((screen) => screen.name), ['account', 'inbox', 'showroom']);
+  assert.deepEqual(root.filter((screen) => !screen.headerShown).map((screen) => screen.name), ['account', 'inbox', 'showroom', 'products/[slug]/ar']);
   assert.ok(root.every((screen) => !/^(home|shop|spaces|wishlist|bag)(?:\/|$)|^(account|inbox|showroom)\//.test(screen.name)));
 });
 

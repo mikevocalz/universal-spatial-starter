@@ -17,14 +17,14 @@ export const configuratorCopy = {
   modelLoading: 'Loading the 3D model',
   modelFailedHeading: 'The 3D model did not load here',
   modelFailedBody: 'This device shows the model without material changes. Material previews run on the web and on phones with WebGPU.',
-  noWebGpuBody: 'Material previews run in the browser. Here the model shows in its standard finish; the material you choose is the one delivered, and “View in your room” places it at full size.',
+  noWebGpuBody: 'Material previews run in the browser. Here the model shows in its standard finish; the material you choose is the one delivered, and “XR View” places it at full size.',
   addToBag: 'Add to bag',
   adding: 'Adding',
   added: (count: number) => (count === 1 ? 'Added to your bag.' : `${count} added to your bag.`),
   refused: (reason: string) => `Not added: ${reason}`,
   unavailable: 'This material cannot be ordered right now.',
   viewBag: 'View bag',
-  viewInRoom: 'View in your room',
+  viewInRoom: 'XR View',
   backToProduct: 'Back to the product',
 
   // W9 Studio+: premium finishes and design exports (lighting is copy/lighting.ts, download states copy/exports.ts).

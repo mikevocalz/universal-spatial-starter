@@ -32,6 +32,11 @@ const routes = [
       await page.getByRole('main').getByRole('heading', { name: heading }).first().waitFor();
       assert.equal(await page.getByRole('main').count(), 1, route);
     }
+    for (const path of ['/missing-storefront-route', '/blog/missing-storefront-article']) {
+      await page.goto(origin + path);
+      await page.getByRole('heading', { level: 1, name: 'This page is not here' }).waitFor();
+      assert.equal(await page.getByRole('main').count(), 1, path + ' should own one main landmark');
+    }
     await page.goto(origin + '/checkout/confirm-order');
     await page.getByRole('heading', { name: 'No recent order on this device' }).waitFor();
     assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), 'Order confirmation');

@@ -42,6 +42,16 @@ describe('readAuthEnv in production', () => {
     assert.throws(() => readAuthEnv({ ...base, BETTER_AUTH_URL: 'not a url' }), /not a valid URL/);
     assert.throws(() => readAuthEnv({ ...base, BETTER_AUTH_SECRET: '' }), /BETTER_AUTH_SECRET/);
   });
+  it('trusts the production project domain and keeps preview hosts scoped to preview', () => {
+    const deployment = {
+      ...base, VERCEL_PROJECT_PRODUCTION_URL: 'shop.vercel.app', VERCEL_URL: 'shop-build.vercel.app',
+      VERCEL_BRANCH_URL: 'shop-branch.vercel.app', BETTER_AUTH_TRUSTED_ORIGINS: 'https://www.shop.test',
+    };
+    assert.deepEqual(readAuthEnv({ ...deployment, VERCEL_ENV: 'production' }).trustedOrigins,
+      ['https://www.shop.test', 'https://shop.vercel.app']);
+    assert.deepEqual(readAuthEnv({ ...deployment, VERCEL_ENV: 'preview' }).trustedOrigins,
+      ['https://www.shop.test', 'https://shop-build.vercel.app', 'https://shop-branch.vercel.app']);
+  });
   it('defaults to the local storefront in development', () => {
     assert.equal(readAuthEnv({}).baseURL, 'http://localhost:3000');
   });

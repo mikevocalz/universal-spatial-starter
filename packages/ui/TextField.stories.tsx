@@ -79,8 +79,9 @@ export const WithPaste: Story = {
 /** Labs only: the neon night well with a tone nameplate, opt-in through `surface="well"`. */
 export const LabsWell: Story = {
   name: 'Labs (neon) well',
+  parameters: { a11y: { test: 'error' } },
   render: () => (
-    <View className="max-w-content-form gap-5 bg-ink-950 p-4">
+    <View className="scheme-dark max-w-content-form gap-5 bg-ink-950 p-4">
       <TextField surface="well" preset="cobalt" label="Room name" placeholder="North living room" />
       <TextField surface="well" preset="amber" label="Delivery address" placeholder="40 Linden Row" />
       <TextField surface="well" preset="clay" label="Floor" placeholder="Second floor" hint="White-glove delivery carries it up." />
@@ -131,7 +132,7 @@ export const Clearable: Story = {
 
 /** Keyboard focus: the edge turns to the `focus` role. */
 export const Focus: Story = {
-  args: { label: 'Email', placeholder: 'you@example.com' },
+  args: { hint: 'Visible to your team.', label: 'Email', placeholder: 'you@example.com' },
   render: (args) => (
     <View className="max-w-content-form bg-bg p-4">
       <TextField {...args} />
@@ -140,7 +141,11 @@ export const Focus: Story = {
   play: ({ canvasElement }) => {
     const input = canvasElement.querySelector<HTMLInputElement>('input');
     check(input, 'no input rendered');
-    input.focus();
+    const label = canvasElement.querySelector('label');
+    check(label?.control === input, 'the visible label must activate the field');
+    label.click();
+    const description = input.getAttribute('aria-describedby');
+    check(description && document.getElementById(description)?.textContent === 'Visible to your team.', 'the field must expose its hint');
     check(document.activeElement === input, 'the field did not take focus');
     check(getComputedStyle(input).borderTopLeftRadius === '8px', 'the field is not on the control radius');
   },

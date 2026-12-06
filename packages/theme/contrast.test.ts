@@ -82,7 +82,7 @@ test('decision 2: no radius token above the 10px ceiling', () => {
     if (name === 'full') continue;
     assert.ok(rem(value) <= RADIUS_CEILING_REM, `radius ${name} is ${value}`);
   }
-  assert.equal(radiusRoles.control, '0.5rem');
+  assert.equal(radiusRoles.control, radius.sm);
   assert.equal(radiusRoles.media, '0.625rem');
   assert.equal(radiusRoles.surface, '0.625rem');
 });

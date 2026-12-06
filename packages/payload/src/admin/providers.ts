@@ -2,6 +2,7 @@
 // and a link to its dashboard built from environment values. No account id
 // is written in this repo, and no metric is computed here: every number on
 // the Overview and Health views is a count of rows in this database.
+import { senderParts } from '../auth/mail-address.ts';
 import { clean, type Env } from '../env.ts';
 import { readRevenueCatEnv } from '../revenuecat/env.ts';
 import { readStripeEnv } from '../stripe/env.ts';
@@ -10,7 +11,7 @@ import { readStripeEnv } from '../stripe/env.ts';
 export type ProviderStatus = 'configured' | 'unconfigured' | 'invalid' | 'unknown';
 
 export interface ProviderHealth {
-  readonly provider: 'stripe' | 'medusa' | 'revenuecat' | 'sentry' | 'posthog' | 'twilio' | 'resend' | 'expo-push';
+  readonly provider: 'stripe' | 'medusa' | 'revenuecat' | 'sentry' | 'posthog' | 'twilio' | 'resend' | 'payload-email' | 'expo-push';
   readonly label: string;
   readonly status: ProviderStatus;
   /** Why it is not configured, naming the variables to set. Never holds a value. */
@@ -46,6 +47,14 @@ function httpsOrigin(value: string | undefined): string | undefined {
 }
 
 export function providerHealth(env: Env): ProviderHealth[] {
+  const resendKey = clean(env.RESEND_API_KEY) !== undefined;
+  const payloadSender = clean(env.AUTH_EMAIL_FROM);
+  const payloadEmailStatus = !resendKey && payloadSender === undefined
+    ? 'unconfigured'
+    : resendKey && senderParts(payloadSender) !== undefined
+      ? 'configured'
+      : 'invalid';
+
   const stripe = readStripeEnv(env);
   const stripeBase = stripe.status === 'configured' && stripe.mode === 'live' ? 'https://dashboard.stripe.com' : 'https://dashboard.stripe.com/test';
 
@@ -77,6 +86,16 @@ export function providerHealth(env: Env): ProviderHealth[] {
   const posthogAppOnly = !posthogServer && !posthogShared && anySet(env, ['EXPO_PUBLIC_POSTHOG_KEY']);
 
   return [
+    {
+      provider: 'payload-email',
+      label: 'Resend (Payload and account email)',
+      status: payloadEmailStatus,
+      detail: payloadEmailStatus === 'configured'
+        ? 'Sender settings are present. Delivery has not been checked.'
+        : 'Set RESEND_API_KEY and a valid AUTH_EMAIL_FROM on the Payload host.',
+      dashboardUrl: 'https://resend.com/emails',
+      linkNeeds: [],
+    },
     {
       provider: 'stripe',
       label: 'Stripe (customers)',

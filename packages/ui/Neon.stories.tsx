@@ -3,6 +3,7 @@ import { Heading, Paragraph, Section } from './html';
 import { CornerCutFrame } from './neon/CornerCutFrame';
 import { shadeSteps } from './neon/shade';
 import { SolidPanel, type SolidTone } from './neon/SolidPanel';
+import { TONE_CLASSES } from './preset/tones';
 import { View } from './tw';
 
 const meta = {
@@ -15,12 +16,6 @@ type Story = StoryObj<typeof meta>;
 
 const TONES: SolidTone[] = ['orange', 'royal', 'carolina', 'leaf', 'apple', 'ink'];
 const STEPS = ['highlight', 'top', 'face', 'side', 'deep', 'shadow'] as const;
-// Royal, apple and ink faces are dark enough to need light text (see neonColor().on).
-const LABEL: Record<SolidTone, string> = {
-  orange: 'text-ink-950', carolina: 'text-ink-950', leaf: 'text-ink-950',
-  royal: 'text-ink-50', apple: 'text-ink-50', ink: 'text-ink-50',
-};
-
 /** Shade steps, solid panels and corner-cut frames: the building blocks the NeonBlade ports reuse. */
 export const Primitives: Story = {
   render: () => (
@@ -47,7 +42,7 @@ export const Primitives: Story = {
         <View className="flex-row flex-wrap gap-4">
           {TONES.map((tone) => (
             <SolidPanel key={tone} tone={tone} className="px-5 py-4">
-              <Paragraph className={`my-0 font-display text-base ${LABEL[tone]}`}>{tone}</Paragraph>
+              <Paragraph className={`my-0 font-display text-base ${tone === 'ink' ? 'text-ink-50' : TONE_CLASSES[tone].onFace}`}>{tone}</Paragraph>
             </SolidPanel>
           ))}
         </View>

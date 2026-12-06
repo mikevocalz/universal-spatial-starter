@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
 import { tv } from 'tailwind-variants';
-import { Link, OrderedList } from './html';
+import { Link, ListItem, OrderedList } from './html';
 import { View, Text } from './tw';
 import { Check, TriangleAlert, Info, LoaderCircle, Minus } from './icons';
 
@@ -94,12 +94,12 @@ export function CheckRow({ label, result, detail, href, surface, className }: Ch
   );
   if (href) {
     return (
-      <Link href={href} className={`${s.row()} no-underline ${className ?? ''}`}>
-        {inner}
-      </Link>
+      <ListItem>
+        <Link href={href} className={`${s.row()} no-underline ${className ?? ''}`}>{inner}</Link>
+      </ListItem>
     );
   }
-  return <View className={s.row({ className })}>{inner}</View>;
+  return <ListItem className={s.row({ className })}>{inner}</ListItem>;
 }
 
 export interface ChecklistProps {

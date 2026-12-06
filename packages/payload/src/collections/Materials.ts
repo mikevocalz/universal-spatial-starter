@@ -54,7 +54,7 @@ export const Materials: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       index: true,
-      admin: { position: 'sidebar', description: 'Customers without Studio+ can preview this finish and buy it, but not save it to a room.' },
+      admin: { position: 'sidebar', components: { Field: './admin/SemanticCheckboxField.tsx#SemanticCheckboxField' }, description: 'Customers without Studio+ can preview this finish and buy it, but not save it to a room.' },
     },
   ],
   timestamps: true,
