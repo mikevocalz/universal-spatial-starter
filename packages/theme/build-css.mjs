@@ -248,3 +248,16 @@ for (const [id, map] of Object.entries(roleMaps)) {
 writeFileSync(new URL('./role-maps.css', import.meta.url), roleMapCss.join('\n'));
 
 console.log('theme.css + theme-native.css + role-maps.css written');
+
+// Plain CSS for the Payload host, which does not run the Tailwind compiler.
+const host = [HEADER, ':root {',
+  `  --font-display: ${fontFamilies.display};`,
+  `  --font-sans: ${fontFamilies.sans};`,
+  ...Object.entries(radiusRoles).map(([role, value]) => `  --radius-${role}: ${value};`),
+  ...Object.entries(semantic).map(([role, { light }]) => `  --color-${role}: ${light};`),
+  '}', "[data-theme='light'] { color-scheme: light; }", "[data-theme='dark'] {",
+  '  color-scheme: dark;',
+  ...Object.entries(semantic).map(([role, { dark }]) => `  --color-${role}: ${dark};`),
+  '}', '',
+];
+writeFileSync(new URL('./host-tokens.css', import.meta.url), host.join('\n'));

@@ -86,6 +86,7 @@ type SheetClose =
 export type SheetSurfaceProps = SheetClose & {
   title?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   className?: string;
   /** Default `system`. */
   scheme?: SheetScheme;
@@ -101,7 +102,7 @@ export type SheetSurfaceProps = SheetClose & {
  * The presentational sheet surface — exported separately so it can render
  * inline (e.g. in Storybook) without the sheet portal.
  */
-export function SheetSurface({ title, children, className, onClose, closeLabel, scheme = 'system', preset, tone, inSheet = false }: SheetSurfaceProps) {
+export function SheetSurface({ title, children, footer, className, onClose, closeLabel, scheme = 'system', preset, tone, inSheet = false }: SheetSurfaceProps) {
   const t = TONE_CLASSES[resolveControlTone(tone, preset)];
   const s = sheet({ scheme, inSheet });
   const night = scheme === 'night';
@@ -132,12 +133,14 @@ export function SheetSurface({ title, children, className, onClose, closeLabel, 
             ) : null}
           </View>
           <ScrollView
-            showsVerticalScrollIndicator={false}
+            className="min-h-0 flex-1"
+            showsVerticalScrollIndicator
             keyboardShouldPersistTaps="handled"
             contentContainerClassName="pb-2"
           >
             {children}
           </ScrollView>
+          {footer ? <View className="shrink-0 border-t border-border pt-3">{footer}</View> : null}
         </View>
     </View>
   );

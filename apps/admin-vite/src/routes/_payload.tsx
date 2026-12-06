@@ -14,6 +14,7 @@ import { payloadLayoutRoute } from '@payloadcms/tanstack-start/client';
 import { createFileRoute } from '@tanstack/react-router';
 
 import '@payloadcms/ui/css/app.css';
+import '@acme/payload/admin-theme.css';
 
 import { getLayoutDataFn, serverFunctionHandler } from './_payload/server.functions';
 

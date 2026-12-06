@@ -45,12 +45,12 @@ export function ResponsiveDialog({
         closeLabel={closeLabel}
         title={dialogProps.title}
         scheme={sheetScheme}
+        footer={dialogProps.actions ? <View className="flex-row flex-wrap items-center justify-end gap-3">{dialogProps.actions}</View> : null}
       >
         {dialogProps.description ? (
           <Text className="pb-2 text-base leading-snug text-text-muted">{dialogProps.description}</Text>
         ) : null}
         {dialogProps.children}
-        {dialogProps.actions ? <View className="mt-4 flex-row flex-wrap items-center justify-end gap-3">{dialogProps.actions}</View> : null}
       </BottomSheet>
     );
   }

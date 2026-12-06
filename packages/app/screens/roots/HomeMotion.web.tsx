@@ -74,15 +74,7 @@ export function HomeBentoMotion({ children }: { children: ReactNode }) {
       }
       observer.disconnect();
       completed.current = true;
-      if (window.matchMedia('(pointer: coarse)').matches) {
-        const animations = tiles.map(tile => tile.animate(
-          [{ transform: 'translateY(6px)' }, { transform: 'translateY(0)' }],
-          { duration: 180, easing: 'ease-out' },
-        ));
-        stop = () => animations.forEach(animation => animation.cancel());
-      } else {
-        stop = whenLoaded(({ playBentoReveal }) => playBentoReveal(tiles));
-      }
+      stop = whenLoaded(({ playBentoReveal }) => playBentoReveal(tiles));
     });
     observer.observe(node);
     node.addEventListener('focusin', settle);

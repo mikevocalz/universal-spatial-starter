@@ -6,7 +6,8 @@ test('the only eligible external destination is the explicitly configured Atelie
   for (const url of ['https://admin.atelier.com', 'https://admin.atelier.com/admin/']) {
     assert.equal(atelierAdminHref(url), 'https://admin.atelier.com/admin');
   }
-  for (const url of [undefined, 'http://admin.atelier.com', 'https://admin.atelier.com.evil.example',
+  assert.equal(atelierAdminHref('https://atelier-admin-psi.vercel.app/admin'), 'https://atelier-admin-psi.vercel.app/admin');
+  for (const url of ['https://another-admin.vercel.app', 'https://atelier-admin-psi.vercel.app.other.example', undefined, 'http://admin.atelier.com', 'https://admin.atelier.com.evil.example',
     'https://someone@admin.atelier.com/admin', 'https://admin.atelier.com/admin?token=synthetic',
     'https://admin.atelier.com/#unsafe', 'https://admin.atelier.com:8443/admin',
     'https://admin.atelier.com/api']) {

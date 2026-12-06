@@ -50,11 +50,20 @@ function Room({ peerToken, onLeave }: Omit<CallRoomProps, 'fishjamId'>) {
   const error = useStore(errorStore, (s) => s.error);
   const setError = (value: string) => errorStore.setState({ error: value });
 
+  const deviceSetup = useRef<Promise<unknown> | undefined>(undefined);
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
-        await initializeDevices();
+        // A token refresh or Strict Mode replay reuses the provider's setup.
+        // Start after cleanup has had a chance to cancel an abandoned join.
+        await Promise.resolve();
+        if (cancelled) return;
+        deviceSetup.current ??= Promise.resolve(initializeDevices()).catch(error => {
+          deviceSetup.current = undefined;
+          throw error;
+        });
+        await deviceSetup.current;
         if (!cancelled) await joinRoom({ peerToken });
       } catch {
         if (!cancelled) setError(callCopy.permission);
