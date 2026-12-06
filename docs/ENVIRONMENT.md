@@ -122,17 +122,21 @@ Staging builds run with `NODE_ENV=production`, so staging gets the production ch
 
 ## Commerce (`packages/commerce`)
 
-The storefront's cart and checkout ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md), [packages/commerce/README.md](../packages/commerce/README.md)). All public by design. With no Medusa values, the in-memory demo store answers and the UI says it is a demo; with only one of the URL and key set, commerce reports an error instead of showing demo data.
+The storefront's cart and checkout ([ADR 0015](adr/0015-commerce-and-stripe-boundary.md), [packages/commerce/README.md](../packages/commerce/README.md)). All public by design. The package also provides an explicit in-memory demo adapter for development. The shared app shopping cart requires a reachable Medusa host and publishable key.
 
-> [!NOTE]
-> Not read yet. `@acme/commerce` never reads `process.env`; the app passes its own literal reads in, and neither `apps/web` nor `apps/mobile` uses the package yet. Until a storefront change does, every variable in this table except `STRIPE_APPLE_MERCHANT_ID` has no effect ([deploy checklist 2.6](release/DEPLOY-CHECKLIST.md#26-storefront-commerce-clients-acmecommerce)).
+The shared Bag, checkout and customer-session code reads the public Medusa
+URL/key in its web/native adapters. A catalog demo is not proof of a working
+cart or live payment credentials. The client Stripe elements read their own
+test publishable keys; Medusa's secret stays on its server.
+The `*_MEDUSA_REGION_ID` placeholders are not read by the current storefront
+adapters: confirm the region returned by Medusa during test checkout.
 
 | Variable | Read by | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDUSA_REGION_ID` | Web, once wired | Medusa's origin (https, or http for a local backend), the web sales channel's `pk_` key, an optional region |
-| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDUSA_REGION_ID` | iOS, Android, Quest, PICO, once wired | The same, with the app sales channel's key |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Web (Payment Element), once wired | `pk_test_` only. A `pk_live_` key is refused unless the app opts in with `allowLive`. [Stripe API keys](https://docs.stripe.com/keys) |
-| `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Native (PaymentSheet), once wired | Same rule |
+| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | Web | Medusa's origin (https, or http for a local backend) and the web sales channel's `pk_` key |
+| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | iOS, Android, Quest, PICO | The same, with the app sales channel's key |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Web (Payment Element) | `pk_test_` only. A `pk_live_` key is refused unless the app opts in with `allowLive`. [Stripe API keys](https://docs.stripe.com/keys) |
+| `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Native (PaymentSheet) | Same rule |
 | `STRIPE_APPLE_MERCHANT_ID` | `apps/mobile/app.config.ts` at prebuild | Apple Pay merchant id registered in your Apple Developer account. Empty adds no Apple Pay entitlement. Never commit a real one. [Apple Pay with Stripe](https://docs.stripe.com/apple-pay?platform=react-native) |
 
 ## Subscriptions (`packages/billing`, `packages/entitlements`)
@@ -149,6 +153,15 @@ Studio+ through RevenueCat ([ADR 0014](adr/0014-revenuecat-membership.md), [docs
 
 Medusa keeps its own file and its own database. [`apps/medusa/.env.example`](../apps/medusa/.env.example) lists every variable with its default: `DATABASE_URL` (a database that is never Payload's) and `DATABASE_URL_UNPOOLED` (its direct host), the pool sizes, `JWT_SECRET` and `COOKIE_SECRET` (required in production), the CORS origins, `MEDUSA_WORKER_MODE`, the Better Auth JWKS settings that let Medusa trust a storefront sign-in, Stripe (`STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`; test keys only unless `STRIPE_LIVE_MODE=true`), the Payload sync key, and the transactional notification settings (`BUSINESS_NOTIFICATION_*`, `TWILIO_*`, `RESEND_API_KEY`, `EXPO_ACCESS_TOKEN`; capture and dispatch are off unless switched on, a channel with missing settings fails closed, and `GET /admin/notifications/health` and Payload's Health view report each channel as configured, not configured or misconfigured). Email and push use the same SDKs as Payload's auth mail and Inbox pushes ([Resend Node SDK](https://resend.com/docs/send-with-nodejs), [expo-server-sdk](https://github.com/expo/expo-server-sdk-node)); Twilio is called over its [Messages REST API](https://www.twilio.com/docs/messaging/api/message-resource). [ADR 0012](adr/0012-medusa-backend.md) and [ADR 0013](adr/0013-medusa-on-postgres-only.md) explain each. There is no Redis variable.
 
+For signed Medusa email receipts, set `RESEND_BUSINESS_WEBHOOK_SECRET` on the
+Medusa host only and point [Resend’s webhook](https://resend.com/docs/dashboard/webhooks/verify-webhooks-requests)
+at `/hooks/notifications/resend` for delivered, bounced, complained and
+suppressed events. Existing retries should finish before enabling receipt tags
+to avoid changing the payload of a send Resend already idempotently accepted.
+The endpoint records only message/delivery IDs and outcomes, never addresses
+or email content. Bounce, complaint and suppression outcomes cannot be
+retried from the same failed delivery; resolve the recipient problem first.
+
 Delivery fulfillment (`src/fulfillment-providers.ts`): manual fulfillment (parcel, white-glove) is always on. `DELIVERY_OWN_DRIVER_ENABLED=true` adds local delivery by the store's own drivers, offered where a white-glove delivery zone covers the address. `GET /admin/delivery-providers` reports which providers are on and which variable names are missing, never their values. No courier service (Uber Direct, DoorDash Drive, Roadie, Shippo, ShipStation) is wired yet.
 
 ## Planned for later waves
@@ -164,8 +177,8 @@ No code reads these yet. They are in the templates so each environment can be pr
 
 | Platform | Reads |
 | --- | --- |
-| Web (`apps/web`) | `NEXT_PUBLIC_*` (site URL, RevenueCat Web, PostHog, Sentry; Medusa and Stripe once commerce is wired), `ATELIER_LABS`, the Sentry upload variables at build time, and every Payload and Better Auth variable, because it serves `/payload-api` |
-| iOS and Android apps (`apps/mobile`) | `EXPO_PUBLIC_*` (app URL, Google and passkey sign-in, RevenueCat, PostHog, Sentry, ReactVision; Medusa and Stripe once commerce is wired), plus `STRIPE_APPLE_MERCHANT_ID` and the Sentry upload variables at build time. iOS uses the RevenueCat `appl_` key, Android the `goog_` key |
+| Web (`apps/web`) | `NEXT_PUBLIC_*` (site URL, RevenueCat Web, PostHog, Sentry; Medusa and Stripe storefront settings), `ATELIER_LABS`, the Sentry upload variables at build time, and every Payload and Better Auth variable, because it serves `/payload-api` |
+| iOS and Android apps (`apps/mobile`) | `EXPO_PUBLIC_*` (app URL, Google and passkey sign-in, RevenueCat, PostHog, Sentry, ReactVision; Medusa and Stripe storefront settings), plus `STRIPE_APPLE_MERCHANT_ID` and the Sentry upload variables at build time. iOS uses the RevenueCat `appl_` key, Android the `goog_` key |
 | Quest and PICO | The Android set, plus `EXPO_PUBLIC_META_QUEST_APP_ID` or `PICO_APP_ID` |
 | Admin (`apps/admin-vite`) | Every Payload and Better Auth variable, plus `ADMIN_URL` |
 | Medusa (`apps/medusa`) | Its own `apps/medusa/.env` |

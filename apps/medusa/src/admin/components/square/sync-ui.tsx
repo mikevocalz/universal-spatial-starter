@@ -247,7 +247,7 @@ export function SectionSwitch({
               {s.label}
               {s.count ? (
                 <>
-                  <Text aria-hidden className="txt-compact-xsmall-plus rounded-full bg-ui-tag-orange-bg px-1.5 text-ui-tag-orange-text tabular-nums">
+                  <Text aria-hidden className="txt-compact-xsmall-plus rounded-md bg-ui-tag-orange-bg px-1.5 text-ui-tag-orange-text tabular-nums">
                     {s.count}
                   </Text>
                   <Text className="sr-only">{`, ${s.count} to review`}</Text>

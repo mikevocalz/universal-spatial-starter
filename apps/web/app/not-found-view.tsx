@@ -5,11 +5,11 @@
 // load once an address has missed.
 'use no memo';
 import { lazy, Suspense } from 'react';
-import type { WebSiteModel } from '@acme/app/navigation/web-site-model';
+import type { NotFoundPageProps } from './not-found-page';
 
 const NotFoundPage = lazy(() => import('./not-found-page'));
 
-export default function NotFoundView(props: { model: WebSiteModel; signedInModel: WebSiteModel }) {
+export default function NotFoundView(props: NotFoundPageProps) {
   return (
     <Suspense fallback={null}>
       <NotFoundPage {...props} />

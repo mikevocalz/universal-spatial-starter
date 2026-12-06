@@ -24,6 +24,7 @@ export const DELIVERY_TABLE = `${S}.business_notification_delivery`
 export const ATTEMPT_TABLE = `${S}.business_notification_attempt`
 export const PREFERENCE_TABLE = `${S}.business_notification_preference`
 export const SMS_STOP_TABLE = `${S}.business_notification_sms_stop`
+export const RESEND_RECEIPT_TABLE = `${S}.business_notification_resend_receipt`
 export const WEBHOOK_EVENT_TABLE = `${S}.business_notification_webhook_event`
 
 /** The Knex subset Medusa's PG connection and its transactions both expose. */

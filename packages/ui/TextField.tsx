@@ -1,5 +1,5 @@
 'use client';
-import { useImperativeHandle, useRef } from 'react';
+import { useId, useImperativeHandle, useRef } from 'react';
 import { tv } from 'tailwind-variants/lite';
 import { PasteWrapper, type PasteEventPayload } from './paste-wrapper';
 import { View, Text as TWText } from './tw';
@@ -88,6 +88,10 @@ export function TextField({
   surface: surfaceProp, tone, preset, onPaste, clearable = false, clearButton, ...inputProps
 }: TextFieldProps) {
   const surface: TextFieldSurface = surfaceProp ?? (variant === 'neon' ? 'well' : 'raised');
+  const generatedId = useId();
+  const inputId = inputProps.id ?? generatedId;
+  const messageId = error || hint ? generatedId + '-message' : undefined;
+  const describedBy = [inputProps['aria-describedby'], messageId].filter(Boolean).join(' ') || undefined;
   const well = surface === 'well';
   const s = well
     ? field({ error: !!error, disabled, tone: resolveControlTone(tone, preset) })
@@ -106,10 +110,13 @@ export function TextField({
     <Input
       aria-label={label}
       aria-invalid={!!error}
-      editable={!disabled}
       placeholderTextColor={undefined}
       className={s.input({ className: `${well && rounded ? 'rounded-control' : ''} ${trail} ${className ?? ''}` })}
       {...restInputProps}
+      id={inputId}
+      disabled={disabled}
+      editable={disabled ? false : inputProps.editable}
+      aria-describedby={describedBy}
       ref={fieldRef}
     />
   );
@@ -132,7 +139,7 @@ export function TextField({
   const trailing = !!onPaste || hasClearControl;
   return (
     <View className={s.root({ className: containerClassName })}>
-      <Label className={s.label()}>{label}</Label>
+      <Label htmlFor={inputId} className={s.label()}>{label}</Label>
       {trailing ? (
         <PasteWrapperIf onPaste={onPaste}>
           <View className="relative">
@@ -150,9 +157,9 @@ export function TextField({
         </PasteWrapperIf>
       ) : input}
       {error ? (
-        <Text role="alert" className={s.message()}>{error}</Text>
+        <Text nativeID={messageId} role="alert" className={s.message()}>{error}</Text>
       ) : hint ? (
-        <Text className={well ? NEON_FIELD.hint : FIELD_FACE.hint}>{hint}</Text>
+        <Text nativeID={messageId} className={well ? NEON_FIELD.hint : FIELD_FACE.hint}>{hint}</Text>
       ) : null}
     </View>
   );

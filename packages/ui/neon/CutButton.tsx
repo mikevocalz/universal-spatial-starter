@@ -152,7 +152,7 @@ export function CutButton({
       {...a11y}
     >
       <CutFace look={look} tone={tone} size={size} corner={corner} rounded={rounded} disabled={!!disabled} glow={glow}>
-        {loading ? <ActivityIndicator size="small" color={look === 'solid' && !off ? toneHex(tone).on : undefined} /> : null}
+        {loading ? <ActivityIndicator aria-hidden size="small" color={look === 'solid' && !off ? toneHex(tone).on : undefined} /> : null}
         <Text className={labelClass}>{title}</Text>
       </CutFace>
     </PressScale>

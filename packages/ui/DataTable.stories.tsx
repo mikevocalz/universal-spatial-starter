@@ -135,6 +135,8 @@ export const PageSurface: Story = {
 
 /** Page surface under the night scheme. */
 export const PageSurfaceNight: Story = {
+  globals: { theme: 'light' },
+  parameters: { a11y: { test: 'error' } },
   render: () => (
     <View className="scheme-dark max-w-3xl bg-ink-950 p-4">
       <DataTable
@@ -209,6 +211,7 @@ export const RecordRows: Story = {
 
 /** Whole row is one link; the open record carries aria-current and the selection bar. */
 export const RowLinks: Story = {
+  parameters: { a11y: { test: 'error' } },
   render: () => (
     <View className="max-w-3xl p-4">
       <DataTable

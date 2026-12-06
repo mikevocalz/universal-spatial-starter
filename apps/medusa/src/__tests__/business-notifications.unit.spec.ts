@@ -234,6 +234,15 @@ describe("business notifications: Resend and Expo", () => {
     expect(options.signal).toBeInstanceOf(AbortSignal)
   })
 
+  it("correlates the signed receipt without tagging recipient or order data", async () => {
+    const resend = fakeResend({ data: { id: "email_1" }, error: null })
+    await resendProvider({ apiKey: "re_test", from: "x@atelier.test", receiptsEnabled: true }, resend.client)
+      .send({ ...message, to: "ada@atelier.test" })
+    const [payload, options] = resend.calls[0]!
+    expect(payload.tags).toEqual([{ name: "starter_delivery", value: message.deliveryId }])
+    expect(options.idempotencyKey).toBe(message.deliveryId)
+  })
+
   it("retries Resend outages and fails rejected credentials and bad addresses at once", async () => {
     const send = (answer: Awaited<ReturnType<ResendClient["emails"]["send"]>>) =>
       resendProvider({ apiKey: "re_test", from: "x@atelier.test" }, fakeResend(answer).client)

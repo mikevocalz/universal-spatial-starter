@@ -36,6 +36,7 @@
     "rollup-plugin-visualizer": "catalog:",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
+    "terser": "5.46.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "^5.1.2"

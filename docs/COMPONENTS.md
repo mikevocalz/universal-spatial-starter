@@ -15,6 +15,14 @@ These are the components the packages export today, with the props from their so
 | Engine | `OrbitLabScene` | `@acme/spatial` | The Orbit Lab Viro scene |
 | Camera | `CameraLab` | `@acme/camera` | Full-screen Camera Lab overlay with on-device detection |
 
+### Form fields and compact tables
+
+Use `TextField` or `Textarea` with a visible `label`. The control generates a unique input ID and connects its hint or validation error to the input. Callers can supply their own input ID and additional description IDs. A form ref can focus either control. Setting `disabled` prevents editing on both hosts.
+
+In compact record layouts, use the DataTable disclosure to expand details and the row link to open the record. They have separate keyboard targets. Expanded regions are scoped to each table instance, so two lists can display the same record ID on one page.
+
+The Lightbox places gallery controls below the photo on compact screens and beside it on larger screens. Left and right arrows change the photo on web. The modal respects the system reduced-motion preference.
+
 ### AdaptivePanes / SplitView
 
 `AdaptivePanes` and `SplitView` are the same component. Children are up to two `SplitView.Column` elements and one `SplitView.Inspector`; both take only `children`.

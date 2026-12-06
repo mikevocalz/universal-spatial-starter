@@ -2,8 +2,9 @@
 // Payload. Read-only: the job writes reports, this lists what it found. The
 // fix for drift is the Sync now button above it.
 import { Alert, Container, Heading, Skeleton, StatusBadge, Text } from "@medusajs/ui"
-import { useEffect, useState } from "react"
-import { View, List, ListItem } from "../../../../../packages/ui/html/host.web"
+import { useEffect } from "react"
+import { View, List, ListItem } from "@acme/ui/html/host"
+import { useInstanceStore, useStore } from "@acme/ui/use-instance-store"
 
 import { errorText, sdk } from "../lib/sdk"
 import type { ReconcileFinding, ReconcileReport, ReconcileReportSummary } from "../lib/types"
@@ -37,8 +38,8 @@ function describe(finding: ReconcileFinding): string {
 }
 
 export function ReconcileReportPanel() {
-  const [report, setReport] = useState<ReconcileReport | null | undefined>(undefined)
-  const [error, setError] = useState<string | null>(null)
+  const store = useInstanceStore(() => ({ report: undefined as ReconcileReport | null | undefined, error: null as string | null }))
+  const { report, error } = useStore(store)
 
   useEffect(() => {
     let live = true
@@ -47,15 +48,15 @@ export function ReconcileReportPanel() {
         const { reports } = await sdk.client.fetch<{ reports: ReconcileReportSummary[] }>("/admin/payload/reconcile", { query: { limit: 1 } })
         const latest = reports[0]
         const next = latest ? (await sdk.client.fetch<{ report: ReconcileReport }>(`/admin/payload/reconcile/${encodeURIComponent(latest.id)}`)).report : null
-        if (live) setReport(next)
+        if (live) store.setState({ report: next })
       } catch (e) {
-        if (live) setError(errorText(e))
+        if (live) store.setState({ error: errorText(e) })
       }
     })()
     return () => {
       live = false
     }
-  }, [])
+  }, [store])
 
   return (
     <Container className="divide-y p-0">

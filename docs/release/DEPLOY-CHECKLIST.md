@@ -106,12 +106,17 @@ Outside local development the region must offer Stripe: with no `STRIPE_API_KEY`
 | Variable | Host | Notes |
 | --- | --- | --- |
 | `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_REGION_ID` | web server | Both of the first two, or neither. Key must start `pk_` ([commerce/src/env.ts](../../packages/commerce/src/env.ts)). Payload reads the first two (and `MEDUSA_ADMIN_URL`) for the customer link, the product's price and stock panel and the Health view; `MEDUSA_REGION_ID` is read only by `@acme/commerce`. |
-| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDUSA_REGION_ID` | Vercel | "ATELIER Web storefront" key from the Medusa seed. |
-| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDUSA_REGION_ID` | EAS | "ATELIER App" key from the Medusa seed. |
+| `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | Vercel | "ATELIER Web storefront" key from the Medusa seed. |
+| `EXPO_PUBLIC_MEDUSA_BACKEND_URL`, `EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | EAS | "ATELIER App" key from the Medusa seed. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Vercel, EAS | `pk_test_...`. A `pk_live_` key is refused unless the calling code passes `allowLive: true` ([stripe-key.ts](../../packages/commerce/src/stripe-key.ts)). |
 | `STRIPE_APPLE_MERCHANT_ID` | EAS | Apple Pay merchant id for the config plugin. Empty turns Apple Pay off ([app.config.ts](../../apps/mobile/app.config.ts)). |
 
-**Unused today.** The env templates list these names, but nothing reads them yet. `@acme/commerce` never reads `process.env` itself: each app is meant to pass its own literal reads to `readCommerceEnv` and `readStripePublishableKey` ([packages/commerce/README.md](../../packages/commerce/README.md), "Configuration"), and neither `apps/web` nor `apps/mobile` (nor `packages/app`) depends on `@acme/commerce` or renders its `StripePayment`. So the `NEXT_PUBLIC_` and `EXPO_PUBLIC_` Medusa and Stripe names, and `MEDUSA_REGION_ID` on the server, have no effect; only `STRIPE_APPLE_MERCHANT_ID` is read (at prebuild). Leave them empty, or set them ahead; they start to matter when a storefront change creates the commerce provider from them. The commerce adapter and its contract tests run in CI either way.
+**Active in the storefront.** The web and native URL, publishable Medusa key,
+and publishable Stripe key are read in the shared storefront adapters. Neither
+adapter reads a `*_MEDUSA_REGION_ID` env override today; verify Medusa's region
+selection and currency during sandbox checkout. Stripe and Apple Pay still
+require account/domain and device verification independently of this wiring.
+See [provider setup and acceptance](../integrations/README.md).
 
 ## 3. Migrations, in order
 

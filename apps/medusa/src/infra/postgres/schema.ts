@@ -8,6 +8,7 @@ import {
   NOTIFICATION_TABLE,
   PREFERENCE_TABLE,
   SMS_STOP_TABLE,
+  RESEND_RECEIPT_TABLE,
   WEBHOOK_EVENT_TABLE,
 } from "../../modules/business-notifications/outbox"
 
@@ -220,6 +221,19 @@ const BASE_MIGRATIONS: { version: number; name: string; sql: string }[] = [
         primary key (provider, event_key)
       );
       create index if not exists business_notification_webhook_event_received_idx on ${N.webhookEvent} (received_at);
+    `,
+  },
+  {
+    version: 3,
+    name: "business_notification_resend_receipts",
+    sql: `
+      create table if not exists ${RESEND_RECEIPT_TABLE} (
+        event_id text primary key,
+        delivery_id text not null references ${N.delivery} (id) on delete cascade,
+        provider_id text not null,
+        outcome text not null check (outcome in ('delivered', 'resend_bounced', 'resend_complained', 'resend_suppressed')),
+        unique (delivery_id, provider_id, outcome)
+      );
     `,
   },
 ]

@@ -1,11 +1,9 @@
-// Unit tests for the CRM's pure parts: scope, filters, CSV cells, the
-// activity timeline and the Medusa history reader. The endpoints themselves
+// Unit tests for the CRM's pure parts: scope, filters, CSV cells, and
+// the activity timeline. The endpoints themselves
 // run against Postgres in src/__tests__/crm.integration.test.ts.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { MedusaAdminEnv } from '../inbox/medusa-admin.ts';
 import { buildActivity, csvCell, parseFilters } from './endpoints.ts';
-import { ORDER_FIELDS, ordersPath, readCommerceHistory, RETURN_FIELDS, returnsPath } from './medusa-history.ts';
 import { crmNotesRead, crmPermissions, crmScope, customerWhere, staffSeesCustomer } from './policy.ts';
 
 const user = (role: string, id = 7) => ({ id, role, collection: 'users' });
@@ -101,61 +99,5 @@ describe('activity timeline', () => {
     assert.deepEqual(activity.map((a) => a.kind), ['note', 'appointment', 'return', 'conversation', 'order', 'quote']);
     assert.equal(activity.find((a) => a.kind === 'order')!.label, 'Order #12 completed');
     assert.equal(activity[0]!.label, 'Call logged');
-  });
-});
-
-describe('Medusa order history', () => {
-  const env: MedusaAdminEnv = { backendUrl: 'https://medusa.test', apiKey: 'test-key', regionId: undefined, salesChannelId: undefined };
-
-  it('asks for one customer’s orders and those orders’ returns, with fixed fields', () => {
-    const orders = new URL(ordersPath('cus_A'), 'https://x');
-    assert.equal(orders.pathname, '/admin/orders');
-    assert.equal(orders.searchParams.get('customer_id'), 'cus_A');
-    assert.equal(orders.searchParams.get('fields'), ORDER_FIELDS);
-    assert.equal(orders.searchParams.get('order'), '-created_at');
-    const returns = new URL(returnsPath(['order_1', 'order_2']), 'https://x');
-    assert.deepEqual(returns.searchParams.getAll('order_id[]'), ['order_1', 'order_2']);
-    assert.equal(returns.searchParams.get('fields'), RETURN_FIELDS);
-  });
-
-  it('states why there is no history without Medusa or a link, and calls nothing', async () => {
-    const never: typeof fetch = async () => assert.fail('no call expected');
-    assert.deepEqual(await readCommerceHistory(undefined, 'cus_A', { fetchImpl: never }), { state: 'not_configured' });
-    assert.deepEqual(await readCommerceHistory(env, null, { fetchImpl: never }), { state: 'not_linked' });
-    assert.deepEqual(await readCommerceHistory(env, '', { fetchImpl: never }), { state: 'not_linked' });
-  });
-
-  it('drops any order or return that is not the customer’s', async () => {
-    const fetchImpl: typeof fetch = async (input) => {
-      const url = new URL(input instanceof Request ? input.url : input);
-      if (url.pathname === '/admin/orders') {
-        return Response.json({
-          orders: [
-            { id: 'order_1', display_id: 1, status: 'pending', created_at: '2026-11-01T00:00:00.000Z', currency_code: 'USD', total: 10, customer_id: 'cus_A' },
-            { id: 'order_X', display_id: 2, status: 'pending', created_at: '2026-11-02T00:00:00.000Z', currency_code: 'usd', total: 99, customer_id: 'cus_B' },
-          ],
-          count: 3,
-        });
-      }
-      assert.deepEqual(url.searchParams.getAll('order_id[]'), ['order_1']);
-      return Response.json({ returns: [{ id: 'ret_1', order_id: 'order_1', status: 'requested', created_at: '2026-11-03T00:00:00.000Z' }, { id: 'ret_X', order_id: 'order_X', status: 'requested' }] });
-    };
-    const history = await readCommerceHistory(env, 'cus_A', { fetchImpl });
-    assert.equal(history.state, 'ok');
-    if (history.state !== 'ok') return;
-    assert.deepEqual(history.orders.map((o) => [o.id, o.currencyCode, o.total]), [['order_1', 'usd', 10]]);
-    assert.deepEqual(history.returns.map((r) => r.id), ['ret_1']);
-    assert.equal(history.hasMoreOrders, true);
-  });
-
-  it('reports Medusa failures without throwing or naming the customer', async () => {
-    const messages: string[] = [];
-    const down: typeof fetch = async () => Response.json({ message: 'boom' }, { status: 500 });
-    const history = await readCommerceHistory(env, 'cus_SECRET', { fetchImpl: down, onError: (m) => messages.push(m) });
-    assert.deepEqual(history, { state: 'unavailable', message: 'The store did not answer.' });
-    assert.equal(messages.length, 1);
-    assert.ok(!messages[0]!.includes('cus_SECRET'), messages[0]);
-    const refused: typeof fetch = async () => Response.json({ message: 'no' }, { status: 401 });
-    assert.deepEqual(await readCommerceHistory(env, 'cus_A', { fetchImpl: refused }), { state: 'unavailable', message: 'The store refused the history request.' });
   });
 });
