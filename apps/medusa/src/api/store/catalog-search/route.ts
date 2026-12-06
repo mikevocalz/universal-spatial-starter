@@ -20,7 +20,7 @@ export async function GET(_req: MedusaStoreRequest, res: MedusaResponse) {
 export async function POST(req: MedusaStoreRequest, res: MedusaResponse) {
   res.setHeader("Cache-Control", "private, no-store")
   const mode = searchMode()
-  if (mode !== "meilisearch") {
+  if (mode === "off") {
     res.status(503).json({ code: "catalog_search_unavailable", message: "Catalog search is temporarily unavailable" })
     return
   }

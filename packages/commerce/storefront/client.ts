@@ -51,7 +51,7 @@ export type CheckoutKitchenStatus = {
 
 export type CatalogOrder = 'newest' | 'name-asc' | 'name-desc';
 export type CatalogSearchOrder = 'relevance' | CatalogOrder;
-export type CatalogSearchMode = 'meilisearch';
+export type CatalogSearchMode = 'meilisearch' | 'postgres';
 export type CatalogPage = {
   readonly products: StoreProductWithContent[];
   readonly nextOffset: number | null;
@@ -144,31 +144,52 @@ export function createCommerceClient(config: CommerceConfig) {
     });
   }
 
+  /** Ranking comes from the server index; cards and regional price come from Store Products. */
+  async function searchProductCards({ query, categoryId, order = 'relevance', offset = 0 }: Omit<CatalogFilters, 'order'> & { order?: CatalogSearchOrder }): Promise<CatalogPage> {
+    const q = query?.trim().slice(0, 120) ?? '';
+    if (q.length < 2) return { products: [], nextOffset: null };
+    const ranked = await call(() => sdk.client.fetch<unknown>('/store/catalog-search', {
+      method: 'POST',
+      cache: 'no-store',
+      body: { q, offset, sort: order, ...(categoryId ? { categoryId } : {}) },
+    }));
+    if (
+      ranked === null || typeof ranked !== 'object' ||
+      !('mode' in ranked) || (ranked.mode !== 'meilisearch' && ranked.mode !== 'postgres') ||
+      !('ids' in ranked) || !Array.isArray(ranked.ids) || ranked.ids.length > CATALOG_PAGE_SIZE ||
+      !ranked.ids.every((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 128) ||
+      !('nextOffset' in ranked) || (ranked.nextOffset !== null &&
+        (typeof ranked.nextOffset !== 'number' || !Number.isSafeInteger(ranked.nextOffset) || ranked.nextOffset <= offset))
+    ) {
+      throw new CommerceError('unavailable', 'Invalid catalog search results.');
+    }
+    const loaded = await loadProductsByIds(ranked.ids);
+    const cards = new Map(loaded.map((product) => [product.id, product]));
+    return { products: ranked.ids.flatMap((id) => cards.get(id) ?? []), nextOffset: ranked.nextOffset, mode: ranked.mode };
+  }
+
   const products = {
     /** Published products for this key and region; filter and order before paging. */
     list: listProductCards,
-    /** Ranking comes from the server index; cards and regional price come from Store Products. */
-    async search({ query, categoryId, order = 'relevance', offset = 0 }: Omit<CatalogFilters, 'order'> & { order?: CatalogSearchOrder }): Promise<CatalogPage> {
+    search: searchProductCards,
+    /** Use the existing Store Products lookup only when the server explicitly opts out of indexed search. */
+    async searchConfigured({ query, categoryId, order = 'relevance', offset = 0 }: Omit<CatalogFilters, 'order'> & { order?: CatalogSearchOrder }): Promise<CatalogPage> {
       const q = query?.trim().slice(0, 120) ?? '';
       if (q.length < 2) return { products: [], nextOffset: null };
-      const ranked = await call(() => sdk.client.fetch<unknown>('/store/catalog-search', {
-        method: 'POST',
+      const capability = await call(() => sdk.client.fetch<unknown>('/store/catalog-search', {
+        method: 'GET',
         cache: 'no-store',
-        body: { q, offset, sort: order, ...(categoryId ? { categoryId } : {}) },
       }));
-      if (
-        ranked === null || typeof ranked !== 'object' ||
-        !('mode' in ranked) || ranked.mode !== 'meilisearch' ||
-        !('ids' in ranked) || !Array.isArray(ranked.ids) || ranked.ids.length > CATALOG_PAGE_SIZE ||
-        !ranked.ids.every((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 128) ||
-        !('nextOffset' in ranked) || (ranked.nextOffset !== null &&
-          (typeof ranked.nextOffset !== 'number' || !Number.isSafeInteger(ranked.nextOffset) || ranked.nextOffset <= offset))
-      ) {
-        throw new CommerceError('unavailable', 'Invalid catalog search results.');
+      if (capability === null || typeof capability !== 'object' || !('mode' in capability) ||
+          (capability.mode !== 'off' && capability.mode !== 'meilisearch' && capability.mode !== 'postgres')) {
+        throw new CommerceError('unavailable', 'Invalid catalog search capability.');
       }
-      const loaded = await loadProductsByIds(ranked.ids);
-      const cards = new Map(loaded.map((product) => [product.id, product]));
-      return { products: ranked.ids.flatMap((id) => cards.get(id) ?? []), nextOffset: ranked.nextOffset, mode: ranked.mode };
+      if (capability.mode === 'off') {
+        return listProductCards({ query: q, categoryId, order: order === 'relevance' ? 'newest' : order, offset });
+      }
+      const page = await searchProductCards({ query: q, categoryId, order, offset });
+      if (page.mode !== capability.mode) throw new CommerceError('unavailable', 'Catalog search configuration changed. Try again.');
+      return page;
     },
     /** Only Medusa's public categories, kept separate from Payload page copy. */
     async categories(): Promise<{ id: string; name: string }[]> {

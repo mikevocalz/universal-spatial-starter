@@ -1,7 +1,7 @@
 'use client';
 import { lazy, Suspense, useEffect } from 'react';
 import { Platform } from 'react-native';
-import type { CatalogOrder, CatalogSearchOrder } from '@acme/commerce/storefront/client';
+import type { CatalogOrder, CatalogSearchMode, CatalogSearchOrder } from '@acme/commerce/storefront/client';
 import { SearchBar } from '@acme/ui/SearchBar';
 import type { ProductDetail } from '../../storefront/product-detail';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
@@ -20,7 +20,7 @@ const SORTS: { id: CatalogOrder; title: string }[] = [
 ];
 type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogSearchOrder };
 type Request = { readonly filters: Filters; readonly offset: number };
-type PageState = { readonly products: readonly ProductDetail[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error' };
+type PageState = { readonly products: readonly ProductDetail[]; readonly nextOffset: number | null; readonly mode?: CatalogSearchMode | undefined; readonly status: 'loading' | 'ready' | 'error' };
 type CatalogState = { draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
@@ -64,7 +64,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
         }
         if (current && store.getState().request === request) store.setState(({ page: previous }) => {
           const entries = new Map((offset === 0 ? products : [...previous.products, ...products]).map((product) => [product.content.handle, product]));
-          return { page: { products: [...entries.values()], nextOffset, status: 'ready' } };
+          return { page: { products: [...entries.values()], nextOffset, mode, status: 'ready' } };
         });
       },
       () => { if (current && store.getState().request === request) store.setState(({ page: previous }) => ({ page: { ...previous, status: 'error' } })); },
@@ -130,6 +130,9 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
         <Suspense fallback={null}><CatalogGrid products={page.products} /></Suspense>
       ) : null}
       {shortQuery ? <P role="status" accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.minimumQuery}</P> : null}
+      {page.status === 'ready' && page.mode === 'postgres' ? (
+        <P role="status" accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.basicSearch}</P>
+      ) : null}
       {page.status === 'ready' && filters.query && page.products.length > 0 ? (
         <P role="status" accessibilityLiveRegion="polite" className="my-0 text-text-muted">{catalogCopy.resultCount(page.products.length)}</P>
       ) : null}

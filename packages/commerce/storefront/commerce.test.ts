@@ -158,12 +158,67 @@ describe('createCommerceClient', () => {
     assert.deepEqual(calls.map(c => c.path), ['/store/catalog-search']);
   });
 
+  it('reports configured PostgreSQL search and hydrates only its ranked IDs', async () => {
+    reply = request => request.path === '/store/catalog-search'
+      ? { ids: ['prod_2', 'prod_1'], nextOffset: null, mode: 'postgres' }
+      : { products: [{ id: 'prod_1' }, { id: 'prod_2' }, { id: 'prod_unrequested' }] };
+    const result = await client().products.search({ query: 'chair' });
+    assert.equal(result.mode, 'postgres');
+    assert.deepEqual(result.products.map(p => p.id), ['prod_2', 'prod_1']);
+    assert.equal(calls[0]?.path, '/store/catalog-search');
+  });
+
+  it('uses Store Products only for explicit off capability and does not discover for browse', async () => {
+    reply = request => request.path === '/store/catalog-search'
+      ? { mode: 'off' }
+      : { products: [{ id: 'prod_basic' }], count: 15 };
+    const api = client();
+    await api.products.list({ order: 'newest' });
+    assert.ok(calls.find(c => c.path === '/store/products'));
+    assert.ok(calls.every(c => c.path !== '/store/catalog-search'));
+    calls.length = 0;
+    const found = await api.products.searchConfigured({ query: '  walnut  ', order: 'relevance', categoryId: 'pcat_living', offset: 12 });
+    assert.equal(found.mode, undefined);
+    assert.deepEqual(found.products.map(p => p.id), ['prod_basic']);
+    assert.equal(found.nextOffset, 13);
+    assert.deepEqual(calls.map(c => [c.method, c.path]), [['GET', '/store/catalog-search'], ['GET', '/store/products']]);
+    assert.equal(calls[0]?.headers.get('x-publishable-api-key'), 'pk_web');
+    assert.equal(calls[1]?.query.get('q'), 'walnut');
+    assert.equal(calls[1]?.query.get('order'), '-created_at');
+    assert.equal(calls[1]?.query.get('offset'), '12');
+    assert.match(calls[1]?.query.toString() ?? '', /pcat_living/);
+  });
+
+  it('uses the configured PostgreSQL engine and never retries a Meilisearch failure with Store Products', async () => {
+    reply = request => request.path === '/store/catalog-search'
+      ? request.method === 'GET' ? { mode: 'postgres' } : { mode: 'postgres', ids: [], nextOffset: null }
+      : assert.fail('no hydration needed');
+    assert.equal((await client().products.searchConfigured({ query: 'walnut' })).mode, 'postgres');
+    assert.deepEqual(calls.map(c => c.method), ['GET', 'POST']);
+
+    calls.length = 0;
+    reply = request => request.method === 'GET' && request.path === '/store/catalog-search'
+      ? { mode: 'meilisearch' }
+      : new Response(JSON.stringify({ message: 'temporarily unavailable' }), { status: 503 });
+    await assert.rejects(client().products.searchConfigured({ query: 'walnut' }), { status: 503 });
+    assert.deepEqual(calls.map(c => [c.method, c.path]), [['GET', '/store/catalog-search'], ['POST', '/store/catalog-search']]);
+  });
+
+  it('never interprets failed or unknown discovery as off', async () => {
+    for (const discovery of [() => ({}), () => ({ mode: 'unknown' }), () => new Response('{}', { status: 404 }), () => new Response('{}', { status: 503 })]) {
+      calls.length = 0;
+      reply = discovery;
+      await assert.rejects(client().products.searchConfigured({ query: 'walnut' }));
+      assert.deepEqual(calls.map(c => [c.method, c.path]), [['GET', '/store/catalog-search']]);
+    }
+  });
+
   it('rejects malformed indexed search pages before requesting product hydration', async () => {
     const invalid = [
       null,
       { ids: ['prod_1'], nextOffset: null, mode: 'off' },
       { ids: [42], nextOffset: null, mode: 'meilisearch' },
-      { ids: ['prod_1'], nextOffset: null, mode: 'postgres' },
+      { ids: ['prod_1'], nextOffset: null, mode: 'unsupported' },
       { ids: ['prod_1'], nextOffset: 0, mode: 'meilisearch' },
     ];
     for (const page of invalid) {

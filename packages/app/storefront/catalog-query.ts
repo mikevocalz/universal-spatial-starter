@@ -12,6 +12,6 @@ export async function fetchCatalogPage({ query, categoryId, order }: Filters, of
     return client.products.list({ ...category, order: browseOrder, offset });
   }
   return fetchRankedPage(query, categoryId, order, offset, () =>
-    client.products.search({ query, ...category, order, offset }),
+    client.products.searchConfigured({ query, ...category, order, offset }),
   );
 }

@@ -1,7 +1,7 @@
 # Catalog search
 
-Shop, Search and the Inbox product pickers use Meilisearch for typed public
-product queries. It returns ranked IDs through the Medusa store API. Medusa
+Shop and Search use the configured catalog engine for typed public product
+queries. Meilisearch is the full search option. It returns ranked IDs through the Medusa store API. Medusa
 checks current publication, category visibility and sales-channel scope and
 supplies the live cards, regional prices and inventory. Inbox also checks the
 published Payload relationship using the existing session. An unavailable
@@ -34,9 +34,15 @@ to Hermes. Neither stores results or search terms after completion.
 
 A fresh standalone install can still browse without running Meilisearch.
 An empty query is browsing through Store Products, not alternate search.
-`off` and `postgres` are backend boot modes for deployments and tests without
-Meilisearch. Neither handles the storefront's typed catalog queries. Those
-return 503 until Meilisearch is configured and serving.
+For intentionally basic search, set `CATALOG_SEARCH_MODE=postgres` on the
+Medusa API and worker and run the Medusa migrations and catalog seed. The
+same Store route and publication, sales-channel, and category checks apply;
+it reports `postgres` and Shop and Search show “Basic search is available.”
+This does not provide Meilisearch's typo tolerance or staff POS search.
+When the capability endpoint explicitly reports `off` (the default), Shop
+and Search use Store Products for typed queries. In this mode the indexed
+POST endpoint remains disabled. Capability errors and enabled-index errors show
+a retry state, never a silent engine switch.
 
 ## Provision staff POS search
 
@@ -62,7 +68,7 @@ and exact barcode/SKU scans continue to use live Medusa data.
 | Surface | Control | Data and scope |
 | --- | --- | --- |
 | Web header, phone navigation, tablet/foldable/XR shell | Existing Search affordance | Opens the same catalog search without changing navigation rules |
-| Dedicated Search, Shop catalog, restaurant catalog fallback | Shared `SemanticSearchBar` | Meilisearch; ranked IDs rechecked and hydrated by Medusa |
+| Dedicated Search, Shop catalog, restaurant catalog fallback | Shared `SemanticSearchBar` | Configured index with live checks and hydration, or Store Products when explicitly off |
 | Inbox product share and quote picker | Shared `SemanticSearchBar` | Same public Meilisearch ranking, live variants, published Payload relationship |
 | Native/web POS Sell | Shared `SemanticSearchBar` | Staff Meilisearch for typed lookup; exact live Medusa for scans |
 | Medusa Admin POS register and Ticketing attendees | Shared DOM-host search treatment | Staff Meilisearch for POS; session-scoped transactional attendee lookup |

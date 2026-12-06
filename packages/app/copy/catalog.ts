@@ -14,6 +14,7 @@ export const catalogCopy = {
   sortNameAsc: 'Name A–Z',
   sortNameDesc: 'Name Z–A',
   minimumQuery: 'Enter at least two characters to search.',
+  basicSearch: 'Basic search is available.',
   resultCount: (count: number) => count === 1 ? '1 item found' : `${count} items shown`,
   loading: 'Loading furniture',
   noMatchHeading: 'Nothing matches that search',

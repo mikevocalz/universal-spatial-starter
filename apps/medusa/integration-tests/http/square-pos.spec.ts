@@ -11,6 +11,8 @@
 // inventory write under the same key after its worker died mid-send. They do
 // NOT prove the real Square Sandbox (http/square-sandbox.spec.ts) or any
 // hardware.
+import { setTimeout as delay } from "node:timers/promises"
+
 import { asValue } from "@medusajs/framework/awilix"
 import type { MedusaContainer, SearchTypes } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
@@ -331,7 +333,8 @@ medusaIntegrationTestRunner({
       expect((await api.get("/store/catalog-search", pub)).data.mode).toBe("meilisearch")
       // Creating Jest's database snapshot can interrupt the startup seed.
       // Rebuild against the current fixture rather than relying on a timed wait.
-      await container.resolve<SearchTypes.ISearchModuleService>(Modules.SEARCH).reindex()
+      const search = container.resolve<SearchTypes.ISearchModuleService>(Modules.SEARCH)
+      await search.reindex()
       const publicResults = (await api.post("/store/catalog-search", { q: "Lumen candle" }, pub)).data
       expect(publicResults).toMatchObject({ mode: "meilisearch", ids: [expect.stringMatching(/^prod_/)] })
       const staffResults = (await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&q=Lumen%20candle`, manager)).data
@@ -342,6 +345,58 @@ medusaIntegrationTestRunner({
       const generic = (await api.get("/admin/search?entity[]=starters_staff_variants&q=Lumen", manager)).data
       expect(JSON.stringify(generic)).not.toContain(variant)
       expect((await api.get(`/admin/square-pos/catalog?square_location_id=${LOC}&code=POS-CANDLE`, manager)).data.variants).toHaveLength(1)
+
+      // Mutate through real Admin endpoints only after the baseline seed. The
+      // rest of this test must not call reindex: it proves event delivery, not
+      // just seed visibility. Check the index itself so the live Store route's
+      // fresh graph filter cannot mask a document left behind after removal.
+      const [profile] = await container.resolve(Modules.FULFILLMENT).listShippingProfiles({ type: "default" })
+      const createdTitle = "Cordovan ottoman"
+      const updatedTitle = "Marquetry credenza"
+      const created = (await api.post("/admin/products", {
+        title: createdTitle,
+        handle: "catalog-search-lifecycle-fixture",
+        status: "published",
+        shipping_profile_id: profile!.id,
+        options: [{ title: "Size", values: ["One"] }],
+        variants: [{ title: "One", sku: "CATALOG-SEARCH-LIFECYCLE", manage_inventory: false, options: { Size: "One" }, prices: [{ currency_code: "usd", amount: 52 }] }],
+        sales_channels: [{ id: seeded.salesChannels.web }],
+      }, manager)).data.product as { id: string }
+      expect(created.id).toMatch(/^prod_/)
+      const productPath = `/admin/products/${created.id}`
+
+      async function expectIndexed(stage: string, present: boolean, title?: string) {
+        const until = Date.now() + 30_000
+        let ids: string[] = []
+        do {
+          const result = await search.search({
+            entity: "starters_catalog",
+            fields: ["id"],
+            filters: { id: created.id, ...(title ? { q: title } : {}) },
+            pagination: { skip: 0, take: 1 },
+          })
+          ids = result.hits.map(({ id }) => id)
+          if (ids.includes(created.id) === present) return
+          await delay(200)
+        } while (Date.now() < until)
+        throw new Error(`Catalog index did not reach ${stage} for ${created.id}; received IDs: ${ids.join(", ")}`)
+      }
+
+      await expectIndexed("created", true, createdTitle)
+      await api.post(productPath, { title: updatedTitle }, manager)
+      await expectIndexed("renamed", true, updatedTitle)
+      await expectIndexed("old title removed", false, createdTitle)
+      expect((await api.post("/store/catalog-search", { q: updatedTitle }, pub)).data.ids).toContain(created.id)
+
+      await api.post(productPath, { status: "draft" }, manager)
+      await expectIndexed("unpublished", false)
+      expect((await api.post("/store/catalog-search", { q: updatedTitle }, pub)).data.ids).not.toContain(created.id)
+
+      await api.post(productPath, { status: "published" }, manager)
+      await expectIndexed("republished", true, updatedTitle)
+      await api.delete(productPath, manager)
+      await expectIndexed("deleted", false)
+      expect((await api.post("/store/catalog-search", { q: updatedTitle }, pub)).data.ids).not.toContain(created.id)
     })
 
     it("lists catalog, devices, gift card balance and capabilities for the location", async () => {
