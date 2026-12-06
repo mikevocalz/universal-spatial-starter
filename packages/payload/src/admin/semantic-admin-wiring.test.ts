@@ -25,3 +25,20 @@ test('showroom and material premium flags retain their schema and mount the sema
   const importMap = readFileSync(new URL('../../../../apps/admin-vite/src/routes/_payload/importMap.js', import.meta.url), 'utf-8');
   assert.ok(importMap.includes(JSON.stringify(checkbox) + ': SemanticCheckboxField,'));
 });
+
+test('showroom order still uses the existing scalar number schema and shared input', () => {
+  const adapter = './admin/SemanticNumberField.tsx#SemanticNumberField';
+  const field = ShowroomRooms.fields.find(field => 'name' in field && field.name === 'order');
+  assert.ok(field?.type === 'number');
+  assert.equal(field.defaultValue, 0);
+  assert.equal(field.required, undefined);
+  assert.equal(field.hasMany, undefined);
+  assert.equal(field.min, undefined);
+  assert.equal(field.max, undefined);
+  assert.equal(field.admin?.step, undefined);
+  assert.equal(field.admin?.position, 'sidebar');
+  assert.equal(field.admin?.description, 'Lower numbers show first in the Showroom.');
+  assert.equal(field.admin?.components?.Field, adapter);
+  const importMap = readFileSync(new URL('../../../../apps/admin-vite/src/routes/_payload/importMap.js', import.meta.url), 'utf-8');
+  assert.ok(importMap.includes(JSON.stringify(adapter) + ': SemanticNumberField,'));
+});
