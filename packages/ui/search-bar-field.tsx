@@ -12,6 +12,7 @@ export interface SearchFieldProps {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
+  maxLength?: number;
   onSubmit?: () => void;
   /**
    * Debounce upstream onChangeText by this many ms.
@@ -25,7 +26,7 @@ export interface SearchFieldProps {
 }
 
 export function useSearchField({
-  value, onChangeText, placeholder, onSubmit, debounceMs, onFocus, onBlur, 'aria-label': ariaLabel = 'Search',
+  value, onChangeText, placeholder, maxLength, onSubmit, debounceMs, onFocus, onBlur, 'aria-label': ariaLabel = 'Search',
 }: SearchFieldProps) {
   // Instant local echo (zustand — repo rule) with debounced upstream delivery.
   const echo = useInstanceStore<{ text: string; external: string }>(() => ({
@@ -75,6 +76,7 @@ export function useSearchField({
         value={shownValue}
         onChangeText={handleChange}
         placeholder={placeholder}
+        maxLength={maxLength}
         onSubmitEditing={onSubmit}
         onFocus={onFocus}
         onBlur={onBlur}

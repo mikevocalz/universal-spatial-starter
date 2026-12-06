@@ -8,6 +8,7 @@
 
 export const productCopy = {
   fromPrefix: 'From',
+  catalogOnly: 'Online ordering is currently unavailable.',
   materialLabel: 'Material',
   materialSelected: 'Selected',
   addToBag: 'Add to bag',

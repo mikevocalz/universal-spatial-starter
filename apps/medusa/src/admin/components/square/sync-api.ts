@@ -87,7 +87,7 @@ export interface SyncOverview {
   outbox: SyncStatusCount[]
   conflicts: SyncOpenConflict[]
   recent_events: SyncRecentEvent[]
-  capabilities: { webhook: boolean; square_api: boolean; environment: "sandbox" }
+  capabilities: { webhook: boolean; square_api: boolean; environment: "sandbox" | "production" }
 }
 
 export type OrderBalance = "balanced" | "unpaid" | "partially_paid" | "partially_refunded" | "refunded" | "overpaid" | "over_refunded" | "total_unknown"

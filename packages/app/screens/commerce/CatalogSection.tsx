@@ -1,15 +1,13 @@
 'use client';
 import { lazy, Suspense, useEffect } from 'react';
-import { fetchCatalogPage } from '../../storefront/catalog-query';
 import { Platform } from 'react-native';
 import type { CatalogOrder, CatalogSearchOrder } from '@acme/commerce/storefront/client';
-import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
-import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
+import { SearchBar } from '@acme/ui/SearchBar';
+import type { ProductDetail } from '../../storefront/product-detail';
 import { useInstanceStore, useStore } from '@acme/ui/use-instance-store';
 import { FixedSemanticSelect } from '@acme/ui/FixedSemanticSelect';
 import { H1, P, Section, Text, View } from '@acme/ui/tw';
 import { catalogCopy } from '../../copy/catalog';
-import { commerceClient } from '../../storefront/bag';
 import { CatalogCategoryChips, CatalogFeedback } from './catalog-feedback-entry';
 
 const loadGrid = () => import('./CatalogGrid');
@@ -22,7 +20,7 @@ const SORTS: { id: CatalogOrder; title: string }[] = [
 ];
 type Filters = { readonly query: string; readonly categoryId: string; readonly order: CatalogSearchOrder };
 type Request = { readonly filters: Filters; readonly offset: number };
-type PageState = { readonly products: readonly StoreProductWithContent[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error' };
+type PageState = { readonly products: readonly ProductDetail[]; readonly nextOffset: number | null; readonly status: 'loading' | 'ready' | 'error' };
 type CatalogState = { draft: string; request: Request; page: PageState; categories: readonly { id: string; name: string }[] };
 const INITIAL_FILTERS: Filters = { query: '', categoryId: '', order: 'newest' };
 const INITIAL_PAGE: PageState = { products: [], nextOffset: null, status: 'loading' };
@@ -42,7 +40,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
     // Start the list's module with the first request instead of after it.
     void loadGrid().catch(() => { /* The lazy import retries and reports its own failure. */ });
     let current = true;
-    void commerceClient().then((client) => client.products.categories()).then(
+    void import('../../storefront/shop-catalog').then(({ catalogCategories }) => catalogCategories()).then(
       (next) => { if (current) store.setState({ categories: next }); },
       () => { /* Category availability cannot hide the catalog. */ },
     );
@@ -52,16 +50,20 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
   useEffect(() => {
     let current = true;
     const { filters: { categoryId }, offset } = request;
-    void fetchCatalogPage(request.filters, offset).then(
-      (reply) => {
-        const { products, nextOffset, mode } = reply;
+    const surface = Platform.OS === 'web' ? 'web' : 'app';
+    void import('../../storefront/shop-catalog').then(({ catalogPage }) =>
+      catalogPage({ ...request.filters, offset }, surface),
+    ).then(
+      ({ products, nextOffset, mode }) => {
         if (current && store.getState().request === request && mode && offset === 0) {
           void import('@acme/analytics/client').then(({ analytics }) => {
-            if (current) analytics.capture('product_searched', { result_count: products.length, filtered: !!categoryId, engine: mode });
+            if (current && store.getState().request === request) {
+              analytics.capture('product_searched', { result_count: products.length, filtered: !!categoryId, engine: mode });
+            }
           }).catch(() => { /* Search does not depend on analytics. */ });
         }
         if (current && store.getState().request === request) store.setState(({ page: previous }) => {
-          const entries = new Map((offset === 0 ? products : [...previous.products, ...products]).map((product) => [product.id, product]));
+          const entries = new Map((offset === 0 ? products : [...previous.products, ...products]).map((product) => [product.content.handle, product]));
           return { page: { products: [...entries.values()], nextOffset, status: 'ready' } };
         });
       },
@@ -97,10 +99,11 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
   return (
     <Section aria-labelledby="catalog-title" className="w-full max-w-content-wide gap-5 self-center px-4 pb-16 pt-8 md:px-10">
       {Platform.OS === 'web' ? <H1 id="catalog-title" className="my-0 font-display text-4xl font-bold text-text md:text-5xl">{title}</H1> : <Text id="catalog-title" accessibilityRole="header" className="font-display text-3xl font-semibold text-text">{title}</Text>}
-      <SemanticSearchBar
+      <SearchBar
         aria-label={catalogCopy.searchLabel}
         placeholder={catalogCopy.searchLabel}
         value={draft}
+        maxLength={120}
         onChangeText={(next) => {
           store.setState({ draft: next.slice(0, 120) });
           if (next.trim().length < 2 && filters.query) apply({ query: '', order: browseOrder });

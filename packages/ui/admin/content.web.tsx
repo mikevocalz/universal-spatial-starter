@@ -1,12 +1,12 @@
 'use client';
 /** Reusable browser-admin compositions. Native UI remains in its platform modules. */
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Fieldset, Input, Label, Legend, List, ListItem, Paragraph, Progress, Text, Textarea, View } from '../html/elements.web';
+import { Fieldset, Input, Label, Legend, List, ListItem, Paragraph, Text, Textarea, View } from '../html/elements.web';
 import { Button, Select } from '../html/host.web';
 import { CalendarDatePicker } from '../CalendarDatePicker';
 import { reorderEmailItems } from './reorder-model';
 import { diffLines, jsonError, validTimezone, type DateRange } from './content-model';
-import { rowsForTab, type TransferRow, type TrayTab } from './transfer-model';
+import { type TransferRow, type TrayTab } from './transfer-model';
 
 export function DateRangePicker({ value, onChange, minimumDate, maximumDate, disabled }: {
   value: DateRange; onChange: (range: DateRange) => void; minimumDate?: string; maximumDate?: string; disabled?: boolean;
@@ -76,35 +76,7 @@ export function SortableList({ items, onChange, disabled }: { items: readonly So
   </View>;
 }
 
-/** Transport and persistence are injected by the app; selecting files does not imply upload completion. */
-export function UploadManager({ rows, onFiles, onRetry, onRemove, disabled, accept }: {
-  rows: readonly TransferRow[]; onFiles: (files: File[]) => void; onRetry?: (id: string) => void; onRemove?: (id: string) => void; disabled?: boolean; accept?: string;
-}) {
-  const id = useId();
-  const [tab, setTab] = useState<TrayTab>('all');
-  const shown = rowsForTab(rows, tab);
-  return <View className="acme-admin acme-stack">
-    <View className="acme-panel" onDragOver={e => { if (!disabled) e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!disabled) onFiles(Array.from(e.dataTransfer.files)); }}>
-      <Label htmlFor={id}>Choose files or drop them here</Label>
-      <Input id={id} type="file" multiple accept={accept} disabled={disabled} onChange={e => { const files = Array.from(e.currentTarget.files ?? []); if (files.length) onFiles(files); e.currentTarget.value = ''; }} />
-    </View>
-    <View className="acme-row" role="group" aria-label="Transfer filter">
-      {(['all', 'active', 'completed', 'failed'] as const).map(key => <Button key={key} type="button" className="acme-action" disabled={tab === key} onPress={() => setTab(key)}>{key}</Button>)}
-    </View>
-    <List className="acme-content-list">
-      {shown.map(row => <ListItem key={row.id} className="acme-content-row acme-stack">
-        <Text>{row.name} — {row.status}</Text>
-        {row.status === 'uploading' && (row.bytesTotal && row.bytesTotal > 0 ? <Progress aria-label={row.name + ' upload progress'} max={row.bytesTotal} value={Math.min(row.bytesTotal, Math.max(0,row.bytesSent))} /> : <Progress aria-label={row.name + ' upload progress'} />)}
-        {row.error && <Paragraph className="acme-warning" role="alert">{row.error}</Paragraph>}
-        <View className="acme-row">
-          {row.status === 'failed' && onRetry && <Button type="button" disabled={disabled} className="acme-action" onPress={() => onRetry(row.id)}>Retry</Button>}
-          {onRemove && <Button type="button" disabled={disabled} className="acme-action" onPress={() => onRemove(row.id)}>{row.status === 'uploading' ? 'Cancel' : 'Remove'}</Button>}
-        </View>
-      </ListItem>)}
-    </List>
-    {shown.length === 0 && <Paragraph role="status">No transfers in this view.</Paragraph>}
-  </View>;
-}
+export { UploadManager } from './UploadManager.web';
 
 export function JsonEditor({ value, onChange, label = 'JSON', readOnly }: { value: string; onChange: (value: string) => void; label?: string; readOnly?: boolean }) {
   const id = useId(), error = jsonError(value);

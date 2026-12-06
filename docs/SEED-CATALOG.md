@@ -252,3 +252,12 @@ Release acceptance requires full repository CI, Medusa/Payload database integrat
 - [Medusa image associations](https://docs.medusajs.com/resources/references/medusa-workflows/batchVariantImagesWorkflow)
 - [Bunny storage API](https://docs.bunny.net/reference/storage-api)
 - [Backend, commands, environments, customization and merchant guide](README.md)
+
+
+### Upholstered and mixed-material variants
+
+The storefront uses one Bunny GLB per product. Tide’s cognac finish applies to the seat pad, Cairn’s wood finishes apply to the drawer between the stone slabs, and Linea’s cognac finish applies to the writing inset. The SKU photographs in `packages/assets/seed/variant-media/products/` show these constructions.
+
+Keel’s natural-oak and walnut finishes use the bare timber seat. Selecting oatmeal linen reveals the removable cushion over the oak seat. To author a similar accessory, give its GLB morph target and material slot the same name, such as `finish_oatmeal_linen` for option value `oatmeal-linen`. Weight zero conceals the accessory and weight one shows it. Map the corresponding Payload option value to that slot. Keep the base product at its catalog dimensions and verify both selections in Viro.
+
+When a storefront has no Medusa publishable key, product pages use the published Payload catalog for photographs, finish selection and approved models. Online purchasing requires a configured Medusa sales channel.

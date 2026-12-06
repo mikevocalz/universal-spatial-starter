@@ -1,14 +1,13 @@
 /// <reference types="jest" />
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { CatalogSection } from '../commerce/CatalogSection';
-import { fetchCatalogPage } from '../../storefront/catalog-query';
+import { catalogPage } from '../../storefront/shop-catalog';
 import { renderScreen } from './render';
 
-jest.mock('../../storefront/bag', () => ({
-  commerceClient: async () => ({ products: { categories: async () => [] } }),
+jest.mock('../../storefront/shop-catalog', () => ({
+  catalogCategories: async () => [],
+  catalogPage: jest.fn(),
 }));
-
-jest.mock('../../storefront/catalog-query', () => ({ fetchCatalogPage: jest.fn() }));
 jest.mock('../commerce/CatalogGrid', () => ({ CatalogGrid: () => null }));
 jest.mock('../commerce/catalog-feedback-entry', () => ({
   CatalogCategoryChips: () => null,
@@ -22,7 +21,7 @@ jest.mock('@acme/ui/html', () => ({
   Input: jest.requireActual('react-native').TextInput,
 }));
 
-const fetchPage = jest.mocked(fetchCatalogPage);
+const fetchPage = jest.mocked(catalogPage);
 
 beforeEach(() => fetchPage.mockReset().mockResolvedValue({ products: [], nextOffset: null }));
 
@@ -32,13 +31,13 @@ it.each([
 ] as const)('%s submits typed search and clears back to browse', async (title, defaultOrder) => {
   await renderScreen(<CatalogSection title={title} defaultOrder={defaultOrder} />);
   const field = () => screen.getByLabelText('Search furniture');
-  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest' }, 0);
+  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest', offset: 0 }, 'app');
   await act(async () => { await fireEvent.changeText(field(), 'w'); });
   expect(screen.getByText('Enter at least two characters to search.')).toBeOnTheScreen();
   await act(async () => { await fireEvent.changeText(field(), 'walnut'); });
   await act(async () => { await fireEvent(field(), 'submitEditing'); });
-  expect(fetchPage).toHaveBeenLastCalledWith({ query: 'walnut', categoryId: '', order: 'relevance' }, 0);
+  expect(fetchPage).toHaveBeenLastCalledWith({ query: 'walnut', categoryId: '', order: 'relevance', offset: 0 }, 'app');
   await act(async () => { await fireEvent.press(screen.getByRole('button', { name: 'Clear search' })); });
   expect(field().props.value).toBe('');
-  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest' }, 0);
+  expect(fetchPage).toHaveBeenLastCalledWith({ query: '', categoryId: '', order: 'newest', offset: 0 }, 'app');
 });

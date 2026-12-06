@@ -588,7 +588,7 @@ export interface SquareSyncVariationRow {
   sku: string | null;
   variant_id: string;
   inventory_item_id: string | null;
-  source: 'sku_match' | 'manual' | 'medusa_export';
+  source: 'sku_match' | 'manual' | 'medusa_export' | 'square_import';
   updated_at: string;
 }
 

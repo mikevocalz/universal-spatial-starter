@@ -136,3 +136,9 @@ Sources:
    - Subscription B's `oauth.authorization.revoked` disconnects Medusa's binding.
    - Queued outbox rows are cancelled.
 9. **Record results.** Add them to `EVIDENCE.md`, labelled **Square Sandbox**. Never record a token, secret or signature key.
+
+### Publish a Square catalog to a storefront
+
+Connect the merchant, select Square as the catalog source, and map its Square location to the Medusa stock location and storefront sales channel. The scheduled sync imports new items and variations into Medusa and publishes them to the mapped channel. A catalog change in Square schedules another import. In Medusa Admin, change the product to Draft to hide it or edit its sales channels to choose its audience. Later imports preserve those changes. Existing products that match by SKU keep their Medusa identity.
+
+Test with an item that has two variations. Open the storefront with that channel's publishable key. Hide the product in Medusa, change its price in Square, and confirm that the price changes in Admin while the product stays hidden in Shop.

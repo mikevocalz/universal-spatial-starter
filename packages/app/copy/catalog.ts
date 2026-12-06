@@ -7,6 +7,7 @@ export const catalogCopy = {
   searchLabel: 'Search furniture',
   categoryLabel: 'Filter by category',
   allCategories: 'All furniture',
+  allCategoriesCompact: 'All',
   sortLabel: 'Sort by',
   sortRelevance: 'Relevance',
   sortNewest: 'Newest',

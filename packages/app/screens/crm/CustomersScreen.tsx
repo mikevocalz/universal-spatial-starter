@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { Link } from 'solito/link';
 import { Banner, Select, Switch } from '@acme/ui';
-import { SemanticSearchBar } from '@acme/ui/SemanticSearchBar';
+import { SearchBar } from '@acme/ui/SearchBar';
 import { H2, Section, Text, View } from '@acme/ui/tw';
 import { crmCopy, SEGMENT_LABELS } from '../../copy/crm';
 import { listCustomers } from '../../crm/api';
@@ -58,7 +58,8 @@ function CustomerDirectory() {
   return (
     <>
       <Section aria-label={crmCopy.listHeading} className="gap-4">
-        <SemanticSearchBar
+        <Text className="font-sans text-sm font-semibold text-text">{crmCopy.searchLabel}</Text>
+        <SearchBar
           aria-label={crmCopy.searchLabel}
           placeholder={crmCopy.searchLabel}
           value={search}
@@ -68,6 +69,7 @@ function CustomerDirectory() {
           }}
           onSubmit={() => apply({ q: search.trim() })}
           onBlur={() => search.trim() !== filters.q && apply({ q: search.trim() })}
+          maxLength={120}
         />
         <Select
           label={crmCopy.segmentLabel}
