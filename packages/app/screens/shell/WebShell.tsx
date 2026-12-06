@@ -143,7 +143,7 @@ export function WebShell({ model: anonymous, signedInModel, children }: { model:
           </View>
         </View>
       </Header>
-      {searchOpen ? <Suspense fallback={null}><SearchPanel onClose={closeSearch}/></Suspense> : null}
+      {searchOpen ? <Suspense fallback={null}><SearchPanel onClose={closeSearch} brand={<Brand />} utilities={model.utilities.filter(entry => entry.id !== 'search').map(entry => <Utility key={entry.id} entry={entry} current={current === entry.id} count={count} />)}/></Suspense> : null}
       <Main id="main" tabIndex={-1} className="min-h-[calc(100svh-5rem)] w-full grow outline-none md:min-h-[calc(100svh-6rem)]">{children}</Main>
       {/* Keep the lazy consent dock out of the route and start it only after this shell hydrates. */}
       <View id="consent-dock" ref={markConsentDock} className="shrink-0" />
