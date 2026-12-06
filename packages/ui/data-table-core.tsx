@@ -414,9 +414,12 @@ export function DataTableCore<T extends RowData>({
   const sortButton = (header: ColumnHeader) => {
     const sorted = sortDirection(header);
     const label = flexRender(header.column.columnDef.header, header.getContext());
+    const sortLabel = recordsLayout && sorted
+      ? `Sort by ${header.column.id}, sorted ${sorted === 'asc' ? 'ascending' : 'descending'}`
+      : `Sort by ${header.column.id}`;
     return (
       <Pressable key={header.id} onPress={() => onHeaderPress(header.column.id, true, () => header.column.toggleSorting())}
-        aria-label={`Sort by ${header.column.id}`} className={classFor('headButton', s.headButton())}>
+        aria-label={sortLabel} className={classFor('headButton', s.headButton())}>
         <Text className={classFor('headLabel', s.headLabel({ className: sorted && !neonTone ? 'text-text' : undefined }))}>{label}</Text>
         <Text className={`${classFor('sortGlyph', s.sortGlyph({ className: sorted && !neonTone ? 'text-text' : undefined }))} ${sorted || !neonTone ? '' : 'opacity-50'}`}>
           {sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '▲▼'}
