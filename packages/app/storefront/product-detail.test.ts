@@ -114,7 +114,7 @@ describe('variant photography', () => {
       ...product, payload_product: {
         ...PAYLOAD_DOC, gallery: [{ image: { filename: 'arc-sofa-lifestyle.jpg', url: '/payload-api/media/file/arc-sofa-lifestyle.jpg' } }],
       },
-      variants: product.variants!.map((variant) => ({ ...variant, images: [{ url: `https://cdn.atelier.test/${variant.id}.jpg` }] })),
+      variants: product.variants!.map((variant) => ({ ...variant, images: [{ id: `image_${variant.id}`, rank: 0, url: `https://cdn.atelier.test/${variant.id}.jpg` }] })),
     }, 'web');
     for (const [finish, id] of [['sage-wool', 'var_sage'], ['ivory-boucle', 'var_ivory']] as const) {
       const gallery = galleryForChoice(detail, { opt_material: finish });
