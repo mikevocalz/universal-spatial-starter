@@ -173,6 +173,7 @@ export function CatalogSection({ title = 'Shop', defaultOrder = 'newest' }: { ti
           </View>
           {filtersOpen ? <Suspense fallback={null}><FilterDialog open title="Filter furniture" onClose={() => store.setState({ filtersOpen: false })}>
             <View className="gap-4">
+              {categories.length === 0 ? <Text accessibilityLiveRegion="polite" className="text-text-muted">Loading categories…</Text> : null}
               <FixedSemanticSelect label="Category" value={filters.categoryId} options={[{ value: '', label: catalogCopy.allCategories }, ...categories.map(c => ({ value: c.id, label: c.name }))]} onValueChange={categoryId => apply({ categoryId })} />
               <Button title="Show results" onPress={() => store.setState({ filtersOpen: false })} />
             </View>

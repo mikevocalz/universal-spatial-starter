@@ -25,17 +25,17 @@ export function WishlistToggle({ productId }: { productId: string }) {
   }
   return (
     <View className="items-start gap-2">
-    <Pressable
-      role="switch"
-      aria-checked={saved}
-      aria-busy={pending}
-      disabled={pending}
-      onPress={() => void setSaved(productId, !saved)}
-      className={`self-start ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${CONTROL_PAD.md} ${LOOK_FACE.ghost.face}`}
-    >
-      <Text className={`font-display tracking-wide ${CONTROL_LABEL.md} ${LOOK_FACE.ghost.label}`}>{saved ? wishlistCopy.unsave : wishlistCopy.save}</Text>
-    </Pressable>
-    {failed ? <Text role="alert" className="text-text">{wishlistCopy.changeFailed}</Text> : null}
+      <Pressable
+        role="switch"
+        aria-checked={saved}
+        aria-busy={pending}
+        disabled={pending}
+        onPress={() => void setSaved(productId, !saved)}
+        className={`self-start ${CONTROL_BASE} ${CONTROL_HEIGHT.md} ${CONTROL_PAD.md} ${LOOK_FACE.ghost.face}`}
+      >
+        <Text className={`font-display tracking-wide ${CONTROL_LABEL.md} ${LOOK_FACE.ghost.label}`}>{saved ? wishlistCopy.unsave : wishlistCopy.save}</Text>
+      </Pressable>
+      {failed ? <Text role="alert" className="text-text">{wishlistCopy.changeFailed}</Text> : null}
     </View>
   );
 }
