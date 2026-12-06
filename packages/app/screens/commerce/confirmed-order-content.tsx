@@ -62,7 +62,7 @@ export function ConfirmedOrderContent({ order, receiptCartId }: { order: PlacedO
         </View>
       </PanelBlock>
       <View className="flex-row flex-wrap items-center gap-6">
-        {!atelierDemo && <ActionLink href={entryPath('orders')} label={checkoutCopy.confirmedOrders} />}
+        <ActionLink href={entryPath('orders')} label={checkoutCopy.confirmedOrders} />
         <TextAction href={entryPath('shop')} label={checkoutCopy.confirmedShop} />
       </View>
     </>

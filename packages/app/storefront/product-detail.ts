@@ -6,7 +6,7 @@
 // no published Payload document, or Payload did not answer
 // (apps/medusa/src/modules/payload/service.ts `list`); the page then falls
 // back to Medusa's own title, description and images.
-import { atelierDemo } from './demo-mode';
+import { atelierDemo } from './demo-mode.ts';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
 import { readMaterialMappings, type MaterialMapping } from '@acme/commerce/storefront/spatial';
 import type { StoreProductWithContent } from '@acme/commerce/storefront/types';
