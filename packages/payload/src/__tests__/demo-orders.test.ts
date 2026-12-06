@@ -40,6 +40,7 @@ test(
     const phone = '+12025550121';
     try {
       await client.query('CREATE SCHEMA IF NOT EXISTS payload');
+      await client.query('CREATE TABLE IF NOT EXISTS payload.users(id integer PRIMARY KEY)');
       await client.query(await readFile(new URL('../demo/schema.sql', import.meta.url), 'utf8'));
       const lines = [{ handle: 'form-lounge-chair', variant: 'test-chair', quantity: 2 }];
       assert.equal((await demoOrder(request('send-code', { phone, consent: false }), id)).status, 400);

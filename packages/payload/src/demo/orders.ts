@@ -1,10 +1,6 @@
 import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
-import pg from 'pg';
+import { demoDb as db } from './db.ts';
 import { SEED_PRODUCTS } from '@acme/assets/seed/catalog';
-import { readDatabaseUrl } from '../env.ts';
-
-let pool: pg.Pool | undefined;
-const db = () => (pool ??= new pg.Pool({ connectionString: readDatabaseUrl(process.env), max: 3 }));
 const hash = (value: string) =>
   createHmac('sha256', process.env.PAYLOAD_SECRET!)
     .update('atelier-demo:' + value)
@@ -140,7 +136,12 @@ export async function demoOrder(req: Request, id: string, customer: string | nul
       line.quantity > 99
     )
       return response({}, 400);
-    lines.push({ handle: line.handle, variant: line.variant, quantity: line.quantity });
+    lines.push({
+      handle: line.handle,
+      variant: line.variant,
+      finish: typeof line.finish === 'string' ? line.finish.slice(0, 100) : '',
+      quantity: line.quantity,
+    });
   }
   const client = await db().connect();
   let placed: { number: number; createdAt: Date };
@@ -214,10 +215,11 @@ export async function demoOrderHistory(customer: string | null) {
   );
   const orders = rows.rows.map((row) => {
     const elapsed = Date.now() - new Date(row.placed_at).getTime();
-    const items = (row.lines as { handle: string; quantity: number }[]).map((line) => {
+    const items = (row.lines as { handle: string; finish?: string; quantity: number }[]).map((line) => {
       const product = SEED_PRODUCTS.find((p) => p.slug === line.handle);
       return {
         title: product?.title || line.handle,
+        finish: line.finish ?? null,
         quantity: line.quantity,
         total: ((product?.priceFromUSDCents ?? 0) * line.quantity) / 100,
       };

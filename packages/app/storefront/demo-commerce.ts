@@ -142,7 +142,7 @@ export function demoCommerce(): CommerceClient {
           headers: { 'content-type': 'application/json', 'x-atelier-demo': 'order', ...(await transport.headers?.()) },
           credentials: transport.credentials,
           body: JSON.stringify({
-            lines: cart.items.map((i) => ({ handle: i.product_handle, variant: i.variant_id, quantity: i.quantity })),
+            lines: cart.items.map((i) => ({ handle: i.product_handle, variant: i.variant_id, finish: i.variant_title, quantity: i.quantity })),
           }),
         });
         if (!res.ok) throw new Error('Could not place the demo order.');

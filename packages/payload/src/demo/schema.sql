@@ -27,3 +27,7 @@ CREATE TABLE IF NOT EXISTS payload.demo_sms_events (
 CREATE INDEX IF NOT EXISTS demo_sms_due ON payload.demo_sms_events(due_at) WHERE state='waiting';
 ALTER TABLE payload.demo_orders ADD COLUMN IF NOT EXISTS user_id text;
 CREATE INDEX IF NOT EXISTS demo_orders_customer ON payload.demo_orders(user_id,placed_at DESC) WHERE user_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS payload.demo_memberships (
+  user_id integer PRIMARY KEY REFERENCES payload.users(id) ON DELETE CASCADE,
+  ends_at timestamptz NOT NULL
+);

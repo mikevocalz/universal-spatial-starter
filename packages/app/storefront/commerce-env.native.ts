@@ -1,11 +1,12 @@
 import * as SecureStore from 'expo-secure-store';
+import { atelierDemo } from './demo-mode';
 import type { StateStorage } from 'zustand/middleware';
 
 /** The app's view of Medusa: public values only (root .env.example and its staging and production copies). The key names the app sales channel. */
 export function commerceConfig() {
   return {
     baseUrl: process.env.EXPO_PUBLIC_MEDUSA_BACKEND_URL ?? 'http://localhost:9000',
-    publishableKey: process.env.EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
+    publishableKey: atelierDemo ? '' : process.env.EXPO_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? '',
   };
 }
 

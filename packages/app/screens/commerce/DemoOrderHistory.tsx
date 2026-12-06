@@ -9,7 +9,12 @@ import type { OrdersMode } from './OrdersScreen';
 import { amountText, PanelBlock } from './parts';
 import { ActionLink, CommercePage, LinesSkeleton, StateBlock } from './surface';
 
-type Order = { number: string; date: string; status: string; items: { title: string; quantity: number; total: number }[] };
+type Order = {
+  number: string;
+  date: string;
+  status: string;
+  items: { title: string; finish: string | null; quantity: number; total: number }[];
+};
 
 export function DemoOrderHistory({ mode, orderId }: { mode: OrdersMode; orderId?: string }) {
   const { user, isPending } = auth().useSession();
@@ -43,7 +48,12 @@ export function DemoOrderHistory({ mode, orderId }: { mode: OrdersMode; orderId?
       clearInterval(timer);
     };
   }, [id, store, attempt]);
-  const orders = mode === 'detail' ? rows.filter((r) => 'demo-' + r.number === orderId) : rows;
+  const orders =
+    mode === 'detail'
+      ? rows.filter((r) => 'demo-' + r.number === orderId)
+      : mode === 'track'
+        ? rows.filter((r) => r.status !== 'Delivered')
+        : rows;
   return (
     <CommercePage title={title} wide>
       {isPending || (id && owner !== String(id)) ? (
@@ -83,7 +93,8 @@ export function DemoOrderHistory({ mode, orderId }: { mode: OrdersMode; orderId?
             {order.items.map((item, i) => (
               <View key={i} className="flex-row justify-between gap-4">
                 <Text className="flex-1 font-sans text-base text-text">
-                  {item.title} × {item.quantity}
+                  {item.title}
+                  {item.finish ? ' · ' + item.finish : ''} × {item.quantity}
                 </Text>
                 <Text>{amountText(item.total, 'usd')}</Text>
               </View>
@@ -94,7 +105,7 @@ export function DemoOrderHistory({ mode, orderId }: { mode: OrdersMode; orderId?
       ) : (
         <StateBlock
           id="demo-orders-empty"
-          heading="No demo orders here yet"
+          heading={mode === 'track' ? 'No deliveries on the way' : 'No demo orders here yet'}
           body="Try a test card at checkout to follow the delivery."
           action="Browse the shop"
           href={entryPath('shop')}

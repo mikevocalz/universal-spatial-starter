@@ -925,6 +925,9 @@ describe('Payload and Better Auth on Postgres', { skip: databaseUrl === undefine
 
     it('activates demo Studio+ only for the signed-in account on a demo host', async () => {
       const before = process.env.ATELIER_DEMO_STORE;
+      const { demoDb } = await import('../demo/db.ts');
+      const { readFile } = await import('node:fs/promises');
+      await demoDb().query(await readFile(new URL('../demo/schema.sql', import.meta.url), 'utf8'));
       const { jar } = await customer('studio-demo-order@example.com');
       const enroll = (session?: Jar) => call('/payload-api/entitlements/demo-enrollment', {
         method: 'POST', headers: { 'x-atelier-demo': 'studio-plus' }, ...(session ? { jar: session } : {}),
