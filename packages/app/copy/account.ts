@@ -11,6 +11,7 @@
 
 export const accountCopy = {
   title: 'Account',
+  linksHeading: 'Account preferences',
 
   /** Signed out: the account tab is the sign-in chooser. */
   signedOutHeading: 'Sign in to ATELIER',

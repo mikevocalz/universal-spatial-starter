@@ -8,7 +8,7 @@ import { LINK_TEXT } from '@acme/ui/control-look';
 import { H1, H2, P, Section, Text, View } from '@acme/ui/tw';
 
 /**
- * The frame every account and sign-in screen shares. Native shows the title
+ * The form frame shared by account subpages and sign-in screens. Native shows the title
  * in the stack header; web has no stack header, so the page carries it as
  * its h1 (the same split as RootEmptyState). The keyboard-aware scroll keeps
  * the focused field above the keyboard on iOS and Android.
@@ -30,11 +30,11 @@ export function AuthPage({ title, children }: { title: string; children: ReactNo
 }
 
 /** A titled group: an h2 and its body, labelled for screen readers. */
-export function AuthSection({ id, heading, body, children }: { id: string; heading: string; body?: string; children?: ReactNode }) {
+export function AuthSection({ id, heading, body, lead = false, children }: { id: string; heading: string; body?: string; lead?: boolean; children?: ReactNode }) {
   const headingId = `${id}-heading`;
   return (
-    <Section aria-labelledby={headingId} className="gap-4 border-t border-border pt-8">
-      <H2 id={headingId} className="my-0 font-display text-2xl font-semibold text-text">
+    <Section aria-labelledby={headingId} className={lead ? 'gap-4' : 'gap-4 border-t border-border pt-8'}>
+      <H2 id={headingId} className={lead ? 'my-0 font-display text-3xl font-bold leading-tight text-text md:text-4xl' : 'my-0 font-display text-2xl font-semibold text-text'}>
         {heading}
       </H2>
       {body ? <P className="my-0 font-sans text-base text-text-muted">{body}</P> : null}
